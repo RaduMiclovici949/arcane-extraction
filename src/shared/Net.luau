@@ -12,11 +12,14 @@ local RunService = game:GetService("RunService")
 local REMOTE_NAMES = {
 	-- client -> server
 	"RequestCast", -- (slot: number, aimPoint: Vector3, seq: number)
+	"RequestEquip", -- (uid: string, kind: "Spell"|"Armor"|"Bag", index: number)  index only matters for Spell
+	"RequestUnequip", -- (kind: "Spell"|"Armor"|"Bag", index: number)
 
 	-- server -> client
 	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number)
 	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean)
 	"CastRejected", -- (seq: number, reason: string)
+	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped }) full state, sent on load and after every change
 }
 
 local FOLDER_NAME = "Remotes"

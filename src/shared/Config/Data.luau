@@ -19,8 +19,18 @@ return table.freeze({
 	Template = table.freeze({
 		DataVersion = 1, -- for future migrations
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
-		Stash = {}, -- owner: InventoryService (not built yet)
+		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
+		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })
+		-- or false when empty (empty = starter kit is used). An item is either in
+		-- Stash or in Equipped, never both.
+		-- Spells has Config/Player.SpellSlots entries; InventoryService pads it if that grows.
+		Equipped = table.freeze({
+			Spells = table.freeze({ false, false }),
+			Armor = false,
+			Bag = false,
+		}),
+		NewPlayerItemsGiven = false, -- owner: InventoryService
 		Stats = table.freeze({ -- owner: RaidService (not built yet)
 			Raids = 0,
 			Extractions = 0,

@@ -5,6 +5,9 @@
 --   Init  -> set up own state, grab references to other modules. No yielding.
 --   Start -> connect events, begin loops. Runs after ALL modules have Init'd.
 -- This removes "who loads first" bugs, the #1 source of Roblox spaghetti.
+--
+-- Takes several folders (e.g. Common + Map). Modules from all of them share
+-- one registry, so a Map service can use a Common service by name.
 
 local Loader = {}
 
@@ -14,12 +17,20 @@ export type Module = {
 	[any]: any,
 }
 
-function Loader.run(folder: Instance): { [string]: any }
+function Loader.run(folders: { Instance? }): { [string]: any }
 	local registry: { [string]: any } = {}
 
-	for _, child in folder:GetChildren() do
-		if child:IsA("ModuleScript") then
-			registry[child.Name] = require(child) :: any
+	for _, folder in folders do
+		if not folder then
+			continue -- a place kind with no modules yet
+		end
+		for _, child in folder:GetChildren() do
+			if child:IsA("ModuleScript") then
+				if registry[child.Name] then
+					error(`[Loader] Duplicate module name "{child.Name}" in {folder:GetFullName()}`)
+				end
+				registry[child.Name] = require(child) :: any
+			end
 		end
 	end
 

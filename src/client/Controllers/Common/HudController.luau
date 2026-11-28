@@ -1,0 +1,181 @@
+--!strict
+-- Minimal HUD: mana bar + spell hotbar. Display only, no game logic.
+-- Mana comes from the server-owned "Mana" attribute; the selected slot
+-- comes from InputController; cooldowns come from SpellController.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Spells = require(Shared.Config.Spells)
+local PlayerConfig = require(Shared.Config.Player)
+local Loadout = require(Shared.Util.Loadout)
+
+local LocalPlayer = Players.LocalPlayer
+
+local HudController = {}
+local InputController
+local SpellController
+
+local SLOT_SIZE = 64
+local SLOT_GAP = 8
+local SELECTED_STROKE = Color3.fromRGB(255, 255, 255)
+local IDLE_STROKE = Color3.fromRGB(60, 60, 80)
+
+function HudController:Init(registry)
+	InputController = registry.InputController
+	SpellController = registry.SpellController
+end
+
+local function makeManaBar(parent: Instance)
+	local back = Instance.new("Frame")
+	back.Name = "ManaBar"
+	back.AnchorPoint = Vector2.new(0.5, 1)
+	back.Position = UDim2.new(0.5, 0, 1, -24)
+	back.Size = UDim2.fromOffset(260, 14)
+	back.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+	back.BorderSizePixel = 0
+	back.Parent = parent
+	Instance.new("UICorner").Parent = back
+
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(90, 140, 255)
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	Instance.new("UICorner").Parent = fill
+
+	local function refresh()
+		local mana = (LocalPlayer:GetAttribute("Mana") :: number?) or 0
+		local maxMana = (LocalPlayer:GetAttribute("MaxMana") :: number?) or 100
+		fill.Size = UDim2.fromScale(math.clamp(mana / maxMana, 0, 1), 1)
+	end
+	LocalPlayer:GetAttributeChangedSignal("Mana"):Connect(refresh)
+	refresh()
+end
+
+type SlotUi = { stroke: UIStroke, cooldown: TextLabel, swatch: Frame, name: TextLabel, spellId: string }
+
+-- Builds empty slot boxes; refreshHotbar fills them from the "Loadout" attribute.
+local function makeHotbar(parent: Instance): { SlotUi }
+	local count = PlayerConfig.SpellSlots
+	local width = count * SLOT_SIZE + (count - 1) * SLOT_GAP
+
+	local bar = Instance.new("Frame")
+	bar.Name = "Hotbar"
+	bar.AnchorPoint = Vector2.new(0.5, 1)
+	bar.Position = UDim2.new(0.5, 0, 1, -48)
+	bar.Size = UDim2.fromOffset(width, SLOT_SIZE)
+	bar.BackgroundTransparency = 1
+	bar.Parent = parent
+
+	local slots: { SlotUi } = {}
+	for i = 1, count do
+		local box = Instance.new("Frame")
+		box.Position = UDim2.fromOffset((i - 1) * (SLOT_SIZE + SLOT_GAP), 0)
+		box.Size = UDim2.fromOffset(SLOT_SIZE, SLOT_SIZE)
+		box.BackgroundColor3 = Color3.fromRGB(20, 20, 35)
+		box.BorderSizePixel = 0
+		box.Parent = bar
+		Instance.new("UICorner").Parent = box
+
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 2
+		stroke.Color = IDLE_STROKE
+		stroke.Parent = box
+
+		local swatch = Instance.new("Frame")
+		swatch.AnchorPoint = Vector2.new(0.5, 0.5)
+		swatch.Position = UDim2.fromScale(0.5, 0.42)
+		swatch.Size = UDim2.fromOffset(26, 26)
+		swatch.BorderSizePixel = 0
+		swatch.Parent = box
+		local round = Instance.new("UICorner")
+		round.CornerRadius = UDim.new(1, 0)
+		round.Parent = swatch
+
+		local name = Instance.new("TextLabel")
+		name.BackgroundTransparency = 1
+		name.Position = UDim2.new(0, 0, 1, -18)
+		name.Size = UDim2.new(1, 0, 0, 16)
+		name.Font = Enum.Font.GothamMedium
+		name.TextSize = 11
+		name.TextColor3 = Color3.new(1, 1, 1)
+		name.Parent = box
+
+		local key = Instance.new("TextLabel")
+		key.BackgroundTransparency = 1
+		key.Position = UDim2.fromOffset(4, 2)
+		key.Size = UDim2.fromOffset(14, 14)
+		key.Font = Enum.Font.GothamBold
+		key.TextSize = 11
+		key.TextColor3 = Color3.fromRGB(180, 180, 200)
+		key.Text = tostring(i)
+		key.Parent = box
+
+		local cooldown = Instance.new("TextLabel")
+		cooldown.Size = UDim2.fromScale(1, 1)
+		cooldown.BackgroundColor3 = Color3.new(0, 0, 0)
+		cooldown.BackgroundTransparency = 0.4
+		cooldown.Font = Enum.Font.GothamBold
+		cooldown.TextSize = 18
+		cooldown.TextColor3 = Color3.new(1, 1, 1)
+		cooldown.Visible = false
+		cooldown.Parent = box
+		Instance.new("UICorner").Parent = cooldown
+
+		slots[i] = { stroke = stroke, cooldown = cooldown, swatch = swatch, name = name, spellId = "" }
+	end
+	return slots
+end
+
+local function refreshHotbar(slots: { SlotUi })
+	local spellIds = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)
+	for i, slot in slots do
+		local spellId = spellIds[i] or ""
+		local spell = if spellId ~= "" then Spells[spellId] else nil
+		slot.spellId = spellId
+		slot.swatch.Visible = spell ~= nil
+		if spell then
+			slot.swatch.BackgroundColor3 = spell.color
+		end
+		slot.name.Text = if spell then spell.displayName else "Empty"
+		slot.name.TextTransparency = if spell then 0 else 0.5
+	end
+end
+
+function HudController:Start()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "Hud"
+	gui.ResetOnSpawn = false
+
+	makeManaBar(gui)
+	local slots = makeHotbar(gui)
+	refreshHotbar(slots)
+	LocalPlayer:GetAttributeChangedSignal("Loadout"):Connect(function()
+		refreshHotbar(slots)
+	end)
+	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+	local function highlight(selected: number)
+		for i, slot in slots do
+			slot.stroke.Color = if i == selected then SELECTED_STROKE else IDLE_STROKE
+			slot.stroke.Thickness = if i == selected then 3 else 2
+		end
+	end
+	InputController:OnSlotChanged(highlight)
+	highlight(InputController:GetSelectedSlot())
+
+	RunService.RenderStepped:Connect(function()
+		for _, slot in slots do
+			local remaining = if slot.spellId ~= "" then SpellController:GetCooldownRemaining(slot.spellId) else 0
+			slot.cooldown.Visible = remaining > 0
+			if remaining > 0 then
+				slot.cooldown.Text = string.format("%.1f", remaining)
+			end
+		end
+	end)
+end
+
+return HudController

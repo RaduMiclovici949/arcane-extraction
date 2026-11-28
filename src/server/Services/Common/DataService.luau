@@ -5,7 +5,7 @@
 -- Field ownership (rule 1): DataService stores the whole profile, but each
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
---   Stash, StashSlots -> InventoryService
+--   Stash, StashSlots, Equipped, NewPlayerItemsGiven -> InventoryService
 --   Stats       -> RaidService
 -- Other services may read via GetData but must not write fields they don't own.
 --
@@ -16,14 +16,18 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ProfileStore = require(script.Parent.Parent.Packages.ProfileStore)
+local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
 local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
+
+export type ItemInstance = { uid: string, id: string, tier: number }
 
 export type SaveData = {
 	DataVersion: number,
 	Gold: number,
-	Stash: { any }, -- item shape is defined by InventoryService
+	Stash: { ItemInstance },
 	StashSlots: number,
+	Equipped: { Spells: { ItemInstance | false }, Armor: ItemInstance | false, Bag: ItemInstance | false },
+	NewPlayerItemsGiven: boolean,
 	Stats: {
 		Raids: number,
 		Extractions: number,

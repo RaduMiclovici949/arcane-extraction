@@ -1,11 +1,16 @@
 # Arcane Extraction: project guide for Claude
 
 ## The game
-Magic-themed extraction shooter on Roblox. Players enter a raid with a spell loadout, fight AI mobs and other players, loot containers, and must reach an extraction portal before the timer ends. Dying loses what you carried in; extracting banks it in your stash.
+Magic-themed extraction shooter on Roblox. Players gear up in the Wizard's Tavern, fly into open map servers on brooms as invulnerable ghosts to scout, break into buildings (which turns them red = killable), loot, sell to in-map merchants, and extract through channels. Dying while red loses carried items and gear. Gold buys gear and houses; houses have buildings for passive gold and research. Magic Police players hunt red players. Full rules: `docs/DESIGN.md`.
 
-Target audience skews young and mobile-heavy: controls must work on touch, loss must be softened (free basic loadout, a safe pouch slot), and loot should be flashy and visible.
+Target audience skews young and mobile-heavy: controls must work on touch, loss must be softened (free starter kit that is never lost), and loot should be flashy and visible.
 
-Monetization is cosmetics-first: spell effects, robes, wand skins, battle pass, stash space, private servers. **Never sell raid power.** No paid gear that affects combat, no paid random loot boxes.
+Monetization includes **controlled pay-to-win**: Robux can buy gear and convenience, but never anything stronger than the best gear earnable for free, paid gear is lost on death, and it all counts toward gear score. Follow the 5 rules and the "never sell" list in `docs/DESIGN.md` section 9. No paid random crates.
+
+## Read first
+- `docs/DESIGN.md`: how the game works (rules, states, economy). Code must match it.
+- `docs/ARCHITECTURE.md`: every service, what data it owns, save data shape, teleport/anti-dupe flow, build order.
+- **Keeping in sync:** Radu also plans the game with Claude in a separate chat that can't see these sessions. These docs are the shared memory. When a design or architecture decision is made, update the relevant doc in the same commit. Items marked [DEFAULT] are placeholders, not final decisions.
 
 ## Workflow
 - Code lives in `src/` and is synced to Studio with Rojo (`rojo serve`, Connect in the Studio plugin). **Edit files in `src/`, never scripts inside Studio**. Studio edits get overwritten by Rojo.
@@ -14,7 +19,7 @@ Monetization is cosmetics-first: spell effects, robes, wand skins, battle pass, 
 - After changing code: start a playtest via MCP, read Output, fix any errors before reporting done.
 
 ## Architecture rules (do not break these)
-1. **One owner per piece of data.** Mana, cooldowns and loadout belong to PlayerStateService. Health changes only go through CombatService. Inventory will belong to InventoryService. Other modules call the owner's functions; they never store copies.
+1. **One owner per piece of data.** Mana, cooldowns and the active loadout belong to PlayerStateService. Health changes only go through CombatService. Items (stash, equipped, carried) belong to InventoryService. Other modules call the owner's functions; they never store copies.
 2. **Services/Controllers are ModuleScripts loaded by `Shared/Util/Loader`.** `Init(registry)` grabs references and must not yield. `Start()` connects events and loops. Entry scripts (`init.server.luau`, `init.client.luau`) never grow.
 3. **Client sends intent, server sends facts.** Every client→server remote is a `Request*` carrying only what the player wants (slot, aim point). The server decides spell, origin, hits, damage and loot. The client never names an item ID, a damage number or a position the server trusts.
 4. **Every remote is declared in `Shared/Net.luau`.** No `Instance.new("RemoteEvent")` anywhere else.
@@ -24,15 +29,14 @@ Monetization is cosmetics-first: spell effects, robes, wand skins, battle pass, 
 8. New feature = new Service (server) and/or Controller (client) module. Don't grow existing ones into god-objects.
 
 ## Current state
-- Done: architecture, PlayerStateService, CombatService, SpellService (server-side projectiles), SpellController (prediction + VFX), InputController (PC + mobile), HudController (mana bar), DataService (ProfileStore, session lock, Gold API, `OnLoaded`).
-- Saved fields and their owning services are listed in `Config/Data.luau` and the DataService header. Only the owner writes a field.
-- Studio playtests use ProfileStore's in-memory mock (`Data.UseMockInStudio`), so nothing persists between Studio sessions by design.
-- Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes, or `Init`/`Start` the copy yourself.
-- Known gap: client reads loadout from `Config/Player.DefaultLoadout` until InventoryService replicates it.
+- **Place split:** `Services/Common` + `Services/<Tavern|Map|Neighborhood>` (server) and `Controllers/Common` + `Controllers/<kind>` (client). `Shared/Util/PlaceInfo` decides the kind: Workspace attribute `PlaceKind` (Studio testing) → `Config/Places.ById[PlaceId]` → `StudioDefault` (Tavern). Module names must be unique across all folders (Loader errors on duplicates).
+- **Common services:** DataService, InventoryService, PlayerStateService, CombatService, SpellService.
+- **Common controllers:** InputController, SpellController, HudController.
+- **Inventory:** `Config/Items.luau` templates; instances are `{ uid, id, tier }` with server GUIDs. Items live in exactly one place (Stash or Equipped; Equipped holds the item itself, `false` = empty). Empty slots fall back to the starter kit in `Config/Player.Starter` (never stored, never lost). New players get `Config/Player.NewPlayerItems` once. Clients equip via `RequestEquip(uid, kind, index)` / `RequestUnequip(kind, index)`; server sends `InventorySnapshot`.
+- **Loadout:** InventoryService decides what's equipped → PlayerStateService:SetLoadout → `Loadout` player attribute (encoded by `Shared/Util/Loadout`) → read by SpellController, InputController, HudController.
+- **Controls:** left click casts the selected slot, 1/2 / scroll / Q select; mobile gets Cast + Swap buttons. Hotbar with cooldowns.
+- DataService: ProfileStore, session lock, Gold API, `OnLoaded`. Studio playtests use the in-memory mock (`Data.UseMockInStudio`), so nothing persists between Studio sessions by design.
+- Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes or by firing the real remotes from a client.
 
 ## Build order
-1. ~~DataService~~ (done)
-2. InventoryService: raid inventory vs. stash, loadout replication
-3. LootService: containers + loot tables in Config
-4. RaidService: spawn → timer → extract or die → results
-5. Vendor, AI mobs, then polish
+See `docs/ARCHITECTURE.md` section 7. Next up: StateService (Ghost/Red) + CombatService checks, then BreakInService + LootService with one test map.

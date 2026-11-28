@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
-local PlayerConfig = require(Shared.Config.Player)
+local Loadout = require(Shared.Util.Loadout)
 local Projectile = require(Shared.Util.Projectile)
 
 local LocalPlayer = Players.LocalPlayer
@@ -105,8 +105,8 @@ end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
-	local spellId = PlayerConfig.DefaultLoadout[slot] -- replace with replicated loadout later
-	local spell = spellId and Spells[spellId]
+	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
+	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil
 	if not spell then
 		return false
 	end

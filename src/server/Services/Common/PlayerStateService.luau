@@ -5,12 +5,17 @@
 --
 -- Mana is replicated to the client via a Player attribute ("Mana"),
 -- which is read-only from the client's point of view.
+--
+-- Loadout = the spells usable right now. InventoryService decides WHAT is
+-- equipped; this service holds the active copy for fast cast checks and
+-- replicates it as the "Loadout" attribute (see Shared/Util/Loadout).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlayerConfig = require(ReplicatedStorage.Shared.Config.Player)
+local Loadout = require(ReplicatedStorage.Shared.Util.Loadout)
 
 type State = {
 	mana: number,
@@ -22,13 +27,19 @@ type State = {
 local PlayerStateService = {}
 local states: { [Player]: State } = {}
 
+local InventoryService
+
 local function newState(): State
 	return {
 		mana = PlayerConfig.MaxMana,
 		cooldowns = {},
-		loadout = table.clone(PlayerConfig.DefaultLoadout),
+		loadout = Loadout.starter(),
 		castTimestamps = {},
 	}
+end
+
+function PlayerStateService:Init(registry)
+	InventoryService = registry.InventoryService
 end
 
 function PlayerStateService:Start()
@@ -36,9 +47,11 @@ function PlayerStateService:Start()
 		if states[player] then
 			return
 		end
-		states[player] = newState()
+		local state = newState()
+		states[player] = state
 		player:SetAttribute("Mana", PlayerConfig.MaxMana)
 		player:SetAttribute("MaxMana", PlayerConfig.MaxMana)
+		player:SetAttribute("Loadout", Loadout.encode(state.loadout))
 	end
 	Players.PlayerAdded:Connect(setup)
 	for _, player in Players:GetPlayers() do
@@ -47,6 +60,13 @@ function PlayerStateService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
 	end)
+
+	-- Equipment changed (or data just loaded): refresh the active loadout
+	if InventoryService then
+		InventoryService:OnEquippedChanged(function(player)
+			self:SetLoadout(player, InventoryService:GetEquippedSpellIds(player))
+		end)
+	end
 
 	-- Mana regen
 	RunService.Heartbeat:Connect(function(dt)
@@ -63,9 +83,20 @@ function PlayerStateService:Start()
 	end)
 end
 
+-- Returns nil for an empty slot.
 function PlayerStateService:GetSpellInSlot(player: Player, slot: number): string?
 	local state = states[player]
-	return state and state.loadout[slot]
+	local spellId = state and state.loadout[slot]
+	return if spellId and spellId ~= "" then spellId else nil
+end
+
+function PlayerStateService:SetLoadout(player: Player, spellIds: { string })
+	local state = states[player]
+	if not state then
+		return
+	end
+	state.loadout = Loadout.decode(Loadout.encode(spellIds)) -- normalizes to SpellSlots entries
+	player:SetAttribute("Loadout", Loadout.encode(state.loadout))
 end
 
 function PlayerStateService:IsOnCooldown(player: Player, spellId: string): boolean

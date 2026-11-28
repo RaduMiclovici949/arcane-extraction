@@ -15,30 +15,21 @@ No Rojo? Recreate the same tree by hand: `src/shared` → a Folder `Shared` in R
 
 ## Layout
 
+See `docs/ARCHITECTURE.md` for the full map of services. Short version:
+
 ```
 src/
   shared/                 ReplicatedStorage.Shared (both sides can read)
-    Config/Spells.luau    all spell stats: balance lives here only
-    Config/Player.luau    mana, regen, loadout, rate limits
-    Config/Data.luau      save template, store name, gold cap
+    Config/               all game data: Spells, Items, Player, Places, Data
     Net.luau              the ONLY list of RemoteEvents
-    Util/Loader.luau      Init/Start lifecycle for services & controllers
-    Util/Projectile.luau  pure math shared by server + client
+    Util/                 Loader, PlaceInfo, Loadout, Projectile
   server/                 ServerScriptService.Server
-    init.server.luau      boots services, nothing else
-    Packages/
-      ProfileStore        vendored (MadStudio, Apache-2.0), unmodified
-    Services/
-      DataService         loads/saves profiles with session locking, owns Gold
-      PlayerStateService  owns mana, cooldowns, loadout, rate limit
-      CombatService       the only thing allowed to deal damage
-      SpellService        validates casts, simulates projectiles
+    init.server.luau      boots Services/Common + Services/<place kind>
+    Packages/             vendored libraries (ProfileStore)
+    Services/Common/      Data, Inventory, PlayerState, Combat, Spell
   client/                 StarterPlayerScripts.Client
-    init.client.luau      boots controllers, nothing else
-    Controllers/
-      InputController     keys/mouse/touch → actions
-      SpellController     sends requests, predicts + draws VFX
-      HudController       mana bar (display only)
+    init.client.luau      boots Controllers/Common + Controllers/<place kind>
+    Controllers/Common/   Input, Spell, Hud
 ```
 
 ## The rules that keep this from turning into spaghetti
@@ -64,7 +55,7 @@ Known gaps to address later: no lag compensation (fast targets on high ping may 
 
 ## Next systems (in order)
 
-1. ~~**DataService**~~: done
+1. **DataService**: ProfileStore with session locking for stash and currency
 2. **InventoryService**: raid inventory vs. stash, loadout replication to the client
 3. **LootService**: containers and loot tables in Config
 4. **RaidService**: spawn → timer → extract or die → results screen

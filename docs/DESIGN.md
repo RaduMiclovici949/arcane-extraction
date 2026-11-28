@@ -1,0 +1,232 @@
+# Arcane Extraction: Game Design
+
+Source of truth for how the game works. Code must match this file. If a rule changes, update this file in the same commit.
+
+Items marked **[DEFAULT]** were not decided by Radu yet. They are placeholders: build them as written, but expect them to change.
+
+---
+
+## 1. Core loop
+
+```
+Tavern (safe) ──pick map (gated by power level)──▶ Map (open server, drop in / drop out)
+   ▲                                                  │
+   │                                     Ghost: scout, fly, can't fight
+   │                                                  │ break into a building / sell
+   │                                                  ▼
+   │                                     Red: can fight and be killed, loot, sell
+   │                                                  │
+   ├────────── extract through a Channel ◀────────────┤
+   │           (keep everything carried)              │ die
+   │                                                  ▼
+   └────────────────── respawn in Tavern ◀── lose all carried items + equipped gear
+                                               (starter kit and broom are never lost)
+
+Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
+     ──▶ buy and upgrade a House (tier 1→4) ──▶ Buildings: passive gold + Research (new spells)
+```
+
+## 2. Places
+
+| Place | What happens | PvP |
+|---|---|---|
+| **Wizard's Tavern** (hub) | Equip gear, shop (all tiers, expensive), pick map and role, form squad | No |
+| **Maps** (3 at launch) | Looting, PvP, selling, extraction | Yes (red only) |
+| **Neighborhood** | Your house, buildings, research, home shop | No |
+
+## 3. Player states (in a map)
+
+| State | Can be hurt | Can attack | Can loot | Can sell | Notes |
+|---|---|---|---|---|---|
+| **Ghost** | No | No | No | No | Visible to others, other players pass through. For scouting. |
+| **Red** | Yes | Yes | Yes | Yes | Permanent until you extract or die. |
+
+- You become **Red** when you break into a building, or sell to a merchant.
+- **Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).
+- **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters.
+- **Leaving the game while Red = death.** Carried items and equipped gear are lost.
+
+## 4. Maps
+
+- **Open servers, not raids.** Players join and leave at any time, solo or as a squad.
+- A map server **closes** when active players stay below a threshold for a set time. Players inside are teleported out as if they extracted. **[DEFAULT: under 4 players for 5 minutes]**
+- **Max players per server** is set per map in config, based on map size. **[DEFAULT: Map 1 = 16, Map 2 = 20, Map 3 = 24]**
+- **Power level lock:** each map has a gear score range. You can only join a map that matches your gear score, so new players never meet max-gear players.
+- **Extraction:** leave through one of several **Channels** (magic portals). Channeling takes a few seconds and can be interrupted by damage. **[DEFAULT: 5s]**
+- **AI enemies** guard some buildings (libraries, vaults). **[DEFAULT: guards are optional per building]**
+
+### Buildings and containers
+- Buildings (houses, libraries, vaults) must be **broken into** (takes a few seconds, makes noise or VFX). This turns you Red.
+- Inside are **containers** that roll loot from a loot table.
+- Higher-value buildings: better loot tiers, more guards.
+
+## 5. Roles
+
+### Wizard (default)
+Loots, sells, extracts. Everything above.
+
+### Magic Police
+Chosen in the Tavern before joining a map. Inspired by cops in cops-and-robbers games.
+- Can only attack **Red** players. Can't loot buildings or sell.
+- Gets a **bounty** in gold for taking down Red players, scaled by the value they were carrying. **[DEFAULT]**
+- Uses a **police-issued loadout**, so there's nothing to lose on death. Short respawn cooldown. **[DEFAULT]**
+- Police slots are capped per server (e.g. 25% of players). **[DEFAULT]**
+
+## 6. Items
+
+Every item instance has a **unique ID** (for dupe detection), a **template**, and a **tier (1–4)**.
+
+| Kind | Notes |
+|---|---|
+| **Valuable** (loot) | Found in containers. Has a gold value. Only useful for selling. |
+| **Spell** | Equipped in spell slots. |
+| **Armor** | Damage reduction / health. |
+| **Bag** | Number of carry slots. |
+| **Broom** | **Permanent purchase**, never lost. Summoned anywhere in maps. Faster per tier. |
+
+- **Bag = slots.** You can't pick up loot when the bag is full.
+- **Starter kit:** every player always has a free basic spell, robe, small bag and tier-1 broom. Never lost. If you die, you still have it.
+- Lost on death: everything carried + equipped gear except the starter kit and broom.
+
+## 7. Economy
+
+### Selling
+- Valuables can **only be sold to merchants inside maps**, never in the Tavern.
+- Selling makes you (and your squad) **Red**.
+- Gold from selling is **carried as coins** and only banked when you extract. Die and you lose it. **[DEFAULT, confirm]**
+- Unsold loot you extract with goes to your **stash**; you bring it into a later run to sell.
+
+### Buying
+- **Tavern shop:** sells gear of **all tiers** at high prices.
+- **Home shop:** sells gear of your **house tier and below**, cheaper than the Tavern.
+
+### Power level
+- **Gear score** = calculated by the server from equipped items when you queue. It can't be faked by the client.
+- Each map accepts a gear score range.
+
+## 8. Housing
+
+- Buy a **House** (tier 1) in the Neighborhood with gold. Upgrade to tier 2, 3, 4.
+- **House tier** unlocks the matching home shop tier.
+- **Buildings** are unlocked and placed at your house:
+  - **Production buildings** generate **passive gold** over time (also while offline, capped). **[DEFAULT: cap = 8 hours of production]**
+  - **Research buildings** (e.g. Arcane Library) run research that unlocks **new spells** to buy or craft.
+- Houses are cosmetic-friendly: furniture and decorations are a main repeatable cosmetic purchase.
+
+## 9. Monetization: controlled pay-to-win
+
+Radu's decision: paying can give an advantage, but **never a game-breaking one**. These rules keep it fair enough that free players stay (they are the paying players' opponents and the server population).
+
+### The 5 rules for anything sold with Robux
+1. **No exclusive power.** Paid gear is never stronger than the best gear earnable with gold. Robux buys *time*, not a higher ceiling.
+2. **Paid gear is lost on death** like any other gear (except cosmetics and brooms). This makes gear a repeat purchase and keeps the risk real.
+3. **Everything paid counts toward gear score.** A player who buys tier-3 gear gets matched into the tier-3 map, not used to stomp tier-1 players.
+4. **Caps on the strongest effects** (e.g. 1 insurance per run, daily limit on gold packs). **[DEFAULT values]**
+5. **Police can't buy anything that affects combat.**
+
+### What's for sale
+| Product | Type | Power? | Notes |
+|---|---|---|---|
+| **Gear crates by tier** ("Tier 2 Battle Kit") | Developer product | Yes, capped by rule 1 | Fixed contents, no randomness. Lost on death → re-bought. Main P2W revenue. |
+| **Gold pouches** | Developer product | Indirect | Daily purchase limit. **[DEFAULT]** |
+| **Insurance scroll** | Developer product | Yes | Keep 1 chosen equipped item if you die. Max 1 per run. Also earnable rarely from contracts. |
+| **Extra bag slots** | Game pass | Small | e.g. +4 slots. More loot per run, not more combat power. |
+| **Extra loadout spell slot** | Game pass | Medium | **Only up to the max a free player can unlock** via research; paying unlocks it early. |
+| **Research speed-up** | Developer product | Indirect | Allowed but Roblox players dislike skip-timers, so price it as a treat, not the main path. |
+| **Arcane Patron** subscription | Subscription (49–199 Robux/month) | Small | Daily free contract reroll, +1 stash page, monthly exclusive cosmetic, name color. Benefits must never require extra tasks after paying. |
+| **Battle pass** per season | Pass | No | Cosmetics on the paid track; small gold/material rewards on both tracks. |
+| **Cosmetics** | Both | No | Spell effects, robes, broom skins, house decor (repeatable buys), gifting to friends. |
+| **Premium anchor set** (1,000+ Robux) | Game pass | No | e.g. Legendary broom + robe set. Makes mid-tier offers look cheap. |
+| **Private servers** | Built-in | No | For squads and content creators. |
+
+### Never sell
+- Gear stronger than the best earnable tier
+- Invulnerability, instant extraction, wallhacks/radar, auto-aim
+- Self-revive during PvP
+- Random paid crates (if ever added, odds must be disclosed per Roblox's paid random items policy)
+
+## 10. Retention plan
+
+The Roblox discovery algorithm rewards 28-day retention (day 1, days 2–7, days 8–28), co-play (friends) and spend. Sessions of 19+ minutes are the healthiest range, which this loop fits. Roblox Creator Rewards also pay 5 Robux per active spender per day when the game is among the first three they play for 10+ minutes, so being a daily habit is directly worth money.
+
+### Day 1: fun within 5 minutes
+- **Tutorial heist:** first run is a private mini-map with no other players, one guaranteed rare item, one guard, a channel close by. Extraction → big celebration.
+- Straight after: sell, buy the first upgrade, see the house you're saving for (progress bar).
+
+### Days 2–7: reasons to come back tomorrow
+- **Daily contracts** (3 per day, e.g. "Extract with 2 library items", "Arrest a red player").
+- **House gold caps at 8 hours** → reason to log in twice a day.
+- **Login streak** with cosmetic rewards (day-7 broom trail).
+
+### Days 8–28 and beyond
+- **Seasons** every 2–3 months: new map or district, cursed artifact set, battle pass, leaderboard reset.
+- **Mini-events** every 2–4 weeks (Blood Moon: double loot + more guards; Police Crackdown week).
+- **Weekly leaderboards:** biggest extraction, most arrests, richest house.
+- **Research tree + Grimoire** (collection book of every item extracted).
+- **Prestige** (section 11).
+- **Covens** (guilds), later.
+
+### Friends
+- **Squad bonus:** +10% sell price when the whole squad extracts together.
+- **Invite reward:** cosmetic when an invited friend completes their first extraction.
+- **House visits** to show trophies.
+
+## 11. Prestige
+
+Once you've maxed out, you can reset for permanent status and small permanent perks.
+
+- **Requirement:** tier-4 house + a gold amount. **[DEFAULT: 1,000,000 gold]**
+- **Resets:** gold, stash, equipped gear, house tier and buildings, research progress.
+- **Keeps:** cosmetics, brooms, Grimoire, titles, prestige level, purchased game passes.
+- **Rewards per prestige level:**
+  - Prestige badge and aura (visible in maps and Tavern)
+  - **+5% sell price per level, max +25%** (5 levels) **[DEFAULT]**
+  - Prestige-only cosmetics and a prestige house theme
+  - At high levels: access to a **Prestige Vault** event building in maps
+- **Fairness:** prestige level adds to effective gear score, so veterans with fresh gear don't get matched into the newbie map. **[DEFAULT: +1 bracket per 2 prestige levels]**
+
+## 12. Roadmap
+
+### Launch (MVP)
+Core loop (Tavern → map → ghost/red → loot → sell → extract/die), 3 maps, police role, AI guards, brooms, houses + buildings + research, controlled P2W shop, tutorial heist, daily contracts, login streak, squad sell bonus, invite reward, battle pass S1, prestige, weekly leaderboards.
+Plus the four priority mechanics:
+- **Scrying:** ghosts see a building's loot tier through its windows (tinted glow).
+- **Entry methods:** lockpick (quiet, slow) vs blast spell (fast, loud, reveals you 10s) vs keys found elsewhere.
+- **Cursed artifacts:** huge value, but you glow and show on everyone's map while carrying.
+- **Research needs valuables**, not just gold (e.g. "3 Ancient Tomes").
+
+### Update 1 (2–4 weeks after launch)
+- **Wanted level:** the longer you stay red and the more value you carry, the higher your bounty and the wider police get alerted. Shown above your head as 1–5 stars.
+- **Spectate on death:** watch your squad until they extract or die, then return to the Tavern.
+- **Bank heist event:** once per server session, announced to the whole server with a countdown; vault with top-tier loot, extra guards, police get a bonus for defending it.
+
+### Update 2
+- **Auto-clips:** record the last ~15s of your extraction or best fight (as replay data, not video) and let players replay it in the Tavern; one tap to start a screen recording for sharing.
+- **Covens (guilds):** create/join a coven, shared coven hall in the Neighborhood.
+- **Coven wars:** weekly coven-vs-coven score based on total extracted value and arrests; seasonal coven banners for the top covens.
+
+### Later (needs heavy anti-dupe and anti-scam design first)
+- **Trading** between players: both sides confirm a locked trade window, server moves items atomically through InventoryService, trade log stored for every trade, trade cooldown for new accounts.
+
+## 13. Ideas backlog (not scheduled)
+
+- Ghost trail (red players see where ghosts flew), ward runes that alert police
+- Alarm bells on big buildings; vault heists with long channel times
+- Weight of greed (full bag slows broom slightly)
+- Rotating monthly meme item
+- Bounty board for rich red players (may merge into wanted level)
+- Spell combos (frost + fire = shatter), knocking players off brooms
+- Police arrests (bind instead of kill), police ranks
+- Channel types: permanent (far), random temporary, paid-in-gold
+- Fluctuating merchant prices, black market merchant in random spots
+- Gold sinks: repairs, research costs, house upkeep
+- Spell crafting with ingredients from different maps
+- Tavern notice board of the day's biggest extractions/arrests
+
+## 14. Open questions
+
+- Police: what do they get besides bounties? Can they be squads?
+- Can players damage each other's brooms or knock them off?
+- Does research cost gold, valuables, or time?
+- Do players see each other's houses (shared neighborhood server) or only their own?
+- Exact prices and caps for paid products (section 9).
