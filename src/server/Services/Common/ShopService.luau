@@ -1,50 +1,77 @@
 --!strict
--- Owns buying from the Tavern shop (DESIGN §7, Config/Shops).
+-- Owns buying gear with gold (DESIGN §7, Config/Shops). One module, two lists:
+--   Tavern       : Shops.Tavern, everything, expensive
+--   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
+--                  finished research (Config/Research)
 --
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
--- looks up the price, checks stash space BEFORE taking gold, then spends the
--- gold and creates the item straight into the stash in the same step.
--- [The Neighborhood home shop will reuse this module with its own list.]
+-- looks up the price, checks the gates and stash space BEFORE taking gold,
+-- then spends the gold and creates the item straight into the stash.
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Shops = require(Shared.Config.Shops)
 local Items = require(Shared.Config.Items)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local ShopService = {}
 
 local DataService
 local InventoryService
 local RaidService
-local lastRequest: { [Player]: number } = {}
 
-local RequestBuy = Net.get("RequestBuy")
 local Notify = Net.get("Notify")
+local canRequestBuy = RateLimit.new(0.3)
 
-local REQUEST_COOLDOWN = 0.3
+-- The offer list for this place (nil = no shop here).
+local function offersHere(): { [string]: Shops.Offer }?
+	local kind = PlaceInfo.kind()
+	if kind == "Tavern" then
+		return Shops.TavernById
+	elseif kind == "Neighborhood" then
+		return Shops.HomeById
+	end
+	return nil
+end
+
+-- Why this player can't buy this offer right now (nil = allowed).
+local function gateReason(data: any, offer: Shops.Offer): string?
+	if offer.houseTier and data.House.Tier < offer.houseTier then
+		return `Needs a tier {offer.houseTier} house.`
+	end
+	if offer.research and not table.find(data.Research.Done, offer.research) then
+		return "Research it in your Arcane Library first."
+	end
+	return nil
+end
 
 local function onRequestBuy(player: Player, offerId: unknown)
 	-- types -> range -> rate limit -> state -> rules
 	if typeof(offerId) ~= "string" or #(offerId :: string) > 64 then
 		return
 	end
-	local offer = Shops.TavernById[offerId :: string]
+	local offers = offersHere()
+	local offer = offers and offers[offerId :: string]
 	local template = offer and Items[offer.templateId]
 	if not offer or not template then
 		return
 	end
-	local now = os.clock()
-	if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then
+	if not canRequestBuy(player) then
 		return
 	end
-	lastRequest[player] = now
-	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
+	local data = DataService:GetData(player)
+	if not data or RaidService:IsInRun(player) then
 		return
 	end
 
+	local reason = gateReason(data, offer)
+	if reason then
+		Notify:FireClient(player, reason, "bad")
+		return
+	end
 	if not InventoryService:HasStashSpace(player) then
 		Notify:FireClient(player, "Your stash is full.", "bad")
 		return
@@ -70,10 +97,9 @@ function ShopService:Init(registry)
 end
 
 function ShopService:Start()
-	RequestBuy.OnServerEvent:Connect(onRequestBuy)
-	Players.PlayerRemoving:Connect(function(player)
-		lastRequest[player] = nil
-	end)
+	if offersHere() then
+		Net.get("RequestBuy").OnServerEvent:Connect(onRequestBuy)
+	end
 end
 
 return ShopService

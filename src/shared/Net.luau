@@ -22,6 +22,12 @@ local REMOTE_NAMES = {
 	"RequestBuy", -- (offerId: string)  Tavern only; key into Config/Shops.Tavern
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom
+	"RequestTravel", -- (destination: "Tavern"|"Neighborhood")  from the Tavern or Neighborhood, not during a run
+	"RequestHouseUpgrade", -- ()  Neighborhood; buy the house (tier 0 -> 1) or upgrade to the next tier
+	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
+	"RequestUpgradeBuilding", -- (slot: number)  Neighborhood; index into your House.Buildings
+	"RequestCollect", -- ()  Neighborhood; collect produced gold from all buildings
+	"RequestStartResearch", -- (researchId: string)  Neighborhood; key into Config/Research
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -32,6 +38,7 @@ local REMOTE_NAMES = {
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
+	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
 }
 
 local FOLDER_NAME = "Remotes"

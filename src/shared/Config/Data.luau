@@ -17,10 +17,10 @@ return table.freeze({
 
 	-- Studio + mock store only: gold given to a brand-new mock profile so the
 	-- shop can be tested (Studio saves reset every Play). Never applies to real saves.
-	StudioStartingGold = 2000,
+	StudioStartingGold = 50000,
 	-- Same rule: items put in a brand-new mock profile's packed bag, so a Map
 	-- playtest starts with them in the bag (consumables, valuables to sell).
-	StudioStartingPacked = table.freeze({ "Scroll_MinorHeal", "Scroll_MendPlate", "Val_SilverChalice" }),
+	StudioStartingPacked = table.freeze({ "Scroll_MinorHeal", "Scroll_MendPlate", "Val_SilverChalice", "Val_SilverChalice" }),
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
@@ -45,6 +45,15 @@ return table.freeze({
 		Packed = {},
 		-- owner: BroomService. Broom ids bought (the free broom isn't stored). Never lost.
 		OwnedBrooms = {},
+		-- Neighborhood (DESIGN §8). Tier 0 = no house yet.
+		House = table.freeze({
+			Tier = 0, -- owner: HouseService
+			Buildings = {}, -- owner: BuildingService. Array of { Type, Level, LastCollected }
+		}),
+		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
+		Research = table.freeze({
+			Done = {},
+		}),
 		Stats = table.freeze({ -- owner: RaidService (not built yet)
 			Raids = 0,
 			Extractions = 0,

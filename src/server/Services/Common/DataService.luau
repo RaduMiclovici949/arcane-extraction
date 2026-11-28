@@ -8,6 +8,7 @@
 --   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried -> InventoryService
 --   Run (except Carried), Stats -> RaidService
 --   OwnedBrooms -> BroomService
+--   House.Tier -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
 -- Other services may read via GetData but must not write fields they don't own.
 --
 -- Replication: Gold is mirrored to the Player attribute "Gold" and
@@ -42,6 +43,11 @@ export type SaveData = {
 	ClaimTimes: { [string]: number }, -- free claim id -> os.time() of last claim
 	Packed: { ItemInstance }, -- packed in the Tavern for the next run
 	OwnedBrooms: { string }, -- BroomService; bought broom ids (never lost)
+	House: {
+		Tier: number, -- HouseService; 0 = no house
+		Buildings: { { Type: string, Level: number, LastCollected: number } }, -- BuildingService
+	},
+	Research: { Done: { string }, Active: { Id: string, EndsAt: number }? }, -- ResearchService
 	Run: RunData?,
 	Stats: {
 		Raids: number,

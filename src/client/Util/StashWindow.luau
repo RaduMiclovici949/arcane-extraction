@@ -1,0 +1,84 @@
+--!strict
+-- The stash window (stash, equipped gear, bag for the next run), shared by
+-- every lobby that has a "Stash" station. Display + intent only.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Items = require(Shared.Config.Items)
+local PlayerConfig = require(Shared.Config.Player)
+local Ui = require(script.Parent.Ui)
+local ItemUi = require(script.Parent.ItemUi)
+
+local StashWindow = {}
+
+-- Builds the window on `stations` and keeps it in sync with the inventory.
+function StashWindow.build(stations: any, inventory: any)
+	local body = stations:window("Stash", "Stash", Vector2.new(640, 420))
+	local stashHeader = ItemUi.header(body, "Stash", 0, 0, 330)
+	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -28), UDim2.fromOffset(0, 28))
+	ItemUi.header(body, "Equipped", 344, 0, 272)
+	local equippedList = Ui.list(body, UDim2.fromOffset(272, 150), UDim2.fromOffset(344, 28))
+	local packedHeader = ItemUi.header(body, "Bag for next run", 344, 186, 272)
+	local packedList = Ui.list(body, UDim2.new(0, 272, 1, -214), UDim2.fromOffset(344, 214))
+
+	inventory:OnChanged(function(snapshot)
+		Ui.clearRows(stashList)
+		stashHeader.Text = `Stash  {#snapshot.stash}/{snapshot.stashSlots}`
+		for i, item in snapshot.stash do
+			local template = Items[item.id]
+			local actions: { ItemUi.Action } = {}
+			if template and template.kind == "Spell" then
+				for slot = PlayerConfig.SpellSlots, 1, -1 do
+					table.insert(actions, { text = `Slot {slot}`, onClick = function()
+						inventory:Equip(item.uid, "Spell", slot)
+					end })
+				end
+			elseif template and (template.kind == "Armor" or template.kind == "Bag") then
+				table.insert(actions, { text = "Equip", onClick = function()
+					inventory:Equip(item.uid, template.kind, 1)
+				end })
+			end
+			table.insert(actions, 1, { text = "Pack", onClick = function()
+				inventory:Pack(item.uid)
+			end })
+			ItemUi.row(stashList, i, ItemUi.name(item), item.tier, actions)
+		end
+
+		Ui.clearRows(equippedList)
+		local order = 0
+		local function slotRow(label: string, item: any, kind: string, index: number)
+			order += 1
+			if item then
+				ItemUi.row(equippedList, order, ItemUi.name(item), item.tier, {
+					{ text = "Remove", onClick = function()
+						inventory:Unequip(kind, index)
+					end },
+				})
+			else
+				local empty = Ui.label(equippedList, `{label}: empty`, UDim2.new(1, -8, 0, ItemUi.ROW_HEIGHT), nil, 13, Ui.Colors.Muted)
+				empty.LayoutOrder = order
+			end
+		end
+		for slot = 1, PlayerConfig.SpellSlots do
+			slotRow(`Spell {slot}`, snapshot.equipped.Spells[slot], "Spell", slot)
+		end
+		slotRow("Armor", snapshot.equipped.Armor, "Armor", 1)
+		slotRow("Bag", snapshot.equipped.Bag, "Bag", 1)
+
+		Ui.clearRows(packedList)
+		packedHeader.Text = `Bag for next run  {#snapshot.packed}/{snapshot.bagSlots}`
+		for i, item in snapshot.packed do
+			ItemUi.row(packedList, i, ItemUi.name(item), item.tier, {
+				{ text = "Unpack", onClick = function()
+					inventory:Unpack(item.uid)
+				end },
+			})
+		end
+		if #snapshot.packed == 0 then
+			Ui.label(packedList, "Pack scrolls to use in a map, or valuables to sell there.", UDim2.new(1, -8, 0, 36), nil, 12, Ui.Colors.Muted)
+		end
+	end)
+end
+
+return StashWindow

@@ -1,0 +1,146 @@
+--!strict
+-- Owns Research (DESIGN §8): starting research in your Arcane Library and
+-- finishing it in real time (also while offline). Finished research unlocks
+-- items in the home shop (Config/Shops `research`).
+--
+-- Starting costs gold AND valuables from the stash (Config/Research). Both
+-- are checked first; gold is spent, then the valuables are taken in one
+-- all-or-nothing step (gold is refunded if that somehow fails).
+-- One research at a time.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Research = require(Shared.Config.Research)
+local Items = require(Shared.Config.Items)
+local Net = require(Shared.Net)
+local Util = script.Parent.Parent.Parent.Util
+local RateLimit = require(Util.RateLimit)
+local Clock = require(Util.Clock)
+
+local ResearchService = {}
+
+local DataService
+local InventoryService
+local BuildingService
+local HouseService
+
+local Notify = Net.get("Notify")
+local canRequest = RateLimit.new(0.5)
+
+-- Moves finished research to Done. Returns the finished def, if any.
+local function completeIfDone(player: Player, data: any): Research.ResearchDef?
+	local active = data.Research.Active
+	if not active or Clock.now() < active.EndsAt then
+		return nil
+	end
+	data.Research.Active = nil
+	if not table.find(data.Research.Done, active.Id) then
+		table.insert(data.Research.Done, active.Id)
+	end
+	return Research.ById[active.Id]
+end
+
+local function checkPlayer(player: Player)
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	local finished = completeIfDone(player, data)
+	if finished then
+		Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
+		HouseService:PushSnapshot(player)
+	end
+end
+
+function ResearchService:IsDone(player: Player, researchId: string): boolean
+	local data = DataService:GetData(player)
+	return data ~= nil and table.find(data.Research.Done, researchId) ~= nil
+end
+
+function ResearchService:Describe(player: Player): { done: { string }, active: { id: string, endsAt: number }? }
+	local data = DataService:GetData(player)
+	if not data then
+		return { done = {} }
+	end
+	local active = data.Research.Active
+	return {
+		done = table.clone(data.Research.Done),
+		active = if active then { id = active.Id, endsAt = active.EndsAt } else nil,
+	}
+end
+
+local function onRequestStart(player: Player, researchId: unknown)
+	if typeof(researchId) ~= "string" or #(researchId :: string) > 32 then
+		return
+	end
+	local def = Research.ById[researchId :: string]
+	if not def or not canRequest(player) then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	completeIfDone(player, data)
+
+	-- state -> rules
+	if not BuildingService:HasKind(player, "Research") then
+		Notify:FireClient(player, "Build an Arcane Library first.", "bad")
+		return
+	end
+	if data.House.Tier < def.minHouseTier then
+		Notify:FireClient(player, `Needs a tier {def.minHouseTier} house.`, "bad")
+		return
+	end
+	if table.find(data.Research.Done, def.id) then
+		Notify:FireClient(player, "Already researched.", "info")
+		return
+	end
+	if data.Research.Active then
+		Notify:FireClient(player, "Your library is already researching something.", "bad")
+		return
+	end
+	for _, req in def.valuables do
+		if InventoryService:CountInStash(player, req.templateId) < req.count then
+			local template = Items[req.templateId]
+			Notify:FireClient(player, `Needs {req.count}x {if template then template.displayName else req.templateId} in your stash.`, "bad")
+			return
+		end
+	end
+	if not DataService:TrySpendGold(player, def.gold) then
+		Notify:FireClient(player, `Not enough gold ({def.gold} needed).`, "bad")
+		return
+	end
+	if not InventoryService:TakeFromStashByTemplate(player, def.valuables) then
+		DataService:AddGold(player, def.gold) -- refund; never charge for nothing
+		return
+	end
+	data.Research.Active = { Id = def.id, EndsAt = Clock.now() + def.seconds }
+	Notify:FireClient(player, `Researching {def.displayName}...`, "good")
+	HouseService:PushSnapshot(player)
+end
+
+function ResearchService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+	BuildingService = registry.BuildingService
+	HouseService = registry.HouseService
+end
+
+function ResearchService:Start()
+	Net.get("RequestStartResearch").OnServerEvent:Connect(onRequestStart)
+	DataService:OnLoaded(checkPlayer) -- research that finished while offline
+
+	task.spawn(function()
+		while true do
+			task.wait(5)
+			for _, player in Players:GetPlayers() do
+				checkPlayer(player)
+			end
+		end
+	end)
+end
+
+return ResearchService

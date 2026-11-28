@@ -206,6 +206,50 @@ function InventoryService:TakeFromStash(player: Player, uid: string): ItemInstan
 	return item
 end
 
+-- How many unbound items of this template are in the stash.
+function InventoryService:CountInStash(player: Player, templateId: string): number
+	local data = getData(player)
+	local count = 0
+	if data then
+		for _, item in data.Stash do
+			if item.id == templateId and not item.bound then
+				count += 1
+			end
+		end
+	end
+	return count
+end
+
+-- All-or-nothing: removes `count` unbound items of each template from the
+-- stash (e.g. research costs). Checks everything first; changes nothing and
+-- returns false if anything is missing.
+function InventoryService:TakeFromStashByTemplate(player: Player, requirements: { { templateId: string, count: number } }): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	for _, req in requirements do
+		if self:CountInStash(player, req.templateId) < req.count then
+			return false
+		end
+	end
+	for _, req in requirements do
+		local remaining = req.count
+		for i = #data.Stash, 1, -1 do
+			if remaining == 0 then
+				break
+			end
+			local item = data.Stash[i]
+			if item.id == req.templateId and not item.bound then
+				table.remove(data.Stash, i)
+				remaining -= 1
+			end
+		end
+	end
+	notifyChanged(player, false)
+	return true
+end
+
 -- Moves a stash item into an equipment slot. Whatever was in the slot goes
 -- back to the stash (swap), so the stash count never grows. No run-lock
 -- check: callers decide (the public Equip checks it).

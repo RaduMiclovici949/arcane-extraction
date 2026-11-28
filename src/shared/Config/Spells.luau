@@ -39,6 +39,29 @@ local Spells: { [string]: SpellDef } = {
 		color = Color3.fromRGB(120, 200, 255),
 		slow = { multiplier = 0.5, duration = 2 },
 	},
+	-- Unlocked through research (Config/Research) [DEFAULT stats]
+	ArcaneMissile = {
+		id = "ArcaneMissile",
+		displayName = "Arcane Missile",
+		manaCost = 10,
+		cooldown = 0.45,
+		speed = 160,
+		range = 240,
+		damage = 12,
+		radius = 0.8,
+		color = Color3.fromRGB(200, 120, 255),
+	},
+	Thunderbolt = {
+		id = "Thunderbolt",
+		displayName = "Thunderbolt",
+		manaCost = 35,
+		cooldown = 2.5,
+		speed = 200,
+		range = 300,
+		damage = 45,
+		radius = 1.2,
+		color = Color3.fromRGB(255, 240, 120),
+	},
 }
 
 return table.freeze(Spells)

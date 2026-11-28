@@ -1,6 +1,6 @@
 --!strict
 -- Builds a walkable placeholder Wizard's Tavern when the place has no
--- stations yet (nothing tagged "TavernStation"). A hand-built tavern with the
+-- stations yet (nothing tagged "Station"). A hand-built tavern with the
 -- same tags replaces it automatically (see Shared/Util/MapTags).
 --
 -- Stations (players walk up and press the prompt; the client opens the screen):
@@ -85,7 +85,7 @@ end
 local function station(part_: BasePart, stationType: string, label: string, color: Color3)
 	part_:SetAttribute("Station", stationType)
 	sign(part_, label, color)
-	CollectionService:AddTag(part_, MapTags.TavernStation)
+	CollectionService:AddTag(part_, MapTags.Station)
 end
 
 local function table_(parent: Instance, position: Vector3)
@@ -170,6 +170,11 @@ local function build()
 	part(root, "MapParchment", Vector3.new(0.4, 8, 14), CFrame.new(hx - 2.2, 7, 18), Color3.fromRGB(230, 215, 170), Enum.Material.Fabric)
 	station(board, "MapBoard", "MAPS", Color3.fromRGB(160, 255, 170))
 
+	-- Portal to the Neighborhood, left of the entrance
+	local portal = part(root, "NeighborhoodPortal", Vector3.new(1, 10, 7), CFrame.new(-hx + 1.6, 6, 26), Color3.fromRGB(120, 255, 170), Enum.Material.Neon)
+	portal.Transparency = 0.3
+	station(portal, "TravelNeighborhood", "TO YOUR HOUSE", Color3.fromRGB(150, 255, 190))
+
 	-- Tables and lanterns for atmosphere
 	for _, position in { Vector3.new(-20, 1, 0), Vector3.new(20, 1, 0), Vector3.new(-20, 1, 22), Vector3.new(20, 1, 22), Vector3.new(0, 1, -2) } do
 		table_(root, position)
@@ -184,7 +189,7 @@ local function build()
 end
 
 function TavernBuilderService:Init(_registry)
-	if #CollectionService:GetTagged(MapTags.TavernStation) == 0 then
+	if #CollectionService:GetTagged(MapTags.Station) == 0 then
 		build()
 	end
 end

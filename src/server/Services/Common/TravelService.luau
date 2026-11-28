@@ -17,8 +17,14 @@ local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local TravelService = {}
+
+local RaidService
+local Notify = Net.get("Notify")
+local canRequestTravel = RateLimit.new(2)
 
 local MAX_ATTEMPTS = 3
 
@@ -89,7 +95,39 @@ function TravelService:ToTavern(player: Player, summary: any?): boolean
 	end)
 end
 
+function TravelService:ToNeighborhood(player: Player): boolean
+	return teleport(player, PlaceInfo.placeIdFor("Neighborhood"), nil, nil)
+end
+
+-- RequestTravel(destination): walking through the portal between the Tavern
+-- and the Neighborhood. Never during a run (maps are joined via QueueService).
+local function onRequestTravel(player: Player, destination: unknown)
+	if destination ~= "Tavern" and destination ~= "Neighborhood" then
+		return
+	end
+	if not canRequestTravel(player) then
+		return
+	end
+	local here = PlaceInfo.kind()
+	if here == destination or here == "Map" or (RaidService and RaidService:IsInRun(player)) then
+		return
+	end
+	local started = if destination == "Tavern" then TravelService:ToTavern(player, nil) else TravelService:ToNeighborhood(player)
+	if not started then
+		Notify:FireClient(
+			player,
+			`Teleporting needs the published game. To test the {destination} in Studio, set the Workspace attribute PlaceKind = "{destination}" and press Play.`,
+			"info"
+		)
+	end
+end
+
+function TravelService:Init(registry)
+	RaidService = registry.RaidService
+end
+
 function TravelService:Start()
+	Net.get("RequestTravel").OnServerEvent:Connect(onRequestTravel)
 	TeleportService.TeleportInitFailed:Connect(function(player, result, message)
 		local entry = pending[player]
 		if not entry then

@@ -1,14 +1,21 @@
 --!strict
 -- Shop price lists (DESIGN §7 "Buying"). Prices are in banked gold.
 --
--- Tavern: every tier, expensive. (The home shop in the Neighborhood will be
--- cheaper and gated by house tier; it gets its own list here later.)
+--   Tavern: every tier, expensive.
+--   Home  : in the Neighborhood, cheaper, but only offers with
+--           houseTier <= your house tier. Offers with `research` also need
+--           that research finished (Config/Research).
 --
 -- Shops never sell Valuables, and merchants only buy Valuables, so there is
 -- no buy-here-sell-there loop. Bought items are normal (not bound) and count
 -- toward gear score.
 
-export type Offer = { templateId: string, price: number }
+export type Offer = {
+	templateId: string,
+	price: number,
+	houseTier: number?, -- Home shop only: minimum house tier
+	research: string?, -- Home shop only: research id that must be finished
+}
 
 local tavern: { Offer } = {
 	-- [DEFAULT] all prices
@@ -30,15 +37,39 @@ local tavern: { Offer } = {
 	{ templateId = "Scroll_MendPlate", price = 60 },
 }
 
+local home: { Offer } = {
+	-- [DEFAULT] roughly 30% below Tavern prices
+	{ templateId = "Spell_Fireball", price = 100, houseTier = 1 },
+	{ templateId = "Spell_FrostBolt", price = 100, houseTier = 1 },
+	{ templateId = "Armor_ApprenticeRobe", price = 80, houseTier = 1 },
+	{ templateId = "Bag_Pouch", price = 40, houseTier = 1 },
+	{ templateId = "Bag_Satchel", price = 100, houseTier = 1 },
+	{ templateId = "Scroll_MinorHeal", price = 30, houseTier = 1 },
+	{ templateId = "Scroll_MendPlate", price = 40, houseTier = 1 },
+	{ templateId = "Armor_BattlemageCoat", price = 320, houseTier = 2 },
+	{ templateId = "Bag_Rucksack", price = 350, houseTier = 2 },
+	{ templateId = "Scroll_GreaterHeal", price = 90, houseTier = 2 },
+	{ templateId = "Armor_ArchmageMantle", price = 1050, houseTier = 3 },
+	{ templateId = "Armor_VoidAegis", price = 3150, houseTier = 4 },
+	-- Research unlocks
+	{ templateId = "Spell_ArcaneMissile", price = 300, houseTier = 1, research = "ArcaneMissile" },
+	{ templateId = "Spell_Thunderbolt", price = 900, houseTier = 2, research = "Thunderbolt" },
+}
+
 -- offerId = templateId (one offer per item per shop)
-local tavernById: { [string]: Offer } = {}
-for _, offer in tavern do
-	assert(not tavernById[offer.templateId], `Duplicate Tavern offer {offer.templateId}`)
-	assert(offer.price > 0 and offer.price % 1 == 0, `Bad price on {offer.templateId}`)
-	tavernById[offer.templateId] = table.freeze(offer)
+local function index(list: { Offer }, name: string): { [string]: Offer }
+	local byId: { [string]: Offer } = {}
+	for _, offer in list do
+		assert(not byId[offer.templateId], `Duplicate {name} offer {offer.templateId}`)
+		assert(offer.price > 0 and offer.price % 1 == 0, `Bad price on {offer.templateId}`)
+		byId[offer.templateId] = table.freeze(offer)
+	end
+	return table.freeze(byId)
 end
 
 return table.freeze({
 	Tavern = table.freeze(tavern),
-	TavernById = table.freeze(tavernById),
+	TavernById = index(tavern, "Tavern"),
+	Home = table.freeze(home),
+	HomeById = index(home, "Home"),
 })

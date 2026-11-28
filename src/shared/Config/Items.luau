@@ -31,6 +31,9 @@ local list: { ItemTemplate } = {
 	-- Spells
 	{ id = "Spell_Fireball", kind = "Spell", displayName = "Fireball Tome", tier = 1, goldValue = 40, spellId = "Fireball" },
 	{ id = "Spell_FrostBolt", kind = "Spell", displayName = "Frost Bolt Tome", tier = 1, goldValue = 40, spellId = "FrostBolt" },
+	-- Research-unlocked spells (Config/Research), bought in the home shop
+	{ id = "Spell_ArcaneMissile", kind = "Spell", displayName = "Arcane Missile Tome", tier = 2, goldValue = 120, spellId = "ArcaneMissile" },
+	{ id = "Spell_Thunderbolt", kind = "Spell", displayName = "Thunderbolt Tome", tier = 3, goldValue = 400, spellId = "Thunderbolt" },
 
 	-- Armor: one 25 HP plate per tier (DESIGN §6)
 	{ id = "Armor_ApprenticeRobe", kind = "Armor", displayName = "Apprentice Robe", tier = 1, goldValue = 30, plates = 1 },
