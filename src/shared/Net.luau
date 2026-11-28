@@ -16,7 +16,7 @@ local REMOTE_NAMES = {
 	"RequestUnequip", -- (kind: "Spell"|"Armor"|"Bag", index: number)
 	"RequestPack", -- (uid: string)  stash -> bag for the next run (Tavern, not in a run)
 	"RequestUnpack", -- (uid: string)  bag -> stash
-	"RequestJoinMap", -- (mapId: string)  Tavern only; server checks gear score bracket
+	"RequestJoinMap", -- (mapId: string, role: "Wizard"|"Police"?)  Tavern only; server checks gear score bracket (Wizards)
 	"RequestClaim", -- (claimId: string)  Tavern only; free bound gear (Config/Player.FreeClaims)
 	"RequestUseConsumable", -- (uid: string)  Map only; a consumable in your own bag
 	"RequestBuy", -- (offerId: string)  Tavern only; key into Config/Shops.Tavern
@@ -28,6 +28,9 @@ local REMOTE_NAMES = {
 	"RequestUpgradeBuilding", -- (slot: number)  Neighborhood; index into your House.Buildings
 	"RequestCollect", -- ()  Neighborhood; collect produced gold from all buildings
 	"RequestStartResearch", -- (researchId: string)  Neighborhood; key into Config/Research
+	"RequestSquadInvite", -- (targetUserId: number)  Tavern; invite a player in this server
+	"RequestSquadRespond", -- (fromUserId: number, accept: boolean)  Tavern; answer an invite
+	"RequestSquadLeave", -- ()  Tavern; leave your squad
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -39,6 +42,7 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
+	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 }
 
 local FOLDER_NAME = "Remotes"

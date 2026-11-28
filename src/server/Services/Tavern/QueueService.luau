@@ -1,18 +1,20 @@
 --!strict
 -- Owns joining a map from the Tavern (DESIGN §4 power level lock).
 --
--- RequestJoinMap(mapId): validate -> server gear score must be inside the
--- map's bracket -> RaidService:StartRun -> TravelService:ToMap. If the
--- teleport can't happen (Studio, place not registered, or it fails) the run
--- is cancelled and nothing is lost.
--- [Later: role pick (Wizard/Police) and squads hook in here.]
+-- RequestJoinMap(mapId), solo or as a squad leader:
+--   validate -> every member's server-computed gear score must be inside the
+--   map's bracket -> RaidService:StartRun for each (same SquadId) ->
+--   TravelService teleports them together into one server.
+-- If the teleport can't happen (Studio, place not registered, or it fails)
+-- every run is cancelled and nothing is lost.
+-- role = "Police": solo, no gear score check, issued loadout (PoliceService).
 
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local QueueService = {}
 
@@ -20,55 +22,106 @@ local RaidService
 local TravelService
 local InventoryService
 local DataService
-local lastRequest: { [Player]: number } = {}
+local SquadService
 
-local RequestJoinMap = Net.get("RequestJoinMap")
 local Notify = Net.get("Notify")
+local canRequestJoin = RateLimit.new(2)
 
-local REQUEST_COOLDOWN = 2
+local function notifyAll(players: { Player }, text: string, kind: string)
+	for _, player in players do
+		Notify:FireClient(player, text, kind)
+	end
+end
 
-local function onRequestJoinMap(player: Player, mapId: unknown)
+-- Why this member can't go right now (nil = ready).
+local function blockedReason(member: Player, map: Maps.MapDef): string?
+	if not DataService:IsLoaded(member) or RaidService:IsInRun(member) or TravelService:IsTraveling(member) then
+		return `{member.DisplayName} isn't ready.`
+	end
+	local score = InventoryService:GetGearScore(member)
+	if score < map.gearScore.min or score > map.gearScore.max then
+		return `{map.displayName} needs gear score {map.gearScore.min}-{map.gearScore.max}. {member.DisplayName} has {score}.`
+	end
+	return nil
+end
+
+-- Police (DESIGN §5): solo only [DEFAULT], issued loadout so no gear score check.
+local function joinAsPolice(player: Player, map: Maps.MapDef)
+	if SquadService:GetMembers(player) then
+		Notify:FireClient(player, "Police join alone. Leave your squad first.", "bad")
+		return
+	end
+	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) or TravelService:IsTraveling(player) then
+		return
+	end
+	if not RaidService:StartRun(player, map.id, nil, "Police") then
+		return
+	end
+	local teleporting = TravelService:ToMap(player, map.id, function()
+		RaidService:CancelRun(player)
+		Notify:FireClient(player, "Couldn't reach the map. Please try again.", "bad")
+	end)
+	if teleporting then
+		Notify:FireClient(player, `Reporting for duty in {map.displayName}...`, "info")
+	else
+		RaidService:CancelRun(player)
+		Notify:FireClient(player, "Teleporting needs the published game. To test police in Studio, set the Workspace attributes PlaceKind = \"Map\" and StudioRole = \"Police\".", "info")
+	end
+end
+
+local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 	-- types -> range -> rate limit -> state -> rules (CLAUDE.md rule 5)
 	if typeof(mapId) ~= "string" or #(mapId :: string) > 32 then
 		return
 	end
+	if role ~= nil and role ~= "Wizard" and role ~= "Police" then
+		return
+	end
 	local map = Maps.ById[mapId :: string]
-	if not map then
+	if not map or not canRequestJoin(player) then
 		return
 	end
-	local now = os.clock()
-	if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then
-		return
-	end
-	lastRequest[player] = now
-
-	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) or TravelService:IsTraveling(player) then
+	if role == "Police" then
+		joinAsPolice(player, map)
 		return
 	end
 
-	local score = InventoryService:GetGearScore(player)
-	if score < map.gearScore.min or score > map.gearScore.max then
-		Notify:FireClient(
-			player,
-			`{map.displayName} needs gear score {map.gearScore.min}-{map.gearScore.max}. Yours is {score}.`,
-			"bad"
-		)
+	local members = SquadService:GetMembers(player) or { player }
+	if not SquadService:IsLeader(player) then
+		Notify:FireClient(player, "Only the squad leader can choose the map.", "bad")
 		return
+	end
+	for _, member in members do
+		local reason = blockedReason(member, map)
+		if reason then
+			notifyAll(members, reason, "bad")
+			return
+		end
 	end
 
-	if not RaidService:StartRun(player, map.id) then
-		return
+	local squadId = if #members > 1 then SquadService:GetSquadId(player) else nil
+	local started: { Player } = {}
+	for _, member in members do
+		if RaidService:StartRun(member, map.id, squadId) then
+			table.insert(started, member)
+		end
 	end
-	local started = TravelService:ToMap(player, map.id, function()
-		RaidService:CancelRun(player)
-		Notify:FireClient(player, "Couldn't reach the map. Please try again.", "bad")
+	local function cancelAll()
+		for _, member in started do
+			RaidService:CancelRun(member)
+		end
+	end
+
+	local teleporting = TravelService:ToMapTogether(started, map.id, function()
+		cancelAll()
+		notifyAll(started, "Couldn't reach the map. Please try again.", "bad")
 	end)
-	if started then
-		Notify:FireClient(player, `Travelling to {map.displayName}...`, "info")
+	if teleporting then
+		notifyAll(started, `Travelling to {map.displayName}...`, "info")
 	else
-		RaidService:CancelRun(player)
-		Notify:FireClient(
-			player,
+		cancelAll()
+		notifyAll(
+			started,
 			"Teleporting needs the published game. To test a map in Studio, set the Workspace attribute PlaceKind = \"Map\" and press Play.",
 			"info"
 		)
@@ -80,13 +133,11 @@ function QueueService:Init(registry)
 	TravelService = registry.TravelService
 	InventoryService = registry.InventoryService
 	DataService = registry.DataService
+	SquadService = registry.SquadService
 end
 
 function QueueService:Start()
-	RequestJoinMap.OnServerEvent:Connect(onRequestJoinMap)
-	Players.PlayerRemoving:Connect(function(player)
-		lastRequest[player] = nil
-	end)
+	Net.get("RequestJoinMap").OnServerEvent:Connect(onRequestJoinMap)
 end
 
 return QueueService

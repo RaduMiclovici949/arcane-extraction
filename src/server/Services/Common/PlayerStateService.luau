@@ -26,6 +26,7 @@ type State = {
 
 local PlayerStateService = {}
 local states: { [Player]: State } = {}
+local overrides: { [Player]: { string }? } = {} -- forced loadouts (SetLoadoutOverride)
 
 local InventoryService
 
@@ -59,6 +60,7 @@ function PlayerStateService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
+		overrides[player] = nil
 	end)
 
 	-- Equipment changed (or data just loaded): refresh the active loadout
@@ -90,13 +92,32 @@ function PlayerStateService:GetSpellInSlot(player: Player, slot: number): string
 	return if spellId and spellId ~= "" then spellId else nil
 end
 
+local function applyLoadout(player: Player, state: State, spellIds: { string })
+	state.loadout = Loadout.decode(Loadout.encode(spellIds)) -- normalizes to SpellSlots entries
+	player:SetAttribute("Loadout", Loadout.encode(state.loadout))
+end
+
+-- Loadout from equipped gear. Ignored while an override is active.
 function PlayerStateService:SetLoadout(player: Player, spellIds: { string })
+	local state = states[player]
+	if state and not overrides[player] then
+		applyLoadout(player, state, spellIds)
+	end
+end
+
+-- Forces a loadout regardless of equipped gear (e.g. the police-issued
+-- loadout). Pass nil to go back to the equipped gear.
+function PlayerStateService:SetLoadoutOverride(player: Player, spellIds: { string }?)
 	local state = states[player]
 	if not state then
 		return
 	end
-	state.loadout = Loadout.decode(Loadout.encode(spellIds)) -- normalizes to SpellSlots entries
-	player:SetAttribute("Loadout", Loadout.encode(state.loadout))
+	overrides[player] = spellIds
+	if spellIds then
+		applyLoadout(player, state, spellIds)
+	elseif InventoryService then
+		applyLoadout(player, state, InventoryService:GetEquippedSpellIds(player))
+	end
 end
 
 function PlayerStateService:IsOnCooldown(player: Player, spellId: string): boolean

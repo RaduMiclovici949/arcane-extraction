@@ -89,7 +89,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	end
 
 	-- 3b. State: ghosts can't fight (DESIGN §3)
-	if StateService and not StateService:CanAct(player) then
+	if StateService and not StateService:CanFight(player) then
 		return reject(player, seqN, "Ghost")
 	end
 	if BroomService and BroomService:IsFlying(player) then

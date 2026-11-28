@@ -110,8 +110,10 @@ end
 -- Public API
 ---------------------------------------------------------------------------
 
--- Creates the Run. Fails if one is already active.
-function RaidService:StartRun(player: Player, mapId: string): boolean
+-- Creates the Run. Fails if one is already active. squadId links squad
+-- members' runs so the map server knows who belongs together. role "Police"
+-- runs carry nothing (packed items stay packed) and use an issued loadout.
+function RaidService:StartRun(player: Player, mapId: string, squadId: string?, role: string?): boolean
 	local data = DataService:GetData(player)
 	if not data or data.Run or not Maps.ById[mapId] then
 		return false
@@ -122,9 +124,13 @@ function RaidService:StartRun(player: Player, mapId: string): boolean
 		Carried = {},
 		CarriedGold = 0,
 		StartedAt = os.time(),
+		SquadId = squadId,
+		Role = if role == "Police" then "Police" else nil,
 	}
 	data.Stats.Raids += 1
-	InventoryService:MovePackedIntoBag(player) -- packed items become the bag
+	if role ~= "Police" then
+		InventoryService:MovePackedIntoBag(player) -- packed items become the bag
+	end
 	replicate(player, data.Run)
 	InventoryService:Refresh(player)
 	for _, callback in startedCallbacks do
@@ -153,6 +159,25 @@ end
 
 function RaidService:IsInRun(player: Player): boolean
 	return self:GetRun(player) ~= nil
+end
+
+-- Studio only: Workspace attribute "StudioRole" = "Police" makes the
+-- automatic Studio runs police runs (for testing the role without teleports).
+function RaidService:GetStudioRole(): string?
+	local role = workspace:GetAttribute("StudioRole")
+	return if RunService:IsStudio() and role == "Police" then "Police" else nil
+end
+
+function RaidService:IsPolice(player: Player): boolean
+	local run = self:GetRun(player)
+	return run ~= nil and run.Role == "Police"
+end
+
+function RaidService:AddArrest(player: Player)
+	local data = DataService:GetData(player)
+	if data then
+		data.Stats.Arrests += 1
+	end
 end
 
 function RaidService:IsRed(player: Player): boolean
@@ -256,7 +281,7 @@ local function resolveOnLoad(player: Player, data: any)
 	if hereMapId then
 		if RunService:IsStudio() then
 			-- Studio shortcut: pressing Play in a Map starts a run immediately.
-			RaidService:StartRun(player, hereMapId)
+			RaidService:StartRun(player, hereMapId, nil, RaidService:GetStudioRole())
 		else
 			-- Joined a map without queueing (e.g. followed a friend): back to the Tavern.
 			Notify:FireClient(player, "Join maps from the Tavern.", "bad")

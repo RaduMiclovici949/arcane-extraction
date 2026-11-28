@@ -1,0 +1,217 @@
+--!strict
+-- Owns squads (DESIGN §3 squad rule).
+--
+-- In the Tavern: invite / accept / leave, up to Squads.MaxSize. The first
+-- member is the leader; only the leader can take the squad into a map
+-- (QueueService). Squads here live in memory for this server.
+--
+-- In a map: membership comes from each member's saved Run.SquadId (set when
+-- the squad's runs start), so it survives the teleport without trusting any
+-- client data. GetSquadmatesHere() returns members in this server.
+--
+-- Replicates Player attributes (Tavern): "SquadLeader" (userId) and
+-- "SquadMembers" ("userId:name,userId:name").
+
+local Players = game:GetService("Players")
+local HttpService = game:GetService("HttpService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Squads = require(Shared.Config.Squads)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+
+type Squad = { id: string, members: { Player } } -- members[1] is the leader
+
+local SquadService = {}
+
+local RaidService
+local squads: { [string]: Squad } = {}
+local squadOf: { [Player]: Squad } = {}
+local invites: { [Player]: { [number]: number } } = {} -- target -> fromUserId -> expires (os.clock)
+
+local SquadInvite = Net.get("SquadInvite")
+local Notify = Net.get("Notify")
+local canInvite = RateLimit.new(1)
+local canRespond = RateLimit.new(0.3)
+
+local function replicate(squad: Squad?, players: { Player })
+	for _, player in players do
+		if squad and squadOf[player] == squad then
+			local parts = {}
+			for _, member in squad.members do
+				table.insert(parts, `{member.UserId}:{member.DisplayName}`)
+			end
+			player:SetAttribute("SquadLeader", squad.members[1].UserId)
+			player:SetAttribute("SquadMembers", table.concat(parts, ","))
+		else
+			player:SetAttribute("SquadLeader", nil)
+			player:SetAttribute("SquadMembers", nil)
+		end
+	end
+end
+
+local function removeMember(player: Player)
+	local squad = squadOf[player]
+	if not squad then
+		return
+	end
+	squadOf[player] = nil
+	local index = table.find(squad.members, player)
+	if index then
+		table.remove(squad.members, index)
+	end
+	if #squad.members <= 1 then
+		-- A squad of one is no squad
+		for _, member in squad.members do
+			squadOf[member] = nil
+		end
+		squads[squad.id] = nil
+		replicate(nil, squad.members)
+	else
+		replicate(squad, squad.members)
+	end
+	replicate(nil, { player })
+end
+
+---------------------------------------------------------------------------
+-- Public API
+---------------------------------------------------------------------------
+
+-- Tavern: this player's squad members (leader first), or nil if solo.
+function SquadService:GetMembers(player: Player): { Player }?
+	local squad = squadOf[player]
+	return if squad then table.clone(squad.members) else nil
+end
+
+function SquadService:GetSquadId(player: Player): string?
+	local squad = squadOf[player]
+	return squad and squad.id
+end
+
+function SquadService:IsLeader(player: Player): boolean
+	local squad = squadOf[player]
+	return squad == nil or squad.members[1] == player
+end
+
+-- Map: other players in this server whose run belongs to the same squad.
+function SquadService:GetSquadmatesHere(player: Player): { Player }
+	local run = RaidService:GetRun(player)
+	local squadId = run and run.SquadId
+	local result: { Player } = {}
+	if not squadId then
+		return result
+	end
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			local otherRun = RaidService:GetRun(other)
+			if otherRun and otherRun.SquadId == squadId then
+				table.insert(result, other)
+			end
+		end
+	end
+	return result
+end
+
+---------------------------------------------------------------------------
+-- Requests (Tavern only)
+---------------------------------------------------------------------------
+
+local function inTavern(player: Player): boolean
+	return PlaceInfo.kind() == "Tavern" and not RaidService:IsInRun(player)
+end
+
+local function onInvite(player: Player, targetUserId: unknown)
+	if typeof(targetUserId) ~= "number" or targetUserId ~= targetUserId or targetUserId % 1 ~= 0 then
+		return
+	end
+	if not canInvite(player) or not inTavern(player) then
+		return
+	end
+	local target = Players:GetPlayerByUserId(targetUserId :: number)
+	if not target or target == player then
+		return
+	end
+	local squad = squadOf[player]
+	if squad and squad.members[1] ~= player then
+		Notify:FireClient(player, "Only the squad leader can invite.", "bad")
+		return
+	end
+	if squad and #squad.members >= Squads.MaxSize then
+		Notify:FireClient(player, `Squads are limited to {Squads.MaxSize} players.`, "bad")
+		return
+	end
+	if squadOf[target] then
+		Notify:FireClient(player, `{target.DisplayName} is already in a squad.`, "bad")
+		return
+	end
+	invites[target] = invites[target] or {}
+	invites[target][player.UserId] = os.clock() + Squads.InviteSeconds
+	SquadInvite:FireClient(target, player.UserId, player.DisplayName)
+	Notify:FireClient(player, `Invited {target.DisplayName}.`, "info")
+end
+
+local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
+	if typeof(fromUserId) ~= "number" or typeof(accept) ~= "boolean" then
+		return
+	end
+	if not canRespond(player) or not inTavern(player) then
+		return
+	end
+	local pending = invites[player]
+	local expires = pending and pending[fromUserId :: number]
+	if not pending or not expires then
+		return
+	end
+	pending[fromUserId :: number] = nil
+	local inviter = Players:GetPlayerByUserId(fromUserId :: number)
+	if not accept or not inviter or os.clock() > expires then
+		if inviter and accept == false then
+			Notify:FireClient(inviter, `{player.DisplayName} declined your invite.`, "info")
+		end
+		return
+	end
+	if squadOf[player] or not inTavern(inviter) then
+		return
+	end
+	local squad = squadOf[inviter]
+	if not squad then
+		squad = { id = HttpService:GenerateGUID(false), members = { inviter } }
+		squads[squad.id] = squad
+		squadOf[inviter] = squad
+	end
+	if #squad.members >= Squads.MaxSize then
+		Notify:FireClient(player, "That squad is full.", "bad")
+		return
+	end
+	table.insert(squad.members, player)
+	squadOf[player] = squad
+	replicate(squad, squad.members)
+	for _, member in squad.members do
+		Notify:FireClient(member, `{player.DisplayName} joined the squad.`, "good")
+	end
+end
+
+local function onLeave(player: Player)
+	if squadOf[player] and canRespond(player) then
+		removeMember(player)
+		Notify:FireClient(player, "You left the squad.", "info")
+	end
+end
+
+function SquadService:Init(registry)
+	RaidService = registry.RaidService
+end
+
+function SquadService:Start()
+	Net.get("RequestSquadInvite").OnServerEvent:Connect(onInvite)
+	Net.get("RequestSquadRespond").OnServerEvent:Connect(onRespond)
+	Net.get("RequestSquadLeave").OnServerEvent:Connect(onLeave)
+	Players.PlayerRemoving:Connect(function(player)
+		removeMember(player)
+		invites[player] = nil
+	end)
+end
+
+return SquadService

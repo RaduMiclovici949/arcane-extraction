@@ -80,6 +80,10 @@ function RunHudController:Start()
 			stateLabel.Text = "RED"
 			stateLabel.TextColor3 = Ui.Colors.Red
 			hintLabel.Text = "You can be attacked. Reach a channel to extract!"
+		elseif state == "Police" then
+			stateLabel.Text = "POLICE"
+			stateLabel.TextColor3 = Color3.fromRGB(110, 160, 255)
+			hintLabel.Text = "Take down Red players for bounties. Extract when you're done."
 		else
 			stateLabel.Text = "..."
 			stateLabel.TextColor3 = Ui.Colors.Muted

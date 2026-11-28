@@ -58,6 +58,7 @@ return table.freeze({
 			Raids = 0,
 			Extractions = 0,
 			Deaths = 0,
+			Arrests = 0,
 		}),
 	}),
 })

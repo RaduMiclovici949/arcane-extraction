@@ -30,10 +30,11 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 
 ## Current state
 - **Place split:** `Services/Common` + `Services/<Tavern|Map|Neighborhood>` (server) and `Controllers/Common` + `Controllers/<kind>` (client). `Shared/Util/PlaceInfo` decides the kind: Workspace attribute `PlaceKind` (Studio testing) → `Config/Places.ById[PlaceId]` → `StudioDefault` (Tavern). Module names must be unique across all folders (Loader errors on duplicates).
-- **Common services:** DataService, InventoryService, RaidService, TravelService, PlayerStateService, CombatService, SpellService, BroomService.
-- **Map services:** StateService, BreakInService, LootService, MerchantService, ExtractionService, DeathService, ConsumableService, AIService, MapSessionService, TestMapService. **Tavern:** QueueService, TavernBuilderService. **Neighborhood:** HouseService, BuildingService, ResearchService, NeighborhoodBuilderService. ShopService is in Common (Tavern list or Home list by place).
+- **Common services:** DataService, InventoryService, RaidService, TravelService, PlayerStateService, CombatService, SpellService, BroomService, ShopService, SquadService.
+- **Map services:** StateService, BreakInService, LootService, MerchantService, ExtractionService, DeathService, ConsumableService, AIService, PoliceService, MapSessionService, TestMapService.
+- **States in a map:** Ghost / Red / Police. Use `StateService:CanFight` (cast/deal damage), `CanLoot` (loot/sell), `CanAttack(a, b)`, `IsRed` (what guards chase). Studio: Workspace `StudioRole = "Police"` makes Studio map runs police runs. **Tavern:** QueueService, TavernBuilderService. **Neighborhood:** HouseService, BuildingService, ResearchService, NeighborhoodBuilderService. ShopService is in Common (Tavern list or Home list by place).
 - **Server utils** (`src/server/Util`): `Prompts` (server-checked ProximityPrompts), `RateLimit` (per-player cooldown for every remote handler; use it in new code), `Clock` (`Clock.now()` for anything real-time; Studio `DebugTimeOffset` Workspace attribute fast-forwards it).
-- **Common controllers:** InputController, SpellController, HudController (health, plates, mana, hotbar), InventoryController, NotifyController, RunResultController. **Map:** RunHudController, ConsumableController, BroomController. **Tavern:** TavernController. **Neighborhood:** HomeController.
+- **Common controllers:** InputController, SpellController, HudController (health, plates, mana, hotbar), InventoryController, NotifyController, RunResultController. **Map:** RunHudController, ConsumableController, BroomController. **Tavern:** TavernController, SquadController. **Neighborhood:** HomeController.
 - **Client utils** (`src/client/Util`): `Ui` (look), `ItemUi` (item rows), `Stations` (walk-up station prompts + windows), `StashWindow`, `ShopWindow`. Lobby controllers only register their stations and build their own windows; reuse these instead of copying UI code.
 - **Lobbies are walkable:** stations are parts tagged `Station` with a `Station` attribute (see `Shared/Util/MapTags`). The Tavern/Neighborhood builder services generate placeholder places when no stations exist.
 - **Studio rendering:** when the Studio window isn't rendering (minimized / locked screen), ProximityPrompts never show, so prompt-driven tests can't run; test through the remotes instead and say so.
@@ -51,4 +52,4 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes or by firing the real remotes from a client.
 
 ## Build order
-See `docs/ARCHITECTURE.md` section 7. Next up: SquadService (MakeRed must turn the whole squad Red), PoliceService (both need a 2-player test), then a real Map 1, then the code review / anti-spaghetti pass.
+See `docs/ARCHITECTURE.md` section 7. Next up: 2-player test of squads + police bounties, the code review / anti-spaghetti pass, then a real Map 1.

@@ -60,8 +60,8 @@ local function onBreakIn(state: BuildingState, player: Player)
 	if state.open then
 		return
 	end
-	if not RaidService:IsInRun(player) then
-		return
+	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
+		return -- police guard buildings, they don't break in
 	end
 	setOpen(state, true)
 	StateService:MakeRed(player, `broke into a {state.def.displayName}`)

@@ -76,8 +76,10 @@ local function refill(state: ContainerState)
 end
 
 local function onSearch(state: ContainerState, player: Player)
-	if not StateService:CanAct(player) then
-		Notify:FireClient(player, "Ghosts can't loot. Break into the building first.", "bad")
+	if not StateService:CanLoot(player) then
+		Notify:FireClient(player, if StateService:IsPolice(player)
+			then "Police don't loot."
+			else "Ghosts can't loot. Break into the building first.", "bad")
 		return
 	end
 	local building = BreakInService:GetBuildingOf(state.part)

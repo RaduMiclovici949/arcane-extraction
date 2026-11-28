@@ -31,6 +31,8 @@ export type RunData = {
 	Carried: { ItemInstance }, -- the bag: loot picked up this run
 	CarriedGold: number, -- coins from merchants, banked only on extraction
 	StartedAt: number, -- os.time()
+	SquadId: string?, -- set when the run started as a squad (SquadService); members share it
+	Role: string?, -- "Police" for a police run (Config/Roles); nil = Wizard
 }
 
 export type SaveData = {
@@ -53,6 +55,7 @@ export type SaveData = {
 		Raids: number,
 		Extractions: number,
 		Deaths: number,
+		Arrests: number, -- Red players taken down as police
 	},
 }
 

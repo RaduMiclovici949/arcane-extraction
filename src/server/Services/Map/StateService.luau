@@ -7,10 +7,10 @@
 --
 -- You turn Red by breaking into a building or selling (callers use MakeRed).
 -- Red is persisted through RaidService:MarkRed so leaving = death.
--- [Squads later: MakeRed will turn the whole squad Red.]
+-- Squad rule: MakeRed also turns squadmates in this server Red.
 --
 -- Replicates Player attributes:
---   "RunState"    : "Ghost" | "Red" | nil (not in a run)
+--   "RunState"    : "Ghost" | "Red" | "Police" | nil (not in a run)
 --   "GhostEndsAt" : workspace:GetServerTimeNow() when the ghost timer forces Red
 
 local Players = game:GetService("Players")
@@ -21,11 +21,12 @@ local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 
-type RunState = "Ghost" | "Red"
+type RunState = "Ghost" | "Red" | "Police"
 
 local StateService = {}
 
 local RaidService
+local SquadService
 local states: { [Player]: RunState } = {}
 local ghostEndsAt: { [Player]: number } = {}
 local redCallbacks: { (Player, string) -> () } = {}
@@ -62,6 +63,11 @@ local function applyVisuals(player: Player)
 		h.FillTransparency = 0.45
 		h.OutlineColor = Color3.fromRGB(220, 235, 255)
 		h.OutlineTransparency = 0.5
+	elseif state == "Police" then
+		h.FillColor = Color3.fromRGB(60, 120, 255)
+		h.FillTransparency = 0.8
+		h.OutlineColor = Color3.fromRGB(80, 150, 255)
+		h.OutlineTransparency = 0
 	else
 		h.FillColor = Color3.fromRGB(255, 40, 40)
 		h.FillTransparency = 0.8
@@ -100,17 +106,33 @@ function StateService:IsRed(player: Player): boolean
 	return states[player] == "Red"
 end
 
--- Can this player fight, loot and sell? (Red only)
-function StateService:CanAct(player: Player): boolean
+function StateService:IsPolice(player: Player): boolean
+	return states[player] == "Police"
+end
+
+-- Can this player cast spells / deal damage at all? (Red or Police)
+function StateService:CanFight(player: Player): boolean
+	local state = states[player]
+	return state == "Red" or state == "Police"
+end
+
+-- Can this player loot containers and sell? (Red only; police never loot)
+function StateService:CanLoot(player: Player): boolean
 	return states[player] == "Red"
 end
 
 function StateService:CanBeHurt(player: Player): boolean
-	return states[player] == "Red"
+	local state = states[player]
+	return state == "Red" or state == "Police"
 end
 
+-- Red vs Red, Police vs Red, Red vs Police. Never Police vs Police, never Ghosts.
 function StateService:CanAttack(attacker: Player, victim: Player): boolean
-	return attacker ~= victim and states[attacker] == "Red" and states[victim] == "Red"
+	if attacker == victim then
+		return false
+	end
+	local a, v = states[attacker], states[victim]
+	return (a == "Red" and (v == "Red" or v == "Police")) or (a == "Police" and v == "Red")
 end
 
 -- Turns a ghost Red. reason is shown to the player. No-op if already Red.
@@ -124,6 +146,11 @@ function StateService:MakeRed(player: Player, reason: string)
 	for _, callback in redCallbacks do
 		task.spawn(callback, player, reason)
 	end
+	-- Squad rule (DESIGN §3): one member Red = the whole squad Red.
+	-- (MakeRed is a no-op for anyone already Red, so this can't loop.)
+	for _, mate in SquadService:GetSquadmatesHere(player) do
+		StateService:MakeRed(mate, `{player.DisplayName} went Red`)
+	end
 end
 
 function StateService:OnTurnedRed(callback: (Player, string) -> ())
@@ -136,13 +163,18 @@ end
 
 function StateService:Init(registry)
 	RaidService = registry.RaidService
+	SquadService = registry.SquadService
 	CollisionGroups.ensure()
 end
 
 function StateService:Start()
 	RaidService:OnRunStarted(function(player)
-		-- Every run starts as a ghost. (A Red player can't arrive here: leaving
-		-- or crashing while Red always ends the run as a death.)
+		if RaidService:IsPolice(player) then
+			setState(player, "Police")
+			return -- PoliceService explains the role
+		end
+		-- Every Wizard run starts as a ghost. (A Red player can't arrive here:
+		-- leaving or crashing while Red always ends the run as a death.)
 		setState(player, if RaidService:IsRed(player) then "Red" else "Ghost")
 		Notify:FireClient(player, "You are a GHOST: scout freely. Break in or sell to turn Red.", "info")
 	end)

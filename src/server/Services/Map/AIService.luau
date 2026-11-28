@@ -184,7 +184,7 @@ local function think(guard: Guard, now: number)
 	local target = guard.target
 	if target then
 		local root = targetRoot(target)
-		if not root or target.Parent ~= Players or not StateService:CanBeHurt(target)
+		if not root or target.Parent ~= Players or not StateService:IsRed(target)
 			or (root.Position - guard.post).Magnitude > def.leashRange
 			or (root.Position - position).Magnitude > def.aggroRange * 1.5 then
 			guard.target = nil
@@ -196,7 +196,7 @@ local function think(guard: Guard, now: number)
 		local best: Player? = nil
 		local bestDistance = def.aggroRange
 		for _, player in Players:GetPlayers() do
-			if StateService:CanBeHurt(player) then
+			if StateService:IsRed(player) then -- guards chase thieves, never ghosts or police
 				local root = targetRoot(player)
 				if root then
 					local distance = (root.Position - position).Magnitude

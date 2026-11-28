@@ -28,7 +28,10 @@ local canRequestTravel = RateLimit.new(2)
 
 local MAX_ATTEMPTS = 3
 
+-- One teleport request. Several players in one request (a squad) arrive in
+-- the same server.
 type Pending = {
+	players: { Player },
 	placeId: number,
 	data: { [string]: any }?,
 	attempts: number,
@@ -37,39 +40,62 @@ type Pending = {
 
 local pending: { [Player]: Pending } = {}
 
-local function attempt(player: Player, entry: Pending)
+local function fail(entry: Pending)
+	for _, player in entry.players do
+		pending[player] = nil
+	end
+	if entry.onFailed then
+		entry.onFailed()
+	end
+end
+
+local function attempt(entry: Pending)
 	entry.attempts += 1
+	local present: { Player } = {}
+	for _, player in entry.players do
+		if player.Parent == Players then
+			table.insert(present, player)
+		end
+	end
+	if #present == 0 then
+		return
+	end
 	local options = Instance.new("TeleportOptions")
 	if entry.data then
 		options:SetTeleportData(entry.data)
 	end
 	local ok, err = pcall(function()
-		TeleportService:TeleportAsync(entry.placeId, { player }, options)
+		TeleportService:TeleportAsync(entry.placeId, present, options)
 	end)
 	if not ok then
-		warn(`[TravelService] TeleportAsync failed for {player.Name} (attempt {entry.attempts}): {err}`)
+		warn(`[TravelService] TeleportAsync failed (attempt {entry.attempts}): {err}`)
 		if entry.attempts < MAX_ATTEMPTS then
-			task.delay(2, attempt, player, entry)
+			task.delay(2, attempt, entry)
 		else
-			pending[player] = nil
-			if entry.onFailed then
-				entry.onFailed()
-			end
+			fail(entry)
 		end
 	end
 end
 
-local function teleport(player: Player, placeId: number?, data: { [string]: any }?, onFailed: (() -> ())?): boolean
+local function teleportGroup(players: { Player }, placeId: number?, data: { [string]: any }?, onFailed: (() -> ())?): boolean
 	if not placeId or RunService:IsStudio() then
 		return false
 	end
-	if pending[player] then
-		return true -- already on the way
+	for _, player in players do
+		if pending[player] then
+			return true -- already on the way
+		end
 	end
-	local entry: Pending = { placeId = placeId, data = data, attempts = 0, onFailed = onFailed }
-	pending[player] = entry
-	task.spawn(attempt, player, entry)
+	local entry: Pending = { players = players, placeId = placeId, data = data, attempts = 0, onFailed = onFailed }
+	for _, player in players do
+		pending[player] = entry
+	end
+	task.spawn(attempt, entry)
 	return true
+end
+
+local function teleport(player: Player, placeId: number?, data: { [string]: any }?, onFailed: (() -> ())?): boolean
+	return teleportGroup({ player }, placeId, data, onFailed)
 end
 
 function TravelService:IsTraveling(player: Player): boolean
@@ -80,6 +106,11 @@ end
 -- place's Max Players, so drop-in / drop-out just works).
 function TravelService:ToMap(player: Player, mapId: string, onFailed: (() -> ())?): boolean
 	return teleport(player, PlaceInfo.placeIdFor("Map", mapId), nil, onFailed)
+end
+
+-- A squad into the same map server (one TeleportAsync call for all).
+function TravelService:ToMapTogether(players: { Player }, mapId: string, onFailed: (() -> ())?): boolean
+	return teleportGroup(players, PlaceInfo.placeIdFor("Map", mapId), nil, onFailed)
 end
 
 -- summary is shown by the Tavern client on arrival (display only: teleport
@@ -134,13 +165,11 @@ function TravelService:Start()
 			return
 		end
 		warn(`[TravelService] Teleport init failed for {player.Name}: {result.Name} {message}`)
+		-- Retrying the entry re-sends only the players still in this server
 		if entry.attempts < MAX_ATTEMPTS then
-			task.delay(2, attempt, player, entry)
+			task.delay(2, attempt, entry)
 		else
-			pending[player] = nil
-			if entry.onFailed then
-				entry.onFailed()
-			end
+			fail(entry)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)

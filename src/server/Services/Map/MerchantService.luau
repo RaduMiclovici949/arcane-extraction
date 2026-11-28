@@ -30,8 +30,8 @@ local registered: { [Instance]: boolean } = {}
 local Notify = Net.get("Notify")
 
 local function onSell(player: Player)
-	if not RaidService:IsInRun(player) then
-		return
+	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
+		return -- police don't trade
 	end
 	local sold = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then

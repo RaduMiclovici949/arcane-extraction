@@ -15,6 +15,7 @@ local Players = game:GetService("Players")
 local DeathService = {}
 
 local RaidService
+local PoliceService
 
 local function onCharacter(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
@@ -23,6 +24,8 @@ local function onCharacter(player: Player, character: Model)
 	end
 	humanoid.Died:Connect(function()
 		if RaidService:IsRed(player) then
+			-- Bounty first: it's based on what the victim still carries
+			PoliceService:OnRedPlayerKilled(player, humanoid)
 			RaidService:Die(player, "Killed") -- MapSessionService handles the trip home
 		end
 	end)
@@ -30,6 +33,7 @@ end
 
 function DeathService:Init(registry)
 	RaidService = registry.RaidService
+	PoliceService = registry.PoliceService
 end
 
 function DeathService:Start()

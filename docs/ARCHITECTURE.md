@@ -33,7 +33,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **PlayerStateService** | Mana, cooldowns, active loadout in this session. |
 | **CombatService** | All damage, healing, status effects, **armor plates** (absorb damage first; `PlateHP`/`MaxPlateHP` attributes). Checks "can A hurt B?" through StateService. Removes Roblox's default health regen. |
 | **SpellService** | Cast requests, projectiles. |
-| **SquadService** | Squad membership (follows players across teleports via TeleportData + MemoryStore). |
+| **SquadService** | Squad membership in the Tavern (in memory, per server); in maps, squadmates are found through each member's saved `Run.SquadId`. (Keeping squads across trips home needs MemoryStore, later.) |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
@@ -58,7 +58,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **LootService** | Containers, loot table rolls (from config), pickup into the bag via InventoryService. |
 | **MerchantService** | Selling valuables → carried coins. Turns seller Red. |
 | **ExtractionService** | Channels, channel timer, interrupt on damage, hands off to TravelService. |
-| **PoliceService** | Police role rules, bounties, police caps. |
+| **PoliceService** | Police issued loadout (through `PlayerStateService:SetLoadoutOverride` / `CombatService:SetPlateOverride`), police cap, bounties (kill credit from `CombatService:GetLastAttacker`). Fight rules live in StateService (`CanFight` / `CanLoot` / `CanAttack`). |
 | **AIService** | Guard mobs (`Config/Guards`, counts per building in `Config/MapBuildings`). Server-owned physics, chase/attack/leash, respawn on building reset. Damages players only through CombatService. |
 | **DeathService** | On death or leaving while Red: wipe carried + all equipped gear (brooms are never items in Equipped, so they survive), respawn in Tavern. |
 
@@ -112,6 +112,7 @@ Shared/Config/
   OwnedBrooms = { "Broom_T2", ... },  -- BroomService. Bought brooms; the free Broom_T1 isn't stored
   Run = nil | {                     -- RaidService (Carried: InventoryService). Set while inside a map (section 6)
     MapId = string, IsRed = boolean, StartedAt = number,
+    SquadId = string?, Role = "Police"?,
     Carried = { ItemInstance }, CarriedGold = number,
   },
   House = { Tier = 0, Buildings = { { Type, Level, LastCollected } } },  -- Tier 0 = no house. Tier: HouseService, Buildings: BuildingService
@@ -162,8 +163,8 @@ Items only ever exist in one place (Stash, Equipped or Run.Carried) and every mo
 7. ~~**MerchantService** + selling~~ (done; bound items never sell)
 8. ~~**QueueService** + gear score + Tavern shop~~ (done; Tavern is a walkable lobby with stations)
 9. ~~**BroomService**~~ (done)
-10. **SquadService**
-11. **PoliceService**, ~~**AIService**~~ (done)
+10. ~~**SquadService**~~ (done; needs a 2-player test)
+11. ~~**PoliceService**~~ (done; bounty needs a 2-player test), ~~**AIService**~~ (done)
 12. ~~**Neighborhood**: House, Buildings, Research~~ (done)
 13. **Tutorial heist** (private mini-map)
 14. **ContractService**, **PurchaseService**, battle pass

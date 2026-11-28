@@ -39,7 +39,7 @@ local function sendHome(player: Player, summary: any)
 			return
 		end
 		player:LoadCharacter()
-		RaidService:StartRun(player, mapId())
+		RaidService:StartRun(player, mapId(), nil, RaidService:GetStudioRole())
 	end)
 end
 

@@ -37,6 +37,9 @@ local damagedCallbacks: { (Humanoid, DamageInfo) -> () } = {}
 
 type Plates = { hp: number, max: number }
 local plates: { [Player]: Plates } = {}
+local plateOverrides: { [Player]: number } = {} -- forced plate count (e.g. police-issued armor)
+-- For kill credit. Weak keys: entries vanish with their humanoids.
+local lastAttacker: { [Humanoid]: { player: Player, at: number } } = setmetatable({}, { __mode = "k" }) :: any
 
 local function replicatePlates(player: Player, state: Plates)
 	player:SetAttribute("PlateHP", state.hp)
@@ -45,7 +48,8 @@ end
 
 -- Recomputes max plate HP from the equipped armor and fills plates up.
 local function refillPlates(player: Player)
-	local max = InventoryService:GetArmorPlates(player) * PlayerConfig.PlateHealth
+	local count = plateOverrides[player] or InventoryService:GetArmorPlates(player)
+	local max = count * PlayerConfig.PlateHealth
 	local state = { hp = max, max = max }
 	plates[player] = state
 	replicatePlates(player, state)
@@ -97,6 +101,7 @@ function CombatService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		plates[player] = nil
+		plateOverrides[player] = nil
 	end)
 end
 
@@ -106,7 +111,7 @@ function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
 	if source and victim == source then
 		return false -- no self-damage
 	end
-	if source and StateService and not StateService:CanAct(source) then
+	if source and StateService and not StateService:CanFight(source) then
 		return false -- ghosts can't attack anything
 	end
 	if victim then
@@ -141,6 +146,9 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo)
 		replicatePlates(victim, plateState)
 	end
 
+	if info.source then
+		lastAttacker[humanoid] = { player = info.source, at = os.clock() }
+	end
 	if finalDamage > 0 then
 		humanoid:TakeDamage(finalDamage)
 	end
@@ -174,6 +182,22 @@ function CombatService:RestorePlates(player: Player, count: number): boolean
 	state.hp = math.min(state.max, state.hp + count * PlayerConfig.PlateHealth)
 	replicatePlates(player, state)
 	return true
+end
+
+-- Forces the number of armor plates regardless of equipped armor (e.g. the
+-- police-issued loadout) and refills them. Pass nil to use the armor again.
+function CombatService:SetPlateOverride(player: Player, count: number?)
+	plateOverrides[player] = count
+	refillPlates(player)
+end
+
+-- The player who last damaged this humanoid within `withinSeconds` (kill credit).
+function CombatService:GetLastAttacker(humanoid: Humanoid, withinSeconds: number): Player?
+	local entry = lastAttacker[humanoid]
+	if entry and os.clock() - entry.at <= withinSeconds and entry.player.Parent == Players then
+		return entry.player
+	end
+	return nil
 end
 
 -- Current and max plate HP.
