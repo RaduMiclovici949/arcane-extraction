@@ -1,0 +1,8 @@
+# Roblox place files (code lives in src/, synced by Rojo)
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.lock
+sourcemap.json
+.DS_Store
