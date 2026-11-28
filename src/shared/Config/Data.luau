@@ -43,6 +43,8 @@ return table.freeze({
 		-- owner: InventoryService. Items packed in the Tavern to take into the next
 		-- run (e.g. valuables to sell). Become Run.Carried when the run starts.
 		Packed = {},
+		-- owner: BroomService. Broom ids bought (the free broom isn't stored). Never lost.
+		OwnedBrooms = {},
 		Stats = table.freeze({ -- owner: RaidService (not built yet)
 			Raids = 0,
 			Extractions = 0,

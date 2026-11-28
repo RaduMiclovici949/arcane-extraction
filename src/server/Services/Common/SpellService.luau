@@ -23,6 +23,7 @@ local SpellService = {}
 local PlayerStateService
 local CombatService
 local StateService -- Map only
+local BroomService
 
 local RequestCast = Net.get("RequestCast")
 local SpellCast = Net.get("SpellCast")
@@ -46,6 +47,7 @@ function SpellService:Init(registry)
 	PlayerStateService = registry.PlayerStateService
 	CombatService = registry.CombatService
 	StateService = registry.StateService
+	BroomService = registry.BroomService
 	CollisionGroups.ensure()
 end
 
@@ -89,6 +91,9 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	-- 3b. State: ghosts can't fight (DESIGN §3)
 	if StateService and not StateService:CanAct(player) then
 		return reject(player, seqN, "Ghost")
+	end
+	if BroomService and BroomService:IsFlying(player) then
+		return reject(player, seqN, "Flying") -- no casting from a broom [DEFAULT]
 	end
 
 	-- 4. Slot lookup (client can't choose an arbitrary spell id)

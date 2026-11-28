@@ -105,8 +105,8 @@ end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
-	if LocalPlayer:GetAttribute("RunState") == "Ghost" then
-		return false -- ghosts can't fight (server enforces this too)
+	if LocalPlayer:GetAttribute("RunState") == "Ghost" or LocalPlayer:GetAttribute("Flying") then
+		return false -- ghosts and broom riders can't cast (server enforces this too)
 	end
 	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
 	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil

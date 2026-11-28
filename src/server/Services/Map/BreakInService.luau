@@ -37,6 +37,7 @@ local function setOpen(state: BuildingState, open: boolean)
 	state.open = open
 	state.model:SetAttribute("Open", open)
 	state.door.CanCollide = not open
+	state.door.CanQuery = not open -- an open door mustn't block spells or guard line of sight
 	state.door.Transparency = if open then 0.85 else state.doorTransparency
 	state.prompt.Enabled = not open
 end

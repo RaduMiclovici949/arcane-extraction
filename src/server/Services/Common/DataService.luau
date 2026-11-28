@@ -7,6 +7,7 @@
 --   Gold        -> DataService (AddGold / TrySpendGold below)
 --   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried -> InventoryService
 --   Run (except Carried), Stats -> RaidService
+--   OwnedBrooms -> BroomService
 -- Other services may read via GetData but must not write fields they don't own.
 --
 -- Replication: Gold is mirrored to the Player attribute "Gold" and
@@ -40,6 +41,7 @@ export type SaveData = {
 	NewPlayerItemsGiven: boolean,
 	ClaimTimes: { [string]: number }, -- free claim id -> os.time() of last claim
 	Packed: { ItemInstance }, -- packed in the Tavern for the next run
+	OwnedBrooms: { string }, -- BroomService; bought broom ids (never lost)
 	Run: RunData?,
 	Stats: {
 		Raids: number,

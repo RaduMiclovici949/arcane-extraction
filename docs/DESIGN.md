@@ -55,7 +55,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - **Max players per server** is set per map in config, based on map size. **[DEFAULT: Map 1 = 16, Map 2 = 20, Map 3 = 24]**
 - **Power level lock:** each map has a gear score range. You can only join a map that matches your gear score, so new players never meet max-gear players.
 - **Extraction:** leave through one of several **Channels** (magic portals). Channeling takes a few seconds and can be interrupted by damage. **[DEFAULT: 5s]**
-- **AI enemies** guard some buildings (libraries, vaults). **[DEFAULT: guards are optional per building]**
+- **AI enemies** guard some buildings. **[DEFAULT: Library 1 Warden (120 HP, 14 dmg), Vault 2 Vault Keepers (180 HP, 20 dmg), Houses none.]** Guards ignore Ghosts, chase Red players they can see, hit in melee (armor plates absorb it), give up past a leash distance and walk back. Spells kill them; they respawn when their building resets.
 
 ### Buildings and containers
 - Buildings (houses, libraries, vaults) must be **broken into** (takes a few seconds, makes noise or VFX). This turns you Red.
@@ -87,7 +87,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 | **Armor** | **Plates (Radu's decision):** one 25 HP plate per tier (tier 1 = 1 plate / 25 HP, tier 2 = 2 / 50, tier 3 = 3 / 75, tier 4 = 4 / 100). Plates absorb damage before health. They refill at the start of each run; during a run only Mend Plate scrolls restore them. |
 | **Bag** | **Extra** carry slots on top of the base slots everyone has. |
 | **Consumable** | **Consumable spells (Radu's decision):** single-use scrolls carried in the bag. Mend Plate (restores 1 plate), Minor Heal (35 HP), Greater Heal (75 HP). Using one takes a short cast (1.5–2.5s); taking damage interrupts it and the scroll isn't used up. Quick-use keys F (heal) / G (mend), on-screen buttons on mobile. **[DEFAULT values]** |
-| **Broom** | **Permanent purchase**, never lost. Summoned anywhere in maps. Faster per tier. |
+| **Broom** | **Permanent purchase**, never lost. Summoned anywhere in maps (V key / mobile button). Faster per tier: Twig (free, speed 40), Oak (1,500g, 55), Silverbirch (6,000g, 70), Comet (20,000g, 90) **[DEFAULT]**. You always fly your fastest broom. Steering follows the camera (works on touch); Space climbs, Ctrl drops; altitude cap 160. **[DEFAULT rules]:** you can't cast while flying, and taking any damage knocks you off. |
 
 - **Carry slots (Radu's decision):** everyone has **4 base slots** **[DEFAULT number]**; a bag adds more (Small Pouch +4, Satchel +8, Enchanted Rucksack +12 **[DEFAULT]**). You can't pick up loot when your slots are full.
 - **No natural health regen** **[DEFAULT]**: health only comes back through heal scrolls, so they matter.

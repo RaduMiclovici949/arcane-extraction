@@ -30,12 +30,14 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 
 ## Current state
 - **Place split:** `Services/Common` + `Services/<Tavern|Map|Neighborhood>` (server) and `Controllers/Common` + `Controllers/<kind>` (client). `Shared/Util/PlaceInfo` decides the kind: Workspace attribute `PlaceKind` (Studio testing) → `Config/Places.ById[PlaceId]` → `StudioDefault` (Tavern). Module names must be unique across all folders (Loader errors on duplicates).
-- **Common services:** DataService, InventoryService, RaidService, TravelService, PlayerStateService, CombatService, SpellService.
-- **Map services:** StateService, BreakInService, LootService, MerchantService, ExtractionService, DeathService, ConsumableService, MapSessionService, TestMapService. **Tavern:** QueueService, ShopService, TavernBuilderService.
-- **Common controllers:** InputController, SpellController, HudController (health, plates, mana, hotbar), InventoryController, NotifyController, RunResultController. **Map:** RunHudController, ConsumableController. **Tavern:** TavernController (station windows). Shared UI helpers in `src/client/Util/Ui.luau`.
+- **Common services:** DataService, InventoryService, RaidService, TravelService, PlayerStateService, CombatService, SpellService, BroomService.
+- **Map services:** StateService, BreakInService, LootService, MerchantService, ExtractionService, DeathService, ConsumableService, AIService, MapSessionService, TestMapService. **Tavern:** QueueService, ShopService, TavernBuilderService.
+- **Common controllers:** InputController, SpellController, HudController (health, plates, mana, hotbar), InventoryController, NotifyController, RunResultController. **Map:** RunHudController, ConsumableController, BroomController. **Tavern:** TavernController (station windows). Shared UI helpers in `src/client/Util/Ui.luau`.
 - **Tavern is a walkable lobby:** stations tagged `TavernStation` (attribute `Station` = Stash / Quartermaster / MapBoard / Shop). TavernBuilderService generates a placeholder hall if none exist.
 - **Studio test helpers (mock saves only, never real data):** `Data.StudioStartingGold` and `Data.StudioStartingPacked` give a new Studio profile gold and pre-packed items. Don't test services by requiring fresh copies that use `Net`: a fresh `Net` creates a second Remotes folder. Test through the real remotes instead.
 - **Rojo gotcha:** deleting a folder Rojo is watching can crash `rojo serve`; restart it and reconnect in Studio.
+- **When Rojo isn't connected** (e.g. Radu is away and can't click Connect): keep editing `src/` as the source of truth, mirror every edit into Studio with the MCP `multi_edit` tool, then prove they match: run `tools/studio-checksums.ps1` locally and the contents of `tools/studio-checksums.luau` via `execute_luau`; the two `files=N total=X` lines must be identical. Studio can't fetch from Rojo's HTTP API or load local files from MCP scripts (permission prompt / missing capability), so don't try.
+- **Studio-only test hooks:** `DebugMoveVector` Player attribute steers the broom in tests (the Roblox control module can't be driven by scripts).
 - **Core loop works end to end in Studio:** Tavern (equip, pack, join map) → Map as Ghost → break in (Red) → loot → sell → extract or die. In Studio, teleports are simulated: the Tavern explains how to test a map, and the Map restarts your run 3s after it ends.
 - **Testing a map in Studio:** set Workspace attributes `PlaceKind = "Map"` (and optionally `MapId = "Map1"`) in Edit mode, press Play, then remove them afterwards. Drive prompts from a client with `prompt:InputHoldBegin()` / `InputHoldEnd()`, which runs the real server checks.
 - **Map content** is found by CollectionService tags (`Shared/Util/MapTags`). With no tagged buildings, TestMapService generates a test map.
@@ -46,4 +48,4 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes or by firing the real remotes from a client.
 
 ## Build order
-See `docs/ARCHITECTURE.md` section 7. Next up: BroomService, SquadService (MakeRed must turn the whole squad Red), PoliceService/AIService.
+See `docs/ARCHITECTURE.md` section 7. Next up: SquadService (MakeRed must turn the whole squad Red), PoliceService, then a real Map 1 and the Neighborhood.

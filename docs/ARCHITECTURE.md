@@ -28,14 +28,14 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | Service | Owns |
 |---|---|
 | **DataService** | Loading/saving the profile (ProfileStore, session lock). Gold. |
-| **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), owned brooms, free claims (starter kit, Frost Bolt; cooldowns in `ClaimTimes`). Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
+| **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), free claims (starter kit, Frost Bolt; cooldowns in `ClaimTimes`). Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
 | **RaidService** | The `Run` record (except `Run.Carried`) and `Stats`: start/cancel a run, Red flag persistence, carried coins, extract / die / safe-return outcomes, stale-run resolution on load, leaving-while-Red = death. |
 | **PlayerStateService** | Mana, cooldowns, active loadout in this session. |
 | **CombatService** | All damage, healing, status effects, **armor plates** (absorb damage first; `PlateHP`/`MaxPlateHP` attributes). Checks "can A hurt B?" through StateService. Removes Roblox's default health regen. |
 | **SpellService** | Cast requests, projectiles. |
 | **SquadService** | Squad membership (follows players across teleports via TeleportData + MemoryStore). |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
-| **BroomService** | Summon/dismiss broom, flight speed from broom tier. |
+| **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
 | **ContractService** | Daily contracts, login streak, rerolls. |
 | **ProgressionService** | Prestige: requirements check, reset, permanent perks, effective gear score bonus. |
@@ -59,7 +59,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **MerchantService** | Selling valuables → carried coins. Turns seller Red. |
 | **ExtractionService** | Channels, channel timer, interrupt on damage, hands off to TravelService. |
 | **PoliceService** | Police role rules, bounties, police caps. |
-| **AIService** | Guard mobs. Damages players only through CombatService. |
+| **AIService** | Guard mobs (`Config/Guards`, counts per building in `Config/MapBuildings`). Server-owned physics, chase/attack/leash, respawn on building reset. Damages players only through CombatService. |
 | **DeathService** | On death or leaving while Red: wipe carried + all equipped gear (brooms are never items in Equipped, so they survive), respawn in Tavern. |
 
 ### Neighborhood
@@ -108,7 +108,7 @@ Shared/Config/
   NewPlayerItemsGiven = false,      -- first-join free claims done
   ClaimTimes = { [claimId] = os.time() },  -- InventoryService. Free-claim cooldowns
   Packed = { ItemInstance },        -- InventoryService. Packed in the Tavern, becomes Run.Carried at run start
-  Brooms = { owned = { "Broom_T1" }, active = "Broom_T1" },
+  OwnedBrooms = { "Broom_T2", ... },  -- BroomService. Bought brooms; the free Broom_T1 isn't stored
   Run = nil | {                     -- RaidService (Carried: InventoryService). Set while inside a map (section 6)
     MapId = string, IsRed = boolean, StartedAt = number,
     Carried = { ItemInstance }, CarriedGold = number,
@@ -161,9 +161,9 @@ Items only ever exist in one place (Stash, Equipped or Run.Carried) and every mo
 6. ~~**ExtractionService + DeathService + TravelService**~~ (done; RaidService + MapSessionService added)
 7. ~~**MerchantService** + selling~~ (done; bound items never sell)
 8. ~~**QueueService** + gear score + Tavern shop~~ (done; Tavern is a walkable lobby with stations)
-9. **BroomService**
+9. ~~**BroomService**~~ (done)
 10. **SquadService**
-11. **PoliceService**, **AIService**
+11. **PoliceService**, ~~**AIService**~~ (done)
 12. **Neighborhood**: House, Buildings, Research
 13. **Tutorial heist** (private mini-map)
 14. **ContractService**, **PurchaseService**, battle pass

@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Shops = require(Shared.Config.Shops)
+local Brooms = require(Shared.Config.Brooms)
 local PlayerConfig = require(Shared.Config.Player)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -31,6 +32,7 @@ local InventoryController
 local RequestJoinMap = Net.get("RequestJoinMap")
 local RequestClaim = Net.get("RequestClaim")
 local RequestBuy = Net.get("RequestBuy")
+local RequestBuyBroom = Net.get("RequestBuyBroom")
 
 local ROW_HEIGHT = 28
 local PROMPT_DISTANCE = 14
@@ -303,6 +305,37 @@ local function buildShop(gui: ScreenGui)
 			}, 72)
 		end
 	end
+
+	-- Brooms: permanent, never lost. Rebuilt when OwnedBrooms changes.
+	local broomHeader = Ui.label(list, "Brooms (permanent, never lost)", UDim2.new(1, -8, 0, 26), nil, 15)
+	broomHeader.Font = Enum.Font.GothamBold
+	broomHeader.LayoutOrder = 1000
+	local broomRows: { Instance } = {}
+	local function refreshBrooms()
+		for _, row in broomRows do
+			row:Destroy()
+		end
+		table.clear(broomRows)
+		local owned = string.split((LocalPlayer:GetAttribute("OwnedBrooms") :: string?) or Brooms.Free, ",")
+		for i, def in Brooms.List do
+			local isOwned = table.find(owned, def.id) ~= nil
+			local actions = {}
+			if not isOwned then
+				table.insert(actions, { text = `{def.price} g`, onClick = function()
+					RequestBuyBroom:FireServer(def.id)
+				end })
+			end
+			local text = `{def.displayName}  ·  speed {def.speed}` .. (if isOwned then "  ·  OWNED" else "")
+			itemRow(list, 1000 + i, text, def.tier, actions, 72)
+		end
+		for _, child in list:GetChildren() do
+			if child:IsA("Frame") and child.LayoutOrder > 1000 then
+				table.insert(broomRows, child)
+			end
+		end
+	end
+	LocalPlayer:GetAttributeChangedSignal("OwnedBrooms"):Connect(refreshBrooms)
+	refreshBrooms()
 end
 
 ---------------------------------------------------------------------------

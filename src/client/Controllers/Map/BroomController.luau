@@ -1,0 +1,171 @@
+--!strict
+-- Broom flight on the client. The server decides IF we fly ("Flying"
+-- attribute) and how fast ("BroomSpeed"); this file only moves the
+-- character, like walking does.
+--
+-- Controls: V = summon / dismiss (on-screen button on touch).
+-- Steering follows the camera so it works with a thumbstick: move forward
+-- and you fly where the camera looks. Space climbs, LeftControl drops.
+
+local ContextActionService = game:GetService("ContextActionService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Brooms = require(Shared.Config.Brooms)
+local Net = require(Shared.Net)
+
+local LocalPlayer = Players.LocalPlayer
+
+local BroomController = {}
+
+local RequestBroom = Net.get("RequestBroom")
+
+type Flight = {
+	attachment: Attachment,
+	velocity: LinearVelocity,
+	align: AlignOrientation,
+	humanoid: Humanoid,
+}
+
+local flight: Flight? = nil
+local controls: any = nil -- Roblox PlayerModule controls (keyboard, thumbstick, gamepad)
+
+-- Raw move input, camera-relative (-Z = forward), from Roblox's control
+-- module. In Studio, a "DebugMoveVector" Player attribute overrides it so
+-- automated tests can steer (the control module can't be driven by tests).
+local function getMoveVector(): Vector3
+	if RunService:IsStudio() then
+		local debugMove = LocalPlayer:GetAttribute("DebugMoveVector")
+		if typeof(debugMove) == "Vector3" then
+			return debugMove
+		end
+	end
+	if controls then
+		return controls:GetMoveVector()
+	end
+	return Vector3.zero
+end
+
+local function stopFlight()
+	local current = flight
+	if not current then
+		return
+	end
+	flight = nil
+	current.velocity:Destroy()
+	current.align:Destroy()
+	current.attachment:Destroy()
+	if current.humanoid.Parent then
+		current.humanoid.PlatformStand = false
+		current.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
+	end
+end
+
+local function startFlight()
+	if flight then
+		return
+	end
+	local character = LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid then
+		return
+	end
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "BroomAttachment"
+	attachment.Parent = root
+
+	local velocity = Instance.new("LinearVelocity")
+	velocity.Attachment0 = attachment
+	velocity.RelativeTo = Enum.ActuatorRelativeTo.World
+	velocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+	velocity.MaxForce = math.huge
+	velocity.VectorVelocity = Vector3.zero
+	velocity.Parent = root
+
+	local align = Instance.new("AlignOrientation")
+	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	align.Attachment0 = attachment
+	align.MaxTorque = math.huge
+	align.Responsiveness = 25
+	align.CFrame = root.CFrame
+	align.Parent = root
+
+	humanoid.PlatformStand = true
+	flight = { attachment = attachment, velocity = velocity, align = align, humanoid = humanoid }
+end
+
+local function steer()
+	local current = flight
+	if not current then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local speed = (LocalPlayer:GetAttribute("BroomSpeed") :: number?) or 40
+	local look = camera.CFrame.LookVector
+	local flatLook = Vector3.new(look.X, 0, look.Z)
+	flatLook = if flatLook.Magnitude > 0.01 then flatLook.Unit else Vector3.new(0, 0, -1)
+
+	-- Camera-relative input turned into a world direction: pushing forward
+	-- flies where the camera looks, pitch included (touch players climb/dive
+	-- by tilting the camera).
+	local input = getMoveVector()
+	local direction = camera.CFrame:VectorToWorldSpace(input)
+	if direction.Magnitude > 1 then
+		direction = direction.Unit
+	end
+	local move = Vector3.new(direction.X, 0, direction.Z)
+	local vertical = 0
+	if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+		vertical += 1
+	end
+	if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+		vertical -= 1
+	end
+
+	local velocity = direction * speed + Vector3.new(0, vertical * speed * Brooms.VerticalSpeed, 0)
+	local root = current.attachment.Parent :: BasePart
+	if root.Position.Y >= Brooms.MaxAltitude and velocity.Y > 0 then
+		velocity = Vector3.new(velocity.X, 0, velocity.Z)
+	end
+	current.velocity.VectorVelocity = velocity
+
+	-- Face the travel direction (or the camera when hovering)
+	local faceDir = if move.Magnitude > 0.1 then Vector3.new(move.X, 0, move.Z).Unit else flatLook
+	current.align.CFrame = CFrame.lookAt(Vector3.zero, faceDir)
+end
+
+function BroomController:Start()
+	task.spawn(function()
+		local playerModule = LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)
+		if playerModule then
+			controls = (require(playerModule :: ModuleScript) :: any):GetControls()
+		end
+	end)
+
+	ContextActionService:BindAction("ToggleBroom", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			RequestBroom:FireServer(not LocalPlayer:GetAttribute("Flying"))
+		end
+		return Enum.ContextActionResult.Pass
+	end, true, Enum.KeyCode.V)
+	ContextActionService:SetTitle("ToggleBroom", "Broom")
+
+	LocalPlayer:GetAttributeChangedSignal("Flying"):Connect(function()
+		if LocalPlayer:GetAttribute("Flying") then
+			startFlight()
+		else
+			stopFlight()
+		end
+	end)
+	LocalPlayer.CharacterAdded:Connect(function()
+		flight = nil -- old character is gone; constraints went with it
+	end)
+
+	RunService.RenderStepped:Connect(steer)
+end
+
+return BroomController
