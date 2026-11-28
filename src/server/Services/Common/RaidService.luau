@@ -185,6 +185,19 @@ function RaidService:IsRed(player: Player): boolean
 	return run ~= nil and run.IsRed
 end
 
+-- Ghost time left in this run. The start is saved in the run the first time
+-- this is asked, so rejoining a map can't reset the ghost clock.
+function RaidService:GetGhostSecondsLeft(player: Player, limit: number): number
+	local run = self:GetRun(player)
+	if not run then
+		return 0
+	end
+	if not run.GhostStartedAt then
+		run.GhostStartedAt = os.time()
+	end
+	return limit - (os.time() - run.GhostStartedAt)
+end
+
 -- Persists Red status. Saved right away: from now on, leaving = death.
 function RaidService:MarkRed(player: Player)
 	local run = self:GetRun(player)

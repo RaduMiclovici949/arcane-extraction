@@ -1,3 +1,4 @@
+--!strict
 -- Run in Studio (Edit mode) via the MCP execute_luau tool. Prints the same
 -- "files=N total=X" line as tools/studio-checksums.ps1 does for src/.
 -- Equal lines = Studio's scripts match src/ exactly (use when Rojo isn't

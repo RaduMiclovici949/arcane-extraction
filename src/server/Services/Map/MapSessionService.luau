@@ -68,7 +68,10 @@ function MapSessionService:Start()
 	-- New arrivals while closing are sent straight back, nothing lost.
 	RaidService:OnRunStarted(function(player)
 		if closing then
-			RaidService:Extract(player)
+			-- Deferred so every OnRunStarted listener sees the start before the end
+			task.defer(function()
+				RaidService:Extract(player)
+			end)
 		end
 	end)
 

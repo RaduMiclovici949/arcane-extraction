@@ -176,6 +176,11 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 		return
 	end
 	local squad = squadOf[inviter]
+	if squad and squad.members[1] ~= inviter then
+		-- The inviter joined someone else's squad since inviting: the invite is void
+		Notify:FireClient(player, "That invite is no longer valid.", "bad")
+		return
+	end
 	if not squad then
 		squad = { id = HttpService:GenerateGUID(false), members = { inviter } }
 		squads[squad.id] = squad

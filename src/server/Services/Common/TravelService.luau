@@ -36,20 +36,51 @@ type Pending = {
 	data: { [string]: any }?,
 	attempts: number,
 	onFailed: (() -> ())?,
+	retrying: boolean, -- a retry is already scheduled (only ever one)
+	done: boolean, -- failed for good; nothing may run for this entry any more
 }
 
 local pending: { [Player]: Pending } = {}
 
+-- Gives up on an entry. Runs at most once per entry.
 local function fail(entry: Pending)
+	if entry.done then
+		return
+	end
+	entry.done = true
 	for _, player in entry.players do
-		pending[player] = nil
+		if pending[player] == entry then
+			pending[player] = nil
+		end
 	end
 	if entry.onFailed then
 		entry.onFailed()
 	end
 end
 
-local function attempt(entry: Pending)
+local attempt: (Pending) -> ()
+
+-- Retries after a short wait, or gives up after MAX_ATTEMPTS. Several
+-- failure reports for one entry (one per squad member) still mean one retry.
+local function retryOrFail(entry: Pending)
+	if entry.done or entry.retrying then
+		return
+	end
+	if entry.attempts >= MAX_ATTEMPTS then
+		fail(entry)
+		return
+	end
+	entry.retrying = true
+	task.delay(2, function()
+		entry.retrying = false
+		attempt(entry)
+	end)
+end
+
+function attempt(entry: Pending)
+	if entry.done then
+		return
+	end
 	entry.attempts += 1
 	local present: { Player } = {}
 	for _, player in entry.players do
@@ -69,11 +100,7 @@ local function attempt(entry: Pending)
 	end)
 	if not ok then
 		warn(`[TravelService] TeleportAsync failed (attempt {entry.attempts}): {err}`)
-		if entry.attempts < MAX_ATTEMPTS then
-			task.delay(2, attempt, entry)
-		else
-			fail(entry)
-		end
+		retryOrFail(entry)
 	end
 end
 
@@ -86,7 +113,15 @@ local function teleportGroup(players: { Player }, placeId: number?, data: { [str
 			return true -- already on the way
 		end
 	end
-	local entry: Pending = { players = players, placeId = placeId, data = data, attempts = 0, onFailed = onFailed }
+	local entry: Pending = {
+		players = players,
+		placeId = placeId,
+		data = data,
+		attempts = 0,
+		onFailed = onFailed,
+		retrying = false,
+		done = false,
+	}
 	for _, player in players do
 		pending[player] = entry
 	end
@@ -166,11 +201,7 @@ function TravelService:Start()
 		end
 		warn(`[TravelService] Teleport init failed for {player.Name}: {result.Name} {message}`)
 		-- Retrying the entry re-sends only the players still in this server
-		if entry.attempts < MAX_ATTEMPTS then
-			task.delay(2, attempt, entry)
-		else
-			fail(entry)
-		end
+		retryOrFail(entry)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		pending[player] = nil

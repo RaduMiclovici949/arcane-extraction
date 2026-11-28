@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage.Shared
 local Brooms = require(Shared.Config.Brooms)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local BroomService = {}
 
@@ -25,8 +26,8 @@ local DataService
 local RaidService
 local CombatService
 local flying: { [Player]: boolean } = {}
-local lastToggle: { [Player]: number } = {}
-local lastBuy: { [Player]: number } = {}
+local canToggle = RateLimit.new(Brooms.SummonCooldown)
+local canBuy = RateLimit.new(0.5)
 
 local RequestBroom = Net.get("RequestBroom")
 local RequestBuyBroom = Net.get("RequestBuyBroom")
@@ -143,14 +144,9 @@ end
 
 local function onRequestBroom(player: Player, summon: unknown)
 	-- types -> rate limit -> state
-	if typeof(summon) ~= "boolean" then
+	if typeof(summon) ~= "boolean" or not canToggle(player) then
 		return
 	end
-	local now = os.clock()
-	if now - (lastToggle[player] or 0) < Brooms.SummonCooldown then
-		return
-	end
-	lastToggle[player] = now
 	if summon then
 		BroomService:Summon(player)
 	else
@@ -163,14 +159,9 @@ local function onRequestBuyBroom(player: Player, broomId: unknown)
 		return
 	end
 	local def = Brooms.ById[broomId :: string]
-	if not def or def.price <= 0 then
+	if not def or def.price <= 0 or not canBuy(player) then
 		return
 	end
-	local now = os.clock()
-	if now - (lastBuy[player] or 0) < 0.5 then
-		return
-	end
-	lastBuy[player] = now
 	local data = DataService:GetData(player)
 	if not data or PlaceInfo.kind() ~= "Tavern" or data.Run then
 		return
@@ -226,8 +217,6 @@ function BroomService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		flying[player] = nil
-		lastToggle[player] = nil
-		lastBuy[player] = nil
 	end)
 end
 

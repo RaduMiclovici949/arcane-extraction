@@ -58,14 +58,23 @@ end
 -- Active slows: humanoid -> token so a newer slow overrides an older one cleanly
 local slowTokens: { [Humanoid]: number } = {}
 
+-- Speed each slowed humanoid had before its first active slow (players and
+-- guards have different normal speeds, so never assume BaseWalkSpeed).
+local speedBeforeSlow: { [Humanoid]: number } = {}
+
 local function applySlow(humanoid: Humanoid, multiplier: number, duration: number)
 	local token = (slowTokens[humanoid] or 0) + 1
 	slowTokens[humanoid] = token
-	humanoid.WalkSpeed = PlayerConfig.BaseWalkSpeed * multiplier
+	local normalSpeed = speedBeforeSlow[humanoid] or humanoid.WalkSpeed
+	speedBeforeSlow[humanoid] = normalSpeed
+	humanoid.WalkSpeed = normalSpeed * multiplier
 	task.delay(duration, function()
-		if slowTokens[humanoid] == token and humanoid.Parent then
-			humanoid.WalkSpeed = PlayerConfig.BaseWalkSpeed
+		if slowTokens[humanoid] == token then
 			slowTokens[humanoid] = nil
+			speedBeforeSlow[humanoid] = nil
+			if humanoid.Parent then
+				humanoid.WalkSpeed = normalSpeed
+			end
 		end
 	end)
 end

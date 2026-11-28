@@ -4,8 +4,9 @@
 --     via the override hooks on PlayerStateService / CombatService
 --   * the police cap per server (arrivals over the cap go back, nothing lost)
 --   * bounties: when a Red player dies and a police officer dealt the last
---     hit (within killCreditSeconds), the officer gets bountyBase + a share
---     of what the Red player carried, banked immediately.
+--     hit (within killCreditSeconds), the officer gets a share (< 1) of the
+--     coins + unbound valuables the Red player carried, banked immediately.
+--     The victim always loses more than the officer gains, so it can't be farmed.
 -- Fighting rules live in StateService (police: fight Red only, can't loot).
 
 local Players = game:GetService("Players")
@@ -51,12 +52,16 @@ local function unequip(player: Player)
 	CombatService:SetPlateOverride(player, nil)
 end
 
--- What a Red player had on them: item gold values in the bag + carried coins.
+-- What a Red player had that is worth real gold: carried coins + unbound
+-- Valuables (exactly what a merchant would pay). Gear and bound items don't
+-- count, so free starter gear can't be turned into bounty gold.
 local function carriedValue(run: any): number
 	local value = run.CarriedGold or 0
 	for _, item in run.Carried do
 		local template = Items[item.id]
-		value += if template then template.goldValue else 0
+		if template and template.kind == "Valuable" and not item.bound then
+			value += template.goldValue
+		end
 	end
 	return value
 end
@@ -68,10 +73,14 @@ function PoliceService:OnRedPlayerKilled(victim: Player, victimHumanoid: Humanoi
 		return
 	end
 	local run = RaidService:GetRun(victim)
-	local bounty = Police.bountyBase + math.floor((if run then carriedValue(run) else 0) * Police.bountyShare)
-	DataService:AddGold(killer, bounty)
+	local bounty = math.floor((if run then carriedValue(run) else 0) * Police.bountyShare)
 	RaidService:AddArrest(killer)
-	Notify:FireClient(killer, `Arrest! You took down {victim.DisplayName}: +{bounty} gold bounty.`, "good")
+	if bounty > 0 then
+		DataService:AddGold(killer, bounty)
+		Notify:FireClient(killer, `Arrest! You took down {victim.DisplayName}: +{bounty} gold bounty.`, "good")
+	else
+		Notify:FireClient(killer, `Arrest! {victim.DisplayName} carried nothing of value, so no bounty.`, "info")
+	end
 end
 
 function PoliceService:Init(registry)
@@ -91,7 +100,11 @@ function PoliceService:Start()
 		local others = policeCount() - (if StateService:IsPolice(player) then 1 else 0)
 		if others >= capacity() then
 			Notify:FireClient(player, "This map already has enough police. Try again soon.", "bad")
-			RaidService:Extract(player) -- nothing carried; MapSessionService sends them home
+			-- Deferred so every OnRunStarted listener sees the start before the end.
+			-- Nothing carried; MapSessionService sends them home.
+			task.defer(function()
+				RaidService:Extract(player)
+			end)
 			return
 		end
 		equip(player)

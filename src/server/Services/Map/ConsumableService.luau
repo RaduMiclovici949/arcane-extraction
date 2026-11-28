@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 type Casting = { uid: string, endsAt: number }
 
@@ -25,12 +26,10 @@ local InventoryService
 local CombatService
 local RaidService
 local casting: { [Player]: Casting } = {}
-local lastRequest: { [Player]: number } = {}
 
 local RequestUseConsumable = Net.get("RequestUseConsumable")
 local Notify = Net.get("Notify")
-
-local REQUEST_COOLDOWN = 0.25
+local canRequestUse = RateLimit.new(0.25)
 
 local function clear(player: Player)
 	casting[player] = nil
@@ -98,11 +97,9 @@ local function onRequestUse(player: Player, uid: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
 		return
 	end
-	local now = os.clock()
-	if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then
+	if not canRequestUse(player) then
 		return
 	end
-	lastRequest[player] = now
 	if casting[player] or not RaidService:IsInRun(player) then
 		return
 	end
@@ -149,7 +146,6 @@ function ConsumableService:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		casting[player] = nil
-		lastRequest[player] = nil
 	end)
 
 	task.spawn(function()

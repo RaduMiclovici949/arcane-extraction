@@ -32,6 +32,9 @@ local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DataConfig = require(Shared.Config.Data)
+local Util = script.Parent.Parent.Parent.Util
+local RateLimit = require(Util.RateLimit)
+local Clock = require(Util.Clock)
 
 type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
 type EquipKind = "Spell" | "Armor" | "Bag"
@@ -42,9 +45,9 @@ local DataService
 local equippedChangedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
-local lastRequest: { [Player]: number } = {}
 
-local REQUEST_COOLDOWN = 0.15 -- seconds between equip/unequip requests per player
+-- Shared by the equip / pack / claim requests: seconds between any two
+local passesRateLimit = RateLimit.new(0.15)
 
 local RequestEquip = Net.get("RequestEquip")
 local RequestUnequip = Net.get("RequestUnequip")
@@ -86,12 +89,15 @@ local function bagSlotsFor(data: any): number
 	return PlayerConfig.BaseCarrySlots + extra
 end
 
--- claimId -> os.time() when it can be claimed again (0 = now)
+-- claimId -> real unix time when it can be claimed again (0 = now), for the
+-- client's countdown (it compares with workspace:GetServerTimeNow()).
+-- Stored times use Clock.now(), so convert back to real time here.
 local function claimReadyTimes(data: any): { [string]: number }
 	local result = {}
+	local clockToReal = os.time() - Clock.now()
 	for claimId, claim in PlayerConfig.FreeClaims do
 		local last = data.ClaimTimes[claimId]
-		result[claimId] = if last then last + claim.cooldown else 0
+		result[claimId] = if last then last + claim.cooldown + clockToReal else 0
 	end
 	return result
 end
@@ -136,15 +142,6 @@ local function isValidIndex(kind: string, index: unknown): boolean
 		and index % 1 == 0
 		and index >= 1
 		and index <= PlayerConfig.SpellSlots
-end
-
-local function passesRateLimit(player: Player): boolean
-	local now = os.clock()
-	if now - (lastRequest[player] or 0) < REQUEST_COOLDOWN then
-		return false
-	end
-	lastRequest[player] = now
-	return true
 end
 
 ---------------------------------------------------------------------------
@@ -653,7 +650,7 @@ local function grantClaim(data: any, claimId: string): { string }
 		end
 	end
 	if #given > 0 then
-		data.ClaimTimes[claimId] = os.time()
+		data.ClaimTimes[claimId] = Clock.now()
 	end
 	return given
 end
@@ -666,7 +663,7 @@ function InventoryService:GetClaimCooldown(player: Player, claimId: string): num
 		return math.huge
 	end
 	local last = data.ClaimTimes[claimId]
-	return if last then math.max(0, last + claim.cooldown - os.time()) else 0
+	return if last then math.max(0, last + claim.cooldown - Clock.now()) else 0
 end
 
 local function giveNewPlayerClaims(data: any)
@@ -806,7 +803,6 @@ function InventoryService:Start()
 	RequestClaim.OnServerEvent:Connect(onRequestClaim)
 
 	Players.PlayerRemoving:Connect(function(player)
-		lastRequest[player] = nil
 		loadedPlayers[player] = nil
 	end)
 end

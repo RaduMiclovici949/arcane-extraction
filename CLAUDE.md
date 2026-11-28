@@ -10,6 +10,7 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 ## Read first
 - `docs/DESIGN.md`: how the game works (rules, states, economy). Code must match it.
 - `docs/ARCHITECTURE.md`: every service, what data it owns, save data shape, teleport/anti-dupe flow, build order.
+- `docs/CODING.md`: the everyday habits that keep this from turning into spaghetti (where things go, remote handler shape, ownership hooks) and the checklist every change must pass.
 - **Keeping in sync:** Radu also plans the game with Claude in a separate chat that can't see these sessions. These docs are the shared memory. When a design or architecture decision is made, update the relevant doc in the same commit. Items marked [DEFAULT] are placeholders, not final decisions.
 
 ## Workflow
@@ -33,7 +34,7 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - **Common services:** DataService, InventoryService, RaidService, TravelService, PlayerStateService, CombatService, SpellService, BroomService, ShopService, SquadService.
 - **Map services:** StateService, BreakInService, LootService, MerchantService, ExtractionService, DeathService, ConsumableService, AIService, PoliceService, MapSessionService, TestMapService.
 - **States in a map:** Ghost / Red / Police. Use `StateService:CanFight` (cast/deal damage), `CanLoot` (loot/sell), `CanAttack(a, b)`, `IsRed` (what guards chase). Studio: Workspace `StudioRole = "Police"` makes Studio map runs police runs. **Tavern:** QueueService, TavernBuilderService. **Neighborhood:** HouseService, BuildingService, ResearchService, NeighborhoodBuilderService. ShopService is in Common (Tavern list or Home list by place).
-- **Server utils** (`src/server/Util`): `Prompts` (server-checked ProximityPrompts), `RateLimit` (per-player cooldown for every remote handler; use it in new code), `Clock` (`Clock.now()` for anything real-time; Studio `DebugTimeOffset` Workspace attribute fast-forwards it).
+- **Server utils** (`src/server/Util`): `Prompts` (server-checked ProximityPrompts), `RateLimit` (per-player cooldown for every remote handler; use it in new code), `Clock` (`Clock.now()` for anything real-time; Studio `DebugTimeOffset` Workspace attribute fast-forwards it), `Build` (parts + signs for the placeholder builders).
 - **Common controllers:** InputController, SpellController, HudController (health, plates, mana, hotbar), InventoryController, NotifyController, RunResultController. **Map:** RunHudController, ConsumableController, BroomController. **Tavern:** TavernController, SquadController. **Neighborhood:** HomeController.
 - **Client utils** (`src/client/Util`): `Ui` (look), `ItemUi` (item rows), `Stations` (walk-up station prompts + windows), `StashWindow`, `ShopWindow`. Lobby controllers only register their stations and build their own windows; reuse these instead of copying UI code.
 - **Lobbies are walkable:** stations are parts tagged `Station` with a `Station` attribute (see `Shared/Util/MapTags`). The Tavern/Neighborhood builder services generate placeholder places when no stations exist.

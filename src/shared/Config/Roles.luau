@@ -13,8 +13,11 @@ return table.freeze({
 		plates = 2,
 		maxShare = 0.25, -- at most this share of a server's players
 		minSlots = 1, -- always room for at least this many police
-		bountyBase = 100, -- gold per Red takedown
-		bountyShare = 0.25, -- plus this share of what the Red player carried (item gold values + coins)
+		-- Bounty = this share of what the Red player carried: coins + the gold
+		-- value of UNBOUND Valuables (what a merchant would pay). No flat part,
+		-- and the share is below 1, so a victim always loses more than the
+		-- officer gains: farming a friend for bounties can never make gold.
+		bountyShare = 0.5,
 		killCreditSeconds = 10, -- the last police hit within this window gets the bounty
 	}),
 })

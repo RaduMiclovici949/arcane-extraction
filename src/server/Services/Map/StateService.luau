@@ -76,11 +76,12 @@ local function applyVisuals(player: Player)
 	end
 end
 
-local function setState(player: Player, state: RunState?)
+-- ghostSeconds: how much ghost time is left (defaults to the full limit)
+local function setState(player: Player, state: RunState?, ghostSeconds: number?)
 	states[player] = state
 	player:SetAttribute("RunState", state)
 	if state == "Ghost" then
-		local endsAt = workspace:GetServerTimeNow() + Maps.GhostTimeLimit
+		local endsAt = workspace:GetServerTimeNow() + (ghostSeconds or Maps.GhostTimeLimit)
 		ghostEndsAt[player] = endsAt
 		player:SetAttribute("GhostEndsAt", endsAt)
 	else
@@ -169,13 +170,32 @@ end
 
 function StateService:Start()
 	RaidService:OnRunStarted(function(player)
+		if not RaidService:IsInRun(player) then
+			return -- the run already ended again (e.g. sent straight home on arrival)
+		end
 		if RaidService:IsPolice(player) then
 			setState(player, "Police")
 			return -- PoliceService explains the role
 		end
-		-- Every Wizard run starts as a ghost. (A Red player can't arrive here:
-		-- leaving or crashing while Red always ends the run as a death.)
-		setState(player, if RaidService:IsRed(player) then "Red" else "Ghost")
+		if RaidService:IsRed(player) then
+			setState(player, "Red")
+			return
+		end
+		-- Wizards arrive as ghosts. The ghost clock is saved in the run, so
+		-- leaving and rejoining continues it instead of starting over.
+		local remaining = RaidService:GetGhostSecondsLeft(player, Maps.GhostTimeLimit)
+		setState(player, "Ghost", remaining)
+		if remaining <= 0 then
+			StateService:MakeRed(player, "ghost time ran out")
+			return
+		end
+		-- Squad rule also covers late arrivals: joining a squad that's already Red
+		for _, mate in SquadService:GetSquadmatesHere(player) do
+			if states[mate] == "Red" then
+				StateService:MakeRed(player, "your squad is Red")
+				return
+			end
+		end
 		Notify:FireClient(player, "You are a GHOST: scout freely. Break in or sell to turn Red.", "info")
 	end)
 	RaidService:OnRunEnded(function(player)

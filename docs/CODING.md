@@ -1,0 +1,86 @@
+# Arcane Extraction: Coding Guide
+
+How code is written here so it stays easy to change. `CLAUDE.md` has the hard architecture rules; this file explains the everyday habits behind them, with the patterns to copy. Check new code against the checklist at the end.
+
+## 1. Where things go
+
+| You're adding... | Put it in | Not in |
+|---|---|---|
+| A number, price, list, chance, timing | `src/shared/Config/*.luau` | Logic files |
+| Server game logic for one topic | A new Service in `Services/Common` or `Services/<Place>` | An existing service that's "close enough" |
+| Client screens / input for one topic | A new Controller in `Controllers/Common` or `Controllers/<Place>` | `init.client.luau` |
+| A remote | `src/shared/Net.luau` (with a comment of its arguments) | `Instance.new("RemoteEvent")` anywhere |
+| Small server helper used by 2+ services | `src/server/Util/` (RateLimit, Prompts, Clock, Build) | Copy-pasted into each service |
+| UI pieces used by 2+ screens | `src/client/Util/` (Ui, ItemUi, Stations, StashWindow, ShopWindow) | Copy-pasted into each controller |
+| Map/lobby content lookup | A CollectionService tag in `Shared/Util/MapTags` | Hard-coded instance paths |
+
+A service should fit in one sentence ("owns X"). If it needs "and also", split it.
+
+## 2. One owner per piece of data
+
+Every saved field has exactly one service that writes it (listed in the `DataService` header and `docs/ARCHITECTURE.md` §4). Everyone else **reads** it or **asks the owner** through a function.
+
+- Good: `DataService:TrySpendGold(player, price)`, `InventoryService:TakeFromStashByTemplate(...)`.
+- Bad: `data.Gold -= price` inside ShopService.
+
+When another system needs to change how an owner behaves, the owner exposes an explicit hook instead of the other system reaching in. Example: police loadouts use `PlayerStateService:SetLoadoutOverride` and `CombatService:SetPlateOverride`; neither of those services knows police exist.
+
+## 3. Remote handlers: always the same shape
+
+```lua
+local canRequest = RateLimit.new(0.3) -- one limiter per remote, at the top of the file
+
+local function onRequestThing(player: Player, arg: unknown)
+	-- 1. types and ranges (everything from the client is untrusted)
+	if typeof(arg) ~= "string" or #(arg :: string) > 32 then
+		return
+	end
+	-- 2. rate limit
+	if not canRequest(player) then
+		return
+	end
+	-- 3. state (loaded? in a run? right place? alive?)
+	-- 4. game rules (can afford? owns it? in range?), tell the player why with Notify
+	-- 5. do it: check everything that can fail BEFORE taking anything
+end
+```
+
+- The client sends **intent** (a slot, an offer id, a uid it owns). The server looks up prices, damage, items and positions itself.
+- Silent `return` for things a normal client never sends (wrong types, spam). A `Notify` with a reason for things a real player can hit ("Not enough gold").
+- Take payment **last**, after every other check, and refund if a later step can still fail.
+
+## 4. Items never get copied
+
+Items are created only by `InventoryService:CreateItem` and always **moved** in one step. If you're writing code that puts an item somewhere, the same code must remove it from where it was. Selling, research costs and shop purchases all follow this.
+
+## 5. Services talk through registries and signals, not globals
+
+- Grab other services in `Init(registry)`. Never `require` another service file directly.
+- `Init` must not yield. `Start` connects events.
+- To react to something another service does, use its signal-style hook (`OnLoaded`, `OnRunStarted`, `OnRunEnded`, `OnDamaged`, `OnEquippedChanged`) instead of having it call you.
+- Optional services (only in some places) are read from the registry and checked for `nil` (e.g. `StateService` only exists in maps).
+
+## 6. Time, randomness and testing hooks
+
+- Real-time timers that span sessions use `Clock.now()` (Studio can fast-forward with `DebugTimeOffset`).
+- Studio-only helpers are guarded by `RunService:IsStudio()` or `DataService:IsUsingMock()` and documented in `CLAUDE.md`. They must never affect live servers or real saves.
+
+## 7. Style
+
+- `--!strict` at the top; explicit types on public functions; `unknown` for remote arguments.
+- Header comment on every module: what it owns, the rules it enforces, what it replicates.
+- Mark placeholder design numbers `[DEFAULT]` in config and in `docs/DESIGN.md`.
+- Name things after the game concept (`MakeRed`, `CanLoot`), not the mechanism (`SetFlag2`).
+- No dead code, no commented-out code. Git remembers.
+- Clean up per-player tables on `PlayerRemoving`. Use weak keys for tables keyed by instances that can be destroyed.
+
+## 8. Checklist for every change
+
+- [ ] New numbers live in config, marked `[DEFAULT]` if not decided by Radu.
+- [ ] Each new saved field has exactly one owner, written down in the DataService header and ARCHITECTURE §4.
+- [ ] Every new remote is in `Net.luau` and its handler follows §3 (types → rate limit → state → rules → act).
+- [ ] No item is copied; every move removes from the source.
+- [ ] Nothing copy-pasted that already exists in `Util/`; if you needed it twice, it belongs in `Util/`.
+- [ ] Per-player state is cleaned up on leave.
+- [ ] `docs/DESIGN.md` / `ARCHITECTURE.md` / `CLAUDE.md` updated in the same commit.
+- [ ] Playtested in Studio, Output has no errors, and anything untested is said out loud.

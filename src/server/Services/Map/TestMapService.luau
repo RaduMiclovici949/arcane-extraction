@@ -17,6 +17,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 local TestMapService = {}
 
@@ -25,36 +26,11 @@ local HEIGHT = 12
 local DOOR_WIDTH = 6
 local DOOR_HEIGHT = 9
 
-local function part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material?): Part
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Anchored = true
-	p.Size = size
-	p.CFrame = cframe
-	p.Color = color
-	p.Material = material or Enum.Material.SmoothPlastic
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Parent = parent
-	return p
-end
+local part = Build.part
 
+-- Map labels show through walls and from far away, so you can find things
 local function label(adornee: BasePart, text: string, color: Color3)
-	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(160, 40)
-	gui.StudsOffset = Vector3.new(0, adornee.Size.Y / 2 + 3, 0)
-	gui.AlwaysOnTop = true
-	gui.MaxDistance = 150
-	gui.Parent = adornee
-	local textLabel = Instance.new("TextLabel")
-	textLabel.Size = UDim2.fromScale(1, 1)
-	textLabel.BackgroundTransparency = 1
-	textLabel.Font = Enum.Font.GothamBold
-	textLabel.TextScaled = true
-	textLabel.TextColor3 = color
-	textLabel.TextStrokeTransparency = 0.3
-	textLabel.Text = text
-	textLabel.Parent = gui
+	Build.sign(adornee, text, color, { width = 160, height = 40, maxDistance = 150, alwaysOnTop = true })
 end
 
 -- A box building with a door gap in the +Z wall. Returns the model.

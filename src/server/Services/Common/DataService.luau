@@ -33,6 +33,7 @@ export type RunData = {
 	StartedAt: number, -- os.time()
 	SquadId: string?, -- set when the run started as a squad (SquadService); members share it
 	Role: string?, -- "Police" for a police run (Config/Roles); nil = Wizard
+	GhostStartedAt: number?, -- os.time() when the ghost clock started (survives rejoining)
 }
 
 export type SaveData = {

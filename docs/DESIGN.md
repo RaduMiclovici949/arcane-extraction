@@ -44,7 +44,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - You become **Red** when you break into a building, or sell to a merchant.
 - **Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).
 - **Squads (as built) [DEFAULT]:** formed in the Tavern with the Squad button (invite, accept/decline, leave), up to 4. The first member leads and picks the map; every member must be ready and inside the map's gear score bracket; the squad teleports together into one server. Squads dissolve when you leave the Tavern and are re-formed after each run (keeping them across trips needs MemoryStore, later). Squad sell bonus not built yet.
-- **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters.
+- **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters. The ghost clock is saved in the run, so leaving and rejoining continues it instead of resetting it.
 - **Leaving the game while Red = death.** Carried items and equipped gear are lost.
 - **Dying as a Ghost** (e.g. falling off the map) costs nothing: you respawn and the run and ghost timer continue. **[DEFAULT]**
 - Ghosts can't cast spells, loot, or be hit; spell projectiles fly through them (so ghosts can't be used as shields).
@@ -76,7 +76,7 @@ Chosen in the Tavern before joining a map. Inspired by cops in cops-and-robbers 
 - Gets a **bounty** in gold for taking down Red players, scaled by the value they were carrying. **[DEFAULT]**
 - Uses a **police-issued loadout**, so there's nothing to lose on death. Short respawn cooldown. **[DEFAULT]**
 - Police slots are capped per server (e.g. 25% of players). **[DEFAULT]**
-- **As built [DEFAULT]:** "Police" button per map on the map board. Police join **solo** (answers "can they be squads?" with no, for now), any map (fixed loadout, no gear score check). Issued loadout: Fireball + Frost Bolt, 2 plates; their own gear and packed items stay safe at home. Police vs Red and Red vs Police can fight; police can't hurt ghosts or other police, can't break in, loot or sell; AI guards ignore police. Dying as police costs nothing (respawn in the map). Bounty for the last police hit within 10s on a Red player who dies: 100 gold + 25% of the gold value they carried, banked immediately; counts as an Arrest. Over the cap on arrival = sent back, nothing lost.
+- **As built [DEFAULT]:** "Police" button per map on the map board. Police join **solo** (answers "can they be squads?" with no, for now), any map (fixed loadout, no gear score check). Issued loadout: Fireball + Frost Bolt, 2 plates; their own gear and packed items stay safe at home. Police vs Red and Red vs Police can fight; police can't hurt ghosts or other police, can't break in, loot or sell; AI guards ignore police. Dying as police costs nothing (respawn in the map). Bounty for the last police hit within 10s on a Red player who dies: **50% of the carried coins + unbound valuables** (what a merchant would pay), banked immediately; counts as an Arrest. No flat bounty and gear/bound items don't count, so a police player and a friend can never farm gold (the victim always loses more than the officer gains). Over the cap on arrival = sent back, nothing lost.
 
 ## 6. Items
 
