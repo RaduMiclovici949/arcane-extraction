@@ -45,11 +45,13 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - **Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).
 - **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters.
 - **Leaving the game while Red = death.** Carried items and equipped gear are lost.
+- **Dying as a Ghost** (e.g. falling off the map) costs nothing: you respawn and the run and ghost timer continue. **[DEFAULT]**
+- Ghosts can't cast spells, loot, or be hit; spell projectiles fly through them (so ghosts can't be used as shields).
 
 ## 4. Maps
 
 - **Open servers, not raids.** Players join and leave at any time, solo or as a squad.
-- A map server **closes** when active players stay below a threshold for a set time. Players inside are teleported out as if they extracted. **[DEFAULT: under 4 players for 5 minutes]**
+- A map server **closes** when active players stay below a threshold for a set time. Players inside are teleported out as if they extracted. **[DEFAULT: under 4 players for 5 minutes, and only after the server has had 4+ players at least once, so a quiet launch day doesn't keep booting lone players]**
 - **Max players per server** is set per map in config, based on map size. **[DEFAULT: Map 1 = 16, Map 2 = 20, Map 3 = 24]**
 - **Power level lock:** each map has a gear score range. You can only join a map that matches your gear score, so new players never meet max-gear players.
 - **Extraction:** leave through one of several **Channels** (magic portals). Channeling takes a few seconds and can be interrupted by damage. **[DEFAULT: 5s]**
@@ -59,6 +61,8 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - Buildings (houses, libraries, vaults) must be **broken into** (takes a few seconds, makes noise or VFX). This turns you Red.
 - Inside are **containers** that roll loot from a loot table.
 - Higher-value buildings: better loot tiers, more guards.
+- A broken-into building stays open, then **relocks and refills** after a reset time. **[DEFAULT: House 3s break-in / 5 min reset, Library 5s / 7.5 min, Vault 8s / 10 min]**
+- Searching a container takes everything that fits in your bag; whatever doesn't fit stays inside.
 
 ## 5. Roles
 
@@ -87,14 +91,18 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 - **Bag = slots.** You can't pick up loot when the bag is full.
 - **Starter kit:** every player always has a free basic spell, robe, small bag and tier-1 broom. Never lost. If you die, you still have it.
 - Lost on death: everything carried + equipped gear except the starter kit and broom.
+- **Bound items:** the free items a new player gets once (e.g. the Frost Bolt Tome) are **bound**: usable and losable like normal gear, but **never sellable**, so free starting gear can't be turned into gold.
+- **Gear is locked during a run.** Equip in the Tavern; you can't swap gear between "at risk" and "safe" mid-run.
+- Extracting can push the stash over its slot limit so extracted loot is never lost; over the limit you just can't add more until you make room.
 
 ## 7. Economy
 
 ### Selling
-- Valuables can **only be sold to merchants inside maps**, never in the Tavern.
-- Selling makes you (and your squad) **Red**.
+- Valuables can **only be sold to merchants inside maps**, never in the Tavern. Merchants buy **only Valuables**, and never bound items.
+- Selling makes you (and your squad) **Red**. One button sells every sellable item in your bag. **[DEFAULT]**
 - Gold from selling is **carried as coins** and only banked when you extract. Die and you lose it. **[DEFAULT, confirm]**
 - Unsold loot you extract with goes to your **stash**; you bring it into a later run to sell.
+- **Packing:** in the Tavern you move stash items into your bag ("Bag for next run", limited by bag slots). They become your carried items when the run starts, so they're at risk like any loot.
 
 ### Buying
 - **Tavern shop:** sells gear of **all tiers** at high prices.

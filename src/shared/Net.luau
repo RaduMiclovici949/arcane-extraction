@@ -14,12 +14,19 @@ local REMOTE_NAMES = {
 	"RequestCast", -- (slot: number, aimPoint: Vector3, seq: number)
 	"RequestEquip", -- (uid: string, kind: "Spell"|"Armor"|"Bag", index: number)  index only matters for Spell
 	"RequestUnequip", -- (kind: "Spell"|"Armor"|"Bag", index: number)
+	"RequestPack", -- (uid: string)  stash -> bag for the next run (Tavern, not in a run)
+	"RequestUnpack", -- (uid: string)  bag -> stash
+	"RequestJoinMap", -- (mapId: string)  Tavern only; server checks gear score bracket
+	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
+	-- Triggered events), so they need no remotes here.
 
 	-- server -> client
 	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number)
 	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean)
 	"CastRejected", -- (seq: number, reason: string)
-	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped }) full state, sent on load and after every change
+	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
+	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
+	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 }
 
 local FOLDER_NAME = "Remotes"

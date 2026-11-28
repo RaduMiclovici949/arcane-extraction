@@ -1,0 +1,97 @@
+--!strict
+-- ProximityPrompt helper with server-side checks.
+--
+-- Prompts are triggered by the client, so the server re-checks:
+--   * distance from the player's character to the prompt's part
+--   * that the player really held the button for (most of) HoldDuration,
+--     measured on the server from PromptButtonHoldBegan
+--   * a per-player cooldown against spam
+-- Prompts work on touch, mouse and gamepad, which suits our mobile audience.
+
+local Players = game:GetService("Players")
+
+local Prompts = {}
+
+export type Options = {
+	actionText: string,
+	objectText: string?,
+	holdDuration: number?,
+	maxDistance: number, -- studs, also enforced on the server
+	keyCode: Enum.KeyCode?,
+}
+
+local HOLD_TOLERANCE = 0.8 -- accept holds of at least 80% of HoldDuration (latency)
+local TRIGGER_COOLDOWN = 0.3
+
+function Prompts.create(part: BasePart, options: Options): ProximityPrompt
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = options.actionText
+	prompt.ObjectText = options.objectText or ""
+	prompt.HoldDuration = options.holdDuration or 0
+	prompt.MaxActivationDistance = options.maxDistance
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = options.keyCode or Enum.KeyCode.E
+	prompt.Parent = part
+	return prompt
+end
+
+local function distanceOk(player: Player, part: BasePart, maxDistance: number): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	-- +4 studs slack: the client measures to the prompt, we measure to the part center
+	return (root.Position - part.Position).Magnitude <= maxDistance + 4
+end
+
+-- Connects handler(player) with all server checks applied.
+function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
+	local holdStarted: { [Player]: number } = {}
+	local holdEnded: { [Player]: number } = {}
+	local lastTrigger: { [Player]: number } = {}
+
+	prompt.PromptButtonHoldBegan:Connect(function(player)
+		holdStarted[player] = os.clock()
+		holdEnded[player] = nil
+	end)
+	prompt.PromptButtonHoldEnded:Connect(function(player)
+		-- May arrive just before or after Triggered, so record it instead of clearing
+		holdEnded[player] = os.clock()
+	end)
+
+	prompt.Triggered:Connect(function(player)
+		local now = os.clock()
+		if now - (lastTrigger[player] or 0) < TRIGGER_COOLDOWN then
+			return
+		end
+		lastTrigger[player] = now
+
+		local part = prompt.Parent
+		if not part or not part:IsA("BasePart") then
+			return
+		end
+		if not distanceOk(player, part, prompt.MaxActivationDistance) then
+			return
+		end
+		if prompt.HoldDuration > 0 then
+			local started = holdStarted[player]
+			local held = if started then (holdEnded[player] or now) - started else 0
+			holdStarted[player] = nil
+			holdEnded[player] = nil
+			if held < prompt.HoldDuration * HOLD_TOLERANCE then
+				return -- triggered without holding long enough
+			end
+		end
+		handler(player)
+	end)
+
+	Players.PlayerRemoving:Connect(function(player)
+		holdStarted[player] = nil
+		holdEnded[player] = nil
+		lastTrigger[player] = nil
+	end)
+end
+
+return Prompts

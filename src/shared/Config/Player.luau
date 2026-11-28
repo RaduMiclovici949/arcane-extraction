@@ -18,7 +18,9 @@ return table.freeze({
 	}),
 
 	-- Real items every new player receives once (they CAN be lost on death).
-	-- equipSlot: { kind, index } puts it straight into that slot.
+	-- equipKind/equipIndex puts it straight into that slot.
+	-- These are created BOUND (item.bound = true): they can never be sold, so
+	-- free starting gear can't be turned into gold.
 	NewPlayerItems = table.freeze({
 		table.freeze({ templateId = "Spell_FrostBolt", equipKind = "Spell", equipIndex = 2 }),
 	}),

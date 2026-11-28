@@ -1,0 +1,164 @@
+--!strict
+-- Owns containers and loot rolls (DESIGN §4, Config/LootTables).
+--
+-- A container holds a list of template ids, rolled on spawn and again when
+-- its building resets. Item INSTANCES are created only at pickup, straight
+-- into the bag (InventoryService:CreateIntoBag), so nothing here can be duped.
+--
+-- Searching: Red only, building must be broken open, bag must have space.
+-- Whatever doesn't fit stays in the container.
+-- Replicates the container attribute "Remaining" (number of items left).
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local LootTables = require(Shared.Config.LootTables)
+local Items = require(Shared.Config.Items)
+local Maps = require(Shared.Config.Maps)
+local MapTags = require(Shared.Util.MapTags)
+local Net = require(Shared.Net)
+local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
+
+type ContainerState = {
+	part: BasePart,
+	tableId: string,
+	contents: { string }, -- template ids still inside
+	prompt: ProximityPrompt,
+}
+
+local LootService = {}
+
+local StateService
+local BreakInService
+local InventoryService
+local containers: { [BasePart]: ContainerState } = {}
+local rng = Random.new()
+
+local Notify = Net.get("Notify")
+
+local SEARCH_SECONDS = 1
+
+local function roll(tableId: string): { string }
+	local lootTable = LootTables[tableId]
+	local result: { string } = {}
+	if not lootTable then
+		return result
+	end
+	local total = 0
+	for _, entry in lootTable.entries do
+		total += entry.weight
+	end
+	for _ = 1, lootTable.rolls do
+		local pick = rng:NextNumber() * total
+		for _, entry in lootTable.entries do
+			pick -= entry.weight
+			if pick <= 0 then
+				if entry.templateId then
+					table.insert(result, entry.templateId)
+				end
+				break
+			end
+		end
+	end
+	return result
+end
+
+local function updateDisplay(state: ContainerState)
+	local count = #state.contents
+	state.part:SetAttribute("Remaining", count)
+	state.prompt.ObjectText = if count > 0 then `{count} item(s)` else "Empty"
+end
+
+local function refill(state: ContainerState)
+	state.contents = roll(state.tableId)
+	updateDisplay(state)
+end
+
+local function onSearch(state: ContainerState, player: Player)
+	if not StateService:CanAct(player) then
+		Notify:FireClient(player, "Ghosts can't loot. Break into the building first.", "bad")
+		return
+	end
+	local building = BreakInService:GetBuildingOf(state.part)
+	if building and not BreakInService:IsOpen(building) then
+		return -- door is closed; you can't reach it legitimately
+	end
+	if #state.contents == 0 then
+		Notify:FireClient(player, "Empty.", "info")
+		return
+	end
+
+	local picked: { string } = {}
+	while #state.contents > 0 do
+		local templateId = state.contents[1]
+		if not InventoryService:CreateIntoBag(player, templateId) then
+			break -- bag full
+		end
+		table.remove(state.contents, 1)
+		local template = Items[templateId]
+		table.insert(picked, if template then template.displayName else templateId)
+	end
+	updateDisplay(state)
+
+	if #picked > 0 then
+		Notify:FireClient(player, `Looted: {table.concat(picked, ", ")}`, "good")
+	end
+	if #state.contents > 0 then
+		Notify:FireClient(player, "Your bag is full.", "bad")
+	end
+end
+
+local function register(instance: Instance)
+	if not instance:IsA("BasePart") or containers[instance] then
+		return
+	end
+	local tableId = instance:GetAttribute("ContainerType")
+	if typeof(tableId) ~= "string" or not LootTables[tableId] then
+		warn(`[LootService] {instance:GetFullName()} needs a ContainerType attribute from Config/LootTables`)
+		return
+	end
+	local prompt = Prompts.create(instance, {
+		actionText = "Search",
+		holdDuration = SEARCH_SECONDS,
+		maxDistance = Maps.InteractRange,
+	})
+	local state: ContainerState = { part = instance, tableId = tableId, contents = {}, prompt = prompt }
+	containers[instance] = state
+	refill(state)
+	Prompts.onTriggered(prompt, function(player)
+		onSearch(state, player)
+	end)
+end
+
+function LootService:Init(registry)
+	StateService = registry.StateService
+	BreakInService = registry.BreakInService
+	InventoryService = registry.InventoryService
+
+	-- Catch typos in the loot config early
+	for tableId, lootTable in LootTables do
+		for _, entry in lootTable.entries do
+			if entry.templateId and not Items[entry.templateId] then
+				warn(`[LootService] LootTables.{tableId} references unknown item {entry.templateId}`)
+			end
+		end
+	end
+end
+
+function LootService:Start()
+	CollectionService:GetInstanceAddedSignal(MapTags.Container):Connect(register)
+	for _, instance in CollectionService:GetTagged(MapTags.Container) do
+		register(instance)
+	end
+
+	BreakInService:OnReset(function(building)
+		for part, state in containers do
+			if part:IsDescendantOf(building) then
+				refill(state)
+			end
+		end
+	end)
+end
+
+return LootService

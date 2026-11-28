@@ -5,8 +5,8 @@
 -- Field ownership (rule 1): DataService stores the whole profile, but each
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
---   Stash, StashSlots, Equipped, NewPlayerItemsGiven -> InventoryService
---   Stats       -> RaidService
+--   Stash, StashSlots, Equipped, NewPlayerItemsGiven, Packed, Run.Carried -> InventoryService
+--   Run (except Carried), Stats -> RaidService
 -- Other services may read via GetData but must not write fields they don't own.
 --
 -- Replication: Gold is mirrored to the Player attribute "Gold" and
@@ -19,7 +19,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
 local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
 
-export type ItemInstance = { uid: string, id: string, tier: number }
+-- bound = true: can never be sold (free starting items). Absent = normal item.
+export type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
+
+-- Present only while the player is inside a map (ARCHITECTURE §6).
+export type RunData = {
+	MapId: string,
+	IsRed: boolean, -- true once the player turned Red: leaving or crashing now counts as death
+	Carried: { ItemInstance }, -- the bag: loot picked up this run
+	CarriedGold: number, -- coins from merchants, banked only on extraction
+	StartedAt: number, -- os.time()
+}
 
 export type SaveData = {
 	DataVersion: number,
@@ -28,6 +38,8 @@ export type SaveData = {
 	StashSlots: number,
 	Equipped: { Spells: { ItemInstance | false }, Armor: ItemInstance | false, Bag: ItemInstance | false },
 	NewPlayerItemsGiven: boolean,
+	Packed: { ItemInstance }, -- packed in the Tavern for the next run
+	Run: RunData?,
 	Stats: {
 		Raids: number,
 		Extractions: number,
@@ -46,6 +58,7 @@ local DataService = {}
 local sessions: Store -- the live store, or its in-memory mock in Studio
 local profiles: { [Player]: Profile } = {}
 local loadedCallbacks: { (Player, SaveData) -> () } = {}
+local releasingCallbacks: { (Player, SaveData) -> () } = {}
 
 local function profileKey(player: Player): string
 	return `Player_{player.UserId}`
@@ -129,11 +142,35 @@ function DataService:Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		local profile = profiles[player]
-		profiles[player] = nil
-		if profile then
-			profile:EndSession() -- final save + release the session lock
+		if not profile then
+			return
 		end
+		-- Last chance to change data (e.g. leaving while Red = death). Runs
+		-- synchronously so the changes are in the final save.
+		for _, callback in releasingCallbacks do
+			local ok, err = pcall(callback, player, profile.Data)
+			if not ok then
+				warn(`[DataService] OnReleasing callback failed: {err}`)
+			end
+		end
+		profiles[player] = nil
+		profile:EndSession() -- final save + release the session lock
 	end)
+end
+
+-- Runs callback synchronously when a player leaves, right before their final
+-- save. The callback must not yield.
+function DataService:OnReleasing(callback: (Player, SaveData) -> ())
+	table.insert(releasingCallbacks, callback)
+end
+
+-- Asks ProfileStore to save now (e.g. right after something important like
+-- turning Red). Normal changes are saved by autosave and on leave.
+function DataService:SaveNow(player: Player)
+	local profile = profiles[player]
+	if profile then
+		profile:Save()
+	end
 end
 
 -- Runs callback once per player when their data is ready, including players

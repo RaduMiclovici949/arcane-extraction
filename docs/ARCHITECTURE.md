@@ -28,7 +28,8 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | Service | Owns |
 |---|---|
 | **DataService** | Loading/saving the profile (ProfileStore, session lock). Gold. |
-| **InventoryService** | Stash, carried bag, equipped gear, owned brooms, starter kit. Item creation (unique IDs). |
+| **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), owned brooms, starter kit. Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
+| **RaidService** | The `Run` record (except `Run.Carried`) and `Stats`: start/cancel a run, Red flag persistence, carried coins, extract / die / safe-return outcomes, stale-run resolution on load, leaving-while-Red = death. |
 | **PlayerStateService** | Mana, cooldowns, active loadout in this session. |
 | **CombatService** | All damage, healing, status effects. Checks "can A hurt B?" through StateService. |
 | **SpellService** | Cast requests, projectiles. |
@@ -43,13 +44,13 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | Service | Owns |
 |---|---|
 | **ShopService** | Buying from the Tavern price list. (Same module reused by Neighborhood with the home price list.) |
-| **LoadoutService** | Equipping/unequipping between stash and slots. |
-| **QueueService** | Map selection: computes gear score, checks map bracket, picks role (Wizard/Police), finds or creates a map server, calls TravelService. |
+| **QueueService** | Map selection: checks the server-computed gear score against the map bracket, starts the run, calls TravelService (Roblox fills open public servers). Later: role pick (Wizard/Police), squads. |
 
 ### Map
 | Service | Owns |
 |---|---|
-| **MapSessionService** | Who is in this server, max players, population tracking, **closing the server** when it stays under the threshold. |
+| **MapSessionService** | Sends players home when their run ends (Studio: shows the summary and restarts the run), population tracking, **closing the server** when it stays under the threshold. |
+| **TestMapService** | Builds a generated test map when the place has no tagged map content. Does nothing once a real map exists. |
 | **StateService** | Ghost/Red per player, ghost timer, squad-wide Red. Answers `CanAttack(a, b)` and `CanBeHurt(p)`. |
 | **BreakInService** | Building doors/locks, break-in progress, turning players Red. |
 | **LootService** | Containers, loot table rolls (from config), pickup into the bag via InventoryService. |
@@ -72,7 +73,8 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 ```
 Shared/Config/
   Places.luau      PlaceId → kind, map ids
-  Maps.luau        per map: gear score range, max players, close threshold, loot table ids
+  Maps.luau        per map: gear score range, max players; shared map rules (ghost limit, channel time, close threshold)
+  MapBuildings.luau  lootable building types in maps: break-in time, reset time
   Items.luau       every item template: kind, tier, gold value, stats
   Spells.luau      spell stats (referenced by Spell items)
   Brooms.luau      broom tiers: speed, price
@@ -102,9 +104,10 @@ Shared/Config/
     Armor = ItemInstance | false, Bag = ItemInstance | false,
   },
   NewPlayerItemsGiven = false,
+  Packed = { ItemInstance },        -- InventoryService. Packed in the Tavern, becomes Run.Carried at run start
   Brooms = { owned = { "Broom_T1" }, active = "Broom_T1" },
-  Run = nil | {                     -- set while inside a map (see section 6)
-    MapId = string, ServerId = string, IsRed = boolean,
+  Run = nil | {                     -- RaidService (Carried: InventoryService). Set while inside a map (section 6)
+    MapId = string, IsRed = boolean, StartedAt = number,
     Carried = { ItemInstance }, CarriedGold = number,
   },
   House = nil | { Tier = 1, Buildings = { {Id, Type, Level, LastCollected} } },
@@ -117,12 +120,17 @@ Shared/Config/
   Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
 }
 
-ItemInstance = { uid = string (GUID), id = string (template id), tier = number }
+ItemInstance = { uid = string (GUID), id = string (template id), tier = number, bound = true? }
+-- bound: free starting items. Can be used and lost, never sold.
 ```
 
 ## 5. Networking rules
 
-Same rules as `CLAUDE.md`: all remotes in `Shared/Net.luau`, client sends intent only (`RequestBreakIn(buildingId)`, `RequestLoot(containerId, slot)`, `RequestSell(uid)`, `RequestExtract(channelId)`), server validates distance, state, ownership and cooldowns for every request.
+Same rules as `CLAUDE.md`: all remotes in `Shared/Net.luau`, client sends intent only, server validates distance, state, ownership and cooldowns for every request.
+
+In-world interactions (doors, containers, merchants, channels) use **ProximityPrompts** instead of custom remotes: they work on touch, mouse and gamepad. `src/server/Util/Prompts.luau` re-checks every trigger on the server: distance, a hold time measured on the server, and a per-player cooldown.
+
+Map content is found by **CollectionService tags** (`Shared/Util/MapTags`): `Building` (Model + `BuildingType` attribute + `Door` part), `Container` (`ContainerType` attribute), `Merchant`, `Channel`. A hand-built map just needs the tags.
 
 Every request that touches items must check: **does this player own this uid, and is it where the client says it is?**
 
@@ -130,7 +138,7 @@ Every request that touches items must check: **does this player own this uid, an
 
 The `Run` field makes every transition safe:
 
-1. **Joining a map:** Tavern writes `Run = { Carried = equipped gear snapshot, IsRed = false }`, saves, releases the session lock, teleports.
+1. **Joining a map:** Tavern writes `Run = { Carried = packed items, IsRed = false }` and teleports. Equipped gear stays in `Equipped` (locked during the run) and is what's at risk on death. ProfileStore hands the session lock to the map server (it asks, the Tavern saves and releases).
 2. **In the map:** loot and coins go into `Run.Carried` / `Run.CarriedGold`. Autosaved.
 3. **Extract:** ExtractionService moves `Run.Carried` → Stash, `CarriedGold` → Gold, sets `Run = nil`, saves, then teleports to the Tavern.
 4. **Death (or leaving while Red):** DeathService wipes `Run` (and non-starter equipped gear), saves.
@@ -145,11 +153,11 @@ Items only ever exist in one place (Stash, Equipped or Run.Carried) and every mo
 1. ~~DataService~~ (done, will gain the fields above)
 2. ~~Bootstrap split~~ (done)
 3. ~~InventoryService + Items config + starter kit~~ (done; Run.Carried comes with ExtractionService)
-4. **StateService** (Ghost/Red) + CombatService checks
-5. **BreakInService + LootService** + one test map
-6. **ExtractionService + DeathService + TravelService** (full loop works here)
-7. **MerchantService** + selling
-8. **QueueService** + gear score + Tavern shop
+4. ~~**StateService** (Ghost/Red) + CombatService checks~~ (done)
+5. ~~**BreakInService + LootService** + one test map~~ (done; generated by TestMapService)
+6. ~~**ExtractionService + DeathService + TravelService**~~ (done; RaidService + MapSessionService added)
+7. ~~**MerchantService** + selling~~ (done; bound items never sell)
+8. ~~**QueueService** + gear score~~ (done) + **Tavern shop** (next)
 9. **BroomService**
 10. **SquadService**
 11. **PoliceService**, **AIService**

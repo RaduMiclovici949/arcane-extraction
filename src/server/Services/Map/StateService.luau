@@ -1,0 +1,193 @@
+--!strict
+-- Owns Ghost / Red for every player in this map (DESIGN §3).
+--
+--   Ghost: can't be hurt, can't attack, can't loot or sell. Passes through
+--          other characters. Forced Red after Maps.GhostTimeLimit seconds.
+--   Red:   can fight and be killed, loot, sell. Permanent until the run ends.
+--
+-- You turn Red by breaking into a building or selling (callers use MakeRed).
+-- Red is persisted through RaidService:MarkRed so leaving = death.
+-- [Squads later: MakeRed will turn the whole squad Red.]
+--
+-- Replicates Player attributes:
+--   "RunState"    : "Ghost" | "Red" | nil (not in a run)
+--   "GhostEndsAt" : workspace:GetServerTimeNow() when the ghost timer forces Red
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Maps = require(Shared.Config.Maps)
+local Net = require(Shared.Net)
+local CollisionGroups = require(Shared.Util.CollisionGroups)
+
+type RunState = "Ghost" | "Red"
+
+local StateService = {}
+
+local RaidService
+local states: { [Player]: RunState } = {}
+local ghostEndsAt: { [Player]: number } = {}
+local redCallbacks: { (Player, string) -> () } = {}
+
+local Notify = Net.get("Notify")
+
+local HIGHLIGHT_NAME = "RunStateHighlight"
+
+local function applyVisuals(player: Player)
+	local character = player.Character
+	if not character then
+		return
+	end
+	local state = states[player]
+	CollisionGroups.setCharacter(character, if state == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character)
+
+	local highlight = character:FindFirstChild(HIGHLIGHT_NAME) :: Highlight?
+	if not state then
+		if highlight then
+			highlight:Destroy()
+		end
+		return
+	end
+	if not highlight then
+		local new = Instance.new("Highlight")
+		new.Name = HIGHLIGHT_NAME
+		new.DepthMode = Enum.HighlightDepthMode.Occluded
+		new.Parent = character
+		highlight = new
+	end
+	local h = highlight :: Highlight
+	if state == "Ghost" then
+		h.FillColor = Color3.fromRGB(200, 220, 255)
+		h.FillTransparency = 0.45
+		h.OutlineColor = Color3.fromRGB(220, 235, 255)
+		h.OutlineTransparency = 0.5
+	else
+		h.FillColor = Color3.fromRGB(255, 40, 40)
+		h.FillTransparency = 0.8
+		h.OutlineColor = Color3.fromRGB(255, 60, 60)
+		h.OutlineTransparency = 0
+	end
+end
+
+local function setState(player: Player, state: RunState?)
+	states[player] = state
+	player:SetAttribute("RunState", state)
+	if state == "Ghost" then
+		local endsAt = workspace:GetServerTimeNow() + Maps.GhostTimeLimit
+		ghostEndsAt[player] = endsAt
+		player:SetAttribute("GhostEndsAt", endsAt)
+	else
+		ghostEndsAt[player] = nil
+		player:SetAttribute("GhostEndsAt", nil)
+	end
+	applyVisuals(player)
+end
+
+---------------------------------------------------------------------------
+-- Public API
+---------------------------------------------------------------------------
+
+function StateService:GetState(player: Player): RunState?
+	return states[player]
+end
+
+function StateService:IsGhost(player: Player): boolean
+	return states[player] == "Ghost"
+end
+
+function StateService:IsRed(player: Player): boolean
+	return states[player] == "Red"
+end
+
+-- Can this player fight, loot and sell? (Red only)
+function StateService:CanAct(player: Player): boolean
+	return states[player] == "Red"
+end
+
+function StateService:CanBeHurt(player: Player): boolean
+	return states[player] == "Red"
+end
+
+function StateService:CanAttack(attacker: Player, victim: Player): boolean
+	return attacker ~= victim and states[attacker] == "Red" and states[victim] == "Red"
+end
+
+-- Turns a ghost Red. reason is shown to the player. No-op if already Red.
+function StateService:MakeRed(player: Player, reason: string)
+	if states[player] ~= "Ghost" then
+		return
+	end
+	setState(player, "Red")
+	RaidService:MarkRed(player)
+	Notify:FireClient(player, `You are RED ({reason}). You can now be attacked!`, "bad")
+	for _, callback in redCallbacks do
+		task.spawn(callback, player, reason)
+	end
+end
+
+function StateService:OnTurnedRed(callback: (Player, string) -> ())
+	table.insert(redCallbacks, callback)
+end
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+function StateService:Init(registry)
+	RaidService = registry.RaidService
+	CollisionGroups.ensure()
+end
+
+function StateService:Start()
+	RaidService:OnRunStarted(function(player)
+		-- Every run starts as a ghost. (A Red player can't arrive here: leaving
+		-- or crashing while Red always ends the run as a death.)
+		setState(player, if RaidService:IsRed(player) then "Red" else "Ghost")
+		Notify:FireClient(player, "You are a GHOST: scout freely. Break in or sell to turn Red.", "info")
+	end)
+	RaidService:OnRunEnded(function(player)
+		setState(player, nil)
+	end)
+
+	local function onCharacter(player: Player, character: Model)
+		applyVisuals(player)
+		-- Accessories load after CharacterAdded; keep their collision group right too
+		character.DescendantAdded:Connect(function(descendant)
+			if descendant:IsA("BasePart") then
+				descendant.CollisionGroup = if states[player] == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character
+			end
+		end)
+	end
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			onCharacter(player, character)
+		end)
+		if player.Character then
+			onCharacter(player, player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		states[player] = nil
+		ghostEndsAt[player] = nil
+	end)
+
+	-- Ghost time limit (DESIGN §3): no permanent ghost spotters.
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			local now = workspace:GetServerTimeNow()
+			for player, endsAt in ghostEndsAt do
+				if now >= endsAt then
+					StateService:MakeRed(player, "ghost time ran out")
+				end
+			end
+		end
+	end)
+end
+
+return StateService

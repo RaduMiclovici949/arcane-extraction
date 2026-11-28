@@ -31,6 +31,9 @@ return table.freeze({
 			Bag = false,
 		}),
 		NewPlayerItemsGiven = false, -- owner: InventoryService
+		-- owner: InventoryService. Items packed in the Tavern to take into the next
+		-- run (e.g. valuables to sell). Become Run.Carried when the run starts.
+		Packed = {},
 		Stats = table.freeze({ -- owner: RaidService (not built yet)
 			Raids = 0,
 			Extractions = 0,

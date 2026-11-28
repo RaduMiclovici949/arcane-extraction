@@ -30,4 +30,15 @@ function PlaceInfo.mapId(): string?
 	return current.mapId
 end
 
+-- The PlaceId to teleport to for a place kind (and map), or nil if that place
+-- isn't registered in Config/Places yet (always the case in unpublished Studio).
+function PlaceInfo.placeIdFor(kind: Places.PlaceKind, mapId: string?): number?
+	for placeId, def in Places.ById do
+		if def.kind == kind and (kind ~= "Map" or def.mapId == mapId) then
+			return placeId
+		end
+	end
+	return nil
+end
+
 return PlaceInfo

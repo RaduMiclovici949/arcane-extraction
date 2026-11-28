@@ -16,11 +16,13 @@ local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
 local Projectile = require(Shared.Util.Projectile)
+local CollisionGroups = require(Shared.Util.CollisionGroups)
 
 local SpellService = {}
 
 local PlayerStateService
 local CombatService
+local StateService -- Map only
 
 local RequestCast = Net.get("RequestCast")
 local SpellCast = Net.get("SpellCast")
@@ -43,6 +45,8 @@ local live: { LiveProjectile } = {}
 function SpellService:Init(registry)
 	PlayerStateService = registry.PlayerStateService
 	CombatService = registry.CombatService
+	StateService = registry.StateService
+	CollisionGroups.ensure()
 end
 
 local function reject(player: Player, seq: number, reason: string)
@@ -82,6 +86,11 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		return reject(player, seqN, "Dead")
 	end
 
+	-- 3b. State: ghosts can't fight (DESIGN §3)
+	if StateService and not StateService:CanAct(player) then
+		return reject(player, seqN, "Ghost")
+	end
+
 	-- 4. Slot lookup (client can't choose an arbitrary spell id)
 	local spellId = PlayerStateService:GetSpellInSlot(player, slotN)
 	local spell = spellId and Spells[spellId]
@@ -113,6 +122,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
+	params.CollisionGroup = CollisionGroups.Projectile -- passes through ghosts
 
 	table.insert(live, {
 		caster = player,

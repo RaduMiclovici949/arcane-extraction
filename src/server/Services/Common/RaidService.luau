@@ -1,0 +1,287 @@
+--!strict
+-- Owns the Run record in the save (everything except Run.Carried, which
+-- InventoryService owns) and the run Stats. ARCHITECTURE §6.
+--
+-- A run starts in the Tavern (QueueService) or, in Studio, automatically when
+-- you press Play in a Map. It ends in exactly one of three ways:
+--   Extracted : bag -> stash, carried coins -> Gold
+--   Died      : bag + equipped gear lost (Red only)
+--   Returned  : left while still a Ghost; nothing was at risk, bag -> stash
+--
+-- Crash / disconnect safety: whenever a profile loads somewhere with a Run
+-- that doesn't belong there, it is resolved: IsRed = death, otherwise a safe
+-- return. Leaving a map while Red is a death (handled in OnReleasing, before
+-- the final save, so it can't be dodged by quitting).
+--
+-- Replicates "InRun" (bool) and "CarriedGold" (number) Player attributes.
+
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Items = require(Shared.Config.Items)
+local Maps = require(Shared.Config.Maps)
+local DataConfig = require(Shared.Config.Data)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Net = require(Shared.Net)
+
+export type Outcome = "Extracted" | "Died" | "Returned"
+export type SummaryItem = { id: string, name: string, tier: number }
+export type RunSummary = {
+	outcome: Outcome,
+	mapId: string,
+	reason: string?,
+	gold: number, -- banked (Extracted) or lost (Died)
+	items: { SummaryItem }, -- kept (Extracted/Returned) or lost (Died)
+}
+
+local RaidService = {}
+
+local DataService
+local InventoryService
+local TravelService
+
+local startedCallbacks: { (Player) -> () } = {}
+local endedCallbacks: { (Player, RunSummary) -> () } = {}
+
+local Notify = Net.get("Notify")
+
+local function toSummaryItems(items: { any }): { SummaryItem }
+	local result: { SummaryItem } = {}
+	for _, item in items do
+		local template = Items[item.id]
+		table.insert(result, {
+			id = item.id,
+			name = if template then template.displayName else item.id,
+			tier = item.tier,
+		})
+	end
+	return result
+end
+
+local function replicate(player: Player, run: any?)
+	player:SetAttribute("InRun", run ~= nil)
+	player:SetAttribute("CarriedGold", if run then run.CarriedGold else 0)
+end
+
+local function fireEnded(player: Player, summary: RunSummary)
+	for _, callback in endedCallbacks do
+		task.spawn(callback, player, summary)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Ending a run (shared by live endings and stale-run resolution)
+---------------------------------------------------------------------------
+
+local function endExtracted(player: Player, data: any): RunSummary
+	local run = data.Run
+	local items = InventoryService:MoveBagToStash(player)
+	local gold = run.CarriedGold
+	data.Run = nil
+	if gold > 0 then
+		DataService:AddGold(player, gold)
+	end
+	data.Stats.Extractions += 1
+	return { outcome = "Extracted", mapId = run.MapId, gold = gold, items = toSummaryItems(items) }
+end
+
+local function endDied(player: Player, data: any, reason: string): RunSummary
+	local run = data.Run
+	local lost = InventoryService:LoseRunItems(player)
+	data.Run = nil
+	data.Stats.Deaths += 1
+	return { outcome = "Died", mapId = run.MapId, reason = reason, gold = run.CarriedGold, items = toSummaryItems(lost) }
+end
+
+local function endReturned(player: Player, data: any, reason: string): RunSummary
+	local run = data.Run
+	local items = InventoryService:MoveBagToStash(player)
+	data.Run = nil
+	-- Carried coins only exist after selling, and selling makes you Red, so a
+	-- safe return never has coins. Bank them anyway if a future rule allows it.
+	if run.CarriedGold > 0 then
+		DataService:AddGold(player, run.CarriedGold)
+	end
+	return { outcome = "Returned", mapId = run.MapId, reason = reason, gold = run.CarriedGold, items = toSummaryItems(items) }
+end
+
+---------------------------------------------------------------------------
+-- Public API
+---------------------------------------------------------------------------
+
+-- Creates the Run. Fails if one is already active.
+function RaidService:StartRun(player: Player, mapId: string): boolean
+	local data = DataService:GetData(player)
+	if not data or data.Run or not Maps.ById[mapId] then
+		return false
+	end
+	data.Run = {
+		MapId = mapId,
+		IsRed = false,
+		Carried = {},
+		CarriedGold = 0,
+		StartedAt = os.time(),
+	}
+	data.Stats.Raids += 1
+	InventoryService:MovePackedIntoBag(player) -- packed items become the bag
+	replicate(player, data.Run)
+	InventoryService:Refresh(player)
+	for _, callback in startedCallbacks do
+		task.spawn(callback, player)
+	end
+	return true
+end
+
+-- Undo a run that never really started (e.g. the teleport into the map failed).
+function RaidService:CancelRun(player: Player)
+	local data = DataService:GetData(player)
+	if not data or not data.Run or data.Run.IsRed then
+		return
+	end
+	InventoryService:MoveBagToPacked(player) -- packed items stay packed
+	endReturned(player, data, "Cancelled")
+	data.Stats.Raids = math.max(0, data.Stats.Raids - 1)
+	replicate(player, nil)
+	InventoryService:Refresh(player)
+end
+
+function RaidService:GetRun(player: Player): any?
+	local data = DataService:GetData(player)
+	return data and data.Run
+end
+
+function RaidService:IsInRun(player: Player): boolean
+	return self:GetRun(player) ~= nil
+end
+
+function RaidService:IsRed(player: Player): boolean
+	local run = self:GetRun(player)
+	return run ~= nil and run.IsRed
+end
+
+-- Persists Red status. Saved right away: from now on, leaving = death.
+function RaidService:MarkRed(player: Player)
+	local run = self:GetRun(player)
+	if not run or run.IsRed then
+		return
+	end
+	run.IsRed = true
+	DataService:SaveNow(player)
+end
+
+function RaidService:AddCarriedGold(player: Player, amount: number): boolean
+	local run = self:GetRun(player)
+	if not run or typeof(amount) ~= "number" or amount ~= amount or amount <= 0 or amount % 1 ~= 0 then
+		return false
+	end
+	run.CarriedGold = math.min(DataConfig.MaxGold, run.CarriedGold + amount)
+	replicate(player, run)
+	return true
+end
+
+function RaidService:Extract(player: Player): RunSummary?
+	local data = DataService:GetData(player)
+	if not data or not data.Run then
+		return nil
+	end
+	local summary = endExtracted(player, data)
+	replicate(player, nil)
+	InventoryService:Refresh(player)
+	fireEnded(player, summary)
+	return summary
+end
+
+-- Death while Red loses everything at risk. Death while a Ghost (e.g. falling
+-- off the map) loses nothing: the run simply continues after respawn.
+function RaidService:Die(player: Player, reason: string): RunSummary?
+	local data = DataService:GetData(player)
+	if not data or not data.Run or not data.Run.IsRed then
+		return nil
+	end
+	local summary = endDied(player, data, reason)
+	replicate(player, nil)
+	InventoryService:Refresh(player)
+	fireEnded(player, summary)
+	return summary
+end
+
+-- Fires after a run starts in this server (new run, or continuing one on arrival).
+function RaidService:OnRunStarted(callback: (Player) -> ())
+	table.insert(startedCallbacks, callback)
+end
+
+function RaidService:OnRunEnded(callback: (Player, RunSummary) -> ())
+	table.insert(endedCallbacks, callback)
+end
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+local function describe(summary: RunSummary): string
+	if summary.outcome == "Died" then
+		return `You disconnected while Red, so your last run counts as a death. Lost {#summary.items} item(s).`
+	end
+	return `Your last run ended safely. {#summary.items} item(s) returned to your stash.`
+end
+
+-- Decides what to do with an existing Run when a profile loads here.
+local function resolveOnLoad(player: Player, data: any)
+	local kind = PlaceInfo.kind()
+	local hereMapId = if kind == "Map" then (PlaceInfo.mapId() or Maps.Order[1]) else nil
+
+	if data.Run then
+		if hereMapId and data.Run.MapId == hereMapId then
+			-- Arrived from the Tavern (or reconnected as a ghost): continue.
+			replicate(player, data.Run)
+			InventoryService:Refresh(player)
+			for _, callback in startedCallbacks do
+				task.spawn(callback, player)
+			end
+			return
+		end
+		-- A run that doesn't belong here: the player crashed, disconnected or
+		-- the map server closed.
+		local summary = if data.Run.IsRed
+			then endDied(player, data, "Disconnected while Red")
+			else endReturned(player, data, "Left the map")
+		replicate(player, nil)
+		InventoryService:Refresh(player)
+		Notify:FireClient(player, describe(summary), if summary.outcome == "Died" then "bad" else "info")
+	end
+
+	replicate(player, nil)
+
+	if hereMapId then
+		if RunService:IsStudio() then
+			-- Studio shortcut: pressing Play in a Map starts a run immediately.
+			RaidService:StartRun(player, hereMapId)
+		else
+			-- Joined a map without queueing (e.g. followed a friend): back to the Tavern.
+			Notify:FireClient(player, "Join maps from the Tavern.", "bad")
+			TravelService:ToTavern(player, nil)
+		end
+	end
+end
+
+-- Leaving the server. Ghosts keep their Run (resolved on next load); leaving
+-- while Red is a death, applied before the final save.
+local function onReleasing(player: Player, data: any)
+	if data.Run and data.Run.IsRed and PlaceInfo.kind() == "Map" then
+		endDied(player, data, "Left the game while Red")
+	end
+end
+
+function RaidService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+	TravelService = registry.TravelService
+end
+
+function RaidService:Start()
+	DataService:OnLoaded(resolveOnLoad)
+	DataService:OnReleasing(onReleasing)
+end
+
+return RaidService
