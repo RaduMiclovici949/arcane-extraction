@@ -28,6 +28,17 @@ return table.freeze({
 		attackCooldown = 1.2,
 		color = Color3.fromRGB(60, 80, 140),
 	}),
+	RestlessBones = table.freeze({ -- CONTENT_T1 §4: the Crypt, 70 HP, 10 dmg
+		displayName = "Restless Bones",
+		health = 70,
+		walkSpeed = 12,
+		aggroRange = 35,
+		leashRange = 45,
+		attackRange = 5,
+		damage = 10,
+		attackCooldown = 1,
+		color = Color3.fromRGB(215, 205, 180),
+	}),
 	VaultKeeper = table.freeze({
 		displayName = "Vault Keeper",
 		health = 180,

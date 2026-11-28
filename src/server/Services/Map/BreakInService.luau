@@ -4,6 +4,8 @@
 --
 -- Map setup (see Shared/Util/MapTags): a Model tagged "Building" with
 -- attribute BuildingType (Config/MapBuildings) and a BasePart child "Door".
+-- Optional BasePart "Lever" anywhere in the model: the prompt goes there
+-- instead (secret rooms); opening still opens the Door part.
 -- Replicates the Model attribute "Open" (bool) for clients.
 -- [Later: entry methods (lockpick / blast / keys) per DESIGN §12 hook in here.]
 
@@ -79,8 +81,11 @@ local function register(instance: Instance)
 		warn(`[BreakInService] {instance:GetFullName()} needs a valid BuildingType attribute and a BasePart "Door"`)
 		return
 	end
-	local prompt = Prompts.create(door, {
-		actionText = "Break in",
+	-- Secret rooms are opened from a lever somewhere else (crypt candle, mill plank)
+	local lever = instance:FindFirstChild("Lever", true)
+	local promptPart: BasePart = if lever and lever:IsA("BasePart") then lever else door
+	local prompt = Prompts.create(promptPart, {
+		actionText = def.actionText or "Break in",
 		objectText = def.displayName,
 		holdDuration = def.breakInSeconds,
 		maxDistance = Maps.InteractRange,

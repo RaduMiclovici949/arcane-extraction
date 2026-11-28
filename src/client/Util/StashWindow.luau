@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
+local ItemRules = require(Shared.Util.ItemRules)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
 
@@ -67,7 +68,7 @@ function StashWindow.build(stations: any, inventory: any)
 		slotRow("Bag", snapshot.equipped.Bag, "Bag", 1)
 
 		Ui.clearRows(packedList)
-		packedHeader.Text = `Bag for next run  {#snapshot.packed}/{snapshot.bagSlots}`
+		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`
 		for i, item in snapshot.packed do
 			ItemUi.row(packedList, i, ItemUi.name(item), item.tier, {
 				{ text = "Unpack", onClick = function()

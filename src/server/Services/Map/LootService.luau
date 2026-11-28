@@ -37,8 +37,6 @@ local rng = Random.new()
 
 local Notify = Net.get("Notify")
 
-local SEARCH_SECONDS = 1
-
 local function roll(tableId: string): { string }
 	local lootTable = LootTables[tableId]
 	local result: { string } = {}
@@ -67,7 +65,8 @@ end
 local function updateDisplay(state: ContainerState)
 	local count = #state.contents
 	state.part:SetAttribute("Remaining", count)
-	state.prompt.ObjectText = if count > 0 then `{count} item(s)` else "Empty"
+	local name = LootTables[state.tableId].displayName
+	state.prompt.ObjectText = if count > 0 then `{name} · {count} item(s)` else `{name} · empty`
 end
 
 local function refill(state: ContainerState)
@@ -91,16 +90,19 @@ local function onSearch(state: ContainerState, player: Player)
 		return
 	end
 
+	-- Take everything that fits. A 2-slot item that doesn't fit stays, but
+	-- smaller items after it can still be taken.
 	local picked: { string } = {}
-	while #state.contents > 0 do
-		local templateId = state.contents[1]
-		if not InventoryService:CreateIntoBag(player, templateId) then
-			break -- bag full
+	local leftover: { string } = {}
+	for _, templateId in state.contents do
+		if InventoryService:CreateIntoBag(player, templateId) then
+			local template = Items[templateId]
+			table.insert(picked, if template then template.displayName else templateId)
+		else
+			table.insert(leftover, templateId)
 		end
-		table.remove(state.contents, 1)
-		local template = Items[templateId]
-		table.insert(picked, if template then template.displayName else templateId)
 	end
+	state.contents = leftover
 	updateDisplay(state)
 
 	if #picked > 0 then
@@ -120,9 +122,11 @@ local function register(instance: Instance)
 		warn(`[LootService] {instance:GetFullName()} needs a ContainerType attribute from Config/LootTables`)
 		return
 	end
+	local lootTable = LootTables[tableId]
 	local prompt = Prompts.create(instance, {
 		actionText = "Search",
-		holdDuration = SEARCH_SECONDS,
+		objectText = lootTable.displayName,
+		holdDuration = lootTable.searchSeconds,
 		maxDistance = Maps.InteractRange,
 	})
 	local state: ContainerState = { part = instance, tableId = tableId, contents = {}, prompt = prompt }

@@ -105,7 +105,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 ## 7. Economy
 
 ### Selling
-- Valuables can **only be sold to merchants inside maps**, never in the Tavern. Merchants buy **only Valuables**, and never bound items.
+- Valuables can **only be sold to merchants inside maps**, never in the Tavern. Merchants buy **Valuables** (full goldValue) and **unbound spell tomes at 30%** of their goldValue (CONTENT_T1 §0), never bound items. Big valuables take **2 bag slots** (Painted Portrait, Bronze Astrolabe, Gilded Reliquary).
 - Selling makes you (and your squad) **Red**. One button sells every sellable item in your bag. **[DEFAULT]**
 - Gold from selling is **carried as coins** and only banked when you extract. Die and you lose it. **[DEFAULT, confirm]**
 - Unsold loot you extract with goes to your **stash**; you bring it into a later run to sell.
@@ -166,7 +166,7 @@ Radu's decision: paying can give an advantage, but **never a game-breaking one**
 - Gear stronger than the best earnable tier
 - Invulnerability, instant extraction, wallhacks/radar, auto-aim
 - Self-revive during PvP
-- Random paid crates (if ever added, odds must be disclosed per Roblox's paid random items policy)
+- (Paid random items are allowed: eggs and spins, with odds shown and pity counters, see §16.)
 
 ## 10. Retention plan
 
@@ -253,3 +253,94 @@ Plus the four priority mechanics:
 - Does research cost gold, valuables, or time?
 - Do players see each other's houses (shared neighborhood server) or only their own?
 - Exact prices and caps for paid products (section 9).
+
+## 15. Approved features (2026-11-28, Radu)
+
+Inspired by the Rob Run cops-and-robbers loop. Numbers are [DEFAULT] starting values.
+
+### Surrender and Arcane Prison
+- A Red player who is downed or cornered can **surrender** (hands up). Police then **Bind** them = arrest.
+- **Arrest:** lose carried items (bag + carried coins), **keep equipped gear**. Dying still loses everything, so surrendering is a real choice.
+- Arrested players go to **Arcane Prison** (a cell area in the Tavern) for **30s per wanted star**. **No minigame:** they wait it out or pay **bail** in gold (100g per star). No other penalty.
+
+### Wanted stars (1–5)
+- Gained: break-in +1, killing a guard/constable +1, killing police +2, loud entry +1, carrying cursed loot +1 while held.
+- Each star raises the bounty. 3+ stars: NPC constables actively hunt you. 5 stars = **Most Wanted**: shown on everyone's map.
+- Stars reset when you extract, die or are arrested.
+
+### Notoriety (criminal reputation)
+- Earned from extractions, escaping with stars, and freeing a squadmate from an arrest (interrupting a Bind).
+- Ranks: Pickpocket → Burglar → Shadow Thief → Master Thief. Unlock titles, cosmetics, and the **Black Market** fence (pays more than Pip).
+
+### Bribes
+- A Red player can offer a police officer gold. If accepted, the Red player leaves the encounter with everything; police can't arrest them for 60s.
+- Anti-abuse: **50% of the bribe goes to the officer, 50% is destroyed**; a daily bribe cap per player. Bribe gold comes from banked gold.
+
+### Police progression
+- Ranks: Constable → Sergeant → Inspector → Arcane Marshal, from arrests. Each rank upgrades the issued gear (plates, spells, broom) and uniform.
+- Pay per incident: answering a dispatch call (alarm/break-in ping) gives a bonus, **arrest pays much more than a kill**, returned loot pays a share.
+- Tools: Bind, Siren Light, scrying tower, barrier wards, owl familiar that tracks cursed-loot carriers.
+
+### Apprentice role (safe "citizen" role)
+- Can't fight and can't be hurt. Does odd jobs in maps for small safe gold: light lamps at night, deliver potions to NPCs, put out fires, repair broken doors.
+- **Witness reports:** an Apprentice who sees a crime can report it (alerts police, small reward).
+- For very young or cautious players, and it makes servers feel alive.
+
+### Spell mastery and Grimoire
+- Each spell levels with hits: bronze → silver → gold → arcane. Mastery unlocks a **visual variant** of the spell (cosmetic only).
+- **Grimoire:** collection of all spells; completing a school gives a title + cosmetic.
+
+### Surprises
+- **Mimic chests:** rare container that fights back; drops good loot when beaten.
+- **Golden Goblin:** rare NPC that runs across the map with a sack of loot.
+
+New spells 51–62 are in `docs/CONTENT_T1.md` §1.
+
+## 16. Young-audience features (approved 2026-11-28, Radu: "add all")
+
+Numbers are [DEFAULT] starting values.
+
+### Familiars (pets)
+- **Roster by rarity:** Common (black cat, toad, owl, raven, mouse) · Rare (fox, slime, ghost pup) · Epic (baby griffin, crystal turtle) · Legendary (baby dragon, phoenix chick) · Mythical (star-whale). More added with events.
+- **Sources:** familiar eggs found in map containers (valuables: sell or hatch; cursed eggs glow like cursed loot and hatch rarer), Tavern pet shop eggs (gold), event eggs (limited), **Robux eggs (random, odds shown)** and direct-buy Robux familiars.
+- **Permanent:** never lost on death.
+- **Shiny variants:** 1 in 100 hatches, sparkly version of the same familiar.
+- **Equip:** 1 familiar slot free, 2nd slot via research or Robux, 3rd slot Robux. They follow you everywhere (translucent while you're a Ghost).
+- **Perks: utility AND combat (Radu's decision).** One perk per familiar, scales with level. Examples: Cat highlights containers within 20 studs · Owl pings the nearest channel · Toad +5% sell price · Fox 10% faster searching · Raven marks the last player who hit you · Baby dragon fire breath (small damage) · Crystal turtle absorbs one hit every 30s · Phoenix chick slow heal out of combat.
+- **Combat caps (keeps DESIGN §9 rule 1 true):** a familiar's damage is capped at ~10% of a same-tier spell's DPS, shields/heals are capped equally, and combat familiars **add to gear score** so they can't be used to stomp lower maps.
+- **Leveling:** feed familiars **junk loot** (mugs, vials, kettles, herbs) instead of selling it. Levels 1–25; **evolves** at level 10 and 25 (e.g. kitten → cat → shadow panther).
+- **Familiar Index:** every familiar + shiny found; completion rewards.
+- **Familiar Den** (house building): produces treats over time.
+
+### Show-off
+- **Titles** above names (Master Thief, Arcane Marshal, Dragon Tamer, Prestige III, event titles).
+- **Broom cosmetics:** skins, trails, and **mounts** with the same speed as your broom tier (magic carpet, griffin, cloud).
+- **Wardrobe:** robes, hats, staffs on the back.
+- **House decorating:** furniture, wallpaper, lights; friends visit and **rate houses** (stars); weekly "Best House" board.
+- **Emotes:** dances, wizard poses, loot taunts.
+- **Trophy wall** + **familiar shelf** at the house.
+
+### Side activities (all approved)
+- **Duel Arena** (Tavern): 1v1 / 2v2, no loss, duel leaderboard. No gold wagers.
+- **Broom racing:** ring course around the Neighborhood; weekly fastest times; trail reward for the top 100.
+- **Fishing:** Neighborhood pond (safe) and Hollowmere river; fish are valuables; rare glowing fish; fish index.
+- **Potion brewing:** interactive cauldron at the Alchemy Lab; drop ingredients (herbs etc. from loot) to brew heal/mana scrolls; recipes to discover.
+
+### Events
+- **Winter Solstice** (target: first winter after launch; this December only if the game is ready): snow on Hollowmere, gift-box containers, Frost Spirit boss, snowball spells (knockback, no damage), reindeer familiar.
+- **Halloween:** haunted Hollowmere, pumpkin loot, bigger crypt.
+- **Weekly world boss: the Hollow King** rises at night every Saturday. A **truce zone** around the boss (no PvP near it); every participant gets guaranteed loot.
+
+### Growth and friends
+- **Codes** (released at like goals / on socials) for gold, treats, eggs.
+- **Roblox group join reward:** a free familiar.
+- **+10% gold** with a Roblox friend in your squad.
+- **Daily free spin** (gold, treats, eggs) + **paid spins for Robux (odds shown)**.
+
+### Paid random items (eggs, spins) rules
+- Radu's decision: allowed. **Roblox policy requires showing the odds** before purchase for any paid random item; the egg/spin UI must always list them.
+- **Pity counters** so nobody spends forever: e.g. guaranteed Epic within 50 paid eggs, Legendary within 200 [DEFAULT].
+- Respect Roblox's regional restrictions on paid random items (PolicyService) and hide them where required.
+
+### Safety
+- No gold wagers in duels. Trading (later) needs a value check so younger players don't get scammed. Arrests stay cartoonish (magic-light handcuffs).

@@ -3,9 +3,13 @@
 -- close for Maps.ChannelSeconds, don't get hit. Then RaidService:Extract
 -- banks everything and MapSessionService sends the player to the Tavern.
 --
--- Map setup: BaseParts tagged "Channel".
+-- Map setup: BaseParts tagged "Channel". Optional attributes:
+--   ChannelName (string)  shown on the prompt and in announcements
+--   OpenEvery (number)    temporary channel: opens once per this many seconds
+--   OpenFor (number)      ... and stays open this long (announced to everyone)
 -- Replicates Player attributes "ExtractEndsAt" (server time) and
--- "ExtractDuration" while channeling, for the client progress bar.
+-- "ExtractDuration" while channeling, for the client progress bar, and the
+-- channel part attribute "Open" (bool).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -45,7 +49,7 @@ local function cancel(player: Player, reason: string?)
 end
 
 local function begin(player: Player, channel: BasePart)
-	if channeling[player] or not RaidService:IsInRun(player) then
+	if channeling[player] or not RaidService:IsInRun(player) or channel:GetAttribute("Open") == false then
 		return
 	end
 	local endsAt = workspace:GetServerTimeNow() + Maps.ChannelSeconds
@@ -61,19 +65,58 @@ local function complete(player: Player)
 	RaidService:Extract(player) -- MapSessionService handles the trip home
 end
 
+local function notifyAll(text: string, kind: string)
+	for _, player in Players:GetPlayers() do
+		Notify:FireClient(player, text, kind)
+	end
+end
+
+-- Temporary channel: closed, then open for OpenFor seconds once per OpenEvery.
+local function runSchedule(channel: BasePart, prompt: ProximityPrompt, name: string, every: number, openFor: number)
+	local function setOpen(open: boolean)
+		channel:SetAttribute("Open", open)
+		prompt.Enabled = open
+		channel.Transparency = if open then 0.2 else 0.85
+		if not open then
+			for player, entry in channeling do
+				if entry.channel == channel then
+					cancel(player, "the channel closed")
+				end
+			end
+		end
+	end
+	setOpen(false)
+	task.spawn(function()
+		while channel.Parent do
+			task.wait(every - openFor)
+			setOpen(true)
+			notifyAll(`The {name} is open for {math.floor(openFor / 60 + 0.5)} minutes!`, "info")
+			task.wait(openFor)
+			setOpen(false)
+			notifyAll(`The {name} has closed.`, "info")
+		end
+	end)
+end
+
 local function register(instance: Instance)
 	if not instance:IsA("BasePart") or registered[instance] then
 		return
 	end
 	registered[instance] = true
+	local name = instance:GetAttribute("ChannelName")
+	local channelName = if typeof(name) == "string" then name else "Channel"
 	local prompt = Prompts.create(instance, {
 		actionText = "Extract",
-		objectText = "Channel",
+		objectText = channelName,
 		maxDistance = Maps.ChannelRadius,
 	})
 	Prompts.onTriggered(prompt, function(player)
 		begin(player, instance)
 	end)
+	local every, openFor = instance:GetAttribute("OpenEvery"), instance:GetAttribute("OpenFor")
+	if typeof(every) == "number" and typeof(openFor) == "number" and every > openFor then
+		runSchedule(instance, prompt, channelName, every, openFor)
+	end
 end
 
 -- Is this player currently channeling? (for UI/other systems)

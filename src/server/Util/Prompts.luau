@@ -7,10 +7,30 @@
 --     measured on the server from PromptButtonHoldBegan
 --   * a per-player cooldown against spam
 -- Prompts work on touch, mouse and gamepad, which suits our mobile audience.
+--
+-- Studio only: ServerStorage.DebugPromptTrigger (BindableEvent) runs a
+-- prompt's handler for a player as if they held it, with the distance check
+-- still applied: Fire(prompt, player). Lets automated tests drive prompts
+-- when the Studio window isn't rendering (prompts can't be shown then).
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Prompts = {}
+
+local debugHandlers: { [ProximityPrompt]: (Player) -> () } = setmetatable({}, { __mode = "k" }) :: any
+if RunService:IsStudio() then
+	local event = Instance.new("BindableEvent")
+	event.Name = "DebugPromptTrigger"
+	event.Event:Connect(function(prompt: ProximityPrompt, player: Player)
+		local handler = debugHandlers[prompt]
+		if handler then
+			handler(player)
+		end
+	end)
+	event.Parent = ServerStorage
+end
 
 export type Options = {
 	actionText: string,
@@ -92,6 +112,15 @@ function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 		holdEnded[player] = nil
 		lastTrigger[player] = nil
 	end)
+
+	if RunService:IsStudio() then
+		debugHandlers[prompt] = function(player: Player)
+			local part = prompt.Parent
+			if part and part:IsA("BasePart") and prompt.Enabled and distanceOk(player, part, prompt.MaxActivationDistance) then
+				handler(player)
+			end
+		end
+	end
 end
 
 return Prompts

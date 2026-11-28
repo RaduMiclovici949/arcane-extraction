@@ -30,6 +30,7 @@ local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
+local ItemRules = require(Shared.Util.ItemRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
@@ -383,12 +384,15 @@ end
 -- Stash -> packed bag. Only outside a run, only while the bag has room.
 function InventoryService:Pack(player: Player, uid: string): boolean
 	local data = getData(player)
-	if not data or data.Run or #data.Packed >= bagSlotsFor(data) then
+	if not data or data.Run then
 		return false
 	end
 	local index, item = findInStash(data, uid)
 	if not index or not item then
 		return false
+	end
+	if ItemRules.slotsUsed(data.Packed) + ItemRules.slotsOf(item) > bagSlotsFor(data) then
+		return false -- doesn't fit (big valuables take 2 slots)
 	end
 	table.remove(data.Stash, index)
 	table.insert(data.Packed, item)
@@ -423,9 +427,12 @@ function InventoryService:MovePackedIntoBag(player: Player)
 		return
 	end
 	local capacity = bagSlotsFor(data)
+	local used = 0
 	for _, item in data.Packed do
-		if #data.Run.Carried < capacity then
+		local slots = ItemRules.slotsOf(item)
+		if used + slots <= capacity then
 			table.insert(data.Run.Carried, item)
+			used += slots
 		else
 			table.insert(data.Stash, item)
 		end
@@ -461,14 +468,18 @@ function InventoryService:GetFreeBagSlots(player: Player): number
 	if not data or not data.Run then
 		return 0
 	end
-	return math.max(0, bagSlotsFor(data) - #data.Run.Carried)
+	return math.max(0, bagSlotsFor(data) - ItemRules.slotsUsed(data.Run.Carried))
 end
 
 -- Creates an item from a template straight into the bag (loot pickup).
--- Returns the item, or nil if there is no run or no bag space.
+-- Returns the item, or nil if there is no run or no bag space for it.
 function InventoryService:CreateIntoBag(player: Player, templateId: string): ItemInstance?
 	local data = getData(player)
-	if not data or not data.Run or #data.Run.Carried >= bagSlotsFor(data) then
+	if not data or not data.Run then
+		return nil
+	end
+	local free = bagSlotsFor(data) - ItemRules.slotsUsed(data.Run.Carried)
+	if ItemRules.slotsOf({ id = templateId }) > free then
 		return nil
 	end
 	local item = self:CreateItem(templateId)
@@ -510,8 +521,8 @@ function InventoryService:TakeFromBag(player: Player, uid: string): ItemInstance
 	return nil
 end
 
--- Removes every carried item that can be sold to a merchant and returns them.
--- Only Valuables are sellable, and bound items never are (no free-gold loop).
+-- Removes every carried item a merchant buys (ItemRules.sellPrice: valuables
+-- and unbound spell tomes; bound items never) and returns them.
 function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local data = getData(player)
 	if not data or not data.Run then
@@ -520,8 +531,7 @@ function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local sold: { ItemInstance } = {}
 	local kept: { ItemInstance } = {}
 	for _, item in data.Run.Carried do
-		local template = Items[item.id]
-		if template and template.kind == "Valuable" and not item.bound then
+		if ItemRules.sellPrice(item) then
 			table.insert(sold, item)
 		else
 			table.insert(kept, item)

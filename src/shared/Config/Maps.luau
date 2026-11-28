@@ -7,11 +7,12 @@ export type MapDef = {
 	displayName: string,
 	gearScore: { min: number, max: number }, -- inclusive bracket (DESIGN §4 power level lock)
 	maxPlayers: number, -- set the same value in the place's Game Settings
+	layout: string?, -- Config/Layouts module MapBuilderService builds when the place has no hand-built map
 }
 
 local list: { MapDef } = {
-	-- [DEFAULT] brackets and sizes
-	{ id = "Map1", displayName = "Hollowmere Village", gearScore = { min = 0, max = 4 }, maxPlayers = 16 },
+	-- [DEFAULT] brackets and sizes (Map1 from CONTENT_T1 §4)
+	{ id = "Map1", displayName = "Hollowmere Village", gearScore = { min = 0, max = 4 }, maxPlayers = 16, layout = "Hollowmere" },
 	{ id = "Map2", displayName = "Duskward Town", gearScore = { min = 3, max = 8 }, maxPlayers = 20 },
 	{ id = "Map3", displayName = "The Gilded Spires", gearScore = { min = 7, max = 99 }, maxPlayers = 24 },
 }

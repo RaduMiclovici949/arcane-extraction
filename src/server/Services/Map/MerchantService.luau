@@ -1,8 +1,9 @@
 --!strict
 -- Owns selling to in-map merchants (DESIGN §7).
 --
---   * Only Valuables can be sold, and never bound (free starting) items, so
---     there is no way to turn free gear into gold.
+--   * Prices come from ItemRules.sellPrice: valuables at their goldValue,
+--     unbound spell tomes at a share of theirs, never bound (free starting)
+--     items, so there is no way to turn free gear into gold.
 --   * Gold is paid as CARRIED coins (Run.CarriedGold): banked only on
 --     extraction, lost on death.
 --   * Selling anything turns you Red.
@@ -14,7 +15,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
-local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -35,14 +36,13 @@ local function onSell(player: Player)
 	end
 	local sold = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then
-		Notify:FireClient(player, "Nothing to sell. Merchants only buy valuables (starting items can't be sold).", "info")
+		Notify:FireClient(player, "Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).", "info")
 		return
 	end
 
 	local total = 0
 	for _, item in sold do
-		local template = Items[item.id]
-		total += if template then template.goldValue else 0
+		total += ItemRules.sellPrice(item) or 0
 	end
 	-- Items were removed from the bag in the same step as computing the price,
 	-- so they can't be sold twice.

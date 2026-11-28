@@ -68,6 +68,10 @@ local function index(list: { Offer }, name: string): { [string]: Offer }
 end
 
 return table.freeze({
+	-- Merchants in maps buy unbound spell tomes at this share of their
+	-- goldValue (CONTENT_T1 §0). Valuables pay their full goldValue.
+	MerchantSpellShare = 0.3,
+
 	Tavern = table.freeze(tavern),
 	TavernById = index(tavern, "Tavern"),
 	Home = table.freeze(home),

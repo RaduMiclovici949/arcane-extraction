@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage:WaitForChild("Shared").Config.Items)
+local ItemRules = require(ReplicatedStorage.Shared.Util.ItemRules)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -55,7 +56,7 @@ function RunHudController:Start()
 	local function refreshBag(snapshot: any)
 		Ui.clearRows(bagList)
 		local carried = snapshot.carried or {}
-		bagLabel.Text = `Bag {#carried}/{snapshot.bagSlots}`
+		bagLabel.Text = `Bag {ItemRules.slotsUsed(carried)}/{snapshot.bagSlots}`
 		for i, item in carried do
 			local template = Items[item.id]
 			local name = if template then template.displayName else item.id

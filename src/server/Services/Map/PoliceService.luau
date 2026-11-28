@@ -14,7 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Roles = require(Shared.Config.Roles)
-local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 
 local PoliceService = {}
@@ -52,16 +52,13 @@ local function unequip(player: Player)
 	CombatService:SetPlateOverride(player, nil)
 end
 
--- What a Red player had that is worth real gold: carried coins + unbound
--- Valuables (exactly what a merchant would pay). Gear and bound items don't
--- count, so free starter gear can't be turned into bounty gold.
+-- What a Red player had that is worth real gold: carried coins + exactly
+-- what a merchant would pay for their bag (ItemRules.sellPrice). Bound items
+-- are worth 0, so free starter gear can't be turned into bounty gold.
 local function carriedValue(run: any): number
 	local value = run.CarriedGold or 0
 	for _, item in run.Carried do
-		local template = Items[item.id]
-		if template and template.kind == "Valuable" and not item.bound then
-			value += template.goldValue
-		end
+		value += ItemRules.sellPrice(item) or 0
 	end
 	return value
 end
