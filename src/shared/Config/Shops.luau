@@ -6,8 +6,9 @@
 --           houseTier <= your house tier. Offers with `research` also need
 --           that research finished (Config/Research).
 --
--- Shops never sell Valuables, and merchants only buy Valuables, so there is
--- no buy-here-sell-there loop. Bought items are normal (not bound) and count
+-- Shops never sell Valuables, and merchants pay only a share
+-- (MerchantSpellShare) of a tome's goldValue, far below any shop price, so
+-- there is no buy-here-sell-there loop. Bought items are normal (not bound) and count
 -- toward gear score.
 
 export type Offer = {

@@ -79,16 +79,18 @@ local function terrain(layout: any)
 	local g = layout.groundSize
 	Terrain:FillBlock(CFrame.new(0, -8, 0), Vector3.new(g, 16, g), Enum.Material.Grass)
 
-	-- Roads and the square: repaint the top layer of the ground
+	-- Roads and the square: repaint the top layer of the ground. Terrain is
+	-- stored in 4-stud voxels, so the repaint must cover a whole voxel layer
+	-- (y -4..0) or the material change doesn't show.
 	for _, road in layout.roads do
 		local from: Vector3, to: Vector3 = road.from, road.to
 		local mid = (from + to) / 2
 		local length = (to - from).Magnitude
-		local cf = CFrame.lookAt(Vector3.new(mid.X, -1, mid.Z), Vector3.new(to.X, -1, to.Z))
-		Terrain:FillBlock(cf, Vector3.new(road.width, 2, length + road.width), Enum.Material.Ground)
+		local cf = CFrame.lookAt(Vector3.new(mid.X, -2, mid.Z), Vector3.new(to.X, -2, to.Z))
+		Terrain:FillBlock(cf, Vector3.new(road.width, 4, length + road.width), Enum.Material.Ground)
 	end
 	local square = layout.square
-	Terrain:FillBlock(CFrame.new(square.at.X, -1, square.at.Z), Vector3.new(square.size, 2, square.size), Enum.Material.Cobblestone)
+	Terrain:FillBlock(CFrame.new(square.at.X, -2, square.at.Z), Vector3.new(square.size, 4, square.size), Enum.Material.Cobblestone)
 
 	-- Watchtower Hill
 	local hill = layout.hill
@@ -175,13 +177,15 @@ local function houseShell(model: Model, base: CFrame, size: Vector3, style: Styl
 		front.Name = "RoofFront"
 		front.Anchored = true
 		front.Size = Vector3.new(w + 2, rise, half)
-		front.CFrame = base * CFrame.new(0, h + rise / 2, half / 2)
+		-- A WedgePart is tallest at its local +Z, so the front half turns
+		-- around to put its tall edge on the ridge in the middle
+		front.CFrame = base * CFrame.new(0, h + rise / 2, half / 2) * CFrame.Angles(0, math.rad(180), 0)
 		front.Color = style.roof
 		front.Material = Enum.Material.Slate
 		front.Parent = model
 		local back = front:Clone()
 		back.Name = "RoofBack"
-		back.CFrame = base * CFrame.new(0, h + rise / 2, -half / 2) * CFrame.Angles(0, math.rad(180), 0)
+		back.CFrame = base * CFrame.new(0, h + rise / 2, -half / 2)
 		back.Parent = model
 	else
 		part(model, "Roof", Vector3.new(w + 2, 1, d + 2), base * CFrame.new(0, h + 0.5, 0), style.roof, Enum.Material.Slate)
@@ -311,17 +315,20 @@ local function inn(parent: Instance, spec: any)
 	-- Taproom: open doorway, flat roof that is the terrace for the rooms upstairs
 	local shellStyle = { wall = style.wall, wallMaterial = style.wallMaterial, roof = Color3.fromRGB(120, 95, 70), pitched = false }
 	houseShell(model, base, size, shellStyle, true)
-	-- Outside stairs up the south wall to the terrace
+	-- Outside stairs along the left wall (in the inn's own space), rising from
+	-- the front to the back and ending level with the terrace (roof top = h + 1).
+	-- Turned 180 degrees so the wedge's tall end (its local +Z) is at the back.
+	local terraceTop = size.Y + 1
 	local ramp = Instance.new("WedgePart")
 	ramp.Name = "Stairs"
 	ramp.Anchored = true
-	ramp.Size = Vector3.new(6, size.Y, 26)
-	ramp.CFrame = CFrame.new(spec.at.X - 2, size.Y / 2, spec.at.Z + size.Z / 2 + 3.5) * CFrame.Angles(0, math.rad(-90), 0)
+	ramp.Size = Vector3.new(6, terraceTop, size.Z)
+	ramp.CFrame = base * CFrame.new(-(size.X / 2 + 4), terraceTop / 2, 0) * CFrame.Angles(0, math.rad(180), 0)
 	ramp.Color = Color3.fromRGB(110, 80, 55)
 	ramp.Material = Enum.Material.WoodPlanks
 	ramp.Parent = model
 	local signPart = part(model, "InnSign", Vector3.new(6, 3, 0.4), base * CFrame.new(0, size.Y + 3, size.Z / 2), Color3.fromRGB(90, 60, 40), Enum.Material.Wood)
-	Build.sign(signPart, "THE CROOKED INN", Color3.fromRGB(255, 220, 150), { maxDistance = 140 })
+	Build.sign(signPart, "THE CROOKED INN", Color3.fromRGB(255, 220, 150), { maxDistance = 140, alwaysOnTop = true })
 	model.Parent = parent
 end
 

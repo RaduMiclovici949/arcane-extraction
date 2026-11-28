@@ -88,17 +88,18 @@ local function barn(name: string, x: number, z: number): BuildingSpec
 	}
 end
 
-local function innRoom(name: string, x: number): BuildingSpec
-	-- Upstairs at the Crooked Inn: rooms stand on the roof terrace (top of the
-	-- 12-stud taproom + its 1-stud roof = 13)
+local function innRoom(name: string, z: number): BuildingSpec
+	-- Upstairs at the Crooked Inn: rooms stand in a row on the roof terrace
+	-- (top of the 12-stud taproom + its 1-stud roof = 13), backs to the west
+	-- wall, doors facing east onto the open half of the terrace
 	return {
 		name = name,
 		type = "InnRoom",
 		style = "inn",
-		at = V(x, 13, -36),
+		at = V(-46, 13, z),
 		floorY = 13,
 		size = V(9, 9, 10),
-		facing = "S",
+		facing = "E",
 		containers = {
 			{ type = "Wardrobe", at = V(-2.5, 0, -3) },
 			{ type = "HouseChest", at = V(2.5, 0, -3) },
@@ -124,10 +125,10 @@ local buildings: { BuildingSpec } = {
 	barn("Barn 3", -138, 217),
 
 	-- The Crooked Inn: 4 upstairs rooms, each its own small break-in
-	innRoom("Inn Room 1", -55),
-	innRoom("Inn Room 2", -45),
-	innRoom("Inn Room 3", -35),
-	innRoom("Inn Room 4", -25),
+	innRoom("Inn Room 1", -46),
+	innRoom("Inn Room 2", -36),
+	innRoom("Inn Room 3", -26),
+	innRoom("Inn Room 4", -16),
 
 	-- Mayor's House on the square (the Strongroom Key will come with entry methods)
 	{
@@ -286,7 +287,7 @@ return table.freeze({
 	well = V(0, 0, 0),
 	noticeBoard = V(14, 0, -20),
 	constablePost = V(-78, 0, 6), -- police spawn later; NPC constables later
-	inn = { at = V(-40, 0, -30), size = V(44, 12, 26), facing = "E" }, -- ground-floor taproom, roof terrace at y 13
+	inn = { at = V(-40, 0, -30), size = V(44, 12, 26), facing = "E" }, -- ground-floor taproom (x -53..-27, z -52..-8 once turned east), roof terrace at y 13, stairs up the south side
 	oak = V(-214, 0, 214), -- Old Oak around the shrine channel
 	waterwheel = V(190, 0, 70),
 	treeCount = 170,
