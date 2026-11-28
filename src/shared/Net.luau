@@ -17,6 +17,7 @@ local REMOTE_NAMES = {
 	"RequestPack", -- (uid: string)  stash -> bag for the next run (Tavern, not in a run)
 	"RequestUnpack", -- (uid: string)  bag -> stash
 	"RequestJoinMap", -- (mapId: string)  Tavern only; server checks gear score bracket
+	"RequestClaim", -- (claimId: string)  Tavern only; free bound gear (Config/Player.FreeClaims)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 

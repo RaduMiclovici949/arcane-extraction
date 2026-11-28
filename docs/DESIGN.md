@@ -20,7 +20,7 @@ Tavern (safe) ──pick map (gated by power level)──▶ Map (open server, d
    │           (keep everything carried)              │ die
    │                                                  ▼
    └────────────────── respawn in Tavern ◀── lose all carried items + equipped gear
-                                               (starter kit and broom are never lost)
+                                               (broom never lost; starter kit reclaimable free)
 
 Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
      ──▶ buy and upgrade a House (tier 1→4) ──▶ Buildings: passive gold + Research (new spells)
@@ -89,9 +89,12 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 | **Broom** | **Permanent purchase**, never lost. Summoned anywhere in maps. Faster per tier. |
 
 - **Bag = slots.** You can't pick up loot when the bag is full.
-- **Starter kit:** every player always has a free basic spell, robe, small bag and tier-1 broom. Never lost. If you die, you still have it.
-- Lost on death: everything carried + equipped gear except the starter kit and broom.
-- **Bound items:** the free items a new player gets once (e.g. the Frost Bolt Tome) are **bound**: usable and losable like normal gear, but **never sellable**, so free starting gear can't be turned into gold.
+- **Starter kit (Radu's decision):** Fireball Tome (spell slot 1), Apprentice Robe, Small Pouch (6 bag slots). It is real gear and **is lost on death**, but you can **claim a new one free in the Tavern, any time**. The claim only fills **empty** slots (and reuses a matching kit item already in your stash), so kits can't be stockpiled.
+- **Frost Bolt:** a separate free claim in the Tavern, **once every 30 minutes**. Goes into an empty spell slot, otherwise into the stash.
+- New players get both claims automatically on their first join.
+- **An empty slot gives nothing:** no spell, no bag space (you can't loot without a bag), no armor. Brooms (tier-1 free) are the only thing never lost.
+- Lost on death: everything carried + all equipped gear, starter kit included. Brooms are never lost.
+- **Bound items:** everything from a free claim is **bound**: usable and losable like normal gear, but **never sellable** and worth **0 gear score**. That's what stops free, repeatable gear from becoming an infinite money glitch or pushing new players out of the beginner map.
 - **Gear is locked during a run.** Equip in the Tavern; you can't swap gear between "at risk" and "safe" mid-run.
 - Extracting can push the stash over its slot limit so extracted loot is never lost; over the limit you just can't add more until you make room.
 
@@ -109,7 +112,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 - **Home shop:** sells gear of your **house tier and below**, cheaper than the Tavern.
 
 ### Power level
-- **Gear score** = calculated by the server from equipped items when you queue. It can't be faked by the client.
+- **Gear score** = sum of the tiers of equipped items, calculated by the server when you queue. It can't be faked by the client. Bound (free-claim) items count 0.
 - Each map accepts a gear score range.
 
 ## 8. Housing

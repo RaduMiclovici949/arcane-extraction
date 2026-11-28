@@ -42,14 +42,14 @@ local function show(summary: any)
 
 	local heading = if died then "Lost:" else "Brought home:"
 	if typeof(summary.reason) == "string" and died then
-		heading = `{summary.reason}. Lost:`
+		heading = `{summary.reason}. Lost (claim a new starter kit in the Tavern):`
 	end
 	Ui.label(panel, heading, UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 82), 14, Ui.Colors.Muted)
 
 	local list = Ui.list(panel, UDim2.new(1, -20, 1, -160), UDim2.fromOffset(10, 104))
 	local items = if typeof(summary.items) == "table" then summary.items else {}
 	if #items == 0 then
-		Ui.label(list, if died then "Nothing but your starter kit, which you keep." else "Nothing.", UDim2.new(1, 0, 0, 20), nil, 14, Ui.Colors.Muted)
+		Ui.label(list, if died then "Nothing. Claim a free starter kit in the Tavern." else "Nothing.", UDim2.new(1, 0, 0, 20), nil, 14, Ui.Colors.Muted)
 	end
 	for i, item in items do
 		local tier = tonumber(item.tier) or 1

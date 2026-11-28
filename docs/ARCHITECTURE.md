@@ -28,7 +28,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | Service | Owns |
 |---|---|
 | **DataService** | Loading/saving the profile (ProfileStore, session lock). Gold. |
-| **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), owned brooms, starter kit. Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
+| **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), owned brooms, free claims (starter kit, Frost Bolt; cooldowns in `ClaimTimes`). Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
 | **RaidService** | The `Run` record (except `Run.Carried`) and `Stats`: start/cancel a run, Red flag persistence, carried coins, extract / die / safe-return outcomes, stale-run resolution on load, leaving-while-Red = death. |
 | **PlayerStateService** | Mana, cooldowns, active loadout in this session. |
 | **CombatService** | All damage, healing, status effects. Checks "can A hurt B?" through StateService. |
@@ -58,7 +58,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **ExtractionService** | Channels, channel timer, interrupt on damage, hands off to TravelService. |
 | **PoliceService** | Police role rules, bounties, police caps. |
 | **AIService** | Guard mobs. Damages players only through CombatService. |
-| **DeathService** | On death or leaving while Red: wipe carried + equipped (except starter kit and broom), respawn in Tavern. |
+| **DeathService** | On death or leaving while Red: wipe carried + all equipped gear (brooms are never items in Equipped, so they survive), respawn in Tavern. |
 
 ### Neighborhood
 | Service | Owns |
@@ -100,10 +100,11 @@ Shared/Config/
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
   Equipped = {                      -- InventoryService. Holds the items themselves, false = empty
-    Spells = { ItemInstance | false, ... },   -- empty slot falls back to the starter kit
+    Spells = { ItemInstance | false, ... },   -- empty slot = no spell (Config/Player.Unarmed)
     Armor = ItemInstance | false, Bag = ItemInstance | false,
   },
-  NewPlayerItemsGiven = false,
+  NewPlayerItemsGiven = false,      -- first-join free claims done
+  ClaimTimes = { [claimId] = os.time() },  -- InventoryService. Free-claim cooldowns
   Packed = { ItemInstance },        -- InventoryService. Packed in the Tavern, becomes Run.Carried at run start
   Brooms = { owned = { "Broom_T1" }, active = "Broom_T1" },
   Run = nil | {                     -- RaidService (Carried: InventoryService). Set while inside a map (section 6)
@@ -141,7 +142,7 @@ The `Run` field makes every transition safe:
 1. **Joining a map:** Tavern writes `Run = { Carried = packed items, IsRed = false }` and teleports. Equipped gear stays in `Equipped` (locked during the run) and is what's at risk on death. ProfileStore hands the session lock to the map server (it asks, the Tavern saves and releases).
 2. **In the map:** loot and coins go into `Run.Carried` / `Run.CarriedGold`. Autosaved.
 3. **Extract:** ExtractionService moves `Run.Carried` → Stash, `CarriedGold` → Gold, sets `Run = nil`, saves, then teleports to the Tavern.
-4. **Death (or leaving while Red):** DeathService wipes `Run` (and non-starter equipped gear), saves.
+4. **Death (or leaving while Red):** RaidService wipes `Run` and all equipped gear, saves.
 5. **Join any place with `Run ~= nil`** (crash, disconnect, server closed):
    - `IsRed = false` → return carried items to stash (nothing was at risk).
    - `IsRed = true` → treat as death.

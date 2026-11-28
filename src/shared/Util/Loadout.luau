@@ -27,15 +27,9 @@ function Loadout.decode(encoded: string?): { string }
 	return result
 end
 
--- The loadout a player has with nothing equipped (starter kit).
-function Loadout.starter(): { string }
-	local result = table.create(PlayerConfig.SpellSlots, "")
-	for i, spellId in PlayerConfig.Starter.Spells do
-		if i <= PlayerConfig.SpellSlots then
-			result[i] = spellId
-		end
-	end
-	return result
+-- The loadout a player has with nothing equipped: every slot empty.
+function Loadout.empty(): { string }
+	return table.create(PlayerConfig.SpellSlots, "")
 end
 
 return Loadout

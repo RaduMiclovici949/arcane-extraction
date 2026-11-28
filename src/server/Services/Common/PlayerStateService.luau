@@ -33,7 +33,7 @@ local function newState(): State
 	return {
 		mana = PlayerConfig.MaxMana,
 		cooldowns = {},
-		loadout = Loadout.starter(),
+		loadout = Loadout.empty(),
 		castTimestamps = {},
 	}
 end

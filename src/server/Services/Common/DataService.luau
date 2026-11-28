@@ -5,7 +5,7 @@
 -- Field ownership (rule 1): DataService stores the whole profile, but each
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
---   Stash, StashSlots, Equipped, NewPlayerItemsGiven, Packed, Run.Carried -> InventoryService
+--   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried -> InventoryService
 --   Run (except Carried), Stats -> RaidService
 -- Other services may read via GetData but must not write fields they don't own.
 --
@@ -38,6 +38,7 @@ export type SaveData = {
 	StashSlots: number,
 	Equipped: { Spells: { ItemInstance | false }, Armor: ItemInstance | false, Bag: ItemInstance | false },
 	NewPlayerItemsGiven: boolean,
+	ClaimTimes: { [string]: number }, -- free claim id -> os.time() of last claim
 	Packed: { ItemInstance }, -- packed in the Tavern for the next run
 	Run: RunData?,
 	Stats: {

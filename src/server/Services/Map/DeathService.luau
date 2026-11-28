@@ -1,8 +1,9 @@
 --!strict
 -- Owns what happens when a player dies in a map (DESIGN §1, §3).
 --
---   Red   : the run ends as a death. Bag, carried coins and equipped gear
---           are lost (starter kit and broom are never items, so they stay).
+--   Red   : the run ends as a death. Bag, carried coins and ALL equipped
+--           gear are lost, bound starter gear included (reclaimable free in
+--           the Tavern). Brooms, once they exist, are never lost.
 --   Ghost : nothing was at risk (e.g. fell off the map). Normal respawn,
 --           the run and ghost timer continue.
 --

@@ -21,6 +21,7 @@ local TavernController = {}
 local InventoryController
 
 local RequestJoinMap = Net.get("RequestJoinMap")
+local RequestClaim = Net.get("RequestClaim")
 
 local ROW_HEIGHT = 28
 
@@ -73,8 +74,40 @@ function TavernController:Start()
 	window.Visible = true
 	local title = Ui.label(window, "Wizard's Tavern", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(12, 8), 22)
 	title.Font = Enum.Font.GothamBlack
-	local goldLabel = Ui.label(window, "", UDim2.fromOffset(300, 30), UDim2.new(1, -312, 0, 8), 18, Ui.Colors.Gold)
+	local goldLabel = Ui.label(window, "", UDim2.fromOffset(120, 30), UDim2.new(1, -132, 0, 8), 18, Ui.Colors.Gold)
 	goldLabel.TextXAlignment = Enum.TextXAlignment.Right
+
+	-- Free claims (bound gear), top bar. Text shows a live cooldown.
+	local claimButtons: { [string]: TextButton } = {}
+	local claimsReadyAt: { [string]: number } = {}
+	for i, claimId in PlayerConfig.ClaimOrder do
+		local button = Ui.button(window, "", UDim2.fromOffset(190, 30), function()
+			RequestClaim:FireServer(claimId)
+		end, Color3.fromRGB(60, 90, 140))
+		button.Position = UDim2.fromOffset(220 + (i - 1) * 198, 8)
+		claimButtons[claimId] = button
+	end
+	local function refreshClaimButtons()
+		local now = workspace:GetServerTimeNow()
+		for claimId, button in claimButtons do
+			local claim = PlayerConfig.FreeClaims[claimId]
+			local wait = (claimsReadyAt[claimId] or 0) - now
+			if wait > 0 then
+				local s = math.ceil(wait)
+				button.Text = string.format("%s  %d:%02d", claim.displayName, s // 60, s % 60)
+				button.BackgroundColor3 = Ui.Colors.PanelLight
+			else
+				button.Text = `Claim {claim.displayName} (free)`
+				button.BackgroundColor3 = Color3.fromRGB(60, 90, 140)
+			end
+		end
+	end
+	task.spawn(function()
+		while true do
+			refreshClaimButtons()
+			task.wait(1)
+		end
+	end)
 
 	local stashList, stashHeader = column(window, "Stash", 12, 300)
 	local equippedList = column(window, "Equipped", 324, 270)
@@ -149,7 +182,10 @@ function TavernController:Start()
 			itemRow(stashList, i, item, actions)
 		end
 
-		-- Equipped: each slot, "Starter" when empty
+		claimsReadyAt = snapshot.claimsReadyAt or {}
+		refreshClaimButtons()
+
+		-- Equipped: each slot, "empty" when nothing is equipped
 		Ui.clearRows(equippedList)
 		local order = 0
 		local function slotRow(label: string, item: any, kind: string, index: number)
@@ -161,8 +197,8 @@ function TavernController:Start()
 					end },
 				})
 			else
-				local starter = Ui.label(equippedList, `{label}: starter kit`, UDim2.new(1, -8, 0, ROW_HEIGHT), nil, 13, Ui.Colors.Muted)
-				starter.LayoutOrder = order
+				local empty = Ui.label(equippedList, `{label}: empty`, UDim2.new(1, -8, 0, ROW_HEIGHT), nil, 13, Ui.Colors.Muted)
+				empty.LayoutOrder = order
 			end
 		end
 		for slot = 1, PlayerConfig.SpellSlots do

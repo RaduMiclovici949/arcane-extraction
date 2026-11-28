@@ -11,8 +11,10 @@
 --   * Equipment is locked while a run is active, so gear can't be swapped
 --     between "at risk" and "safe" mid-run.
 --
--- Bound items (item.bound = true) are free starting items. They can be used,
--- carried and lost like anything else, but never sold (see SellCarried).
+-- Bound items (item.bound = true) come from free claims (starter kit, Frost
+-- Bolt; Config/Player.FreeClaims). They can be used, carried and lost like
+-- anything else, but never sold (TakeSellableFromBag) and count 0 toward gear
+-- score. An empty slot gives nothing (Config/Player.Unarmed).
 --
 -- Replication: full snapshot over the InventorySnapshot remote on load and
 -- after every change. The active spell loadout is pushed to PlayerStateService,
@@ -27,6 +29,7 @@ local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 
 type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
 type EquipKind = "Spell" | "Armor" | "Bag"
@@ -43,6 +46,7 @@ local RequestEquip = Net.get("RequestEquip")
 local RequestUnequip = Net.get("RequestUnequip")
 local RequestPack = Net.get("RequestPack")
 local RequestUnpack = Net.get("RequestUnpack")
+local RequestClaim = Net.get("RequestClaim")
 local InventorySnapshot = Net.get("InventorySnapshot")
 local Notify = Net.get("Notify")
 
@@ -74,7 +78,17 @@ end
 local function bagSlotsFor(data: any): number
 	local bag = data.Equipped.Bag
 	local template = bag and Items[bag.id]
-	return if template and template.bagSlots then template.bagSlots else PlayerConfig.Starter.BagSlots
+	return if template and template.bagSlots then template.bagSlots else PlayerConfig.Unarmed.BagSlots
+end
+
+-- claimId -> os.time() when it can be claimed again (0 = now)
+local function claimReadyTimes(data: any): { [string]: number }
+	local result = {}
+	for claimId, claim in PlayerConfig.FreeClaims do
+		local last = data.ClaimTimes[claimId]
+		result[claimId] = if last then last + claim.cooldown else 0
+	end
+	return result
 end
 
 local function snapshot(data: any)
@@ -87,6 +101,7 @@ local function snapshot(data: any)
 		bagSlots = bagSlotsFor(data),
 		gearScore = GearScore.compute(data.Equipped),
 		inRun = data.Run ~= nil,
+		claimsReadyAt = claimReadyTimes(data),
 	}
 end
 
@@ -266,15 +281,9 @@ function InventoryService:Unequip(player: Player, kind: EquipKind, index: number
 	return true
 end
 
--- Spell ids for each slot, with the starter kit filling empty slots.
--- "" means the slot is empty even after the starter kit.
+-- Spell ids for each slot. "" means the slot is empty (no spell).
 function InventoryService:GetEquippedSpellIds(player: Player): { string }
 	local result = table.create(PlayerConfig.SpellSlots, "")
-	for i, spellId in PlayerConfig.Starter.Spells do
-		if i <= PlayerConfig.SpellSlots then
-			result[i] = spellId
-		end
-	end
 
 	local data = getData(player)
 	if not data then
@@ -294,14 +303,14 @@ end
 
 function InventoryService:GetBagSlots(player: Player): number
 	local data = getData(player)
-	return if data then bagSlotsFor(data) else PlayerConfig.Starter.BagSlots
+	return if data then bagSlotsFor(data) else PlayerConfig.Unarmed.BagSlots
 end
 
 function InventoryService:GetArmorHealth(player: Player): number
 	local data = getData(player)
 	local armor = data and data.Equipped.Armor
 	local template = armor and Items[armor.id]
-	return if template and template.health then template.health else PlayerConfig.Starter.ArmorHealth
+	return if template and template.health then template.health else PlayerConfig.Unarmed.ArmorHealth
 end
 
 -- Server-computed gear score (DESIGN §7). Never trust a client-sent value.
@@ -466,8 +475,8 @@ function InventoryService:MoveBagToStash(player: Player): { ItemInstance }
 	return moved
 end
 
--- Death while Red: the bag and all equipped gear are lost (DESIGN §1).
--- The starter kit is never stored as items, so it survives automatically.
+-- Death while Red: the bag and ALL equipped gear are lost (DESIGN §1),
+-- including bound starter gear; players reclaim it free in the Tavern.
 -- Returns everything that was lost (for the death summary).
 function InventoryService:LoseRunItems(player: Player): { ItemInstance }
 	local data = getData(player)
@@ -505,21 +514,128 @@ end
 -- Lifecycle
 ---------------------------------------------------------------------------
 
-local function giveNewPlayerItems(player: Player, data: any)
+-- Gives the items of one free claim as BOUND items, straight into their
+-- slots. Returns the names of what was given (empty = nothing fit) and starts
+-- the cooldown only if something was given. No cooldown/run checks here.
+local function grantClaim(data: any, claimId: string): { string }
+	local claim = PlayerConfig.FreeClaims[claimId]
+	if not claim then
+		return {}
+	end
+	normalize(data)
+	local given: { string } = {}
+	for _, grant in claim.items do
+		local template = Items[grant.templateId]
+		if not template then
+			warn(`[InventoryService] FreeClaims.{claimId} references unknown item {grant.templateId}`)
+			continue
+		end
+		-- Reuse a bound copy already sitting in the stash before creating a new
+		-- one, so "unequip, claim again" can't pile up duplicates.
+		local function create(): ItemInstance
+			if claim.onlyEmptySlots then
+				for index, existing in data.Stash do
+					if existing.id == grant.templateId and existing.bound then
+						return table.remove(data.Stash, index)
+					end
+				end
+			end
+			return InventoryService:CreateItem(grant.templateId, true) :: ItemInstance -- bound: never sellable
+		end
+
+		local placed = false
+		if grant.equipKind == "Spell" then
+			local slot: number? = grant.equipIndex
+			if slot == nil then
+				for i = 1, PlayerConfig.SpellSlots do
+					if not data.Equipped.Spells[i] then
+						slot = i
+						break
+					end
+				end
+			end
+			if slot and slot <= PlayerConfig.SpellSlots and not data.Equipped.Spells[slot] then
+				data.Equipped.Spells[slot] = create()
+				placed = true
+			end
+		elseif grant.equipKind == "Armor" or grant.equipKind == "Bag" then
+			if not data.Equipped[grant.equipKind] then
+				data.Equipped[grant.equipKind] = create()
+				placed = true
+			end
+		end
+		if not placed and not claim.onlyEmptySlots and #data.Stash < data.StashSlots then
+			table.insert(data.Stash, create())
+			placed = true
+		end
+		if placed then
+			table.insert(given, template.displayName)
+		end
+	end
+	if #given > 0 then
+		data.ClaimTimes[claimId] = os.time()
+	end
+	return given
+end
+
+-- Seconds until this claim can be used again (0 = ready).
+function InventoryService:GetClaimCooldown(player: Player, claimId: string): number
+	local data = getData(player)
+	local claim = PlayerConfig.FreeClaims[claimId]
+	if not data or not claim then
+		return math.huge
+	end
+	local last = data.ClaimTimes[claimId]
+	return if last then math.max(0, last + claim.cooldown - os.time()) else 0
+end
+
+local function giveNewPlayerClaims(data: any)
 	if data.NewPlayerItemsGiven then
 		return
 	end
 	data.NewPlayerItemsGiven = true
-	for _, grant in PlayerConfig.NewPlayerItems do
-		local item = InventoryService:CreateItem(grant.templateId, true) -- bound: never sellable
-		if item and #data.Stash < data.StashSlots then
-			table.insert(data.Stash, item)
-			if grant.equipKind then
-				-- Direct equip: this runs once ever, before any run could matter
-				equipFromStash(data, item.uid, grant.equipKind :: EquipKind, grant.equipIndex)
-			end
-		end
+	for _, claimId in PlayerConfig.NewPlayerClaims do
+		grantClaim(data, claimId)
 	end
+end
+
+local function formatWait(seconds: number): string
+	local minutes = math.ceil(seconds / 60)
+	return if minutes > 1 then `{minutes} minutes` else "1 minute"
+end
+
+local function onRequestClaim(player: Player, claimId: unknown)
+	-- types -> range -> rate limit -> state -> rules
+	if typeof(claimId) ~= "string" or #(claimId :: string) > 32 then
+		return
+	end
+	local claim = PlayerConfig.FreeClaims[claimId :: string]
+	if not claim then
+		return
+	end
+	if not passesRateLimit(player) then
+		return
+	end
+	local data = getData(player)
+	if not data or PlaceInfo.kind() ~= "Tavern" then
+		return
+	end
+	if data.Run then
+		Notify:FireClient(player, "You can't claim gear during a run.", "bad")
+		return
+	end
+	local wait = InventoryService:GetClaimCooldown(player, claimId :: string)
+	if wait > 0 then
+		Notify:FireClient(player, `{claim.displayName} can be claimed again in {formatWait(wait)}.`, "bad")
+		return
+	end
+	local given = grantClaim(data, claimId :: string)
+	if #given == 0 then
+		Notify:FireClient(player, `Nothing to claim: those slots are already filled.`, "info")
+		return
+	end
+	notifyChanged(player, true)
+	Notify:FireClient(player, `Claimed: {table.concat(given, ", ")}`, "good")
 end
 
 local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index: unknown)
@@ -586,7 +702,7 @@ end
 function InventoryService:Start()
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
-		giveNewPlayerItems(player, data)
+		giveNewPlayerClaims(data)
 		notifyChanged(player, true) -- first snapshot + initial loadout
 	end)
 
@@ -594,6 +710,7 @@ function InventoryService:Start()
 	RequestUnequip.OnServerEvent:Connect(onRequestUnequip)
 	RequestPack.OnServerEvent:Connect(onPackRequest(true))
 	RequestUnpack.OnServerEvent:Connect(onPackRequest(false))
+	RequestClaim.OnServerEvent:Connect(onRequestClaim)
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil

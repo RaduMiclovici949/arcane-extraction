@@ -105,7 +105,11 @@ local function onSearch(state: ContainerState, player: Player)
 		Notify:FireClient(player, `Looted: {table.concat(picked, ", ")}`, "good")
 	end
 	if #state.contents > 0 then
-		Notify:FireClient(player, "Your bag is full.", "bad")
+		if InventoryService:GetBagSlots(player) == 0 then
+			Notify:FireClient(player, "You have no bag! Claim a free starter kit in the Tavern.", "bad")
+		else
+			Notify:FireClient(player, "Your bag is full.", "bad")
+		end
 	end
 end
 

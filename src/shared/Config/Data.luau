@@ -22,7 +22,7 @@ return table.freeze({
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
 		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })
-		-- or false when empty (empty = starter kit is used). An item is either in
+		-- or false when empty (empty = nothing, see Config/Player.Unarmed). An item is either in
 		-- Stash or in Equipped, never both.
 		-- Spells has Config/Player.SpellSlots entries; InventoryService pads it if that grows.
 		Equipped = table.freeze({
@@ -30,7 +30,9 @@ return table.freeze({
 			Armor = false,
 			Bag = false,
 		}),
-		NewPlayerItemsGiven = false, -- owner: InventoryService
+		NewPlayerItemsGiven = false, -- owner: InventoryService (first-join claims done)
+		-- owner: InventoryService. claimId -> os.time() of the last free claim
+		ClaimTimes = {},
 		-- owner: InventoryService. Items packed in the Tavern to take into the next
 		-- run (e.g. valuables to sell). Become Run.Carried when the run starts.
 		Packed = {},
