@@ -57,6 +57,7 @@ local KICK_SESSION_ENDED = "Your data was loaded on another server. Please rejoi
 local DataService = {}
 
 local sessions: Store -- the live store, or its in-memory mock in Studio
+local usingMock = false
 local profiles: { [Player]: Profile } = {}
 local loadedCallbacks: { (Player, SaveData) -> () } = {}
 local releasingCallbacks: { (Player, SaveData) -> () } = {}
@@ -118,6 +119,9 @@ local function loadPlayer(player: Player)
 	end
 
 	profiles[player] = profile
+	if usingMock and profile.SessionLoadCount <= 1 and DataConfig.StudioStartingGold > 0 then
+		profile.Data.Gold = DataConfig.StudioStartingGold -- Studio testing only (mock store)
+	end
 	replicate(player, profile.Data)
 	player:SetAttribute("DataLoaded", true)
 
@@ -130,6 +134,7 @@ function DataService:Init(_registry: { [string]: any })
 	local store: Store = ProfileStore.New(DataConfig.StoreName, DataConfig.Template :: any) :: any
 	if RunService:IsStudio() and DataConfig.UseMockInStudio then
 		sessions = store.Mock :: any -- same API, writes go to memory only
+		usingMock = true
 	else
 		sessions = store
 	end
@@ -185,6 +190,11 @@ end
 
 function DataService:IsLoaded(player: Player): boolean
 	return profiles[player] ~= nil
+end
+
+-- True in Studio when saves go to the in-memory mock (never real data).
+function DataService:IsUsingMock(): boolean
+	return usingMock
 end
 
 -- Read access for other services. Only write the fields your service owns.

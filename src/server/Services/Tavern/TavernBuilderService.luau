@@ -1,0 +1,192 @@
+--!strict
+-- Builds a walkable placeholder Wizard's Tavern when the place has no
+-- stations yet (nothing tagged "TavernStation"). A hand-built tavern with the
+-- same tags replaces it automatically (see Shared/Util/MapTags).
+--
+-- Stations (players walk up and press the prompt; the client opens the screen):
+--   Stash         : stash chest   -> equip gear, pack the bag for the next run
+--   Quartermaster : free claims   -> starter kit, Frost Bolt
+--   MapBoard      : map board     -> pick a map (gear score brackets)
+--   Shop          : the bar       -> buy gear with gold
+--
+-- Layout (top-down, entrance at +Z): hall 96 x 72 centered on the origin,
+-- bar along the back wall, fireplace on the left, map board on the right.
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+
+local TavernBuilderService = {}
+
+local WIDTH = 96
+local DEPTH = 72
+local HEIGHT = 18
+local WALL = 2
+
+local WOOD = Color3.fromRGB(110, 75, 45)
+local DARK_WOOD = Color3.fromRGB(70, 45, 28)
+local STONE = Color3.fromRGB(120, 110, 100)
+
+local function part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.Size = size
+	p.CFrame = cframe
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = parent
+	return p
+end
+
+local function sign(adornee: BasePart, text: string, color: Color3)
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(220, 46)
+	gui.StudsOffset = Vector3.new(0, adornee.Size.Y / 2 + 3.5, 0)
+	gui.MaxDistance = 80
+	gui.Parent = adornee
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.2
+	label.Text = text
+	label.Parent = gui
+end
+
+local function lamp(parent: Instance, position: Vector3)
+	local bulb = part(parent, "Lantern", Vector3.new(1.4, 1.8, 1.4), CFrame.new(position), Color3.fromRGB(255, 190, 110), Enum.Material.Neon)
+	bulb.CanCollide = false
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 180, 110)
+	light.Range = 26
+	light.Brightness = 1.6
+	light.Shadows = true
+	light.Parent = bulb
+end
+
+-- Simple block figure standing behind a station (placeholder NPC)
+local function figure(parent: Instance, name: string, position: Vector3, robe: Color3, facing: Vector3)
+	local model = Instance.new("Model")
+	model.Name = name
+	local look = CFrame.lookAt(position, position + facing)
+	part(model, "Body", Vector3.new(3, 5, 2), look * CFrame.new(0, 2.5, 0), robe, Enum.Material.Fabric)
+	part(model, "Head", Vector3.new(2, 2, 2), look * CFrame.new(0, 6, 0), Color3.fromRGB(235, 200, 170))
+	local hat = part(model, "Hat", Vector3.new(2.6, 3, 2.6), look * CFrame.new(0, 8.2, 0), robe, Enum.Material.Fabric)
+	hat.Shape = Enum.PartType.Block
+	model.Parent = parent
+end
+
+local function station(part_: BasePart, stationType: string, label: string, color: Color3)
+	part_:SetAttribute("Station", stationType)
+	sign(part_, label, color)
+	CollectionService:AddTag(part_, MapTags.TavernStation)
+end
+
+local function table_(parent: Instance, position: Vector3)
+	part(parent, "TableTop", Vector3.new(8, 0.6, 5), CFrame.new(position + Vector3.new(0, 3, 0)), WOOD, Enum.Material.Wood)
+	part(parent, "TableLeg", Vector3.new(1, 3, 1), CFrame.new(position + Vector3.new(0, 1.5, 0)), DARK_WOOD, Enum.Material.Wood)
+	for _, offset in { Vector3.new(-5.5, 0, 0), Vector3.new(5.5, 0, 0) } do
+		part(parent, "Stool", Vector3.new(2, 2, 2), CFrame.new(position + offset + Vector3.new(0, 1, 0)), DARK_WOOD, Enum.Material.Wood)
+	end
+	local candle = part(parent, "Candle", Vector3.new(0.4, 0.8, 0.4), CFrame.new(position + Vector3.new(0, 3.7, 0)), Color3.fromRGB(255, 220, 150), Enum.Material.Neon)
+	candle.CanCollide = false
+end
+
+local function build()
+	local root = Instance.new("Folder")
+	root.Name = "Tavern"
+
+	local hx, hz = WIDTH / 2, DEPTH / 2
+	-- Floor, ceiling, walls (entrance gap in the front wall)
+	part(root, "Floor", Vector3.new(WIDTH, 1, DEPTH), CFrame.new(0, 0.5, 0), WOOD, Enum.Material.WoodPlanks)
+	part(root, "Ceiling", Vector3.new(WIDTH + 4, 1, DEPTH + 4), CFrame.new(0, HEIGHT + 0.5, 0), DARK_WOOD, Enum.Material.Wood)
+	part(root, "BackWall", Vector3.new(WIDTH, HEIGHT, WALL), CFrame.new(0, HEIGHT / 2, -hz), STONE, Enum.Material.Cobblestone)
+	part(root, "LeftWall", Vector3.new(WALL, HEIGHT, DEPTH), CFrame.new(-hx, HEIGHT / 2, 0), STONE, Enum.Material.Cobblestone)
+	part(root, "RightWall", Vector3.new(WALL, HEIGHT, DEPTH), CFrame.new(hx, HEIGHT / 2, 0), STONE, Enum.Material.Cobblestone)
+	local doorWidth = 12
+	local side = (WIDTH - doorWidth) / 2
+	part(root, "FrontLeft", Vector3.new(side, HEIGHT, WALL), CFrame.new(-(doorWidth + side) / 2, HEIGHT / 2, hz), STONE, Enum.Material.Cobblestone)
+	part(root, "FrontRight", Vector3.new(side, HEIGHT, WALL), CFrame.new((doorWidth + side) / 2, HEIGHT / 2, hz), STONE, Enum.Material.Cobblestone)
+	part(root, "Lintel", Vector3.new(doorWidth, HEIGHT - 12, WALL), CFrame.new(0, 12 + (HEIGHT - 12) / 2, hz), STONE, Enum.Material.Cobblestone)
+	-- Ceiling beams
+	for x = -36, 36, 18 do
+		part(root, "Beam", Vector3.new(2, 2, DEPTH), CFrame.new(x, HEIGHT - 1, 0), DARK_WOOD, Enum.Material.Wood)
+	end
+
+	-- Spawn in the middle of the hall
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Name = "TavernSpawn"
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(10, 1, 10)
+	spawn.CFrame = CFrame.new(0, 1.1, 14)
+	spawn.Color = Color3.fromRGB(130, 90, 55)
+	spawn.Material = Enum.Material.Fabric -- looks like a rug
+	spawn.Duration = 0
+	spawn.Parent = root
+
+	-- Bar along the back wall = SHOP
+	local bar = part(root, "Bar", Vector3.new(36, 4, 4), CFrame.new(0, 3, -hz + 10), DARK_WOOD, Enum.Material.Wood)
+	part(root, "BarTop", Vector3.new(37, 0.5, 5), CFrame.new(0, 5.25, -hz + 10), WOOD, Enum.Material.Wood)
+	part(root, "Shelves", Vector3.new(30, 10, 1.5), CFrame.new(0, 7, -hz + 2), DARK_WOOD, Enum.Material.Wood)
+	for x = -12, 12, 4 do
+		local bottle = part(root, "Bottle", Vector3.new(0.8, 1.6, 0.8), CFrame.new(x, 9, -hz + 2.6), Color3.fromHSV(((x + 12) / 24) * 0.8, 0.6, 0.9), Enum.Material.Glass)
+		bottle.CanCollide = false
+	end
+	figure(root, "Shopkeeper", Vector3.new(0, 1, -hz + 6), Color3.fromRGB(120, 40, 40), Vector3.new(0, 0, 1))
+	station(bar, "Shop", "SHOP", Color3.fromRGB(255, 210, 90))
+
+	-- Stash chest, left side near the fireplace
+	local chest = part(root, "StashChest", Vector3.new(6, 3.5, 4), CFrame.new(-hx + 8, 2.75, -6), Color3.fromRGB(140, 95, 40), Enum.Material.Wood)
+	part(root, "ChestBand", Vector3.new(6.2, 0.6, 4.2), CFrame.new(-hx + 8, 3.6, -6), Color3.fromRGB(200, 170, 80), Enum.Material.Metal)
+	station(chest, "Stash", "STASH", Color3.fromRGB(255, 230, 160))
+
+	-- Fireplace on the left wall
+	part(root, "Hearth", Vector3.new(4, 10, 14), CFrame.new(-hx + 3, 6, 14), STONE, Enum.Material.Slate)
+	local fire = part(root, "FireGlow", Vector3.new(2, 2, 6), CFrame.new(-hx + 5, 2, 14), Color3.fromRGB(255, 120, 40), Enum.Material.Neon)
+	fire.CanCollide = false
+	local flames = Instance.new("Fire")
+	flames.Size = 6
+	flames.Heat = 8
+	flames.Parent = fire
+	local fireLight = Instance.new("PointLight")
+	fireLight.Color = Color3.fromRGB(255, 140, 60)
+	fireLight.Range = 30
+	fireLight.Brightness = 2
+	fireLight.Parent = fire
+
+	-- Quartermaster (free claims), right side
+	local desk = part(root, "QuartermasterDesk", Vector3.new(4, 4, 12), CFrame.new(hx - 10, 3, -10), DARK_WOOD, Enum.Material.Wood)
+	figure(root, "Quartermaster", Vector3.new(hx - 6, 1, -10), Color3.fromRGB(40, 70, 130), Vector3.new(-1, 0, 0))
+	station(desk, "Quartermaster", "FREE GEAR", Color3.fromRGB(140, 200, 255))
+
+	-- Map board on the right wall, near the entrance
+	local board = part(root, "MapBoard", Vector3.new(1, 10, 16), CFrame.new(hx - 1.5, 7, 18), Color3.fromRGB(80, 60, 40), Enum.Material.Wood)
+	part(root, "MapParchment", Vector3.new(0.4, 8, 14), CFrame.new(hx - 2.2, 7, 18), Color3.fromRGB(230, 215, 170), Enum.Material.Fabric)
+	station(board, "MapBoard", "MAPS", Color3.fromRGB(160, 255, 170))
+
+	-- Tables and lanterns for atmosphere
+	for _, position in { Vector3.new(-20, 1, 0), Vector3.new(20, 1, 0), Vector3.new(-20, 1, 22), Vector3.new(20, 1, 22), Vector3.new(0, 1, -2) } do
+		table_(root, position)
+	end
+	for x = -36, 36, 24 do
+		for z = -20, 20, 20 do
+			lamp(root, Vector3.new(x, HEIGHT - 3, z))
+		end
+	end
+
+	root.Parent = workspace
+end
+
+function TavernBuilderService:Init(_registry)
+	if #CollectionService:GetTagged(MapTags.TavernStation) == 0 then
+		build()
+	end
+end
+
+return TavernBuilderService

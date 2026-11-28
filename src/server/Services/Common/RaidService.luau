@@ -280,7 +280,8 @@ function RaidService:Init(registry)
 end
 
 function RaidService:Start()
-	DataService:OnLoaded(resolveOnLoad)
+	-- After InventoryService set up the items, so packed items are ready to move
+	InventoryService:OnInventoryLoaded(resolveOnLoad)
 	DataService:OnReleasing(onReleasing)
 end
 

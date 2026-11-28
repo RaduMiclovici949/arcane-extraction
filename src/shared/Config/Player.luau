@@ -9,12 +9,15 @@ return table.freeze({
 
 	SpellSlots = 2, -- number of spell slots on the hotbar
 
-	-- What an EMPTY equipment slot gives you: nothing (DESIGN §6). No spell,
-	-- no bag space, no armor. Claim the free starter kit in the Tavern.
-	Unarmed = table.freeze({
-		BagSlots = 0,
-		ArmorHealth = 0,
-	}),
+	-- Carry slots everyone has, bag or not. A bag adds its bagSlots on top.
+	BaseCarrySlots = 4, -- [DEFAULT]
+
+	-- Armor plates (DESIGN §6): each plate absorbs this much damage before
+	-- health. An armor item gives `plates` of them (one per tier).
+	PlateHealth = 25,
+
+	-- An EMPTY spell or armor slot gives nothing (no spell, no plates).
+	-- Claim the free starter kit in the Tavern.
 
 	-- Free claims in the Tavern (DESIGN §6). Every claimed item is BOUND
 	-- (item.bound = true): usable and lost on death like normal gear, but it

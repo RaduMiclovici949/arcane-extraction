@@ -30,7 +30,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 
 | Place | What happens | PvP |
 |---|---|---|
-| **Wizard's Tavern** (hub) | Equip gear, shop (all tiers, expensive), pick map and role, form squad | No |
+| **Wizard's Tavern** (hub) | A **walkable lobby** (not a menu): you walk up to stations. Stash chest (equip, pack), Quartermaster (free gear), Map board (pick map; role later), Shop at the bar (all tiers, expensive). Form squad later. | No |
 | **Maps** (3 at launch) | Looting, PvP, selling, extraction | Yes (red only) |
 | **Neighborhood** | Your house, buildings, research, home shop | No |
 
@@ -84,15 +84,17 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 |---|---|
 | **Valuable** (loot) | Found in containers. Has a gold value. Only useful for selling. |
 | **Spell** | Equipped in spell slots. |
-| **Armor** | Damage reduction / health. |
-| **Bag** | Number of carry slots. |
+| **Armor** | **Plates (Radu's decision):** one 25 HP plate per tier (tier 1 = 1 plate / 25 HP, tier 2 = 2 / 50, tier 3 = 3 / 75, tier 4 = 4 / 100). Plates absorb damage before health. They refill at the start of each run; during a run only Mend Plate scrolls restore them. |
+| **Bag** | **Extra** carry slots on top of the base slots everyone has. |
+| **Consumable** | **Consumable spells (Radu's decision):** single-use scrolls carried in the bag. Mend Plate (restores 1 plate), Minor Heal (35 HP), Greater Heal (75 HP). Using one takes a short cast (1.5–2.5s); taking damage interrupts it and the scroll isn't used up. Quick-use keys F (heal) / G (mend), on-screen buttons on mobile. **[DEFAULT values]** |
 | **Broom** | **Permanent purchase**, never lost. Summoned anywhere in maps. Faster per tier. |
 
-- **Bag = slots.** You can't pick up loot when the bag is full.
-- **Starter kit (Radu's decision):** Fireball Tome (spell slot 1), Apprentice Robe, Small Pouch (6 bag slots). It is real gear and **is lost on death**, but you can **claim a new one free in the Tavern, any time**. The claim only fills **empty** slots (and reuses a matching kit item already in your stash), so kits can't be stockpiled.
+- **Carry slots (Radu's decision):** everyone has **4 base slots** **[DEFAULT number]**; a bag adds more (Small Pouch +4, Satchel +8, Enchanted Rucksack +12 **[DEFAULT]**). You can't pick up loot when your slots are full.
+- **No natural health regen** **[DEFAULT]**: health only comes back through heal scrolls, so they matter.
+- **Starter kit (Radu's decision):** Fireball Tome (spell slot 1), Apprentice Robe (1 plate), Small Pouch (+4 slots). It is real gear and **is lost on death**, but you can **claim a new one free in the Tavern, any time**. The claim only fills **empty** slots (and reuses a matching kit item already in your stash), so kits can't be stockpiled.
 - **Frost Bolt:** a separate free claim in the Tavern, **once every 30 minutes**. Goes into an empty spell slot, otherwise into the stash.
 - New players get both claims automatically on their first join.
-- **An empty slot gives nothing:** no spell, no bag space (you can't loot without a bag), no armor. Brooms (tier-1 free) are the only thing never lost.
+- **An empty slot gives nothing:** no spell, no plates, no extra slots (the 4 base slots stay). Brooms (tier-1 free) are the only thing never lost.
 - Lost on death: everything carried + all equipped gear, starter kit included. Brooms are never lost.
 - **Bound items:** everything from a free claim is **bound**: usable and losable like normal gear, but **never sellable** and worth **0 gear score**. That's what stops free, repeatable gear from becoming an infinite money glitch or pushing new players out of the beginner map.
 - **Gear is locked during a run.** Equip in the Tavern; you can't swap gear between "at risk" and "safe" mid-run.
@@ -108,7 +110,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 - **Packing:** in the Tavern you move stash items into your bag ("Bag for next run", limited by bag slots). They become your carried items when the run starts, so they're at risk like any loot.
 
 ### Buying
-- **Tavern shop:** sells gear of **all tiers** at high prices.
+- **Tavern shop:** sells gear of **all tiers** at high prices: spells, armor, bags and consumable scrolls (prices in `Config/Shops.luau` **[DEFAULT]**). Never sells valuables, so nothing can be bought here and sold to a merchant. Bought gear goes to the stash, isn't bound, counts toward gear score and is lost on death like any gear.
 - **Home shop:** sells gear of your **house tier and below**, cheaper than the Tavern.
 
 ### Power level

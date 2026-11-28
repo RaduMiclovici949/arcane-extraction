@@ -1,5 +1,6 @@
 --!strict
--- Minimal HUD: mana bar + spell hotbar. Display only, no game logic.
+-- Minimal HUD: health bar + armor plates, mana bar, spell hotbar.
+-- Display only, no game logic.
 -- Mana comes from the server-owned "Mana" attribute; the selected slot
 -- comes from InputController; cooldowns come from SpellController.
 
@@ -55,6 +56,85 @@ local function makeManaBar(parent: Instance)
 	refresh()
 end
 
+-- Health bar with armor plate segments above it (server-owned "PlateHP" /
+-- "MaxPlateHP" attributes; one segment per plate).
+local function makeVitals(parent: Instance)
+	local back = Instance.new("Frame")
+	back.Name = "HealthBar"
+	back.AnchorPoint = Vector2.new(0.5, 1)
+	back.Position = UDim2.new(0.5, 0, 1, -44)
+	back.Size = UDim2.fromOffset(260, 14)
+	back.BackgroundColor3 = Color3.fromRGB(35, 15, 15)
+	back.BorderSizePixel = 0
+	back.Parent = parent
+	Instance.new("UICorner").Parent = back
+	local fill = Instance.new("Frame")
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+	fill.BorderSizePixel = 0
+	fill.Parent = back
+	Instance.new("UICorner").Parent = fill
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.fromScale(1, 1)
+	text.Font = Enum.Font.GothamBold
+	text.TextSize = 11
+	text.TextColor3 = Color3.new(1, 1, 1)
+	text.ZIndex = 2
+	text.Parent = back
+
+	local plateRow = Instance.new("Frame")
+	plateRow.Name = "Plates"
+	plateRow.AnchorPoint = Vector2.new(0.5, 1)
+	plateRow.Position = UDim2.new(0.5, 0, 1, -62)
+	plateRow.Size = UDim2.fromOffset(260, 8)
+	plateRow.BackgroundTransparency = 1
+	plateRow.Parent = parent
+	local layout = Instance.new("UIListLayout")
+	layout.FillDirection = Enum.FillDirection.Horizontal
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = plateRow
+
+	local function refreshPlates()
+		for _, child in plateRow:GetChildren() do
+			if child:IsA("Frame") then
+				child:Destroy()
+			end
+		end
+		local plateHealth = PlayerConfig.PlateHealth
+		local hp = (LocalPlayer:GetAttribute("PlateHP") :: number?) or 0
+		local max = (LocalPlayer:GetAttribute("MaxPlateHP") :: number?) or 0
+		local count = math.floor(max / plateHealth + 0.5)
+		for i = 1, count do
+			local segment = Instance.new("Frame")
+			segment.Size = UDim2.new(1 / math.max(count, 1), -4, 1, 0)
+			segment.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+			segment.BorderSizePixel = 0
+			segment.Parent = plateRow
+			Instance.new("UICorner").Parent = segment
+			local amount = math.clamp((hp - (i - 1) * plateHealth) / plateHealth, 0, 1)
+			local plateFill = Instance.new("Frame")
+			plateFill.Size = UDim2.fromScale(amount, 1)
+			plateFill.BackgroundColor3 = Color3.fromRGB(170, 200, 255)
+			plateFill.BorderSizePixel = 0
+			plateFill.Parent = segment
+			Instance.new("UICorner").Parent = plateFill
+		end
+	end
+	LocalPlayer:GetAttributeChangedSignal("PlateHP"):Connect(refreshPlates)
+	LocalPlayer:GetAttributeChangedSignal("MaxPlateHP"):Connect(refreshPlates)
+	refreshPlates()
+
+	RunService.Heartbeat:Connect(function()
+		local character = LocalPlayer.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			fill.Size = UDim2.fromScale(math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1), 1)
+			text.Text = `{math.ceil(humanoid.Health)} / {humanoid.MaxHealth}`
+		end
+	end)
+end
+
 type SlotUi = { stroke: UIStroke, cooldown: TextLabel, swatch: Frame, name: TextLabel, spellId: string }
 
 -- Builds empty slot boxes; refreshHotbar fills them from the "Loadout" attribute.
@@ -65,7 +145,7 @@ local function makeHotbar(parent: Instance): { SlotUi }
 	local bar = Instance.new("Frame")
 	bar.Name = "Hotbar"
 	bar.AnchorPoint = Vector2.new(0.5, 1)
-	bar.Position = UDim2.new(0.5, 0, 1, -48)
+	bar.Position = UDim2.new(0.5, 0, 1, -76)
 	bar.Size = UDim2.fromOffset(width, SLOT_SIZE)
 	bar.BackgroundTransparency = 1
 	bar.Parent = parent
@@ -151,6 +231,7 @@ function HudController:Start()
 	gui.ResetOnSpawn = false
 
 	makeManaBar(gui)
+	makeVitals(gui)
 	local slots = makeHotbar(gui)
 	refreshHotbar(slots)
 	LocalPlayer:GetAttributeChangedSignal("Loadout"):Connect(function()

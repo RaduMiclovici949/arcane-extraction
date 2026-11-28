@@ -15,6 +15,13 @@ return table.freeze({
 
 	MaxGold = 1_000_000_000, -- hard cap; any single change above this is rejected as a bug
 
+	-- Studio + mock store only: gold given to a brand-new mock profile so the
+	-- shop can be tested (Studio saves reset every Play). Never applies to real saves.
+	StudioStartingGold = 2000,
+	-- Same rule: items put in a brand-new mock profile's packed bag, so a Map
+	-- playtest starts with them in the bag (consumables, valuables to sell).
+	StudioStartingPacked = table.freeze({ "Scroll_MinorHeal", "Scroll_MendPlate", "Val_SilverChalice" }),
+
 	-- What a brand-new player starts with.
 	Template = table.freeze({
 		DataVersion = 1, -- for future migrations

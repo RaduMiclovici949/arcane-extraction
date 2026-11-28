@@ -14,7 +14,8 @@
 -- Bound items (item.bound = true) come from free claims (starter kit, Frost
 -- Bolt; Config/Player.FreeClaims). They can be used, carried and lost like
 -- anything else, but never sold (TakeSellableFromBag) and count 0 toward gear
--- score. An empty slot gives nothing (Config/Player.Unarmed).
+-- score. An empty spell/armor slot gives nothing; carry space is
+-- Config/Player.BaseCarrySlots plus the equipped bag's bagSlots.
 --
 -- Replication: full snapshot over the InventorySnapshot remote on load and
 -- after every change. The active spell loadout is pushed to PlayerStateService,
@@ -30,6 +31,7 @@ local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local DataConfig = require(Shared.Config.Data)
 
 type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
 type EquipKind = "Spell" | "Armor" | "Bag"
@@ -38,6 +40,8 @@ local InventoryService = {}
 
 local DataService
 local equippedChangedCallbacks: { (Player) -> () } = {}
+local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
+local loadedPlayers: { [Player]: boolean } = {}
 local lastRequest: { [Player]: number } = {}
 
 local REQUEST_COOLDOWN = 0.15 -- seconds between equip/unequip requests per player
@@ -78,7 +82,8 @@ end
 local function bagSlotsFor(data: any): number
 	local bag = data.Equipped.Bag
 	local template = bag and Items[bag.id]
-	return if template and template.bagSlots then template.bagSlots else PlayerConfig.Unarmed.BagSlots
+	local extra = if template and template.bagSlots then template.bagSlots else 0
+	return PlayerConfig.BaseCarrySlots + extra
 end
 
 -- claimId -> os.time() when it can be claimed again (0 = now)
@@ -303,14 +308,15 @@ end
 
 function InventoryService:GetBagSlots(player: Player): number
 	local data = getData(player)
-	return if data then bagSlotsFor(data) else PlayerConfig.Unarmed.BagSlots
+	return if data then bagSlotsFor(data) else PlayerConfig.BaseCarrySlots
 end
 
-function InventoryService:GetArmorHealth(player: Player): number
+-- Number of armor plates from the equipped armor (0 without armor).
+function InventoryService:GetArmorPlates(player: Player): number
 	local data = getData(player)
 	local armor = data and data.Equipped.Armor
 	local template = armor and Items[armor.id]
-	return if template and template.health then template.health else PlayerConfig.Unarmed.ArmorHealth
+	return if template and template.plates then template.plates else 0
 end
 
 -- Server-computed gear score (DESIGN §7). Never trust a client-sent value.
@@ -431,6 +437,36 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string): Ite
 	table.insert(data.Run.Carried, item)
 	notifyChanged(player, false)
 	return item
+end
+
+-- Finds an item in the bag by uid without removing it.
+function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
+	local data = getData(player)
+	if not data or not data.Run then
+		return nil
+	end
+	for _, item in data.Run.Carried do
+		if item.uid == uid then
+			return item
+		end
+	end
+	return nil
+end
+
+-- Removes one item from the bag (e.g. a consumable being used up).
+function InventoryService:TakeFromBag(player: Player, uid: string): ItemInstance?
+	local data = getData(player)
+	if not data or not data.Run then
+		return nil
+	end
+	for index, item in data.Run.Carried do
+		if item.uid == uid then
+			table.remove(data.Run.Carried, index)
+			notifyChanged(player, false)
+			return item
+		end
+	end
+	return nil
 end
 
 -- Removes every carried item that can be sold to a merchant and returns them.
@@ -597,6 +633,15 @@ local function giveNewPlayerClaims(data: any)
 	for _, claimId in PlayerConfig.NewPlayerClaims do
 		grantClaim(data, claimId)
 	end
+	-- Studio testing only (mock saves, never real data): pre-packed test items
+	if DataService:IsUsingMock() then
+		for _, templateId in DataConfig.StudioStartingPacked do
+			local item = InventoryService:CreateItem(templateId)
+			if item then
+				table.insert(data.Packed, item)
+			end
+		end
+	end
 end
 
 local function formatWait(seconds: number): string
@@ -703,7 +748,11 @@ function InventoryService:Start()
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
 		giveNewPlayerClaims(data)
+		loadedPlayers[player] = true
 		notifyChanged(player, true) -- first snapshot + initial loadout
+		for _, callback in inventoryLoadedCallbacks do
+			task.spawn(callback, player, data)
+		end
 	end)
 
 	RequestEquip.OnServerEvent:Connect(onRequestEquip)
@@ -714,7 +763,20 @@ function InventoryService:Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil
+		loadedPlayers[player] = nil
 	end)
+end
+
+-- Like DataService:OnLoaded, but fires after the inventory is set up
+-- (normalized, first-join claims given). Use this when your logic moves items.
+function InventoryService:OnInventoryLoaded(callback: (Player, any) -> ())
+	table.insert(inventoryLoadedCallbacks, callback)
+	for player in loadedPlayers do
+		local data = getData(player)
+		if data then
+			task.spawn(callback, player, data)
+		end
+	end
 end
 
 return InventoryService
