@@ -142,7 +142,7 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 		return
 	end
 	table.insert(data.House.Buildings, { Type = def.id, Level = 1, LastCollected = Clock.now() })
-	Notify:FireClient(player, `Built a {def.displayName}!`, "good")
+	Notify:FireClient(player, `Built your {def.displayName}!`, "good")
 	HouseService:PushSnapshot(player)
 end
 

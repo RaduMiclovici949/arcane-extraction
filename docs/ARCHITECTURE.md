@@ -65,10 +65,11 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 ### Neighborhood
 | Service | Owns |
 |---|---|
-| **HouseService** | Plot assignment, buying/upgrading house tier. |
-| **BuildingService** | Placed buildings, passive gold accrual (incl. offline, capped). |
-| **ResearchService** | Research queues, unlocking spells. |
-| **ShopService** | Reused with the home price list, gated by house tier. |
+| **HouseService** | `House.Tier`, plot assignment (per session), plot visuals, and the `HomeSnapshot` (asks BuildingService/ResearchService to `Describe()` their parts). |
+| **BuildingService** | `House.Buildings`: build, upgrade, collect passive gold (incl. offline, capped). |
+| **ResearchService** | `Research`: start (gold + stash valuables, all-or-nothing), finish in real time, unlocks home shop offers. |
+| **NeighborhoodBuilderService** | Placeholder street with lots (`HomePlot` tag) and stations, only when no `Station`-tagged parts exist. |
+| (ShopService) | Lives in Common; serves the Home list here, gated by house tier and research. |
 
 ## 3. Shared config (data, not code)
 
@@ -113,9 +114,8 @@ Shared/Config/
     MapId = string, IsRed = boolean, StartedAt = number,
     Carried = { ItemInstance }, CarriedGold = number,
   },
-  House = nil | { Tier = 1, Buildings = { {Id, Type, Level, LastCollected} } },
-  Research = { Done = { string }, Active = nil | { Id, EndsAt } },
-  UnlockedSpells = { string },
+  House = { Tier = 0, Buildings = { { Type, Level, LastCollected } } },  -- Tier 0 = no house. Tier: HouseService, Buildings: BuildingService
+  Research = { Done = { string }, Active = nil | { Id, EndsAt } },      -- ResearchService (Done gates home shop offers)
   Prestige = 0,
   Purchases = { [receiptId] = true },  -- PurchaseService, for idempotent ProcessReceipt
   Contracts = { Day = number, Active = { ... }, Streak = number },
@@ -164,7 +164,7 @@ Items only ever exist in one place (Stash, Equipped or Run.Carried) and every mo
 9. ~~**BroomService**~~ (done)
 10. **SquadService**
 11. **PoliceService**, ~~**AIService**~~ (done)
-12. **Neighborhood**: House, Buildings, Research
+12. ~~**Neighborhood**: House, Buildings, Research~~ (done)
 13. **Tutorial heist** (private mini-map)
 14. **ContractService**, **PurchaseService**, battle pass
 15. **ProgressionService** (prestige), leaderboards

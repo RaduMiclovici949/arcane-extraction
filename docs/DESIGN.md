@@ -126,6 +126,14 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
   - **Research buildings** (e.g. Arcane Library) run research that unlocks **new spells** to buy or craft.
 - Houses are cosmetic-friendly: furniture and decorations are a main repeatable cosmetic purchase.
 
+### How it's built now **[DEFAULT, all numbers in config]**
+- **One shared Neighborhood server** (answers the open question in §14 for now): everyone gets a lot on the street with their house; stations on a central square: House Office, Builder, Arcane Library, Home Shop, Stash, and a portal back to the Tavern. The Tavern has a portal here.
+- **House tiers:** Cottage 2,000g (2 building slots), Townhouse 8,000g (3), Manor 25,000g (4), Wizard's Tower 80,000g (5). Upgrades pay the next tier's price.
+- **Alchemy Lab** (production): 1,500g, 60 gold/hour; upgrades 4,000g → 130/h, 10,000g → 250/h. Gold piles up for at most 8 hours (also offline) and is **collected by hand** straight into banked gold. Upgrading collects first.
+- **Arcane Library** (research): 3,000g, max one per house.
+- **Research** costs gold **and valuables from the stash**, runs one at a time in real time (also offline): Arcane Missile (500g + 2 Silver Chalices, 10 min, house tier 1), Thunderbolt (2,000g + 3 Ancient Tomes, 30 min, house tier 2). Finished research unlocks that spell's tome in the home shop.
+- **Home shop:** about 30% cheaper than the Tavern; offers need your house tier (and research for unlocked spells).
+
 ## 9. Monetization: controlled pay-to-win
 
 Radu's decision: paying can give an advantage, but **never a game-breaking one**. These rules keep it fair enough that free players stay (they are the paying players' opponents and the server population).
