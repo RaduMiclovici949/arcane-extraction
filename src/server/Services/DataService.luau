@@ -1,0 +1,186 @@
+--!strict
+-- Owns persistence: loads each player's profile with a session lock
+-- (ProfileStore), saves it automatically, and releases it on leave.
+--
+-- Field ownership (rule 1): DataService stores the whole profile, but each
+-- field has exactly ONE service that writes it:
+--   Gold        -> DataService (AddGold / TrySpendGold below)
+--   Stash, StashSlots -> InventoryService
+--   Stats       -> RaidService
+-- Other services may read via GetData but must not write fields they don't own.
+--
+-- Replication: Gold is mirrored to the Player attribute "Gold" and
+-- "DataLoaded" is set to true once the profile is ready. No remotes needed.
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ProfileStore = require(script.Parent.Parent.Packages.ProfileStore)
+local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
+
+export type SaveData = {
+	DataVersion: number,
+	Gold: number,
+	Stash: { any }, -- item shape is defined by InventoryService
+	StashSlots: number,
+	Stats: {
+		Raids: number,
+		Extractions: number,
+		Deaths: number,
+	},
+}
+
+type Profile = ProfileStore.Profile<SaveData>
+type Store = ProfileStore.ProfileStore<SaveData>
+
+local KICK_LOAD_FAILED = "Your data couldn't be loaded. Please rejoin in a moment."
+local KICK_SESSION_ENDED = "Your data was loaded on another server. Please rejoin."
+
+local DataService = {}
+
+local sessions: Store -- the live store, or its in-memory mock in Studio
+local profiles: { [Player]: Profile } = {}
+local loadedCallbacks: { (Player, SaveData) -> () } = {}
+
+local function profileKey(player: Player): string
+	return `Player_{player.UserId}`
+end
+
+-- Upgrades old saves to the current DataVersion. Add a step per version bump.
+local function migrate(data: SaveData)
+	-- DataVersion 1 is current; nothing to do yet.
+	data.DataVersion = DataConfig.Template.DataVersion
+end
+
+local function replicate(player: Player, data: SaveData)
+	player:SetAttribute("Gold", data.Gold)
+end
+
+local function isValidAmount(amount: any): boolean
+	return typeof(amount) == "number"
+		and amount == amount -- not NaN
+		and amount > 0
+		and amount <= DataConfig.MaxGold
+		and amount % 1 == 0 -- whole number (also rejects inf)
+end
+
+local function loadPlayer(player: Player)
+	local params = {
+		-- Stop retrying if the player leaves while we're waiting on a session lock
+		Cancel = function(): boolean
+			return player.Parent ~= Players
+		end,
+	}
+	local profile = sessions:StartSessionAsync(profileKey(player), params :: any)
+
+	if profile == nil then
+		if player.Parent == Players then
+			player:Kick(KICK_LOAD_FAILED)
+		end
+		return
+	end
+
+	profile:AddUserId(player.UserId) -- GDPR: links the key to the user for erasure requests
+	profile:Reconcile() -- fill in fields added to the template since this player last saved
+	migrate(profile.Data)
+
+	profile.OnSessionEnd:Connect(function()
+		profiles[player] = nil
+		-- Another server took the lock (or a shutdown): stop playing on stale data.
+		if player.Parent == Players then
+			player:Kick(KICK_SESSION_ENDED)
+		end
+	end)
+
+	if player.Parent ~= Players then
+		-- Left during load
+		profile:EndSession()
+		return
+	end
+
+	profiles[player] = profile
+	replicate(player, profile.Data)
+	player:SetAttribute("DataLoaded", true)
+
+	for _, callback in loadedCallbacks do
+		task.spawn(callback, player, profile.Data)
+	end
+end
+
+function DataService:Init(_registry: { [string]: any })
+	local store: Store = ProfileStore.New(DataConfig.StoreName, DataConfig.Template :: any) :: any
+	if RunService:IsStudio() and DataConfig.UseMockInStudio then
+		sessions = store.Mock :: any -- same API, writes go to memory only
+	else
+		sessions = store
+	end
+end
+
+function DataService:Start()
+	Players.PlayerAdded:Connect(loadPlayer)
+	for _, player in Players:GetPlayers() do
+		task.spawn(loadPlayer, player) -- players who joined before this service started
+	end
+
+	Players.PlayerRemoving:Connect(function(player)
+		local profile = profiles[player]
+		profiles[player] = nil
+		if profile then
+			profile:EndSession() -- final save + release the session lock
+		end
+	end)
+end
+
+-- Runs callback once per player when their data is ready, including players
+-- already loaded when this is called. Safe to call from another service's Start.
+function DataService:OnLoaded(callback: (Player, SaveData) -> ())
+	table.insert(loadedCallbacks, callback)
+	for player, profile in profiles do
+		task.spawn(callback, player, profile.Data)
+	end
+end
+
+function DataService:IsLoaded(player: Player): boolean
+	return profiles[player] ~= nil
+end
+
+-- Read access for other services. Only write the fields your service owns.
+function DataService:GetData(player: Player): SaveData?
+	local profile = profiles[player]
+	return profile and profile.Data
+end
+
+function DataService:GetGold(player: Player): number
+	local profile = profiles[player]
+	return if profile then profile.Data.Gold else 0
+end
+
+-- Server-side only: call from loot/extraction/vendor logic, never with a client-sent number.
+function DataService:AddGold(player: Player, amount: number): boolean
+	local profile = profiles[player]
+	if not profile or not isValidAmount(amount) then
+		return false
+	end
+	local data = profile.Data
+	data.Gold = math.min(DataConfig.MaxGold, data.Gold + amount)
+	replicate(player, data)
+	return true
+end
+
+-- Spends gold if the player can afford it. Returns false (and changes nothing) otherwise.
+function DataService:TrySpendGold(player: Player, amount: number): boolean
+	local profile = profiles[player]
+	if not profile or not isValidAmount(amount) then
+		return false
+	end
+	local data = profile.Data
+	if data.Gold < amount then
+		return false
+	end
+	data.Gold -= amount
+	replicate(player, data)
+	return true
+end
+
+return DataService
