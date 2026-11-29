@@ -25,7 +25,14 @@ export type ResearchDef = {
 local MIN = 60
 local HOUR = 3600
 
-local function spell(spellId: string, displayName: string, houseTier: number, gold: number, seconds: number, valuables: { { templateId: string, count: number } }): ResearchDef
+local function spell(
+	spellId: string,
+	displayName: string,
+	houseTier: number,
+	gold: number,
+	seconds: number,
+	valuables: { { templateId: string, count: number } }
+): ResearchDef
 	return {
 		id = spellId,
 		displayName = displayName,
@@ -76,7 +83,14 @@ local list: { ResearchDef } = {
 	spell("FlameWall", "Flame Wall", 2, 1200, 30 * MIN, { v("Val_SpellInkPot", 2), v("Val_SilverChalice", 1) }),
 	spell("GlacialWard", "Glacial Ward", 2, 1200, 40 * MIN, { v("Val_SilverChalice", 2) }),
 	spell("MistVeil", "Mist Veil", 2, 1300, 45 * MIN, { v("Val_SilverChalice", 2), v("Val_EnchantedQuill", 1) }),
-	spell("LightningDash", "Lightning Dash", 2, 1400, 45 * MIN, { v("Val_EnchantedQuill", 2), v("Val_SpellInkPot", 1) }),
+	spell(
+		"LightningDash",
+		"Lightning Dash",
+		2,
+		1400,
+		45 * MIN,
+		{ v("Val_EnchantedQuill", 2), v("Val_SpellInkPot", 1) }
+	),
 	spell("Illusion", "Illusion", 2, 1500, 45 * MIN, { v("Val_EnchantedQuill", 3) }),
 	spell("OwlFamiliar", "Owl Familiar", 2, 1800, 60 * MIN, { v("Val_SpellInkPot", 2), v("Val_SilverChalice", 2) }),
 

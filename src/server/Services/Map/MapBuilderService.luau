@@ -35,17 +35,72 @@ local WALL = 1
 -- Look per style: walls, wall material, roof, roof shape
 type Style = { wall: Color3, wallMaterial: Enum.Material, roof: Color3, pitched: boolean }
 local STYLES: { [string]: Style } = {
-	cottage = { wall = Color3.fromRGB(214, 196, 160), wallMaterial = Enum.Material.Plaster, roof = Color3.fromRGB(105, 70, 50), pitched = true },
-	farmhouse = { wall = Color3.fromRGB(170, 130, 90), wallMaterial = Enum.Material.WoodPlanks, roof = Color3.fromRGB(90, 60, 45), pitched = true },
-	barn = { wall = Color3.fromRGB(150, 55, 45), wallMaterial = Enum.Material.WoodPlanks, roof = Color3.fromRGB(70, 50, 40), pitched = true },
-	inn = { wall = Color3.fromRGB(200, 175, 135), wallMaterial = Enum.Material.Plaster, roof = Color3.fromRGB(95, 55, 45), pitched = true },
-	manor = { wall = Color3.fromRGB(190, 185, 175), wallMaterial = Enum.Material.Brick, roof = Color3.fromRGB(70, 55, 60), pitched = true },
-	library = { wall = Color3.fromRGB(130, 135, 160), wallMaterial = Enum.Material.Brick, roof = Color3.fromRGB(60, 65, 90), pitched = true },
-	chapel = { wall = Color3.fromRGB(225, 222, 210), wallMaterial = Enum.Material.Limestone, roof = Color3.fromRGB(80, 80, 95), pitched = true },
-	strongroom = { wall = Color3.fromRGB(85, 85, 92), wallMaterial = Enum.Material.Slate, roof = Color3.fromRGB(60, 60, 65), pitched = false },
-	mill = { wall = Color3.fromRGB(150, 115, 80), wallMaterial = Enum.Material.WoodPlanks, roof = Color3.fromRGB(80, 60, 45), pitched = true },
-	crypt = { wall = Color3.fromRGB(95, 95, 90), wallMaterial = Enum.Material.Cobblestone, roof = Color3.fromRGB(60, 60, 60), pitched = false },
-	cellar = { wall = Color3.fromRGB(110, 90, 70), wallMaterial = Enum.Material.Wood, roof = Color3.fromRGB(60, 50, 40), pitched = false },
+	cottage = {
+		wall = Color3.fromRGB(214, 196, 160),
+		wallMaterial = Enum.Material.Plaster,
+		roof = Color3.fromRGB(105, 70, 50),
+		pitched = true,
+	},
+	farmhouse = {
+		wall = Color3.fromRGB(170, 130, 90),
+		wallMaterial = Enum.Material.WoodPlanks,
+		roof = Color3.fromRGB(90, 60, 45),
+		pitched = true,
+	},
+	barn = {
+		wall = Color3.fromRGB(150, 55, 45),
+		wallMaterial = Enum.Material.WoodPlanks,
+		roof = Color3.fromRGB(70, 50, 40),
+		pitched = true,
+	},
+	inn = {
+		wall = Color3.fromRGB(200, 175, 135),
+		wallMaterial = Enum.Material.Plaster,
+		roof = Color3.fromRGB(95, 55, 45),
+		pitched = true,
+	},
+	manor = {
+		wall = Color3.fromRGB(190, 185, 175),
+		wallMaterial = Enum.Material.Brick,
+		roof = Color3.fromRGB(70, 55, 60),
+		pitched = true,
+	},
+	library = {
+		wall = Color3.fromRGB(130, 135, 160),
+		wallMaterial = Enum.Material.Brick,
+		roof = Color3.fromRGB(60, 65, 90),
+		pitched = true,
+	},
+	chapel = {
+		wall = Color3.fromRGB(225, 222, 210),
+		wallMaterial = Enum.Material.Limestone,
+		roof = Color3.fromRGB(80, 80, 95),
+		pitched = true,
+	},
+	strongroom = {
+		wall = Color3.fromRGB(85, 85, 92),
+		wallMaterial = Enum.Material.Slate,
+		roof = Color3.fromRGB(60, 60, 65),
+		pitched = false,
+	},
+	mill = {
+		wall = Color3.fromRGB(150, 115, 80),
+		wallMaterial = Enum.Material.WoodPlanks,
+		roof = Color3.fromRGB(80, 60, 45),
+		pitched = true,
+	},
+	crypt = {
+		wall = Color3.fromRGB(95, 95, 90),
+		wallMaterial = Enum.Material.Cobblestone,
+		roof = Color3.fromRGB(60, 60, 60),
+		pitched = false,
+	},
+	cellar = {
+		wall = Color3.fromRGB(110, 90, 70),
+		wallMaterial = Enum.Material.Wood,
+		roof = Color3.fromRGB(60, 50, 40),
+		pitched = false,
+	},
 }
 
 -- Container look per loot table: size, color, material
@@ -58,13 +113,37 @@ local CONTAINER_LOOKS: { [string]: ContainerLook } = {
 	StudyDesk = { size = Vector3.new(5, 3, 2.6), color = Color3.fromRGB(110, 75, 45), material = Enum.Material.Wood },
 	Lectern = { size = Vector3.new(2, 4, 2), color = Color3.fromRGB(130, 90, 50), material = Enum.Material.Wood },
 	OfferingBox = { size = Vector3.new(2, 2.4, 2), color = Color3.fromRGB(160, 130, 70), material = Enum.Material.Wood },
-	ChapelReliquary = { size = Vector3.new(3, 3, 2), color = Color3.fromRGB(220, 180, 70), material = Enum.Material.Metal },
-	Lockbox = { size = Vector3.new(2.4, 1.6, 1.8), color = Color3.fromRGB(90, 90, 100), material = Enum.Material.DiamondPlate },
+	ChapelReliquary = {
+		size = Vector3.new(3, 3, 2),
+		color = Color3.fromRGB(220, 180, 70),
+		material = Enum.Material.Metal,
+	},
+	Lockbox = {
+		size = Vector3.new(2.4, 1.6, 1.8),
+		color = Color3.fromRGB(90, 90, 100),
+		material = Enum.Material.DiamondPlate,
+	},
 	Safe = { size = Vector3.new(4, 5, 4), color = Color3.fromRGB(55, 60, 70), material = Enum.Material.Metal },
-	Sarcophagus = { size = Vector3.new(3.5, 2.6, 7), color = Color3.fromRGB(150, 145, 130), material = Enum.Material.Marble },
-	SupplyCrate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(160, 125, 80), material = Enum.Material.WoodPlanks },
-	GrainSack = { size = Vector3.new(2.5, 2.5, 2.5), color = Color3.fromRGB(190, 170, 120), material = Enum.Material.Fabric },
-	SmugglersLockbox = { size = Vector3.new(2.6, 2, 2), color = Color3.fromRGB(70, 60, 50), material = Enum.Material.DiamondPlate },
+	Sarcophagus = {
+		size = Vector3.new(3.5, 2.6, 7),
+		color = Color3.fromRGB(150, 145, 130),
+		material = Enum.Material.Marble,
+	},
+	SupplyCrate = {
+		size = Vector3.new(3, 3, 3),
+		color = Color3.fromRGB(160, 125, 80),
+		material = Enum.Material.WoodPlanks,
+	},
+	GrainSack = {
+		size = Vector3.new(2.5, 2.5, 2.5),
+		color = Color3.fromRGB(190, 170, 120),
+		material = Enum.Material.Fabric,
+	},
+	SmugglersLockbox = {
+		size = Vector3.new(2.6, 2, 2),
+		color = Color3.fromRGB(70, 60, 50),
+		material = Enum.Material.DiamondPlate,
+	},
 }
 
 local FACING_YAW: { [string]: number } = { S = 0, E = 90, N = 180, W = -90 }
@@ -90,7 +169,11 @@ local function terrain(layout: any)
 		Terrain:FillBlock(cf, Vector3.new(road.width, 4, length + road.width), Enum.Material.Ground)
 	end
 	local square = layout.square
-	Terrain:FillBlock(CFrame.new(square.at.X, -2, square.at.Z), Vector3.new(square.size, 4, square.size), Enum.Material.Cobblestone)
+	Terrain:FillBlock(
+		CFrame.new(square.at.X, -2, square.at.Z),
+		Vector3.new(square.size, 4, square.size),
+		Enum.Material.Cobblestone
+	)
 
 	-- Watchtower Hill
 	local hill = layout.hill
@@ -101,15 +184,33 @@ local function terrain(layout: any)
 	local width = river.x2 - river.x1
 	local center = Vector3.new((river.x1 + river.x2) / 2, 0, 0)
 	Terrain:FillBlock(CFrame.new(center.X, -river.depth / 2, 0), Vector3.new(width, river.depth, g), Enum.Material.Air)
-	Terrain:FillBlock(CFrame.new(center.X, -river.depth / 2 - 1, 0), Vector3.new(width, river.depth - 2, g), Enum.Material.Water)
+	Terrain:FillBlock(
+		CFrame.new(center.X, -river.depth / 2 - 1, 0),
+		Vector3.new(width, river.depth - 2, g),
+		Enum.Material.Water
+	)
 	Terrain:FillBlock(CFrame.new(center.X, -river.depth - 1, 0), Vector3.new(width, 2, g), Enum.Material.Sand)
 end
 
 local function tree(parent: Instance, position: Vector3, scale: number)
 	local trunkHeight = 10 * scale
-	local trunk = part(parent, "Trunk", Vector3.new(trunkHeight, 2 * scale, 2 * scale), CFrame.new(position + Vector3.new(0, trunkHeight / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(95, 70, 45), Enum.Material.Wood)
+	local trunk = part(
+		parent,
+		"Trunk",
+		Vector3.new(trunkHeight, 2 * scale, 2 * scale),
+		CFrame.new(position + Vector3.new(0, trunkHeight / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(95, 70, 45),
+		Enum.Material.Wood
+	)
 	trunk.Shape = Enum.PartType.Cylinder
-	local leaves = part(parent, "Leaves", Vector3.one * (9 * scale), CFrame.new(position + Vector3.new(0, trunkHeight + 2 * scale, 0)), Color3.fromHSV(0.27 + rng:NextNumber() * 0.06, 0.55, 0.45 + rng:NextNumber() * 0.15), Enum.Material.Grass)
+	local leaves = part(
+		parent,
+		"Leaves",
+		Vector3.one * (9 * scale),
+		CFrame.new(position + Vector3.new(0, trunkHeight + 2 * scale, 0)),
+		Color3.fromHSV(0.27 + rng:NextNumber() * 0.06, 0.55, 0.45 + rng:NextNumber() * 0.15),
+		Enum.Material.Grass
+	)
 	leaves.Shape = Enum.PartType.Ball
 end
 
@@ -143,7 +244,14 @@ end
 
 local function containerPart(parent: Instance, base: CFrame, spec: any, index: number)
 	local look = CONTAINER_LOOKS[spec.type] or CONTAINER_LOOKS.HouseChest
-	local chest = part(parent, `{spec.type}{index}`, look.size, base * CFrame.new(spec.at + Vector3.new(0, look.size.Y / 2 + 0.4, 0)), look.color, look.material)
+	local chest = part(
+		parent,
+		`{spec.type}{index}`,
+		look.size,
+		base * CFrame.new(spec.at + Vector3.new(0, look.size.Y / 2 + 0.4, 0)),
+		look.color,
+		look.material
+	)
 	chest:SetAttribute("ContainerType", spec.type)
 	CollectionService:AddTag(chest, MapTags.Container)
 end
@@ -160,15 +268,64 @@ end
 local function houseShell(model: Model, base: CFrame, size: Vector3, style: Style, withFloor: boolean)
 	local w, h, d = size.X, size.Y, size.Z
 	if withFloor then
-		part(model, "Floor", Vector3.new(w, 0.4, d), base * CFrame.new(0, 0.2, 0), Color3.fromRGB(110, 85, 60), Enum.Material.WoodPlanks)
+		part(
+			model,
+			"Floor",
+			Vector3.new(w, 0.4, d),
+			base * CFrame.new(0, 0.2, 0),
+			Color3.fromRGB(110, 85, 60),
+			Enum.Material.WoodPlanks
+		)
 	end
-	part(model, "BackWall", Vector3.new(w, h, WALL), base * CFrame.new(0, h / 2, -d / 2), style.wall, style.wallMaterial)
-	part(model, "LeftWall", Vector3.new(WALL, h, d), base * CFrame.new(-w / 2, h / 2, 0), style.wall, style.wallMaterial)
-	part(model, "RightWall", Vector3.new(WALL, h, d), base * CFrame.new(w / 2, h / 2, 0), style.wall, style.wallMaterial)
+	part(
+		model,
+		"BackWall",
+		Vector3.new(w, h, WALL),
+		base * CFrame.new(0, h / 2, -d / 2),
+		style.wall,
+		style.wallMaterial
+	)
+	part(
+		model,
+		"LeftWall",
+		Vector3.new(WALL, h, d),
+		base * CFrame.new(-w / 2, h / 2, 0),
+		style.wall,
+		style.wallMaterial
+	)
+	part(
+		model,
+		"RightWall",
+		Vector3.new(WALL, h, d),
+		base * CFrame.new(w / 2, h / 2, 0),
+		style.wall,
+		style.wallMaterial
+	)
 	local side = (w - DOOR_WIDTH) / 2
-	part(model, "FrontLeft", Vector3.new(side, h, WALL), base * CFrame.new(-(DOOR_WIDTH + side) / 2, h / 2, d / 2), style.wall, style.wallMaterial)
-	part(model, "FrontRight", Vector3.new(side, h, WALL), base * CFrame.new((DOOR_WIDTH + side) / 2, h / 2, d / 2), style.wall, style.wallMaterial)
-	part(model, "Lintel", Vector3.new(DOOR_WIDTH, h - DOOR_HEIGHT, WALL), base * CFrame.new(0, DOOR_HEIGHT + (h - DOOR_HEIGHT) / 2, d / 2), style.wall, style.wallMaterial)
+	part(
+		model,
+		"FrontLeft",
+		Vector3.new(side, h, WALL),
+		base * CFrame.new(-(DOOR_WIDTH + side) / 2, h / 2, d / 2),
+		style.wall,
+		style.wallMaterial
+	)
+	part(
+		model,
+		"FrontRight",
+		Vector3.new(side, h, WALL),
+		base * CFrame.new((DOOR_WIDTH + side) / 2, h / 2, d / 2),
+		style.wall,
+		style.wallMaterial
+	)
+	part(
+		model,
+		"Lintel",
+		Vector3.new(DOOR_WIDTH, h - DOOR_HEIGHT, WALL),
+		base * CFrame.new(0, DOOR_HEIGHT + (h - DOOR_HEIGHT) / 2, d / 2),
+		style.wall,
+		style.wallMaterial
+	)
 
 	if style.pitched then
 		local rise = math.max(4, w / 4)
@@ -188,7 +345,14 @@ local function houseShell(model: Model, base: CFrame, size: Vector3, style: Styl
 		back.CFrame = base * CFrame.new(0, h + rise / 2, -half / 2)
 		back.Parent = model
 	else
-		part(model, "Roof", Vector3.new(w + 2, 1, d + 2), base * CFrame.new(0, h + 0.5, 0), style.roof, Enum.Material.Slate)
+		part(
+			model,
+			"Roof",
+			Vector3.new(w + 2, 1, d + 2),
+			base * CFrame.new(0, h + 0.5, 0),
+			style.roof,
+			Enum.Material.Slate
+		)
 	end
 end
 
@@ -200,16 +364,22 @@ local function undergroundShell(model: Model, spec: any, style: Style): BasePart
 	Terrain:FillBlock(CFrame.new(roomCenter), size, Enum.Material.Air)
 	local hatch: Vector3 = spec.hatch
 	local shaftHeight = -floorY
-	Terrain:FillBlock(CFrame.new(hatch.X, floorY + shaftHeight / 2, hatch.Z), Vector3.new(8, shaftHeight + 2, 8), Enum.Material.Air)
+	Terrain:FillBlock(
+		CFrame.new(hatch.X, floorY + shaftHeight / 2, hatch.Z),
+		Vector3.new(8, shaftHeight + 2, 8),
+		Enum.Material.Air
+	)
 
 	local base = CFrame.new(spec.at.X, floorY, spec.at.Z)
 	part(model, "Floor", Vector3.new(size.X, 1, size.Z), base * CFrame.new(0, -0.5, 0), style.wall, style.wallMaterial)
-	for _, wall in {
-		{ Vector3.new(size.X, size.Y, WALL), Vector3.new(0, size.Y / 2, -size.Z / 2) },
-		{ Vector3.new(size.X, size.Y, WALL), Vector3.new(0, size.Y / 2, size.Z / 2) },
-		{ Vector3.new(WALL, size.Y, size.Z), Vector3.new(-size.X / 2, size.Y / 2, 0) },
-		{ Vector3.new(WALL, size.Y, size.Z), Vector3.new(size.X / 2, size.Y / 2, 0) },
-	} do
+	for _, wall in
+		{
+			{ Vector3.new(size.X, size.Y, WALL), Vector3.new(0, size.Y / 2, -size.Z / 2) },
+			{ Vector3.new(size.X, size.Y, WALL), Vector3.new(0, size.Y / 2, size.Z / 2) },
+			{ Vector3.new(WALL, size.Y, size.Z), Vector3.new(-size.X / 2, size.Y / 2, 0) },
+			{ Vector3.new(WALL, size.Y, size.Z), Vector3.new(size.X / 2, size.Y / 2, 0) },
+		}
+	do
 		part(model, "Wall", wall[1], base * CFrame.new(wall[2]), style.wall, style.wallMaterial)
 	end
 	-- Ladder up the shaft (TrussParts are climbable)
@@ -221,12 +391,26 @@ local function undergroundShell(model: Model, spec: any, style: Style): BasePart
 	ladder.Color = Color3.fromRGB(110, 80, 50)
 	ladder.Parent = model
 	-- The trapdoor is this building's Door
-	local trapdoor = part(model, "Door", Vector3.new(7, 0.6, 7), CFrame.new(hatch.X, -0.3, hatch.Z), Color3.fromRGB(100, 70, 40), Enum.Material.WoodPlanks)
+	local trapdoor = part(
+		model,
+		"Door",
+		Vector3.new(7, 0.6, 7),
+		CFrame.new(hatch.X, -0.3, hatch.Z),
+		Color3.fromRGB(100, 70, 40),
+		Enum.Material.WoodPlanks
+	)
 	local light = Instance.new("PointLight")
 	light.Range = 18
 	light.Brightness = 0.8
 	light.Color = Color3.fromRGB(255, 170, 110)
-	light.Parent = part(model, "Torch", Vector3.new(0.6, 1.5, 0.6), base * CFrame.new(0, size.Y - 2, -size.Z / 2 + 1), Color3.fromRGB(255, 160, 80), Enum.Material.Neon)
+	light.Parent = part(
+		model,
+		"Torch",
+		Vector3.new(0.6, 1.5, 0.6),
+		base * CFrame.new(0, size.Y - 2, -size.Z / 2 + 1),
+		Color3.fromRGB(255, 160, 80),
+		Enum.Material.Neon
+	)
 	return trapdoor
 end
 
@@ -234,15 +418,36 @@ local function lever(model: Model, spec: any)
 	local position: Vector3 = spec.lever
 	if spec.type == "Crypt" then
 		-- the altar candle
-		part(model, "CandleStand", Vector3.new(1.2, 3, 1.2), CFrame.new(position + Vector3.new(0, 1.5, 0)), Color3.fromRGB(160, 140, 90), Enum.Material.Metal)
-		local candle = part(model, "Lever", Vector3.new(0.6, 1.4, 0.6), CFrame.new(position + Vector3.new(0, 3.7, 0)), Color3.fromRGB(255, 240, 200), Enum.Material.SmoothPlastic)
+		part(
+			model,
+			"CandleStand",
+			Vector3.new(1.2, 3, 1.2),
+			CFrame.new(position + Vector3.new(0, 1.5, 0)),
+			Color3.fromRGB(160, 140, 90),
+			Enum.Material.Metal
+		)
+		local candle = part(
+			model,
+			"Lever",
+			Vector3.new(0.6, 1.4, 0.6),
+			CFrame.new(position + Vector3.new(0, 3.7, 0)),
+			Color3.fromRGB(255, 240, 200),
+			Enum.Material.SmoothPlastic
+		)
 		local flame = Instance.new("PointLight")
 		flame.Range = 8
 		flame.Color = Color3.fromRGB(255, 200, 120)
 		flame.Parent = candle
 	else
 		-- a loose floor plank
-		part(model, "Lever", Vector3.new(5, 0.3, 1.2), CFrame.new(position + Vector3.new(0, 0.5, 0)), Color3.fromRGB(125, 95, 65), Enum.Material.WoodPlanks)
+		part(
+			model,
+			"Lever",
+			Vector3.new(5, 0.3, 1.2),
+			CFrame.new(position + Vector3.new(0, 0.5, 0)),
+			Color3.fromRGB(125, 95, 65),
+			Enum.Material.WoodPlanks
+		)
 	end
 end
 
@@ -284,7 +489,14 @@ local function buildBuilding(parent: Instance, spec: any, all: { any })
 		else
 			houseShell(model, base, spec.size, style, not hasHatchInside(spec, all))
 		end
-		part(model, "Door", Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, WALL * 0.6), base * CFrame.new(0, DOOR_HEIGHT / 2, spec.size.Z / 2), Color3.fromRGB(110, 70, 35), Enum.Material.Wood)
+		part(
+			model,
+			"Door",
+			Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, WALL * 0.6),
+			base * CFrame.new(0, DOOR_HEIGHT / 2, spec.size.Z / 2),
+			Color3.fromRGB(110, 70, 35),
+			Enum.Material.Wood
+		)
 	end
 
 	if spec.lever then
@@ -313,7 +525,8 @@ local function inn(parent: Instance, spec: any)
 	local base = CFrame.new(spec.at) * CFrame.Angles(0, math.rad(FACING_YAW[spec.facing] or 0), 0)
 	local size: Vector3 = spec.size
 	-- Taproom: open doorway, flat roof that is the terrace for the rooms upstairs
-	local shellStyle = { wall = style.wall, wallMaterial = style.wallMaterial, roof = Color3.fromRGB(120, 95, 70), pitched = false }
+	local shellStyle =
+		{ wall = style.wall, wallMaterial = style.wallMaterial, roof = Color3.fromRGB(120, 95, 70), pitched = false }
 	houseShell(model, base, size, shellStyle, true)
 	-- Outside stairs along the left wall (in the inn's own space), rising from
 	-- the front to the back and ending level with the terrace (roof top = h + 1).
@@ -327,21 +540,56 @@ local function inn(parent: Instance, spec: any)
 	ramp.Color = Color3.fromRGB(110, 80, 55)
 	ramp.Material = Enum.Material.WoodPlanks
 	ramp.Parent = model
-	local signPart = part(model, "InnSign", Vector3.new(6, 3, 0.4), base * CFrame.new(0, size.Y + 3, size.Z / 2), Color3.fromRGB(90, 60, 40), Enum.Material.Wood)
+	local signPart = part(
+		model,
+		"InnSign",
+		Vector3.new(6, 3, 0.4),
+		base * CFrame.new(0, size.Y + 3, size.Z / 2),
+		Color3.fromRGB(90, 60, 40),
+		Enum.Material.Wood
+	)
 	Build.sign(signPart, "THE CROOKED INN", Color3.fromRGB(255, 220, 150), { maxDistance = 140, alwaysOnTop = true })
 	model.Parent = parent
 end
 
 local function landmarks(parent: Instance, layout: any)
 	-- Well on the square
-	local well = part(parent, "Well", Vector3.new(4, 7, 7), CFrame.new(layout.well + Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(140, 135, 125), Enum.Material.Cobblestone)
+	local well = part(
+		parent,
+		"Well",
+		Vector3.new(4, 7, 7),
+		CFrame.new(layout.well + Vector3.new(0, 2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(140, 135, 125),
+		Enum.Material.Cobblestone
+	)
 	well.Shape = Enum.PartType.Cylinder
-	part(parent, "WellRoof", Vector3.new(8, 0.6, 8), CFrame.new(layout.well + Vector3.new(0, 9, 0)), Color3.fromRGB(100, 60, 45), Enum.Material.WoodPlanks)
+	part(
+		parent,
+		"WellRoof",
+		Vector3.new(8, 0.6, 8),
+		CFrame.new(layout.well + Vector3.new(0, 9, 0)),
+		Color3.fromRGB(100, 60, 45),
+		Enum.Material.WoodPlanks
+	)
 
-	local board = part(parent, "NoticeBoard", Vector3.new(8, 6, 0.6), CFrame.new(layout.noticeBoard + Vector3.new(0, 4, 0)), Color3.fromRGB(110, 80, 50), Enum.Material.Wood)
+	local board = part(
+		parent,
+		"NoticeBoard",
+		Vector3.new(8, 6, 0.6),
+		CFrame.new(layout.noticeBoard + Vector3.new(0, 4, 0)),
+		Color3.fromRGB(110, 80, 50),
+		Enum.Material.Wood
+	)
 	Build.sign(board, "NOTICE BOARD", Color3.fromRGB(240, 230, 200), { maxDistance = 60 })
 
-	local post = part(parent, "ConstablePost", Vector3.new(16, 10, 14), CFrame.new(layout.constablePost + Vector3.new(0, 5, 0)), Color3.fromRGB(70, 90, 140), Enum.Material.Brick)
+	local post = part(
+		parent,
+		"ConstablePost",
+		Vector3.new(16, 10, 14),
+		CFrame.new(layout.constablePost + Vector3.new(0, 5, 0)),
+		Color3.fromRGB(70, 90, 140),
+		Enum.Material.Brick
+	)
 	Build.sign(post, "CONSTABLE POST", Color3.fromRGB(150, 190, 255), { maxDistance = 120 })
 
 	-- Watchtower on the hill: a climbable tower with a lookout platform
@@ -355,17 +603,52 @@ local function landmarks(parent: Instance, layout: any)
 	tower.CFrame = CFrame.new(top + Vector3.new(0, towerHeight / 2 - 2, 0))
 	tower.Color = Color3.fromRGB(110, 80, 50)
 	tower.Parent = parent
-	part(parent, "Lookout", Vector3.new(12, 1, 12), CFrame.new(top + Vector3.new(0, towerHeight - 1.5, 0)), Color3.fromRGB(120, 90, 60), Enum.Material.WoodPlanks)
-	part(parent, "LookoutRoof", Vector3.new(13, 1, 13), CFrame.new(top + Vector3.new(0, towerHeight + 7, 0)), Color3.fromRGB(90, 55, 45), Enum.Material.Slate)
+	part(
+		parent,
+		"Lookout",
+		Vector3.new(12, 1, 12),
+		CFrame.new(top + Vector3.new(0, towerHeight - 1.5, 0)),
+		Color3.fromRGB(120, 90, 60),
+		Enum.Material.WoodPlanks
+	)
+	part(
+		parent,
+		"LookoutRoof",
+		Vector3.new(13, 1, 13),
+		CFrame.new(top + Vector3.new(0, towerHeight + 7, 0)),
+		Color3.fromRGB(90, 55, 45),
+		Enum.Material.Slate
+	)
 
 	-- Old Oak around the shrine channel
-	local oakTrunk = part(parent, "OldOak", Vector3.new(24, 7, 7), CFrame.new(layout.oak + Vector3.new(-12, 12, -12)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(85, 60, 40), Enum.Material.Wood)
+	local oakTrunk = part(
+		parent,
+		"OldOak",
+		Vector3.new(24, 7, 7),
+		CFrame.new(layout.oak + Vector3.new(-12, 12, -12)) * CFrame.Angles(0, 0, math.rad(90)),
+		Color3.fromRGB(85, 60, 40),
+		Enum.Material.Wood
+	)
 	oakTrunk.Shape = Enum.PartType.Cylinder
-	local canopy = part(parent, "OldOakCanopy", Vector3.one * 34, CFrame.new(layout.oak + Vector3.new(-12, 32, -12)), Color3.fromRGB(70, 110, 55), Enum.Material.Grass)
+	local canopy = part(
+		parent,
+		"OldOakCanopy",
+		Vector3.one * 34,
+		CFrame.new(layout.oak + Vector3.new(-12, 32, -12)),
+		Color3.fromRGB(70, 110, 55),
+		Enum.Material.Grass
+	)
 	canopy.Shape = Enum.PartType.Ball
 
 	-- Waterwheel by the mill
-	local wheel = part(parent, "Waterwheel", Vector3.new(3, 16, 16), CFrame.new(layout.waterwheel + Vector3.new(0, 7, 0)), Color3.fromRGB(110, 80, 50), Enum.Material.WoodPlanks)
+	local wheel = part(
+		parent,
+		"Waterwheel",
+		Vector3.new(3, 16, 16),
+		CFrame.new(layout.waterwheel + Vector3.new(0, 7, 0)),
+		Color3.fromRGB(110, 80, 50),
+		Enum.Material.WoodPlanks
+	)
 	wheel.Shape = Enum.PartType.Cylinder
 
 	inn(parent, layout.inn)
@@ -373,7 +656,14 @@ end
 
 local function channels(parent: Instance, layout: any)
 	for _, spec in layout.channels do
-		local pad = part(parent, spec.name, Vector3.new(1, 14, 14), CFrame.new(spec.at + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(80, 220, 255), Enum.Material.Neon)
+		local pad = part(
+			parent,
+			spec.name,
+			Vector3.new(1, 14, 14),
+			CFrame.new(spec.at + Vector3.new(0, 0.5, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			Color3.fromRGB(80, 220, 255),
+			Enum.Material.Neon
+		)
 		pad.Shape = Enum.PartType.Cylinder
 		pad.CanCollide = false
 		pad:SetAttribute("ChannelName", spec.name)
@@ -381,17 +671,48 @@ local function channels(parent: Instance, layout: any)
 			pad:SetAttribute("OpenEvery", spec.openEvery)
 			pad:SetAttribute("OpenFor", spec.openFor)
 		end
-		Build.sign(pad, string.upper(spec.name), Color3.fromRGB(120, 230, 255), { width = 200, height = 40, maxDistance = 220, alwaysOnTop = true })
+		Build.sign(
+			pad,
+			string.upper(spec.name),
+			Color3.fromRGB(120, 230, 255),
+			{ width = 200, height = 40, maxDistance = 220, alwaysOnTop = true }
+		)
 		CollectionService:AddTag(pad, MapTags.Channel)
 	end
 end
 
 local function merchants(parent: Instance, layout: any)
 	for _, spec in layout.merchants do
-		part(parent, "Stall", Vector3.new(10, 0.6, 6), CFrame.new(spec.at + Vector3.new(0, 7, 0)), Color3.fromRGB(150, 60, 60), Enum.Material.Fabric)
-		part(parent, "Counter", Vector3.new(8, 3, 2), CFrame.new(spec.at + Vector3.new(0, 1.5, 2)), Color3.fromRGB(110, 80, 50), Enum.Material.Wood)
-		local fence = part(parent, spec.name, Vector3.new(3, 6, 2), CFrame.new(spec.at + Vector3.new(0, 3, -1)), Color3.fromRGB(110, 60, 140), Enum.Material.Fabric)
-		Build.sign(fence, string.upper(spec.name), Color3.fromRGB(230, 180, 255), { maxDistance = 160, alwaysOnTop = true })
+		part(
+			parent,
+			"Stall",
+			Vector3.new(10, 0.6, 6),
+			CFrame.new(spec.at + Vector3.new(0, 7, 0)),
+			Color3.fromRGB(150, 60, 60),
+			Enum.Material.Fabric
+		)
+		part(
+			parent,
+			"Counter",
+			Vector3.new(8, 3, 2),
+			CFrame.new(spec.at + Vector3.new(0, 1.5, 2)),
+			Color3.fromRGB(110, 80, 50),
+			Enum.Material.Wood
+		)
+		local fence = part(
+			parent,
+			spec.name,
+			Vector3.new(3, 6, 2),
+			CFrame.new(spec.at + Vector3.new(0, 3, -1)),
+			Color3.fromRGB(110, 60, 140),
+			Enum.Material.Fabric
+		)
+		Build.sign(
+			fence,
+			string.upper(spec.name),
+			Color3.fromRGB(230, 180, 255),
+			{ maxDistance = 160, alwaysOnTop = true }
+		)
 		CollectionService:AddTag(fence, MapTags.Merchant)
 	end
 end

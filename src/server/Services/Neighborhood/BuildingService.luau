@@ -168,7 +168,12 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 	end
 	local collected = collectAll(player, data) -- old rate up to now
 	building.Level += 1
-	Notify:FireClient(player, `{def.displayName} upgraded to level {building.Level}!` .. (if collected > 0 then ` (+{collected} gold collected)` else ""), "good")
+	Notify:FireClient(
+		player,
+		`{def.displayName} upgraded to level {building.Level}!`
+			.. (if collected > 0 then ` (+{collected} gold collected)` else ""),
+		"good"
+	)
 	HouseService:PushSnapshot(player)
 end
 
@@ -181,7 +186,11 @@ local function onRequestCollect(player: Player)
 		return
 	end
 	local total = collectAll(player, data)
-	Notify:FireClient(player, if total > 0 then `Collected {total} gold!` else "Nothing to collect yet.", if total > 0 then "good" else "info")
+	Notify:FireClient(
+		player,
+		if total > 0 then `Collected {total} gold!` else "Nothing to collect yet.",
+		if total > 0 then "good" else "info"
+	)
 	HouseService:PushSnapshot(player)
 end
 

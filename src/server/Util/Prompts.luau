@@ -116,7 +116,12 @@ function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 	if RunService:IsStudio() then
 		debugHandlers[prompt] = function(player: Player)
 			local part = prompt.Parent
-			if part and part:IsA("BasePart") and prompt.Enabled and distanceOk(player, part, prompt.MaxActivationDistance) then
+			if
+				part
+				and part:IsA("BasePart")
+				and prompt.Enabled
+				and distanceOk(player, part, prompt.MaxActivationDistance)
+			then
 				handler(player)
 			end
 		end

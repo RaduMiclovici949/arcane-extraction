@@ -59,7 +59,14 @@ function Ui.panel(parent: Instance, size: UDim2, position: UDim2, anchor: Vector
 	return frame
 end
 
-function Ui.label(parent: Instance, text: string, size: UDim2, position: UDim2?, textSize: number?, color: Color3?): TextLabel
+function Ui.label(
+	parent: Instance,
+	text: string,
+	size: UDim2,
+	position: UDim2?,
+	textSize: number?,
+	color: Color3?
+): TextLabel
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = size
@@ -120,7 +127,14 @@ end
 export type ProgressBar = { frame: Frame, text: TextLabel, set: (progress: number) -> () }
 
 -- A panel with a fill (0..1) and centered text on top. Starts hidden.
-function Ui.progressBar(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?, color: Color3, textSize: number?): ProgressBar
+function Ui.progressBar(
+	parent: Instance,
+	size: UDim2,
+	position: UDim2,
+	anchor: Vector2?,
+	color: Color3,
+	textSize: number?
+): ProgressBar
 	local back = Ui.panel(parent, size, position, anchor)
 	back.Visible = false
 	local fill = Instance.new("Frame")

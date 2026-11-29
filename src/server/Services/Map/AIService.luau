@@ -50,14 +50,37 @@ local function buildGuard(def: Guards.GuardDef, position: Vector3): (Model, Huma
 	local model = Instance.new("Model")
 	model.Name = def.displayName
 	local fabric = Enum.Material.Fabric
-	local root = Build.part(model, "HumanoidRootPart", Vector3.new(2, 2, 1), CFrame.new(position + Vector3.new(0, 3, 0)), def.color, fabric)
+	local root = Build.part(
+		model,
+		"HumanoidRootPart",
+		Vector3.new(2, 2, 1),
+		CFrame.new(position + Vector3.new(0, 3, 0)),
+		def.color,
+		fabric
+	)
 	root.Anchored = false -- the Humanoid moves it
 	root.Transparency = 1
 	Build.attached(model, root, "Torso", Vector3.new(2.4, 2.6, 1.4), CFrame.new(0, 0.2, 0), def.color, fabric)
-	Build.attached(model, root, "Head", Vector3.new(1.6, 1.6, 1.6), CFrame.new(0, 2.3, 0), Color3.fromRGB(225, 195, 165), fabric)
+	Build.attached(
+		model,
+		root,
+		"Head",
+		Vector3.new(1.6, 1.6, 1.6),
+		CFrame.new(0, 2.3, 0),
+		Color3.fromRGB(225, 195, 165),
+		fabric
+	)
 	Build.attached(model, root, "Hood", Vector3.new(1.9, 1.2, 1.9), CFrame.new(0, 3, 0), def.color, fabric)
 	for _, x in { -0.6, 0.6 } do
-		Build.attached(model, root, "Leg", Vector3.new(0.9, 2, 1), CFrame.new(x, -2, 0), Color3.fromRGB(40, 35, 35), fabric)
+		Build.attached(
+			model,
+			root,
+			"Leg",
+			Vector3.new(0.9, 2, 1),
+			CFrame.new(x, -2, 0),
+			Color3.fromRGB(40, 35, 35),
+			fabric
+		)
 	end
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RigType = Enum.HumanoidRigType.R15
@@ -164,9 +187,13 @@ local function think(guard: Guard, now: number)
 	local target = guard.target
 	if target then
 		local root = targetRoot(target)
-		if not root or target.Parent ~= Players or not StateService:IsRed(target)
+		if
+			not root
+			or target.Parent ~= Players
+			or not StateService:IsRed(target)
 			or (root.Position - guard.post).Magnitude > def.leashRange
-			or (root.Position - position).Magnitude > def.aggroRange * 1.5 then
+			or (root.Position - position).Magnitude > def.aggroRange * 1.5
+		then
 			guard.target = nil
 		end
 	end
@@ -180,7 +207,11 @@ local function think(guard: Guard, now: number)
 				local root = targetRoot(player)
 				if root then
 					local distance = (root.Position - position).Magnitude
-					if distance < bestDistance and (root.Position - guard.post).Magnitude <= def.leashRange and canSee(guard, player, root) then
+					if
+						distance < bestDistance
+						and (root.Position - guard.post).Magnitude <= def.leashRange
+						and canSee(guard, player, root)
+					then
 						best = player
 						bestDistance = distance
 					end

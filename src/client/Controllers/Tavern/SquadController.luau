@@ -73,7 +73,14 @@ function SquadController:Start()
 			ItemUi.row(membersList, i, member.name .. tag, 1, {})
 		end
 		if #members == 0 then
-			Ui.label(membersList, "Invite players below. The leader picks the map; everyone joins the same server.", UDim2.new(1, -8, 0, 40), nil, 12, Ui.Colors.Muted)
+			Ui.label(
+				membersList,
+				"Invite players below. The leader picks the map; everyone joins the same server.",
+				UDim2.new(1, -8, 0, 40),
+				nil,
+				12,
+				Ui.Colors.Muted
+			)
 		end
 
 		Ui.clearRows(playersList)
@@ -87,9 +94,12 @@ function SquadController:Start()
 				order += 1
 				local actions: { ItemUi.Action } = {}
 				if isLeader then
-					table.insert(actions, { text = "Invite", onClick = function()
-						Net.get("RequestSquadInvite"):FireServer(other.UserId)
-					end })
+					table.insert(actions, {
+						text = "Invite",
+						onClick = function()
+							Net.get("RequestSquadInvite"):FireServer(other.UserId)
+						end,
+					})
 				end
 				ItemUi.row(playersList, order, other.DisplayName, 1, actions)
 			end

@@ -62,7 +62,11 @@ local function burst(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.SpellDe
 	else
 		Context.hitRadius(ctx, cast.player, spell, center, radius)
 	end
-	ctx.fx(spell.id, "Burst", { position = center, radius = radius, cone = spell.coneAngle, from = cast.root.Position, aim = cast.aim })
+	ctx.fx(
+		spell.id,
+		"Burst",
+		{ position = center, radius = radius, cone = spell.coneAngle, from = cast.root.Position, aim = cast.aim }
+	)
 end
 
 function Area.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
@@ -74,7 +78,11 @@ function Area.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local radius = spell.radius :: number
 	local delay = spell.delay or 0
 	if delay > 0 then
-		ctx.fx(spell.id, "Marker", { position = center, radius = radius, duration = delay + (if spell.strikes then spell.strikes.count * spell.strikes.interval else 0) })
+		ctx.fx(spell.id, "Marker", {
+			position = center,
+			radius = radius,
+			duration = delay + (if spell.strikes then spell.strikes.count * spell.strikes.interval else 0),
+		})
 	end
 	local strikes = spell.strikes
 	if strikes then

@@ -71,7 +71,12 @@ local function siren(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	for _, player in Players:GetPlayers() do
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		local root = humanoid and Context.rootOf(humanoid)
-		if humanoid and root and (ctx.State :: any):IsRed(player) and (root.Position - cast.root.Position).Magnitude <= (spell.radius or 30) then
+		if
+			humanoid
+			and root
+			and (ctx.State :: any):IsRed(player)
+			and (root.Position - cast.root.Position).Magnitude <= (spell.radius or 30)
+		then
 			for _, status in (spell.statuses or {}) :: { Spells.StatusApply } do
 				ctx.Status:Apply(humanoid, status.id, { duration = status.duration, source = cast.player })
 			end

@@ -22,7 +22,14 @@ local part = Build.part
 local sign = Build.sign
 
 local function station(parent: Instance, stationType: string, label: string, position: Vector3, color: Color3)
-	local booth = part(parent, stationType, Vector3.new(6, 5, 4), CFrame.new(position + Vector3.new(0, 2.5, 0)), color, Enum.Material.Wood)
+	local booth = part(
+		parent,
+		stationType,
+		Vector3.new(6, 5, 4),
+		CFrame.new(position + Vector3.new(0, 2.5, 0)),
+		color,
+		Enum.Material.Wood
+	)
 	booth:SetAttribute("Station", stationType)
 	sign(booth, label, Color3.new(1, 1, 1))
 	CollectionService:AddTag(booth, MapTags.Station)
@@ -34,11 +41,25 @@ local function build()
 	root.Name = "Neighborhood"
 
 	if not workspace:FindFirstChild("Baseplate") then
-		part(root, "Ground", Vector3.new(600, 2, 600), CFrame.new(0, -1, 0), Color3.fromRGB(80, 130, 70), Enum.Material.Grass)
+		part(
+			root,
+			"Ground",
+			Vector3.new(600, 2, 600),
+			CFrame.new(0, -1, 0),
+			Color3.fromRGB(80, 130, 70),
+			Enum.Material.Grass
+		)
 	end
 
 	-- Square with spawn and stations
-	part(root, "Square", Vector3.new(70, 0.4, 60), CFrame.new(0, 0.2, 0), Color3.fromRGB(150, 140, 125), Enum.Material.Cobblestone)
+	part(
+		root,
+		"Square",
+		Vector3.new(70, 0.4, 60),
+		CFrame.new(0, 0.2, 0),
+		Color3.fromRGB(150, 140, 125),
+		Enum.Material.Cobblestone
+	)
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "NeighborhoodSpawn"
 	spawn.Anchored = true
@@ -60,7 +81,14 @@ local function build()
 
 	-- Street and lots
 	local streetLength = (PLOTS / 2) * (PLOT_SIZE.Z + 6)
-	part(root, "Street", Vector3.new(16, 0.3, streetLength), CFrame.new(0, 0.15, -30 - streetLength / 2), Color3.fromRGB(90, 85, 80), Enum.Material.Asphalt)
+	part(
+		root,
+		"Street",
+		Vector3.new(16, 0.3, streetLength),
+		CFrame.new(0, 0.15, -30 - streetLength / 2),
+		Color3.fromRGB(90, 85, 80),
+		Enum.Material.Asphalt
+	)
 	for i = 1, PLOTS do
 		local row = math.ceil(i / 2)
 		local side = if i % 2 == 1 then -1 else 1

@@ -81,7 +81,13 @@ function Stations.window(self: Manager, stationType: string, title: string, size
 end
 
 -- Registers an instant action for a station type (no window).
-function Stations.action(self: Manager, stationType: string, actionText: string, objectText: string, callback: (BasePart) -> ())
+function Stations.action(
+	self: Manager,
+	stationType: string,
+	actionText: string,
+	objectText: string,
+	callback: (BasePart) -> ()
+)
 	self.handlers[stationType] = { actionText = actionText, objectText = objectText, action = callback }
 end
 
@@ -146,7 +152,12 @@ function Stations.start(self: Manager)
 		local window = handler and handler.window
 		local character = LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if window and window.station and root and (root.Position - window.station.Position).Magnitude > CLOSE_DISTANCE then
+		if
+			window
+			and window.station
+			and root
+			and (root.Position - window.station.Position).Magnitude > CLOSE_DISTANCE
+		then
 			self:closeAll()
 		end
 	end)

@@ -20,7 +20,12 @@ return table.freeze({
 	StudioStartingGold = 50000,
 	-- Same rule: items put in a brand-new mock profile's packed bag, so a Map
 	-- playtest starts with them in the bag (consumables, valuables to sell).
-	StudioStartingPacked = table.freeze({ "Scroll_MinorHeal", "Scroll_MendPlate", "Val_SilverChalice", "Val_SilverChalice" }),
+	StudioStartingPacked = table.freeze({
+		"Scroll_MinorHeal",
+		"Scroll_MendPlate",
+		"Val_SilverChalice",
+		"Val_SilverChalice",
+	}),
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({

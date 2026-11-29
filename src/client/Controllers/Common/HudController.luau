@@ -146,7 +146,8 @@ local function makeVitals(parent: Instance)
 		if humanoid then
 			fill.Size = UDim2.fromScale(math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1), 1)
 			local shield = LocalPlayer:GetAttribute("ShieldHP") :: number?
-			text.Text = `{math.ceil(humanoid.Health)} / {humanoid.MaxHealth}` .. (if shield then `  (+{shield} shield)` else "")
+			text.Text = `{math.ceil(humanoid.Health)} / {humanoid.MaxHealth}`
+				.. (if shield then `  (+{shield} shield)` else "")
 		end
 	end)
 end

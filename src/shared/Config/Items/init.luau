@@ -31,7 +31,8 @@ for spellId, spell in Spells do
 end
 
 local list: { ItemTemplate } = {}
-local parts: { { ItemTemplate } } = { tomes, require(script.Gear), require(script.Consumables), require(script.Valuables) }
+local parts: { { ItemTemplate } } =
+	{ tomes, require(script.Gear), require(script.Consumables), require(script.Valuables) }
 for _, part in parts do
 	for _, template in part do
 		table.insert(list, template)
@@ -43,7 +44,10 @@ for _, template in list do
 	assert(not byId[template.id], `Duplicate item id {template.id}`)
 	assert(template.tier >= 1 and template.tier <= 4, `Bad tier on {template.id}`)
 	assert(template.kind ~= "Consumable" or template.consumable, `{template.id} needs a consumable definition`)
-	assert(template.kind ~= "Spell" or (template.spellId and Spells[template.spellId]), `{template.id} needs a valid spellId`)
+	assert(
+		template.kind ~= "Spell" or (template.spellId and Spells[template.spellId]),
+		`{template.id} needs a valid spellId`
+	)
 	byId[template.id] = table.freeze(template)
 end
 

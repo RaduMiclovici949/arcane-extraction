@@ -27,7 +27,14 @@ local SpellFxController = {}
 
 local folder: Folder
 
-local function fxPart(name: string, size: Vector3, cframe: CFrame, color: Color3, transparency: number, life: number): Part
+local function fxPart(
+	name: string,
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	transparency: number,
+	life: number
+): Part
 	local part = Instance.new("Part")
 	part.Name = name
 	part.Anchored = true
@@ -79,7 +86,14 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 		local radius = (data.radius or 4) :: number
 		local position = data.position :: Vector3
 		local duration = (data.duration or 1) :: number
-		local disc = fxPart("Marker", Vector3.new(0.3, radius * 2, radius * 2), CFrame.new(position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)), spell.color, 0.6, duration)
+		local disc = fxPart(
+			"Marker",
+			Vector3.new(0.3, radius * 2, radius * 2),
+			CFrame.new(position + Vector3.new(0, 0.2, 0)) * CFrame.Angles(0, 0, math.rad(90)),
+			spell.color,
+			0.6,
+			duration
+		)
 		disc.Shape = Enum.PartType.Cylinder
 	end,
 	Chain = function(spell, data)
@@ -99,7 +113,8 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 		end
 	end,
 	Reflect = function(_spell, data)
-		local ball = fxPart("Reflect", Vector3.one * 4, CFrame.new(data.position :: Vector3), Color3.new(1, 1, 1), 0.2, 0.25)
+		local ball =
+			fxPart("Reflect", Vector3.one * 4, CFrame.new(data.position :: Vector3), Color3.new(1, 1, 1), 0.2, 0.25)
 		ball.Shape = Enum.PartType.Ball
 		fade(ball, 0.25)
 	end,
@@ -116,11 +131,15 @@ local function updateBeams()
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if spell and spell.kind == "Beam" and root then
 			local origin = Projectile.castOrigin(root)
-			local target = if typeof(aim) == "Vector3" then aim else origin + root.CFrame.LookVector * (spell.range or 10)
+			local target = if typeof(aim) == "Vector3"
+				then aim
+				else origin + root.CFrame.LookVector * (spell.range or 10)
 			local direction = target - origin
 			local length = math.min(direction.Magnitude, spell.range or 10)
 			if length > 0.1 then
-				local width = if spell.coneAngle then math.tan(math.rad(spell.coneAngle / 2)) * length else (spell.width or 1)
+				local width = if spell.coneAngle
+					then math.tan(math.rad(spell.coneAngle / 2)) * length
+					else (spell.width or 1)
 				local beam = beams[player]
 				if not beam then
 					beam = fxPart("Beam", Vector3.one, CFrame.new(), spell.color, 0.45, math.huge)
@@ -158,7 +177,14 @@ function SpellFxController:Start()
 	end)
 
 	local gui = Ui.screen("SpellChannel", 5)
-	local bar = Ui.progressBar(gui, UDim2.fromOffset(260, 22), UDim2.new(0.5, 0, 1, -190), Vector2.new(0.5, 1), Color3.fromRGB(200, 160, 255), 12)
+	local bar = Ui.progressBar(
+		gui,
+		UDim2.fromOffset(260, 22),
+		UDim2.new(0.5, 0, 1, -190),
+		Vector2.new(0.5, 1),
+		Color3.fromRGB(200, 160, 255),
+		12
+	)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	RunService.RenderStepped:Connect(function()

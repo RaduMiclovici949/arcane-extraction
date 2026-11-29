@@ -77,13 +77,33 @@ local function refreshPlot(player: Player)
 	model.Name = HOUSE_MODEL
 	local tier = HouseService:GetTier(player)
 
-	local signPart = Build.part(model, "Sign", Vector3.new(4, 3, 0.4), plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + 2, plot.Size.Z / 2 - 2), Color3.fromRGB(110, 75, 45))
-	Build.sign(signPart, if tier > 0 then `{player.DisplayName}'s {Houses.Tiers[tier].displayName}` else `{player.DisplayName}'s empty lot`, Color3.new(1, 1, 1), { width = 200, height = 40 })
+	local signPart = Build.part(
+		model,
+		"Sign",
+		Vector3.new(4, 3, 0.4),
+		plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + 2, plot.Size.Z / 2 - 2),
+		Color3.fromRGB(110, 75, 45)
+	)
+	Build.sign(
+		signPart,
+		if tier > 0
+			then `{player.DisplayName}'s {Houses.Tiers[tier].displayName}`
+			else `{player.DisplayName}'s empty lot`,
+		Color3.new(1, 1, 1),
+		{ width = 200, height = 40 }
+	)
 
 	if tier > 0 then
 		local size = Vector3.new(14 + tier * 4, 8 + tier * 4, 12 + tier * 3)
 		local houseCFrame = plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + size.Y / 2, -4)
-		Build.part(model, "House", size, houseCFrame, Color3.fromHSV(0.08 + tier * 0.12, 0.35, 0.85), Enum.Material.Brick)
+		Build.part(
+			model,
+			"House",
+			size,
+			houseCFrame,
+			Color3.fromHSV(0.08 + tier * 0.12, 0.35, 0.85),
+			Enum.Material.Brick
+		)
 		local roof = Instance.new("WedgePart")
 		roof.Name = "Roof"
 		roof.Anchored = true
@@ -97,7 +117,8 @@ local function refreshPlot(player: Player)
 	-- Building markers along the front of the lot
 	for i, building in BuildingService:Describe(player) do
 		local markerSize = Vector3.new(5, 3 + building.level * 1.5, 5)
-		local at = plot.CFrame * CFrame.new(-plot.Size.X / 2 + 4 + (i - 1) * 7, plot.Size.Y / 2 + markerSize.Y / 2, plot.Size.Z / 2 - 7)
+		local at = plot.CFrame
+			* CFrame.new(-plot.Size.X / 2 + 4 + (i - 1) * 7, plot.Size.Y / 2 + markerSize.Y / 2, plot.Size.Z / 2 - 7)
 		local color = if building.kind == "Research" then Color3.fromRGB(110, 90, 200) else Color3.fromRGB(90, 180, 110)
 		Build.part(model, building.displayName, markerSize, at, color)
 	end
@@ -144,7 +165,11 @@ local function onRequestUpgrade(player: Player)
 		return
 	end
 	data.House.Tier = nextTier
-	Notify:FireClient(player, if nextTier == 1 then `You bought a {def.displayName}!` else `Upgraded to a {def.displayName}!`, "good")
+	Notify:FireClient(
+		player,
+		if nextTier == 1 then `You bought a {def.displayName}!` else `Upgraded to a {def.displayName}!`,
+		"good"
+	)
 	HouseService:PushSnapshot(player)
 end
 

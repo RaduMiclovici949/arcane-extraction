@@ -92,8 +92,24 @@ local function addVisual(player: Player, def: Brooms.BroomDef)
 	end
 	local model = Instance.new("Model")
 	model.Name = VISUAL_NAME
-	local handle = Build.attached(model, root, "Handle", Vector3.new(0.35, 0.35, 7), CFrame.new(0, -1.6, -0.5), def.color, Enum.Material.Wood)
-	local bristles = Build.attached(model, root, "Bristles", Vector3.new(1.2, 1, 2.2), CFrame.new(0, -1.6, 3.6), Color3.fromRGB(200, 170, 90), Enum.Material.Fabric)
+	local handle = Build.attached(
+		model,
+		root,
+		"Handle",
+		Vector3.new(0.35, 0.35, 7),
+		CFrame.new(0, -1.6, -0.5),
+		def.color,
+		Enum.Material.Wood
+	)
+	local bristles = Build.attached(
+		model,
+		root,
+		"Bristles",
+		Vector3.new(1.2, 1, 2.2),
+		CFrame.new(0, -1.6, 3.6),
+		Color3.fromRGB(200, 170, 90),
+		Enum.Material.Fabric
+	)
 	for _, p in { handle, bristles } do
 		p.CanQuery = false -- cosmetic: spells and prompts ignore the broom
 		p.CanTouch = false

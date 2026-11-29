@@ -58,7 +58,13 @@ local function makeParams(ignore: { Instance }): RaycastParams
 end
 
 -- Nearest enemy in front of the caster, for homing spells.
-local function pickTarget(ctx: Context.Ctx, caster: Player, origin: Vector3, direction: Vector3, range: number): Humanoid?
+local function pickTarget(
+	ctx: Context.Ctx,
+	caster: Player,
+	origin: Vector3,
+	direction: Vector3,
+	range: number
+): Humanoid?
 	local best: Humanoid? = nil
 	local bestDistance = range
 	for _, humanoid in Context.allHumanoids() do
@@ -75,7 +81,17 @@ local function pickTarget(ctx: Context.Ctx, caster: Player, origin: Vector3, dir
 	return best
 end
 
-local function spawn(caster: Player, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, seq: number, pellet: number?, ignore: { Instance }, target: Humanoid?, reflected: boolean)
+local function spawn(
+	caster: Player,
+	spell: Spells.SpellDef,
+	origin: Vector3,
+	direction: Vector3,
+	seq: number,
+	pellet: number?,
+	ignore: { Instance },
+	target: Humanoid?,
+	reflected: boolean
+)
 	table.insert(live, {
 		caster = caster,
 		spell = spell,
@@ -105,7 +121,9 @@ function Projectile.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 	local target = if spell.homing then pickTarget(ctx, cast.player, origin, direction, spell.range :: number) else nil
 	local ignore = { cast.character :: Instance }
 	if spell.pellets then
-		for i, pelletDirection in ProjectileMath.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, cast.seq) do
+		for i, pelletDirection in
+			ProjectileMath.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, cast.seq)
+		do
 			spawn(cast.player, spell, origin, pelletDirection, cast.seq, i, ignore, target, false)
 		end
 	else

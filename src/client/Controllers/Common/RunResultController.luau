@@ -32,13 +32,24 @@ local function show(summary: any)
 	stroke.Color = if extracted then Ui.Colors.Good elseif died then Ui.Colors.Bad else Ui.Colors.Info
 	stroke.Parent = panel
 
-	local title = Ui.label(panel, if extracted then "EXTRACTED!" elseif died then "YOU DIED" else "RUN ENDED", UDim2.new(1, -20, 0, 40), UDim2.fromOffset(10, 10), 30, stroke.Color)
+	local title = Ui.label(
+		panel,
+		if extracted then "EXTRACTED!" elseif died then "YOU DIED" else "RUN ENDED",
+		UDim2.new(1, -20, 0, 40),
+		UDim2.fromOffset(10, 10),
+		30,
+		stroke.Color
+	)
 	title.Font = Enum.Font.GothamBlack
 	title.TextXAlignment = Enum.TextXAlignment.Center
 
 	local gold = tonumber(summary.gold) or 0
-	local goldLine = if extracted then `+{gold} gold banked` elseif died and gold > 0 then `{gold} carried coins lost` else ""
-	Ui.label(panel, goldLine, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 52), 18, Ui.Colors.Gold).TextXAlignment = Enum.TextXAlignment.Center
+	local goldLine = if extracted
+		then `+{gold} gold banked`
+		elseif died and gold > 0 then `{gold} carried coins lost`
+		else ""
+	Ui.label(panel, goldLine, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 52), 18, Ui.Colors.Gold).TextXAlignment =
+		Enum.TextXAlignment.Center
 
 	local heading = if died then "Lost:" else "Brought home:"
 	if typeof(summary.reason) == "string" and died then
@@ -49,11 +60,25 @@ local function show(summary: any)
 	local list = Ui.list(panel, UDim2.new(1, -20, 1, -160), UDim2.fromOffset(10, 104))
 	local items = if typeof(summary.items) == "table" then summary.items else {}
 	if #items == 0 then
-		Ui.label(list, if died then "Nothing. Claim a free starter kit in the Tavern." else "Nothing.", UDim2.new(1, 0, 0, 20), nil, 14, Ui.Colors.Muted)
+		Ui.label(
+			list,
+			if died then "Nothing. Claim a free starter kit in the Tavern." else "Nothing.",
+			UDim2.new(1, 0, 0, 20),
+			nil,
+			14,
+			Ui.Colors.Muted
+		)
 	end
 	for i, item in items do
 		local tier = tonumber(item.tier) or 1
-		local row = Ui.label(list, `{item.name}  (tier {tier})`, UDim2.new(1, 0, 0, 20), nil, 14, Ui.TierColors[tier] or Ui.Colors.Text)
+		local row = Ui.label(
+			list,
+			`{item.name}  (tier {tier})`,
+			UDim2.new(1, 0, 0, 20),
+			nil,
+			14,
+			Ui.TierColors[tier] or Ui.Colors.Text
+		)
 		row.LayoutOrder = i
 	end
 

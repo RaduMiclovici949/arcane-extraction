@@ -65,7 +65,11 @@ local function joinAsPolice(player: Player, map: Maps.MapDef)
 		Notify:FireClient(player, `Reporting for duty in {map.displayName}...`, "info")
 	else
 		RaidService:CancelRun(player)
-		Notify:FireClient(player, "Teleporting needs the published game. To test police in Studio, set the Workspace attributes PlaceKind = \"Map\" and StudioRole = \"Police\".", "info")
+		Notify:FireClient(
+			player,
+			'Teleporting needs the published game. To test police in Studio, set the Workspace attributes PlaceKind = "Map" and StudioRole = "Police".',
+			"info"
+		)
 	end
 end
 
@@ -122,7 +126,7 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 		cancelAll()
 		notifyAll(
 			started,
-			"Teleporting needs the published game. To test a map in Studio, set the Workspace attribute PlaceKind = \"Map\" and press Play.",
+			'Teleporting needs the published game. To test a map in Studio, set the Workspace attribute PlaceKind = "Map" and press Play.',
 			"info"
 		)
 	end

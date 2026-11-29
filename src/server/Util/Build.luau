@@ -7,7 +7,14 @@
 
 local Build = {}
 
-function Build.part(parent: Instance, name: string, size: Vector3, cframe: CFrame, color: Color3, material: Enum.Material?): Part
+function Build.part(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	cframe: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
@@ -23,7 +30,15 @@ end
 
 -- A visual part riding on `root` at `offset`: welded, massless, no collision.
 -- It can still be hit by raycasts (CanQuery); callers turn that off if needed.
-function Build.attached(parent: Instance, root: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?): Part
+function Build.attached(
+	parent: Instance,
+	root: BasePart,
+	name: string,
+	size: Vector3,
+	offset: CFrame,
+	color: Color3,
+	material: Enum.Material?
+): Part
 	local p = Build.part(parent, name, size, root.CFrame * offset, color, material)
 	p.Anchored = false
 	p.CanCollide = false

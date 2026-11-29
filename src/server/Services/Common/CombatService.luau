@@ -144,7 +144,15 @@ function CombatService:AddShield(humanoid: Humanoid, amount: number, duration: n
 	local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local visual: BasePart? = nil
 	if root then
-		local bubble = Build.attached(humanoid.Parent :: Instance, root, "SpellShield", Vector3.one * 7, CFrame.new(), color or Color3.fromRGB(180, 160, 255), Enum.Material.ForceField)
+		local bubble = Build.attached(
+			humanoid.Parent :: Instance,
+			root,
+			"SpellShield",
+			Vector3.one * 7,
+			CFrame.new(),
+			color or Color3.fromRGB(180, 160, 255),
+			Enum.Material.ForceField
+		)
 		bubble.Shape = Enum.PartType.Ball
 		bubble.CanQuery = false
 		bubble.CanTouch = false

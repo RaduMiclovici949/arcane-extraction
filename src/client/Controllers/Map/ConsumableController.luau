@@ -60,11 +60,25 @@ function ConsumableController:Start()
 	local gui = Ui.screen("Consumables", 5)
 
 	-- Quick-use counters to the right of the hotbar (PC); touch gets CAS buttons
-	local panel = Ui.panel(gui, UDim2.fromOffset(150, 64), UDim2.new(0.5, Ui.hotbarHalfWidth(PlayerConfig.MaxSpellSlots) + 12, 1, -76), Vector2.new(0, 1))
-	local healLabel = Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 6), 14, Color3.fromRGB(255, 130, 130))
-	local mendLabel = Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 32), 14, Color3.fromRGB(170, 200, 255))
+	local panel = Ui.panel(
+		gui,
+		UDim2.fromOffset(150, 64),
+		UDim2.new(0.5, Ui.hotbarHalfWidth(PlayerConfig.MaxSpellSlots) + 12, 1, -76),
+		Vector2.new(0, 1)
+	)
+	local healLabel =
+		Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 6), 14, Color3.fromRGB(255, 130, 130))
+	local mendLabel =
+		Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 32), 14, Color3.fromRGB(170, 200, 255))
 
-	local castBar = Ui.progressBar(gui, UDim2.fromOffset(240, 22), UDim2.new(0.5, 0, 1, -160), Vector2.new(0.5, 1), Color3.fromRGB(140, 255, 160), 12)
+	local castBar = Ui.progressBar(
+		gui,
+		UDim2.fromOffset(240, 22),
+		UDim2.new(0.5, 0, 1, -160),
+		Vector2.new(0.5, 1),
+		Color3.fromRGB(140, 255, 160),
+		12
+	)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 

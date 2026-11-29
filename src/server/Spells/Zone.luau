@@ -29,7 +29,13 @@ function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	end
 	local radius = spell.radius :: number
 	local duration = spell.duration :: number
-	local sphere = Context.visualPart(spell.id, Vector3.one * radius * 2, CFrame.new(center), spell.color, if spell.blocksVision then 0.15 else 0.75)
+	local sphere = Context.visualPart(
+		spell.id,
+		Vector3.one * radius * 2,
+		CFrame.new(center),
+		spell.color,
+		if spell.blocksVision then 0.15 else 0.75
+	)
 	sphere.Shape = Enum.PartType.Ball
 	sphere.Material = if spell.blocksVision then Enum.Material.SmoothPlastic else Enum.Material.ForceField
 	if spell.blocksVision then

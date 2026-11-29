@@ -45,7 +45,14 @@ end
 -- Free claims with a live cooldown on each button. Returns a refresh function.
 local function buildQuartermaster(stations: Stations.Manager): () -> ()
 	local body = stations:window("Quartermaster", "Free Gear", Vector2.new(420, 250))
-	Ui.label(body, "Free gear is bound: it can't be sold and is lost if you die. Come back any time for a new starter kit.", UDim2.new(1, 0, 0, 40), UDim2.fromOffset(0, 0), 13, Ui.Colors.Muted)
+	Ui.label(
+		body,
+		"Free gear is bound: it can't be sold and is lost if you die. Come back any time for a new starter kit.",
+		UDim2.new(1, 0, 0, 40),
+		UDim2.fromOffset(0, 0),
+		13,
+		Ui.Colors.Muted
+	)
 	local buttons: { [string]: TextButton } = {}
 	for i, claimId in PlayerConfig.ClaimOrder do
 		local claim = PlayerConfig.FreeClaims[claimId]
@@ -94,8 +101,16 @@ local function buildMapBoard(stations: Stations.Manager): (any) -> ()
 			local row = Ui.panel(list, UDim2.new(1, -8, 0, 64), UDim2.new())
 			row.BackgroundColor3 = Ui.Colors.PanelLight
 			row.LayoutOrder = i
-			Ui.label(row, map.displayName, UDim2.new(1, -170, 0, 24), UDim2.fromOffset(10, 6), 15).Font = Enum.Font.GothamBold
-			Ui.label(row, `Gear score {map.gearScore.min}-{map.gearScore.max}  ·  up to {map.maxPlayers} players`, UDim2.new(1, -170, 0, 30), UDim2.fromOffset(10, 30), 12, Ui.Colors.Muted)
+			Ui.label(row, map.displayName, UDim2.new(1, -170, 0, 24), UDim2.fromOffset(10, 6), 15).Font =
+				Enum.Font.GothamBold
+			Ui.label(
+				row,
+				`Gear score {map.gearScore.min}-{map.gearScore.max}  ·  up to {map.maxPlayers} players`,
+				UDim2.new(1, -170, 0, 30),
+				UDim2.fromOffset(10, 30),
+				12,
+				Ui.Colors.Muted
+			)
 			local join = Ui.button(row, if allowed then "Join" else "Locked", UDim2.fromOffset(70, 40), function()
 				RequestJoinMap:FireServer(mapId, "Wizard")
 			end, if allowed then Color3.fromRGB(40, 120, 60) else nil)
@@ -127,9 +142,12 @@ local function addBroomRows(list: ScrollingFrame)
 			local isOwned = table.find(owned, def.id) ~= nil
 			local actions: { ItemUi.Action } = {}
 			if not isOwned then
-				table.insert(actions, { text = `{def.price} g`, onClick = function()
-					RequestBuyBroom:FireServer(def.id)
-				end })
+				table.insert(actions, {
+					text = `{def.price} g`,
+					onClick = function()
+						RequestBuyBroom:FireServer(def.id)
+					end,
+				})
 			end
 			local text = `{def.displayName}  ·  speed {def.speed}` .. (if isOwned then "  ·  OWNED" else "")
 			table.insert(rows, ItemUi.row(list, 1000 + i, text, def.tier, actions, 72))

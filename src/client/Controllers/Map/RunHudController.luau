@@ -35,7 +35,13 @@ function RunHudController:Start()
 	local bagList = Ui.list(panel, UDim2.new(1, -20, 1, -122), UDim2.fromOffset(10, 116))
 
 	-- Bottom-center: extraction progress
-	local channelBar = Ui.progressBar(gui, UDim2.fromOffset(300, 26), UDim2.new(0.5, 0, 1, -130), Vector2.new(0.5, 1), Color3.fromRGB(80, 220, 255))
+	local channelBar = Ui.progressBar(
+		gui,
+		UDim2.fromOffset(300, 26),
+		UDim2.new(0.5, 0, 1, -130),
+		Vector2.new(0.5, 1),
+		Color3.fromRGB(80, 220, 255)
+	)
 	channelBar.text.Text = "Extracting..."
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
@@ -45,7 +51,14 @@ function RunHudController:Start()
 		local carried = snapshot.carried or {}
 		bagLabel.Text = `Bag {ItemRules.slotsUsed(carried)}/{snapshot.bagSlots}`
 		for i, item in carried do
-			local row = Ui.label(bagList, ItemUi.name(item), UDim2.new(1, 0, 0, 18), nil, 13, Ui.TierColors[item.tier] or Ui.Colors.Text)
+			local row = Ui.label(
+				bagList,
+				ItemUi.name(item),
+				UDim2.new(1, 0, 0, 18),
+				nil,
+				13,
+				Ui.TierColors[item.tier] or Ui.Colors.Text
+			)
 			row.LayoutOrder = i
 		end
 	end

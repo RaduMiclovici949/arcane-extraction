@@ -52,7 +52,11 @@ local function checkPlayer(player: Player)
 	if finished then
 		if finished.unlocksSpellSlots then
 			InventoryService:Refresh(player) -- new spell slot is usable right away
-			Notify:FireClient(player, `Research complete: {finished.displayName}! You now have {finished.unlocksSpellSlots} spell slots.`, "good")
+			Notify:FireClient(
+				player,
+				`Research complete: {finished.displayName}! You now have {finished.unlocksSpellSlots} spell slots.`,
+				"good"
+			)
 		else
 			Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
 		end
@@ -111,7 +115,11 @@ local function onRequestStart(player: Player, researchId: unknown)
 	for _, req in def.valuables do
 		if InventoryService:CountInStash(player, req.templateId) < req.count then
 			local template = Items[req.templateId]
-			Notify:FireClient(player, `Needs {req.count}x {if template then template.displayName else req.templateId} in your stash.`, "bad")
+			Notify:FireClient(
+				player,
+				`Needs {req.count}x {if template then template.displayName else req.templateId} in your stash.`,
+				"bad"
+			)
 			return
 		end
 	end

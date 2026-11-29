@@ -12,7 +12,13 @@ export type MapDef = {
 
 local list: { MapDef } = {
 	-- [DEFAULT] brackets and sizes (Map1 from CONTENT_T1 §4)
-	{ id = "Map1", displayName = "Hollowmere Village", gearScore = { min = 0, max = 4 }, maxPlayers = 16, layout = "Hollowmere" },
+	{
+		id = "Map1",
+		displayName = "Hollowmere Village",
+		gearScore = { min = 0, max = 4 },
+		maxPlayers = 16,
+		layout = "Hollowmere",
+	},
 	{ id = "Map2", displayName = "Duskward Town", gearScore = { min = 3, max = 8 }, maxPlayers = 20 },
 	{ id = "Map3", displayName = "The Gilded Spires", gearScore = { min = 7, max = 99 }, maxPlayers = 24 },
 }

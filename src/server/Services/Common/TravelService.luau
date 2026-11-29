@@ -104,7 +104,12 @@ function attempt(entry: Pending)
 	end
 end
 
-local function teleportGroup(players: { Player }, placeId: number?, data: { [string]: any }?, onFailed: (() -> ())?): boolean
+local function teleportGroup(
+	players: { Player },
+	placeId: number?,
+	data: { [string]: any }?,
+	onFailed: (() -> ())?
+): boolean
 	if not placeId or RunService:IsStudio() then
 		return false
 	end
@@ -178,7 +183,9 @@ local function onRequestTravel(player: Player, destination: unknown)
 	if here == destination or here == "Map" or (RaidService and RaidService:IsInRun(player)) then
 		return
 	end
-	local started = if destination == "Tavern" then TravelService:ToTavern(player, nil) else TravelService:ToNeighborhood(player)
+	local started = if destination == "Tavern"
+		then TravelService:ToTavern(player, nil)
+		else TravelService:ToNeighborhood(player)
 	if not started then
 		Notify:FireClient(
 			player,

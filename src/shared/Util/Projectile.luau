@@ -11,7 +11,13 @@ function Projectile.positionAt(origin: Vector3, direction: Vector3, speed: numbe
 end
 
 -- Position of a lobbed projectile (constant gravity, studs/s²).
-function Projectile.arcPositionAt(origin: Vector3, direction: Vector3, speed: number, gravity: number, elapsed: number): Vector3
+function Projectile.arcPositionAt(
+	origin: Vector3,
+	direction: Vector3,
+	speed: number,
+	gravity: number,
+	elapsed: number
+): Vector3
 	return origin + direction * (speed * elapsed) - Vector3.new(0, 0.5 * gravity * elapsed * elapsed, 0)
 end
 
@@ -24,7 +30,12 @@ end
 -- Spread directions for multi-pellet spells (Ice Shards, Arcane Barrage).
 -- Deterministic from `seed` (the cast's seq), so the client predicts the
 -- exact same pellets the server simulates.
-function Projectile.pelletDirections(direction: Vector3, count: number, spreadDegrees: number, seed: number): { Vector3 }
+function Projectile.pelletDirections(
+	direction: Vector3,
+	count: number,
+	spreadDegrees: number,
+	seed: number
+): { Vector3 }
 	local rng = Random.new(seed)
 	local frame = CFrame.lookAt(Vector3.zero, direction)
 	local result: { Vector3 } = {}
@@ -61,8 +72,12 @@ end
 -- True if every component is a real, finite number (rejects NaN / inf
 -- that exploiters send to break math on the server).
 function Projectile.isFiniteVector(v: Vector3): boolean
-	return v.X == v.X and v.Y == v.Y and v.Z == v.Z
-		and math.abs(v.X) < 1e6 and math.abs(v.Y) < 1e6 and math.abs(v.Z) < 1e6
+	return v.X == v.X
+		and v.Y == v.Y
+		and v.Z == v.Z
+		and math.abs(v.X) < 1e6
+		and math.abs(v.Y) < 1e6
+		and math.abs(v.Z) < 1e6
 end
 
 return Projectile

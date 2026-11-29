@@ -5,9 +5,30 @@ local Types = require(script.Parent.Types)
 
 local items: { Types.ItemTemplate } = {
 	-- Armor: one 25 HP plate per tier (DESIGN §6)
-	{ id = "Armor_ApprenticeRobe", kind = "Armor", displayName = "Apprentice Robe", tier = 1, goldValue = 30, plates = 1 },
-	{ id = "Armor_BattlemageCoat", kind = "Armor", displayName = "Battlemage Coat", tier = 2, goldValue = 120, plates = 2 },
-	{ id = "Armor_ArchmageMantle", kind = "Armor", displayName = "Archmage Mantle", tier = 3, goldValue = 400, plates = 3 },
+	{
+		id = "Armor_ApprenticeRobe",
+		kind = "Armor",
+		displayName = "Apprentice Robe",
+		tier = 1,
+		goldValue = 30,
+		plates = 1,
+	},
+	{
+		id = "Armor_BattlemageCoat",
+		kind = "Armor",
+		displayName = "Battlemage Coat",
+		tier = 2,
+		goldValue = 120,
+		plates = 2,
+	},
+	{
+		id = "Armor_ArchmageMantle",
+		kind = "Armor",
+		displayName = "Archmage Mantle",
+		tier = 3,
+		goldValue = 400,
+		plates = 3,
+	},
 	{ id = "Armor_VoidAegis", kind = "Armor", displayName = "Void Aegis", tier = 4, goldValue = 1200, plates = 4 },
 
 	-- Bags: extra slots on top of the base carry slots [DEFAULT sizes]

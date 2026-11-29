@@ -31,7 +31,8 @@ function Wall.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local height = spell.height :: number
 	local size = Vector3.new(spell.length :: number, height, spell.thickness :: number)
 	-- The wall's long side runs across the caster's view
-	local cframe = CFrame.lookAt(ground + Vector3.new(0, height / 2, 0), ground + Vector3.new(0, height / 2, 0) + facing)
+	local cframe =
+		CFrame.lookAt(ground + Vector3.new(0, height / 2, 0), ground + Vector3.new(0, height / 2, 0) + facing)
 
 	local wall = Context.visualPart(spell.id, size, cframe, spell.color, if spell.blocksSpells then 0.2 else 0.45)
 	wall.Material = if spell.id == "IceWall" then Enum.Material.Ice else Enum.Material.Neon
@@ -71,8 +72,18 @@ function Wall.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 					local root = Context.rootOf(humanoid)
 					if root and Context.canAffect(ctx, cast.player, humanoid) then
 						local localPos = cframe:PointToObjectSpace(root.Position)
-						if math.abs(localPos.X) <= half.X and math.abs(localPos.Y) <= half.Y and math.abs(localPos.Z) <= half.Z then
-							Context.hit(ctx, cast.player, spell, humanoid, { damage = spell.touchDps * TOUCH_TICK, origin = cframe.Position })
+						if
+							math.abs(localPos.X) <= half.X
+							and math.abs(localPos.Y) <= half.Y
+							and math.abs(localPos.Z) <= half.Z
+						then
+							Context.hit(
+								ctx,
+								cast.player,
+								spell,
+								humanoid,
+								{ damage = spell.touchDps * TOUCH_TICK, origin = cframe.Position }
+							)
 						end
 					end
 				end

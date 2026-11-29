@@ -88,24 +88,37 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 		for i, view in home.buildings do
 			local actions: { ItemUi.Action } = {}
 			if view.upgradeCost then
-				table.insert(actions, { text = `Up {view.upgradeCost} g`, onClick = function()
-					Net.get("RequestUpgradeBuilding"):FireServer(view.slot)
-				end })
+				table.insert(actions, {
+					text = `Up {view.upgradeCost} g`,
+					onClick = function()
+						Net.get("RequestUpgradeBuilding"):FireServer(view.slot)
+					end,
+				})
 			end
 			local row = ItemUi.row(list, i, "", view.level, actions, 92)
 			local label = row:FindFirstChildOfClass("TextLabel") :: TextLabel
 			table.insert(pendingLabels, { label = label, view = view })
 		end
 		if #home.buildings == 0 then
-			Ui.label(list, if home.houseTier == 0 then "Buy a house at the House Office first." else "No buildings yet.", UDim2.new(1, -8, 0, 24), nil, 13, Ui.Colors.Muted)
+			Ui.label(
+				list,
+				if home.houseTier == 0 then "Buy a house at the House Office first." else "No buildings yet.",
+				UDim2.new(1, -8, 0, 24),
+				nil,
+				13,
+				Ui.Colors.Muted
+			)
 		end
 		for i, def in Buildings.List do
 			local level1 = def.levels[1]
 			local what = if def.kind == "Production" then `{level1.goldPerHour} gold/hour` else "enables research"
 			ItemUi.row(buildList, i, `{def.displayName}  ·  {what}`, 1, {
-				{ text = `{level1.cost} g`, onClick = function()
-					Net.get("RequestBuild"):FireServer(def.id)
-				end },
+				{
+					text = `{level1.cost} g`,
+					onClick = function()
+						Net.get("RequestBuild"):FireServer(def.id)
+					end,
+				},
 			}, 72)
 		end
 	end
@@ -117,7 +130,9 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 			local view = entry.view
 			local text = `{view.displayName} (Lv {view.level}/{view.maxLevel})`
 			if view.kind == "Production" then
-				local pending = if view.capped then view.pending else view.pending + math.floor(view.goldPerHour * elapsed / 3600)
+				local pending = if view.capped
+					then view.pending
+					else view.pending + math.floor(view.goldPerHour * elapsed / 3600)
 				text ..= `  ·  {view.goldPerHour}/h  ·  ready: {pending}` .. (if view.capped then " (FULL)" else "")
 			else
 				text ..= "  ·  research"
@@ -152,9 +167,12 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 			elseif home and home.houseTier < def.minHouseTier then
 				text ..= `  ·  needs house tier {def.minHouseTier}`
 			else
-				table.insert(actions, { text = "Research", onClick = function()
-					Net.get("RequestStartResearch"):FireServer(def.id)
-				end })
+				table.insert(actions, {
+					text = "Research",
+					onClick = function()
+						Net.get("RequestStartResearch"):FireServer(def.id)
+					end,
+				})
 			end
 			ItemUi.row(list, i, text, 1, actions, 84)
 		end

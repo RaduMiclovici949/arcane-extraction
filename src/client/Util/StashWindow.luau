@@ -31,18 +31,27 @@ function StashWindow.build(stations: any, inventory: any)
 			local actions: { ItemUi.Action } = {}
 			if template and template.kind == "Spell" then
 				for slot = snapshot.spellSlots or PlayerConfig.BaseSpellSlots, 1, -1 do
-					table.insert(actions, { text = `Slot {slot}`, onClick = function()
-						inventory:Equip(item.uid, "Spell", slot)
-					end })
+					table.insert(actions, {
+						text = `Slot {slot}`,
+						onClick = function()
+							inventory:Equip(item.uid, "Spell", slot)
+						end,
+					})
 				end
 			elseif template and (template.kind == "Armor" or template.kind == "Bag") then
-				table.insert(actions, { text = "Equip", onClick = function()
-					inventory:Equip(item.uid, template.kind, 1)
-				end })
+				table.insert(actions, {
+					text = "Equip",
+					onClick = function()
+						inventory:Equip(item.uid, template.kind, 1)
+					end,
+				})
 			end
-			table.insert(actions, 1, { text = "Pack", onClick = function()
-				inventory:Pack(item.uid)
-			end })
+			table.insert(actions, 1, {
+				text = "Pack",
+				onClick = function()
+					inventory:Pack(item.uid)
+				end,
+			})
 			ItemUi.row(stashList, i, ItemUi.name(item), item.tier, actions)
 		end
 
@@ -52,12 +61,22 @@ function StashWindow.build(stations: any, inventory: any)
 			order += 1
 			if item then
 				ItemUi.row(equippedList, order, ItemUi.name(item), item.tier, {
-					{ text = "Remove", onClick = function()
-						inventory:Unequip(kind, index)
-					end },
+					{
+						text = "Remove",
+						onClick = function()
+							inventory:Unequip(kind, index)
+						end,
+					},
 				})
 			else
-				local empty = Ui.label(equippedList, `{label}: empty`, UDim2.new(1, -8, 0, ItemUi.ROW_HEIGHT), nil, 13, Ui.Colors.Muted)
+				local empty = Ui.label(
+					equippedList,
+					`{label}: empty`,
+					UDim2.new(1, -8, 0, ItemUi.ROW_HEIGHT),
+					nil,
+					13,
+					Ui.Colors.Muted
+				)
 				empty.LayoutOrder = order
 			end
 		end
@@ -71,13 +90,23 @@ function StashWindow.build(stations: any, inventory: any)
 		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`
 		for i, item in snapshot.packed do
 			ItemUi.row(packedList, i, ItemUi.name(item), item.tier, {
-				{ text = "Unpack", onClick = function()
-					inventory:Unpack(item.uid)
-				end },
+				{
+					text = "Unpack",
+					onClick = function()
+						inventory:Unpack(item.uid)
+					end,
+				},
 			})
 		end
 		if #snapshot.packed == 0 then
-			Ui.label(packedList, "Pack scrolls to use in a map, or valuables to sell there.", UDim2.new(1, -8, 0, 36), nil, 12, Ui.Colors.Muted)
+			Ui.label(
+				packedList,
+				"Pack scrolls to use in a map, or valuables to sell there.",
+				UDim2.new(1, -8, 0, 36),
+				nil,
+				12,
+				Ui.Colors.Muted
+			)
 		end
 	end)
 end

@@ -65,7 +65,10 @@ for spellId, spell in Spells do
 	local templateId = `Spell_{spellId}`
 	if spell.source == "Buy" then
 		table.insert(spellOffers, { templateId = templateId, price = SPELL_PRICE[spell.tier] })
-		table.insert(homeSpellOffers, { templateId = templateId, price = SPELL_HOME_PRICE[spell.tier], houseTier = spell.tier })
+		table.insert(
+			homeSpellOffers,
+			{ templateId = templateId, price = SPELL_HOME_PRICE[spell.tier], houseTier = spell.tier }
+		)
 	elseif spell.source == "Research" then
 		local research = Research.ById[spellId]
 		assert(research, `Research spell {spellId} has no recipe in Config/Research`)

@@ -104,7 +104,13 @@ local function endReturned(player: Player, data: any, reason: string): RunSummar
 	if run.CarriedGold > 0 then
 		DataService:AddGold(player, run.CarriedGold)
 	end
-	return { outcome = "Returned", mapId = run.MapId, reason = reason, gold = run.CarriedGold, items = toSummaryItems(items) }
+	return {
+		outcome = "Returned",
+		mapId = run.MapId,
+		reason = reason,
+		gold = run.CarriedGold,
+		items = toSummaryItems(items),
+	}
 end
 
 ---------------------------------------------------------------------------

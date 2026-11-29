@@ -35,7 +35,9 @@ function ItemUi.detail(templateId: string): string
 		return `+{template.bagSlots} carry slots`
 	elseif template.kind == "Consumable" and template.consumable then
 		local c = template.consumable
-		return if c.effect == "Heal" then `heals {c.amount} HP · {c.castTime}s cast` else `restores {c.amount} plate · {c.castTime}s cast`
+		return if c.effect == "Heal"
+			then `heals {c.amount} HP · {c.castTime}s cast`
+			else `restores {c.amount} plate · {c.castTime}s cast`
 	elseif template.kind == "Spell" then
 		return "spell"
 	end
@@ -43,7 +45,14 @@ function ItemUi.detail(templateId: string): string
 end
 
 -- A row: colored text on the left, action buttons on the right.
-function ItemUi.row(list: Instance, order: number, text: string, tier: number, actions: { Action }, buttonWidth: number?): Frame
+function ItemUi.row(
+	list: Instance,
+	order: number,
+	text: string,
+	tier: number,
+	actions: { Action },
+	buttonWidth: number?
+): Frame
 	local row = Instance.new("Frame")
 	row.Size = UDim2.new(1, -8, 0, ItemUi.ROW_HEIGHT)
 	row.BackgroundColor3 = Ui.Colors.PanelLight
@@ -53,7 +62,14 @@ function ItemUi.row(list: Instance, order: number, text: string, tier: number, a
 	Instance.new("UICorner").Parent = row
 
 	local width = buttonWidth or 58
-	local nameLabel = Ui.label(row, text, UDim2.new(1, -(#actions * (width + 4)) - 12, 1, 0), UDim2.fromOffset(8, 0), 13, Ui.TierColors[tier] or Ui.Colors.Text)
+	local nameLabel = Ui.label(
+		row,
+		text,
+		UDim2.new(1, -(#actions * (width + 4)) - 12, 1, 0),
+		UDim2.fromOffset(8, 0),
+		13,
+		Ui.TierColors[tier] or Ui.Colors.Text
+	)
 	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLabel.TextWrapped = false
 	for i, action in actions do

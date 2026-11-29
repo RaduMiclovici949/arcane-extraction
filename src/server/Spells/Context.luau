@@ -135,7 +135,11 @@ end
 
 -- Ground point under `position` (searching down `depth` studs), or nil.
 function Context.groundBelow(position: Vector3, depth: number?): Vector3?
-	local result = workspace:Raycast(position + Vector3.new(0, 3, 0), Vector3.new(0, -((depth or 30) + 3), 0), Context.worldParams())
+	local result = workspace:Raycast(
+		position + Vector3.new(0, 3, 0),
+		Vector3.new(0, -((depth or 30) + 3), 0),
+		Context.worldParams()
+	)
 	return result and result.Position
 end
 
@@ -235,7 +239,14 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 end
 
 -- Applies the payload to every enemy in a radius. Returns how many were hit.
-function Context.hitRadius(ctx: Ctx, caster: Player, spell: Spells.SpellDef, center: Vector3, radius: number, options: HitOptions?): number
+function Context.hitRadius(
+	ctx: Ctx,
+	caster: Player,
+	spell: Spells.SpellDef,
+	center: Vector3,
+	radius: number,
+	options: HitOptions?
+): number
 	local count = 0
 	local o: HitOptions = table.clone(options or {})
 	o.origin = o.origin or center

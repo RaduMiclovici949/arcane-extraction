@@ -46,9 +46,12 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 				if locked then
 					text ..= `  ·  {locked}`
 				else
-					table.insert(actions, { text = `{offer.price} g`, onClick = function()
-						RequestBuy:FireServer(offer.templateId)
-					end })
+					table.insert(actions, {
+						text = `{offer.price} g`,
+						onClick = function()
+							RequestBuy:FireServer(offer.templateId)
+						end,
+					})
 				end
 				table.insert(rows, ItemUi.row(list, i, text, template.tier, actions, 72))
 			end

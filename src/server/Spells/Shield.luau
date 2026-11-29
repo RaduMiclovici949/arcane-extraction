@@ -14,7 +14,11 @@ function Shield.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		ctx.Combat:AddShield(cast.humanoid, spell.absorb, duration, spell.color)
 	end
 	if spell.reflect then
-		ctx.Status:Apply(cast.humanoid, "Reflect", { duration = duration, source = cast.player, element = spell.element })
+		ctx.Status:Apply(
+			cast.humanoid,
+			"Reflect",
+			{ duration = duration, source = cast.player, element = spell.element }
+		)
 	end
 	ctx.fx(spell.id, "Burst", { position = cast.root.Position, radius = 3.5 })
 	return true

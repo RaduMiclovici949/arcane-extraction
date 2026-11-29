@@ -228,7 +228,10 @@ end
 -- All-or-nothing: removes `count` unbound items of each template from the
 -- stash (e.g. research costs). Checks everything first; changes nothing and
 -- returns false if anything is missing.
-function InventoryService:TakeFromStashByTemplate(player: Player, requirements: { { templateId: string, count: number } }): boolean
+function InventoryService:TakeFromStashByTemplate(
+	player: Player,
+	requirements: { { templateId: string, count: number } }
+): boolean
 	local data = getData(player)
 	if not data then
 		return false

@@ -105,7 +105,11 @@ function PoliceService:Start()
 			return
 		end
 		equip(player)
-		Notify:FireClient(player, "You are POLICE: take down Red players for bounties. You can't loot, and you lose nothing if you fall.", "info")
+		Notify:FireClient(
+			player,
+			"You are POLICE: take down Red players for bounties. You can't loot, and you lose nothing if you fall.",
+			"info"
+		)
 	end)
 	RaidService:OnRunEnded(function(player)
 		unequip(player)

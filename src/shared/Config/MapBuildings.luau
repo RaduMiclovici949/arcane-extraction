@@ -23,7 +23,12 @@ local types: { [string]: BuildingTypeDef } = {
 	Barn = { displayName = "Barn", breakInSeconds = 2, resetSeconds = 300 },
 	InnRoom = { displayName = "Inn Room", breakInSeconds = 3, resetSeconds = 300 },
 	MayorsHouse = { displayName = "Mayor's House", breakInSeconds = 4, resetSeconds = 300 },
-	Library = { displayName = "Library", breakInSeconds = 5, resetSeconds = 450, guards = { type = "Warden", count = 1 } },
+	Library = {
+		displayName = "Library",
+		breakInSeconds = 5,
+		resetSeconds = 450,
+		guards = { type = "Warden", count = 1 },
+	},
 	Chapel = { displayName = "Chapel", breakInSeconds = 5, resetSeconds = 450 },
 	Crypt = {
 		displayName = "Crypt",
@@ -32,9 +37,19 @@ local types: { [string]: BuildingTypeDef } = {
 		resetSeconds = 600,
 		guards = { type = "RestlessBones", count = 2 },
 	},
-	Strongroom = { displayName = "Moneylender's Strongroom", breakInSeconds = 8, resetSeconds = 600, guards = { type = "VaultKeeper", count = 2 } },
+	Strongroom = {
+		displayName = "Moneylender's Strongroom",
+		breakInSeconds = 8,
+		resetSeconds = 600,
+		guards = { type = "VaultKeeper", count = 2 },
+	},
 	OldMill = { displayName = "Old Mill", breakInSeconds = 3, resetSeconds = 300 },
-	MillBasement = { displayName = "Hidden Basement", breakInSeconds = 2, actionText = "Lift the loose plank", resetSeconds = 300 },
+	MillBasement = {
+		displayName = "Hidden Basement",
+		breakInSeconds = 2,
+		actionText = "Lift the loose plank",
+		resetSeconds = 300,
+	},
 }
 
 for _, def in types do

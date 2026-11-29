@@ -36,7 +36,11 @@ local function onSell(player: Player)
 	end
 	local sold: { any } = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then
-		Notify:FireClient(player, "Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).", "info")
+		Notify:FireClient(
+			player,
+			"Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).",
+			"info"
+		)
 		return
 	end
 

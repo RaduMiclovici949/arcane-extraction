@@ -14,10 +14,38 @@ export type BroomDef = {
 
 local list: { BroomDef } = {
 	-- [DEFAULT] speeds and prices
-	{ id = "Broom_T1", displayName = "Twig Broom", tier = 1, speed = 40, price = 0, color = Color3.fromRGB(150, 110, 60) },
-	{ id = "Broom_T2", displayName = "Oak Broom", tier = 2, speed = 55, price = 1500, color = Color3.fromRGB(110, 75, 40) },
-	{ id = "Broom_T3", displayName = "Silverbirch Broom", tier = 3, speed = 70, price = 6000, color = Color3.fromRGB(210, 210, 220) },
-	{ id = "Broom_T4", displayName = "Comet Broom", tier = 4, speed = 90, price = 20000, color = Color3.fromRGB(120, 80, 220) },
+	{
+		id = "Broom_T1",
+		displayName = "Twig Broom",
+		tier = 1,
+		speed = 40,
+		price = 0,
+		color = Color3.fromRGB(150, 110, 60),
+	},
+	{
+		id = "Broom_T2",
+		displayName = "Oak Broom",
+		tier = 2,
+		speed = 55,
+		price = 1500,
+		color = Color3.fromRGB(110, 75, 40),
+	},
+	{
+		id = "Broom_T3",
+		displayName = "Silverbirch Broom",
+		tier = 3,
+		speed = 70,
+		price = 6000,
+		color = Color3.fromRGB(210, 210, 220),
+	},
+	{
+		id = "Broom_T4",
+		displayName = "Comet Broom",
+		tier = 4,
+		speed = 90,
+		price = 20000,
+		color = Color3.fromRGB(120, 80, 220),
+	},
 }
 
 local byId: { [string]: BroomDef } = {}

@@ -33,7 +33,14 @@ local part = Build.part
 local sign = Build.sign
 
 local function lamp(parent: Instance, position: Vector3)
-	local bulb = part(parent, "Lantern", Vector3.new(1.4, 1.8, 1.4), CFrame.new(position), Color3.fromRGB(255, 190, 110), Enum.Material.Neon)
+	local bulb = part(
+		parent,
+		"Lantern",
+		Vector3.new(1.4, 1.8, 1.4),
+		CFrame.new(position),
+		Color3.fromRGB(255, 190, 110),
+		Enum.Material.Neon
+	)
 	bulb.CanCollide = false
 	local light = Instance.new("PointLight")
 	light.Color = Color3.fromRGB(255, 180, 110)
@@ -62,12 +69,40 @@ local function station(part_: BasePart, stationType: string, label: string, colo
 end
 
 local function table_(parent: Instance, position: Vector3)
-	part(parent, "TableTop", Vector3.new(8, 0.6, 5), CFrame.new(position + Vector3.new(0, 3, 0)), WOOD, Enum.Material.Wood)
-	part(parent, "TableLeg", Vector3.new(1, 3, 1), CFrame.new(position + Vector3.new(0, 1.5, 0)), DARK_WOOD, Enum.Material.Wood)
+	part(
+		parent,
+		"TableTop",
+		Vector3.new(8, 0.6, 5),
+		CFrame.new(position + Vector3.new(0, 3, 0)),
+		WOOD,
+		Enum.Material.Wood
+	)
+	part(
+		parent,
+		"TableLeg",
+		Vector3.new(1, 3, 1),
+		CFrame.new(position + Vector3.new(0, 1.5, 0)),
+		DARK_WOOD,
+		Enum.Material.Wood
+	)
 	for _, offset in { Vector3.new(-5.5, 0, 0), Vector3.new(5.5, 0, 0) } do
-		part(parent, "Stool", Vector3.new(2, 2, 2), CFrame.new(position + offset + Vector3.new(0, 1, 0)), DARK_WOOD, Enum.Material.Wood)
+		part(
+			parent,
+			"Stool",
+			Vector3.new(2, 2, 2),
+			CFrame.new(position + offset + Vector3.new(0, 1, 0)),
+			DARK_WOOD,
+			Enum.Material.Wood
+		)
 	end
-	local candle = part(parent, "Candle", Vector3.new(0.4, 0.8, 0.4), CFrame.new(position + Vector3.new(0, 3.7, 0)), Color3.fromRGB(255, 220, 150), Enum.Material.Neon)
+	local candle = part(
+		parent,
+		"Candle",
+		Vector3.new(0.4, 0.8, 0.4),
+		CFrame.new(position + Vector3.new(0, 3.7, 0)),
+		Color3.fromRGB(255, 220, 150),
+		Enum.Material.Neon
+	)
 	candle.CanCollide = false
 end
 
@@ -78,15 +113,64 @@ local function build()
 	local hx, hz = WIDTH / 2, DEPTH / 2
 	-- Floor, ceiling, walls (entrance gap in the front wall)
 	part(root, "Floor", Vector3.new(WIDTH, 1, DEPTH), CFrame.new(0, 0.5, 0), WOOD, Enum.Material.WoodPlanks)
-	part(root, "Ceiling", Vector3.new(WIDTH + 4, 1, DEPTH + 4), CFrame.new(0, HEIGHT + 0.5, 0), DARK_WOOD, Enum.Material.Wood)
-	part(root, "BackWall", Vector3.new(WIDTH, HEIGHT, WALL), CFrame.new(0, HEIGHT / 2, -hz), STONE, Enum.Material.Cobblestone)
-	part(root, "LeftWall", Vector3.new(WALL, HEIGHT, DEPTH), CFrame.new(-hx, HEIGHT / 2, 0), STONE, Enum.Material.Cobblestone)
-	part(root, "RightWall", Vector3.new(WALL, HEIGHT, DEPTH), CFrame.new(hx, HEIGHT / 2, 0), STONE, Enum.Material.Cobblestone)
+	part(
+		root,
+		"Ceiling",
+		Vector3.new(WIDTH + 4, 1, DEPTH + 4),
+		CFrame.new(0, HEIGHT + 0.5, 0),
+		DARK_WOOD,
+		Enum.Material.Wood
+	)
+	part(
+		root,
+		"BackWall",
+		Vector3.new(WIDTH, HEIGHT, WALL),
+		CFrame.new(0, HEIGHT / 2, -hz),
+		STONE,
+		Enum.Material.Cobblestone
+	)
+	part(
+		root,
+		"LeftWall",
+		Vector3.new(WALL, HEIGHT, DEPTH),
+		CFrame.new(-hx, HEIGHT / 2, 0),
+		STONE,
+		Enum.Material.Cobblestone
+	)
+	part(
+		root,
+		"RightWall",
+		Vector3.new(WALL, HEIGHT, DEPTH),
+		CFrame.new(hx, HEIGHT / 2, 0),
+		STONE,
+		Enum.Material.Cobblestone
+	)
 	local doorWidth = 12
 	local side = (WIDTH - doorWidth) / 2
-	part(root, "FrontLeft", Vector3.new(side, HEIGHT, WALL), CFrame.new(-(doorWidth + side) / 2, HEIGHT / 2, hz), STONE, Enum.Material.Cobblestone)
-	part(root, "FrontRight", Vector3.new(side, HEIGHT, WALL), CFrame.new((doorWidth + side) / 2, HEIGHT / 2, hz), STONE, Enum.Material.Cobblestone)
-	part(root, "Lintel", Vector3.new(doorWidth, HEIGHT - 12, WALL), CFrame.new(0, 12 + (HEIGHT - 12) / 2, hz), STONE, Enum.Material.Cobblestone)
+	part(
+		root,
+		"FrontLeft",
+		Vector3.new(side, HEIGHT, WALL),
+		CFrame.new(-(doorWidth + side) / 2, HEIGHT / 2, hz),
+		STONE,
+		Enum.Material.Cobblestone
+	)
+	part(
+		root,
+		"FrontRight",
+		Vector3.new(side, HEIGHT, WALL),
+		CFrame.new((doorWidth + side) / 2, HEIGHT / 2, hz),
+		STONE,
+		Enum.Material.Cobblestone
+	)
+	part(
+		root,
+		"Lintel",
+		Vector3.new(doorWidth, HEIGHT - 12, WALL),
+		CFrame.new(0, 12 + (HEIGHT - 12) / 2, hz),
+		STONE,
+		Enum.Material.Cobblestone
+	)
 	-- Ceiling beams
 	for x = -36, 36, 18 do
 		part(root, "Beam", Vector3.new(2, 2, DEPTH), CFrame.new(x, HEIGHT - 1, 0), DARK_WOOD, Enum.Material.Wood)
@@ -108,20 +192,48 @@ local function build()
 	part(root, "BarTop", Vector3.new(37, 0.5, 5), CFrame.new(0, 5.25, -hz + 10), WOOD, Enum.Material.Wood)
 	part(root, "Shelves", Vector3.new(30, 10, 1.5), CFrame.new(0, 7, -hz + 2), DARK_WOOD, Enum.Material.Wood)
 	for x = -12, 12, 4 do
-		local bottle = part(root, "Bottle", Vector3.new(0.8, 1.6, 0.8), CFrame.new(x, 9, -hz + 2.6), Color3.fromHSV(((x + 12) / 24) * 0.8, 0.6, 0.9), Enum.Material.Glass)
+		local bottle = part(
+			root,
+			"Bottle",
+			Vector3.new(0.8, 1.6, 0.8),
+			CFrame.new(x, 9, -hz + 2.6),
+			Color3.fromHSV(((x + 12) / 24) * 0.8, 0.6, 0.9),
+			Enum.Material.Glass
+		)
 		bottle.CanCollide = false
 	end
 	figure(root, "Shopkeeper", Vector3.new(0, 1, -hz + 6), Color3.fromRGB(120, 40, 40), Vector3.new(0, 0, 1))
 	station(bar, "Shop", "SHOP", Color3.fromRGB(255, 210, 90))
 
 	-- Stash chest, left side near the fireplace
-	local chest = part(root, "StashChest", Vector3.new(6, 3.5, 4), CFrame.new(-hx + 8, 2.75, -6), Color3.fromRGB(140, 95, 40), Enum.Material.Wood)
-	part(root, "ChestBand", Vector3.new(6.2, 0.6, 4.2), CFrame.new(-hx + 8, 3.6, -6), Color3.fromRGB(200, 170, 80), Enum.Material.Metal)
+	local chest = part(
+		root,
+		"StashChest",
+		Vector3.new(6, 3.5, 4),
+		CFrame.new(-hx + 8, 2.75, -6),
+		Color3.fromRGB(140, 95, 40),
+		Enum.Material.Wood
+	)
+	part(
+		root,
+		"ChestBand",
+		Vector3.new(6.2, 0.6, 4.2),
+		CFrame.new(-hx + 8, 3.6, -6),
+		Color3.fromRGB(200, 170, 80),
+		Enum.Material.Metal
+	)
 	station(chest, "Stash", "STASH", Color3.fromRGB(255, 230, 160))
 
 	-- Fireplace on the left wall
 	part(root, "Hearth", Vector3.new(4, 10, 14), CFrame.new(-hx + 3, 6, 14), STONE, Enum.Material.Slate)
-	local fire = part(root, "FireGlow", Vector3.new(2, 2, 6), CFrame.new(-hx + 5, 2, 14), Color3.fromRGB(255, 120, 40), Enum.Material.Neon)
+	local fire = part(
+		root,
+		"FireGlow",
+		Vector3.new(2, 2, 6),
+		CFrame.new(-hx + 5, 2, 14),
+		Color3.fromRGB(255, 120, 40),
+		Enum.Material.Neon
+	)
 	fire.CanCollide = false
 	local flames = Instance.new("Fire")
 	flames.Size = 6
@@ -134,22 +246,58 @@ local function build()
 	fireLight.Parent = fire
 
 	-- Quartermaster (free claims), right side
-	local desk = part(root, "QuartermasterDesk", Vector3.new(4, 4, 12), CFrame.new(hx - 10, 3, -10), DARK_WOOD, Enum.Material.Wood)
+	local desk = part(
+		root,
+		"QuartermasterDesk",
+		Vector3.new(4, 4, 12),
+		CFrame.new(hx - 10, 3, -10),
+		DARK_WOOD,
+		Enum.Material.Wood
+	)
 	figure(root, "Quartermaster", Vector3.new(hx - 6, 1, -10), Color3.fromRGB(40, 70, 130), Vector3.new(-1, 0, 0))
 	station(desk, "Quartermaster", "FREE GEAR", Color3.fromRGB(140, 200, 255))
 
 	-- Map board on the right wall, near the entrance
-	local board = part(root, "MapBoard", Vector3.new(1, 10, 16), CFrame.new(hx - 1.5, 7, 18), Color3.fromRGB(80, 60, 40), Enum.Material.Wood)
-	part(root, "MapParchment", Vector3.new(0.4, 8, 14), CFrame.new(hx - 2.2, 7, 18), Color3.fromRGB(230, 215, 170), Enum.Material.Fabric)
+	local board = part(
+		root,
+		"MapBoard",
+		Vector3.new(1, 10, 16),
+		CFrame.new(hx - 1.5, 7, 18),
+		Color3.fromRGB(80, 60, 40),
+		Enum.Material.Wood
+	)
+	part(
+		root,
+		"MapParchment",
+		Vector3.new(0.4, 8, 14),
+		CFrame.new(hx - 2.2, 7, 18),
+		Color3.fromRGB(230, 215, 170),
+		Enum.Material.Fabric
+	)
 	station(board, "MapBoard", "MAPS", Color3.fromRGB(160, 255, 170))
 
 	-- Portal to the Neighborhood, left of the entrance
-	local portal = part(root, "NeighborhoodPortal", Vector3.new(1, 10, 7), CFrame.new(-hx + 1.6, 6, 26), Color3.fromRGB(120, 255, 170), Enum.Material.Neon)
+	local portal = part(
+		root,
+		"NeighborhoodPortal",
+		Vector3.new(1, 10, 7),
+		CFrame.new(-hx + 1.6, 6, 26),
+		Color3.fromRGB(120, 255, 170),
+		Enum.Material.Neon
+	)
 	portal.Transparency = 0.3
 	station(portal, "TravelNeighborhood", "TO YOUR HOUSE", Color3.fromRGB(150, 255, 190))
 
 	-- Tables and lanterns for atmosphere
-	for _, position in { Vector3.new(-20, 1, 0), Vector3.new(20, 1, 0), Vector3.new(-20, 1, 22), Vector3.new(20, 1, 22), Vector3.new(0, 1, -2) } do
+	for _, position in
+		{
+			Vector3.new(-20, 1, 0),
+			Vector3.new(20, 1, 0),
+			Vector3.new(-20, 1, 22),
+			Vector3.new(20, 1, 22),
+			Vector3.new(0, 1, -2),
+		}
+	do
 		table_(root, position)
 	end
 	for x = -36, 36, 24 do

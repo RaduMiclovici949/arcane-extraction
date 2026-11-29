@@ -42,7 +42,10 @@ local function applyVisuals(player: Player)
 		return
 	end
 	local state = states[player]
-	CollisionGroups.setCharacter(character, if state == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character)
+	CollisionGroups.setCharacter(
+		character,
+		if state == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character
+	)
 
 	-- Glamour hides your glow (you look like a harmless Apprentice); Siren
 	-- Light shows a Red player's glow through walls.
@@ -223,7 +226,9 @@ function StateService:Start()
 		-- Accessories load after CharacterAdded; keep their collision group right too
 		character.DescendantAdded:Connect(function(descendant)
 			if descendant:IsA("BasePart") then
-				descendant.CollisionGroup = if states[player] == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character
+				descendant.CollisionGroup = if states[player] == "Ghost"
+					then CollisionGroups.Ghost
+					else CollisionGroups.Character
 			end
 		end)
 	end

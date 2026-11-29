@@ -33,7 +33,9 @@ local slotChangedCallbacks: { (number) -> () } = {}
 
 local function slotCount(): number
 	local count = LocalPlayer:GetAttribute("SpellSlots")
-	return if typeof(count) == "number" then math.clamp(count, 1, PlayerConfig.MaxSpellSlots) else PlayerConfig.BaseSpellSlots
+	return if typeof(count) == "number"
+		then math.clamp(count, 1, PlayerConfig.MaxSpellSlots)
+		else PlayerConfig.BaseSpellSlots
 end
 
 function InputController:GetAimPoint(): Vector3

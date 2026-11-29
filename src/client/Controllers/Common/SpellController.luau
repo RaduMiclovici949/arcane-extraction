@@ -96,7 +96,14 @@ local function spawnVisual(k: string, spell: Spells.SpellDef, origin: Vector3, d
 end
 
 -- One visual per pellet (or a single one).
-local function spawnAll(caster: Player, seq: number, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, target: Model?)
+local function spawnAll(
+	caster: Player,
+	seq: number,
+	spell: Spells.SpellDef,
+	origin: Vector3,
+	direction: Vector3,
+	target: Model?
+)
 	if spell.pellets then
 		for i, pelletDirection in Projectile.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, seq) do
 			spawnVisual(key(caster, seq, i), spell, origin, pelletDirection, target)
@@ -234,29 +241,33 @@ local function stepVisual(v: Visual, now: number, dt: number): boolean
 end
 
 function SpellController:Start()
-	SpellCast.OnClientEvent:Connect(function(caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)
-		local spell = Spells[spellId]
-		if not spell then
-			return
-		end
-		-- Our own casts are already predicted; respawning would make the orb
-		-- jump backwards by our ping. Keep the prediction, take the target.
-		if caster == LocalPlayer and visuals[key(caster, seq, if spell.pellets then 1 else nil)] then
-			if target then
-				for k, v in visuals do
-					if string.sub(k, 1, #`{caster.UserId}:{seq}:`) == `{caster.UserId}:{seq}:` then
-						v.target = target
+	SpellCast.OnClientEvent:Connect(
+		function(caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)
+			local spell = Spells[spellId]
+			if not spell then
+				return
+			end
+			-- Our own casts are already predicted; respawning would make the orb
+			-- jump backwards by our ping. Keep the prediction, take the target.
+			if caster == LocalPlayer and visuals[key(caster, seq, if spell.pellets then 1 else nil)] then
+				if target then
+					for k, v in visuals do
+						if string.sub(k, 1, #`{caster.UserId}:{seq}:`) == `{caster.UserId}:{seq}:` then
+							v.target = target
+						end
 					end
 				end
+				return
 			end
-			return
+			spawnAll(caster, seq, spell, origin, direction, target)
 		end
-		spawnAll(caster, seq, spell, origin, direction, target)
-	end)
+	)
 
-	SpellEnded.OnClientEvent:Connect(function(caster: Player, seq: number, endPoint: Vector3, _hit: boolean, pellet: number?)
-		endVisual(key(caster, seq, pellet), endPoint)
-	end)
+	SpellEnded.OnClientEvent:Connect(
+		function(caster: Player, seq: number, endPoint: Vector3, _hit: boolean, pellet: number?)
+			endVisual(key(caster, seq, pellet), endPoint)
+		end
+	)
 
 	CastRejected.OnClientEvent:Connect(function(seq: number, _reason: string)
 		-- Server said no: remove the predicted orbs and clear the fake cooldown.

@@ -144,7 +144,13 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	local slotN = slot :: number
 	local aim = aimPoint :: Vector3
 	local seqN = seq :: number
-	if slotN ~= slotN or slotN % 1 ~= 0 or seqN ~= seqN or math.abs(seqN) > 1e9 or not Projectile.isFiniteVector(aim) then
+	if
+		slotN ~= slotN
+		or slotN % 1 ~= 0
+		or seqN ~= seqN
+		or math.abs(seqN) > 1e9
+		or not Projectile.isFiniteVector(aim)
+	then
 		return
 	end
 
@@ -196,7 +202,10 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	StatusService:BreakOn(humanoid, "Cast")
 	for _, zone in Objects.penaltyZonesAt(root.Position) do
 		if zone.owner and zone.owner ~= player then
-			CombatService:ApplyDamage(humanoid, { amount = zone.castPenalty :: number, source = zone.owner, element = "Storm" })
+			CombatService:ApplyDamage(
+				humanoid,
+				{ amount = zone.castPenalty :: number, source = zone.owner, element = "Storm" }
+			)
 		end
 	end
 	if humanoid.Health <= 0 then

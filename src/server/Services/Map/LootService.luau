@@ -83,9 +83,13 @@ local function onSearch(state: ContainerState, player: Player)
 		return
 	end
 	if not StateService:CanLoot(player) then
-		Notify:FireClient(player, if StateService:IsPolice(player)
-			then "Police don't loot."
-			else "Ghosts can't loot. Break into the building first.", "bad")
+		Notify:FireClient(
+			player,
+			if StateService:IsPolice(player)
+				then "Police don't loot."
+				else "Ghosts can't loot. Break into the building first.",
+			"bad"
+		)
 		return
 	end
 	local building = BreakInService:GetBuildingOf(state.part)

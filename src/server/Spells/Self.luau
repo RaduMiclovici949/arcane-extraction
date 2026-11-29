@@ -35,7 +35,12 @@ local function allyTarget(ctx: Context.Ctx, cast: Context.Cast): Humanoid
 	params.FilterDescendantsInstances = { cast.character }
 	local result = workspace:Spherecast(eye, 1.5, direction.Unit * range, params)
 	local humanoid = result and Context.humanoidOf(result.Instance)
-	if humanoid and humanoid.Health > 0 and Players:GetPlayerFromCharacter(humanoid.Parent) and Context.isAlly(ctx, cast.player, humanoid) then
+	if
+		humanoid
+		and humanoid.Health > 0
+		and Players:GetPlayerFromCharacter(humanoid.Parent)
+		and Context.isAlly(ctx, cast.player, humanoid)
+	then
 		return humanoid
 	end
 	return cast.humanoid

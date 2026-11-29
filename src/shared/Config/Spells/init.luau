@@ -52,7 +52,9 @@ local REQUIRED: { [string]: { string } } = {
 
 local Spells: { [string]: SpellDef } = {}
 
-for _, file in { script.Fire, script.Frost, script.Storm, script.Arcane, script.Shadow, script.Earth, script.Light, script.Extra } do
+for _, file in
+	{ script.Fire, script.Frost, script.Storm, script.Arcane, script.Shadow, script.Earth, script.Light, script.Extra }
+do
 	local list = require(file) :: { SpellDef }
 	for _, def in list do
 		assert(not Spells[def.id], `Duplicate spell id {def.id}`)
