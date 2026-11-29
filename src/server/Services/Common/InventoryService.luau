@@ -208,9 +208,10 @@ function InventoryService:HasStashSpace(player: Player, count: number?): boolean
 end
 
 -- Moves a freshly created (or removed-from-elsewhere) item into the stash.
-function InventoryService:AddToStash(player: Player, item: ItemInstance): boolean
+-- force: may go over the stash size (level rewards), like extraction does.
+function InventoryService:AddToStash(player: Player, item: ItemInstance, force: boolean?): boolean
 	local data = getData(player)
-	if not data or #data.Stash >= stashSlotsFor(data) then
+	if not data or (not force and #data.Stash >= stashSlotsFor(data)) then
 		return false
 	end
 	table.insert(data.Stash, item)

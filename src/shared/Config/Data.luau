@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 5, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 6, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -62,6 +62,11 @@ return table.freeze({
 		-- owner: RaidService (v5). Trophy wall: the most valuable items ever extracted, best first
 		-- ({ id, c, value }), at most 5
 		Trophies = {},
+		-- owner: ProgressionService (v6). Wizard level 1-100, XP into the current level,
+		-- and every item id you've ever extracted (first time = bonus XP)
+		Level = 1,
+		XP = 0,
+		Grimoire = {},
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

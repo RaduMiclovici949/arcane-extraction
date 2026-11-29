@@ -27,6 +27,12 @@ local DataService
 
 local Notify = Net.get("Notify")
 local Police = Roles.Police
+local arrestCallbacks: { (Player, Player) -> () } = {}
+
+-- Fires when an officer takes down a Red player (XP, quests).
+function PoliceService:OnArrest(callback: (Player, Player) -> ())
+	table.insert(arrestCallbacks, callback)
+end
 
 local function policeCount(): number
 	local count = 0
@@ -72,6 +78,9 @@ function PoliceService:OnRedPlayerKilled(victim: Player, victimHumanoid: Humanoi
 	local run = RaidService:GetRun(victim)
 	local bounty = math.floor((if run then carriedValue(run) else 0) * Police.bountyShare)
 	RaidService:AddArrest(killer)
+	for _, callback in arrestCallbacks do
+		task.spawn(callback, killer, victim)
+	end
 	if bounty > 0 then
 		DataService:AddGold(killer, bounty)
 		Notify:FireClient(killer, `Arrest! You took down {victim.DisplayName}: +{bounty} gold bounty.`, "good")

@@ -35,6 +35,7 @@ local StateService
 local RaidService
 local buildings: { [Model]: BuildingState } = {}
 local resetCallbacks: { (Model) -> () } = {}
+local openedCallbacks: { (Player, Model) -> () } = {}
 
 local function setOpen(state: BuildingState, open: boolean)
 	state.open = open
@@ -70,6 +71,9 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 	end
 	setOpen(state, true)
 	StateService:MakeRed(player, `{how} a {state.def.displayName}`)
+	for _, callback in openedCallbacks do
+		task.spawn(callback, player, state.model)
+	end
 	scheduleReset(state)
 	return true
 end
@@ -161,6 +165,11 @@ function BreakInService:BreachNear(player: Player, position: Vector3, radius: nu
 		end
 	end
 	return opened
+end
+
+-- Fires when a player opens a building by any entry method (XP, quests).
+function BreakInService:OnOpened(callback: (Player, Model) -> ())
+	table.insert(openedCallbacks, callback)
 end
 
 -- Fires when a building relocks after its reset timer (LootService refills).

@@ -135,6 +135,7 @@ local function spawnBuilding(building: Model)
 		local post = posts[((i - 1) % #posts) + 1]
 		local model, humanoid, root = buildGuard(def, post)
 		CollectionService:AddTag(model, MapTags.Npc) -- spells can target it
+		CollectionService:AddTag(model, MapTags.Guard)
 		model.Parent = workspace
 		root:SetNetworkOwner(nil) -- server simulates guards (no client can move them)
 		local guard: Guard = {

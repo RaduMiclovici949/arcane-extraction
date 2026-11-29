@@ -9,6 +9,7 @@
 --   Run (except Carried), Stats, Trophies -> RaidService
 --   OwnedBrooms -> BroomService
 --   Unlocks, Cosmetics -> UnlockService
+--   Level, XP, Grimoire -> ProgressionService
 --   House.Tier, House.Furniture -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
 -- Other services may read via GetData but must not write fields they don't own.
 --
@@ -63,6 +64,9 @@ export type SaveData = {
 	Unlocks: { [string]: boolean }, -- UnlockService
 	Materials: { [string]: number }, -- InventoryService
 	Trophies: { { id: string, c: string?, value: number } }, -- RaidService
+	Level: number, -- ProgressionService
+	XP: number, -- ProgressionService
+	Grimoire: { [string]: boolean }, -- ProgressionService
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,

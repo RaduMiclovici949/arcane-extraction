@@ -39,6 +39,7 @@ local rng = Random.new()
 
 type Session = { pool: string, spot: BasePart, biteAt: number }
 local sessions: { [Player]: Session } = {}
+local caughtCallbacks: { (Player, string) -> () } = {}
 
 local function clear(player: Player)
 	sessions[player] = nil
@@ -137,6 +138,9 @@ local function onReel(player: Player)
 		return
 	end
 	Notify:FireClient(player, `You caught a {fish.displayName}!`, "good")
+	for _, callback in caughtCallbacks do
+		task.spawn(callback, player, fishId)
+	end
 	-- Fish index (UnlockService): the whole index gives the Angler title
 	if UnlockService:Grant(player, fishId, nil) then
 		Notify:FireClient(player, `New fish for your index: {fish.displayName}!`, "good")
@@ -163,6 +167,11 @@ local function register(instance: Instance)
 	Prompts.onTriggered(prompt, function(player)
 		cast(player, instance)
 	end)
+end
+
+-- Fires when a player catches a fish (XP, quests).
+function FishingService:OnCaught(callback: (Player, string) -> ())
+	table.insert(caughtCallbacks, callback)
 end
 
 function FishingService:Init(registry)

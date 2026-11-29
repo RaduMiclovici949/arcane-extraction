@@ -348,3 +348,6 @@ Numbers are [DEFAULT] starting values.
 
 ### Safety
 - No gold wagers in duels. Trading (later) needs a value check so younger players don't get scammed. Arrests stay cartoonish (magic-light handcuffs).
+
+## Wizard level (Update 0.2 WP6)
+Level 1-100. XP to next level = 150 + 50 x level (1->2 = 200; ~3,600 XP to level 10; ~262,000 to 100). XP **[DEFAULT]**: extraction 50 + 1 per 10 gold extracted, break-in 10, container searched 2, guard killed 15, player killed 25, arrest 40, first time ever extracting an item (Grimoire) 5, fish 3, quests 75-200. Every level pays 50g x level (max 2,000g); levels 5/10/15/20/25/30/40/50/60/75/100 add titles, cosmetics or items (`Config/Progression`). Level shows on nameplates and the HUD and never gates maps.

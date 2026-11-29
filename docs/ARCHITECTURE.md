@@ -44,7 +44,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
 | **ContractService** | Daily contracts, login streak, rerolls. |
-| **ProgressionService** | Prestige: requirements check, reset, permanent perks, effective gear score bonus. |
+| **ProgressionService** | Wizard level 1-100 (`Level`, `XP`, `Grimoire`; Config/Progression, Util/Levels): XP from extraction, break-ins, searches, kills, arrests, fish, first-time extractions; level rewards (gold, cosmetics, items). Later: prestige. |
 
 ### Tavern
 | Service | Owns |
@@ -106,7 +106,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 5,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 6,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
@@ -129,11 +129,12 @@ Shared/Config/
   Prestige = 0,
   Purchases = { [receiptId] = true },  -- PurchaseService, for idempotent ProcessReceipt
   Contracts = { Day = number, Active = { ... }, Streak = number },
-  Grimoire = { [templateId] = true },
+  Grimoire = { [templateId] = true },  -- ProgressionService (v6): every item ever extracted
   Materials = { Cloth, Metal, Glass, Wood, Gem, Bone, Essence },  -- InventoryService (v4): counts, stash only
   Unlocks = { [unlockId] = true },  -- UnlockService (v3): "Lore_<n>", "Cosmetic_<id>", "Furniture_<id>"
   Cosmetics = { Hat, Dye, Trail, BroomSkin, Aura, Title },  -- UnlockService (v3): worn cosmetic ids, "" = none
   Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
+  Level = 1, XP = 0,               -- ProgressionService (v6)
   Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)
 }
 

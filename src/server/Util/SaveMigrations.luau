@@ -36,6 +36,12 @@ local Steps: { Step } = {
 		data.House = data.House or { Tier = 0, Buildings = {} }
 		data.House.Furniture = data.House.Furniture or { Seat = "", Wall = "", Light = "", Floor = "" }
 	end,
+	-- v5 -> v6: wizard level (UPDATE_0.2 WP6)
+	function(data)
+		data.Level = data.Level or 1
+		data.XP = data.XP or 0
+		data.Grimoire = data.Grimoire or {}
+	end,
 }
 
 local SaveMigrations = {}

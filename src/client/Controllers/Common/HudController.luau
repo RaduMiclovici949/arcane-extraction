@@ -31,6 +31,31 @@ function HudController:Init(registry)
 	SpellController = registry.SpellController
 end
 
+-- Wizard level and XP to the next level (ProgressionService attributes)
+local function makeLevel(parent: Instance)
+	local label = Instance.new("TextLabel")
+	label.Name = "Level"
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Position = UDim2.new(0.5, 0, 1, -4)
+	label.Size = UDim2.fromOffset(260, 16)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 12
+	label.TextColor3 = Color3.fromRGB(255, 215, 120)
+	label.TextStrokeTransparency = 0.5
+	label.Parent = parent
+	local function refresh()
+		local level = LocalPlayer:GetAttribute("Level") or 1
+		local xp = LocalPlayer:GetAttribute("XP") or 0
+		local nextXp = LocalPlayer:GetAttribute("XPNext") or 0
+		label.Text = if nextXp > 0 then `Level {level}  ·  {xp} / {nextXp} XP` else `Level {level}  ·  MAX`
+	end
+	for _, name in { "Level", "XP", "XPNext" } do
+		LocalPlayer:GetAttributeChangedSignal(name):Connect(refresh)
+	end
+	refresh()
+end
+
 local function makeManaBar(parent: Instance)
 	local back = Instance.new("Frame")
 	back.Name = "ManaBar"
@@ -253,6 +278,7 @@ function HudController:Start()
 	gui.ResetOnSpawn = false
 
 	makeManaBar(gui)
+	makeLevel(gui)
 	makeVitals(gui)
 	local slots = makeHotbar(gui)
 	refreshHotbar(slots)

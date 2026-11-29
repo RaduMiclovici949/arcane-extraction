@@ -27,6 +27,7 @@ return table.freeze({
 	Station = "Station",
 	HomePlot = "HomePlot",
 	FishingSpot = "FishingSpot",
-	PracticeDummy = "PracticeDummy", -- BasePart: a training dummy stands here (Neighborhood) -- BasePart, attribute Pool (Config/Fishing): where you can fish
+	PracticeDummy = "PracticeDummy",
+	Guard = "Guard", -- Model: a hostile AI enemy (AIService), counts as a guard kill -- BasePart: a training dummy stands here (Neighborhood) -- BasePart, attribute Pool (Config/Fishing): where you can fish
 	Npc = "Npc",
 })
