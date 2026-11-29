@@ -761,6 +761,23 @@ local function clearPlaceholder()
 	end
 end
 
+-- Fishing spots on the river's west bank (UPDATE_0.2 §5.1, Pool "River")
+local function fishingSpots(parent: Instance, layout: any)
+	local river = layout.river
+	for i, z in { -120, 0, 120 } do
+		local dock = part(
+			parent,
+			`FishingDock{i}`,
+			Vector3.new(6, 0.6, 4),
+			CFrame.new(river.x1 - 1, 0.5, z),
+			Color3.fromRGB(120, 90, 60),
+			Enum.Material.WoodPlanks
+		)
+		dock:SetAttribute("Pool", "River")
+		CollectionService:AddTag(dock, MapTags.FishingSpot)
+	end
+end
+
 local function build(layout: any)
 	clearPlaceholder()
 	terrain(layout)
@@ -774,6 +791,7 @@ local function build(layout: any)
 	spawns(root, layout)
 	channels(root, layout)
 	merchants(root, layout)
+	fishingSpots(root, layout)
 	local buildingsFolder = Instance.new("Folder")
 	buildingsFolder.Name = "Buildings"
 	buildingsFolder.Parent = root

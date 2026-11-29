@@ -26,5 +26,7 @@ return table.freeze({
 	Channel = "Channel",
 	Station = "Station",
 	HomePlot = "HomePlot",
+	FishingSpot = "FishingSpot",
+	PracticeDummy = "PracticeDummy", -- BasePart: a training dummy stands here (Neighborhood) -- BasePart, attribute Pool (Config/Fishing): where you can fish
 	Npc = "Npc",
 })

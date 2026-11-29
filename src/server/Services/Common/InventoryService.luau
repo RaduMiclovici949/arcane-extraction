@@ -32,6 +32,7 @@ local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local ItemRules = require(Shared.Util.ItemRules)
 local SpellSlots = require(Shared.Util.SpellSlots)
+local HouseBonuses = require(Shared.Util.HouseBonuses)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
@@ -84,6 +85,11 @@ local function normalize(data: any)
 	end
 end
 
+-- Stash size: the saved base + Storage Cellar (Util/HouseBonuses).
+local function stashSlotsFor(data: any): number
+	return data.StashSlots + HouseBonuses.stashSlots(data.House and data.House.Buildings)
+end
+
 -- Spell slots this player has unlocked (base + Third/Fourth Circle research).
 local function spellSlotsFor(data: any): number
 	return SpellSlots.unlocked(data.Research and data.Research.Done)
@@ -121,7 +127,7 @@ end
 local function snapshot(data: any)
 	return {
 		stash = data.Stash,
-		stashSlots = data.StashSlots,
+		stashSlots = stashSlotsFor(data),
 		equipped = data.Equipped,
 		carried = if data.Run then data.Run.Carried else {},
 		packed = data.Packed,
@@ -198,13 +204,13 @@ end
 
 function InventoryService:HasStashSpace(player: Player, count: number?): boolean
 	local data = getData(player)
-	return data ~= nil and #data.Stash + (count or 1) <= data.StashSlots
+	return data ~= nil and #data.Stash + (count or 1) <= stashSlotsFor(data)
 end
 
 -- Moves a freshly created (or removed-from-elsewhere) item into the stash.
 function InventoryService:AddToStash(player: Player, item: ItemInstance): boolean
 	local data = getData(player)
-	if not data or #data.Stash >= data.StashSlots then
+	if not data or #data.Stash >= stashSlotsFor(data) then
 		return false
 	end
 	table.insert(data.Stash, item)
@@ -329,7 +335,7 @@ function InventoryService:Unequip(player: Player, kind: EquipKind, index: number
 		return false -- gear is locked while a run is active
 	end
 	normalize(data)
-	if #data.Stash >= data.StashSlots then
+	if #data.Stash >= stashSlotsFor(data) then
 		return false
 	end
 
@@ -389,6 +395,22 @@ function InventoryService:ConsumeEquippedSpell(player: Player, spellId: string):
 		end
 	end
 	return false
+end
+
+-- Gives a stash item its own trait (Enchanting Table). Returns false if the
+-- item isn't in the stash.
+function InventoryService:SetTrait(player: Player, uid: string, traitId: string): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	local _, item = findInStash(data, uid)
+	if not item then
+		return false
+	end
+	item.trait = traitId
+	notifyChanged(player, false)
+	return true
 end
 
 -- The equipped items (read only: GearService computes trait stats from it).
@@ -778,7 +800,7 @@ local function grantClaim(data: any, claimId: string): { string }
 				placed = true
 			end
 		end
-		if not placed and not claim.onlyEmptySlots and #data.Stash < data.StashSlots then
+		if not placed and not claim.onlyEmptySlots and #data.Stash < stashSlotsFor(data) then
 			table.insert(data.Stash, create())
 			placed = true
 		end

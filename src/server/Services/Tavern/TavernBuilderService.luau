@@ -281,6 +281,11 @@ local function build()
 		part(root, "LoreBook", Vector3.new(3, 3.5, 2), CFrame.new(-hx + 8, 2.25, 26), DARK_WOOD, Enum.Material.Wood)
 	station(stand, "LoreBook", "LORE BOOK", Color3.fromRGB(230, 200, 140))
 
+	-- Wardrobe: wear unlocked hats, robe dyes, titles, auras
+	local wardrobe =
+		part(root, "Wardrobe", Vector3.new(4, 8, 2), CFrame.new(-hx + 3, 5, -22), DARK_WOOD, Enum.Material.Wood)
+	station(wardrobe, "Wardrobe", "WARDROBE", Color3.fromRGB(240, 170, 200))
+
 	-- Workbench: salvage valuables, craft lockpicks / charges / heal scrolls (UPDATE_0.2 WP4)
 	local bench =
 		part(root, "Workbench", Vector3.new(8, 3.5, 4), CFrame.new(hx - 10, 2.25, 6), WOOD, Enum.Material.WoodPlanks)

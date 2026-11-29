@@ -2,6 +2,10 @@
 -- Owns House.Tier (DESIGN §8): buying the house and upgrading it, and the
 -- player's plot in this Neighborhood server (assigned per session, not saved).
 --
+-- Also owns House.Furniture (v5: what stands on each furniture spot, from
+-- unlocked blueprints) and draws your plot: house, building markers, trophy
+-- wall (RaidService's Trophies), lore shelf, furniture.
+--
 -- Also sends the HomeSnapshot (house tier + buildings + research) that the
 -- Neighborhood UI shows. BuildingService and ResearchService call PushSnapshot
 -- after they change their own fields; they report their parts through
@@ -13,6 +17,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Houses = require(Shared.Config.Houses)
+local Items = require(Shared.Config.Items)
+local Lore = require(Shared.Config.Lore)
+local Furniture = require(Shared.Config.Furniture)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -25,6 +32,7 @@ local HouseService = {}
 local DataService
 local BuildingService
 local ResearchService
+local UnlockService: any
 local plots: { [Player]: BasePart } = {}
 
 local HomeSnapshot = Net.get("HomeSnapshot")
@@ -120,7 +128,72 @@ local function refreshPlot(player: Player)
 		local at = plot.CFrame
 			* CFrame.new(-plot.Size.X / 2 + 4 + (i - 1) * 7, plot.Size.Y / 2 + markerSize.Y / 2, plot.Size.Z / 2 - 7)
 		local color = if building.kind == "Research" then Color3.fromRGB(110, 90, 200) else Color3.fromRGB(90, 180, 110)
-		Build.part(model, building.displayName, markerSize, at, color)
+		local marker = Build.part(model, building.displayName, markerSize, at, color)
+		Build.sign(
+			marker,
+			`{building.displayName} L{building.level}`,
+			Color3.new(1, 1, 1),
+			{ width = 140, height = 28, maxDistance = 60 }
+		)
+	end
+
+	local data = DataService:GetData(player)
+	if data and tier > 0 then
+		-- Trophy wall: your 5 most valuable extracted items (UPDATE_0.2 §5)
+		local wall = Build.part(
+			model,
+			"TrophyWall",
+			Vector3.new(10, 6, 0.6),
+			plot.CFrame * CFrame.new(plot.Size.X / 2 - 7, plot.Size.Y / 2 + 3, -plot.Size.Z / 2 + 3),
+			Color3.fromRGB(70, 50, 35),
+			Enum.Material.Wood
+		)
+		local lines: { string } = { "TROPHIES" }
+		for i, trophy in (data.Trophies or {}) :: { any } do
+			local template = Items[trophy.id]
+			table.insert(lines, `{i}. {if template then template.displayName else trophy.id} ({trophy.value}g)`)
+		end
+		Build.sign(
+			wall,
+			table.concat(lines, "\n"),
+			Color3.fromRGB(255, 220, 130),
+			{ width = 220, height = 110, maxDistance = 60 }
+		)
+		-- Lore shelf: lore pages found
+		local pages = 0
+		for id in data.Unlocks do
+			if string.sub(id, 1, 5) == "Lore_" then
+				pages += 1
+			end
+		end
+		local shelf = Build.part(
+			model,
+			"LoreShelf",
+			Vector3.new(4, 5, 1.5),
+			plot.CFrame * CFrame.new(-plot.Size.X / 2 + 4, plot.Size.Y / 2 + 2.5, -plot.Size.Z / 2 + 3),
+			Color3.fromRGB(95, 65, 40),
+			Enum.Material.Wood
+		)
+		Build.sign(
+			shelf,
+			`Lore {pages}/{#Lore}`,
+			Color3.fromRGB(230, 200, 140),
+			{ width = 120, height = 30, maxDistance = 50 }
+		)
+		-- Furniture on its spots (blueprints, Config/Furniture)
+		for index, spot in Furniture.Spots do
+			local def = Furniture.ById[data.House.Furniture and data.House.Furniture[spot] or ""]
+			if def then
+				Build.part(
+					model,
+					def.displayName,
+					def.size,
+					plot.CFrame * CFrame.new(-8 + (index - 1) * 5.5, plot.Size.Y / 2 + def.size.Y / 2, 6),
+					def.color,
+					Enum.Material.Fabric
+				)
+			end
+		end
 	end
 
 	model.Parent = plot
@@ -141,9 +214,33 @@ function HouseService:PushSnapshot(player: Player)
 		buildingSlots = self:GetBuildingSlots(player),
 		buildings = BuildingService:Describe(player),
 		research = ResearchService:Describe(player),
+		furniture = data.House.Furniture,
+		ownedFurniture = UnlockService:List(player, "Furniture_"),
 		now = Clock.now(),
 	})
 	refreshPlot(player)
+end
+
+-- RequestPlaceFurniture(spot, furnitureId | ""): put an unlocked piece on a spot.
+local function onRequestPlaceFurniture(player: Player, spot: unknown, furnitureId: unknown)
+	if typeof(spot) ~= "string" or typeof(furnitureId) ~= "string" or #(furnitureId :: string) > 40 then
+		return
+	end
+	if not table.find(Furniture.Spots, spot) or not canRequestUpgrade(player) then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or data.House.Tier == 0 then
+		return
+	end
+	if furnitureId ~= "" then
+		local def = Furniture.ById[furnitureId :: string]
+		if not def or def.spot ~= spot or not UnlockService:Has(player, `Furniture_{furnitureId}`) then
+			return
+		end
+	end
+	data.House.Furniture[spot :: string] = furnitureId
+	HouseService:PushSnapshot(player)
 end
 
 local function onRequestUpgrade(player: Player)
@@ -177,10 +274,12 @@ function HouseService:Init(registry)
 	DataService = registry.DataService
 	BuildingService = registry.BuildingService
 	ResearchService = registry.ResearchService
+	UnlockService = registry.UnlockService
 end
 
 function HouseService:Start()
 	Net.get("RequestHouseUpgrade").OnServerEvent:Connect(onRequestUpgrade)
+	Net.get("RequestPlaceFurniture").OnServerEvent:Connect(onRequestPlaceFurniture)
 
 	DataService:OnLoaded(function(player)
 		local plot = freePlot()

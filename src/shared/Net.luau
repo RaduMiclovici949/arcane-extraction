@@ -26,6 +26,11 @@ local REMOTE_NAMES = {
 	"RequestEquipCosmetic", -- (slot: string, cosmeticId: string)  wear an unlocked cosmetic ("" = none)
 	"RequestCraft", -- (recipeId: string)  Tavern workbench / home Workshop + Cauldron; key into Config/Crafting.Recipes
 	"RequestSalvage", -- (uid: string)  Tavern workbench / Wand Workshop; a valuable in your stash
+	"RequestEnchant", -- (uid: string)  Enchanting Table; reroll the trait of an armor / trinket in your stash
+	"RequestDemolish", -- (slot: number)  Neighborhood; index into your House.Buildings (50% refund)
+	"RequestPlaceFurniture", -- (spot: string, furnitureId: string)  Neighborhood; "" = clear the spot
+	"RequestPracticeLoadout", -- (spellIds: { string }?)  Neighborhood + Practice Yard; nil = back to your gear
+	"RequestFishReel", -- ()  reel in after the bite ("FishBiteAt" attribute)
 	"RequestBuy", -- (offerId: string)  Tavern or Neighborhood; key into Config/Shops.TavernById / HomeById
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom

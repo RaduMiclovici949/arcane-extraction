@@ -1,16 +1,22 @@
 --!strict
--- Owns House.Buildings (DESIGN §8): building, upgrading, and collecting the
--- passive gold of production buildings (also earned while offline, capped at
--- Buildings.OfflineCapHours). Collected gold is banked straight away.
+-- Owns House.Buildings (DESIGN §8, UPDATE_0.2 WP5): building, upgrading,
+-- demolishing (refunds Buildings.DemolishRefund of what was paid), and
+-- collecting what buildings make while you're away:
+--   Production (Alchemy Lab): gold, capped at 8h (16h with a Treasury)
+--   Garden (Herb Garden): scrolls into the stash, each kind capped at `holds`
+-- Building effects that other owners use are pure functions over the saved
+-- list (Util/HouseBonuses: stash slots, production cap) or GetLevel().
 --
--- Rules [DEFAULT]: building slots come from the house tier; at most one
--- Research building; upgrading collects pending gold first so the new rate
--- only counts from now on.
+-- Rules [DEFAULT]: slots come from the house tier; one building of each
+-- type; some levels need a bigger house; disabled types can't be built
+-- yet; upgrading collects pending gold first so the new rate counts from now.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Buildings = require(Shared.Config.Buildings)
+local Items = require(Shared.Config.Items)
+local HouseBonuses = require(Shared.Util.HouseBonuses)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -20,38 +26,59 @@ export type BuildingView = {
 	slot: number,
 	type: string,
 	displayName: string,
+	description: string,
 	kind: string,
 	level: number,
 	maxLevel: number,
 	goldPerHour: number,
 	pending: number, -- gold ready to collect right now
-	capped: boolean, -- production has hit the offline cap
+	pendingItems: { [string]: number }?, -- Garden: scrolls ready (template id -> count)
+	capped: boolean, -- production has hit its cap
 	upgradeCost: number?, -- nil at max level
+	refund: number, -- gold back if demolished
 }
 
 local BuildingService = {}
 
-local DataService
-local HouseService
+local DataService: any
+local HouseService: any
+local InventoryService: any
 
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.4)
 
-local function rateOf(building: any): number
+local function levelOf(building: any): Buildings.Level?
 	local def = Buildings.ById[building.Type]
-	local level = def and def.levels[building.Level]
+	return def and def.levels[building.Level]
+end
+
+local function rateOf(building: any): number
+	local level = levelOf(building)
 	return if level and level.goldPerHour then level.goldPerHour else 0
 end
 
 -- Gold produced since LastCollected, capped, rounded down.
-local function pendingOf(building: any, now: number): (number, boolean)
+local function pendingOf(building: any, now: number, capHours: number): (number, boolean)
 	local rate = rateOf(building)
 	if rate <= 0 then
 		return 0, false
 	end
-	local capSeconds = Buildings.OfflineCapHours * 3600
+	local capSeconds = capHours * 3600
 	local elapsed = math.clamp(now - building.LastCollected, 0, capSeconds)
 	return math.floor(rate * elapsed / 3600), elapsed >= capSeconds
+end
+
+-- Garden: items grown since LastCollected, each kind capped at `holds`.
+local function grownOf(building: any, now: number): { [string]: number }
+	local level = levelOf(building)
+	local result: { [string]: number } = {}
+	for _, grow in (if level and level.grows then level.grows else {}) :: { Buildings.Grow } do
+		local count = math.min(grow.holds, math.floor((now - building.LastCollected) / (grow.hours * 3600)))
+		if count > 0 then
+			result[grow.item] = count
+		end
+	end
+	return result
 end
 
 function BuildingService:Describe(player: Player): { BuildingView }
@@ -61,22 +88,26 @@ function BuildingService:Describe(player: Player): { BuildingView }
 		return result
 	end
 	local now = Clock.now()
+	local capHours = HouseBonuses.productionCapHours(data.House.Buildings)
 	for slot, building in data.House.Buildings do
 		local def = Buildings.ById[building.Type]
 		if def then
-			local pending, capped = pendingOf(building, now)
+			local pending, capped = pendingOf(building, now, capHours)
 			local nextLevel = def.levels[building.Level + 1]
 			local view: BuildingView = {
 				slot = slot,
 				type = def.id,
 				displayName = def.displayName,
+				description = def.description,
 				kind = def.kind,
 				level = building.Level,
 				maxLevel = #def.levels,
 				goldPerHour = rateOf(building),
 				pending = pending,
+				pendingItems = if def.kind == "Garden" then grownOf(building, now) else nil,
 				capped = capped,
 				upgradeCost = if nextLevel then nextLevel.cost else nil,
+				refund = HouseBonuses.demolishRefund(def.id, building.Level),
 			}
 			table.insert(result, view)
 		end
@@ -84,16 +115,10 @@ function BuildingService:Describe(player: Player): { BuildingView }
 	return result
 end
 
--- Level of this player's building of this type (0 = not built). Highest if several.
+-- Level of this player's building of this type (0 = not built).
 function BuildingService:GetLevel(player: Player, buildingType: string): number
-	local data = DataService:GetData(player)
-	local level = 0
-	for _, building in (if data then data.House.Buildings else {}) :: { any } do
-		if building.Type == buildingType then
-			level = math.max(level, building.Level)
-		end
-	end
-	return level
+	local data: any = DataService:GetData(player)
+	return HouseBonuses.level(if data then data.House.Buildings else nil, buildingType)
 end
 
 function BuildingService:HasKind(player: Player, kind: string): boolean
@@ -110,19 +135,40 @@ function BuildingService:HasKind(player: Player, kind: string): boolean
 	return false
 end
 
--- Banks all pending production. Returns the gold collected.
-local function collectAll(player: Player, data: any): number
+-- Banks all pending gold and garden items. Returns gold and item names.
+-- Garden items that don't fit in the stash stay growing (capped).
+local function collectAll(player: Player, data: any): (number, { string })
 	local now = Clock.now()
+	local capHours = HouseBonuses.productionCapHours(data.House.Buildings)
 	local total = 0
+	local collected: { string } = {}
 	for _, building in data.House.Buildings do
-		local pending = pendingOf(building, now)
-		total += pending
-		building.LastCollected = now
+		local def = Buildings.ById[building.Type]
+		if def and def.kind == "Garden" then
+			local grown = grownOf(building, now)
+			local allFit = true
+			for templateId, count in grown do
+				for _ = 1, count do
+					local item = InventoryService:HasStashSpace(player) and InventoryService:CreateItem(templateId)
+					if item and InventoryService:AddToStash(player, item) then
+						table.insert(collected, Items[templateId].displayName)
+					else
+						allFit = false
+					end
+				end
+			end
+			if allFit then
+				building.LastCollected = now
+			end
+		else
+			total += pendingOf(building, now, capHours)
+			building.LastCollected = now
+		end
 	end
 	if total > 0 then
 		DataService:AddGold(player, total)
 	end
-	return total
+	return total, collected
 end
 
 local function onRequestBuild(player: Player, buildingId: unknown)
@@ -130,23 +176,27 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 		return
 	end
 	local def = Buildings.ById[buildingId :: string]
-	if not def or not canRequest(player) then
+	if not def or def.disabled or not canRequest(player) then
 		return
 	end
 	local data: any = DataService:GetData(player)
 	if not data then
 		return
 	end
-	if data.House.Tier < def.minHouseTier or data.House.Tier == 0 then
+	if data.House.Tier == 0 then
 		Notify:FireClient(player, "Buy a house first (House Office).", "bad")
+		return
+	end
+	if data.House.Tier < def.minHouseTier then
+		Notify:FireClient(player, `Needs a tier {def.minHouseTier} house.`, "bad")
 		return
 	end
 	if #data.House.Buildings >= HouseService:GetBuildingSlots(player) then
 		Notify:FireClient(player, "No free building slots. Upgrade your house for more.", "bad")
 		return
 	end
-	if def.kind == "Research" and BuildingService:HasKind(player, "Research") then
-		Notify:FireClient(player, "You already have a research building.", "bad")
+	if BuildingService:GetLevel(player, def.id) > 0 then
+		Notify:FireClient(player, `You already have a {def.displayName}.`, "bad")
 		return
 	end
 	local cost = def.levels[1].cost
@@ -156,6 +206,7 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 	end
 	table.insert(data.House.Buildings, { Type = def.id, Level = 1, LastCollected = Clock.now() })
 	Notify:FireClient(player, `Built your {def.displayName}!`, "good")
+	InventoryService:Refresh(player) -- stash size (Storage Cellar)
 	HouseService:PushSnapshot(player)
 end
 
@@ -174,6 +225,11 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 		Notify:FireClient(player, `Your {def.displayName} is already max level.`, "info")
 		return
 	end
+	local needTier = def.minHouseTierPerLevel and def.minHouseTierPerLevel[building.Level + 1]
+	if needTier and data.House.Tier < needTier then
+		Notify:FireClient(player, `Level {building.Level + 1} needs a tier {needTier} house.`, "bad")
+		return
+	end
 	if not DataService:TrySpendGold(player, nextLevel.cost) then
 		Notify:FireClient(player, `Not enough gold ({nextLevel.cost} needed).`, "bad")
 		return
@@ -186,6 +242,32 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 			.. (if collected > 0 then ` (+{collected} gold collected)` else ""),
 		"good"
 	)
+	InventoryService:Refresh(player)
+	HouseService:PushSnapshot(player)
+end
+
+local function onRequestDemolish(player: Player, slot: unknown)
+	if typeof(slot) ~= "number" or slot ~= slot or slot % 1 ~= 0 or not canRequest(player) then
+		return
+	end
+	local data: any = DataService:GetData(player)
+	local building = data and data.House.Buildings[slot :: number]
+	local def = building and Buildings.ById[building.Type]
+	if not data or not building or not def then
+		return
+	end
+	if def.kind == "Research" and data.Research.Active then
+		Notify:FireClient(player, "Finish the running research first.", "bad")
+		return
+	end
+	collectAll(player, data)
+	local refund = HouseBonuses.demolishRefund(def.id, building.Level)
+	table.remove(data.House.Buildings, slot :: number)
+	if refund > 0 then
+		DataService:AddGold(player, refund)
+	end
+	Notify:FireClient(player, `Demolished your {def.displayName} (+{refund} gold back).`, "info")
+	InventoryService:Refresh(player) -- stash size may have changed (Storage Cellar)
 	HouseService:PushSnapshot(player)
 end
 
@@ -197,11 +279,18 @@ local function onRequestCollect(player: Player)
 	if not data then
 		return
 	end
-	local total = collectAll(player, data)
+	local total, items = collectAll(player, data)
+	local parts: { string } = {}
+	if total > 0 then
+		table.insert(parts, `{total} gold`)
+	end
+	if #items > 0 then
+		table.insert(parts, `{#items} scroll(s)`)
+	end
 	Notify:FireClient(
 		player,
-		if total > 0 then `Collected {total} gold!` else "Nothing to collect yet.",
-		if total > 0 then "good" else "info"
+		if #parts > 0 then `Collected {table.concat(parts, " and ")}!` else "Nothing to collect yet.",
+		if #parts > 0 then "good" else "info"
 	)
 	HouseService:PushSnapshot(player)
 end
@@ -209,12 +298,17 @@ end
 function BuildingService:Init(registry)
 	DataService = registry.DataService
 	HouseService = registry.HouseService
+	InventoryService = registry.InventoryService
 end
 
 function BuildingService:Start()
 	Net.get("RequestBuild").OnServerEvent:Connect(onRequestBuild)
 	Net.get("RequestUpgradeBuilding").OnServerEvent:Connect(onRequestUpgrade)
-	Net.get("RequestCollect").OnServerEvent:Connect(onRequestCollect)
+	Net.get("RequestDemolish").OnServerEvent:Connect(onRequestDemolish)
+	Net.get("RequestCollect").OnServerEvent:Connect(function(player)
+		onRequestCollect(player)
+		InventoryService:Refresh(player)
+	end)
 end
 
 return BuildingService

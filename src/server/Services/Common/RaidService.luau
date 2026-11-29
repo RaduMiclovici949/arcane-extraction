@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -75,6 +76,24 @@ end
 -- Ending a run (shared by live endings and stale-run resolution)
 ---------------------------------------------------------------------------
 
+-- Trophy wall (UPDATE_0.2 §5): keep the 5 most valuable items ever extracted.
+local TROPHY_COUNT = 5
+local function recordTrophies(data: any, items: { any })
+	data.Trophies = data.Trophies or {}
+	for _, item in items do
+		local value = ItemRules.sellPrice(item) or 0
+		if value > 0 then
+			table.insert(data.Trophies, { id = item.id, c = item.c, value = value })
+		end
+	end
+	table.sort(data.Trophies, function(a, b)
+		return a.value > b.value
+	end)
+	while #data.Trophies > TROPHY_COUNT do
+		table.remove(data.Trophies)
+	end
+end
+
 local function endExtracted(player: Player, data: any): RunSummary
 	local run = data.Run
 	local items = InventoryService:MoveBagToStash(player)
@@ -84,6 +103,7 @@ local function endExtracted(player: Player, data: any): RunSummary
 		DataService:AddGold(player, gold)
 	end
 	data.Stats.Extractions += 1
+	recordTrophies(data, items)
 	return { outcome = "Extracted", mapId = run.MapId, gold = gold, items = toSummaryItems(items) }
 end
 

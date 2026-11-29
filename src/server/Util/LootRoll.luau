@@ -128,13 +128,14 @@ end
 
 -- Template ids this container gives (empty if the type is unknown).
 -- rareLuck: Lucky Clover bonus to Epic/Legendary weights (0 = none).
-function LootRoll.roll(containerType: string, rng: Random, rareLuck: number?): { string }
+-- bonusRolls: extra valuable rolls (Observatory prophecy).
+function LootRoll.roll(containerType: string, rng: Random, rareLuck: number?, bonusRolls: number?): { string }
 	local container = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if not container then
 		return result
 	end
-	for _ = 1, container.rolls do
+	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
 			local id = rollValuable(container, rng, rareLuck or 0)
 			if id then

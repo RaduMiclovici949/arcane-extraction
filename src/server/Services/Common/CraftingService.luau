@@ -22,6 +22,8 @@ local Crafting = require(Shared.Config.Crafting)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Salvage = require(Shared.Util.Salvage)
+local ItemRules = require(Shared.Util.ItemRules)
+local Traits = require(Shared.Config.Traits)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -143,6 +145,66 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	)
 end
 
+-- Enchanting Table: a new random trait of the same slot and tier for an
+-- armor or trinket in your stash. Costs Crafting.Enchant per item tier.
+local function onRequestEnchant(player: Player, uid: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 or not canRequest(player) then
+		return
+	end
+	if
+		RaidService:IsInRun(player)
+		or not BuildingService
+		or BuildingService:GetLevel(player, "EnchantingTable") <= 0
+	then
+		Notify:FireClient(player, "Enchant at your Enchanting Table.", "bad")
+		return
+	end
+	local item: any = nil
+	for _, stashItem in InventoryService:GetStash(player) do
+		if stashItem.uid == uid then
+			item = stashItem
+		end
+	end
+	local template = item and Items[item.id]
+	if not template or (template.kind ~= "Armor" and template.kind ~= "Trinket") then
+		return
+	end
+	local current = ItemRules.traitOf(item)
+	local options: { string } = {}
+	for traitId, trait in Traits do
+		if trait.slot == template.kind and trait.tier == template.tier and traitId ~= current then
+			table.insert(options, traitId)
+		end
+	end
+	table.sort(options)
+	if #options == 0 then
+		Notify:FireClient(player, "No other traits for that item.", "info")
+		return
+	end
+	local cost = Crafting.Enchant
+	local materials = { Essence = cost.essence, Gem = cost.gem }
+	local gold = cost.goldPerTier * template.tier
+	if DataService:GetGold(player) < gold then
+		Notify:FireClient(player, `Needs {gold} gold.`, "bad")
+		return
+	end
+	if not InventoryService:TakeMaterials(player, materials) then
+		Notify:FireClient(player, `Needs {cost.essence} Essence and {cost.gem} Gem.`, "bad")
+		return
+	end
+	if not DataService:TrySpendGold(player, gold) then
+		InventoryService:AddMaterials(player, materials)
+		return
+	end
+	local newTrait = options[math.random(1, #options)]
+	InventoryService:SetTrait(player, uid :: string, newTrait)
+	Notify:FireClient(
+		player,
+		`{template.displayName} is now {Traits[newTrait].displayName}: {Traits[newTrait].description}`,
+		"good"
+	)
+end
+
 local function onRequestSalvage(player: Player, uid: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 or not canRequest(player) then
 		return
@@ -190,6 +252,7 @@ function CraftingService:Start()
 	if kind == "Tavern" or kind == "Neighborhood" then
 		Net.get("RequestCraft").OnServerEvent:Connect(onRequestCraft)
 		Net.get("RequestSalvage").OnServerEvent:Connect(onRequestSalvage)
+		Net.get("RequestEnchant").OnServerEvent:Connect(onRequestEnchant)
 	end
 end
 

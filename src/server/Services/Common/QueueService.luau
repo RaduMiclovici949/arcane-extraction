@@ -14,11 +14,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local QueueService = {}
 
 local RaidService: any
+local BuildingService: any -- Neighborhood only
 local TravelService
 local InventoryService
 local DataService
@@ -85,6 +87,14 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 	if not map or not canRequestJoin(player) then
 		return
 	end
+	-- From the Tavern map board, or your house's Teleport Circle (UPDATE_0.2 §5)
+	local kind = PlaceInfo.kind()
+	if kind == "Neighborhood" and (not BuildingService or BuildingService:GetLevel(player, "TeleportCircle") <= 0) then
+		Notify:FireClient(player, "Build a Teleport Circle to travel from home.", "bad")
+		return
+	elseif kind ~= "Tavern" and kind ~= "Neighborhood" then
+		return
+	end
 	if role == "Police" then
 		joinAsPolice(player, map)
 		return
@@ -138,6 +148,7 @@ function QueueService:Init(registry)
 	InventoryService = registry.InventoryService
 	DataService = registry.DataService
 	SquadService = registry.SquadService
+	BuildingService = registry.BuildingService
 end
 
 function QueueService:Start()

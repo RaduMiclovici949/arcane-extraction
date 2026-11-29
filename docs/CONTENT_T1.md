@@ -131,6 +131,9 @@ Built as specified in `docs/UPDATE_0.2.md` §3. Sources of truth:
 ## 1d. Crafting (Update 0.2 WP4)
 Built per `docs/UPDATE_0.2.md` §4. Source of truth: `Config/Crafting.luau` (materials, salvage-by-theme table incl. **[DEFAULT]** rows for Inn/Bandit/Jackpot/Event/Cursed/Fish, all recipes). Salvage: about 1 material per 10 gold of value (min 1), +1 Essence for Epic/Legendary, +25% at the Wand Workshop. Tavern workbench: salvage + lockpicks, breach charges, Minor Heal scrolls. Wand Workshop / Cauldron Hut recipes need those buildings (WP5); tier-3 recipes need Wand Workshop level 2.
 
+## 1e. Neighborhood buildings (Update 0.2 WP5)
+Built per `docs/UPDATE_0.2.md` §5. Building slots per house tier are now **3 / 4 / 5 / 6**. One building of each type; demolishing refunds 50% of everything paid. Source of truth: `Config/Buildings.luau` (14 types incl. the reserved Familiar Den), `Config/Fishing.luau` + `Config/Items/Fish.luau` (pond: Minnow, Perch, Trout, Golden Carp, Moonfish; river adds Pike, River Eel, Glowing Sturgeon, Ancient Koi; cast, bite after 4-12s, reel within 1s), `Config/Furniture.luau` (8 placeholder pieces, 4 spots). House stations in the Neighborhood square: Workshop, Cauldron, Enchanting, Broom Shed, Wardrobe, Teleport Circle, Observatory, Practice Yard (3 dummies + DPS readout), Furniture, and a shared pond. Trophy wall (5 most valuable extracted items) and lore shelf show on your plot. The Observatory prophecy gives +1 loot roll to one building type per map per UTC day (`Util/Prophecy`).
+
 ## 2. Loot
 
 ### Valuables (goldValue = merchant price). "2 slots" takes two bag slots. *Research* = also a research material.

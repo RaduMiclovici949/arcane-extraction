@@ -30,6 +30,12 @@ local Steps: { Step } = {
 			data.Materials[material] = data.Materials[material] or 0
 		end
 	end,
+	-- v4 -> v5: trophy wall and furniture (UPDATE_0.2 WP5)
+	function(data)
+		data.Trophies = data.Trophies or {}
+		data.House = data.House or { Tier = 0, Buildings = {} }
+		data.House.Furniture = data.House.Furniture or { Seat = "", Wall = "", Light = "", Floor = "" }
+	end,
 }
 
 local SaveMigrations = {}

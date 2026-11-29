@@ -67,7 +67,7 @@ end
 local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 	local body = stations:window("Builder", "Builder", Vector2.new(560, 400))
 	local slotsLabel = ItemUi.header(body, "", 0, 0, 380)
-	local collect = Ui.button(body, "Collect gold", UDim2.fromOffset(150, 30), function()
+	local collect = Ui.button(body, "Collect", UDim2.fromOffset(150, 30), function()
 		Net.get("RequestCollect"):FireServer()
 	end, Color3.fromRGB(150, 120, 40))
 	collect.Position = UDim2.new(1, -150, 0, 0)
@@ -86,7 +86,14 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 		end
 		slotsLabel.Text = `Your buildings  {#home.buildings}/{home.buildingSlots} slots`
 		for i, view in home.buildings do
-			local actions: { ItemUi.Action } = {}
+			local actions: { ItemUi.Action } = {
+				{
+					text = `Demolish +{view.refund}`,
+					onClick = function()
+						Net.get("RequestDemolish"):FireServer(view.slot)
+					end,
+				},
+			}
 			if view.upgradeCost then
 				table.insert(actions, {
 					text = `Up {view.upgradeCost} g`,
@@ -95,7 +102,7 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 					end,
 				})
 			end
-			local row = ItemUi.row(list, i, "", view.level, actions, 92)
+			local row = ItemUi.row(list, i, "", view.level, actions, 104)
 			local label = row:FindFirstChildOfClass("TextLabel") :: TextLabel
 			table.insert(pendingLabels, { label = label, view = view })
 		end
@@ -111,15 +118,21 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 		end
 		for i, def in Buildings.List do
 			local level1 = def.levels[1]
-			local what = if def.kind == "Production" then `{level1.goldPerHour} gold/hour` else "enables research"
-			ItemUi.row(buildList, i, `{def.displayName}  ·  {what}`, 1, {
-				{
+			local locked = if def.disabled
+				then "coming later"
+				elseif home.houseTier < def.minHouseTier then `needs house tier {def.minHouseTier}`
+				else nil
+			local actions: { ItemUi.Action } = {}
+			if not locked then
+				table.insert(actions, {
 					text = `{level1.cost} g`,
 					onClick = function()
 						Net.get("RequestBuild"):FireServer(def.id)
 					end,
-				},
-			}, 72)
+				})
+			end
+			local text = `{def.displayName}  ·  {def.description}` .. (if locked then `  ·  {locked}` else "")
+			ItemUi.row(buildList, i, text, if locked then Ui.Colors.Muted else 1, actions, 72)
 		end
 	end
 
@@ -134,8 +147,14 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 					then view.pending
 					else view.pending + math.floor(view.goldPerHour * elapsed / 3600)
 				text ..= `  ·  {view.goldPerHour}/h  ·  ready: {pending}` .. (if view.capped then " (FULL)" else "")
+			elseif view.kind == "Garden" then
+				local parts: { string } = {}
+				for templateId, count in view.pendingItems or {} do
+					table.insert(parts, `{count}x {Items[templateId].displayName}`)
+				end
+				text ..= `  ·  ready: {if #parts > 0 then table.concat(parts, ", ") else "growing..."}`
 			else
-				text ..= "  ·  research"
+				text ..= `  ·  {view.description}`
 			end
 			entry.label.Text = text
 		end

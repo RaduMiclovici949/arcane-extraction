@@ -75,6 +75,43 @@ local function build()
 	station(root, "Library", "ARCANE LIBRARY", Vector3.new(0, 0, -22), Color3.fromRGB(100, 80, 170))
 	station(root, "HomeShop", "HOME SHOP", Vector3.new(12, 0, -18), Color3.fromRGB(170, 130, 50))
 	station(root, "Stash", "STASH", Vector3.new(24, 0, -10), Color3.fromRGB(140, 95, 40))
+	-- Building stations (UPDATE_0.2 §5): usable once you own that building
+	station(root, "Furniture", "FURNITURE", Vector3.new(-34, 0, -8), Color3.fromRGB(160, 100, 80))
+	station(root, "Workshop", "WAND WORKSHOP", Vector3.new(-34, 0, 2), Color3.fromRGB(150, 110, 70))
+	station(root, "Cauldron", "CAULDRON HUT", Vector3.new(-34, 0, 12), Color3.fromRGB(90, 140, 80))
+	station(root, "Enchanting", "ENCHANTING TABLE", Vector3.new(-34, 0, 22), Color3.fromRGB(140, 90, 200))
+	station(root, "BroomShed", "BROOM SHED", Vector3.new(34, 0, 2), Color3.fromRGB(150, 120, 60))
+	station(root, "Observatory", "OBSERVATORY", Vector3.new(34, 0, 12), Color3.fromRGB(70, 90, 160))
+	station(root, "Wardrobe", "WARDROBE", Vector3.new(34, 0, 22), Color3.fromRGB(170, 90, 120))
+	station(root, "PracticeYard", "PRACTICE YARD", Vector3.new(-16, 0, 30), Color3.fromRGB(170, 140, 90))
+	for i = 1, 3 do
+		local stand = part(
+			root,
+			"DummyStand",
+			Vector3.new(3, 0.4, 3),
+			CFrame.new(-26 + i * 5, 0.2, 40),
+			Color3.fromRGB(110, 90, 60),
+			Enum.Material.Wood
+		)
+		CollectionService:AddTag(stand, MapTags.PracticeDummy)
+	end
+	local circle =
+		station(root, "TeleportCircle", "TELEPORT CIRCLE", Vector3.new(16, 0, 30), Color3.fromRGB(120, 200, 255))
+	circle.Material = Enum.Material.Neon
+	circle.Transparency = 0.4
+	-- Fishing pond (needs your own Fishing Pond building)
+	local pond = part(
+		root,
+		"Pond",
+		Vector3.new(14, 0.6, 10),
+		CFrame.new(0, 0.3, 44),
+		Color3.fromRGB(60, 120, 170),
+		Enum.Material.Glass
+	)
+	pond.Transparency = 0.2
+	pond:SetAttribute("Pool", "Pond")
+	CollectionService:AddTag(pond, MapTags.FishingSpot)
+
 	local portal = station(root, "TravelTavern", "TO THE TAVERN", Vector3.new(0, 0, 26), Color3.fromRGB(120, 255, 170))
 	portal.Material = Enum.Material.Neon
 	portal.Transparency = 0.3

@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Brooms = require(Shared.Config.Brooms)
+local Cosmetics = require(Shared.Config.Cosmetics)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -27,6 +28,7 @@ local BroomService = {}
 local DataService
 local GearService: any
 local InventoryService: any
+local UnlockService: any
 local RaidService
 local CombatService
 local flying: { [Player]: boolean } = {}
@@ -116,6 +118,27 @@ local function addVisual(player: Player, def: Brooms.BroomDef)
 		p.CanQuery = false -- cosmetic: spells and prompts ignore the broom
 		p.CanTouch = false
 	end
+	-- Broom Shed cosmetics (UnlockService): skin color and a trail
+	local skin = Cosmetics[UnlockService:GetWorn(player, "BroomSkin") or ""]
+	if skin and skin.color then
+		handle.Color = skin.color
+	end
+	local trailDef = Cosmetics[UnlockService:GetWorn(player, "Trail") or ""]
+	if trailDef and trailDef.color then
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 0.5, 1)
+		a0.Parent = bristles
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -0.5, 1)
+		a1.Parent = bristles
+		local trail = Instance.new("Trail")
+		trail.Attachment0 = a0
+		trail.Attachment1 = a1
+		trail.Color = ColorSequence.new(trailDef.color)
+		trail.Lifetime = 0.6
+		trail.Transparency = NumberSequence.new(0.2, 1)
+		trail.Parent = bristles
+	end
 	model.Parent = character
 end
 
@@ -195,6 +218,7 @@ function BroomService:Init(registry)
 	DataService = registry.DataService
 	GearService = registry.GearService
 	InventoryService = registry.InventoryService
+	UnlockService = registry.UnlockService
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
 end

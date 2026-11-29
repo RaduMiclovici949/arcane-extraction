@@ -6,10 +6,10 @@
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
 --   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried, Materials -> InventoryService
---   Run (except Carried), Stats -> RaidService
+--   Run (except Carried), Stats, Trophies -> RaidService
 --   OwnedBrooms -> BroomService
 --   Unlocks, Cosmetics -> UnlockService
---   House.Tier -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
+--   House.Tier, House.Furniture -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
 -- Other services may read via GetData but must not write fields they don't own.
 --
 -- Replication: Gold is mirrored to the Player attribute "Gold" and
@@ -62,6 +62,7 @@ export type SaveData = {
 	Run: RunData?,
 	Unlocks: { [string]: boolean }, -- UnlockService
 	Materials: { [string]: number }, -- InventoryService
+	Trophies: { { id: string, c: string?, value: number } }, -- RaidService
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,

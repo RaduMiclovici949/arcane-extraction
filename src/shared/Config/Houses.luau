@@ -12,10 +12,10 @@ export type HouseTier = {
 
 local tiers: { HouseTier } = {
 	-- [DEFAULT] prices and slots
-	{ tier = 1, displayName = "Cottage", price = 2000, buildingSlots = 2 },
-	{ tier = 2, displayName = "Townhouse", price = 8000, buildingSlots = 3 },
-	{ tier = 3, displayName = "Manor", price = 25000, buildingSlots = 4 },
-	{ tier = 4, displayName = "Wizard's Tower", price = 80000, buildingSlots = 5 },
+	{ tier = 1, displayName = "Cottage", price = 2000, buildingSlots = 3 },
+	{ tier = 2, displayName = "Townhouse", price = 8000, buildingSlots = 4 },
+	{ tier = 3, displayName = "Manor", price = 25000, buildingSlots = 5 },
+	{ tier = 4, displayName = "Wizard's Tower", price = 80000, buildingSlots = 6 }, -- slots 3/4/5/6: UPDATE_0.2 §5
 }
 
 for i, def in tiers do

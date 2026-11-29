@@ -40,6 +40,7 @@ local StateService -- Map only
 local BroomService
 local GearService: any
 local InventoryService: any
+local PracticeService: any -- Neighborhood only
 
 local RequestCast = Net.get("RequestCast")
 local RequestChannelAim = Net.get("RequestChannelAim")
@@ -262,7 +263,9 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	if PlayerStateService:IsOnCooldown(player, spell.id) then
 		return reject(player, seqN, "Cooldown")
 	end
-	local manaCost = spell.manaCost * GearService:Get(player, "manaCost")
+	-- Practice Yard loadout: casting is free at home
+	local practice = PracticeService and PracticeService:IsPracticing(player)
+	local manaCost = if practice then 0 else spell.manaCost * GearService:Get(player, "manaCost")
 	local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
 	if not PlayerStateService:HasMana(player, upfront) then
 		return reject(player, seqN, "NoMana")
@@ -324,6 +327,7 @@ function SpellService:Init(registry)
 	BroomService = registry.BroomService
 	GearService = registry.GearService
 	InventoryService = registry.InventoryService
+	PracticeService = registry.PracticeService
 	CollisionGroups.ensure()
 
 	ctx = {

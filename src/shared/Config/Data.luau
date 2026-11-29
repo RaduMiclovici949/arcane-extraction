@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 4, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 5, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -56,7 +56,12 @@ return table.freeze({
 		House = table.freeze({
 			Tier = 0, -- owner: HouseService
 			Buildings = {}, -- owner: BuildingService. Array of { Type, Level, LastCollected }
+			-- owner: HouseService (v5). Furniture on each spot (Config/Furniture id, "" = none)
+			Furniture = table.freeze({ Seat = "", Wall = "", Light = "", Floor = "" }),
 		}),
+		-- owner: RaidService (v5). Trophy wall: the most valuable items ever extracted, best first
+		-- ({ id, c, value }), at most 5
+		Trophies = {},
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

@@ -24,6 +24,8 @@ local Maps = require(Shared.Config.Maps)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
 local MapTags = require(Shared.Util.MapTags)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Prophecy = require(Shared.Util.Prophecy)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
@@ -66,8 +68,18 @@ local function updateDisplay(state: ContainerState)
 	state.prompt.ObjectText = if count > 0 then `{name} · {count} item(s)` else `{name} · empty`
 end
 
+-- Observatory prophecy (Util/Prophecy): today's blessed building type on
+-- this map gets +1 roll in its containers. Applies to everyone.
+local function prophecyBonus(part: BasePart): number
+	local building = BreakInService:GetBuildingOf(part)
+	local buildingType = building and building:GetAttribute("BuildingType")
+	local mapId = PlaceInfo.mapId() or Maps.Order[1]
+	local blessed = Prophecy.blessedBuilding(mapId, Prophecy.dayNumber(os.time()))
+	return if buildingType == blessed then 1 else 0
+end
+
 local function refill(state: ContainerState)
-	state.contents = LootRoll.roll(state.tableId, rng)
+	state.contents = LootRoll.roll(state.tableId, rng, 0, prophecyBonus(state.part))
 	state.fresh = true
 	updateDisplay(state)
 end
@@ -96,7 +108,7 @@ local function onSearch(state: ContainerState, player: Player)
 	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
 	local luck = GearService:Get(player, "rareLuck")
 	if state.fresh and luck > 0 then
-		state.contents = LootRoll.roll(state.tableId, rng, luck)
+		state.contents = LootRoll.roll(state.tableId, rng, luck, prophecyBonus(state.part))
 	end
 	state.fresh = false
 	if #state.contents == 0 then

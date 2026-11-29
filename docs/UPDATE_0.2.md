@@ -364,7 +364,7 @@ Keep the layout data-driven in `Config/Layouts/Hollowmere` like now; asset pack 
 - [x] WP2 Wand + trinket slots, 12 wands, 14 trinkets, 16 armors with traits, 2 new bags (built + checks pass; Radu playtests at the end)
 - [x] WP3 Rarity, condition, sets, themes, ~165 valuables, tools, keys, spell scrolls, treasure maps, cosmetic drops, blueprints, lore pages, entry methods (built + checks pass; cosmetics are equipped via RequestEquipCosmetic, the wardrobe UI comes with WP5's Broom Shed / WP6 rewards)
 - [x] WP4 Materials, salvage (Tavern + workshop), recipes (built + checks pass; home stations come with WP5's buildings)
-- [ ] WP5 Building slots 3/4/5/6, 12 new buildings, trophy wall, lore shelf, furniture spots, fishing
+- [x] WP5 Building slots 3/4/5/6, 12 new buildings, trophy wall, lore shelf, furniture spots, fishing (built + checks pass)
 - [ ] WP6 Wizard level 1–100 + ProgressionService
 - [ ] WP7 10 new enemy types, NPC constables, townsfolk, 4 quest givers + 12 quests + Tavern quest board
 - [ ] WP8 Hollowmere v2 (~900×900, 5 new districts, sewers, 5 channels, ~135 containers)

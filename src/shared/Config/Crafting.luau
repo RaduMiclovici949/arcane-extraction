@@ -114,6 +114,8 @@ return table.freeze({
 	SalvageByTheme = table.freeze(SalvageByTheme),
 	goldPerMaterial = 10,
 	workshopBonus = 0.25,
+	-- Enchanting Table reroll cost (UPDATE_0.2 §5): 10 Essence + 2 Gem + 500g x item tier
+	Enchant = table.freeze({ essence = 10, gem = 2, goldPerTier = 500 }),
 	Recipes = table.freeze(Recipes),
 	-- Building types (Config/Buildings) that act as crafting stations at home
 	Stations = table.freeze({ Workshop = "WandWorkshop", Cauldron = "CauldronHut" }),

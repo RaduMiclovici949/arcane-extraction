@@ -28,6 +28,7 @@ local UnlockService = {}
 local DataService: any
 local InventoryService: any
 local RaidService: any
+local BuildingService: any -- Neighborhood only
 
 local Notify = Net.get("Notify")
 local canEquip = RateLimit.new(0.3)
@@ -183,6 +184,13 @@ local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId:
 			return
 		end
 	end
+	if
+		(slot == "Trail" or slot == "BroomSkin")
+		and (not BuildingService or BuildingService:GetLevel(player, "BroomShed") <= 0)
+	then
+		Notify:FireClient(player, "Change broom skins and trails at your Broom Shed.", "bad")
+		return
+	end
 	data.Cosmetics[slot :: string] = cosmeticId
 	replicate(player, data)
 	applyLook(player)
@@ -192,6 +200,7 @@ function UnlockService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
+	BuildingService = registry.BuildingService
 end
 
 function UnlockService:Start()

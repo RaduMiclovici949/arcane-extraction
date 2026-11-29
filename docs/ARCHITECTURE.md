@@ -36,7 +36,9 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **SpellService** | Cast requests and channels (held beams, timed Recall/Bind/Knock). Validates, then dispatches to one handler per spell kind in `src/server/Spells/` (Projectile, Beam, Area, Zone, Wall, Shield, Movement, Self, Summon, Utility, SingleUse, Police; plain modules, not services). Handlers get a `Context` with the services they may ask; spell-made walls/zones/summons are tracked in `Spells/Objects` (Dispel, Sanctuary, Static Field). |
 | **SquadService** | Squad membership in the Tavern (in memory, per server); in maps, squadmates are found through each member's saved `Run.SquadId`. (Keeping squads across trips home needs MemoryStore, later.) |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
-| **CraftingService** | Crafting and salvage rules (`Config/Crafting`, `Util/Salvage`): Tavern workbench, home Wand Workshop / Cauldron Hut. Stores nothing; materials and items via InventoryService, gold via DataService. |
+| **FishingService** | Fishing at FishingSpot parts (home pond: needs a Fishing Pond, fish to the stash; map river: Red only, fish to the bag). Server-timed bite and reel. Fish index via UnlockService (Angler title). |
+| **QueueService** | Joining a map (moved to Common): from the Tavern map board or a home Teleport Circle. Gear score brackets, squads, police. |
+| **CraftingService** | Crafting, salvage and the Enchanting Table reroll; rules (`Config/Crafting`, `Util/Salvage`): Tavern workbench, home Wand Workshop / Cauldron Hut. Stores nothing; materials and items via InventoryService, gold via DataService. |
 | **UnlockService** | `Unlocks` (lore pages, cosmetics, blueprints, titles; never lost) and `Cosmetics` (worn per slot). Turns Unlock items that made it home into unlocks; Lorekeeper title for all lore pages. Placeholder hat/dye look. `RequestEquipCosmetic`. |
 | **GearService** | Gear trait stats (no saved data): combines the equipped Armor/Bag/Wand/Trinket traits (`Config/Traits`, rules in `Config/GearStats`) into stats other owners ask for (`Get(player, stat)`): max mana, mana cost, cooldowns, spell damage, range, walk speed, hold times, ghost time, sell price, broom speed, resistances. Runs the event-driven trait effects: ambush, mana on kill, Last Stand, plate regen, heal on plate break. Police runs ignore own gear. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
@@ -104,7 +106,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 4,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 5,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
@@ -122,7 +124,7 @@ Shared/Config/
     SquadId = string?, Role = "Police"?,
     Carried = { ItemInstance }, CarriedGold = number,
   },
-  House = { Tier = 0, Buildings = { { Type, Level, LastCollected } } },  -- Tier 0 = no house. Tier: HouseService, Buildings: BuildingService
+  House = { Tier = 0, Buildings = { { Type, Level, LastCollected } }, Furniture = { Seat, Wall, Light, Floor } },  -- Tier 0 = no house. Tier: HouseService, Buildings: BuildingService
   Research = { Done = { string }, Active = nil | { Id, EndsAt } },      -- ResearchService (Done gates home shop offers)
   Prestige = 0,
   Purchases = { [receiptId] = true },  -- PurchaseService, for idempotent ProcessReceipt
@@ -132,6 +134,7 @@ Shared/Config/
   Unlocks = { [unlockId] = true },  -- UnlockService (v3): "Lore_<n>", "Cosmetic_<id>", "Furniture_<id>"
   Cosmetics = { Hat, Dye, Trail, BroomSkin, Aura, Title },  -- UnlockService (v3): worn cosmetic ids, "" = none
   Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
+  Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)
 }
 
 ItemInstance = { uid = string (GUID), id = string (template id), tier = number, bound = true?, trait = string?, c = string? }
