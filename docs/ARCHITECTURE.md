@@ -22,6 +22,10 @@ Same split on the client: `Controllers/Common`, `Controllers/Tavern`, `Controlle
 
 ## 2. Services and who owns what
 
+**Boot (0.25 WP2).** `Shared/Util/Loader` loads `Services/Common` + the place folder, sorted by name: every `Init(registry)` (non-yielding; the registry is read-only and errors on a module that isn't loaded here unless it is in the module's `OptionalDependencies`), then every `Start()` (optional `StartAfter`, cycles rejected), then waits for all `Start`s to return. Any server failure = `Util/Lifecycle` "Failed": `server/Util/BootGuard` kicks everyone and DataService never loads a profile. Clients keep going ("Degraded"). See `docs/UPDATE_0.25.md` WP2.
+
+**Owner rules added in 0.25.** Items: InventoryService only; other services get frozen copies and change items through it; multi-part changes (pay + take + grant) use `InventoryService:Transact` (`server/Util/ItemLedger`). Run end: `RaidService:OnSettle` steps run synchronously before observers / travel (XP, Grimoire, quests). Saves: `server/Util/SaveGuard` refuses future-version / malformed saves unchanged. Movement: `MovementGuardService` checks client movement; server moves use `Util/MovementGuard`. Stats: `Shared/Util/Modifiers` (GearService).
+
 Rule: **each piece of data has exactly one owner.** Others call the owner's functions.
 
 ### Common (every place)
@@ -42,6 +46,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **CraftingService** | Crafting, salvage and the Enchanting Table reroll; rules (`Config/Crafting`, `Util/Salvage`): Tavern workbench, home Wand Workshop / Cauldron Hut. Stores nothing; materials and items via InventoryService, gold via DataService. |
 | **UnlockService** | `Unlocks` (lore pages, cosmetics, blueprints, titles; never lost) and `Cosmetics` (worn per slot). Turns Unlock items that made it home into unlocks; Lorekeeper title for all lore pages. Placeholder hat/dye look. `RequestEquipCosmetic`. |
 | **GearService** | Gear trait stats (no saved data): combines the equipped Armor/Bag/Wand/Trinket traits (`Config/Traits`, rules in `Config/GearStats`) into stats other owners ask for (`Get(player, stat)`): max mana, mana cost, cooldowns, spell damage, range, walk speed, hold times, ghost time, sell price, broom speed, resistances. Runs the event-driven trait effects: ambush, mana on kill, Last Stand, plate regen, heal on plate break. Police runs ignore own gear. |
+| **MovementGuardService** | (no saved data, 0.25 WP5) Samples every character 4x/s against walk / broom / server-granted speed (`Util/MovementEnvelope`; falling free); 3 strikes or one far move -> put back at the last accepted position, never a kick. Server moves call `Util/MovementGuard.teleported`, pushes call `allow`. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
 | **ContractService** | Daily contracts, login streak, rerolls. |
@@ -136,7 +141,7 @@ Shared/Config/
   Materials = { Cloth, Metal, Glass, Wood, Gem, Bone, Essence },  -- InventoryService (v4): counts, stash only
   Unlocks = { [unlockId] = true },  -- UnlockService (v3): "Lore_<n>", "Cosmetic_<id>", "Furniture_<id>"
   Cosmetics = { Hat, Dye, Trail, BroomSkin, Aura, Title },  -- UnlockService (v3): worn cosmetic ids, "" = none
-  Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
+  Stats = { Raids = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
   Level = 1, XP = 0,               -- ProgressionService (v6)
   Quests = { Active = { { Id, Progress } }, Done = { [questId] = time } },  -- QuestService (v7)
   Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)

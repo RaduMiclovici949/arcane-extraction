@@ -10,8 +10,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP4 Persistence, economy and run settlement | implemented (`6903e20`), awaiting review |
 | WP5 Movement and remote security | implemented (`aeae532`), awaiting review |
 | WP6 Shared stats / effective power | implemented (`716d331`), awaiting review |
-| WP7 Regression and multiplayer test infrastructure | implemented (single-client); multiplayer + published tests **pending** (B1, B2) |
-| WP8 Integration, documentation and release | not started |
+| WP7 Regression and multiplayer test infrastructure | implemented (`463d965`, single-client); multiplayer + published tests **pending** (B1, B2) |
+| WP8 Integration, documentation and release | implemented; **release blocked** on B1 / B2 and founder acceptance |
 
 ---
 
@@ -537,6 +537,77 @@ Tavern, Rojo-synced: `[Server] Ready (20 services)`; bought and equipped an Appr
 - **B2 multiplayer:** squads, police vs Red, constables vs player police, two players looting / extracting at once, disconnect / rejoin. Needs Studio "Clients and Servers" (2-3 players) run by a person: the MCP tools drive one client.
 - **B1 published travel / persistence:** real teleports between Tavern / Map / Neighborhood, session locks, settlement across a teleport, save after shutdown. Needs the test universe (WP1 1.10).
 - **Touch input and network latency** emulation: not available to the tooling; to be run with the Device Emulator + Network simulator by a person.
+
+---
+
+## WP8. Integration, documentation and release
+
+### 8.1 Docs updated to match the code
+`docs/ARCHITECTURE.md` (boot + 0.25 owner rules, MovementGuardService, `Stats.Raids` fixed: D10), `docs/CODING.md` (9b: how to use the 0.25 foundations, add content, add a migration, verify a feature), `CLAUDE.md` (services, utils, test helpers, next steps). This file holds the dependency / ownership tables (1.6 - 1.8), the security contract (8.3), the test matrix (7.2) and the runbooks (4.5, 1.10). Version applicability: `docs/DESIGN.md`, `docs/CONTENT_T1.md` and `docs/UPDATE_0.2.md` describe 0.2 gameplay, which 0.25 did not change; 0.3 specs supersede them only where they say so.
+
+### 8.2 State diagrams
+Transaction (`InventoryService:Transact`):
+```
+request -> [types / counts / reason valid?] -no-> rejected (nothing changed)
+        -> [enough materials, items, UID owned, templates known, stash room?] -no-> rejected
+        -> [enough gold?] -no-> rejected
+        -> commit (no yields): spend gold -> remove items/materials -> grant -> journal -> snapshot
+           (key given and already applied -> return the first result)
+```
+Run settlement (`RaidService`):
+```
+InRun --Extract / Die / ReturnSafely / leave-while-Red / stale-on-load--> [data.Run present?] -no-> nil (nothing granted)
+      -> core: bag -> stash or lost, gold, stats, trophies, data.Run = nil (same frame)
+      -> required steps (OnSettle, synchronous): Progression (XP, Grimoire), Quests
+      -> observers (OnRunEnded, spawned): UI, sessions, travel back
+```
+Boot (`Loader`): `Booting -> (all Init ok) -> (all Start returned in time) -> Ready`, any server failure `-> Failed` (BootGuard kicks, no profiles), client failures `-> Degraded`.
+
+### 8.3 Security contract (server)
+1. Clients send intent only; every remote is declared in `Shared/Net` and validated in the order types -> NaN / inf / size -> rate limit -> loaded / state -> rules (static tests: 5.2, 7.1).
+2. Items, gold, XP, quests and settlement are computed and owned on the server; client UIDs only *identify* an item the server then checks is the player's.
+3. Movement is client-simulated but checked; corrections, never kicks; server moves are authorized explicitly.
+4. A server that failed to boot never serves gameplay or touches a save; a save from a newer version or a malformed save is never modified.
+5. Studio-only hooks and mock grants are gated by `RunService:IsStudio()` / the mock store (static test).
+No invariant has a production off-switch.
+
+### 8.4 Decision log
+| Decision | By | Where |
+|---|---|---|
+| Baseline = `46bbe94` (tag `v0.2-baseline`), branch `feature/update-0.25` | founder | WP1 |
+| Archive the old roadmap as superseded | founder | WP1 |
+| `-ToolDir` instead of installing Rokit / changing PATH | founder | WP1 |
+| `main` only fast-forwarded to the accepted 0.2 baseline after review + approval; no unfinished 0.25 work on `main` | founder | WP1 |
+| Finish all of 0.25 in one pass (per-WP commits kept for review) | founder | after WP1 |
+| Optional dependencies are declared per module, enforced by a guarded registry (no central dependency graph file) | Claude | WP2 |
+| Client boot failures degrade instead of failing | Claude (spec: "optional client visual failure must not block") | WP2 |
+| Inventory audit reports only; quarantine storage deferred (would need a schema change) | Claude (spec: no schema change without approval) | WP3 |
+| No DataVersion bump in 0.25 | Claude | WP4 |
+| Movement: correct, never kick; generous tolerances | Claude (spec) | WP5 |
+| Effective power stays a shadow (= gear score) | Claude (spec: no 0.3 weights) | WP6 |
+
+### 8.5 Known limitations (accepted risks need founder sign-off)
+- **B1 (blocker):** no published test universe: teleports, session locks across servers, durable saves and settlement across a teleport are reasoned from code, not tested.
+- **B2 (blocker):** no multiplayer run: squads, police, constables vs player police, concurrent looting / extraction untested with 2+ clients.
+- Movement guard checks distance, not path (wall clipping, hovering without a broom are not detected); touch input and latency not emulated.
+- Inventory audit flags problems but has no quarantine store.
+- Required settlement steps can't be rolled back: a failing step is logged while the core settlement stands (no lost items or gold, but that step's reward is missing).
+- `GetData` still hands the live save to 11 owner services (each writes only its own fields).
+- Unexplained Studio asset warning D9.
+- A Start that fails after others connected their remotes leaves those connections in place (all players are kicked, so nobody can use them).
+
+### 8.6 0.3 backlog (out of scope here; each needs its own approved spec)
+Races / classes / paths and their stat sources (plug into `Modifiers`), effective-power weights and power-based matchmaking (plug into `EffectivePower`), 6 spell slots, revised Ghost / crime rules, insurance, prestige, global trading / marketplace / premium fulfillment (use the WP3 3.4 escrow protocol), an inventory quarantine store (schema change), per-service shutdown / cleanup API.
+
+### 8.7 Release checklist (state at the final 0.25 commit)
+- [x] All automated checks pass on the final commit (local + CI): see the commit's CI run.
+- [x] All three place kinds boot `Ready` in Studio from the final commit (Rojo-synced, checksums equal).
+- [x] Every bug fixed in 0.25 has a regression test (7.2).
+- [x] No 0.3 features, no balance / map / visual / save-schema changes.
+- [ ] Independent Codex review of each WP commit (`337fb99`, `d15b07b`, `ec1b6f1`, `6903e20`, `aeae532`, `716d331`, `463d965`, and the WP8 commit).
+- [ ] **B2** multiplayer smoke tests (2-3 clients).
+- [ ] **B1** published test-universe travel / persistence tests.
+- [ ] Founder acceptance; then tag the release and decide on `main`.
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

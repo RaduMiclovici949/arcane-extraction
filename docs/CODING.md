@@ -98,6 +98,16 @@ A messy save format stays with players forever. Every change to `Config/Data.Tem
 
 Never rename or delete a saved field without a migration step that moves the data. The save test fails if the template's shape changes without all three.
 
+## 9b. Foundations added in 0.25 (how to use them)
+- **New service needs a module that only exists in some places** (e.g. a Common service using `StateService`): list it in `MyService.OptionalDependencies = { "StateService" }` and nil-check it. Otherwise the boot fails with `missing dependency`. Need another service's `Start` to finish first? `StartAfter = { "Other" }` (rare).
+- **Changing items:** never touch `Stash` / `Equipped` / `Packed` / `Run.Carried` / `Materials` outside InventoryService. For "pay + take + grant" use `InventoryService:Transact(player, { reason = "Feature:thing", spendGold, takeMaterials, takeFromStash, takeUid, grantToStash, grantMaterials, key? })`: it checks everything first and changes nothing on failure. Getters (`GetStash`, `GetEquipped`, ...) return frozen copies.
+- **Run-end rewards** that must never be lost: `RaidService:OnSettle("Name", function(player, data, summary) ... end)` (synchronous, no yields). UI / analytics: `OnRunEnded` (spawned, after settlement).
+- **Moving a character on the server:** `Context.moveCharacter` (spells) or call `Util/MovementGuard.teleported(player)` after your own `PivotTo`; a server-caused push calls `MovementGuard.allow(player, seconds, speed)`. Test scripts: set `MoveGuardReset` after teleporting a player.
+- **A new persistent stat source** (later: race, path, ...): produce `Shared/Util/Modifiers` modifiers with a stable `prefix:id` source and combine them with the gear modifiers; never add a second stat engine.
+- **Adding a migration:** bump `Template.DataVersion`, add one idempotent step to `Util/SaveMigrations` (keep UIDs), add a fixture to `tests/fixtures/Saves.luau` and the shape to `tests/SaveData.spec.luau`. Every live server must already run a SaveGuard build (0.25+) before the bump ships (`docs/UPDATE_0.25.md` 4.5).
+- **Adding content** (spell, item, building, enemy, quest): still config only (`Shared/Config/...`); the config tests catch broken references.
+- **Verifying a feature:** `powershell -File tools/check.ps1 [-ToolDir ...]`, then a Studio run (Rojo-synced; prove it with `tools/studio-checksums.ps1`) through the real remotes, then record it. Tests are named `Characterization | ...` (keeps 0.2 behavior) or `Regression | ...` (intended behavior / fixed bug); a `KNOWN DEFECT` characterization is replaced, never just deleted, when its bug is fixed.
+
 ## 10. Checklist for every change
 
 - [ ] New numbers live in config, marked `[DEFAULT]` if not decided by Radu.
