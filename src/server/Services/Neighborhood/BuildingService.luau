@@ -84,6 +84,18 @@ function BuildingService:Describe(player: Player): { BuildingView }
 	return result
 end
 
+-- Level of this player's building of this type (0 = not built). Highest if several.
+function BuildingService:GetLevel(player: Player, buildingType: string): number
+	local data = DataService:GetData(player)
+	local level = 0
+	for _, building in (if data then data.House.Buildings else {}) :: { any } do
+		if building.Type == buildingType then
+			level = math.max(level, building.Level)
+		end
+	end
+	return level
+end
+
 function BuildingService:HasKind(player: Player, kind: string): boolean
 	local data: any = DataService:GetData(player)
 	if not data then

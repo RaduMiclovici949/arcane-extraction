@@ -128,6 +128,9 @@ Built as specified in `docs/UPDATE_0.2.md` §3. Sources of truth:
 - Hand-carried valuables (H) block casting and brooms; cursed valuables make the carrier glow through walls.
 - The old T1 container EV table (below) is from before 0.2; values now come from the theme/rarity rolls.
 
+## 1d. Crafting (Update 0.2 WP4)
+Built per `docs/UPDATE_0.2.md` §4. Source of truth: `Config/Crafting.luau` (materials, salvage-by-theme table incl. **[DEFAULT]** rows for Inn/Bandit/Jackpot/Event/Cursed/Fish, all recipes). Salvage: about 1 material per 10 gold of value (min 1), +1 Essence for Epic/Legendary, +25% at the Wand Workshop. Tavern workbench: salvage + lockpicks, breach charges, Minor Heal scrolls. Wand Workshop / Cauldron Hut recipes need those buildings (WP5); tier-3 recipes need Wand Workshop level 2.
+
 ## 2. Loot
 
 ### Valuables (goldValue = merchant price). "2 slots" takes two bag slots. *Research* = also a research material.

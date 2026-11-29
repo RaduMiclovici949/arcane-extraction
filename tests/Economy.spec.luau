@@ -59,6 +59,46 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
+	describe("Crafting", function()
+		local Salvage = Runtime.require("ReplicatedStorage/Shared/Util/Salvage")
+		local Crafting = Runtime.require("ReplicatedStorage/Shared/Config/Crafting")
+
+		it("salvage gives ~1 material per 10 gold, split by theme, never for non-valuables", function()
+			local yield = Salvage.yield({ id = "Val_PocketWatch" }) -- 35g Bedroom
+			local total = 0
+			for material, count in yield do
+				expect(material == "Cloth" or material == "Gem").toBeTruthy()
+				total += count
+			end
+			expect(total).toBe(3)
+			expect(Salvage.yield({ id = "Armor_ApprenticeRobe" })).toBeNil()
+		end)
+
+		it("salvage gives at least 1, Epic+ adds Essence, the Workshop adds 25%", function()
+			local cheap = Salvage.yield({ id = "Val_WoodenBowl" }) -- 5g
+			expect(cheap.Metal).toBe(1)
+			local epic = Salvage.yield({ id = "Val_MantelClock" }) -- 70g Epic Living
+			expect((epic.Essence or 0) >= 1).toBeTruthy()
+			local plain, workshop = 0, 0
+			for _, count in Salvage.yield({ id = "Val_FairyInAJar" }) do
+				plain += count
+			end
+			for _, count in Salvage.yield({ id = "Val_FairyInAJar" }, Crafting.workshopBonus) do
+				workshop += count
+			end
+			expect(workshop > plain).toBeTruthy()
+		end)
+
+		it("every recipe makes a real item and uses real valuables", function()
+			for _, recipe in Crafting.Recipes do
+				expect(Items[recipe.output] ~= nil).toBeTruthy()
+				for templateId in recipe.valuables or {} do
+					expect(Items[templateId] ~= nil).toBeTruthy()
+				end
+			end
+		end)
+	end)
+
 	describe("Bag slots and gear score", function()
 		it("big valuables take 2 slots, everything else 1", function()
 			expect(ItemRules.slotsOf({ id = "Val_PaintedPortrait" })).toBe(2)

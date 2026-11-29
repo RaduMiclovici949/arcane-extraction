@@ -5,7 +5,7 @@
 -- Field ownership (rule 1): DataService stores the whole profile, but each
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
---   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried -> InventoryService
+--   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried, Materials -> InventoryService
 --   Run (except Carried), Stats -> RaidService
 --   OwnedBrooms -> BroomService
 --   Unlocks, Cosmetics -> UnlockService
@@ -61,6 +61,7 @@ export type SaveData = {
 	Research: { Done: { string }, Active: { Id: string, EndsAt: number }? }, -- ResearchService
 	Run: RunData?,
 	Unlocks: { [string]: boolean }, -- UnlockService
+	Materials: { [string]: number }, -- InventoryService
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,

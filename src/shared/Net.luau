@@ -24,6 +24,8 @@ local REMOTE_NAMES = {
 	"RequestLockpickPress", -- ()  Map; press during the lockpick timing bar (server reads the cursor)
 	"RequestLockpickCancel", -- ()  Map; stop lockpicking
 	"RequestEquipCosmetic", -- (slot: string, cosmeticId: string)  wear an unlocked cosmetic ("" = none)
+	"RequestCraft", -- (recipeId: string)  Tavern workbench / home Workshop + Cauldron; key into Config/Crafting.Recipes
+	"RequestSalvage", -- (uid: string)  Tavern workbench / Wand Workshop; a valuable in your stash
 	"RequestBuy", -- (offerId: string)  Tavern or Neighborhood; key into Config/Shops.TavernById / HomeById
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom

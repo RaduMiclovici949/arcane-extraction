@@ -1,0 +1,196 @@
+--!strict
+-- Owns crafting and salvaging (UPDATE_0.2 WP4, Config/Crafting). No saved
+-- data of its own: materials and items belong to InventoryService, gold to
+-- DataService; this service checks the rules and asks them.
+--
+-- Where:
+--   Tavern       : the workbench (Tavern recipes) and salvage
+--   Neighborhood : Workshop recipes need a Wand Workshop (level 2 for tier-3
+--                  recipes), Cauldron recipes a Cauldron Hut; salvage there
+--                  needs the Wand Workshop and gives +25%
+-- Never during a run.
+--
+-- RequestCraft(recipeId) checks everything, then takes materials, then
+-- valuables, then gold (refunding earlier steps if a later one fails), then
+-- creates the items in the stash. RequestSalvage(uid) destroys one valuable
+-- from your stash for materials (Util/Salvage).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Crafting = require(Shared.Config.Crafting)
+local Items = require(Shared.Config.Items)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Salvage = require(Shared.Util.Salvage)
+local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+
+local CraftingService = {}
+
+local DataService: any
+local InventoryService: any
+local RaidService: any
+local BuildingService: any -- Neighborhood only
+
+local Notify = Net.get("Notify")
+local canRequest = RateLimit.new(0.3)
+
+-- Level of a home crafting building (0 = not built / not at home).
+local function stationLevel(player: Player, where: string): number
+	if PlaceInfo.kind() ~= "Neighborhood" or not BuildingService then
+		return 0
+	end
+	local buildingType = Crafting.Stations[where]
+	return if buildingType then BuildingService:GetLevel(player, buildingType) else 0
+end
+
+-- Why this player can't use this recipe here (nil = allowed).
+local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
+	local kind = PlaceInfo.kind()
+	if recipe.where == "Tavern" then
+		return if kind == "Tavern" then nil else "Craft that at the Tavern workbench."
+	end
+	local level = stationLevel(player, recipe.where)
+	if level <= 0 then
+		return if recipe.where == "Workshop"
+			then "Needs a Wand Workshop at your house."
+			else "Needs a Cauldron Hut at your house."
+	end
+	if level < (recipe.workshopLevel or 1) then
+		return `Needs a level {recipe.workshopLevel} {if recipe.where == "Workshop"
+			then "Wand Workshop"
+			else "Cauldron Hut"}.`
+	end
+	return nil
+end
+
+local function onRequestCraft(player: Player, recipeId: unknown)
+	if typeof(recipeId) ~= "string" or #(recipeId :: string) > 40 then
+		return
+	end
+	local recipe = Crafting.Recipes[recipeId :: string]
+	local output = recipe and Items[recipe.output]
+	if not recipe or not output or not canRequest(player) then
+		return
+	end
+	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
+		return
+	end
+	local reason = recipeBlocked(player, recipe)
+	if reason then
+		Notify:FireClient(player, reason, "bad")
+		return
+	end
+	if not InventoryService:HasStashSpace(player, recipe.count) then
+		Notify:FireClient(player, "Your stash is full.", "bad")
+		return
+	end
+	-- Check everything first, so nothing is taken for a craft that can't finish
+	local have = InventoryService:GetMaterials(player)
+	for material, count in recipe.materials do
+		if (have[material] or 0) < count then
+			Notify:FireClient(player, `Needs {count} {material} (you have {have[material] or 0}).`, "bad")
+			return
+		end
+	end
+	local valuables: { { templateId: string, count: number } } = {}
+	for templateId, count in (recipe.valuables or {}) :: { [string]: number } do
+		if InventoryService:CountInStash(player, templateId) < count then
+			local template = Items[templateId]
+			Notify:FireClient(
+				player,
+				`Needs {count}x {if template then template.displayName else templateId} in your stash.`,
+				"bad"
+			)
+			return
+		end
+		table.insert(valuables, { templateId = templateId, count = count })
+	end
+	if (recipe.gold or 0) > DataService:GetGold(player) then
+		Notify:FireClient(player, `Needs {recipe.gold} gold.`, "bad")
+		return
+	end
+	-- Take: materials, then valuables, then gold (refund on any failure)
+	if not InventoryService:TakeMaterials(player, recipe.materials) then
+		return
+	end
+	if #valuables > 0 and not InventoryService:TakeFromStashByTemplate(player, valuables) then
+		InventoryService:AddMaterials(player, recipe.materials)
+		return
+	end
+	if (recipe.gold or 0) > 0 and not DataService:TrySpendGold(player, recipe.gold) then
+		InventoryService:AddMaterials(player, recipe.materials)
+		for _, req in valuables do
+			for _ = 1, req.count do
+				local item = InventoryService:CreateItem(req.templateId)
+				if item then
+					InventoryService:AddToStash(player, item)
+				end
+			end
+		end
+		return
+	end
+	for _ = 1, recipe.count do
+		local item = InventoryService:CreateItem(recipe.output)
+		if item then
+			InventoryService:AddToStash(player, item)
+		end
+	end
+	Notify:FireClient(
+		player,
+		`Crafted {if recipe.count > 1 then `{recipe.count}x ` else ""}{output.displayName}!`,
+		"good"
+	)
+end
+
+local function onRequestSalvage(player: Player, uid: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 or not canRequest(player) then
+		return
+	end
+	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
+		return
+	end
+	local kind = PlaceInfo.kind()
+	local workshop = stationLevel(player, "Workshop")
+	if kind ~= "Tavern" and workshop <= 0 then
+		Notify:FireClient(player, "Salvage at the Tavern workbench or your Wand Workshop.", "bad")
+		return
+	end
+	local item: any = nil
+	for _, stashItem in InventoryService:GetStash(player) do
+		if stashItem.uid == uid then
+			item = stashItem
+		end
+	end
+	local yield = item and Salvage.yield(item, if workshop > 0 then Crafting.workshopBonus else 0)
+	if not item or not yield then
+		return
+	end
+	if not InventoryService:TakeFromStash(player, uid :: string) then
+		return
+	end
+	InventoryService:AddMaterials(player, yield)
+	local parts: { string } = {}
+	for material, count in yield do
+		table.insert(parts, `{count} {material}`)
+	end
+	table.sort(parts)
+	Notify:FireClient(player, `Salvaged into {table.concat(parts, ", ")}.`, "good")
+end
+
+function CraftingService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+	RaidService = registry.RaidService
+	BuildingService = registry.BuildingService
+end
+
+function CraftingService:Start()
+	local kind = PlaceInfo.kind()
+	if kind == "Tavern" or kind == "Neighborhood" then
+		Net.get("RequestCraft").OnServerEvent:Connect(onRequestCraft)
+		Net.get("RequestSalvage").OnServerEvent:Connect(onRequestSalvage)
+	end
+end
+
+return CraftingService

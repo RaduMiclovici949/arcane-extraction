@@ -157,15 +157,12 @@ local function onKey(player: Player, building: Model)
 end
 
 local function addDoorPrompts(building: Model, door: BasePart)
-	local pick = Prompts.create(
-		door,
-		{
-			actionText = "Pick lock",
-			objectText = "Lockpick",
-			maxDistance = Maps.InteractRange,
-			keyCode = Enum.KeyCode.R,
-		}
-	)
+	local pick = Prompts.create(door, {
+		actionText = "Pick lock",
+		objectText = "Lockpick",
+		maxDistance = Maps.InteractRange,
+		keyCode = Enum.KeyCode.R,
+	})
 	pick:SetAttribute("Entry", "Lockpick")
 	Prompts.onTriggered(pick, function(player)
 		startPicking(player, building, door)

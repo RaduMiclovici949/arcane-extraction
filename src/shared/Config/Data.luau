@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 3, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 4, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -64,6 +64,8 @@ return table.freeze({
 		-- owner: UnlockService (v3). Permanent unlocks: "Lore_<n>", "Cosmetic_<id>",
 		-- "Furniture_<id>" -> true. Never lost.
 		Unlocks = {},
+		-- owner: InventoryService (v4). Crafting materials (Config/Crafting), stash only
+		Materials = table.freeze({ Cloth = 0, Metal = 0, Glass = 0, Wood = 0, Gem = 0, Bone = 0, Essence = 0 }),
 		-- owner: UnlockService (v3). Worn cosmetic per slot (Config/Cosmetics id, "" = none)
 		Cosmetics = table.freeze({ Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }),
 		Stats = table.freeze({ -- owner: RaidService (not built yet)

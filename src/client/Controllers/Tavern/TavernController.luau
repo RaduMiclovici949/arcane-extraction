@@ -26,6 +26,7 @@ local ItemUi = require(Util.ItemUi)
 local Stations = require(Util.Stations)
 local StashWindow = require(Util.StashWindow)
 local ShopWindow = require(Util.ShopWindow)
+local CraftingWindow = require(Util.CraftingWindow)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -207,6 +208,12 @@ function TavernController:Start()
 	local refreshClaims = buildQuartermaster(stations)
 	local refreshMaps = buildMapBoard(stations)
 	buildLoreBook(stations)
+	CraftingWindow.build(stations, InventoryController, {
+		stationType = "Workbench",
+		title = "Workbench",
+		where = { "Tavern" },
+		salvage = true,
+	})
 	stations:action("TravelNeighborhood", "Travel", "Your House", function()
 		RequestTravel:FireServer("Neighborhood")
 	end)

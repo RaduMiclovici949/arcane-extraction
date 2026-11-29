@@ -23,6 +23,13 @@ local Steps: { Step } = {
 		data.Unlocks = data.Unlocks or {}
 		data.Cosmetics = data.Cosmetics or { Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }
 	end,
+	-- v3 -> v4: crafting materials (UPDATE_0.2 WP4)
+	function(data)
+		data.Materials = data.Materials or {}
+		for _, material in { "Cloth", "Metal", "Glass", "Wood", "Gem", "Bone", "Essence" } do
+			data.Materials[material] = data.Materials[material] or 0
+		end
+	end,
 }
 
 local SaveMigrations = {}

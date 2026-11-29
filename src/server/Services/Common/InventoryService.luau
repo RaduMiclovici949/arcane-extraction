@@ -130,6 +130,7 @@ local function snapshot(data: any)
 		inRun = data.Run ~= nil,
 		claimsReadyAt = claimReadyTimes(data),
 		spellSlots = spellSlotsFor(data),
+		materials = data.Materials,
 	}
 end
 
@@ -539,6 +540,55 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 	return item
 end
 
+---------------------------------------------------------------------------
+-- Public API (server only): crafting materials (data.Materials, stash only)
+---------------------------------------------------------------------------
+
+function InventoryService:GetMaterials(player: Player): { [string]: number }
+	local data = getData(player)
+	return if data then data.Materials else {}
+end
+
+function InventoryService:AddMaterials(player: Player, materials: { [string]: number })
+	local data = getData(player)
+	if not data then
+		return
+	end
+	for material, count in materials do
+		data.Materials[material] = (data.Materials[material] or 0) + count
+	end
+	notifyChanged(player, false)
+end
+
+-- All-or-nothing: takes every listed amount, or nothing if any is short.
+function InventoryService:TakeMaterials(player: Player, materials: { [string]: number }): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	for material, count in materials do
+		if (data.Materials[material] or 0) < count then
+			return false
+		end
+	end
+	for material, count in materials do
+		data.Materials[material] -= count
+	end
+	notifyChanged(player, false)
+	return true
+end
+
+-- Material items (Essence found as loot) that made it home become counts.
+local function collectMaterialItems(data: any)
+	for i = #data.Stash, 1, -1 do
+		local template = Items[data.Stash[i].id]
+		if template and template.kind == "Material" and template.materialId then
+			table.remove(data.Stash, i)
+			data.Materials[template.materialId] = (data.Materials[template.materialId] or 0) + 1
+		end
+	end
+end
+
 -- Fires after any change to a player's items (bag, stash, equipped).
 function InventoryService:OnChanged(callback: (Player) -> ())
 	table.insert(changedCallbacks, callback)
@@ -635,6 +685,7 @@ function InventoryService:MoveBagToStash(player: Player): { ItemInstance }
 	for _, item in moved do
 		table.insert(data.Stash, item)
 	end
+	collectMaterialItems(data)
 	notifyChanged(player, false)
 	return moved
 end
@@ -874,6 +925,7 @@ end
 function InventoryService:Start()
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
+		collectMaterialItems(data)
 		giveNewPlayerClaims(data)
 		loadedPlayers[player] = true
 		notifyChanged(player, true) -- first snapshot + initial loadout
