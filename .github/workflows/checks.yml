@@ -1,0 +1,38 @@
+# Runs on every push and pull request. A red X on GitHub means one of these
+# failed; the log says which. Same checks as tools/check.ps1 locally.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (versions pinned in rokit.toml)
+        run: |
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+          "$HOME/.rokit/bin/rokit" install --no-trust-check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Format (StyLua)
+        run: stylua --check src tests
+
+      - name: Lint (Selene)
+        run: selene src
+
+      - name: Sourcemap (Rojo)
+        run: rojo sourcemap default.project.json -o sourcemap.json
+
+      - name: Type check (luau-lsp, strict)
+        run: |
+          curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau
+          luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.d.luau --ignore="src/server/Packages/**" src
+
+      - name: Unit tests (Lune)
+        run: lune run tests/run

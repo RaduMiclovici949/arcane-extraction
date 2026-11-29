@@ -74,7 +74,31 @@ Items are created only by `InventoryService:CreateItem` and always **moved** in 
 - No dead code, no commented-out code. Git remembers.
 - Clean up per-player tables on `PlayerRemoving`. Use weak keys for tables keyed by instances that can be destroyed.
 
-## 8. Checklist for every change
+## 8. Automatic checks
+
+Four checks run on every push and pull request (GitHub Actions, `.github/workflows/checks.yml`). Run the same thing locally before committing: `powershell -File tools/check.ps1`. Tool versions are pinned in `rokit.toml` (install once with `rokit self-install`, then `rokit install`).
+
+| Check | Tool | Catches |
+|---|---|---|
+| Format | StyLua (`stylua.toml`) | Style drift. Fix with `stylua src tests`. |
+| Lint | Selene (`selene.toml`) | Unused variables, shadowing, wrong Roblox API use. |
+| Types | luau-lsp, strict | Nil access, wrong argument types, typos in config fields. Must stay at 0 errors. |
+| Unit tests | Lune (`tests/*.spec.luau`) | Pure logic that breaks silently: config cross-references, economy rules (no buy-sell loop), loot rolls, item rules, gear score, spell slots, projectile math, save shape. |
+
+- **What gets unit tests:** pure functions and config. Put testable logic in a pure module (`Util/LootRoll`, `Util/ItemRules`, `Util/SpellSlots`) and keep the service as a thin caller. Services that touch players, remotes or physics are tested in Studio.
+- `tests/lib/Runtime.luau` loads the real modules from Rojo's sourcemap, so specs require them by game path: `Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")`.
+- Registry services stay untyped (`local CombatService: any`); type everything else.
+
+## 9. Save data (can't be fixed later)
+
+A messy save format stays with players forever. Every change to `Config/Data.Template`:
+1. bumps `Template.DataVersion` by 1,
+2. adds one step to `src/server/Util/SaveMigrations` (`Steps[n]` upgrades version n to n+1; an empty step is fine for a plain new field, since ProfileStore's Reconcile fills defaults),
+3. records the new shape in `tests/SaveData.spec.luau`.
+
+Never rename or delete a saved field without a migration step that moves the data. The save test fails if the template's shape changes without all three.
+
+## 10. Checklist for every change
 
 - [ ] New numbers live in config, marked `[DEFAULT]` if not decided by Radu.
 - [ ] Each new saved field has exactly one owner, written down in the DataService header and ARCHITECTURE §4.
@@ -83,4 +107,6 @@ Items are created only by `InventoryService:CreateItem` and always **moved** in 
 - [ ] Nothing copy-pasted that already exists in `Util/`; if you needed it twice, it belongs in `Util/`.
 - [ ] Per-player state is cleaned up on leave.
 - [ ] `docs/DESIGN.md` / `ARCHITECTURE.md` / `CLAUDE.md` updated in the same commit.
+- [ ] Save template changed? DataVersion bumped, migration step added, shape recorded (§9).
+- [ ] `tools/check.ps1` passes (format, lint, types, unit tests); pure logic you added has a spec.
 - [ ] Playtested in Studio, Output has no errors, and anything untested is said out loud.

@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
 local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
+local SaveMigrations = require(script.Parent.Parent.Parent.Util.SaveMigrations)
 
 -- bound = true: can never be sold (free starting items). Absent = normal item.
 export type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
@@ -79,9 +80,9 @@ local function profileKey(player: Player): string
 end
 
 -- Upgrades old saves to the current DataVersion. Add a step per version bump.
+-- Upgrades old saves to the current DataVersion (Util/SaveMigrations).
 local function migrate(data: SaveData)
-	-- DataVersion 1 is current; nothing to do yet.
-	data.DataVersion = DataConfig.Template.DataVersion
+	SaveMigrations.run(data)
 end
 
 local function replicate(player: Player, data: SaveData)

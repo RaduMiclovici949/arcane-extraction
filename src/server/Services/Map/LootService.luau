@@ -19,6 +19,7 @@ local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
+local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 
 type ContainerState = {
 	part: BasePart,
@@ -38,31 +39,6 @@ local rng = Random.new()
 
 local Notify = Net.get("Notify")
 
-local function roll(tableId: string): { string }
-	local lootTable = LootTables[tableId]
-	local result: { string } = {}
-	if not lootTable then
-		return result
-	end
-	local total = 0
-	for _, entry in lootTable.entries do
-		total += entry.weight
-	end
-	for _ = 1, lootTable.rolls do
-		local pick = rng:NextNumber() * total
-		for _, entry in lootTable.entries do
-			pick -= entry.weight
-			if pick <= 0 then
-				if entry.templateId then
-					table.insert(result, entry.templateId)
-				end
-				break
-			end
-		end
-	end
-	return result
-end
-
 local function updateDisplay(state: ContainerState)
 	local count = #state.contents
 	state.part:SetAttribute("Remaining", count)
@@ -71,7 +47,7 @@ local function updateDisplay(state: ContainerState)
 end
 
 local function refill(state: ContainerState)
-	state.contents = roll(state.tableId)
+	state.contents = LootRoll.roll(state.tableId, rng)
 	updateDisplay(state)
 end
 

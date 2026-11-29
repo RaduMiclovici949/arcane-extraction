@@ -1,0 +1,80 @@
+--!strict
+-- Guards the save format (CODING.md §9): the template's shape is recorded per
+-- DataVersion. If you change Config/Data.Template, this fails until you
+-- 1) bump Template.DataVersion, 2) add a step to Util/SaveMigrations, and
+-- 3) add the new shape below under the new version.
+
+-- Shape of the template for each DataVersion: every key path and its type.
+local SHAPES: { [number]: string } = {
+	[1] = table.concat({
+		"ClaimTimes:table",
+		"DataVersion:number",
+		"Equipped:table",
+		"Equipped.Armor:boolean",
+		"Equipped.Bag:boolean",
+		"Equipped.Spells:table",
+		"Gold:number",
+		"House:table",
+		"House.Buildings:table",
+		"House.Tier:number",
+		"NewPlayerItemsGiven:boolean",
+		"OwnedBrooms:table",
+		"Packed:table",
+		"Research:table",
+		"Research.Done:table",
+		"Stash:table",
+		"StashSlots:number",
+		"Stats:table",
+		"Stats.Arrests:number",
+		"Stats.Deaths:number",
+		"Stats.Extractions:number",
+		"Stats.Raids:number",
+	}, "\n"),
+}
+
+local function shapeOf(value: any, path: string, out: { string })
+	for key, child in value do
+		if type(key) == "string" then
+			local childPath = if path == "" then key else `{path}.{key}`
+			table.insert(out, `{childPath}:{type(child)}`)
+			-- Arrays (lists of items, slots) are data, not shape
+			if type(child) == "table" and #child == 0 then
+				shapeOf(child, childPath, out)
+			end
+		end
+	end
+end
+
+return function(Runtime: any, Test: any)
+	local describe, it, expect = Test.describe, Test.it, Test.expect
+	local Data = Runtime.require("ReplicatedStorage/Shared/Config/Data")
+	local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+
+	describe("Save data", function()
+		it("has one migration step per DataVersion bump", function()
+			expect(#SaveMigrations.Steps + 1).toBe(Data.Template.DataVersion)
+		end)
+
+		it("template shape matches the recorded shape for this DataVersion", function()
+			local lines = {}
+			shapeOf(Data.Template, "", lines)
+			table.sort(lines)
+			local actual = table.concat(lines, "\n")
+			local recordedLines = string.split(SHAPES[Data.Template.DataVersion] or "", "\n")
+			table.sort(recordedLines)
+			if table.concat(recordedLines, "\n") ~= actual then
+				error(
+					"Config/Data.Template changed. Bump DataVersion, add a step to Util/SaveMigrations, "
+						.. "and record the new shape in tests/SaveData.spec.luau.\nCurrent shape:\n"
+						.. actual
+				)
+			end
+		end)
+
+		it("migrating an old save sets the current version", function()
+			local save = { DataVersion = 1 }
+			SaveMigrations.run(save)
+			expect(save.DataVersion).toBe(Data.Template.DataVersion)
+		end)
+	end)
+end
