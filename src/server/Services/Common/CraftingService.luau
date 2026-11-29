@@ -114,31 +114,19 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		Notify:FireClient(player, `Needs {recipe.gold} gold.`, "bad")
 		return
 	end
-	-- Take: materials, then valuables, then gold (refund on any failure)
-	if not InventoryService:TakeMaterials(player, recipe.materials) then
+	-- Take materials + valuables + gold and grant the output in one
+	-- all-or-nothing step (0.25 WP3; 0.2 refunded valuables as NEW items,
+	-- which changed their UIDs and conditions).
+	local ok = InventoryService:Transact(player, {
+		reason = `Craft:{recipe.output}`,
+		spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+		takeMaterials = if next(recipe.materials) then recipe.materials else nil,
+		takeFromStash = if #valuables > 0 then valuables else nil,
+		grantToStash = { { templateId = recipe.output, count = recipe.count } },
+	})
+	if not ok then
+		Notify:FireClient(player, "Couldn't craft that right now. Nothing was used.", "bad")
 		return
-	end
-	if #valuables > 0 and not InventoryService:TakeFromStashByTemplate(player, valuables) then
-		InventoryService:AddMaterials(player, recipe.materials)
-		return
-	end
-	if (recipe.gold or 0) > 0 and not DataService:TrySpendGold(player, recipe.gold) then
-		InventoryService:AddMaterials(player, recipe.materials)
-		for _, req in valuables do
-			for _ = 1, req.count do
-				local item = InventoryService:CreateItem(req.templateId)
-				if item then
-					InventoryService:AddToStash(player, item)
-				end
-			end
-		end
-		return
-	end
-	for _ = 1, recipe.count do
-		local item = InventoryService:CreateItem(recipe.output)
-		if item then
-			InventoryService:AddToStash(player, item)
-		end
 	end
 	Notify:FireClient(
 		player,
@@ -190,12 +178,13 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		Notify:FireClient(player, `Needs {gold} gold.`, "bad")
 		return
 	end
-	if not InventoryService:TakeMaterials(player, materials) then
+	local ok = InventoryService:Transact(player, {
+		reason = `Enchant:{uid}`,
+		spendGold = if gold > 0 then gold else nil,
+		takeMaterials = materials,
+	})
+	if not ok then
 		Notify:FireClient(player, `Needs {cost.essence} Essence and {cost.gem} Gem.`, "bad")
-		return
-	end
-	if not DataService:TrySpendGold(player, gold) then
-		InventoryService:AddMaterials(player, materials)
 		return
 	end
 	local newTrait = options[math.random(1, #options)]
@@ -230,10 +219,18 @@ local function onRequestSalvage(player: Player, uid: unknown)
 	if not item or not yield then
 		return
 	end
-	if not InventoryService:TakeFromStash(player, uid :: string) then
+	local gained: { [string]: number } = {}
+	for material, count in yield do
+		if count > 0 then
+			gained[material] = count
+		end
+	end
+	-- Item out + materials in, all-or-nothing (0.25 WP3)
+	if
+		not InventoryService:Transact(player, { reason = "Salvage", takeUid = uid :: string, grantMaterials = gained })
+	then
 		return
 	end
-	InventoryService:AddMaterials(player, yield)
 	local parts: { string } = {}
 	for material, count in yield do
 		table.insert(parts, `{count} {material}`)

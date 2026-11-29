@@ -17,6 +17,19 @@
 -- score. An empty spell/armor slot gives nothing; carry space is
 -- Config/Player.BaseCarrySlots plus the equipped bag's bagSlots.
 --
+-- 0.25 WP3 ownership contract:
+--   * Other services get READ-ONLY copies (GetStash / GetCarried /
+--     GetEquipped / GetMaterials) and change items only through the
+--     functions below. Item UIDs are kept through every move; new UIDs are
+--     minted only for genuinely new items (CreateItem).
+--   * Multi-part changes (pay + take + grant) go through Transact: checked
+--     in full first (Util/ItemLedger.check), then applied without yielding,
+--     so a rejected request changes nothing. Luau runs one request at a
+--     time, so two competing requests can't interleave inside one.
+--   * Every save is audited on load (duplicate UIDs, malformed items,
+--     retired templates): reported, never deleted.
+--   * Each successful mutation is journaled (bounded, per session) with an
+--     operation id and reason: GetJournal.
 -- Replication: full snapshot over the InventorySnapshot remote on load and
 -- after every change. The active spell loadout is pushed to PlayerStateService,
 -- which replicates it as the "Loadout" attribute.
@@ -38,6 +51,7 @@ local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
+local ItemLedger = require(Util.ItemLedger)
 
 type ItemInstance = { uid: string, id: string, tier: number, bound: boolean?, c: string?, trait: string? }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
@@ -52,6 +66,10 @@ local equippedChangedCallbacks: { (Player) -> () } = {}
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
+export type JournalEntry = { opId: string, op: string, detail: string, at: number }
+local journals: { [Player]: { JournalEntry } } = {}
+local appliedKeys: { [Player]: { [string]: any } } = {} -- Transact idempotency keys (this session)
+local JOURNAL_SIZE = 64
 
 -- Shared by the equip / pack / claim requests: seconds between any two
 local passesRateLimit = RateLimit.new(0.15)
@@ -156,6 +174,21 @@ local function notifyChanged(player: Player, equippedChanged: boolean)
 	end
 end
 
+-- Bounded per-session operation journal (newest last).
+local function record(player: Player, op: string, detail: string): string
+	local opId = HttpService:GenerateGUID(false)
+	local journal = journals[player]
+	if not journal then
+		journal = {}
+		journals[player] = journal
+	end
+	table.insert(journal, { opId = opId, op = op, detail = detail, at = os.time() })
+	if #journal > JOURNAL_SIZE then
+		table.remove(journal, 1)
+	end
+	return opId
+end
+
 local function isValidKind(kind: unknown): boolean
 	return kind == "Spell" or table.find(SINGLE_SLOTS, kind :: any) ~= nil
 end
@@ -197,9 +230,10 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?, condit
 	return item
 end
 
+-- Read-only copy (frozen). Change items through this service's functions.
 function InventoryService:GetStash(player: Player): { ItemInstance }
 	local data = getData(player)
-	return if data then data.Stash else {}
+	return ItemLedger.readOnly(if data then data.Stash else {})
 end
 
 function InventoryService:HasStashSpace(player: Player, count: number?): boolean
@@ -260,23 +294,14 @@ function InventoryService:TakeFromStashByTemplate(
 	if not data then
 		return false
 	end
-	for _, req in requirements do
-		if self:CountInStash(player, req.templateId) < req.count then
-			return false
-		end
+	-- Util/ItemLedger aggregates repeated templates (0.2 checked each entry
+	-- separately, so two entries for one template could pass on the same items).
+	local indices = ItemLedger.planTake(data.Stash, requirements)
+	if not indices then
+		return false
 	end
-	for _, req in requirements do
-		local remaining = req.count
-		for i = #data.Stash, 1, -1 do
-			if remaining == 0 then
-				break
-			end
-			local item = data.Stash[i]
-			if item.id == req.templateId and not item.bound then
-				table.remove(data.Stash, i)
-				remaining -= 1
-			end
-		end
+	for _, index in indices do
+		table.remove(data.Stash, index)
 	end
 	notifyChanged(player, false)
 	return true
@@ -415,9 +440,13 @@ function InventoryService:SetTrait(player: Player, uid: string, traitId: string)
 end
 
 -- The equipped items (read only: GearService computes trait stats from it).
+-- Read-only copy (frozen), or nil if not loaded.
 function InventoryService:GetEquipped(player: Player): any?
 	local data = getData(player)
-	return data and data.Equipped
+	if data then
+		return ItemLedger.readOnly(data.Equipped)
+	end
+	return nil
 end
 
 function InventoryService:GetBagSlots(player: Player): number
@@ -530,9 +559,10 @@ end
 -- Public API (server only): the bag during a run (Run.Carried)
 ---------------------------------------------------------------------------
 
+-- Read-only copy (frozen) of the bag.
 function InventoryService:GetCarried(player: Player): { ItemInstance }
 	local data = getData(player)
-	return if data and data.Run then data.Run.Carried else {}
+	return ItemLedger.readOnly(if data and data.Run then data.Run.Carried else {})
 end
 
 function InventoryService:GetFreeBagSlots(player: Player): number
@@ -567,9 +597,10 @@ end
 -- Public API (server only): crafting materials (data.Materials, stash only)
 ---------------------------------------------------------------------------
 
+-- Read-only copy (frozen).
 function InventoryService:GetMaterials(player: Player): { [string]: number }
 	local data = getData(player)
-	return if data then data.Materials else {}
+	return ItemLedger.readOnly(if data then data.Materials else {})
 end
 
 function InventoryService:AddMaterials(player: Player, materials: { [string]: number })
@@ -641,7 +672,7 @@ function InventoryService:TakeFromBagWhere(player: Player, test: (template: any)
 	return nil
 end
 
--- Finds an item in the bag by uid without removing it.
+-- Finds an item in the bag by uid without removing it (read-only copy).
 function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
 	local data = getData(player)
 	if not data or not data.Run then
@@ -649,7 +680,7 @@ function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
 	end
 	for _, item in data.Run.Carried do
 		if item.uid == uid then
-			return item
+			return ItemLedger.readOnly(item)
 		end
 	end
 	return nil
@@ -703,11 +734,7 @@ function InventoryService:MoveBagToStash(player: Player): { ItemInstance }
 	if not data or not data.Run then
 		return {}
 	end
-	local moved = data.Run.Carried
-	data.Run.Carried = {}
-	for _, item in moved do
-		table.insert(data.Stash, item)
-	end
+	local moved = ItemLedger.moveAll(data.Run.Carried, data.Stash) -- may exceed the stash size (kept 0.2 rule)
 	collectMaterialItems(data)
 	notifyChanged(player, false)
 	return moved
@@ -941,6 +968,147 @@ local function onPackRequest(pack: boolean)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Public API (server only): all-or-nothing transactions (0.25 WP3)
+---------------------------------------------------------------------------
+
+-- Pays gold (DataService) and takes / grants stash items and materials in
+-- one step. Everything is checked first (Util/ItemLedger.check); if anything
+-- is missing nothing changes. Returns (ok, reason?, result?) where result =
+-- { opId, removed, granted }. tx.key makes the same request apply once per
+-- session (a repeat returns the first result). Callers still check
+-- place/run rules (e.g. not in a run) before calling.
+local function transactNow(self: any, player: Player, data: any, tx: ItemLedger.Tx): (boolean, string?, any?)
+	local plan, reason = ItemLedger.check(data, tx, stashSlotsFor(data), Items)
+	if not plan then
+		return false, reason, nil
+	end
+	local gold = tx.spendGold or 0
+	if gold > 0 and DataService:GetGold(player) < gold then
+		return false, "not enough gold", nil
+	end
+	-- Commit. Nothing below yields, and every check above still holds.
+	if gold > 0 and not DataService:TrySpendGold(player, gold) then
+		return false, "not enough gold", nil
+	end
+	local applied = ItemLedger.apply(data, tx, plan, function(templateId, bound)
+		return self:CreateItem(templateId, bound)
+	end)
+	local removed, granted = {}, {}
+	for _, item in applied.removed do
+		table.insert(removed, item.uid)
+	end
+	for _, item in applied.granted do
+		table.insert(granted, item.uid)
+	end
+	local opId = record(
+		player,
+		"Transact",
+		`{tx.reason} gold={gold} removed={table.concat(removed, ",")} granted={table.concat(granted, ",")}`
+	)
+	notifyChanged(player, false)
+	return true, nil, { opId = opId, removed = applied.removed, granted = applied.granted }
+end
+
+function InventoryService:Transact(player: Player, tx: ItemLedger.Tx): (boolean, string?, any?)
+	local data = getData(player)
+	if not data then
+		return false, "not loaded", nil
+	end
+	if not tx.key then
+		return transactNow(self, player, data, tx)
+	end
+	appliedKeys[player] = appliedKeys[player] or {}
+	local failure: string? = nil
+	local result = ItemLedger.once(appliedKeys[player], tx.key, function()
+		local ok, reason, res = transactNow(self, player, data, tx)
+		failure = if ok then nil else reason
+		return if ok then res else nil
+	end)
+	return result ~= nil, failure, result
+end
+
+-- This session's operation journal for a player (copy, newest last).
+function InventoryService:GetJournal(player: Player): { JournalEntry }
+	return table.clone(journals[player] or {})
+end
+
+-- Journals every successful call of the public mutators (op id + detail).
+local JOURNALED = {
+	"AddToStash",
+	"TakeFromStash",
+	"TakeFromStashByTemplate",
+	"Equip",
+	"Unequip",
+	"ConsumeEquippedSpell",
+	"SetTrait",
+	"Pack",
+	"Unpack",
+	"MovePackedIntoBag",
+	"MoveBagToPacked",
+	"CreateIntoBag",
+	"AddMaterials",
+	"TakeMaterials",
+	"TakeFromBag",
+	"TakeSellableFromBag",
+	"MoveBagToStash",
+	"LoseRunItems",
+}
+local function describe(value: any): string
+	if type(value) == "table" then
+		if value.uid then
+			return `{value.id}#{value.uid}`
+		end
+		local parts = {}
+		for key, child in value do
+			table.insert(
+				parts,
+				`{tostring(key)}={if type(child) == "table" and child.uid then child.uid else tostring(child)}`
+			)
+		end
+		return "{" .. table.concat(parts, ",") .. "}"
+	end
+	return tostring(value)
+end
+for _, name in JOURNALED do
+	local original = (InventoryService :: any)[name]
+	assert(original, `JOURNALED names a missing function {name}`);
+	(InventoryService :: any)[name] = function(self, player: Player, ...)
+		local results = table.pack(original(self, player, ...))
+		local first = results[1]
+		if first ~= nil and first ~= false and not (type(first) == "table" and next(first) == nil) then
+			local args = table.pack(...)
+			local parts = {}
+			for i = 1, args.n do
+				table.insert(parts, describe(args[i]))
+			end
+			record(player, name, `{table.concat(parts, " ")} -> {describe(first)}`)
+		end
+		return table.unpack(results, 1, results.n)
+	end
+end
+
+-- Load-time audit: report problems, never delete (0.25 WP3).
+local function auditOnLoad(player: Player, data: any)
+	local report = ItemLedger.audit(data, Items)
+	if report.ok then
+		player:SetAttribute("InventoryAudit", nil)
+		return
+	end
+	player:SetAttribute("InventoryAudit", "Problems")
+	for _, duplicate in report.duplicates do
+		warn(
+			`[InventoryAudit] {player.UserId}: duplicate uid {duplicate.uid} at {table.concat(duplicate.places, ", ")}`
+		)
+	end
+	for _, bad in report.malformed do
+		warn(`[InventoryAudit] {player.UserId}: malformed item at {bad.place}: {bad.problem}`)
+	end
+	for _, unknown in report.unknownTemplates do
+		warn(`[InventoryAudit] {player.UserId}: unknown template {unknown.id} at {unknown.place} (kept)`)
+	end
+end
+
 function InventoryService:Init(registry)
 	DataService = registry.DataService
 end
@@ -948,6 +1116,7 @@ end
 function InventoryService:Start()
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
+		auditOnLoad(player, data)
 		collectMaterialItems(data)
 		giveNewPlayerClaims(data)
 		loadedPlayers[player] = true
@@ -965,6 +1134,8 @@ function InventoryService:Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		loadedPlayers[player] = nil
+		journals[player] = nil
+		appliedKeys[player] = nil
 	end)
 end
 

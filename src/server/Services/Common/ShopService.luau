@@ -72,19 +72,21 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		Notify:FireClient(player, reason, "bad")
 		return
 	end
-	if not InventoryService:HasStashSpace(player) then
-		Notify:FireClient(player, "Your stash is full.", "bad")
-		return
-	end
-	if not DataService:TrySpendGold(player, offer.price) then
-		Notify:FireClient(player, `Not enough gold ({offer.price} needed).`, "bad")
-		return
-	end
-	local item = InventoryService:CreateItem(offer.templateId)
-	if not item or not InventoryService:AddToStash(player, item) then
-		-- Can't happen after the space check, but never take gold for nothing
-		DataService:AddGold(player, offer.price)
-		Notify:FireClient(player, "Purchase failed; your gold was refunded.", "bad")
+	-- Pay + grant in one all-or-nothing step (InventoryService:Transact, 0.25 WP3)
+	local ok, failure = InventoryService:Transact(player, {
+		reason = `Shop:{offer.templateId}`,
+		spendGold = offer.price,
+		grantToStash = { { templateId = offer.templateId } },
+	})
+	if not ok then
+		Notify:FireClient(
+			player,
+			if failure == "stash full"
+				then "Your stash is full."
+				elseif failure == "not enough gold" then `Not enough gold ({offer.price} needed).`
+				else "Purchase failed. Nothing was charged.",
+			"bad"
+		)
 		return
 	end
 	Notify:FireClient(player, `Bought {template.displayName} for {offer.price} gold. It's in your stash.`, "good")

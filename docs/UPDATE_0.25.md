@@ -5,8 +5,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP | Status |
 |---|---|
 | WP1 Baseline and evidence | implemented (`337fb99`), awaiting review |
-| WP2 Lifecycle reliability | implemented, awaiting review |
-| WP3 Item ownership and local transactions | not started |
+| WP2 Lifecycle reliability | implemented (`d15b07b`), awaiting review |
+| WP3 Item ownership and local transactions | implemented, awaiting review |
 | WP4 Persistence, economy and run settlement | not started |
 | WP5 Movement and remote security | not started |
 | WP6 Shared stats / effective power | not started |
@@ -287,7 +287,7 @@ Severity per the spec's release-blocker rules. "Confirmed" = shown by a test or 
 | D2 | High | Static | XP, Grimoire and quest completion on run end are applied by `RaidService:OnRunEnded` observers started with `task.spawn` after settlement. An erroring observer loses rewards silently; travel does not wait for them. | WP4 |
 | D3 | High | Confirmed (test) | A save with a newer `DataVersion` than the server knows is stamped down to the current version and then written back: an old server would take ownership of a newer save. | WP4 |
 | D4 | Medium | **Fixed in WP2** | 19 undeclared cross-place dependencies (1.6): now declared in `OptionalDependencies` and enforced by the Loader. | WP2 |
-| D5 | Medium | Static | 11 services get the live mutable save table; ownership is by convention. | WP3/WP4 |
+| D5 | Medium | **Partly fixed in WP3** | Item views are now read-only copies and multi-part item changes use `Transact`; the 11 services still get the live save via `GetData` (WP4 for gold / settlement). | WP3/WP4 |
 | D6 | Medium | Fixed in WP1 | Unpinned type definitions and Rokit installer; local cache never re-verified. | WP1 |
 | D7 | Medium | Confirmed | `tools/check.ps1` could not run on the founder's machine (no tools on PATH; `rokit` there is an unrelated PyPI package). Now runnable with `-ToolDir`; official Rokit install still pending. | WP1 (partial) |
 | D8 | Medium | Confirmed (mutation test) | ProfileStore `Reconcile` runs before migrations and back-fills added fields, so a missing migration step for an added field is invisible in production; only renames/moves are actually exercised. A save without `DataVersion` skips all steps. | WP4 |
@@ -339,6 +339,55 @@ No gameplay, balance, save-schema or remote changes.
 ### 2.4 Residual
 - A `Start` that fails *after* other Starts already connected their remotes: the server is marked Failed and everyone is kicked, so no player can use those handlers; the connections themselves are not torn down (no per-service cleanup API exists in 0.2).
 - Client `Degraded` is logged but not shown to the player.
+
+---
+
+## WP3. Item ownership and atomic local transactions
+
+### 3.1 Ownership model (0.2 shape kept, no schema change)
+- **Authoritative item locations** (an item is in exactly one): `Stash[i]`, `Packed[i]`, `Equipped.Spells[i]`, `Equipped.Armor / Bag / Wand / Trinket`, `Run.Carried[i]`. **Materials** are quantity counts (`Materials[name]`), not UID items. **Records, not ownership:** `Trophies`, `Grimoire`, run summaries, client snapshots, the journal.
+- **Owner:** InventoryService only. Source scan (WP1 1.7 + this WP): no other module writes any of those locations. UIDs are server GUIDs, minted only by `InventoryService:CreateItem` for genuinely new items and preserved through every move (stash, equip, pack, bag, extraction).
+- **Atomicity argument:** every InventoryService mutation runs on the server's single Luau thread and contains no yield (`task.wait`, `:Wait()`, `*Async`) between its check and its commit (checked by grep), so two requests for the same player cannot interleave inside one operation; the second sees the first's result.
+
+### 3.2 What changed
+- **`server/Util/ItemLedger`** (new, pure, unit-tested): `locations`, `audit`, `planTake`, `check` / `apply` (transactions), `moveAll` (extraction), `once` (idempotency), `readOnly`, `isCount`.
+- **`InventoryService:Transact(player, tx)`**: one all-or-nothing operation for "pay gold + take materials / stash items (by template or one UID) + grant items / materials". Validates everything first (loaded, finite whole counts, ownership of the UID, enough of everything, known templates, stash capacity unless `force`), then commits with no yields: gold via `DataService:TrySpendGold` first (the only external owner), then the ledger apply. A rejected request changes nothing. Optional `key` = applies once per session (for future receipt-like grants). Journaled with an operation id.
+- **Moved onto Transact:** shop purchases (ShopService), research costs (ResearchService), crafting, enchanting costs and salvage (CraftingService).
+- **Bugs fixed (Regression tests):**
+  1. `TakeFromStashByTemplate` checked each requirement separately, so two requirements for the same template could pass on the same items and then remove fewer than requested while returning success. Now aggregated (`ItemLedger.planTake`).
+  2. Crafting's rollback path refunded taken valuables by minting **new** items (new UIDs, condition and trait lost). Crafting is now one transaction, so there is nothing to roll back.
+- **Read-only views:** `GetStash`, `GetCarried`, `GetEquipped`, `GetMaterials`, `FindInBag` return deep frozen copies; none of their callers (CraftingService, GearService, PracticeService, UnlockService, ConsumableService, `Spells/Self`) wrote to them (checked).
+- **Load-time audit:** every save is audited after migration (duplicate UIDs across all locations, malformed items, retired templates). Problems are logged as `[InventoryAudit]` and flagged with the player attribute `InventoryAudit = "Problems"`. **Nothing is deleted or moved.** A real quarantine store would be a save-schema change and needs founder approval (backlog).
+- **Journal:** every successful public mutation (and every Transact) is recorded per player per session (64 newest entries): operation id, operation, detail (UIDs / templates). `InventoryService:GetJournal(player)`.
+- **Extraction overflow kept (0.2 rule):** everything carried home goes into the stash even past its size; nothing is dropped (`ItemLedger.moveAll`, characterization test).
+
+### 3.3 Remaining narrow adapters (documented, unchanged)
+- `InventoryService:OnInventoryLoaded(callback(player, data))` hands the live save to **RaidService** (resolves a run left over from a crash) and **UnlockService** (moves loot-unlock items out of the stash on load). Both run on load, before any request.
+- `DataService:GetData` still returns the live save to the 11 services in WP1 1.7; WP4 handles the gold / settlement side.
+- Single-step mutators other services call directly (`AddToStash`, `TakeFromStash`, `TakeFromBag`, `CreateIntoBag`, `TakeSellableFromBag`, `MoveBagToStash`, `LoseRunItems`, ...) stay public: each is one owner operation (no partial state possible) and is journaled.
+
+### 3.4 Cross-profile protocol (design only; nothing built in 0.25)
+For future trading / marketplace / gifting between players (two profiles, possibly on two servers). DataStores have **no atomic multi-key writes**, so none of this may rely on one.
+1. **Operation id** (GUID) created by the initiator, used as the idempotency key in every step.
+2. **Reserve** on the giving profile: move the item (same UID) from its location into an `Escrow` list in *that* profile, tagged with the operation id, and save. Reserved items cannot be used, sold or moved.
+3. **Durable record** of the operation in a separate store keyed by operation id: state `Reserved -> Settled | Cancelled`, parties, item UIDs, price.
+4. **Settle** on the receiving profile when it is loaded (any server): if it has not seen the operation id, add the item (same UID) and record the id as applied; then mark `Settled`. The giver's escrow entry is cleared the next time the giver's profile loads.
+5. **Recovery:** on every profile load, reconcile escrow entries against the operation store (`Settled` -> drop from escrow; `Cancelled` or expired -> back to the stash). Every step is idempotent, so a crash at any point is retried safely.
+6. **Global uniqueness** of a UID is never claimed from scanning one profile (the WP3 audit sees one profile only).
+
+### 3.5 Tests
+`tests/Inventory.spec.luau` (16): repeated-template aggregation; bound items never taken; invalid counts (0, -1, 1.5, NaN, inf, huge, string); rejected transactions change nothing (short materials, packed-not-stash, equipped-not-stash, foreign UID, unknown grant, invalid / NaN gold, infinite materials, missing reason, full stash); the same item twice in one request; an accepted transaction moves exactly the plan and keeps UIDs / conditions / bound flags; conservation (audit after); two competing requests for the last item; `force`; idempotency key (once; a failed attempt does not burn the key); audit finds duplicates across stash / equipment / bag; malformed + retired items reported, not touched; extraction overflow (characterization); read-only views are frozen. **81 -> 97 tests.**
+
+### 3.6 Studio evidence (Rojo-synced, checksum `files=157 total=462815358` both sides; one client; mock data; real remotes)
+| Action (Tavern) | Observed |
+|---|---|
+| `RequestCraft("Lockpicks")` with 0 Metal | "Needs 3 Metal (you have 0)", gold and stash unchanged |
+| `RequestBuy("Armor_ApprenticeRobe")` | gold 50000 -> 49880, stash +1, "Bought Apprentice Robe ..." |
+| Unpack a Silver Chalice, `RequestSalvage(uid)` | item gone from the stash, +3 Metal +3 Essence |
+| `RequestSalvage` again with the same UID | nothing changes |
+| `RequestSalvage("not-my-item")` | nothing changes |
+| `RequestCraft("Lockpicks")` with 3 Metal, then again | 3 Lockpicks, Metal 0; second attempt rejected, still 3 |
+| Map: break into the Tailor, search its containers | 4 finds, bag 8/8 with conditions kept (W, P, F), no `[InventoryAudit]` warnings |
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

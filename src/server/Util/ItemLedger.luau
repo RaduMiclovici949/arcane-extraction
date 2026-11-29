@@ -1,0 +1,301 @@
+--!strict
+-- Pure item-ownership logic over a save table (0.25 WP3). No Roblox APIs,
+-- so it is unit-tested under Lune (tests/Inventory.spec.luau). The only
+-- caller that mutates is InventoryService (the owner); everything else uses
+-- InventoryService's API.
+--
+-- Authoritative item locations in a 0.2 save (an item is in exactly one):
+--   Stash[i], Packed[i], Equipped.Spells[i], Equipped.Armor / Bag / Wand /
+--   Trinket, Run.Carried[i]
+-- Materials are quantity counts (Materials[name]), not items.
+-- Trophies, Grimoire, run summaries and client snapshots are records, not
+-- ownership.
+--
+-- Transactions (check, then apply): `check` validates everything a
+-- transaction needs against the current data and changes nothing; `apply`
+-- performs it and cannot fail after a successful `check` on the same data
+-- (no yields in between). Gold is owned by DataService and handled by
+-- InventoryService:Transact around these two calls.
+
+export type Item = { uid: string, id: string, tier: number, bound: boolean?, c: string?, trait: string? }
+export type Requirement = { templateId: string, count: number }
+export type Grant = { templateId: string, count: number?, bound: boolean? }
+
+export type Tx = {
+	reason: string, -- why (journal), e.g. "Craft:LockpickT1"
+	key: string?, -- optional idempotency key: the same key applies once per session
+	spendGold: number?,
+	takeMaterials: { [string]: number }?,
+	takeFromStash: { Requirement }?, -- unbound items by template
+	takeUid: string?, -- one specific stash item (salvage)
+	grantToStash: { Grant }?,
+	grantMaterials: { [string]: number }?,
+	force: boolean?, -- grants may exceed the stash size (rewards), like extraction
+}
+
+export type Plan = {
+	stashIndices: { number }, -- stash positions to remove, descending
+	grantCount: number,
+}
+
+export type Location = { place: string, index: number?, item: any }
+
+local ItemLedger = {}
+
+local MAX_COUNT = 1_000_000
+
+-- A whole, finite count in [1, MAX_COUNT].
+function ItemLedger.isCount(value: any): boolean
+	return type(value) == "number" and value == value and value >= 1 and value <= MAX_COUNT and value % 1 == 0
+end
+
+local SINGLE = { "Armor", "Bag", "Wand", "Trinket" }
+
+-- Every authoritative item location in the save.
+function ItemLedger.locations(data: any): { Location }
+	local out: { Location } = {}
+	local function list(place: string, items: any)
+		if type(items) == "table" then
+			for index, item in items do
+				if item then
+					table.insert(out, { place = place, index = index, item = item })
+				end
+			end
+		end
+	end
+	list("Stash", data.Stash)
+	list("Packed", data.Packed)
+	local equipped = data.Equipped
+	if type(equipped) == "table" then
+		list("Equipped.Spells", equipped.Spells)
+		for _, kind in SINGLE do
+			if equipped[kind] then
+				table.insert(out, { place = `Equipped.{kind}`, item = equipped[kind] })
+			end
+		end
+	end
+	if type(data.Run) == "table" then
+		list("Run.Carried", data.Run.Carried)
+	end
+	return out
+end
+
+export type Audit = {
+	ok: boolean,
+	duplicates: { { uid: string, places: { string } } },
+	malformed: { { place: string, problem: string } },
+	unknownTemplates: { { place: string, id: string } },
+	count: number,
+}
+
+-- Finds duplicate UIDs (across all locations), malformed items and items
+-- whose template no longer exists. Reports only; never changes anything.
+function ItemLedger.audit(data: any, templates: { [string]: any }?): Audit
+	local report: Audit = { ok = true, duplicates = {}, malformed = {}, unknownTemplates = {}, count = 0 }
+	local seen: { [string]: { string } } = {}
+	for _, location in ItemLedger.locations(data) do
+		local item = location.item
+		local place = if location.index then `{location.place}[{location.index}]` else location.place
+		report.count += 1
+		if type(item) ~= "table" then
+			table.insert(report.malformed, { place = place, problem = `not a table ({type(item)})` })
+		elseif type(item.uid) ~= "string" or item.uid == "" then
+			table.insert(report.malformed, { place = place, problem = "missing uid" })
+		elseif type(item.id) ~= "string" then
+			table.insert(report.malformed, { place = place, problem = "missing id" })
+		else
+			seen[item.uid] = seen[item.uid] or {}
+			table.insert(seen[item.uid], place)
+			if templates and templates[item.id] == nil then
+				table.insert(report.unknownTemplates, { place = place, id = item.id })
+			end
+		end
+	end
+	for uid, places in seen do
+		if #places > 1 then
+			table.insert(report.duplicates, { uid = uid, places = places })
+		end
+	end
+	table.sort(report.duplicates, function(a, b)
+		return a.uid < b.uid
+	end)
+	report.ok = #report.duplicates == 0 and #report.malformed == 0 and #report.unknownTemplates == 0
+	return report
+end
+
+-- Stash positions that satisfy `requirements` (unbound items by template),
+-- aggregating repeated templates. nil + reason if anything is short or invalid.
+function ItemLedger.planTake(stash: { any }, requirements: { Requirement }): ({ number }?, string?)
+	local need: { [string]: number } = {}
+	for _, req in requirements do
+		if type(req) ~= "table" or type(req.templateId) ~= "string" or not ItemLedger.isCount(req.count) then
+			return nil, "invalid requirement"
+		end
+		need[req.templateId] = (need[req.templateId] or 0) + req.count
+	end
+	local indices: { number } = {}
+	for templateId, count in need do
+		local found = 0
+		for index = #stash, 1, -1 do
+			local item = stash[index]
+			if found < count and item.id == templateId and not item.bound then
+				table.insert(indices, index)
+				found += 1
+			end
+		end
+		if found < count then
+			return nil, `not enough {templateId}`
+		end
+	end
+	table.sort(indices, function(a, b)
+		return a > b
+	end)
+	return indices, nil
+end
+
+local function validMaterialTable(materials: any): boolean
+	if type(materials) ~= "table" then
+		return false
+	end
+	for name, count in materials do
+		if type(name) ~= "string" or not ItemLedger.isCount(count) then
+			return false
+		end
+	end
+	return true
+end
+
+-- Validates a transaction against `data` without changing anything.
+-- `stashSlots` = current stash size; `templates` = Config/Items (grants must exist).
+function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [string]: any }): (Plan?, string?)
+	if type(tx.reason) ~= "string" or tx.reason == "" then
+		return nil, "missing reason"
+	end
+	if tx.spendGold ~= nil and not ItemLedger.isCount(tx.spendGold) then
+		return nil, "invalid gold amount"
+	end
+	local indices: { number } = {}
+	if tx.takeFromStash then
+		local planned, err = ItemLedger.planTake(data.Stash, tx.takeFromStash)
+		if not planned then
+			return nil, err
+		end
+		indices = planned
+	end
+	if tx.takeUid ~= nil then
+		if type(tx.takeUid) ~= "string" then
+			return nil, "invalid uid"
+		end
+		local at: number? = nil
+		for index, item in data.Stash do
+			if item.uid == tx.takeUid then
+				at = index
+				break
+			end
+		end
+		if not at then
+			return nil, "item not in stash"
+		end
+		if table.find(indices, at) then
+			return nil, "item used twice"
+		end
+		table.insert(indices, at)
+		table.sort(indices, function(a, b)
+			return a > b
+		end)
+	end
+	if tx.takeMaterials then
+		if not validMaterialTable(tx.takeMaterials) then
+			return nil, "invalid materials"
+		end
+		for name, count in tx.takeMaterials :: { [string]: number } do
+			if (data.Materials[name] or 0) < count then
+				return nil, `not enough {name}`
+			end
+		end
+	end
+	if tx.grantMaterials and not validMaterialTable(tx.grantMaterials) then
+		return nil, "invalid granted materials"
+	end
+	local grantCount = 0
+	for _, grant in (tx.grantToStash or {}) :: { Grant } do
+		if type(grant.templateId) ~= "string" or templates[grant.templateId] == nil then
+			return nil, `unknown item {tostring(grant.templateId)}`
+		end
+		local count = grant.count or 1
+		if not ItemLedger.isCount(count) then
+			return nil, "invalid grant count"
+		end
+		grantCount += count
+	end
+	if not tx.force and #data.Stash - #indices + grantCount > stashSlots then
+		return nil, "stash full"
+	end
+	return { stashIndices = indices, grantCount = grantCount }, nil
+end
+
+export type Result = { removed: { Item }, granted: { Item } }
+
+-- Performs a checked transaction (everything but gold). `mint(templateId,
+-- bound)` creates a brand-new item (genuine creation only).
+function ItemLedger.apply(data: any, tx: Tx, plan: Plan, mint: (string, boolean?) -> Item?): Result
+	local result: Result = { removed = {}, granted = {} }
+	for _, index in plan.stashIndices do -- descending, so indices stay valid
+		table.insert(result.removed, table.remove(data.Stash, index) :: any)
+	end
+	for name, count in (tx.takeMaterials or {}) :: { [string]: number } do
+		data.Materials[name] -= count
+	end
+	for name, count in (tx.grantMaterials or {}) :: { [string]: number } do
+		data.Materials[name] = (data.Materials[name] or 0) + count
+	end
+	for _, grant in (tx.grantToStash or {}) :: { Grant } do
+		for _ = 1, grant.count or 1 do
+			local item = mint(grant.templateId, grant.bound)
+			if item then
+				table.insert(data.Stash, item)
+				table.insert(result.granted, item)
+			end
+		end
+	end
+	return result
+end
+
+-- Moves every item of `from` to the end of `to` (same tables, same UIDs) and
+-- returns them. Used by extraction: the stash may end up over its size
+-- (0.2 rule, kept: nothing carried home is ever dropped).
+function ItemLedger.moveAll(from: { any }, to: { any }): { any }
+	local moved = table.clone(from)
+	table.clear(from)
+	for _, item in moved do
+		table.insert(to, item)
+	end
+	return moved
+end
+
+-- Runs `fn` once per `key` in `store` and returns its first result again for
+-- repeats (idempotent operations, e.g. receipt-like grants).
+function ItemLedger.once(store: { [string]: any }, key: string, fn: () -> any): (any, boolean)
+	if store[key] ~= nil then
+		return store[key], true
+	end
+	local result = fn()
+	if result ~= nil then
+		store[key] = result
+	end
+	return result, false
+end
+
+-- A deep, frozen copy (read-only view for other services; never the live table).
+function ItemLedger.readOnly(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, child in value do
+		copy[key] = ItemLedger.readOnly(child)
+	end
+	return table.freeze(copy)
+end
+
+return ItemLedger

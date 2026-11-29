@@ -123,12 +123,18 @@ local function onRequestStart(player: Player, researchId: unknown)
 			return
 		end
 	end
-	if not DataService:TrySpendGold(player, def.gold) then
-		Notify:FireClient(player, `Not enough gold ({def.gold} needed).`, "bad")
-		return
-	end
-	if not InventoryService:TakeFromStashByTemplate(player, def.valuables) then
-		DataService:AddGold(player, def.gold) -- refund; never charge for nothing
+	-- Pay gold + valuables in one all-or-nothing step (0.25 WP3)
+	local ok, failure = InventoryService:Transact(player, {
+		reason = `Research:{def.id}`,
+		spendGold = if def.gold > 0 then def.gold else nil,
+		takeFromStash = if #def.valuables > 0 then def.valuables else nil,
+	})
+	if not ok then
+		Notify:FireClient(
+			player,
+			if failure == "not enough gold" then `Not enough gold ({def.gold} needed).` else "Missing research items.",
+			"bad"
+		)
 		return
 	end
 	data.Research.Active = { Id = def.id, EndsAt = Clock.now() + def.seconds }
