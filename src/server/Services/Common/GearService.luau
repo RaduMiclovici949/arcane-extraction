@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage.Shared
 local Traits = require(Shared.Config.Traits)
 local GearStats = require(Shared.Config.GearStats)
 local ItemRules = require(Shared.Util.ItemRules)
+local Modifiers = require(Shared.Util.Modifiers)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 local GearService = {}
@@ -46,28 +47,19 @@ local lastStandUsed: { [Player]: boolean } = {}
 local lastPlateRegen: { [Player]: number } = {}
 
 local function defaultOf(rule: string): any
-	return if rule == "Mult" then 1 elseif rule == "Add" then 0 else false
+	return Modifiers.default(rule :: any)
 end
 
-local function combine(equipped: any): { [string]: any }
-	local result: { [string]: any } = {}
-	for _, kind in { "Armor", "Bag", "Wand", "Trinket" } do
-		local item = equipped[kind]
-		local traitId = item and ItemRules.traitOf(item)
-		local trait = traitId and Traits[traitId]
-		if trait then
-			for key, value in trait.mods do
-				local rule = GearStats.Rules[key]
-				local current = if result[key] ~= nil then result[key] else defaultOf(rule)
-				if rule == "Mult" then
-					result[key] = current * value
-				elseif rule == "Add" then
-					result[key] = current + value
-				else
-					result[key] = (current :: boolean) or value == true
-				end
-			end
-		end
+-- Gear stats via the shared modifier engine (Util/Modifiers, 0.25 WP6).
+-- Same result as 0.2's per-slot loop (parity-tested in tests/Stats.spec.luau);
+-- now deterministic, and bad modifiers are reported instead of combined.
+local function combine(player: Player?, equipped: any): { [string]: any }
+	local result, problems =
+		Modifiers.combine(Modifiers.fromGear(equipped, Traits, ItemRules.traitOf), GearStats.Rules :: any)
+	for _, problem in problems do
+		warn(
+			`[GearService] ignored modifier {problem.source} {problem.stat} for {if player then player.UserId else "?"}: {problem.problem}`
+		)
 	end
 	return result
 end
@@ -83,7 +75,7 @@ end
 local function recompute(player: Player)
 	local isPolice = RaidService:IsPolice(player)
 	local equipped = InventoryService:GetEquipped(player)
-	stats[player] = if equipped and not isPolice then combine(equipped) else {}
+	stats[player] = if equipped and not isPolice then combine(player, equipped) else {}
 	replicate(player)
 	for _, callback in changedCallbacks do
 		task.spawn(callback, player)

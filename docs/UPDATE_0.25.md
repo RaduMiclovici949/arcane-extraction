@@ -8,8 +8,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP2 Lifecycle reliability | implemented (`d15b07b`), awaiting review |
 | WP3 Item ownership and local transactions | implemented (`ec1b6f1`), awaiting review |
 | WP4 Persistence, economy and run settlement | implemented (`6903e20`), awaiting review |
-| WP5 Movement and remote security | implemented, awaiting review |
-| WP6 Shared stats / effective power | not started |
+| WP5 Movement and remote security | implemented (`aeae532`), awaiting review |
+| WP6 Shared stats / effective power | implemented, awaiting review |
 | WP7 Regression and multiplayer test infrastructure | not started |
 | WP8 Integration, documentation and release | not started |
 
@@ -470,6 +470,29 @@ Static tests now enforce: remotes are created only in `Shared/Net`; every module
 - The guard checks distance, not path: a client can still clip through a wall within the envelope (no server physics ownership change in 0.25, by design).
 - Fly hacks while *not* on a broom are only bounded by the rise limit per sample plus free falling; hovering at a constant height is not detected.
 - Mobile / touch input and simulated network latency were not exercised (MCP drives a single desktop client); tolerances are generous on purpose. Part of WP7 / B2.
+
+---
+
+## WP6. Shared stats and effective-power foundation
+
+### 6.1 Current formulas (0.2, unchanged)
+- **Gear stats:** each equipped Armor / Bag / Wand / Trinket contributes its trait's `mods` (the instance's own trait, else the template's). Per stat, `Config/GearStats.Rules` decides: `Mult` multiply (default 1), `Add` sum (default 0), `Flag` any true. Police runs use no gear stats.
+- **Readers** (`GearService:Get(player, stat)`, server authoritative): SpellService (manaCost, cooldown, spellDamage), spell handlers `Projectile` / `Beam` / `Context` (projectileRange, chainJumps, fire / frost bonuses, ignoreShield, killMana), PlayerStateService (maxMana, healPower), StatusService (walkSpeed, slowResist), BroomService (broomSpeed), FallDamageService (noFallDamage), ConsumableService (healPower), LootService (rareLuck, pristineChance), MerchantService (sellPrice), StateService (ghostTime), GearService itself (plates, lastStand, ambush, killMana). 27 distinct stats are read.
+- **Replicated attributes** (display only): `BreakInTime`, `SearchTime`, `ContainerSense`, `Monocle` (GearService); `MaxMana` / `Mana` (PlayerStateService); `BroomSpeed` (BroomService); `Humanoid.WalkSpeed` = base x gear walkSpeed x statuses (StatusService).
+- **Gear score** (`Util/GearScore`): sum of equipped tiers, bound items 0. Used for map brackets (QueueService).
+- **Recalculation:** GearService recomputes on equip / unequip and on run start / end (police switch), then fires `OnChanged`.
+
+### 6.2 What changed
+- **`Shared/Util/Modifiers`** (new, pure, tested): typed modifiers `{ source, stat, value }` with stable source ids (`gear:<slot index>:<slot>:<trait>`; future `race:` / `path:` / `mastery:` / `prestige:` / `premium:` prefixes reserved, nothing grants them). `combine` sorts by (source, stat) so results never depend on table order, rejects and reports duplicate (source, stat), unknown stats, non-finite numbers and non-boolean flags, and applies optional caps after combining (no caps configured: no new balance numbers).
+- **GearService** now combines through `Modifiers.fromGear` + `Modifiers.combine`. The slot index in the source id keeps 0.2's combine order exactly, so **every result is identical bit for bit** (parity test over every single trait and every armor x wand x trinket combination). Rejected modifiers are logged (`[GearService] ignored modifier ...`).
+- **`Shared/Util/EffectivePower`** (new, **shadow only**): `snapshot(equipped)` = `{ gearScore, power }`, today exactly the 0.2 gear score. Nothing reads it for gameplay or matchmaking; 0.3 adds its weights through its own spec. Snapshots come from persistent sources only; transient buffs stay in StatusService.
+- No new stats, sources or player-facing numbers.
+
+### 6.3 Tests
+`tests/Stats.spec.luau` (10): parity with the verbatim 0.2 combine for every trait and every armor x wand x trinket combination (>= 100 checked), no gear = defaults, snapshot = gear score; input order never changes the result; duplicate source rejected; NaN / inf / wrong type / unknown stat / missing source rejected and reported; caps clamp; removing a source removes its effect; a synthetic future source (`prestige:1`) combines with gear with no code change. **116 -> 126 tests.**
+
+### 6.4 Studio evidence
+Tavern, Rojo-synced: `[Server] Ready (20 services)`; bought and equipped an Apprentice Robe through `RequestBuy` / `RequestEquip` with no `[GearService]` warnings. The numeric parity is proven by the unit tests (the robe's trait doesn't change a replicated attribute).
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*
