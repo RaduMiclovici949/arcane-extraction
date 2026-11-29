@@ -25,6 +25,8 @@ local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 
 local ProgressionService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+ProgressionService.OptionalDependencies = { "BreakInService", "LootService", "PoliceService" }
 
 local DataService: any
 local InventoryService: any

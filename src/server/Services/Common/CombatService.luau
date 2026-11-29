@@ -41,6 +41,8 @@ export type DamageInfo = {
 export type DeathPreventer = (humanoid: Humanoid, info: DamageInfo) -> number?
 
 local CombatService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+CombatService.OptionalDependencies = { "StateService" }
 
 local StateService -- Map only; nil elsewhere
 local StatusService

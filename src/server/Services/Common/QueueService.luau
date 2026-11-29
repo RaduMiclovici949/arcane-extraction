@@ -18,6 +18,8 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local QueueService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+QueueService.OptionalDependencies = { "BuildingService" }
 
 local RaidService: any
 local BuildingService: any -- Neighborhood only

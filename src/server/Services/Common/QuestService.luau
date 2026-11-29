@@ -27,6 +27,9 @@ local RateLimit = require(Util.RateLimit)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local QuestService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+QuestService.OptionalDependencies =
+	{ "BreakInService", "ConstableService", "LootService", "PoliceService", "StateService" }
 
 local DataService: any
 local InventoryService: any

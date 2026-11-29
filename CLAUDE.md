@@ -23,7 +23,7 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 
 ## Architecture rules (do not break these)
 1. **One owner per piece of data.** Mana, cooldowns and the active loadout belong to PlayerStateService. Health changes only go through CombatService. Items (stash, equipped, carried) belong to InventoryService. Other modules call the owner's functions; they never store copies.
-2. **Services/Controllers are ModuleScripts loaded by `Shared/Util/Loader`.** `Init(registry)` grabs references and must not yield. `Start()` connects events and loops. Entry scripts (`init.server.luau`, `init.client.luau`) never grow.
+2. **Services/Controllers are ModuleScripts loaded by `Shared/Util/Loader`.** `Init(registry)` grabs references and must not yield. `Start()` connects events and loops. The registry is guarded: using a module that isn't loaded in this place fails the boot unless it's listed in the module's `OptionalDependencies`. A failed server boot kicks everyone and never loads profiles (`Util/Lifecycle`, `server/Util/BootGuard`). Entry scripts (`init.server.luau`, `init.client.luau`) never grow.
 3. **Client sends intent, server sends facts.** Every client→server remote is a `Request*` carrying only what the player wants (slot, aim point). The server decides spell, origin, hits, damage and loot. The client never names an item ID, a damage number or a position the server trusts.
 4. **Every remote is declared in `Shared/Net.luau`.** No `Instance.new("RemoteEvent")` anywhere else.
 5. **Validate every remote argument** in this order: types → NaN/inf/range → rate limit → alive/state → game rules. Copy the pattern in `SpellService.onRequestCast`.

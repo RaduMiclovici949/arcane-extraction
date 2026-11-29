@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
+local Lifecycle = require(ReplicatedStorage.Shared.Util.Lifecycle)
 local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
 local SaveMigrations = require(script.Parent.Parent.Parent.Util.SaveMigrations)
 
@@ -160,6 +161,16 @@ local function loadPlayer(player: Player)
 	end
 end
 
+local loadStarted: { [Player]: boolean } = {}
+
+local function loadOnce(player: Player)
+	if loadStarted[player] then
+		return
+	end
+	loadStarted[player] = true
+	loadPlayer(player)
+end
+
 function DataService:Init(_registry: { [string]: any })
 	local store: Store = ProfileStore.New(DataConfig.StoreName, DataConfig.Template :: any) :: any
 	if RunService:IsStudio() and DataConfig.UseMockInStudio then
@@ -171,12 +182,17 @@ function DataService:Init(_registry: { [string]: any })
 end
 
 function DataService:Start()
-	Players.PlayerAdded:Connect(loadPlayer)
-	for _, player in Players:GetPlayers() do
-		task.spawn(loadPlayer, player) -- players who joined before this service started
-	end
+	-- Profiles load only once the whole server booted (0.25 WP2): a failed boot
+	-- never touches a save. Each player is loaded exactly once.
+	Lifecycle.whenReady(function()
+		Players.PlayerAdded:Connect(loadOnce)
+		for _, player in Players:GetPlayers() do
+			task.spawn(loadOnce, player) -- players who joined while the server booted
+		end
+	end)
 
 	Players.PlayerRemoving:Connect(function(player)
+		loadStarted[player] = nil
 		local profile = profiles[player]
 		if not profile then
 			return

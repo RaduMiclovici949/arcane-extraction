@@ -32,6 +32,8 @@ local Objects = require(SpellsFolder.Objects)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local SpellService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+SpellService.OptionalDependencies = { "BreakInService", "LootService", "PracticeService", "StateService" }
 
 local PlayerStateService
 local CombatService

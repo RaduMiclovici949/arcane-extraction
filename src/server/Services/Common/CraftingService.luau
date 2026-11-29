@@ -28,6 +28,8 @@ local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local CraftingService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+CraftingService.OptionalDependencies = { "BuildingService" }
 
 local DataService: any
 local InventoryService: any

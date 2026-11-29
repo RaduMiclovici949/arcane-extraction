@@ -12,4 +12,9 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 
 local services = script:WaitForChild("Services")
 print(`[Server] Booting as {PlaceInfo.kind()}`)
-Loader.run({ services:WaitForChild("Common"), services:FindFirstChild(PlaceInfo.kind()) })
+require(script:WaitForChild("Util"):WaitForChild("BootGuard")).install() -- failed boot = no gameplay
+local _, report = Loader.run(
+	{ services:WaitForChild("Common"), services:FindFirstChild(PlaceInfo.kind()) },
+	{ critical = true, label = "Server" }
+)
+print(`[Server] {report.state} ({#report.order} services)`)

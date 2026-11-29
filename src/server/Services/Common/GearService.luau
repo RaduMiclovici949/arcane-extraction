@@ -27,6 +27,8 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 local GearService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+GearService.OptionalDependencies = { "StateService" }
 
 local InventoryService: any
 local RaidService: any

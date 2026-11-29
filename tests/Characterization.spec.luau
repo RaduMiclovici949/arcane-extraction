@@ -12,6 +12,7 @@
 --   "Regression | ..." (none yet)          intended behavior a bug fix enforces.
 
 local Saves = require("./fixtures/Saves")
+local Fake = require("./lib/FakeModules")
 
 -- Template key paths of Config/Data.Template at each historical DataVersion,
 -- read from git history (see tests/fixtures/Saves.luau for the commits).
@@ -310,122 +311,33 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	-- Drives the real Shared/Util/Loader with fake module folders.
-	local function makeLoader(log: { string })
-		local fakeTask = {
-			spawn = function(fn: (...any) -> ...any, ...: any)
-				fn(...)
-			end,
-		}
-		local function fakeWarn(...: any)
-			local parts = {}
-			for _, v in { ... } do
-				table.insert(parts, tostring(v))
-			end
-			table.insert(log, "warn: " .. table.concat(parts, " "))
-		end
-		local function fakeRequire(target: any): any
-			return target.module
-		end
-		return Runtime.loadFresh(
-			"ReplicatedStorage/Shared/Util/Loader",
-			{ task = fakeTask, warn = fakeWarn, require = fakeRequire }
-		)
-	end
-	local function folder(name: string, modules: { [string]: any }): any
-		local children = {}
-		for moduleName, module in modules do
-			table.insert(children, {
-				Name = moduleName,
-				module = module,
-				IsA = function(_, className: string)
-					return className == "ModuleScript"
-				end,
-			})
-		end
-		return {
-			GetChildren = function()
-				return children
-			end,
-			GetFullName = function()
-				return name
-			end,
-		}
-	end
-	local function service(log: { string }, name: string, failInit: boolean?, failStart: boolean?): any
-		return {
-			Init = function(_, registry)
-				table.insert(log, `init {name}`)
-				assert(registry[name] ~= nil, "registry has every module before Init")
-				if failInit then
-					error(`{name} init boom`)
-				end
-			end,
-			Start = function()
-				table.insert(log, `start {name}`)
-				if failStart then
-					error(`{name} start boom`)
-				end
-			end,
-		}
-	end
-	local function count(log: { string }, prefix: string): number
-		local n = 0
-		for _, line in log do
-			if string.sub(line, 1, #prefix) == prefix then
-				n += 1
-			end
-		end
-		return n
-	end
-
 	describe("Characterization | Loader lifecycle (0.2)", function()
 		it("every Init runs before any Start; one shared registry across folders", function()
-			local log = {}
-			local Loader = makeLoader(log)
-			local registry = Loader.run({
-				folder("Common", { A = service(log, "A"), B = service(log, "B") }),
+			local env = Fake.loader(Runtime)
+			local registry = env.Loader.run({
+				Fake.folder("Common", { A = Fake.service(env.log, "A"), B = Fake.service(env.log, "B") }),
 				nil,
-				folder("Map", { C = service(log, "C") }),
-			})
+				Fake.folder("Map", { C = Fake.service(env.log, "C") }),
+			}, { startTimeout = 1 })
 			expect(registry.A ~= nil and registry.C ~= nil).toBeTruthy()
 			local lastInit, firstStart = 0, math.huge
-			for i, line in log do
+			for index, line in env.log do
 				if string.sub(line, 1, 4) == "init" then
-					lastInit = i
+					lastInit = index
 				elseif string.sub(line, 1, 5) == "start" then
-					firstStart = math.min(firstStart, i)
+					firstStart = math.min(firstStart, index)
 				end
 			end
-			expect(count(log, "init")).toBe(3)
-			expect(count(log, "start")).toBe(3)
+			expect(Fake.count(env.log, "init")).toBe(3)
+			expect(Fake.count(env.log, "start")).toBe(3)
 			expect(lastInit < firstStart).toBeTruthy()
 		end)
 		it("a duplicate module name across folders is an error", function()
-			local Loader = makeLoader({})
-			local ok = pcall(Loader.run, {
-				folder("Common", { A = {} }),
-				folder("Map", { A = {} }),
-			})
+			local env = Fake.loader(Runtime)
+			local ok = pcall(env.Loader.run, { Fake.folder("Common", { A = {} }), Fake.folder("Map", { A = {} }) })
 			expect(ok).toBe(false)
 		end)
 	end)
-
-	describe("Characterization (KNOWN DEFECT -> WP2) | Loader keeps going after failures", function()
-		it("a failing Init only warns; every module, even the failed one, still Starts", function()
-			local log = {}
-			local Loader = makeLoader(log)
-			Loader.run({ folder("Common", { Data = service(log, "Data", true), Quest = service(log, "Quest") }) })
-			expect(count(log, "warn: [Loader] Data:Init failed")).toBe(1)
-			expect(count(log, "start Data")).toBe(1) -- half-initialized service is started anyway
-			expect(count(log, "start Quest")).toBe(1)
-		end)
-		it("a failing Start only warns; the other modules keep running", function()
-			local log = {}
-			local Loader = makeLoader(log)
-			Loader.run({ folder("Common", { Data = service(log, "Data", false, true), Quest = service(log, "Quest") }) })
-			expect(count(log, "warn: [Loader] Data:Start failed")).toBe(1)
-			expect(count(log, "start Quest")).toBe(1)
-		end)
-	end)
+	-- The WP1 "Characterization (KNOWN DEFECT -> WP2) | Loader keeps going after
+	-- failures" tests were replaced by Regression tests in Lifecycle.spec.luau.
 end

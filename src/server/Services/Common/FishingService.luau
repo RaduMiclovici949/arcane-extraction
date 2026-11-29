@@ -26,6 +26,8 @@ local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
 
 local FishingService = {}
+-- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
+FishingService.OptionalDependencies = { "BuildingService", "StateService" }
 
 local InventoryService: any
 local UnlockService: any

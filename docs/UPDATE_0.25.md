@@ -4,8 +4,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 
 | WP | Status |
 |---|---|
-| WP1 Baseline and evidence | implemented, awaiting review |
-| WP2 Lifecycle reliability | not started |
+| WP1 Baseline and evidence | implemented (`337fb99`), awaiting review |
+| WP2 Lifecycle reliability | implemented, awaiting review |
 | WP3 Item ownership and local transactions | not started |
 | WP4 Persistence, economy and run settlement | not started |
 | WP5 Movement and remote security | not started |
@@ -283,10 +283,10 @@ Severity per the spec's release-blocker rules. "Confirmed" = shown by a test or 
 
 | ID | Severity | Status | Defect | Owner WP |
 |---|---|---|---|---|
-| D1 | High | Confirmed (test) | `Loader` warns and continues when `Init` or `Start` fails: a broken core service still lets the place run and accept requests. | WP2 |
+| D1 | High | **Fixed in WP2** | `Loader` warns and continues when `Init` or `Start` fails: a broken core service still lets the place run and accept requests. | WP2 |
 | D2 | High | Static | XP, Grimoire and quest completion on run end are applied by `RaidService:OnRunEnded` observers started with `task.spawn` after settlement. An erroring observer loses rewards silently; travel does not wait for them. | WP4 |
 | D3 | High | Confirmed (test) | A save with a newer `DataVersion` than the server knows is stamped down to the current version and then written back: an old server would take ownership of a newer save. | WP4 |
-| D4 | Medium | Static | 19 undeclared cross-place dependencies (1.6). All guarded today, but nothing enforces it. | WP2 |
+| D4 | Medium | **Fixed in WP2** | 19 undeclared cross-place dependencies (1.6): now declared in `OptionalDependencies` and enforced by the Loader. | WP2 |
 | D5 | Medium | Static | 11 services get the live mutable save table; ownership is by convention. | WP3/WP4 |
 | D6 | Medium | Fixed in WP1 | Unpinned type definitions and Rokit installer; local cache never re-verified. | WP1 |
 | D7 | Medium | Confirmed | `tools/check.ps1` could not run on the founder's machine (no tools on PATH; `rokit` there is an unrelated PyPI package). Now runnable with `-ToolDir`; official Rokit install still pending. | WP1 (partial) |
@@ -304,6 +304,41 @@ Nothing here has been created yet: these steps need the founder's Roblox account
 4. **Test data hygiene.** Only test accounts; never copy production saves into the test universe. Test-only hooks (`DebugSetLoadout`, `DebugPromptTrigger`, `StudioStarting*`) stay Studio-gated as today.
 5. **Multiplayer in Studio.** Test > Clients and Servers > 2 (or 3) players > Start, on a Rojo-synced place, for squads, police, constables, races between players. Record the client count and observed output in the WP evidence.
 6. **Published multi-server tests** (teleport, session locks, settlement after teleport): join the test universe from two Roblox clients/accounts.
+
+---
+
+## WP2. Lifecycle reliability
+
+### 2.1 What changed
+- **`Shared/Util/Loader`** (rewritten, same `Init`/`Start` contract for every existing module):
+  - Deterministic order: modules sorted by name; optional `StartAfter = { ... }` is a stable topological sort (ties by name). Cycles, unknown `StartAfter` names and duplicate module names are errors.
+  - Each `Init` receives a **guarded registry**: read-only; reading a name that isn't loaded in this place fails that Init with `missing dependency "X"` unless the module lists it in `OptionalDependencies`. The 19 cross-place references from WP1 §1.6 are now declared (`CombatService`, `CraftingService`, `FishingService`, `GearService`, `ProgressionService`, `QuestService`, `QueueService`, `SpellService`, `UnlockService`). No module reads the registry outside Init (checked).
+  - A yielding `Init` is cancelled and recorded as a failure.
+  - `Start`s run in their own threads; a **readiness barrier** waits (bounded, default 30 s) for every `Start` to return. Long-lived loops already live in `task.spawn` inside `Start`, so nothing had to change there.
+  - **Server (`critical = true`)**: any Init/Start failure or a Start still running at the timeout makes the boot `Failed`; after an Init failure no `Start` runs at all. **Client (`critical = false`)**: failures are recorded, the rest keeps going (`Degraded`), since controllers are display + intent only.
+  - Returns a report `{ state, order, failures }`; runs once per VM.
+- **`Shared/Util/Lifecycle`** (new): `Booting -> Ready | Degraded | Failed`, structured failures, `whenReady` / `onFailed`.
+- **`server/Util/BootGuard`** (new, installed by `init.server`): publishes `ReplicatedStorage.ServerLifecycle`; on `Failed` logs each failure and kicks everyone in the server and everyone who joins ("This server failed to start ... Your progress is safe.").
+- **DataService**: profiles load only after `Lifecycle.whenReady` (a failed server never starts a ProfileStore session, so no save is touched), and each player is loaded exactly once (`loadOnce` guard covers the "joined while booting" + `PlayerAdded` overlap). `OnLoaded` / `OnInventoryLoaded` already replay to late subscribers (unchanged).
+- Entry scripts grew by a few lines only (BootGuard + options + one status print).
+- **`tools/studio-checksums.ps1`** (bug fix): folder modules (`Config/Items/init.luau`) were listed as `...Items.init` while Studio names them `...Items`, and the list was sorted with culture rules instead of byte order, so the Rojo-less sync proof never matched. Now it does.
+
+No gameplay, balance, save-schema or remote changes.
+
+### 2.2 Tests
+`tests/Lifecycle.spec.luau` (17 `Regression | ...` tests, real Loader + Lifecycle under Lune with fake modules, `tests/lib/FakeModules.luau`): name order independent of folders/table order; StartAfter topological order; cycle / unknown name / duplicate rejected; missing dependency fails the boot; declared optional dependency is fine; registry read-only; run-once; failing Init stops every Start; yielding Init fails; failing Start fails the boot and `whenReady` never fires; `onFailed` gets structured failures; Start past the timeout fails; Start that yields briefly is awaited; `whenReady` before and after Ready; client `critical = false` continues as Degraded. The two WP1 `Characterization (KNOWN DEFECT -> WP2)` tests were replaced by these. **66 -> 81 tests, all passing.**
+
+### 2.3 Studio evidence (Rojo-synced: Studio and `src/` checksums both `files=156 total=409438626`; one client; mock data)
+| Place | Observed |
+|---|---|
+| Tavern | `[Server] Ready (19 services)`, `ServerLifecycle = Ready`, profile loaded |
+| Neighborhood | `[Server] Ready (23 services)`, profile loaded |
+| Map | `[Server] Ready (34 services)`, profile loaded, Ghost, 135 containers |
+| Neighborhood with an injected `SquadService:Init` error (Studio copy only, restored afterwards and re-verified by checksum) | `[Loader:Server] SquadService:Init failed ...`, `[BootGuard] boot failure ...`, `[Server] Failed`, player kicked with the failure message, no profile loaded, `ServerLifecycle = Failed` |
+
+### 2.4 Residual
+- A `Start` that fails *after* other Starts already connected their remotes: the server is marked Failed and everyone is kicked, so no player can use those handlers; the connections themselves are not torn down (no per-service cleanup API exists in 0.2).
+- Client `Degraded` is logged but not shown to the player.
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*
