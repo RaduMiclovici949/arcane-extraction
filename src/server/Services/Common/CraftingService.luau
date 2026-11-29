@@ -85,10 +85,8 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		Notify:FireClient(player, reason, "bad")
 		return
 	end
-	if not InventoryService:HasStashSpace(player, recipe.count) then
-		Notify:FireClient(player, "Your stash is full.", "bad")
-		return
-	end
+	-- Stash room is decided by InventoryService:Transact (an overflowing stash
+	-- may still craft when the craft doesn't grow it: 0.25 corrective M01)
 	-- Check everything first, so nothing is taken for a craft that can't finish
 	local have = InventoryService:GetMaterials(player)
 	for material, count in recipe.materials do
@@ -117,7 +115,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	-- Take materials + valuables + gold and grant the output in one
 	-- all-or-nothing step (0.25 WP3; 0.2 refunded valuables as NEW items,
 	-- which changed their UIDs and conditions).
-	local ok = InventoryService:Transact(player, {
+	local ok, failure = InventoryService:Transact(player, {
 		reason = `Craft:{recipe.output}`,
 		spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
 		takeMaterials = if next(recipe.materials) then recipe.materials else nil,
@@ -125,7 +123,13 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
 	})
 	if not ok then
-		Notify:FireClient(player, "Couldn't craft that right now. Nothing was used.", "bad")
+		Notify:FireClient(
+			player,
+			if failure == "stash full"
+				then "Your stash is full."
+				else "Couldn't craft that right now. Nothing was used.",
+			"bad"
+		)
 		return
 	end
 	Notify:FireClient(

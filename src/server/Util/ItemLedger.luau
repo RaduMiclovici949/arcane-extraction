@@ -228,7 +228,11 @@ function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [s
 		end
 		grantCount += count
 	end
-	if not tx.force and #data.Stash - #indices + grantCount > stashSlots then
+	-- Overflow (0.25 corrective M01): a stash may already be over its size
+	-- (extraction overflow). Operations that keep or reduce the item count are
+	-- fine; only growth past the size is refused.
+	local newCount = #data.Stash - #indices + grantCount
+	if not tx.force and newCount > stashSlots and newCount > #data.Stash then
 		return nil, "stash full"
 	end
 	return { stashIndices = indices, grantCount = grantCount }, nil
@@ -252,10 +256,9 @@ function ItemLedger.apply(data: any, tx: Tx, plan: Plan, mint: (string, boolean?
 	for _, grant in (tx.grantToStash or {}) :: { Grant } do
 		for _ = 1, grant.count or 1 do
 			local item = mint(grant.templateId, grant.bound)
-			if item then
-				table.insert(data.Stash, item)
-				table.insert(result.granted, item)
-			end
+			assert(item, `could not create {grant.templateId}`) -- never a silent partial grant
+			table.insert(data.Stash, item)
+			table.insert(result.granted, item)
 		end
 	end
 	return result

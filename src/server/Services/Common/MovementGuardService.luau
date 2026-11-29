@@ -63,6 +63,7 @@ local function sample(player: Player, now: number)
 	local root, humanoid = rootOf(player)
 	if not root or not humanoid then
 		tracks[player] = nil
+		MovementGuard._setAccepted(player, nil, now)
 		return
 	end
 	local track = tracks[player]
@@ -70,20 +71,16 @@ local function sample(player: Player, now: number)
 		local corrections = if track then track.corrections else 0
 		local lastLog = if track then track.lastLog else -math.huge
 		tracks[player] = { anchor = root.Position, at = now, strikes = 0, lastLog = lastLog, corrections = corrections }
+		MovementGuard._setAccepted(player, root.Position, now)
 		return
 	end
-	local limits = MovementEnvelope.limits({
-		walkSpeed = humanoid.WalkSpeed,
-		flying = player:GetAttribute("Flying") == true,
-		broomSpeed = tonumber(player:GetAttribute("BroomSpeed")) or 0,
-		jumpHeight = humanoid.JumpHeight,
-		grantSpeed = MovementGuard.grantSpeed(player),
-	})
+	local limits = MovementGuard.limitsFor(player, humanoid)
 	local ok, horizontal, allowed = MovementEnvelope.check(track.anchor, root.Position, now - track.at, limits)
 	if ok then
 		track.anchor = root.Position
 		track.at = now
 		track.strikes = 0
+		MovementGuard._setAccepted(player, track.anchor, now)
 		return
 	end
 	track.strikes += 1

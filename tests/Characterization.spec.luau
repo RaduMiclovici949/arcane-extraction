@@ -74,6 +74,7 @@ local ADDED: { { string } } = {
 	},
 	{ "Grimoire", "Level", "XP" },
 	{ "Quests", "Quests.Active", "Quests.Done" },
+	{ "Settlements" },
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

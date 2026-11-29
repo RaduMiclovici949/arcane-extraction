@@ -46,6 +46,10 @@ local Steps: { Step } = {
 	function(data)
 		data.Quests = data.Quests or { Active = {}, Done = {} }
 	end,
+	-- v7 -> v8: durable run settlement records (0.25 corrective H01)
+	function(data)
+		data.Settlements = data.Settlements or {}
+	end,
 }
 
 local SaveMigrations = {}

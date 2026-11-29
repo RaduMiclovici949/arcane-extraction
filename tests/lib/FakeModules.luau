@@ -19,6 +19,9 @@ function FakeModules.loader(Runtime: any): Env
 	end
 	local Lifecycle = Runtime.loadFresh("ReplicatedStorage/Shared/Util/Lifecycle", { task = task })
 	local function fakeRequire(target: any): any
+		if type(target) == "table" and rawget(target, "requireError") then
+			error(rawget(target, "requireError"))
+		end
 		if type(target) == "table" and rawget(target, "module") ~= nil then
 			return target.module
 		end
@@ -36,7 +39,8 @@ function FakeModules.folder(name: string, modules: { [string]: any }): any
 	for moduleName, module in modules do
 		table.insert(children, {
 			Name = moduleName,
-			module = module,
+			module = if type(module) == "table" and module.__requireError then nil else module,
+			requireError = if type(module) == "table" then module.__requireError else nil,
 			IsA = function(_, className: string)
 				return className == "ModuleScript"
 			end,

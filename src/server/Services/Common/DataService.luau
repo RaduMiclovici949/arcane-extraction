@@ -6,7 +6,7 @@
 -- field has exactly ONE service that writes it:
 --   Gold        -> DataService (AddGold / TrySpendGold below)
 --   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried, Materials -> InventoryService
---   Run (except Carried), Stats, Trophies -> RaidService
+--   Run (except Carried), Stats, Trophies, Settlements -> RaidService
 --   OwnedBrooms -> BroomService
 --   Unlocks, Cosmetics -> UnlockService
 --   Level, XP, Grimoire -> ProgressionService
@@ -19,6 +19,7 @@
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
@@ -71,6 +72,7 @@ export type SaveData = {
 	XP: number, -- ProgressionService
 	Grimoire: { [string]: boolean }, -- ProgressionService
 	Quests: { Active: { { Id: string, Progress: number } }, Done: { [string]: number } }, -- QuestService
+	Settlements: { any }, -- RaidService (pending run settlements)
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,
@@ -119,7 +121,60 @@ local function isValidAmount(amount: any): boolean
 		and amount % 1 == 0 -- whole number (also rejects inf)
 end
 
+-- Quarantine store (0.25 corrective H03): a copy of every refused profile, so
+-- support can investigate / recover it. The original is never changed.
+local QUARANTINE_SUFFIX = "_Quarantine"
+local PRE_READ_ATTEMPTS = 3
+
+local function quarantine(player: Player, why: string, value: any)
+	if usingMock then
+		return -- Studio mock: nothing durable to protect
+	end
+	local ok, err = pcall(function()
+		DataStoreService:GetDataStore(DataConfig.StoreName .. QUARANTINE_SUFFIX)
+			:SetAsync(`{profileKey(player)}:{os.time()}`, { reason = why, at = os.time(), value = value })
+	end)
+	if not ok then
+		warn(`[DataService] could not quarantine {player.UserId}: {err}`)
+	end
+end
+
+-- Reads the stored record BEFORE ProfileStore does: ProfileStore replaces a
+-- corrupt record with a fresh template ("Invalid profile was overwritten"),
+-- which would silently wipe the player. Returns "new" | "ok" | "corrupt" |
+-- "error" (DataStore unavailable: fail closed).
+local function preRead(player: Player): (string, any)
+	if usingMock then
+		return "ok", nil
+	end
+	local store = DataStoreService:GetDataStore(DataConfig.StoreName)
+	for attempt = 1, PRE_READ_ATTEMPTS do
+		local ok, raw = pcall(function()
+			return store:GetAsync(profileKey(player))
+		end)
+		if ok then
+			return SaveGuard.checkRaw(raw), raw
+		end
+		warn(`[DataService] pre-read {attempt}/{PRE_READ_ATTEMPTS} failed for {player.UserId}: {raw}`)
+		if attempt < PRE_READ_ATTEMPTS then
+			task.wait(0.5 * attempt)
+		end
+	end
+	return "error", nil
+end
+
 local function loadPlayer(player: Player)
+	local raw, rawValue = preRead(player)
+	if raw == "error" or raw == "corrupt" then
+		if raw == "corrupt" then
+			warn(`[DataService] refused corrupt stored profile of {player.UserId} (kept unchanged, quarantined)`)
+			quarantine(player, "corrupt stored record", rawValue)
+		end
+		if player.Parent == Players then
+			player:Kick(if raw == "corrupt" then KICK_BAD_SAVE else KICK_LOAD_FAILED)
+		end
+		return
+	end
 	local params = {
 		-- Stop retrying if the player leaves while we're waiting on a session lock
 		Cancel = function(): boolean
@@ -140,6 +195,7 @@ local function loadPlayer(player: Player)
 	local verdict, why = SaveGuard.check(profile.Data, DataConfig.Template)
 	if verdict ~= "ok" then
 		warn(`[DataService] refused save of {player.UserId} ({verdict}): {why}`)
+		quarantine(player, `{verdict}: {why}`, profile.Data)
 		profile:EndSession() -- data untouched
 		if player.Parent == Players then
 			player:Kick(if verdict == "future" then KICK_FUTURE_SAVE else KICK_BAD_SAVE)
@@ -241,6 +297,27 @@ function DataService:SaveNow(player: Player)
 	if profile then
 		profile:Save()
 	end
+end
+
+-- Requests a save and waits until ProfileStore reports it written
+-- (OnAfterSave) or `timeout` seconds pass. true only on a confirmed save of
+-- an active session: never report "saved" otherwise (0.25 corrective H01).
+function DataService:SaveAndWait(player: Player, timeout: number): boolean
+	local profile: any = profiles[player]
+	if not profile or not profile:IsActive() then
+		return false
+	end
+	local saved = false
+	local connection = profile.OnAfterSave:Connect(function()
+		saved = true
+	end)
+	profile:Save()
+	local started = os.clock()
+	while not saved and os.clock() - started < timeout and profiles[player] == profile do
+		task.wait(0.1)
+	end
+	connection:Disconnect()
+	return saved and profiles[player] == profile
 end
 
 -- Runs callback once per player when their data is ready, including players

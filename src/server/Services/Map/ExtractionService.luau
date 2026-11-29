@@ -14,6 +14,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
@@ -164,7 +165,7 @@ function ExtractionService:Start()
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 				if not root or not humanoid or humanoid.Health <= 0 or not RaidService:IsInRun(player) then
 					cancel(player, nil)
-				elseif (root.Position - entry.channel.Position).Magnitude > Maps.ChannelRadius + 4 then
+				elseif not MovementGuard.withinRange(player, entry.channel.Position, Maps.ChannelRadius + 4) then
 					cancel(player, "you moved too far from the channel")
 				elseif now >= entry.endsAt then
 					complete(player)

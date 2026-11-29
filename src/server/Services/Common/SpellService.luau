@@ -154,6 +154,9 @@ local function readyToCast(player: Player): (string?, Model?, Humanoid?, BasePar
 	if StateService and not StateService:CanFight(player) then
 		return "Ghost", nil, nil, nil -- ghosts can't fight (DESIGN §3)
 	end
+	if not MovementGuard.isConsistent(player) then
+		return "Moving", nil, nil, nil -- position not accepted by the server yet (0.25 corrective H02)
+	end
 	if BroomService and BroomService:IsFlying(player) then
 		return "Flying", nil, nil, nil -- no casting from a broom [DEFAULT]
 	end

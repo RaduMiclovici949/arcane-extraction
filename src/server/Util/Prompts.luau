@@ -16,6 +16,7 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local MovementGuard = require(script.Parent.MovementGuard)
 
 local Prompts = {}
 
@@ -78,8 +79,9 @@ local function distanceOk(player: Player, part: BasePart, maxDistance: number): 
 	if not root or not humanoid or humanoid.Health <= 0 then
 		return false
 	end
-	-- +4 studs slack: the client measures to the prompt, we measure to the part center
-	return (root.Position - part.Position).Magnitude <= maxDistance + 4
+	-- +4 studs slack: the client measures to the prompt, we measure to the part
+	-- center. Measured from the server-accepted position (0.25 corrective H02).
+	return MovementGuard.withinRange(player, part.Position, maxDistance + 4)
 end
 
 -- Connects handler(player) with all server checks applied.

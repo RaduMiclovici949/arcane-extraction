@@ -144,6 +144,9 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 	if overrides == nil and loaded[node] ~= nil then
 		return loaded[node]
 	end
+	if overrides and overrides.__cache and overrides.__cache[node] ~= nil then
+		return overrides.__cache[node]
+	end
 	local path = fileOf(node)
 	assert(path, `{node.name} has no source file`)
 	local source = fs.readFile(path)
@@ -163,7 +166,13 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 		require = function(target: any)
 			local targetNode = type(target) == "table" and target.__node
 			assert(targetNode, "require() needs a ModuleScript")
-			return loadModule(targetNode)
+			-- Service harness: substitute modules by name, and load everything
+			-- else with the same overrides (fresh copies, cached per override set)
+			local substitutes = overrides and overrides.__modules
+			if substitutes and substitutes[targetNode.name] ~= nil then
+				return substitutes[targetNode.name]
+			end
+			return loadModule(targetNode, overrides)
 		end,
 		Random = Random,
 		Vector3 = roblox.Vector3,
@@ -176,12 +185,17 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 		NumberRange = roblox.NumberRange,
 	}
 	for key, value in overrides or {} do
-		environment[key] = value
+		if string.sub(key, 1, 2) ~= "__" then
+			environment[key] = value
+		end
 	end
 	local chunk = luau.load(source, { debugName = path, environment = environment })
 	local result = chunk()
 	if overrides == nil then
 		loaded[node] = result
+	else
+		overrides.__cache = overrides.__cache or {}
+		overrides.__cache[node] = result
 	end
 	return result
 end
@@ -229,6 +243,16 @@ end
 -- need live Roblox instances. Test-only; game code is unchanged.
 function Runtime.loadFresh(path: string, overrides: { [string]: any }): any
 	return loadModule(nodeAt(path), overrides)
+end
+
+-- A top-level child of the game tree (ReplicatedStorage, ServerScriptService, ...), for the service harness.
+function Runtime.rootChild(name: string): any
+	for _, c in root.children or {} do
+		if c.name == name then
+			return proxyOf(c)
+		end
+	end
+	return nil
 end
 
 Runtime.Random = Random

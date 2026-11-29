@@ -9,6 +9,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
@@ -19,6 +20,7 @@ local MapSessionService = {}
 
 local RaidService
 local TravelService
+local DataService: any
 local closing = false
 
 local RunEnded = Net.get("RunEnded")
@@ -28,7 +30,29 @@ local function mapId(): string
 	return PlaceInfo.mapId() or Maps.Order[1]
 end
 
+-- Travel only after the settled run is confirmed saved (0.25 corrective H01).
+-- Until then the player stays here; their data stays with this server's
+-- session, and leaving the game still writes it (session end).
+local SAVE_TIMEOUT = 15
+local function waitForSave(player: Player): boolean
+	local attempt = 0
+	while player.Parent == Players do
+		attempt += 1
+		if DataService:SaveAndWait(player, SAVE_TIMEOUT) then
+			return true
+		end
+		if attempt == 1 then
+			Notify:FireClient(player, "Saving your run before travelling...", "info")
+		end
+		task.wait(math.min(30, 5 * attempt))
+	end
+	return false
+end
+
 local function sendHome(player: Player, summary: any)
+	if not RunService:IsStudio() and not waitForSave(player) then
+		return -- left the game while waiting: the session end saves it
+	end
 	if TravelService:ToTavern(player, summary) then
 		return
 	end
@@ -60,6 +84,7 @@ end
 function MapSessionService:Init(registry)
 	RaidService = registry.RaidService
 	TravelService = registry.TravelService
+	DataService = registry.DataService
 end
 
 function MapSessionService:Start()

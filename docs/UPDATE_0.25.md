@@ -11,7 +11,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP5 Movement and remote security | implemented (`aeae532`), awaiting review |
 | WP6 Shared stats / effective power | implemented (`716d331`), awaiting review |
 | WP7 Regression and multiplayer test infrastructure | implemented (`463d965`, single-client); multiplayer + published tests **pending** (B1, B2) |
-| WP8 Integration, documentation and release | implemented; **release blocked** on B1 / B2 and founder acceptance |
+| WP8 Integration, documentation and release | implemented (`614f579`); **release blocked** on B1 / B2 and founder acceptance |
+| Corrective batch (Codex H01-H03, M01-M03) | implemented, awaiting targeted review |
 
 ---
 
@@ -608,6 +609,79 @@ Races / classes / paths and their stat sources (plug into `Modifiers`), effectiv
 - [ ] **B2** multiplayer smoke tests (2-3 clients).
 - [ ] **B1** published test-universe travel / persistence tests.
 - [ ] Founder acceptance; then tag the release and decide on `main`.
+
+---
+
+## Corrective batch (Codex audit: H01-H03, M01-M03)
+
+### C.1 H01 Durable extraction settlement (save schema v8)
+- **Schema change:** `DataVersion` 7 -> **8** adds `Settlements` (owner RaidService): run settlements whose required steps haven't all succeeded, `{ Id, Outcome, MapId, Gold, Reason?, Items, Done = { [step] = true }, At }`. Migration step v7 -> v8 fills `Settlements = {}` (idempotent, nothing else touched); fixture `v8` added; shape `[8]` recorded; `SaveGuard.REQUIRED_SINCE.Settlements = 8`. Runs now get an `Id` (GUID) when they start (inside `Run`, not a template field).
+- **Recoverable boundary:** the record is written into the save in the **same frame** as the core settlement (bag, gold, stats, trophies), so both are saved together or not at all. Each required step (`OnSettle`: Progression, Quests) is marked `Done` when it succeeds; the record is removed only when all steps are done. A failing step is logged ("kept for retry") and **retried on the next load on any server** (`RaidService:RetrySettlements`, called first in `resolveOnLoad`); a done step never runs again, so nothing is lost or granted twice.
+- **Persistence before travel:** `DataService:SaveAndWait(player, timeout)` returns true only when ProfileStore fires `OnAfterSave` for this active session. MapSessionService waits for it (retrying, the player stays in the map with "Saving your run before travelling...") before `TravelService:ToTavern`; nothing reports a save that didn't happen. If the player leaves while waiting, the session end writes the data. (Studio skips the wait: no real DataStore.)
+- **Rule for steps** (CODING 9b): checks first, mutations last, no yields; a step that errors after mutating would be retried (documented; both current steps mutate last).
+- **Rollout:** like any bump, every live server must run this build before v8 saves exist (an older 0.25 build would refuse them as "future", which is safe; a 0.2 build would stamp them down, so retire 0.2 servers first).
+
+### C.2 H02 Interaction range uses server-accepted movement
+`Util/MovementGuard` now holds each player's last accepted position (written by MovementGuardService) and `verifiedPosition` = the current position if reachable from the accepted one under the envelope, else the accepted one. Used by: every server-checked prompt (`Util/Prompts`: looting, break-in / lockpick / breach / key / window, extraction start, merchants, fishing, quest prompts), the extraction channel radius, lockpick timing presses, fishing reels, quest givers and landmarks, Knock's channel, and **every spell cast** (`SpellService` refuses a cast with reason "Moving" while the current position isn't accepted, which covers Telekinesis looting and all spell origins). Authorized server moves (`teleported`), bursts (`allow`), brooms and falling behave as before.
+
+### C.3 H03 Corrupt profiles are refused and preserved
+- **Before ProfileStore loads a key**, DataService reads the stored record itself: ProfileStore replaces a structurally invalid record with a fresh template ("Invalid profile was overwritten"), which would wipe the player. `SaveGuard.checkRaw` mirrors ProfileStore's own test; a corrupt record is **never passed to ProfileStore**, a copy goes to the `<StoreName>_Quarantine` DataStore (`<key>:<time>`), and the player is told to contact support. If the record can't be read (3 tries), the player is not loaded at all (fail closed).
+- **Valid record, damaged contents:** `SaveGuard.check` now also refuses a save that lacks a field its own version always had (instead of Reconcile refilling, e.g., an empty stash) and any inventory with duplicate UIDs or items without uid / id. Refused saves are quarantined (copy) and the session ends **unchanged** (not migrated, not reconciled), before any economic operation exists for that player. Retired templates are still accepted.
+- Quarantine writes are skipped on the Studio mock store.
+
+### C.4 M01 Overflowing stashes
+The capacity rule is now "an operation may not grow a stash past its size": anything that keeps or lowers the item count works on an overflowing stash (salvage, research, enchanting, a 1-for-1 craft); buying or a craft that adds items is refused. CraftingService no longer pre-checks space itself (Transact decides; the "Your stash is full." message is kept).
+
+### C.5 M02 Startup failures
+A module that errors while loading (`require`) is a recorded `Require` failure and publishes `Failed` (before, it crashed the Loader and the state stayed `Booting`, so BootGuard never acted). On a server, no further `Start` launches once anything failed; a module never starts after a `StartAfter` predecessor failed or timed out (client too); a `Start` that completes after the timeout can't make the boot Ready.
+
+### C.6 M03 Transaction atomicity
+`Transact` now creates new items before anything changes, applies item changes against a snapshot under `pcall` and rolls back on any error, and spends gold **last**; if the debit fails, the item changes are rolled back. A gold debit can't happen without its item changes, and a half-applied transaction can't remain. `ItemLedger.apply` errors instead of silently skipping a grant.
+
+### C.7 Tests and evidence
+- `tests/Corrective.spec.luau`: **28 service-level failure-injection tests** running the real InventoryService, RaidService, DataService, Loader and MovementGuard under Lune with fake engine services (`tests/lib/Services.luau`; `Runtime.loadFresh` now propagates fakes / module substitutes to nested requires). Covers: overflow salvage / research / enchant / same-count craft / growing craft / shop; commit-time debit failure, mint failure, mid-commit error (rollback), UID identity; pending settlement after a failing step, survival across save + new server, exactly-once retry, second terminal request / late death; corrupt raw record never reaches ProfileStore + quarantine, missing-field and duplicate-UID refusal with data unchanged, unreadable record fail-closed, valid v7 -> v8; `SaveAndWait` only on confirmation; require failure, dependents of failed / timed-out predecessors, nothing starts after a server Start failure, late completion stays Failed; range from the accepted position after an unexplained jump, ordinary movement, authorized teleport. Plus the v8 fixture in the migration characterizations. **127 -> 156 tests**, all existing tests kept.
+- Studio (Rojo-synced, `files=164 total=430094277` both sides; one client, mock data): Map: legit search 3 -> 0 items; a search right after an **unauthorized 463-stud jump: refused** (1 -> 1) and the player put back; extraction settled (XP 10 -> 87), no settlement warnings; Tavern purchase works (gold 50000 -> 49880); all three places `Ready`.
+
+### C.8 Remaining limitations
+- Real durability (OnAfterSave against DataStores, quarantine writes, cross-server retry of a pending settlement, travel after a confirmed save) is unit-tested with fakes only until B1 runs.
+- A required step that errors **after** mutating would be retried and could apply twice; current steps mutate last.
+- The pre-read adds one DataStore read per join.
+- Movement checks distance, not path (unchanged).
+
+---
+
+## Founder instructions: the remaining release tests (B1, B2)
+
+Use **test accounts only**. Nothing below touches the production experience.
+
+### B1. Isolated published test universe (persistence + travel)
+1. **Create the experience.** Roblox Creator Dashboard -> Create -> new experience "Arcane Extraction TEST" (owned by you, not a group used for production). Do not reuse the production experience.
+2. **Create three places** in it: Tavern (the start place), Map (Hollowmere), Neighborhood. Note the three PlaceIds.
+3. **Publish the build to each place.** On `feature/update-0.25`, in Studio with Rojo connected: open the TEST experience's Tavern place -> File -> Publish to Roblox; repeat for Map and Neighborhood (same Rojo source each time).
+4. **Map the place ids** (on a local test branch, never production ids): add `[<TavernId>] = { kind = "Tavern" }`, `[<MapId>] = { kind = "Map", mapId = "Map1" }`, `[<NeighborhoodId>] = { kind = "Neighborhood" }` to `src/shared/Config/Places.luau` `ById`, publish all three places again. (Tell Claude the ids and it can make this change.)
+5. **Enable API access:** TEST experience -> Settings -> Security -> "Enable Studio Access to API Services" ON (DataStores of this experience are separate from production).
+6. **Run these on the live TEST servers** (play from the website / app, not Studio), and record the result of each:
+   1. New account joins the Tavern -> leaves -> rejoins: gold and starter items are the same.
+   2. Buy something in the Tavern, leave immediately, rejoin: the item and the reduced gold are both there.
+   3. Join a map from the Tavern map board -> break in, loot, sell to the fence -> extract. Expected: "Saving your run before travelling..." may flash, then you arrive in the Tavern with the loot in your stash, the gold and XP added.
+   4. Same as 3, but close the Roblox app right after the extraction starts (during the 5 s channel): rejoin -> either the run counts as a death if you were Red (0.2 rule), or the extraction is complete; never both, never duplicated loot.
+   5. In a map as Red, close the app: rejoin -> death applied once (bag lost), message shown.
+   6. Teleport Circle at home -> map -> extract -> back: everything persists.
+   7. Join on two devices with the same account at once: the second session takes over, the first is kicked with "loaded on another server"; data is not duplicated.
+7. **Send Claude** the Developer Console (F9) server output of each run, plus any `[DataService]`, `[RaidService]`, `[InventoryAudit]`, `[MovementGuard]` lines.
+
+### B2. Multiplayer (Studio, 2-3 players)
+1. In Studio (Rojo connected, `feature/update-0.25`): Test tab -> Clients and Servers -> 2 Players (3 for the police case) -> Start.
+2. Run and record:
+   1. **Squad:** player 1 invites player 2 in the Tavern, both join the map together, both extract.
+   2. **PvP:** both break in (Red), one kills the other: the victim loses the bag, the killer can loot nothing illegally; both runs end once.
+   3. **Police** (set Workspace attribute `StudioRole = "Police"` for one run): the police player takes down a Red player: bounty paid once; police can't loot.
+   4. **Constables vs police:** with a player officer present, a loud break-in alerts the officer (no NPC constables); without one, constables come.
+   5. **Concurrent looting:** both players search the same container at the same moment: each item ends up with exactly one player.
+   6. **Disconnect / rejoin:** close one client while it is Red in a map; the other keeps playing normally.
+   7. **Movement:** fly brooms, Blink, fall from the bell tower with both players: no `[MovementGuard] corrected` lines for legitimate play.
+3. Optional: Test -> Device emulator (phone) for touch controls; Network simulator (e.g. 200 ms) for one run of 2.1 and 2.7.
+4. Send Claude the Output window of the server and both clients.
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

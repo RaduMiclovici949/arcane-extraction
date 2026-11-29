@@ -10,6 +10,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MovementGuard = require(script.Parent.Parent.Util.MovementGuard)
 
 local Statuses = require(ReplicatedStorage.Shared.Config.Statuses)
 local Context = require(script.Parent.Context)
@@ -51,7 +52,7 @@ local function knock(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		spell = spell,
 		seconds = seconds,
 		tick = function(): boolean
-			return cast.humanoid.Health > 0 and (cast.root.Position - doorPart.Position).Magnitude <= range + 4
+			return cast.humanoid.Health > 0 and MovementGuard.withinRange(cast.player, doorPart.Position, range + 4)
 		end,
 		finish = function()
 			if ctx.BreakIn and ctx.BreakIn:OpenBy(cast.player, building, "knocked open") then

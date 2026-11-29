@@ -13,6 +13,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Fishing = require(Shared.Config.Fishing)
@@ -116,7 +117,7 @@ local function onReel(player: Player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	clear(player)
-	if not root or (root.Position - session.spot.Position).Magnitude > Maps.InteractRange + 12 then
+	if not root or not MovementGuard.withinRange(player, session.spot.Position, Maps.InteractRange + 12) then
 		return
 	end
 	if now < session.biteAt - Fishing.latency then

@@ -987,13 +987,46 @@ local function transactNow(self: any, player: Player, data: any, tx: ItemLedger.
 	if gold > 0 and DataService:GetGold(player) < gold then
 		return false, "not enough gold", nil
 	end
-	-- Commit. Nothing below yields, and every check above still holds.
+	-- Commit (0.25 corrective M03): new items are created BEFORE anything
+	-- changes; item changes are applied against a snapshot and rolled back if
+	-- anything fails; gold is spent LAST, so a gold debit never happens
+	-- without its item changes. Nothing below yields.
+	local minted: { ItemInstance } = {}
+	for _, grant in (tx.grantToStash or {}) :: { ItemLedger.Grant } do
+		for _ = 1, grant.count or 1 do
+			local item = self:CreateItem(grant.templateId, grant.bound)
+			if not item then
+				return false, "could not create item", nil
+			end
+			table.insert(minted, item)
+		end
+	end
+	local stashBefore = table.clone(data.Stash)
+	local materialsBefore = table.clone(data.Materials)
+	local function rollback()
+		table.clear(data.Stash)
+		for _, item in stashBefore do
+			table.insert(data.Stash, item)
+		end
+		table.clear(data.Materials)
+		for name, count in materialsBefore do
+			data.Materials[name] = count
+		end
+	end
+	local nextMinted = 0
+	local ok, applied = pcall(ItemLedger.apply, data, tx, plan, function()
+		nextMinted += 1
+		return minted[nextMinted]
+	end)
+	if not ok then
+		rollback()
+		warn(`[InventoryService] transaction {tx.reason} failed and was rolled back: {applied}`)
+		return false, "commit failed", nil
+	end
 	if gold > 0 and not DataService:TrySpendGold(player, gold) then
+		rollback()
 		return false, "not enough gold", nil
 	end
-	local applied = ItemLedger.apply(data, tx, plan, function(templateId, bound)
-		return self:CreateItem(templateId, bound)
-	end)
 	local removed, granted = {}, {}
 	for _, item in applied.removed do
 		table.insert(removed, item.uid)

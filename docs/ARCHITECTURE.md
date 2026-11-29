@@ -114,7 +114,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 7,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 8,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
@@ -144,6 +144,7 @@ Shared/Config/
   Stats = { Raids = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
   Level = 1, XP = 0,               -- ProgressionService (v6)
   Quests = { Active = { { Id, Progress } }, Done = { [questId] = time } },  -- QuestService (v7)
+  Settlements = { { Id, Outcome, MapId, Gold, Items, Done, At } },  -- RaidService (v8): run settlements still being finished
   Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)
 }
 

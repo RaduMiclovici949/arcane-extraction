@@ -15,6 +15,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Config.Quests)
@@ -167,7 +168,7 @@ local function nearGiver(player: Player, giver: string): boolean
 			part:IsA("BasePart")
 			and part:GetAttribute("Station") == "Quests"
 			and part:GetAttribute("Giver") == giver
-			and (part.Position - root.Position).Magnitude <= Quests.GiverRange
+			and MovementGuard.withinRange(player, part.Position, Quests.GiverRange)
 		then
 			return true
 		end
@@ -353,7 +354,7 @@ local function tourTick()
 				if def and def.task.kind == "GhostTour" then
 					local run = runOf(player)
 					for _, sight in sights do
-						if not run.visited[sight] and (sight.Position - root.Position).Magnitude <= 20 then
+						if not run.visited[sight] and MovementGuard.withinRange(player, sight.Position, 20) then
 							run.visited[sight] = true
 							local visited = 0
 							for _ in run.visited do

@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 7, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 8, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -69,6 +69,10 @@ return table.freeze({
 		Grimoire = {},
 		-- owner: QuestService (v7). Active = { { Id, Progress } }, Done = { [questId] = finished at (os.time) }
 		Quests = { Active = {}, Done = {} },
+		-- owner: RaidService (v8, 0.25 corrective H01). Run settlements whose required
+		-- steps (XP, Grimoire, quests) haven't all succeeded yet; retried on load.
+		-- { { Id, Outcome, MapId, Gold, Reason?, Items, Done = { [step] = true }, At } }
+		Settlements = {},
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

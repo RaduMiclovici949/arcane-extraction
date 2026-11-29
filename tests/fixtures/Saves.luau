@@ -11,6 +11,7 @@
 --   v5  f9ec596  WP5          + Trophies, House.Furniture
 --   v6  e5190c1  WP6          + Level, XP, Grimoire
 --   v7  a05765e  WP7          + Quests
+--   v8  0.25 corrective H01   + Settlements
 --
 -- Never edit an existing fixture: they stand for saves already written by
 -- players. A new DataVersion gets a new fixture.
@@ -92,8 +93,15 @@ local function v7(): { [string]: any }
 	return save
 end
 
+local function v8(): { [string]: any }
+	local save = v7()
+	save.DataVersion = 8
+	save.Settlements = {}
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

@@ -18,6 +18,7 @@
 
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
@@ -32,6 +33,7 @@ export type Outcome = "Extracted" | "Died" | "Returned"
 export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string? }
 export type RunSummary = {
 	outcome: Outcome,
+	runId: string?, -- stable id of the run (settlement records)
 	mapId: string,
 	reason: string?,
 	gold: number, -- banked (Extracted) or lost (Died)
@@ -76,20 +78,82 @@ local function fireEnded(player: Player, summary: RunSummary)
 	end
 end
 
--- Required settlement (0.25 WP4): runs once per run end, synchronously, right
--- after the core settlement (items, gold, stats, trophies) and BEFORE any
--- OnRunEnded observer or travel. XP, the Grimoire and quest completion
--- live here, so they can never be skipped by observer timing. One profile,
--- one frame, no yields: it is saved together with the items.
-local function settle(player: Player, data: any, summary: RunSummary, notifyObservers: boolean)
-	for _, problem in Settlement.run(settleSteps, player, data, summary) do
-		warn(
-			`[RaidService] settlement step {problem.step} failed for {player.UserId} ({summary.outcome}): {problem.problem}`
-		)
+-- Required settlement (0.25 WP4 + corrective H01). Durable: a record of the
+-- run end is written to the save (data.Settlements) in the SAME frame as the
+-- core settlement (items, gold, stats, trophies), so it is saved together
+-- with them. Each required step (XP, Grimoire, quests) is marked done in the
+-- record when it succeeds; the record is removed only when every step has
+-- succeeded. A failing step stays pending and is retried on the next load
+-- (any server), exactly once per step, so a reward is neither lost nor
+-- granted twice. Observers / travel run only after this.
+local function summaryOf(record: any): RunSummary
+	return {
+		outcome = record.Outcome,
+		runId = record.Id,
+		mapId = record.MapId,
+		reason = record.Reason,
+		gold = record.Gold,
+		items = record.Items,
+	}
+end
+
+-- Runs the steps not yet done for one record. Returns true when complete.
+local function runPending(player: Player, data: any, record: any): boolean
+	local summary = summaryOf(record)
+	local complete = true
+	for _, step in settleSteps do
+		if not record.Done[step.name] then
+			local problems = Settlement.run({ step }, player, data, summary)
+			if #problems == 0 then
+				record.Done[step.name] = true
+			else
+				complete = false
+				warn(
+					`[RaidService] settlement step {step.name} failed for {player.UserId} (run {record.Id}, {record.Outcome}); kept for retry: {problems[1].problem}`
+				)
+			end
+		end
 	end
+	if complete then
+		local index = table.find(data.Settlements, record)
+		if index then
+			table.remove(data.Settlements, index)
+		end
+	end
+	return complete
+end
+
+local function settle(player: Player, data: any, summary: RunSummary, notifyObservers: boolean)
+	data.Settlements = data.Settlements or {}
+	local record = {
+		Id = summary.runId or `{summary.mapId}:{os.time()}`,
+		Outcome = summary.outcome,
+		MapId = summary.mapId,
+		Reason = summary.reason,
+		Gold = summary.gold,
+		Items = summary.items,
+		Done = {},
+		At = os.time(),
+	}
+	table.insert(data.Settlements, record)
+	runPending(player, data, record)
 	if notifyObservers then
 		fireEnded(player, summary)
 	end
+end
+
+-- Retries every pending settlement of a loaded player (called on load; also
+-- safe to call any time: done steps never run again). Returns how many
+-- records are still pending afterwards.
+function RaidService:RetrySettlements(player: Player): number
+	local data: any = DataService:GetData(player)
+	if not data or not data.Settlements then
+		return 0
+	end
+	for _, record in table.clone(data.Settlements) do
+		runPending(player, data, record)
+	end
+	return #data.Settlements
 end
 
 ---------------------------------------------------------------------------
@@ -124,7 +188,13 @@ local function endExtracted(player: Player, data: any): RunSummary
 	end
 	data.Stats.Extractions += 1
 	recordTrophies(data, items)
-	return { outcome = "Extracted", mapId = run.MapId, gold = gold, items = toSummaryItems(items) }
+	return {
+		outcome = "Extracted",
+		runId = run.Id,
+		mapId = run.MapId,
+		gold = gold,
+		items = toSummaryItems(items),
+	}
 end
 
 local function endDied(player: Player, data: any, reason: string): RunSummary
@@ -132,7 +202,14 @@ local function endDied(player: Player, data: any, reason: string): RunSummary
 	local lost = InventoryService:LoseRunItems(player)
 	data.Run = nil
 	data.Stats.Deaths += 1
-	return { outcome = "Died", mapId = run.MapId, reason = reason, gold = run.CarriedGold, items = toSummaryItems(lost) }
+	return {
+		outcome = "Died",
+		runId = run.Id,
+		mapId = run.MapId,
+		reason = reason,
+		gold = run.CarriedGold,
+		items = toSummaryItems(lost),
+	}
 end
 
 local function endReturned(player: Player, data: any, reason: string): RunSummary
@@ -146,6 +223,7 @@ local function endReturned(player: Player, data: any, reason: string): RunSummar
 	end
 	return {
 		outcome = "Returned",
+		runId = run.Id,
 		mapId = run.MapId,
 		reason = reason,
 		gold = run.CarriedGold,
@@ -166,6 +244,7 @@ function RaidService:StartRun(player: Player, mapId: string, squadId: string?, r
 		return false
 	end
 	data.Run = {
+		Id = HttpService:GenerateGUID(false), -- settlement record id (0.25 corrective H01)
 		MapId = mapId,
 		IsRed = false,
 		Carried = {},
@@ -336,6 +415,7 @@ end
 
 -- Decides what to do with an existing Run when a profile loads here.
 local function resolveOnLoad(player: Player, data: any)
+	RaidService:RetrySettlements(player) -- unfinished settlements from earlier sessions
 	local kind = PlaceInfo.kind()
 	local hereMapId = if kind == "Map" then (PlaceInfo.mapId() or Maps.Order[1]) else nil
 

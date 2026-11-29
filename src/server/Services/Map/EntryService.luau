@@ -20,6 +20,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
@@ -106,7 +107,7 @@ local function onPress(player: Player)
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if
 		not root
-		or (root.Position - entry.door.Position).Magnitude > Maps.InteractRange + 4
+		or not MovementGuard.withinRange(player, entry.door.Position, Maps.InteractRange + 4)
 		or not canEnter(player, entry.building)
 	then
 		clearPicking(player)
