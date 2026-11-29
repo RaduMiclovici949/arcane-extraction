@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Projectile = require(Shared.Util.Projectile)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -110,8 +111,8 @@ local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
 		return
 	end
-	if aimPoint ~= nil and typeof(aimPoint) ~= "Vector3" then
-		return
+	if aimPoint ~= nil and (typeof(aimPoint) ~= "Vector3" or not Projectile.isFiniteVector(aimPoint :: Vector3)) then
+		return -- NaN / inf / huge aim (0.25 WP5: checked before the rate limit)
 	end
 	if not canRequestUse(player) then
 		return

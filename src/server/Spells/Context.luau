@@ -6,6 +6,7 @@
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
+local MovementGuard = require(script.Parent.Parent.Util.MovementGuard)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -163,6 +164,10 @@ function Context.moveCharacter(character: Model, position: Vector3, look: Vector
 	local facing = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
 	local offset = root.CFrame:ToObjectSpace(character:GetPivot())
 	character:PivotTo(CFrame.lookAt(position, position + facing) * offset)
+	local player = Players:GetPlayerFromCharacter(character)
+	if player then
+		MovementGuard.teleported(player) -- an authorized server move (0.25 WP5)
+	end
 end
 
 ---------------------------------------------------------------------------

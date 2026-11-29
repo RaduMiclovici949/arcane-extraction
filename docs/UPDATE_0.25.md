@@ -7,8 +7,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP1 Baseline and evidence | implemented (`337fb99`), awaiting review |
 | WP2 Lifecycle reliability | implemented (`d15b07b`), awaiting review |
 | WP3 Item ownership and local transactions | implemented (`ec1b6f1`), awaiting review |
-| WP4 Persistence, economy and run settlement | implemented, awaiting review |
-| WP5 Movement and remote security | not started |
+| WP4 Persistence, economy and run settlement | implemented (`6903e20`), awaiting review |
+| WP5 Movement and remote security | implemented, awaiting review |
 | WP6 Shared stats / effective power | not started |
 | WP7 Regression and multiplayer test infrastructure | not started |
 | WP8 Integration, documentation and release | not started |
@@ -434,6 +434,42 @@ BroomService (OwnedBrooms), InventoryService (items), ProgressionService (Level 
 - No multi-key or cross-server atomicity: each player's settlement is one profile write. Cross-profile flows need the WP3 3.4 protocol.
 - Durable-save, session-loss, shutdown and teleport-failure behavior is reasoned from ProfileStore / TravelService code, not exercised: needs the test universe (B1).
 - Future-version / malformed refusal is unit-tested; it was not exercised in Studio (the mock store can't be seeded with such a save before load).
+
+---
+
+## WP5. Movement and remote security
+
+### 5.1 Movement (client prediction kept; the server checks)
+- **`MovementGuardService`** (new, Common, all places) samples every living character 4x per second against its last accepted position, using **`server/Util/MovementEnvelope`** (pure, tested):
+  - horizontal speed = max(`Humanoid.WalkSpeed` (already includes Haste / Slow / Cat form), broom speed while `Flying`, a server-granted burst) x 1.5 slack + 12 studs allowance (latency, jitter, streaming);
+  - rising = jump height, broom climb (0.6 x broom speed) or the burst; **falling is never limited**;
+  - outside the envelope = a strike; **3 strikes in a row, or one move more than 3x the allowance, puts the character back** at the last accepted position. **Never a kick.** Logged at most every 10 s per player (user id + distances), counted in the `MoveCorrections` attribute.
+- **Authorized moves** (`server/Util/MovementGuard`, server-set Player attributes clients can't write): `Context.moveCharacter` (Blink, Shadow Step, Recall, every spell that moves you) marks a teleport; spell knockback (SpellService) and enemy knockback (Enemies/Attacks) grant a 1.5 s burst at the push speed. Respawning resets the anchor.
+- **Interaction distance** was already server-checked (`Util/Prompts` checks the trigger distance against the server's character position; EntryService / ExtractionService use it). With the guard, that position can no longer be moved arbitrarily by the client.
+- **Studio test helpers** that move a player from a Server `execute_luau` must set `player:SetAttribute("MoveGuardReset", true)` right after, or the guard puts the player back (documented in CLAUDE.md).
+
+### 5.2 Remote audit (all 47 remotes; every `Request*` handler read)
+Every client request is declared in `Shared/Net`, has exactly one server handler, rate-limits (`Util/RateLimit`), and checks types and sizes before acting. Two gaps fixed:
+1. **PracticeService** `RequestPracticeLoadout(list)`: only `#list` was bounded, so a dictionary-shaped table with any number of keys passed and was iterated. Now it must be a plain list of at most `MaxSpellSlots` entries.
+2. **ConsumableService** `RequestUseConsumable(uid, aim)`: the aim vector wasn't checked for NaN / inf before the rate limit (`CastScroll` rejected it later). Now checked first, per CLAUDE.md rule 5.
+Static tests now enforce: remotes are created only in `Shared/Net`; every module that handles `OnServerEvent` uses RateLimit; every `Request*` remote has a server handler (and the test fails if it finds fewer than 30); no `Request*` signature carries a damage / templateId / gold / amount parameter.
+
+### 5.3 Tests
+`tests/Security.spec.luau` (11): walking and jumping fine; a lag spike that catches up at walking speed fine; a teleport on foot rejected; broom speed only while flying; falling free, rising on foot limited, broom climb fine; a granted burst allowed; NaN positions fail and NaN / negative limits fall back; plus the 4 static remote rules. **105 -> 116 tests.**
+
+### 5.4 Studio evidence (Map, Rojo-synced `files=162 total=744083788`; one client)
+| Case | Observed |
+|---|---|
+| Walk 40 studs (`Humanoid:MoveTo` on the client) | moved 39 studs, no correction |
+| Client-side `PivotTo` 300 studs (unauthorized teleport) | put back within 1.5 s (6 studs from the start), `[MovementGuard] corrected ...: moved 293 studs, allowed 18`, `MoveCorrections = 1` |
+| Broom (`RequestBroom(true)`, Twig Broom 40 studs/s) for 4 s | flew 152 studs, no correction |
+| Fall from 120 studs (server-placed + `MoveGuardReset`) | fell 120 studs, no correction |
+| Blink (real `RequestCast` while Red) | moved 19 studs, no correction |
+
+### 5.5 Residual limitations
+- The guard checks distance, not path: a client can still clip through a wall within the envelope (no server physics ownership change in 0.25, by design).
+- Fly hacks while *not* on a broom are only bounded by the rise limit per sample plus free falling; hovering at a constant height is not detected.
+- Mobile / touch input and simulated network latency were not exercised (MCP drives a single desktop client); tolerances are generous on purpose. Part of WP7 / B2.
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

@@ -130,7 +130,19 @@ local function onRequestPracticeLoadout(player: Player, spellIds: unknown)
 		PlayerStateService:SetLoadoutOverride(player, nil)
 		return
 	end
-	if typeof(spellIds) ~= "table" or #(spellIds :: { any }) > PlayerConfig.MaxSpellSlots then
+	if typeof(spellIds) ~= "table" then
+		return
+	end
+	-- A plain list of at most MaxSpellSlots entries (0.25 WP5: `#` alone let a
+	-- dictionary with any number of keys through)
+	local entries = 0
+	for key in spellIds :: { [any]: any } do
+		entries += 1
+		if typeof(key) ~= "number" or entries > PlayerConfig.MaxSpellSlots then
+			return
+		end
+	end
+	if entries ~= #(spellIds :: { any }) then
 		return
 	end
 	if BuildingService:GetLevel(player, "PracticeYard") <= 0 then

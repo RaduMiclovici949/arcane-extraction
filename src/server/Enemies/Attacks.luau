@@ -5,6 +5,7 @@
 -- spell id only for its color.
 
 local Players = game:GetService("Players")
+local MovementGuard = require(script.Parent.Parent.Util.MovementGuard)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -21,6 +22,7 @@ local Attacks = {}
 local function push(humanoid: Humanoid, velocity: Vector3)
 	local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if player then
+		MovementGuard.allow(player, 1.5, velocity.Magnitude + 16) -- server-caused push (0.25 WP5)
 		ApplyImpulse:FireClient(player, velocity)
 	end
 end

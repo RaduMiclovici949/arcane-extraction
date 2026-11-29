@@ -18,6 +18,7 @@
 -- (breakOnDamage), death and leaving end them.
 
 local Players = game:GetService("Players")
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -312,6 +313,7 @@ end
 local function impulse(humanoid: Humanoid, velocity: Vector3)
 	local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if player then
+		MovementGuard.allow(player, 1.5, velocity.Magnitude + 16) -- the push is server-caused (0.25 WP5)
 		ApplyImpulse:FireClient(player, velocity) -- characters are client-simulated
 		return
 	end
