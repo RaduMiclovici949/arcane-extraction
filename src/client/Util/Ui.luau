@@ -17,6 +17,15 @@ Ui.Colors = table.freeze({
 	Red = Color3.fromRGB(255, 60, 60),
 })
 
+-- Spell hotbar layout (HudController), shared so other HUD pieces sit next
+-- to it instead of under it.
+Ui.Hotbar = table.freeze({ slotSize = 64, gap = 8 })
+
+-- Half the width of a hotbar with `slots` slots, in pixels.
+function Ui.hotbarHalfWidth(slots: number): number
+	return (slots * Ui.Hotbar.slotSize + (slots - 1) * Ui.Hotbar.gap) / 2
+end
+
 -- Rarity-style colors by item tier (1..4)
 Ui.TierColors = table.freeze({
 	Color3.fromRGB(200, 200, 200),

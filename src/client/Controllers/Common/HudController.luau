@@ -19,8 +19,10 @@ local HudController = {}
 local InputController
 local SpellController
 
-local SLOT_SIZE = 64
-local SLOT_GAP = 8
+local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+
+local SLOT_SIZE = Ui.Hotbar.slotSize
+local SLOT_GAP = Ui.Hotbar.gap
 local SELECTED_STROKE = Color3.fromRGB(255, 255, 255)
 local IDLE_STROKE = Color3.fromRGB(60, 60, 80)
 

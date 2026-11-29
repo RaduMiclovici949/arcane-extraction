@@ -73,6 +73,24 @@ function PlayerStateService:Start()
 		overrides[player] = nil
 	end)
 
+	-- Studio only: ServerStorage.DebugSetLoadout:Fire(player, { spellIds })
+	-- forces a loadout (like police) with full mana and no cooldowns, so
+	-- automated tests can cast any spell. Fire(player, nil) goes back to gear.
+	if RunService:IsStudio() then
+		local debug = Instance.new("BindableEvent")
+		debug.Name = "DebugSetLoadout"
+		debug.Event:Connect(function(player: Player, spellIds: { string }?)
+			local state = states[player]
+			if state then
+				state.mana = PlayerConfig.MaxMana
+				table.clear(state.cooldowns)
+				player:SetAttribute("Mana", PlayerConfig.MaxMana)
+			end
+			self:SetLoadoutOverride(player, spellIds)
+		end)
+		debug.Parent = game:GetService("ServerStorage")
+	end
+
 	-- Equipment changed (or data just loaded): refresh the active loadout
 	if InventoryService then
 		InventoryService:OnEquippedChanged(function(player)
