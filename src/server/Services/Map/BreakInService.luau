@@ -7,7 +7,8 @@
 -- Optional BasePart "Lever" anywhere in the model: the prompt goes there
 -- instead (secret rooms); opening still opens the Door part.
 -- Replicates the Model attribute "Open" (bool) for clients.
--- [Later: entry methods (lockpick / blast / keys) per DESIGN §12 hook in here.]
+-- Other entry methods call OpenBy / BreachNear (Knock, Fire Bomb). [Later:
+-- lockpick, keys, windows per UPDATE_0.2 §3.7.]
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -58,16 +59,23 @@ local function scheduleReset(state: BuildingState)
 	end)
 end
 
-local function onBreakIn(state: BuildingState, player: Player)
+-- Opens the building for this player (any entry method). Returns false if
+-- it's already open or the player may not break in.
+local function openBy(state: BuildingState, player: Player, how: string): boolean
 	if state.open then
-		return
+		return false
 	end
 	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
-		return -- police guard buildings, they don't break in
+		return false -- police guard buildings, they don't break in
 	end
 	setOpen(state, true)
-	StateService:MakeRed(player, `broke into a {state.def.displayName}`)
+	StateService:MakeRed(player, `{how} a {state.def.displayName}`)
 	scheduleReset(state)
+	return true
+end
+
+local function onBreakIn(state: BuildingState, player: Player)
+	openBy(state, player, "broke into")
 end
 
 local function register(instance: Instance)
@@ -125,6 +133,33 @@ function BreakInService:GetBuildingOf(instance: Instance): Model?
 		current = current.Parent
 	end
 	return nil
+end
+
+-- Hold time of the normal break-in for this building (Knock is faster).
+function BreakInService:GetBreakInSeconds(building: Model): number?
+	local state = buildings[building]
+	return state and state.def.breakInSeconds
+end
+
+-- Opens a building through another entry method (Knock spell). `how` reads
+-- in the Red message: "knocked open", "blasted open". Same rules as a break-in.
+function BreakInService:OpenBy(player: Player, building: Model, how: string): boolean
+	local state = buildings[building]
+	return state ~= nil and openBy(state, player, how)
+end
+
+-- Breach (Fire Bomb, later Breach Charges): opens every locked door within
+-- `radius` of `position`. Loud. Returns how many opened.
+function BreakInService:BreachNear(player: Player, position: Vector3, radius: number): number
+	local opened = 0
+	for _, state in buildings do
+		if not state.open and (state.door.Position - position).Magnitude <= radius + state.door.Size.Magnitude / 2 then
+			if openBy(state, player, "blasted open") then
+				opened += 1
+			end
+		end
+	end
+	return opened
 end
 
 -- Fires when a building relocks after its reset timer (LootService refills).

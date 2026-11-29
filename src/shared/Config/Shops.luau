@@ -11,6 +11,9 @@
 -- there is no buy-here-sell-there loop. Bought items are normal (not bound) and count
 -- toward gear score.
 
+local Spells = require(script.Parent.Spells)
+local Research = require(script.Parent.Research)
+
 export type Offer = {
 	templateId: string,
 	price: number,
@@ -20,9 +23,6 @@ export type Offer = {
 
 local tavern: { Offer } = {
 	-- [DEFAULT] all prices
-	-- Spells
-	{ templateId = "Spell_Fireball", price = 150 },
-	{ templateId = "Spell_FrostBolt", price = 150 },
 	-- Armor (1 plate per tier)
 	{ templateId = "Armor_ApprenticeRobe", price = 120 },
 	{ templateId = "Armor_BattlemageCoat", price = 450 },
@@ -40,8 +40,6 @@ local tavern: { Offer } = {
 
 local home: { Offer } = {
 	-- [DEFAULT] roughly 30% below Tavern prices
-	{ templateId = "Spell_Fireball", price = 100, houseTier = 1 },
-	{ templateId = "Spell_FrostBolt", price = 100, houseTier = 1 },
 	{ templateId = "Armor_ApprenticeRobe", price = 80, houseTier = 1 },
 	{ templateId = "Bag_Pouch", price = 40, houseTier = 1 },
 	{ templateId = "Bag_Satchel", price = 100, houseTier = 1 },
@@ -52,10 +50,48 @@ local home: { Offer } = {
 	{ templateId = "Scroll_GreaterHeal", price = 90, houseTier = 2 },
 	{ templateId = "Armor_ArchmageMantle", price = 1050, houseTier = 3 },
 	{ templateId = "Armor_VoidAegis", price = 3150, houseTier = 4 },
-	-- Research unlocks
-	{ templateId = "Spell_ArcaneMissile", price = 300, houseTier = 1, research = "ArcaneMissile" },
-	{ templateId = "Spell_Thunderbolt", price = 900, houseTier = 2, research = "Thunderbolt" },
 }
+
+-- Spell tomes are generated from Config/Spells (CONTENT_T1 §1 prices by tier):
+--   Buy      : Tavern (full price) + home shop (cheaper, needs house tier = spell tier)
+--   Research : home shop only, after that spell's research (Config/Research)
+--   Loot / Issued : never sold
+local SPELL_PRICE = { 150, 450, 1400, 4000 }
+local SPELL_HOME_PRICE = { 100, 300, 950, 2800 }
+
+local spellOffers: { Offer } = {}
+local homeSpellOffers: { Offer } = {}
+for spellId, spell in Spells do
+	local templateId = `Spell_{spellId}`
+	if spell.source == "Buy" then
+		table.insert(spellOffers, { templateId = templateId, price = SPELL_PRICE[spell.tier] })
+		table.insert(homeSpellOffers, { templateId = templateId, price = SPELL_HOME_PRICE[spell.tier], houseTier = spell.tier })
+	elseif spell.source == "Research" then
+		local research = Research.ById[spellId]
+		assert(research, `Research spell {spellId} has no recipe in Config/Research`)
+		table.insert(homeSpellOffers, {
+			templateId = templateId,
+			price = SPELL_HOME_PRICE[spell.tier],
+			houseTier = research.minHouseTier,
+			research = spellId,
+		})
+	end
+end
+-- Cheapest first, then by name, so shop windows list them in a stable order
+local function byPrice(a: Offer, b: Offer): boolean
+	if a.price ~= b.price then
+		return a.price < b.price
+	end
+	return a.templateId < b.templateId
+end
+table.sort(spellOffers, byPrice)
+table.sort(homeSpellOffers, byPrice)
+for i, offer in spellOffers do
+	table.insert(tavern, i, offer)
+end
+for i, offer in homeSpellOffers do
+	table.insert(home, i, offer)
+end
 
 -- offerId = templateId (one offer per item per shop)
 local function index(list: { Offer }, name: string): { [string]: Offer }

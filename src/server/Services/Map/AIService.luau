@@ -3,7 +3,9 @@
 -- which buildings get how many: Config/MapBuildings `guards`.
 --
 -- Behaviour (server-owned physics, checked 5x per second):
---   * Ignores Ghosts. Notices a Red player within aggroRange with line of sight.
+--   * Ignores Ghosts and hidden players (Vanish, Glamour: StatusService).
+--     Notices a Red player within aggroRange with line of sight (Mist Veil
+--     and Blizzard clouds block it).
 --   * Chases, and hits in melee range. Damage goes through CombatService, so
 --     armor plates, interrupts and broom knock-offs all apply.
 --   * Gives up beyond leashRange from its post and walks back.
@@ -34,6 +36,7 @@ type Guard = {
 local AIService = {}
 
 local StateService
+local StatusService
 local CombatService
 local BreakInService
 local guards: { Guard } = {}
@@ -108,6 +111,7 @@ local function spawnBuilding(building: Model)
 	for i = 1, spec.count do
 		local post = posts[((i - 1) % #posts) + 1]
 		local model, humanoid, root = buildGuard(def, post)
+		CollectionService:AddTag(model, MapTags.Npc) -- spells can target it
 		model.Parent = workspace
 		root:SetNetworkOwner(nil) -- server simulates guards (no client can move them)
 		local guard: Guard = {
@@ -133,11 +137,12 @@ local function spawnBuilding(building: Model)
 	end
 end
 
+-- A Red player's root, if they're alive and not hidden (Vanish, Glamour).
 local function targetRoot(player: Player): (BasePart?, Humanoid?)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if root and humanoid and humanoid.Health > 0 then
+	if root and humanoid and humanoid.Health > 0 and not StatusService:IsHiddenFromGuards(humanoid) then
 		return root, humanoid
 	end
 	return nil, nil
@@ -216,6 +221,7 @@ end
 
 function AIService:Init(registry)
 	StateService = registry.StateService
+	StatusService = registry.StatusService
 	CombatService = registry.CombatService
 	BreakInService = registry.BreakInService
 end

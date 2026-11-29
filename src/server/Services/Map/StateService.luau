@@ -27,6 +27,7 @@ local StateService = {}
 
 local RaidService
 local SquadService
+local StatusService
 local states: { [Player]: RunState } = {}
 local ghostEndsAt: { [Player]: number } = {}
 local redCallbacks: { (Player, string) -> () } = {}
@@ -43,8 +44,14 @@ local function applyVisuals(player: Player)
 	local state = states[player]
 	CollisionGroups.setCharacter(character, if state == "Ghost" then CollisionGroups.Ghost else CollisionGroups.Character)
 
+	-- Glamour hides your glow (you look like a harmless Apprentice); Siren
+	-- Light shows a Red player's glow through walls.
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local disguised = humanoid ~= nil and StatusService:Has(humanoid, "Glamour")
+	local revealed = humanoid ~= nil and StatusService:Has(humanoid, "Revealed")
+
 	local highlight = character:FindFirstChild(HIGHLIGHT_NAME) :: Highlight?
-	if not state then
+	if not state or disguised then
 		if highlight then
 			highlight:Destroy()
 		end
@@ -58,6 +65,7 @@ local function applyVisuals(player: Player)
 		highlight = new
 	end
 	local h = highlight :: Highlight
+	h.DepthMode = if revealed then Enum.HighlightDepthMode.AlwaysOnTop else Enum.HighlightDepthMode.Occluded
 	if state == "Ghost" then
 		h.FillColor = Color3.fromRGB(200, 220, 255)
 		h.FillTransparency = 0.45
@@ -166,6 +174,7 @@ end
 function StateService:Init(registry)
 	RaidService = registry.RaidService
 	SquadService = registry.SquadService
+	StatusService = registry.StatusService
 	CollisionGroups.ensure()
 end
 
@@ -201,6 +210,12 @@ function StateService:Start()
 	end)
 	RaidService:OnRunEnded(function(player)
 		setState(player, nil)
+	end)
+	StatusService:OnChanged(function(humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player then
+			applyVisuals(player)
+		end
 	end)
 
 	local function onCharacter(player: Player, character: Model)

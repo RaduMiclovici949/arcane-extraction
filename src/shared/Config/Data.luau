@@ -31,7 +31,7 @@ return table.freeze({
 		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })
 		-- or false when empty (empty = nothing, see Config/Player.Unarmed). An item is either in
 		-- Stash or in Equipped, never both.
-		-- Spells has Config/Player.SpellSlots entries; InventoryService pads it if that grows.
+		-- Spells has Config/Player.MaxSpellSlots entries; InventoryService pads it if that grows.
 		Equipped = table.freeze({
 			Spells = table.freeze({ false, false }),
 			Armor = false,

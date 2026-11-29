@@ -1,43 +1,60 @@
 --!strict
--- The ONLY place in the game that changes a Humanoid's health or applies
--- status effects. Spells, traps, AI mobs, fall damage: all go through here.
--- When you later add armor, damage logs, kill feed, or anti-cheat checks,
--- you change one file.
+-- The ONLY place in the game that changes a Humanoid's health. Spells,
+-- burns, AI mobs, traps: all go through here. When you later add armor
+-- traits, damage logs, kill feed, or anti-cheat checks, you change one file.
+-- Status effects (slow, burn, frailty...) belong to StatusService; this
+-- service asks it for damage / healing modifiers and invulnerability.
 --
 -- Who may hurt whom:
 --   * Player vs player: only where StateService exists (Maps), and only if
 --     StateService:CanAttack(attacker, victim) says so (both Red).
 --     Tavern / Neighborhood have no StateService, so no PvP there.
---   * Player vs non-player humanoid (dummies, later AI guards): allowed,
+--   * Player vs non-player humanoid (dummies, AI guards, decoys): allowed,
 --     unless the attacker is a Ghost.
+--
+-- Damage order: invulnerable? -> x DamageTakenMultiplier (Frailty) ->
+-- shields (Arcane Ward...) -> armor plates -> death prevention hooks
+-- (Phoenix Rebirth) -> health.
 --
 -- Armor plates (DESIGN §6): each plate absorbs Config/Player.PlateHealth
 -- damage before health. Max plates come from the equipped armor's tier.
 -- Plates refill on spawn, at run start and when armor changes; during a run
 -- they only come back through RestorePlates (Mend Plate scrolls).
--- Replicated as Player attributes "PlateHP" and "MaxPlateHP".
+-- Replicated as Player attributes "PlateHP", "MaxPlateHP" and "ShieldHP".
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlayerConfig = require(ReplicatedStorage.Shared.Config.Player)
+local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 export type DamageInfo = {
 	amount: number,
 	source: Player?, -- nil for environment / AI
-	slow: { multiplier: number, duration: number }?,
+	element: string?, -- Config/Spells element (armor traits later)
+	isTick: boolean?, -- damage over time (burn); doesn't knock off brooms etc.
+	unpreventable: boolean?, -- skips death prevention (police arrest)
 }
+
+-- Returns the health to leave the humanoid at instead of dying, or nil.
+export type DeathPreventer = (humanoid: Humanoid, info: DamageInfo) -> number?
 
 local CombatService = {}
 
 local StateService -- Map only; nil elsewhere
+local StatusService
 local InventoryService
 local RaidService
 local damagedCallbacks: { (Humanoid, DamageInfo) -> () } = {}
+local deathPreventers: { DeathPreventer } = {}
 
 type Plates = { hp: number, max: number }
 local plates: { [Player]: Plates } = {}
 local plateOverrides: { [Player]: number } = {} -- forced plate count (e.g. police-issued armor)
+
+type Shield = { amount: number, expires: number, visual: BasePart? }
+local shields: { [Humanoid]: { Shield } } = setmetatable({}, { __mode = "k" }) :: any
+
 -- For kill credit. Weak keys: entries vanish with their humanoids.
 local lastAttacker: { [Humanoid]: { player: Player, at: number } } = setmetatable({}, { __mode = "k" }) :: any
 
@@ -55,64 +72,110 @@ local function refillPlates(player: Player)
 	replicatePlates(player, state)
 end
 
--- Active slows: humanoid -> token so a newer slow overrides an older one cleanly
-local slowTokens: { [Humanoid]: number } = {}
+---------------------------------------------------------------------------
+-- Shields
+---------------------------------------------------------------------------
 
--- Speed each slowed humanoid had before its first active slow (players and
--- guards have different normal speeds, so never assume BaseWalkSpeed).
-local speedBeforeSlow: { [Humanoid]: number } = {}
+local function shieldTotal(humanoid: Humanoid): number
+	local total = 0
+	local now = os.clock()
+	for _, shield in shields[humanoid] or {} do
+		if shield.expires > now then
+			total += shield.amount
+		end
+	end
+	return total
+end
 
-local function applySlow(humanoid: Humanoid, multiplier: number, duration: number)
-	local token = (slowTokens[humanoid] or 0) + 1
-	slowTokens[humanoid] = token
-	local normalSpeed = speedBeforeSlow[humanoid] or humanoid.WalkSpeed
-	speedBeforeSlow[humanoid] = normalSpeed
-	humanoid.WalkSpeed = normalSpeed * multiplier
+local function replicateShield(humanoid: Humanoid)
+	local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+	local total = shieldTotal(humanoid)
+	if player then
+		player:SetAttribute("ShieldHP", if total > 0 then math.ceil(total) else nil)
+	end
+end
+
+local function pruneShields(humanoid: Humanoid)
+	local list = shields[humanoid]
+	if not list then
+		return
+	end
+	local now = os.clock()
+	for i = #list, 1, -1 do
+		local shield = list[i]
+		if shield.amount <= 0 or shield.expires <= now then
+			if shield.visual then
+				shield.visual:Destroy()
+			end
+			table.remove(list, i)
+		end
+	end
+	if #list == 0 then
+		shields[humanoid] = nil
+	end
+	replicateShield(humanoid)
+end
+
+-- Shields absorb damage first, oldest first. Returns what's left over.
+local function absorbWithShields(humanoid: Humanoid, amount: number): number
+	local list = shields[humanoid]
+	if not list then
+		return amount
+	end
+	local now = os.clock()
+	for _, shield in list do
+		if amount <= 0 then
+			break
+		end
+		if shield.expires > now then
+			local used = math.min(shield.amount, amount)
+			shield.amount -= used
+			amount -= used
+		end
+	end
+	pruneShields(humanoid)
+	return amount
+end
+
+function CombatService:AddShield(humanoid: Humanoid, amount: number, duration: number, color: Color3?)
+	if humanoid.Health <= 0 or amount <= 0 then
+		return
+	end
+	local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local visual: BasePart? = nil
+	if root then
+		local bubble = Build.attached(humanoid.Parent :: Instance, root, "SpellShield", Vector3.one * 7, CFrame.new(), color or Color3.fromRGB(180, 160, 255), Enum.Material.ForceField)
+		bubble.Shape = Enum.PartType.Ball
+		bubble.CanQuery = false
+		bubble.CanTouch = false
+		bubble.CastShadow = false
+		visual = bubble
+	end
+	local list = shields[humanoid] or {}
+	shields[humanoid] = list
+	local shield: Shield = { amount = amount, expires = os.clock() + duration, visual = visual }
+	table.insert(list, shield)
+	replicateShield(humanoid)
 	task.delay(duration, function()
-		if slowTokens[humanoid] == token then
-			slowTokens[humanoid] = nil
-			speedBeforeSlow[humanoid] = nil
-			if humanoid.Parent then
-				humanoid.WalkSpeed = normalSpeed
-			end
-		end
+		pruneShields(humanoid)
 	end)
 end
 
-function CombatService:Init(registry)
-	StateService = registry.StateService
-	InventoryService = registry.InventoryService
-	RaidService = registry.RaidService
+-- Removes every shield (Dispel).
+function CombatService:ClearShields(humanoid: Humanoid)
+	for _, shield in shields[humanoid] or {} do
+		shield.amount = 0
+	end
+	pruneShields(humanoid)
 end
 
-function CombatService:Start()
-	InventoryService:OnEquippedChanged(refillPlates) -- armor changed, loaded, or lost on death
-	RaidService:OnRunStarted(refillPlates) -- every run starts with full plates
-	local function onPlayer(player: Player)
-		player.CharacterAdded:Connect(function(character)
-			refillPlates(player)
-			-- No natural regen (DESIGN §6): remove Roblox's default regen script,
-			-- so health only comes back through heal scrolls.
-			local regen = character:WaitForChild("Health", 5)
-			if regen and regen:IsA("Script") then
-				regen:Destroy()
-			end
-		end)
-	end
-	Players.PlayerAdded:Connect(onPlayer)
-	for _, player in Players:GetPlayers() do
-		onPlayer(player)
-		local character = player.Character
-		local regen = character and character:FindFirstChild("Health")
-		if regen and regen:IsA("Script") then
-			regen:Destroy()
-		end
-	end
-	Players.PlayerRemoving:Connect(function(player)
-		plates[player] = nil
-		plateOverrides[player] = nil
-	end)
+function CombatService:HasShield(humanoid: Humanoid): boolean
+	return shieldTotal(humanoid) > 0
 end
+
+---------------------------------------------------------------------------
+-- Damage and healing
+---------------------------------------------------------------------------
 
 -- Can this attacker damage this humanoid right now?
 function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
@@ -135,50 +198,78 @@ function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
 	return true
 end
 
-function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo)
-	if humanoid.Health <= 0 then
-		return
+-- Applies damage if allowed. Returns how much was actually taken by plates
+-- and health together (0 if nothing happened), e.g. for Soul Leech.
+function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
+	if humanoid.Health <= 0 or info.amount ~= info.amount then
+		return 0
 	end
 	if not self:CanDamage(info.source, humanoid) then
-		return
+		return 0
+	end
+	if StatusService:IsInvulnerable(humanoid) then
+		return 0
 	end
 
-	local finalDamage = math.max(0, info.amount)
+	local remaining = math.max(0, info.amount) * StatusService:DamageTakenMultiplier(humanoid)
+	remaining = absorbWithShields(humanoid, remaining)
+	local dealt = 0
 
-	-- Armor plates absorb damage first
+	-- Armor plates absorb next
 	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	local plateState = victim and plates[victim]
-	if victim and plateState and plateState.hp > 0 then
-		local absorbed = math.min(plateState.hp, finalDamage)
+	if victim and plateState and plateState.hp > 0 and remaining > 0 then
+		local absorbed = math.min(plateState.hp, remaining)
 		plateState.hp -= absorbed
-		finalDamage -= absorbed
+		remaining -= absorbed
+		dealt += absorbed
 		replicatePlates(victim, plateState)
 	end
 
 	if info.source then
 		lastAttacker[humanoid] = { player = info.source, at = os.clock() }
 	end
-	if finalDamage > 0 then
-		humanoid:TakeDamage(finalDamage)
+
+	if remaining > 0 then
+		if remaining >= humanoid.Health and not info.unpreventable then
+			for _, preventer in deathPreventers do
+				local keepHealth = preventer(humanoid, info)
+				if keepHealth then
+					dealt += math.max(0, humanoid.Health - keepHealth)
+					humanoid.Health = math.min(humanoid.MaxHealth, keepHealth)
+					remaining = 0
+					break
+				end
+			end
+		end
+		if remaining > 0 then
+			dealt += math.min(remaining, humanoid.Health)
+			humanoid:TakeDamage(remaining)
+		end
 	end
 
-	if info.slow and humanoid.Health > 0 then
-		applySlow(humanoid, info.slow.multiplier, info.slow.duration)
-	end
-
+	StatusService:BreakOn(humanoid, "Hit")
 	for _, callback in damagedCallbacks do
 		task.spawn(callback, humanoid, info)
 	end
+	return dealt
 end
 
--- Restores health, capped at MaxHealth. Returns how much was healed.
+-- Restores health, capped at MaxHealth (less while burning). Returns how
+-- much was healed.
 function CombatService:Heal(humanoid: Humanoid, amount: number): number
 	if humanoid.Health <= 0 or amount <= 0 then
 		return 0
 	end
 	local before = humanoid.Health
-	humanoid.Health = math.min(humanoid.MaxHealth, before + amount)
+	humanoid.Health = math.min(humanoid.MaxHealth, before + amount * StatusService:HealMultiplier(humanoid))
 	return humanoid.Health - before
+end
+
+-- Registers a hook that may stop a lethal hit (Phoenix Rebirth, later the
+-- Phoenix Charm). The first hook that returns a health value wins.
+function CombatService:AddDeathPreventer(preventer: DeathPreventer)
+	table.insert(deathPreventers, preventer)
 end
 
 -- Restores `count` armor plates, capped at the armor's max. Returns false if
@@ -221,6 +312,49 @@ end
 -- Fires after damage was actually applied (e.g. to interrupt extraction).
 function CombatService:OnDamaged(callback: (Humanoid, DamageInfo) -> ())
 	table.insert(damagedCallbacks, callback)
+end
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+local function removeRegen(character: Model)
+	-- No natural regen (DESIGN §6): remove Roblox's default regen script,
+	-- so health only comes back through heal scrolls and spells.
+	local regen = character:FindFirstChild("Health")
+	if regen and regen:IsA("Script") then
+		regen:Destroy()
+	end
+end
+
+function CombatService:Init(registry)
+	StateService = registry.StateService
+	StatusService = registry.StatusService
+	InventoryService = registry.InventoryService
+	RaidService = registry.RaidService
+end
+
+function CombatService:Start()
+	InventoryService:OnEquippedChanged(refillPlates) -- armor changed, loaded, or lost on death
+	RaidService:OnRunStarted(refillPlates) -- every run starts with full plates
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			refillPlates(player)
+			character:WaitForChild("Health", 5)
+			removeRegen(character)
+		end)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+		if player.Character then
+			removeRegen(player.Character)
+		end
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		plates[player] = nil
+		plateOverrides[player] = nil
+	end)
 end
 
 return CombatService

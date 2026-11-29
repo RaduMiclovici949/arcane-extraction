@@ -1,7 +1,8 @@
 --!strict
 -- Owns Research (DESIGN §8): starting research in your Arcane Library and
 -- finishing it in real time (also while offline). Finished research unlocks
--- items in the home shop (Config/Shops `research`).
+-- items in the home shop (Config/Shops `research`) or more spell slots
+-- (Third / Fourth Circle, read by InventoryService through Util/SpellSlots).
 --
 -- Starting costs gold AND valuables from the stash (Config/Research). Both
 -- are checked first; gold is spent, then the valuables are taken in one
@@ -49,7 +50,12 @@ local function checkPlayer(player: Player)
 	end
 	local finished = completeIfDone(player, data)
 	if finished then
-		Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
+		if finished.unlocksSpellSlots then
+			InventoryService:Refresh(player) -- new spell slot is usable right away
+			Notify:FireClient(player, `Research complete: {finished.displayName}! You now have {finished.unlocksSpellSlots} spell slots.`, "good")
+		else
+			Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
+		end
 		HouseService:PushSnapshot(player)
 	end
 end
@@ -123,6 +129,17 @@ local function onRequestStart(player: Player, researchId: unknown)
 end
 
 function ResearchService:Init(registry)
+	-- Catch typos in the research config early
+	for _, def in Research.List do
+		for _, req in def.valuables do
+			if not Items[req.templateId] then
+				warn(`[ResearchService] Research.{def.id} needs unknown item {req.templateId}`)
+			end
+		end
+		if def.unlocksItem and not Items[def.unlocksItem] then
+			warn(`[ResearchService] Research.{def.id} unlocks unknown item {def.unlocksItem}`)
+		end
+	end
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	BuildingService = registry.BuildingService

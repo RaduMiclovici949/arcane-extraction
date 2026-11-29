@@ -98,6 +98,13 @@ local tables: { [string]: LootTable } = {
 			{ templateId = "Spell_FrostBolt", weight = 25 },
 			{ templateId = "Spell_ArcaneMissile", weight = 20 },
 			{ templateId = "Val_AncientTome", weight = 30 },
+			-- Tier-2 loot spells, rarely found one tier lower (CONTENT_T1 §1) [DEFAULT]
+			{ templateId = "Spell_FireBomb", weight = 2 },
+			{ templateId = "Spell_IceWall", weight = 2 },
+			{ templateId = "Spell_StaticField", weight = 2 },
+			{ templateId = "Spell_ManaSiphon", weight = 2 },
+			{ templateId = "Spell_CurseOfFrailty", weight = 2 },
+			{ templateId = "Spell_CatForm", weight = 2 },
 		},
 	},
 	OfferingBox = { -- ~32g
@@ -149,6 +156,13 @@ local tables: { [string]: LootTable } = {
 			{ templateId = "Val_DragonboneWand", weight = 8 },
 			{ templateId = "Val_AlchemicalGoldIngot", weight = 5 },
 			{ templateId = "Val_AncientTome", weight = 7 },
+			-- Tier-2 loot spells [DEFAULT]
+			{ templateId = "Spell_FireBomb", weight = 1 },
+			{ templateId = "Spell_IceWall", weight = 1 },
+			{ templateId = "Spell_StaticField", weight = 1 },
+			{ templateId = "Spell_ManaSiphon", weight = 1 },
+			{ templateId = "Spell_CurseOfFrailty", weight = 1 },
+			{ templateId = "Spell_CatForm", weight = 1 },
 		},
 	},
 	Sarcophagus = { -- ~265g (2 rolls), ~6% Cursed Doll per sarcophagus, loot spells
@@ -163,6 +177,13 @@ local tables: { [string]: LootTable } = {
 			{ templateId = "Val_GriffinFeather", weight = 10 },
 			{ templateId = "Val_CursedDoll", weight = 3 },
 			{ templateId = "Spell_ArcaneMissile", weight = 6 },
+			-- Tier-2 loot spells [DEFAULT]
+			{ templateId = "Spell_FireBomb", weight = 2 },
+			{ templateId = "Spell_IceWall", weight = 2 },
+			{ templateId = "Spell_StaticField", weight = 2 },
+			{ templateId = "Spell_ManaSiphon", weight = 2 },
+			{ templateId = "Spell_CurseOfFrailty", weight = 2 },
+			{ templateId = "Spell_CatForm", weight = 2 },
 		},
 	},
 	SupplyCrate = { -- ~2g of valuables; mostly scrolls (lockpicks/draughts come with entry methods)

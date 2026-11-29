@@ -1,11 +1,15 @@
 --!strict
 -- Client side of casting. Two jobs:
 --   1. Send cast REQUESTS (with a local cooldown/mana pre-check so the UI
---      feels instant; the server still has the final say).
---   2. Draw spell VISUALS for everyone, driven by server FACTS.
+--      feels instant; the server still has the final say). Held spells
+--      (Beam) keep sending where you aim until you release.
+--   2. Draw PROJECTILE visuals for everyone, driven by server FACTS
+--      (SpellCast / SpellEnded). Everything else (bursts, beams, markers)
+--      is drawn by SpellFxController.
 --
--- Your own casts are predicted: the projectile appears the moment you press
--- the key, then gets corrected or removed when the server responds.
+-- Your own projectiles are predicted: they appear the moment you press the
+-- key (pellet spread and arcs use the same math as the server, Util/
+-- Projectile), then get corrected or removed when the server responds.
 -- Nothing in this file can deal damage, by design.
 
 local Players = game:GetService("Players")
@@ -21,34 +25,46 @@ local Projectile = require(Shared.Util.Projectile)
 local LocalPlayer = Players.LocalPlayer
 
 local RequestCast = Net.get("RequestCast")
+local RequestChannelAim = Net.get("RequestChannelAim")
+local RequestChannelStop = Net.get("RequestChannelStop")
 local SpellCast = Net.get("SpellCast")
 local SpellEnded = Net.get("SpellEnded")
 local CastRejected = Net.get("CastRejected")
 
 type Visual = {
 	part: BasePart,
+	spell: Spells.SpellDef,
 	origin: Vector3,
 	direction: Vector3,
-	speed: number,
-	range: number,
+	position: Vector3,
 	startTime: number,
+	target: Model?, -- homing
 }
 
 local SpellController = {}
+local InputController
 
-local visuals: { [string]: Visual } = {} -- key = "userId:seq"
+local visuals: { [string]: Visual } = {} -- key = "userId:seq:pellet"
 local localCooldowns: { [string]: number } = {}
 local nextSeq = 0
+local holding = false -- a held spell is being channeled by us
+local aimElapsed = 0
 
-local function key(player: Player, seq: number): string
-	return `{player.UserId}:{seq}`
+local AIM_SEND_INTERVAL = 1 / 15
+local PREDICTED_KINDS = { Projectile = true, Status = true }
+-- Statuses that stop casting (mirrors Config/Statuses noCast; server decides)
+local NO_CAST = { Frog = true, Silence = true, CatForm = true, Invulnerable = true }
+
+local function key(player: Player, seq: number, pellet: number?): string
+	return `{player.UserId}:{seq}:{pellet or 0}`
 end
 
-local function makeOrb(color: Color3, radius: number): BasePart
+local function makeOrb(spell: Spells.SpellDef): BasePart
+	local radius = (spell.radius or 1) * (spell.size or 1)
 	local orb = Instance.new("Part")
 	orb.Shape = Enum.PartType.Ball
 	orb.Size = Vector3.one * radius * 2
-	orb.Color = color
+	orb.Color = spell.color
 	orb.Material = Enum.Material.Neon
 	orb.Anchored = true
 	orb.CanCollide = false
@@ -56,26 +72,38 @@ local function makeOrb(color: Color3, radius: number): BasePart
 	orb.CanTouch = false
 	orb.CastShadow = false
 	local light = Instance.new("PointLight")
-	light.Color = color
+	light.Color = spell.color
 	light.Range = 10
 	light.Parent = orb
 	orb.Parent = workspace
 	return orb
 end
 
-local function spawnVisual(k: string, spell: Spells.SpellDef, origin: Vector3, direction: Vector3)
+local function spawnVisual(k: string, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, target: Model?)
 	local existing = visuals[k]
 	if existing then
 		existing.part:Destroy()
 	end
 	visuals[k] = {
-		part = makeOrb(spell.color, spell.radius),
+		part = makeOrb(spell),
+		spell = spell,
 		origin = origin,
 		direction = direction,
-		speed = spell.speed,
-		range = spell.range,
+		position = origin,
 		startTime = os.clock(),
+		target = target,
 	}
+end
+
+-- One visual per pellet (or a single one).
+local function spawnAll(caster: Player, seq: number, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, target: Model?)
+	if spell.pellets then
+		for i, pelletDirection in Projectile.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, seq) do
+			spawnVisual(key(caster, seq, i), spell, origin, pelletDirection, target)
+		end
+	else
+		spawnVisual(key(caster, seq, nil), spell, origin, direction, target)
+	end
 end
 
 local function endVisual(k: string, endPoint: Vector3?)
@@ -94,16 +122,41 @@ local function endVisual(k: string, endPoint: Vector3?)
 	end)
 end
 
-local function getPredictedOrigin(): Vector3?
+local function endAllOf(player: Player, seq: number)
+	local prefix = `{player.UserId}:{seq}:`
+	for k in visuals do
+		if string.sub(k, 1, #prefix) == prefix then
+			endVisual(k, nil)
+		end
+	end
+end
+
+local function myHumanoid(): Humanoid?
 	local character = LocalPlayer.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return if root then Projectile.castOrigin(root) else nil
+	return character and character:FindFirstChildOfClass("Humanoid")
+end
+
+local function statusBlocksCasting(): boolean
+	local humanoid = myHumanoid()
+	local raw = humanoid and humanoid:GetAttribute("Status")
+	if typeof(raw) ~= "string" then
+		return false
+	end
+	for _, id in string.split(raw, ",") do
+		if NO_CAST[id] then
+			return true
+		end
+	end
+	return false
 end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 	if LocalPlayer:GetAttribute("RunState") == "Ghost" or LocalPlayer:GetAttribute("Flying") == true then
 		return false -- ghosts and broom riders can't cast (server enforces this too)
+	end
+	if statusBlocksCasting() or LocalPlayer:GetAttribute("ChannelSpell") ~= nil then
+		return false
 	end
 	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
 	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil
@@ -115,61 +168,124 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 	if (localCooldowns[spell.id] or 0) > now then
 		return false
 	end
-	if (LocalPlayer:GetAttribute("Mana") :: number? or 0) < spell.manaCost then
+	local mana = (LocalPlayer:GetAttribute("Mana") :: number?) or 0
+	local free = ((LocalPlayer:GetAttribute("FreeCasts") :: number?) or 0) > 0
+	local upfront = if spell.kind == "Beam" then spell.manaCost * 0.25 else spell.manaCost
+	if mana < upfront and not free then
 		return false
 	end
 
-	local origin = getPredictedOrigin()
-	if not origin or (aimPoint - origin).Magnitude < 0.01 then
+	local character = LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
 		return false
 	end
 
 	nextSeq += 1
 	localCooldowns[spell.id] = now + spell.cooldown
-	spawnVisual(key(LocalPlayer, nextSeq), spell, origin, (aimPoint - origin).Unit)
+	if PREDICTED_KINDS[spell.kind] then
+		local origin = Projectile.castOrigin(root)
+		if (aimPoint - origin).Magnitude < 0.01 then
+			return false
+		end
+		spawnAll(LocalPlayer, nextSeq, spell, origin, (aimPoint - origin).Unit, nil)
+	end
+	holding = spell.kind == "Beam"
 	RequestCast:FireServer(slot, aimPoint, nextSeq)
 	return true
+end
+
+-- The cast button was released (ends held spells).
+function SpellController:Release()
+	if holding then
+		holding = false
+		RequestChannelStop:FireServer()
+	end
 end
 
 function SpellController:GetCooldownRemaining(spellId: string): number
 	return math.max(0, (localCooldowns[spellId] or 0) - os.clock())
 end
 
+function SpellController:Init(registry)
+	InputController = registry.InputController
+end
+
+local function stepVisual(v: Visual, now: number, dt: number): boolean
+	local spell = v.spell
+	local speed = spell.speed or 0
+	local elapsed = now - v.startTime
+	if speed * elapsed > (spell.range or 0) + 5 then
+		return false -- safety net if an end message is lost
+	end
+	if spell.homing and not spell.gravity then
+		local targetRoot = v.target and v.target:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if targetRoot then
+			v.direction = Projectile.steer(v.direction, targetRoot.Position - v.position, spell.homing * dt)
+		end
+		v.position += v.direction * speed * dt
+	elseif spell.gravity then
+		v.position = Projectile.arcPositionAt(v.origin, v.direction, speed, spell.gravity, elapsed)
+	else
+		v.position = Projectile.positionAt(v.origin, v.direction, speed, elapsed)
+	end
+	v.part.Position = v.position
+	return true
+end
+
 function SpellController:Start()
-	SpellCast.OnClientEvent:Connect(function(caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number)
+	SpellCast.OnClientEvent:Connect(function(caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)
 		local spell = Spells[spellId]
 		if not spell then
 			return
 		end
-		local k = key(caster, seq)
 		-- Our own casts are already predicted; respawning would make the orb
-		-- jump backwards by our ping. Keep the prediction.
-		if caster == LocalPlayer and visuals[k] then
+		-- jump backwards by our ping. Keep the prediction, take the target.
+		if caster == LocalPlayer and visuals[key(caster, seq, if spell.pellets then 1 else nil)] then
+			if target then
+				for k, v in visuals do
+					if string.sub(k, 1, #`{caster.UserId}:{seq}:`) == `{caster.UserId}:{seq}:` then
+						v.target = target
+					end
+				end
+			end
 			return
 		end
-		spawnVisual(k, spell, origin, direction)
+		spawnAll(caster, seq, spell, origin, direction, target)
 	end)
 
-	SpellEnded.OnClientEvent:Connect(function(caster: Player, seq: number, endPoint: Vector3)
-		endVisual(key(caster, seq), endPoint)
+	SpellEnded.OnClientEvent:Connect(function(caster: Player, seq: number, endPoint: Vector3, _hit: boolean, pellet: number?)
+		endVisual(key(caster, seq, pellet), endPoint)
 	end)
 
 	CastRejected.OnClientEvent:Connect(function(seq: number, _reason: string)
-		-- Server said no: remove the predicted orb and clear the fake cooldown.
-		endVisual(key(LocalPlayer, seq), nil)
+		-- Server said no: remove the predicted orbs and clear the fake cooldown.
+		endAllOf(LocalPlayer, seq)
 		table.clear(localCooldowns)
+		holding = false
 	end)
 
-	RunService.RenderStepped:Connect(function()
+	RunService.RenderStepped:Connect(function(dt)
 		local now = os.clock()
 		for k, v in visuals do
-			local elapsed = now - v.startTime
-			if v.speed * elapsed > v.range + 5 then
-				-- Safety net if an end message is lost
+			if not stepVisual(v, now, dt) then
 				endVisual(k, nil)
-			else
-				v.part.Position = Projectile.positionAt(v.origin, v.direction, v.speed, elapsed)
 			end
+		end
+		-- Held spell: keep the server updated on where we aim
+		if holding then
+			aimElapsed += dt
+			if aimElapsed >= AIM_SEND_INTERVAL then
+				aimElapsed = 0
+				RequestChannelAim:FireServer(InputController:GetAimPoint())
+			end
+		end
+	end)
+
+	-- The server ended our channel (out of mana, interrupted): stop holding
+	LocalPlayer:GetAttributeChangedSignal("ChannelSpell"):Connect(function()
+		if LocalPlayer:GetAttribute("ChannelSpell") == nil then
+			holding = false
 		end
 	end)
 end

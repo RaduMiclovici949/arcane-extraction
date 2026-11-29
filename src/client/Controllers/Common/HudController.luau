@@ -1,6 +1,6 @@
 --!strict
--- Minimal HUD: health bar + armor plates, mana bar, spell hotbar.
--- Display only, no game logic.
+-- Minimal HUD: health bar + armor plates + shield, mana bar (+ free casts),
+-- spell hotbar (2-4 slots, "SpellSlots" attribute). Display only, no game logic.
 -- Mana comes from the server-owned "Mana" attribute; the selected slot
 -- comes from InputController; cooldowns come from SpellController.
 
@@ -47,12 +47,25 @@ local function makeManaBar(parent: Instance)
 	fill.Parent = back
 	Instance.new("UICorner").Parent = fill
 
+	-- Overcharge: free casts left
+	local freeLabel = Instance.new("TextLabel")
+	freeLabel.BackgroundTransparency = 1
+	freeLabel.Size = UDim2.fromScale(1, 1)
+	freeLabel.Font = Enum.Font.GothamBold
+	freeLabel.TextSize = 11
+	freeLabel.TextColor3 = Color3.new(1, 1, 1)
+	freeLabel.ZIndex = 2
+	freeLabel.Parent = back
+
 	local function refresh()
 		local mana = (LocalPlayer:GetAttribute("Mana") :: number?) or 0
 		local maxMana = (LocalPlayer:GetAttribute("MaxMana") :: number?) or 100
 		fill.Size = UDim2.fromScale(math.clamp(mana / maxMana, 0, 1), 1)
+		local free = (LocalPlayer:GetAttribute("FreeCasts") :: number?) or 0
+		freeLabel.Text = if free > 0 then `OVERCHARGED: {free} free` else ""
 	end
 	LocalPlayer:GetAttributeChangedSignal("Mana"):Connect(refresh)
+	LocalPlayer:GetAttributeChangedSignal("FreeCasts"):Connect(refresh)
 	refresh()
 end
 
@@ -130,16 +143,17 @@ local function makeVitals(parent: Instance)
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			fill.Size = UDim2.fromScale(math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1), 1)
-			text.Text = `{math.ceil(humanoid.Health)} / {humanoid.MaxHealth}`
+			local shield = LocalPlayer:GetAttribute("ShieldHP") :: number?
+			text.Text = `{math.ceil(humanoid.Health)} / {humanoid.MaxHealth}` .. (if shield then `  (+{shield} shield)` else "")
 		end
 	end)
 end
 
-type SlotUi = { stroke: UIStroke, cooldown: TextLabel, swatch: Frame, name: TextLabel, spellId: string }
+type SlotUi = { box: Frame, stroke: UIStroke, cooldown: TextLabel, swatch: Frame, name: TextLabel, spellId: string }
 
 -- Builds empty slot boxes; refreshHotbar fills them from the "Loadout" attribute.
 local function makeHotbar(parent: Instance): { SlotUi }
-	local count = PlayerConfig.SpellSlots
+	local count = PlayerConfig.MaxSpellSlots
 	local width = count * SLOT_SIZE + (count - 1) * SLOT_GAP
 
 	local bar = Instance.new("Frame")
@@ -205,14 +219,19 @@ local function makeHotbar(parent: Instance): { SlotUi }
 		cooldown.Parent = box
 		Instance.new("UICorner").Parent = cooldown
 
-		slots[i] = { stroke = stroke, cooldown = cooldown, swatch = swatch, name = name, spellId = "" }
+		slots[i] = { box = box, stroke = stroke, cooldown = cooldown, swatch = swatch, name = name, spellId = "" }
 	end
 	return slots
 end
 
 local function refreshHotbar(slots: { SlotUi })
 	local spellIds = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)
+	local unlocked = (LocalPlayer:GetAttribute("SpellSlots") :: number?) or PlayerConfig.BaseSpellSlots
+	-- Only usable slots are shown, centered under the bars
+	local offset = (#slots - unlocked) * (SLOT_SIZE + SLOT_GAP) / 2
 	for i, slot in slots do
+		slot.box.Visible = i <= unlocked
+		slot.box.Position = UDim2.fromOffset(offset + (i - 1) * (SLOT_SIZE + SLOT_GAP), 0)
 		local spellId = spellIds[i] or ""
 		local spell = if spellId ~= "" then Spells[spellId] else nil
 		slot.spellId = spellId
@@ -235,6 +254,9 @@ function HudController:Start()
 	local slots = makeHotbar(gui)
 	refreshHotbar(slots)
 	LocalPlayer:GetAttributeChangedSignal("Loadout"):Connect(function()
+		refreshHotbar(slots)
+	end)
+	LocalPlayer:GetAttributeChangedSignal("SpellSlots"):Connect(function()
 		refreshHotbar(slots)
 	end)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")

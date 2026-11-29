@@ -30,6 +30,7 @@ type ContainerState = {
 local LootService = {}
 
 local StateService
+local StatusService
 local BreakInService
 local InventoryService
 local containers: { [BasePart]: ContainerState } = {}
@@ -75,6 +76,12 @@ local function refill(state: ContainerState)
 end
 
 local function onSearch(state: ContainerState, player: Player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and not StatusService:CanLoot(humanoid) then
+		Notify:FireClient(player, "You can't loot in this form.", "bad")
+		return
+	end
 	if not StateService:CanLoot(player) then
 		Notify:FireClient(player, if StateService:IsPolice(player)
 			then "Police don't loot."
@@ -137,7 +144,20 @@ local function register(instance: Instance)
 	end)
 end
 
+-- Searches a container from a distance (Telekinesis). The caller checked
+-- the range; every other rule (Red, door open, bag space) still applies.
+-- Returns false if `part` isn't a container.
+function LootService:SearchFrom(player: Player, part: BasePart): boolean
+	local state = containers[part]
+	if not state then
+		return false
+	end
+	onSearch(state, player)
+	return true
+end
+
 function LootService:Init(registry)
+	StatusService = registry.StatusService
 	StateService = registry.StateService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService

@@ -24,6 +24,7 @@ local ConsumableService = {}
 
 local InventoryService
 local CombatService
+local StatusService
 local RaidService
 local casting: { [Player]: Casting } = {}
 
@@ -128,6 +129,7 @@ end
 function ConsumableService:Init(registry)
 	InventoryService = registry.InventoryService
 	CombatService = registry.CombatService
+	StatusService = registry.StatusService
 	RaidService = registry.RaidService
 end
 
@@ -139,6 +141,13 @@ function ConsumableService:Start()
 		if player and casting[player] then
 			clear(player)
 			Notify:FireClient(player, "Interrupted: you took damage.", "bad")
+		end
+	end)
+	StatusService:OnInterrupted(function(humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player and casting[player] then
+			clear(player)
+			Notify:FireClient(player, "Interrupted by a spell.", "bad")
 		end
 	end)
 	RaidService:OnRunEnded(function(player)

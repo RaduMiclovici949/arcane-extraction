@@ -30,7 +30,7 @@ function StashWindow.build(stations: any, inventory: any)
 			local template = Items[item.id]
 			local actions: { ItemUi.Action } = {}
 			if template and template.kind == "Spell" then
-				for slot = PlayerConfig.SpellSlots, 1, -1 do
+				for slot = snapshot.spellSlots or PlayerConfig.BaseSpellSlots, 1, -1 do
 					table.insert(actions, { text = `Slot {slot}`, onClick = function()
 						inventory:Equip(item.uid, "Spell", slot)
 					end })
@@ -61,7 +61,7 @@ function StashWindow.build(stations: any, inventory: any)
 				empty.LayoutOrder = order
 			end
 		end
-		for slot = 1, PlayerConfig.SpellSlots do
+		for slot = 1, snapshot.spellSlots or PlayerConfig.BaseSpellSlots do
 			slotRow(`Spell {slot}`, snapshot.equipped.Spells[slot], "Spell", slot)
 		end
 		slotRow("Armor", snapshot.equipped.Armor, "Armor", 1)

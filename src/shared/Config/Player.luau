@@ -7,7 +7,10 @@ return table.freeze({
 	BaseWalkSpeed = 16,
 	MaxCastsPerSecond = 6, -- hard rate limit, well above any legit cooldown
 
-	SpellSlots = 2, -- number of spell slots on the hotbar
+	-- Spell slots: everyone has BaseSpellSlots; research unlocks more, up to
+	-- MaxSpellSlots (Config/Research `unlocksSpellSlots`, Util/SpellSlots).
+	BaseSpellSlots = 2,
+	MaxSpellSlots = 4,
 
 	-- Carry slots everyone has, bag or not. A bag adds its bagSlots on top.
 	BaseCarrySlots = 4, -- [DEFAULT]

@@ -3,10 +3,19 @@
 -- this point". The server decides everything else: which spell that is,
 -- where it starts, whether it's allowed, what it hits, and how much damage.
 --
--- Validation order (cheapest first):
+-- Validation order (CLAUDE.md rule 5, cheapest first):
 --   1. types & finite numbers   2. rate limit   3. alive + character
---   4. slot -> spell lookup     5. cooldown     6. mana
--- Then: commit cost, broadcast visuals, simulate projectile server-side.
+--   4. state (ghost, flying, silenced/frog/cat, busy channeling)
+--   5. slot -> spell lookup     6. cooldown     7. mana
+-- Then the spell's KIND handler (src/server/Spells/<Kind>) checks its own
+-- rules (range, line of sight, target) and does the effect. Mana and
+-- cooldown are only spent if the handler succeeded.
+--
+-- Channels (held Beams; timed Recall, Bind, Knock) live here: one per
+-- player, replicated as Player attributes "ChannelSpell", "ChannelAim"
+-- (Vector3, held beams) and "ChannelEndsAt"/"ChannelDuration" (timed).
+-- Releasing (RequestChannelStop), interrupts (StatusService), damage
+-- (breakOnDamage), death and leaving end them.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -17,47 +26,114 @@ local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
 local Projectile = require(Shared.Util.Projectile)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
+local SpellsFolder = script.Parent.Parent.Parent.Spells
+local Context = require(SpellsFolder.Context)
+local Objects = require(SpellsFolder.Objects)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local SpellService = {}
 
 local PlayerStateService
 local CombatService
+local StatusService
 local StateService -- Map only
 local BroomService
 
 local RequestCast = Net.get("RequestCast")
-local SpellCast = Net.get("SpellCast")
-local SpellEnded = Net.get("SpellEnded")
+local RequestChannelAim = Net.get("RequestChannelAim")
+local RequestChannelStop = Net.get("RequestChannelStop")
 local CastRejected = Net.get("CastRejected")
+local SpellFx = Net.get("SpellFx")
+local ApplyImpulse = Net.get("ApplyImpulse")
+local Notify = Net.get("Notify")
 
-type LiveProjectile = {
-	caster: Player,
-	spell: Spells.SpellDef,
-	origin: Vector3,
-	direction: Vector3,
-	position: Vector3,
-	traveled: number,
-	seq: number,
-	params: RaycastParams,
+local canAim = RateLimit.new(0.05)
+local canStop = RateLimit.new(0.05)
+
+type Handler = {
+	cast: (Context.Ctx, Context.Cast) -> (boolean, string?),
+	start: ((Context.Ctx) -> ())?,
 }
 
-local live: { LiveProjectile } = {}
+local HANDLERS: { [string]: Handler } = {
+	Projectile = require(SpellsFolder.Projectile) :: any,
+	Status = require(SpellsFolder.Projectile) :: any, -- a projectile that carries statuses
+	Beam = require(SpellsFolder.Beam) :: any,
+	Area = require(SpellsFolder.Area) :: any,
+	Zone = require(SpellsFolder.Zone) :: any,
+	Wall = require(SpellsFolder.Wall) :: any,
+	Shield = require(SpellsFolder.Shield) :: any,
+	Dash = require(SpellsFolder.Movement) :: any,
+	Teleport = require(SpellsFolder.Movement) :: any,
+	Self = require(SpellsFolder.Self) :: any,
+	Summon = require(SpellsFolder.Summon) :: any,
+	Utility = require(SpellsFolder.Utility) :: any,
+	SingleUse = require(SpellsFolder.SingleUse) :: any,
+	Police = require(SpellsFolder.Police) :: any,
+}
 
-function SpellService:Init(registry)
-	PlayerStateService = registry.PlayerStateService
-	CombatService = registry.CombatService
-	StateService = registry.StateService
-	BroomService = registry.BroomService
-	CollisionGroups.ensure()
+type ActiveChannel = Context.Channel & { aim: Vector3?, startedAt: number }
+local channels: { [Player]: ActiveChannel } = {}
+
+local ctx: Context.Ctx
+
+---------------------------------------------------------------------------
+-- Channels
+---------------------------------------------------------------------------
+
+local function clearChannelAttributes(player: Player)
+	player:SetAttribute("ChannelSpell", nil)
+	player:SetAttribute("ChannelAim", nil)
+	player:SetAttribute("ChannelEndsAt", nil)
+	player:SetAttribute("ChannelDuration", nil)
 end
+
+-- Ends the player's channel. completed = a timed channel ran its full time.
+local function endChannel(player: Player, completed: boolean)
+	local channel = channels[player]
+	if not channel then
+		return
+	end
+	channels[player] = nil
+	clearChannelAttributes(player)
+	if completed then
+		if channel.finish then
+			channel.finish()
+		end
+	elseif channel.cancel then
+		channel.cancel()
+	end
+end
+
+local function startChannel(player: Player, channel: Context.Channel)
+	endChannel(player, false)
+	local active = channel :: ActiveChannel
+	active.startedAt = os.clock()
+	channels[player] = active
+	player:SetAttribute("ChannelSpell", channel.spell.id)
+	if channel.seconds then
+		player:SetAttribute("ChannelEndsAt", workspace:GetServerTimeNow() + channel.seconds)
+		player:SetAttribute("ChannelDuration", channel.seconds)
+	end
+end
+
+local function stepChannels(dt: number)
+	for player, channel in channels do
+		local keep = if channel.tick then channel.tick(dt) else true
+		if not keep then
+			endChannel(player, false)
+		elseif channel.seconds and os.clock() - channel.startedAt >= channel.seconds then
+			endChannel(player, true)
+		end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Casting
+---------------------------------------------------------------------------
 
 local function reject(player: Player, seq: number, reason: string)
 	CastRejected:FireClient(player, seq, reason)
-end
-
-local function getCastOrigin(character: Model): Vector3?
-	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return if root then Projectile.castOrigin(root) else nil
 end
 
 local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, seq: unknown)
@@ -68,7 +144,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	local slotN = slot :: number
 	local aim = aimPoint :: Vector3
 	local seqN = seq :: number
-	if slotN ~= slotN or slotN % 1 ~= 0 or not Projectile.isFiniteVector(aim) then
+	if slotN ~= slotN or slotN % 1 ~= 0 or seqN ~= seqN or math.abs(seqN) > 1e9 or not Projectile.isFiniteVector(aim) then
 		return
 	end
 
@@ -80,108 +156,182 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	-- 3. Alive
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not humanoid or humanoid.Health <= 0 then
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not character or not humanoid or not root or humanoid.Health <= 0 then
 		return reject(player, seqN, "Dead")
 	end
 
-	-- 3b. State: ghosts can't fight (DESIGN §3)
+	-- 4. State
 	if StateService and not StateService:CanFight(player) then
-		return reject(player, seqN, "Ghost")
+		return reject(player, seqN, "Ghost") -- ghosts can't fight (DESIGN §3)
 	end
 	if BroomService and BroomService:IsFlying(player) then
 		return reject(player, seqN, "Flying") -- no casting from a broom [DEFAULT]
 	end
+	if not StatusService:CanCast(humanoid) then
+		return reject(player, seqN, "CantCast") -- silenced, frog, cat, frozen tomb
+	end
+	if channels[player] then
+		return reject(player, seqN, "Busy")
+	end
 
-	-- 4. Slot lookup (client can't choose an arbitrary spell id)
+	-- 5. Slot lookup (client can't choose an arbitrary spell id)
 	local spellId = PlayerStateService:GetSpellInSlot(player, slotN)
 	local spell = spellId and Spells[spellId]
-	if not spell then
+	local handler = spell and HANDLERS[spell.kind]
+	if not spell or not handler then
 		return reject(player, seqN, "EmptySlot")
 	end
 
-	-- 5/6. Cooldown & mana
+	-- 6/7. Cooldown & mana (a held beam needs a quarter second of mana to start)
 	if PlayerStateService:IsOnCooldown(player, spell.id) then
 		return reject(player, seqN, "Cooldown")
 	end
-	if not PlayerStateService:HasMana(player, spell.manaCost) then
+	local upfront = if spell.kind == "Beam" then spell.manaCost * 0.25 else spell.manaCost
+	if not PlayerStateService:HasMana(player, upfront) then
 		return reject(player, seqN, "NoMana")
 	end
 
-	local origin = getCastOrigin(character)
-	if not origin then
-		return reject(player, seqN, "NoCharacter")
-	end
-
-	local toAim = aim - origin
-	if toAim.Magnitude < 0.01 then
-		return reject(player, seqN, "BadAim")
-	end
-	local direction = toAim.Unit
-
-	PlayerStateService:CommitCast(player, spell.id, spell.manaCost, spell.cooldown)
-
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { character }
-	params.CollisionGroup = CollisionGroups.Projectile -- passes through ghosts
-
-	table.insert(live, {
-		caster = player,
-		spell = spell,
-		origin = origin,
-		direction = direction,
-		position = origin,
-		traveled = 0,
-		seq = seqN,
-		params = params,
-	})
-
-	SpellCast:FireAllClients(player, spell.id, origin, direction, seqN)
-end
-
-local function findHumanoid(part: BasePart): Humanoid?
-	local model = part:FindFirstAncestorOfClass("Model")
-	return model and model:FindFirstChildOfClass("Humanoid")
-end
-
-local function step(dt: number)
-	for i = #live, 1, -1 do
-		local p = live[i]
-		local stepDist = math.min(p.spell.speed * dt, p.spell.range - p.traveled)
-		local result = workspace:Spherecast(p.position, p.spell.radius, p.direction * stepDist, p.params)
-
-		if result then
-			local humanoid = findHumanoid(result.Instance)
-			if humanoid then
-				CombatService:ApplyDamage(humanoid, {
-					amount = p.spell.damage,
-					source = p.caster,
-					slow = p.spell.slow,
-				})
-			end
-			SpellEnded:FireAllClients(p.caster, p.seq, result.Position, humanoid ~= nil)
-			table.remove(live, i)
-		else
-			p.position += p.direction * stepDist
-			p.traveled += stepDist
-			if p.traveled >= p.spell.range then
-				SpellEnded:FireAllClients(p.caster, p.seq, p.position, false)
-				table.remove(live, i)
-			end
+	-- Casting breaks Vanish / Glamour; Static Field punishes casting inside it
+	StatusService:BreakOn(humanoid, "Cast")
+	for _, zone in Objects.penaltyZonesAt(root.Position) do
+		if zone.owner and zone.owner ~= player then
+			CombatService:ApplyDamage(humanoid, { amount = zone.castPenalty :: number, source = zone.owner, element = "Storm" })
 		end
 	end
+	if humanoid.Health <= 0 then
+		return reject(player, seqN, "Dead")
+	end
+
+	local ok, reason = handler.cast(ctx, {
+		player = player,
+		character = character,
+		humanoid = humanoid,
+		root = root,
+		spell = spell,
+		aim = aim,
+		seq = seqN,
+	})
+	if not ok then
+		return reject(player, seqN, reason or "Failed")
+	end
+	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else spell.manaCost, spell.cooldown)
+end
+
+local function onRequestChannelAim(player: Player, aimPoint: unknown)
+	if typeof(aimPoint) ~= "Vector3" or not Projectile.isFiniteVector(aimPoint :: Vector3) then
+		return
+	end
+	if not canAim(player) then
+		return
+	end
+	local channel = channels[player]
+	if channel and not channel.seconds then
+		channel.aim = aimPoint :: Vector3
+		player:SetAttribute("ChannelAim", aimPoint)
+	end
+end
+
+local function onRequestChannelStop(player: Player)
+	if not canStop(player) then
+		return
+	end
+	local channel = channels[player]
+	if channel and not channel.seconds then
+		endChannel(player, false) -- only held channels end on release
+	end
+end
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+local function impulse(humanoid: Humanoid, velocity: Vector3)
+	local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if player then
+		ApplyImpulse:FireClient(player, velocity) -- characters are client-simulated
+		return
+	end
+	local root = Context.rootOf(humanoid)
+	if root and not root.Anchored then
+		root.AssemblyLinearVelocity += velocity
+	end
+end
+
+function SpellService:Init(registry)
+	PlayerStateService = registry.PlayerStateService
+	CombatService = registry.CombatService
+	StatusService = registry.StatusService
+	StateService = registry.StateService
+	BroomService = registry.BroomService
+	CollisionGroups.ensure()
+
+	ctx = {
+		Combat = registry.CombatService,
+		Status = registry.StatusService,
+		PlayerState = registry.PlayerStateService,
+		State = registry.StateService,
+		Broom = registry.BroomService,
+		BreakIn = registry.BreakInService,
+		Loot = registry.LootService,
+		Inventory = registry.InventoryService,
+		Raid = registry.RaidService,
+		Squad = registry.SquadService,
+		fx = function(spellId: string, fx: string, data: { [string]: any })
+			SpellFx:FireAllClients(spellId, fx, data)
+		end,
+		impulse = impulse,
+		notify = function(player: Player, text: string, kind: string)
+			Notify:FireClient(player, text, kind)
+		end,
+		startChannel = startChannel,
+		channelAim = function(player: Player): Vector3?
+			local channel = channels[player]
+			return channel and channel.aim
+		end,
+		objects = Objects,
+	}
 end
 
 function SpellService:Start()
 	RequestCast.OnServerEvent:Connect(onRequestCast)
-	RunService.Heartbeat:Connect(step)
+	RequestChannelAim.OnServerEvent:Connect(onRequestChannelAim)
+	RequestChannelStop.OnServerEvent:Connect(onRequestChannelStop)
+	RunService.Heartbeat:Connect(stepChannels)
 
-	Players.PlayerRemoving:Connect(function(player)
-		for i = #live, 1, -1 do
-			if live[i].caster == player then
-				table.remove(live, i)
-			end
+	local started: { [Handler]: boolean } = {}
+	for _, handler in HANDLERS do
+		if handler.start and not started[handler] then
+			started[handler] = true
+			handler.start(ctx)
 		end
+	end
+
+	StatusService:OnInterrupted(function(humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player then
+			endChannel(player, false)
+		end
+	end)
+	CombatService:OnDamaged(function(humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		local channel = player and channels[player]
+		if player and channel and channel.breakOnDamage then
+			endChannel(player, false)
+			Notify:FireClient(player, `{channel.spell.displayName} interrupted: you took damage.`, "bad")
+		end
+	end)
+	local function onPlayer(player: Player)
+		player.CharacterRemoving:Connect(function()
+			endChannel(player, false)
+		end)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		channels[player] = nil
 	end)
 end
 

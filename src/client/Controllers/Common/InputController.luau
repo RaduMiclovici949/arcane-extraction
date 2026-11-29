@@ -3,12 +3,16 @@
 -- No game logic lives here; it just calls other controllers.
 --
 -- Shooter-style scheme:
---   PC:     Left click = cast selected spell
---           1 / 2 = select slot,  scroll wheel = cycle slots
---   Mobile: on-screen "Cast" button (aims at screen center) + "Swap" button
+--   PC:     Left click = cast selected spell (hold for beams)
+--           1-4 = select slot,  scroll wheel / Q = cycle slots
+--   Mobile: on-screen "Cast" button (aims at screen center, hold for
+--           beams) + "Swap" button
+-- The number of usable slots comes from the server ("SpellSlots" attribute:
+-- 2 base, 3-4 with Third / Fourth Circle research, 4 for police).
 --
 -- Owns the "selected slot" state. Other controllers read it with
--- GetSelectedSlot() or listen with OnSlotChanged().
+-- GetSelectedSlot() or listen with OnSlotChanged(). GetAimPoint() is where
+-- the player is aiming right now (for held spells).
 
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
@@ -23,12 +27,16 @@ local InputController = {}
 local SpellController
 
 local AIM_DISTANCE = 500
-local SLOT_COUNT = PlayerConfig.SpellSlots
 
 local selectedSlot = 1
 local slotChangedCallbacks: { (number) -> () } = {}
 
-local function getAimPoint(): Vector3
+local function slotCount(): number
+	local count = LocalPlayer:GetAttribute("SpellSlots")
+	return if typeof(count) == "number" then math.clamp(count, 1, PlayerConfig.MaxSpellSlots) else PlayerConfig.BaseSpellSlots
+end
+
+function InputController:GetAimPoint(): Vector3
 	local camera = workspace.CurrentCamera
 	local screenPos: Vector2
 	if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
@@ -48,7 +56,8 @@ end
 
 local function selectSlot(slot: number)
 	-- wrap around so scrolling past the last slot goes back to the first
-	slot = ((slot - 1) % SLOT_COUNT) + 1
+	local count = slotCount()
+	slot = ((slot - 1) % count) + 1
 	if slot == selectedSlot then
 		return
 	end
@@ -71,22 +80,25 @@ function InputController:Init(registry)
 end
 
 function InputController:Start()
-	-- Cast (left click on PC, on-screen button on mobile)
+	-- Cast (left click on PC, on-screen button on mobile). Held spells
+	-- channel while the button is down.
 	ContextActionService:BindAction("Cast", function(_, state)
 		if state == Enum.UserInputState.Begin then
-			SpellController:TryCast(selectedSlot, getAimPoint())
+			SpellController:TryCast(selectedSlot, InputController:GetAimPoint())
+		elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
+			SpellController:Release()
 		end
 		return Enum.ContextActionResult.Pass
 	end, true, Enum.UserInputType.MouseButton1)
 	ContextActionService:SetTitle("Cast", "Cast")
 
-	-- Number keys select a slot directly
+	-- Number keys select a slot directly (only usable slots)
 	local numberKeys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
-	for slot = 1, SLOT_COUNT do
+	for slot = 1, PlayerConfig.MaxSpellSlots do
 		local key = numberKeys[slot]
 		if key then
 			ContextActionService:BindAction(`SelectSlot{slot}`, function(_, state)
-				if state == Enum.UserInputState.Begin then
+				if state == Enum.UserInputState.Begin and slot <= slotCount() then
 					selectSlot(slot)
 				end
 				return Enum.ContextActionResult.Pass
@@ -112,6 +124,13 @@ function InputController:Start()
 			selectSlot(selectedSlot - 1)
 		elseif input.Position.Z < 0 then
 			selectSlot(selectedSlot + 1)
+		end
+	end)
+
+	-- Losing a slot (e.g. police loadout ends) moves the selection back in range
+	LocalPlayer:GetAttributeChangedSignal("SpellSlots"):Connect(function()
+		if selectedSlot > slotCount() then
+			selectSlot(1)
 		end
 	end)
 end

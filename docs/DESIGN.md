@@ -85,7 +85,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 | Kind | Notes |
 |---|---|
 | **Valuable** (loot) | Found in containers. Has a gold value. Only useful for selling. |
-| **Spell** | Equipped in spell slots. |
+| **Spell** | Equipped in spell slots: 2 base, a 3rd with Third Circle research (Townhouse) and a 4th with Fourth Circle (Manor). Police always get 4 (issued). 62 spells of 12 kinds (CONTENT_T1 §1, UPDATE_0.2 WP1). Single-use spells (Phoenix Rebirth, Recall Sigil) burn the tome when they trigger. |
 | **Armor** | **Plates (Radu's decision):** one 25 HP plate per tier (tier 1 = 1 plate / 25 HP, tier 2 = 2 / 50, tier 3 = 3 / 75, tier 4 = 4 / 100). Plates absorb damage before health. They refill at the start of each run; during a run only Mend Plate scrolls restore them. |
 | **Bag** | **Extra** carry slots on top of the base slots everyone has. |
 | **Consumable** | **Consumable spells (Radu's decision):** single-use scrolls carried in the bag. Mend Plate (restores 1 plate), Minor Heal (35 HP), Greater Heal (75 HP). Using one takes a short cast (1.5–2.5s); taking damage interrupts it and the scroll isn't used up. Quick-use keys F (heal) / G (mend), on-screen buttons on mobile. **[DEFAULT values]** |
@@ -133,7 +133,7 @@ Every item instance has a **unique ID** (for dupe detection), a **template**, an
 - **House tiers:** Cottage 2,000g (2 building slots), Townhouse 8,000g (3), Manor 25,000g (4), Wizard's Tower 80,000g (5). Upgrades pay the next tier's price.
 - **Alchemy Lab** (production): 1,500g, 60 gold/hour; upgrades 4,000g → 130/h, 10,000g → 250/h. Gold piles up for at most 8 hours (also offline) and is **collected by hand** straight into banked gold. Upgrading collects first.
 - **Arcane Library** (research): 3,000g, max one per house.
-- **Research** costs gold **and valuables from the stash**, runs one at a time in real time (also offline): Arcane Missile (500g + 2 Silver Chalices, 10 min, house tier 1), Thunderbolt (2,000g + 3 Ancient Tomes, 30 min, house tier 2). Finished research unlocks that spell's tome in the home shop.
+- **Research** costs gold **and valuables from the stash**, runs one at a time in real time (also offline). Every Research-source spell has a recipe (`Config/Research`): Arcane Missile (500g + 2 Silver Chalices, 10 min, house tier 1), Thunderbolt (2,000g + 3 Ancient Tomes, 30 min, house tier 2), the Cottage list in CONTENT_T1 §3, the rest **[DEFAULT]** by UPDATE_0.2 §1.4's pattern (house tier = spell tier). Finished research unlocks that spell's tome in the home shop. Third / Fourth Circle unlock spell slots instead.
 - **Home shop:** about 30% cheaper than the Tavern; offers need your house tier (and research for unlocked spells).
 
 ## 9. Monetization: controlled pay-to-win

@@ -15,6 +15,9 @@
 --              "Stash", "TravelTavern". Walking up opens that screen
 --              (client: src/client/Util/Stations).
 --   HomePlot : BasePart, attribute Index (1..n). A house lot in the Neighborhood.
+--
+-- Runtime tags (set by the server, not by map builders):
+--   Npc      : Model with a Humanoid that spells can target (guards, decoys)
 
 return table.freeze({
 	Building = "Building",
@@ -23,4 +26,5 @@ return table.freeze({
 	Channel = "Channel",
 	Station = "Station",
 	HomePlot = "HomePlot",
+	Npc = "Npc",
 })

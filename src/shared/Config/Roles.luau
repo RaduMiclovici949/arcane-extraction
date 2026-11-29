@@ -9,7 +9,9 @@ export type Role = "Wizard" | "Police"
 
 return table.freeze({
 	Police = table.freeze({
-		spells = table.freeze({ "Fireball", "FrostBolt" }), -- by slot
+		-- By slot. Police always get all 4 slots (issued gear, no research needed);
+		-- Bind and Siren Light exist only here (Config/Spells/Extra).
+		spells = table.freeze({ "Fireball", "FrostBolt", "Bind", "SirenLight" }),
 		plates = 2,
 		maxShare = 0.25, -- at most this share of a server's players
 		minSlots = 1, -- always room for at least this many police

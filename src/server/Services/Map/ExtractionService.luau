@@ -27,6 +27,7 @@ local ExtractionService = {}
 
 local RaidService
 local CombatService
+local StatusService
 local channeling: { [Player]: Channeling } = {}
 local registered: { [BasePart]: boolean } = {}
 
@@ -127,6 +128,7 @@ end
 function ExtractionService:Init(registry)
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
+	StatusService = registry.StatusService
 end
 
 function ExtractionService:Start()
@@ -139,6 +141,12 @@ function ExtractionService:Start()
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player then
 			cancel(player, "you took damage")
+		end
+	end)
+	StatusService:OnInterrupted(function(humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player then
+			cancel(player, "a spell broke your focus")
 		end
 	end)
 

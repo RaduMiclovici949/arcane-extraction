@@ -182,9 +182,9 @@ function BroomService:Start()
 	end)
 
 	-- Taking damage knocks you off your broom [DEFAULT]
-	CombatService:OnDamaged(function(humanoid)
+	CombatService:OnDamaged(function(humanoid, info)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
-		if player and flying[player] then
+		if player and flying[player] and not info.isTick then
 			BroomService:Dismount(player, "You were knocked off your broom!")
 		end
 	end)

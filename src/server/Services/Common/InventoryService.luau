@@ -31,6 +31,7 @@ local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local ItemRules = require(Shared.Util.ItemRules)
+local SpellSlots = require(Shared.Util.SpellSlots)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
@@ -66,12 +67,17 @@ local function getData(player: Player): any?
 	return DataService:GetData(player)
 end
 
--- Makes sure Equipped.Spells has exactly SpellSlots entries (if the config grew).
+-- Makes sure Equipped.Spells has exactly MaxSpellSlots entries (if the config grew).
 local function normalize(data: any)
 	local spells = data.Equipped.Spells
-	for i = #spells + 1, PlayerConfig.SpellSlots do
+	for i = #spells + 1, PlayerConfig.MaxSpellSlots do
 		spells[i] = false
 	end
+end
+
+-- Spell slots this player has unlocked (base + Third/Fourth Circle research).
+local function spellSlotsFor(data: any): number
+	return SpellSlots.unlocked(data.Research and data.Research.Done)
 end
 
 local function findInStash(data: any, uid: string): (number?, ItemInstance?)
@@ -114,6 +120,7 @@ local function snapshot(data: any)
 		gearScore = GearScore.compute(data.Equipped),
 		inRun = data.Run ~= nil,
 		claimsReadyAt = claimReadyTimes(data),
+		spellSlots = spellSlotsFor(data),
 	}
 end
 
@@ -142,7 +149,7 @@ local function isValidIndex(kind: string, index: unknown): boolean
 		and index == index
 		and index % 1 == 0
 		and index >= 1
-		and index <= PlayerConfig.SpellSlots
+		and index <= PlayerConfig.MaxSpellSlots
 end
 
 ---------------------------------------------------------------------------
@@ -267,6 +274,9 @@ local function equipFromStash(data: any, uid: string, kind: EquipKind, index: nu
 	local previous: ItemInstance | false
 	if kind == "Spell" then
 		local slot = index or 1
+		if slot > spellSlotsFor(data) then
+			return false -- locked slot: needs Third / Fourth Circle research
+		end
 		previous = data.Equipped.Spells[slot]
 		data.Equipped.Spells[slot] = item
 	elseif kind == "Armor" then
@@ -328,15 +338,15 @@ function InventoryService:Unequip(player: Player, kind: EquipKind, index: number
 	return true
 end
 
--- Spell ids for each slot. "" means the slot is empty (no spell).
+-- Spell ids for each UNLOCKED slot. "" means the slot is empty (no spell).
 function InventoryService:GetEquippedSpellIds(player: Player): { string }
-	local result = table.create(PlayerConfig.SpellSlots, "")
-
 	local data = getData(player)
 	if not data then
-		return result
+		return table.create(PlayerConfig.BaseSpellSlots, "")
 	end
-	for i = 1, PlayerConfig.SpellSlots do
+	local slots = spellSlotsFor(data)
+	local result = table.create(slots, "")
+	for i = 1, slots do
 		local item = data.Equipped.Spells[i]
 		if item then
 			local template = Items[item.id]
@@ -346,6 +356,24 @@ function InventoryService:GetEquippedSpellIds(player: Player): { string }
 		end
 	end
 	return result
+end
+
+-- Burns an equipped single-use tome (Phoenix Rebirth, Recall Sigil) when it
+-- triggers. The item is used up, like a scroll. Returns false if none is equipped.
+function InventoryService:ConsumeEquippedSpell(player: Player, spellId: string): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	for i, item in data.Equipped.Spells do
+		local template = item and Items[item.id]
+		if template and template.spellId == spellId then
+			data.Equipped.Spells[i] = false
+			notifyChanged(player, true)
+			return true
+		end
+	end
+	return false
 end
 
 function InventoryService:GetBagSlots(player: Player): number
@@ -634,14 +662,14 @@ local function grantClaim(data: any, claimId: string): { string }
 		if grant.equipKind == "Spell" then
 			local slot: number? = grant.equipIndex
 			if slot == nil then
-				for i = 1, PlayerConfig.SpellSlots do
+				for i = 1, spellSlotsFor(data) do
 					if not data.Equipped.Spells[i] then
 						slot = i
 						break
 					end
 				end
 			end
-			if slot and slot <= PlayerConfig.SpellSlots and not data.Equipped.Spells[slot] then
+			if slot and slot <= spellSlotsFor(data) and not data.Equipped.Spells[slot] then
 				data.Equipped.Spells[slot] = create()
 				placed = true
 			end

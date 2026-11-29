@@ -30,9 +30,10 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **DataService** | Loading/saving the profile (ProfileStore, session lock). Gold. |
 | **InventoryService** | Stash, equipped gear, packed bag (`Packed`), carried bag (`Run.Carried`), free claims (starter kit, Frost Bolt; cooldowns in `ClaimTimes`). Item creation (unique IDs), bound items. Equip/unequip also lives here (no separate LoadoutService). |
 | **RaidService** | The `Run` record (except `Run.Carried`) and `Stats`: start/cancel a run, Red flag persistence, carried coins, extract / die / safe-return outcomes, stale-run resolution on load, leaving-while-Red = death. |
-| **PlayerStateService** | Mana, cooldowns, active loadout in this session. |
-| **CombatService** | All damage, healing, status effects, **armor plates** (absorb damage first; `PlateHP`/`MaxPlateHP` attributes). Checks "can A hurt B?" through StateService. Removes Roblox's default health regen. |
-| **SpellService** | Cast requests, projectiles. |
+| **PlayerStateService** | Mana (incl. steal/give, Overcharge free casts + regen pause), cooldowns, active loadout and usable slot count (`Loadout`, `SpellSlots` attributes) in this session. |
+| **CombatService** | All damage and healing, **shields** (absorb first; `ShieldHP`), **armor plates** (`PlateHP`/`MaxPlateHP`), death-prevention hooks (Phoenix Rebirth). Asks StatusService for damage/heal modifiers and invulnerability. Checks "can A hurt B?" through StateService. Removes Roblox's default health regen. |
+| **StatusService** | Every status effect on every humanoid (slow, root, burn, frog, silence, mark, frailty, invisible, glamour, regen...; data in `Config/Statuses`), the walk speed / jump / size they change, and interrupts (`OnInterrupted`). Replicates the Humanoid `Status` / `MarkedBy` attributes. |
+| **SpellService** | Cast requests and channels (held beams, timed Recall/Bind/Knock). Validates, then dispatches to one handler per spell kind in `src/server/Spells/` (Projectile, Beam, Area, Zone, Wall, Shield, Movement, Self, Summon, Utility, SingleUse, Police; plain modules, not services). Handlers get a `Context` with the services they may ask; spell-made walls/zones/summons are tracked in `Spells/Objects` (Dispel, Sanctuary, Static Field). |
 | **SquadService** | Squad membership in the Tavern (in memory, per server); in maps, squadmates are found through each member's saved `Run.SquadId`. (Keeping squads across trips home needs MemoryStore, later.) |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
@@ -79,14 +80,15 @@ Shared/Config/
   Maps.luau        per map: gear score range, max players; shared map rules (ghost limit, channel time, close threshold)
   MapBuildings.luau  lootable building types in maps: break-in time, reset time, guards, prompt text
   Layouts/*.luau   one map layout each (Hollowmere = Map 1): every building, container, channel, landmark as data
-  Items.luau       every item template: kind, tier, gold value, stats
-  Spells.luau      spell stats (referenced by Spell items)
+  Items/           every item template: Gear, Consumables, Valuables files + spell tomes generated from Spells (init merges + checks)
+  Spells/          all spells, one file per element (Fire, Frost, Storm, Arcane, Shadow, Earth, Light, Extra); init merges + checks each kind's required fields
+  Statuses.luau    status effects (what each one blocks / changes)
   Brooms.luau      broom tiers: speed, price
   LootTables.luau  container types → weighted item rolls per tier
-  Shops.luau       Tavern prices (all tiers, marked up) + home prices per house tier
+  Shops.luau       Tavern prices (all tiers, marked up) + home prices per house tier; spell tome offers generated from Spells
   Houses.luau      house tiers: price, unlocks
   Buildings.luau   building types: cost, gold/hour, research unlocks
-  Research.luau    research recipes → spell unlocks
+  Research.luau    research recipes → spell unlocks (home shop) or spell slots (Third / Fourth Circle)
   Player.luau      mana, regen, ghost time limit, rate limits
   Roles.luau       Wizard / Police rules and police loadout
   Products.luau    every Robux product: id, contents, caps, which rule from DESIGN §9 it falls under

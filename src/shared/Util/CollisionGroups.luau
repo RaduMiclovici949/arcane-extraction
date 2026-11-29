@@ -6,6 +6,9 @@
 --   Ghost      : characters of ghosts. Pass through characters and other ghosts,
 --                still blocked by the world. Spell projectiles ignore them.
 --   Projectile : used only by spell raycasts (RaycastParams.CollisionGroup)
+--   SpellPass  : spell walls that spells fly through (Flame Wall, Thorn Barrier)
+--   SpellVision: smoke / blizzard clouds. Block normal raycasts (guard line of
+--                sight, aiming) but not spells, and nobody bumps into them.
 
 local PhysicsService = game:GetService("PhysicsService")
 
@@ -13,6 +16,8 @@ local CollisionGroups = {
 	Character = "Character",
 	Ghost = "Ghost",
 	Projectile = "Projectile",
+	SpellPass = "SpellPass",
+	SpellVision = "SpellVision",
 }
 
 local done = false
@@ -22,7 +27,14 @@ function CollisionGroups.ensure()
 		return
 	end
 	done = true
-	for _, name in { CollisionGroups.Character, CollisionGroups.Ghost, CollisionGroups.Projectile } do
+	local all = {
+		CollisionGroups.Character,
+		CollisionGroups.Ghost,
+		CollisionGroups.Projectile,
+		CollisionGroups.SpellPass,
+		CollisionGroups.SpellVision,
+	}
+	for _, name in all do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
@@ -30,6 +42,8 @@ function CollisionGroups.ensure()
 	PhysicsService:CollisionGroupSetCollidable(CollisionGroups.Ghost, CollisionGroups.Ghost, false)
 	PhysicsService:CollisionGroupSetCollidable(CollisionGroups.Ghost, CollisionGroups.Character, false)
 	PhysicsService:CollisionGroupSetCollidable(CollisionGroups.Ghost, CollisionGroups.Projectile, false)
+	PhysicsService:CollisionGroupSetCollidable(CollisionGroups.SpellPass, CollisionGroups.Projectile, false)
+	PhysicsService:CollisionGroupSetCollidable(CollisionGroups.SpellVision, CollisionGroups.Projectile, false)
 end
 
 -- Puts every part of a character into a group (call again after accessories load).

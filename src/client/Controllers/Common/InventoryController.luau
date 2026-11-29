@@ -17,6 +17,7 @@ export type Snapshot = {
 	bagSlots: number,
 	gearScore: number,
 	inRun: boolean,
+	spellSlots: number, -- unlocked spell slots (2-4)
 }
 
 local InventoryController = {}

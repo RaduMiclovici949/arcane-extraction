@@ -8,7 +8,10 @@
 --
 -- Loadout = the spells usable right now. InventoryService decides WHAT is
 -- equipped; this service holds the active copy for fast cast checks and
--- replicates it as the "Loadout" attribute (see Shared/Util/Loadout).
+-- replicates it as the "Loadout" attribute (see Shared/Util/Loadout) and the
+-- number of usable slots as "SpellSlots".
+--
+-- Free casts (Overcharge): the next N casts cost no mana, then regen pauses.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -22,6 +25,9 @@ type State = {
 	cooldowns: { [string]: number }, -- spellId -> os.clock() when ready
 	loadout: { string },
 	castTimestamps: { number }, -- for rate limiting
+	freeCasts: number, -- casts left that cost no mana (Overcharge)
+	regenPause: number, -- seconds of no regen once the free casts run out
+	regenPausedUntil: number, -- os.clock()
 }
 
 local PlayerStateService = {}
@@ -36,6 +42,9 @@ local function newState(): State
 		cooldowns = {},
 		loadout = Loadout.empty(),
 		castTimestamps = {},
+		freeCasts = 0,
+		regenPause = 0,
+		regenPausedUntil = 0,
 	}
 end
 
@@ -53,6 +62,7 @@ function PlayerStateService:Start()
 		player:SetAttribute("Mana", PlayerConfig.MaxMana)
 		player:SetAttribute("MaxMana", PlayerConfig.MaxMana)
 		player:SetAttribute("Loadout", Loadout.encode(state.loadout))
+		player:SetAttribute("SpellSlots", PlayerConfig.BaseSpellSlots)
 	end
 	Players.PlayerAdded:Connect(setup)
 	for _, player in Players:GetPlayers() do
@@ -72,8 +82,9 @@ function PlayerStateService:Start()
 
 	-- Mana regen
 	RunService.Heartbeat:Connect(function(dt)
+		local now = os.clock()
 		for player, state in states do
-			if state.mana < PlayerConfig.MaxMana then
+			if state.mana < PlayerConfig.MaxMana and now >= state.regenPausedUntil then
 				local before = math.floor(state.mana)
 				state.mana = math.min(PlayerConfig.MaxMana, state.mana + PlayerConfig.ManaRegenPerSecond * dt)
 				-- Only replicate whole-number changes to avoid spamming the network every frame
@@ -92,9 +103,19 @@ function PlayerStateService:GetSpellInSlot(player: Player, slot: number): string
 	return if spellId and spellId ~= "" then spellId else nil
 end
 
+-- spellIds has one entry per usable slot ("" = empty), so its length is the
+-- slot count; locked slots beyond it stay "".
 local function applyLoadout(player: Player, state: State, spellIds: { string })
-	state.loadout = Loadout.decode(Loadout.encode(spellIds)) -- normalizes to SpellSlots entries
+	local slots = math.clamp(#spellIds, 1, PlayerConfig.MaxSpellSlots)
+	state.loadout = Loadout.decode(Loadout.encode(spellIds)) -- normalizes to MaxSpellSlots entries
 	player:SetAttribute("Loadout", Loadout.encode(state.loadout))
+	player:SetAttribute("SpellSlots", slots)
+end
+
+-- Is this spell in the active loadout (e.g. Phoenix Rebirth, passive)?
+function PlayerStateService:HasSpell(player: Player, spellId: string): boolean
+	local state = states[player]
+	return state ~= nil and table.find(state.loadout, spellId) ~= nil
 end
 
 -- Loadout from equipped gear. Ignored while an override is active.
@@ -131,7 +152,53 @@ end
 
 function PlayerStateService:HasMana(player: Player, amount: number): boolean
 	local state = states[player]
-	return state ~= nil and state.mana >= amount
+	return state ~= nil and (state.freeCasts > 0 or state.mana >= amount)
+end
+
+local function replicateMana(player: Player, state: State)
+	player:SetAttribute("Mana", math.floor(state.mana))
+end
+
+-- Spends mana if there is enough (channels pay per tick). Free casts don't
+-- cover channels. Returns false and spends nothing otherwise.
+function PlayerStateService:SpendMana(player: Player, amount: number): boolean
+	local state = states[player]
+	if not state or state.mana < amount then
+		return false
+	end
+	state.mana -= amount
+	replicateMana(player, state)
+	return true
+end
+
+function PlayerStateService:GiveMana(player: Player, amount: number)
+	local state = states[player]
+	if state and amount > 0 then
+		state.mana = math.min(PlayerConfig.MaxMana, state.mana + amount)
+		replicateMana(player, state)
+	end
+end
+
+-- Takes up to `amount` mana (Mana Siphon). Returns how much was taken.
+function PlayerStateService:DrainMana(player: Player, amount: number): number
+	local state = states[player]
+	if not state or amount <= 0 then
+		return 0
+	end
+	local taken = math.min(state.mana, amount)
+	state.mana -= taken
+	replicateMana(player, state)
+	return taken
+end
+
+-- Overcharge: the next `count` casts are free, then no regen for `pause` seconds.
+function PlayerStateService:GrantFreeCasts(player: Player, count: number, pause: number)
+	local state = states[player]
+	if state then
+		state.freeCasts = count
+		state.regenPause = pause
+		player:SetAttribute("FreeCasts", count)
+	end
 end
 
 -- Returns false if the player exceeded the hard cast rate limit.
@@ -164,9 +231,17 @@ function PlayerStateService:CommitCast(player: Player, spellId: string, manaCost
 	if not state then
 		return
 	end
-	state.mana -= manaCost
+	if state.freeCasts > 0 and manaCost > 0 then
+		state.freeCasts -= 1
+		if state.freeCasts == 0 then
+			state.regenPausedUntil = os.clock() + state.regenPause
+		end
+		player:SetAttribute("FreeCasts", if state.freeCasts > 0 then state.freeCasts else nil)
+	else
+		state.mana -= manaCost
+	end
 	state.cooldowns[spellId] = os.clock() + cooldown
-	player:SetAttribute("Mana", math.floor(state.mana))
+	replicateMana(player, state)
 end
 
 return PlayerStateService

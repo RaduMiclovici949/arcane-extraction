@@ -11,7 +11,9 @@ local RunService = game:GetService("RunService")
 
 local REMOTE_NAMES = {
 	-- client -> server
-	"RequestCast", -- (slot: number, aimPoint: Vector3, seq: number)
+	"RequestCast", -- (slot: number, aimPoint: Vector3, seq: number)  held spells (Beam) start a channel
+	"RequestChannelAim", -- (aimPoint: Vector3)  while channeling a held spell: where you aim now
+	"RequestChannelStop", -- ()  released a held spell
 	"RequestEquip", -- (uid: string, kind: "Spell"|"Armor"|"Bag", index: number)  index only matters for Spell
 	"RequestUnequip", -- (kind: "Spell"|"Armor"|"Bag", index: number)
 	"RequestPack", -- (uid: string)  stash -> bag for the next run (Tavern, not in a run)
@@ -35,9 +37,11 @@ local REMOTE_NAMES = {
 	-- Triggered events), so they need no remotes here.
 
 	-- server -> client
-	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number)
-	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean)
+	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)  pellets derive from seq; target = homing target
+	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean, pellet: number?)
 	"CastRejected", -- (seq: number, reason: string)
+	"SpellFx", -- (spellId: string, fx: string, data: table)  visual-only facts: markers, bursts, chains, dashes (client SpellFxController)
+	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
