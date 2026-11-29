@@ -52,7 +52,7 @@ function StashWindow.build(stations: any, inventory: any)
 					inventory:Pack(item.uid)
 				end,
 			})
-			ItemUi.row(stashList, i, ItemUi.name(item), item.tier, actions)
+			ItemUi.row(stashList, i, ItemUi.name(item), ItemUi.colorOf(item), actions)
 		end
 
 		Ui.clearRows(equippedList)
@@ -60,7 +60,7 @@ function StashWindow.build(stations: any, inventory: any)
 		local function slotRow(label: string, item: any, kind: string, index: number)
 			order += 1
 			if item then
-				ItemUi.row(equippedList, order, ItemUi.name(item), item.tier, {
+				ItemUi.row(equippedList, order, ItemUi.name(item), ItemUi.colorOf(item), {
 					{
 						text = "Remove",
 						onClick = function()
@@ -91,7 +91,7 @@ function StashWindow.build(stations: any, inventory: any)
 		Ui.clearRows(packedList)
 		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`
 		for i, item in snapshot.packed do
-			ItemUi.row(packedList, i, ItemUi.name(item), item.tier, {
+			ItemUi.row(packedList, i, ItemUi.name(item), ItemUi.colorOf(item), {
 				{
 					text = "Unpack",
 					onClick = function()

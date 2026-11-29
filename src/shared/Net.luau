@@ -20,7 +20,10 @@ local REMOTE_NAMES = {
 	"RequestUnpack", -- (uid: string)  bag -> stash
 	"RequestJoinMap", -- (mapId: string, role: "Wizard"|"Police"?)  Tavern only; server checks gear score bracket (Wizards)
 	"RequestClaim", -- (claimId: string)  Tavern only; free bound gear (Config/Player.FreeClaims)
-	"RequestUseConsumable", -- (uid: string)  Map only; a consumable in your own bag
+	"RequestUseConsumable", -- (uid: string, aimPoint: Vector3?)  Map only; a consumable in your own bag (aim: spell scrolls)
+	"RequestLockpickPress", -- ()  Map; press during the lockpick timing bar (server reads the cursor)
+	"RequestLockpickCancel", -- ()  Map; stop lockpicking
+	"RequestEquipCosmetic", -- (slot: string, cosmeticId: string)  wear an unlocked cosmetic ("" = none)
 	"RequestBuy", -- (offerId: string)  Tavern or Neighborhood; key into Config/Shops.TavernById / HomeById
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom
@@ -47,6 +50,7 @@ local REMOTE_NAMES = {
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
+	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)
 }
 
 local FOLDER_NAME = "Remotes"

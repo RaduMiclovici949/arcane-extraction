@@ -246,6 +246,16 @@ local function think(guard: Guard, now: number)
 end
 
 -- Number of living guards (for tests / UI).
+-- Something loud happened (breach): guards within `radius` go for this
+-- player even without line of sight (they still give up past their leash).
+function AIService:Alert(position: Vector3, radius: number, player: Player)
+	for _, guard in guards do
+		if (guard.root.Position - position).Magnitude <= radius and guard.humanoid.Health > 0 then
+			guard.target = player
+		end
+	end
+end
+
 function AIService:GetGuardCount(): number
 	return #guards
 end

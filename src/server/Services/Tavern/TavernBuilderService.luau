@@ -276,6 +276,11 @@ local function build()
 	)
 	station(board, "MapBoard", "MAPS", Color3.fromRGB(160, 255, 170))
 
+	-- Lore book on a stand by the fireplace (UPDATE_0.2 §3.6)
+	local stand =
+		part(root, "LoreBook", Vector3.new(3, 3.5, 2), CFrame.new(-hx + 8, 2.25, 26), DARK_WOOD, Enum.Material.Wood)
+	station(stand, "LoreBook", "LORE BOOK", Color3.fromRGB(230, 200, 140))
+
 	-- Portal to the Neighborhood, left of the entrance
 	local portal = part(
 		root,

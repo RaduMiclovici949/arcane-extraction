@@ -8,7 +8,10 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ItemRules = require(ReplicatedStorage:WaitForChild("Shared").Util.ItemRules)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local ItemRules = require(Shared.Util.ItemRules)
+local Items = require(Shared.Config.Items)
+local RequestUseConsumable = require(Shared.Net).get("RequestUseConsumable")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
@@ -20,6 +23,17 @@ local InventoryController
 
 function RunHudController:Init(registry)
 	InventoryController = registry.InventoryController
+end
+
+-- Where the screen center points (aim for spell scrolls used from the bag)
+local function centerAim(): Vector3
+	local camera = workspace.CurrentCamera
+	local ray = camera:ViewportPointToRay(camera.ViewportSize.X / 2, camera.ViewportSize.Y / 2)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { LocalPlayer.Character :: Instance }
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 300, params)
+	return if hit then hit.Position else ray.Origin + ray.Direction * 300
 end
 
 function RunHudController:Start()
@@ -49,17 +63,23 @@ function RunHudController:Start()
 	local function refreshBag(snapshot: any)
 		Ui.clearRows(bagList)
 		local carried = snapshot.carried or {}
-		bagLabel.Text = `Bag {ItemRules.slotsUsed(carried)}/{snapshot.bagSlots}`
+		local value = 0
+		for _, item in carried do
+			value += ItemRules.sellPrice(item) or 0
+		end
+		bagLabel.Text = `Bag {ItemRules.slotsUsed(carried)}/{snapshot.bagSlots}  ·  worth {value}g`
 		for i, item in carried do
-			local row = Ui.label(
-				bagList,
-				ItemUi.name(item),
-				UDim2.new(1, 0, 0, 18),
-				nil,
-				13,
-				Ui.TierColors[item.tier] or Ui.Colors.Text
-			)
-			row.LayoutOrder = i
+			local template = Items[item.id]
+			local actions = {}
+			if template and template.kind == "Consumable" then
+				table.insert(actions, {
+					text = "Use",
+					onClick = function()
+						RequestUseConsumable:FireServer(item.uid, centerAim())
+					end,
+				})
+			end
+			ItemUi.row(bagList, i, ItemUi.name(item), ItemUi.colorOf(item), actions, 44)
 		end
 	end
 	InventoryController:OnChanged(refreshBag)

@@ -1,230 +1,393 @@
 --!strict
--- Container types -> what they can roll (CONTENT_T1 §2 "T1 containers").
--- A container is a BasePart tagged "Container" with a string attribute
--- "ContainerType" matching a key here.
+-- Containers (UPDATE_0.2 §3.1, §3.4) [DEFAULT] numbers. A container is a
+-- BasePart tagged "Container" with attribute ContainerType = a key here.
 --
--- Each roll picks one entry by weight. templateId nil = nothing, so not every
--- roll gives loot. Items are only CREATED when a player picks them up
--- (InventoryService:CreateIntoBag), so an unlooted container holds no items.
--- Weights are tuned so the expected value per search is close to the "EV"
--- column in CONTENT_T1 (comment after each table). [DEFAULT] all weights.
+-- Each roll (Util/LootRoll):
+--   1. nothing with chance `empty`
+--   2. pick a rarity: `rarity` weights (default Config/Rarity.Weights);
+--      Lucky Clover raises Epic/Legendary
+--   3. pick an item tier from `tiers` (weights), among tiers that have an
+--      item of that rarity in the container's themes
+--   4. pick a valuable of that rarity + tier whose theme is in `themes`
+--      ("Jackpot" valuables count for every container)
+-- Then each `extras` entry (and Common extras for all containers) adds an
+-- item with its own chance: a specific `id`, or a random item from a
+-- `pool` (items with that dropPool, up to `maxTier`).
+-- Item instances are only created at pickup, so nothing here can be duped.
 
-export type LootEntry = { templateId: string?, weight: number }
-export type LootTable = {
+export type Extra = { id: string?, pool: string?, chance: number, maxTier: number? }
+export type Container = {
 	displayName: string,
 	rolls: number,
-	searchSeconds: number, -- hold time to search
-	entries: { LootEntry },
+	searchSeconds: number,
+	themes: { string },
+	tiers: { [number]: number }, -- item tier -> weight
+	empty: number?, -- chance a roll gives nothing
+	rarity: { [string]: number }?, -- overrides Config/Rarity.Weights
+	extras: { Extra }?,
 }
 
-local NOTHING = nil
+local START_UNCOMMON = { Uncommon = 60, Rare = 30, Epic = 8, Legendary = 2 }
+local START_RARE = { Rare = 70, Epic = 25, Legendary = 5 }
 
-local tables: { [string]: LootTable } = {
-	Cupboard = { -- ~7g
+local T1 = { [1] = 1 }
+local T1_SOME_T2 = { [1] = 80, [2] = 20 }
+local T1_T2 = { [1] = 55, [2] = 45 }
+local UP_TO_T3 = { [1] = 50, [2] = 40, [3] = 10 }
+
+-- Every container also rolls these (lore, cosmetics, blueprints, maps, Essence)
+local Common: { Extra } = {
+	{ pool = "Lore", chance = 0.03 },
+	{ pool = "Blueprint", chance = 0.01 },
+	{ pool = "Cosmetic", chance = 0.004 },
+	{ pool = "TreasureMap", chance = 0.01 },
+	{ pool = "Essence", chance = 0.01 },
+}
+
+local containers: { [string]: Container } = {
+	-- Hollowmere houses
+	Cupboard = {
 		displayName = "Cupboard",
 		rolls = 1,
 		searchSeconds = 1,
-		entries = {
-			{ templateId = NOTHING, weight = 25 },
-			{ templateId = "Val_PewterMug", weight = 30 },
-			{ templateId = "Val_GlassVial", weight = 25 },
-			{ templateId = "Val_CopperKettle", weight = 15 },
-			{ templateId = "Val_HerbBundle", weight = 25 },
-		},
+		themes = { "Kitchen" },
+		tiers = T1,
+		empty = 0.25,
 	},
-	Wardrobe = { -- ~17g, small chance of gear
+	Wardrobe = {
 		displayName = "Wardrobe",
 		rolls = 1,
 		searchSeconds = 1.5,
-		entries = {
-			{ templateId = NOTHING, weight = 15 },
-			{ templateId = "Val_EmbroideredShawl", weight = 30 },
-			{ templateId = "Val_WaxSealRing", weight = 15 },
-			{ templateId = "Val_PocketWatch", weight = 10 },
-			{ templateId = "Val_SilverSpoons", weight = 20 },
-			{ templateId = "Bag_Satchel", weight = 3 },
-			{ templateId = "Armor_ApprenticeRobe", weight = 4 },
-		},
+		themes = { "Bedroom" },
+		tiers = T1,
+		empty = 0.15,
 	},
-	HouseChest = { -- ~35g (2 rolls), scrolls, rare Chalice
+	HouseChest = {
 		displayName = "House Chest",
 		rolls = 2,
-		searchSeconds = 1.5,
-		entries = {
-			{ templateId = NOTHING, weight = 15 },
-			{ templateId = "Val_Candlestick", weight = 25 },
-			{ templateId = "Val_SilverSpoons", weight = 20 },
-			{ templateId = "Val_OldMap", weight = 15 },
-			{ templateId = "Val_PocketWatch", weight = 8 },
-			{ templateId = "Val_WaxSealRing", weight = 10 },
-			{ templateId = "Scroll_MinorHeal", weight = 8 },
-			{ templateId = "Scroll_MendPlate", weight = 5 },
-			{ templateId = "Val_SilverChalice", weight = 3 },
-		},
-	},
-	Bookshelf = { -- ~38g, rare Ancient Tome
-		displayName = "Bookshelf",
-		rolls = 1,
-		searchSeconds = 1.5,
-		entries = {
-			{ templateId = NOTHING, weight = 10 },
-			{ templateId = "Val_SpellInkPot", weight = 25 },
-			{ templateId = "Val_EnchantedQuill", weight = 20 },
-			{ templateId = "Val_JarOfFireflies", weight = 25 },
-			{ templateId = "Val_OldMap", weight = 15 },
-			{ templateId = "Val_AncientTome", weight = 3 },
-		},
-	},
-	StudyDesk = { -- ~120g (2 rolls)
-		displayName = "Study Desk",
-		rolls = 2,
 		searchSeconds = 2,
-		entries = {
-			{ templateId = NOTHING, weight = 20 },
-			{ templateId = "Val_SpellInkPot", weight = 25 },
-			{ templateId = "Val_EnchantedQuill", weight = 20 },
-			{ templateId = "Val_PocketWatch", weight = 20 },
-			{ templateId = "Val_WizardsHourglass", weight = 15 },
-			{ templateId = "Val_AncientTome", weight = 5 },
-			{ templateId = "Val_StarChart", weight = 3 },
-		},
+		themes = { "Living", "Bedroom" },
+		tiers = T1,
+		empty = 0.15,
+		extras = { { id = "Scroll_MinorHeal", chance = 0.15 }, { id = "Scroll_MendPlate", chance = 0.1 } },
 	},
-	Lectern = { -- ~60g: 70% a spell tome, else an Ancient Tome
-		displayName = "Lectern",
-		rolls = 1,
-		searchSeconds = 1.5,
-		entries = {
-			{ templateId = "Spell_Fireball", weight = 25 },
-			{ templateId = "Spell_FrostBolt", weight = 25 },
-			{ templateId = "Spell_ArcaneMissile", weight = 20 },
-			{ templateId = "Val_AncientTome", weight = 30 },
-			-- Tier-2 loot spells, rarely found one tier lower (CONTENT_T1 §1) [DEFAULT]
-			{ templateId = "Spell_FireBomb", weight = 2 },
-			{ templateId = "Spell_IceWall", weight = 2 },
-			{ templateId = "Spell_StaticField", weight = 2 },
-			{ templateId = "Spell_ManaSiphon", weight = 2 },
-			{ templateId = "Spell_CurseOfFrailty", weight = 2 },
-			{ templateId = "Spell_CatForm", weight = 2 },
-		},
-	},
-	OfferingBox = { -- ~32g
-		displayName = "Offering Box",
-		rolls = 1,
-		searchSeconds = 1,
-		entries = {
-			{ templateId = NOTHING, weight = 20 },
-			{ templateId = "Val_Candlestick", weight = 50 },
-			{ templateId = "Val_CoinPurse", weight = 15 },
-			{ templateId = "Val_SilverChalice", weight = 15 },
-		},
-	},
-	ChapelReliquary = { -- ~190g (2 rolls), rare Gilded Reliquary
-		displayName = "Reliquary",
-		rolls = 2,
-		searchSeconds = 2,
-		entries = {
-			{ templateId = NOTHING, weight = 15 },
-			{ templateId = "Val_SilverChalice", weight = 30 },
-			{ templateId = "Val_RitualDagger", weight = 25 },
-			{ templateId = "Val_MoonstonePendant", weight = 20 },
-			{ templateId = "Val_CrystalDecanter", weight = 20 },
-			{ templateId = "Val_GildedReliquary", weight = 5 },
-		},
-	},
-	Lockbox = { -- ~150g (2 rolls), rare gold ingot
-		displayName = "Lockbox",
-		rolls = 2,
-		searchSeconds = 2,
-		entries = {
-			{ templateId = NOTHING, weight = 20 },
-			{ templateId = "Val_CoinPurse", weight = 35 },
-			{ templateId = "Val_WaxSealRing", weight = 20 },
-			{ templateId = "Val_GildedMirror", weight = 25 },
-			{ templateId = "Val_MoonstonePendant", weight = 15 },
-			{ templateId = "Val_AlchemicalGoldIngot", weight = 3 },
-		},
-	},
-	Safe = { -- ~300g (2 rolls), best T1-T2, small chance T3. 6s search.
-		displayName = "Safe",
-		rolls = 2,
-		searchSeconds = 6,
-		entries = {
-			{ templateId = "Val_CoinPurse", weight = 35 },
-			{ templateId = "Val_WizardsHourglass", weight = 25 },
-			{ templateId = "Val_BronzeAstrolabe", weight = 15 },
-			{ templateId = "Val_MoonstonePendant", weight = 20 },
-			{ templateId = "Val_DragonboneWand", weight = 8 },
-			{ templateId = "Val_AlchemicalGoldIngot", weight = 5 },
-			{ templateId = "Val_AncientTome", weight = 7 },
-			-- Tier-2 loot spells [DEFAULT]
-			{ templateId = "Spell_FireBomb", weight = 1 },
-			{ templateId = "Spell_IceWall", weight = 1 },
-			{ templateId = "Spell_StaticField", weight = 1 },
-			{ templateId = "Spell_ManaSiphon", weight = 1 },
-			{ templateId = "Spell_CurseOfFrailty", weight = 1 },
-			{ templateId = "Spell_CatForm", weight = 1 },
-		},
-	},
-	Sarcophagus = { -- ~265g (2 rolls), ~6% Cursed Doll per sarcophagus, loot spells
-		displayName = "Sarcophagus",
-		rolls = 2,
-		searchSeconds = 2.5,
-		entries = {
-			{ templateId = NOTHING, weight = 12 },
-			{ templateId = "Val_RitualDagger", weight = 30 },
-			{ templateId = "Val_BronzeAstrolabe", weight = 15 },
-			{ templateId = "Val_DragonboneWand", weight = 10 },
-			{ templateId = "Val_GriffinFeather", weight = 10 },
-			{ templateId = "Val_CursedDoll", weight = 3 },
-			{ templateId = "Spell_ArcaneMissile", weight = 6 },
-			-- Tier-2 loot spells [DEFAULT]
-			{ templateId = "Spell_FireBomb", weight = 2 },
-			{ templateId = "Spell_IceWall", weight = 2 },
-			{ templateId = "Spell_StaticField", weight = 2 },
-			{ templateId = "Spell_ManaSiphon", weight = 2 },
-			{ templateId = "Spell_CurseOfFrailty", weight = 2 },
-			{ templateId = "Spell_CatForm", weight = 2 },
-		},
-	},
-	SupplyCrate = { -- ~2g of valuables; mostly scrolls (lockpicks/draughts come with entry methods)
-		displayName = "Supply Crate",
-		rolls = 1,
-		searchSeconds = 1,
-		entries = {
-			{ templateId = NOTHING, weight = 50 },
-			{ templateId = "Scroll_MinorHeal", weight = 30 },
-			{ templateId = "Scroll_MendPlate", weight = 20 },
-		},
-	},
-	GrainSack = { -- ~8g, rare coin purse
+	GrainSack = {
 		displayName = "Grain Sack",
 		rolls = 1,
 		searchSeconds = 1,
-		entries = {
-			{ templateId = NOTHING, weight = 40 },
-			{ templateId = "Val_PewterMug", weight = 15 },
-			{ templateId = "Val_HerbBundle", weight = 35 },
-			{ templateId = "Val_CoinPurse", weight = 3 },
+		themes = { "Farm" },
+		tiers = T1,
+		empty = 0.3,
+	},
+	BarnCrate = {
+		displayName = "Barn Crate",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Farm" },
+		tiers = T1,
+		empty = 0.2,
+	},
+	SupplyCrate = {
+		displayName = "Supply Crate",
+		rolls = 1,
+		searchSeconds = 1,
+		themes = { "Farm", "Cargo" },
+		tiers = T1,
+		empty = 0.5,
+		extras = {
+			{ id = "Scroll_MinorHeal", chance = 0.3 },
+			{ id = "Scroll_MendPlate", chance = 0.2 },
+			{ id = "Tool_Lockpick", chance = 0.15 },
+			{ id = "Draught_Mana", chance = 0.1 },
 		},
 	},
-	SmugglersLockbox = { -- ~170g (2 rolls), the Old Mill's hidden basement
-		displayName = "Smuggler's Lockbox",
+	InnRoom = {
+		displayName = "Inn Chest",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Inn", "Bedroom" },
+		tiers = T1,
+		empty = 0.15,
+	},
+
+	-- Study: library, mayor
+	Bookshelf = {
+		displayName = "Bookshelf",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Study" },
+		tiers = T1_SOME_T2,
+		empty = 0.2,
+		extras = { { pool = "Lore", chance = 0.06 } },
+	},
+	StudyDesk = {
+		displayName = "Study Desk",
 		rolls = 2,
 		searchSeconds = 2,
-		entries = {
-			{ templateId = NOTHING, weight = 10 },
-			{ templateId = "Val_CoinPurse", weight = 30 },
-			{ templateId = "Val_WaxSealRing", weight = 20 },
-			{ templateId = "Val_GildedMirror", weight = 20 },
-			{ templateId = "Val_CrystalDecanter", weight = 15 },
-			{ templateId = "Val_BronzeAstrolabe", weight = 5 },
+		themes = { "Study" },
+		tiers = T1_T2,
+		empty = 0.1,
+	},
+	MayorsDesk = {
+		displayName = "Mayor's Desk",
+		rolls = 2,
+		searchSeconds = 2.5,
+		themes = { "Study", "Treasure" },
+		tiers = T1_T2,
+		empty = 0.1,
+		extras = { { id = "Key_Strongroom", chance = 0.25 } },
+	},
+	Lectern = {
+		displayName = "Lectern",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Study" },
+		tiers = UP_TO_T3,
+		extras = { { pool = "Tome", chance = 0.35, maxTier = 2 }, { pool = "SpellScroll", chance = 0.05, maxTier = 2 } },
+	},
+
+	-- Chapel / crypt
+	OfferingBox = {
+		displayName = "Offering Box",
+		rolls = 1,
+		searchSeconds = 1,
+		themes = { "Chapel" },
+		tiers = T1,
+		empty = 0.2,
+	},
+	ChapelReliquary = {
+		displayName = "Reliquary",
+		rolls = 2,
+		searchSeconds = 2,
+		themes = { "Chapel" },
+		tiers = T1_T2,
+		empty = 0.1,
+	},
+	Sarcophagus = {
+		displayName = "Sarcophagus",
+		rolls = 2,
+		searchSeconds = 2.5,
+		themes = { "Crypt", "Treasure", "Cursed" },
+		tiers = UP_TO_T3,
+		empty = 0.1,
+		extras = {
+			{ pool = "Tome", chance = 0.08, maxTier = 2 },
+			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
+			{ pool = "Gear", chance = 0.04, maxTier = 2 },
 		},
+	},
+
+	-- Treasure
+	Lockbox = {
+		displayName = "Lockbox",
+		rolls = 2,
+		searchSeconds = 2,
+		themes = { "Treasure", "Bedroom", "Living" },
+		tiers = T1_T2,
+		rarity = START_UNCOMMON,
+		empty = 0.15,
+	},
+	Safe = {
+		displayName = "Safe",
+		rolls = 2,
+		searchSeconds = 6,
+		themes = { "Treasure", "Study" },
+		tiers = UP_TO_T3,
+		rarity = START_RARE,
+		extras = { { pool = "Gear", chance = 0.08, maxTier = 2 }, { pool = "Tome", chance = 0.05, maxTier = 2 } },
+	},
+	SmugglersLockbox = {
+		displayName = "Smuggler's Lockbox",
+		rolls = 2,
+		searchSeconds = 2.5,
+		themes = { "Bandit", "Cargo", "Treasure" },
+		tiers = T1_T2,
+		rarity = START_UNCOMMON,
+	},
+	BuriedTreasure = {
+		displayName = "Buried Treasure",
+		rolls = 2,
+		searchSeconds = 3,
+		themes = { "Treasure" },
+		tiers = T1_T2,
+		rarity = START_RARE,
+		extras = { { pool = "Gear", chance = 0.15, maxTier = 2 } },
+	},
+
+	-- Market Street (WP8)
+	MarketCounter = {
+		displayName = "Shop Counter",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Market" },
+		tiers = T1,
+		empty = 0.15,
+	},
+	JewelCase = {
+		displayName = "Display Case",
+		rolls = 2,
+		searchSeconds = 3,
+		themes = { "Treasure", "Bedroom" },
+		tiers = T1_SOME_T2,
+		rarity = START_RARE,
+	},
+	ApothecaryShelf = {
+		displayName = "Apothecary Shelf",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Market", "Witch" },
+		tiers = T1_SOME_T2,
+		empty = 0.15,
+		extras = {
+			{ id = "Scroll_MinorHeal", chance = 0.25 },
+			{ id = "Scroll_GreaterHeal", chance = 0.08 },
+			{ id = "Draught_Mana", chance = 0.15 },
+			{ id = "Draught_Swiftness", chance = 0.05 },
+		},
+	},
+	BlacksmithRack = {
+		displayName = "Blacksmith's Rack",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Market" },
+		tiers = T1,
+		empty = 0.2,
+		extras = { { id = "Tool_Lockpick", chance = 0.3 }, { id = "Tool_BreachCharge", chance = 0.12 } },
+	},
+
+	-- Docks & warehouses (WP8)
+	WarehouseCrate = {
+		displayName = "Warehouse Crate",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Cargo" },
+		tiers = T1_T2,
+		empty = 0.15,
+	},
+	HarborDesk = {
+		displayName = "Harbor Office Desk",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Cargo", "Study" },
+		tiers = T1_T2,
+		extras = { { id = "Key_Warehouse", chance = 0.3 } },
+	},
+
+	-- Lord's Manor (WP8)
+	ManorStudy = {
+		displayName = "Manor Desk",
+		rolls = 2,
+		searchSeconds = 2.5,
+		themes = { "Study", "Living" },
+		tiers = T1_T2,
+		extras = { { id = "Key_ManorVault", chance = 0.2 } },
+	},
+	ManorGallery = {
+		displayName = "Gallery Wall",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Living" },
+		tiers = T1_T2,
+		rarity = START_UNCOMMON,
+	},
+	VaultSafe = {
+		displayName = "Vault Safe",
+		rolls = 3,
+		searchSeconds = 6,
+		themes = { "Treasure" },
+		tiers = UP_TO_T3,
+		rarity = START_RARE,
+		extras = { { pool = "Gear", chance = 0.15, maxTier = 2 } },
+	},
+
+	-- Witch's hut (WP8)
+	WitchShelf = {
+		displayName = "Witch's Shelf",
+		rolls = 1,
+		searchSeconds = 1.5,
+		themes = { "Witch" },
+		tiers = T1_T2,
+		empty = 0.1,
+	},
+	Cauldron = {
+		displayName = "Cauldron",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Witch" },
+		tiers = { [2] = 1 },
+		extras = { { id = "Val_CursedDoll", chance = 0.1 } },
+	},
+
+	-- Bandit camp (WP8)
+	BanditChest = {
+		displayName = "Bandit Chest",
+		rolls = 2,
+		searchSeconds = 2,
+		themes = { "Bandit", "Treasure" },
+		tiers = T1_T2,
+		empty = 0.1,
+	},
+	ChiefStrongbox = {
+		displayName = "Chief's Strongbox",
+		rolls = 3,
+		searchSeconds = 3,
+		themes = { "Bandit", "Treasure" },
+		tiers = T1_T2,
+		rarity = START_RARE,
+		extras = { { pool = "Gear", chance = 0.2, maxTier = 2 } },
+	},
+
+	-- Old mine (WP8)
+	OreCart = {
+		displayName = "Ore Cart",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Mine" },
+		tiers = { [2] = 1 },
+		empty = 0.2,
+	},
+	ForemansDesk = {
+		displayName = "Foreman's Desk",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Mine", "Study" },
+		tiers = T1_T2,
+		extras = { { id = "Key_MineGate", chance = 0.3 } },
+	},
+
+	-- Sewers (WP8)
+	SewerNook = {
+		displayName = "Smuggler's Nook",
+		rolls = 1,
+		searchSeconds = 2,
+		themes = { "Bandit", "Cargo" },
+		tiers = T1_T2,
+		empty = 0.2,
 	},
 }
 
-for id, lootTable in tables do
-	assert(lootTable.rolls >= 1 and lootTable.searchSeconds > 0, `Bad loot table {id}`)
-	table.freeze(lootTable)
+-- Containers share tier / rarity tables, so freeze each table only once
+local function freeze(t: any)
+	if not table.isfrozen(t) then
+		table.freeze(t)
+	end
+end
+for _, container in containers do
+	freeze(container.themes)
+	freeze(container.tiers)
+	if container.rarity then
+		freeze(container.rarity)
+	end
+	if container.extras then
+		for _, extra in container.extras do
+			freeze(extra)
+		end
+		freeze(container.extras)
+	end
+	freeze(container)
 end
 
-return table.freeze(tables)
+return table.freeze({
+	Containers = table.freeze(containers),
+	Common = table.freeze(Common),
+})

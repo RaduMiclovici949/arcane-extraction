@@ -117,6 +117,17 @@ Totals: 11 Buy, 21 Research, 18 Loot. Police-issued only: **Bind** (hold a downe
 ## 1b. Gear: wands, trinkets, armor traits (Update 0.2 WP2)
 All 12 wands, 14 trinkets, 16 armors and 2 new bags from `docs/UPDATE_0.2.md` §2 are built. Source of truth for numbers: `Config/Items/Gear.luau` (items, plates, bag sizes) and `Config/Traits.luau` (each trait's effect). Shop prices **[DEFAULT]**: T1 trait armor 160 Tavern / 110 home, T1 wands 200 / 140, T1 trinkets 180 / 120, Bottomless Bag 3,000 / 2,100. Crafted (C) items come with WP4, looted (L) items with WP3's loot tables.
 
+## 1c. Loot expansion (Update 0.2 WP3)
+Built as specified in `docs/UPDATE_0.2.md` §3. Sources of truth:
+- **Valuables:** `Config/Items/Valuables.luau` (159 items, generated from §3.5; old ids kept). Each has a `rarity` and a `theme`.
+- **Containers:** `Config/LootTables.luau`: each lists `themes`, item `tiers` (weights), `empty` chance, a `rarity` start (Lockbox Uncommon+, Safe/Vault Rare+) and `extras`. Every container also rolls lore 3%, blueprint 1%, cosmetic 0.4%, treasure map 1%, Essence 1% **[DEFAULT]**. "Jackpot" valuables can drop from any container of their tier.
+- **Rarity, condition, set bonus:** `Config/Rarity.luau` (weights 60/25/11/3.5/0.5; Damaged x0.7 15% · Worn x0.9 35% · Fine 45% · Pristine x1.5 5%; set bonus +50%). Sets: `Config/Sets.luau`.
+- **Tools / keys / draughts / treasure map / Essence:** `Config/Items/Extras.luau`. Lockpick 40g, Breach Charge 50g, Mana Draught 50g in the Tavern (home ~30% cheaper).
+- **Generated:** spell scrolls for every Loot spell (Epic), 20 lore pages (`Config/Lore.luau`, placeholder story), droppable cosmetics (`Config/Cosmetics.luau`), furniture blueprints (`Config/Furniture.luau`).
+- **Entry methods:** hold break-in, lockpick (timing bar, 3 misses break it), breach charge (loud: nearby guards come), key (silent), Knock, windows on cottages/farmhouses/inn (hold 4s). Mayor's Desk drops the Strongroom Key (25%).
+- Hand-carried valuables (H) block casting and brooms; cursed valuables make the carrier glow through walls.
+- The old T1 container EV table (below) is from before 0.2; values now come from the theme/rarity rolls.
+
 ## 2. Loot
 
 ### Valuables (goldValue = merchant price). "2 slots" takes two bag slots. *Research* = also a research material.

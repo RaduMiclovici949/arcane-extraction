@@ -24,6 +24,8 @@ local ConsumableService = {}
 
 local InventoryService
 local GearService: any
+local SpellService: any
+local PlayerStateService: any
 local CombatService
 local StatusService
 local RaidService
@@ -56,6 +58,8 @@ local function blockedReason(player: Player, def: Items.ConsumableDef): string?
 		if humanoid.Health >= humanoid.MaxHealth then
 			return "Your health is already full."
 		end
+	elseif def.effect == "Mana" or def.effect == "Haste" or def.effect == "Spell" then
+		return nil
 	else
 		local hp, max = CombatService:GetPlates(player)
 		if max <= 0 then
@@ -88,15 +92,25 @@ local function apply(player: Player, uid: string)
 		if humanoid then
 			CombatService:Heal(humanoid, def.amount * GearService:Get(player, "healPower")) -- Healer's Branch
 		end
+	elseif def.effect == "Mana" then
+		PlayerStateService:GiveMana(player, def.amount)
+	elseif def.effect == "Haste" then
+		local humanoid = getHumanoid(player)
+		if humanoid then
+			StatusService:Apply(humanoid, "Haste", { duration = def.duration or 8, magnitude = def.amount })
+		end
 	else
 		CombatService:RestorePlates(player, def.amount)
 	end
 	Notify:FireClient(player, `Used {(template :: Items.ItemTemplate).displayName}.`, "good")
 end
 
-local function onRequestUse(player: Player, uid: unknown)
+local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
 	-- types -> range -> rate limit -> state -> rules
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
+		return
+	end
+	if aimPoint ~= nil and typeof(aimPoint) ~= "Vector3" then
 		return
 	end
 	if not canRequestUse(player) then
@@ -116,6 +130,19 @@ local function onRequestUse(player: Player, uid: unknown)
 		Notify:FireClient(player, reason, "info")
 		return
 	end
+	-- Spell scrolls cast right away at your aim; the scroll is used only if it worked
+	if def.effect == "Spell" then
+		local aim = (aimPoint :: Vector3?)
+			or (player.Character and player.Character:GetPivot().Position)
+			or Vector3.zero
+		local ok, why = SpellService:CastScroll(player, def.spellId or "", aim)
+		if ok then
+			InventoryService:TakeFromBag(player, uid :: string)
+		else
+			Notify:FireClient(player, `Can't cast that now ({why or "?"}).`, "info")
+		end
+		return
+	end
 	local endsAt = workspace:GetServerTimeNow() + def.castTime
 	casting[player] = { uid = uid :: string, endsAt = endsAt }
 	player:SetAttribute("UsingEndsAt", endsAt)
@@ -130,6 +157,8 @@ end
 function ConsumableService:Init(registry)
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService
+	SpellService = registry.SpellService
+	PlayerStateService = registry.PlayerStateService
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
 	RaidService = registry.RaidService

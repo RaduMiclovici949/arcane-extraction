@@ -29,6 +29,7 @@ local RaidService
 local GearService: any
 local SquadService
 local StatusService
+local InventoryService: any
 local states: { [Player]: RunState? } = {}
 local ghostEndsAt: { [Player]: number } = {}
 local redCallbacks: { (Player, string) -> () } = {}
@@ -52,7 +53,11 @@ local function applyVisuals(player: Player)
 	-- Light shows a Red player's glow through walls.
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	local disguised = humanoid ~= nil and StatusService:Has(humanoid, "Glamour")
+	-- Cursed treasures want to be found: carrying one shows you through walls too
 	local revealed = humanoid ~= nil and StatusService:Has(humanoid, "Revealed")
+		or InventoryService:CarriesWhere(player, function(template)
+			return template.cursed == true
+		end)
 
 	local highlight = character:FindFirstChild(HIGHLIGHT_NAME) :: Highlight?
 	if not state or disguised then
@@ -180,6 +185,7 @@ function StateService:Init(registry)
 	GearService = registry.GearService
 	SquadService = registry.SquadService
 	StatusService = registry.StatusService
+	InventoryService = registry.InventoryService
 	CollisionGroups.ensure()
 end
 
@@ -218,6 +224,7 @@ function StateService:Start()
 	RaidService:OnRunEnded(function(player)
 		setState(player, nil)
 	end)
+	InventoryService:OnChanged(applyVisuals)
 	StatusService:OnChanged(function(humanoid)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player then

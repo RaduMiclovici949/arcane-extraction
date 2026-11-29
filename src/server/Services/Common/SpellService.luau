@@ -39,6 +39,7 @@ local StatusService
 local StateService -- Map only
 local BroomService
 local GearService: any
+local InventoryService: any
 
 local RequestCast = Net.get("RequestCast")
 local RequestChannelAim = Net.get("RequestChannelAim")
@@ -137,6 +138,89 @@ local function reject(player: Player, seq: number, reason: string)
 	CastRejected:FireClient(player, seq, reason)
 end
 
+-- Can this player cast anything right now? Returns a reason if not, else
+-- their character parts. Shared by normal casts and spell scrolls.
+local function readyToCast(player: Player): (string?, Model?, Humanoid?, BasePart?)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not character or not humanoid or not root or humanoid.Health <= 0 then
+		return "Dead", nil, nil, nil
+	end
+	if StateService and not StateService:CanFight(player) then
+		return "Ghost", nil, nil, nil -- ghosts can't fight (DESIGN §3)
+	end
+	if BroomService and BroomService:IsFlying(player) then
+		return "Flying", nil, nil, nil -- no casting from a broom [DEFAULT]
+	end
+	if not StatusService:CanCast(humanoid) then
+		return "CantCast", nil, nil, nil -- silenced, frog, cat, frozen tomb
+	end
+	if InventoryService:CarriesWhere(player, function(template)
+		return template.hands == true
+	end) then
+		return "HandsFull", nil, nil, nil -- carrying something huge in your hands
+	end
+	if channels[player] then
+		return "Busy", nil, nil, nil
+	end
+	return nil, character, humanoid, root
+end
+
+-- Runs the spell's kind handler. Casting breaks Vanish / Glamour; Static
+-- Field punishes casting inside it.
+local function perform(
+	player: Player,
+	character: Model,
+	humanoid: Humanoid,
+	root: BasePart,
+	spell: Spells.SpellDef,
+	aim: Vector3,
+	seq: number
+): (boolean, string?)
+	local handler = HANDLERS[spell.kind]
+	if not handler then
+		return false, "UnknownKind"
+	end
+	StatusService:BreakOn(humanoid, "Cast")
+	for _, zone in Objects.penaltyZonesAt(root.Position) do
+		if zone.owner and zone.owner ~= player then
+			CombatService:ApplyDamage(
+				humanoid,
+				{ amount = zone.castPenalty :: number, source = zone.owner, element = "Storm" }
+			)
+		end
+	end
+	if humanoid.Health <= 0 then
+		return false, "Dead"
+	end
+	return handler.cast(ctx, {
+		player = player,
+		character = character,
+		humanoid = humanoid,
+		root = root,
+		spell = spell,
+		aim = aim,
+		seq = seq,
+	})
+end
+
+-- Spell scrolls (ConsumableService): cast a spell once at `aim`, free (no
+-- mana, no cooldown), with all the normal state rules. Returns ok, reason.
+local scrollSeq = 0
+function SpellService:CastScroll(player: Player, spellId: string, aim: Vector3): (boolean, string?)
+	local spell = Spells[spellId]
+	if not spell or not Projectile.isFiniteVector(aim) then
+		return false, "Unknown"
+	end
+	local notReady, character, humanoid, root = readyToCast(player)
+	if notReady or not character or not humanoid or not root then
+		return false, notReady
+	end
+	scrollSeq -= 1 -- negative: never collides with the client's own seq numbers
+	return perform(player, character, humanoid, root, spell, aim, scrollSeq)
+end
+
 local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, seq: unknown)
 	-- 1. Types. Everything from the client is untrusted input.
 	if typeof(slot) ~= "number" or typeof(aimPoint) ~= "Vector3" or typeof(seq) ~= "number" then
@@ -160,26 +244,10 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		return reject(player, seqN, "RateLimited")
 	end
 
-	-- 3. Alive
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not character or not humanoid or not root or humanoid.Health <= 0 then
-		return reject(player, seqN, "Dead")
-	end
-
-	-- 4. State
-	if StateService and not StateService:CanFight(player) then
-		return reject(player, seqN, "Ghost") -- ghosts can't fight (DESIGN §3)
-	end
-	if BroomService and BroomService:IsFlying(player) then
-		return reject(player, seqN, "Flying") -- no casting from a broom [DEFAULT]
-	end
-	if not StatusService:CanCast(humanoid) then
-		return reject(player, seqN, "CantCast") -- silenced, frog, cat, frozen tomb
-	end
-	if channels[player] then
-		return reject(player, seqN, "Busy")
+	-- 3/4. Alive + state
+	local notReady, character, humanoid, root = readyToCast(player)
+	if notReady or not character or not humanoid or not root then
+		return reject(player, seqN, notReady or "Dead")
 	end
 
 	-- 5. Slot lookup (client can't choose an arbitrary spell id)
@@ -200,29 +268,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		return reject(player, seqN, "NoMana")
 	end
 
-	-- Casting breaks Vanish / Glamour; Static Field punishes casting inside it
-	StatusService:BreakOn(humanoid, "Cast")
-	for _, zone in Objects.penaltyZonesAt(root.Position) do
-		if zone.owner and zone.owner ~= player then
-			CombatService:ApplyDamage(
-				humanoid,
-				{ amount = zone.castPenalty :: number, source = zone.owner, element = "Storm" }
-			)
-		end
-	end
-	if humanoid.Health <= 0 then
-		return reject(player, seqN, "Dead")
-	end
-
-	local ok, reason = handler.cast(ctx, {
-		player = player,
-		character = character,
-		humanoid = humanoid,
-		root = root,
-		spell = spell,
-		aim = aim,
-		seq = seqN,
-	})
+	local ok, reason = perform(player, character, humanoid, root, spell, aim, seqN)
 	if not ok then
 		return reject(player, seqN, reason or "Failed")
 	end
@@ -277,6 +323,7 @@ function SpellService:Init(registry)
 	StateService = registry.StateService
 	BroomService = registry.BroomService
 	GearService = registry.GearService
+	InventoryService = registry.InventoryService
 	CollisionGroups.ensure()
 
 	ctx = {

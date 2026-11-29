@@ -33,15 +33,17 @@ local DOOR_HEIGHT = 9
 local WALL = 1
 
 -- Look per style: walls, wall material, roof, roof shape
-type Style = { wall: Color3, wallMaterial: Enum.Material, roof: Color3, pitched: boolean }
+type Style = { wall: Color3, wallMaterial: Enum.Material, roof: Color3, pitched: boolean, windows: boolean? }
 local STYLES: { [string]: Style } = {
 	cottage = {
+		windows = true,
 		wall = Color3.fromRGB(214, 196, 160),
 		wallMaterial = Enum.Material.Plaster,
 		roof = Color3.fromRGB(105, 70, 50),
 		pitched = true,
 	},
 	farmhouse = {
+		windows = true,
 		wall = Color3.fromRGB(170, 130, 90),
 		wallMaterial = Enum.Material.WoodPlanks,
 		roof = Color3.fromRGB(90, 60, 45),
@@ -54,6 +56,7 @@ local STYLES: { [string]: Style } = {
 		pitched = true,
 	},
 	inn = {
+		windows = true,
 		wall = Color3.fromRGB(200, 175, 135),
 		wallMaterial = Enum.Material.Plaster,
 		roof = Color3.fromRGB(95, 55, 45),
@@ -301,6 +304,18 @@ local function houseShell(model: Model, base: CFrame, size: Vector3, style: Styl
 		style.wall,
 		style.wallMaterial
 	)
+	if style.windows then
+		-- A window on the left wall: quiet way in (EntryService, hold 4s)
+		local window = part(
+			model,
+			"Window",
+			Vector3.new(0.4, 3, 3.5),
+			base * CFrame.new(-w / 2 - WALL / 2 - 0.1, 5, 0),
+			Color3.fromRGB(170, 210, 230),
+			Enum.Material.Glass
+		)
+		window.Transparency = 0.3
+	end
 	local side = (w - DOOR_WIDTH) / 2
 	part(
 		model,

@@ -27,13 +27,82 @@ for spellId, spell in Spells do
 			tier = spell.tier,
 			goldValue = TOME_VALUE[spell.tier],
 			spellId = spellId,
+			dropPool = if spell.source == "Loot" then "Tome" else nil, -- loot-only spells drop as tomes
 		})
 	end
 end
 
 local list: { ItemTemplate } = {}
-local parts: { { ItemTemplate } } =
-	{ tomes, require(script.Gear), require(script.Consumables), require(script.Valuables) }
+
+-- Generated loot (UPDATE_0.2 §3.6): spell scrolls for every Loot spell,
+-- lore pages, droppable cosmetics and furniture blueprints. The last three
+-- are "Unlock" items: UnlockService turns them into permanent unlocks when
+-- you bring them home.
+local Lore = require(script.Parent.Lore)
+local Cosmetics = require(script.Parent.Cosmetics)
+local Furniture = require(script.Parent.Furniture)
+local generated: { ItemTemplate } = {}
+for spellId, spell in Spells do
+	if spell.source == "Loot" and spell.kind ~= "SingleUse" then
+		table.insert(generated, {
+			id = `SpellScroll_{spellId}`,
+			kind = "Consumable",
+			displayName = `Scroll of {spell.displayName}`,
+			tier = spell.tier,
+			goldValue = 0,
+			rarity = "Epic",
+			dropPool = "SpellScroll",
+			consumable = { effect = "Spell", amount = 1, castTime = 0, spellId = spellId },
+		})
+	end
+end
+for index, page in Lore do
+	table.insert(generated, {
+		id = `Lore_{index}`,
+		kind = "Unlock",
+		displayName = `Lore Page: {page.title}`,
+		tier = 1,
+		goldValue = 0,
+		rarity = "Common",
+		dropPool = "Lore",
+		unlockId = `Lore_{index}`,
+	})
+end
+for cosmeticId, cosmetic in Cosmetics do
+	if cosmetic.droppable then
+		table.insert(generated, {
+			id = `Cosmetic_{cosmeticId}`,
+			kind = "Unlock",
+			displayName = cosmetic.displayName,
+			tier = 1,
+			goldValue = 0,
+			rarity = "Rare",
+			dropPool = "Cosmetic",
+			unlockId = `Cosmetic_{cosmeticId}`,
+		})
+	end
+end
+for furnitureId, furniture in Furniture.ById do
+	table.insert(generated, {
+		id = `Blueprint_{furnitureId}`,
+		kind = "Unlock",
+		displayName = `Blueprint: {furniture.displayName}`,
+		tier = 1,
+		goldValue = 0,
+		rarity = "Uncommon",
+		dropPool = "Blueprint",
+		unlockId = `Furniture_{furnitureId}`,
+	})
+end
+
+local parts: { { ItemTemplate } } = {
+	tomes,
+	require(script.Gear),
+	require(script.Consumables),
+	require(script.Valuables),
+	require(script.Extras),
+	generated,
+}
 for _, part in parts do
 	for _, template in part do
 		table.insert(list, template)

@@ -66,12 +66,37 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("Loot and shops", function()
-		it("every loot entry is a real item with a positive weight", function()
-			for _, lootTable in LootTables do
-				for _, entry in lootTable.entries do
-					expect(entry.weight > 0).toBeTruthy()
-					if entry.templateId then
-						expect(Items[entry.templateId] ~= nil).toBeTruthy()
+		it("every container has themes and tiers, and can roll at least one valuable", function()
+			local LootRoll = Runtime.require("ServerScriptService/Server/Util/LootRoll")
+			for containerType, container in LootTables.Containers do
+				expect(#container.themes > 0).toBeTruthy()
+				for _, weight in container.tiers do
+					expect(weight > 0).toBeTruthy()
+				end
+				if #LootRoll.possibleValuables(containerType) == 0 then
+					error(`{containerType} can't roll any valuable`)
+				end
+			end
+		end)
+
+		it("every extra is a real item or a pool that has items", function()
+			local pools = {}
+			for _, template in Items do
+				if template.dropPool then
+					pools[template.dropPool] = true
+				end
+			end
+			local lists = { LootTables.Common }
+			for _, container in LootTables.Containers do
+				table.insert(lists, container.extras or {})
+			end
+			for _, list in lists do
+				for _, extra in list do
+					expect(extra.chance > 0 and extra.chance <= 1).toBeTruthy()
+					if extra.id then
+						expect(Items[extra.id] ~= nil).toBeTruthy()
+					else
+						expect(pools[extra.pool] == true).toBeTruthy()
 					end
 				end
 			end

@@ -143,7 +143,7 @@ local buildings: { BuildingSpec } = {
 			{ type = "Wardrobe", at = V(-9, 0, -7) },
 			{ type = "HouseChest", at = V(-3, 0, -7) },
 			{ type = "HouseChest", at = V(3, 0, -7) },
-			{ type = "StudyDesk", at = V(9, 0, -6) },
+			{ type = "MayorsDesk", at = V(9, 0, -6) }, -- 25% Strongroom Key (UPDATE_0.2 §3.6)
 		},
 	},
 

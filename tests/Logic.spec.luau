@@ -11,6 +11,8 @@ return function(Runtime: any, Test: any)
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
 	local Items = Runtime.require(Shared .. "Config/Items")
 	local LootRoll = Runtime.require("ServerScriptService/Server/Util/LootRoll")
+	local ItemRules = Runtime.require(Shared .. "Util/ItemRules")
+	local Rarity = Runtime.require(Shared .. "Config/Rarity")
 	local Vector3 = Runtime.Vector3
 
 	describe("Spell slots", function()
@@ -75,12 +77,12 @@ return function(Runtime: any, Test: any)
 			expect(#LootRoll.roll("NoSuchTable", Runtime.Random.new(1))).toBe(0)
 		end)
 
-		it("every table rolls real items, at most `rolls` of them", function()
+		it("every container rolls real items", function()
 			local rng = Runtime.Random.new(7)
-			for tableId, lootTable in LootTables do
-				for _ = 1, 50 do
-					local items = LootRoll.roll(tableId, rng)
-					expect(#items).toBeAtMost(lootTable.rolls)
+			for containerType, container in LootTables.Containers do
+				for _ = 1, 40 do
+					local items = LootRoll.roll(containerType, rng)
+					expect(#items).toBeAtMost(container.rolls + #(container.extras or {}) + #LootTables.Common)
 					for _, id in items do
 						expect(Items[id] ~= nil).toBeTruthy()
 					end
@@ -88,31 +90,66 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("rolls follow the weights (simulated average close to the expected value)", function()
-			for tableId, lootTable in LootTables do
-				local total = 0
-				local expected = 0
-				for _, entry in lootTable.entries do
-					total += entry.weight
-				end
-				for _, entry in lootTable.entries do
-					if entry.templateId then
-						expected += Items[entry.templateId].goldValue * entry.weight / total
+		-- Rarity shares of the valuables a container rolls (extras ignored)
+		local function rarityShares(containerType: string, luck: number?, n: number): { [string]: number }
+			local counts, total = {}, 0
+			local rng = Runtime.Random.new(99)
+			for _ = 1, n do
+				for _, id in LootRoll.roll(containerType, rng, luck) do
+					local template = Items[id]
+					if template.kind == "Valuable" and template.theme then
+						local rarity = ItemRules.rarityOf(template)
+						counts[rarity] = (counts[rarity] or 0) + 1
+						total += 1
 					end
-				end
-				expected *= lootTable.rolls
-				local rng = Runtime.Random.new(99)
-				local sum, n = 0, 4000
-				for _ = 1, n do
-					for _, id in LootRoll.roll(tableId, rng) do
-						sum += Items[id].goldValue
-					end
-				end
-				local average = sum / n
-				if math.abs(average - expected) > math.max(2, expected * 0.1) then
-					error(`{tableId}: average {average} vs expected {expected}`)
 				end
 			end
+			for rarity, count in counts do
+				counts[rarity] = count / total
+			end
+			return counts
+		end
+
+		it("rarities follow Config/Rarity weights", function()
+			-- HouseChest uses the default weights and has every rarity at tier 1 (Jackpot included)
+			local shares = rarityShares("HouseChest", nil, 6000)
+			local total = 0
+			for _, weight in Rarity.Weights do
+				total += weight
+			end
+			for rarity, weight in Rarity.Weights do
+				expect(shares[rarity] or 0).toBeNear(weight / total, 0.02)
+			end
+		end)
+
+		it("Lucky Clover raises Epic + Legendary", function()
+			local plain = rarityShares("HouseChest", nil, 6000)
+			local lucky = rarityShares("HouseChest", 0.25, 6000)
+			local function top(shares)
+				return (shares.Epic or 0) + (shares.Legendary or 0)
+			end
+			expect(top(lucky) > top(plain)).toBeTruthy()
+		end)
+
+		it("conditions: ~5% Pristine, more with Rabbit's Foot", function()
+			local rng = Runtime.Random.new(5)
+			local function pristineShare(bonus: number?): number
+				local hits = 0
+				for _ = 1, 20000 do
+					if LootRoll.rollCondition(rng, bonus) == "P" then
+						hits += 1
+					end
+				end
+				return hits / 20000
+			end
+			expect(pristineShare(nil)).toBeNear(0.05, 0.01)
+			expect(pristineShare(0.03)).toBeNear(0.08, 0.01)
+		end)
+
+		it("condition changes the sell price", function()
+			local base = Items.Val_PocketWatch.goldValue
+			expect(ItemRules.sellPrice({ id = "Val_PocketWatch", c = "P" })).toBe(math.floor(base * 1.5 + 0.5))
+			expect(ItemRules.sellPrice({ id = "Val_PocketWatch", c = "D" })).toBe(math.floor(base * 0.7 + 0.5))
 		end)
 	end)
 end

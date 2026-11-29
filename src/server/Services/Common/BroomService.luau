@@ -26,6 +26,7 @@ local BroomService = {}
 
 local DataService
 local GearService: any
+local InventoryService: any
 local RaidService
 local CombatService
 local flying: { [Player]: boolean } = {}
@@ -139,6 +140,12 @@ function BroomService:Summon(player: Player): boolean
 	if not humanoid or humanoid.Health <= 0 then
 		return false
 	end
+	if InventoryService:CarriesWhere(player, function(template)
+		return template.hands == true
+	end) then
+		Notify:FireClient(player, "You can't fly while carrying something that big.", "bad")
+		return false
+	end
 	local def = self:GetBestBroom(player)
 	flying[player] = true
 	player:SetAttribute("BroomSpeed", (def.speed :: number) * GearService:Get(player, "broomSpeed")) -- Storm Bottle Charm
@@ -187,6 +194,7 @@ end
 function BroomService:Init(registry)
 	DataService = registry.DataService
 	GearService = registry.GearService
+	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
 end

@@ -8,6 +8,7 @@
 --   Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried -> InventoryService
 --   Run (except Carried), Stats -> RaidService
 --   OwnedBrooms -> BroomService
+--   Unlocks, Cosmetics -> UnlockService
 --   House.Tier -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
 -- Other services may read via GetData but must not write fields they don't own.
 --
@@ -59,6 +60,8 @@ export type SaveData = {
 	},
 	Research: { Done: { string }, Active: { Id: string, EndsAt: number }? }, -- ResearchService
 	Run: RunData?,
+	Unlocks: { [string]: boolean }, -- UnlockService
+	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,
 		Extractions: number,

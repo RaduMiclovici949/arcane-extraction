@@ -4,10 +4,11 @@
 
 local Items = require(script.Parent.Parent.Config.Items)
 local Shops = require(script.Parent.Parent.Config.Shops)
+local Rarity = require(script.Parent.Parent.Config.Rarity)
 
 local ItemRules = {}
 
-type ItemLike = { id: string, bound: boolean? }
+type ItemLike = { id: string, bound: boolean?, c: string? } -- c = condition code (valuables)
 
 -- Bag slots an item takes (big valuables take 2, everything else 1).
 function ItemRules.slotsOf(item: ItemLike): number
@@ -25,7 +26,7 @@ function ItemRules.slotsUsed(items: { ItemLike }): number
 end
 
 -- What a merchant pays for this item, or nil if merchants won't buy it.
--- Valuables pay their goldValue; unbound spell tomes pay a share of theirs
+-- Valuables pay their goldValue x condition (Config/Rarity); unbound spell tomes pay a share of theirs
 -- (CONTENT_T1 §0). Bound items (free claims) are never sellable.
 function ItemRules.sellPrice(item: ItemLike): number?
 	if item.bound then
@@ -36,7 +37,7 @@ function ItemRules.sellPrice(item: ItemLike): number?
 		return nil
 	end
 	if template.kind == "Valuable" then
-		return template.goldValue
+		return math.floor(template.goldValue * ItemRules.conditionMultiplier(item) + 0.5)
 	elseif template.kind == "Spell" then
 		return math.floor(template.goldValue * Shops.MerchantSpellShare)
 	end
@@ -51,6 +52,21 @@ function ItemRules.traitOf(item: ItemLike & { trait: string? }): string?
 	end
 	local template = Items[item.id]
 	return template and template.trait
+end
+
+-- Rarity id of a template or item (Config/Rarity): its own, else by tier.
+function ItemRules.rarityOf(templateOrItem: { id: string, rarity: string?, tier: number? }): string
+	local template = Items[templateOrItem.id] or templateOrItem
+	return (template :: any).rarity or Rarity.ByTier[math.clamp((template :: any).tier or 1, 1, 4)]
+end
+
+-- Condition id of a found valuable ("Fine" if it has none).
+function ItemRules.conditionOf(item: ItemLike): string
+	return item.c and Rarity.ConditionByCode[item.c] or "Fine"
+end
+
+function ItemRules.conditionMultiplier(item: ItemLike): number
+	return Rarity.Conditions[ItemRules.conditionOf(item)].multiplier
 end
 
 return ItemRules

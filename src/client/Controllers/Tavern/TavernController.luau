@@ -17,6 +17,7 @@ local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Shops = require(Shared.Config.Shops)
 local Brooms = require(Shared.Config.Brooms)
+local Lore = require(Shared.Config.Lore)
 local PlayerConfig = require(Shared.Config.Player)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -87,6 +88,39 @@ local function buildQuartermaster(stations: Stations.Manager): () -> ()
 end
 
 -- Maps with gear score brackets. Returns a refresh(snapshot) function.
+-- The lore book: every page of Hollowmere's story you've brought home
+-- ("LorePages" attribute from UnlockService). Missing pages show as ???.
+local function buildLoreBook(stations: Stations.Manager)
+	local body = stations:window("LoreBook", "Lore of Hollowmere", Vector2.new(520, 420))
+	local header = Ui.label(body, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 0), 13, Ui.Colors.Muted)
+	local list = Ui.list(body, UDim2.new(1, 0, 1, -26), UDim2.fromOffset(0, 26))
+	local function refresh()
+		Ui.clearRows(list)
+		local found: { [string]: boolean } = {}
+		for _, index in string.split((LocalPlayer:GetAttribute("LorePages") :: string?) or "", ",") do
+			found[index] = true
+		end
+		local count = 0
+		for index, page in Lore do
+			local known = found[tostring(index)] == true
+			count += if known then 1 else 0
+			local text = if known then `{index}. {page.title}: {page.text}` else `{index}. ???`
+			local label = Ui.label(
+				list,
+				text,
+				UDim2.new(1, -8, 0, 40),
+				nil,
+				13,
+				if known then Ui.Colors.Text else Ui.Colors.Muted
+			)
+			label.LayoutOrder = index
+		end
+		header.Text = `{count} / {#Lore} pages found. Find them in Hollowmere's containers; all of them earns a title.`
+	end
+	LocalPlayer:GetAttributeChangedSignal("LorePages"):Connect(refresh)
+	refresh()
+end
+
 local function buildMapBoard(stations: Stations.Manager): (any) -> ()
 	local body = stations:window("MapBoard", "Maps", Vector2.new(460, 300))
 	local scoreLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 0), 14, Ui.Colors.Muted)
@@ -172,6 +206,7 @@ function TavernController:Start()
 	addBroomRows(shopList)
 	local refreshClaims = buildQuartermaster(stations)
 	local refreshMaps = buildMapBoard(stations)
+	buildLoreBook(stations)
 	stations:action("TravelNeighborhood", "Travel", "Your House", function()
 		RequestTravel:FireServer("Neighborhood")
 	end)

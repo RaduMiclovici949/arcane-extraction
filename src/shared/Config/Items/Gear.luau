@@ -72,6 +72,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		plates = 2,
 		trait = "Firewoven",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Armor_FrostweaveRobe",
@@ -81,6 +82,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		plates = 2,
 		trait = "Frostweave",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Armor_ThiefsLeathers",
@@ -99,6 +101,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		plates = 3,
 		trait = "Stormguard",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Armor_NightshadeCloak",
@@ -108,6 +111,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		plates = 3,
 		trait = "Nightshade",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Armor_WardensPlate",
@@ -126,6 +130,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		plates = 4,
 		trait = "Celestial",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Armor_PhoenixRaiment",
@@ -135,6 +140,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		plates = 4,
 		trait = "PhoenixRaiment",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Armor_ShadowmasterGarb",
@@ -144,6 +150,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		plates = 4,
 		trait = "Shadowmaster",
+		dropPool = "Gear",
 	}, -- L
 
 	-- More bags (§2.3)
@@ -155,6 +162,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		bagSlots = 20,
+		dropPool = "Gear",
 	}, -- L
 
 	-- Wands (§2.1)
@@ -175,6 +183,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		trait = "EmberStaff",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Wand_Frostbite",
@@ -183,6 +192,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		trait = "FrostbiteWand",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Wand_Quickwood",
@@ -207,6 +217,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		trait = "StormcallerRod",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Wand_Shadowthorn",
@@ -215,8 +226,17 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		trait = "ShadowthornWand",
+		dropPool = "Gear",
 	}, -- L
-	{ id = "Wand_Bone", kind = "Wand", displayName = "Bonewand", tier = 3, goldValue = 400, trait = "Bonewand" }, -- L
+	{
+		id = "Wand_Bone",
+		kind = "Wand",
+		displayName = "Bonewand",
+		tier = 3,
+		goldValue = 400,
+		trait = "Bonewand",
+		dropPool = "Gear",
+	}, -- L
 	{
 		id = "Wand_ArchmagesStaff",
 		kind = "Wand",
@@ -224,6 +244,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		trait = "ArchmagesStaff",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Wand_VoidScepter",
@@ -232,6 +253,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		trait = "VoidScepter",
+		dropPool = "Gear",
 	}, -- L
 
 	-- Trinkets (§2.2)
@@ -258,6 +280,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		trait = "RabbitsFoot",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Trinket_FeatherCharm",
@@ -282,6 +305,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		trait = "ManaPearl",
+		dropPool = "Gear",
 	}, -- C/L
 	{
 		id = "Trinket_WardStone",
@@ -298,6 +322,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		trait = "MerchantsCoin",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Trinket_RunnersAnklet",
@@ -314,6 +339,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		trait = "GhostLantern",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Trinket_LuckyClover",
@@ -322,6 +348,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		trait = "LuckyClover",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Trinket_StormBottle",
@@ -338,6 +365,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		trait = "PhoenixCharm",
+		dropPool = "Gear",
 	}, -- L
 	{
 		id = "Trinket_CollectorsMonocle",
@@ -346,6 +374,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		trait = "CollectorsMonocle",
+		dropPool = "Gear",
 	}, -- L
 }
 

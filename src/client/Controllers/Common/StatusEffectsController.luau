@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
+local Rarity = require(Shared.Config.Rarity)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -75,12 +76,22 @@ end
 local glows: { [Instance]: Highlight } = {}
 local function updateGlows(radius: number?)
 	local root = myRoot()
+	local monocle = LocalPlayer:GetAttribute("Monocle") == true
 	for _, container in CollectionService:GetTagged(MapTags.Container) do
-		local near = radius ~= nil
-			and root ~= nil
-			and container:IsA("BasePart")
-			and (radius == math.huge or (container.Position - root.Position).Magnitude <= radius)
+		local rarity = container:GetAttribute("TopRarity")
+		local mine = container:GetAttribute("OwnerUserId") == LocalPlayer.UserId -- your treasure stash
+		local near = mine
+			or (monocle and typeof(rarity) == "string")
+			or (
+				radius ~= nil
+				and root ~= nil
+				and container:IsA("BasePart")
+				and (radius == math.huge or (container.Position - root.Position).Magnitude <= radius)
+			)
 		local glow = glows[container]
+		if glow and monocle and typeof(rarity) == "string" then
+			glow.FillColor = Rarity.Colors[rarity] or glow.FillColor
+		end
 		if near and not glow then
 			local new = Instance.new("Highlight")
 			new.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop

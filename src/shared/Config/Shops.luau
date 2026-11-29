@@ -33,6 +33,10 @@ local tavern: { Offer } = {
 	{ templateId = "Bag_Satchel", price = 150 },
 	{ templateId = "Bag_Rucksack", price = 500 },
 	{ templateId = "Bag_Bottomless", price = 3000 },
+	-- Tools and draughts (UPDATE_0.2 §3.6)
+	{ templateId = "Tool_Lockpick", price = 40 },
+	{ templateId = "Tool_BreachCharge", price = 50 },
+	{ templateId = "Draught_Mana", price = 50 },
 	-- Gear with traits (UPDATE_0.2 WP2, source B) [DEFAULT]
 	{ templateId = "Armor_ShadowCloak", price = 160 },
 	{ templateId = "Armor_RunnersGarb", price = 160 },
@@ -56,6 +60,9 @@ local home: { Offer } = {
 	{ templateId = "Armor_BattlemageCoat", price = 320, houseTier = 2 },
 	{ templateId = "Bag_Rucksack", price = 350, houseTier = 2 },
 	{ templateId = "Bag_Bottomless", price = 2100, houseTier = 3 },
+	{ templateId = "Tool_Lockpick", price = 30, houseTier = 1 },
+	{ templateId = "Tool_BreachCharge", price = 35, houseTier = 1 },
+	{ templateId = "Draught_Mana", price = 35, houseTier = 1 },
 	{ templateId = "Armor_ShadowCloak", price = 110, houseTier = 1 },
 	{ templateId = "Armor_RunnersGarb", price = 110, houseTier = 1 },
 	{ templateId = "Wand_Oak", price = 140, houseTier = 1 },

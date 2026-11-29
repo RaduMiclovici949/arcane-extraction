@@ -16,6 +16,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local ItemRules = require(Shared.Util.ItemRules)
+local Sets = require(Shared.Config.Sets)
+local Rarity = require(Shared.Config.Rarity)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -48,6 +50,32 @@ local function onSell(player: Player)
 	local total = 0
 	for _, item in sold do
 		total += ItemRules.sellPrice(item) or 0
+	end
+	-- Collection sets (Config/Sets): every piece in this sale = bonus on them
+	local soldIds: { [string]: boolean } = {}
+	for _, item in sold do
+		soldIds[item.id] = true
+	end
+	local setNames: { string } = {}
+	for _, set in Sets do
+		local complete = true
+		for _, id in set.items do
+			complete = complete and soldIds[id] == true
+		end
+		if complete then
+			for _, id in set.items do
+				for _, item in sold do
+					if item.id == id then
+						total += math.floor((ItemRules.sellPrice(item) or 0) * Rarity.SetBonus)
+						break
+					end
+				end
+			end
+			table.insert(setNames, set.displayName)
+		end
+	end
+	if #setNames > 0 then
+		Notify:FireClient(player, `Set bonus: {table.concat(setNames, ", ")}!`, "good")
 	end
 	-- Items were removed from the bag in the same step as computing the price,
 	-- so they can't be sold twice.

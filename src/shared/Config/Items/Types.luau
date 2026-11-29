@@ -2,15 +2,31 @@
 -- Types for item config (Config/Items). Its own module so the item files
 -- can annotate their lists without requiring init (a require loop).
 
-export type ItemKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket" | "Valuable" | "Consumable"
+export type ItemKind =
+	"Spell"
+	| "Armor"
+	| "Bag"
+	| "Wand"
+	| "Trinket"
+	| "Valuable"
+	| "Consumable"
+	| "Tool" -- lockpick, breach charge (EntryService)
+	| "Key" -- opens one building type
+	| "Unlock" -- lore page / cosmetic / blueprint: becomes a permanent unlock at home (UnlockService)
+	| "Material" -- crafting material: goes into Materials at home (WP4)
 
 -- What a consumable spell does when used (DESIGN §6):
 --   Heal  : restores `amount` health
 --   Plate : restores `amount` armor plates (needs armor equipped)
+--   Mana  : restores `amount` mana
+--   Haste : walk speed x `amount` for `duration` seconds
+--   Spell : casts `spellId` once at your aim (spell scrolls), free
 export type ConsumableDef = {
-	effect: "Heal" | "Plate",
+	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell",
 	amount: number,
 	castTime: number, -- seconds; taking damage interrupts it
+	duration: number?,
+	spellId: string?,
 }
 
 export type ItemTemplate = {
@@ -23,6 +39,15 @@ export type ItemTemplate = {
 	plates: number?, -- kind == "Armor": number of armor plates (Config/Player.PlateHealth each)
 	bagSlots: number?, -- kind == "Bag": EXTRA carry slots on top of Config/Player.BaseCarrySlots
 	trait: string?, -- Wand / Trinket / Armor: Config/Traits id (an instance may override it)
+	rarity: string?, -- Config/Rarity id (else by tier, ItemRules.rarityOf)
+	theme: string?, -- Valuable: which containers drop it (Config/LootTables)
+	hands: boolean?, -- carried in hands: no casting or flying while in your bag
+	glows: boolean?, -- visible glow while carried (cosmetic)
+	opens: string?, -- Key: the BuildingType it opens
+	unlockId: string?, -- Unlock: the unlock it grants (UnlockService)
+	materialId: string?, -- Material: Config/Materials id
+	treasureMap: boolean?, -- marks a hidden stash while carried (TreasureMapService)
+	dropPool: string?, -- extra loot pool it belongs to (Config/LootTables `extras`)
 	consumable: ConsumableDef?, -- kind == "Consumable"
 	cursed: boolean?, -- kind == "Valuable": cursed artifact (DESIGN §12)
 	slots: number?, -- bag slots it takes (default 1; big valuables take 2)

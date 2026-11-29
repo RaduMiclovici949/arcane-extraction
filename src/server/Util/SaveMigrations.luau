@@ -18,6 +18,11 @@ local Steps: { Step } = {
 		data.Equipped.Wand = data.Equipped.Wand or false
 		data.Equipped.Trinket = data.Equipped.Trinket or false
 	end,
+	-- v2 -> v3: unlocks and worn cosmetics (UPDATE_0.2 WP3)
+	function(data)
+		data.Unlocks = data.Unlocks or {}
+		data.Cosmetics = data.Cosmetics or { Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }
+	end,
 }
 
 local SaveMigrations = {}

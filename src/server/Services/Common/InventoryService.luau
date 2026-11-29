@@ -38,7 +38,7 @@ local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 
-type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
+type ItemInstance = { uid: string, id: string, tier: number, bound: boolean?, c: string?, trait: string? }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
 -- Single-slot gear kinds (Spell has several slots, Equipped.Spells).
@@ -48,6 +48,7 @@ local InventoryService = {}
 
 local DataService
 local equippedChangedCallbacks: { (Player) -> () } = {}
+local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
 
@@ -138,6 +139,9 @@ local function notifyChanged(player: Player, equippedChanged: boolean)
 		return
 	end
 	InventorySnapshot:FireClient(player, snapshot(data))
+	for _, callback in changedCallbacks do
+		task.spawn(callback, player)
+	end
 	if equippedChanged then
 		for _, callback in equippedChangedCallbacks do
 			task.spawn(callback, player)
@@ -165,7 +169,8 @@ end
 ---------------------------------------------------------------------------
 
 -- The ONLY way items come into existence.
-function InventoryService:CreateItem(templateId: string, bound: boolean?): ItemInstance?
+-- condition: valuables only, a Config/Rarity condition code ("P" = Pristine).
+function InventoryService:CreateItem(templateId: string, bound: boolean?, condition: string?): ItemInstance?
 	local template = Items[templateId]
 	if not template then
 		warn(`[InventoryService] Unknown item template {templateId}`)
@@ -178,6 +183,9 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?): ItemI
 	}
 	if bound then
 		item.bound = true
+	end
+	if condition and template.kind == "Valuable" then
+		item.c = condition
 	end
 	return item
 end
@@ -513,7 +521,7 @@ end
 
 -- Creates an item from a template straight into the bag (loot pickup).
 -- Returns the item, or nil if there is no run or no bag space for it.
-function InventoryService:CreateIntoBag(player: Player, templateId: string): ItemInstance?
+function InventoryService:CreateIntoBag(player: Player, templateId: string, condition: string?): ItemInstance?
 	local data = getData(player)
 	if not data or not data.Run then
 		return nil
@@ -522,13 +530,42 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string): Ite
 	if ItemRules.slotsOf({ id = templateId }) > free then
 		return nil
 	end
-	local item = self:CreateItem(templateId)
+	local item = self:CreateItem(templateId, false, condition)
 	if not item then
 		return nil
 	end
 	table.insert(data.Run.Carried, item)
 	notifyChanged(player, false)
 	return item
+end
+
+-- Fires after any change to a player's items (bag, stash, equipped).
+function InventoryService:OnChanged(callback: (Player) -> ())
+	table.insert(changedCallbacks, callback)
+end
+
+-- Does the bag hold an item whose template passes `test`? (hand-carried,
+-- cursed, a lockpick, a key for this building...)
+function InventoryService:CarriesWhere(player: Player, test: (template: any) -> boolean): boolean
+	for _, item in self:GetCarried(player) do
+		local template = Items[item.id]
+		if template and test(template) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Removes and returns the first bag item whose template passes `test`
+-- (using up a lockpick, a key, a breach charge).
+function InventoryService:TakeFromBagWhere(player: Player, test: (template: any) -> boolean): ItemInstance?
+	for _, item in self:GetCarried(player) do
+		local template = Items[item.id]
+		if template and test(template) then
+			return self:TakeFromBag(player, item.uid)
+		end
+	end
+	return nil
 end
 
 -- Finds an item in the bag by uid without removing it.

@@ -1,13 +1,18 @@
 --!strict
--- Owns containers and loot rolls (DESIGN §4, Config/LootTables).
+-- Owns containers and loot rolls (DESIGN §4, UPDATE_0.2 WP3, Config/LootTables).
 --
--- A container holds a list of template ids, rolled on spawn and again when
--- its building resets. Item INSTANCES are created only at pickup, straight
--- into the bag (InventoryService:CreateIntoBag), so nothing here can be duped.
+-- A container holds a list of template ids, rolled (Util/LootRoll) on spawn
+-- and again when its building resets. Item INSTANCES are created only at
+-- pickup, straight into the bag (InventoryService:CreateIntoBag), so nothing
+-- here can be duped. A found valuable gets its condition at pickup
+-- (Rabbit's Foot raises Pristine). The first player with a Lucky Clover to
+-- search fresh contents re-rolls them with their luck.
 --
 -- Searching: Red only, building must be broken open, bag must have space.
 -- Whatever doesn't fit stays in the container.
--- Replicates the container attribute "Remaining" (number of items left).
+-- Replicates container attributes "Remaining" (items left) and "TopRarity"
+-- (best rarity inside, shown to Collector's Monocle wearers), and sends
+-- LootFound (what was picked up) for the loot reveal (WP9).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,38 +21,54 @@ local Shared = ReplicatedStorage.Shared
 local LootTables = require(Shared.Config.LootTables)
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
+local Rarity = require(Shared.Config.Rarity)
+local ItemRules = require(Shared.Util.ItemRules)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
-local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
-local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
+local Util = script.Parent.Parent.Parent.Util
+local Prompts = require(Util.Prompts)
+local LootRoll = require(Util.LootRoll)
 
 type ContainerState = {
 	part: BasePart,
 	tableId: string,
 	contents: { string }, -- template ids still inside
+	fresh: boolean, -- nobody has searched since the last roll
 	prompt: ProximityPrompt,
 }
 
+export type Found = { id: string, c: string?, rarity: string, value: number }
+
 local LootService = {}
 
-local StateService
-local StatusService
-local BreakInService
-local InventoryService
+local StateService: any
+local StatusService: any
+local BreakInService: any
+local InventoryService: any
+local GearService: any
+local TreasureMapService: any -- optional
 local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
+local foundCallbacks: { (Player, { Found }) -> () } = {}
 
 local Notify = Net.get("Notify")
+local LootFound = Net.get("LootFound")
 
 local function updateDisplay(state: ContainerState)
 	local count = #state.contents
 	state.part:SetAttribute("Remaining", count)
-	local name = LootTables[state.tableId].displayName
+	local best = 0
+	for _, id in state.contents do
+		best = math.max(best, table.find(Rarity.Order, ItemRules.rarityOf({ id = id })) or 1)
+	end
+	state.part:SetAttribute("TopRarity", if count > 0 then Rarity.Order[best] else nil)
+	local name = LootTables.Containers[state.tableId].displayName
 	state.prompt.ObjectText = if count > 0 then `{name} · {count} item(s)` else `{name} · empty`
 end
 
 local function refill(state: ContainerState)
 	state.contents = LootRoll.roll(state.tableId, rng)
+	state.fresh = true
 	updateDisplay(state)
 end
 
@@ -72,19 +93,39 @@ local function onSearch(state: ContainerState, player: Player)
 	if building and not BreakInService:IsOpen(building) then
 		return -- door is closed; you can't reach it legitimately
 	end
+	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
+	local luck = GearService:Get(player, "rareLuck")
+	if state.fresh and luck > 0 then
+		state.contents = LootRoll.roll(state.tableId, rng, luck)
+	end
+	state.fresh = false
 	if #state.contents == 0 then
+		updateDisplay(state)
 		Notify:FireClient(player, "Empty.", "info")
 		return
 	end
 
 	-- Take everything that fits. A 2-slot item that doesn't fit stays, but
 	-- smaller items after it can still be taken.
-	local picked: { string } = {}
+	local found: { Found } = {}
 	local leftover: { string } = {}
+	local pristineBonus = GearService:Get(player, "pristineChance")
 	for _, templateId in state.contents do
-		if InventoryService:CreateIntoBag(player, templateId) then
-			local template = Items[templateId]
-			table.insert(picked, if template then template.displayName else templateId)
+		local template = Items[templateId]
+		local condition = if template and template.kind == "Valuable"
+			then LootRoll.rollCondition(rng, pristineBonus)
+			else nil
+		local item = InventoryService:CreateIntoBag(player, templateId, condition)
+		if item then
+			table.insert(found, {
+				id = templateId,
+				c = item.c,
+				rarity = ItemRules.rarityOf({ id = templateId }),
+				value = ItemRules.sellPrice(item) or 0,
+			})
+			if template and template.treasureMap and TreasureMapService then
+				TreasureMapService:MapFound(player)
+			end
 		else
 			table.insert(leftover, templateId)
 		end
@@ -92,8 +133,11 @@ local function onSearch(state: ContainerState, player: Player)
 	state.contents = leftover
 	updateDisplay(state)
 
-	if #picked > 0 then
-		Notify:FireClient(player, `Looted: {table.concat(picked, ", ")}`, "good")
+	if #found > 0 then
+		LootFound:FireClient(player, found)
+		for _, callback in foundCallbacks do
+			task.spawn(callback, player, found)
+		end
 	end
 	if #state.contents > 0 then
 		Notify:FireClient(player, "Your bag is full.", "bad")
@@ -105,23 +149,27 @@ local function register(instance: Instance)
 		return
 	end
 	local tableId = instance:GetAttribute("ContainerType")
-	if typeof(tableId) ~= "string" or not LootTables[tableId] then
+	local container = if typeof(tableId) == "string" then LootTables.Containers[tableId] else nil
+	if not container then
 		warn(`[LootService] {instance:GetFullName()} needs a ContainerType attribute from Config/LootTables`)
 		return
 	end
-	local lootTable = LootTables[tableId]
 	local prompt = Prompts.create(instance, {
 		actionText = "Search",
-		objectText = lootTable.displayName,
-		holdDuration = lootTable.searchSeconds,
+		objectText = container.displayName,
+		holdDuration = container.searchSeconds,
 		holdKind = "Search", -- gear makes it faster (Quick Fingers Ring)
 		maxDistance = Maps.InteractRange,
 	})
-	local state: ContainerState = { part = instance, tableId = tableId, contents = {}, prompt = prompt }
+	local state: ContainerState =
+		{ part = instance, tableId = tableId :: string, contents = {}, fresh = true, prompt = prompt }
 	containers[instance] = state
 	refill(state)
 	Prompts.onTriggered(prompt, function(player)
 		onSearch(state, player)
+	end)
+	instance.Destroying:Connect(function()
+		containers[instance] = nil
 	end)
 end
 
@@ -137,20 +185,18 @@ function LootService:SearchFrom(player: Player, part: BasePart): boolean
 	return true
 end
 
+-- Fires after a player picks up loot (quests, XP, broadcasts).
+function LootService:OnFound(callback: (Player, { Found }) -> ())
+	table.insert(foundCallbacks, callback)
+end
+
 function LootService:Init(registry)
 	StatusService = registry.StatusService
 	StateService = registry.StateService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
-
-	-- Catch typos in the loot config early
-	for tableId, lootTable in LootTables do
-		for _, entry in lootTable.entries do
-			if entry.templateId and not Items[entry.templateId] then
-				warn(`[LootService] LootTables.{tableId} references unknown item {entry.templateId}`)
-			end
-		end
-	end
+	GearService = registry.GearService
+	TreasureMapService = registry.TreasureMapService
 end
 
 function LootService:Start()

@@ -7,6 +7,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local Traits = require(Shared.Config.Traits)
+local Rarity = require(Shared.Config.Rarity)
+local ItemRules = require(Shared.Util.ItemRules)
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -15,9 +17,17 @@ ItemUi.ROW_HEIGHT = 28
 
 export type Action = { text: string, onClick: () -> () }
 
+-- Rarity color of an item (Config/Rarity).
+function ItemUi.colorOf(item: any): Color3
+	return Rarity.Colors[ItemRules.rarityOf(item)] or Color3.new(1, 1, 1)
+end
+
 function ItemUi.name(item: any): string
 	local template = Items[item.id]
 	local name = if template then template.displayName else item.id
+	if item.c and template and template.kind == "Valuable" then
+		name = `{ItemRules.conditionOf(item)} {name}` -- e.g. "Pristine Pocket Watch"
+	end
 	if item.bound then
 		name ..= " (bound)"
 	end
@@ -55,7 +65,7 @@ function ItemUi.row(
 	list: Instance,
 	order: number,
 	text: string,
-	tier: number,
+	tier: number | Color3, -- tier number (tier colors) or a color (rarity)
 	actions: { Action },
 	buttonWidth: number?
 ): Frame
@@ -74,7 +84,7 @@ function ItemUi.row(
 		UDim2.new(1, -(#actions * (width + 4)) - 12, 1, 0),
 		UDim2.fromOffset(8, 0),
 		13,
-		Ui.TierColors[tier] or Ui.Colors.Text
+		if typeof(tier) == "Color3" then tier else Ui.TierColors[tier :: number] or Ui.Colors.Text
 	)
 	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
 	nameLabel.TextWrapped = false
