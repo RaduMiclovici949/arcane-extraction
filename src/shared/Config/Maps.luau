@@ -16,7 +16,7 @@ local list: { MapDef } = {
 		id = "Map1",
 		displayName = "Hollowmere Village",
 		gearScore = { min = 0, max = 4 },
-		maxPlayers = 16,
+		maxPlayers = 20, -- Hollowmere v2 (UPDATE_0.2 WP8)
 		layout = "Hollowmere",
 	},
 	{ id = "Map2", displayName = "Duskward Town", gearScore = { min = 3, max = 8 }, maxPlayers = 20 },

@@ -367,6 +367,6 @@ Keep the layout data-driven in `Config/Layouts/Hollowmere` like now; asset pack 
 - [x] WP5 Building slots 3/4/5/6, 12 new buildings, trophy wall, lore shelf, furniture spots, fishing (built + checks pass)
 - [x] WP6 Wizard level 1–100 + ProgressionService (built + checks pass)
 - [x] WP7 10 new enemy types, NPC constables, townsfolk, 4 quest givers + 12 quests + Tavern quest board (built + checks pass; Marta/Brann/Mayor spots, camp zone, landmarks, waypoints come with the WP8 layout)
-- [ ] WP8 Hollowmere v2 (~900×900, 5 new districts, sewers, 5 channels, ~135 containers)
+- [x] WP8 Hollowmere v2 (~900×900, 5 new districts, sewers, 5 channels, ~135 containers)
 - [ ] WP9 Loot reveal (search ring, item cards, rarity sounds, legendary broadcast)
 - [ ] Docs updated (CONTENT_T1, DESIGN, ARCHITECTURE save fields: Level, XP, Materials, Unlocks, Quests)

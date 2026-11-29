@@ -182,6 +182,26 @@ local function terrain(layout: any)
 	local hill = layout.hill
 	Terrain:FillBall(Vector3.new(hill.at.X, hill.height - hill.radius, hill.at.Z), hill.radius, Enum.Material.Grass)
 
+	-- Swamp: shallow water with a dry island in the middle (the witch's hut)
+	local swamp = layout.swamp
+	if swamp then
+		Terrain:FillBlock(
+			CFrame.new(swamp.at.X, -2, swamp.at.Z),
+			Vector3.new(swamp.size, 4, swamp.size),
+			Enum.Material.Mud
+		)
+		Terrain:FillBlock(
+			CFrame.new(swamp.at.X, -1, swamp.at.Z),
+			Vector3.new(swamp.size, 2, swamp.size),
+			Enum.Material.Water
+		)
+		Terrain:FillBlock(
+			CFrame.new(swamp.at.X, -2, swamp.at.Z),
+			Vector3.new(swamp.island, 4, swamp.island),
+			Enum.Material.Grass
+		)
+	end
+
 	-- River along the east
 	local river = layout.river
 	local width = river.x2 - river.x1
@@ -405,6 +425,16 @@ local function undergroundShell(model: Model, spec: any, style: Style): BasePart
 	ladder.CFrame = CFrame.new(hatch.X + 2.5, floorY + shaftHeight / 2, hatch.Z)
 	ladder.Color = Color3.fromRGB(110, 80, 50)
 	ladder.Parent = model
+	for _, shaft: Vector3 in spec.shafts or {} do
+		Terrain:FillBlock(
+			CFrame.new(shaft.X, floorY + shaftHeight / 2, shaft.Z),
+			Vector3.new(8, shaftHeight + 2, 8),
+			Enum.Material.Air
+		)
+		local shaftLadder = ladder:Clone()
+		shaftLadder.CFrame = CFrame.new(shaft.X + 2.5, floorY + shaftHeight / 2, shaft.Z)
+		shaftLadder.Parent = model
+	end
 	-- The trapdoor is this building's Door
 	local trapdoor = part(
 		model,
@@ -567,6 +597,12 @@ local function inn(parent: Instance, spec: any)
 	model.Parent = parent
 end
 
+-- A sight for the Village Watch quest (QuestService GhostTour).
+local function tagLandmark(target: BasePart, name: string)
+	target:SetAttribute("LandmarkName", name)
+	CollectionService:AddTag(target, MapTags.Landmark)
+end
+
 local function landmarks(parent: Instance, layout: any)
 	-- Well on the square
 	local well = part(
@@ -596,6 +632,8 @@ local function landmarks(parent: Instance, layout: any)
 		Enum.Material.Wood
 	)
 	Build.sign(board, "NOTICE BOARD", Color3.fromRGB(240, 230, 200), { maxDistance = 60 })
+	tagLandmark(board, "Notice Board")
+	tagLandmark(well, "The Well")
 
 	local post = part(
 		parent,
@@ -606,6 +644,7 @@ local function landmarks(parent: Instance, layout: any)
 		Enum.Material.Brick
 	)
 	Build.sign(post, "CONSTABLE POST", Color3.fromRGB(150, 190, 255), { maxDistance = 120 })
+	CollectionService:AddTag(post, MapTags.ConstablePost)
 
 	-- Watchtower on the hill: a climbable tower with a lookout platform
 	local hill = layout.hill
@@ -618,7 +657,7 @@ local function landmarks(parent: Instance, layout: any)
 	tower.CFrame = CFrame.new(top + Vector3.new(0, towerHeight / 2 - 2, 0))
 	tower.Color = Color3.fromRGB(110, 80, 50)
 	tower.Parent = parent
-	part(
+	local lookout = part(
 		parent,
 		"Lookout",
 		Vector3.new(12, 1, 12),
@@ -626,6 +665,7 @@ local function landmarks(parent: Instance, layout: any)
 		Color3.fromRGB(120, 90, 60),
 		Enum.Material.WoodPlanks
 	)
+	tagLandmark(lookout, "Watchtower")
 	part(
 		parent,
 		"LookoutRoof",
@@ -654,6 +694,7 @@ local function landmarks(parent: Instance, layout: any)
 		Enum.Material.Grass
 	)
 	canopy.Shape = Enum.PartType.Ball
+	tagLandmark(oakTrunk, "Old Oak")
 
 	-- Waterwheel by the mill
 	local wheel = part(
@@ -665,6 +706,7 @@ local function landmarks(parent: Instance, layout: any)
 		Enum.Material.WoodPlanks
 	)
 	wheel.Shape = Enum.PartType.Cylinder
+	tagLandmark(wheel, "Waterwheel")
 
 	inn(parent, layout.inn)
 end
@@ -686,12 +728,14 @@ local function channels(parent: Instance, layout: any)
 			pad:SetAttribute("OpenEvery", spec.openEvery)
 			pad:SetAttribute("OpenFor", spec.openFor)
 		end
-		Build.sign(
-			pad,
-			string.upper(spec.name),
-			Color3.fromRGB(120, 230, 255),
-			{ width = 200, height = 40, maxDistance = 220, alwaysOnTop = true }
-		)
+		if not spec.hidden then
+			Build.sign(
+				pad,
+				string.upper(spec.name),
+				Color3.fromRGB(120, 230, 255),
+				{ width = 200, height = 40, maxDistance = 220, alwaysOnTop = true }
+			)
+		end
 		CollectionService:AddTag(pad, MapTags.Channel)
 	end
 end
@@ -778,6 +822,86 @@ local function fishingSpots(parent: Instance, layout: any)
 	end
 end
 
+---------------------------------------------------------------------------
+-- Hollowmere v2 extras (UPDATE_0.2 WP8): all optional layout fields
+---------------------------------------------------------------------------
+
+-- Generic parts: kind "block" (anchored part) or "truss" (climbable).
+local function props(parent: Instance, layout: any)
+	for _, spec in layout.props or {} do
+		local made: BasePart
+		if spec.kind == "truss" then
+			local truss = Instance.new("TrussPart")
+			truss.Name = spec.name
+			truss.Anchored = true
+			truss.Size = spec.size
+			truss.CFrame = CFrame.new(spec.at)
+			truss.Color = Color3.fromRGB(110, 80, 50)
+			truss.Parent = parent
+			made = truss
+		else
+			made = part(parent, spec.name, spec.size, CFrame.new(spec.at), spec.color, spec.material)
+		end
+		if spec.landmark then
+			tagLandmark(made, spec.landmark)
+		end
+	end
+end
+
+-- Invisible marker parts that services find by tag.
+local function marker(parent: Instance, name: string, at: Vector3, size: Vector3, tag: string): BasePart
+	local mark = part(
+		parent,
+		name,
+		size,
+		CFrame.new(at + Vector3.new(0, size.Y / 2, 0)),
+		Color3.new(1, 1, 1),
+		Enum.Material.SmoothPlastic
+	)
+	mark.Transparency = 1
+	mark.CanCollide = false
+	mark.CanQuery = false
+	mark.CanTouch = false
+	CollectionService:AddTag(mark, tag)
+	return mark
+end
+
+local function markers(parent: Instance, layout: any)
+	for i, spec in layout.enemySpawns or {} do
+		local mark = marker(parent, `EnemySpawn{i}`, spec.at, Vector3.new(2, 1, 2), MapTags.EnemySpawn)
+		mark:SetAttribute("EnemyType", spec.type)
+		mark:SetAttribute("Count", spec.count or 1)
+		mark:SetAttribute("RespawnSeconds", spec.respawn or 600)
+	end
+	for i, spec in layout.hostileZones or {} do
+		local zone = marker(parent, `HostileZone{i}`, spec.at, spec.size, MapTags.HostileZone)
+		zone:SetAttribute("ZoneName", spec.name)
+	end
+	for i, at in layout.waypoints or {} do
+		marker(parent, `Waypoint{i}`, at, Vector3.new(2, 1, 2), MapTags.Waypoint)
+	end
+	for _, spec in layout.questGivers or {} do
+		local spot = marker(parent, `QuestGiver{spec.giver}`, spec.at, Vector3.new(2, 1, 2), MapTags.QuestGiver)
+		spot:SetAttribute("Giver", spec.giver)
+	end
+end
+
+-- Extra forest clumps (bandit woods, swamp), keeping a clearing open.
+local function woods(parent: Instance, layout: any)
+	local woodsRng = Random.new(7)
+	for _, clump in layout.woods or {} do
+		for _ = 1, clump.count do
+			local angle = woodsRng:NextNumber(0, math.pi * 2)
+			local distance = woodsRng:NextNumber(clump.clear, clump.radius)
+			tree(
+				parent,
+				clump.at + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance),
+				woodsRng:NextNumber(0.8, 1.3)
+			)
+		end
+	end
+end
+
 local function build(layout: any)
 	clearPlaceholder()
 	terrain(layout)
@@ -792,6 +916,9 @@ local function build(layout: any)
 	channels(root, layout)
 	merchants(root, layout)
 	fishingSpots(root, layout)
+	props(scenery, layout)
+	markers(root, layout)
+	woods(scenery, layout)
 	local buildingsFolder = Instance.new("Folder")
 	buildingsFolder.Name = "Buildings"
 	buildingsFolder.Parent = root

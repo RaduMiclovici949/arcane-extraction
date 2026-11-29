@@ -50,6 +50,46 @@ local types: { [string]: BuildingTypeDef } = {
 		actionText = "Lift the loose plank",
 		resetSeconds = 300,
 	},
+
+	-- Hollowmere v2 districts (UPDATE_0.2 WP8) [DEFAULT]
+	-- Market Street
+	Bakery = { displayName = "Bakery", breakInSeconds = 3, resetSeconds = 300 },
+	Tailor = { displayName = "Tailor", breakInSeconds = 3, resetSeconds = 300 },
+	Jeweler = { displayName = "Jeweler", breakInSeconds = 5, resetSeconds = 450 },
+	Apothecary = { displayName = "Apothecary", breakInSeconds = 3, resetSeconds = 360 },
+	Blacksmith = { displayName = "Blacksmith", breakInSeconds = 4, resetSeconds = 360 },
+	-- Docks & Warehouses
+	Warehouse = { displayName = "Warehouse", breakInSeconds = 4, resetSeconds = 300 },
+	HarborOffice = { displayName = "Harbor Office", breakInSeconds = 3, resetSeconds = 300 },
+	FishMarket = { displayName = "Fish Market", breakInSeconds = 2, resetSeconds = 300 },
+	-- Lord's Manor (hounds + Patrol Captain come from the layout's enemy spawns)
+	Manor = {
+		displayName = "Lord's Manor",
+		breakInSeconds = 6,
+		resetSeconds = 600,
+		guards = { type = "ManorGuard", count = 2 },
+	},
+	ManorVault = { displayName = "Manor Vault", breakInSeconds = 9, resetSeconds = 600 },
+	-- Witch's Hut
+	WitchHut = {
+		displayName = "Witch's Hut",
+		breakInSeconds = 4,
+		resetSeconds = 450,
+		guards = { type = "SwampWitch", count = 1 },
+	},
+	-- Bandit Camp (walking in turns you Red: HostileZone; bandits from enemy spawns)
+	BanditTent = { displayName = "Bandit Tent", breakInSeconds = 2, resetSeconds = 600 },
+	BanditStrongbox = { displayName = "Chief's Tent", breakInSeconds = 6, resetSeconds = 600 },
+	-- Old Mine
+	MineCabin = { displayName = "Foreman's Cabin", breakInSeconds = 3, resetSeconds = 600 },
+	MineGate = {
+		displayName = "Old Mine",
+		breakInSeconds = 6,
+		resetSeconds = 600,
+		guards = { type = "MineGolem", count = 1 },
+	},
+	-- Sewers (Giant Rats from enemy spawns)
+	Sewer = { displayName = "Sewers", breakInSeconds = 2, actionText = "Lift the grate", resetSeconds = 300 },
 }
 
 for _, def in types do
