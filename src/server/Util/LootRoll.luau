@@ -1,17 +1,15 @@
 --!strict
 -- Rolling a container's loot table (Config/LootTables). Pure function, so it
--- can be unit-tested (tests/LootRoll.spec.luau): pass any object with
--- NextNumber() (a Roblox Random, or a seeded one in tests).
+-- can be unit-tested (tests/Logic.spec.luau): pass a Roblox Random (tests
+-- pass a seeded stand-in with the same NextNumber()).
 -- Each roll picks one entry by weight; an entry without templateId = nothing.
 
 local LootTables = require(game:GetService("ReplicatedStorage").Shared.Config.LootTables)
 
-export type Rng = { NextNumber: (self: any) -> number }
-
 local LootRoll = {}
 
 -- Template ids rolled for this loot table (empty if the table is unknown).
-function LootRoll.roll(tableId: string, rng: Rng): { string }
+function LootRoll.roll(tableId: string, rng: Random): { string }
 	local lootTable = LootTables[tableId]
 	local result: { string } = {}
 	if not lootTable then
