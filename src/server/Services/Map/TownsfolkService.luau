@@ -6,11 +6,15 @@
 -- so constables come out even if nobody heard it.
 
 local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local MapTags = require(Shared.Util.MapTags)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
+local Net = require(Shared.Net)
+
+local Notify = Net.get("Notify")
 
 local TownsfolkService = {}
 
@@ -19,8 +23,8 @@ local CombatService: any
 local ConstableService: any
 local StateService: any
 
-local COUNT = 16
-local WITNESS_RADIUS = 45
+local COUNT = 24
+local WITNESS_RADIUS = 80
 local REPORT_TIMEOUT = 12
 local NAMES = { "Villager", "Farmer", "Baker", "Milkmaid", "Old Tom", "Washerwoman", "Tinker", "Shepherd" }
 local COLORS = {
@@ -31,6 +35,27 @@ local COLORS = {
 }
 
 type Villager = { model: Model, humanoid: Humanoid, root: BasePart, busy: boolean }
+
+-- Floating text over a villager ("!" while reporting, "Bonk!" when hit).
+local function bubble(villager: Villager, text: string, color: Color3, seconds: number)
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(120, 40)
+	gui.StudsOffset = Vector3.new(0, 5, 0)
+	gui.AlwaysOnTop = true
+	gui.MaxDistance = 150
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.Text = text
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.3
+	label.Parent = gui
+	gui.Adornee = villager.root
+	gui.Parent = villager.model
+	Debris:AddItem(gui, seconds)
+end
 
 local villagers: { Villager } = {}
 local points: { Vector3 } = {}
@@ -88,20 +113,37 @@ local function spawnVillager(index: number)
 	humanoid.HealthChanged:Connect(function(health)
 		if health < humanoid.MaxHealth then
 			humanoid.Health = humanoid.MaxHealth -- bonk: never hurt
+			humanoid.Jump = true
+			bubble(villager, "Bonk!", Color3.fromRGB(255, 230, 120), 1)
 			flee(villager, root.Position + Vector3.new(rng:NextNumber(-1, 1), 0, rng:NextNumber(-1, 1)))
 		end
 	end)
 	task.spawn(wander, villager)
 end
 
--- Nearby villagers who saw `player` do something run off to report it.
+-- The nearest free villager who saw `player` do something runs off to
+-- report it. The thief is told, so they know constables are coming.
 local function witness(position: Vector3, player: Player)
 	if not ConstableService then
 		return
 	end
-	for _, villager in villagers do
-		if not villager.busy and (villager.root.Position - position).Magnitude <= WITNESS_RADIUS then
+	local nearest: Villager? = nil
+	for _, candidate in villagers do
+		local distance = (candidate.root.Position - position).Magnitude
+		if
+			not candidate.busy
+			and distance <= WITNESS_RADIUS
+			and (not nearest or distance < (nearest.root.Position - position).Magnitude)
+		then
+			nearest = candidate
+		end
+	end
+	do
+		local villager = nearest
+		if villager then
 			villager.busy = true
+			bubble(villager, "!", Color3.fromRGB(255, 80, 60), REPORT_TIMEOUT)
+			Notify:FireClient(player, "A villager saw you! They're running to the Constable Post.", "bad")
 			task.spawn(function()
 				local post = ConstableService:GetPostNear(villager.root.Position)
 				villager.humanoid.WalkSpeed = 16
@@ -116,7 +158,6 @@ local function witness(position: Vector3, player: Player)
 				villager.humanoid.WalkSpeed = 8
 				villager.busy = false
 			end)
-			return -- one witness is enough
 		end
 	end
 end
