@@ -6,8 +6,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 |---|---|
 | WP1 Baseline and evidence | implemented (`337fb99`), awaiting review |
 | WP2 Lifecycle reliability | implemented (`d15b07b`), awaiting review |
-| WP3 Item ownership and local transactions | implemented, awaiting review |
-| WP4 Persistence, economy and run settlement | not started |
+| WP3 Item ownership and local transactions | implemented (`ec1b6f1`), awaiting review |
+| WP4 Persistence, economy and run settlement | implemented, awaiting review |
 | WP5 Movement and remote security | not started |
 | WP6 Shared stats / effective power | not started |
 | WP7 Regression and multiplayer test infrastructure | not started |
@@ -284,13 +284,13 @@ Severity per the spec's release-blocker rules. "Confirmed" = shown by a test or 
 | ID | Severity | Status | Defect | Owner WP |
 |---|---|---|---|---|
 | D1 | High | **Fixed in WP2** | `Loader` warns and continues when `Init` or `Start` fails: a broken core service still lets the place run and accept requests. | WP2 |
-| D2 | High | Static | XP, Grimoire and quest completion on run end are applied by `RaidService:OnRunEnded` observers started with `task.spawn` after settlement. An erroring observer loses rewards silently; travel does not wait for them. | WP4 |
-| D3 | High | Confirmed (test) | A save with a newer `DataVersion` than the server knows is stamped down to the current version and then written back: an old server would take ownership of a newer save. | WP4 |
+| D2 | High | **Fixed in WP4** | XP, Grimoire and quest completion on run end are applied by `RaidService:OnRunEnded` observers started with `task.spawn` after settlement. An erroring observer loses rewards silently; travel does not wait for them. | WP4 |
+| D3 | High | **Fixed in WP4** | A save with a newer `DataVersion` than the server knows is stamped down to the current version and then written back: an old server would take ownership of a newer save. | WP4 |
 | D4 | Medium | **Fixed in WP2** | 19 undeclared cross-place dependencies (1.6): now declared in `OptionalDependencies` and enforced by the Loader. | WP2 |
 | D5 | Medium | **Partly fixed in WP3** | Item views are now read-only copies and multi-part item changes use `Transact`; the 11 services still get the live save via `GetData` (WP4 for gold / settlement). | WP3/WP4 |
 | D6 | Medium | Fixed in WP1 | Unpinned type definitions and Rokit installer; local cache never re-verified. | WP1 |
 | D7 | Medium | Confirmed | `tools/check.ps1` could not run on the founder's machine (no tools on PATH; `rokit` there is an unrelated PyPI package). Now runnable with `-ToolDir`; official Rokit install still pending. | WP1 (partial) |
-| D8 | Medium | Confirmed (mutation test) | ProfileStore `Reconcile` runs before migrations and back-fills added fields, so a missing migration step for an added field is invisible in production; only renames/moves are actually exercised. A save without `DataVersion` skips all steps. | WP4 |
+| D8 | Medium | **Fixed in WP4** (migrate before Reconcile; no-version = v1) | ProfileStore `Reconcile` runs before migrations and back-fills added fields, so a missing migration step for an added field is invisible in production; only renames/moves are actually exercised. A save without `DataVersion` skips all steps. | WP4 |
 | D9 | Low | Confirmed | Unexplained asset warning `rbxassetid://203785492` (1.5). | open |
 | D10 | Low | Static | Doc mismatch: `docs/ARCHITECTURE.md` shows `Stats = { Runs, ... }`, the template and code use `Raids`. CLAUDE.md "Build order / Next up" is stale. | WP8 |
 | B1 | **Blocker (WP3/WP4, release)** | Confirmed | No published multi-place setup: `Config/Places.ById` is empty, only one place exists, so real teleports and real persistence cannot be tested (see 1.10). | founder |
@@ -388,6 +388,52 @@ For future trading / marketplace / gifting between players (two profiles, possib
 | `RequestSalvage("not-my-item")` | nothing changes |
 | `RequestCraft("Lockpicks")` with 3 Metal, then again | 3 Lockpicks, Metal 0; second attempt rejected, still 3 |
 | Map: break into the Tailor, search its containers | 4 finds, bag 8/8 with conditions kept (W, P, F), no `[InventoryAudit]` warnings |
+
+---
+
+## WP4. Persistence, economy and run settlement
+
+### 4.1 ProfileStore semantics we rely on (vendored, unmodified)
+- **Session lock:** `StartSessionAsync` waits for (or steals after a timeout) another server's lock on the same key. A profile is used by one server at a time; another server that takes the lock ends ours (`OnSessionEnd` -> we kick: "Your data was loaded on another server").
+- **Saving:** data is written by periodic auto-save and by `EndSession()` (final save + lock release) when the player leaves. `profile:Save()` (used by `DataService:SaveNow`) only *requests* a save; it is **not** proof of a durable write, and nothing in the code treats it as one.
+- **Studio:** `Data.UseMockInStudio` uses ProfileStore's in-memory mock; nothing persists. Real persistence evidence needs the test universe (blocker B1).
+
+### 4.2 What changed
+- **SaveGuard (new, pure, tested)**, called by `DataService` before anything touches a loaded save:
+  - **Future version** (written by a newer server) -> refused: the session ends with the data unchanged and the player is told to rejoin. 0.2 stamped such saves down to v7 (D3).
+  - **Malformed** (wrong top-level types, NaN / negative / infinite gold, bad `DataVersion`) -> refused, unchanged, logged.
+  - **No `DataVersion`** -> treated as v1, so every migration step runs (0.2 let Reconcile stamp it v7 and skipped every step).
+- **Load order is now migrate, then Reconcile**, so every migration step sees the save as it was (0.2 reconciled first, which hid missing steps: D8).
+- **Required settlement** (`RaidService:OnSettle(name, step)`, `server/Util/Settlement`): runs once per run end, **synchronously**, right after the core settlement (bag, gold, stats, trophies) and **before** any `OnRunEnded` observer or travel. ProgressionService (XP, Grimoire) and QuestService (quest completion on extraction) moved from observers to settlement steps. A step that errors or yields is logged; the others still run. Everything changes the same profile in the same frame, so it is saved together.
+- **Exactly one terminal result:** `Extract`, `Die` and `ReturnSafely` act only while `data.Run` exists and clear it in the same non-yielding step, so a second terminal request (or a death racing an extraction) gets `nil` and grants nothing. Leaving while Red, and stale-run resolution on the next load, use the same settlement.
+- **Gold:** `DataService:AddGold` now returns `(ok, credited)`; when the MaxGold cap clamps a credit, the actual amount is returned and logged. Existing callers only use `ok`. Spending stays all-or-nothing (`TrySpendGold`, and `InventoryService:Transact` from WP3 for pay + grant).
+- **Released profiles:** QuestService's delayed "survive 60 s" check now confirms the profile is still this server's live one before completing.
+
+### 4.3 Travel and handoff
+Run end -> required settlement -> observers (MapSessionService sends the player back after the result). The profile is written when the player leaves the server (`EndSession`) and the destination server's `StartSessionAsync` waits for that lock, so the destination sees the settled data. TravelService already retries a failed teleport (one retry, then the failure callback). A teleport failure can't grant twice: rewards were applied once, before travel, and the run is already cleared.
+
+### 4.4 Remaining `GetData` callers (live save) and why
+BroomService (OwnedBrooms), InventoryService (items), ProgressionService (Level / XP / Grimoire), QuestService (Quests), RaidService (Run, Stats, Trophies), ShopService (read: shop gating), UnlockService (Unlocks / Cosmetics), BuildingService (House.Buildings), HouseService (House.Tier / Furniture), ResearchService (Research). Each writes only its own fields (WP1 1.7 scan, unchanged). Replacing these with typed owner snapshots is a broad refactor with no behavior gain in 0.25; kept and listed.
+
+### 4.5 Schema rollout and rollback runbook
+- WP4 did **not** bump `DataVersion` (still 7).
+- **Before any future bump:** every live server must run a build that contains SaveGuard (0.25+). A 0.2 server would stamp a newer save down. Use Roblox's "Migrate to latest update" / shut down old servers before releasing the bump.
+- **Adding a migration:** bump `Template.DataVersion`, add one step to `Util/SaveMigrations` (fill / rename / move; idempotent; keep UIDs), add a fixture to `tests/fixtures/Saves.luau` and the shape to `tests/SaveData.spec.luau`.
+- **Rollback:** reverting code is safe only while no save was written by a newer schema. After a bump, roll *forward* (fix + new step); never restore old snapshots over live progress.
+
+### 4.6 Tests
+`tests/Persistence.spec.luau` (10 `Regression | ...`): future version refused unchanged; 8 malformed cases refused unchanged (+ non-table); every historical fixture accepted; missing `DataVersion` = v1 and all steps run; migrations before Reconcile; gold credit under / at / over the cap; settlement steps run in order with the same args; a failing step doesn't stop the others; a yielding step is reported. The two WP1 `KNOWN DEFECT -> WP4` tests were replaced by these; the migration characterizations now load exactly like production (guard, normalize, migrate, Reconcile) and still pass for v1 to v7. **97 -> 105 tests.**
+
+### 4.7 Studio evidence (Rojo-synced, `files=159 total=1234673818` both sides; one client; mock data)
+| Action (Map) | Observed |
+|---|---|
+| Break into a cottage, search its containers | XP 0 -> 14 (break-in + searches) |
+| Extract at the North Gate (real prompt handler, 5 s channel) | `InRun = false`, XP 14 -> 105 (extraction + value + first-time items, applied by the "Progression" settlement step), no settlement warnings |
+
+### 4.8 Limitations (not claimed)
+- No multi-key or cross-server atomicity: each player's settlement is one profile write. Cross-profile flows need the WP3 3.4 protocol.
+- Durable-save, session-loss, shutdown and teleport-failure behavior is reasoned from ProfileStore / TravelService code, not exercised: needs the test universe (B1).
+- Future-version / malformed refusal is unit-tested; it was not exercised in Studio (the mock store can't be seeded with such a save before load).
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

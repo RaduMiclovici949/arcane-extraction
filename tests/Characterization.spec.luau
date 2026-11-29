@@ -205,10 +205,14 @@ return function(Runtime: any, Test: any)
 	local current = Data.Template.DataVersion
 	local templateNow = templatePaths(Data.Template, "", {})
 
-	-- DataService.loadPlayer: profile:Reconcile() then SaveMigrations.run().
+	-- DataService.loadPlayer (0.25 WP4): SaveGuard.check, normalizeVersion,
+	-- SaveMigrations.run, then profile:Reconcile(). (0.2 reconciled first.)
+	local SaveGuard = Runtime.require("ServerScriptService/Server/Util/SaveGuard")
 	local function loadLikeProduction(save: any): any
-		reconcile(save, Data.Template)
+		assert(SaveGuard.check(save, Data.Template) == "ok", "fixture refused")
+		SaveGuard.normalizeVersion(save)
 		SaveMigrations.run(save)
+		reconcile(save, Data.Template)
 		return save
 	end
 
@@ -240,7 +244,7 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("Characterization | migrating every historical save (Reconcile, then SaveMigrations)", function()
+	describe("Characterization | migrating every historical save (as loaded in production)", function()
 		for version, make in Saves.ByVersion do
 			it(`v{version} -> v{current}: current version, full shape, no player value lost`, function()
 				local original = make()
@@ -292,24 +296,8 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("Characterization (KNOWN DEFECT -> WP4) | unsupported save versions", function()
-		it("a save from a FUTURE version is stamped down to the current version (should be refused)", function()
-			local future = deepCopy(Saves.ByVersion[current]())
-			future.DataVersion = current + 1
-			future.FutureField = "kept"
-			loadLikeProduction(future)
-			expect(future.DataVersion).toBe(current) -- downgrade stamp: an old writer would now own a newer save
-			expect(future.FutureField).toBe("kept")
-		end)
-		it("a save with no DataVersion gets the current version from Reconcile, so no step runs", function()
-			local unversioned = deepCopy(Saves.ByVersion[1]())
-			unversioned.DataVersion = nil
-			loadLikeProduction(unversioned)
-			expect(unversioned.DataVersion).toBe(current)
-			-- fields still appear, but only because Reconcile fills template defaults
-			expect(unversioned.Equipped.Wand).toBe(false)
-		end)
-	end)
+	-- The WP1 "Characterization (KNOWN DEFECT -> WP4) | unsupported save versions"
+	-- tests were replaced by Regression tests in Persistence.spec.luau.
 
 	describe("Characterization | Loader lifecycle (0.2)", function()
 		it("every Init runs before any Start; one shared registry across folders", function()

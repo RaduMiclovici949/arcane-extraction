@@ -25,6 +25,7 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
 
 export type Outcome = "Extracted" | "Died" | "Returned"
@@ -45,6 +46,7 @@ local TravelService
 
 local startedCallbacks: { (Player) -> () } = {}
 local endedCallbacks: { (Player, RunSummary) -> () } = {}
+local settleSteps: { Settlement.Step } = {}
 
 local Notify = Net.get("Notify")
 
@@ -71,6 +73,22 @@ end
 local function fireEnded(player: Player, summary: RunSummary)
 	for _, callback in endedCallbacks do
 		task.spawn(callback, player, summary)
+	end
+end
+
+-- Required settlement (0.25 WP4): runs once per run end, synchronously, right
+-- after the core settlement (items, gold, stats, trophies) and BEFORE any
+-- OnRunEnded observer or travel. XP, the Grimoire and quest completion
+-- live here, so they can never be skipped by observer timing. One profile,
+-- one frame, no yields: it is saved together with the items.
+local function settle(player: Player, data: any, summary: RunSummary, notifyObservers: boolean)
+	for _, problem in Settlement.run(settleSteps, player, data, summary) do
+		warn(
+			`[RaidService] settlement step {problem.step} failed for {player.UserId} ({summary.outcome}): {problem.problem}`
+		)
+	end
+	if notifyObservers then
+		fireEnded(player, summary)
 	end
 end
 
@@ -255,7 +273,7 @@ function RaidService:Extract(player: Player): RunSummary?
 	local summary = endExtracted(player, data)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
-	fireEnded(player, summary)
+	settle(player, data, summary, true)
 	return summary
 end
 
@@ -270,7 +288,7 @@ function RaidService:ReturnSafely(player: Player, reason: string): RunSummary?
 	local summary = endReturned(player, data, reason)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
-	fireEnded(player, summary)
+	settle(player, data, summary, true)
 	return summary
 end
 
@@ -284,7 +302,7 @@ function RaidService:Die(player: Player, reason: string): RunSummary?
 	local summary = endDied(player, data, reason)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
-	fireEnded(player, summary)
+	settle(player, data, summary, true)
 	return summary
 end
 
@@ -293,8 +311,16 @@ function RaidService:OnRunStarted(callback: (Player) -> ())
 	table.insert(startedCallbacks, callback)
 end
 
+-- Observers (UI, sessions, travel): spawned AFTER the required settlement.
 function RaidService:OnRunEnded(callback: (Player, RunSummary) -> ())
 	table.insert(endedCallbacks, callback)
+end
+
+-- A required settlement step (see `settle`): callback(player, data, summary),
+-- synchronous, must not yield. Runs in registration order (deterministic:
+-- the Loader starts services by name).
+function RaidService:OnSettle(name: string, callback: (Player, any, RunSummary) -> ())
+	table.insert(settleSteps, { name = name, fn = callback })
 end
 
 ---------------------------------------------------------------------------
@@ -330,6 +356,7 @@ local function resolveOnLoad(player: Player, data: any)
 			else endReturned(player, data, "Left the map")
 		replicate(player, nil)
 		InventoryService:Refresh(player)
+		settle(player, data, summary, false) -- stale run: required steps only (as 0.2: no observers)
 		Notify:FireClient(player, describe(summary), if summary.outcome == "Died" then "bad" else "info")
 	end
 
@@ -351,7 +378,7 @@ end
 -- while Red is a death, applied before the final save.
 local function onReleasing(player: Player, data: any)
 	if data.Run and data.Run.IsRed and PlaceInfo.kind() == "Map" then
-		endDied(player, data, "Left the game while Red")
+		settle(player, data, endDied(player, data, "Left the game while Red"), false)
 	end
 end
 

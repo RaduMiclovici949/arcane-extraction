@@ -422,7 +422,10 @@ function QuestService:Start()
 		runs[player] = nil
 	end)
 	spawnGivers()
-	RaidService:OnRunEnded(onRunEnded)
+	-- Required settlement step (0.25 WP4)
+	RaidService:OnSettle("Quests", function(player: Player, _data: any, summary: any)
+		onRunEnded(player, summary)
+	end)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
 		local enemy = humanoid.Parent and humanoid.Parent:GetAttribute("EnemyType")
 		if killer and typeof(enemy) == "string" then
@@ -451,7 +454,13 @@ function QuestService:Start()
 					local run = data.Run
 					task.delay(def.task.seconds or 60, function()
 						local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-						if data.Run == run and humanoid and humanoid.Health > 0 and activeEntry(data, def.id) then
+						if
+							DataService:GetData(player) == data -- still this server's live profile
+							and data.Run == run
+							and humanoid
+							and humanoid.Health > 0
+							and activeEntry(data, def.id)
+						then
 							complete(player, data, def.id)
 						end
 					end)

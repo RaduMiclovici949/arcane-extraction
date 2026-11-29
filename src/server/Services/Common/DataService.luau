@@ -25,6 +25,7 @@ local ProfileStore = require(script.Parent.Parent.Parent.Packages.ProfileStore)
 local Lifecycle = require(ReplicatedStorage.Shared.Util.Lifecycle)
 local DataConfig = require(ReplicatedStorage.Shared.Config.Data)
 local SaveMigrations = require(script.Parent.Parent.Parent.Util.SaveMigrations)
+local SaveGuard = require(script.Parent.Parent.Parent.Util.SaveGuard)
 
 -- bound = true: can never be sold (free starting items). Absent = normal item.
 export type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
@@ -84,6 +85,9 @@ type Store = ProfileStore.ProfileStore<SaveData>
 
 local KICK_LOAD_FAILED = "Your data couldn't be loaded. Please rejoin in a moment."
 local KICK_SESSION_ENDED = "Your data was loaded on another server. Please rejoin."
+local KICK_FUTURE_SAVE = "This server is out of date for your save. Please rejoin to get a newer server."
+local KICK_BAD_SAVE =
+	"There's a problem with your saved data, so it wasn't loaded. Please contact support; nothing was changed."
 
 local DataService = {}
 
@@ -131,9 +135,21 @@ local function loadPlayer(player: Player)
 		return
 	end
 
+	-- 0.25 WP4: refuse saves this server must not touch (a newer version, or
+	-- malformed) BEFORE changing anything, so they're saved back unchanged.
+	local verdict, why = SaveGuard.check(profile.Data, DataConfig.Template)
+	if verdict ~= "ok" then
+		warn(`[DataService] refused save of {player.UserId} ({verdict}): {why}`)
+		profile:EndSession() -- data untouched
+		if player.Parent == Players then
+			player:Kick(if verdict == "future" then KICK_FUTURE_SAVE else KICK_BAD_SAVE)
+		end
+		return
+	end
 	profile:AddUserId(player.UserId) -- GDPR: links the key to the user for erasure requests
-	profile:Reconcile() -- fill in fields added to the template since this player last saved
-	migrate(profile.Data)
+	SaveGuard.normalizeVersion(profile.Data) -- no DataVersion = v1
+	migrate(profile.Data) -- old shape first (each step sees the save as it was)
+	profile:Reconcile() -- then fill in any template fields still missing
 
 	profile.OnSessionEnd:Connect(function()
 		profiles[player] = nil
@@ -257,15 +273,21 @@ function DataService:GetGold(player: Player): number
 end
 
 -- Server-side only: call from loot/extraction/vendor logic, never with a client-sent number.
-function DataService:AddGold(player: Player, amount: number): boolean
+-- Returns (ok, credited): credited is what was actually added after the
+-- MaxGold cap (0 when already at the cap). 0.2 callers use only `ok`.
+function DataService:AddGold(player: Player, amount: number): (boolean, number)
 	local profile = profiles[player]
 	if not profile or not isValidAmount(amount) then
-		return false
+		return false, 0
 	end
 	local data = profile.Data
-	data.Gold = math.min(DataConfig.MaxGold, data.Gold + amount)
+	local balance, credited = SaveGuard.credit(data.Gold, amount, DataConfig.MaxGold)
+	data.Gold = balance
+	if credited < amount then
+		warn(`[DataService] gold cap: {player.UserId} credited {credited} of {amount}`)
+	end
 	replicate(player, data)
-	return true
+	return true, credited
 end
 
 -- Spends gold if the player can afford it. Returns false (and changes nothing) otherwise.
