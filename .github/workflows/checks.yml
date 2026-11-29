@@ -1,5 +1,7 @@
 # Runs on every push and pull request. A red X on GitHub means one of these
 # failed; the log says which. Same checks as tools/check.ps1 locally.
+# Tool versions: rokit.toml. Installer + type definitions: tools/pins.txt
+# (immutable commit URLs, SHA-256 verified).
 name: Checks
 
 on:
@@ -12,13 +14,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install tools (versions pinned in rokit.toml)
+      - name: Load pins
+        run: grep -E '^[A-Z0-9_]+=' tools/pins.txt >> "$GITHUB_ENV"
+
+      - name: Install tools (Rokit pinned, tool versions from rokit.toml)
         run: |
-          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          curl -sSfL -o rokit-install.sh "$ROKIT_INSTALL_URL"
+          echo "$ROKIT_INSTALL_SHA256  rokit-install.sh" | sha256sum -c -
+          bash rokit-install.sh "$ROKIT_VERSION"
           echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
           "$HOME/.rokit/bin/rokit" install --no-trust-check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tool versions
+        run: |
+          stylua --version
+          selene --version
+          rojo --version
+          luau-lsp --version
+          lune --version
 
       - name: Format (StyLua)
         run: stylua --check src tests
@@ -31,7 +46,8 @@ jobs:
 
       - name: Type check (luau-lsp, strict)
         run: |
-          curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau
+          curl -sSfL -o globalTypes.d.luau "$LUAU_DEFS_URL"
+          echo "$LUAU_DEFS_SHA256  globalTypes.d.luau" | sha256sum -c -
           luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.d.luau --ignore="**/Packages/**" src
 
       - name: Unit tests (Lune)

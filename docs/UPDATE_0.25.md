@@ -1,0 +1,309 @@
+# Update 0.25: Foundation & Stability
+
+Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-schema changes.** Scope, rules and acceptance criteria: the founder's `IMPLEMENTATION_SPEC.md` (0.25 handoff). Every work package (WP) is reviewed independently (Codex) and accepted by the founder before the next one starts.
+
+| WP | Status |
+|---|---|
+| WP1 Baseline and evidence | implemented, awaiting review |
+| WP2 Lifecycle reliability | not started |
+| WP3 Item ownership and local transactions | not started |
+| WP4 Persistence, economy and run settlement | not started |
+| WP5 Movement and remote security | not started |
+| WP6 Shared stats / effective power | not started |
+| WP7 Regression and multiplayer test infrastructure | not started |
+| WP8 Integration, documentation and release | not started |
+
+---
+
+## WP1. Baseline and evidence
+
+### 1.1 Baseline
+- **Accepted 0.2 baseline:** commit `46bbe940924769059a13f594f4c5e5d00cb1fa57`, annotated tag **`v0.2-baseline`** (founder decision). It is one commit after the spec's snapshot `1a0b30b`: `46bbe94` adds the townsfolk witness/bonk tweak (witness range 45 -> 80, 24 villagers, "!" and "Bonk!" bubbles, thief warning).
+- **0.25 work branch:** `feature/update-0.25`, created from the tag. One commit (or PR) per WP. No force pushes.
+- **`main`** is at `f7b3699` (30 commits behind). It may be fast-forwarded to `v0.2-baseline` only after WP1 review and explicit founder approval. Unfinished 0.25 work never goes to `main`.
+- **Local files the spec asked about:** in this checkout `.gitattributes`, `.gitignore`, `.styluaignore` and `tools/check.ps1` were already committed (`5aca1c0`, `97033f8`, `f44f9ad`) and unmodified at baseline; the founder's archive differed from this checkout. `.claude/settings.local.json` is ignored by the user-level git ignore and is never committed. `_to_delete/ROADMAP.md` (superseded roadmap) is archived as `docs/archive/ROADMAP_2026-11-29.md`, marked not authoritative.
+
+### 1.2 Tooling (pinned)
+| Input | Pin | Where |
+|---|---|---|
+| Rojo | 7.7.1 | `rokit.toml` |
+| StyLua | 2.6.0 | `rokit.toml` |
+| Selene | 0.32.0 | `rokit.toml` |
+| luau-lsp | 1.70.1 | `rokit.toml` |
+| Lune | 0.11.1 | `rokit.toml` |
+| Roblox type definitions | luau-lsp tag 1.70.1 = commit `0382dc76ca9b73df3c8e7c9cd85a8dd493cbd0ae`, SHA-256 `2857efa8245485f8c25c19c018ee1ef9b46afab4efd2ea70fc3257cd3faf7080` | `tools/pins.txt` |
+| Rokit installer (CI) | rokit tag v1.2.0 = commit `3b803035635c29c752f6ea1d2befc1473b96c51a`, SHA-256 `4f180e0e19494c02085d43765f731d03e1ae172e00dfcce0a56fbd6598a40b30`, run as version 1.2.0 | `tools/pins.txt` |
+
+Before WP1 both CI and `tools/check.ps1` downloaded the type definitions from luau-lsp's mutable `main` branch (and the local copy was cached in `%TEMP%` forever, so local and CI could drift), and CI installed Rokit from `main`. Now:
+- `tools/check.ps1 [-ToolDir <folder>]` finds each tool in `-ToolDir`, then `PATH`, then `~/.rokit/bin`, and **fails unless the tool reports exactly the rokit.toml version**. It downloads the type definitions from the pinned commit URL, verifies SHA-256 on every run (a tampered cache is replaced and re-verified; a mismatch fails), then runs the same five checks as CI and prints each exit code.
+- CI loads `tools/pins.txt`, verifies the installer and definitions with `sha256sum -c`, installs Rokit 1.2.0, prints every tool version, then runs the same five checks. No gate was removed or weakened.
+- **Residual:** `rokit install --no-trust-check` still downloads the tool release binaries by version tag without its own checksum (Rokit has no lockfile); versions are verified by the version check, not by binary hash.
+- **Name collision:** on the founder's machine, `rokit` on PATH is the unrelated PyPI package "Redirection Optimization Kit" 0.1.2 (`C:\Python311\Scripts`). It is not the Roblox toolchain manager. Not removed (founder decision); the official Rokit will be installed separately if needed. Until then use `-ToolDir`.
+
+### 1.3 Check results
+Machine: Windows 11, PowerShell 5.1. Tools: the pinned versions above (StyLua/Selene/luau-lsp/Lune binaries in a local tool folder passed with `-ToolDir`, Rojo from `~/.rojo/bin`).
+
+| Command | Before WP1 (baseline 46bbe94) | After WP1 |
+|---|---|---|
+| `powershell -File tools/check.ps1` (no tools on PATH) | exit 1: `stylua` not recognized (raw PowerShell error) | exit 1: "Missing tool 'stylua' (pinned 2.6.0 in rokit.toml)" |
+| `stylua --check src tests` | exit 0 | exit 0 |
+| `selene src` | exit 0, 0 errors / 0 warnings | exit 0, 0 errors / 0 warnings |
+| `rojo sourcemap default.project.json -o sourcemap.json` | exit 0 | exit 0 |
+| `luau-lsp analyze` (strict) | exit 0, 0 errors (defs from `main`, SHA-256 `ca53b8cb…3ab0`) | exit 0, 0 errors (pinned defs `2857efa8…7080`) |
+| `lune run tests/run` | exit 0, **45 passed, 0 failed** | exit 0, **66 passed, 0 failed** (45 unchanged + 21 new) |
+| `tools/check.ps1 -ToolDir <tools>` | (not supported) | exit 0, "All checks passed." |
+| CI on `46bbe94` (GitHub Actions API) | success | see the WP1 commit's run |
+
+Self-checks of the new script: an empty `-ToolDir` with no tools elsewhere fails with exit 1 and the message above; overwriting the cached definitions file with garbage is detected, re-downloaded, re-verified (SHA-256 back to `2857efa8…`) and the run passes.
+
+**Mutation check of the new tests:** deleting the v6 -> v7 migration step makes `SaveMigrations alone (no Reconcile) also produces the full current shape from v1` fail (65 passed, 1 failed); the file was restored from git afterwards. Note: the production path (Reconcile, then migrations) does *not* catch it, because ProfileStore's Reconcile back-fills added fields. See defect D8.
+
+### 1.4 Characterization tests
+`tests/Characterization.spec.luau` + `tests/fixtures/Saves.luau` (21 tests). Naming convention (also in the file header):
+- **`Characterization | ...`**: what 0.2 does today and must keep doing through 0.25.
+- **`Characterization (KNOWN DEFECT -> WPn) | ...`**: current behavior that is a known defect. WPn is expected to change it and must replace the test with a **`Regression | ...`** test for the intended behavior, never just delete it.
+- **`Regression | ...`**: intended behavior enforced by a bug fix (none yet).
+
+Covered:
+- **Save fixtures for every historical DataVersion v1-v7**, each with exactly its historical template's field set (checked against key paths recorded from git history at `82db0cc`, `fcd81c0`, `de4e0aa`, `29b26ba`, `f9ec596`, `e5190c1`, `a05765e`), plus a v7 mid-run save.
+- Loading like production (vendored ProfileStore Reconcile mirrored from `ReconcileTable`, then `SaveMigrations.run`): every version reaches v7 with the full current shape and **no player value lost or changed** (gold, UIDs, conditions, equipped items, house, research, stats, unlocks, materials, trophies, level, quests, mid-run `Run`); re-migrating is a no-op; Reconcile never overwrites (Stats keeps `Raids`).
+- KNOWN DEFECT -> WP4: a future-version save is stamped down to v7; a save with no `DataVersion` gets v7 from Reconcile so no step runs.
+- `Shared/Util/Loader` driven with fake folders (test-only `Runtime.loadFresh` injects `require`/`warn`/`task`): all Inits before any Start, one registry across folders, duplicate names error. KNOWN DEFECT -> WP2: a failed Init or Start only warns and everything else (including the failed module) still starts.
+
+The 45 pre-existing tests are unchanged.
+
+### 1.5 Studio smoke baseline
+Studio, published place `79057599098535` (universe `10779641724`), Rojo source, mock ProfileStore (`Data.UseMockInStudio`), **one client** each. `PlaceKind` set in Edit mode and removed afterwards.
+
+| Place kind | Expected | Observed |
+|---|---|---|
+| Tavern (no attribute) | boots, profile loads | `[Server] Booting as Tavern`, `DataLoaded = true`, 10 stations, Level 1, 2 spell slots |
+| Neighborhood | boots, profile loads | `DataLoaded = true`, 15 stations |
+| Map (`PlaceKind = Map`) | boots, Hollowmere v2 built, player arrives as Ghost | `RunState = Ghost`, 43 buildings, 135 containers, 5 channels, 33 enemies |
+
+No script errors in any place. Every boot also logs, as expected for mock data: `DataStoreService: StudioAccessToApisNotAllowed ...` and `[ProfileStore]: Roblox API services unavailable - data will not be saved`.
+
+**Unexplained warning (not suppressed):** `ContentId: rbxassetid://203785492 failed due to: Asset type does not match requested type` (3x per boot, all place kinds). Origin search: no reference in `src/` (`grep`), and no instance property containing that id in the Edit DataModel (2,678 instances scanned: SoundId, Texture(ID), Image, AnimationId, MeshId, sky textures, clothing templates, ...) or in the Play client DataModel (6,144 instances). It most likely comes from engine/CoreGui or avatar loading, which scripts cannot read. Left visible and tracked as D9.
+
+### 1.6 Dependency inventory (generated from source)
+62 modules. "Registry deps" = names read from `registry` in `Init`. "Cross-place refs" = registry names that do not exist in every place this module runs in (they are `nil` there). "Start yields" = a yield in `Start` before its first `task.spawn`.
+
+| Module | Place | Registry deps (Init) | Cross-place refs (nil in other places) | Init yields | Start yields before first spawn | Subscribes |
+|---|---|---|---|---|---|---|
+| BroomService | server/Common | CombatService, DataService, GearService, InventoryService, RaidService, UnlockService | - | - | - | CombatService:OnDamaged, DataService:OnLoaded, RaidService:OnRunEnded |
+| CombatService | server/Common | GearService, InventoryService, RaidService, StateService, StatusService | StateService | - | WaitForChild( | CombatService:OnDamaged, CombatService:OnKilled, CombatService:OnPlateBroken, InventoryService:OnEquippedChanged, RaidService:OnRunStarted |
+| CraftingService | server/Common | BuildingService, DataService, InventoryService, RaidService | BuildingService | - | - | - |
+| DataService | server/Common | - | - | - | - | DataService:OnLoaded, DataService:OnReleasing |
+| FishingController | client/Common | - | - | - | WaitForChild( | - |
+| FishingService | server/Common | BuildingService, InventoryService, RaidService, StateService, UnlockService | BuildingService, StateService | - | - | FishingService:OnCaught |
+| GearService | server/Common | CombatService, InventoryService, PlayerStateService, RaidService, StateService, StatusService | StateService | - | - | CombatService:OnKilled, CombatService:OnPlateBroken, GearService:OnChanged, InventoryService:OnEquippedChanged, RaidService:OnRunEnded, RaidService:OnRunStarted, StateService:OnTurnedRed, StatusService:OnChanged |
+| HudController | client/Common | InputController, SpellController | - | - | WaitForChild( | InputController:OnSlotChanged |
+| InputController | client/Common | SpellController | - | - | - | InputController:OnSlotChanged |
+| InventoryController | client/Common | - | - | - | - | InventoryController:OnChanged |
+| InventoryService | server/Common | DataService | - | - | - | DataService:OnLoaded, InventoryService:OnChanged, InventoryService:OnEquippedChanged, InventoryService:OnInventoryLoaded |
+| NameplateController | client/Common | - | - | - | - | - |
+| NotifyController | client/Common | - | - | - | WaitForChild( | - |
+| OwlController | client/Common | - | - | - | - | - |
+| PlayerStateService | server/Common | GearService, InventoryService | - | - | - | GearService:OnChanged, InventoryService:OnEquippedChanged |
+| ProgressionService | server/Common | BreakInService, CombatService, DataService, FishingService, InventoryService, LootService, PoliceService, RaidService, UnlockService | BreakInService, LootService, PoliceService | - | - | BreakInService:OnOpened, CombatService:OnKilled, DataService:OnLoaded, FishingService:OnCaught, LootService:OnFound, PoliceService:OnArrest, RaidService:OnRunEnded |
+| PromptController | client/Common | - | - | - | - | - |
+| QuestController | client/Common | - | - | - | WaitForChild( | - |
+| QuestService | server/Common | BreakInService, CombatService, ConstableService, DataService, FishingService, InventoryService, LootService, PoliceService, ProgressionService, RaidService, StateService | BreakInService, ConstableService, LootService, PoliceService, StateService | - | - | BreakInService:OnOpened, CombatService:OnKilled, ConstableService:OnAlarmAnswered, DataService:OnLoaded, FishingService:OnCaught, LootService:OnFound, PoliceService:OnArrest, RaidService:OnRunEnded, StateService:OnTurnedRed |
+| QueueService | server/Common | BuildingService, DataService, InventoryService, RaidService, SquadService, TravelService | BuildingService | - | - | - |
+| RaidService | server/Common | DataService, InventoryService, TravelService | - | - | - | DataService:OnReleasing, InventoryService:OnInventoryLoaded, RaidService:OnRunEnded, RaidService:OnRunStarted |
+| RunResultController | client/Common | - | - | - | WaitForChild( | - |
+| ShopService | server/Common | DataService, InventoryService, RaidService | - | - | - | - |
+| SpellController | client/Common | InputController | - | - | - | - |
+| SpellFxController | client/Common | - | - | - | WaitForChild( | - |
+| SpellService | server/Common | BreakInService, BroomService, CombatService, GearService, InventoryService, LootService, PlayerStateService, PracticeService, RaidService, SquadService, StateService, StatusService | BreakInService, LootService, PracticeService, StateService | - | - | CombatService:OnDamaged, StatusService:OnInterrupted |
+| SquadService | server/Common | RaidService | - | - | - | - |
+| StatusEffectsController | client/Common | - | - | - | - | - |
+| StatusService | server/Common | CombatService, GearService | - | - | WaitForChild( | GearService:OnChanged, StatusService:OnChanged, StatusService:OnInterrupted |
+| TravelService | server/Common | RaidService | - | - | - | - |
+| UnlockService | server/Common | BuildingService, DataService, InventoryService, RaidService | BuildingService | - | - | InventoryService:OnInventoryLoaded, RaidService:OnRunEnded |
+| AIService | server/Map | BreakInService, CombatService, ConstableService, InventoryService, StateService, StatusService | - | - | - | BreakInService:OnReset, CombatService:OnKilled |
+| BreakInService | server/Map | RaidService, StateService | - | - | - | BreakInService:OnOpened, BreakInService:OnReset |
+| BroomController | client/Map | - | - | - | - | - |
+| ConstableService | server/Map | AIService, PoliceService, StateService | - | - | - | ConstableService:OnAlarmAnswered |
+| ConsumableController | client/Map | InventoryController | - | - | WaitForChild( | InventoryController:OnChanged |
+| ConsumableService | server/Map | CombatService, GearService, InventoryService, PlayerStateService, RaidService, SpellService, StatusService | - | - | - | CombatService:OnDamaged, RaidService:OnRunEnded, StatusService:OnInterrupted |
+| DeathService | server/Map | PoliceService, RaidService | - | - | - | PoliceService:OnRedPlayerKilled |
+| EntryController | client/Map | InventoryController | - | - | - | InventoryController:OnChanged |
+| EntryService | server/Map | AIService, BreakInService, ConstableService, InventoryService, RaidService | - | - | - | - |
+| ExtractionService | server/Map | CombatService, RaidService, StatusService | - | - | - | CombatService:OnDamaged, StatusService:OnInterrupted |
+| FallDamageService | server/Map | BroomService, CombatService, GearService, StatusService | - | - | - | - |
+| LootRevealController | client/Map | - | - | - | WaitForChild( | - |
+| LootService | server/Map | AIService, BreakInService, GearService, InventoryService, StateService, StatusService, TreasureMapService | - | - | - | BreakInService:OnReset, LootService:OnFound |
+| MapBuilderService | server/Map | - | - | require( | - | - |
+| MapSessionService | server/Map | RaidService, TravelService | - | - | - | RaidService:OnRunEnded, RaidService:OnRunStarted |
+| MerchantService | server/Map | GearService, InventoryService, RaidService, StateService | - | - | - | - |
+| PoliceService | server/Map | CombatService, DataService, PlayerStateService, RaidService, StateService | - | - | - | PoliceService:OnArrest, PoliceService:OnRedPlayerKilled, RaidService:OnRunEnded, RaidService:OnRunStarted |
+| RunHudController | client/Map | InventoryController | - | - | WaitForChild( | InventoryController:OnChanged |
+| StateService | server/Map | GearService, InventoryService, RaidService, SquadService, StatusService | - | - | - | InventoryService:OnChanged, RaidService:OnRunEnded, RaidService:OnRunStarted, StateService:OnTurnedRed, StatusService:OnChanged |
+| TownsfolkService | server/Map | BreakInService, CombatService, ConstableService, StateService | - | - | task.wait( | BreakInService:OnOpened, CombatService:OnKilled |
+| TreasureMapService | server/Map | - | - | - | - | - |
+| BuildingService | server/Neighborhood | DataService, HouseService, InventoryService | - | - | - | - |
+| HomeController | client/Neighborhood | InventoryController | - | - | WaitForChild( | - |
+| HomeStationsController | client/Neighborhood | InventoryController | - | - | WaitForChild( | InventoryController:OnChanged |
+| HouseService | server/Neighborhood | BuildingService, DataService, ResearchService, UnlockService | - | - | - | DataService:OnLoaded |
+| NeighborhoodBuilderService | server/Neighborhood | - | - | - | - | - |
+| PracticeService | server/Neighborhood | BuildingService, InventoryService, PlayerStateService | - | - | - | - |
+| ResearchService | server/Neighborhood | BuildingService, DataService, HouseService, InventoryService | - | - | - | DataService:OnLoaded |
+| SquadController | client/Tavern | - | - | - | WaitForChild( | - |
+| TavernBuilderService | server/Tavern | - | - | - | - | - |
+| TavernController | client/Tavern | InventoryController | - | - | WaitForChild( | InventoryController:OnChanged |
+
+**The 19 hidden optional (cross-place) dependencies.** Common services that reference place-specific services, `nil` in the other places. All 19 are nil-guarded at every use (checked by reading each use; QuestService's `StateService:IsGhost` runs only inside its `if StateService` block; SpellService passes BreakIn/Loot into the spell `Context`, where `Projectile`/`Utility` check them). None is declared anywhere. *(WP1 findings said 16; the generated count is 19.)*
+
+| # | Service (Common) | References | Exists only in |
+|---|---|---|---|
+| 1 | CombatService | StateService | Map |
+| 2 | CraftingService | BuildingService | Neighborhood |
+| 3 | FishingService | BuildingService | Neighborhood |
+| 4 | FishingService | StateService | Map |
+| 5 | GearService | StateService | Map |
+| 6 | ProgressionService | BreakInService | Map |
+| 7 | ProgressionService | LootService | Map |
+| 8 | ProgressionService | PoliceService | Map |
+| 9 | QuestService | BreakInService | Map |
+| 10 | QuestService | ConstableService | Map |
+| 11 | QuestService | LootService | Map |
+| 12 | QuestService | PoliceService | Map |
+| 13 | QuestService | StateService | Map |
+| 14 | QueueService | BuildingService | Neighborhood |
+| 15 | SpellService | BreakInService | Map |
+| 16 | SpellService | LootService | Map |
+| 17 | SpellService | PracticeService | Neighborhood |
+| 18 | SpellService | StateService | Map |
+| 19 | UnlockService | BuildingService | Neighborhood |
+
+**Observer fan-out.** Every `On*` signal runs its callbacks with `task.spawn` (CombatService, DataService, FishingService, GearService, InventoryService, RaidService, StatusService, BreakInService, ConstableService, LootService, PoliceService, StateService). Required rewards hang off some of them (D2).
+
+### 1.7 Persistent data ownership and writers
+Documented owners (DataService header):
+
+| Save field | Owner |
+|---|---|
+| Gold | DataService (AddGold / TrySpendGold) |
+| Stash, StashSlots, Equipped, NewPlayerItemsGiven, ClaimTimes, Packed, Run.Carried, Materials | InventoryService |
+| Run (except Carried), Stats, Trophies | RaidService |
+| OwnedBrooms | BroomService |
+| Unlocks, Cosmetics | UnlockService |
+| Level, XP, Grimoire | ProgressionService |
+| Quests | QuestService |
+| House.Tier, House.Furniture | HouseService |
+| House.Buildings | BuildingService |
+| Research | ResearchService |
+| DataVersion | SaveMigrations (load only) |
+
+Actual direct writers found in source (pattern `data.<Field> =`, `+=`, `-=`, `table.insert/remove/clear(data.<Field>`). Every write matches its documented owner, apart from `SaveMigrations` (expected) and the documented `House` split. `Run`: written by RaidService (create / clear) and InventoryService (`Run.Carried` only).
+
+| Save field | Files that write it (direct `data.X` mutation) |
+|---|---|
+| DataVersion | server/Util/SaveMigrations.luau |
+| Gold | server/Services/Common/DataService.luau |
+| Stash | server/Services/Common/InventoryService.luau |
+| StashSlots | (none found by pattern) |
+| Equipped | server/Services/Common/InventoryService.luau, server/Util/SaveMigrations.luau |
+| NewPlayerItemsGiven | server/Services/Common/InventoryService.luau |
+| ClaimTimes | server/Services/Common/InventoryService.luau |
+| Packed | server/Services/Common/InventoryService.luau |
+| OwnedBrooms | server/Services/Common/BroomService.luau |
+| House | server/Services/Neighborhood/BuildingService.luau, server/Services/Neighborhood/HouseService.luau, server/Util/SaveMigrations.luau |
+| Trophies | server/Services/Common/RaidService.luau, server/Util/SaveMigrations.luau |
+| Level | server/Services/Common/ProgressionService.luau, server/Util/SaveMigrations.luau |
+| XP | server/Services/Common/ProgressionService.luau, server/Util/SaveMigrations.luau |
+| Grimoire | server/Services/Common/ProgressionService.luau, server/Util/SaveMigrations.luau |
+| Quests | server/Services/Common/QuestService.luau, server/Util/SaveMigrations.luau |
+| Research | server/Services/Neighborhood/ResearchService.luau |
+| Unlocks | server/Services/Common/UnlockService.luau, server/Util/SaveMigrations.luau |
+| Materials | server/Services/Common/InventoryService.luau, server/Util/SaveMigrations.luau |
+| Cosmetics | server/Services/Common/UnlockService.luau, server/Util/SaveMigrations.luau |
+| Stats | server/Services/Common/RaidService.luau |
+
+**The 11 services that get the live, mutable save table** via `DataService:GetData(player)` (ownership is enforced by convention only): BroomService, DataService (itself), InventoryService, ProgressionService, QuestService, RaidService, ShopService, UnlockService, BuildingService, HouseService, ResearchService.
+
+Load order (DataService `loadPlayer`): `StartSessionAsync` -> `AddUserId` -> `Reconcile()` -> `SaveMigrations.run` -> `OnLoaded` callbacks (`task.spawn`).
+
+### 1.8 Remotes
+47 remotes declared in `Shared/Net.luau` (no `RemoteFunction`s). Every `Request*` remote has exactly one server handler and at least one client sender.
+
+| Remote | Server handler | Client senders | Server senders |
+|---|---|---|---|
+| RequestCast | Common/SpellService.luau | Common/SpellController.luau | - |
+| RequestChannelAim | Common/SpellService.luau | Common/SpellController.luau | - |
+| RequestChannelStop | Common/SpellService.luau | Common/SpellController.luau | - |
+| RequestEquip | Common/InventoryService.luau | Common/InventoryController.luau | - |
+| RequestUnequip | Common/InventoryService.luau | Common/InventoryController.luau | - |
+| RequestPack | Common/InventoryService.luau | Common/InventoryController.luau | - |
+| RequestUnpack | Common/InventoryService.luau | Common/InventoryController.luau | - |
+| RequestJoinMap | Common/QueueService.luau | Util/MapBoardWindow.luau | - |
+| RequestClaim | Common/InventoryService.luau | Tavern/TavernController.luau | - |
+| RequestUseConsumable | Map/ConsumableService.luau | Map/ConsumableController.luau, Map/RunHudController.luau | - |
+| RequestLockpickPress | Map/EntryService.luau | Map/EntryController.luau | - |
+| RequestLockpickCancel | Map/EntryService.luau | Map/EntryController.luau | - |
+| RequestEquipCosmetic | Common/UnlockService.luau | Util/WardrobeWindow.luau | - |
+| RequestCraft | Common/CraftingService.luau | Util/CraftingWindow.luau | - |
+| RequestSalvage | Common/CraftingService.luau | Util/CraftingWindow.luau | - |
+| RequestEnchant | Common/CraftingService.luau | Neighborhood/HomeStationsController.luau | - |
+| RequestDemolish | Neighborhood/BuildingService.luau | Neighborhood/HomeController.luau | - |
+| RequestPlaceFurniture | Neighborhood/HouseService.luau | Neighborhood/HomeStationsController.luau | - |
+| RequestPracticeLoadout | Neighborhood/PracticeService.luau | Neighborhood/HomeStationsController.luau | - |
+| RequestQuestAccept | Common/QuestService.luau | Common/QuestController.luau | - |
+| RequestQuestAbandon | Common/QuestService.luau | Common/QuestController.luau | - |
+| RequestQuestTurnIn | Common/QuestService.luau | Common/QuestController.luau | - |
+| RequestFishReel | Common/FishingService.luau | Common/FishingController.luau | - |
+| RequestBuy | Common/ShopService.luau | Util/ShopWindow.luau | - |
+| RequestBuyBroom | Common/BroomService.luau | Tavern/TavernController.luau | - |
+| RequestBroom | Common/BroomService.luau | Map/BroomController.luau | - |
+| RequestTravel | Common/TravelService.luau | Neighborhood/HomeController.luau, Tavern/TavernController.luau | - |
+| RequestHouseUpgrade | Neighborhood/HouseService.luau | Neighborhood/HomeController.luau | - |
+| RequestBuild | Neighborhood/BuildingService.luau | Neighborhood/HomeController.luau | - |
+| RequestUpgradeBuilding | Neighborhood/BuildingService.luau | Neighborhood/HomeController.luau | - |
+| RequestCollect | Neighborhood/BuildingService.luau | Neighborhood/HomeController.luau | - |
+| RequestStartResearch | Neighborhood/ResearchService.luau | Neighborhood/HomeController.luau | - |
+| RequestSquadInvite | Common/SquadService.luau | Tavern/SquadController.luau | - |
+| RequestSquadRespond | Common/SquadService.luau | Tavern/SquadController.luau | - |
+| RequestSquadLeave | Common/SquadService.luau | Tavern/SquadController.luau | - |
+| SpellCast | - | - | server/Spells/Projectile.luau |
+| SpellEnded | - | - | server/Spells/Projectile.luau |
+| CastRejected | - | - | Common/SpellService.luau |
+| SpellFx | - | - | server/Enemies/Attacks.luau, Common/SpellService.luau |
+| ApplyImpulse | - | - | server/Enemies/Attacks.luau, Common/SpellService.luau |
+| InventorySnapshot | - | - | Common/InventoryService.luau |
+| Notify | - | - | Common/BroomService.luau, Common/CraftingService.luau, Common/FishingService.luau, Common/InventoryService.luau, Common/ProgressionService.luau, Common/QuestService.luau, Common/QueueService.luau, Common/RaidService.luau, Common/ShopService.luau, Common/SpellService.luau, Common/SquadService.luau, Common/TravelService.luau, Common/UnlockService.luau, Map/AIService.luau, Map/ConstableService.luau, Map/ConsumableService.luau, Map/EntryService.luau, Map/ExtractionService.luau, Map/LootService.luau, Map/MapSessionService.luau, Map/MerchantService.luau, Map/PoliceService.luau, Map/StateService.luau, Map/TownsfolkService.luau, Map/TreasureMapService.luau, Neighborhood/BuildingService.luau, Neighborhood/HouseService.luau, Neighborhood/PracticeService.luau, Neighborhood/ResearchService.luau |
+| RunEnded | - | - | Map/MapSessionService.luau |
+| QuestSnapshot | - | - | Common/QuestService.luau |
+| HomeSnapshot | - | - | Neighborhood/HouseService.luau |
+| SquadInvite | - | - | Common/SquadService.luau |
+| LootFound | - | - | Map/AIService.luau, Map/LootService.luau |
+
+### 1.9 Known defects and blockers (baseline)
+Severity per the spec's release-blocker rules. "Confirmed" = shown by a test or a run; "Static" = found by reading code, not reproduced at runtime.
+
+| ID | Severity | Status | Defect | Owner WP |
+|---|---|---|---|---|
+| D1 | High | Confirmed (test) | `Loader` warns and continues when `Init` or `Start` fails: a broken core service still lets the place run and accept requests. | WP2 |
+| D2 | High | Static | XP, Grimoire and quest completion on run end are applied by `RaidService:OnRunEnded` observers started with `task.spawn` after settlement. An erroring observer loses rewards silently; travel does not wait for them. | WP4 |
+| D3 | High | Confirmed (test) | A save with a newer `DataVersion` than the server knows is stamped down to the current version and then written back: an old server would take ownership of a newer save. | WP4 |
+| D4 | Medium | Static | 19 undeclared cross-place dependencies (1.6). All guarded today, but nothing enforces it. | WP2 |
+| D5 | Medium | Static | 11 services get the live mutable save table; ownership is by convention. | WP3/WP4 |
+| D6 | Medium | Fixed in WP1 | Unpinned type definitions and Rokit installer; local cache never re-verified. | WP1 |
+| D7 | Medium | Confirmed | `tools/check.ps1` could not run on the founder's machine (no tools on PATH; `rokit` there is an unrelated PyPI package). Now runnable with `-ToolDir`; official Rokit install still pending. | WP1 (partial) |
+| D8 | Medium | Confirmed (mutation test) | ProfileStore `Reconcile` runs before migrations and back-fills added fields, so a missing migration step for an added field is invisible in production; only renames/moves are actually exercised. A save without `DataVersion` skips all steps. | WP4 |
+| D9 | Low | Confirmed | Unexplained asset warning `rbxassetid://203785492` (1.5). | open |
+| D10 | Low | Static | Doc mismatch: `docs/ARCHITECTURE.md` shows `Stats = { Runs, ... }`, the template and code use `Raids`. CLAUDE.md "Build order / Next up" is stale. | WP8 |
+| B1 | **Blocker (WP3/WP4, release)** | Confirmed | No published multi-place setup: `Config/Places.ById` is empty, only one place exists, so real teleports and real persistence cannot be tested (see 1.10). | founder |
+| B2 | **Blocker (WP7, release)** | Confirmed | Multi-client tests cannot be driven from the MCP tooling (single client only); needs Studio "Clients and Servers" run by a person, or the test universe. | founder |
+
+### 1.10 Isolated multiplayer and test-universe setup (required before WP3/WP4)
+Nothing here has been created yet: these steps need the founder's Roblox account. **Never point experimental persistence at the production universe or its DataStores.**
+1. **Separate test universe.** Create a new experience (e.g. "Arcane Extraction TEST"), owned by the founder or a group, *not* the production universe. Add three places: Tavern, Map (Hollowmere), Neighborhood. Publish the same Rojo build to each place.
+2. **Place IDs.** Put the three test place IDs in `Config/Places.ById` (kind + mapId) on the 0.25 branch only, after founder approval of that config change. Production IDs are never added on a test branch.
+3. **DataStores.** In the test universe enable *Studio access to API services* (Game Settings > Security). Its DataStores are separate from production by construction (DataStores are per universe). Keep `Data.UseMockInStudio = true` for normal Studio work; use the test universe's live server (published play) for persistence and teleport tests.
+4. **Test data hygiene.** Only test accounts; never copy production saves into the test universe. Test-only hooks (`DebugSetLoadout`, `DebugPromptTrigger`, `StudioStarting*`) stay Studio-gated as today.
+5. **Multiplayer in Studio.** Test > Clients and Servers > 2 (or 3) players > Start, on a Rojo-synced place, for squads, police, constables, races between players. Record the client count and observed output in the WP evidence.
+6. **Published multi-server tests** (teleport, session locks, settlement after teleport): join the test universe from two Roblox clients/accounts.
+
+---
+*0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*

@@ -19,7 +19,7 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - The Roblox Studio MCP server is connected. Use it to playtest, read Output, and inspect instances, not to write scripts into the place.
 - Work in small commits. Use a feature branch for anything bigger than a fix; `main` must always run.
 - After changing code: start a playtest via MCP, read Output, fix any errors before reporting done.
-- **Automatic checks** (`docs/CODING.md` §8): run `powershell -File tools/check.ps1` before committing: StyLua format, Selene lint, luau-lsp strict types (0 errors), Lune unit tests in `tests/`. GitHub Actions runs the same on every push. Pure logic goes in pure modules with a spec; save template changes need a DataVersion bump + `Util/SaveMigrations` step (§9).
+- **Automatic checks** (`docs/CODING.md` §8): run `powershell -File tools/check.ps1` (add `-ToolDir <folder>` if the pinned tools aren't on PATH; versions in `rokit.toml`, type definitions pinned by SHA-256 in `tools/pins.txt`) before committing: StyLua format, Selene lint, luau-lsp strict types (0 errors), Lune unit tests in `tests/`. GitHub Actions runs the same on every push. Pure logic goes in pure modules with a spec; save template changes need a DataVersion bump + `Util/SaveMigrations` step (§9).
 
 ## Architecture rules (do not break these)
 1. **One owner per piece of data.** Mana, cooldowns and the active loadout belong to PlayerStateService. Health changes only go through CombatService. Items (stash, equipped, carried) belong to InventoryService. Other modules call the owner's functions; they never store copies.
@@ -55,6 +55,9 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - **Controls:** left click casts the selected slot (hold for beams), 1-4 / scroll / Q select; mobile gets Cast (hold) + Swap buttons. Hotbar with cooldowns.
 - DataService: ProfileStore, session lock, Gold API, `OnLoaded`. Studio playtests use the in-memory mock (`Data.UseMockInStudio`), so nothing persists between Studio sessions by design.
 - Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes or by firing the real remotes from a client.
+
+## Update 0.25 (current)
+Technical stabilization only, gated per work package: `docs/UPDATE_0.25.md` (baseline tag `v0.2-baseline`, branch `feature/update-0.25`). No gameplay, balance, map or save-schema changes. Tests named `Characterization | ...` pin current 0.2 behavior; `(KNOWN DEFECT -> WPn)` ones must be replaced by `Regression | ...` tests when that WP fixes them.
 
 ## Build order
 See `docs/ARCHITECTURE.md` section 7. Next up: 2-player test of squads + police bounties, the code review / anti-spaghetti pass, then a real Map 1.

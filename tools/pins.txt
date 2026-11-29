@@ -1,0 +1,13 @@
+# Immutable pins for external tooling inputs (0.25 WP1). Read by
+# tools/check.ps1 and .github/workflows/checks.yml. KEY=VALUE, no spaces.
+# Tool versions themselves are pinned in rokit.toml.
+#
+# Roblox type definitions for luau-lsp, from the luau-lsp 1.70.1 release
+# (tag 1.70.1 -> commit 0382dc76ca9b73df3c8e7c9cd85a8dd493cbd0ae).
+LUAU_DEFS_URL=https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/0382dc76ca9b73df3c8e7c9cd85a8dd493cbd0ae/scripts/globalTypes.d.luau
+LUAU_DEFS_SHA256=2857efa8245485f8c25c19c018ee1ef9b46afab4efd2ea70fc3257cd3faf7080
+# Rokit installer used by CI (tag v1.2.0 -> commit 3b803035635c29c752f6ea1d2befc1473b96c51a),
+# run with an explicit version so it never picks "latest".
+ROKIT_INSTALL_URL=https://raw.githubusercontent.com/rojo-rbx/rokit/3b803035635c29c752f6ea1d2befc1473b96c51a/scripts/install.sh
+ROKIT_INSTALL_SHA256=4f180e0e19494c02085d43765f731d03e1ae172e00dfcce0a56fbd6598a40b30
+ROKIT_VERSION=1.2.0

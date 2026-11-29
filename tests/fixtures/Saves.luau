@@ -1,0 +1,110 @@
+--!strict
+-- Played-save fixtures for every historical DataVersion (0.25 WP1).
+-- Each one has the exact field set of Config/Data.Template at that version
+-- (taken from git history) plus realistic values a player would have, so the
+-- migration tests can check nothing is lost on the way to the current version.
+--
+--   v1  82db0cc and earlier   base save
+--   v2  fcd81c0  WP2          + Equipped.Wand, Equipped.Trinket
+--   v3  de4e0aa  WP3          + Unlocks, Cosmetics (items gain c / trait)
+--   v4  29b26ba  WP4          + Materials
+--   v5  f9ec596  WP5          + Trophies, House.Furniture
+--   v6  e5190c1  WP6          + Level, XP, Grimoire
+--   v7  a05765e  WP7          + Quests
+--
+-- Never edit an existing fixture: they stand for saves already written by
+-- players. A new DataVersion gets a new fixture.
+
+local Saves = {}
+
+local function v1(): { [string]: any }
+	return {
+		DataVersion = 1,
+		Gold = 1234,
+		Stash = {
+			{ uid = "uid-stash-1", id = "Val_DriedMandrake", tier = 1 },
+			{ uid = "uid-stash-2", id = "Bag_Satchel", tier = 1 },
+		},
+		StashSlots = 30,
+		Equipped = {
+			Spells = { { uid = "uid-spell-1", id = "Tome_FrostBolt", tier = 1 }, false },
+			Armor = false,
+			Bag = { uid = "uid-bag-1", id = "Bag_Satchel", tier = 1 },
+		},
+		NewPlayerItemsGiven = true,
+		ClaimTimes = { StarterKit = 1790000000 },
+		Packed = { { uid = "uid-pack-1", id = "Val_DriedMandrake", tier = 1 } },
+		OwnedBrooms = { "Broom_T2" },
+		House = {
+			Tier = 2,
+			Buildings = { { Type = "AlchemyLab", Level = 2, LastCollected = 1790000000 } },
+		},
+		Research = { Done = { "ThirdCircle" } },
+		Stats = { Raids = 12, Extractions = 7, Deaths = 5, Arrests = 1 },
+	}
+end
+
+local function v2(): { [string]: any }
+	local save = v1()
+	save.DataVersion = 2
+	save.Equipped.Wand = { uid = "uid-wand-1", id = "Wand_Oak", tier = 1 }
+	save.Equipped.Trinket = false
+	return save
+end
+
+local function v3(): { [string]: any }
+	local save = v2()
+	save.DataVersion = 3
+	table.insert(save.Stash, { uid = "uid-stash-3", id = "Val_HexBag", tier = 1, c = "P" })
+	save.Unlocks = { Lore_1 = true, Cosmetic_StarCrown = true }
+	save.Cosmetics = { Hat = "StarCrown", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }
+	return save
+end
+
+local function v4(): { [string]: any }
+	local save = v3()
+	save.DataVersion = 4
+	save.Materials = { Cloth = 3, Metal = 1, Glass = 0, Wood = 7, Gem = 2, Bone = 0, Essence = 1 }
+	return save
+end
+
+local function v5(): { [string]: any }
+	local save = v4()
+	save.DataVersion = 5
+	save.Trophies = { { id = "Val_HexBag", c = "P", value = 300 } }
+	save.House.Furniture = { Seat = "OakChair", Wall = "", Light = "", Floor = "" }
+	return save
+end
+
+local function v6(): { [string]: any }
+	local save = v5()
+	save.DataVersion = 6
+	save.Level = 12
+	save.XP = 40
+	save.Grimoire = { Val_DriedMandrake = true, Val_HexBag = true }
+	return save
+end
+
+local function v7(): { [string]: any }
+	local save = v6()
+	save.DataVersion = 7
+	save.Quests = { Active = { { Id = "PristineTaste", Progress = 0 } }, Done = { MayorsLedger = 1790000500 } }
+	return save
+end
+
+-- Fresh copies (tests mutate them).
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7 } :: { () -> { [string]: any } }
+
+-- A v7 save written mid-run (the player disconnected in a map).
+function Saves.v7MidRun(): { [string]: any }
+	local save = v7()
+	save.Run = {
+		MapId = "Map1",
+		StartedAt = 1790001000,
+		CarriedGold = 55,
+		Carried = { { uid = "uid-run-1", id = "Val_DriedMandrake", tier = 1, c = "F" } },
+	}
+	return save
+end
+
+return Saves

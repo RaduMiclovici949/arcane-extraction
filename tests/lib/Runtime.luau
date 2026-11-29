@@ -52,7 +52,7 @@ function Random:NextInteger(min: number, max: number): number
 	return math.floor(self:NextNumber(min, max + 1 - 1e-9))
 end
 
-local loadModule: (node: Node) -> any
+local loadModule: (node: Node, overrides: { [string]: any }?) -> any
 
 local function proxyOf(node: Node): any
 	local existing = proxies[node]
@@ -140,8 +140,8 @@ local function fileOf(node: Node): string?
 	return nil
 end
 
-function loadModule(node: Node): any
-	if loaded[node] ~= nil then
+function loadModule(node: Node, overrides: { [string]: any }?): any
+	if overrides == nil and loaded[node] ~= nil then
 		return loaded[node]
 	end
 	local path = fileOf(node)
@@ -175,9 +175,14 @@ function loadModule(node: Node): any
 		Enum = roblox.Enum,
 		NumberRange = roblox.NumberRange,
 	}
+	for key, value in overrides or {} do
+		environment[key] = value
+	end
 	local chunk = luau.load(source, { debugName = path, environment = environment })
 	local result = chunk()
-	loaded[node] = result
+	if overrides == nil then
+		loaded[node] = result
+	end
 	return result
 end
 
@@ -197,9 +202,7 @@ function Runtime.init(sourcemapPath: string?)
 	index(root, nil)
 end
 
--- Requires a module by its path in the game tree, e.g.
--- Runtime.require("ReplicatedStorage/Shared/Config/Items").
-function Runtime.require(path: string): any
+local function nodeAt(path: string): Node
 	local node = root
 	for _, part in string.split(path, "/") do
 		local found: Node? = nil
@@ -212,7 +215,20 @@ function Runtime.require(path: string): any
 		assert(found, `No instance {part} in {path}`)
 		node = found :: Node
 	end
-	return loadModule(node)
+	return node
+end
+
+-- Requires a module by its path in the game tree, e.g.
+-- Runtime.require("ReplicatedStorage/Shared/Config/Items").
+function Runtime.require(path: string): any
+	return loadModule(nodeAt(path))
+end
+
+-- Loads a fresh, uncached copy of a module with some globals replaced
+-- (e.g. require, warn, task), so a test can drive code that would otherwise
+-- need live Roblox instances. Test-only; game code is unchanged.
+function Runtime.loadFresh(path: string, overrides: { [string]: any }): any
+	return loadModule(nodeAt(path), overrides)
 end
 
 Runtime.Random = Random
