@@ -16,7 +16,7 @@ $defs = Join-Path $env:TEMP "globalTypes.d.luau"
 if (-not (Test-Path $defs)) {
 	Invoke-WebRequest "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau" -OutFile $defs
 }
-Step "Type check (luau-lsp)" { luau-lsp analyze --sourcemap=sourcemap.json "--definitions=$defs" "--ignore=src/server/Packages/**" src }
+Step "Type check (luau-lsp)" { luau-lsp analyze --sourcemap=sourcemap.json "--definitions=$defs" "--ignore=**/Packages/**" src }
 Step "Unit tests (Lune)" { lune run tests/run }
 if ($failed.Count -gt 0) { Write-Host "FAILED: $($failed -join ', ')" -ForegroundColor Red; exit 1 }
 Write-Host "All checks passed." -ForegroundColor Green

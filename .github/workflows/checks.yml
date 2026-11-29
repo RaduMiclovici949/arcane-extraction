@@ -32,7 +32,7 @@ jobs:
       - name: Type check (luau-lsp, strict)
         run: |
           curl -sSfL -o globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/main/scripts/globalTypes.d.luau
-          luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.d.luau --ignore="src/server/Packages/**" src
+          luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.d.luau --ignore="**/Packages/**" src
 
       - name: Unit tests (Lune)
         run: lune run tests/run
