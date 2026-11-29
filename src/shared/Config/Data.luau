@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 6, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 7, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -67,6 +67,8 @@ return table.freeze({
 		Level = 1,
 		XP = 0,
 		Grimoire = {},
+		-- owner: QuestService (v7). Active = { { Id, Progress } }, Done = { [questId] = finished at (os.time) }
+		Quests = { Active = {}, Done = {} },
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

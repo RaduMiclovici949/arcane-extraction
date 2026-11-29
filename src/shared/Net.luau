@@ -30,6 +30,9 @@ local REMOTE_NAMES = {
 	"RequestDemolish", -- (slot: number)  Neighborhood; index into your House.Buildings (50% refund)
 	"RequestPlaceFurniture", -- (spot: string, furnitureId: string)  Neighborhood; "" = clear the spot
 	"RequestPracticeLoadout", -- (spellIds: { string }?)  Neighborhood + Practice Yard; nil = back to your gear
+	"RequestQuestAccept", -- (questId: string)  near its giver (anywhere in the Tavern)
+	"RequestQuestAbandon", -- (questId: string)
+	"RequestQuestTurnIn", -- (questId: string)  TurnIn quests: hand in from the stash at the giver
 	"RequestFishReel", -- ()  reel in after the bite ("FishBiteAt" attribute)
 	"RequestBuy", -- (offerId: string)  Tavern or Neighborhood; key into Config/Shops.TavernById / HomeById
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
@@ -55,6 +58,7 @@ local REMOTE_NAMES = {
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
+	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)

@@ -1,0 +1,483 @@
+--!strict
+-- Owns Quests in the save (UPDATE_0.2 §7.3, v7): the active quests with
+-- their progress, and when each was last finished (pool cooldown).
+-- Quest list and task kinds: Config/Quests.
+--
+-- Progress comes from signals other services publish (kills, finds,
+-- break-ins, fish, arrests, alarms, run end). Per-run progress (FindInRun,
+-- ExtractFrom, GhostTour) lives in memory and resets when the run ends.
+-- Quest givers are spawned at parts tagged "QuestGiver" (attribute Giver);
+-- their body is a walk-up "Quests" station (QuestController).
+--
+-- Remotes: RequestQuestAccept(questId), RequestQuestAbandon(questId),
+-- RequestQuestTurnIn(questId) -> QuestSnapshot.
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Quests = require(Shared.Config.Quests)
+local Items = require(Shared.Config.Items)
+local MapTags = require(Shared.Util.MapTags)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Net = require(Shared.Net)
+local Util = script.Parent.Parent.Parent.Util
+local RateLimit = require(Util.RateLimit)
+local Body = require(script.Parent.Parent.Parent.Enemies.Body)
+
+local QuestService = {}
+
+local DataService: any
+local InventoryService: any
+local ProgressionService: any
+local RaidService: any
+local CombatService: any
+local FishingService: any
+local StateService: any -- Map
+local LootService: any -- Map
+local BreakInService: any -- Map
+local PoliceService: any -- Map
+local ConstableService: any -- Map
+
+local Notify = Net.get("Notify")
+local QuestSnapshot = Net.get("QuestSnapshot")
+local canRequest = RateLimit.new(0.3)
+
+type RunProgress = {
+	found: { [string]: number },
+	uids: { [string]: string }, -- item uid -> quest id (ExtractFrom)
+	visited: { [Instance]: boolean },
+	wentRed: boolean,
+	given: { [string]: boolean }, -- quest items handed out this run
+}
+
+local runs: { [Player]: RunProgress } = {}
+
+local function runOf(player: Player): RunProgress
+	local run = runs[player]
+	if not run then
+		run = { found = {}, uids = {}, visited = {}, wentRed = false, given = {} }
+		runs[player] = run
+	end
+	return run
+end
+
+local function target(def: Quests.QuestDef): number
+	return def.task.count or 1
+end
+
+local function activeEntry(data: any, questId: string): any?
+	for _, entry in data.Quests.Active do
+		if entry.Id == questId then
+			return entry
+		end
+	end
+	return nil
+end
+
+local function sendSnapshot(player: Player)
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	local now = os.time()
+	local active = {}
+	for _, entry in data.Quests.Active do
+		local def = Quests.ById[entry.Id]
+		if def then
+			table.insert(active, { id = entry.Id, progress = entry.Progress, count = target(def) })
+		end
+	end
+	local available = {}
+	for _, def in Quests.List do
+		local done = data.Quests.Done[def.id]
+		if not activeEntry(data, def.id) and (not done or now - done >= Quests.CooldownHours * 3600) then
+			table.insert(available, def.id)
+		end
+	end
+	QuestSnapshot:FireClient(player, { active = active, available = available, max = Quests.MaxActive })
+end
+
+local function complete(player: Player, data: any, questId: string)
+	local def = Quests.ById[questId]
+	for i, entry in data.Quests.Active do
+		if entry.Id == questId then
+			table.remove(data.Quests.Active, i)
+			break
+		end
+	end
+	data.Quests.Done[questId] = os.time()
+	if def.task.kind == "ExtractItem" and def.task.item then
+		InventoryService:TakeFromStashByTemplate(player, { { templateId = def.task.item, count = 1 } })
+	end
+	local reward = def.reward
+	local parts: { string } = { `{reward.xp} XP` }
+	if reward.gold then
+		DataService:AddGold(player, reward.gold)
+		table.insert(parts, 1, `{reward.gold} gold`)
+	end
+	for _, templateId in (reward.items or {}) :: { string } do
+		local item = InventoryService:CreateItem(templateId)
+		if item then
+			InventoryService:AddToStash(player, item, true)
+			table.insert(parts, Items[templateId].displayName)
+		end
+	end
+	ProgressionService:AddXP(player, reward.xp, "Quest")
+	Notify:FireClient(player, `Quest complete: {def.displayName}! {table.concat(parts, ", ")}`, "good")
+	sendSnapshot(player)
+end
+
+-- Adds progress to every active quest of `kind` that `match` accepts.
+local function progress(player: Player, kind: string, amount: number, match: ((Quests.QuestTask) -> boolean)?)
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	local changed = false
+	for _, entry: any in table.clone(data.Quests.Active) do
+		local def = Quests.ById[entry.Id]
+		if def and def.task.kind == kind and (not match or match(def.task)) then
+			entry.Progress = math.min(target(def), entry.Progress + amount)
+			changed = true
+			if entry.Progress >= target(def) then
+				complete(player, data, def.id)
+			end
+		end
+	end
+	if changed then
+		sendSnapshot(player)
+	end
+end
+
+local function nearGiver(player: Player, giver: string): boolean
+	if PlaceInfo.kind() == "Tavern" then
+		return true -- the quest board offers everything
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	for _, part in CollectionService:GetTagged(MapTags.Station) do
+		if
+			part:IsA("BasePart")
+			and part:GetAttribute("Station") == "Quests"
+			and part:GetAttribute("Giver") == giver
+			and (part.Position - root.Position).Magnitude <= Quests.GiverRange
+		then
+			return true
+		end
+	end
+	return false
+end
+
+-- Validation order: types -> rate limit -> loaded -> game rules
+local function onAccept(player: Player, questId: unknown)
+	if typeof(questId) ~= "string" or not canRequest(player) then
+		return
+	end
+	local def = Quests.ById[questId]
+	local data = DataService:GetData(player)
+	if not def or not data then
+		return
+	end
+	local done = data.Quests.Done[questId]
+	if activeEntry(data, questId) or (done and os.time() - done < Quests.CooldownHours * 3600) then
+		return
+	end
+	if #data.Quests.Active >= Quests.MaxActive then
+		Notify:FireClient(player, `You can only have {Quests.MaxActive} quests at once.`, "bad")
+		return
+	end
+	if not nearGiver(player, def.giver) then
+		Notify:FireClient(player, `Talk to {Quests.Givers[def.giver].displayName} to take this quest.`, "bad")
+		return
+	end
+	table.insert(data.Quests.Active, { Id = questId, Progress = 0 })
+	Notify:FireClient(player, `New quest: {def.displayName}`, "good")
+	sendSnapshot(player)
+end
+
+local function onAbandon(player: Player, questId: unknown)
+	if typeof(questId) ~= "string" or not canRequest(player) then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	for i, entry in data.Quests.Active do
+		if entry.Id == questId then
+			table.remove(data.Quests.Active, i)
+			sendSnapshot(player)
+			return
+		end
+	end
+end
+
+local function onTurnIn(player: Player, questId: unknown)
+	if typeof(questId) ~= "string" or not canRequest(player) then
+		return
+	end
+	local def = Quests.ById[questId]
+	local data = DataService:GetData(player)
+	if not def or not data or def.task.kind ~= "TurnIn" or not activeEntry(data, questId) then
+		return
+	end
+	if data.Run then
+		Notify:FireClient(player, "Hand it in from your stash, outside a run.", "bad")
+		return
+	end
+	if not nearGiver(player, def.giver) then
+		Notify:FireClient(player, `Bring it to {Quests.Givers[def.giver].displayName}.`, "bad")
+		return
+	end
+	local item = def.task.item :: string
+	if not InventoryService:TakeFromStashByTemplate(player, { { templateId = item, count = target(def) } }) then
+		Notify:FireClient(player, `You need {target(def)} {Items[item].displayName} in your stash.`, "bad")
+		return
+	end
+	complete(player, data, questId)
+end
+
+local function onRunEnded(player: Player, summary: any)
+	local run = runs[player]
+	runs[player] = nil
+	local data = DataService:GetData(player)
+	if not data or summary.outcome ~= "Extracted" then
+		return
+	end
+	for _, entry: any in table.clone(data.Quests.Active) do
+		local def = Quests.ById[entry.Id]
+		local quest = def and def.task
+		if quest then
+			local done = false
+			if quest.kind == "ExtractItem" then
+				for _, item in summary.items do
+					done = done or item.id == quest.item
+				end
+			elseif quest.kind == "ExtractCondition" then
+				for _, item in summary.items do
+					done = done or (item.c == quest.condition and Items[item.id] and Items[item.id].kind == "Valuable")
+				end
+			elseif quest.kind == "ExtractFrom" and run then
+				local count = 0
+				for _, item in summary.items do
+					if item.uid and run.uids[item.uid] == def.id then
+						count += 1
+					end
+				end
+				done = count >= target(def)
+			elseif quest.kind == "GhostTour" and run then
+				local visited = 0
+				for _ in run.visited do
+					visited += 1
+				end
+				done = visited >= target(def) and not run.wentRed
+			end
+			if done then
+				complete(player, data, def.id)
+			end
+		end
+	end
+end
+
+local function onFound(player: Player, found: { any }, part: BasePart)
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	local run = runOf(player)
+	local containerType = part:GetAttribute("ContainerType")
+	for _, entry in data.Quests.Active do
+		local def = Quests.ById[entry.Id]
+		local quest = def and def.task
+		if quest and quest.kind == "ExtractItem" and quest.lootIn == containerType and not run.given[def.id] then
+			if InventoryService:CreateIntoBag(player, quest.item) then
+				run.given[def.id] = true
+				Notify:FireClient(player, `You found the {Items[quest.item :: string].displayName}!`, "good")
+			end
+		elseif quest and quest.kind == "ExtractFrom" and quest.container == containerType then
+			for _, item in found do
+				if item.uid then
+					run.uids[item.uid] = def.id
+				end
+			end
+		elseif quest and quest.kind == "FindInRun" then
+			local count = 0
+			for _, item in found do
+				local template = Items[item.id]
+				if template and template.dropPool == quest.pool then
+					count += 1
+				end
+			end
+			if count > 0 then
+				run.found[def.id] = (run.found[def.id] or 0) + count
+				entry.Progress = math.min(target(def), math.max(entry.Progress, run.found[def.id]))
+				if run.found[def.id] >= target(def) then
+					complete(player, data, def.id)
+					return
+				end
+				sendSnapshot(player)
+			end
+		end
+	end
+end
+
+local function landmarks(): { BasePart }
+	local list: { BasePart } = {}
+	for _, part in CollectionService:GetTagged(MapTags.Landmark) do
+		if part:IsA("BasePart") then
+			table.insert(list, part)
+		end
+	end
+	return list
+end
+
+-- GhostTour: count landmarks visited by Ghosts who have the quest.
+local function tourTick()
+	local sights = landmarks()
+	if #sights == 0 then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		local data = DataService:GetData(player)
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if data and root and data.Run and StateService:IsGhost(player) then
+			for _, entry in data.Quests.Active do
+				local def = Quests.ById[entry.Id]
+				if def and def.task.kind == "GhostTour" then
+					local run = runOf(player)
+					for _, sight in sights do
+						if not run.visited[sight] and (sight.Position - root.Position).Magnitude <= 20 then
+							run.visited[sight] = true
+							local visited = 0
+							for _ in run.visited do
+								visited += 1
+							end
+							entry.Progress = math.min(target(def), visited)
+							Notify:FireClient(
+								player,
+								`Landmark: {sight:GetAttribute("LandmarkName") or sight.Name}`,
+								"info"
+							)
+							sendSnapshot(player)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function spawnGivers()
+	local function place(part: Instance)
+		local giver = part:GetAttribute("Giver")
+		local info = if typeof(giver) == "string" then Quests.Givers[giver] else nil
+		if not part:IsA("BasePart") or not info then
+			return
+		end
+		local model, _, root = Body.build(
+			{ name = info.displayName, color = info.color, health = 100, walkSpeed = 0, showHealth = false },
+			part.Position
+		)
+		root.Anchored = true
+		root:SetAttribute("Station", "Quests")
+		root:SetAttribute("Giver", giver)
+		CollectionService:AddTag(root, MapTags.Station)
+		model.Parent = workspace
+	end
+	CollectionService:GetInstanceAddedSignal(MapTags.QuestGiver):Connect(place)
+	for _, part in CollectionService:GetTagged(MapTags.QuestGiver) do
+		place(part)
+	end
+end
+
+function QuestService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+	ProgressionService = registry.ProgressionService
+	RaidService = registry.RaidService
+	CombatService = registry.CombatService
+	FishingService = registry.FishingService
+	StateService = registry.StateService
+	LootService = registry.LootService
+	BreakInService = registry.BreakInService
+	PoliceService = registry.PoliceService
+	ConstableService = registry.ConstableService
+end
+
+function QuestService:Start()
+	Net.get("RequestQuestAccept").OnServerEvent:Connect(onAccept)
+	Net.get("RequestQuestAbandon").OnServerEvent:Connect(onAbandon)
+	Net.get("RequestQuestTurnIn").OnServerEvent:Connect(onTurnIn)
+	DataService:OnLoaded(function(player)
+		sendSnapshot(player)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		runs[player] = nil
+	end)
+	spawnGivers()
+	RaidService:OnRunEnded(onRunEnded)
+	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
+		local enemy = humanoid.Parent and humanoid.Parent:GetAttribute("EnemyType")
+		if killer and typeof(enemy) == "string" then
+			progress(killer, "Kill", 1, function(quest)
+				return quest.enemy == enemy
+			end)
+		end
+	end)
+	if FishingService then
+		FishingService:OnCaught(function(player: Player)
+			if PlaceInfo.kind() == "Map" then
+				progress(player, "Fish", 1)
+			end
+		end)
+	end
+	if LootService then
+		LootService:OnFound(onFound)
+	end
+	if BreakInService then
+		BreakInService:OnOpened(function(player: Player, building: Model)
+			local buildingType = building:GetAttribute("BuildingType")
+			local data = DataService:GetData(player)
+			for _, entry in if data then data.Quests.Active else {} do
+				local def = Quests.ById[entry.Id]
+				if def and def.task.kind == "Survive" and def.task.building == buildingType then
+					local run = data.Run
+					task.delay(def.task.seconds or 60, function()
+						local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+						if data.Run == run and humanoid and humanoid.Health > 0 and activeEntry(data, def.id) then
+							complete(player, data, def.id)
+						end
+					end)
+					Notify:FireClient(player, `Survive {def.task.seconds or 60} seconds!`, "info")
+				end
+			end
+		end)
+	end
+	if StateService then
+		StateService:OnTurnedRed(function(player: Player)
+			runOf(player).wentRed = true
+		end)
+		task.spawn(function()
+			while true do
+				task.wait(1)
+				tourTick()
+			end
+		end)
+	end
+	if PoliceService then
+		PoliceService:OnArrest(function(officer: Player)
+			progress(officer, "Arrest", 1)
+		end)
+	end
+	if ConstableService then
+		ConstableService:OnAlarmAnswered(function(officer: Player)
+			progress(officer, "Alarm", 1)
+		end)
+	end
+end
+
+return QuestService

@@ -34,6 +34,7 @@ local EntryService = {}
 local BreakInService: any
 local InventoryService: any
 local AIService: any
+local ConstableService: any
 local RaidService: any
 
 local Notify = Net.get("Notify")
@@ -138,6 +139,9 @@ local function onBreach(player: Player, building: Model, door: BasePart)
 	end
 	if BreakInService:OpenBy(player, building, "blasted open") and AIService then
 		AIService:Alert(door.Position, LOUD_RADIUS, player) -- loud
+		if ConstableService then
+			ConstableService:Alarm(door.Position, player, "a loud break-in")
+		end
 	end
 end
 
@@ -232,6 +236,7 @@ function EntryService:Init(registry)
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
 	AIService = registry.AIService
+	ConstableService = registry.ConstableService
 	RaidService = registry.RaidService
 end
 

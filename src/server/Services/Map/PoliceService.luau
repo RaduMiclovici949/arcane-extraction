@@ -70,6 +70,10 @@ local function carriedValue(run: any): number
 end
 
 -- Called by DeathService right before a Red player's death is applied.
+function PoliceService:GetPoliceCount(): number
+	return policeCount()
+end
+
 function PoliceService:OnRedPlayerKilled(victim: Player, victimHumanoid: Humanoid)
 	local killer = CombatService:GetLastAttacker(victimHumanoid, Police.killCreditSeconds)
 	if not killer or not StateService:IsPolice(killer) then

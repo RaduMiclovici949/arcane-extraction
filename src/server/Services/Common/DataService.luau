@@ -10,6 +10,7 @@
 --   OwnedBrooms -> BroomService
 --   Unlocks, Cosmetics -> UnlockService
 --   Level, XP, Grimoire -> ProgressionService
+--   Quests -> QuestService
 --   House.Tier, House.Furniture -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
 -- Other services may read via GetData but must not write fields they don't own.
 --
@@ -67,6 +68,7 @@ export type SaveData = {
 	Level: number, -- ProgressionService
 	XP: number, -- ProgressionService
 	Grimoire: { [string]: boolean }, -- ProgressionService
+	Quests: { Active: { { Id: string, Progress: number } }, Done: { [string]: number } }, -- QuestService
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
 	Stats: {
 		Raids: number,

@@ -28,6 +28,12 @@ return table.freeze({
 	HomePlot = "HomePlot",
 	FishingSpot = "FishingSpot",
 	PracticeDummy = "PracticeDummy",
+	EnemySpawn = "EnemySpawn", -- Part: attributes EnemyType (Config/Guards), Count, RespawnSeconds
+	HostileZone = "HostileZone", -- Part: a box; Ghosts who walk in turn Red (bandit camp). Attribute ZoneName
+	ConstablePost = "ConstablePost", -- Part: where NPC constables come out (ConstableService)
+	Waypoint = "Waypoint", -- Part: townsfolk walk between these (TownsfolkService)
+	Landmark = "Landmark", -- Part: a sight for the Village Watch quest. Attribute LandmarkName
+	QuestGiver = "QuestGiver", -- Part: a quest giver stands here. Attribute Giver (Config/Quests givers)
 	Guard = "Guard", -- Model: a hostile AI enemy (AIService), counts as a guard kill -- BasePart: a training dummy stands here (Neighborhood) -- BasePart, attribute Pool (Config/Fishing): where you can fish
 	Npc = "Npc",
 })

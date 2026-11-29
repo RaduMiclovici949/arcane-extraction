@@ -42,6 +42,10 @@ local Steps: { Step } = {
 		data.XP = data.XP or 0
 		data.Grimoire = data.Grimoire or {}
 	end,
+	-- v6 -> v7: quests (UPDATE_0.2 WP7)
+	function(data)
+		data.Quests = data.Quests or { Active = {}, Done = {} }
+	end,
 }
 
 local SaveMigrations = {}

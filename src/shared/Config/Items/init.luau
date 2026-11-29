@@ -102,6 +102,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Valuables),
 	require(script.Extras),
 	require(script.Fish),
+	require(script.Quest),
 	generated,
 }
 for _, part in parts do

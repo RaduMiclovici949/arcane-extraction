@@ -37,9 +37,10 @@ type ContainerState = {
 	contents: { string }, -- template ids still inside
 	fresh: boolean, -- nobody has searched since the last roll
 	prompt: ProximityPrompt,
+	mimic: boolean?, -- searching it wakes a Mimic (AIService)
 }
 
-export type Found = { id: string, c: string?, rarity: string, value: number }
+export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
 
 local LootService = {}
 
@@ -51,7 +52,9 @@ local GearService: any
 local TreasureMapService: any -- optional
 local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
-local foundCallbacks: { (Player, { Found }) -> () } = {}
+local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
+local AIService: any
+local MIMIC_CHANCE = 0.02 -- UPDATE_0.2 §7.1: 2% of containers are Mimics [DEFAULT]
 
 local Notify = Net.get("Notify")
 local LootFound = Net.get("LootFound")
@@ -81,6 +84,7 @@ end
 local function refill(state: ContainerState)
 	state.contents = LootRoll.roll(state.tableId, rng, 0, prophecyBonus(state.part))
 	state.fresh = true
+	state.mimic = rng:NextNumber() < MIMIC_CHANCE
 	updateDisplay(state)
 end
 
@@ -104,6 +108,12 @@ local function onSearch(state: ContainerState, player: Player)
 	local building = BreakInService:GetBuildingOf(state.part)
 	if building and not BreakInService:IsOpen(building) then
 		return -- door is closed; you can't reach it legitimately
+	end
+	if state.mimic and AIService then
+		state.mimic = false
+		AIService:Spawn("Mimic", state.part.Position + Vector3.new(0, 1, 0), { target = player })
+		Notify:FireClient(player, "It's a Mimic!", "bad")
+		return
 	end
 	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
 	local luck = GearService:Get(player, "rareLuck")
@@ -132,6 +142,7 @@ local function onSearch(state: ContainerState, player: Player)
 			table.insert(found, {
 				id = templateId,
 				c = item.c,
+				uid = item.uid,
 				rarity = ItemRules.rarityOf({ id = templateId }),
 				value = ItemRules.sellPrice(item) or 0,
 			})
@@ -148,7 +159,7 @@ local function onSearch(state: ContainerState, player: Player)
 	if #found > 0 then
 		LootFound:FireClient(player, found)
 		for _, callback in foundCallbacks do
-			task.spawn(callback, player, found)
+			task.spawn(callback, player, found, state.part)
 		end
 	end
 	if #state.contents > 0 then
@@ -198,7 +209,7 @@ function LootService:SearchFrom(player: Player, part: BasePart): boolean
 end
 
 -- Fires after a player picks up loot (quests, XP, broadcasts).
-function LootService:OnFound(callback: (Player, { Found }) -> ())
+function LootService:OnFound(callback: (Player, { Found }, BasePart) -> ())
 	table.insert(foundCallbacks, callback)
 end
 
@@ -209,6 +220,7 @@ function LootService:Init(registry)
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService
 	TreasureMapService = registry.TreasureMapService
+	AIService = registry.AIService
 end
 
 function LootService:Start()

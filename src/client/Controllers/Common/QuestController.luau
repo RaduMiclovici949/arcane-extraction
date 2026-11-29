@@ -1,0 +1,141 @@
+--!strict
+-- Quests (display + intent only, UPDATE_0.2 §7.3). The "Quests" station is
+-- the Tavern quest board (every quest) or a quest giver's body (attribute
+-- Giver: only their quests). A small tracker shows active quests.
+-- Server: QuestService (QuestSnapshot).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Quests = require(Shared.Config.Quests)
+local Net = require(Shared.Net)
+local Util = script.Parent.Parent.Parent.Util
+local Ui = require(Util.Ui)
+local ItemUi = require(Util.ItemUi)
+local Stations = require(Util.Stations)
+
+local LocalPlayer = Players.LocalPlayer
+
+local QuestController = {}
+
+local function rewardText(def: Quests.QuestDef): string
+	local parts: { string } = {}
+	if def.reward.gold then
+		table.insert(parts, `{def.reward.gold}g`)
+	end
+	table.insert(parts, `{def.reward.xp} XP`)
+	if def.reward.items then
+		table.insert(parts, `{#def.reward.items} item(s)`)
+	end
+	return table.concat(parts, " + ")
+end
+
+function QuestController:Start()
+	local gui = Ui.screen("Quests", 6)
+	local stations = Stations.new(gui)
+	local body = stations:window("Quests", "Quests", Vector2.new(600, 440))
+	local list = Ui.list(body, UDim2.fromScale(1, 1), UDim2.new())
+	local frame = body.Parent :: Frame
+
+	local tracker = Ui.label(gui, "", UDim2.fromOffset(300, 90), UDim2.new(1, -310, 0, 120), 13)
+	tracker.TextYAlignment = Enum.TextYAlignment.Top
+	tracker.TextStrokeTransparency = 0.5
+
+	local snapshot: any = nil
+	local function refresh()
+		if not snapshot then
+			return
+		end
+		local lines: { string } = {}
+		for _, entry in snapshot.active do
+			local def = Quests.ById[entry.id]
+			if def then
+				table.insert(lines, `• {def.displayName}: {entry.progress}/{entry.count}`)
+			end
+		end
+		tracker.Text = if #lines > 0 then "QUESTS\n" .. table.concat(lines, "\n") else ""
+
+		if not frame.Visible then
+			return
+		end
+		local station = (stations.handlers.Quests.window :: Stations.Window).station
+		local giver = station and station:GetAttribute("Giver")
+		Ui.clearRows(list)
+		local order = 0
+		local function header(text: string)
+			order += 1
+			Ui.label(list, text, UDim2.new(1, -8, 0, 22), nil, 14, Ui.Colors.Gold).LayoutOrder = order
+		end
+		header(`Active ({#snapshot.active}/{snapshot.max})`)
+		for _, entry in snapshot.active do
+			local def = Quests.ById[entry.id]
+			if def then
+				order += 1
+				local actions: { ItemUi.Action } = {
+					{
+						text = "Abandon",
+						onClick = function()
+							Net.get("RequestQuestAbandon"):FireServer(def.id)
+						end,
+					},
+				}
+				if def.task.kind == "TurnIn" then
+					table.insert(actions, 1, {
+						text = "Hand in",
+						onClick = function()
+							Net.get("RequestQuestTurnIn"):FireServer(def.id)
+						end,
+					})
+				end
+				ItemUi.row(
+					list,
+					order,
+					`{def.displayName} ({entry.progress}/{entry.count})  ·  {def.description}`,
+					Ui.Colors.Gold,
+					actions,
+					150
+				)
+			end
+		end
+		header(
+			if typeof(giver) == "string" and Quests.Givers[giver]
+				then Quests.Givers[giver].displayName
+				else "Quest board"
+		)
+		for _, questId in snapshot.available do
+			local def = Quests.ById[questId]
+			if def and (typeof(giver) ~= "string" or giver == "" or def.giver == giver) then
+				order += 1
+				local who = Quests.Givers[def.giver].displayName
+				ItemUi.row(
+					list,
+					order,
+					`{def.displayName}{if def.police then " (police)" else ""}  ·  {def.description}  ·  {who}  ·  {rewardText(
+						def
+					)}`,
+					1,
+					{
+						{
+							text = "Accept",
+							onClick = function()
+								Net.get("RequestQuestAccept"):FireServer(def.id)
+							end,
+						},
+					},
+					72
+				)
+			end
+		end
+	end
+
+	Net.get("QuestSnapshot").OnClientEvent:Connect(function(newSnapshot: any)
+		snapshot = newSnapshot
+		refresh()
+	end)
+	frame:GetPropertyChangedSignal("Visible"):Connect(refresh)
+	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	stations:start()
+end
+
+return QuestController

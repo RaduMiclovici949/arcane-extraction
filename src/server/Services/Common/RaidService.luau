@@ -28,7 +28,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 
 export type Outcome = "Extracted" | "Died" | "Returned"
-export type SummaryItem = { id: string, name: string, tier: number }
+export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string? }
 export type RunSummary = {
 	outcome: Outcome,
 	mapId: string,
@@ -56,6 +56,8 @@ local function toSummaryItems(items: { any }): { SummaryItem }
 			id = item.id,
 			name = if template then template.displayName else item.id,
 			tier = item.tier,
+			c = item.c,
+			uid = item.uid,
 		})
 	end
 	return result

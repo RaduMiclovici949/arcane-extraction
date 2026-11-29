@@ -286,6 +286,17 @@ local function build()
 		part(root, "Wardrobe", Vector3.new(4, 8, 2), CFrame.new(-hx + 3, 5, -22), DARK_WOOD, Enum.Material.Wood)
 	station(wardrobe, "Wardrobe", "WARDROBE", Color3.fromRGB(240, 170, 200))
 
+	-- Quest board (every quest) + Pip the Fence (UPDATE_0.2 WP7)
+	local questBoard =
+		part(root, "QuestBoard", Vector3.new(0.5, 5, 6), CFrame.new(-hx + 1, 4.5, -12), DARK_WOOD, Enum.Material.Wood)
+	station(questBoard, "Quests", "QUESTS", Color3.fromRGB(255, 190, 120))
+	local pip =
+		part(root, "PipSpot", Vector3.new(2, 0.2, 2), CFrame.new(-hx + 6, 1.1, -8), DARK_WOOD, Enum.Material.Wood)
+	pip.Transparency = 1
+	pip.CanCollide = false
+	pip:SetAttribute("Giver", "Pip")
+	CollectionService:AddTag(pip, MapTags.QuestGiver)
+
 	-- Workbench: salvage valuables, craft lockpicks / charges / heal scrolls (UPDATE_0.2 WP4)
 	local bench =
 		part(root, "Workbench", Vector3.new(8, 3.5, 4), CFrame.new(hx - 10, 2.25, 6), WOOD, Enum.Material.WoodPlanks)

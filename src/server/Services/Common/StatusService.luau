@@ -215,6 +215,9 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 	if def.negative and self:IsInvulnerable(humanoid) then
 		return false
 	end
+	if def.negative and def.speed ~= nil and humanoid.Parent and humanoid.Parent:GetAttribute("SlowImmune") then
+		return false -- Mine Golem (Config/Guards slowImmune)
+	end
 	if id == "Slow" and options.magnitude then
 		-- Frostweave Robe: slows on you are weaker
 		local victim = Players:GetPlayerFromCharacter(humanoid.Parent)

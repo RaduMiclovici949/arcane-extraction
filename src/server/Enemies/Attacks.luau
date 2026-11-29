@@ -1,0 +1,77 @@
+--!strict
+-- How enemies hurt you (Config/Guards `attack` and specials). Plain module
+-- used by AIService; every hit goes through CombatService, every status
+-- through StatusService. Visuals reuse the spell effects (SpellFx) with a
+-- spell id only for its color.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Guards = require(Shared.Config.Guards)
+local Net = require(Shared.Net)
+
+local SpellFx = Net.get("SpellFx")
+local ApplyImpulse = Net.get("ApplyImpulse")
+
+export type Ctx = { Combat: any, Status: any }
+
+local Attacks = {}
+
+local function push(humanoid: Humanoid, velocity: Vector3)
+	local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if player then
+		ApplyImpulse:FireClient(player, velocity)
+	end
+end
+
+local function hit(ctx: Ctx, def: Guards.GuardDef, humanoid: Humanoid, from: Vector3)
+	ctx.Combat:ApplyDamage(humanoid, { amount = def.damage })
+	if def.knockback then
+		local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			local away = Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z)
+			if away.Magnitude > 0.01 then
+				push(humanoid, away.Unit * def.knockback + Vector3.new(0, 20, 0))
+			end
+		end
+	end
+end
+
+function Attacks.melee(ctx: Ctx, def: Guards.GuardDef, from: Vector3, humanoid: Humanoid)
+	hit(ctx, def, humanoid, from)
+end
+
+-- A bolt: shown as a line, lands after a short travel time.
+function Attacks.ranged(ctx: Ctx, def: Guards.GuardDef, from: Vector3, humanoid: Humanoid, targetPosition: Vector3)
+	SpellFx:FireAllClients("Spark", "Chain", { points = { from, targetPosition } })
+	task.delay(math.min(0.5, (targetPosition - from).Magnitude / 120), function()
+		if humanoid.Health > 0 then
+			hit(ctx, def, humanoid, from)
+		end
+	end)
+end
+
+-- A thrown bomb: marker, then damage to everyone hurtable in the radius.
+function Attacks.bomb(ctx: Ctx, bomb: { radius: number, damage: number }, targetPosition: Vector3)
+	local radius = bomb.radius
+	SpellFx:FireAllClients("FireBomb", "Marker", { position = targetPosition, radius = radius, duration = 1 })
+	task.delay(1, function()
+		SpellFx:FireAllClients("FireBomb", "Burst", { position = targetPosition, radius = radius })
+		for _, player in Players:GetPlayers() do
+			local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if humanoid and root and (root.Position - targetPosition).Magnitude <= radius then
+				ctx.Combat:ApplyDamage(humanoid, { amount = bomb.damage, element = "Fire" })
+			end
+		end
+	end)
+end
+
+-- Specials with their own cooldowns (entangle, hex).
+function Attacks.status(ctx: Ctx, humanoid: Humanoid, statusId: string, duration: number, from: Vector3, to: Vector3)
+	SpellFx:FireAllClients(if statusId == "Frog" then "Hex" else "Entangle", "Chain", { points = { from, to } })
+	ctx.Status:Apply(humanoid, statusId, { duration = duration })
+end
+
+return Attacks

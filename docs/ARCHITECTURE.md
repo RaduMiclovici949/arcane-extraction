@@ -36,6 +36,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **SpellService** | Cast requests and channels (held beams, timed Recall/Bind/Knock). Validates, then dispatches to one handler per spell kind in `src/server/Spells/` (Projectile, Beam, Area, Zone, Wall, Shield, Movement, Self, Summon, Utility, SingleUse, Police; plain modules, not services). Handlers get a `Context` with the services they may ask; spell-made walls/zones/summons are tracked in `Spells/Objects` (Dispel, Sanctuary, Static Field). |
 | **SquadService** | Squad membership in the Tavern (in memory, per server); in maps, squadmates are found through each member's saved `Run.SquadId`. (Keeping squads across trips home needs MemoryStore, later.) |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
+| **QuestService** | Quests (`Config/Quests`, save v7): accept/abandon/turn-in near a giver (QuestGiver parts) or the Tavern board, progress from other services' signals, rewards. |
 | **FishingService** | Fishing at FishingSpot parts (home pond: needs a Fishing Pond, fish to the stash; map river: Red only, fish to the bag). Server-timed bite and reel. Fish index via UnlockService (Angler title). |
 | **QueueService** | Joining a map (moved to Common): from the Tavern map board or a home Teleport Circle. Gear score brackets, squads, police. |
 | **CraftingService** | Crafting, salvage and the Enchanting Table reroll; rules (`Config/Crafting`, `Util/Salvage`): Tavern workbench, home Wand Workshop / Cauldron Hut. Stores nothing; materials and items via InventoryService, gold via DataService. |
@@ -65,6 +66,8 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **MerchantService** | Selling valuables → carried coins. Turns seller Red. |
 | **ExtractionService** | Channels, channel timer, interrupt on damage, hands off to TravelService. |
 | **PoliceService** | Police issued loadout (through `PlayerStateService:SetLoadoutOverride` / `CombatService:SetPlateOverride`), police cap, bounties (kill credit from `CombatService:GetLastAttacker`). Fight rules live in StateService (`CanFight` / `CanLoot` / `CanAttack`). |
+| **ConstableService** (Map) | Alarms (loud break-ins, Patrol Captains, villager witnesses): player police get told and can answer them; with no player police, NPC constables (by map tier) come out of the Constable Post. |
+| **TownsfolkService** (Map) | Villagers walking between Waypoint parts; can't be hurt; witnesses run to report crimes. |
 | **AIService** | Guard mobs (`Config/Guards`, counts per building in `Config/MapBuildings`). Server-owned physics, chase/attack/leash, respawn on building reset. Damages players only through CombatService. |
 | **DeathService** | On death or leaving while Red: wipe carried + all equipped gear (brooms are never items in Equipped, so they survive), respawn in Tavern. |
 
@@ -106,7 +109,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 6,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 7,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
@@ -135,6 +138,7 @@ Shared/Config/
   Cosmetics = { Hat, Dye, Trail, BroomSkin, Aura, Title },  -- UnlockService (v3): worn cosmetic ids, "" = none
   Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
   Level = 1, XP = 0,               -- ProgressionService (v6)
+  Quests = { Active = { { Id, Progress } }, Done = { [questId] = time } },  -- QuestService (v7)
   Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)
 }
 
