@@ -15,6 +15,7 @@
 -- LootFound (what was picked up) for the loot reveal (WP9).
 
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -88,6 +89,19 @@ local function refill(state: ContainerState)
 	updateDisplay(state)
 end
 
+-- Server-wide flex (UPDATE_0.2 WP9): "Radu found a Legendary Fairy in a Jar!"
+local function announceLegendaries(player: Player, found: { Found })
+	for _, item in found do
+		if item.rarity == "Legendary" then
+			local template = Items[item.id]
+			local text = `{player.DisplayName} found a Legendary {if template then template.displayName else item.id}!`
+			for _, other in Players:GetPlayers() do
+				Notify:FireClient(other, text, "legendary")
+			end
+		end
+	end
+end
+
 local function onSearch(state: ContainerState, player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -158,6 +172,7 @@ local function onSearch(state: ContainerState, player: Player)
 
 	if #found > 0 then
 		LootFound:FireClient(player, found)
+		announceLegendaries(player, found)
 		for _, callback in foundCallbacks do
 			task.spawn(callback, player, found, state.part)
 		end

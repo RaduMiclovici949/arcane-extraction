@@ -25,6 +25,16 @@ return table.freeze({
 		Epic = Color3.fromRGB(190, 100, 255),
 		Legendary = Color3.fromRGB(255, 195, 50),
 	}),
+	-- Loot reveal (UPDATE_0.2 WP9): sound per rarity (built-in placeholder
+	-- sounds), and what plays on top. "burst" = Epic, "flash" = Legendary
+	-- (screen flash + gold particles + a server-wide message).
+	Reveal = table.freeze({
+		Common = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.3, pitch = 0.8 },
+		Uncommon = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.4, pitch = 1 },
+		Rare = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.55, pitch = 1.25 },
+		Epic = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.8, pitch = 1.5, effect = "burst" },
+		Legendary = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 1, pitch = 1.8, effect = "flash" },
+	} :: { [string]: { sound: string, volume: number, pitch: number, effect: string? } }),
 	-- Gear / tools without an explicit rarity: by tier
 	ByTier = table.freeze({ "Common", "Uncommon", "Rare", "Epic" }),
 

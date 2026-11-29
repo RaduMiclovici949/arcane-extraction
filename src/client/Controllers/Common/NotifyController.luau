@@ -19,6 +19,8 @@ local function colorFor(kind: string): Color3
 		return Ui.Colors.Good
 	elseif kind == "bad" then
 		return Ui.Colors.Bad
+	elseif kind == "legendary" then
+		return Color3.fromRGB(255, 195, 50) -- server-wide Legendary find (UPDATE_0.2 WP9)
 	end
 	return Ui.Colors.Info
 end
