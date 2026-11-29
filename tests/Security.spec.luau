@@ -113,6 +113,25 @@ return function(Runtime: any, Test: any)
 			expect(table.concat(missing, ", ")).toBe("")
 			expect(checked).toBeAtLeast(30) -- the pattern really found the Request* remotes
 		end)
+		it("Studio-only test hooks and mock rewards are gated (never in production)", function()
+			local offenders = {}
+			for _, path in files do
+				local source = fs.readFile(path)
+				local makesDebugHook = string.find(source, '%.Name = "Debug%u') ~= nil
+				local readsStudioGrants = string.find(source, "StudioStarting", 1, true) ~= nil
+					and not string.find(path, "Config/Data.luau", 1, true)
+				if makesDebugHook and not string.find(source, "IsStudio()", 1, true) then
+					table.insert(offenders, path .. " (Debug hook without IsStudio)")
+				end
+				if
+					readsStudioGrants
+					and not (string.find(source, "usingMock", 1, true) or string.find(source, "IsUsingMock", 1, true))
+				then
+					table.insert(offenders, path .. " (StudioStarting* without the mock-store check)")
+				end
+			end
+			expect(table.concat(offenders, ", ")).toBe("")
+		end)
 		it("server handlers never trust a client-sent item id, damage or position name", function()
 			-- Rule 3: Request* payloads are intent. Spot-check the documented
 			-- signatures in Net.luau for forbidden parameter names.

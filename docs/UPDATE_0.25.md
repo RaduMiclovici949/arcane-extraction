@@ -9,8 +9,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP3 Item ownership and local transactions | implemented (`ec1b6f1`), awaiting review |
 | WP4 Persistence, economy and run settlement | implemented (`6903e20`), awaiting review |
 | WP5 Movement and remote security | implemented (`aeae532`), awaiting review |
-| WP6 Shared stats / effective power | implemented, awaiting review |
-| WP7 Regression and multiplayer test infrastructure | not started |
+| WP6 Shared stats / effective power | implemented (`716d331`), awaiting review |
+| WP7 Regression and multiplayer test infrastructure | implemented (single-client); multiplayer + published tests **pending** (B1, B2) |
 | WP8 Integration, documentation and release | not started |
 
 ---
@@ -493,6 +493,50 @@ Static tests now enforce: remotes are created only in `Shared/Net`; every module
 
 ### 6.4 Studio evidence
 Tavern, Rojo-synced: `[Server] Ready (20 services)`; bought and equipped an Apprentice Robe through `RequestBuy` / `RequestEquip` with no `[GearService]` warnings. The numeric parity is proven by the unit tests (the robe's trait doesn't change a replicated attribute).
+
+---
+
+## WP7. Regression and multiplayer test infrastructure
+
+### 7.1 Test infrastructure (what exists)
+- **Lune harness** (`tests/run.luau`, `tests/lib/Runtime.luau`, `tests/lib/Test.luau`): loads the real ModuleScripts from the Rojo sourcemap. Additions in 0.25: `Runtime.loadFresh(path, overrides)` (fresh module copy with injected globals: `require`, `warn`, `task`), `tests/lib/FakeModules.luau` (fake module folders for the real Loader), `tests/fixtures/Saves.luau` (a played save for every DataVersion). Randomness is seeded (`Runtime.Random`); time-dependent logic takes the time as input (pure modules) or uses `Util/Clock` (Studio `DebugTimeOffset`).
+- **Spec files (9):** Config, Economy, Logic, SaveData (0.2) + Characterization, Lifecycle, Inventory, Persistence, Security, Stats (0.25). Naming: `Characterization | ...` (0.2 behavior kept), `Regression | ...` (intended behavior / fixed bugs). **127 tests.**
+- **Static source rules as tests:** remotes only in `Shared/Net`; every request handler module rate-limits; every `Request*` remote has a handler; no damage / templateId / gold / amount request parameters; Studio-only hooks (`DebugSetLoadout`, `DebugPromptTrigger`) are behind `RunService:IsStudio()` and Studio starting items / gold behind the mock store.
+- **Studio** (real engine, real remotes, one client, mock ProfileStore) via the MCP tools; Rojo sync proven by `tools/studio-checksums.ps1` = the Studio-side snippet.
+
+### 7.2 Regression matrix (every bug fixed in 0.25)
+| # | Bug (0.2 baseline) | Test (expected) | Fixed in | Evidence |
+|---|---|---|---|---|
+| R1 | A failing Init/Start only warned; the server kept running | `Lifecycle.spec` "a failing Init stops the boot ...", "a failing Start fails the boot ..." | WP2 `d15b07b` | Studio: injected SquadService Init error -> `Failed`, player kicked, no profile loaded |
+| R2 | Undeclared cross-place dependencies (19) | `Lifecycle.spec` "reading a missing dependency fails ...", "declared optional dependency ..." | WP2 | all 3 places boot `Ready` |
+| R3 | Repeated templates in `TakeFromStashByTemplate` passed on the same items | `Inventory.spec` "repeated requirements for one template are added up" | WP3 `ec1b6f1` | unit |
+| R4 | Crafting rollback re-minted valuables (new UIDs, lost condition) | `Inventory.spec` "an accepted request moves exactly what it planned ...", "rejected requests change nothing" | WP3 | Studio: craft with / without materials |
+| R5 | Other services got live item arrays | `Inventory.spec` "other services get frozen deep copies" | WP3 | unit |
+| R6 | Future-version saves stamped down to the current version | `Persistence.spec` "a save from a future version is refused" | WP4 `6903e20` | unit (mock store can't be seeded) |
+| R7 | Saves without DataVersion skipped every migration; Reconcile ran first and hid missing steps | `Persistence.spec` "... treated as v1 ...", "migrations run before Reconcile ..." | WP4 | unit + all fixtures migrate |
+| R8 | XP / Grimoire / quest completion depended on spawned observers | `Persistence.spec` settlement tests | WP4 | Studio: extraction XP 14 -> 105 via the settlement step |
+| R9 | Gold cap clamping was silent | `Persistence.spec` "at or near the cap ..." | WP4 | unit |
+| R10 | Practice loadout accepted dictionary tables of any size | (handler; covered by the static RateLimit rule) | WP5 `aeae532` | code review |
+| R11 | Consumable aim not NaN-checked before the rate limit | (handler) | WP5 | code review |
+| R12 | No server check of client movement | `Security.spec` movement envelope tests | WP5 | Studio: 300-stud client teleport corrected; walk / broom / fall / Blink not |
+| R13 | `tools/studio-checksums.ps1` never matched (folder modules, sort order) | (tool) | WP2 | both sides `files=162 ...` equal |
+
+### 7.3 Adversarial sequences run (Studio, one client)
+| Sequence | Expected | Observed |
+|---|---|---|
+| Death in the middle of an extraction channel, then trigger the extraction again | one outcome (death), no extraction reward | XP 10 -> 10, run ended as a death; the next Ghost run is the Studio auto-restart |
+| Same salvage UID twice; forged UID | second / forged changes nothing | nothing changed (WP3 3.6) |
+| Craft with nothing; craft twice with materials for one | rejected / second rejected | as expected (WP3 3.6) |
+| Client teleports itself 300 studs | corrected | corrected in 1.5 s (WP5 5.4) |
+| Core service Init throws | no gameplay, no profile load | as expected (WP2 2.3) |
+
+### 7.4 Performance baseline (Map, Studio, one client)
+35 services, 43 buildings, 135 containers, 33 enemies, 24 townsfolk: server heartbeat **avg 16.7 ms, worst 20.3 ms** over 301 frames (5 s); 2,868 instances in Workspace. `Stats:GetTotalMemoryUsageMb()` = 1,939 MB, but that is the whole Studio process (editor included), not a server figure. No optimization claims are made.
+
+### 7.5 Pending (release blockers, not passed)
+- **B2 multiplayer:** squads, police vs Red, constables vs player police, two players looting / extracting at once, disconnect / rejoin. Needs Studio "Clients and Servers" (2-3 players) run by a person: the MCP tools drive one client.
+- **B1 published travel / persistence:** real teleports between Tavern / Map / Neighborhood, session locks, settlement across a teleport, save after shutdown. Needs the test universe (WP1 1.10).
+- **Touch input and network latency** emulation: not available to the tooling; to be run with the Device Emulator + Network simulator by a person.
 
 ---
 *0.3 features (races, classes, trading, insurance, new crime rules, 6 spell slots) are out of scope for 0.25 and tracked separately.*
