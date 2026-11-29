@@ -34,14 +34,7 @@ local function burst(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.SpellDe
 	if spell.allies then
 		for _, humanoid in Context.inRadius(center, radius) do
 			if Context.isAlly(ctx, cast.player, humanoid) then
-				for _, status in (spell.statuses or {}) :: { Spells.StatusApply } do
-					ctx.Status:Apply(humanoid, status.id, {
-						duration = status.duration,
-						magnitude = status.magnitude,
-						source = cast.player,
-						element = spell.element,
-					})
-				end
+				Context.applyStatuses(ctx, cast.player, spell, humanoid)
 			end
 		end
 	elseif spell.coneAngle then

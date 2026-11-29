@@ -38,7 +38,19 @@ export type Options = {
 	holdDuration: number?,
 	maxDistance: number, -- studs, also enforced on the server
 	keyCode: Enum.KeyCode?,
+	-- "BreakIn" / "Search": the hold time scales per player with their gear
+	-- (setHoldMultiplier). The client shows the scaled time (PromptController).
+	holdKind: string?,
 }
+
+local holdMultiplier: (Player, string) -> number = function(_player: Player, _holdKind: string): number
+	return 1
+end
+
+-- Installs how hold times scale per player (GearService: break-in / search traits).
+function Prompts.setHoldMultiplier(resolver: (Player, string) -> number)
+	holdMultiplier = resolver
+end
 
 local HOLD_TOLERANCE = 0.8 -- accept holds of at least 80% of HoldDuration (latency)
 local TRIGGER_COOLDOWN = 0.3
@@ -51,6 +63,10 @@ function Prompts.create(part: BasePart, options: Options): ProximityPrompt
 	prompt.MaxActivationDistance = options.maxDistance
 	prompt.RequiresLineOfSight = false
 	prompt.KeyboardKeyCode = options.keyCode or Enum.KeyCode.E
+	if options.holdKind then
+		prompt:SetAttribute("HoldKind", options.holdKind)
+		prompt:SetAttribute("BaseHold", prompt.HoldDuration)
+	end
 	prompt.Parent = part
 	return prompt
 end
@@ -100,7 +116,10 @@ function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 			local held = if started then (holdEnded[player] or now) - started else 0
 			holdStarted[player] = nil
 			holdEnded[player] = nil
-			if held < prompt.HoldDuration * HOLD_TOLERANCE then
+			local holdKind = prompt:GetAttribute("HoldKind")
+			local needed = prompt.HoldDuration
+				* (if typeof(holdKind) == "string" then holdMultiplier(player, holdKind) else 1)
+			if held < needed * HOLD_TOLERANCE then
 				return -- triggered without holding long enough
 			end
 		end

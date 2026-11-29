@@ -43,4 +43,14 @@ function ItemRules.sellPrice(item: ItemLike): number?
 	return nil
 end
 
+-- The gear trait an item has (Config/Traits id): the instance's own trait
+-- (rerolled at the Enchanting Table) or else its template's.
+function ItemRules.traitOf(item: ItemLike & { trait: string? }): string?
+	if item.trait then
+		return item.trait
+	end
+	local template = Items[item.id]
+	return template and template.trait
+end
+
 return ItemRules

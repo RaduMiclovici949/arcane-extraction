@@ -7,7 +7,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Items = require(ReplicatedStorage.Shared.Config.Items)
-local Spells = require(ReplicatedStorage.Shared.Config.Spells)
 local Context = require(script.Parent.Context)
 
 local Self = {}
@@ -52,14 +51,7 @@ function Self.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		return false, "Cursed" -- cursed items glow; you can't hide while carrying one
 	end
 	local target = if spell.allyTarget then allyTarget(ctx, cast) else cast.humanoid
-	for _, status in (spell.statuses or {}) :: { Spells.StatusApply } do
-		ctx.Status:Apply(target, status.id, {
-			duration = status.duration,
-			magnitude = status.magnitude,
-			source = cast.player,
-			element = spell.element,
-		})
-	end
+	Context.applyStatuses(ctx, cast.player, spell, target)
 	if spell.freeCasts then
 		ctx.PlayerState:GrantFreeCasts(cast.player, spell.freeCasts, spell.regenPause or 0)
 	end

@@ -12,6 +12,8 @@ export type Equipped = {
 	Spells: { any },
 	Armor: any,
 	Bag: any,
+	Wand: any?,
+	Trinket: any?,
 }
 
 local function tierOf(item: any): number
@@ -23,7 +25,7 @@ local function tierOf(item: any): number
 end
 
 function GearScore.compute(equipped: Equipped): number
-	local score = tierOf(equipped.Armor) + tierOf(equipped.Bag)
+	local score = tierOf(equipped.Armor) + tierOf(equipped.Bag) + tierOf(equipped.Wand) + tierOf(equipped.Trinket)
 	for _, item in equipped.Spells do
 		score += tierOf(item)
 	end

@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 1, -- for future migrations
+		DataVersion = 2, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -41,6 +41,8 @@ return table.freeze({
 			Spells = table.freeze({ false, false }),
 			Armor = false,
 			Bag = false,
+			Wand = false, -- v2
+			Trinket = false, -- v2
 		}),
 		NewPlayerItemsGiven = false, -- owner: InventoryService (first-join claims done)
 		-- owner: InventoryService. claimId -> os.time() of the last free claim

@@ -2,7 +2,7 @@
 -- Types for item config (Config/Items). Its own module so the item files
 -- can annotate their lists without requiring init (a require loop).
 
-export type ItemKind = "Spell" | "Armor" | "Bag" | "Valuable" | "Consumable"
+export type ItemKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket" | "Valuable" | "Consumable"
 
 -- What a consumable spell does when used (DESIGN §6):
 --   Heal  : restores `amount` health
@@ -22,6 +22,7 @@ export type ItemTemplate = {
 	spellId: string?, -- kind == "Spell": key into Config/Spells
 	plates: number?, -- kind == "Armor": number of armor plates (Config/Player.PlateHealth each)
 	bagSlots: number?, -- kind == "Bag": EXTRA carry slots on top of Config/Player.BaseCarrySlots
+	trait: string?, -- Wand / Trinket / Armor: Config/Traits id (an instance may override it)
 	consumable: ConsumableDef?, -- kind == "Consumable"
 	cursed: boolean?, -- kind == "Valuable": cursed artifact (DESIGN §12)
 	slots: number?, -- bag slots it takes (default 1; big valuables take 2)

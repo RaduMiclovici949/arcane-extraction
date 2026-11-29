@@ -114,6 +114,7 @@ local function register(instance: Instance)
 		actionText = "Search",
 		objectText = lootTable.displayName,
 		holdDuration = lootTable.searchSeconds,
+		holdKind = "Search", -- gear makes it faster (Quick Fingers Ring)
 		maxDistance = Maps.InteractRange,
 	})
 	local state: ContainerState = { part = instance, tableId = tableId, contents = {}, prompt = prompt }

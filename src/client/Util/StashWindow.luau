@@ -38,7 +38,7 @@ function StashWindow.build(stations: any, inventory: any)
 						end,
 					})
 				end
-			elseif template and (template.kind == "Armor" or template.kind == "Bag") then
+			elseif template and table.find({ "Armor", "Bag", "Wand", "Trinket" }, template.kind) then
 				table.insert(actions, {
 					text = "Equip",
 					onClick = function()
@@ -85,6 +85,8 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 		slotRow("Armor", snapshot.equipped.Armor, "Armor", 1)
 		slotRow("Bag", snapshot.equipped.Bag, "Bag", 1)
+		slotRow("Wand", snapshot.equipped.Wand, "Wand", 1)
+		slotRow("Trinket", snapshot.equipped.Trinket, "Trinket", 1)
 
 		Ui.clearRows(packedList)
 		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`

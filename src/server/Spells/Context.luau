@@ -44,6 +44,7 @@ export type Ctx = {
 	Inventory: any,
 	Raid: any,
 	Squad: any,
+	Gear: any,
 	fx: (spellId: string, fx: string, data: { [string]: any }) -> (),
 	impulse: (humanoid: Humanoid, velocity: Vector3) -> (),
 	notify: (player: Player, text: string, kind: string) -> (),
@@ -194,18 +195,29 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		if spell.vsNpcMultiplier and isNpc then
 			amount *= spell.vsNpcMultiplier
 		end
-		dealt = ctx.Combat:ApplyDamage(humanoid, { amount = amount, source = caster, element = spell.element })
+		-- Gear: +spell damage (Archmage's Staff), first hit after turning Red /
+		-- leaving invisibility (Shadowthorn), shields ignored (Void Scepter)
+		amount *= ctx.Gear:Get(caster, "spellDamage") * ctx.Gear:ConsumeAmbush(caster)
+		dealt = ctx.Combat:ApplyDamage(humanoid, {
+			amount = amount,
+			source = caster,
+			element = spell.element,
+			ignoreShield = ctx.Gear:Get(caster, "ignoreShield"),
+		})
 	end
 	if humanoid.Health <= 0 then
 		return dealt
 	end
-	if spell.statuses and not o.skipStatuses then
-		for _, status in spell.statuses do
-			ctx.Status:Apply(humanoid, status.id, {
-				duration = status.duration,
-				magnitude = status.magnitude,
+	if not o.skipStatuses then
+		Context.applyStatuses(ctx, caster, spell, humanoid)
+		-- Ember Staff: Fire spells also burn
+		local burn = ctx.Gear:Get(caster, "fireBurnDps")
+		if burn > 0 and spell.element == "Fire" and amount > 0 then
+			ctx.Status:Apply(humanoid, "Burn", {
+				duration = ctx.Gear:Get(caster, "fireBurnSeconds"),
+				magnitude = burn,
 				source = caster,
-				element = spell.element,
+				element = "Fire",
 			})
 		end
 	end
@@ -236,6 +248,25 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		end
 	end
 	return dealt
+end
+
+-- Applies the spell's statuses to one humanoid, with the caster's gear:
+-- stronger Frost slows (Frostbite Wand), stronger heals (Healer's Branch).
+function Context.applyStatuses(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid: Humanoid)
+	for _, status in (spell.statuses or {}) :: { Spells.StatusApply } do
+		local magnitude = status.magnitude
+		if status.id == "Slow" and spell.element == "Frost" and magnitude then
+			magnitude = math.max(0, 1 - (1 - magnitude) * (1 + ctx.Gear:Get(caster, "frostSlowBonus")))
+		elseif status.id == "Regen" and magnitude then
+			magnitude *= ctx.Gear:Get(caster, "healPower")
+		end
+		ctx.Status:Apply(humanoid, status.id, {
+			duration = status.duration,
+			magnitude = magnitude,
+			source = caster,
+			element = spell.element,
+		})
+	end
 end
 
 -- Applies the payload to every enemy in a radius. Returns how many were hit.

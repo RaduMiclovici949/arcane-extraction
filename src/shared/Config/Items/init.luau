@@ -15,6 +15,7 @@ export type ItemTemplate = Types.ItemTemplate
 -- police-issued ones gets "Spell_<id>" (CONTENT_T1 §1 tome values by tier).
 local TOME_VALUE = { 40, 120, 400, 1200 }
 local Spells = require(script.Parent.Spells)
+local Traits = require(script.Parent.Traits)
 
 local tomes: { ItemTemplate } = {}
 for spellId, spell in Spells do
@@ -44,6 +45,7 @@ for _, template in list do
 	assert(not byId[template.id], `Duplicate item id {template.id}`)
 	assert(template.tier >= 1 and template.tier <= 4, `Bad tier on {template.id}`)
 	assert(template.kind ~= "Consumable" or template.consumable, `{template.id} needs a consumable definition`)
+	assert(template.trait == nil or Traits[template.trait], `{template.id} has unknown trait`)
 	assert(
 		template.kind ~= "Spell" or (template.spellId and Spells[template.spellId]),
 		`{template.id} needs a valid spellId`

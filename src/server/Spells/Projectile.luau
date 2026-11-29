@@ -40,11 +40,14 @@ type Live = {
 	hitAlready: { [Humanoid]: boolean },
 	target: Humanoid?, -- homing
 	reflected: boolean,
+	range: number, -- spell range x gear (Oak Wand)
+	extraJumps: number, -- gear chain jumps (Stormcaller Rod)
 }
 
 local Projectile = {}
 
 local live: { Live } = {}
+local Gear: any -- GearService, set in start()
 local reflectSeq = 0
 
 local HOMING_CONE = math.cos(math.rad(45))
@@ -107,6 +110,8 @@ local function spawn(
 		hitAlready = {},
 		target = target,
 		reflected = reflected,
+		range = (spell.range :: number) * Gear:Get(caster, "projectileRange"),
+		extraJumps = Gear:Get(caster, "chainJumps"),
 	})
 end
 
@@ -150,7 +155,7 @@ local function chainFrom(ctx: Context.Ctx, p: Live, first: Humanoid)
 	local points = { (Context.rootOf(first) :: BasePart).Position }
 	local hit: { [Humanoid]: boolean } = { [first] = true }
 	local current = first
-	for jump = 1, chain.jumps do
+	for jump = 1, chain.jumps + p.extraJumps do
 		local from = Context.rootOf(current)
 		if not from then
 			break
@@ -221,7 +226,7 @@ local function step(ctx: Context.Ctx, dt: number)
 		local p = live[i]
 		local spell = p.spell
 		local speed = spell.speed :: number
-		local range = spell.range :: number
+		local range = p.range
 		local nextElapsed = math.min(p.elapsed + dt, range / speed)
 		local from = p.position
 		local to: Vector3
@@ -268,6 +273,7 @@ local function step(ctx: Context.Ctx, dt: number)
 end
 
 function Projectile.start(ctx: Context.Ctx)
+	Gear = ctx.Gear
 	RunService.Heartbeat:Connect(function(dt)
 		step(ctx, dt)
 	end)

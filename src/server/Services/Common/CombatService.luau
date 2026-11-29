@@ -34,6 +34,7 @@ export type DamageInfo = {
 	element: string?, -- Config/Spells element (armor traits later)
 	isTick: boolean?, -- damage over time (burn); doesn't knock off brooms etc.
 	unpreventable: boolean?, -- skips death prevention (police arrest)
+	ignoreShield: boolean?, -- skips the first active shield (Void Scepter)
 }
 
 -- Returns the health to leave the humanoid at instead of dying, or nil.
@@ -46,6 +47,10 @@ local StatusService
 local InventoryService
 local RaidService
 local damagedCallbacks: { (Humanoid, DamageInfo) -> () } = {}
+local killedCallbacks: { (Humanoid, Player?) -> () } = {}
+local plateBrokenCallbacks: { (Player) -> () } = {}
+local lastDamagedAt: { [Player]: number } = {}
+local GearService: any
 local deathPreventers: { DeathPreventer } = {}
 
 type Plates = { hp: number, max: number }
@@ -117,17 +122,20 @@ local function pruneShields(humanoid: Humanoid)
 end
 
 -- Shields absorb damage first, oldest first. Returns what's left over.
-local function absorbWithShields(humanoid: Humanoid, amount: number): number
+local function absorbWithShields(humanoid: Humanoid, amount: number, skipFirst: boolean?): number
 	local list = shields[humanoid]
 	if not list then
 		return amount
 	end
 	local now = os.clock()
+	local skip = skipFirst == true
 	for _, shield in list do
 		if amount <= 0 then
 			break
 		end
-		if shield.expires > now then
+		if shield.expires > now and skip then
+			skip = false -- Void Scepter: this one is ignored
+		elseif shield.expires > now then
 			local used = math.min(shield.amount, amount)
 			shield.amount -= used
 			amount -= used
@@ -219,19 +227,29 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 		return 0
 	end
 
+	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	local remaining = math.max(0, info.amount) * StatusService:DamageTakenMultiplier(humanoid)
-	remaining = absorbWithShields(humanoid, remaining)
+	if victim then
+		remaining *= GearService:DamageTakenMultiplier(victim, info.element, info.isTick)
+		lastDamagedAt[victim] = os.clock()
+	end
+	remaining = absorbWithShields(humanoid, remaining, info.ignoreShield)
 	local dealt = 0
 
 	-- Armor plates absorb next
-	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	local plateState = victim and plates[victim]
 	if victim and plateState and plateState.hp > 0 and remaining > 0 then
+		local platesBefore = math.ceil(plateState.hp / PlayerConfig.PlateHealth)
 		local absorbed = math.min(plateState.hp, remaining)
 		plateState.hp -= absorbed
 		remaining -= absorbed
 		dealt += absorbed
 		replicatePlates(victim, plateState)
+		for _ = 1, platesBefore - math.ceil(plateState.hp / PlayerConfig.PlateHealth) do
+			for _, callback in plateBrokenCallbacks do
+				task.spawn(callback, victim)
+			end
+		end
 	end
 
 	if info.source then
@@ -259,6 +277,11 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 	StatusService:BreakOn(humanoid, "Hit")
 	for _, callback in damagedCallbacks do
 		task.spawn(callback, humanoid, info)
+	end
+	if humanoid.Health <= 0 then
+		for _, callback in killedCallbacks do
+			task.spawn(callback, humanoid, info.source)
+		end
 	end
 	return dealt
 end
@@ -318,6 +341,21 @@ function CombatService:GetPlates(player: Player): (number, number)
 end
 
 -- Fires after damage was actually applied (e.g. to interrupt extraction).
+-- Fires when a hit through ApplyDamage kills a humanoid (killer = source).
+function CombatService:OnKilled(callback: (Humanoid, Player?) -> ())
+	table.insert(killedCallbacks, callback)
+end
+
+-- Fires once per armor plate that breaks on a player.
+function CombatService:OnPlateBroken(callback: (Player) -> ())
+	table.insert(plateBrokenCallbacks, callback)
+end
+
+-- os.clock() of the last damage this player took (0 = never): "out of combat".
+function CombatService:GetLastDamagedAt(player: Player): number
+	return lastDamagedAt[player] or 0
+end
+
 function CombatService:OnDamaged(callback: (Humanoid, DamageInfo) -> ())
 	table.insert(damagedCallbacks, callback)
 end
@@ -338,6 +376,7 @@ end
 function CombatService:Init(registry)
 	StateService = registry.StateService
 	StatusService = registry.StatusService
+	GearService = registry.GearService
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
 end
@@ -362,6 +401,7 @@ function CombatService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		plates[player] = nil
 		plateOverrides[player] = nil
+		lastDamagedAt[player] = nil
 	end)
 end
 

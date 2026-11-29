@@ -25,6 +25,7 @@ local Build = require(Util.Build)
 local BroomService = {}
 
 local DataService
+local GearService: any
 local RaidService
 local CombatService
 local flying: { [Player]: boolean } = {}
@@ -140,7 +141,7 @@ function BroomService:Summon(player: Player): boolean
 	end
 	local def = self:GetBestBroom(player)
 	flying[player] = true
-	player:SetAttribute("BroomSpeed", def.speed)
+	player:SetAttribute("BroomSpeed", (def.speed :: number) * GearService:Get(player, "broomSpeed")) -- Storm Bottle Charm
 	player:SetAttribute("Flying", true)
 	addVisual(player, def)
 	return true
@@ -185,6 +186,7 @@ end
 
 function BroomService:Init(registry)
 	DataService = registry.DataService
+	GearService = registry.GearService
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
 end

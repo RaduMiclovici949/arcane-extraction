@@ -20,6 +20,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Statuses = require(ReplicatedStorage.Shared.Config.Statuses)
+local PlayerConfig = require(ReplicatedStorage.Shared.Config.Player)
 
 export type ApplyOptions = {
 	duration: number,
@@ -42,6 +43,7 @@ type Saved = { walkSpeed: number?, jumpHeight: number?, jumpPower: number?, scal
 local StatusService = {}
 
 local CombatService
+local GearService: any
 
 local TICK = 0.25
 local INVISIBLE_TRANSPARENCY = 0.92 -- "faint shimmer"
@@ -134,9 +136,13 @@ local function refresh(humanoid: Humanoid)
 	local store: Saved = saved[humanoid] or {}
 	saved[humanoid] = store
 
-	-- Walk speed
+	-- Walk speed. Players: Config/Player.BaseWalkSpeed x gear (Runner's
+	-- Anklet, heavy armor) x statuses. NPCs: their own speed x statuses.
 	local multiplier = speedMultiplier(humanoid)
-	if multiplier then
+	local owner = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if owner and GearService then
+		humanoid.WalkSpeed = PlayerConfig.BaseWalkSpeed * GearService:Get(owner, "walkSpeed") * (multiplier or 1)
+	elseif multiplier then
 		store.walkSpeed = store.walkSpeed or humanoid.WalkSpeed
 		humanoid.WalkSpeed = (store.walkSpeed :: number) * multiplier
 	elseif store.walkSpeed then
@@ -208,6 +214,13 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 	end
 	if def.negative and self:IsInvulnerable(humanoid) then
 		return false
+	end
+	if id == "Slow" and options.magnitude then
+		-- Frostweave Robe: slows on you are weaker
+		local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
+		local resist = if victim and GearService then GearService:Get(victim, "slowResist") else 0
+		options = table.clone(options)
+		options.magnitude = 1 - (1 - (options.magnitude :: number)) * (1 - math.min(resist, 1))
 	end
 	local list = active[humanoid]
 	if not list then
@@ -313,6 +326,11 @@ function StatusService:IsHiddenFromGuards(humanoid: Humanoid): boolean
 	end)
 end
 
+-- Re-applies walk speed etc. (e.g. after gear changed).
+function StatusService:Refresh(humanoid: Humanoid)
+	refresh(humanoid)
+end
+
 -- Has a status tagged with this element (e.g. "Frost" = frozen for combos).
 function StatusService:HasElement(humanoid: Humanoid, element: string): boolean
 	return anyWith(humanoid, function(entry)
@@ -399,6 +417,7 @@ end
 
 function StatusService:Init(registry)
 	CombatService = registry.CombatService
+	GearService = registry.GearService
 end
 
 function StatusService:Start()
@@ -410,8 +429,30 @@ function StatusService:Start()
 			tick()
 		end
 	end)
-	-- A new character is a new humanoid: nothing carries over. Nothing to
-	-- clean per player beyond the weak-keyed tables.
+	-- A new character is a new humanoid: no statuses carry over, but its
+	-- walk speed must include the player's gear.
+	local function onCharacter(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 5)
+		if humanoid and humanoid:IsA("Humanoid") then
+			refresh(humanoid)
+		end
+	end
+	local function onPlayer(player: Player)
+		player.CharacterAdded:Connect(onCharacter)
+		if player.Character then
+			task.spawn(onCharacter, player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	for _, player in Players:GetPlayers() do
+		onPlayer(player)
+	end
+	GearService:OnChanged(function(player)
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			refresh(humanoid)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")

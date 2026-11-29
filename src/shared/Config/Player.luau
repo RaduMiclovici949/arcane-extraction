@@ -45,6 +45,11 @@ return table.freeze({
 	-- health. An armor item gives `plates` of them (one per tier).
 	PlateHealth = 25,
 
+	-- Fall damage in maps (FallDamageService) [DEFAULT]: falls up to safeHeight
+	-- studs are free, then perStud damage per stud. Feather Charm and Feather
+	-- Fall prevent it; riding a broom isn't falling.
+	FallDamage = table.freeze({ safeHeight = 24, perStud = 2 }),
+
 	-- An EMPTY spell or armor slot gives nothing (no spell, no plates).
 	-- Claim the free starter kit in the Tavern.
 

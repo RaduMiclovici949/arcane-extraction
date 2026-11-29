@@ -6,6 +6,32 @@
 
 -- Shape of the template for each DataVersion: every key path and its type.
 local SHAPES: { [number]: string } = {
+	[2] = table.concat({
+		"ClaimTimes:table",
+		"DataVersion:number",
+		"Equipped:table",
+		"Equipped.Armor:boolean",
+		"Equipped.Bag:boolean",
+		"Equipped.Spells:table",
+		"Equipped.Trinket:boolean",
+		"Equipped.Wand:boolean",
+		"Gold:number",
+		"House:table",
+		"House.Buildings:table",
+		"House.Tier:number",
+		"NewPlayerItemsGiven:boolean",
+		"OwnedBrooms:table",
+		"Packed:table",
+		"Research:table",
+		"Research.Done:table",
+		"Stash:table",
+		"StashSlots:number",
+		"Stats:table",
+		"Stats.Arrests:number",
+		"Stats.Deaths:number",
+		"Stats.Extractions:number",
+		"Stats.Raids:number",
+	}, "\n"),
 	[1] = table.concat({
 		"ClaimTimes:table",
 		"DataVersion:number",

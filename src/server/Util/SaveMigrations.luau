@@ -12,7 +12,12 @@
 export type Step = (data: any) -> ()
 
 local Steps: { Step } = {
-	-- [1] = function(data) ... end, -- v1 -> v2
+	-- v1 -> v2: wand and trinket slots (UPDATE_0.2 WP2)
+	function(data)
+		data.Equipped = data.Equipped or {}
+		data.Equipped.Wand = data.Equipped.Wand or false
+		data.Equipped.Trinket = data.Equipped.Trinket or false
+	end,
 }
 
 local SaveMigrations = {}

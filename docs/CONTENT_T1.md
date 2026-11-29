@@ -114,6 +114,9 @@ Columns: mana / cooldown (s), "/s" = per second.
 
 Totals: 11 Buy, 21 Research, 18 Loot. Police-issued only: **Bind** (hold a downed red player 3s → arrest).
 
+## 1b. Gear: wands, trinkets, armor traits (Update 0.2 WP2)
+All 12 wands, 14 trinkets, 16 armors and 2 new bags from `docs/UPDATE_0.2.md` §2 are built. Source of truth for numbers: `Config/Items/Gear.luau` (items, plates, bag sizes) and `Config/Traits.luau` (each trait's effect). Shop prices **[DEFAULT]**: T1 trait armor 160 Tavern / 110 home, T1 wands 200 / 140, T1 trinkets 180 / 120, Bottomless Bag 3,000 / 2,100. Crafted (C) items come with WP4, looted (L) items with WP3's loot tables.
+
 ## 2. Loot
 
 ### Valuables (goldValue = merchant price). "2 slots" takes two bag slots. *Research* = also a research material.

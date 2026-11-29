@@ -26,6 +26,7 @@ type RunState = "Ghost" | "Red" | "Police"
 local StateService = {}
 
 local RaidService
+local GearService: any
 local SquadService
 local StatusService
 local states: { [Player]: RunState? } = {}
@@ -176,6 +177,7 @@ end
 
 function StateService:Init(registry)
 	RaidService = registry.RaidService
+	GearService = registry.GearService
 	SquadService = registry.SquadService
 	StatusService = registry.StatusService
 	CollisionGroups.ensure()
@@ -196,7 +198,9 @@ function StateService:Start()
 		end
 		-- Wizards arrive as ghosts. The ghost clock is saved in the run, so
 		-- leaving and rejoining continues it instead of starting over.
-		local remaining = RaidService:GetGhostSecondsLeft(player, Maps.GhostTimeLimit)
+		-- Ghost Lantern / Nightshade Cloak add ghost time
+		local limit = Maps.GhostTimeLimit + GearService:Get(player, "ghostTime")
+		local remaining = RaidService:GetGhostSecondsLeft(player, limit)
 		setState(player, "Ghost", remaining)
 		if remaining <= 0 then
 			StateService:MakeRed(player, "ghost time ran out")

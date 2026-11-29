@@ -24,6 +24,7 @@ local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 local MerchantService = {}
 
 local StateService
+local GearService: any
 local RaidService
 local InventoryService
 local registered: { [Instance]: boolean } = {}
@@ -50,6 +51,7 @@ local function onSell(player: Player)
 	end
 	-- Items were removed from the bag in the same step as computing the price,
 	-- so they can't be sold twice.
+	total = math.floor(total * GearService:Get(player, "sellPrice")) -- Merchant's Coin
 	if total > 0 then
 		RaidService:AddCarriedGold(player, total)
 	end
@@ -83,6 +85,7 @@ end
 
 function MerchantService:Init(registry)
 	StateService = registry.StateService
+	GearService = registry.GearService
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
 end

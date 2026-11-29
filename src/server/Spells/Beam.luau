@@ -74,7 +74,13 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			end
 			local step = elapsed
 			elapsed = 0
-			if spell.manaCost > 0 and not ctx.PlayerState:SpendMana(cast.player, spell.manaCost * step) then
+			if
+				spell.manaCost > 0
+				and not ctx.PlayerState:SpendMana(
+					cast.player,
+					spell.manaCost * ctx.Gear:Get(cast.player, "manaCost") * step
+				)
+			then
 				ctx.notify(cast.player, "Out of mana.", "info")
 				return false
 			end

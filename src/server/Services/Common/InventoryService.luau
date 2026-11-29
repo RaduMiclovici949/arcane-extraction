@@ -39,7 +39,10 @@ local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 
 type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
-type EquipKind = "Spell" | "Armor" | "Bag"
+type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
+
+-- Single-slot gear kinds (Spell has several slots, Equipped.Spells).
+local SINGLE_SLOTS = { "Armor", "Bag", "Wand", "Trinket" }
 
 local InventoryService = {}
 
@@ -69,6 +72,11 @@ end
 
 -- Makes sure Equipped.Spells has exactly MaxSpellSlots entries (if the config grew).
 local function normalize(data: any)
+	for _, kind in SINGLE_SLOTS do
+		if data.Equipped[kind] == nil then
+			data.Equipped[kind] = false
+		end
+	end
 	local spells = data.Equipped.Spells
 	for i = #spells + 1, PlayerConfig.MaxSpellSlots do
 		spells[i] = false
@@ -138,7 +146,7 @@ local function notifyChanged(player: Player, equippedChanged: boolean)
 end
 
 local function isValidKind(kind: unknown): boolean
-	return kind == "Spell" or kind == "Armor" or kind == "Bag"
+	return kind == "Spell" or table.find(SINGLE_SLOTS, kind :: any) ~= nil
 end
 
 local function isValidIndex(kind: string, index: unknown): boolean
@@ -273,21 +281,19 @@ local function equipFromStash(data: any, uid: string, kind: EquipKind, index: nu
 		return false
 	end
 
+	local slot = index or 1
+	if kind == "Spell" and slot > spellSlotsFor(data) then
+		return false -- locked slot: needs Third / Fourth Circle research (checked BEFORE taking the item)
+	end
+
 	table.remove(data.Stash, stashIndex)
 	local previous: ItemInstance | false
 	if kind == "Spell" then
-		local slot = index or 1
-		if slot > spellSlotsFor(data) then
-			return false -- locked slot: needs Third / Fourth Circle research
-		end
 		previous = data.Equipped.Spells[slot]
 		data.Equipped.Spells[slot] = item
-	elseif kind == "Armor" then
-		previous = data.Equipped.Armor
-		data.Equipped.Armor = item
 	else
-		previous = data.Equipped.Bag
-		data.Equipped.Bag = item
+		previous = data.Equipped[kind]
+		data.Equipped[kind] = item
 	end
 	if previous then
 		table.insert(data.Stash, previous) -- slot freed by the removal above, always fits
@@ -325,12 +331,9 @@ function InventoryService:Unequip(player: Player, kind: EquipKind, index: number
 		if item then
 			data.Equipped.Spells[slot] = false
 		end
-	elseif kind == "Armor" then
-		item = data.Equipped.Armor
-		data.Equipped.Armor = false
 	else
-		item = data.Equipped.Bag
-		data.Equipped.Bag = false
+		item = data.Equipped[kind]
+		data.Equipped[kind] = false
 	end
 	if not item then
 		return false
@@ -377,6 +380,12 @@ function InventoryService:ConsumeEquippedSpell(player: Player, spellId: string):
 		end
 	end
 	return false
+end
+
+-- The equipped items (read only: GearService computes trait stats from it).
+function InventoryService:GetEquipped(player: Player): any?
+	local data = getData(player)
+	return data and data.Equipped
 end
 
 function InventoryService:GetBagSlots(player: Player): number
@@ -616,13 +625,12 @@ function InventoryService:LoseRunItems(player: Player): { ItemInstance }
 			data.Equipped.Spells[i] = false
 		end
 	end
-	if data.Equipped.Armor then
-		table.insert(lost, data.Equipped.Armor)
-		data.Equipped.Armor = false
-	end
-	if data.Equipped.Bag then
-		table.insert(lost, data.Equipped.Bag)
-		data.Equipped.Bag = false
+	for _, kind in SINGLE_SLOTS do
+		local item = data.Equipped[kind]
+		if item then
+			table.insert(lost, item)
+			data.Equipped[kind] = false
+		end
 	end
 	notifyChanged(player, true)
 	return lost
@@ -676,7 +684,7 @@ local function grantClaim(data: any, claimId: string): { string }
 				data.Equipped.Spells[slot] = create()
 				placed = true
 			end
-		elseif grant.equipKind == "Armor" or grant.equipKind == "Bag" then
+		elseif table.find(SINGLE_SLOTS, grant.equipKind) then
 			if not data.Equipped[grant.equipKind] then
 				data.Equipped[grant.equipKind] = create()
 				placed = true

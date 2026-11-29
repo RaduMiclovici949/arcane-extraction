@@ -361,7 +361,7 @@ Keep the layout data-driven in `Config/Layouts/Hollowmere` like now; asset pack 
 ## Checklist
 - [ ] WP1 Spell engine (all kinds, StatusService, elements) + 62 spells + 3rd/4th slot research + spell shops/research/loot
   - Built and playtested solo in Studio 2026-11-29 (every spell cast against a guard; Knock, Telekinesis on a container, Phase Door, Dispel, Sanctuary, Overcharge, police loadout, Library/home shop lists). **Still needs a 2-player test:** Bind arrest, Shadow Step, Telekinesis yank, Mirror Shield reflect, knockback/pull on players, Mana Siphon steal, Static Field cast penalty, damage interrupting Recall; and Phoenix Rebirth / Recall Sigil with a real equipped tome (tomes only drop from loot).
-- [ ] WP2 Wand + trinket slots, 12 wands, 14 trinkets, 16 armors with traits, 2 new bags
+- [x] WP2 Wand + trinket slots, 12 wands, 14 trinkets, 16 armors with traits, 2 new bags (built + checks pass; Radu playtests at the end)
 - [ ] WP3 Rarity, condition, sets, themes, ~165 valuables, tools, keys, spell scrolls, treasure maps, cosmetic drops, blueprints, lore pages, entry methods
 - [ ] WP4 Materials, salvage (Tavern + workshop), recipes
 - [ ] WP5 Building slots 3/4/5/6, 12 new buildings, trophy wall, lore shelf, furniture spots, fishing

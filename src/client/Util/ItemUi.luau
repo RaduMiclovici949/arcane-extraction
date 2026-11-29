@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
+local Traits = require(Shared.Config.Traits)
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -30,7 +31,9 @@ function ItemUi.detail(templateId: string): string
 		return ""
 	end
 	if template.kind == "Armor" and template.plates then
-		return `{template.plates} plate(s) · {template.plates * PlayerConfig.PlateHealth} HP`
+		local trait = template.trait and Traits[template.trait]
+		local text = `{template.plates} plate(s) · {template.plates * PlayerConfig.PlateHealth} HP`
+		return if trait then `{text} · {trait.description}` else text
 	elseif template.kind == "Bag" and template.bagSlots then
 		return `+{template.bagSlots} carry slots`
 	elseif template.kind == "Consumable" and template.consumable then
@@ -40,6 +43,9 @@ function ItemUi.detail(templateId: string): string
 			else `restores {c.amount} plate · {c.castTime}s cast`
 	elseif template.kind == "Spell" then
 		return "spell"
+	elseif (template.kind == "Wand" or template.kind == "Trinket") and template.trait then
+		local trait = Traits[template.trait]
+		return if trait then trait.description else ""
 	end
 	return ""
 end

@@ -1,0 +1,244 @@
+--!strict
+-- Owns gear effects (UPDATE_0.2 WP2): the stats a player's equipped traits
+-- add up to (Config/Traits + the combine rules in Config/GearStats), and the
+-- trait effects that need their own timers or events:
+--   ambush (Shadowthorn), killMana (Bonewand), lastStand (Phoenix Charm,
+--   once per run), plateRegen (Ward Stone), plateBreakHeal (Phoenix Raiment).
+--
+-- It stores no saved data: stats are recomputed from InventoryService's
+-- equipped items whenever they change. Owners of each number ask here:
+--   PlayerStateService (max mana), SpellService + spell handlers (mana cost,
+--   cooldown, damage, range, chains, burn, frost, shields), CombatService
+--   (damage taken by element), StatusService (walk speed, slow resist),
+--   StateService (ghost time), BroomService (speed), MerchantService (sell
+--   price), Prompts (break-in / search hold times), LootService (WP3 luck).
+-- Police use issued gear, so their own traits don't count during a police run.
+--
+-- Replicates Player attributes for the client: "BreakInTime", "SearchTime"
+-- (hold-time multipliers), "ContainerSense" (studs), "Monocle" (bool).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Traits = require(Shared.Config.Traits)
+local GearStats = require(Shared.Config.GearStats)
+local ItemRules = require(Shared.Util.ItemRules)
+local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
+
+local GearService = {}
+
+local InventoryService: any
+local RaidService: any
+local CombatService: any
+local PlayerStateService: any
+local StateService: any -- Map only
+local StatusService: any
+
+local AMBUSH_SECONDS = 3
+
+local stats: { [Player]: { [string]: any } } = {}
+local changedCallbacks: { (Player) -> () } = {}
+local ambushUntil: { [Player]: number } = {}
+local lastStandUsed: { [Player]: boolean } = {}
+local lastPlateRegen: { [Player]: number } = {}
+
+local function defaultOf(rule: string): any
+	return if rule == "Mult" then 1 elseif rule == "Add" then 0 else false
+end
+
+local function combine(equipped: any): { [string]: any }
+	local result: { [string]: any } = {}
+	for _, kind in { "Armor", "Bag", "Wand", "Trinket" } do
+		local item = equipped[kind]
+		local traitId = item and ItemRules.traitOf(item)
+		local trait = traitId and Traits[traitId]
+		if trait then
+			for key, value in trait.mods do
+				local rule = GearStats.Rules[key]
+				local current = if result[key] ~= nil then result[key] else defaultOf(rule)
+				if rule == "Mult" then
+					result[key] = current * value
+				elseif rule == "Add" then
+					result[key] = current + value
+				else
+					result[key] = (current :: boolean) or value == true
+				end
+			end
+		end
+	end
+	return result
+end
+
+local function replicate(player: Player)
+	player:SetAttribute("BreakInTime", GearService:Get(player, "breakInTime"))
+	player:SetAttribute("SearchTime", GearService:Get(player, "searchTime"))
+	local sense = GearService:Get(player, "containerSense")
+	player:SetAttribute("ContainerSense", if sense > 0 then sense else nil)
+	player:SetAttribute("Monocle", if GearService:Get(player, "monocle") then true else nil)
+end
+
+local function recompute(player: Player)
+	local isPolice = RaidService:IsPolice(player)
+	local equipped = InventoryService:GetEquipped(player)
+	stats[player] = if equipped and not isPolice then combine(equipped) else {}
+	replicate(player)
+	for _, callback in changedCallbacks do
+		task.spawn(callback, player)
+	end
+end
+
+---------------------------------------------------------------------------
+-- Public API
+---------------------------------------------------------------------------
+
+-- Combined value of one stat (Config/GearStats) for this player's gear.
+function GearService:Get(player: Player, stat: string): any
+	local rule = GearStats.Rules[stat]
+	assert(rule, `Unknown gear stat {stat}`)
+	local mine = stats[player]
+	local value = mine and mine[stat]
+	return if value ~= nil then value else defaultOf(rule)
+end
+
+-- Fires when a player's gear stats change (equip, run start/end).
+function GearService:OnChanged(callback: (Player) -> ())
+	table.insert(changedCallbacks, callback)
+end
+
+-- Damage multiplier for a hit landing on this player (element resistances).
+function GearService:DamageTakenMultiplier(player: Player, element: string?, isTick: boolean?): number
+	if element == "Fire" and isTick then
+		return self:Get(player, "burnTaken")
+	elseif element == "Storm" then
+		return self:Get(player, "stormTaken")
+	end
+	return 1
+end
+
+-- Shadowthorn: the bonus for this cast if the ambush window is open, then
+-- closes it (first spell only). 1 when there's no bonus.
+function GearService:ConsumeAmbush(player: Player): number
+	local untilTime = ambushUntil[player]
+	if not untilTime then
+		return 1
+	end
+	ambushUntil[player] = nil
+	if os.clock() > untilTime then
+		return 1
+	end
+	return 1 + self:Get(player, "ambush")
+end
+
+-- Opens the ambush window (turned Red / left invisibility).
+function GearService:ArmAmbush(player: Player)
+	if self:Get(player, "ambush") > 0 then
+		ambushUntil[player] = os.clock() + AMBUSH_SECONDS
+	end
+end
+
+---------------------------------------------------------------------------
+-- Lifecycle
+---------------------------------------------------------------------------
+
+function GearService:Init(registry)
+	InventoryService = registry.InventoryService
+	RaidService = registry.RaidService
+	CombatService = registry.CombatService
+	PlayerStateService = registry.PlayerStateService
+	StateService = registry.StateService
+	StatusService = registry.StatusService
+
+	-- Break-in / search prompts take less time with the right gear
+	Prompts.setHoldMultiplier(function(player: Player, holdKind: string): number
+		if holdKind == "BreakIn" then
+			return GearService:Get(player, "breakInTime")
+		elseif holdKind == "Search" then
+			return GearService:Get(player, "searchTime")
+		end
+		return 1
+	end)
+end
+
+function GearService:Start()
+	InventoryService:OnEquippedChanged(recompute)
+	RaidService:OnRunStarted(function(player)
+		lastStandUsed[player] = nil
+		recompute(player) -- police runs ignore own gear
+	end)
+	RaidService:OnRunEnded(function(player)
+		recompute(player)
+	end)
+	if StateService then
+		StateService:OnTurnedRed(function(player)
+			GearService:ArmAmbush(player)
+		end)
+	end
+	-- Leaving invisibility (Vanish) also opens the ambush window
+	local wasInvisible: { [Humanoid]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+	StatusService:OnChanged(function(humanoid: Humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		local invisible = StatusService:Has(humanoid, "Invisible")
+		if player and wasInvisible[humanoid] and not invisible then
+			GearService:ArmAmbush(player)
+		end
+		wasInvisible[humanoid] = invisible
+	end)
+
+	-- Bonewand: kills restore mana
+	CombatService:OnKilled(function(_humanoid, killer: Player?)
+		if killer then
+			local mana = GearService:Get(killer, "killMana")
+			if mana > 0 then
+				PlayerStateService:GiveMana(killer, mana)
+			end
+		end
+	end)
+
+	-- Phoenix Charm: once per run, a lethal hit leaves you at 1 HP
+	CombatService:AddDeathPreventer(function(humanoid: Humanoid): number?
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player and GearService:Get(player, "lastStand") and not lastStandUsed[player] then
+			lastStandUsed[player] = true
+			return 1
+		end
+		return nil
+	end)
+
+	-- Phoenix Raiment: heal when a plate breaks
+	CombatService:OnPlateBroken(function(player: Player)
+		local heal = GearService:Get(player, "plateBreakHeal")
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if heal > 0 and humanoid then
+			CombatService:Heal(humanoid, heal)
+		end
+	end)
+
+	-- Ward Stone: one plate back every N seconds out of combat
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local now = os.clock()
+			for _, player in Players:GetPlayers() do
+				local every = GearService:Get(player, "plateRegen")
+				if every > 0 then
+					local quietFor = now - CombatService:GetLastDamagedAt(player)
+					if quietFor >= every and now - (lastPlateRegen[player] or 0) >= every then
+						if CombatService:RestorePlates(player, 1) then
+							lastPlateRegen[player] = now
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	Players.PlayerRemoving:Connect(function(player)
+		stats[player] = nil
+		ambushUntil[player] = nil
+		lastStandUsed[player] = nil
+		lastPlateRegen[player] = nil
+	end)
+end
+
+return GearService

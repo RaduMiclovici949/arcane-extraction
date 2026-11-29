@@ -25,6 +25,7 @@ type State = {
 	cooldowns: { [string]: number }, -- spellId -> os.clock() when ready
 	loadout: { string },
 	castTimestamps: { number }, -- for rate limiting
+	maxMana: number, -- Config/Player.MaxMana + gear (GearService maxMana)
 	freeCasts: number, -- casts left that cost no mana (Overcharge)
 	regenPause: number, -- seconds of no regen once the free casts run out
 	regenPausedUntil: number, -- os.clock()
@@ -35,10 +36,12 @@ local states: { [Player]: State } = {}
 local overrides: { [Player]: { string }? } = {} -- forced loadouts (SetLoadoutOverride)
 
 local InventoryService
+local GearService: any
 
 local function newState(): State
 	return {
 		mana = PlayerConfig.MaxMana,
+		maxMana = PlayerConfig.MaxMana,
 		cooldowns = {},
 		loadout = Loadout.empty(),
 		castTimestamps = {},
@@ -50,6 +53,7 @@ end
 
 function PlayerStateService:Init(registry)
 	InventoryService = registry.InventoryService
+	GearService = registry.GearService
 end
 
 function PlayerStateService:Start()
@@ -82,13 +86,26 @@ function PlayerStateService:Start()
 		debug.Event:Connect(function(player: any, spellIds: any)
 			local state = states[player]
 			if state then
-				state.mana = PlayerConfig.MaxMana
+				state.mana = state.maxMana
 				table.clear(state.cooldowns)
-				player:SetAttribute("Mana", PlayerConfig.MaxMana)
+				player:SetAttribute("Mana", state.maxMana)
 			end
 			self:SetLoadoutOverride(player, spellIds)
 		end)
 		debug.Parent = game:GetService("ServerStorage")
+	end
+
+	-- Gear with +max mana (Mana Pearl, Apprentice's Focus, Celestial Robe)
+	if GearService then
+		GearService:OnChanged(function(player)
+			local state = states[player]
+			if state then
+				state.maxMana = PlayerConfig.MaxMana + GearService:Get(player, "maxMana")
+				state.mana = math.min(state.mana, state.maxMana)
+				player:SetAttribute("MaxMana", state.maxMana)
+				player:SetAttribute("Mana", math.floor(state.mana))
+			end
+		end)
 	end
 
 	-- Equipment changed (or data just loaded): refresh the active loadout
@@ -102,9 +119,9 @@ function PlayerStateService:Start()
 	RunService.Heartbeat:Connect(function(dt)
 		local now = os.clock()
 		for player, state in states do
-			if state.mana < PlayerConfig.MaxMana and now >= state.regenPausedUntil then
+			if state.mana < state.maxMana and now >= state.regenPausedUntil then
 				local before = math.floor(state.mana)
-				state.mana = math.min(PlayerConfig.MaxMana, state.mana + PlayerConfig.ManaRegenPerSecond * dt)
+				state.mana = math.min(state.maxMana, state.mana + PlayerConfig.ManaRegenPerSecond * dt)
 				-- Only replicate whole-number changes to avoid spamming the network every frame
 				if math.floor(state.mana) ~= before then
 					player:SetAttribute("Mana", math.floor(state.mana))
@@ -192,7 +209,7 @@ end
 function PlayerStateService:GiveMana(player: Player, amount: number)
 	local state = states[player]
 	if state and amount > 0 then
-		state.mana = math.min(PlayerConfig.MaxMana, state.mana + amount)
+		state.mana = math.min(state.maxMana, state.mana + amount)
 		replicateMana(player, state)
 	end
 end

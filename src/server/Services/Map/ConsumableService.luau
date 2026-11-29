@@ -23,6 +23,7 @@ type Casting = { uid: string, endsAt: number }
 local ConsumableService = {}
 
 local InventoryService
+local GearService: any
 local CombatService
 local StatusService
 local RaidService
@@ -85,7 +86,7 @@ local function apply(player: Player, uid: string)
 	if def.effect == "Heal" then
 		local humanoid = getHumanoid(player)
 		if humanoid then
-			CombatService:Heal(humanoid, def.amount)
+			CombatService:Heal(humanoid, def.amount * GearService:Get(player, "healPower")) -- Healer's Branch
 		end
 	else
 		CombatService:RestorePlates(player, def.amount)
@@ -128,6 +129,7 @@ end
 
 function ConsumableService:Init(registry)
 	InventoryService = registry.InventoryService
+	GearService = registry.GearService
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
 	RaidService = registry.RaidService

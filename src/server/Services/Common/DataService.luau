@@ -42,7 +42,13 @@ export type SaveData = {
 	Gold: number,
 	Stash: { ItemInstance },
 	StashSlots: number,
-	Equipped: { Spells: { ItemInstance | false }, Armor: ItemInstance | false, Bag: ItemInstance | false },
+	Equipped: {
+		Spells: { ItemInstance | false },
+		Armor: ItemInstance | false,
+		Bag: ItemInstance | false,
+		Wand: ItemInstance | false,
+		Trinket: ItemInstance | false,
+	},
 	NewPlayerItemsGiven: boolean,
 	ClaimTimes: { [string]: number }, -- free claim id -> os.time() of last claim
 	Packed: { ItemInstance }, -- packed in the Tavern for the next run

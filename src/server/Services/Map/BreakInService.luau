@@ -96,6 +96,7 @@ local function register(instance: Instance)
 		actionText = def.actionText or "Break in",
 		objectText = def.displayName,
 		holdDuration = def.breakInSeconds,
+		holdKind = "BreakIn", -- gear makes it faster (Thief's Ring, Shadow Cloak)
 		maxDistance = Maps.InteractRange,
 	})
 	local state: BuildingState = {

@@ -36,6 +36,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **SpellService** | Cast requests and channels (held beams, timed Recall/Bind/Knock). Validates, then dispatches to one handler per spell kind in `src/server/Spells/` (Projectile, Beam, Area, Zone, Wall, Shield, Movement, Self, Summon, Utility, SingleUse, Police; plain modules, not services). Handlers get a `Context` with the services they may ask; spell-made walls/zones/summons are tracked in `Spells/Objects` (Dispel, Sanctuary, Static Field). |
 | **SquadService** | Squad membership in the Tavern (in memory, per server); in maps, squadmates are found through each member's saved `Run.SquadId`. (Keeping squads across trips home needs MemoryStore, later.) |
 | **TravelService** | All teleports. Saves data and hands off the session lock before teleporting. |
+| **GearService** | Gear trait stats (no saved data): combines the equipped Armor/Bag/Wand/Trinket traits (`Config/Traits`, rules in `Config/GearStats`) into stats other owners ask for (`Get(player, stat)`): max mana, mana cost, cooldowns, spell damage, range, walk speed, hold times, ghost time, sell price, broom speed, resistances. Runs the event-driven trait effects: ambush, mana on kill, Last Stand, plate regen, heal on plate break. Police runs ignore own gear. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
 | **ContractService** | Daily contracts, login streak, rerolls. |
@@ -101,13 +102,14 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 1,
+  DataVersion = 2,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,
   Equipped = {                      -- InventoryService. Holds the items themselves, false = empty
     Spells = { ItemInstance | false, ... },   -- empty slot = no spell (Config/Player.Unarmed)
     Armor = ItemInstance | false, Bag = ItemInstance | false,
+    Wand = ItemInstance | false, Trinket = ItemInstance | false,   -- v2
   },
   NewPlayerItemsGiven = false,      -- first-join free claims done
   ClaimTimes = { [claimId] = os.time() },  -- InventoryService. Free-claim cooldowns
@@ -127,7 +129,8 @@ Shared/Config/
   Stats = { Runs = 0, Extractions = 0, Deaths = 0, Arrests = 0 },
 }
 
-ItemInstance = { uid = string (GUID), id = string (template id), tier = number, bound = true? }
+ItemInstance = { uid = string (GUID), id = string (template id), tier = number, bound = true?, trait = string? }
+-- trait: own gear trait (Enchanting Table reroll) replacing the template's.
 -- bound: free starting items. Can be used and lost, never sold.
 ```
 

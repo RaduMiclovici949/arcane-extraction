@@ -70,25 +70,30 @@ local function push(velocity: Vector3)
 	end)
 end
 
--- Night Eyes: one Highlight per container while active
-local glows: { Highlight } = {}
-local function setNightEyes(on: boolean)
-	if on and #glows == 0 then
-		for _, container in CollectionService:GetTagged(MapTags.Container) do
-			local glow = Instance.new("Highlight")
-			glow.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-			glow.FillColor = Color3.fromRGB(150, 255, 150)
-			glow.FillTransparency = 0.6
-			glow.OutlineTransparency = 0.2
-			glow.Adornee = container
-			glow.Parent = container
-			table.insert(glows, glow)
-		end
-	elseif not on and #glows > 0 then
-		for _, glow in glows do
+-- Container glow: every container with Night Eyes, or those within the
+-- "ContainerSense" radius (Cat's Eye Ring, a gear attribute from the server).
+local glows: { [Instance]: Highlight } = {}
+local function updateGlows(radius: number?)
+	local root = myRoot()
+	for _, container in CollectionService:GetTagged(MapTags.Container) do
+		local near = radius ~= nil
+			and root ~= nil
+			and container:IsA("BasePart")
+			and (radius == math.huge or (container.Position - root.Position).Magnitude <= radius)
+		local glow = glows[container]
+		if near and not glow then
+			local new = Instance.new("Highlight")
+			new.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			new.FillColor = Color3.fromRGB(150, 255, 150)
+			new.FillTransparency = 0.6
+			new.OutlineTransparency = 0.2
+			new.Adornee = container
+			new.Parent = container
+			glows[container] = new
+		elseif not near and glow then
 			glow:Destroy()
+			glows[container] = nil
 		end
-		table.clear(glows)
 	end
 end
 
@@ -142,7 +147,10 @@ function StatusEffectsController:Start()
 		elapsed += dt
 		if elapsed >= 0.25 then
 			elapsed = 0
-			setNightEyes(hasStatus(humanoid, "NightEyes"))
+			local sense = LocalPlayer:GetAttribute("ContainerSense")
+			updateGlows(
+				if hasStatus(humanoid, "NightEyes") then math.huge elseif typeof(sense) == "number" then sense else nil
+			)
 			updateMarks()
 		end
 	end)

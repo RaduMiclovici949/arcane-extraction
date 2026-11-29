@@ -38,6 +38,7 @@ local CombatService
 local StatusService
 local StateService -- Map only
 local BroomService
+local GearService: any
 
 local RequestCast = Net.get("RequestCast")
 local RequestChannelAim = Net.get("RequestChannelAim")
@@ -193,7 +194,8 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	if PlayerStateService:IsOnCooldown(player, spell.id) then
 		return reject(player, seqN, "Cooldown")
 	end
-	local upfront = if spell.kind == "Beam" then spell.manaCost * 0.25 else spell.manaCost
+	local manaCost = spell.manaCost * GearService:Get(player, "manaCost")
+	local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
 	if not PlayerStateService:HasMana(player, upfront) then
 		return reject(player, seqN, "NoMana")
 	end
@@ -224,7 +226,8 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	if not ok then
 		return reject(player, seqN, reason or "Failed")
 	end
-	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else spell.manaCost, spell.cooldown)
+	local cooldown = spell.cooldown * GearService:Get(player, "cooldown")
+	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
 end
 
 local function onRequestChannelAim(player: Player, aimPoint: unknown)
@@ -273,6 +276,7 @@ function SpellService:Init(registry)
 	StatusService = registry.StatusService
 	StateService = registry.StateService
 	BroomService = registry.BroomService
+	GearService = registry.GearService
 	CollisionGroups.ensure()
 
 	ctx = {
@@ -299,6 +303,7 @@ function SpellService:Init(registry)
 			return channel and channel.aim
 		end,
 		objects = Objects,
+		Gear = registry.GearService,
 	}
 end
 
