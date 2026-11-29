@@ -12,7 +12,7 @@ local SpellSlots = {}
 
 function SpellSlots.unlocked(researchDone: { string }?): number
 	local slots = PlayerConfig.BaseSpellSlots
-	for _, researchId in researchDone or {} do
+	for _, researchId in (researchDone or {}) :: { string } do
 		local def = Research.ById[researchId]
 		if def and def.unlocksSpellSlots then
 			slots = math.max(slots, def.unlocksSpellSlots)

@@ -1,0 +1,9 @@
+# Tool versions for this project (https://github.com/rojo-rbx/rokit).
+# Install once:  rokit self-install   then in this folder:  rokit install
+# CI (GitHub Actions) installs exactly these versions too.
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+stylua = "JohnnyMorganz/StyLua@2.6.0"
+selene = "Kampfkarren/selene@0.32.0"
+luau-lsp = "JohnnyMorganz/luau-lsp@1.70.1"
+lune = "lune-org/lune@0.11.1"

@@ -1,7 +1,9 @@
 --!strict
 -- Storm spells (CONTENT_T1 §1 #16-23). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "Spark",
 		displayName = "Spark",
@@ -138,3 +140,5 @@ return {
 		damage = 50,
 	},
 }
+
+return spells

@@ -1,7 +1,9 @@
 --!strict
 -- Arcane spells (CONTENT_T1 §1 #24-33). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "ArcaneWard",
 		displayName = "Arcane Ward",
@@ -157,3 +159,5 @@ return {
 		channelSeconds = 10,
 	},
 }
+
+return spells

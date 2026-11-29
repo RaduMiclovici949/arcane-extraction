@@ -1,6 +1,32 @@
 --!strict
 -- Player-wide tuning values.
 
+-- One item of a free claim: where it goes (equipIndex only for spells; nil =
+-- first empty spell slot).
+export type ClaimGrant = { templateId: string, equipKind: "Spell" | "Armor" | "Bag", equipIndex: number? }
+export type FreeClaim = { displayName: string, cooldown: number, onlyEmptySlots: boolean, items: { ClaimGrant } }
+
+local freeClaims: { [string]: FreeClaim } = {
+	StarterKit = {
+		displayName = "Starter kit",
+		cooldown = 0,
+		onlyEmptySlots = true,
+		items = {
+			{ templateId = "Spell_Fireball", equipKind = "Spell", equipIndex = 1 },
+			{ templateId = "Armor_ApprenticeRobe", equipKind = "Armor" },
+			{ templateId = "Bag_Pouch", equipKind = "Bag" },
+		},
+	},
+	FrostBolt = {
+		displayName = "Frost Bolt",
+		cooldown = 30 * 60,
+		onlyEmptySlots = false,
+		items = {
+			{ templateId = "Spell_FrostBolt", equipKind = "Spell" },
+		},
+	},
+}
+
 return table.freeze({
 	MaxMana = 100,
 	ManaRegenPerSecond = 8,
@@ -33,26 +59,7 @@ return table.freeze({
 	--                    equipIndex goes to the first empty spell slot. If the
 	--                    slot is taken (and onlyEmptySlots is false) it goes
 	--                    to the stash instead.
-	FreeClaims = table.freeze({
-		StarterKit = table.freeze({
-			displayName = "Starter kit",
-			cooldown = 0,
-			onlyEmptySlots = true,
-			items = table.freeze({
-				table.freeze({ templateId = "Spell_Fireball", equipKind = "Spell", equipIndex = 1 }),
-				table.freeze({ templateId = "Armor_ApprenticeRobe", equipKind = "Armor" }),
-				table.freeze({ templateId = "Bag_Pouch", equipKind = "Bag" }),
-			}),
-		}),
-		FrostBolt = table.freeze({
-			displayName = "Frost Bolt",
-			cooldown = 30 * 60,
-			onlyEmptySlots = false,
-			items = table.freeze({
-				table.freeze({ templateId = "Spell_FrostBolt", equipKind = "Spell" }),
-			}),
-		}),
-	}),
+	FreeClaims = table.freeze(freeClaims),
 	ClaimOrder = table.freeze({ "StarterKit", "FrostBolt" }), -- display order in the Tavern
 
 	-- Claimed automatically once, the first time a player ever joins.

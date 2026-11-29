@@ -18,7 +18,7 @@ local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local QueueService = {}
 
-local RaidService
+local RaidService: any
 local TravelService
 local InventoryService
 local DataService

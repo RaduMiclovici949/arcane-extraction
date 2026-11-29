@@ -1,7 +1,9 @@
 --!strict
 -- Light spells (CONTENT_T1 §1 #49-50). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "RadiantBeam",
 		displayName = "Radiant Beam",
@@ -35,3 +37,5 @@ return {
 		blocksProjectiles = true,
 	},
 }
+
+return spells

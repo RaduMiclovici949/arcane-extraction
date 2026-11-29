@@ -31,7 +31,7 @@ local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.5)
 
 -- Moves finished research to Done. Returns the finished def, if any.
-local function completeIfDone(player: Player, data: any): Research.ResearchDef?
+local function completeIfDone(data: any): Research.ResearchDef?
 	local active = data.Research.Active
 	if not active or Clock.now() < active.EndsAt then
 		return nil
@@ -48,7 +48,7 @@ local function checkPlayer(player: Player)
 	if not data then
 		return
 	end
-	local finished = completeIfDone(player, data)
+	local finished = completeIfDone(data)
 	if finished then
 		if finished.unlocksSpellSlots then
 			InventoryService:Refresh(player) -- new spell slot is usable right away
@@ -89,7 +89,7 @@ local function onRequestStart(player: Player, researchId: unknown)
 	if not data then
 		return
 	end
-	completeIfDone(player, data)
+	completeIfDone(data)
 
 	-- state -> rules
 	if not BuildingService:HasKind(player, "Research") then

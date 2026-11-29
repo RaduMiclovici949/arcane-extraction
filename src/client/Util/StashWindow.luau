@@ -23,7 +23,7 @@ function StashWindow.build(stations: any, inventory: any)
 	local packedHeader = ItemUi.header(body, "Bag for next run", 344, 186, 272)
 	local packedList = Ui.list(body, UDim2.new(0, 272, 1, -214), UDim2.fromOffset(344, 214))
 
-	inventory:OnChanged(function(snapshot)
+	inventory:OnChanged(function(snapshot: any)
 		Ui.clearRows(stashList)
 		stashHeader.Text = `Stash  {#snapshot.stash}/{snapshot.stashSlots}`
 		for i, item in snapshot.stash do

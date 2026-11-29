@@ -38,7 +38,7 @@ local function sendHome(player: Player, summary: any)
 		if player.Parent ~= Players or closing then
 			return
 		end
-		player:LoadCharacter()
+		player:LoadCharacterAsync()
 		RaidService:StartRun(player, mapId(), nil, RaidService:GetStudioRole())
 	end)
 end

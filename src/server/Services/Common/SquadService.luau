@@ -182,10 +182,12 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 		return
 	end
 	if not squad then
-		squad = { id = HttpService:GenerateGUID(false), members = { inviter } }
-		squads[squad.id] = squad
-		squadOf[inviter] = squad
+		local new: Squad = { id = HttpService:GenerateGUID(false), members = { inviter } }
+		squads[new.id] = new
+		squadOf[inviter] = new
+		squad = new
 	end
+	assert(squad, "squad exists here")
 	if #squad.members >= Squads.MaxSize then
 		Notify:FireClient(player, "That squad is full.", "bad")
 		return

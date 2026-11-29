@@ -21,7 +21,7 @@ local PoliceService = {}
 
 local RaidService
 local StateService
-local CombatService
+local CombatService: any
 local PlayerStateService
 local DataService
 

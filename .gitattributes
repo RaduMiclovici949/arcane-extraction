@@ -1,0 +1,7 @@
+# Luau and config files use LF everywhere (StyLua checks this; CI runs on Linux)
+*.luau text eol=lf
+*.lua text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf

@@ -24,7 +24,7 @@ local function colorFor(kind: string): Color3
 end
 
 function NotifyController:Show(text: string, kind: string?)
-	local toast = Ui.panel(list, UDim2.new(1, 0, 0, 0), UDim2.new())
+	local toast = Ui.panel(list, UDim2.fromScale(1, 0), UDim2.new())
 	toast.AutomaticSize = Enum.AutomaticSize.Y
 	toast.LayoutOrder = math.floor(os.clock() * 1000)
 	local padding = Instance.new("UIPadding")
@@ -37,7 +37,7 @@ function NotifyController:Show(text: string, kind: string?)
 	stroke.Color = colorFor(kind or "info")
 	stroke.Thickness = 2
 	stroke.Parent = toast
-	local label = Ui.label(toast, text, UDim2.new(1, 0, 0, 0), nil, 15)
+	local label = Ui.label(toast, text, UDim2.fromScale(1, 0), nil, 15)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.TextXAlignment = Enum.TextXAlignment.Center
 
@@ -66,7 +66,7 @@ function NotifyController:Start()
 	list.BackgroundTransparency = 1
 	list.AnchorPoint = Vector2.new(0.5, 0)
 	list.Position = UDim2.new(0.5, 0, 0, 12)
-	list.Size = UDim2.new(0, 420, 0, 300)
+	list.Size = UDim2.fromOffset(420, 300)
 	list.Parent = gui
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0, 6)

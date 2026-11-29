@@ -79,7 +79,7 @@ function PlayerStateService:Start()
 	if RunService:IsStudio() then
 		local debug = Instance.new("BindableEvent")
 		debug.Name = "DebugSetLoadout"
-		debug.Event:Connect(function(player: Player, spellIds: { string }?)
+		debug.Event:Connect(function(player: any, spellIds: any)
 			local state = states[player]
 			if state then
 				state.mana = PlayerConfig.MaxMana
@@ -155,7 +155,7 @@ function PlayerStateService:SetLoadoutOverride(player: Player, spellIds: { strin
 	if spellIds then
 		applyLoadout(player, state, spellIds)
 	elseif InventoryService then
-		applyLoadout(player, state, InventoryService:GetEquippedSpellIds(player))
+		applyLoadout(player, state, (InventoryService :: any):GetEquippedSpellIds(player))
 	end
 end
 

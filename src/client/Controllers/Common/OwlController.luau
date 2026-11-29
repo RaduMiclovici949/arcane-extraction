@@ -57,7 +57,8 @@ local function take(part: BasePart)
 	force.VectorVelocity = Vector3.zero
 	force.Parent = part
 	velocity = force
-	workspace.CurrentCamera.CameraSubject = part
+	local camera = workspace.CurrentCamera
+	camera.CameraSubject = part
 	part.AncestryChanged:Connect(function()
 		if not part:IsDescendantOf(workspace) and owl == part then
 			release()
@@ -76,7 +77,7 @@ function OwlController:Start()
 	local myName = `Owl_{LocalPlayer.UserId}`
 	workspace.DescendantAdded:Connect(function(descendant)
 		if descendant.Name == myName and descendant:IsA("BasePart") then
-			take(descendant)
+			take(descendant :: any)
 		end
 	end)
 

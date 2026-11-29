@@ -130,7 +130,7 @@ local function loadPlayer(player: Player)
 		return
 	end
 
-	profiles[player] = profile
+	profiles[player] = profile :: any
 	if usingMock and profile.SessionLoadCount <= 1 and DataConfig.StudioStartingGold > 0 then
 		profile.Data.Gold = DataConfig.StudioStartingGold -- Studio testing only (mock store)
 	end
@@ -166,7 +166,9 @@ function DataService:Start()
 		-- Last chance to change data (e.g. leaving while Red = death). Runs
 		-- synchronously so the changes are in the final save.
 		for _, callback in releasingCallbacks do
-			local ok, err = pcall(callback, player, profile.Data)
+			local ok, err = pcall(function()
+				callback(player, profile.Data)
+			end)
 			if not ok then
 				warn(`[DataService] OnReleasing callback failed: {err}`)
 			end

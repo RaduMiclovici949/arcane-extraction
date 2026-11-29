@@ -50,7 +50,7 @@ local deathPreventers: { DeathPreventer } = {}
 
 type Plates = { hp: number, max: number }
 local plates: { [Player]: Plates } = {}
-local plateOverrides: { [Player]: number } = {} -- forced plate count (e.g. police-issued armor)
+local plateOverrides: { [Player]: number? } = {} -- forced plate count (e.g. police-issued armor)
 
 type Shield = { amount: number, expires: number, visual: BasePart? }
 local shields: { [Humanoid]: { Shield } } = setmetatable({}, { __mode = "k" }) :: any
@@ -79,7 +79,7 @@ end
 local function shieldTotal(humanoid: Humanoid): number
 	local total = 0
 	local now = os.clock()
-	for _, shield in shields[humanoid] or {} do
+	for _, shield in (shields[humanoid] or {}) :: { Shield } do
 		if shield.expires > now then
 			total += shield.amount
 		end
@@ -163,7 +163,7 @@ end
 
 -- Removes every shield (Dispel).
 function CombatService:ClearShields(humanoid: Humanoid)
-	for _, shield in shields[humanoid] or {} do
+	for _, shield in (shields[humanoid] or {}) :: { Shield } do
 		shield.amount = 0
 	end
 	pruneShields(humanoid)

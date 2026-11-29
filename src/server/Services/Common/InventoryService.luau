@@ -651,7 +651,7 @@ local function grantClaim(data: any, claimId: string): { string }
 			if claim.onlyEmptySlots then
 				for index, existing in data.Stash do
 					if existing.id == grant.templateId and existing.bound then
-						return table.remove(data.Stash, index)
+						return table.remove(data.Stash, index) :: ItemInstance
 					end
 				end
 			end

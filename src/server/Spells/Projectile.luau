@@ -75,7 +75,7 @@ local function pickTarget(ctx: Context.Ctx, caster: Player, origin: Vector3, dir
 	return best
 end
 
-local function spawn(ctx: Context.Ctx, caster: Player, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, seq: number, pellet: number?, ignore: { Instance }, target: Humanoid?, reflected: boolean)
+local function spawn(caster: Player, spell: Spells.SpellDef, origin: Vector3, direction: Vector3, seq: number, pellet: number?, ignore: { Instance }, target: Humanoid?, reflected: boolean)
 	table.insert(live, {
 		caster = caster,
 		spell = spell,
@@ -106,10 +106,10 @@ function Projectile.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 	local ignore = { cast.character :: Instance }
 	if spell.pellets then
 		for i, pelletDirection in ProjectileMath.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, cast.seq) do
-			spawn(ctx, cast.player, spell, origin, pelletDirection, cast.seq, i, ignore, target, false)
+			spawn(cast.player, spell, origin, pelletDirection, cast.seq, i, ignore, target, false)
 		end
 	else
-		spawn(ctx, cast.player, spell, origin, direction, cast.seq, nil, ignore, target, false)
+		spawn(cast.player, spell, origin, direction, cast.seq, nil, ignore, target, false)
 	end
 	SpellCast:FireAllClients(cast.player, spell.id, origin, direction, cast.seq, if target then target.Parent else nil)
 	return true
@@ -173,7 +173,7 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 			reflectSeq -= 1
 			local back = -p.direction
 			ctx.fx(spell.id, "Reflect", { position = position })
-			spawn(ctx, victim, spell, position, back, reflectSeq, nil, { humanoid.Parent :: Instance }, nil, true)
+			spawn(victim, spell, position, back, reflectSeq, nil, { humanoid.Parent :: Instance }, nil, true)
 			SpellCast:FireAllClients(victim, spell.id, position, back, reflectSeq, nil)
 			return true
 		end
@@ -208,7 +208,8 @@ local function step(ctx: Context.Ctx, dt: number)
 		local from = p.position
 		local to: Vector3
 		if spell.homing and not spell.gravity then
-			local targetRoot = p.target and p.target.Health > 0 and Context.rootOf(p.target)
+			local target = p.target
+			local targetRoot = if target and target.Health > 0 then Context.rootOf(target) else nil
 			if targetRoot then
 				p.direction = ProjectileMath.steer(p.direction, targetRoot.Position - from, spell.homing * dt)
 			end
@@ -254,7 +255,7 @@ function Projectile.start(ctx: Context.Ctx)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		for i = #live, 1, -1 do
-			if live[i].caster == player then
+			if live[i].caster == (player :: Player) then
 				table.remove(live, i)
 			end
 		end

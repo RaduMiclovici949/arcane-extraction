@@ -29,7 +29,7 @@ local function targetsOf(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.Spe
 	local direction = toAim.Unit
 	local range = spell.range :: number
 	-- Walls stop the beam
-	local wall = workspace:Raycast(origin, direction * range, Context.worldParams({ cast.character }))
+	local wall = workspace:Raycast(origin, direction * range, Context.worldParams({ cast.character :: Instance }))
 	local reach = if wall then (wall.Position - origin).Magnitude else range
 
 	local result: { Humanoid } = {}

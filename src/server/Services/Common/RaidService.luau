@@ -115,7 +115,7 @@ end
 -- members' runs so the map server knows who belongs together. role "Police"
 -- runs carry nothing (packed items stay packed) and use an issued loadout.
 function RaidService:StartRun(player: Player, mapId: string, squadId: string?, role: string?): boolean
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data or data.Run or not Maps.ById[mapId] then
 		return false
 	end
@@ -142,7 +142,7 @@ end
 
 -- Undo a run that never really started (e.g. the teleport into the map failed).
 function RaidService:CancelRun(player: Player)
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data or not data.Run or data.Run.IsRed then
 		return
 	end
@@ -154,7 +154,7 @@ function RaidService:CancelRun(player: Player)
 end
 
 function RaidService:GetRun(player: Player): any?
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	return data and data.Run
 end
 
@@ -170,26 +170,26 @@ function RaidService:GetStudioRole(): string?
 end
 
 function RaidService:IsPolice(player: Player): boolean
-	local run = self:GetRun(player)
+	local run: any = self:GetRun(player)
 	return run ~= nil and run.Role == "Police"
 end
 
 function RaidService:AddArrest(player: Player)
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if data then
 		data.Stats.Arrests += 1
 	end
 end
 
 function RaidService:IsRed(player: Player): boolean
-	local run = self:GetRun(player)
+	local run: any = self:GetRun(player)
 	return run ~= nil and run.IsRed
 end
 
 -- Ghost time left in this run. The start is saved in the run the first time
 -- this is asked, so rejoining a map can't reset the ghost clock.
 function RaidService:GetGhostSecondsLeft(player: Player, limit: number): number
-	local run = self:GetRun(player)
+	local run: any = self:GetRun(player)
 	if not run then
 		return 0
 	end
@@ -201,7 +201,7 @@ end
 
 -- Persists Red status. Saved right away: from now on, leaving = death.
 function RaidService:MarkRed(player: Player)
-	local run = self:GetRun(player)
+	local run: any = self:GetRun(player)
 	if not run or run.IsRed then
 		return
 	end
@@ -210,7 +210,7 @@ function RaidService:MarkRed(player: Player)
 end
 
 function RaidService:AddCarriedGold(player: Player, amount: number): boolean
-	local run = self:GetRun(player)
+	local run: any = self:GetRun(player)
 	if not run or typeof(amount) ~= "number" or amount ~= amount or amount <= 0 or amount % 1 ~= 0 then
 		return false
 	end
@@ -220,7 +220,7 @@ function RaidService:AddCarriedGold(player: Player, amount: number): boolean
 end
 
 function RaidService:Extract(player: Player): RunSummary?
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data or not data.Run then
 		return nil
 	end
@@ -235,7 +235,7 @@ end
 -- map closing). Bag -> stash, not counted as an extraction. Refuses Red runs
 -- (returns nil): those must Extract or Die.
 function RaidService:ReturnSafely(player: Player, reason: string): RunSummary?
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data or not data.Run or data.Run.IsRed then
 		return nil
 	end
@@ -249,7 +249,7 @@ end
 -- Death while Red loses everything at risk. Death while a Ghost (e.g. falling
 -- off the map) loses nothing: the run simply continues after respawn.
 function RaidService:Die(player: Player, reason: string): RunSummary?
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data or not data.Run or not data.Run.IsRed then
 		return nil
 	end

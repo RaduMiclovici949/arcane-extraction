@@ -151,7 +151,7 @@ end
 local function canSee(guard: Guard, player: Player, root: BasePart): boolean
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { guard.model, player.Character :: Instance }
+	params.FilterDescendantsInstances = { guard.model, player.Character :: any }
 	local origin = guard.root.Position + Vector3.new(0, 2, 0)
 	return workspace:Raycast(origin, root.Position - origin, params) == nil
 end

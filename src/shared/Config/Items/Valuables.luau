@@ -2,7 +2,9 @@
 -- Valuables (loot), CONTENT_T1 §2. goldValue = merchant price.
 -- Field meanings: Config/Items (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local items: { Types.ItemTemplate } = {
 	-- Valuables (loot), CONTENT_T1 §2. goldValue = merchant price.
 	-- T1 household
 	{ id = "Val_PewterMug", kind = "Valuable", displayName = "Pewter Mug", tier = 1, goldValue = 8 },
@@ -46,3 +48,5 @@ return {
 	{ id = "Val_CursedDoll", kind = "Valuable", displayName = "Cursed Doll", tier = 2, goldValue = 350, cursed = true },
 	{ id = "Val_CursedIdol", kind = "Valuable", displayName = "Cursed Idol", tier = 4, goldValue = 2000, cursed = true },
 }
+
+return items

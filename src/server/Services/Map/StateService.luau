@@ -28,7 +28,7 @@ local StateService = {}
 local RaidService
 local SquadService
 local StatusService
-local states: { [Player]: RunState } = {}
+local states: { [Player]: RunState? } = {}
 local ghostEndsAt: { [Player]: number } = {}
 local redCallbacks: { (Player, string) -> () } = {}
 

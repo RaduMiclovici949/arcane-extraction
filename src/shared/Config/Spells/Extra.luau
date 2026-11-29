@@ -3,7 +3,9 @@
 -- police-issued spells. Field meanings: Config/Spells (init). Elements for
 -- 51-60 aren't in CONTENT_T1 [DEFAULT].
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "Illusion",
 		displayName = "Illusion",
@@ -182,3 +184,5 @@ return {
 		statuses = { { id = "Revealed", duration = 3 } },
 	},
 }
+
+return spells

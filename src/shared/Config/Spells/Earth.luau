@@ -1,7 +1,9 @@
 --!strict
 -- Earth / Nature spells (CONTENT_T1 §1 #42-48). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "EarthSpike",
 		displayName = "Earth Spike",
@@ -122,3 +124,5 @@ return {
 		statuses = { { id = "Regen", duration = 5, magnitude = 12 } },
 	},
 }
+
+return spells

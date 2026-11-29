@@ -5,31 +5,11 @@
 -- { uid, id, tier, bound? }; everything else is looked up here by id.
 -- New item = new entry in one of those files. No code changes needed.
 
-export type ItemKind = "Spell" | "Armor" | "Bag" | "Valuable" | "Consumable"
+local Types = require(script.Types)
 
--- What a consumable spell does when used (DESIGN §6):
---   Heal  : restores `amount` health
---   Plate : restores `amount` armor plates (needs armor equipped)
-export type ConsumableDef = {
-	effect: "Heal" | "Plate",
-	amount: number,
-	castTime: number, -- seconds; taking damage interrupts it
-}
-
-export type ItemTemplate = {
-	id: string,
-	kind: ItemKind,
-	displayName: string,
-	tier: number, -- 1..4
-	goldValue: number, -- what a merchant pays (only Valuables are sold, DESIGN §7)
-	spellId: string?, -- kind == "Spell": key into Config/Spells
-	plates: number?, -- kind == "Armor": number of armor plates (Config/Player.PlateHealth each)
-	bagSlots: number?, -- kind == "Bag": EXTRA carry slots on top of Config/Player.BaseCarrySlots
-	consumable: ConsumableDef?, -- kind == "Consumable"
-	cursed: boolean?, -- kind == "Valuable": cursed artifact (DESIGN §12)
-	slots: number?, -- bag slots it takes (default 1; big valuables take 2)
-	research: boolean?, -- kind == "Valuable": also used as a research material (CONTENT_T1 §2)
-}
+export type ItemKind = Types.ItemKind
+export type ConsumableDef = Types.ConsumableDef
+export type ItemTemplate = Types.ItemTemplate
 
 -- Spell tomes are generated from Config/Spells: every spell except
 -- police-issued ones gets "Spell_<id>" (CONTENT_T1 §1 tome values by tier).
@@ -51,8 +31,9 @@ for spellId, spell in Spells do
 end
 
 local list: { ItemTemplate } = {}
-for _, part in { tomes, require(script.Gear) :: any, require(script.Consumables) :: any, require(script.Valuables) :: any } do
-	for _, template in part :: { ItemTemplate } do
+local parts: { { ItemTemplate } } = { tomes, require(script.Gear), require(script.Consumables), require(script.Valuables) }
+for _, part in parts do
+	for _, template in part do
 		table.insert(list, template)
 	end
 end

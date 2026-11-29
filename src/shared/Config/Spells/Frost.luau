@@ -1,7 +1,9 @@
 --!strict
 -- Frost spells (CONTENT_T1 §1 #8-15). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "FrostBolt", -- existing id and numbers
 		displayName = "Frost Bolt",
@@ -138,3 +140,5 @@ return {
 		combo = { element = "Frost", multiplier = 1.5 },
 	},
 }
+
+return spells

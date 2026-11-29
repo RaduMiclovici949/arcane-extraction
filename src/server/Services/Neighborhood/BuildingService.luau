@@ -55,7 +55,7 @@ local function pendingOf(building: any, now: number): (number, boolean)
 end
 
 function BuildingService:Describe(player: Player): { BuildingView }
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	local result: { BuildingView } = {}
 	if not data then
 		return result
@@ -66,7 +66,7 @@ function BuildingService:Describe(player: Player): { BuildingView }
 		if def then
 			local pending, capped = pendingOf(building, now)
 			local nextLevel = def.levels[building.Level + 1]
-			table.insert(result, {
+			local view: BuildingView = {
 				slot = slot,
 				type = def.id,
 				displayName = def.displayName,
@@ -77,14 +77,15 @@ function BuildingService:Describe(player: Player): { BuildingView }
 				pending = pending,
 				capped = capped,
 				upgradeCost = if nextLevel then nextLevel.cost else nil,
-			})
+			}
+			table.insert(result, view)
 		end
 	end
 	return result
 end
 
 function BuildingService:HasKind(player: Player, kind: string): boolean
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data then
 		return false
 	end
@@ -120,7 +121,7 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 	if not def or not canRequest(player) then
 		return
 	end
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data then
 		return
 	end
@@ -150,7 +151,7 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 	if typeof(slot) ~= "number" or slot ~= slot or slot % 1 ~= 0 or not canRequest(player) then
 		return
 	end
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	local building = data and data.House.Buildings[slot :: number]
 	local def = building and Buildings.ById[building.Type]
 	if not data or not building or not def then
@@ -175,7 +176,7 @@ local function onRequestCollect(player: Player)
 	if not canRequest(player) then
 		return
 	end
-	local data = DataService:GetData(player)
+	local data: any = DataService:GetData(player)
 	if not data then
 		return
 	end

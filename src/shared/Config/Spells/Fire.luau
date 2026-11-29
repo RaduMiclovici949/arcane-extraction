@@ -3,7 +3,9 @@
 -- Mana / cooldown / effect numbers are CONTENT_T1's; speeds, ranges and
 -- radii not given there are [DEFAULT].
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "Fireball", -- existing id and numbers
 		displayName = "Fireball",
@@ -127,3 +129,5 @@ return {
 		reviveHealth = 25,
 	},
 }
+
+return spells

@@ -42,7 +42,7 @@ local function dash(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local from = cast.root.Position
 	local direction = flatDirection(from, cast.aim, cast.root.CFrame.LookVector)
 	local distance = spell.distance :: number
-	local blocked = workspace:Raycast(from, direction * distance, Context.worldParams({ cast.character }))
+	local blocked = workspace:Raycast(from, direction * distance, Context.worldParams({ cast.character :: Instance }))
 	local travel = if blocked then math.max(0, (blocked.Position - from).Magnitude - 2) else distance
 	if travel < 2 then
 		return false, "Blocked"
@@ -72,7 +72,7 @@ local function blink(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	if toTarget.Magnitude < 2 then
 		return false, "TooClose"
 	end
-	local seen = workspace:Raycast(eye, toTarget, Context.worldParams({ cast.character }))
+	local seen = workspace:Raycast(eye, toTarget, Context.worldParams({ cast.character :: Instance }))
 	if seen then
 		target = seen.Position - toTarget.Unit * 2 -- stop in front of what's in the way
 	end
@@ -124,7 +124,7 @@ local function phaseDoor(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 	local from = cast.root.Position
 	local direction = flatDirection(from, cast.aim, cast.root.CFrame.LookVector)
 	local distance = spell.distance :: number
-	local params = Context.worldParams({ cast.character })
+	local params = Context.worldParams({ cast.character :: Instance })
 	local near = workspace:Raycast(from, direction * distance, params)
 	if not near then
 		return false, "NoWall"
@@ -153,7 +153,7 @@ local function rewind(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local samples = history[cast.player]
 	local wanted = os.clock() - (cast.spell.duration or 3)
 	local pick: Sample? = nil
-	for _, sample in samples or {} do
+	for _, sample in (samples or {}) :: { Sample } do
 		if sample.at <= wanted then
 			pick = sample -- newest sample that is old enough
 		end

@@ -98,7 +98,7 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 			fade(ball, 0.4)
 		end
 	end,
-	Reflect = function(spell, data)
+	Reflect = function(_spell, data)
 		local ball = fxPart("Reflect", Vector3.one * 4, CFrame.new(data.position :: Vector3), Color3.new(1, 1, 1), 0.2, 0.25)
 		ball.Shape = Enum.PartType.Ball
 		fade(ball, 0.25)

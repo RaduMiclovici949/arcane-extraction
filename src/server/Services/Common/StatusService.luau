@@ -113,8 +113,9 @@ local function setInvisible(humanoid: Humanoid, invisible: boolean)
 		local parts: { [Instance]: number } = {}
 		for _, descendant in character:GetDescendants() do
 			if descendant:IsA("BasePart") or descendant:IsA("Decal") then
-				parts[descendant] = descendant.Transparency
-				descendant.Transparency = math.max(descendant.Transparency, INVISIBLE_TRANSPARENCY)
+				local visual = descendant :: any -- BasePart and Decal both have Transparency
+				parts[descendant] = visual.Transparency
+				visual.Transparency = math.max(visual.Transparency, INVISIBLE_TRANSPARENCY)
 			end
 		end
 		hiddenParts[humanoid] = parts
@@ -122,7 +123,7 @@ local function setInvisible(humanoid: Humanoid, invisible: boolean)
 		hiddenParts[humanoid] = nil
 		for instance, transparency in hidden do
 			if instance.Parent and (instance:IsA("BasePart") or instance:IsA("Decal")) then
-				instance.Transparency = transparency
+				(instance :: any).Transparency = transparency
 			end
 		end
 	end
@@ -130,7 +131,7 @@ end
 
 local function refresh(humanoid: Humanoid)
 	local list = active[humanoid]
-	local store = saved[humanoid] or {}
+	local store: Saved = saved[humanoid] or {}
 	saved[humanoid] = store
 
 	-- Walk speed

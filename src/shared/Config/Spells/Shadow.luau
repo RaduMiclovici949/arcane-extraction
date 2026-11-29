@@ -1,7 +1,9 @@
 --!strict
 -- Shadow spells (CONTENT_T1 §1 #34-41). Field meanings: Config/Spells (init).
 
-return {
+local Types = require(script.Parent.Types)
+
+local spells: { Types.SpellDef } = {
 	{
 		id = "NightEyes",
 		displayName = "Night Eyes",
@@ -126,3 +128,5 @@ return {
 		distance = 25,
 	},
 }
+
+return spells

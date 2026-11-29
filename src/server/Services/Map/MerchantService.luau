@@ -34,7 +34,7 @@ local function onSell(player: Player)
 	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
 		return -- police don't trade
 	end
-	local sold = InventoryService:TakeSellableFromBag(player)
+	local sold: { any } = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then
 		Notify:FireClient(player, "Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).", "info")
 		return

@@ -8,6 +8,9 @@
 --   Siren : Red players within `radius` glow through walls (Revealed)
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Spells = require(ReplicatedStorage.Shared.Config.Spells)
 
 local Context = require(script.Parent.Context)
 
@@ -50,7 +53,7 @@ local function bind(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			return cast.humanoid.Health > 0
 				and target.Health > 0
 				and victim ~= nil
-				and ctx.State:IsRed(victim)
+				and (ctx.State :: any):IsRed(victim)
 				and targetRoot.Parent ~= nil
 				and (targetRoot.Position - cast.root.Position).Magnitude <= reach
 		end,
@@ -68,8 +71,8 @@ local function siren(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	for _, player in Players:GetPlayers() do
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		local root = humanoid and Context.rootOf(humanoid)
-		if humanoid and root and ctx.State:IsRed(player) and (root.Position - cast.root.Position).Magnitude <= (spell.radius or 30) then
-			for _, status in spell.statuses or {} do
+		if humanoid and root and (ctx.State :: any):IsRed(player) and (root.Position - cast.root.Position).Magnitude <= (spell.radius or 30) then
+			for _, status in (spell.statuses or {}) :: { Spells.StatusApply } do
 				ctx.Status:Apply(humanoid, status.id, { duration = status.duration, source = cast.player })
 			end
 		end
