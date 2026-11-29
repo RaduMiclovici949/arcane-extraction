@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage.Shared
 local Guards = require(Shared.Config.Guards)
 local MapBuildings = require(Shared.Config.MapBuildings)
 local MapTags = require(Shared.Util.MapTags)
+local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 type Guard = {
 	model: Model,
@@ -39,47 +40,21 @@ local guards: { Guard } = {}
 
 local TICK = 0.2
 
-local function part(parent: Instance, name: string, size: Vector3, color: Color3, transparency: number?): Part
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Size = size
-	p.Color = color
-	p.Material = Enum.Material.Fabric
-	p.Transparency = transparency or 0
-	p.TopSurface = Enum.SurfaceType.Smooth
-	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Parent = parent
-	return p
-end
-
--- Visual parts ride on the root: no collision or mass of their own (spells
--- still hit them, since raycasts use CanQuery).
-local function weld(a: BasePart, b: BasePart, offset: CFrame)
-	b.CFrame = a.CFrame * offset
-	b.CanCollide = false
-	b.Massless = true
-	local w = Instance.new("WeldConstraint")
-	w.Part0 = a
-	w.Part1 = b
-	w.Parent = b
-end
-
--- Placeholder guard: invisible root + welded block body. HipHeight lets the
--- Humanoid walk without animated legs.
+-- Placeholder guard: invisible root + welded block body (Build.attached:
+-- no collision or mass of their own, but spells still hit them). HipHeight
+-- lets the Humanoid walk without animated legs.
 local function buildGuard(def: Guards.GuardDef, position: Vector3): (Model, Humanoid, BasePart)
 	local model = Instance.new("Model")
 	model.Name = def.displayName
-	local root = part(model, "HumanoidRootPart", Vector3.new(2, 2, 1), def.color, 1)
-	root.CFrame = CFrame.new(position + Vector3.new(0, 3, 0))
-	local torso = part(model, "Torso", Vector3.new(2.4, 2.6, 1.4), def.color)
-	weld(root, torso, CFrame.new(0, 0.2, 0))
-	local head = part(model, "Head", Vector3.new(1.6, 1.6, 1.6), Color3.fromRGB(225, 195, 165))
-	weld(root, head, CFrame.new(0, 2.3, 0))
-	local hood = part(model, "Hood", Vector3.new(1.9, 1.2, 1.9), def.color)
-	weld(root, hood, CFrame.new(0, 3, 0))
+	local fabric = Enum.Material.Fabric
+	local root = Build.part(model, "HumanoidRootPart", Vector3.new(2, 2, 1), CFrame.new(position + Vector3.new(0, 3, 0)), def.color, fabric)
+	root.Anchored = false -- the Humanoid moves it
+	root.Transparency = 1
+	Build.attached(model, root, "Torso", Vector3.new(2.4, 2.6, 1.4), CFrame.new(0, 0.2, 0), def.color, fabric)
+	Build.attached(model, root, "Head", Vector3.new(1.6, 1.6, 1.6), CFrame.new(0, 2.3, 0), Color3.fromRGB(225, 195, 165), fabric)
+	Build.attached(model, root, "Hood", Vector3.new(1.9, 1.2, 1.9), CFrame.new(0, 3, 0), def.color, fabric)
 	for _, x in { -0.6, 0.6 } do
-		local leg = part(model, "Leg", Vector3.new(0.9, 2, 1), Color3.fromRGB(40, 35, 35))
-		weld(root, leg, CFrame.new(x, -2, 0))
+		Build.attached(model, root, "Leg", Vector3.new(0.9, 2, 1), CFrame.new(x, -2, 0), Color3.fromRGB(40, 35, 35), fabric)
 	end
 	local humanoid = Instance.new("Humanoid")
 	humanoid.RigType = Enum.HumanoidRigType.R15

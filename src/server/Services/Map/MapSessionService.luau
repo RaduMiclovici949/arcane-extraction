@@ -70,7 +70,10 @@ function MapSessionService:Start()
 		if closing then
 			-- Deferred so every OnRunStarted listener sees the start before the end
 			task.defer(function()
-				RaidService:Extract(player)
+				-- A reconnecting Red player still extracts with what they carry
+				if not RaidService:ReturnSafely(player, "Map closing") then
+					RaidService:Extract(player)
+				end
 			end)
 		end
 	end)

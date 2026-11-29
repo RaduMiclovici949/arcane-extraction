@@ -18,7 +18,9 @@ local Shared = ReplicatedStorage.Shared
 local Brooms = require(Shared.Config.Brooms)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
-local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local Util = script.Parent.Parent.Parent.Util
+local RateLimit = require(Util.RateLimit)
+local Build = require(Util.Build)
 
 local BroomService = {}
 
@@ -90,26 +92,12 @@ local function addVisual(player: Player, def: Brooms.BroomDef)
 	end
 	local model = Instance.new("Model")
 	model.Name = VISUAL_NAME
-	local function piece(name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material): Part
-		local p = Instance.new("Part")
-		p.Name = name
-		p.Size = size
-		p.Color = color
-		p.Material = material
-		p.CanCollide = false
-		p.CanQuery = false
+	local handle = Build.attached(model, root, "Handle", Vector3.new(0.35, 0.35, 7), CFrame.new(0, -1.6, -0.5), def.color, Enum.Material.Wood)
+	local bristles = Build.attached(model, root, "Bristles", Vector3.new(1.2, 1, 2.2), CFrame.new(0, -1.6, 3.6), Color3.fromRGB(200, 170, 90), Enum.Material.Fabric)
+	for _, p in { handle, bristles } do
+		p.CanQuery = false -- cosmetic: spells and prompts ignore the broom
 		p.CanTouch = false
-		p.Massless = true
-		p.CFrame = root.CFrame * offset
-		local weld = Instance.new("WeldConstraint")
-		weld.Part0 = root
-		weld.Part1 = p
-		weld.Parent = p
-		p.Parent = model
-		return p
 	end
-	piece("Handle", Vector3.new(0.35, 0.35, 7), CFrame.new(0, -1.6, -0.5), def.color, Enum.Material.Wood)
-	piece("Bristles", Vector3.new(1.2, 1, 2.2), CFrame.new(0, -1.6, 3.6), Color3.fromRGB(200, 170, 90), Enum.Material.Fabric)
 	model.Parent = character
 end
 

@@ -10,6 +10,12 @@ function Projectile.positionAt(origin: Vector3, direction: Vector3, speed: numbe
 	return origin + direction * (speed * elapsed)
 end
 
+-- Where a cast starts: slightly in front of the chest. The server uses this
+-- as the real origin (never client-sent); the client uses it to predict.
+function Projectile.castOrigin(root: BasePart): Vector3
+	return root.Position + Vector3.new(0, 1.5, 0) + root.CFrame.LookVector * 2
+end
+
 -- True if every component is a real, finite number (rejects NaN / inf
 -- that exploiters send to break math on the server).
 function Projectile.isFiniteVector(v: Vector3): boolean

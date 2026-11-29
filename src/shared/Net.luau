@@ -19,7 +19,7 @@ local REMOTE_NAMES = {
 	"RequestJoinMap", -- (mapId: string, role: "Wizard"|"Police"?)  Tavern only; server checks gear score bracket (Wizards)
 	"RequestClaim", -- (claimId: string)  Tavern only; free bound gear (Config/Player.FreeClaims)
 	"RequestUseConsumable", -- (uid: string)  Map only; a consumable in your own bag
-	"RequestBuy", -- (offerId: string)  Tavern only; key into Config/Shops.Tavern
+	"RequestBuy", -- (offerId: string)  Tavern or Neighborhood; key into Config/Shops.TavernById / HomeById
 	"RequestBuyBroom", -- (broomId: string)  Tavern only; key into Config/Brooms
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom
 	"RequestTravel", -- (destination: "Tavern"|"Neighborhood")  from the Tavern or Neighborhood, not during a run

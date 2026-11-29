@@ -97,10 +97,7 @@ end
 local function getPredictedOrigin(): Vector3?
 	local character = LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return nil
-	end
-	return root.Position + Vector3.new(0, 1.5, 0) + root.CFrame.LookVector * 2
+	return if root then Projectile.castOrigin(root) else nil
 end
 
 -- Public API: called by InputController. Returns true if a request was sent.

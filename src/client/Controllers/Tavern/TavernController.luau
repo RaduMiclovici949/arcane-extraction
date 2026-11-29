@@ -69,8 +69,7 @@ local function buildQuartermaster(stations: Stations.Manager): () -> ()
 			local claim = PlayerConfig.FreeClaims[claimId]
 			local wait = (readyAt[claimId] or 0) - now
 			if wait > 0 then
-				local s = math.ceil(wait)
-				button.Text = string.format("%s\n%d:%02d", claim.displayName, s // 60, s % 60)
+				button.Text = `{claim.displayName}\n{Ui.formatDuration(wait)}`
 				button.BackgroundColor3 = Ui.Colors.PanelLight
 			else
 				button.Text = `Claim {claim.displayName}`
@@ -142,8 +141,7 @@ end
 
 function TavernController:Start()
 	local gui = Ui.screen("Tavern", 6)
-	local goldPanel = Ui.panel(gui, UDim2.fromOffset(170, 36), UDim2.fromOffset(12, 60))
-	local goldLabel = Ui.label(goldPanel, "", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, Ui.Colors.Gold)
+	Ui.goldPanel(gui, LocalPlayer)
 
 	local stations = Stations.new(gui)
 	StashWindow.build(stations, InventoryController)
@@ -162,12 +160,6 @@ function TavernController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	stations:start()
-
-	local function refreshGold()
-		goldLabel.Text = `Gold: {LocalPlayer:GetAttribute("Gold") or 0}`
-	end
-	LocalPlayer:GetAttributeChangedSignal("Gold"):Connect(refreshGold)
-	refreshGold()
 
 	InventoryController:OnChanged(function(snapshot)
 		latest = snapshot

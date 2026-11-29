@@ -39,11 +39,7 @@ function HomeController:Init(registry)
 	InventoryController = registry.InventoryController
 end
 
-local function formatDuration(seconds: number): string
-	seconds = math.max(0, math.ceil(seconds))
-	local h, m, s = seconds // 3600, (seconds % 3600) // 60, seconds % 60
-	return if h > 0 then string.format("%d:%02d:%02d", h, m, s) else string.format("%d:%02d", m, s)
-end
+local formatDuration = Ui.formatDuration
 
 local function buildHouseOffice(stations: Stations.Manager): () -> ()
 	local body = stations:window("HouseOffice", "House Office", Vector2.new(420, 230))
@@ -178,8 +174,7 @@ end
 
 function HomeController:Start()
 	local gui = Ui.screen("Neighborhood", 6)
-	local goldPanel = Ui.panel(gui, UDim2.fromOffset(170, 36), UDim2.fromOffset(12, 60))
-	local goldLabel = Ui.label(goldPanel, "", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, Ui.Colors.Gold)
+	Ui.goldPanel(gui, LocalPlayer)
 
 	local stations = Stations.new(gui)
 	local refreshOffice = buildHouseOffice(stations)
@@ -207,12 +202,6 @@ function HomeController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	stations:start()
-
-	local function refreshGold()
-		goldLabel.Text = `Gold: {LocalPlayer:GetAttribute("Gold") or 0}`
-	end
-	LocalPlayer:GetAttributeChangedSignal("Gold"):Connect(refreshGold)
-	refreshGold()
 
 	Net.get("HomeSnapshot").OnClientEvent:Connect(function(snapshot)
 		home = snapshot

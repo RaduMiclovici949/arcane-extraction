@@ -101,6 +101,62 @@ function Ui.list(parent: Instance, size: UDim2, position: UDim2): ScrollingFrame
 	return scroll
 end
 
+-- "m:ss", or "h:mm:ss" from an hour up. Negative counts as 0.
+function Ui.formatDuration(seconds: number): string
+	local s = math.max(0, math.ceil(seconds))
+	local h, m = s // 3600, (s % 3600) // 60
+	return if h > 0 then string.format("%d:%02d:%02d", h, m, s % 60) else string.format("%d:%02d", m, s % 60)
+end
+
+export type ProgressBar = { frame: Frame, text: TextLabel, set: (progress: number) -> () }
+
+-- A panel with a fill (0..1) and centered text on top. Starts hidden.
+function Ui.progressBar(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?, color: Color3, textSize: number?): ProgressBar
+	local back = Ui.panel(parent, size, position, anchor)
+	back.Visible = false
+	local fill = Instance.new("Frame")
+	fill.BackgroundColor3 = color
+	fill.BorderSizePixel = 0
+	fill.Size = UDim2.fromScale(0, 1)
+	fill.Parent = back
+	Instance.new("UICorner").Parent = fill
+	local text = Ui.label(back, "", UDim2.fromScale(1, 1), nil, textSize or 14)
+	text.TextXAlignment = Enum.TextXAlignment.Center
+	text.ZIndex = 2
+	return {
+		frame = back,
+		text = text,
+		set = function(progress: number)
+			fill.Size = UDim2.fromScale(math.clamp(progress, 0, 1), 1)
+		end,
+	}
+end
+
+-- Shows the server-timed action in attributes `endsAtAttr` (server time) /
+-- `durationAttr` on `player` as the bar's fill; hides it when they're unset.
+-- Returns true while visible. Call every frame.
+function Ui.updateTimedBar(bar: ProgressBar, player: Player, endsAtAttr: string, durationAttr: string): boolean
+	local endsAt = player:GetAttribute(endsAtAttr) :: number?
+	local duration = player:GetAttribute(durationAttr) :: number?
+	local active = endsAt ~= nil and duration ~= nil and duration > 0
+	bar.frame.Visible = active
+	if active then
+		bar.set(1 - ((endsAt :: number) - workspace:GetServerTimeNow()) / (duration :: number))
+	end
+	return active
+end
+
+-- Top-left gold counter (banked gold from the "Gold" attribute), for lobbies.
+function Ui.goldPanel(gui: ScreenGui, player: Player)
+	local panel = Ui.panel(gui, UDim2.fromOffset(170, 36), UDim2.fromOffset(12, 60))
+	local label = Ui.label(panel, "", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, Ui.Colors.Gold)
+	local function refresh()
+		label.Text = `Gold: {player:GetAttribute("Gold") or 0}`
+	end
+	player:GetAttributeChangedSignal("Gold"):Connect(refresh)
+	refresh()
+end
+
 function Ui.clearRows(list: Instance)
 	for _, child in list:GetChildren() do
 		if not child:IsA("UIListLayout") then

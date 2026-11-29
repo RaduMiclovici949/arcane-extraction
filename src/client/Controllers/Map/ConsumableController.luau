@@ -63,17 +63,7 @@ function ConsumableController:Start()
 	local healLabel = Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 6), 14, Color3.fromRGB(255, 130, 130))
 	local mendLabel = Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 32), 14, Color3.fromRGB(170, 200, 255))
 
-	local castBack = Ui.panel(gui, UDim2.fromOffset(240, 22), UDim2.new(0.5, 0, 1, -160), Vector2.new(0.5, 1))
-	castBack.Visible = false
-	local castFill = Instance.new("Frame")
-	castFill.BackgroundColor3 = Color3.fromRGB(140, 255, 160)
-	castFill.BorderSizePixel = 0
-	castFill.Size = UDim2.fromScale(0, 1)
-	castFill.Parent = castBack
-	Instance.new("UICorner").Parent = castFill
-	local castText = Ui.label(castBack, "", UDim2.fromScale(1, 1), nil, 12)
-	castText.TextXAlignment = Enum.TextXAlignment.Center
-	castText.ZIndex = 2
+	local castBar = Ui.progressBar(gui, UDim2.fromOffset(240, 22), UDim2.new(0.5, 0, 1, -160), Vector2.new(0.5, 1), Color3.fromRGB(140, 255, 160), 12)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
@@ -100,15 +90,8 @@ function ConsumableController:Start()
 	ContextActionService:SetTitle("UseMend", "Mend")
 
 	RunService.RenderStepped:Connect(function()
-		local endsAt = LocalPlayer:GetAttribute("UsingEndsAt") :: number?
-		local duration = LocalPlayer:GetAttribute("UsingDuration") :: number?
-		if endsAt and duration and duration > 0 then
-			castBack.Visible = true
-			local progress = 1 - math.clamp((endsAt - workspace:GetServerTimeNow()) / duration, 0, 1)
-			castFill.Size = UDim2.fromScale(progress, 1)
-			castText.Text = `Casting {LocalPlayer:GetAttribute("UsingName") or ""}...`
-		else
-			castBack.Visible = false
+		if Ui.updateTimedBar(castBar, LocalPlayer, "UsingEndsAt", "UsingDuration") then
+			castBar.text.Text = `Casting {LocalPlayer:GetAttribute("UsingName") or ""}...`
 		end
 	end)
 end

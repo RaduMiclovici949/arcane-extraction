@@ -1,8 +1,9 @@
 --!strict
--- Tiny helpers for the placeholder builders (TestMapService,
--- TavernBuilderService, NeighborhoodBuilderService): anchored parts and
--- floating name signs. Real places are built by hand in Studio; this only
--- keeps the generated placeholders consistent.
+-- Tiny part helpers for server-built placeholders (MapBuilderService,
+-- TavernBuilderService, NeighborhoodBuilderService, house plots, broom and
+-- guard visuals): anchored parts, parts welded onto a moving root, and
+-- floating name signs. Real art replaces these later; this only keeps the
+-- generated placeholders consistent.
 
 local Build = {}
 
@@ -17,6 +18,20 @@ function Build.part(parent: Instance, name: string, size: Vector3, cframe: CFram
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Parent = parent
+	return p
+end
+
+-- A visual part riding on `root` at `offset`: welded, massless, no collision.
+-- It can still be hit by raycasts (CanQuery); callers turn that off if needed.
+function Build.attached(parent: Instance, root: BasePart, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material?): Part
+	local p = Build.part(parent, name, size, root.CFrame * offset, color, material)
+	p.Anchored = false
+	p.CanCollide = false
+	p.Massless = true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = root
+	weld.Part1 = p
+	weld.Parent = p
 	return p
 end
 

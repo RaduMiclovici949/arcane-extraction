@@ -117,7 +117,8 @@ function StateService:CanFight(player: Player): boolean
 	return state == "Red" or state == "Police"
 end
 
--- Can this player loot containers and sell? (Red only; police never loot)
+-- Can this player search containers? (Red only; police never loot.)
+-- Selling is not gated by this: a Ghost may sell, which turns them Red.
 function StateService:CanLoot(player: Player): boolean
 	return states[player] == "Red"
 end

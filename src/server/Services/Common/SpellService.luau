@@ -57,11 +57,7 @@ end
 
 local function getCastOrigin(character: Model): Vector3?
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
-		return nil
-	end
-	-- Spawn slightly in front of the chest. Server-chosen, never client-sent.
-	return root.Position + Vector3.new(0, 1.5, 0) + root.CFrame.LookVector * 2
+	return if root then Projectile.castOrigin(root) else nil
 end
 
 local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, seq: unknown)

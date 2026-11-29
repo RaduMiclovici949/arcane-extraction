@@ -598,7 +598,7 @@ function InventoryService:LoseRunItems(player: Player): { ItemInstance }
 end
 
 ---------------------------------------------------------------------------
--- Lifecycle
+-- Free claims, remote handlers and lifecycle
 ---------------------------------------------------------------------------
 
 -- Gives the items of one free claim as BOUND items, straight into their

@@ -100,7 +100,7 @@ function PoliceService:Start()
 			-- Deferred so every OnRunStarted listener sees the start before the end.
 			-- Nothing carried; MapSessionService sends them home.
 			task.defer(function()
-				RaidService:Extract(player)
+				RaidService:ReturnSafely(player, "Police cap reached")
 			end)
 			return
 		end

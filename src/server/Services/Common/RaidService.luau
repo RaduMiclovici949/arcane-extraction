@@ -6,7 +6,8 @@
 -- you press Play in a Map. It ends in exactly one of three ways:
 --   Extracted : bag -> stash, carried coins -> Gold
 --   Died      : bag + equipped gear lost (Red only)
---   Returned  : left while still a Ghost; nothing was at risk, bag -> stash
+--   Returned  : left while still a Ghost, or sent back on arrival
+--               (ReturnSafely); nothing was at risk, bag -> stash
 --
 -- Crash / disconnect safety: whenever a profile loads somewhere with a Run
 -- that doesn't belong there, it is resolved: IsRed = death, otherwise a safe
@@ -224,6 +225,21 @@ function RaidService:Extract(player: Player): RunSummary?
 		return nil
 	end
 	local summary = endExtracted(player, data)
+	replicate(player, nil)
+	InventoryService:Refresh(player)
+	fireEnded(player, summary)
+	return summary
+end
+
+-- Ends a run that put nothing at risk (e.g. sent back on arrival: police cap,
+-- map closing). Bag -> stash, not counted as an extraction. Refuses Red runs
+-- (returns nil): those must Extract or Die.
+function RaidService:ReturnSafely(player: Player, reason: string): RunSummary?
+	local data = DataService:GetData(player)
+	if not data or not data.Run or data.Run.IsRed then
+		return nil
+	end
+	local summary = endReturned(player, data, reason)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
 	fireEnded(player, summary)

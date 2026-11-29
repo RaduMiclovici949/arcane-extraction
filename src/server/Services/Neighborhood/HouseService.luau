@@ -18,6 +18,7 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
+local Build = require(Util.Build)
 
 local HouseService = {}
 
@@ -76,43 +77,18 @@ local function refreshPlot(player: Player)
 	model.Name = HOUSE_MODEL
 	local tier = HouseService:GetTier(player)
 
-	local signPart = Instance.new("Part")
-	signPart.Name = "Sign"
-	signPart.Anchored = true
-	signPart.Size = Vector3.new(4, 3, 0.4)
-	signPart.CFrame = plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + 2, plot.Size.Z / 2 - 2)
-	signPart.Color = Color3.fromRGB(110, 75, 45)
-	signPart.Parent = model
-	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromOffset(200, 40)
-	gui.StudsOffset = Vector3.new(0, 3, 0)
-	gui.MaxDistance = 90
-	gui.Parent = signPart
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
-	label.TextScaled = true
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextStrokeTransparency = 0.3
-	label.Text = if tier > 0 then `{player.DisplayName}'s {Houses.Tiers[tier].displayName}` else `{player.DisplayName}'s empty lot`
-	label.Parent = gui
+	local signPart = Build.part(model, "Sign", Vector3.new(4, 3, 0.4), plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + 2, plot.Size.Z / 2 - 2), Color3.fromRGB(110, 75, 45))
+	Build.sign(signPart, if tier > 0 then `{player.DisplayName}'s {Houses.Tiers[tier].displayName}` else `{player.DisplayName}'s empty lot`, Color3.new(1, 1, 1), { width = 200, height = 40 })
 
 	if tier > 0 then
 		local size = Vector3.new(14 + tier * 4, 8 + tier * 4, 12 + tier * 3)
-		local house = Instance.new("Part")
-		house.Name = "House"
-		house.Anchored = true
-		house.Size = size
-		house.CFrame = plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + size.Y / 2, -4)
-		house.Color = Color3.fromHSV(0.08 + tier * 0.12, 0.35, 0.85)
-		house.Material = Enum.Material.Brick
-		house.Parent = model
+		local houseCFrame = plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + size.Y / 2, -4)
+		Build.part(model, "House", size, houseCFrame, Color3.fromHSV(0.08 + tier * 0.12, 0.35, 0.85), Enum.Material.Brick)
 		local roof = Instance.new("WedgePart")
 		roof.Name = "Roof"
 		roof.Anchored = true
 		roof.Size = Vector3.new(size.X + 2, 4 + tier, size.Z + 2)
-		roof.CFrame = house.CFrame * CFrame.new(0, size.Y / 2 + roof.Size.Y / 2, 0)
+		roof.CFrame = houseCFrame * CFrame.new(0, size.Y / 2 + roof.Size.Y / 2, 0)
 		roof.Color = Color3.fromRGB(110, 45, 40)
 		roof.Material = Enum.Material.Slate
 		roof.Parent = model
@@ -120,14 +96,10 @@ local function refreshPlot(player: Player)
 
 	-- Building markers along the front of the lot
 	for i, building in BuildingService:Describe(player) do
-		local marker = Instance.new("Part")
-		marker.Name = building.displayName
-		marker.Anchored = true
-		marker.Size = Vector3.new(5, 3 + building.level * 1.5, 5)
-		marker.CFrame = plot.CFrame * CFrame.new(-plot.Size.X / 2 + 4 + (i - 1) * 7, plot.Size.Y / 2 + marker.Size.Y / 2, plot.Size.Z / 2 - 7)
-		marker.Color = if building.kind == "Research" then Color3.fromRGB(110, 90, 200) else Color3.fromRGB(90, 180, 110)
-		marker.Material = Enum.Material.SmoothPlastic
-		marker.Parent = model
+		local markerSize = Vector3.new(5, 3 + building.level * 1.5, 5)
+		local at = plot.CFrame * CFrame.new(-plot.Size.X / 2 + 4 + (i - 1) * 7, plot.Size.Y / 2 + markerSize.Y / 2, plot.Size.Z / 2 - 7)
+		local color = if building.kind == "Research" then Color3.fromRGB(110, 90, 200) else Color3.fromRGB(90, 180, 110)
+		Build.part(model, building.displayName, markerSize, at, color)
 	end
 
 	model.Parent = plot
