@@ -20,6 +20,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Config.Quests)
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
@@ -263,7 +264,13 @@ local function onRunEnded(player: Player, summary: any)
 				end
 			elseif quest.kind == "ExtractCondition" then
 				for _, item in summary.items do
-					done = done or (item.c == quest.condition and Items[item.id] and Items[item.id].kind == "Valuable")
+					done = done
+						or (
+							Items[item.id]
+							and Items[item.id].kind == "Valuable"
+							and item.c ~= nil
+							and ItemRules.conditionOf(item) == quest.condition
+						)
 				end
 			elseif quest.kind == "ExtractFrom" and run then
 				local count = 0

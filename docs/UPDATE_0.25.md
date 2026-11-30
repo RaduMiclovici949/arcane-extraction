@@ -674,7 +674,7 @@ A `Start` that misses the readiness deadline is cancelled (`task.cancel`): it ca
 **156 -> 173 tests** (17 new, `tests/Corrective2.spec.luau`, real RaidService + ProgressionService + QuestService, MapSessionService, DataService, the real ProfileStore, Loader, BootGuard, MovementGuard). Three round-1 expectations were **superseded by this round's requirements** and updated, each marked "round 2" in the test: a timed-out Start finishing late (now: never finishes), range measured from the old anchor after a rejected jump (now: nothing authorized), `teleported(player)` without a destination (now: requires one). No other existing test changed.
 
 ### C2.6 Found, not fixed (outside scope, needs founder approval)
-**0.2 quest defect:** "Pristine Taste" (`ExtractCondition`, condition `"Pristine"`) compares the condition **name** with the stored condition **code** (`"P"`), so it can never complete. One-line fix in QuestService (compare `ItemRules.conditionOf(item)`), not applied because it changes gameplay outcomes.
+**0.2 quest defect:** "Pristine Taste" (`ExtractCondition`, condition `"Pristine"`) compares the condition **name** with the stored condition **code** (`"P"`), so it can never complete. One-line fix in QuestService (compare `ItemRules.conditionOf(item)`), not applied in 0.25 because it changes gameplay outcomes. **Fixed on `feature/update-0.3`** with founder approval (2026-11-30); regression tests in `tests/Corrective2.spec.luau`.
 
 ### C2.7 Evidence
 Full check set green (StyLua, Selene 0 / 0, luau-lsp 0 errors, 173 / 173). Studio Map (Rojo-synced, `files=164 total=863681970` both sides): legit search, refused search after an unauthorized jump, Blink, walking, broom, extraction (XP 12 -> 95).

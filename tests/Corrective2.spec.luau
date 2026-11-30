@@ -161,7 +161,7 @@ return function(Runtime: any, Test: any)
 		data.Gold = 0
 		data.Grimoire = {}
 		-- Mayor's Ledger completes on extracting its quest item (150 gold + 75 XP).
-		-- (Pristine Taste would never complete: see the 0.2 defect in UPDATE_0.25 C2.6.)
+		-- (Pristine Taste has its own tests below.)
 		data.Quests = { Active = { { Id = "MayorsLedger", Progress = 0 } }, Done = {} }
 		data.Run = {
 			Id = "run-42",
@@ -294,6 +294,31 @@ return function(Runtime: any, Test: any)
 			expect(calls <= 5).toBeTruthy()
 			expect(#w.data.Settlements).toBe(1) -- kept for support, not dropped
 			expect(w.data.Settlements[1].Stuck).toBe(true)
+		end)
+	end)
+
+	-- 0.2 defect found in 0.25 (UPDATE_0.25 C2.6): Pristine Taste compared the
+	-- condition name with the stored instance code, so it never completed.
+	describe("Regression | Pristine Taste completes on extracting a Pristine valuable", function()
+		local function withQuest(code: string): any
+			local data = nearLevel5()
+			data.Quests = { Active = { { Id = "PristineTaste", Progress = 0 } }, Done = {} }
+			data.Run.Carried = { { uid = "loot-1", id = "Val_HexBag", tier = 1, c = code } }
+			return data
+		end
+		it("a Pristine valuable completes it", function()
+			local w = world(withQuest("P"))
+			w.raid:Extract(w.player)
+			expect(w.data.Quests.Done.PristineTaste ~= nil).toBe(true)
+			expect(#w.data.Quests.Active).toBe(0)
+		end)
+		it("a valuable in any other condition doesn't", function()
+			for _, code in { "D", "W", "F" } do
+				local w = world(withQuest(code))
+				w.raid:Extract(w.player)
+				expect(w.data.Quests.Done.PristineTaste).toBeNil()
+				expect(#w.data.Quests.Active).toBe(1)
+			end
 		end)
 	end)
 
