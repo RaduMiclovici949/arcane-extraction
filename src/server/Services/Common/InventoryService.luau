@@ -52,6 +52,9 @@ local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 local ItemLedger = require(Util.ItemLedger)
+local GearRarity = require(ReplicatedStorage.Shared.Util.GearRarity)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local gearRng = Random.new()
 
 type ItemInstance = {
 	uid: string,
@@ -611,6 +614,17 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 		return nil
 	end
 	local item = self:CreateItem(templateId, false, condition)
+	-- 0.3: found equipment rolls a rarity + secondaries (GearRarity flag)
+	local template = Items[templateId]
+	if item and template and GearRarity.Pools[template.kind] and FeatureFlags.isEnabled("GearRarity") then
+		local rarity = GearRarity.rollRarity(gearRng)
+		local secondaries = GearRarity.roll(gearRng, template.kind, rarity)
+		if next(secondaries) then
+			local mutable = item :: any
+			mutable.r = rarity
+			mutable.s = secondaries
+		end
+	end
 	if not item then
 		return nil
 	end

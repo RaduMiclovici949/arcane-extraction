@@ -207,6 +207,13 @@ local flags: { [string]: Flag } = {
 		gate = "property tests + Studio Neighborhood run + migrated-profile ledger audit",
 		description = "Property, physical chests and house visits.",
 	},
+	-- 0.3 completion: found equipment rolls rarity secondaries.
+	GearRarity = {
+		default = false,
+		since = "0.3.10",
+		gate = "rarity tests + Studio loot run + economy sign-off",
+		description = "Rarity secondary stats on dropped equipment.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -224,6 +231,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 15,
+	Version = 16,
 	Flags = table.freeze(flags),
 })

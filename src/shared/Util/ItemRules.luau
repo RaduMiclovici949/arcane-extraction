@@ -57,7 +57,10 @@ end
 -- Rarity id of a template or item (Config/Rarity): its own, else by tier.
 function ItemRules.rarityOf(templateOrItem: { id: string, rarity: string?, tier: number? }): string
 	local template = Items[templateOrItem.id] or templateOrItem
-	return (template :: any).rarity or Rarity.ByTier[math.clamp((template :: any).tier or 1, 1, 4)]
+	-- 0.3: found equipment carries its own rolled rarity (instance field r)
+	return (templateOrItem :: any).r
+		or (template :: any).rarity
+		or Rarity.ByTier[math.clamp((template :: any).tier or 1, 1, 4)]
 end
 
 -- Condition id of a found valuable ("Fine" if it has none).

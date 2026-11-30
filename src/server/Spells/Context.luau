@@ -12,6 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Spells = require(Shared.Config.Spells)
 local CombatMath = require(Shared.Util.CombatMath)
+local SpellBalance = require(Shared.Config.SpellBalance)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local Objects = require(script.Parent.Objects)
@@ -193,7 +195,12 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 	local o: HitOptions = options or {}
 	local dealt = 0
 	local isNpc = Players:GetPlayerFromCharacter(humanoid.Parent) == nil
-	local amount = (o.damage or spell.damage or 0) * (o.scale or 1)
+	local baseDamage = spell.damage
+	if baseDamage and FeatureFlags.isEnabled("CombatModel") then
+		local balance = SpellBalance.ById[spell.id]
+		baseDamage = if balance and balance.damage then balance.damage else baseDamage -- v0.1 balance
+	end
+	local amount = (o.damage or baseDamage or 0) * (o.scale or 1)
 	if amount > 0 then
 		if spell.combo and ctx.Status:HasElement(humanoid, spell.combo.element) then
 			amount *= spell.combo.multiplier

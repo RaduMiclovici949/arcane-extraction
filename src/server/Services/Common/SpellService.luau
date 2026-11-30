@@ -25,6 +25,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
+local SpellBalance = require(ReplicatedStorage.Shared.Config.SpellBalance)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Projectile = require(Shared.Util.Projectile)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local SpellsFolder = script.Parent.Parent.Parent.Spells
@@ -273,7 +275,10 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	end
 	-- Practice Yard loadout: casting is free at home
 	local practice = PracticeService and PracticeService:IsPracticing(player)
-	local manaCost = if practice then 0 else spell.manaCost * GearService:Get(player, "manaCost")
+	-- 0.3 combat model: v0.1 spell balance (Config/SpellBalance) when the flag is on
+	local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
+	local baseMana = if balance and balance.manaCost then balance.manaCost else spell.manaCost
+	local manaCost = if practice then 0 else baseMana * GearService:Get(player, "manaCost")
 	local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
 	if not PlayerStateService:HasMana(player, upfront) then
 		return reject(player, seqN, "NoMana")
@@ -283,7 +288,8 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	if not ok then
 		return reject(player, seqN, reason or "Failed")
 	end
-	local cooldown = spell.cooldown * GearService:Get(player, "cooldown")
+	local baseCooldown = if balance and balance.cooldown then balance.cooldown else spell.cooldown
+	local cooldown = baseCooldown * GearService:Get(player, "cooldown")
 	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
 	-- 0.3 F07: an ACCEPTED cast (never a rejected request) breaks extraction
 	for _, callback in castAcceptedCallbacks do

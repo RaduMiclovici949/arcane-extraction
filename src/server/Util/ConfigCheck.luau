@@ -36,6 +36,8 @@ export type Sources = {
 	NpcSchedules: any,
 	Encounters: any,
 	Achievements: any,
+	SpellBalance: any,
+	Spells: any,
 }
 
 local ConfigCheck = {}
@@ -64,6 +66,8 @@ function ConfigCheck.sources(): Sources
 		NpcSchedules = require(Config.NpcSchedules),
 		Encounters = require(Config.Encounters),
 		Achievements = require(Config.Achievements),
+		SpellBalance = require(Config.SpellBalance),
+		Spells = require(Config.Spells),
 	}
 end
 
@@ -396,6 +400,17 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if not finite(achievement.count) or achievement.count < 1 then
 			bad(`Achievement {achievement.id}: bad count`)
+		end
+	end
+	for spellId, balance in src.SpellBalance.ById do
+		if not src.Spells[spellId] then
+			bad(`SpellBalance {spellId}: no such spell`)
+		end
+		for _, key in { "manaCost", "cooldown", "damage" } do
+			local value = balance[key]
+			if value ~= nil and (not finite(value) or value < 0) then
+				bad(`SpellBalance {spellId}: bad {key}`)
+			end
 		end
 	end
 	if #src.Events.List ~= 14 then

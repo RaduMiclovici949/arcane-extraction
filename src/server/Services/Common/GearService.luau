@@ -29,6 +29,7 @@ local GearStats = require(Shared.Config.GearStats)
 local ItemRules = require(Shared.Util.ItemRules)
 local Modifiers = require(Shared.Util.Modifiers)
 local GearBonuses = require(Shared.Util.GearBonuses)
+local GearRarity = require(Shared.Util.GearRarity)
 local Enhancement = require(Shared.Util.Enhancement)
 local StatCaps = require(Shared.Config.StatCaps)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -67,6 +68,11 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 	-- 0.3 completion: enhanced trinkets and set bonuses (no effect on 0.25 gear:
 	-- un-enhanced items and incomplete sets add nothing)
 	GearBonuses.scaleTrinket(list, equipped)
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		for _, modifier in GearRarity.modifiers(slot, equipped and equipped[slot]) do
+			table.insert(list, modifier)
+		end
+	end
 	for _, modifier in GearBonuses.setBonus(equipped) do
 		table.insert(list, modifier)
 	end

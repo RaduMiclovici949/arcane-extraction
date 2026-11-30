@@ -463,4 +463,64 @@ return function(Runtime: any, Test: any)
 			expect(ItemLedger.audit(data).ok).toBe(false)
 		end)
 	end)
+
+	describe("Regression | rarity secondaries and the v0.1 spell balance", function()
+		local GearRarity = Runtime.require("ReplicatedStorage/Shared/Util/GearRarity")
+		local SpellBalance = Runtime.require("ReplicatedStorage/Shared/Config/SpellBalance")
+		local Spells = Runtime.require("ReplicatedStorage/Shared/Config/Spells")
+		it(
+			"secondaries spend exactly the rarity budget over distinct attributes, max 6 each, from the slot pool",
+			function()
+				math.randomseed(3)
+				local rng: any = { -- a Random-like stand-in (Lune tests have no Random global)
+					NextInteger = function(_, low: number, high: number)
+						return math.random(low, high)
+					end,
+					NextNumber = function()
+						return math.random()
+					end,
+				}
+				for _ = 1, 300 do
+					for _, kind in { "Wand", "Armor", "Trinket" } do
+						for rarity, budget in GearRarity.Budget do
+							local s = GearRarity.roll(rng, kind, rarity)
+							local total, count = 0, 0
+							for attribute, points in s do
+								expect(table.find(GearRarity.Pools[kind], attribute) ~= nil).toBe(true)
+								expect(points).toBeAtMost(GearRarity.MaxPerAttribute)
+								expect(points).toBeAtLeast(1)
+								total += points
+								count += 1
+							end
+							local expectedCount = math.min(GearRarity.Attributes[rarity], #GearRarity.Pools[kind])
+							if budget > 0 and expectedCount > 0 then
+								expect(total).toBe(budget)
+								expect(count).toBe(expectedCount)
+							end
+						end
+					end
+				end
+				expect(next(GearRarity.roll(rng, "Bag", "Divine"))).toBeNil()
+			end
+		)
+		it("secondaries become modifiers (Mult stats shrink below 1)", function()
+			local mods = GearRarity.modifiers("Wand", { s = { damage = 3, cooldown = 2 } })
+			local byStat = {}
+			for _, m in mods do
+				byStat[m.stat] = m.value
+			end
+			expect(byStat.damageBonus).toBeNear(0.03, 1e-9)
+			expect(byStat.cooldown).toBeNear(0.99, 1e-9)
+		end)
+		it("the v0.1 balance covers all 62 spells and only real ids", function()
+			local n = 0
+			for id in SpellBalance.ById do
+				expect(Spells[id] ~= nil).toBe(true)
+				n += 1
+			end
+			expect(n).toBe(62)
+			expect(SpellBalance.ById.Fireball.damage).toBe(22)
+			expect(SpellBalance.ById.Fireball.cooldown).toBe(1.2)
+		end)
+	end)
 end
