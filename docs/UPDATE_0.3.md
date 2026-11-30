@@ -278,5 +278,52 @@ Existing tests changed only for the schema bump (v7 now loads to v10; field hist
 - At the end the player got exactly +40 run gold (0 → 40), 0 wisps were left, and ActiveEvent was cleared.
 - Attributes were removed afterwards.
 
+## WP5: criminal ecosystem and the Arcane Watch (0.3.4)
+
+**Scope delivered** (flag `CrimePolicy`, off)
+- **Central crime classifier v2** (`Util/CrimePolicy`, pure). It fails closed (unknown or unbuilt actions are denied); indirect impacts are classified as the causing actor's action. Actions covered:
+  - **AttackPlayer** follows the 0.25 matrix (Ghosts protected and unable to fight; Red ↔ Red/Watch; the Watch engages only Red), and adds **no squad friendly fire** and **corrupt officers lose authority** (A16).
+  - **Heal / Revive:** knowingly helping an active criminal is a crime for a Ghost (individual responsibility). The Watch never aids criminals.
+  - **SearchContainer / PickUpItem:** public is legal, restricted is a crime; the Watch never loots.
+  - **BreakIn and Sell** are crimes (0.2 rules).
+  - **Arrest:** an officer with authority, a Red target, and the target downed or surrendered.
+  - **Surrender:** not possible within 5 s of taking damage (no instant escape).
+  - **ReportCrime:** allowed.
+  - **Bribe:** unavailable (tuning isn't approved yet).
+- **Law rules** (`Util/LawRules`, pure):
+  - Wanted heat gives levels 0–5. Witnessed crimes count double and reveal only a coarse district, never a position. Witnesses need range and line of sight. Heat decays.
+  - Watch qualification needs level 20 and training (A15), with a cap of 4 that includes reservations (A12).
+  - Arrest confiscation: items brought in are kept; items looted during the run (including new pouch items) are confiscated. There is no prison.
+  - Bounties are paid for arrests only, never kills, and a repeated officer/target pair within 24 h pays 0.
+  - **One terminal outcome** for races between bleedout, revive, Phoenix, arrest and extraction: the first terminal event wins, you can't extract while downed, and Phoenix cancels one lethal hit.
+- **Live with the flag on:**
+  - StateService.CanAttack uses the matrix, which adds the squad friendly-fire block.
+  - WantedService (Map) adds heat when a player turns Red (break-in or sale) and on kills while Red. Witnesses are Npc- and Guard-tagged NPCs with line of sight. It sets the attributes `Wanted` (0–5) and `WantedDistrict`, and decays every minute.
+
+**Not in this slice:**
+- The downed state, revive, finish and surrender flow, arrest by downing, issued police kit with a personal fallback, bounty payout, the bounty board, criminal and Watch reputation, and the in-map police cap. All of these need the combat downed state and 2–3 client verification (B2).
+- **Today, with the flag on, police "arrest" is still the 0.25 rule (killing a Red player).** The new rules are specified and tested, but not wired to that flow.
+- Townsfolk reactions: the 0.2 witness bubbles stay as they are.
+
+**Tests:** `tests/Law03.spec.luau`, 14 new tests:
+- the full attacker × victim state matrix, squad friendly fire, corrupt officers;
+- assisting criminals;
+- the Watch never aiding or looting;
+- public vs restricted loot;
+- arrest preconditions, surrender calm time, bribe unavailable;
+- wanted levels, witnesses and decay;
+- Watch qualification and cap;
+- confiscation;
+- bounty anti-farm;
+- terminal races, including Phoenix and same-time events.
+
+The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost is now refused; Arrest is built).
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0, Lune **267 passed / 0 failed**.
+
+**Studio** (Map1, `Feature_CrimePolicy`): PASS. Breaking in through the real door prompt (DebugPromptTrigger) set Wanted = 1, with no district because no witness had line of sight. The flag was removed afterwards.
+
+**Multi-client run** (Ghost/Red/Watch, squads, arrest races): **NOT RUN** (needs B2).
+
 ## Next
-WP5: criminal ecosystem and the Arcane Watch.
+WP6: housing, crafting, research and exchange.

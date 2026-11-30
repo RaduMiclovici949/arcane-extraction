@@ -20,6 +20,8 @@ local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local CrimePolicy = require(script.Parent.Parent.Parent.Util.CrimePolicy)
 
 type RunState = "Ghost" | "Red" | "Police"
 
@@ -151,6 +153,12 @@ function StateService:CanAttack(attacker: Player, victim: Player): boolean
 		return false
 	end
 	local a, v = states[attacker], states[victim]
+	if FeatureFlags.isEnabled("CrimePolicy") then
+		-- 0.3 WP5: the central matrix (same as below, plus no squad friendly fire)
+		local runA, runV = RaidService:GetRun(attacker), RaidService:GetRun(victim)
+		local sameSquad = runA ~= nil and runV ~= nil and runA.SquadId ~= nil and runA.SquadId == runV.SquadId
+		return CrimePolicy.classify("AttackPlayer", { actorState = a, targetState = v, sameSquad = sameSquad }).allowed
+	end
 	return (a == "Red" and (v == "Red" or v == "Police")) or (a == "Police" and v == "Red")
 end
 

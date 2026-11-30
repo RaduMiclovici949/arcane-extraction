@@ -220,7 +220,8 @@ return function(Runtime: any, Test: any)
 	describe("Regression | crime policy stub fails closed", function()
 		it("unknown and not-yet-built actions are denied", function()
 			expect(CrimePolicy.classify("Teleport", {}).allowed).toBe(false)
-			expect(CrimePolicy.classify("Arrest", {}).allowed).toBe(false)
+			expect(CrimePolicy.classify("Bribe", {}).allowed).toBe(false)
+			expect(CrimePolicy.classify("Arrest", {}).allowed).toBe(false) -- WP5: built, but not for a non-officer
 			expect(CrimePolicy.classify("Surrender", {}).allowed).toBe(false)
 		end)
 		it("0.25 rules expressed as data", function()
@@ -230,7 +231,10 @@ return function(Runtime: any, Test: any)
 			expect(CrimePolicy.classify("AttackPlayer", { actorState = "Ghost", targetState = "Red" }).crime).toBe(
 				false
 			)
-			expect(CrimePolicy.classify("AttackPlayer", { actorState = "Red", targetState = "Ghost" }).crime).toBe(true)
+			-- superseded by the WP5 matrix: ghosts are protected, so this is refused
+			expect(CrimePolicy.classify("AttackPlayer", { actorState = "Red", targetState = "Ghost" }).allowed).toBe(
+				false
+			)
 		end)
 	end)
 
