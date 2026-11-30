@@ -23,7 +23,7 @@ Ascension.MaxRank = 10
 Ascension.EnabledRanks = 1 -- staged rollout: rank I only (isolated prototype)
 Ascension.MinLevel = 100
 
-Ascension.Reset = table.freeze({ "Gold", "Stash", "Packed", "Equipped", "Level", "XP", "HouseTier" })
+Ascension.Reset = table.freeze({ "Gold", "Stash", "Packed", "Equipped", "Level", "XP", "HouseTier", "OwnedBrooms" })
 Ascension.Preserve = table.freeze({
 	"Identity",
 	"Grimoire",
@@ -107,6 +107,7 @@ function Ascension.apply(data: any, now: number)
 	end
 	data.Level = 1
 	data.XP = 0
+	data.OwnedBrooms = {} -- A02: gold-funded broom unlocks reset (paid ones would be entitlements)
 	if data.House then
 		data.House.Tier = 0
 	end

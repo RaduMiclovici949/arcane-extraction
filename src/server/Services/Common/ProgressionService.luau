@@ -75,6 +75,11 @@ function ProgressionService:AddXP(player: Player, amount: number, _reason: strin
 	if not data or amount <= 0 then
 		return
 	end
+	-- 0.3 Ascension (A18): +2 % additive wizard XP per rank
+	local rank = data.Ascension and data.Ascension.Rank or 0
+	if rank > 0 then
+		amount = math.floor(amount * (1 + 0.02 * rank))
+	end
 	-- 0.3 rested XP (ProgressExtras flag; unchanged amount when off)
 	if ProgressExtrasService then
 		amount = ProgressExtrasService:TakeRested(player, amount)

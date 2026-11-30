@@ -174,7 +174,8 @@ local list: { EventDef } = {
 		weight = 1,
 		minutes = { min = 8, max = 12 },
 		legal = true,
-		enabled = false,
+		enabled = true,
+		runtime = "Boss", -- EncounterService; fails closed until the arena anchor is bound
 		variants = { "EB.EV14.H", "EB.EV14.S", "EB.EV14.M", "EB.EV14.A" }, -- F06: one event, regional variants
 	},
 }

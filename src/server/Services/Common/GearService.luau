@@ -32,6 +32,7 @@ local GearBonuses = require(Shared.Util.GearBonuses)
 local GearRarity = require(Shared.Util.GearRarity)
 local Enhancement = require(Shared.Util.Enhancement)
 local StatCaps = require(Shared.Config.StatCaps)
+local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlayerConfig = require(Shared.Config.Player)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
@@ -47,6 +48,7 @@ local PlayerStateService: any
 local StateService: any -- Map only
 local StatusService: any
 local IdentityService: any
+local DataService: any
 
 local AMBUSH_SECONDS = 3
 
@@ -81,6 +83,20 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 			table.insert(list, modifier)
 		end
 	end
+	-- 0.3: Ascension ranks (A18) and paid Vitality (A06); one shared +20 % cap
+	local data = player and DataService and DataService:GetData(player)
+	if data then
+		local rank = data.Ascension and data.Ascension.Rank or 0
+		if rank > 0 then
+			local bonus = Ascension.bonuses(rank)
+			table.insert(list, { source = "ascension", stat = "maxHealthPct", value = bonus.maxHealthPct })
+			table.insert(list, { source = "ascension", stat = "maxManaPct", value = bonus.maxManaPct })
+		end
+		local vitality = data.Entitlements and data.Entitlements.Owned and data.Entitlements.Owned.MaxHealthPct5 or 0
+		if vitality > 0 then
+			table.insert(list, { source = "premium", stat = "maxHealthPct", value = 0.05 * vitality })
+		end
+	end
 	local result, problems = Modifiers.combine(list, GearStats.Rules :: any, StatCaps.Caps)
 	for _, problem in problems do
 		warn(
@@ -101,7 +117,13 @@ end
 -- Identity max health (flag on): 100 x (1 + maxHealthPct), keeping the
 -- current health fraction. Flag off leaves Roblox's default alone.
 local function applyMaxHealth(player: Player)
-	if not FeatureFlags.isEnabled("Identities") and not FeatureFlags.isEnabled("Enhancement") then
+	local data = DataService and DataService:GetData(player)
+	local persistent = data
+		and (
+			((data.Ascension and data.Ascension.Rank or 0) > 0)
+			or next(data.Entitlements and data.Entitlements.Owned or {}) ~= nil
+		)
+	if not FeatureFlags.isEnabled("Identities") and not FeatureFlags.isEnabled("Enhancement") and not persistent then
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -211,6 +233,7 @@ function GearService:Init(registry)
 	StateService = registry.StateService
 	StatusService = registry.StatusService
 	IdentityService = registry.IdentityService
+	DataService = registry.DataService
 
 	-- Break-in / search prompts take less time with the right gear
 	Prompts.setHoldMultiplier(function(player: Player, holdKind: string): number

@@ -70,6 +70,7 @@ local REMOTE_NAMES = {
 	"RequestMarketSearch", -- (query: string, rarity: string?)  query = the item kind to browse (index key only)  0.3, Market flag
 	"RequestMarketBuy", -- (tradeId: string, listingKey: string)  the trade record decides what is bought  0.3, Market flag; any server
 	"RequestAutoFill", -- (on: boolean)  0.3, AutoFill flag; Tavern, solo
+	"RequestMockPurchase", -- (sku: string)  0.3 STUDIO ONLY mock shop (never live; no real money)
 	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
 	"RequestLeaderboard", -- (category: string)  0.3, Leaderboards
 	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood
