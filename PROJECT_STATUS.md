@@ -17,3 +17,10 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - Imported the [0.4.2 authored content](content/0.4.2/CONTENT_LANE.md), including schedules, dialogue, F01-F07 definitions, and historical reservations. Archive self-tests passed. Studio and runtime integration were not run.
 - Latest inspected Claude checkpoint `0e02032` contains the founder-approved Pristine Taste correction. Accepted 0.3 source and B1/B2 evidence remain pending for G0.
 - Next batch: enumerate unresolved bindings for quest evidence, service providers and world anchors, then reconcile legacy Hollowmere sockets against accepted source.
+
+### 0.3 WP1 dependency update
+
+- Claude advanced to `2509761f848f11aaba8ce0f5764181138be96780`. The handoff records a founder waiver for 0.3 G0 entry and explicitly records B1/B2 as not run. The waiver supplies no runtime acceptance evidence for importing 0.4 content.
+- Runtime crosswalk v1 binds legacy Map1 to H and leaves Map2 and Map3 pending. The 0.4 catalogue keeps physical sockets and gate mappings pending. Claude's checkpoint retires FishingForDinner. 0.4.2 requests a one-time history migration to RiverDelivery. The history transfer and replay behavior remain unverified. Preserve the legacy ID and ask the runtime owner to specify the migration in the contract handoff.
+- ReceiptService exposes a claim primitive. F01 durable ordered extraction proof and the F02/F03 eligibility emitters still require their service bindings. Do not treat the receipt primitive as encounter or quest integration.
+- Catalogue import commit `841f3247ea2135326ea40bf8f1b1e7574c10a56e`. Archive validation and 29 negative fixtures passed, shared v1 schema checked 1,636 records across eight catalogues, and pinned checks passed with 173 tests.
