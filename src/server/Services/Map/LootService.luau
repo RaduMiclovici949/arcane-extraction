@@ -92,9 +92,11 @@ end
 -- Server-wide flex (UPDATE_0.2 WP9): "Radu found a Legendary Fairy in a Jar!"
 local function announceLegendaries(player: Player, found: { Found })
 	for _, item in found do
-		if item.rarity == "Legendary" then
+		-- Legendary and above (0.3: Mythical, Divine). No location is shared.
+		if (table.find(Rarity.Order, item.rarity) or 1) >= (table.find(Rarity.Order, "Legendary") :: number) then
 			local template = Items[item.id]
-			local text = `{player.DisplayName} found a Legendary {if template then template.displayName else item.id}!`
+			local text =
+				`{player.DisplayName} found a {item.rarity} {if template then template.displayName else item.id}!`
 			for _, other in Players:GetPlayers() do
 				Notify:FireClient(other, text, "legendary")
 			end

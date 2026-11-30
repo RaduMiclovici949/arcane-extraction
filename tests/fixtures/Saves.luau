@@ -100,8 +100,15 @@ local function v8(): { [string]: any }
 	return save
 end
 
+local function v9(): { [string]: any }
+	local save = v8()
+	save.DataVersion = 9
+	save.Receipts = { ["quest:MayorsLedger:1790000500"] = { Kind = "Quest", At = 1790000500 } }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

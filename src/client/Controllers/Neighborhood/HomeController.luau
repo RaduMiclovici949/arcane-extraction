@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Houses = require(Shared.Config.Houses)
 local Buildings = require(Shared.Config.Buildings)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Research = require(Shared.Config.Research)
 local Items = require(Shared.Config.Items)
 local Shops = require(Shared.Config.Shops)
@@ -120,6 +121,7 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 			local level1 = def.levels[1]
 			local locked = if def.disabled
 				then "coming later"
+				elseif FeatureFlags.retired(def) then "no longer available"
 				elseif home.houseTier < def.minHouseTier then `needs house tier {def.minHouseTier}`
 				else nil
 			local actions: { ItemUi.Action } = {}

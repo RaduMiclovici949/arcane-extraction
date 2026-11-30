@@ -50,6 +50,10 @@ local Steps: { Step } = {
 	function(data)
 		data.Settlements = data.Settlements or {}
 	end,
+	-- v8 -> v9: reward receipts (0.3 WP1, ReceiptService)
+	function(data)
+		data.Receipts = data.Receipts or {}
+	end,
 }
 
 local SaveMigrations = {}

@@ -6,6 +6,7 @@
 local Config = script.Parent.Parent.Config
 local Items = require(Config.Items)
 local Crafting = require(Config.Crafting)
+local Rarity = require(Config.Rarity)
 local ItemRules = require(script.Parent.ItemRules)
 
 local Salvage = {}
@@ -26,7 +27,8 @@ function Salvage.yield(item: { id: string, c: string? }, bonus: number?): { [str
 		result[kind] = (result[kind] or 0) + 1
 	end
 	local rarity = ItemRules.rarityOf(template)
-	if rarity == "Epic" or rarity == "Legendary" then
+	-- Epic and above (0.3: includes Mythical and Divine)
+	if (table.find(Rarity.Order, rarity) or 1) >= (table.find(Rarity.Order, "Epic") :: number) then
 		result.Essence = (result.Essence or 0) + 1
 	end
 	return result

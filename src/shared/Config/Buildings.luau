@@ -28,6 +28,7 @@ export type BuildingDef = {
 	levels: { Level },
 	description: string,
 	disabled: boolean?, -- reserved for a later update (can't be built yet)
+	retiredBy: string?, -- Config/Features flag: while on, can't be built (existing ones stay)
 	minHouseTierPerLevel: { number }?, -- house tier needed for each level
 }
 
@@ -105,6 +106,7 @@ local list: { BuildingDef } = {
 		kind = "Station",
 		minHouseTier = 1,
 		description = "Fish at home, safely.",
+		retiredBy = "RetireFishing", -- 0.3: fishing removed
 		levels = { { cost = 600 } },
 	},
 	{

@@ -75,6 +75,7 @@ local ADDED: { { string } } = {
 	{ "Grimoire", "Level", "XP" },
 	{ "Quests", "Quests.Active", "Quests.Done" },
 	{ "Settlements" },
+	{ "Receipts" }, -- v9 (0.3 WP1)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -88,6 +89,7 @@ local DATA_HOLDERS = {
 	Unlocks = true,
 	Grimoire = true,
 	["Quests.Done"] = true,
+	Receipts = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

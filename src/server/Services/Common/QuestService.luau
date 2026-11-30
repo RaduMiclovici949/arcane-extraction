@@ -21,6 +21,7 @@ local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Config.Quests)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
@@ -97,7 +98,11 @@ local function sendSnapshot(player: Player)
 	local available = {}
 	for _, def in Quests.List do
 		local done = data.Quests.Done[def.id]
-		if not activeEntry(data, def.id) and (not done or now - done >= Quests.CooldownHours * 3600) then
+		if
+			not activeEntry(data, def.id)
+			and not FeatureFlags.retired(def)
+			and (not done or now - done >= Quests.CooldownHours * 3600)
+		then
 			table.insert(available, def.id)
 		end
 	end
@@ -184,7 +189,7 @@ local function onAccept(player: Player, questId: unknown)
 	end
 	local def = Quests.ById[questId]
 	local data = DataService:GetData(player)
-	if not def or not data then
+	if not def or not data or FeatureFlags.retired(def) then
 		return
 	end
 	local done = data.Quests.Done[questId]

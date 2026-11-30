@@ -1,0 +1,71 @@
+--!strict
+-- Feature flags (Update 0.3 WP1). Read them through Shared/Util/FeatureFlags,
+-- never by indexing this table: an unknown flag name is an error there, so a
+-- typo can't silently read as "off".
+--
+-- Rules (docs/UPDATE_0.3.md §Feature flags):
+--   * New high-risk 0.3 systems ship OFF and are turned on only after their
+--     gate (tests + Studio/published evidence) passes.
+--   * With every new flag off, the game plays like 0.25 except for approved
+--     removals (RetireFishing).
+--   * Bump Version whenever a flag is added, removed or changes default.
+--   * Studio only: a Workspace attribute "Feature_<Name>" (boolean)
+--     overrides the default for a playtest.
+
+export type Flag = {
+	default: boolean,
+	since: string, -- update that added it
+	gate: string, -- what must pass before it may be on outside Studio
+	description: string,
+}
+
+local flags: { [string]: Flag } = {
+	-- Approved removal (FINAL_DECISIONS: no active fishing). Historical fish
+	-- items, quest history and Fishing Pond buildings stay in saves; only the
+	-- activity, its quest offer and new ponds go away. Off = 0.25 fishing.
+	RetireFishing = {
+		default = true,
+		since = "0.3.0",
+		gate = "founder decision (approved)",
+		description = "No fishing spots, fishing quest offers or new Fishing Ponds.",
+	},
+	-- Regions after Hollowmere (Config/Regions). Off until the region has a
+	-- place, content bindings and the WP3 travel tests.
+	RegionSilverport = {
+		default = false,
+		since = "0.3.0",
+		gate = "WP3 admission + published travel test + bound content",
+		description = "Silverport (tier 2) can be queued.",
+	},
+	RegionMoonspire = {
+		default = false,
+		since = "0.3.0",
+		gate = "WP3 admission + published travel test + bound content",
+		description = "Moonspire (tier 3) can be queued.",
+	},
+	RegionAstralDominion = {
+		default = false,
+		since = "0.3.0",
+		gate = "WP3 admission + published travel test + bound content",
+		description = "The Astral Dominion (tier 4) can be queued.",
+	},
+	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
+	-- StateService rules decide.
+	CrimePolicy = {
+		default = false,
+		since = "0.3.0",
+		gate = "WP5 action matrix + 2-3 client Studio run",
+		description = "Central crime classifier decides Ghost/Red for every action.",
+	},
+}
+
+for name, flag in flags do
+	assert(string.match(name, "^%u%w+$"), `Bad feature flag name {name}`)
+	assert(flag.description ~= "" and flag.gate ~= "", `Feature flag {name} needs a description and a gate`)
+	table.freeze(flag)
+end
+
+return table.freeze({
+	Version = 1,
+	Flags = table.freeze(flags),
+})

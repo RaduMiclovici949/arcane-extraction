@@ -17,6 +17,7 @@ local Shared = ReplicatedStorage.Shared
 local Buildings = require(Shared.Config.Buildings)
 local Items = require(Shared.Config.Items)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -176,7 +177,7 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 		return
 	end
 	local def = Buildings.ById[buildingId :: string]
-	if not def or def.disabled or not canRequest(player) then
+	if not def or def.disabled or FeatureFlags.retired(def) or not canRequest(player) then
 		return
 	end
 	local data: any = DataService:GetData(player)

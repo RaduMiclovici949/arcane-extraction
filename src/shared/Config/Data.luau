@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 8, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 9, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -73,6 +73,9 @@ return table.freeze({
 		-- steps (XP, Grimoire, quests) haven't all succeeded yet; retried on load.
 		-- { { Id, Outcome, MapId, Gold, Reason?, Items, Done = { [step] = true }, At } }
 		Settlements = {},
+		-- owner: ReceiptService (v9, 0.3 WP1). Reward receipts already granted, so a
+		-- retry/reconnect never grants twice: { [key] = { Kind, At } } (Util/ReceiptLedger)
+		Receipts = {},
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

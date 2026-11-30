@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
+local FeatureFlags = require(ReplicatedStorage:WaitForChild("Shared").Util.FeatureFlags)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -19,6 +20,9 @@ local FishingController = {}
 local RequestFishReel = Net.get("RequestFishReel")
 
 function FishingController:Start()
+	if FeatureFlags.isEnabled("RetireFishing") then
+		return -- 0.3: fishing removed
+	end
 	local gui = Ui.screen("Fishing", 7)
 	local panel = Ui.panel(gui, UDim2.fromOffset(260, 70), UDim2.fromScale(0.5, 0.3), Vector2.new(0.5, 0.5))
 	panel.Visible = false

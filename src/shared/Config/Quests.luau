@@ -39,6 +39,7 @@ export type QuestDef = {
 	task: QuestTask,
 	reward: { gold: number?, xp: number, items: { string }? },
 	police: boolean?, -- shown as a police quest
+	retiredBy: string?, -- Config/Features flag: while on, not offered (history and active entries kept)
 }
 
 local list: { QuestDef } = {
@@ -113,6 +114,7 @@ local list: { QuestDef } = {
 		description = "Catch 5 fish in the river.",
 		task = { kind = "Fish", count = 5 },
 		reward = { gold = 100, xp = 60 },
+		retiredBy = "RetireFishing", -- 0.3: fishing removed
 	},
 	{
 		id = "BookEm",

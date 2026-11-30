@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 
@@ -915,7 +916,9 @@ local function build(layout: any)
 	spawns(root, layout)
 	channels(root, layout)
 	merchants(root, layout)
-	fishingSpots(root, layout)
+	if not FeatureFlags.isEnabled("RetireFishing") then
+		fishingSpots(root, layout)
+	end
 	props(scenery, layout)
 	markers(root, layout)
 	woods(scenery, layout)

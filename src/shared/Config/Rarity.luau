@@ -8,22 +8,38 @@
 --
 -- Condition is rolled for each VALUABLE when it's found and stored on the
 -- item instance (`c`). Sell price = goldValue x condition multiplier.
+--
+-- 0.3 WP1: seven rarities (MASTER_DESIGN). Mythical and Divine exist for
+-- serialization, UI and validation; their default container weights are 0
+-- until 0.3 loot calibration (FINAL_BALANCE: candidate rates, not final), so
+-- 0.25 loot odds are unchanged. Rarity is a template property: instances
+-- never store it, so old saves need no migration.
 
-export type RarityId = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary"
+export type RarityId = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythical" | "Divine"
 export type ConditionId = "Damaged" | "Worn" | "Fine" | "Pristine"
 
-local Order: { RarityId } = { "Common", "Uncommon", "Rare", "Epic", "Legendary" }
+local Order: { RarityId } = { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythical", "Divine" }
 
 return table.freeze({
 	Order = table.freeze(Order),
 	-- Default chance of each rarity per container roll (weights, not %)
-	Weights = table.freeze({ Common = 60, Uncommon = 25, Rare = 11, Epic = 3.5, Legendary = 0.5 }),
+	Weights = table.freeze({
+		Common = 60,
+		Uncommon = 25,
+		Rare = 11,
+		Epic = 3.5,
+		Legendary = 0.5,
+		Mythical = 0,
+		Divine = 0,
+	}),
 	Colors = table.freeze({
 		Common = Color3.fromRGB(190, 190, 190),
 		Uncommon = Color3.fromRGB(90, 210, 100),
 		Rare = Color3.fromRGB(80, 150, 255),
 		Epic = Color3.fromRGB(190, 100, 255),
 		Legendary = Color3.fromRGB(255, 195, 50),
+		Mythical = Color3.fromRGB(235, 70, 70),
+		Divine = Color3.fromRGB(140, 245, 255),
 	}),
 	-- Loot reveal (UPDATE_0.2 WP9): sound per rarity (built-in placeholder
 	-- sounds), and what plays on top. "burst" = Epic, "flash" = Legendary
@@ -34,6 +50,8 @@ return table.freeze({
 		Rare = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.55, pitch = 1.25 },
 		Epic = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 0.8, pitch = 1.5, effect = "burst" },
 		Legendary = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 1, pitch = 1.8, effect = "flash" },
+		Mythical = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 1, pitch = 2, effect = "flash" },
+		Divine = { sound = "rbxasset://sounds/electronicpingshort.wav", volume = 1, pitch = 2.2, effect = "flash" },
 	} :: { [string]: { sound: string, volume: number, pitch: number, effect: string? } }),
 	-- Gear / tools without an explicit rarity: by tier
 	ByTier = table.freeze({ "Common", "Uncommon", "Rare", "Epic" }),

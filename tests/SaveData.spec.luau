@@ -342,6 +342,9 @@ local SHAPES: { [number]: string } = {
 	}, "\n"),
 }
 
+-- v9 (0.3 WP1): + Receipts
+SHAPES[9] = SHAPES[8] .. "\nReceipts:table"
+
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do
 		if type(key) == "string" then

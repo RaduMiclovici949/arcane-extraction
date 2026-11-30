@@ -17,6 +17,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Fishing = require(Shared.Config.Fishing)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
@@ -186,6 +187,9 @@ function FishingService:Init(registry)
 end
 
 function FishingService:Start()
+	if FeatureFlags.isEnabled("RetireFishing") then
+		return -- 0.3: fishing removed; no spots, no reel handler
+	end
 	Net.get("RequestFishReel").OnServerEvent:Connect(onReel)
 	CollectionService:GetInstanceAddedSignal(MapTags.FishingSpot):Connect(register)
 	for _, instance in CollectionService:GetTagged(MapTags.FishingSpot) do

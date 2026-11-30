@@ -11,6 +11,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 local NeighborhoodBuilderService = {}
@@ -99,18 +100,20 @@ local function build()
 		station(root, "TeleportCircle", "TELEPORT CIRCLE", Vector3.new(16, 0, 30), Color3.fromRGB(120, 200, 255))
 	circle.Material = Enum.Material.Neon
 	circle.Transparency = 0.4
-	-- Fishing pond (needs your own Fishing Pond building)
-	local pond = part(
-		root,
-		"Pond",
-		Vector3.new(14, 0.6, 10),
-		CFrame.new(0, 0.3, 44),
-		Color3.fromRGB(60, 120, 170),
-		Enum.Material.Glass
-	)
-	pond.Transparency = 0.2
-	pond:SetAttribute("Pool", "Pond")
-	CollectionService:AddTag(pond, MapTags.FishingSpot)
+	-- Fishing pond (needs your own Fishing Pond building). 0.3: fishing removed.
+	if not FeatureFlags.isEnabled("RetireFishing") then
+		local pond = part(
+			root,
+			"Pond",
+			Vector3.new(14, 0.6, 10),
+			CFrame.new(0, 0.3, 44),
+			Color3.fromRGB(60, 120, 170),
+			Enum.Material.Glass
+		)
+		pond.Transparency = 0.2
+		pond:SetAttribute("Pool", "Pond")
+		CollectionService:AddTag(pond, MapTags.FishingSpot)
+	end
 
 	local portal = station(root, "TravelTavern", "TO THE TAVERN", Vector3.new(0, 0, 26), Color3.fromRGB(120, 255, 170))
 	portal.Material = Enum.Material.Neon

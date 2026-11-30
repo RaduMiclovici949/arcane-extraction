@@ -145,6 +145,7 @@ Shared/Config/
   Level = 1, XP = 0,               -- ProgressionService (v6)
   Quests = { Active = { { Id, Progress } }, Done = { [questId] = time } },  -- QuestService (v7)
   Settlements = { { Id, Outcome, MapId, Gold, Items, Done, At } },  -- RaidService (v8): run settlements still being finished
+  Receipts = { [key] = { Kind, At } },  -- ReceiptService (v9, 0.3 WP1): rewards already granted (exactly once)
   Trophies = { { id, c, value } },  -- RaidService (v5): 5 most valuable extracted items (trophy wall)
 }
 
