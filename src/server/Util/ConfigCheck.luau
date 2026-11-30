@@ -31,6 +31,9 @@ export type Sources = {
 	Paths: any,
 	GearStats: any,
 	StatCaps: any,
+	Events: any,
+	Secrets: any,
+	NpcSchedules: any,
 }
 
 local ConfigCheck = {}
@@ -54,6 +57,9 @@ function ConfigCheck.sources(): Sources
 		Paths = require(Config.Paths),
 		GearStats = require(Config.GearStats),
 		StatCaps = require(Config.StatCaps),
+		Events = require(Config.Events),
+		Secrets = require(Config.Secrets),
+		NpcSchedules = require(Config.NpcSchedules),
 	}
 end
 
@@ -350,6 +356,34 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if not finite(path.secondary.level50) or path.secondary.level50 < 0 then
 			bad(`{where}: bad secondary`)
+		end
+	end
+
+	-- World (0.3 WP4)
+	local codes: { [string]: boolean } = {}
+	for _, event in src.Events.List do
+		local where = `Event {event.id}`
+		if codes[event.code] then
+			bad(`{where}: duplicate code {event.code}`)
+		end
+		codes[event.code] = true
+		if event.enabled and not event.runtime then
+			bad(`{where}: enabled without a runtime`)
+		end
+		if event.reward and (not finite(event.reward.gold) or event.reward.gold < 0) then
+			bad(`{where}: bad reward`)
+		end
+	end
+	if #src.Events.List ~= 14 then
+		bad(`Events: expected the 14 approved events, found {#src.Events.List}`)
+	end
+	for _, secret in src.Secrets.List do
+		local worldSolution = false
+		for _, solution in secret.solutions do
+			worldSolution = worldSolution or solution.kind == "World"
+		end
+		if not worldSolution then
+			bad(`Secret {secret.id}: needs a solution that doesn't require a specific spell`)
 		end
 	end
 

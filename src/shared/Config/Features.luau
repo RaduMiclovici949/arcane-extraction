@@ -74,6 +74,14 @@ local flags: { [string]: Flag } = {
 		gate = "WP3 sigil tests + multi-client death/extract race run (B2)",
 		description = "Restoration Sigil insurance.",
 	},
+	-- WP4: world clock / weather / eclipse attributes and scheduled world
+	-- events (only events with a runtime run: Fairy Migration).
+	LivingWorld = {
+		default = false,
+		since = "0.3.3",
+		gate = "WP4 scheduler/contribution tests + Studio event run + low-population check",
+		description = "Living Hollowmere: clock, weather, eclipse window, world events.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -91,6 +99,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 3,
+	Version = 4,
 	Flags = table.freeze(flags),
 })

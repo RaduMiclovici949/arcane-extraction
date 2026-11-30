@@ -26,6 +26,7 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | Identities | off | WP2 identity tests, a Studio roll/choose run, and combat calibration sign-off |
 | Admission | off | WP3 admission tests + published travel test (B1) |
 | RestorationSigils | off | WP3 sigil tests + multi-client death/extract race (B2) |
+| LivingWorld | off | WP4 scheduler/contribution tests + Studio event run + low-population check |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -224,5 +225,58 @@ Existing tests changed only for the schema bump (v7 now loads to v10; field hist
 - Flags removed afterwards.
 - A sigil death run in a live map is **NOT RUN**: credits can't be granted in Studio without a debug hook. It's covered at service level.
 
+## WP4: Living Hollowmere (0.3.3)
+
+**Scope delivered** (flag `LivingWorld`, off)
+- **World clock** (`Config/World`, `Util/WorldClock`; pure and deterministic): a 24-minute day starting at 06:00, night 20:00–06:00, and `Lighting.ClockTime`.
+  - **Weather** is chosen by weight in 10–20 minute periods. It is cosmetic and informational only, and never changes damage.
+  - **F04 eclipse:** a recurring window with a stable id (for receipts), a start and end time, and a countdown attribute. Cadence is 180/15/30 minutes, which is provisional.
+- **Event scheduler** (`Util/EventScheduler`, pure and seeded):
+  - minor events every 8–15 minutes lasting 4–6; major events every 25–45 minutes lasting 8–12;
+  - at most one major at a time (a major waits for the running one to end);
+  - unique instance ids, and only enabled definitions are scheduled (no fake events).
+- **Event catalogue** (`Config/Events`): the 14 approved events EV01–EV14 with stable ids.
+  - Hollow King is one event with regional variants `EB.EV14.H/S/M/A` (F06).
+  - Only **Fairy Migration** (legal minor gathering) has a runtime and is enabled.
+  - The contested major and the boss are defined but disabled: they need WP5 crime rules and an encounter runtime.
+- **Contribution ledger** (`Util/Contribution`, F02/F03):
+  - Only server-authorized actions count, never mere presence.
+  - `close` freezes the eligible set, and late actions are refused.
+  - Disconnected players stay eligible in the ledger.
+  - Encounters can require terminal success.
+  - The claim key `event:<instanceId>` goes through ReceiptService, so each claim is granted exactly once.
+- **WorldService (Map):** drives the clock, weather and eclipse attributes and the plan.
+  - Fairy Migration runtime: wisps appear; each server-checked gather by a player in a run counts, and the first valid gather wins.
+  - At the end, every eligible player in the server gets the reward once (+40 run gold, secured by extracting), and the remaining wisps are cleaned up.
+  - Studio hook: `ServerStorage.DebugStartEvent:Fire(eventId, seconds)`.
+- **NPC schedules** (`Config/NpcSchedules`, shared contract shape HH:MM / activity / anchor, with a Pip and Marta fixture; `Util/Schedule`, which wraps midnight).
+- **Secret registry** (`Config/Secrets`, a Hollowmere fixture). ConfigCheck enforces that every secret has a solution that doesn't need a specific spell.
+- **ConfigCheck** also requires all 14 events, unique codes, no enabled event without a runtime, and valid rewards.
+
+**Not in this slice:**
+- Paying disconnected eligible players (needs cross-server delivery).
+- Moving NPCs along their schedules: the anchors aren't bound in the map yet. This is the 0.4 crosswalk, so they fail closed and NPCs stay put.
+- The contested major, boss encounters and curses: these need WP5 crime rules plus an encounter runtime, and stay disabled.
+- Door/container reset changes (the 0.25 behavior is kept).
+- Population scaling.
+
+**Tests:** `tests/World03.spec.luau`, 10 new tests:
+- the scheduler cadence over 60 seeds and 24 hours (gaps, durations, one major at a time, unique ids);
+- determinism, and no fake events;
+- the 14 events, and the F06 variants;
+- contribution: authorized-only, frozen at close, late actions refused, success-only for encounters, receipt key;
+- the clock: 06:00 start, loop, night;
+- deterministic weather;
+- the eclipse: countdown, open, stable id, next window;
+- NPC schedule resolution, including wrapping past midnight.
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0, Lune **253 passed / 0 failed**.
+
+**Studio** (Map1, `Feature_LivingWorld`): PASS.
+- WorldTime 22:59, Lighting.ClockTime 22.98, Weather Fog, EclipseOpen false.
+- Fairy Migration started with 8 wisps; one gather through the real prompt handler removed its wisp.
+- At the end the player got exactly +40 run gold (0 → 40), 0 wisps were left, and ActiveEvent was cleared.
+- Attributes were removed afterwards.
+
 ## Next
-WP4: Living Hollowmere (world clock, event scheduler, NPC schedules, secrets).
+WP5: criminal ecosystem and the Arcane Watch.

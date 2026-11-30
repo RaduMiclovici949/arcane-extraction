@@ -1,0 +1,181 @@
+--!strict
+-- The living map (Update 0.3 WP4). Inert while the LivingWorld flag is off.
+--   * World clock -> Lighting.ClockTime; Workspace attributes "WorldTime"
+--     (HH:MM), "Weather" (cosmetic, never changes damage), "EclipseOpen",
+--     "EclipseStartsAt" (F04 countdown).
+--   * World events: Util/EventScheduler plans this server's events; only
+--     events with a runtime run. "Gather" (Fairy Migration, legal): wisps
+--     appear; each server-checked gather is an authorized action
+--     (Util/Contribution); at the end the eligible set is frozen and each
+--     eligible player in the server gets the reward once via ReceiptService
+--     (key "event:<instanceId>"), as run gold (secured by extracting).
+--     Cleanup never touches claimed items. Disconnected eligible players are
+--     NOT paid yet (cross-server delivery is a follow-up; recorded).
+-- Studio only: ServerStorage.DebugStartEvent:Fire(eventId) starts one now.
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Events = require(Shared.Config.Events)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local WorldClock = require(Shared.Util.WorldClock)
+local EventScheduler = require(Shared.Util.EventScheduler)
+local Net = require(Shared.Net)
+local Util = script.Parent.Parent.Parent.Util
+local Contribution = require(Util.Contribution)
+local Prompts = require(Util.Prompts)
+local Build = require(Util.Build)
+
+local WorldService = {}
+
+local RaidService: any
+local ReceiptService: any
+local Notify = Net.get("Notify")
+
+local seed = math.random(1, 2 ^ 30)
+local active: { [string]: { def: any, ledger: Contribution.Ledger, parts: { BasePart } } } = {}
+
+local function notifyAll(text: string, kind: string)
+	for _, player in Players:GetPlayers() do
+		Notify:FireClient(player, text, kind)
+	end
+end
+
+-- Ground point near `center` (raycast down); nil if nothing below.
+local function groundNear(center: Vector3, radius: number, rng: Random): Vector3?
+	local angle = rng:NextNumber(0, math.pi * 2)
+	local distance = rng:NextNumber(10, radius)
+	local origin = center + Vector3.new(math.cos(angle) * distance, 200, math.sin(angle) * distance)
+	local result = workspace:Raycast(origin, Vector3.new(0, -400, 0))
+	return if result then result.Position + Vector3.new(0, 3, 0) else nil
+end
+
+local function finish(instanceId: string)
+	local entry = active[instanceId]
+	if not entry then
+		return
+	end
+	active[instanceId] = nil
+	for _, part in entry.parts do
+		part:Destroy()
+	end
+	Contribution.close(entry.ledger)
+	local gold = entry.def.reward and entry.def.reward.gold or 0
+	local key = Contribution.receiptKey(entry.ledger)
+	for _, userId in Contribution.eligible(entry.ledger) do
+		local player = Players:GetPlayerByUserId(userId)
+		if player and gold > 0 then
+			local outcome = ReceiptService:Claim(player, key, "Event", function()
+				if not RaidService:AddCarriedGold(player, gold) then
+					error("not in a run")
+				end
+			end)
+			if outcome == "committed" then
+				Notify:FireClient(player, `{entry.def.displayName}: +{gold} gold for your help.`, "good")
+			end
+		end
+	end
+	workspace:SetAttribute("ActiveEvent", nil)
+	notifyAll(`{entry.def.displayName} has ended.`, "info")
+end
+
+local function startGather(instanceId: string, def: any, endsAt: number)
+	local ledger = Contribution.new(instanceId)
+	local entry = { def = def, ledger = ledger, parts = {} :: { BasePart } }
+	active[instanceId] = entry
+	local rng = Random.new(seed + #instanceId)
+	local center = Vector3.zero
+	for _ = 1, def.gather.count do
+		local position = groundNear(center, def.gather.radius, rng)
+		if position then
+			local wisp = Build.part(
+				workspace,
+				"FairyWisp",
+				Vector3.new(1.5, 1.5, 1.5),
+				CFrame.new(position),
+				Color3.fromRGB(170, 255, 200),
+				Enum.Material.Neon
+			)
+			wisp.Shape = Enum.PartType.Ball
+			wisp.CanCollide = false
+			local prompt = Prompts.create(
+				wisp,
+				{ actionText = "Gather", objectText = "Fairy Wisp", holdDuration = 0.5, maxDistance = 10 }
+			)
+			Prompts.onTriggered(prompt, function(player: Player)
+				if wisp.Parent == nil or not RaidService:IsInRun(player) then
+					return
+				end
+				if Contribution.record(ledger, player.UserId) then
+					wisp:Destroy() -- first valid gather wins
+				end
+			end)
+			table.insert(entry.parts, wisp)
+		end
+	end
+	workspace:SetAttribute("ActiveEvent", def.id)
+	notifyAll(`{def.displayName} has begun somewhere in the village.`, "info")
+	task.delay(math.max(1, endsAt - os.time()), finish, instanceId)
+end
+
+local function start(instance: EventScheduler.Instance)
+	local def = Events.ById[instance.eventId]
+	if not def or active[instance.id] then
+		return
+	end
+	if def.runtime == "Gather" then
+		startGather(instance.id, def, instance.endsAt)
+	end
+end
+
+function WorldService:Init(registry)
+	RaidService = registry.RaidService
+	ReceiptService = registry.ReceiptService
+end
+
+function WorldService:Start()
+	if not FeatureFlags.isEnabled("LivingWorld") then
+		return
+	end
+	if RunService:IsStudio() then
+		local debugStart = Instance.new("BindableEvent")
+		debugStart.Name = "DebugStartEvent"
+		local counter = 0
+		debugStart.Event:Connect(function(eventId: string, seconds: number?)
+			counter += 1
+			local now = os.time()
+			start({
+				id = `{eventId}:debug:{counter}`,
+				eventId = eventId,
+				size = "Minor",
+				startsAt = now,
+				endsAt = now + (seconds or 60),
+			})
+		end)
+		debugStart.Parent = ServerStorage
+	end
+	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, Events.List :: any)
+	task.spawn(function()
+		local nextIndex = 1
+		while true do
+			local now = os.time()
+			Lighting.ClockTime = WorldClock.hour(now)
+			workspace:SetAttribute("WorldTime", WorldClock.hhmm(now))
+			workspace:SetAttribute("Weather", (WorldClock.weather(now, seed)))
+			local eclipse = WorldClock.eclipse(now)
+			workspace:SetAttribute("EclipseOpen", eclipse.open)
+			workspace:SetAttribute("EclipseStartsAt", eclipse.startsAt)
+			while plan[nextIndex] and plan[nextIndex].startsAt <= now do
+				start(plan[nextIndex])
+				nextIndex += 1
+			end
+			task.wait(1)
+		end
+	end)
+end
+
+return WorldService
