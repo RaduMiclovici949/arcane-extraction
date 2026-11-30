@@ -54,3 +54,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - `python -B -X utf8 content/0.4.2/regional_content.py --region H` exports one regional slice; omit the filter for all four. Packets include neighborhood, districts, loot placement definitions, gates, anchors, secrets and migration reservations. Coverage also includes 32 enemies, eight permanent bosses, five quest encounters and 28 variants of 14 event systems. Tests rejected duplicate-award configuration, idle credit and wrong-region quest encounters.
 - WP4 needs verified geometry and historical socket dispositions. WP6 needs combat archetype mappings, phase target/encounter ownership, scheduler and authorized contribution receipts. Physical loot follows custody rules; personal claims stay separately scoped. All bindings pending. Studio: NOT RUN.
+
+### 0.4 WP7, WP2 and WP8 offline projections
+
+- WP7 `identity_grimoire.luau` loads the real 0.3 registries via Rojo and Lune. An isolated snapshot of `af8842ec87b0f42f56062b9650c9ab9e3858194f` verified 62 spell, 49 lineage and 12 Path IDs. For an updated projection, copy the script into the same relative location in an isolated runtime snapshot, generate its sourcemap and run it with Lune. No runtime checkout was edited. Mastery, disclosure, durable achievements and milestone rules still need the owning progression services.
+- WP2/WP8 `neighborhood_directory.py` prepares authored destination and facility labels for all four safe hubs. Case-insensitive neighborhood and facility searches and empty results passed. Live navigation, property ownership, availability, visitor permission and privacy are runtime-owned.
+- The NPC/quest and regional exports contain restricted and undiscovered content. These are server-side authoring inputs; runtime disclosure must come from authorized views. Studio and runtime integration were not run.
