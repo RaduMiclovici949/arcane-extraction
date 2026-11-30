@@ -29,3 +29,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Base `51f7eb2dbacd1a9083c536317d91a02750400bbe`. The [binding inventory](content/0.4.2/CONTENT_LANE.md#pending-binding-inventory) validates and enumerates 259 quest evidence predicates across 25 source types, 90 providers and 1,241 world anchors. Coverage and three invalid fixtures passed. All rows remain pending. Runtime and Studio: NOT RUN.
 - Claude checkpoint `2509761` supplies a claim primitive and post-commit ledger event shapes. Owners still need to provide the authorized quest evidence producers, service provider permissions and world anchor resolution before any activation. Next offline batch: reconcile the historical Hollowmere crosswalk against the available source and identify bindings still dependent on geometry.
+
+### 0.4 WP1 Hollowmere reconciliation
+
+- Source inventory added for 135 socket locators and loot types, five distinct gates, and 12 quest IDs. Pinned StyLua and Lune checks passed; all source gate names and quest IDs match the historical register. Studio and migration replay: NOT RUN.
+- Next: verify the 58 reserved mappings and the remaining 77 dispositions against accepted world geometry. Preserve existing gate availability and quest history until that handoff.

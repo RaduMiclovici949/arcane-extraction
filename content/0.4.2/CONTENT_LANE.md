@@ -23,3 +23,9 @@ Run `python -B -X utf8 content/0.4.2/binding_inventory.py` from the worktree for
 | World anchors | Bind logical sites to accepted geometry and stable runtime IDs before enabling dependent content. |
 
 The inventory preserves exact source tokens for coordination. Claude's WP1 LedgerEvents types are post-commit telemetry shapes and do not establish the authored quest evidence interfaces.
+
+## Historical Hollowmere source inventory
+
+Generate a Rojo sourcemap and run `lune run content/0.4.2/hollowmere_inventory.luau` from the content worktree. The JSON output records 135 legacy source sockets, five gates, and 12 quest IDs. Socket positions and generated names are keyed to the inspected layout, so treat ordinals and names as source locators. The layout and its loot/building registries match Claude's WP1 checkpoint `2509761`; its quest config still defines the same 12 historical IDs.
+
+All historical gate names and quest IDs match the reservation register. Old Oak Shrine opens for 120 seconds every 360 seconds. Harbor Boat and the hidden Sewer Outfall are distinct routes with pending aliases. The register reserves 58 of 135 sockets. A one-to-one target mapping for those 58 and dispositions for the other 77 still require source-owner and geometry verification. No migration or availability changed.
