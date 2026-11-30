@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local Contracts = require(Shared.Config.Contracts)
+local Housing = require(Shared.Config.Housing)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -64,6 +65,7 @@ function MenuController:Start()
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	local current = "Settings"
+	local selectedChest = 1
 	local render: () -> ()
 
 	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
@@ -237,23 +239,43 @@ function MenuController:Start()
 		row(`{s.property} in {s.neighborhood} - visits: {s.visits}`, "Toggle", function()
 			Net.get("RequestVisitPrivacy"):FireServer(if s.visits == "Public" then "Private" else "Public")
 		end)
-		row(`Chests {#s.chests}/{s.spots}`, "Buy 10-slot", function()
-			Net.get("RequestBuyChest"):FireServer(1)
-		end)
-		for index, chest in s.chests do
-			row(`Chest {index} ({#chest.Items}/{chest.Size})`)
-			for _, item in chest.Items do
-				row(`  {itemName(item)}`, "Take", function()
-					Net.get("RequestChest"):FireServer(index, item.uid, false)
+		row(`Chests {#s.chests}/{s.spots}`)
+		if #s.chests < s.spots then
+			for index, size in Housing.ChestSizes do
+				row(`{size} slots · {Housing.ChestPrices[index]} gold`, "Buy", function()
+					Net.get("RequestBuyChest"):FireServer(index)
 				end)
 			end
 		end
-		local inventory = snapshots.InventorySnapshot
-		if #s.chests > 0 then
-			for _, item in inventory and inventory.stash or {} do
-				row(`  stash: {itemName(item)}`, "To chest 1", function()
-					Net.get("RequestChest"):FireServer(1, item.uid, true)
+		if not s.chests[selectedChest] then
+			selectedChest = 1
+		end
+		for index, chest in s.chests do
+			local label = `Chest {index} ({#chest.Items}/{chest.Size})`
+			if index == selectedChest then
+				row(label .. " — Open")
+			else
+				row(label, "Open", function()
+					selectedChest = index
+					render()
 				end)
+			end
+		end
+		local chestIndex = selectedChest
+		local chest = s.chests[chestIndex]
+		if chest then
+			for _, item in chest.Items do
+				row(itemName(item), "To stash", function()
+					Net.get("RequestChest"):FireServer(chestIndex, item.uid, false)
+				end)
+			end
+			local inventory = snapshots.InventorySnapshot
+			if #chest.Items < chest.Size then
+				for _, item in inventory and inventory.stash or {} do
+					row(`Stash: {itemName(item)}`, "To chest", function()
+						Net.get("RequestChest"):FireServer(chestIndex, item.uid, true)
+					end)
+				end
 			end
 		end
 		for _, other in Players:GetPlayers() do
