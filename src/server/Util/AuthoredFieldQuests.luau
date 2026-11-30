@@ -39,20 +39,25 @@ function Field.reward(def: any): any
 end
 
 local function supported(def: any): boolean
-	if def["repeat"] or def.secret or def.service.fallbackProviderId == nil then
+	if def["repeat"] or def.service.fallbackProviderId == nil then
 		return false
 	end
 	if def.category == "watch" or def.category == "hand" then
 		return false
 	end
 	for k in def.objective.constraints do
-		if k ~= "erasedSignatureCount" and k ~= "minimumWizardLevel" and k ~= "minimumAscensionRank" then
+		if
+			k ~= "erasedSignatureCount"
+			and k ~= "minimumWizardLevel"
+			and k ~= "minimumAscensionRank"
+			and not (def.secret and (k == "discoveryId" or k == "revealRequired"))
+		then
 			return false
 		end
 	end
 	for _, req in def.objective.requirements do
 		if
-			not verbs[req.source]
+			(not verbs[req.source] and def.id ~= "HIDDEN.005")
 			or req.targetMatch ~= "exact_authoring_binding"
 			or not Catalog.Anchors[req.anchorId]
 		then
@@ -126,6 +131,10 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	for key, value in constraints do
 		if key == "erasedSignatureCount" then
 			verified[key] = part:GetAttribute("ErasedSignatures") == value
+		elseif key == "discoveryId" or key == "revealRequired" then
+			verified[key] = data.Progress.Puzzles
+				and data.Progress.Puzzles[def.secret]
+				and data.Progress.Puzzles[def.secret].revealed == true
 		elseif key == "minimumWizardLevel" then
 			verified[key] = data.Level >= value
 		elseif key == "minimumAscensionRank" then
@@ -158,6 +167,19 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		fields.surveyPointId, fields.observationState = part:GetAttribute("Anchor"), part:GetAttribute("Observation")
 	elseif req.source == "inspection.confirm" then
 		fields.recordId, fields.observedState = part:GetAttribute("Anchor"), part:GetAttribute("Observation")
+	elseif def.id == "HIDDEN.005" then
+		local manifest = custody[req.id]
+		if not manifest then
+			if part:GetAttribute("ManifestSerial") then
+				custody[req.id] = { serial = part:GetAttribute("ManifestSerial"), uid = uid }
+				services.Notify:FireClient(player, "Cancelled manifest 17. Find its empty crate.", "info")
+			end
+			return
+		end
+		if part:GetAttribute("CrateSerial") ~= manifest.serial or part:GetAttribute("Contents") ~= 0 then
+			return
+		end
+		fields.puzzleId, fields.stepId, fields.solvedState = def.secret, req.id, true
 	elseif req.source == "fixture.restore" then
 		if part:GetAttribute("Operational") then
 			return
@@ -208,9 +230,19 @@ function Field.start(services: any)
 		if
 			supported(def)
 			or def.objective.kind == "extract" and def.objective.requirements[1].source == "expedition.settle"
+			or def.secret
+				and (def.objective.requirements[1].source == "discovery.reveal" or def.objective.requirements[1].source == "puzzle.step_commit" and def.id ~= "HIDDEN.005")
 		then
 			services.QuestService:BindAuthored(def.id, {
-				intake = function(_player, _data)
+				intake = function(_player, data)
+					if def.secret then
+						local puzzles = data.Progress.Puzzles
+						return services.secretsEnabled
+								and puzzles
+								and puzzles[def.secret]
+								and puzzles[def.secret].revealed == true
+							or false
+					end
 					return not reputation[def.reward.progress] or services.reputationEnabled
 				end,
 				grant = function(player, data)
@@ -229,6 +261,26 @@ function Field.start(services: any)
 			return
 		end
 		local req = target.req
+		if target.def.id == "HIDDEN.005" then
+			instance:SetAttribute("ManifestSerial", 17)
+			for i = 1, 3 do
+				local label = if i == 1 then "Full crate 17" elseif i == 2 then "Empty crate 31" else "Empty crate 17"
+				local crate = Instance.new("Part")
+				crate.Name, crate.Anchored, crate.Size = label, true, Vector3.new(3, 2, 3)
+				crate.Position = instance.Position + Vector3.new(i * 5, 1, 7)
+				crate:SetAttribute("CrateSerial", if i == 2 then 31 else 17)
+				crate:SetAttribute("Contents", if i == 1 then 1 else 0)
+				crate.Parent = instance
+				local inspect =
+					Prompts.create(crate, { actionText = "Compare manifest", objectText = label, maxDistance = 7 })
+				inspect:SetAttribute("QuestId", target.def.id)
+				inspect:SetAttribute("RequirementId", req.id)
+				CollectionService:AddTag(inspect, "AuthoredQuestPrompt")
+				Prompts.onTriggered(inspect, function(player)
+					record(player, crate, target, services)
+				end)
+			end
+		end
 		instance.Color = colors[req.source] or Color3.fromRGB(148, 130, 100)
 		instance.Size = if req.source == "survey.record" then Vector3.new(1, 4, 1) else Vector3.new(2, 1.5, 2)
 		instance.Transparency = 0
@@ -240,7 +292,7 @@ function Field.start(services: any)
 			instance:SetAttribute("DialogueChoice", req.bindings.choiceId)
 		end
 		local prompt = Prompts.create(instance, {
-			actionText = if target.collect then "Collect parcel" else verbs[req.source],
+			actionText = if target.collect then "Collect parcel" else verbs[req.source] or "Read manifest",
 			objectText = req.label,
 			maxDistance = 9,
 			holdDuration = if req.source == "fixture.restore" then 3 else 0.6,

@@ -49,6 +49,42 @@ return function(Runtime: any, Test: any)
 		end
 	end)
 
+	it("requires the actual ordered controls, carried tokens and dial settings for every regional secret", function()
+		local puzzles = Runtime.require("ServerScriptService/Server/Util/SecretPuzzles")
+		local count = 0
+		for id, stages in puzzles.layouts do
+			local state = {}
+			expect(puzzles.input(state, id, 3, 1, true)).toBe(false)
+			for index, spec in stages do
+				if spec.ebb then
+					expect(puzzles.input(state, id, index, 1, false)).toBe(false)
+				end
+				if spec.kind == "dials" then
+					expect(puzzles.input(state, id, index, #spec.controls + 1, true)).toBe(false)
+					for i, value in spec.answer do
+						for _ = 1, value do
+							puzzles.input(state, id, index, i, true)
+						end
+					end
+					expect(puzzles.input(state, id, index, #spec.controls + 1, true)).toBe(true)
+				elseif spec.kind == "inspect" then
+					for i = 1, #spec.controls do
+						puzzles.input(state, id, index, i, true)
+					end
+				elseif spec.answer then
+					for _, i in spec.answer do
+						puzzles.input(state, id, index, i, true)
+					end
+				else
+					expect(puzzles.input(state, id, index, 1, true)).toBe(true)
+				end
+				expect(state.step).toBe(index + 1)
+			end
+			count += 1
+		end
+		expect(count).toBe(20)
+	end)
+
 	it("resolves housing assignments to their exact place without replacing the legacy destination", function()
 		local env = Services.engine(Runtime)
 		env.__modules = {

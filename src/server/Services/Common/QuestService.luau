@@ -29,6 +29,7 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local ExtractionProof = require(Util.AuthoredExtractionProof)
+local SecretRuntime = require(Util.AuthoredSecretRuntime)
 local Field = require(Util.AuthoredFieldQuests)
 local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
 local Catalog = require(Util.AuthoredCatalog)
@@ -509,6 +510,9 @@ function QuestService:Init(registry)
 		authored = AuthoredQuestRuntime.new(registry.ReceiptService)
 		fieldServices = {
 			QuestService = QuestService,
+			ReceiptService = registry.ReceiptService,
+			AchievementService = registry.AchievementService,
+			secretsEnabled = FeatureFlags.isEnabled("Achievements"),
 			InventoryService = registry.InventoryService,
 			DataService = registry.DataService,
 			ProgressionService = registry.ProgressionService,
@@ -551,6 +555,9 @@ function QuestService:Start()
 			end
 		end
 		Field.start(fieldServices)
+		if fieldServices.secretsEnabled then
+			SecretRuntime.start(fieldServices)
+		end
 	end
 	Net.get("RequestQuestSnapshot").OnServerEvent:Connect(function(player: Player)
 		if canRefresh(player) then

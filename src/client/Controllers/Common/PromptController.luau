@@ -5,6 +5,7 @@
 -- your Player (GearService). Changing HoldDuration here only affects this
 -- client's prompt; the server checks the same scaled time (Util/Prompts).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
 local LocalPlayer = Players.LocalPlayer
@@ -32,6 +33,30 @@ local function applyAll()
 end
 
 function PromptController:Start()
+	local function updatePuzzle(instance: Instance)
+		if not instance:IsA("ProximityPrompt") then
+			return
+		end
+		local key, stage = instance:GetAttribute("PuzzleKey"), instance:GetAttribute("PuzzleStage")
+		if typeof(key) ~= "string" then
+			return
+		end
+		local current = LocalPlayer:GetAttribute(key) or 1
+		instance.Enabled = current == stage or current == 4 and stage == 1
+	end
+	CollectionService:GetInstanceAddedSignal("SecretPuzzleControl"):Connect(updatePuzzle)
+	LocalPlayer.AttributeChanged:Connect(function(key)
+		if string.sub(key, 1, 7) == "Puzzle_" then
+			for _, instance in CollectionService:GetTagged("SecretPuzzleControl") do
+				if instance:GetAttribute("PuzzleKey") == key then
+					updatePuzzle(instance)
+				end
+			end
+		end
+	end)
+	for _, instance in CollectionService:GetTagged("SecretPuzzleControl") do
+		updatePuzzle(instance)
+	end
 	workspace.DescendantAdded:Connect(function(descendant)
 		if descendant:IsA("ProximityPrompt") then
 			task.defer(apply, descendant) -- attributes are set right after creation
