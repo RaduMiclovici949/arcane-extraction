@@ -3,10 +3,10 @@
 | Branch | Write owner | Assignment |
 |---|---|---|
 | coordination/shared-contracts | Codex with Claude review | Shared documentation, schema and compatibility changes |
-| feature/claude-0.3 | Claude | Accepted 0.3 work packages, domain services, persistence, authoritative receipts, adapters |
-| feature/codex-0.4 | Codex | 0.4 catalogs, assets, authoring, content QA and design bindings |
-| integration/0.4 | Integration maintainer | Bring in reviewed commits, resolve integration issues with the owning lane, run cross-lane tests |
-| main | Founder / maintainer | Stable source checkpoint and release authorization |
+| feature/update-0.3 | Claude | Accepted 0.3 work packages, domain services, persistence, authoritative receipts, adapters |
+| content/update-0.4 | Codex | 0.4 catalogs, assets, authoring, content QA and design bindings |
+| integration/update-0.4 | Integration maintainer | Bring in reviewed commits, resolve integration issues with the owning lane, run cross-lane tests |
+| main | Founder / maintainer | Stable source checkpoint and release authorization in worktrees/stable-main |
 
 Claude owns runtime semantics. Codex owns content definitions. World and service owners jointly approve each crosswalk. The founder owns policy changes, milestone acceptance and production authorization.
 

@@ -18,3 +18,5 @@ The import crosswalk records kind, authored ID, site where applicable, target ru
 | Bosses and events | Arenas, variants, phase targets, access, qualifying action policy, exit and cleanup require validated world and server bindings. |
 
 The 0.25 tree contains QuestService and Util/Settlement, and Config/Places has no populated place IDs. Inspect those and the actual admitted expedition, inventory, permissions and profile owners before selecting adapters. Archive snapshots and fixtures provide reconciliation evidence.
+
+See the [supplemental v1 contracts](SUPPLEMENTAL.md) for proposed exchange and receipt shapes covering equipment, spells and abilities, buildings, loot, progression and Ascension.

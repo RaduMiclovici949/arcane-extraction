@@ -9,3 +9,7 @@
 - **Design checks PASS.** 0.4.2 archive validator and its 17 original plus 12 amendment negative fixtures passed offline.
 
 Archive directory on this machine is `C:/Users/radum/Documents/ChatGPT/arcane extraction`. Read `Arcane_Extraction_0.4.2_Claude_Code_Handoff.zip` (SHA-256 `07549bff4222b605f2aca3e4f9f04b136d41061bc4c17d569ce5f04ad1a22387`). It embeds `references/Arcane_Extraction_0.3_FINAL_HANDOFF.zip` (SHA-256 `edc97d93343239dedc6bc95442b68251ff204a80fb255131b3cfD7dfe44a6b1d`, also in the local 0.4.1 package). Start with 0.3 FINAL_DECISIONS, GAMEPLAY_CONTRACTS, IMPLEMENTATION_PLAN, QA_ACCEPTANCE and CONTENT_CATALOGUE. For 0.4 use FOUNDER_DECISIONS, INTEGRATION_CONTRACTS, FINAL_VERIFICATION, the catalog and UNRESOLVED_DEPENDENCIES. F01–F07 supersede conflicting historical design on their specific topics. Keep candidate tuning provisional.
+
+See the [synchronized archive index](ARCHIVES.md) for all four handoffs and the [current roadmap](../../PROJECT_STATUS.md) for milestone precedence.
+- **Local 0.25 checks PASS.** The pinned StyLua, Selene, Rojo, Luau LSP and Lune checks ran against the coordination checkout with no gameplay changes. Lune reported 173 passed, zero failed. This leaves B1 and B2 open.
+- **Local contract checks PASS.** All four archive ZIPs passed CRC checks. Each supplied manifest passed. The 0.4.2 schema validated 1,636 records across eight catalogs. Supplemental schema accepted seven valid fixtures and rejected seven defective fixtures.

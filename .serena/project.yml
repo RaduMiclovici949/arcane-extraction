@@ -1,0 +1,7 @@
+project_name: arcane-extraction
+languages:
+- luau
+read_only: true
+ignored_paths:
+- graphify-out/**
+- sourcemap.json

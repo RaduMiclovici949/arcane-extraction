@@ -66,3 +66,5 @@ See `docs/ARCHITECTURE.md` section 7 (historical). Next up: founder acceptance o
 ## Parallel 0.3 / 0.4 work
 
 Read [AGENTS.md](AGENTS.md), the [coordination protocol](docs/coordination/README.md) and the [handoff](docs/coordination/STATUS.md) before starting. Use the dedicated Claude 0.3 worktree and record runtime evidence before gameplay implementation.
+
+Use the [0.3 kickoff](docs/coordination/KICKOFF_CLAUDE.md) and [handoff template](HANDOFF_TEMPLATE.md) from the feature/update-0.3 worktree.

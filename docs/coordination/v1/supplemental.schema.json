@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Proposed exchange and receipt shapes. Definitions are selected explicitly by record kind.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "catalogRef": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "namespace",
+        "id"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/catalogRef"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "verified"
+          ]
+        },
+        "runtimeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "source",
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "runtimeId",
+              "sourceSha",
+              "evidence"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "runtimeId"
+                  ]
+                },
+                {
+                  "required": [
+                    "sourceSha"
+                  ]
+                },
+                {
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "equipment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "kind": {
+          "enum": [
+            "Armor",
+            "Bag",
+            "Wand",
+            "Trinket"
+          ]
+        },
+        "plates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bagSlots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "traitId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "id",
+        "tier",
+        "kind"
+      ]
+    },
+    "spell": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "Projectile",
+            "Status",
+            "Beam",
+            "Area",
+            "Zone",
+            "Wall",
+            "Shield",
+            "Dash",
+            "Teleport",
+            "Self",
+            "Summon",
+            "Utility",
+            "SingleUse",
+            "Police"
+          ]
+        },
+        "element": {
+          "enum": [
+            "Fire",
+            "Frost",
+            "Storm",
+            "Arcane",
+            "Shadow",
+            "Earth",
+            "Light"
+          ]
+        },
+        "tier": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "source": {
+          "enum": [
+            "Buy",
+            "Research",
+            "Loot",
+            "Issued"
+          ]
+        },
+        "manaCost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooldown": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "displayName",
+        "kind",
+        "tier",
+        "source",
+        "manaCost",
+        "cooldown"
+      ]
+    },
+    "abilityBinding": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "source": {
+          "$ref": "#/$defs/catalogRef"
+        },
+        "handlerBinding": {
+          "$ref": "#/$defs/binding"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "handlerBinding"
+      ]
+    },
+    "buildingPlacement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "districtId": {
+          "$ref": "#/$defs/id"
+        },
+        "buildingTypeId": {
+          "$ref": "#/$defs/id"
+        },
+        "entryAnchorId": {
+          "$ref": "#/$defs/id"
+        },
+        "containerAnchorIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "districtId",
+        "buildingTypeId",
+        "entryAnchorId",
+        "containerAnchorIds"
+      ]
+    },
+    "lootPool": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "itemId",
+              "weight"
+            ]
+          },
+          "minItems": 1,
+          "contains": {
+            "type": "object",
+            "properties": {
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "weight"
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "entries"
+      ]
+    },
+    "progressionLevel": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cumulativeXp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xpToNext": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "level",
+        "cumulativeXp",
+        "xpToNext"
+      ]
+    },
+    "ascensionPolicy": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "preserve": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "reset": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "sourceRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "preserve",
+        "reset",
+        "sourceRef"
+      ]
+    },
+    "authorizedReceipt": {
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operationId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "target": {
+          "$ref": "#/$defs/catalogRef"
+        }
+      },
+      "required": [
+        "receiptId",
+        "characterId",
+        "operationId",
+        "source",
+        "target"
+      ]
+    },
+    "questReceipt": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/authorizedReceipt"
+        },
+        "questInstanceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirementId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "receipt",
+        "questInstanceId",
+        "requirementId"
+      ]
+    },
+    "contributionReceipt": {
+      "type": "object",
+      "properties": {
+        "receipt": {
+          "$ref": "#/$defs/authorizedReceipt"
+        },
+        "instanceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phaseId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actionId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": [
+        "receipt",
+        "instanceId",
+        "phaseId",
+        "actionId"
+      ]
+    },
+    "settlementReceipt": {
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "characterId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expeditionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admissionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "extract",
+            "death",
+            "arrest",
+            "disconnectExpiry",
+            "verifiedInfrastructureFailure"
+          ]
+        },
+        "state": {
+          "const": "committed"
+        }
+      },
+      "required": [
+        "receiptId",
+        "characterId",
+        "expeditionId",
+        "admissionId",
+        "outcome",
+        "state"
+      ]
+    }
+  }
+}
