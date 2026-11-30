@@ -44,3 +44,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Exported 134 records from the 0.4.2 catalogues. Validated counts, secret reveal fields, and three wrong-region reference failures. No runtime or Studio testing.
 - Spell and identity entries need the 0.3 registry handoff. Discovery flags, mastery, milestone and reward bindings remain pending. No shared schema or runtime source was changed.
+
+### 0.4 WP3 and WP5 offline content implementation
+
+- `python -B -X utf8 content/0.4.2/npc_quest_content.py --json` exports all 101 NPCs (808 schedule windows), 90 intake providers and 220 complete quests/templates in prerequisite order. It retains authored dialogue, interactions, disclosures and rewards, and indexes the quests offered by each giver. Coverage and four invalid-content fixtures passed.
+- For WP3 bind world clock minute, verified route/anchor IDs, danger interruption and eligibility-preserving intake. For WP5 bind authorized receipt emitters and rewards through runtime v1. Eligibility and claims remain server-owned. Studio and live integration were not run.
