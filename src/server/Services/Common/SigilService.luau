@@ -130,6 +130,25 @@ function SigilService:OnRunStarted(player: Player)
 	sigils.Items = brought
 end
 
+-- Owner API: adds sigil credits (rewards, mock purchases). Doesn't yield,
+-- so callers may use it inside a ReceiptService claim.
+function SigilService:AddCredits(player: Player, amount: number): boolean
+	local data = DataService:GetData(player)
+	if
+		not data
+		or not data.Sigils
+		or type(amount) ~= "number"
+		or amount ~= amount
+		or amount <= 0
+		or amount % 1 ~= 0
+	then
+		return false
+	end
+	data.Sigils.Credits += amount
+	replicate(player, data.Sigils)
+	return true
+end
+
 -- Required settlement step (registered in Start; exposed for tests).
 function SigilService:Settle(player: Player, data: any, summary: any)
 	local sigils = data.Sigils

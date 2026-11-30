@@ -113,6 +113,14 @@ local flags: { [string]: Flag } = {
 		gate = "WP8 tests + fresh PC and mobile Studio run + formative playtest",
 		description = "First-session goals and tutorial skip.",
 	},
+	-- WP9: MOCK entitlement fulfilment (Studio hook only). Real purchases
+	-- additionally need product ids, PolicyService checks and the beta gate.
+	Monetization = {
+		default = false,
+		since = "0.3.8",
+		gate = "founder + beta policy/security/paid-power review; real receipts in the test universe",
+		description = "Mock purchases and entitlements (no real money).",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -130,6 +138,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 7,
+	Version = 8,
 	Flags = table.freeze(flags),
 })

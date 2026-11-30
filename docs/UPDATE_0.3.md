@@ -31,6 +31,7 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | Contracts | off | WP7 contract tests + Studio accept/complete/claim run |
 | Ascension | off | founder approval of the reset policy + full dry run + interrupted-reset recovery test |
 | Onboarding | off | WP8 tests + fresh PC and mobile Studio run + formative playtest |
+| Monetization | off | founder + beta policy/security/paid-power review; real receipts in the test universe |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -453,5 +454,86 @@ The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost
 - `RequestSkipTutorial` set "Skipped" and showed the skip message.
 - Flags removed afterwards.
 
-## Next
-WP9: monetization infrastructure (mock only) and the integrated 0.3 candidate.
+## WP9: monetization infrastructure (mock) and the integrated 0.3 candidate (0.3.8–0.3.9)
+
+**Scope delivered** (flag `Monetization`, off; **no real money anywhere**)
+- **Mock catalogue** (`Config/Products`): stable SKUs with no Roblox product ids and candidate display prices for UI tests only.
+  - Entitlements: 5th and 6th spell slots, vault, pouch, archive, Vitality.
+  - Consumables: sigil packs, Aether Shards.
+  - A paid random Lineage roll.
+  - Archmage Club (30 days, A23) and Arcane Chronicle (30 days, 30 levels, A22).
+- **Entitlements** (`Util/Entitlements`, pure; owner `PurchaseService`, save v14 `Entitlements`):
+  - Duplicate and out-of-order receipts apply once.
+  - Unknown SKUs, purchases not allowed, or paid random items restricted are rejected.
+  - **Paid power caps:** 6 spell slots total and +20% max HP (A06).
+  - An undeliverable purchase stays **Pending** and is delivered later, never lost.
+  - Subscriptions extend from their current end.
+  - History is bounded.
+  - **Exact odds are disclosed** for paid random items, from the same table the roll uses, and sum to 100.
+  - **No prompt** on the death or loss screen, in the tutorial, or when policy forbids purchases.
+- **PurchaseService (mock):** a Studio-only `ServerStorage.DebugMockPurchase` runs the same path a real receipt will: ReceiptService `purchase:<receipt>` (exactly once) plus Util/Entitlements. Sigil packs go to their owner through `SigilService:AddCredits`, a new owner API.
+  - The integration run found that PurchaseService was writing `Sigils` directly, which broke the one-owner rule and left the player's attribute stale. This is fixed.
+- **Static proof that real purchases can't happen:** a test fails if any source file contains a Marketplace receipt callback or a purchase prompt.
+
+**Tests:** `tests/Monetization03.spec.luau`, 12 new tests:
+- idempotent and out-of-order receipts;
+- unknown, policy-denied and random-restricted purchases;
+- slot and HP caps;
+- pending delivery;
+- subscriptions;
+- bounded history;
+- odds sum to 100;
+- prompt rules;
+- no real purchase path, and the flag off by default;
+- PurchaseService: a retried receipt grants once, and sigils go to their owner.
+
+**Results (integrated candidate):** `tools/check.ps1 -ToolDir shared-toolchain` passed: StyLua 0, Selene 0/0, Rojo 0, luau-lsp 0, Lune **308 passed / 0 failed**.
+
+**Studio integration run (2026-11-30, every 0.3 flag on):** PASS.
+- **Tavern:** `Ready (29 services)`; lineage rolled and revealed; the onboarding goal showed; Beginner set.
+- **Mock purchase:** SigilPack3 granted, the retry was a Duplicate, and a random roll with restricted policy was Rejected. SigilCredits 0 → 3 after the owner fix.
+- **Map1:** `Ready (46 services)`; run started; clock and weather running; 135 containers, 0 fishing spots; no errors in the output.
+- All flag and place attributes were removed afterwards, so the Workspace has no attributes left.
+
+---
+
+## 0.3 candidate summary (for the founder and the Codex final audit)
+
+**Branch** `feature/update-0.3` in worktree `worktrees/claude-0.3`, base `0fbacae` (coordination setup on 0.25 main `46c274b`).
+
+| Commit | Package |
+|---|---|
+| `0e02032` | Pristine Taste quest fix (founder-approved 0.2 defect) |
+| `2509761` | WP1 foundation: flags, 7 rarities, regions, crosswalk, ConfigCheck, receipts, save v9 |
+| `af8842e` | WP2 identity: lineages, Paths, combat math, enhancement rules, save v10 |
+| `ef38cd8` | WP3 admission, expedition record, Restoration Sigils, 8 s extraction, vault 50, save v11 |
+| `ed9b4db` | WP4 living Hollowmere: clock, weather, eclipse, world events, contribution claims |
+| `1768c55` | WP5 crime matrix v2, wanted levels and witnesses, Watch and arrest rules |
+| `d2d6c4f` | WP6 cross-profile escrow protocol, market and economy rules, housing data |
+| `b40b9b6` | WP7 contract board (F05), Ascension preview and dry run, F01 proof, save v12 |
+| `76978fb` | WP8 onboarding goals, localization-ready strings, save v13 |
+| this commit | WP9 mock monetization, entitlements, save v14, integration run |
+
+**Save schema:** v8 → **v14**: Receipts v9, Identity v10, Expedition + Sigils + vault 50 v11, Contracts + Ascension v12, Onboarding v13, Entitlements v14.
+- Every step is additive; the only intentional value change is the vault growing to 50 and never shrinking.
+- Migration fixtures exist for every version from v1 to v14. Unknown fields and ids are preserved, and newer saves are refused unchanged.
+- **0.25 servers refuse any save from v9 on**, so after 0.3 writes a profile, rollback means a forward fix, not a downgrade.
+
+**Live without a flag** (approved rule changes): extraction takes 8 s (F07); the vault is 50 slots; fishing is retired (`RetireFishing` on, which can be turned off); the config check blocks a bad boot; rarity order is used for the Epic+ and Legendary+ checks; the Pristine Taste fix.
+
+**Everything else is behind flags that default off.** Each flag names its gate in the table above.
+
+**Found and fixed in Studio during 0.3:**
+- WP2: the Identity panel was never parented, and the client read a flag before the override was readable.
+- WP7: a contract **reroll farming hole** (an accepted contract came back on a reroll).
+- WP9: PurchaseService wrote `Sigils` directly, breaking the one-owner rule.
+
+**Open gates (honest status):**
+- **B1 / B2 NOT RUN** (G0 was waived by the founder). Published cross-place travel and persistence, and 2–3 client races, are still unverified. They block `Admission`, `RestorationSigils`, `CrimePolicy` (downed and arrest), `Market`, and anything multiplayer.
+- **Combat calibration NOT RUN:** human TTK tests. Wand tier multipliers and crit are not wired.
+- **Not built in 0.3** (recorded in each WP section): the downed, revive and surrender flow; the 60 s disconnect body; quick slots, pouch, Eternal Vault and presets UI; the contested major event and bosses; NPC movement on schedules; the live market; property migration; the level curve, achievements, Atlas, social, voice and duels; main menu, settings and accessibility; real purchases.
+- **Economy and balance** are candidate values with no telemetry.
+
+**Requested from Codex:** one comprehensive independent audit of `0fbacae..HEAD` against IMPLEMENTATION_PLAN, F01–F07 and A01–A24, prioritizing persistence (v9–v14 migrations, SaveGuard), ReceiptService and settlement atomicity, SigilService restoration, the Escrow protocol, and the absence of a real-money path. Shared-contract additions to mirror in `docs/coordination/v1` are in the WP1 handoff above, plus the receipt key prefixes `event:`, `contract:` and `purchase:`.
+
+**Founder:** acceptance of this candidate. Main merge, tag and release are not requested, and none were done.

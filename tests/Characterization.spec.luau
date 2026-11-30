@@ -100,6 +100,14 @@ local ADDED: { { string } } = {
 		"Ascension.Rank",
 	}, -- v12 (0.3 WP7)
 	{ "Onboarding", "Onboarding.Done", "Onboarding.Skipped" }, -- v13 (0.3 WP8)
+	{
+		"Entitlements",
+		"Entitlements.Balances",
+		"Entitlements.History",
+		"Entitlements.Owned",
+		"Entitlements.Pending",
+		"Entitlements.Subscriptions",
+	}, -- v14 (0.3 WP9)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -119,6 +127,9 @@ local DATA_HOLDERS = {
 	["Contracts.Active"] = true,
 	["Ascension.Proofs"] = true,
 	["Onboarding.Done"] = true,
+	["Entitlements.Owned"] = true,
+	["Entitlements.Balances"] = true,
+	["Entitlements.Subscriptions"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

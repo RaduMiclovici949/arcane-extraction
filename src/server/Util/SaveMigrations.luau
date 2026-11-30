@@ -81,6 +81,11 @@ local Steps: { Step } = {
 			data.Onboarding = { Done = {}, Skipped = veteran }
 		end
 	end,
+	-- v13 -> v14: entitlements (0.3 WP9, mock purchases only)
+	function(data)
+		data.Entitlements = data.Entitlements
+			or { Owned = {}, Balances = {}, Subscriptions = {}, Pending = {}, History = {} }
+	end,
 }
 
 local SaveMigrations = {}
