@@ -606,3 +606,41 @@ New flags, all default off: `Downed`, `ExtraStorage`, `Encounters`, `LivingNpcs`
   - voice (game settings and eligibility);
   - real-money purchases (stay disabled).
 - **No publishing** and no production-universe access.
+
+---
+
+## 0.3 final implementation (2026-11-30, founder authorization)
+
+Save schema **v18** (Extras and Property; the approved housing migration is applied by the v17→v18 step, and the 0.25 House is kept for rollback).
+
+`check.ps1`: all pass, **355** tests.
+
+Studio: **NOT RUN** for this batch. The local Rojo server was stopped by the system for low memory.
+
+**Added:**
+- 60 s disconnect body and reconnect (`DisconnectService`, a durable death marker).
+- A cross-server market: listings, a per-template search index, 24 h expiry, 1% fee and 5% tax, purchase from any server, and the seller settling on their next load (TradeLedger records).
+- Rarity secondaries on found gear (`GearRarity`).
+- The v0.1 balance for all 62 spells (`Config/SpellBalance`, applied with `CombatModel`).
+- Spell mastery, rested XP, daily login rewards, reputation and expedition history (`ProgressExtrasService`).
+- Leaderboards (OrderedDataStore live, in-memory in Studio).
+- Opt-in squad auto-fill and squad-only spectating.
+- Property, physical chests (audited item locations) and house visits (`PropertyService`).
+- Journal (Grimoire, Atlas, achievements, history), Home and mock Shop menu tabs.
+- Touch aim assist and native voice eligibility (`VoiceService`, Roblox voice only).
+- Ascension XP and HP/MP bonuses; gold-funded broom unlocks and chest contents reset on Ascension.
+- Paid slot, vault and Vitality entitlements take effect (6 spell slots max).
+- The Hollow King boss event (EV14 → `EncounterService`).
+- A Studio-only mock shop with odds shown.
+
+**New flags (default off):** ProgressExtras, Leaderboards, Property, GearRarity, AutoFill, DisconnectBody, Voice. `Market`, `CombatModel`, `Ascension` and `Monetization` stay off until their gates pass.
+
+**Deferred to 0.45 (founder decision):** the two P1 security findings, not changed here:
+1. Travel accepts a save without positive durable evidence that this specific run settled (`MapSessionService.settledIn`).
+2. Nested save records aren't validated by SaveGuard.
+
+**Outstanding external verification:**
+- Studio runs of everything since the Rojo stop.
+- B1, the published test universe: real DataStore and OrderedDataStore for the market, trade, disconnect marker and leaderboards, plus travel.
+- 0.6 (deferred by the founder): real 2–20 player sessions, multiplayer combat calibration, voice eligibility, devices.
+- Codex integration: anchors and arenas (G0-02/03), and import of the 0.4 catalogs.
