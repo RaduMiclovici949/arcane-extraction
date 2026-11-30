@@ -32,6 +32,7 @@ local RateLimit = require(Util.RateLimit)
 local TradeService = {}
 
 local DataService: any
+local InventoryService: any
 local Notify = Net.get("Notify")
 local OfferRemote = Net.get("TradeOffer")
 local canRequest = RateLimit.new(1)
@@ -137,6 +138,7 @@ local function onAccept(player: Player, tradeId: unknown)
 		end
 	end
 	syncAll(player, save)
+	InventoryService:Refresh(player)
 	Notify:FireClient(player, "Trade complete.", "good")
 end
 
@@ -198,6 +200,7 @@ local function onMarketList(player: Player, uid: unknown, price: unknown)
 		expiresAt = expiresAt,
 	})
 	DataService:SaveNow(player)
+	InventoryService:Refresh(player)
 	Notify:FireClient(player, "Listed on the market for 24 hours.", "good")
 end
 
@@ -222,6 +225,7 @@ end
 
 function TradeService:Init(registry)
 	DataService = registry.DataService
+	InventoryService = registry.InventoryService
 	-- Studio has no DataStore access: an in-memory record store (tests too)
 	store = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
 	index = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
@@ -235,6 +239,10 @@ function TradeService:Start()
 	Net.get("RequestMarketSearch").OnServerEvent:Connect(onMarketSearch)
 	Net.get("RequestMarketBuy").OnServerEvent:Connect(onMarketBuy)
 	DataService:OnLoaded(function(player: Player, save: any)
+		if enabled() then
+			player:SetAttribute("MarketEnabled", true)
+			player:SetAttribute("MarketListingLevel", EconomyRules.MarketMinLevel)
+		end
 		if save.Trades then
 			syncAll(player, save) -- finish anything left by a crash / while offline
 		end

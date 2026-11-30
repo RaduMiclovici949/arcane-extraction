@@ -24,6 +24,7 @@ local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -66,6 +67,9 @@ function MenuController:Start()
 
 	local current = "Settings"
 	local selectedChest = 1
+	local marketTemplate: string? = nil
+	local marketSearch = ""
+	local marketPrice = ""
 	local render: () -> ()
 
 	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
@@ -286,6 +290,109 @@ function MenuController:Start()
 			end
 		end
 	end
+	local function marketInput(hint: string, value: string, onEdit: (string) -> ())
+		local input = Instance.new("TextBox")
+		input.Size = UDim2.new(1, -8, 0, 30)
+		input.BackgroundColor3 = Ui.Colors.PanelLight
+		input.TextColor3 = Ui.Colors.Text
+		input.TextSize = 14
+		input.PlaceholderText = hint
+		input.Text = value
+		input.ClearTextOnFocus = false
+		input.Parent = list
+		input.FocusLost:Connect(function(enterPressed)
+			onEdit(input.Text)
+			if enterPressed then
+				render()
+			end
+		end)
+		return input
+	end
+
+	sections.Market = function()
+		local search = marketInput("Item name", marketSearch, function(value)
+			marketSearch = value
+		end)
+		row("Find a listing by item", "Find", function()
+			marketSearch = search.Text
+			render()
+		end)
+		local query = string.lower(string.match(marketSearch, "^%s*(.-)%s*$") or "")
+		if query ~= "" then
+			local candidates: { string } = {}
+			for id, item in Items do
+				if string.find(string.lower(item.displayName), query, 1, true) then
+					table.insert(candidates, id)
+				end
+			end
+			table.sort(candidates)
+			for index = 1, math.min(8, #candidates) do
+				local id = candidates[index]
+				row(Items[id].displayName, "Listings", function()
+					if marketTemplate ~= id then
+						snapshots.MarketResults = nil
+					end
+					marketTemplate = id
+					Net.get("RequestMarketSearch"):FireServer(id)
+					render()
+				end)
+			end
+			if #candidates == 0 then
+				row("No matching items")
+			elseif #candidates > 8 then
+				row("Narrow the search to see more relevant items.")
+			end
+		end
+		local templateId = marketTemplate
+		if templateId then
+			row(Items[templateId].displayName, "Refresh", function()
+				Net.get("RequestMarketSearch"):FireServer(templateId)
+			end)
+			local count = 0
+			for _, entry in snapshots.MarketResults or {} do
+				if entry.templateId == templateId and entry.expiresAt > workspace:GetServerTimeNow() then
+					count += 1
+					local label = `{entry.rarity or "Listing"} · {entry.price} gold`
+					if entry.seller == LocalPlayer.UserId then
+						row(label .. " (yours)")
+					else
+						row(label, "Buy", function()
+							Net.get("RequestMarketBuy"):FireServer(entry.tradeId, templateId)
+						end)
+					end
+				end
+			end
+			if count == 0 and snapshots.MarketResults then
+				row("No active listings")
+			end
+		end
+		local inventory = snapshots.InventorySnapshot
+		local level = LocalPlayer:GetAttribute("Level")
+		local minimum = LocalPlayer:GetAttribute("MarketListingLevel")
+		if PlaceInfo.kind() == "Tavern" and inventory and not inventory.inRun and typeof(minimum) == "number" then
+			if typeof(level) ~= "number" or level < minimum then
+				row(`Listing unlocks at level {minimum}`)
+				return
+			end
+			local priceBox = marketInput("Listing price in gold", marketPrice, function(value)
+				marketPrice = value
+			end)
+			for _, item in inventory.stash do
+				if Items[item.id] and not item.bound then
+					row(itemName(item), "List", function()
+						local price = tonumber(priceBox.Text)
+						if price and price > 0 and price % 1 == 0 then
+							marketPrice = priceBox.Text
+							Net.get("RequestMarketList"):FireServer(item.uid, price)
+						else
+							priceBox.Text = ""
+							priceBox.PlaceholderText = "Enter a positive whole number"
+						end
+					end)
+				end
+			end
+		end
+	end
 	sections.Shop = function()
 		row("MOCK shop (Studio only): no real money, nothing live")
 		local Products = require(Shared.Config.Products)
@@ -323,7 +430,7 @@ function MenuController:Start()
 		end)
 	end
 
-	local order = { "Journal", "Contracts", "Storage", "Home", "Enhance", "Ascension", "Shop", "Settings" }
+	local order = { "Journal", "Contracts", "Storage", "Home", "Market", "Enhance", "Ascension", "Shop", "Settings" }
 	local needs = {
 		Contracts = "ContractSnapshot",
 		Storage = "StorageSnapshot",
@@ -331,6 +438,7 @@ function MenuController:Start()
 		Journal = "RestedReady",
 		Shop = "MockShop",
 		Home = "PropertySnapshot",
+		Market = "MarketReady",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -367,6 +475,7 @@ function MenuController:Start()
 			"HistorySnapshot",
 			"LeaderboardSnapshot",
 			"PropertySnapshot",
+			"MarketResults",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
@@ -397,6 +506,14 @@ function MenuController:Start()
 	end
 	LocalPlayer:GetAttributeChangedSignal("MockShop"):Connect(refreshShop)
 	refreshShop()
+	local function refreshMarket()
+		snapshots.MarketReady = if LocalPlayer:GetAttribute("MarketEnabled") then true else nil
+		if panel.Visible then
+			render()
+		end
+	end
+	LocalPlayer:GetAttributeChangedSignal("MarketEnabled"):Connect(refreshMarket)
+	refreshMarket()
 
 	toggle.MouseButton1Click:Connect(function()
 		panel.Visible = not panel.Visible

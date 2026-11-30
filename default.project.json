@@ -10,7 +10,10 @@
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {
-        "Client": { "$path": "src/client" }
+        "Client": {
+          "$path": "src/client",
+          "QolViews": { "$path": "content/0.4.2/qol_views.luau" }
+        }
       }
     }
   }

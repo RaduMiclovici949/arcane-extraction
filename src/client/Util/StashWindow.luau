@@ -8,6 +8,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local ItemRules = require(Shared.Util.ItemRules)
+local Rarity = require(Shared.Config.Rarity)
+local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
 
@@ -17,16 +19,61 @@ local StashWindow = {}
 function StashWindow.build(stations: any, inventory: any)
 	local body = stations:window("Stash", "Stash", Vector2.new(640, 420))
 	local stashHeader = ItemUi.header(body, "Stash", 0, 0, 330)
-	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -28), UDim2.fromOffset(0, 28))
+	local search = Instance.new("TextBox")
+	search.Size = UDim2.fromOffset(200, 28)
+	search.Position = UDim2.fromOffset(0, 30)
+	search.BackgroundColor3 = Ui.Colors.PanelLight
+	search.TextColor3 = Ui.Colors.Text
+	search.PlaceholderText = "Search stash"
+	search.Text = ""
+	search.TextSize = 14
+	search.ClearTextOnFocus = false
+	search.Parent = body
+	local sortModes: { "name" | "tier" | "rarityRank" | "value" } = { "name", "tier", "rarityRank", "value" }
+	local sortLabels = { "Name", "Tier", "Rarity", "Sell value" }
+	local sortIndex = 1
+	local latest: any = nil
+	local renderStash: (any) -> ()
+	local sortButton: TextButton
+	sortButton = Ui.button(body, sortLabels[1], UDim2.fromOffset(114, 28), function()
+		sortIndex = sortIndex % #sortModes + 1
+		sortButton.Text = sortLabels[sortIndex]
+		if latest then
+			renderStash(latest)
+		end
+	end)
+	sortButton.Position = UDim2.fromOffset(208, 30)
+	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -64), UDim2.fromOffset(0, 64))
 	ItemUi.header(body, "Equipped", 344, 0, 272)
 	local equippedList = Ui.list(body, UDim2.fromOffset(272, 150), UDim2.fromOffset(344, 28))
 	local packedHeader = ItemUi.header(body, "Bag for next run", 344, 186, 272)
 	local packedList = Ui.list(body, UDim2.new(0, 272, 1, -214), UDim2.fromOffset(344, 214))
 
-	inventory:OnChanged(function(snapshot: any)
+	renderStash = function(snapshot: any)
 		Ui.clearRows(stashList)
 		stashHeader.Text = `Stash  {#snapshot.stash}/{snapshot.stashSlots}`
-		for i, item in snapshot.stash do
+		local rows: { QolViews.Item } = {}
+		local byUid: { [string]: any } = {}
+		for _, item in snapshot.stash do
+			local template = Items[item.id]
+			byUid[item.uid] = item
+			local view: QolViews.Item = {
+				uid = item.uid,
+				name = ItemUi.name(item),
+				kind = if template then template.kind else "",
+				rarityRank = table.find(Rarity.Order, ItemRules.rarityOf(item) :: Rarity.RarityId) or 0,
+				tier = item.tier,
+				value = ItemRules.sellPrice(item) or 0,
+			}
+			table.insert(rows, view)
+		end
+		local visible = QolViews.inventory(rows, {
+			query = search.Text,
+			sort = sortModes[sortIndex],
+			descending = sortIndex > 1,
+		})
+		for i, entry in visible do
+			local item = byUid[entry.uid]
 			local template = Items[item.id]
 			local actions: { ItemUi.Action } = {}
 			if template and template.kind == "Spell" then
@@ -52,9 +99,18 @@ function StashWindow.build(stations: any, inventory: any)
 					inventory:Pack(item.uid)
 				end,
 			})
-			ItemUi.row(stashList, i, ItemUi.name(item), ItemUi.colorOf(item), actions)
+			ItemUi.row(stashList, i, entry.name, ItemUi.colorOf(item), actions)
 		end
+	end
 
+	search:GetPropertyChangedSignal("Text"):Connect(function()
+		if latest then
+			renderStash(latest)
+		end
+	end)
+	inventory:OnChanged(function(snapshot: any)
+		latest = snapshot
+		renderStash(snapshot)
 		Ui.clearRows(equippedList)
 		local order = 0
 		local function slotRow(label: string, item: any, kind: string, index: number)

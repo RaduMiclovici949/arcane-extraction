@@ -9,9 +9,9 @@ export type Item = {
 	rarityRank: number,
 	tier: number,
 	value: number,
-	acquiredAt: number,
-	favorite: boolean,
-	locked: boolean,
+	acquiredAt: number?,
+	favorite: boolean?,
+	locked: boolean?,
 }
 export type InventoryOptions = {
 	query: string?,
@@ -53,6 +53,9 @@ function Views.inventory(snapshot: { Item }, options: InventoryOptions): { Item 
 		end
 		if a == b then
 			return left.uid < right.uid
+		end
+		if a == nil or b == nil then
+			return b == nil
 		end
 		if type(a) == "number" and type(b) == "number" then
 			return if options.descending then a > b else a < b
