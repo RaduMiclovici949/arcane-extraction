@@ -71,7 +71,7 @@ function Admission.isMeaningful(outcome: string, durationSeconds: number, itemCo
 	if durationSeconds >= Expedition.MeaningfulSeconds then
 		return true
 	end
-	return outcome == "Died" or (outcome == "Extracted" and itemCount > 0)
+	return outcome == "Died" or outcome == "Arrested" or (outcome == "Extracted" and itemCount > 0)
 end
 
 return Admission

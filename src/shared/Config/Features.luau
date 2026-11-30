@@ -121,6 +121,14 @@ local flags: { [string]: Flag } = {
 		gate = "founder + beta policy/security/paid-power review; real receipts in the test universe",
 		description = "Mock purchases and entitlements (no real money).",
 	},
+	-- 0.3 completion: lethal hits on Red players / officers down them;
+	-- revive, finish, surrender, arrest (DownedService). Off = 0.25 deaths.
+	Downed = {
+		default = false,
+		since = "0.3.9",
+		gate = "2-3 client Studio run (revive, finish, arrest, bleedout races) + B2",
+		description = "Downed state, revive, surrender and arrest.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -138,6 +146,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 8,
+	Version = 9,
 	Flags = table.freeze(flags),
 })

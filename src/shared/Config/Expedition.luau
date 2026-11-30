@@ -33,4 +33,11 @@ return table.freeze({
 	-- A11 Restoration Sigils: each consumed sigil restores up to this much
 	-- item value (Util/ItemRules sell value) of pre-entry items lost on death.
 	SigilCoverage = 1000,
+
+	-- Downed / revive / arrest (0.3 completion; candidate timings from the combat model)
+	BleedoutSeconds = 30, -- downed this long without help = death
+	ReviveHoldSeconds = 5, -- interruptible hold to revive
+	ArrestHoldSeconds = 3, -- officer hold to arrest a downed / surrendered criminal
+	ReviveHealthFraction = 0.25, -- health after a revive
+	SurrenderSeconds = 60, -- a surrendered criminal waits this long for the Watch
 })

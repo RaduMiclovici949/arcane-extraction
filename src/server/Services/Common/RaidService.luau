@@ -29,7 +29,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
 
-export type Outcome = "Extracted" | "Died" | "Returned"
+export type Outcome = "Extracted" | "Died" | "Returned" | "Arrested"
 export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string? }
 export type RunSummary = {
 	outcome: Outcome,
@@ -281,6 +281,33 @@ local function endExtracted(player: Player, data: any): RunSummary
 	}
 end
 
+-- 0.3: arrested (no prison). Brought items + equipment are kept (to the
+-- stash / still equipped); loot taken during the run and carried coins are
+-- confiscated (Util/LawRules.confiscate).
+local function endArrested(player: Player, data: any, reason: string): RunSummary
+	local run = data.Run
+	local keep: { [string]: boolean } = {}
+	for _, uid in run.Brought or {} do
+		keep[uid] = true
+	end
+	local taken = InventoryService:ConfiscateRunItems(player, keep)
+	local kept = InventoryService:MoveBagToStash(player)
+	data.Run = nil
+	return {
+		outcome = "Arrested",
+		runId = run.Id,
+		mapId = run.MapId,
+		startedAt = run.StartedAt,
+		role = run.Role,
+		ascensionRank = run.AscensionRank,
+		ascensionLineage = run.AscensionLineage,
+		reason = reason,
+		gold = run.CarriedGold, -- confiscated
+		items = toSummaryItems(taken),
+		kept = toSummaryItems(kept),
+	} :: any
+end
+
 local function endDied(player: Player, data: any, reason: string): RunSummary
 	local run = data.Run
 	local lost = InventoryService:LoseRunItems(player)
@@ -348,6 +375,11 @@ function RaidService:StartRun(player: Player, mapId: string, squadId: string?, r
 	data.Stats.Raids += 1
 	if role ~= "Police" then
 		InventoryService:MovePackedIntoBag(player) -- packed items become the bag
+	end
+	-- 0.3: what was brought in (kept on arrest; everything else was found)
+	data.Run.Brought = {}
+	for _, item in data.Run.Carried do
+		table.insert(data.Run.Brought, item.uid)
 	end
 	replicate(player, data.Run)
 	InventoryService:Refresh(player)
@@ -471,6 +503,19 @@ function RaidService:Die(player: Player, reason: string): RunSummary?
 		return nil
 	end
 	local summary = endDied(player, data, reason)
+	replicate(player, nil)
+	InventoryService:Refresh(player)
+	settle(player, data, summary, true)
+	return summary
+end
+
+-- 0.3: a Red player arrested by the Watch (DownedService checks the rules).
+function RaidService:Arrest(player: Player, reason: string): RunSummary?
+	local data: any = DataService:GetData(player)
+	if not data or not data.Run or not data.Run.IsRed then
+		return nil
+	end
+	local summary = endArrested(player, data, reason)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
 	settle(player, data, summary, true)

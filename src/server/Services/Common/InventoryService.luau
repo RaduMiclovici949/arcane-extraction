@@ -740,6 +740,25 @@ function InventoryService:MoveBagToStash(player: Player): { ItemInstance }
 	return moved
 end
 
+-- Arrest (0.3 WP5 rules, LawRules.confiscate): run items whose uid is NOT in
+-- `keep` (items brought into the run) are confiscated and destroyed.
+-- Equipped gear is untouched. Returns the confiscated items.
+function InventoryService:ConfiscateRunItems(player: Player, keep: { [string]: boolean }): { ItemInstance }
+	local data = getData(player)
+	if not data or not data.Run then
+		return {}
+	end
+	local taken: { ItemInstance } = {}
+	for i = #data.Run.Carried, 1, -1 do
+		local item = data.Run.Carried[i]
+		if not keep[item.uid] then
+			table.insert(taken, table.remove(data.Run.Carried, i) :: ItemInstance)
+		end
+	end
+	notifyChanged(player, true)
+	return taken
+end
+
 -- Death while Red: the bag and ALL equipped gear are lost (DESIGN §1),
 -- including bound starter gear; players reclaim it free in the Tavern.
 -- Returns everything that was lost (for the death summary).

@@ -51,6 +51,7 @@ local REMOTE_NAMES = {
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
+	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 

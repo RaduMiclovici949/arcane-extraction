@@ -87,6 +87,8 @@ local ctx: Context.Ctx
 -- Channels
 ---------------------------------------------------------------------------
 
+local castAcceptedCallbacks: { (Player, string) -> () } = {}
+
 local function clearChannelAttributes(player: Player)
 	player:SetAttribute("ChannelSpell", nil)
 	player:SetAttribute("ChannelAim", nil)
@@ -283,6 +285,15 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	end
 	local cooldown = spell.cooldown * GearService:Get(player, "cooldown")
 	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
+	-- 0.3 F07: an ACCEPTED cast (never a rejected request) breaks extraction
+	for _, callback in castAcceptedCallbacks do
+		task.spawn(callback, player, spell.id)
+	end
+end
+
+-- Runs callback(player, spellId) after every accepted, committed cast.
+function SpellService:OnCastAccepted(callback: (Player, string) -> ())
+	table.insert(castAcceptedCallbacks, callback)
 end
 
 local function onRequestChannelAim(player: Player, aimPoint: unknown)

@@ -43,6 +43,8 @@ local Statuses: { [string]: StatusDef } = {
 	Root = { negative = true, speed = 0, noJump = true, noMoveSpells = true },
 	Burn = { negative = true, dps = "magnitude", healTaken = 0.5, element = "Fire" },
 	Frog = { negative = true, noCast = true, noLoot = true, speed = 0.6, scale = 0.45 },
+	-- 0.3 completion: downed (DownedService). Crawl, no casting or looting.
+	Downed = { negative = true, noCast = true, noLoot = true, speed = 0.25, noJump = true, noMoveSpells = true },
 	Silence = { negative = true, noCast = true },
 	Mark = { negative = true },
 	Frailty = { negative = true, damageTaken = "magnitude" },

@@ -34,7 +34,11 @@ local function show(summary: any)
 
 	local title = Ui.label(
 		panel,
-		if extracted then "EXTRACTED!" elseif died then "YOU DIED" else "RUN ENDED",
+		if extracted
+			then "EXTRACTED!"
+			elseif died then "YOU DIED"
+			elseif summary.outcome == "Arrested" then "ARRESTED"
+			else "RUN ENDED",
 		UDim2.new(1, -20, 0, 40),
 		UDim2.fromOffset(10, 10),
 		30,

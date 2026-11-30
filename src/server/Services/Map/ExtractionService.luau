@@ -29,6 +29,7 @@ local ExtractionService = {}
 local RaidService
 local CombatService
 local StatusService
+local SpellService: any
 local channeling: { [Player]: Channeling } = {}
 local registered: { [BasePart]: boolean } = {}
 
@@ -51,7 +52,12 @@ local function cancel(player: Player, reason: string?)
 end
 
 local function begin(player: Player, channel: BasePart)
-	if channeling[player] or not RaidService:IsInRun(player) or channel:GetAttribute("Open") == false then
+	if
+		channeling[player]
+		or not RaidService:IsInRun(player)
+		or channel:GetAttribute("Open") == false
+		or player:GetAttribute("Downed") -- 0.3: no extracting while downed
+	then
 		return
 	end
 	local endsAt = workspace:GetServerTimeNow() + Maps.ChannelSeconds
@@ -130,6 +136,7 @@ function ExtractionService:Init(registry)
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
+	SpellService = registry.SpellService
 end
 
 function ExtractionService:Start()
@@ -142,6 +149,12 @@ function ExtractionService:Start()
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player then
 			cancel(player, "you took damage")
+		end
+	end)
+	-- F07: the player's own accepted spell cast cancels their channel
+	SpellService:OnCastAccepted(function(player: Player)
+		if channeling[player] then
+			cancel(player, "you cast a spell")
 		end
 	end)
 	StatusService:OnInterrupted(function(humanoid)
