@@ -76,3 +76,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Offline Roblox UI shell added with 11 sections, wide/touch tab layouts, inventory search projection, objective selection and HUD/touch state controls. Lune creates and checks Roblox instances in both layouts. Live view models and click paths in Studio remain untested. The mount attaches local tab buttons only and sends no runtime requests.
 - WP2/WP8 dependencies remain the owner-supplied authorized snapshots, intent handlers and Studio/device verification. No visual production assets added.
+
+### 0.4 world previews and integration fixtures
+
+- Four deterministic placement plans passed source coverage, distinct marker positions, and room/road bounds checks. Coverage: 630 loot sockets, 28 gates, 32 enemy habitats, 80 expedition NPC work markers, and 1,038 district anchors. Hub placement and Studio accessibility are pending.
+- Added keyed test scenarios for 220 quests, 101 NPCs, 28 gates, eight bosses, 28 event variants, and accessibility, progression, UI and multiplayer. Runtime: NOT RUN. Lune independently verified all 808 authored schedule transitions and midnight boundaries against the WP4 resolver in `ed9b4db`. Physical bindings and provider authorization remain pending.
+- [Runtime handoff](content/0.4.2/RUNTIME_HANDOFF.md) retains the acknowledged F07 corrective item. Claude-owned source and shared contracts were not edited.

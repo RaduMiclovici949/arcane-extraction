@@ -26,3 +26,11 @@ Use `python -B -X utf8 content/0.4.2/calibration.py --observations path/to/sampl
 ## World preview
 
 Use `python -B -X utf8 content/0.4.2/greybox_plan.py H --cell-studs 100 --road-studs 12` for example preview dimensions. JSON contains primitive centers and sizes, one footprint per district and one road per reciprocal grid edge. Dimensions are preview inputs. No absolute world placements for gates, anchors or legacy sockets are defined by the authored grid. Import into an isolated preview with an approved origin and keep Hollowmere's working routes until the historical crosswalk is accepted.
+
+## WP4 schedule and world integration
+
+Reviewed `ed9b4db` and recorded the committed WP5 checkpoint `1768c55` without changing either. The WP4 resolver selects HH:MM rows and wraps midnight. Use `python -B content/0.4.2/runtime_cases.py --schedule-fixture` for its input shape with preserved logical destinations. Lune verified 101 schedules, 808 transition thresholds and midnight boundaries against the exact WP4 resolver. The owner still needs actor identity bindings, route and anchor lookup, off-shift intake and danger recovery. A logical route ID cannot be treated as a single physical anchor. The authored eclipse clue and countdown visibility, event phase eligibility, and placement/access proof remain runtime acceptance cases.
+
+Run `python -B content/0.4.2/runtime_cases.py` for manual test cases keyed by authored IDs. Each run must capture build SHA, actual setup and evidence. Counted coverage is 220 quests, 101 NPCs, 28 gates, eight bosses, 28 event variants and four cross-cutting cases. Tests declared by this output start as not run. F07 own-cast cancellation stays in the acknowledged corrective backlog.
+
+Run `python -B content/0.4.2/placement_preview.py H` for isolated logical-world fixtures. It prepares open-entry room floor primitives and non-overlapping markers while leaving preview road corridors clear. A preview position is not a verified collision-free gameplay location. Supply hub geometry for the 21 non-expedition NPCs and validate accessibility in Studio before any placement becomes authoritative.
