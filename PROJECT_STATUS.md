@@ -88,3 +88,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - Added reproducible cross-export checks for authored quests, NPC schedules, placement targets and secret disclosure. Runtime cases remain unexecuted.
 - Updated F07 to reflect Claude's committed own-cast cancellation in `0e15906` and the reported single-client check. Independent integrated and multiplayer evidence is pending.
 - [Integration readiness](content/0.4.2/RUNTIME_HANDOFF.md#integration-readiness) tracks the accepted runtime SHA, authorized views and evidence, verified physical bindings, and B1/B2. No changes to the 0.3 worktree or runtime.
+
+### 0.4 final independent Studio preview batch
+
+- Eight local Studio places now build from authored layouts with placeholder geometry, anchor IDs, interactive mock UI, a Studio-only developer panel and visual registration examples. Validation parsed every serialized place, compiled client/modules and checked asset classes and replacement guards. Studio walk-through and integrated runtime tests were not run.
+- The [preview guide](content/0.4.2/studio_preview/README.md) records how to build/open the previews, replace visuals and run stabilization fixtures. 0.4.5 reuses authored cases; real multiplayer remains not run and deferred to 0.6. Runtime bindings, live permissions, geometry acceptance and test profile adapters remain pending.
