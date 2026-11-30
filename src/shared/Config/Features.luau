@@ -165,6 +165,27 @@ local flags: { [string]: Flag } = {
 		gate = "combat calibration: human 1v1/3v3 TTK in Studio + founder approval of the damage change",
 		description = "Unified combat model v0.1 (wand tier x enhancement, crits).",
 	},
+	-- 0.3 completion (WP7): achievements + Atlas.
+	Achievements = {
+		default = false,
+		since = "0.3.9",
+		gate = "achievement tests + Studio run",
+		description = "Achievements, titles and the Atlas.",
+	},
+	-- 0.3 completion (WP7): squad pings, emotes, limited inspect.
+	Social = {
+		default = false,
+		since = "0.3.9",
+		gate = "2-3 client Studio run (squad-only pings, inspect privacy)",
+		description = "Pings, emotes and inspect.",
+	},
+	-- 0.3 completion (WP7): friendly 1v1 duels outside expeditions (no rewards).
+	Duels = {
+		default = false,
+		since = "0.3.9",
+		gate = "2-client Studio duel run (consent, no death, no rewards)",
+		description = "Dueling Grounds.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -182,6 +203,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 13,
+	Version = 14,
 	Flags = table.freeze(flags),
 })

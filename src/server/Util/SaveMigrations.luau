@@ -91,6 +91,10 @@ local Steps: { Step } = {
 		data.Storage = data.Storage
 			or { Pouch = {}, Eternal = {}, Quick = { "", "", "", "" }, Presets = {}, PouchBefore = {} }
 	end,
+	-- v15 -> v16: achievements + Atlas (0.3 completion)
+	function(data)
+		data.Progress = data.Progress or { Achievements = {}, Atlas = {} }
+	end,
 }
 
 local SaveMigrations = {}

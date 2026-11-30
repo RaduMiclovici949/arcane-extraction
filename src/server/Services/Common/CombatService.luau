@@ -196,6 +196,13 @@ end
 ---------------------------------------------------------------------------
 
 -- Can this attacker damage this humanoid right now?
+local duelCheck: ((Player, Player) -> boolean)? = nil
+
+-- 0.3 completion: DuelService decides who may hit whom outside maps.
+function CombatService:SetDuelCheck(check: (Player, Player) -> boolean)
+	duelCheck = check
+end
+
 function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
 	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if source and victim == source then
@@ -206,7 +213,8 @@ function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
 	end
 	if victim then
 		if not StateService then
-			return false -- no PvP outside maps
+			-- no PvP outside maps, except a consenting duel (0.3 DuelService)
+			return source ~= nil and duelCheck ~= nil and duelCheck(source, victim)
 		end
 		if source then
 			return StateService:CanAttack(source, victim)

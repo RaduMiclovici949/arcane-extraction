@@ -498,7 +498,7 @@ return function(Runtime: any, Test: any)
 				expect(calls.started).toBe(1)
 				expect(player.kicked).toBeNil()
 				expect(player:GetAttribute("DataLoaded")).toBe(true)
-				expect(profile.Data.DataVersion).toBe(15)
+				expect(profile.Data.DataVersion).toBe(16)
 				expect(type(profile.Data.Settlements)).toBe("table")
 				expect(type(profile.Data.Receipts)).toBe("table")
 			end

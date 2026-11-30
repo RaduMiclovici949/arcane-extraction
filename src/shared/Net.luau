@@ -57,6 +57,11 @@ local REMOTE_NAMES = {
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
 	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
+	"RequestPing", -- (position: Vector3)  0.3, Social; shown to your squad only, within range
+	"RequestEmote", -- (emoteId: string)  0.3, Social; Wave / Cheer / Bow / Point
+	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
+	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
+	"RequestAscension", -- (action: "Preview"|"Confirm", token: string?)  0.3; Confirm needs the Ascension flag
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -70,6 +75,9 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
+	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })
+	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })
 	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change

@@ -267,4 +267,39 @@ return function(Runtime: any, Test: any)
 			expect(IdentityService.runXP("Returned")).toBe(0)
 		end)
 	end)
+
+	describe("Regression | achievements, inspect privacy", function()
+		local env = Services.engine(Runtime)
+		local AchievementService = Services.load(
+			Runtime,
+			"ServerScriptService/Server/Services/Common/AchievementService",
+			env,
+			{ Net = Services.net() }
+		)
+		local SocialService = Services.load(
+			Runtime,
+			"ServerScriptService/Server/Services/Common/SocialService",
+			env,
+			{ Net = Services.net() }
+		)
+		it("achievements are earned once when their stat reaches the count", function()
+			local data = Saves.ByVersion[16]()
+			data.Progress = { Achievements = {}, Atlas = {} }
+			data.Stats.Extractions = 1
+			local first = AchievementService.check(data, 100)
+			expect(table.find(first, "FirstEscape") ~= nil).toBe(true)
+			expect(#AchievementService.check(data, 200)).toBe(0)
+			expect(data.Progress.Achievements.FirstEscape).toBe(100)
+		end)
+		it("an inspect card shows only public facts (no gold, items or position)", function()
+			local data = Saves.ByVersion[16]()
+			local card = SocialService.card({ UserId = 5, DisplayName = "Ada" } :: any, data, 3)
+			for key in card do
+				expect(
+					({ userId = true, name = true, level = true, lineage = true, path = true, gearScore = true } :: any)[key]
+				).toBe(true)
+			end
+			expect(card.gearScore).toBe(3)
+		end)
+	end)
 end

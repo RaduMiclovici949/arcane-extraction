@@ -368,6 +368,8 @@ SHAPES[14] = SHAPES[13]
 SHAPES[15] = SHAPES[14]
 	.. "\nStorage:table\nStorage.Eternal:table\nStorage.Pouch:table\nStorage.PouchBefore:table"
 	.. "\nStorage.Presets:table\nStorage.Quick:table"
+-- v16 (0.3 completion): + Progress
+SHAPES[16] = SHAPES[15] .. "\nProgress:table\nProgress.Achievements:table\nProgress.Atlas:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

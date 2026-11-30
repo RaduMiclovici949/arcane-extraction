@@ -35,6 +35,7 @@ export type Sources = {
 	Secrets: any,
 	NpcSchedules: any,
 	Encounters: any,
+	Achievements: any,
 }
 
 local ConfigCheck = {}
@@ -62,6 +63,7 @@ function ConfigCheck.sources(): Sources
 		Secrets = require(Config.Secrets),
 		NpcSchedules = require(Config.NpcSchedules),
 		Encounters = require(Config.Encounters),
+		Achievements = require(Config.Achievements),
 	}
 end
 
@@ -385,6 +387,15 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if not finite(encounter.healthScale) or encounter.healthScale <= 0 then
 			bad(`Encounter {encounter.id}: bad health scale`)
+		end
+	end
+	local achievementStats = { Raids = true, Extractions = true, Deaths = true, Arrests = true, Grimoire = true }
+	for _, achievement in src.Achievements.List do
+		if not achievementStats[achievement.stat] then
+			bad(`Achievement {achievement.id}: unknown stat {achievement.stat}`)
+		end
+		if not finite(achievement.count) or achievement.count < 1 then
+			bad(`Achievement {achievement.id}: bad count`)
 		end
 	end
 	if #src.Events.List ~= 14 then
