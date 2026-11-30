@@ -60,3 +60,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - WP7 `identity_grimoire.luau` loads the real 0.3 registries via Rojo and Lune. An isolated snapshot of `af8842ec87b0f42f56062b9650c9ab9e3858194f` verified 62 spell, 49 lineage and 12 Path IDs. For an updated projection, copy the script into the same relative location in an isolated runtime snapshot, generate its sourcemap and run it with Lune. No runtime checkout was edited. Mastery, disclosure, durable achievements and milestone rules still need the owning progression services.
 - WP2/WP8 `neighborhood_directory.py` prepares authored destination and facility labels for all four safe hubs. Case-insensitive neighborhood and facility searches and empty results passed. Live navigation, property ownership, availability, visitor permission and privacy are runtime-owned.
 - The NPC/quest and regional exports contain restricted and undiscovered content. These are server-side authoring inputs; runtime disclosure must come from authorized views. Studio and runtime integration were not run.
+
+### 0.4 WP2/WP8 presentation selectors
+
+- Lune checks passed for combined inventory search/filter and stable sorting, detached view rows, directory search, menu capability filtering, combat HUD visibility and facility countdowns. These are offline Luau components. A countdown reaching zero does not make a facility claimable.
+- Client controllers need owner-approved authorized snapshots for inventory metadata, menu capabilities, discovered destinations, settings, property/visitor access, social permissions and facility state. No remotes, save fields or runtime services changed.
