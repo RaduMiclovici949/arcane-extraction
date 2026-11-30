@@ -187,10 +187,10 @@ function TradeLedger.sync(store: Store, save: any, userId: number, tradeId: stri
 			end
 			save.Gold -= record.price
 		end)
-		store.update(`trade:{tradeId}`, function(current)
-			if current and not current.paid then
-				current.paid = true
-				return current
+		store.update(`trade:{tradeId}`, function(paymentRecord)
+			if paymentRecord and not paymentRecord.paid then
+				paymentRecord.paid = true
+				return paymentRecord
 			end
 			return nil
 		end)

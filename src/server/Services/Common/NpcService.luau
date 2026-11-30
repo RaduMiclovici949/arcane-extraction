@@ -20,6 +20,7 @@ local WorldClock = require(Shared.Util.WorldClock)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local NpcRoutine = require(Util.NpcRoutine)
+local AuthoredNpcContent = require(Util.AuthoredNpcContent)
 local Prompts = require(Util.Prompts)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
@@ -57,9 +58,10 @@ local function dangerNear(position: Vector3): boolean
 	return false
 end
 
-local function spawnNpc(id: string, position: Vector3)
+local function spawnNpc(id: string, position: Vector3, authored: any?)
+	local displayName = if authored then authored.name else id
 	local model, humanoid, root = Body.build({
-		name = id,
+		name = displayName,
 		color = Color3.fromRGB(150, 120, 90),
 		health = 1e6,
 		walkSpeed = 9,
@@ -68,10 +70,11 @@ local function spawnNpc(id: string, position: Vector3)
 	model:SetAttribute("NpcId", id)
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
-	local dialogue = NpcSchedules.Dialogue and NpcSchedules.Dialogue[id]
-	local prompt = Prompts.create(root, { actionText = "Talk", objectText = id, holdDuration = 0, maxDistance = 10 })
+	local dialogue = if authored then authored.dialogue else NpcSchedules.Dialogue and NpcSchedules.Dialogue[id]
+	local prompt =
+		Prompts.create(root, { actionText = "Talk", objectText = displayName, holdDuration = 0, maxDistance = 10 })
 	Prompts.onTriggered(prompt, function(player: Player)
-		Notify:FireClient(player, `{id}: {dialogue and dialogue.greeting or "..."}`, "info")
+		Notify:FireClient(player, `{displayName}: {dialogue and dialogue.greeting or "..."}`, "info")
 	end)
 	table.insert(npcs, { id = id, model = model, humanoid = humanoid, root = root })
 end
@@ -84,8 +87,9 @@ local function step()
 	end
 	local hhmm = WorldClock.hhmm(os.time())
 	for _, npc in npcs do
-		local rows = NpcSchedules.ByNpc[npc.id]
-		local shelter = NpcSchedules.Shelters and NpcSchedules.Shelters[npc.id]
+		local authored = (AuthoredNpcContent :: any)[npc.id]
+		local rows = if authored then authored.schedule else NpcSchedules.ByNpc[npc.id]
+		local shelter = if authored then authored.shelter else NpcSchedules.Shelters and NpcSchedules.Shelters[npc.id]
 		local decision = NpcRoutine.decide(rows, hhmm, boundSet, dangerNear(npc.root.Position), shelter)
 		npc.model:SetAttribute("Activity", decision.activity)
 		if decision.anchor and decision.anchor ~= npc.target then
@@ -103,10 +107,20 @@ function NpcService:Start()
 		return
 	end
 	local bound = anchors()
-	for id, rows in NpcSchedules.ByNpc do
-		local first = rows[1] and bound[rows[1].anchor]
-		local start = first or (bound["TAVERN"] or Vector3.new(0, 5, 0))
-		spawnNpc(id, start)
+	local hasAuthored = false
+	for id, authored in AuthoredNpcContent :: any do
+		local start = bound[authored.workAnchor]
+		if start then
+			hasAuthored = true
+			spawnNpc(id, start, authored)
+		end
+	end
+	if not hasAuthored then
+		for id, rows in NpcSchedules.ByNpc do
+			local first = rows[1] and bound[rows[1].anchor]
+			local start = first or (bound["TAVERN"] or Vector3.new(0, 5, 0))
+			spawnNpc(id, start, nil)
+		end
 	end
 	task.spawn(function()
 		while true do
