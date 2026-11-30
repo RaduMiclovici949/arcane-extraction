@@ -82,3 +82,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - Four deterministic placement plans passed source coverage, distinct marker positions, and room/road bounds checks. Coverage: 630 loot sockets, 28 gates, 32 enemy habitats, 80 expedition NPC work markers, and 1,038 district anchors. Hub placement and Studio accessibility are pending.
 - Added keyed test scenarios for 220 quests, 101 NPCs, 28 gates, eight bosses, 28 event variants, and accessibility, progression, UI and multiplayer. Runtime: NOT RUN. Lune independently verified all 808 authored schedule transitions and midnight boundaries against the WP4 resolver in `ed9b4db`. Physical bindings and provider authorization remain pending.
 - [Runtime handoff](content/0.4.2/RUNTIME_HANDOFF.md) retains the acknowledged F07 corrective item. Claude-owned source and shared contracts were not edited.
+
+### 0.4 offline integration checkpoint
+
+- Added reproducible cross-export checks for authored quests, NPC schedules, placement targets and secret disclosure. Runtime cases remain unexecuted.
+- Updated F07 to reflect Claude's committed own-cast cancellation in `0e15906` and the reported single-client check. Independent integrated and multiplayer evidence is pending.
+- [Integration readiness](content/0.4.2/RUNTIME_HANDOFF.md#integration-readiness) tracks the accepted runtime SHA, authorized views and evidence, verified physical bindings, and B1/B2. No changes to the 0.3 worktree or runtime.
