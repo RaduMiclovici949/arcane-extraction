@@ -41,11 +41,19 @@ function MenuController:Start()
 	local gui = Ui.screen("Menu", 9)
 	local toggle = Ui.button(gui, "Menu", UDim2.fromOffset(70, 30), function() end)
 	toggle.Position = UDim2.new(0, 10, 1, -40)
-	local panel = Ui.panel(gui, UDim2.fromOffset(420, 460), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	local panel = Ui.panel(gui, UDim2.new(1, -20, 1, -20), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	local panelLimit = Instance.new("UISizeConstraint")
+	panelLimit.MaxSize = Vector2.new(420, 460)
+	panelLimit.Parent = panel
 	panel.Visible = false
-	local tabs = Instance.new("Frame")
+	local tabs = Instance.new("ScrollingFrame")
+	tabs.BorderSizePixel = 0
+	tabs.CanvasSize = UDim2.fromOffset(0, 0)
+	tabs.AutomaticCanvasSize = Enum.AutomaticSize.X
+	tabs.ScrollingDirection = Enum.ScrollingDirection.X
+	tabs.ScrollBarThickness = 4
 	tabs.BackgroundTransparency = 1
-	tabs.Size = UDim2.new(1, -20, 0, 30)
+	tabs.Size = UDim2.new(1, -20, 0, 34)
 	tabs.Position = UDim2.fromOffset(10, 8)
 	tabs.Parent = panel
 	local tabLayout = Instance.new("UIListLayout")
@@ -63,7 +71,13 @@ function MenuController:Start()
 		frame.BackgroundTransparency = 1
 		frame.Size = UDim2.new(1, -8, 0, 26)
 		frame.Parent = list
-		local label = Ui.label(frame, text, UDim2.new(1, -110, 1, 0), UDim2.fromOffset(0, 0), 13)
+		local label = Ui.label(
+			frame,
+			text,
+			UDim2.new(1, if buttonText and onClick then -110 else -4, 1, 0),
+			UDim2.fromOffset(0, 0),
+			13
+		)
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.TextTruncate = Enum.TextTruncate.AtEnd
 		if buttonText and onClick then
