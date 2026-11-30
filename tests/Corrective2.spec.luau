@@ -273,8 +273,10 @@ return function(Runtime: any, Test: any)
 					return true -- this server can never grant
 				end,
 			})
-			w.raid:Extract(w.player)
+			local summary = w.raid:Extract(w.player, "H.G3")
+			expect(summary.gateId).toBe("H.G3")
 			local saved = deepCopy(w.data) -- what the DataStore holds
+			expect(saved.Settlements[1].GateId).toBe("H.G3")
 			local other = world(saved) -- rejoin on a healthy server
 			other.raid:RetrySettlements(other.player)
 			other.raid:RetrySettlements(other.player) -- a second retry changes nothing

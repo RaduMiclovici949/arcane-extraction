@@ -5,6 +5,7 @@
 --
 -- Map setup: BaseParts tagged "Channel". Optional attributes:
 --   ChannelName (string)  shown on the prompt and in announcements
+--   GateId (string)       verified authored or retained legacy gate identity
 --   OpenEvery (number)    temporary channel: opens once per this many seconds
 --   OpenFor (number)      ... and stays open this long (announced to everyone)
 -- Replicates Player attributes "ExtractEndsAt" (server time) and
@@ -22,7 +23,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
-type Channeling = { channel: BasePart, endsAt: number }
+type Channeling = { channel: BasePart, endsAt: number, gateId: string? }
 
 local ExtractionService = {}
 
@@ -61,16 +62,21 @@ local function begin(player: Player, channel: BasePart)
 		return
 	end
 	local endsAt = workspace:GetServerTimeNow() + Maps.ChannelSeconds
-	channeling[player] = { channel = channel, endsAt = endsAt }
+	local gateId = channel:GetAttribute("GateId")
+	channeling[player] = {
+		channel = channel,
+		endsAt = endsAt,
+		gateId = if typeof(gateId) == "string" then gateId else nil,
+	}
 	player:SetAttribute("ExtractEndsAt", endsAt)
 	player:SetAttribute("ExtractDuration", Maps.ChannelSeconds)
 	Notify:FireClient(player, "Channeling... stay close and don't get hit!", "info")
 end
 
-local function complete(player: Player)
+local function complete(player: Player, entry: Channeling)
 	channeling[player] = nil
 	clearAttributes(player)
-	RaidService:Extract(player) -- MapSessionService handles the trip home
+	RaidService:Extract(player, entry.gateId) -- MapSessionService handles the trip home
 end
 
 local function notifyAll(text: string, kind: string)
@@ -178,10 +184,12 @@ function ExtractionService:Start()
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 				if not root or not humanoid or humanoid.Health <= 0 or not RaidService:IsInRun(player) then
 					cancel(player, nil)
+				elseif not entry.channel:IsDescendantOf(workspace) or entry.channel:GetAttribute("Open") == false then
+					cancel(player, "the channel closed")
 				elseif not MovementGuard.withinRange(player, entry.channel.Position, Maps.ChannelRadius + 4) then
 					cancel(player, "you moved too far from the channel")
 				elseif now >= entry.endsAt then
-					complete(player)
+					complete(player, entry)
 				end
 			end
 		end

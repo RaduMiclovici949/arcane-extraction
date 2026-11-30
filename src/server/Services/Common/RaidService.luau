@@ -35,6 +35,7 @@ export type RunSummary = {
 	outcome: Outcome,
 	runId: string?, -- stable id of the run (settlement records)
 	mapId: string,
+	gateId: string?, -- set only for a completed bound extraction channel
 	reason: string?,
 	gold: number, -- banked (Extracted) or lost (Died)
 	items: { SummaryItem }, -- kept (Extracted/Returned) or lost (Died)
@@ -96,6 +97,7 @@ local function summaryOf(record: any): RunSummary
 		outcome = record.Outcome,
 		runId = record.Id,
 		mapId = record.MapId,
+		gateId = record.GateId,
 		reason = record.Reason,
 		gold = record.Gold,
 		items = record.Items,
@@ -196,6 +198,7 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		Id = summary.runId or `{summary.mapId}:{os.time()}`,
 		Outcome = summary.outcome,
 		MapId = summary.mapId,
+		GateId = summary.gateId,
 		Reason = summary.reason,
 		Gold = summary.gold,
 		Items = summary.items,
@@ -472,12 +475,13 @@ function RaidService:AddCarriedGold(player: Player, amount: number): boolean
 	return true
 end
 
-function RaidService:Extract(player: Player): RunSummary?
+function RaidService:Extract(player: Player, gateId: string?): RunSummary?
 	local data: any = DataService:GetData(player)
 	if not data or not data.Run then
 		return nil
 	end
 	local summary = endExtracted(player, data)
+	summary.gateId = gateId
 	replicate(player, nil)
 	InventoryService:Refresh(player)
 	settle(player, data, summary, true)

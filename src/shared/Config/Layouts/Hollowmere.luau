@@ -23,7 +23,7 @@
 --
 -- Every number here is [DEFAULT]: tune freely, no code changes needed.
 
-export type ContainerSpec = { type: string, at: Vector3 }
+export type ContainerSpec = { type: string, at: Vector3, socketId: string? }
 export type PropSpec = {
 	kind: string,
 	name: string,
@@ -505,6 +505,162 @@ local buildings: { BuildingSpec } = {
 	},
 }
 
+-- Accepted legacy source locators, keyed by building origin and socket offset.
+-- Keep these identities when moving content. These are retained sockets whose
+-- authored reservation aliases require a separate, verified one-to-one binding.
+local legacySocketIds: { [string]: string } = {
+	["-178,0,-110/-6,0,-5"] = "H.LegacySocket.001",
+	["-178,0,-110/6,0,-5"] = "H.LegacySocket.002",
+	["-122,0,-70/-6,0,-5"] = "H.LegacySocket.003",
+	["-122,0,-70/6,0,-5"] = "H.LegacySocket.004",
+	["-178,0,-30/-6,0,-5"] = "H.LegacySocket.005",
+	["-178,0,-30/6,0,-5"] = "H.LegacySocket.006",
+	["-122,0,10/-6,0,-5"] = "H.LegacySocket.007",
+	["-122,0,10/6,0,-5"] = "H.LegacySocket.008",
+	["-178,0,50/-6,0,-5"] = "H.LegacySocket.009",
+	["-178,0,50/6,0,-5"] = "H.LegacySocket.010",
+	["-122,0,90/-6,0,-5"] = "H.LegacySocket.011",
+	["-122,0,90/6,0,-5"] = "H.LegacySocket.012",
+	["-170,0,150/-8,0,-6"] = "H.LegacySocket.013",
+	["-170,0,150/0,0,-6"] = "H.LegacySocket.014",
+	["-170,0,150/8,0,-6"] = "H.LegacySocket.015",
+	["-138,0,152/-5,0,-8"] = "H.LegacySocket.016",
+	["-138,0,152/5,0,-8"] = "H.LegacySocket.017",
+	["-105,0,185/-8,0,-6"] = "H.LegacySocket.018",
+	["-105,0,185/0,0,-6"] = "H.LegacySocket.019",
+	["-105,0,185/8,0,-6"] = "H.LegacySocket.020",
+	["-73,0,187/-5,0,-8"] = "H.LegacySocket.021",
+	["-73,0,187/5,0,-8"] = "H.LegacySocket.022",
+	["-170,0,215/-8,0,-6"] = "H.LegacySocket.023",
+	["-170,0,215/0,0,-6"] = "H.LegacySocket.024",
+	["-170,0,215/8,0,-6"] = "H.LegacySocket.025",
+	["-138,0,217/-5,0,-8"] = "H.LegacySocket.026",
+	["-138,0,217/5,0,-8"] = "H.LegacySocket.027",
+	["-46,13,-46/-2.5,0,-3"] = "H.LegacySocket.028",
+	["-46,13,-46/2.5,0,-3"] = "H.LegacySocket.029",
+	["-46,13,-36/-2.5,0,-3"] = "H.LegacySocket.030",
+	["-46,13,-36/2.5,0,-3"] = "H.LegacySocket.031",
+	["-46,13,-26/-2.5,0,-3"] = "H.LegacySocket.032",
+	["-46,13,-26/2.5,0,-3"] = "H.LegacySocket.033",
+	["-46,13,-16/-2.5,0,-3"] = "H.LegacySocket.034",
+	["-46,13,-16/2.5,0,-3"] = "H.LegacySocket.035",
+	["44,0,-26/-9,0,-7"] = "H.LegacySocket.036",
+	["44,0,-26/-3,0,-7"] = "H.LegacySocket.037",
+	["44,0,-26/3,0,-7"] = "H.LegacySocket.038",
+	["44,0,-26/9,0,-6"] = "H.LegacySocket.039",
+	["112,0,-18/-12,0,-11"] = "H.LegacySocket.040",
+	["112,0,-18/-4,0,-11"] = "H.LegacySocket.041",
+	["112,0,-18/4,0,-11"] = "H.LegacySocket.042",
+	["112,0,-18/12,0,-11"] = "H.LegacySocket.043",
+	["112,0,-18/-10,0,-2"] = "H.LegacySocket.044",
+	["112,0,-18/10,0,-2"] = "H.LegacySocket.045",
+	["112,0,-18/0,0,-4"] = "H.LegacySocket.046",
+	["118,0,-138/-7,0,12"] = "H.LegacySocket.047",
+	["118,0,-138/7,0,12"] = "H.LegacySocket.048",
+	["118,0,-138/0,0,-14"] = "H.LegacySocket.049",
+	["118,-18,-138/-6,0,-9"] = "H.LegacySocket.050",
+	["118,-18,-138/6,0,-9"] = "H.LegacySocket.051",
+	["40,0,192/-8,0,6"] = "H.LegacySocket.052",
+	["40,0,192/-8,0,0"] = "H.LegacySocket.053",
+	["40,0,192/-8,0,-6"] = "H.LegacySocket.054",
+	["40,0,192/7,0,-5"] = "H.LegacySocket.055",
+	["176,0,70/-5,0,-6"] = "H.LegacySocket.056",
+	["176,0,70/5,0,-6"] = "H.LegacySocket.057",
+	["176,-14,70/0,0,-4"] = "H.LegacySocket.058",
+	["30,0,-224/0,0,3"] = "H.LegacySocket.059",
+	["30,0,-224/-6,0,-5"] = "H.LegacySocket.060",
+	["30,0,-224/6,0,-5"] = "H.LegacySocket.061",
+	["62,0,-224/0,0,3"] = "H.LegacySocket.062",
+	["62,0,-224/-6,0,-5"] = "H.LegacySocket.063",
+	["62,0,-224/6,0,-5"] = "H.LegacySocket.064",
+	["94,0,-224/-6,0,-5"] = "H.LegacySocket.065",
+	["94,0,-224/0,0,-5"] = "H.LegacySocket.066",
+	["94,0,-224/6,0,-5"] = "H.LegacySocket.067",
+	["94,0,-224/0,0,2"] = "H.LegacySocket.068",
+	["126,0,-224/-6,0,-5"] = "H.LegacySocket.069",
+	["126,0,-224/0,0,-5"] = "H.LegacySocket.070",
+	["126,0,-224/6,0,-5"] = "H.LegacySocket.071",
+	["126,0,-224/0,0,3"] = "H.LegacySocket.072",
+	["60,0,-176/-6,0,-5"] = "H.LegacySocket.073",
+	["60,0,-176/0,0,-5"] = "H.LegacySocket.074",
+	["60,0,-176/6,0,-5"] = "H.LegacySocket.075",
+	["60,0,-176/-7,0,3"] = "H.LegacySocket.076",
+	["280,0,-232/-9,0,-6"] = "H.LegacySocket.077",
+	["280,0,-232/9,0,-6"] = "H.LegacySocket.078",
+	["280,0,-232/-3,0,0"] = "H.LegacySocket.079",
+	["280,0,-232/5,0,5"] = "H.LegacySocket.080",
+	["316,0,-232/-9,0,-6"] = "H.LegacySocket.081",
+	["316,0,-232/9,0,-6"] = "H.LegacySocket.082",
+	["316,0,-232/-3,0,0"] = "H.LegacySocket.083",
+	["316,0,-232/5,0,5"] = "H.LegacySocket.084",
+	["280,0,-168/-9,0,-6"] = "H.LegacySocket.085",
+	["280,0,-168/9,0,-6"] = "H.LegacySocket.086",
+	["280,0,-168/-3,0,0"] = "H.LegacySocket.087",
+	["280,0,-168/5,0,5"] = "H.LegacySocket.088",
+	["318,0,-170/-4,0,-4"] = "H.LegacySocket.089",
+	["318,0,-170/4,0,-4"] = "H.LegacySocket.090",
+	["274,0,-128/-5,0,-3"] = "H.LegacySocket.091",
+	["274,0,-128/5,0,-3"] = "H.LegacySocket.092",
+	["-336,0,-348/-16,0,-10"] = "H.LegacySocket.093",
+	["-336,0,-348/-10,0,-10"] = "H.LegacySocket.094",
+	["-336,0,-348/16,0,-10"] = "H.LegacySocket.095",
+	["-336,0,-348/10,0,-10"] = "H.LegacySocket.096",
+	["-336,0,-348/16,0,0"] = "H.LegacySocket.097",
+	["-336,0,-348/10,0,0"] = "H.LegacySocket.098",
+	["-336,0,-348/-4,0,-12"] = "H.LegacySocket.099",
+	["-336,0,-348/4,0,-12"] = "H.LegacySocket.100",
+	["-336,0,-348/0,0,-6"] = "H.LegacySocket.101",
+	["-336,0,-348/-16,0,2"] = "H.LegacySocket.102",
+	["-336,0,-348/-10,0,2"] = "H.LegacySocket.103",
+	["-290,0,-350/-5,0,-4"] = "H.LegacySocket.104",
+	["-290,0,-350/5,0,-4"] = "H.LegacySocket.105",
+	["-290,0,-350/0,0,2"] = "H.LegacySocket.106",
+	["60,0,392/-6,0,-4"] = "H.LegacySocket.107",
+	["60,0,392/0,0,-4"] = "H.LegacySocket.108",
+	["60,0,392/6,0,-4"] = "H.LegacySocket.109",
+	["60,0,392/-4,0,2"] = "H.LegacySocket.110",
+	["60,0,392/4,0,2"] = "H.LegacySocket.111",
+	["-412,0,8/-3,0,-3"] = "H.LegacySocket.112",
+	["-412,0,8/3,0,-3"] = "H.LegacySocket.113",
+	["-412,0,44/-3,0,-3"] = "H.LegacySocket.114",
+	["-412,0,44/3,0,-3"] = "H.LegacySocket.115",
+	["-372,0,84/-3,0,-3"] = "H.LegacySocket.116",
+	["-372,0,84/3,0,-3"] = "H.LegacySocket.117",
+	["-412,0,80/-3,0,-3"] = "H.LegacySocket.118",
+	["-412,0,80/3,0,-3"] = "H.LegacySocket.119",
+	["136,0,-364/-3,0,-3"] = "H.LegacySocket.120",
+	["136,0,-364/3,0,-3"] = "H.LegacySocket.121",
+	["184,0,-404/-14,0,8"] = "H.LegacySocket.122",
+	["184,0,-404/-14,0,0"] = "H.LegacySocket.123",
+	["184,0,-404/-14,0,-8"] = "H.LegacySocket.124",
+	["184,0,-404/14,0,8"] = "H.LegacySocket.125",
+	["184,0,-404/14,0,0"] = "H.LegacySocket.126",
+	["184,0,-404/14,0,-8"] = "H.LegacySocket.127",
+	["184,0,-404/-4,0,-12"] = "H.LegacySocket.128",
+	["184,0,-404/4,0,-12"] = "H.LegacySocket.129",
+	["155,-16,-200/-120,0,-5"] = "H.LegacySocket.130",
+	["155,-16,-200/-40,0,5"] = "H.LegacySocket.131",
+	["155,-16,-200/40,0,-5"] = "H.LegacySocket.132",
+	["155,-16,-200/120,0,5"] = "H.LegacySocket.133",
+	["155,-16,-200/150,0,-5"] = "H.LegacySocket.134",
+	["155,-16,-200/158,0,5"] = "H.LegacySocket.135",
+}
+
+local function locator(at: Vector3): string
+	return string.format("%g,%g,%g", at.X, at.Y, at.Z)
+end
+
+local used: { [string]: boolean } = {}
+for _, building in buildings do
+	for _, socket in building.containers do
+		local key = locator(building.at) .. "/" .. locator(socket.at)
+		local id = legacySocketIds[key]
+		assert(id and not used[id], `Missing or duplicate Hollowmere socket binding at {key}`)
+		used[id] = true
+		socket.socketId = id
+	end
+end
+
 return table.freeze({
 	displayName = "Hollowmere Village",
 	groundSize = 1000, -- terrain square (playable ~900 plus border)
@@ -514,11 +670,11 @@ return table.freeze({
 
 	-- Extraction channels (CONTENT_T1 §4 + UPDATE_0.2 WP8)
 	channels = {
-		{ name = "North Gate", at = V(0, 0, -432) },
-		{ name = "Mill Dock", at = V(196, 0, 120) },
-		{ name = "Old Oak Shrine", at = V(-214, 0, 214), openEvery = 360, openFor = 120 }, -- temporary
-		{ name = "Harbor Boat", at = V(258, 0, -292) },
-		{ name = "Sewer Outfall", at = V(318, -16, -200), hidden = true }, -- in the sewers, no sign
+		{ id = "H.G1", name = "North Gate", at = V(0, 0, -432) },
+		{ id = "H.G3", name = "Mill Dock", at = V(196, 0, 120) },
+		{ id = "H.G6", name = "Old Oak Shrine", at = V(-214, 0, 214), openEvery = 360, openFor = 120 }, -- temporary
+		{ id = "H.LegacyGate.HarborBoat", name = "Harbor Boat", at = V(258, 0, -292) },
+		{ id = "H.LegacyGate.SewerOutfall", name = "Sewer Outfall", at = V(318, -16, -200), hidden = true }, -- in the sewers, no sign
 	},
 
 	-- Merchants: Pip the Fence on the square, a dockside fence

@@ -122,6 +122,7 @@ function ProgressExtrasService:Settle(player: Player, data: any, summary: any)
 	ProgressRules.pushHistory(extras.History, {
 		RunId = summary.runId or "",
 		MapId = summary.mapId,
+		GateId = summary.gateId,
 		Outcome = summary.outcome,
 		Items = #(summary.items or {}),
 		Gold = summary.gold or 0,

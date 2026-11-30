@@ -277,6 +277,7 @@ local function containerPart(parent: Instance, base: CFrame, spec: any, index: n
 		look.material
 	)
 	chest:SetAttribute("ContainerType", spec.type)
+	chest:SetAttribute("SocketId", spec.socketId)
 	CollectionService:AddTag(chest, MapTags.Container)
 end
 
@@ -726,6 +727,7 @@ local function channels(parent: Instance, layout: any)
 		pad.Shape = Enum.PartType.Cylinder
 		pad.CanCollide = false
 		pad:SetAttribute("ChannelName", spec.name)
+		pad:SetAttribute("GateId", spec.id)
 		if spec.openEvery then
 			pad:SetAttribute("OpenEvery", spec.openEvery)
 			pad:SetAttribute("OpenFor", spec.openFor)
