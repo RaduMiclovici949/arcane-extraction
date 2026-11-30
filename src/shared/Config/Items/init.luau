@@ -95,6 +95,23 @@ for furnitureId, furniture in Furniture.ById do
 	})
 end
 
+-- Provisional regional sale values follow the inherited common-to-rare curve.
+local regionalTier: { [string]: number } = { H = 1, S = 2, M = 3, A = 4 }
+local basePrice: { [string]: number } = { Common = 8, Uncommon = 20, Rare = 45 }
+local readCatalog: (ModuleScript) -> any = require
+for _, row in readCatalog(game:GetService("ReplicatedStorage").Shared.RegionalItems) do
+	local tier = regionalTier[row.region]
+	table.insert(generated, {
+		id = row.id,
+		displayName = row.name,
+		kind = "Valuable",
+		tier = tier,
+		rarity = row.rarityCandidate,
+		goldValue = tier * basePrice[row.rarityCandidate],
+		research = row.role == "documented survey sample",
+	})
+end
+
 local parts: { { ItemTemplate } } = {
 	tomes,
 	require(script.Gear),

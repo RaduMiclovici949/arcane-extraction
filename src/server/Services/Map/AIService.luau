@@ -35,6 +35,7 @@ local Enemies = script.Parent.Parent.Parent.Enemies
 local Body = require(Enemies.Body)
 local Attacks = require(Enemies.Attacks)
 local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
+local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
 
 export type SpawnOptions = {
 	building: Model?, -- despawns/respawns with this building
@@ -111,17 +112,23 @@ local function isPrey(guard: Guard, player: Player): boolean
 end
 
 local function giveDrops(guard: Guard, killer: Player)
-	-- The inherited behavior profile does not select the authored reward.
-	if guard.model:GetAttribute("AuthoredEnemyId") then
+	if not StateService:CanLoot(killer) then
 		return
 	end
+	local id = guard.model:GetAttribute("AuthoredEnemyId")
+	local enemy = if typeof(id) == "string" then Catalog.Enemies[id] else nil
 	local drops = guard.def.drops
-	if not drops or not StateService:CanLoot(killer) then
+	local ids
+	if enemy then
+		ids =
+			LootRoll.roll(if enemy.mechanic == "elite" then "HouseChest" else "SupplyCrate", rng, 0, 0, enemy.dropPool)
+	elseif drops then
+		ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1)
+		if drops.item then
+			table.insert(ids, drops.item)
+		end
+	else
 		return
-	end
-	local ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1)
-	if drops.item then
-		table.insert(ids, drops.item)
 	end
 	local found = {}
 	for _, templateId in ids do

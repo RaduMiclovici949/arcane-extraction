@@ -171,7 +171,7 @@ function World.region(regionId: string): Layout
 				local column, row = (index - 1) % 5, math.floor((index - 1) / 5)
 				local at = center + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
 				local parent: Instance = section
-				if socket.access == "guarded" then
+				if socket.access == "guarded" or socket.access == "restricted" then
 					local store = center + Vector3.new(-40, 0, 53)
 					guarded = guarded or room(section, district.name .. " Storehouse", store, true)
 					at = store + Vector3.new(-10 + column * 5, 1, -8 + row * 5)
@@ -182,7 +182,15 @@ function World.region(regionId: string): Layout
 				chest:SetAttribute("AuthoredLootPool", socket.pool)
 				chest:SetAttribute("AuthoredLootAccess", socket.access)
 				chest:SetAttribute("DistrictId", district.id)
-				chest:SetAttribute("ContainerType", if socket.access == "guarded" then "HouseChest" else "SupplyCrate")
+				local containerTypes: { [string]: string } = {
+					public = "SupplyCrate",
+					guarded = "HouseChest",
+					restricted = "StudyDesk",
+					["permit or public commission"] = "BarnCrate",
+				}
+				local cooldowns: { [string]: number } = { public = 300, standard = 420, guarded = 600 }
+				chest:SetAttribute("RefillSeconds", cooldowns[socket.cooldownKey])
+				chest:SetAttribute("ContainerType", containerTypes[socket.access])
 				CollectionService:AddTag(chest, Tags.Container)
 			end
 		end

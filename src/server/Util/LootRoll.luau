@@ -10,7 +10,18 @@ local Items = require(Config.Items)
 local Rarity = require(Config.Rarity)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
 
+local Catalog = require(script.Parent.AuthoredCatalog)
 local LootRoll = {}
+local localItems: { [string]: string } = {}
+for _, region in Catalog.Regions do
+	for _, pool in region.lootPools do
+		assert(Items[pool.localItem], "Unregistered regional drop " .. pool.localItem)
+		localItems[pool.id] = pool.localItem
+	end
+end
+
+-- Provisional chance for the additional regional slot; ordinary rolls keep their original distribution.
+local localChance: { [string]: number } = { Common = 0.35, Uncommon = 0.18, Rare = 0.08 }
 
 -- valuables[theme][tier][rarity] = { templateId }
 local valuables: { [string]: { [number]: { [string]: { string } } } } = {}
@@ -129,7 +140,13 @@ end
 -- Template ids this container gives (empty if the type is unknown).
 -- rareLuck: Lucky Clover bonus to Epic/Legendary weights (0 = none).
 -- bonusRolls: extra valuable rolls (Observatory prophecy).
-function LootRoll.roll(containerType: string, rng: Random, rareLuck: number?, bonusRolls: number?): { string }
+function LootRoll.roll(
+	containerType: string,
+	rng: Random,
+	rareLuck: number?,
+	bonusRolls: number?,
+	regionalPool: string?
+): { string }
 	local container = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if not container then
@@ -151,6 +168,10 @@ function LootRoll.roll(containerType: string, rng: Random, rareLuck: number?, bo
 				table.insert(result, id)
 			end
 		end
+	end
+	local localId = regionalPool and localItems[regionalPool]
+	if localId and rng:NextNumber() < localChance[ItemRules.rarityOf(Items[localId])] then
+		table.insert(result, localId)
 	end
 	return result
 end

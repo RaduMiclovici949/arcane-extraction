@@ -3,7 +3,10 @@
   "tree": {
     "$className": "DataModel",
     "ReplicatedStorage": {
-      "Shared": { "$path": "src/shared" }
+      "Shared": {
+        "$path": "src/shared",
+        "RegionalItems": { "$path": "content/0.4.2/catalog/items.json" }
+      }
     },
     "ServerScriptService": {
       "Server": {
@@ -15,7 +18,6 @@
           "anchors": { "$path": "content/0.4.2/catalog/anchors.json" },
           "npcs": { "$path": "content/0.4.2/catalog/npcs.json" },
           "service_providers": { "$path": "content/0.4.2/catalog/service_providers.json" },
-          "items": { "$path": "content/0.4.2/catalog/items.json" },
           "enemies": { "$path": "content/0.4.2/catalog/enemies.json" },
           "bosses": { "$path": "content/0.4.2/catalog/bosses.json" },
           "quests": { "$path": "content/0.4.2/catalog/quests.json" },

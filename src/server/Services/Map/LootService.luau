@@ -31,6 +31,7 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
 local LootRoll = require(Util.LootRoll)
+local Catalog = require(Util.AuthoredCatalog)
 
 type ContainerState = {
 	part: BasePart,
@@ -55,6 +56,7 @@ local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
 local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
 local AIService: any
+local DataService: any
 local MIMIC_CHANCE = 0.02 -- UPDATE_0.2 §7.1: 2% of containers are Mimics [DEFAULT]
 
 local Notify = Net.get("Notify")
@@ -82,14 +84,26 @@ local function prophecyBonus(part: BasePart): number
 	return if buildingType == blessed then 1 else 0
 end
 
+local function roll(state: ContainerState, luck: number): { string }
+	local pool = state.part:GetAttribute("AuthoredLootPool")
+	return LootRoll.roll(
+		state.tableId,
+		rng,
+		luck,
+		prophecyBonus(state.part),
+		if typeof(pool) == "string" then pool else nil
+	)
+end
+
 local function refill(state: ContainerState)
-	state.contents = LootRoll.roll(state.tableId, rng, 0, prophecyBonus(state.part))
+	state.contents = roll(state, 0)
 	state.fresh = true
 	local public = state.part:GetAttribute("AuthoredLootAccess") == "public"
 	state.mimic = not public and rng:NextNumber() < MIMIC_CHANCE
 	updateDisplay(state)
-	if public then
-		task.delay(300, function()
+	local cooldown = state.part:GetAttribute("RefillSeconds")
+	if typeof(cooldown) == "number" and not BreakInService:GetBuildingOf(state.part) then
+		task.delay(cooldown, function()
 			if containers[state.part] == state and state.part:IsDescendantOf(workspace) then
 				refill(state)
 			end
@@ -120,11 +134,33 @@ local function onSearch(state: ContainerState, player: Player)
 		return
 	end
 	local access = state.part:GetAttribute("AuthoredLootAccess")
-	if access ~= nil and access ~= "public" and access ~= "guarded" then
+	local commission = false
+	if access == "permit or public commission" then
+		local data = DataService:GetData(player)
+		local district = state.part:GetAttribute("DistrictId")
+		for id in (data and data.Quests.Authored) or {} do
+			local quest = Catalog.Quests[id]
+			if
+				quest
+				and quest.location == district
+				and (
+					quest.category == "merchant"
+					or quest.objective.kind == "repair"
+					or quest.objective.kind == "craft"
+				)
+			then
+				commission = true
+				break
+			end
+		end
+	end
+	if access == "permit or public commission" and not commission then
 		Notify:FireClient(player, "This container requires an authorized permit or commission.", "bad")
 		return
 	end
-	if not StateService:CanLoot(player) and not (access == "public" and StateService:IsGhost(player)) then
+	if
+		not StateService:CanLoot(player) and not ((access == "public" or commission) and StateService:IsGhost(player))
+	then
 		Notify:FireClient(
 			player,
 			if StateService:IsPolice(player)
@@ -135,6 +171,9 @@ local function onSearch(state: ContainerState, player: Player)
 		return
 	end
 	local building = BreakInService:GetBuildingOf(state.part)
+	if (access == "restricted" or access == "guarded") and not building then
+		return
+	end
 	if building and not BreakInService:IsOpen(building) then
 		return -- door is closed; you can't reach it legitimately
 	end
@@ -147,7 +186,7 @@ local function onSearch(state: ContainerState, player: Player)
 	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
 	local luck = GearService:Get(player, "rareLuck")
 	if state.fresh and luck > 0 then
-		state.contents = LootRoll.roll(state.tableId, rng, luck, prophecyBonus(state.part))
+		state.contents = roll(state, luck)
 	end
 	state.fresh = false
 	if #state.contents == 0 then
@@ -244,6 +283,7 @@ function LootService:OnFound(callback: (Player, { Found }, BasePart) -> ())
 end
 
 function LootService:Init(registry)
+	DataService = registry.DataService
 	StatusService = registry.StatusService
 	StateService = registry.StateService
 	BreakInService = registry.BreakInService

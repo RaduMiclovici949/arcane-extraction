@@ -55,7 +55,7 @@ return table.freeze({
 	Npcs = index(read("npcs")),
 	Providers = providers,
 	ProvidersByAnchor = table.freeze(providersByAnchor),
-	Items = index(read("items")),
+	Items = index(requireCatalog(game:GetService("ReplicatedStorage").Shared.RegionalItems)),
 	Enemies = index(read("enemies")),
 	Bosses = index(read("bosses")),
 	Quests = index(read("quests")),
