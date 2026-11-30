@@ -523,4 +523,33 @@ return function(Runtime: any, Test: any)
 			expect(SpellBalance.ById.Fireball.cooldown).toBe(1.2)
 		end)
 	end)
+
+	describe("Regression | aim assist, disconnect markers", function()
+		local AimAssist = Runtime.require("StarterPlayer/StarterPlayerScripts/Client/Util/AimAssist")
+		local roblox = require("@lune/roblox") :: any
+		local Vector2, Vector3 = roblox.Vector2, roblox.Vector3
+		it("aim assist picks the nearest on-screen target within the radius only", function()
+			local picked = AimAssist.pick({
+				{ screen = Vector2.new(100, 100), world = Vector3.new(1, 0, 0), onScreen = true },
+				{ screen = Vector2.new(520, 300), world = Vector3.new(2, 0, 0), onScreen = true },
+				{ screen = Vector2.new(505, 305), world = Vector3.new(3, 0, 0), onScreen = false },
+			}, Vector2.new(500, 300))
+			expect(picked).toBe(Vector3.new(2, 0, 0))
+			expect(
+				AimAssist.pick(
+					{ { screen = Vector2.new(0, 0), world = Vector3.zero, onScreen = true } },
+					Vector2.new(500, 300)
+				)
+			).toBeNil()
+		end)
+		it("a disconnect death marker is taken once and must match the run", function()
+			local env = Services.engine(Runtime)
+			local DisconnectService =
+				Services.load(Runtime, "ServerScriptService/Server/Services/Map/DisconnectService", env, {})
+			local store = DisconnectService.memoryStore()
+			store.set(7, "run-1")
+			expect(store.take(7)).toBe("run-1")
+			expect(store.take(7)).toBeNil()
+		end)
+	end)
 end

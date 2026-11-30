@@ -214,6 +214,27 @@ local flags: { [string]: Flag } = {
 		gate = "rarity tests + Studio loot run + economy sign-off",
 		description = "Rarity secondary stats on dropped equipment.",
 	},
+	-- 0.3 completion: opt-in squad fill in the Tavern.
+	AutoFill = {
+		default = false,
+		since = "0.3.10",
+		gate = "Studio fill run (deferred multiplayer verification: 0.6)",
+		description = "Opt-in squad auto-fill.",
+	},
+	-- 0.3 completion: 60 s disconnect body + reconnect.
+	DisconnectBody = {
+		default = false,
+		since = "0.3.10",
+		gate = "B1 published universe (real DataStore marker + reconnect)",
+		description = "60-second vulnerable disconnect body and reconnection.",
+	},
+	-- 0.3 completion: native Roblox voice eligibility only.
+	Voice = {
+		default = false,
+		since = "0.3.10",
+		gate = "voice enabled in Game Settings + real eligibility test (0.6)",
+		description = "Native Roblox voice eligibility.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -231,6 +252,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 16,
+	Version = 17,
 	Flags = table.freeze(flags),
 })

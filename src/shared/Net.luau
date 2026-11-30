@@ -66,6 +66,7 @@ local REMOTE_NAMES = {
 	"RequestTradeAccept", -- (tradeId: string)  0.3, Market flag
 	"RequestTradeCancel", -- (tradeId: string)  0.3, Market flag; before acceptance
 	"RequestLoginReward", -- ()  0.3, ProgressExtras; once per day
+	"RequestAutoFill", -- (on: boolean)  0.3, AutoFill flag; Tavern, solo
 	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
 	"RequestLeaderboard", -- (category: string)  0.3, Leaderboards
 	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood

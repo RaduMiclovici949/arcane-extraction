@@ -208,6 +208,15 @@ function MenuController:Start()
 			render()
 		end)
 		row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
+		local assist = LocalPlayer:GetAttribute("AimAssist") ~= false
+		row(`Touch aim assist: {if assist then "on" else "off"}`, "Toggle", function()
+			LocalPlayer:SetAttribute("AimAssist", not assist)
+			render()
+		end)
+		local filling = LocalPlayer:GetAttribute("AutoFill") == true
+		row(`Squad auto-fill: {if filling then "searching" else "off"}`, "Toggle", function()
+			Net.get("RequestAutoFill"):FireServer(not filling)
+		end)
 	end
 
 	local order = { "Journal", "Contracts", "Storage", "Enhance", "Ascension", "Settings" }

@@ -52,6 +52,7 @@ local TravelService
 
 local startedCallbacks: { (Player) -> () } = {}
 local endedCallbacks: { (Player, RunSummary) -> () } = {}
+local awayDeathCheck: ((Player, string) -> boolean)? = nil
 local settleSteps: { Settlement.Step } = {}
 
 local Notify = Net.get("Notify")
@@ -525,6 +526,11 @@ function RaidService:Arrest(player: Player, reason: string): RunSummary?
 	return summary
 end
 
+-- 0.3 (DisconnectService): asked on load whether this run's disconnect body died.
+function RaidService:SetAwayDeathCheck(check: (Player, string) -> boolean)
+	awayDeathCheck = check
+end
+
 -- Fires after a run starts in this server (new run, or continuing one on arrival).
 function RaidService:OnRunStarted(callback: (Player) -> ())
 	table.insert(startedCallbacks, callback)
@@ -558,6 +564,11 @@ end
 -- Decides what to do with an existing Run when a profile loads here.
 local function resolveOnLoad(player: Player, data: any)
 	RaidService:RetrySettlements(player, true) -- unfinished settlements from earlier sessions
+	-- 0.3: the disconnect body of this run was killed while away -> death
+	if data.Run and data.Run.IsRed and awayDeathCheck and awayDeathCheck(player, data.Run.Id) then
+		RaidService:Die(player, "your body was found while you were away")
+		return
+	end
 	local kind = PlaceInfo.kind()
 	local hereMapId = if kind == "Map" then (PlaceInfo.mapId() or Maps.Order[1]) else nil
 

@@ -1,4 +1,5 @@
 --!strict
+local CollectionService = game:GetService("CollectionService")
 -- Turns raw input (keyboard, mouse, touch) into game actions.
 -- No game logic lives here; it just calls other controllers.
 --
@@ -16,6 +17,7 @@
 
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
+local AimAssist = require(script.Parent.Parent.Parent.Util.AimAssist)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -52,6 +54,34 @@ function InputController:GetAimPoint(): Vector3
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { LocalPlayer.Character :: Instance }
 
+	-- 0.3 touch aim assist (setting "AimAssist", default on for touch): snap to
+	-- the on-screen target nearest the aim point; the server still validates
+	if UserInputService.TouchEnabled and LocalPlayer:GetAttribute("AimAssist") ~= false then
+		local candidates: { AimAssist.Candidate } = {}
+		local function consider(model: Instance?)
+			local root = model and model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+			if root and humanoid and humanoid.Health > 0 then
+				local point, visible = camera:WorldToViewportPoint(root.Position)
+				table.insert(
+					candidates,
+					{ screen = Vector2.new(point.X, point.Y), world = root.Position, onScreen = visible }
+				)
+			end
+		end
+		for _, other in Players:GetPlayers() do
+			if other ~= LocalPlayer then
+				consider(other.Character)
+			end
+		end
+		for _, guard in CollectionService:GetTagged("Guard") do
+			consider(guard)
+		end
+		local snapped = AimAssist.pick(candidates, screenPos)
+		if snapped then
+			return snapped
+		end
+	end
 	local result = workspace:Raycast(ray.Origin, ray.Direction * AIM_DISTANCE, params)
 	return if result then result.Position else ray.Origin + ray.Direction * AIM_DISTANCE
 end

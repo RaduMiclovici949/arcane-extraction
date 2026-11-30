@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Squads = require(Shared.Config.Squads)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -29,6 +30,7 @@ local SquadService = {}
 local RaidService
 local squads: { [string]: Squad } = {}
 local squadOf: { [Player]: Squad } = {}
+local fillPool: { Player } = {} -- 0.3 auto-fill (see SetAutoFill)
 local invites: { [Player]: { [number]: number } } = {} -- target -> fromUserId -> expires (os.clock)
 
 local SquadInvite = Net.get("SquadInvite")
@@ -53,6 +55,10 @@ local function replicate(squad: Squad?, players: { Player })
 end
 
 local function removeMember(player: Player)
+	local pooled = table.find(fillPool, player)
+	if pooled then
+		table.remove(fillPool, pooled)
+	end
 	local squad = squadOf[player]
 	if not squad then
 		return
@@ -207,11 +213,51 @@ local function onLeave(player: Player)
 	end
 end
 
+-- 0.3 completion: opt-in squad fill (AutoFill flag). Players who opt in
+-- while solo in the Tavern are grouped into squads of up to MaxSize, first
+-- come first served; opting out or joining a squad removes you from the pool.
+function SquadService:SetAutoFill(player: Player, on: boolean)
+	local index = table.find(fillPool, player)
+	if index then
+		table.remove(fillPool, index)
+	end
+	player:SetAttribute("AutoFill", on or nil)
+	if not on or squadOf[player] then
+		return
+	end
+	table.insert(fillPool, player)
+	while #fillPool >= 2 do
+		local group = {}
+		for _ = 1, math.min(Squads.MaxSize, #fillPool) do
+			table.insert(group, table.remove(fillPool, 1) :: Player)
+		end
+		local squad: Squad = { id = HttpService:GenerateGUID(false), members = group }
+		squads[squad.id] = squad
+		for _, member in group do
+			squadOf[member] = squad
+			member:SetAttribute("AutoFill", nil)
+			Notify:FireClient(member, "Squad found! Your leader picks the map.", "good")
+		end
+		replicate(squad, group)
+	end
+end
+
 function SquadService:Init(registry)
 	RaidService = registry.RaidService
 end
 
+local function onAutoFill(player: Player, on: unknown)
+	if typeof(on) ~= "boolean" or not canRespond(player) or not inTavern(player) then
+		return
+	end
+	if not FeatureFlags.isEnabled("AutoFill") then
+		return
+	end
+	SquadService:SetAutoFill(player, on :: boolean)
+end
+
 function SquadService:Start()
+	Net.get("RequestAutoFill").OnServerEvent:Connect(onAutoFill)
 	Net.get("RequestSquadInvite").OnServerEvent:Connect(onInvite)
 	Net.get("RequestSquadRespond").OnServerEvent:Connect(onRespond)
 	Net.get("RequestSquadLeave").OnServerEvent:Connect(onLeave)
