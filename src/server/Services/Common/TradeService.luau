@@ -25,6 +25,8 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local TradeLedger = require(Util.TradeLedger)
 local EconomyRules = require(Util.EconomyRules)
+local MarketIndex = require(Util.MarketIndex)
+local ItemRules = require(Shared.Util.ItemRules)
 local RateLimit = require(Util.RateLimit)
 
 local TradeService = {}
@@ -35,6 +37,8 @@ local OfferRemote = Net.get("TradeOffer")
 local canRequest = RateLimit.new(1)
 
 local store: TradeLedger.Store
+local index: any
+local MarketResults = Net.get("MarketResults")
 
 local function liveStore(): TradeLedger.Store
 	local dataStore = DataStoreService:GetDataStore("Trades_v1")
@@ -147,16 +151,89 @@ local function onCancel(player: Player, tradeId: unknown)
 	end
 end
 
+-- Cross-server market (same records; any buyer, any server). Level 5,
+-- 3 free listings, 1 % listing fee (sink) + 5 % sale tax, 24 h listings.
+local function onMarketList(player: Player, uid: unknown, price: unknown)
+	if typeof(uid) ~= "string" or typeof(price) ~= "number" or not canRequest(player) or not enabled() then
+		return
+	end
+	if PlaceInfo.kind() ~= "Tavern" then
+		return
+	end
+	local save = DataService:GetData(player)
+	if not save or save.Run or not EconomyRules.canTrade(save.Level or 1, true) then
+		Notify:FireClient(player, `The market opens at wizard level {EconomyRules.MarketMinLevel}.`, "bad")
+		return
+	end
+	local open = 0
+	for _ in save.Trades.Open do
+		open += 1
+	end
+	if not EconomyRules.canList(open) then
+		Notify:FireClient(player, `At most {EconomyRules.FreeListings} listings at once.`, "bad")
+		return
+	end
+	local fee, tax = EconomyRules.marketCosts(price :: number)
+	if not DataService:TrySpendGold(player, fee) then
+		Notify:FireClient(player, `Listing costs {fee} gold.`, "bad")
+		return
+	end
+	local tradeId = HttpService:GenerateGUID(false)
+	local expiresAt = os.time() + EconomyRules.ListingHours * 3600
+	TradeLedger.expiresAt = expiresAt
+	local record, reason = TradeLedger.list(store, save, player.UserId, tradeId, uid :: string, price :: number, tax)
+	TradeLedger.expiresAt = nil
+	if not record then
+		DataService:AddGold(player, fee) -- give the fee back: nothing was listed
+		Notify:FireClient(player, `Can't list: {reason}.`, "bad")
+		return
+	end
+	track(save, tradeId, true)
+	MarketIndex.add(index, {
+		tradeId = tradeId,
+		templateId = record.item.id,
+		price = record.price,
+		seller = player.UserId,
+		rarity = ItemRules.rarityOf(record.item),
+		expiresAt = expiresAt,
+	})
+	DataService:SaveNow(player)
+	Notify:FireClient(player, "Listed on the market for 24 hours.", "good")
+end
+
+local function onMarketSearch(player: Player, templateId: unknown, rarity: unknown)
+	if typeof(templateId) ~= "string" or #templateId > 64 or not canRequest(player) or not enabled() then
+		return
+	end
+	local filter = if typeof(rarity) == "string" then rarity else nil
+	MarketResults:FireClient(player, MarketIndex.search(index, templateId :: string, filter, os.time()))
+end
+
+local function onMarketBuy(player: Player, tradeId: unknown, templateId: unknown)
+	if typeof(tradeId) ~= "string" or typeof(templateId) ~= "string" then
+		return
+	end
+	onAccept(player, tradeId)
+	local save = DataService:GetData(player)
+	if save and save.Trades.Applied[`{tradeId}:receive`] then
+		MarketIndex.remove(index, templateId :: string, tradeId :: string)
+	end
+end
+
 function TradeService:Init(registry)
 	DataService = registry.DataService
 	-- Studio has no DataStore access: an in-memory record store (tests too)
 	store = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
+	index = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
 end
 
 function TradeService:Start()
 	Net.get("RequestTradeOffer").OnServerEvent:Connect(onOffer)
 	Net.get("RequestTradeAccept").OnServerEvent:Connect(onAccept)
 	Net.get("RequestTradeCancel").OnServerEvent:Connect(onCancel)
+	Net.get("RequestMarketList").OnServerEvent:Connect(onMarketList)
+	Net.get("RequestMarketSearch").OnServerEvent:Connect(onMarketSearch)
+	Net.get("RequestMarketBuy").OnServerEvent:Connect(onMarketBuy)
 	DataService:OnLoaded(function(player: Player, save: any)
 		if save.Trades then
 			syncAll(player, save) -- finish anything left by a crash / while offline

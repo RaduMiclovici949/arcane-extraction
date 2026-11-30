@@ -66,6 +66,9 @@ local REMOTE_NAMES = {
 	"RequestTradeAccept", -- (tradeId: string)  0.3, Market flag
 	"RequestTradeCancel", -- (tradeId: string)  0.3, Market flag; before acceptance
 	"RequestLoginReward", -- ()  0.3, ProgressExtras; once per day
+	"RequestMarketList", -- (uid: string, price: number)  0.3, Market flag; Tavern, level 5
+	"RequestMarketSearch", -- (query: string, rarity: string?)  query = the item kind to browse (index key only)  0.3, Market flag
+	"RequestMarketBuy", -- (tradeId: string, listingKey: string)  the trade record decides what is bought  0.3, Market flag; any server
 	"RequestAutoFill", -- (on: boolean)  0.3, AutoFill flag; Tavern, solo
 	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
 	"RequestLeaderboard", -- (category: string)  0.3, Leaderboards
@@ -89,6 +92,7 @@ local REMOTE_NAMES = {
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
 	"LeaderboardSnapshot", -- ({ category, top = { { userId, value } } })
 	"PropertySnapshot", -- ({ property, neighborhood, chests, spots, visits })
+	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
 	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })

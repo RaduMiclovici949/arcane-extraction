@@ -28,11 +28,15 @@ export type Record = {
 	fee: number,
 	state: string, -- "Listed" | "Accepted" | "Cancelled"
 	paid: boolean?,
+	expiresAt: number?, -- market listings: no purchase after this (os.time)
 }
 
 export type Store = { update: (key: string, fn: (Record?) -> Record?) -> Record? }
 
 local TradeLedger = {}
+
+-- Set by the caller before list() for market listings (nil = no expiry).
+TradeLedger.expiresAt = nil :: number?
 
 function TradeLedger.memoryStore(): Store
 	local records: { [string]: Record } = {}
@@ -93,7 +97,15 @@ function TradeLedger.list(
 		if current then
 			return nil -- id already used
 		end
-		return { id = tradeId, seller = sellerId, item = table.clone(item), price = price, fee = fee, state = "Listed" }
+		return {
+			id = tradeId,
+			seller = sellerId,
+			item = table.clone(item),
+			price = price,
+			fee = fee,
+			state = "Listed",
+			expiresAt = TradeLedger.expiresAt,
+		}
 	end)
 	if not record or record.seller ~= sellerId then
 		return nil, "trade id in use"
@@ -109,6 +121,9 @@ function TradeLedger.accept(store: Store, buyer: any, buyerId: number, tradeId: 
 	local record = store.update(`trade:{tradeId}`, function(current)
 		if not current or current.state ~= "Listed" or current.seller == buyerId then
 			return nil
+		end
+		if current.expiresAt and os.time() >= current.expiresAt then
+			return nil -- expired listings can't be bought
 		end
 		if buyer.Gold < current.price then
 			return nil
@@ -141,6 +156,24 @@ end
 
 -- Applies everything this profile still owes for this trade (idempotent).
 function TradeLedger.sync(store: Store, save: any, userId: number, tradeId: string)
+	local current = store.update(`trade:{tradeId}`, function()
+		return nil
+	end)
+	if
+		current
+		and current.state == "Listed"
+		and current.seller == userId
+		and current.expiresAt
+		and os.time() >= current.expiresAt
+	then
+		store.update(`trade:{tradeId}`, function(record)
+			if record and record.state == "Listed" then
+				record.state = "Cancelled" -- expired: the item goes back to the seller
+				return record
+			end
+			return nil
+		end)
+	end
 	local record = store.update(`trade:{tradeId}`, function()
 		return nil -- read only
 	end)

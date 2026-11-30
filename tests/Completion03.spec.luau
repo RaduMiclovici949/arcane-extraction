@@ -552,4 +552,55 @@ return function(Runtime: any, Test: any)
 			expect(store.take(7)).toBeNil()
 		end)
 	end)
+
+	describe("Regression | cross-server market (index + trade records)", function()
+		local TradeLedger = Runtime.require("ServerScriptService/Server/Util/TradeLedger")
+		local MarketIndex = Runtime.require("ServerScriptService/Server/Util/MarketIndex")
+		local function profile(gold: number, uids: { string }): any
+			local stash = {}
+			for _, uid in uids do
+				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+			end
+			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
+		end
+		it(
+			"search finds open listings cheapest first; a buyer on another server buys; the seller settles on load",
+			function()
+				local records, index = TradeLedger.memoryStore(), TradeLedger.memoryStore()
+				local now = os.time()
+				local seller, other, buyer = profile(0, { "a" }), profile(0, { "b" }), profile(500, {})
+				TradeLedger.expiresAt = now + 3600
+				TradeLedger.list(records, seller, 1, "m1", "a", 120, 6)
+				TradeLedger.list(records, other, 2, "m2", "b", 90, 5)
+				TradeLedger.expiresAt = nil
+				MarketIndex.add(
+					index,
+					{ tradeId = "m1", templateId = "Val_HexBag", price = 120, seller = 1, expiresAt = now + 3600 }
+				)
+				MarketIndex.add(
+					index,
+					{ tradeId = "m2", templateId = "Val_HexBag", price = 90, seller = 2, expiresAt = now + 3600 }
+				)
+				local found = MarketIndex.search(index, "Val_HexBag", nil, now)
+				expect(found[1].tradeId).toBe("m2")
+				expect((TradeLedger.accept(records, buyer, 3, "m2"))).toBe(true)
+				MarketIndex.remove(index, "Val_HexBag", "m2")
+				expect(#MarketIndex.search(index, "Val_HexBag", nil, now)).toBe(1)
+				TradeLedger.sync(records, other, 2, "m2") -- seller's next load, any server
+				expect(other.Gold).toBe(85)
+				expect(buyer.Gold).toBe(410)
+			end
+		)
+		it("an expired listing can't be bought and returns to the seller on sync", function()
+			local records = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "a" }), profile(500, {})
+			TradeLedger.expiresAt = os.time() - 1
+			TradeLedger.list(records, seller, 1, "m3", "a", 100, 5)
+			TradeLedger.expiresAt = nil
+			expect((TradeLedger.accept(records, buyer, 2, "m3"))).toBe(false)
+			TradeLedger.sync(records, seller, 1, "m3")
+			expect(#seller.Stash).toBe(1)
+			expect(#seller.Trades.Escrow).toBe(0)
+		end)
+	end)
 end
