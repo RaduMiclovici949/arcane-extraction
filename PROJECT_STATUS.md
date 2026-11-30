@@ -49,3 +49,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - `python -B -X utf8 content/0.4.2/npc_quest_content.py --json` exports all 101 NPCs (808 schedule windows), 90 intake providers and 220 complete quests/templates in prerequisite order. It retains authored dialogue, interactions, disclosures and rewards, and indexes the quests offered by each giver. Coverage and four invalid-content fixtures passed.
 - For WP3 bind world clock minute, verified route/anchor IDs, danger interruption and eligibility-preserving intake. For WP5 bind authorized receipt emitters and rewards through runtime v1. Eligibility and claims remain server-owned. Studio and live integration were not run.
+
+### 0.4 WP4 and WP6 offline regional implementation
+
+- `python -B -X utf8 content/0.4.2/regional_content.py --region H` exports one regional slice; omit the filter for all four. Packets include neighborhood, districts, loot placement definitions, gates, anchors, secrets and migration reservations. Coverage also includes 32 enemies, eight permanent bosses, five quest encounters and 28 variants of 14 event systems. Tests rejected duplicate-award configuration, idle credit and wrong-region quest encounters.
+- WP4 needs verified geometry and historical socket dispositions. WP6 needs combat archetype mappings, phase target/encounter ownership, scheduler and authorized contribution receipts. Physical loot follows custody rules; personal claims stay separately scoped. All bindings pending. Studio: NOT RUN.
