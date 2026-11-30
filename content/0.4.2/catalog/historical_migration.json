@@ -1,0 +1,688 @@
+{
+  "status": "pendingG0",
+  "acceptedCommit": null,
+  "source": "embedded 0.3 handoff, historical source snapshot and balance policy",
+  "questRecords": [
+    {
+      "sourceId": "MayorsLedger",
+      "targetId": "MayorsLedger",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "ChiefsStrongbox",
+      "targetId": "ChiefsStrongbox",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "RingTheBell",
+      "targetId": "RingTheBell",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "PristineTaste",
+      "targetId": "PristineTaste",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "MandrakeHarvest",
+      "targetId": "MandrakeHarvest",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "ToadTrouble",
+      "targetId": "ToadTrouble",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "LostLetters",
+      "targetId": "LostLetters",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "VillageWatch",
+      "targetId": "VillageWatch",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "FishingForDinner",
+      "targetId": "RiverDelivery",
+      "action": "one-time completion migration and retire fishing gameplay",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "BookEm",
+      "targetId": "BookEm",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "HotPursuit",
+      "targetId": "HotPursuit",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    },
+    {
+      "sourceId": "RatPatrol",
+      "targetId": "RatPatrol",
+      "action": "preserve existing persisted ID and completion",
+      "status": "pendingG0"
+    }
+  ],
+  "containerRecords": [
+    {
+      "targetId": "H.C1.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.5",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.6",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.7",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.8",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.9",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.10",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.11",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C1.12",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D01",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C2.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D02",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C2.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D02",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C2.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D02",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C2.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D02",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.5",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.6",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.7",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.8",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.9",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.10",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.11",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.12",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.13",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C3.14",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D03",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C4.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D04",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C4.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D04",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C4.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D04",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.5",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.6",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.7",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C6.8",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D06",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C7.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D07",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C7.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D07",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C7.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D07",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C7.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D07",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C7.5",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D07",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C9.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D09",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.1",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.2",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.3",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.4",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.5",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.6",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.7",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.8",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.9",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.10",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    },
+    {
+      "targetId": "H.C10.11",
+      "sourceId": null,
+      "sourceLocator": null,
+      "status": "pendingG0",
+      "action": "verify accepted source socket, table, permissions and persistence; assign one-to-one mapping",
+      "targetDistrict": "H.D10",
+      "pendingReason": "Accepted socket identity and source layout have not been verified; all source fields intentionally unset."
+    }
+  ],
+  "gateRecords": [
+    {
+      "sourceName": "North Gate",
+      "sourceLocator": "Layouts/Hollowmere.luau:515",
+      "targetId": "H.G1",
+      "action": "verify original anchor and preserve route",
+      "status": "pendingG0"
+    },
+    {
+      "sourceName": "Mill Dock",
+      "sourceLocator": "Layouts/Hollowmere.luau:516",
+      "targetId": "H.G3",
+      "action": "verify original anchor and preserve route",
+      "status": "pendingG0"
+    },
+    {
+      "sourceName": "Old Oak Shrine",
+      "sourceLocator": "Layouts/Hollowmere.luau:517",
+      "targetId": "H.G6",
+      "action": "preserve cadence and eligibility from accepted build; proposed event overlay",
+      "status": "pendingG0"
+    },
+    {
+      "sourceName": "Harbor Boat",
+      "sourceLocator": "Layouts/Hollowmere.luau:518",
+      "targetId": null,
+      "action": "retain original route; explicit target pending, do not merge into Mill Dock by name",
+      "status": "pendingG0"
+    },
+    {
+      "sourceName": "Sewer Outfall",
+      "sourceLocator": "Layouts/Hollowmere.luau:519",
+      "targetId": null,
+      "action": "retain hidden discovery and original route; explicit target pending, do not assume Flood Culvert alias",
+      "status": "pendingG0"
+    }
+  ],
+  "unmappedHistoricalCount": "Reconcile all accepted source sockets and any extra valid routes at G0; 58 flags reserve capacity only.",
+  "activation": "No migration authoring import, overwrites or production activation until crosswalk and fresh/migrated fixtures pass against accepted source.",
+  "containerSourceEvidence": {
+    "sourcePath": "source_reference/src/shared/Config/Layouts/Hollowmere.luau",
+    "sections": [
+      {
+        "line": 184,
+        "label": "Original building placements and generated shell fixtures"
+      },
+      {
+        "line": 328,
+        "label": "Market Street",
+        "historicalCommentCount": 18
+      },
+      {
+        "line": 358,
+        "label": "Docks & Warehouses",
+        "historicalCommentCount": 16
+      },
+      {
+        "line": 387,
+        "label": "Lord's Manor",
+        "historicalCommentCount": 14
+      },
+      {
+        "line": 425,
+        "label": "Witch's Hut",
+        "historicalCommentCount": 5
+      },
+      {
+        "line": 443,
+        "label": "Bandit Camp",
+        "historicalCommentCount": 8
+      },
+      {
+        "line": 449,
+        "label": "Old Mine",
+        "historicalCommentCount": 10
+      },
+      {
+        "line": 484,
+        "label": "Sewers",
+        "historicalCommentCount": 6
+      }
+    ],
+    "sourceInventoryRequired": "Inventory accepted source per building or district, loot table, access/permission, duplicate ordinal or position, stable runtime/persisted key, and retain-or-migrate outcome. Historical comment totals cannot establish identity."
+  },
+  "questCompletionRule": "Preserve historical completion ledger, avoid replay grants, and apply FishingForDinner to RiverDelivery alias exactly once by migration version. Validate an already-completed target, incomplete source, both completed, retries and legacy save rejoin."
+}

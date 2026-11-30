@@ -1,0 +1,226 @@
+[
+  {
+    "id": "H.HOME",
+    "name": "Willowbrook",
+    "adjacency": [
+      [
+        "Hearth Lane",
+        "Arrival"
+      ],
+      [
+        "Hearth Lane",
+        "Property Row"
+      ],
+      [
+        "Property Row",
+        "Cart Court"
+      ],
+      [
+        "Cart Court",
+        "Arrival"
+      ],
+      [
+        "Cart Court",
+        "Community Hall"
+      ],
+      [
+        "Community Hall",
+        "Hearth Lane"
+      ]
+    ],
+    "services": {
+      "Arrival": [
+        "signs",
+        "safe Return to Tavern"
+      ],
+      "Property Row": [
+        "searchable directory",
+        "visiting controls",
+        "construction preview",
+        "public showcase"
+      ],
+      "Community Hall": [
+        "noticeboard",
+        "business collect-all",
+        "crafting/research overview",
+        "Willow drying rack",
+        "Apprentice furnishing trial"
+      ]
+    },
+    "lots": [
+      "visitor access sample",
+      "available lot",
+      "occupied showcase",
+      "owner facility fixture"
+    ],
+    "playtest": "Place a drying rack beside a cottage wall; test a public footpath to the community bench."
+  },
+  {
+    "id": "S.HOME",
+    "name": "Silvergrove",
+    "adjacency": [
+      [
+        "Ledger Row",
+        "Arrival"
+      ],
+      [
+        "Ledger Row",
+        "Property Row"
+      ],
+      [
+        "Property Row",
+        "Garden Arcade"
+      ],
+      [
+        "Garden Arcade",
+        "Arrival"
+      ],
+      [
+        "Garden Arcade",
+        "Community Hall"
+      ],
+      [
+        "Community Hall",
+        "Ledger Row"
+      ]
+    ],
+    "services": {
+      "Arrival": [
+        "signs",
+        "safe Return to Tavern"
+      ],
+      "Property Row": [
+        "searchable directory",
+        "visiting controls",
+        "construction preview",
+        "public showcase"
+      ],
+      "Community Hall": [
+        "noticeboard",
+        "business collect-all",
+        "crafting/research overview",
+        "Shared gasket bench",
+        "Merchant stock board"
+      ]
+    },
+    "lots": [
+      "visitor access sample",
+      "available lot",
+      "occupied showcase",
+      "owner facility fixture"
+    ],
+    "playtest": "Collect business income at the public desk and test an invited visit to a townhouse display."
+  },
+  {
+    "id": "M.HOME",
+    "name": "Mooncrest",
+    "adjacency": [
+      [
+        "Stack Walk",
+        "Arrival"
+      ],
+      [
+        "Stack Walk",
+        "Property Row"
+      ],
+      [
+        "Property Row",
+        "North Close"
+      ],
+      [
+        "North Close",
+        "Arrival"
+      ],
+      [
+        "North Close",
+        "Community Hall"
+      ],
+      [
+        "Community Hall",
+        "Stack Walk"
+      ]
+    ],
+    "services": {
+      "Arrival": [
+        "signs",
+        "safe Return to Tavern"
+      ],
+      "Property Row": [
+        "searchable directory",
+        "visiting controls",
+        "construction preview",
+        "public showcase"
+      ],
+      "Community Hall": [
+        "noticeboard",
+        "business collect-all",
+        "crafting/research overview",
+        "Cold binding station",
+        "Research reading room"
+      ]
+    },
+    "lots": [
+      "visitor access sample",
+      "available lot",
+      "occupied showcase",
+      "owner facility fixture"
+    ],
+    "playtest": "Queue a research sample, return to the facility overview and claim its result after opening a guest visit."
+  },
+  {
+    "id": "A.HOME",
+    "name": "Aetherhaven",
+    "adjacency": [
+      [
+        "Berth Walk",
+        "Arrival"
+      ],
+      [
+        "Berth Walk",
+        "Property Row"
+      ],
+      [
+        "Property Row",
+        "Upper Ring"
+      ],
+      [
+        "Upper Ring",
+        "Arrival"
+      ],
+      [
+        "Upper Ring",
+        "Community Hall"
+      ],
+      [
+        "Community Hall",
+        "Berth Walk"
+      ]
+    ],
+    "services": {
+      "Arrival": [
+        "signs",
+        "safe Return to Tavern"
+      ],
+      "Property Row": [
+        "searchable directory",
+        "visiting controls",
+        "construction preview",
+        "public showcase"
+      ],
+      "Community Hall": [
+        "noticeboard",
+        "business collect-all",
+        "crafting/research overview",
+        "Anchor brass sample bench",
+        "Public charter gallery"
+      ]
+    },
+    "lots": [
+      "visitor access sample",
+      "available lot",
+      "occupied showcase",
+      "owner facility fixture"
+    ],
+    "playtest": "Preview a furnishing on the outer terrace, undo placement, then verify the gallery remains accessible."
+  }
+]
