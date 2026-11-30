@@ -4,6 +4,7 @@
 -- Giver: only their quests). A small tracker shows active quests.
 -- Server: QuestService (QuestSnapshot).
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -43,6 +44,18 @@ function QuestController:Start()
 	tracker.TextStrokeTransparency = 0.5
 
 	local snapshot: any = nil
+	local remaining: { [string]: any } = {}
+	local function showObjective(instance: Instance)
+		if instance:IsA("ProximityPrompt") then
+			local id, req = instance:GetAttribute("QuestId"), instance:GetAttribute("RequirementId")
+			local steps = if typeof(id) == "string" then remaining[id] else nil
+			instance.Enabled = typeof(req) == "string" and steps ~= nil and steps[req] ~= nil
+		end
+	end
+	CollectionService:GetInstanceAddedSignal("AuthoredQuestPrompt"):Connect(showObjective)
+	for _, prompt in CollectionService:GetTagged("AuthoredQuestPrompt") do
+		showObjective(prompt)
+	end
 	local function refresh()
 		if not snapshot then
 			return
@@ -53,6 +66,21 @@ function QuestController:Start()
 			if def then
 				table.insert(lines, `• {def.displayName}: {entry.progress}/{entry.count}`)
 			end
+		end
+		table.clear(remaining)
+		local activeTotal = #snapshot.active
+		for _, entry in snapshot.authored or {} do
+			if entry.active then
+				activeTotal += 1
+				remaining[entry.id] = entry.remaining
+				table.insert(
+					lines,
+					`{entry.title} ({entry.progress}/{entry.required}) · {entry.nextLabel or "Return to the giver"}`
+				)
+			end
+		end
+		for _, prompt in CollectionService:GetTagged("AuthoredQuestPrompt") do
+			showObjective(prompt)
 		end
 		tracker.Text = if #lines > 0 then "QUESTS\n" .. table.concat(lines, "\n") else ""
 
@@ -67,7 +95,7 @@ function QuestController:Start()
 			order += 1
 			Ui.label(list, text, UDim2.new(1, -8, 0, 22), nil, 14, Ui.Colors.Gold).LayoutOrder = order
 		end
-		header(`Active ({#snapshot.active}/{snapshot.max})`)
+		header(`Active ({activeTotal}/{snapshot.max})`)
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
 			if def then
@@ -131,7 +159,7 @@ function QuestController:Start()
 				})
 			end
 			local text = if entry.active then `{entry.title} ({entry.progress}/{entry.required})` else entry.title
-			ItemUi.row(list, order, `{text} · {entry.detail}`, Ui.Colors.Gold, actions, 72)
+			ItemUi.row(list, order, `{text} · {entry.detail} {entry.hint or ""}`, Ui.Colors.Gold, actions, 72)
 		end
 		for _, questId in snapshot.available do
 			local def = Quests.ById[questId]

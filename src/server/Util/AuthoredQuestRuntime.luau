@@ -3,6 +3,7 @@
 -- they can verify intake permissions, each evidence source, and the reward.
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Evidence = require(script.Parent.AuthoredQuestEvidence)
+local ExtractionProof = require(script.Parent.AuthoredExtractionProof)
 
 export type Binding = {
 	intake: (Player, any) -> boolean,
@@ -45,10 +46,24 @@ function Runtime.new(receipts: any)
 					progress, required = Evidence.progress(active)
 				end
 				local def = Catalog.Quests[id]
+				local remaining: { [string]: string } = {}
+				local nextLabel = nil
+				for _, requirement in def.objective.requirements do
+					if not active or not active.matched[requirement.id] then
+						remaining[requirement.id] = requirement.label
+						nextLabel = nextLabel or requirement.label
+						if def.objective.aggregate == "ordered_all" then
+							break
+						end
+					end
+				end
 				table.insert(list, {
 					id = id,
 					title = def.title,
 					detail = def.playerText,
+					remaining = remaining,
+					nextLabel = nextLabel,
+					hint = def.hint,
 					active = active ~= nil,
 					progress = progress,
 					required = required,
@@ -71,6 +86,9 @@ function Runtime.new(receipts: any)
 		end
 		data.Quests.Authored = data.Quests.Authored or {}
 		data.Quests.Authored[id] = instance
+		if id == "MAIN.038" then
+			ExtractionProof.attach(instance, data)
+		end
 		return true
 	end
 

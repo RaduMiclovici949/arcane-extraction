@@ -28,6 +28,8 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
+local ExtractionProof = require(Util.AuthoredExtractionProof)
+local Field = require(Util.AuthoredFieldQuests)
 local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
 local Catalog = require(Util.AuthoredCatalog)
 local AuthoredQuestEvidence = require(Util.AuthoredQuestEvidence)
@@ -49,6 +51,9 @@ local LootService: any -- Map
 local BreakInService: any -- Map
 local PoliceService: any -- Map
 local ConstableService: any -- Map
+local fieldServices: any
+local providerParts: { [string]: BasePart? } = {}
+local providerActors: { [string]: Model } = {}
 local authored: typeof(AuthoredQuestRuntime.new(nil))?
 
 local Notify = Net.get("Notify")
@@ -456,34 +461,21 @@ local function nearAuthoredProvider(player: Player, def: any): boolean
 	if not humanoid or humanoid.Health <= 0 then
 		return false
 	end
-	local primary = def.service.primary
-	for _, actor in CollectionService:GetTagged(MapTags.Npc) do
-		if
-			actor:IsA("Model")
-			and actor:IsDescendantOf(workspace)
-			and actor.PrimaryPart
-			and actor:GetAttribute("NpcId") == primary
-			and actor:GetAttribute("Activity") == "work"
-			and MovementGuard.withinRange(player, actor.PrimaryPart.Position, Quests.GiverRange)
-		then
-			return true
-		end
+	local issuingInTavern = def.service.tavernActivationNpc and not QuestService:AuthoredInstanceId(player, def.id)
+	local actor = providerActors[if issuingInTavern then def.service.tavernActivationNpc else def.service.primary]
+	if
+		actor
+		and actor:IsDescendantOf(workspace)
+		and actor.PrimaryPart
+		and actor:GetAttribute("Activity") == "work"
+		and MovementGuard.withinRange(player, actor.PrimaryPart.Position, Quests.GiverRange)
+	then
+		return true
 	end
-	local provider = Catalog.Providers[def.service.fallbackProviderId]
-	if not provider then
-		return false
-	end
-	for _, anchor in CollectionService:GetTagged(MapTags.Anchor) do
-		if
-			anchor:IsA("BasePart")
-			and anchor:IsDescendantOf(workspace)
-			and anchor:GetAttribute("Anchor") == provider.anchorId
-			and MovementGuard.withinRange(player, anchor.Position, Quests.GiverRange)
-		then
-			return true
-		end
-	end
-	return false
+	local anchor = providerParts[if issuingInTavern then "TAVERN.public-intake" else def.service.fallback]
+	return anchor ~= nil
+		and anchor:IsDescendantOf(workspace)
+		and MovementGuard.withinRange(player, anchor.Position, Quests.GiverRange)
 end
 
 function QuestService:BindAuthored(id: string, binding: AuthoredQuestRuntime.Binding)
@@ -515,6 +507,16 @@ end
 function QuestService:Init(registry)
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		authored = AuthoredQuestRuntime.new(registry.ReceiptService)
+		fieldServices = {
+			QuestService = QuestService,
+			InventoryService = registry.InventoryService,
+			DataService = registry.DataService,
+			ProgressionService = registry.ProgressionService,
+			RaidService = registry.RaidService,
+			ProgressExtrasService = registry.ProgressExtrasService,
+			reputationEnabled = FeatureFlags.isEnabled("ProgressExtras"),
+			Notify = Notify,
+		}
 	end
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
@@ -530,6 +532,26 @@ function QuestService:Init(registry)
 end
 
 function QuestService:Start()
+	if fieldServices then
+		local function index(instance: Instance)
+			local id = instance:GetAttribute("Anchor")
+			if instance:IsA("BasePart") and typeof(id) == "string" and Catalog.ProvidersByAnchor[id] then
+				providerParts[id] = instance
+			elseif instance:IsA("Model") then
+				local npc = instance:GetAttribute("NpcId")
+				if typeof(npc) == "string" then
+					providerActors[npc] = instance
+				end
+			end
+		end
+		for _, tag in { MapTags.Anchor, MapTags.Npc } do
+			CollectionService:GetInstanceAddedSignal(tag):Connect(index)
+			for _, instance in CollectionService:GetTagged(tag) do
+				index(instance)
+			end
+		end
+		Field.start(fieldServices)
+	end
 	Net.get("RequestQuestSnapshot").OnServerEvent:Connect(function(player: Player)
 		if canRefresh(player) then
 			sendSnapshot(player)
@@ -547,6 +569,9 @@ function QuestService:Start()
 	spawnGivers()
 	-- Required settlement step (0.25 WP4)
 	RaidService:OnSettle("Quests", function(player: Player, _data: any, summary: any)
+		if authored then
+			ExtractionProof.settled(authored, player.UserId, _data, summary)
+		end
 		onRunEnded(player, summary)
 	end, sendSnapshot)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)

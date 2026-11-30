@@ -103,6 +103,9 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	}, position)
 	model:SetAttribute("NpcId", id)
 	if authored then
+		root:SetAttribute("Station", "Quests")
+		root:SetAttribute("Giver", id)
+		CollectionService:AddTag(root, MapTags.Station)
 		CollectionService:AddTag(model, MapTags.Npc)
 	end
 	model.Parent = workspace

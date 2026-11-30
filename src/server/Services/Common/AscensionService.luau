@@ -105,13 +105,6 @@ end
 
 function AscensionService:Start()
 	Net.get("RequestAscension").OnServerEvent:Connect(onRequest)
-	RaidService:OnRunStarted(function(player: Player)
-		local data = DataService:GetData(player)
-		if FeatureFlags.isEnabled("Ascension") and data and data.Run and data.Ascension then
-			data.Run.AscensionRank = data.Ascension.Rank
-			data.Run.AscensionLineage = data.Ascension.Lineage
-		end
-	end)
 	RaidService:OnSettle("Ascension", function(_player: Player, data: any, summary: any)
 		if data.Ascension then
 			Ascension.recordProof(

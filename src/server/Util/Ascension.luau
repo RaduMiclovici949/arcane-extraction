@@ -120,6 +120,8 @@ function Ascension.apply(data: any, now: number)
 	data.Ascension.Rank += 1
 	data.Ascension.Lineage += 1
 	data.Ascension.AscendedAt = now
+	data.Ascension.ResetReceipts = data.Ascension.ResetReceipts or {}
+	data.Ascension.ResetReceipts[tostring(data.Ascension.Lineage)] = { rank = data.Ascension.Rank, at = now }
 end
 
 -- F01: record the first eligible successful extraction for the current

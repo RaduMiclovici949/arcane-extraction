@@ -60,6 +60,103 @@ return function(Runtime: any, Test: any)
 		expect(data.XP).toBe(20)
 	end)
 
+	it("keeps the first qualifying extraction across retries and rejects pre-reset admissions", function()
+		local proof = Runtime.require("ServerScriptService/Server/Util/AuthoredExtractionProof")
+		local data = {
+			Ascension = { Proofs = {}, ResetReceipts = { ["1"] = { rank = 1, at = 100 } } },
+			Stats = { Extractions = 3 },
+		}
+		local record = {
+			Id = "run-1",
+			MapId = "Map1",
+			Outcome = "Extracted",
+			AscensionLineage = 1,
+			AscensionRank = 1,
+			StartedAt = 90,
+			At = 110,
+		}
+		proof.capture(data, record)
+		expect(data.Ascension.FirstReturn).toBeNil()
+		record.StartedAt = 105
+		proof.capture(data, record)
+		record.Id = "run-2"
+		proof.capture(data, record)
+		local active = rules.new(123, "MAIN.038", "later-quest", 400)
+		proof.attach(active, data)
+		expect(active.receipts["run-1"]).toBe(true)
+		expect(active.receipts["run-2"]).toBeNil()
+		expect(rules.progress(active)).toBe(1)
+	end)
+
+	it("requires an owned parcel from the assigned physical source before its handoff", function()
+		local Services = require("./lib/Services")
+		local Roblox = require("@lune/roblox")
+		local root = Roblox.Instance.new("Folder")
+		local req = catalog.Quests["SIDE.005"].objective.requirements[1]
+		local parts = {}
+		for _, id in { req.handoff.item, req.handoff.recipient } do
+			local p = Roblox.Instance.new("Part")
+			p:SetAttribute("Anchor", id)
+			p.Parent = root
+			table.insert(parts, p)
+		end
+		local actions = {}
+		local env = Services.engine(Runtime, {
+			CollectionService = {
+				GetTagged = function()
+					return parts
+				end,
+				GetInstanceAddedSignal = function()
+					return Services.signal()
+				end,
+				AddTag = function() end,
+			},
+		})
+		env.workspace = root
+		env.__modules = {
+			Prompts = {
+				create = function(part)
+					return part
+				end,
+				onTriggered = function(part, fn)
+					actions[part:GetAttribute("Anchor")] = fn
+				end,
+			},
+		}
+		local field = Runtime.loadFresh("ServerScriptService/Server/Util/AuthoredFieldQuests", env)
+		local active = rules.new(1, "SIDE.005", "parcel-trip", 1)
+		local data = { Quests = { Authored = { ["SIDE.005"] = active } } }
+		local player = { UserId = 1 }
+		field.start({
+			QuestService = {
+				BindAuthored = function() end,
+				RecordAuthored = function(_, _, _, evidence)
+					return rules.record(active, evidence)
+				end,
+			},
+			DataService = {
+				GetData = function()
+					return data
+				end,
+			},
+			RaidService = {
+				IsPolice = function()
+					return false
+				end,
+			},
+			Notify = { FireClient = function() end },
+		})
+		actions[req.handoff.recipient](player)
+		expect(rules.progress(active)).toBe(0)
+		actions[req.handoff.item]({ UserId = 2 })
+		expect(active.custody[req.handoff.item]).toBeNil()
+		actions[req.handoff.item](player)
+		expect(active.custody[req.handoff.item].origin).toBe(req.handoff.item)
+		actions[req.handoff.recipient](player)
+		expect(active.custody[req.handoff.item]).toBeNil()
+		expect(rules.progress(active)).toBe(1)
+	end)
+
 	it("loads every authored quest with its exact evidence requirements", function()
 		local count = 0
 		for id, def in catalog.Quests do

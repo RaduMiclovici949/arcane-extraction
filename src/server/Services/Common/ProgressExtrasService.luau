@@ -45,6 +45,17 @@ local function replicate(player: Player, extras: any)
 	end
 end
 
+function ProgressExtrasService:AddReputation(player: Player, kind: string, points: number): boolean
+	local data = DataService:GetData(player)
+	local rep = data and data.Extras and data.Extras.Reputation
+	if not enabled() or not rep or rep[kind] == nil or points <= 0 then
+		return false
+	end
+	rep[kind] += points
+	player:SetAttribute("Rep_" .. kind, rep[kind])
+	return true
+end
+
 -- Bonus XP for `amount` from the rested pool (ProgressionService calls it).
 function ProgressExtrasService:TakeRested(player: Player, amount: number): number
 	if not enabled() then

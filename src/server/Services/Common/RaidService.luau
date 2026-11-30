@@ -25,6 +25,8 @@ local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ExtractionProof = require(script.Parent.Parent.Parent.Util.AuthoredExtractionProof)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
@@ -43,6 +45,8 @@ export type RunSummary = {
 	role: string?, -- 0.3 WP3: "Police" for police runs
 	ascensionRank: number?, -- 0.3 WP7 (F01): rank + reset lineage the run was admitted at
 	ascensionLineage: number?,
+	legalSalvage: number?,
+	settledAt: number?,
 }
 
 local RaidService = {}
@@ -106,6 +110,8 @@ local function summaryOf(record: any): RunSummary
 		ascensionRank = record.AscensionRank,
 		ascensionLineage = record.AscensionLineage,
 		brought = record.Brought,
+		settledAt = record.At,
+		legalSalvage = record.LegalSalvage,
 	} :: any
 end
 
@@ -206,10 +212,14 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		Role = summary.role,
 		AscensionRank = summary.ascensionRank,
 		AscensionLineage = summary.ascensionLineage,
+		LegalSalvage = summary.legalSalvage,
 		Brought = (summary :: any).brought,
 		Done = {},
 		At = os.time(),
 	}
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		ExtractionProof.capture(data, record)
+	end
 	table.insert(data.Settlements, record)
 	runPending(player, data, record)
 	if notifyObservers then
@@ -268,6 +278,12 @@ local function endExtracted(player: Player, data: any): RunSummary
 	local run = data.Run
 	local items = InventoryService:MoveBagToStash(player)
 	local gold = run.CarriedGold
+	local legal = 0
+	for _, item in items do
+		if run.LegalSalvage and run.LegalSalvage[item.uid] then
+			legal += 1
+		end
+	end
 	data.Run = nil
 	if gold > 0 then
 		DataService:AddGold(player, gold)
@@ -276,6 +292,7 @@ local function endExtracted(player: Player, data: any): RunSummary
 	recordTrophies(data, items)
 	return {
 		outcome = "Extracted",
+		legalSalvage = legal,
 		runId = run.Id,
 		mapId = run.MapId,
 		startedAt = run.StartedAt,
@@ -379,6 +396,10 @@ function RaidService:StartRun(player: Player, mapId: string, squadId: string?, r
 		SquadId = squadId,
 		Role = if role == "Police" then "Police" else nil,
 	}
+	if FeatureFlags.isEnabled("Ascension") and data.Ascension then
+		data.Run.AscensionRank = data.Ascension.Rank
+		data.Run.AscensionLineage = data.Ascension.Lineage
+	end
 	data.Stats.Raids += 1
 	if role ~= "Police" then
 		InventoryService:MovePackedIntoBag(player) -- packed items become the bag

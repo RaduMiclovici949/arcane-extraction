@@ -207,6 +207,13 @@ local function onSearch(state: ContainerState, player: Player)
 			else nil
 		local item = InventoryService:CreateIntoBag(player, templateId, condition)
 		if item then
+			if access == "public" or commission then
+				local data = DataService:GetData(player)
+				if data and data.Run then
+					data.Run.LegalSalvage = data.Run.LegalSalvage or {}
+					data.Run.LegalSalvage[item.uid] = true
+				end
+			end
 			table.insert(found, {
 				id = templateId,
 				c = item.c,
