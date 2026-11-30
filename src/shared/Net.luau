@@ -65,6 +65,13 @@ local REMOTE_NAMES = {
 	"RequestTradeOffer", -- (buyerUserId: number, uid: string, price: number)  0.3, Market flag; Tavern
 	"RequestTradeAccept", -- (tradeId: string)  0.3, Market flag
 	"RequestTradeCancel", -- (tradeId: string)  0.3, Market flag; before acceptance
+	"RequestLoginReward", -- ()  0.3, ProgressExtras; once per day
+	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
+	"RequestLeaderboard", -- (category: string)  0.3, Leaderboards
+	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood
+	"RequestChest", -- (chestIndex: number, uid: string, put: boolean)  0.3, Property; owner only
+	"RequestVisitPrivacy", -- ("Public"|"Private")  0.3, Property
+	"RequestVisit", -- (ownerUserId: number)  0.3, Property; a Public home in this server
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -78,6 +85,9 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
+	"LeaderboardSnapshot", -- ({ category, top = { { userId, value } } })
+	"PropertySnapshot", -- ({ property, neighborhood, chests, spots, visits })
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
 	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })

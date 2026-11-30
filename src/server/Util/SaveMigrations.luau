@@ -9,6 +9,8 @@
 -- tests/SaveData.spec.luau fails if the template's shape changes without
 -- this, and records each version's shape.
 
+local HousingMigration = require(script.Parent.HousingMigration)
+
 export type Step = (data: any) -> ()
 
 local Steps: { Step } = {
@@ -98,6 +100,28 @@ local Steps: { Step } = {
 	-- v16 -> v17: direct trades (0.3 completion; Market flag off)
 	function(data)
 		data.Trades = data.Trades or { Escrow = {}, Applied = {}, Open = {} }
+	end,
+	-- v17 -> v18: progression extras + the approved housing migration
+	-- (0.25 House -> Property; House is kept untouched for rollback)
+	function(data)
+		data.Extras = data.Extras
+			or {
+				Rested = { Pool = 0, LastSeen = 0 },
+				Login = { LastDay = 0, Cycle = 0 },
+				Reputation = { Watch = 0, Criminal = 0, Merchant = 0 },
+				History = {},
+				Mastery = {},
+			}
+		if not data.Property then
+			local plan = HousingMigration.plan(data.House)
+			data.Property = {
+				Id = plan.property,
+				Neighborhood = plan.neighborhood,
+				Visits = "Private",
+				Chests = {},
+				MigratedFrom = plan.sourceTier,
+			}
+		end
 	end,
 }
 

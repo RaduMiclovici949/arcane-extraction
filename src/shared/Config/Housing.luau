@@ -25,4 +25,5 @@ return table.freeze({
 		{ id = "AstralEstate", chestSpots = 6, rent = 0 },
 	}),
 	ChestSizes = table.freeze({ 10, 20, 35, 50 }),
+	ChestPrices = table.freeze({ 500, 1500, 4000, 9000 }), -- candidate gold prices (economy defaults)
 })

@@ -372,6 +372,14 @@ SHAPES[15] = SHAPES[14]
 SHAPES[16] = SHAPES[15] .. "\nProgress:table\nProgress.Achievements:table\nProgress.Atlas:table"
 -- v17 (0.3 completion): + Trades
 SHAPES[17] = SHAPES[16] .. "\nTrades:table\nTrades.Applied:table\nTrades.Escrow:table\nTrades.Open:table"
+-- v18 (0.3 completion): + Extras, Property
+SHAPES[18] = SHAPES[17]
+	.. "\nExtras:table\nExtras.History:table\nExtras.Login:table\nExtras.Login.Cycle:number"
+	.. "\nExtras.Login.LastDay:number\nExtras.Mastery:table\nExtras.Reputation:table"
+	.. "\nExtras.Reputation.Criminal:number\nExtras.Reputation.Merchant:number\nExtras.Reputation.Watch:number"
+	.. "\nExtras.Rested:table\nExtras.Rested.LastSeen:number\nExtras.Rested.Pool:number"
+	.. "\nProperty:table\nProperty.Chests:table\nProperty.Id:string\nProperty.MigratedFrom:number"
+	.. "\nProperty.Neighborhood:string\nProperty.Visits:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

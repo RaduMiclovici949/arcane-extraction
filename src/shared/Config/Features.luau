@@ -186,6 +186,27 @@ local flags: { [string]: Flag } = {
 		gate = "2-client Studio duel run (consent, no death, no rewards)",
 		description = "Dueling Grounds.",
 	},
+	-- 0.3 completion: rested XP, login rewards, reputation, history, spell mastery.
+	ProgressExtras = {
+		default = false,
+		since = "0.3.10",
+		gate = "progression tests + Studio run",
+		description = "Rested XP, daily login rewards, reputation, expedition history, spell mastery.",
+	},
+	-- 0.3 completion: leaderboards (OrderedDataStore live; memory in Studio).
+	Leaderboards = {
+		default = false,
+		since = "0.3.10",
+		gate = "published test universe run (B1: real ordered stores)",
+		description = "Leaderboards.",
+	},
+	-- 0.3 completion: migrated property, physical chests, house visits.
+	Property = {
+		default = false,
+		since = "0.3.10",
+		gate = "property tests + Studio Neighborhood run + migrated-profile ledger audit",
+		description = "Property, physical chests and house visits.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -203,6 +224,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 14,
+	Version = 15,
 	Flags = table.freeze(flags),
 })

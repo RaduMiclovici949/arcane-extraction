@@ -156,6 +156,51 @@ function MenuController:Start()
 			end
 		end
 	end
+	sections.Journal = function()
+		local s = snapshots.HistorySnapshot
+		row("Daily reward", "Claim", function()
+			Net.get("RequestLoginReward"):FireServer()
+		end)
+		row("Refresh journal", "Refresh", function()
+			Net.get("RequestHistory"):FireServer()
+		end)
+		for _, category in { "Extractions", "Arrests", "Level" } do
+			row(`Leaderboard: {category}`, "Show", function()
+				Net.get("RequestLeaderboard"):FireServer(category)
+			end)
+		end
+		local board = snapshots.LeaderboardSnapshot
+		if board then
+			for rank, entry in board.top do
+				row(`  {board.category} #{rank}: user {entry.userId} - {entry.value}`)
+			end
+		end
+		if not s then
+			return
+		end
+		local rep = {}
+		for kind, value in s.reputation do
+			table.insert(rep, `{kind} {value}`)
+		end
+		row(`Reputation: {table.concat(rep, ", ")}`)
+		local grimoire = 0
+		for _ in s.grimoire or {} do
+			grimoire += 1
+		end
+		row(`Grimoire: {grimoire} items discovered`)
+		for id in s.atlas or {} do
+			row(`  Atlas: {id}`)
+		end
+		for id in s.achievements or {} do
+			row(`  Achievement: {id}`)
+		end
+		for spellId, casts in s.mastery or {} do
+			row(`  Mastery {spellId}: {casts} casts`)
+		end
+		for _, entry in s.history do
+			row(`  {entry.Outcome} on {entry.MapId}: {entry.Items} items, {entry.Gold} gold`)
+		end
+	end
 	sections.Settings = function()
 		local reduced = LocalPlayer:GetAttribute("ReducedMotion") == true
 		row(`Reduced motion: {if reduced then "on" else "off"}`, "Toggle", function()
@@ -165,11 +210,12 @@ function MenuController:Start()
 		row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
 	end
 
-	local order = { "Contracts", "Storage", "Enhance", "Ascension", "Settings" }
+	local order = { "Journal", "Contracts", "Storage", "Enhance", "Ascension", "Settings" }
 	local needs = {
 		Contracts = "ContractSnapshot",
 		Storage = "StorageSnapshot",
 		Enhance = "EnhanceReady",
+		Journal = "RestedReady",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -197,7 +243,16 @@ function MenuController:Start()
 		sections[current]()
 	end
 
-	for _, remote in { "ContractSnapshot", "StorageSnapshot", "InventorySnapshot", "AscensionPreview" } do
+	for _, remote in
+		{
+			"ContractSnapshot",
+			"StorageSnapshot",
+			"InventorySnapshot",
+			"AscensionPreview",
+			"HistorySnapshot",
+			"LeaderboardSnapshot",
+		}
+	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
 			snapshots[remote] = snapshot
 			if remote == "AscensionPreview" then
@@ -214,6 +269,13 @@ function MenuController:Start()
 	LocalPlayer:GetAttributeChangedSignal("EnhanceEnabled"):Connect(function()
 		snapshots.EnhanceReady = if LocalPlayer:GetAttribute("EnhanceEnabled") then true else nil
 	end)
+
+	-- Journal shows once the server runs progression extras (RestedXP attribute set)
+	local function refreshJournal()
+		snapshots.RestedReady = if LocalPlayer:GetAttribute("RestedXP") ~= nil then true else nil
+	end
+	LocalPlayer:GetAttributeChangedSignal("RestedXP"):Connect(refreshJournal)
+	refreshJournal()
 
 	toggle.MouseButton1Click:Connect(function()
 		panel.Visible = not panel.Visible

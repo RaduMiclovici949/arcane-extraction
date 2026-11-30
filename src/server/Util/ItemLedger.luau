@@ -82,6 +82,13 @@ function ItemLedger.locations(data: any): { Location }
 		list("Storage.Pouch", data.Storage.Pouch)
 		list("Storage.Eternal", data.Storage.Eternal)
 	end
+	if type(data.Property) == "table" and type(data.Property.Chests) == "table" then
+		for index, chest in data.Property.Chests do
+			if type(chest) == "table" then
+				list(`Property.Chests[{index}]`, chest.Items) -- physical house chests
+			end
+		end
+	end
 	if type(data.Trades) == "table" then
 		list("Trades.Escrow", data.Trades.Escrow) -- listed for a trade: still the seller's
 	end

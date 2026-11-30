@@ -110,6 +110,12 @@ function Ascension.apply(data: any, now: number)
 	if data.House then
 		data.House.Tier = 0
 	end
+	-- A21: chest OWNERSHIP survives; ordinary stored contents reset
+	if data.Property and data.Property.Chests then
+		for _, chest in data.Property.Chests do
+			chest.Items = {}
+		end
+	end
 	data.Ascension.Rank += 1
 	data.Ascension.Lineage += 1
 	data.Ascension.AscendedAt = now

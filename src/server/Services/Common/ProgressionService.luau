@@ -35,6 +35,7 @@ local RaidService: any
 local CombatService: any
 local BreakInService: any -- Map
 local LootService: any -- Map
+local ProgressExtrasService: any
 local FishingService: any
 local PoliceService: any -- Map
 
@@ -73,6 +74,10 @@ function ProgressionService:AddXP(player: Player, amount: number, _reason: strin
 	local data = DataService:GetData(player)
 	if not data or amount <= 0 then
 		return
+	end
+	-- 0.3 rested XP (ProgressExtras flag; unchanged amount when off)
+	if ProgressExtrasService then
+		amount = ProgressExtrasService:TakeRested(player, amount)
 	end
 	local level, xp, reached = Levels.add(data.Level, data.XP, math.floor(amount))
 	data.Level = level
@@ -116,6 +121,7 @@ local function onExtracted(player: Player, summary: any)
 end
 
 function ProgressionService:Init(registry)
+	ProgressExtrasService = registry.ProgressExtrasService
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	UnlockService = registry.UnlockService

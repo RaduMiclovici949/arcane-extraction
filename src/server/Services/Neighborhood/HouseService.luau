@@ -41,6 +41,11 @@ local canRequestUpgrade = RateLimit.new(0.5)
 
 local HOUSE_MODEL = "HouseModel"
 
+-- 0.3: this player's plot part in this server (house visits), or nil.
+function HouseService:GetPlot(player: Player): BasePart?
+	return plots[player]
+end
+
 function HouseService:GetTier(player: Player): number
 	local data = DataService:GetData(player)
 	return if data then data.House.Tier else 0

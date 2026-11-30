@@ -172,9 +172,23 @@ local function v17(): { [string]: any }
 	return save
 end
 
+local function v18(): { [string]: any }
+	local save = v17()
+	save.DataVersion = 18
+	save.Extras = {
+		Rested = { Pool = 0, LastSeen = 0 },
+		Login = { LastDay = 0, Cycle = 0 },
+		Reputation = { Watch = 0, Criminal = 0, Merchant = 0 },
+		History = {},
+		Mastery = {},
+	}
+	save.Property = { Id = "Cottage", Neighborhood = "Willowbrook", Visits = "Private", Chests = {}, MigratedFrom = 1 }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion =
-	{ v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17 } :: { () -> { [string]: any } }
+	{ v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17, v18 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

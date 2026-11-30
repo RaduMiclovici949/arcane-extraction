@@ -118,6 +118,27 @@ local ADDED: { { string } } = {
 	}, -- v15 (0.3 completion)
 	{ "Progress", "Progress.Achievements", "Progress.Atlas" }, -- v16 (0.3 completion)
 	{ "Trades", "Trades.Applied", "Trades.Escrow", "Trades.Open" }, -- v17 (0.3 completion)
+	{
+		"Extras",
+		"Extras.History",
+		"Extras.Login",
+		"Extras.Login.Cycle",
+		"Extras.Login.LastDay",
+		"Extras.Mastery",
+		"Extras.Reputation",
+		"Extras.Reputation.Criminal",
+		"Extras.Reputation.Merchant",
+		"Extras.Reputation.Watch",
+		"Extras.Rested",
+		"Extras.Rested.LastSeen",
+		"Extras.Rested.Pool",
+		"Property",
+		"Property.Chests",
+		"Property.Id",
+		"Property.MigratedFrom",
+		"Property.Neighborhood",
+		"Property.Visits",
+	}, -- v18 (0.3 completion)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -145,6 +166,7 @@ local DATA_HOLDERS = {
 	["Progress.Atlas"] = true,
 	["Trades.Applied"] = true,
 	["Trades.Open"] = true,
+	["Extras.Mastery"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

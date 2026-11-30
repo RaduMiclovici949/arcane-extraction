@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 17, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 18, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -102,6 +102,22 @@ return table.freeze({
 		-- owner: TradeService (v17, 0.3 completion). Escrow = listed items (audited location);
 		-- Applied["<trade>:<step>"] = done; Open[tradeId] = still to finish (Util/TradeLedger).
 		Trades = table.freeze({ Escrow = {}, Applied = {}, Open = {} }),
+		-- owner: ProgressExtrasService (v18). Rested pool, login cycle, reputation, history, spell mastery.
+		Extras = table.freeze({
+			Rested = table.freeze({ Pool = 0, LastSeen = 0 }),
+			Login = table.freeze({ LastDay = 0, Cycle = 0 }),
+			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0 }),
+			History = {},
+			Mastery = {},
+		}),
+		-- owner: PropertyService (v18). Migrated from House by Util/HousingMigration; Chests hold items.
+		Property = table.freeze({
+			Id = "TavernRoom",
+			Neighborhood = "Willowbrook",
+			Visits = "Private",
+			Chests = {},
+			MigratedFrom = 0,
+		}),
 		Storage = table.freeze({ Pouch = {}, Eternal = {}, Quick = { "", "", "", "" }, Presets = {}, PouchBefore = {} }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
