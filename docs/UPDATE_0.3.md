@@ -537,3 +537,72 @@ The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost
 **Requested from Codex:** one comprehensive independent audit of `0fbacae..HEAD` against IMPLEMENTATION_PLAN, F01–F07 and A01–A24, prioritizing persistence (v9–v14 migrations, SaveGuard), ReceiptService and settlement atomicity, SigilService restoration, the Escrow protocol, and the absence of a real-money path. Shared-contract additions to mirror in `docs/coordination/v1` are in the WP1 handoff above, plus the receipt key prefixes `event:`, `contract:` and `purchase:`.
 
 **Founder:** acceptance of this candidate. Main merge, tag and release are not requested, and none were done.
+
+---
+
+## 0.3 completion phase (2026-11-30)
+
+Base `99c9534`, head `9951cf8` (8 commits). Save schema is now **v17**:
+- Storage v15
+- Progress v16
+- Trades v17
+
+Every step is additive, with fixtures and shapes recorded. `tools/check.ps1` passes: StyLua, Selene 0/0, luau-lsp 0, Lune **340 passed / 0 failed**.
+
+During this phase the local Rojo server was stopped by the system for low memory. Studio runs after that point are **NOT RUN** until it's restarted.
+
+Codex's 0.4.2 content lane (`content/update-0.4`) was reused, not duplicated:
+- the runtime consumes its record shapes: bosses.json phases and personalSettlement, npcs.json schedule rows, dialogue, shelter and routes;
+- its F07 case table is the acceptance list;
+- the menu lists match its offline `qol_views` selectors, so they plug in at integration;
+- catalog import and anchor binding stay in the integration lane and depend on the G0-02/G0-03 crosswalk.
+
+New flags, all default off: `Downed`, `ExtraStorage`, `Encounters`, `LivingNpcs`, `Enhancement`, `CombatModel`, `Achievements`, `Social`, `Duels`. `Market` and `Ascension` gained runtime, and both stay off.
+
+### Implemented and tested (automated tests + a Studio run)
+| Item | Evidence |
+|---|---|
+| **F07 own-cast extraction cancel** | `SpellService:OnCastAccepted` fires only after a committed cast. Studio: a rejected Ghost cast left the channel; an accepted cast cancelled it ("you cast a spell"). |
+| **Downed / bleedout** (`DownedService`) | Studio: a lethal fall downed the player at 1 HP; Revive and Arrest prompts appeared; crawl speed 16 → 4; casting refused; bled out after 30 s → Died. |
+| **Arrest outcome** (`RaidService:Arrest`) | Lune on the real RaidService: brought items kept, loot and coins confiscated, a single terminal outcome, Red-only. |
+| **Eternal Vault and presets** (`StorageService`) | Studio: the bound item was refused; a preset save, unequip and apply re-equipped the same uid. **Bug found and fixed:** already-equipped items were listed as missing (regression test added). |
+| **Item location audit** | Lune: the ledger audit flags a uid that is in both the stash and the Eternal Vault; Trades.Escrow is audited too. |
+
+### Implemented, awaiting runtime testing (Lune tests pass; Studio or multi-client NOT RUN)
+| Item | What's still needed |
+|---|---|
+| Revive, finish, surrender, arrest by an officer, bounty | a second player (B2) |
+| Soulbound Pouch, quick slots, pouch confiscation on arrest | a Studio run; arrest needs B2 |
+| Boss encounter runtime (`EncounterService`, H.B1 bound in the bosses.json shape): phases, damage contribution, wipe = new attempt with the same instance, one `boss:` claim | a Studio run (hook `DebugStartEncounter`); real arenas need the crosswalk; contribution needs B2 |
+| Goblin Invasion "Hunt" (EV10 major event) | a Studio event run |
+| Scheduled NPC movement, shelter, talk (`NpcService`, `Util/NpcRoutine`) | bound "Anchor" parts (crosswalk, WP3-01) and a Studio walk run |
+| Enhancement service (+1..+5, pity, cost in gold and Essence), set bonuses, trinket and armor enhancement effects | a Studio enhance run; the economy owner's sign-off on costs |
+| Path mastery XP (settlement step; level = 1 + XP/100, max 50) | a Studio run |
+| Achievements and Atlas (`AchievementService`), title unlocks | a Studio run |
+| Ascension request flow (Preview token → Confirm) | Confirm needs the `Ascension` flag (founder approval) |
+| Pings (squad-only, range-checked), emotes, inspect card (public facts only) | 2–3 clients |
+| Dueling Grounds (consent, ends at 1 HP, no rewards) | 2 clients |
+| Main menu (contracts, storage and presets, enhance, Ascension, reduced-motion setting) | a Studio click-through, PC and mobile |
+| Direct trades (`TradeLedger` + `TradeService`; atomic trade record, per-profile once-only steps, audited escrow) | a published test universe with real DataStore crash tests (the `Market` flag stays off) |
+| Wand tier × enhancement multiplier and real crits (`CombatModel`) | combat calibration (human TTK) and founder approval |
+
+### Not implemented
+- **60 s disconnect vulnerability.** It needs DataService to keep a departing player's session (and a vulnerable body) for 60 s. That's a persistence change that can only be verified with multiple clients and the published universe; today the 0.25 rule applies (disconnecting while Red counts as a death).
+- **Global cross-server marketplace** (listings, search, buy orders). Only same-server direct trade is built.
+- **Remaining spell implementations:** the 62 spells already run. The v0.1 spell-balance values are not applied; that needs calibration.
+- **Gear rarity secondaries on drops.**
+- **Remaining progression systems:** rested XP, login cycle, leaderboards (which need production ordered stores), reputation, run history.
+- **Social and housing extras:** voice channels beyond Roblox's native voice, squad fill and spectate, house visits, physical chests.
+- **Remaining interfaces:** the Grimoire and Atlas window, and touch aim assist.
+
+### Blocked by founder-side requirements
+- **B1 / B2:** the published test universe and the 2–3 client runs. They gate Downed, Social, Duels, ExtraStorage arrest, Encounters, the Market, Admission and Sigils.
+- **Crosswalk G0-02 / G0-03:** Hollowmere anchors and arenas for NPC movement, bosses, and the import of Codex's 101 NPCs and 8 bosses.
+- **Founder approvals:**
+  - the Ascension reset on real profiles;
+  - the housing migration (the plan is built and tested; `Util/HousingMigration`);
+  - combat calibration and the combat-model damage change;
+  - economy prices (enhancement and trade tax);
+  - voice (game settings and eligibility);
+  - real-money purchases (stay disabled).
+- **No publishing** and no production-universe access.
