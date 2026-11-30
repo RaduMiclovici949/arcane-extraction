@@ -2,7 +2,8 @@
 -- Keeps a server whose boot failed out of play (0.25 WP2). Installed by
 -- init.server before the Loader runs.
 --   * Publishes the boot state as ReplicatedStorage attribute "ServerLifecycle".
---   * On failure: logs every failure, kicks everyone in the server and
+--   * On failure: logs every failure, destroys every remote (no handler can
+--     serve a request any more), kicks everyone in the server and
 --     everyone who joins later. DataService never loads profiles on a failed
 --     server (it waits for Lifecycle.whenReady), so no save is touched.
 
@@ -24,6 +25,15 @@ function BootGuard.install()
 		ReplicatedStorage:SetAttribute("ServerLifecycle", "Failed")
 		for _, failure in failures do
 			warn(`[BootGuard] boot failure: {failure.module}:{failure.phase}: {failure.message}`)
+		end
+		-- Isolation (0.25 corrective M02 round 2): handlers that a failed or
+		-- late Start already connected can't serve anything once every remote is
+		-- destroyed (Destroy disconnects all connections).
+		local remotes = ReplicatedStorage:FindFirstChild("Remotes")
+		if remotes then
+			for _, remote in remotes:GetChildren() do
+				remote:Destroy()
+			end
 		end
 		Players.PlayerAdded:Connect(function(player)
 			player:Kick(KICK_MESSAGE)

@@ -21,8 +21,13 @@ local MovementGuard = {}
 type Accepted = { position: Vector3, at: number }
 local accepted: { [Player]: Accepted } = setmetatable({}, { __mode = "k" }) :: any
 
-function MovementGuard.teleported(player: Player)
-	player:SetAttribute("MoveGuardReset", true)
+-- The server moved the character to `position` (Blink, Recall, spawn helpers,
+-- tests). Only that destination is accepted until the next sample (0.25
+-- corrective H02 round 2: a bare "reset" flag no longer trusts whatever
+-- position the client reports during the window).
+function MovementGuard.teleported(player: Player, position: Vector3)
+	player:SetAttribute("MoveGuardReset", position)
+	player:SetAttribute("MoveGuardResetAt", os.clock())
 end
 
 function MovementGuard.allow(player: Player, seconds: number, speed: number)
@@ -50,13 +55,22 @@ function MovementGuard.grantSpeed(player: Player): number
 	return 0
 end
 
--- Consumes a pending reset (true once per teleported()).
-function MovementGuard.takeReset(player: Player): boolean
-	if player:GetAttribute("MoveGuardReset") then
-		player:SetAttribute("MoveGuardReset", nil)
-		return true
+-- The pending authorized destination and when it was granted, if any.
+function MovementGuard.pendingReset(player: Player): (Vector3?, number?)
+	local position = player:GetAttribute("MoveGuardReset")
+	if typeof(position) ~= "Vector3" then
+		return nil, nil
 	end
-	return false
+	local at = player:GetAttribute("MoveGuardResetAt")
+	return position, if typeof(at) == "number" then at else os.clock()
+end
+
+-- Consumes a pending reset: (destination, grantedAt) or nil.
+function MovementGuard.takeReset(player: Player): (Vector3?, number?)
+	local position, at = MovementGuard.pendingReset(player)
+	player:SetAttribute("MoveGuardReset", nil)
+	player:SetAttribute("MoveGuardResetAt", nil)
+	return position, at
 end
 
 -- The envelope for this player right now.
@@ -97,31 +111,32 @@ local function rootOf(player: Player): (BasePart?, Humanoid?)
 	return nil, nil
 end
 
--- Where the server accepts this player to be (nil = no living character).
--- A pending authorized teleport counts as accepted.
+-- The character's current position IF the server accepts it, else nil:
+--   * a pending authorized move: only positions reachable from that destination
+--   * an accepted anchor: only positions reachable from it
+--   * neither (not sampled yet): nothing is accepted
+-- A rejected position never authorizes an interaction (nil, not the old anchor).
 function MovementGuard.verifiedPosition(player: Player): Vector3?
 	local root, humanoid = rootOf(player)
 	if not root or not humanoid then
 		return nil
 	end
-	local entry = accepted[player]
-	if not entry or player:GetAttribute("MoveGuardReset") then
-		return root.Position -- just spawned / authorized move: no anchor to compare with yet
+	local from, since = MovementGuard.pendingReset(player)
+	if not from then
+		local entry = accepted[player]
+		if not entry then
+			return nil
+		end
+		from, since = entry.position, entry.at
 	end
-	local ok = MovementEnvelope.check(
-		entry.position,
-		root.Position,
-		os.clock() - entry.at,
-		MovementGuard.limitsFor(player, humanoid)
-	)
-	return if ok then root.Position else entry.position
+	local limits = MovementGuard.limitsFor(player, humanoid)
+	local ok = MovementEnvelope.check(from :: Vector3, root.Position, os.clock() - (since :: number), limits)
+	return if ok then root.Position else nil
 end
 
--- Is the character's current position consistent with the accepted one?
+-- Is the character's current position accepted by the server?
 function MovementGuard.isConsistent(player: Player): boolean
-	local root = rootOf(player)
-	local verified = MovementGuard.verifiedPosition(player)
-	return root ~= nil and verified ~= nil and verified == root.Position
+	return MovementGuard.verifiedPosition(player) ~= nil
 end
 
 -- Is `position` within `range` studs of where the server accepts the player to be?

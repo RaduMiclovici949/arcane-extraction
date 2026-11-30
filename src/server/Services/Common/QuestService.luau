@@ -426,7 +426,7 @@ function QuestService:Start()
 	-- Required settlement step (0.25 WP4)
 	RaidService:OnSettle("Quests", function(player: Player, _data: any, summary: any)
 		onRunEnded(player, summary)
-	end)
+	end, sendSnapshot)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
 		local enemy = humanoid.Parent and humanoid.Parent:GetAttribute("EnemyType")
 		if killer and typeof(enemy) == "string" then

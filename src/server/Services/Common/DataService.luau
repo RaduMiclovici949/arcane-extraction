@@ -175,13 +175,37 @@ local function loadPlayer(player: Player)
 		end
 		return
 	end
+	-- The record ProfileStore actually acquires (atomically, inside UpdateAsync)
+	-- is checked too (0.25 corrective H03 round 2): if it is corrupt at that
+	-- moment, ProfileStore refuses it (vendor patch) instead of overwriting it.
+	local refused = false
+	local refusedValue: any = nil
 	local params = {
-		-- Stop retrying if the player leaves while we're waiting on a session lock
+		-- Stop retrying if the player leaves while we're waiting on a session lock,
+		-- or once the acquired record was refused
 		Cancel = function(): boolean
-			return player.Parent ~= Players
+			return player.Parent ~= Players or refused
+		end,
+		RefuseOverwrite = function(acquired: any)
+			refused = true
+			refusedValue = acquired
 		end,
 	}
 	local profile = sessions:StartSessionAsync(profileKey(player), params :: any)
+
+	if refused then
+		warn(
+			`[DataService] ProfileStore acquired a corrupt record for {player.UserId}: refused, kept unchanged, quarantined`
+		)
+		quarantine(player, "corrupt record at session acquisition", refusedValue)
+		if profile then
+			profile:EndSession()
+		end
+		if player.Parent == Players then
+			player:Kick(KICK_BAD_SAVE)
+		end
+		return
+	end
 
 	if profile == nil then
 		if player.Parent == Players then
@@ -299,17 +323,20 @@ function DataService:SaveNow(player: Player)
 	end
 end
 
--- Requests a save and waits until ProfileStore reports it written
--- (OnAfterSave) or `timeout` seconds pass. true only on a confirmed save of
--- an active session: never report "saved" otherwise (0.25 corrective H01).
-function DataService:SaveAndWait(player: Player, timeout: number): boolean
+-- Requests a save and waits until ProfileStore reports a write (OnAfterSave)
+-- whose saved data passes `accept(savedData)`, or `timeout` seconds pass.
+-- true only for a confirmed save of this server's still-active session; an
+-- unrelated earlier save finishing meanwhile doesn't count (0.25 corrective H01).
+function DataService:SaveAndWait(player: Player, timeout: number, accept: ((any) -> boolean)?): boolean
 	local profile: any = profiles[player]
 	if not profile or not profile:IsActive() then
 		return false
 	end
 	local saved = false
-	local connection = profile.OnAfterSave:Connect(function()
-		saved = true
+	local connection = profile.OnAfterSave:Connect(function(savedData: any)
+		if accept == nil or (type(savedData) == "table" and accept(savedData)) then
+			saved = true
+		end
 	end)
 	profile:Save()
 	local started = os.clock()
@@ -317,7 +344,7 @@ function DataService:SaveAndWait(player: Player, timeout: number): boolean
 		task.wait(0.1)
 	end
 	connection:Disconnect()
-	return saved and profiles[player] == profile
+	return saved and profiles[player] == profile and profile:IsActive()
 end
 
 -- Runs callback once per player when their data is ready, including players

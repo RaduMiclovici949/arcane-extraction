@@ -34,23 +34,56 @@ end
 -- Until then the player stays here; their data stays with this server's
 -- session, and leaving the game still writes it (session end).
 local SAVE_TIMEOUT = 15
-local function waitForSave(player: Player): boolean
-	local attempt = 0
-	while player.Parent == Players do
-		attempt += 1
-		if DataService:SaveAndWait(player, SAVE_TIMEOUT) then
+-- Bounded (0.25 corrective H01 round 2): this many tries, `delay` seconds
+-- apart; then the player stays here (playing safely, data with this session).
+MapSessionService.SaveRetry = { attempts = 5, delay = 6 }
+
+-- The saved copy must show this run fully settled: no Run for it and no
+-- pending settlement record for it. An earlier save finishing late doesn't.
+local function settledIn(saved: any, runId: string?): boolean
+	if saved.Run ~= nil and (runId == nil or saved.Run.Id == runId) then
+		return false
+	end
+	for _, record in saved.Settlements or {} do
+		if runId == nil or record.Id == runId then
+			return false
+		end
+	end
+	return true
+end
+
+local function waitForSave(player: Player, runId: string?): boolean
+	local policy = MapSessionService.SaveRetry
+	for attempt = 1, policy.attempts do
+		if player.Parent ~= Players then
+			return false -- left: the session end writes the data
+		end
+		if RaidService:HasPendingSettlement(player) then
+			RaidService:RetrySettlements(player) -- rewards first; never travel with them pending
+		end
+		if
+			not RaidService:HasPendingSettlement(player)
+			and DataService:SaveAndWait(player, SAVE_TIMEOUT, function(saved)
+				return settledIn(saved, runId)
+			end)
+		then
 			return true
 		end
 		if attempt == 1 then
 			Notify:FireClient(player, "Saving your run before travelling...", "info")
 		end
-		task.wait(math.min(30, 5 * attempt))
+		task.wait(policy.delay)
 	end
+	Notify:FireClient(
+		player,
+		"We couldn't confirm your save yet, so you're staying here. Your run is kept; leaving the game is safe.",
+		"bad"
+	)
 	return false
 end
 
 local function sendHome(player: Player, summary: any)
-	if not RunService:IsStudio() and not waitForSave(player) then
+	if not RunService:IsStudio() and not waitForSave(player, summary.runId) then
 		return -- left the game while waiting: the session end saves it
 	end
 	if TravelService:ToTavern(player, summary) then

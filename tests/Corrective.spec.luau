@@ -586,8 +586,8 @@ return function(Runtime: any, Test: any)
 				{ startTimeout = 0.1 }
 			)
 			expect(report.state).toBe("Failed")
-			task.wait(0.5) -- the late Start finishes now
-			expect(Fake.count(env.log, "started Slow")).toBe(1)
+			task.wait(0.5) -- round 2 (M02): the timed-out Start is cancelled, it never finishes
+			expect(Fake.count(env.log, "started Slow")).toBe(0)
 			expect(env.Lifecycle.state()).toBe("Failed")
 			expect(ready).toBe(false)
 		end)
@@ -623,7 +623,8 @@ return function(Runtime: any, Test: any)
 			Guard._setAccepted(player, V(0, 0, 0), os.clock())
 			root.Position = V(300, 0, 0) -- client-side teleport next to a container
 			expect(Guard.withinRange(player, V(302, 0, 0), 10)).toBe(false)
-			expect(Guard.withinRange(player, V(2, 0, 0), 10)).toBe(true)
+			-- round 2 (H02): a rejected position authorizes nothing, not even near the old anchor
+			expect(Guard.withinRange(player, V(2, 0, 0), 10)).toBe(false)
 			expect(Guard.isConsistent(player)).toBe(false)
 		end)
 		it("ordinary movement is accepted at once", function()
@@ -641,7 +642,7 @@ return function(Runtime: any, Test: any)
 			player.Character = model
 			Guard._setAccepted(player, V(0, 0, 0), os.clock())
 			root.Position = V(500, 0, 0)
-			Guard.teleported(player)
+			Guard.teleported(player, V(500, 0, 0)) -- round 2: the server names the destination
 			expect(Guard.withinRange(player, V(502, 0, 0), 10)).toBe(true)
 		end)
 	end)

@@ -12,7 +12,8 @@ Technical stabilization before 0.3. **No gameplay, balance, map, visual or save-
 | WP6 Shared stats / effective power | implemented (`716d331`), awaiting review |
 | WP7 Regression and multiplayer test infrastructure | implemented (`463d965`, single-client); multiplayer + published tests **pending** (B1, B2) |
 | WP8 Integration, documentation and release | implemented (`614f579`); **release blocked** on B1 / B2 and founder acceptance |
-| Corrective batch (Codex H01-H03, M01-M03) | implemented, awaiting targeted review |
+| Corrective batch (Codex H01-H03, M01-M03) | `181a067`; M01 + M03 accepted |
+| Corrective batch 2 (H01, H02, H03, M02) | implemented, awaiting targeted review |
 
 ---
 
@@ -650,6 +651,36 @@ A module that errors while loading (`require`) is a recorded `Require` failure a
 
 ---
 
+## Corrective batch 2 (Codex targeted review of 181a067: H01, H02, H03, M02)
+
+Each acceptance case was first written as a failing test against `181a067` (`tests/Corrective2.spec.luau`): **14 failed** for the confirmed defects (duplicated XP on retry: 119 vs 57; retries never stopping; travel with pending rewards; a stale save acknowledgment authorizing travel; a missing anchor / pending reset / rejected position authorizing interactions; the real ProfileStore replacing a corrupt record with a template; a timed-out Start resuming; remotes left live after a failed boot). All pass now.
+
+### C2.1 H01 atomic, exactly-once settlement and durable travel
+- **Atomic steps:** before each required step runs, the whole save is snapshotted; if the step errors or yields, the save is restored exactly (and the owner re-publishes its replicated state), so a retry starts from the state before it. A yielding step is cancelled so it can't resume and change data later. `Done` is set in the same frame as the step's successful changes. No reliance on a coding convention.
+- **Bounded:** at most 5 attempts per step per server session, then the record is marked `Stuck` (kept in the save for support, logged); a new server (rejoin) gets fresh attempts.
+- **Travel:** `MapSessionService` travels only when (1) no settlement is pending (it retries them first), and (2) `DataService:SaveAndWait(player, timeout, accept)` confirms a write whose **saved data** shows this run settled (no `Run` with this run id and no pending record for it). An earlier save finishing late is ignored; a lost / inactive session never confirms. Bounded: 5 tries, then the player stays (message shown; leaving is safe because the session end writes the data).
+
+### C2.2 H02 only accepted positions authorize
+`verifiedPosition` returns the current position only if it is reachable from the accepted anchor, or from the **server-named destination** of a pending authorized move (`MovementGuard.teleported(player, destination)`; the reset attribute now holds that Vector3), and **nil otherwise**: no anchor, a bare reset flag, or a rejected position authorize nothing (no fallback to the old anchor). Spawns set the anchor from the server's spawn position at `CharacterAdded`. Studio evidence on open ground: walk 29 studs, Blink 19, broom 111 studs, 0 corrections; a 208-stud unauthorized jump was corrected and its search refused (2 -> 2).
+**Runtime cases still to validate (B2 / device):** mobile touch movement, high latency (200 ms+), Feather Fall + broom dismount mid-air, knockback chains from several enemies, seated / ragdoll states, the first 0.25 s after a respawn (interactions are refused until the first accepted sample).
+
+### C2.3 H03 the acquired record itself is validated
+Minimal ProfileStore patch (`licenses/README.md`): with `params.RefuseOverwrite`, a corrupt record found **inside** the atomic `UpdateAsync` acquisition is refused (transform returns nil, so the write is cancelled and the record stays unchanged; no session lock is taken) instead of being replaced with a template. DataService passes the callback, stops the session loop via `Cancel`, quarantines a copy and kicks with the support message. The earlier pre-read stays as an early check. The test runs the **real** ProfileStore over a fake DataStore and corrupts the record between any earlier read and the acquisition: the record is unchanged, the player isn't loaded.
+
+### C2.4 M02 containment
+A `Start` that misses the readiness deadline is cancelled (`task.cancel`): it can't resume and finish initializing late. For side effects it already made, BootGuard isolates the server on failure: it destroys every remote (disconnecting every handler) and kicks everyone; DataService never loads a profile.
+
+### C2.5 Test changes
+**156 -> 173 tests** (17 new, `tests/Corrective2.spec.luau`, real RaidService + ProgressionService + QuestService, MapSessionService, DataService, the real ProfileStore, Loader, BootGuard, MovementGuard). Three round-1 expectations were **superseded by this round's requirements** and updated, each marked "round 2" in the test: a timed-out Start finishing late (now: never finishes), range measured from the old anchor after a rejected jump (now: nothing authorized), `teleported(player)` without a destination (now: requires one). No other existing test changed.
+
+### C2.6 Found, not fixed (outside scope, needs founder approval)
+**0.2 quest defect:** "Pristine Taste" (`ExtractCondition`, condition `"Pristine"`) compares the condition **name** with the stored condition **code** (`"P"`), so it can never complete. One-line fix in QuestService (compare `ItemRules.conditionOf(item)`), not applied because it changes gameplay outcomes.
+
+### C2.7 Evidence
+Full check set green (StyLua, Selene 0 / 0, luau-lsp 0 errors, 173 / 173). Studio Map (Rojo-synced, `files=164 total=863681970` both sides): legit search, refused search after an unauthorized jump, Blink, walking, broom, extraction (XP 12 -> 95).
+
+---
+
 ## Founder instructions: the remaining release tests (B1, B2)
 
 Use **test accounts only**. Nothing below touches the production experience.
@@ -679,7 +710,7 @@ Use **test accounts only**. Nothing below touches the production experience.
    4. **Constables vs police:** with a player officer present, a loud break-in alerts the officer (no NPC constables); without one, constables come.
    5. **Concurrent looting:** both players search the same container at the same moment: each item ends up with exactly one player.
    6. **Disconnect / rejoin:** close one client while it is Red in a map; the other keeps playing normally.
-   7. **Movement:** fly brooms, Blink, fall from the bell tower with both players: no `[MovementGuard] corrected` lines for legitimate play.
+   7. **Movement:** fly brooms, Blink, fall from the bell tower, get knocked back by a Bandit Brute, with both players: no `[MovementGuard] corrected` lines and no refused interactions for legitimate play.
 3. Optional: Test -> Device emulator (phone) for touch controls; Network simulator (e.g. 200 ms) for one run of 2.1 and 2.7.
 4. Send Claude the Output window of the server and both clients.
 

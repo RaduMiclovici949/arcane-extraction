@@ -98,29 +98,86 @@ local function summaryOf(record: any): RunSummary
 end
 
 -- Runs the steps not yet done for one record. Returns true when complete.
+-- A step is ATOMIC (0.25 corrective H01 round 2): the whole save is
+-- snapshotted before it runs; if it errors (or yields) everything it changed
+-- is rolled back, so a retry starts from exactly the state before it and its
+-- reward is applied exactly once. `Done` is set in the same frame as the
+-- step's successful changes, so both are saved together.
+local MAX_ATTEMPTS = 5 -- per step per server session; then the record is "Stuck" (kept, logged)
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, child in value do
+		copy[key] = deepCopy(child)
+	end
+	return copy
+end
+
+local function restore(data: any, snapshot: any)
+	for key in table.clone(data) do
+		data[key] = nil
+	end
+	for key, value in snapshot do
+		data[key] = value
+	end
+end
+
+local function recordById(data: any, id: string): any?
+	for _, record in data.Settlements or {} do
+		if record.Id == id then
+			return record
+		end
+	end
+	return nil
+end
+
 local function runPending(player: Player, data: any, record: any): boolean
+	if record.Stuck then
+		return false
+	end
+	local id = record.Id
 	local summary = summaryOf(record)
-	local complete = true
 	for _, step in settleSteps do
-		if not record.Done[step.name] then
+		local current = recordById(data, id)
+		if not current then
+			return true
+		end
+		if not current.Done[step.name] then
+			local snapshot = deepCopy(data)
 			local problems = Settlement.run({ step }, player, data, summary)
 			if #problems == 0 then
-				record.Done[step.name] = true
+				local after = recordById(data, id)
+				if after then
+					after.Done[step.name] = true
+				end
 			else
-				complete = false
+				restore(data, snapshot) -- nothing of the failed step remains
+				local again = recordById(data, id) :: any
+				again.Attempts = (again.Attempts or 0) + 1
+				if again.Attempts >= MAX_ATTEMPTS then
+					again.Stuck = true
+				end
+				InventoryService:Refresh(player)
+				if step.refresh then
+					pcall(step.refresh, player)
+				end
 				warn(
-					`[RaidService] settlement step {step.name} failed for {player.UserId} (run {record.Id}, {record.Outcome}); kept for retry: {problems[1].problem}`
+					`[RaidService] settlement step {step.name} failed for {player.UserId} (run {id}, {record.Outcome}); rolled back and kept for retry, attempt {again.Attempts}/{MAX_ATTEMPTS}{if again.Stuck
+						then ", STUCK (kept for support)"
+						else ""}: {problems[1].problem}`
 				)
+				return false
 			end
 		end
 	end
-	if complete then
-		local index = table.find(data.Settlements, record)
-		if index then
-			table.remove(data.Settlements, index)
-		end
+	local done = recordById(data, id)
+	if done then
+		table.remove(data.Settlements, table.find(data.Settlements, done) :: number)
 	end
-	return complete
+	return true
 end
 
 local function settle(player: Player, data: any, summary: RunSummary, notifyObservers: boolean)
@@ -145,15 +202,26 @@ end
 -- Retries every pending settlement of a loaded player (called on load; also
 -- safe to call any time: done steps never run again). Returns how many
 -- records are still pending afterwards.
-function RaidService:RetrySettlements(player: Player): number
+function RaidService:RetrySettlements(player: Player, newSession: boolean?): number
 	local data: any = DataService:GetData(player)
 	if not data or not data.Settlements then
 		return 0
 	end
-	for _, record in table.clone(data.Settlements) do
+	for _, record: any in table.clone(data.Settlements) do
+		if newSession then
+			-- a new server gets fresh attempts (the bound is per session)
+			record.Attempts = 0
+			record.Stuck = nil
+		end
 		runPending(player, data, record)
 	end
 	return #data.Settlements
+end
+
+-- Does this player still have run rewards that aren't settled? (Travel waits.)
+function RaidService:HasPendingSettlement(player: Player): boolean
+	local data: any = DataService:GetData(player)
+	return data ~= nil and data.Settlements ~= nil and #data.Settlements > 0
 end
 
 ---------------------------------------------------------------------------
@@ -398,8 +466,10 @@ end
 -- A required settlement step (see `settle`): callback(player, data, summary),
 -- synchronous, must not yield. Runs in registration order (deterministic:
 -- the Loader starts services by name).
-function RaidService:OnSettle(name: string, callback: (Player, any, RunSummary) -> ())
-	table.insert(settleSteps, { name = name, fn = callback })
+-- `refresh(player)` (optional) re-publishes the owner's replicated state after
+-- a rolled-back attempt (attributes, snapshots).
+function RaidService:OnSettle(name: string, callback: (Player, any, RunSummary) -> (), refresh: ((Player) -> ())?)
+	table.insert(settleSteps, { name = name, fn = callback, refresh = refresh })
 end
 
 ---------------------------------------------------------------------------
@@ -415,7 +485,7 @@ end
 
 -- Decides what to do with an existing Run when a profile loads here.
 local function resolveOnLoad(player: Player, data: any)
-	RaidService:RetrySettlements(player) -- unfinished settlements from earlier sessions
+	RaidService:RetrySettlements(player, true) -- unfinished settlements from earlier sessions
 	local kind = PlaceInfo.kind()
 	local hereMapId = if kind == "Map" then (PlaceInfo.mapId() or Maps.Order[1]) else nil
 

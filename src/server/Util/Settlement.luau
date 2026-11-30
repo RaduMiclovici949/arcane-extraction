@@ -7,7 +7,7 @@
 -- A step that errors or yields is reported; the other steps still run, so one
 -- broken step can't block the rest. Returns the problems for logging.
 
-export type Step = { name: string, fn: (...any) -> () }
+export type Step = { name: string, fn: (...any) -> (), refresh: ((Player) -> ())? }
 export type Problem = { step: string, problem: string }
 
 local Settlement = {}
@@ -20,6 +20,9 @@ function Settlement.run(steps: { Step }, ...: any): { Problem }
 		if not ok then
 			table.insert(problems, { step = step.name, problem = tostring(err) })
 		elseif coroutine.status(thread) ~= "dead" then
+			if task then
+				pcall(task.cancel, thread) -- it must never resume and change data later
+			end
 			table.insert(problems, { step = step.name, problem = "yielded (settlement steps must not yield)" })
 		end
 	end

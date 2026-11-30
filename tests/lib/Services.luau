@@ -133,7 +133,11 @@ function Services.engine(Runtime: any, extra: { [string]: any }?): (any, any)
 			return os.clock()
 		end,
 	}
-	local game = setmetatable({ PlaceId = 0 }, {
+	local game = setmetatable({
+		PlaceId = 0,
+		JobId = "test-job",
+		BindToClose = function() end,
+	}, {
 		__index = function(_, key)
 			if key == "GetService" then
 				return function(_, name: string)
@@ -181,6 +185,11 @@ function Services.load(Runtime: any, path: string, env: any, modules: { [string]
 	local overrides = {
 		game = env.game,
 		workspace = env.workspace,
+		Instance = { -- only what vendored code creates (ProfileStore: DataStoreOptions)
+			new = function(className: string)
+				return { ClassName = className, SetExperimentalFeatures = function() end }
+			end,
+		},
 		task = task,
 		warn = function(...)
 			local parts = {}

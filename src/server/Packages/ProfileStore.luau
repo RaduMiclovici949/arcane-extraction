@@ -563,6 +563,14 @@ local function UpdateAsync(profile_store, profile_key, transform_params, is_user
 
 			end
 
+			-- [Arcane Extraction 0.25 vendor patch, see licenses/README] Refuse a
+			-- corrupt record instead of overwriting it with a fresh profile: returning
+			-- nil cancels the UpdateAsync write, so the stored record stays unchanged.
+			if overwritten == true and transform_params.RefuseOverwrite ~= nil then
+				transform_params.RefuseOverwrite(latest_data)
+				return nil
+			end
+
 			-- Profile was not created or corrupted and no GlobalUpdate data exists:
 			if missing_profile == true then
 				latest_data = {
@@ -1453,6 +1461,7 @@ function ProfileStore:StartSessionAsync(profile_key, params)
 				self,
 				profile_key,
 				{
+					RefuseOverwrite = params.RefuseOverwrite, -- [Arcane Extraction 0.25 vendor patch]
 					ExistingProfileHandle = function(latest_data)
 
 						if ProfileStore.IsClosing == true or cancel_condition() == true then

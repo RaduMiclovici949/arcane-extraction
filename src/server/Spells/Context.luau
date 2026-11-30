@@ -166,7 +166,7 @@ function Context.moveCharacter(character: Model, position: Vector3, look: Vector
 	character:PivotTo(CFrame.lookAt(position, position + facing) * offset)
 	local player = Players:GetPlayerFromCharacter(character)
 	if player then
-		MovementGuard.teleported(player) -- an authorized server move (0.25 WP5)
+		MovementGuard.teleported(player, position) -- an authorized server move to exactly here
 	end
 end
 

@@ -211,6 +211,7 @@ function Loader.run(folders: { Instance? }, options: Options?): ({ [string]: any
 
 	-- 3. Start (StartAfter order; each in its own thread)
 	local pending: { [string]: boolean } = {}
+	local threads: { [string]: thread } = {}
 	local finished: { [string]: boolean } = {}
 	for _, name in report.order do
 		local module = registry[name]
@@ -238,7 +239,7 @@ function Loader.run(folders: { Instance? }, options: Options?): ({ [string]: any
 				continue
 			end
 			pending[name] = true
-			task.spawn(function()
+			threads[name] = task.spawn(function()
 				local ok, err = pcall(module.Start :: any, module)
 				pending[name] = nil
 				finished[name] = true
@@ -255,7 +256,19 @@ function Loader.run(folders: { Instance? }, options: Options?): ({ [string]: any
 		task.wait()
 	end
 	for name in pending do
-		fail(label, report, name, "Start", `still running after {timeout}s (long-lived loops belong in task.spawn)`)
+		-- Containment (0.25 corrective M02 round 2): a Start that missed the
+		-- deadline is cancelled, so it can never resume and finish initializing
+		-- late. Side effects it already made are isolated by BootGuard.
+		if threads[name] then
+			pcall(task.cancel, threads[name])
+		end
+		fail(
+			label,
+			report,
+			name,
+			"Start",
+			`still running after {timeout}s, cancelled (long-lived loops belong in task.spawn)`
+		)
 	end
 
 	if #report.failures == 0 then

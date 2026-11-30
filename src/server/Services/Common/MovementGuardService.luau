@@ -67,13 +67,23 @@ local function sample(player: Player, now: number)
 		return
 	end
 	local track = tracks[player]
-	if not track or MovementGuard.takeReset(player) then
+	local resetTo, resetAt = MovementGuard.takeReset(player)
+	if resetTo then
+		-- an authorized server move: the destination (not the client's claim)
+		-- becomes the anchor; the current position is then checked against it
 		local corrections = if track then track.corrections else 0
 		local lastLog = if track then track.lastLog else -math.huge
-		tracks[player] = { anchor = root.Position, at = now, strikes = 0, lastLog = lastLog, corrections = corrections }
+		track = { anchor = resetTo, at = resetAt :: number, strikes = 0, lastLog = lastLog, corrections = corrections }
+		tracks[player] = track
+		MovementGuard._setAccepted(player, resetTo, resetAt :: number)
+	elseif not track then
+		-- No anchor: only players already in the server when this service
+		-- started (spawns set the anchor in CharacterAdded). Bootstrap once.
+		tracks[player] = { anchor = root.Position, at = now, strikes = 0, lastLog = -math.huge, corrections = 0 }
 		MovementGuard._setAccepted(player, root.Position, now)
 		return
 	end
+	track = track :: Track
 	local limits = MovementGuard.limitsFor(player, humanoid)
 	local ok, horizontal, allowed = MovementEnvelope.check(track.anchor, root.Position, now - track.at, limits)
 	if ok then
@@ -92,8 +102,23 @@ end
 
 function MovementGuardService:Start()
 	local function watch(player: Player)
-		player.CharacterAdded:Connect(function()
-			tracks[player] = nil -- respawn: new anchor
+		player.CharacterAdded:Connect(function(character)
+			-- Respawn: the anchor is where the SERVER spawned the character,
+			-- read right away (not a later client-reported position)
+			tracks[player] = nil
+			MovementGuard._setAccepted(player, nil, os.clock())
+			local root = character:WaitForChild("HumanoidRootPart", 5) :: BasePart?
+			if root and player.Character == character then
+				local now = os.clock()
+				tracks[player] = {
+					anchor = root.Position,
+					at = now,
+					strikes = 0,
+					lastLog = -math.huge,
+					corrections = tonumber(player:GetAttribute("MoveCorrections")) or 0,
+				}
+				MovementGuard._setAccepted(player, root.Position, now)
+			end
 		end)
 	end
 	Players.PlayerAdded:Connect(watch)

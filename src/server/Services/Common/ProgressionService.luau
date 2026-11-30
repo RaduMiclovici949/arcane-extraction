@@ -134,6 +134,11 @@ function ProgressionService:Start()
 	-- Required settlement step (0.25 WP4): runs inside the run end, never lost to observer timing
 	RaidService:OnSettle("Progression", function(player: Player, _data: any, summary: any)
 		onExtracted(player, summary)
+	end, function(player: Player)
+		local data = DataService:GetData(player)
+		if data then
+			replicate(player, data)
+		end
 	end)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
 		if not killer then
