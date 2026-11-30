@@ -32,13 +32,29 @@ for _, rows in bySite do
 	table.freeze(rows)
 end
 
+local neighborhoods = index(read("neighborhoods"))
+local neighborhoodIds: { [string]: string } = {}
+for id, hub in neighborhoods do
+	assert(neighborhoodIds[hub.name] == nil, "Duplicate neighborhood name")
+	neighborhoodIds[hub.name] = id
+end
+
+local providers = index(read("service_providers"))
+local providersByAnchor: { [string]: any } = {}
+for _, provider in providers do
+	assert(providersByAnchor[provider.anchorId] == nil, "Duplicate intake anchor")
+	providersByAnchor[provider.anchorId] = provider
+end
+
 return table.freeze({
 	Regions = index(read("regions")),
-	Neighborhoods = index(read("neighborhoods")),
+	Neighborhoods = neighborhoods,
+	NeighborhoodIdsByPropertyName = table.freeze(neighborhoodIds),
 	Anchors = index(anchors),
 	AnchorsBySite = table.freeze(bySite),
 	Npcs = index(read("npcs")),
-	Providers = index(read("service_providers")),
+	Providers = providers,
+	ProvidersByAnchor = table.freeze(providersByAnchor),
 	Items = index(read("items")),
 	Enemies = index(read("enemies")),
 	Bosses = index(read("bosses")),

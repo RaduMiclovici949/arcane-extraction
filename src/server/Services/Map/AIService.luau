@@ -111,6 +111,10 @@ local function isPrey(guard: Guard, player: Player): boolean
 end
 
 local function giveDrops(guard: Guard, killer: Player)
+	-- The inherited behavior profile does not select the authored reward.
+	if guard.model:GetAttribute("AuthoredEnemyId") then
+		return
+	end
 	local drops = guard.def.drops
 	if not drops or not StateService:CanLoot(killer) then
 		return

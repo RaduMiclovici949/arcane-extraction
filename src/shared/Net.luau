@@ -31,6 +31,7 @@ local REMOTE_NAMES = {
 	"RequestPlaceFurniture", -- (spot: string, furnitureId: string)  Neighborhood; "" = clear the spot
 	"RequestPracticeLoadout", -- (spellIds: { string }?)  Neighborhood + Practice Yard; nil = back to your gear
 	"RequestQuestAccept", -- (questId: string)  near its giver (anywhere in the Tavern)
+	"RequestQuestSnapshot", -- () refresh authorized offers at the current intake station
 	"RequestQuestAbandon", -- (questId: string)
 	"RequestQuestTurnIn", -- (questId: string)  TurnIn quests: hand in from the stash at the giver
 	"RequestFishReel", -- ()  reel in after the bite ("FishBiteAt" attribute)

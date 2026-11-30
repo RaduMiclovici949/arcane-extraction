@@ -1,0 +1,124 @@
+--!strict
+-- QuestService owns this state. Domain services can bind authored quests once
+-- they can verify intake permissions, each evidence source, and the reward.
+local Catalog = require(script.Parent.AuthoredCatalog)
+local Evidence = require(script.Parent.AuthoredQuestEvidence)
+
+export type Binding = {
+	intake: (Player, any) -> boolean,
+	-- This grant runs under ReceiptService:Claim, with no yields.
+	grant: (Player, any, any) -> (),
+}
+local Runtime = {}
+
+function Runtime.new(receipts: any)
+	local bindings: { [string]: Binding } = {}
+	local runtime = {}
+
+	function runtime.bind(id: string, binding: Binding)
+		assert(Catalog.Quests[id] and not bindings[id], "Unknown or already bound quest " .. id)
+		bindings[id] = binding
+	end
+
+	function runtime.available(player: Player, data: any, id: string): boolean
+		local def = Catalog.Quests[id]
+		local binding = bindings[id]
+		return binding ~= nil
+			and def ~= nil
+			and not (data.Quests.Authored and data.Quests.Authored[id])
+			and Evidence.available(
+				def,
+				data.Quests.Done,
+				data.Level or 1,
+				(data.Ascension and data.Ascension.Rank) or 0
+			)
+			and binding.intake(player, data)
+	end
+
+	function runtime.list(player: Player, data: any): { any }
+		local list: { any } = {}
+		for id in bindings do
+			local active = data.Quests.Authored and data.Quests.Authored[id]
+			if active or runtime.available(player, data, id) then
+				local progress, required = 0, #Catalog.Quests[id].objective.requirements
+				if active then
+					progress, required = Evidence.progress(active)
+				end
+				local def = Catalog.Quests[id]
+				table.insert(list, {
+					id = id,
+					title = def.title,
+					detail = def.playerText,
+					active = active ~= nil,
+					progress = progress,
+					required = required,
+				})
+			end
+		end
+		table.sort(list, function(a, b)
+			return a.id < b.id
+		end)
+		return list
+	end
+
+	function runtime.issue(player: Player, data: any, id: string, instanceId: string): boolean
+		if not runtime.available(player, data, id) then
+			return false
+		end
+		local instance = Evidence.new(player.UserId, id, instanceId, os.time())
+		if not instance then
+			return false
+		end
+		data.Quests.Authored = data.Quests.Authored or {}
+		data.Quests.Authored[id] = instance
+		return true
+	end
+
+	function runtime.instanceId(data: any, id: string): string?
+		local active = data.Quests.Authored and data.Quests.Authored[id]
+		return if bindings[id] and active then active.id else nil
+	end
+
+	function runtime.record(data: any, id: string, proof: Evidence.Evidence): boolean
+		local active = data.Quests.Authored and data.Quests.Authored[id]
+		return active ~= nil and bindings[id] ~= nil and Evidence.record(active, proof)
+	end
+
+	function runtime.abandon(data: any, id: string): boolean
+		if not data.Quests.Authored or not data.Quests.Authored[id] then
+			return false
+		end
+		data.Quests.Authored[id] = nil
+		return true
+	end
+
+	function runtime.turnIn(player: Player, data: any, id: string): boolean
+		local active = data.Quests.Authored and data.Quests.Authored[id]
+		local binding = bindings[id]
+		local def = Catalog.Quests[id]
+		if
+			not active
+			or not binding
+			or not def
+			or data.Quests.Done[id]
+			or active.characterId ~= player.UserId
+			or not binding.intake(player, data)
+		then
+			return false
+		end
+		local progress, required = Evidence.progress(active)
+		if progress ~= required or required == 0 then
+			return false
+		end
+		local result = receipts:Claim(player, def.reward.claimKey, "AuthoredQuest", function(save: any)
+			binding.grant(player, save, def.reward)
+			save.Quests.Done[id] = os.time()
+			save.Quests.Authored[id] = nil
+		end)
+		return result == "committed"
+	end
+
+	return runtime
+end
+
+return table.freeze(Runtime)

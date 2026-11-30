@@ -38,9 +38,13 @@ end
 
 -- The PlaceId to teleport to for a place kind (and map), or nil if that place
 -- isn't registered in Config/Places yet (always the case in unpublished Studio).
-function PlaceInfo.placeIdFor(kind: Places.PlaceKind, mapId: string?): number?
+function PlaceInfo.placeIdFor(kind: Places.PlaceKind, siteId: string?): number?
 	for placeId, def in Places.ById do
-		if def.kind == kind and (kind ~= "Map" or def.mapId == mapId) then
+		if
+			def.kind == kind
+			and (kind ~= "Map" or def.mapId == siteId)
+			and (kind ~= "Neighborhood" or def.neighborhoodId == siteId)
+		then
 			return placeId
 		end
 	end

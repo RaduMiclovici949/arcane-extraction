@@ -76,7 +76,7 @@ local function journalTitles(data: any): ({ [string]: string }, { [string]: stri
 			local secret = Secrets.ById[id]
 			atlas[id] = if secret
 				then secret.displayName
-				else (AuthoredJournal.Secrets :: { [string]: string })[id] or id
+				else AuthoredJournal.Sites[id] or AuthoredJournal.Secrets[id] or id
 		end
 	end
 	return grimoire, atlas

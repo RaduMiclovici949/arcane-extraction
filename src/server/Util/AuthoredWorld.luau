@@ -95,6 +95,13 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 			existing[id] = true
 		end
 	end
+	-- The Tavern builder supplies several anchors before its root is parented.
+	for _, part in parent:GetDescendants() do
+		local id = part:GetAttribute("Anchor")
+		if part:IsA("BasePart") and typeof(id) == "string" then
+			existing[id] = true
+		end
+	end
 	local rows: { any } = Catalog.AnchorsBySite[site] or {}
 	for index, row in rows do
 		if not existing[row.id] then
@@ -110,6 +117,12 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 			marker:SetAttribute("AnchorKind", row.kind)
 			marker:SetAttribute("AuthoredSiteId", site)
 			CollectionService:AddTag(marker, Tags.Anchor)
+			local provider = Catalog.ProvidersByAnchor[row.id]
+			if provider and provider.kind == "public" then
+				marker:SetAttribute("Station", "Quests")
+				marker:SetAttribute("Giver", provider.id)
+				CollectionService:AddTag(marker, Tags.Station)
+			end
 		end
 	end
 end
@@ -139,7 +152,9 @@ function World.region(regionId: string): Layout
 				makePart(section, "District", center - Vector3.new(0, 0.65, 0), Vector3.new(CELL, 1, CELL), GROUND)
 			floor:SetAttribute("DistrictId", district.id)
 		end
-		label(section, "District sign", center + Vector3.new(8, 0.5, 8), district.name)
+		local sign = label(section, "District sign", center + Vector3.new(8, 0.5, 8), district.name)
+		sign:SetAttribute("AtlasId", district.id)
+		CollectionService:AddTag(sign, Tags.AtlasSite)
 		World.anchors(section, district.id, center)
 		for index, site in district.sites do
 			if not overlay then
@@ -268,6 +283,9 @@ function World.neighborhood(parent: Instance, id: string)
 		label(building, "Service entrance", at + Vector3.new(0, 0, 8), name)
 		building:SetAttribute("Facilities", table.concat(services, ", "))
 	end
+	local sign = label(parent, "Neighborhood sign", positions.Arrival + Vector3.new(6, 0, 0), hub.name)
+	sign:SetAttribute("AtlasId", id)
+	CollectionService:AddTag(sign, Tags.AtlasSite)
 	World.anchors(parent, id, Vector3.new(4, 0.4, 13))
 end
 

@@ -39,6 +39,7 @@ return function(Runtime: any, Test: any)
 			expect(#tags.Container).toBe(expected)
 			expect(#tags.EnemySpawn).toBe(8)
 			expect(#tags.EncounterArena).toBe(2)
+			expect(#tags.AtlasSite).toBe(10)
 			local ids = {}
 			for _, socket in tags.Container do
 				local id = socket:GetAttribute("SocketId")
@@ -46,6 +47,30 @@ return function(Runtime: any, Test: any)
 				ids[id] = true
 			end
 		end
+	end)
+
+	it("resolves housing assignments to their exact place without replacing the legacy destination", function()
+		local env = Services.engine(Runtime)
+		env.__modules = {
+			Places = {
+				ById = {
+					[100] = { kind = "Neighborhood" },
+					[101] = { kind = "Neighborhood", neighborhoodId = "H.HOME" },
+					[102] = { kind = "Neighborhood", neighborhoodId = "S.HOME" },
+					[103] = { kind = "Neighborhood", neighborhoodId = "M.HOME" },
+					[104] = { kind = "Neighborhood", neighborhoodId = "A.HOME" },
+				},
+				StudioDefault = { kind = "Tavern" },
+			},
+		}
+		local places = Runtime.loadFresh("ReplicatedStorage/Shared/Util/PlaceInfo", env)
+		local catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+		local expected = { Willowbrook = 101, Silvergrove = 102, Mooncrest = 103, Aetherhaven = 104 }
+		for name, placeId in expected do
+			expect(places.placeIdFor("Neighborhood", catalog.NeighborhoodIdsByPropertyName[name])).toBe(placeId)
+		end
+		expect(places.placeIdFor("Neighborhood")).toBe(100)
+		expect(places.placeIdFor("Neighborhood", "missing")).toBeNil()
 	end)
 
 	it("builds every housing hub and publishes local anchors for its schedule actors", function()
@@ -67,10 +92,14 @@ return function(Runtime: any, Test: any)
 			local world = Runtime.loadFresh("ServerScriptService/Server/Util/AuthoredWorld", env)
 			local root = Roblox.Instance.new("Folder")
 			local id = region .. ".HOME"
+			local authoredBeforeParenting = Roblox.Instance.new("Part")
+			authoredBeforeParenting:SetAttribute("Anchor", id .. ".route")
+			authoredBeforeParenting.Parent = root
 			world.neighborhood(root, id)
 			expect(root:GetAttribute("AuthoredSiteId")).toBe(id)
 			expect(anchors[id .. ".N1.work"]).toBe(true)
 			expect(anchors[id .. ".shelter"]).toBe(true)
+			expect(anchors[id .. ".route"]).toBeNil()
 		end
 	end)
 end

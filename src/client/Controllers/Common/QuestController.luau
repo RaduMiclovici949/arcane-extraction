@@ -103,6 +103,36 @@ function QuestController:Start()
 				then Quests.Givers[giver].displayName
 				else "Quest board"
 		)
+		for _, entry in snapshot.authored or {} do
+			order += 1
+			local actions: { ItemUi.Action } = {}
+			local id = entry.id
+			if entry.active then
+				table.insert(actions, {
+					text = "Abandon",
+					onClick = function()
+						Net.get("RequestQuestAbandon"):FireServer(id)
+					end,
+				})
+				if entry.progress == entry.required then
+					table.insert(actions, {
+						text = "Hand in",
+						onClick = function()
+							Net.get("RequestQuestTurnIn"):FireServer(id)
+						end,
+					})
+				end
+			else
+				table.insert(actions, {
+					text = "Accept",
+					onClick = function()
+						Net.get("RequestQuestAccept"):FireServer(id)
+					end,
+				})
+			end
+			local text = if entry.active then `{entry.title} ({entry.progress}/{entry.required})` else entry.title
+			ItemUi.row(list, order, `{text} · {entry.detail}`, Ui.Colors.Gold, actions, 72)
+		end
 		for _, questId in snapshot.available do
 			local def = Quests.ById[questId]
 			if def and (typeof(giver) ~= "string" or giver == "" or def.giver == giver) then
@@ -133,7 +163,12 @@ function QuestController:Start()
 		snapshot = newSnapshot
 		refresh()
 	end)
-	frame:GetPropertyChangedSignal("Visible"):Connect(refresh)
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if frame.Visible then
+			Net.get("RequestQuestSnapshot"):FireServer()
+		end
+		refresh()
+	end)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	stations:start()
 end

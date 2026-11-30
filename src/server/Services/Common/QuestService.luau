@@ -13,6 +13,7 @@
 -- RequestQuestTurnIn(questId) -> QuestSnapshot.
 
 local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
@@ -27,6 +28,9 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
+local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
+local Catalog = require(Util.AuthoredCatalog)
+local AuthoredQuestEvidence = require(Util.AuthoredQuestEvidence)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local QuestService = {}
@@ -45,10 +49,12 @@ local LootService: any -- Map
 local BreakInService: any -- Map
 local PoliceService: any -- Map
 local ConstableService: any -- Map
+local authored: typeof(AuthoredQuestRuntime.new(nil))?
 
 local Notify = Net.get("Notify")
 local QuestSnapshot = Net.get("QuestSnapshot")
 local canRequest = RateLimit.new(0.3)
+local canRefresh = RateLimit.new(0.5)
 
 type RunProgress = {
 	found: { [string]: number },
@@ -106,7 +112,12 @@ local function sendSnapshot(player: Player)
 			table.insert(available, def.id)
 		end
 	end
-	QuestSnapshot:FireClient(player, { active = active, available = available, max = Quests.MaxActive })
+	QuestSnapshot:FireClient(player, {
+		active = active,
+		available = available,
+		max = Quests.MaxActive,
+		authored = if authored then authored.list(player, data) else nil,
+	})
 end
 
 local function complete(player: Player, data: any, questId: string)
@@ -182,6 +193,14 @@ local function nearGiver(player: Player, giver: string): boolean
 	return false
 end
 
+local function activeCount(data: any): number
+	local count = #data.Quests.Active
+	for _ in data.Quests.Authored or {} do
+		count += 1
+	end
+	return count
+end
+
 -- Validation order: types -> rate limit -> loaded -> game rules
 local function onAccept(player: Player, questId: unknown)
 	if typeof(questId) ~= "string" or not canRequest(player) then
@@ -189,6 +208,15 @@ local function onAccept(player: Player, questId: unknown)
 	end
 	local def = Quests.ById[questId]
 	local data = DataService:GetData(player)
+	if authored and data and not def then
+		if
+			activeCount(data) < Quests.MaxActive
+			and authored.issue(player, data, questId, HttpService:GenerateGUID(false))
+		then
+			sendSnapshot(player)
+		end
+		return
+	end
 	if not def or not data or FeatureFlags.retired(def) then
 		return
 	end
@@ -196,7 +224,7 @@ local function onAccept(player: Player, questId: unknown)
 	if activeEntry(data, questId) or (done and os.time() - done < Quests.CooldownHours * 3600) then
 		return
 	end
-	if #data.Quests.Active >= Quests.MaxActive then
+	if activeCount(data) >= Quests.MaxActive then
 		Notify:FireClient(player, `You can only have {Quests.MaxActive} quests at once.`, "bad")
 		return
 	end
@@ -217,6 +245,10 @@ local function onAbandon(player: Player, questId: unknown)
 	if not data then
 		return
 	end
+	if authored and authored.abandon(data, questId) then
+		sendSnapshot(player)
+		return
+	end
 	for i, entry in data.Quests.Active do
 		if entry.Id == questId then
 			table.remove(data.Quests.Active, i)
@@ -232,6 +264,12 @@ local function onTurnIn(player: Player, questId: unknown)
 	end
 	local def = Quests.ById[questId]
 	local data = DataService:GetData(player)
+	if authored and data and not def then
+		if authored.turnIn(player, data, questId) then
+			sendSnapshot(player)
+		end
+		return
+	end
 	if not def or not data or def.task.kind ~= "TurnIn" or not activeEntry(data, questId) then
 		return
 	end
@@ -410,7 +448,74 @@ local function spawnGivers()
 	end
 end
 
+-- For server domain owners. A binding is admitted only after the owner has
+-- resolved the authored intake, evidence and reward contracts.
+local function nearAuthoredProvider(player: Player, def: any): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	local primary = def.service.primary
+	for _, actor in CollectionService:GetTagged(MapTags.Npc) do
+		if
+			actor:IsA("Model")
+			and actor:IsDescendantOf(workspace)
+			and actor.PrimaryPart
+			and actor:GetAttribute("NpcId") == primary
+			and actor:GetAttribute("Activity") == "work"
+			and MovementGuard.withinRange(player, actor.PrimaryPart.Position, Quests.GiverRange)
+		then
+			return true
+		end
+	end
+	local provider = Catalog.Providers[def.service.fallbackProviderId]
+	if not provider then
+		return false
+	end
+	for _, anchor in CollectionService:GetTagged(MapTags.Anchor) do
+		if
+			anchor:IsA("BasePart")
+			and anchor:IsDescendantOf(workspace)
+			and anchor:GetAttribute("Anchor") == provider.anchorId
+			and MovementGuard.withinRange(player, anchor.Position, Quests.GiverRange)
+		then
+			return true
+		end
+	end
+	return false
+end
+
+function QuestService:BindAuthored(id: string, binding: AuthoredQuestRuntime.Binding)
+	if authored then
+		local def = assert(Catalog.Quests[id], "Unknown authored quest")
+		authored.bind(id, {
+			intake = function(player, data)
+				return nearAuthoredProvider(player, def) and binding.intake(player, data)
+			end,
+			grant = binding.grant,
+		})
+	end
+end
+
+function QuestService:AuthoredInstanceId(player: Player, id: string): string?
+	local data = DataService:GetData(player)
+	return if authored and data then authored.instanceId(data, id) else nil
+end
+
+function QuestService:RecordAuthored(player: Player, id: string, proof: AuthoredQuestEvidence.Evidence): boolean
+	local data = DataService:GetData(player)
+	if not authored or not data or proof.characterId ~= player.UserId or not authored.record(data, id, proof) then
+		return false
+	end
+	sendSnapshot(player)
+	return true
+end
+
 function QuestService:Init(registry)
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		authored = AuthoredQuestRuntime.new(registry.ReceiptService)
+	end
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	ProgressionService = registry.ProgressionService
@@ -425,6 +530,11 @@ function QuestService:Init(registry)
 end
 
 function QuestService:Start()
+	Net.get("RequestQuestSnapshot").OnServerEvent:Connect(function(player: Player)
+		if canRefresh(player) then
+			sendSnapshot(player)
+		end
+	end)
 	Net.get("RequestQuestAccept").OnServerEvent:Connect(onAccept)
 	Net.get("RequestQuestAbandon").OnServerEvent:Connect(onAbandon)
 	Net.get("RequestQuestTurnIn").OnServerEvent:Connect(onTurnIn)

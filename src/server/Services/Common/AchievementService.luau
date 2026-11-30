@@ -9,12 +9,17 @@
 --   runtime calls it; Config/Secrets ids only).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CollectionService = game:GetService("CollectionService")
 
 local Shared = ReplicatedStorage.Shared
 local Achievements = require(Shared.Config.Achievements)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local MapTags = require(Shared.Util.MapTags)
+local Util = script.Parent.Parent.Parent.Util
+local Journal = require(Util.AuthoredJournal)
+local Prompts = require(Util.Prompts)
 
 local AchievementService = {}
 
@@ -52,7 +57,12 @@ function AchievementService.check(data: any, now: number): { string }
 end
 
 function AchievementService:Discover(player: Player, secretId: string): boolean
-	if not enabled() or not Secrets.ById[secretId] then
+	local legacy = Secrets.ById[secretId]
+	local title = if legacy
+		then legacy.displayName
+		elseif FeatureFlags.isEnabled("AuthoredWorld") then Journal.Sites[secretId] or Journal.Secrets[secretId]
+		else nil
+	if not enabled() or not title then
 		return false
 	end
 	local data = DataService:GetData(player)
@@ -60,7 +70,7 @@ function AchievementService:Discover(player: Player, secretId: string): boolean
 		return false
 	end
 	data.Progress.Atlas[secretId] = os.time()
-	Notify:FireClient(player, `Atlas: {Secrets.ById[secretId].displayName} discovered.`, "good")
+	Notify:FireClient(player, `Atlas: {title} discovered.`, "good")
 	return true
 end
 
@@ -71,6 +81,26 @@ function AchievementService:Init(registry)
 end
 
 function AchievementService:Start()
+	if enabled() and FeatureFlags.isEnabled("AuthoredWorld") then
+		local registered: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+		local function register(instance: Instance)
+			local id = instance:GetAttribute("AtlasId")
+			local title = if typeof(id) == "string" then Journal.Sites[id] else nil
+			if not instance:IsA("BasePart") or not title or typeof(id) ~= "string" or registered[instance] then
+				return
+			end
+			registered[instance] = true
+			local prompt =
+				Prompts.create(instance, { actionText = "Record in Atlas", objectText = title, maxDistance = 10 })
+			Prompts.onTriggered(prompt, function(player)
+				AchievementService:Discover(player, id)
+			end)
+		end
+		CollectionService:GetInstanceAddedSignal(MapTags.AtlasSite):Connect(register)
+		for _, instance in CollectionService:GetTagged(MapTags.AtlasSite) do
+			register(instance)
+		end
+	end
 	RaidService:OnSettle("Achievements", function(player: Player, data: any)
 		if not enabled() or not data.Progress then
 			return

@@ -15,6 +15,7 @@
 -- ServerStorage.DebugStartEncounter:Fire(encounterId, position).
 
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,9 +24,11 @@ local Shared = ReplicatedStorage.Shared
 local Encounters = require(Shared.Config.Encounters)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local EncounterRules = require(Util.EncounterRules)
 local Contribution = require(Util.Contribution)
+local Prompts = require(Util.Prompts)
 
 local EncounterService = {}
 
@@ -107,7 +110,31 @@ end
 -- Starts an encounter at its bound arena (fails closed when unbound).
 function EncounterService:StartAtArena(encounterId: string): Model?
 	local def = Encounters.ById[encounterId]
-	local position = def and Encounters.Arenas[def.arena]
+	if not def then
+		return nil
+	end
+	for _, entry in running do
+		if entry.def.id == encounterId then
+			return nil
+		end
+	end
+	local position = Encounters.Arenas[def.arena]
+	local marker: BasePart? = nil
+	for _, instance in CollectionService:GetTagged(MapTags.EncounterArena) do
+		if
+			instance:IsA("BasePart")
+			and instance:IsDescendantOf(workspace)
+			and instance:GetAttribute("EncounterId") == encounterId
+		then
+			if marker then
+				return nil
+			end
+			marker = instance
+		end
+	end
+	if marker then
+		position = marker.Position
+	end
 	if not position then
 		return nil
 	end
@@ -172,6 +199,21 @@ function EncounterService:Start()
 		return
 	end
 	CombatService:OnDamaged(onDamaged)
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		for _, marker in CollectionService:GetTagged(MapTags.EncounterArena) do
+			local id = marker:GetAttribute("EncounterId")
+			local def = if typeof(id) == "string" then Encounters.ById[id] else nil
+			if marker:IsA("BasePart") and marker:IsDescendantOf(workspace) and def then
+				local prompt =
+					Prompts.create(marker, { actionText = "Challenge", objectText = def.displayName, maxDistance = 10 })
+				Prompts.onTriggered(prompt, function(player)
+					if RaidService:IsInRun(player) then
+						EncounterService:StartAtArena(def.id)
+					end
+				end)
+			end
+		end
+	end
 	if RunService:IsStudio() then
 		local hook = Instance.new("BindableEvent")
 		hook.Name = "DebugStartEncounter"

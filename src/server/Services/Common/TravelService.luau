@@ -17,11 +17,14 @@ local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local TravelService = {}
 
+local DataService: any
 local RaidService
 local Notify = Net.get("Notify")
 local canRequestTravel = RateLimit.new(2)
@@ -167,6 +170,19 @@ function TravelService:ToTavern(player: Player, summary: any?): boolean
 end
 
 function TravelService:ToNeighborhood(player: Player): boolean
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		local data = DataService:GetData(player)
+		local home = data and data.Property and data.Property.Neighborhood
+		local site = if typeof(home) == "string" then Catalog.NeighborhoodIdsByPropertyName[home] else nil
+		if not site then
+			return false
+		end
+		local destination = PlaceInfo.placeIdFor("Neighborhood", site)
+		if site == "H.HOME" and not destination then
+			destination = PlaceInfo.placeIdFor("Neighborhood")
+		end
+		return teleport(player, destination, nil, nil)
+	end
 	return teleport(player, PlaceInfo.placeIdFor("Neighborhood"), nil, nil)
 end
 
@@ -197,6 +213,7 @@ end
 
 function TravelService:Init(registry)
 	RaidService = registry.RaidService
+	DataService = registry.DataService
 end
 
 function TravelService:Start()

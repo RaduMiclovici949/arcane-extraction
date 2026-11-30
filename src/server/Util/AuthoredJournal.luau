@@ -1,44 +1,27 @@
 --!strict
--- Authored 0.4 journal labels. Atlas titles stay server-side until discovery.
+-- Resolve journal labels server-side. Clients receive only discovered titles.
+local Catalog = require(script.Parent.AuthoredCatalog)
+local items: { [string]: string } = {}
+local secrets: { [string]: string } = {}
+local sites: { [string]: string } = {}
+
+for id, item in Catalog.Items do
+	items[id] = item.name
+end
+for id, secret in Catalog.Secrets do
+	secrets[id] = secret.name
+end
+for _, region in Catalog.Regions do
+	for _, district in region.districts do
+		sites[district.id] = district.name
+	end
+end
+for id, hub in Catalog.Neighborhoods do
+	sites[id] = hub.name
+end
+
 return table.freeze({
-	Items = table.freeze({
-		["H.I1"] = "Flood Bell",
-		["H.I2"] = "Reed Amber",
-		["H.I3"] = "Marsh Salve",
-		["H.I4"] = "Chapel Wax",
-		["S.I1"] = "Tideglass",
-		["S.I2"] = "Bonded Silver",
-		["S.I3"] = "Lock Oil",
-		["S.I4"] = "Signal Salt",
-		["M.I1"] = "Frost Ink",
-		["M.I2"] = "Echo Slate",
-		["M.I3"] = "Lens Resin",
-		["M.I4"] = "Mnemonic Thread",
-		["A.I1"] = "Aether Filament",
-		["A.I2"] = "Crown Ceramic",
-		["A.I3"] = "Star Pollen",
-		["A.I4"] = "Anchor Brass",
-	}),
-	Secrets = table.freeze({
-		["H.X1"] = "The Bell Beneath Hollowmere",
-		["H.X2"] = "The Roof That Floats",
-		["H.X3"] = "A Field without Crows",
-		["H.X4"] = "The Widow's Boundary",
-		["H.X5"] = "Dinner for Nobody",
-		["S.X1"] = "The Stair beneath the Stair",
-		["S.X2"] = "The Coin That Weighed Less",
-		["S.X3"] = "The Lamp with No Water",
-		["S.X4"] = "The Unpaid Ferry",
-		["S.X5"] = "Berth Zero",
-		["M.X1"] = "The Missing Shelf",
-		["M.X2"] = "A Room Measured Twice",
-		["M.X3"] = "The Star under Snow",
-		["M.X4"] = "The North Lock's Other Name",
-		["M.X5"] = "Four Lines in Winter",
-		["A.X1"] = "The Seat without a Seal",
-		["A.X2"] = "Garden with Four Roots",
-		["A.X3"] = "The Bridge behind the Face",
-		["A.X4"] = "The Public Key",
-		["A.X5"] = "Where a Rope Ends",
-	}),
+	Items = table.freeze(items),
+	Secrets = table.freeze(secrets),
+	Sites = table.freeze(sites),
 })

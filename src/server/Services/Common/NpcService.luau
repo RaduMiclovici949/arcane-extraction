@@ -102,6 +102,9 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 		showHealth = false,
 	}, position)
 	model:SetAttribute("NpcId", id)
+	if authored then
+		CollectionService:AddTag(model, MapTags.Npc)
+	end
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
 	local fixtureDialogue = NpcSchedules.Dialogue[id]
