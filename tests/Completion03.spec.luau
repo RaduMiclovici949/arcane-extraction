@@ -189,4 +189,28 @@ return function(Runtime: any, Test: any)
 			expect(#EncounterRules.succeed(instance)).toBe(0)
 		end)
 	end)
+
+	describe("Regression | scheduled NPC decisions", function()
+		local NpcRoutine = Runtime.require("ServerScriptService/Server/Util/NpcRoutine")
+		local rows = {
+			{ at = "06:00", activity = "Sleep", anchor = "A.home" },
+			{ at = "12:00", activity = "Trade", anchor = "A.route.work" },
+		}
+		local routes = { { id = "A.route.work", points = { "A.home", "A.road", "A.work" } } }
+		it("walks to the current row's anchor; a route resolves to its last point", function()
+			local d = NpcRoutine.decide(rows, "13:00", { ["A.work"] = true }, false, nil, routes)
+			expect(d.anchor).toBe("A.work")
+			expect(d.activity).toBe("Trade")
+		end)
+		it("an unbound anchor fails closed (stays put)", function()
+			local d = NpcRoutine.decide(rows, "07:00", {}, false, nil, routes)
+			expect(d.anchor).toBeNil()
+		end)
+		it("danger: shelter if bound, else cower in place", function()
+			expect(NpcRoutine.decide(rows, "13:00", { shelter = true }, true, "shelter", routes).anchor).toBe("shelter")
+			local d = NpcRoutine.decide(rows, "13:00", { ["A.work"] = true }, true, "shelter", routes)
+			expect(d.anchor).toBeNil()
+			expect(d.activity).toBe("cower")
+		end)
+	end)
 end

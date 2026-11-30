@@ -143,6 +143,14 @@ local flags: { [string]: Flag } = {
 		gate = "encounter tests + Studio boss run + bound arena anchors (crosswalk G0-02) + multi-client contribution run",
 		description = "Boss encounters with personal claims.",
 	},
+	-- 0.3 completion: scheduled NPCs walk to their anchors, shelter from
+	-- danger, talk. Unbound anchors fail closed (NPC stays put).
+	LivingNpcs = {
+		default = false,
+		since = "0.3.9",
+		gate = "NpcRoutine tests + Studio walk run on bound anchors + server budget check (WP3-01)",
+		description = "Scheduled NPC movement and interaction.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -160,6 +168,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 11,
+	Version = 12,
 	Flags = table.freeze(flags),
 })

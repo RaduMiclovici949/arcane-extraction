@@ -31,7 +31,17 @@ for npc, rows in schedules do
 	end
 end
 
+-- Dialogue and shelter use the 0.4.2 npcs.json fields (dialogue.greeting,
+-- routeAnchors.shelter); fixture values only.
+local dialogue = {
+	Pip = { greeting = "Psst. Bring me something shiny and we'll talk." },
+	Marta = { greeting = "Mind the mandrakes, dear. They bite." },
+}
+local shelters = { Pip = "H.Tavern.Rooms", Marta = "H.Marta.Cottage" }
+
 return table.freeze({
-	Version = 1,
+	Version = 2,
 	ByNpc = table.freeze(schedules),
+	Dialogue = table.freeze(dialogue),
+	Shelters = table.freeze(shelters),
 })
