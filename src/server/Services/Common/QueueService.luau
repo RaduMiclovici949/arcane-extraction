@@ -8,6 +8,8 @@
 -- If the teleport can't happen (Studio, place not registered, or it fails)
 -- every run is cancelled and nothing is lost.
 -- role = "Police": solo, no gear score check, issued loadout (PoliceService).
+-- 0.3 WP3: with the Admission flag on, Util/Admission replaces the gear-score
+-- bracket for wizards (region open, level, tier-compatible gear, reentry).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +17,10 @@ local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Regions = require(Shared.Config.Regions)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local StableIds = require(Shared.Util.StableIds)
+local Admission = require(script.Parent.Parent.Parent.Util.Admission)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local QueueService = {}
@@ -27,6 +33,7 @@ local TravelService
 local InventoryService
 local DataService
 local SquadService
+local ExpeditionService
 
 local Notify = Net.get("Notify")
 local canRequestJoin = RateLimit.new(2)
@@ -41,6 +48,18 @@ end
 local function blockedReason(member: Player, map: Maps.MapDef): string?
 	if not DataService:IsLoaded(member) or RaidService:IsInRun(member) or TravelService:IsTraveling(member) then
 		return `{member.DisplayName} isn't ready.`
+	end
+	if FeatureFlags.isEnabled("Admission") then
+		local facts = ExpeditionService:AdmissionMember(member)
+		if not facts then
+			return `{member.DisplayName} isn't ready.`
+		end
+		local regionId = StableIds.region(map.id)
+		local region = regionId and Regions.ById[regionId]
+		local open = region ~= nil
+			and region.mapId == map.id
+			and (region.flag == nil or FeatureFlags.isEnabled(region.flag))
+		return Admission.check(facts, { mapId = map.id, region = region, regionOpen = open, now = os.time() })
 	end
 	local score = InventoryService:GetGearScore(member)
 	if score < map.gearScore.min or score > map.gearScore.max then
@@ -150,6 +169,7 @@ function QueueService:Init(registry)
 	InventoryService = registry.InventoryService
 	DataService = registry.DataService
 	SquadService = registry.SquadService
+	ExpeditionService = registry.ExpeditionService
 	BuildingService = registry.BuildingService
 end
 

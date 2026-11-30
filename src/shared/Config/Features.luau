@@ -58,6 +58,22 @@ local flags: { [string]: Flag } = {
 		gate = "WP2 identity tests + Studio roll/choose run + combat calibration sign-off",
 		description = "Lineages and Paths: starting roll, Path choice and their stat bonuses.",
 	},
+	-- WP3: Util/Admission decides who may join a map (region open, level,
+	-- tier-compatible gear, 120 s reentry cooldown). Off = 0.25 gear-score bracket.
+	Admission = {
+		default = false,
+		since = "0.3.2",
+		gate = "WP3 admission tests + published travel test (B1)",
+		description = "0.3 expedition admission rules in QueueService.",
+	},
+	-- WP3 A11: Restoration Sigils (arm before entry, consumed per settled run,
+	-- restore eligible lost pre-entry items on death).
+	RestorationSigils = {
+		default = false,
+		since = "0.3.2",
+		gate = "WP3 sigil tests + multi-client death/extract race run (B2)",
+		description = "Restoration Sigil insurance.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -75,6 +91,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 2,
+	Version = 3,
 	Flags = table.freeze(flags),
 })

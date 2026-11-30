@@ -348,6 +348,11 @@ SHAPES[9] = SHAPES[8] .. "\nReceipts:table"
 SHAPES[10] = SHAPES[9]
 	.. "\nIdentity:table\nIdentity.Lineage:string\nIdentity.Path:string"
 	.. "\nIdentity.PathChosen:boolean\nIdentity.PathXP:number"
+-- v11 (0.3 WP3): + Expedition, Sigils
+SHAPES[11] = SHAPES[10]
+	.. "\nExpedition:table\nExpedition.Completed:number\nExpedition.LastMapId:string"
+	.. "\nExpedition.LastSettledAt:number\nSigils:table\nSigils.Armed:boolean\nSigils.Credits:number"
+	.. "\nSigils.Items:table\nSigils.RunId:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

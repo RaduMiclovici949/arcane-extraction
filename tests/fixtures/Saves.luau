@@ -114,8 +114,17 @@ local function v10(): { [string]: any }
 	return save
 end
 
+local function v11(): { [string]: any }
+	local save = v10()
+	save.DataVersion = 11
+	save.StashSlots = 50
+	save.Expedition = { Completed = 2, LastMapId = "Map1", LastSettledAt = 1790000600 }
+	save.Sigils = { Credits = 1, Armed = false, RunId = "", Items = {} }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

@@ -38,6 +38,8 @@ export type RunSummary = {
 	reason: string?,
 	gold: number, -- banked (Extracted) or lost (Died)
 	items: { SummaryItem }, -- kept (Extracted/Returned) or lost (Died)
+	startedAt: number?, -- 0.3 WP3: Run.StartedAt (os.time)
+	role: string?, -- 0.3 WP3: "Police" for police runs
 }
 
 local RaidService = {}
@@ -94,6 +96,8 @@ local function summaryOf(record: any): RunSummary
 		reason = record.Reason,
 		gold = record.Gold,
 		items = record.Items,
+		startedAt = record.StartedAt,
+		role = record.Role,
 	}
 end
 
@@ -189,6 +193,8 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		Reason = summary.reason,
 		Gold = summary.gold,
 		Items = summary.items,
+		StartedAt = summary.startedAt, -- 0.3 WP3 (optional; older records lack it)
+		Role = summary.role,
 		Done = {},
 		At = os.time(),
 	}
@@ -260,6 +266,8 @@ local function endExtracted(player: Player, data: any): RunSummary
 		outcome = "Extracted",
 		runId = run.Id,
 		mapId = run.MapId,
+		startedAt = run.StartedAt,
+		role = run.Role,
 		gold = gold,
 		items = toSummaryItems(items),
 	}
@@ -274,6 +282,8 @@ local function endDied(player: Player, data: any, reason: string): RunSummary
 		outcome = "Died",
 		runId = run.Id,
 		mapId = run.MapId,
+		startedAt = run.StartedAt,
+		role = run.Role,
 		reason = reason,
 		gold = run.CarriedGold,
 		items = toSummaryItems(lost),
@@ -293,6 +303,8 @@ local function endReturned(player: Player, data: any, reason: string): RunSummar
 		outcome = "Returned",
 		runId = run.Id,
 		mapId = run.MapId,
+		startedAt = run.StartedAt,
+		role = run.Role,
 		reason = reason,
 		gold = run.CarriedGold,
 		items = toSummaryItems(items),

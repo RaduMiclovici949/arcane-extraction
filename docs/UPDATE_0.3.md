@@ -24,6 +24,8 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | RegionSilverport / RegionMoonspire / RegionAstralDominion | off | WP3 admission, published travel test, bound content |
 | CrimePolicy | off | WP5 action matrix and a 2-3 client Studio run |
 | Identities | off | WP2 identity tests, a Studio roll/choose run, and combat calibration sign-off |
+| Admission | off | WP3 admission tests + published travel test (B1) |
+| RestorationSigils | off | WP3 sigil tests + multi-client death/extract race (B2) |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -171,6 +173,56 @@ Existing tests changed only for the schema bump (v7 now loads to v10; field hist
 
 **Combat calibration (gameplay gate, open):** the v0.1 probe already fails the T4 burst target (handoff). Human 1v1/3v3 TTK tests in Studio are **NOT RUN**, so `Identities` stays off outside Studio, and wand multipliers and crit stay unwired.
 
-## Next
-WP3: expedition admission, ownership and terminal settlement.
+## WP3: expedition admission, ownership and settlement (0.3.2)
 
+**Scope delivered**
+- **Config/Expedition** (A11–A14, F07): extraction 8 s, 20 players and 4 police, 120 s reentry cooldown, 60 s disconnect, beginner protection (5 meaningful runs, a run counts if it lasted 60 s), storage sizes and sigil coverage (1000 gold).
+- **Extraction is 8 seconds** (`Maps.ChannelSeconds = 8`, F07). This is an approved rule change and is live (not behind a flag).
+- **Admission** (`Util/Admission`, pure; flag `Admission`, off). It checks:
+  - the map is bound to an open region (crosswalk, Regions, flag);
+  - wizard level ≥ the region's minimum;
+  - every equipped item is at or below the region tier (A03);
+  - the same-map reentry cooldown (A14).
+  - `squadPower` returns the highest member's power.
+  - QueueService uses it for every member in place of the 0.2 gear-score bracket while the flag is on.
+- **ExpeditionService** (owner of `Expedition`, v11): a required settlement step, "Expedition", so it runs exactly once and atomically (0.25 H01). It counts meaningful runs (A13) and stamps LastMapId and LastSettledAt. Police runs don't count. The `Beginner` attribute is set.
+- **Restoration Sigils** (A11; `Util/SigilRules` + `SigilService`, owner of `Sigils`, v11; flag `RestorationSigils`, off):
+  - Arming is manual, outside a run, and needs a credit.
+  - At run start the server snapshots the items the player brought.
+  - The "Sigils" settlement step consumes one credit whatever the outcome.
+  - On death it restores only items that are **both** in the snapshot **and** in the death's lost list, keeping their original uids, never bound items, most valuable first, up to the coverage. Items already owned again are never duplicated.
+  - Nothing grants credits yet (rewards come in WP7, mock purchases in WP9).
+- **Settlement records** now carry `StartedAt` and `Role`, so retried steps see the same facts as the first attempt.
+- **Personal Vault is 50 slots.** The v11 migration raises smaller stashes and never shrinks a bigger one.
+
+**Not in this slice** (recorded honestly; each needs systems or evidence that don't exist yet):
+- The 60 s disconnect body, and terminal races between death, extraction and disconnect. These need 2–3 client tests (B2); today 0.25 behavior applies, where disconnecting while Red counts as a death on the next load.
+- The police cap enforced in the map (WP5), and server directory and safe spawn (needs published places, B1).
+- Quick slots, Soulbound Pouch, Eternal Vault, presets, and sequential reveal with loot-all (later WP3 follow-up or WP8 UX).
+- Gear rarity secondaries, and downed, revive and surrender (WP5).
+
+**Save v11:** adds `Expedition { Completed, LastMapId, LastSettledAt }` and `Sigils { Credits, Armed, RunId, Items }`, and raises StashSlots to at least 50.
+- SaveGuard, fixture and shape are recorded.
+- The characterization check of the historical migrations now allows StashSlots to grow, but never to shrink.
+- Rollback: turn the flags off; extraction can go back to 5 s through config (with a founder decision). Saved data stays valid.
+
+**Tests:** `tests/Expedition03.spec.luau`, 18 new tests:
+- admission: open region, level, tier, reentry at 119 s vs 120 s, squad power, beginner and meaningful runs;
+- F07 / A12 constants, and the vault migration both ways;
+- SigilRules: only brought items that were lost, no bound items, no dropped items, value coverage, deterministic order;
+- SigilService: death consumes one credit and restores the original uids; extraction consumes the credit only; a retry restores nothing more; an uncovered run is untouched; no duplicates;
+- the expedition settlement step: counting, police excluded, cooldown stamp, admission facts.
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0 errors, Lune **243 passed / 0 failed**.
+
+**Studio** (Tavern, `Feature_Admission` and `Feature_RestorationSigils` on): PASS.
+- `Ready (25 services)`.
+- Map2: "That region isn't open yet."
+- Map1: admitted (then the Studio no-teleport message).
+- Arming a sigil without credits: "You have no Restoration Sigils."
+- `Beginner = true`.
+- Flags removed afterwards.
+- A sigil death run in a live map is **NOT RUN**: credits can't be granted in Studio without a debug hook. It's covered at service level.
+
+## Next
+WP4: Living Hollowmere (world clock, event scheduler, NPC schedules, secrets).

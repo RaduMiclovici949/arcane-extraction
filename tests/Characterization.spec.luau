@@ -77,6 +77,17 @@ local ADDED: { { string } } = {
 	{ "Settlements" },
 	{ "Receipts" }, -- v9 (0.3 WP1)
 	{ "Identity", "Identity.Lineage", "Identity.Path", "Identity.PathChosen", "Identity.PathXP" }, -- v10 (0.3 WP2)
+	{
+		"Expedition",
+		"Expedition.Completed",
+		"Expedition.LastMapId",
+		"Expedition.LastSettledAt",
+		"Sigils",
+		"Sigils.Armed",
+		"Sigils.Credits",
+		"Sigils.Items",
+		"Sigils.RunId",
+	}, -- v11 (0.3 WP3)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -91,6 +102,7 @@ local DATA_HOLDERS = {
 	Grimoire = true,
 	["Quests.Done"] = true,
 	Receipts = true,
+	["Sigils.Items"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean
@@ -259,6 +271,14 @@ return function(Runtime: any, Test: any)
 					error(`missing after migration: {table.concat(missing, ", ")}`)
 				end
 				local lost = lostValues(original, migrated, "", {})
+				-- Intended (0.3 WP3, v11): the Personal Vault grows to 50 slots.
+				-- It may only grow, never shrink.
+				for i = #lost, 1, -1 do
+					if string.sub(lost[i], 1, 11) == "StashSlots " then
+						expect(migrated.StashSlots).toBeAtLeast(original.StashSlots)
+						table.remove(lost, i)
+					end
+				end
 				if #lost > 0 then
 					error(`changed or lost: {table.concat(lost, ", ")}`)
 				end

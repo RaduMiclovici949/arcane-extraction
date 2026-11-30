@@ -29,10 +29,10 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 10, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 11, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
-		StashSlots = 30, -- owner: InventoryService
+		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
 		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })
 		-- or false when empty (empty = nothing, see Config/Player.Unarmed). An item is either in
 		-- Stash or in Equipped, never both.
@@ -80,6 +80,12 @@ return table.freeze({
 		-- rolled yet; rolled once, saved before shown). Path = Config/Paths id ("" = none);
 		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
 		Identity = table.freeze({ Lineage = "", Path = "", PathChosen = false, PathXP = 0 }),
+		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
+		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).
+		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
+		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
+		-- next run; RunId + Items = the covered run and the items brought into it.
+		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {} }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

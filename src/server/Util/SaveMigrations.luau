@@ -59,6 +59,15 @@ local Steps: { Step } = {
 	function(data)
 		data.Identity = data.Identity or { Lineage = "", Path = "", PathChosen = false, PathXP = 0 }
 	end,
+	-- v10 -> v11: expedition record + Restoration Sigils (0.3 WP3); Personal
+	-- Vault 50 slots (never lowers a bigger stash).
+	function(data)
+		data.Expedition = data.Expedition or { Completed = 0, LastMapId = "", LastSettledAt = 0 }
+		data.Sigils = data.Sigils or { Credits = 0, Armed = false, RunId = "", Items = {} }
+		if type(data.StashSlots) == "number" and data.StashSlots < 50 then
+			data.StashSlots = 50
+		end
+	end,
 }
 
 local SaveMigrations = {}
