@@ -65,3 +65,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Lune checks passed for combined inventory search/filter and stable sorting, detached view rows, directory search, menu capability filtering, combat HUD visibility and facility countdowns. These are offline Luau components. A countdown reaching zero does not make a facility claimable.
 - Client controllers need owner-approved authorized snapshots for inventory metadata, menu capabilities, discovered destinations, settings, property/visitor access, social permissions and facility state. No remotes, save fields or runtime services changed.
+
+### 0.4 WP9 calibration, geometry preview and WP3 contract review
+
+- Added calibration summaries for authored quest/reward, loot pool and boss phase counts, with grouped sample statistics for measured economy, progression and encounter observations. Synthetic percentile and rejection checks passed. No real balance measurements supplied.
+- Validated four deterministic greybox plans against authored district adjacency; nonreciprocal roads rejected. Physical placements and Studio tests remain pending.
+- [Runtime handoff](content/0.4.2/RUNTIME_HANDOFF.md) records exact snapshot expectations and F07 cases against Claude WP3 `ef38cd8`. Eight seconds confirmed from source. No own-cast cancellation path found. Integration adapters await owner-approved runtime signatures and authorization semantics.
