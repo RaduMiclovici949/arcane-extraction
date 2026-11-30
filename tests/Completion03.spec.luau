@@ -302,4 +302,118 @@ return function(Runtime: any, Test: any)
 			expect(card.gearScore).toBe(3)
 		end)
 	end)
+
+	describe("Regression | durable direct trades (TradeLedger)", function()
+		local TradeLedger = Runtime.require("ServerScriptService/Server/Util/TradeLedger")
+		local ItemLedger = Runtime.require("ServerScriptService/Server/Util/ItemLedger")
+		local function profile(gold: number, uids: { string }): any
+			local stash = {}
+			for _, uid in uids do
+				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+			end
+			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
+		end
+		local function owners(uid: string, ...: any): number
+			local n = 0
+			for _, save in { ... } do
+				for _, location in ItemLedger.locations(save) do
+					if location.item.uid == uid and location.place ~= "Trades.Escrow" then
+						n += 1
+					end
+				end
+			end
+			return n
+		end
+		it("a full trade: item moves once, gold moves once, the fee leaves the economy", function()
+			local store = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "w1" }), profile(500, {})
+			local record = TradeLedger.list(store, seller, 1, "t1", "w1", 100, 5)
+			expect(record ~= nil).toBe(true)
+			expect(#seller.Stash).toBe(0)
+			expect(#seller.Trades.Escrow).toBe(1)
+			expect((TradeLedger.accept(store, buyer, 2, "t1"))).toBe(true)
+			TradeLedger.sync(store, seller, 1, "t1")
+			expect(buyer.Gold).toBe(400)
+			expect(seller.Gold).toBe(95)
+			expect(owners("w1", seller, buyer)).toBe(1)
+			expect(#seller.Trades.Escrow).toBe(0)
+		end)
+		it("syncing any number of times (crash / reload) changes nothing more", function()
+			local store = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "w1" }), profile(500, {})
+			TradeLedger.list(store, seller, 1, "t2", "w1", 100, 5)
+			TradeLedger.accept(store, buyer, 2, "t2")
+			for _ = 1, 3 do
+				TradeLedger.sync(store, buyer, 2, "t2")
+				TradeLedger.sync(store, seller, 1, "t2")
+			end
+			expect(buyer.Gold).toBe(400)
+			expect(seller.Gold).toBe(95)
+			expect(#buyer.Stash).toBe(1)
+		end)
+		it("the seller offline: the item stays escrowed (unusable) until they load, then completes", function()
+			local store = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "w1" }), profile(500, {})
+			TradeLedger.list(store, seller, 1, "t3", "w1", 100, 5)
+			TradeLedger.accept(store, buyer, 2, "t3") -- seller not loaded
+			expect(seller.Gold).toBe(0)
+			expect(#seller.Stash).toBe(0) -- never usable by the seller again
+			TradeLedger.sync(store, seller, 1, "t3") -- next load
+			expect(seller.Gold).toBe(95)
+			expect(#seller.Trades.Escrow).toBe(0)
+		end)
+		it("two buyers: only one is accepted; not enough gold is refused; own listing refused", function()
+			local store = TradeLedger.memoryStore()
+			local seller, alice, bob, poor = profile(0, { "w1" }), profile(500, {}), profile(500, {}), profile(10, {})
+			TradeLedger.list(store, seller, 1, "t4", "w1", 100, 5)
+			expect((TradeLedger.accept(store, poor, 4, "t4"))).toBe(false)
+			expect((TradeLedger.accept(store, seller, 1, "t4"))).toBe(false)
+			expect((TradeLedger.accept(store, alice, 2, "t4"))).toBe(true)
+			expect((TradeLedger.accept(store, bob, 3, "t4"))).toBe(false)
+			expect(bob.Gold).toBe(500)
+			expect(poor.Gold).toBe(10)
+		end)
+		it("cancel returns the item; can't cancel after acceptance; bound items can't be listed", function()
+			local store = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "w1", "w2" }), profile(500, {})
+			TradeLedger.list(store, seller, 1, "t5", "w1", 100, 5)
+			expect(TradeLedger.cancel(store, seller, 1, "t5")).toBe(true)
+			expect(#seller.Stash).toBe(2)
+			TradeLedger.list(store, seller, 1, "t6", "w2", 100, 5)
+			TradeLedger.accept(store, buyer, 2, "t6")
+			expect(TradeLedger.cancel(store, seller, 1, "t6")).toBe(false)
+			seller.Stash[1].bound = true
+			expect((TradeLedger.list(store, seller, 1, "t7", seller.Stash[1].uid, 100, 5))).toBeNil()
+		end)
+	end)
+
+	describe("Regression | housing migration plan (not applied to saves)", function()
+		local HousingMigration = Runtime.require("ServerScriptService/Server/Util/HousingMigration")
+		it("each 0.25 tier maps to the same-named property; nothing is dropped; never a downgrade", function()
+			local names = {}
+			for tier = 0, 4 do
+				local plan = HousingMigration.plan({
+					Tier = tier,
+					Buildings = { { Type = "Garden" } },
+					Furniture = { Seat = "Chair" },
+				})
+				table.insert(names, plan.property)
+				expect(plan.sourceTier).toBe(tier)
+				expect(#plan.buildings).toBe(1)
+				expect(plan.furniture.Seat).toBe("Chair")
+				expect(plan.neighborhood).toBe("Willowbrook")
+			end
+			expect(table.concat(names, ",")).toBe("TavernRoom,Cottage,Townhouse,Manor,Tower")
+			local previous = 0
+			for tier = 0, 4 do
+				local spots = HousingMigration.chestSpots(HousingMigration.plan({ Tier = tier }))
+				expect(spots).toBeAtLeast(previous)
+				previous = spots
+			end
+		end)
+		it("malformed houses become the free room, never an error", function()
+			expect(HousingMigration.plan(nil).property).toBe("TavernRoom")
+			expect(HousingMigration.plan({ Tier = 99 }).property).toBe("Tower")
+		end)
+	end)
 end

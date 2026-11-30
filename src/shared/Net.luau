@@ -62,6 +62,9 @@ local REMOTE_NAMES = {
 	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
 	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
 	"RequestAscension", -- (action: "Preview"|"Confirm", token: string?)  0.3; Confirm needs the Ascension flag
+	"RequestTradeOffer", -- (buyerUserId: number, uid: string, price: number)  0.3, Market flag; Tavern
+	"RequestTradeAccept", -- (tradeId: string)  0.3, Market flag
+	"RequestTradeCancel", -- (tradeId: string)  0.3, Market flag; before acceptance
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -75,6 +78,7 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
 	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })
 	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })

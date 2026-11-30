@@ -117,6 +117,7 @@ local ADDED: { { string } } = {
 		"Storage.Quick",
 	}, -- v15 (0.3 completion)
 	{ "Progress", "Progress.Achievements", "Progress.Atlas" }, -- v16 (0.3 completion)
+	{ "Trades", "Trades.Applied", "Trades.Escrow", "Trades.Open" }, -- v17 (0.3 completion)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -142,6 +143,8 @@ local DATA_HOLDERS = {
 	["Storage.Presets"] = true,
 	["Progress.Achievements"] = true,
 	["Progress.Atlas"] = true,
+	["Trades.Applied"] = true,
+	["Trades.Open"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

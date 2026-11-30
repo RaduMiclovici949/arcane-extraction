@@ -95,6 +95,10 @@ local Steps: { Step } = {
 	function(data)
 		data.Progress = data.Progress or { Achievements = {}, Atlas = {} }
 	end,
+	-- v16 -> v17: direct trades (0.3 completion; Market flag off)
+	function(data)
+		data.Trades = data.Trades or { Escrow = {}, Applied = {}, Open = {} }
+	end,
 }
 
 local SaveMigrations = {}
