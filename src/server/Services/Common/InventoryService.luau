@@ -116,13 +116,25 @@ local function normalize(data: any)
 end
 
 -- Stash size: the saved base + Storage Cellar (Util/HouseBonuses).
+local function paidCount(data: any, id: string): number
+	local owned = data.Entitlements and data.Entitlements.Owned
+	return owned and owned[id] or 0
+end
+
 local function stashSlotsFor(data: any): number
-	return data.StashSlots + HouseBonuses.stashSlots(data.House and data.House.Buildings)
+	-- 0.3: paid vault expansions (+25 each, PurchaseService mock entitlements)
+	return data.StashSlots
+		+ HouseBonuses.stashSlots(data.House and data.House.Buildings)
+		+ 25 * paidCount(data, "VaultSlots25")
 end
 
 -- Spell slots this player has unlocked (base + Third/Fourth Circle research).
 local function spellSlotsFor(data: any): number
-	return SpellSlots.unlocked(data.Research and data.Research.Done)
+	-- research unlocks up to 4; paid entitlements add the 5th / 6th (max 6)
+	return math.min(
+		PlayerConfig.MaxSpellSlots,
+		SpellSlots.unlocked(data.Research and data.Research.Done) + paidCount(data, "ExtraSpellSlot")
+	)
 end
 
 local function findInStash(data: any, uid: string): (number?, ItemInstance?)

@@ -156,20 +156,20 @@ end
 
 -- Applies everything this profile still owes for this trade (idempotent).
 function TradeLedger.sync(store: Store, save: any, userId: number, tradeId: string)
-	local current = store.update(`trade:{tradeId}`, function()
+	local listed = store.update(`trade:{tradeId}`, function()
 		return nil
 	end)
 	if
-		current
-		and current.state == "Listed"
-		and current.seller == userId
-		and current.expiresAt
-		and os.time() >= current.expiresAt
+		listed
+		and listed.state == "Listed"
+		and listed.seller == userId
+		and listed.expiresAt
+		and os.time() >= listed.expiresAt
 	then
-		store.update(`trade:{tradeId}`, function(record)
-			if record and record.state == "Listed" then
-				record.state = "Cancelled" -- expired: the item goes back to the seller
-				return record
+		store.update(`trade:{tradeId}`, function(expired)
+			if expired and expired.state == "Listed" then
+				expired.state = "Cancelled" -- expired: the item goes back to the seller
+				return expired
 			end
 			return nil
 		end)

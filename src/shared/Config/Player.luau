@@ -37,7 +37,7 @@ return table.freeze({
 	-- Spell slots: everyone has BaseSpellSlots; research unlocks more, up to
 	-- MaxSpellSlots (Config/Research `unlocksSpellSlots`, Util/SpellSlots).
 	BaseSpellSlots = 2,
-	MaxSpellSlots = 4,
+	MaxSpellSlots = 6, -- 0.3: 4 ordinary (research) + up to 2 paid entitlement slots
 
 	-- Carry slots everyone has, bag or not. A bag adds its bagSlots on top.
 	BaseCarrySlots = 4, -- [DEFAULT]

@@ -35,6 +35,7 @@ local WorldService = {}
 local RaidService: any
 local ReceiptService: any
 local AIService: any
+local EncounterService: any
 local CombatService: any
 local Notify = Net.get("Notify")
 
@@ -168,6 +169,12 @@ local function start(instance: EventScheduler.Instance)
 		startGather(instance.id, def, instance.endsAt)
 	elseif def.runtime == "Hunt" then
 		startHunt(instance.id, def, instance.endsAt)
+	elseif def.runtime == "Boss" and EncounterService then
+		-- the region's variant; nothing spawns while its arena is unbound
+		local variant = def.variants and def.variants[1]
+		if variant and EncounterService:StartAtArena(variant) then
+			notifyAll(`{def.displayName} has begun!`, "info")
+		end
 	end
 end
 
@@ -175,6 +182,7 @@ function WorldService:Init(registry)
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
 	AIService = registry.AIService
+	EncounterService = registry.EncounterService
 	CombatService = registry.CombatService
 end
 

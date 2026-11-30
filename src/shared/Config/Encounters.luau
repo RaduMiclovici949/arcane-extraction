@@ -26,6 +26,22 @@ export type Binding = {
 
 local list: { Binding } = {
 	{
+		id = "EB.EV14.H", -- F06: the Hollow King event's Hollowmere variant
+		displayName = "The Hollow King",
+		region = "H",
+		arena = "H.EV14",
+		phases = {
+			"The crown wakes: the dead rise around the green",
+			"The Hollow King walks; stay out of his path",
+			"The crown cracks: strike it together",
+		},
+		enemy = "MineGolem",
+		healthScale = 6,
+		rewardGold = 400,
+		wipeSeconds = 60,
+		arenaRadius = 150,
+	},
+	{
 		id = "H.B1",
 		displayName = "Bellkeeper Under the Weir",
 		region = "H",

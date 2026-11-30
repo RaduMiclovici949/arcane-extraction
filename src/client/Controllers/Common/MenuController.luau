@@ -201,6 +201,57 @@ function MenuController:Start()
 			row(`  {entry.Outcome} on {entry.MapId}: {entry.Items} items, {entry.Gold} gold`)
 		end
 	end
+	sections.Home = function()
+		local s = snapshots.PropertySnapshot
+		row(`{s.property} in {s.neighborhood} - visits: {s.visits}`, "Toggle", function()
+			Net.get("RequestVisitPrivacy"):FireServer(if s.visits == "Public" then "Private" else "Public")
+		end)
+		row(`Chests {#s.chests}/{s.spots}`, "Buy 10-slot", function()
+			Net.get("RequestBuyChest"):FireServer(1)
+		end)
+		for index, chest in s.chests do
+			row(`Chest {index} ({#chest.Items}/{chest.Size})`)
+			for _, item in chest.Items do
+				row(`  {itemName(item)}`, "Take", function()
+					Net.get("RequestChest"):FireServer(index, item.uid, false)
+				end)
+			end
+		end
+		local inventory = snapshots.InventorySnapshot
+		if #s.chests > 0 then
+			for _, item in inventory and inventory.stash or {} do
+				row(`  stash: {itemName(item)}`, "To chest 1", function()
+					Net.get("RequestChest"):FireServer(1, item.uid, true)
+				end)
+			end
+		end
+		for _, other in Players:GetPlayers() do
+			if other ~= LocalPlayer then
+				row(`Visit {other.DisplayName}`, "Visit", function()
+					Net.get("RequestVisit"):FireServer(other.UserId)
+				end)
+			end
+		end
+	end
+	sections.Shop = function()
+		row("MOCK shop (Studio only): no real money, nothing live")
+		local Products = require(Shared.Config.Products)
+		local Lineages = require(Shared.Config.Lineages)
+		for _, product in Products.List do
+			row(`{product.sku} ({product.kind}) - {product.displayPrice} (mock)`, "Mock buy", function()
+				Net.get("RequestMockPurchase"):FireServer(product.sku)
+			end)
+			if product.kind == "Random" then
+				local seen = {}
+				for _, lineage in Lineages.List do
+					if not seen[lineage.rarity] then
+						seen[lineage.rarity] = true
+						row(`    odds {lineage.rarity}: {lineage.premiumOdds}%`)
+					end
+				end
+			end
+		end
+	end
 	sections.Settings = function()
 		local reduced = LocalPlayer:GetAttribute("ReducedMotion") == true
 		row(`Reduced motion: {if reduced then "on" else "off"}`, "Toggle", function()
@@ -219,12 +270,14 @@ function MenuController:Start()
 		end)
 	end
 
-	local order = { "Journal", "Contracts", "Storage", "Enhance", "Ascension", "Settings" }
+	local order = { "Journal", "Contracts", "Storage", "Home", "Enhance", "Ascension", "Shop", "Settings" }
 	local needs = {
 		Contracts = "ContractSnapshot",
 		Storage = "StorageSnapshot",
 		Enhance = "EnhanceReady",
 		Journal = "RestedReady",
+		Shop = "MockShop",
+		Home = "PropertySnapshot",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -260,6 +313,7 @@ function MenuController:Start()
 			"AscensionPreview",
 			"HistorySnapshot",
 			"LeaderboardSnapshot",
+			"PropertySnapshot",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
@@ -285,6 +339,11 @@ function MenuController:Start()
 	end
 	LocalPlayer:GetAttributeChangedSignal("RestedXP"):Connect(refreshJournal)
 	refreshJournal()
+	local function refreshShop()
+		snapshots.MockShop = if LocalPlayer:GetAttribute("MockShop") then true else nil
+	end
+	LocalPlayer:GetAttributeChangedSignal("MockShop"):Connect(refreshShop)
+	refreshShop()
 
 	toggle.MouseButton1Click:Connect(function()
 		panel.Visible = not panel.Visible

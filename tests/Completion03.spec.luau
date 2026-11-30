@@ -603,4 +603,26 @@ return function(Runtime: any, Test: any)
 			expect(#seller.Trades.Escrow).toBe(0)
 		end)
 	end)
+
+	describe("Regression | Ascension execution rules and entitlement effects", function()
+		local Ascension = Runtime.require("ServerScriptService/Server/Util/Ascension")
+		it("ascending resets gold-funded brooms and chest contents, keeps chest ownership", function()
+			local data = Saves.ByVersion[18]()
+			data.Level = 100
+			data.OwnedBrooms = { "Oak" }
+			data.Property.Chests = { { Size = 10, Items = { { uid = "c1", id = "Val_HexBag", tier = 1 } } } }
+			Ascension.apply(data, 1)
+			expect(#data.OwnedBrooms).toBe(0)
+			expect(#data.Property.Chests).toBe(1)
+			expect(#data.Property.Chests[1].Items).toBe(0)
+			expect(data.Ascension.Rank).toBe(1)
+		end)
+		it("the Hollow King event runs a bound boss variant", function()
+			local Events = Runtime.require("ReplicatedStorage/Shared/Config/Events")
+			local Encounters = Runtime.require("ReplicatedStorage/Shared/Config/Encounters")
+			local king = Events.ById.HollowKing
+			expect(king.runtime).toBe("Boss")
+			expect(Encounters.ById[king.variants[1]] ~= nil).toBe(true)
+		end)
+	end)
 end

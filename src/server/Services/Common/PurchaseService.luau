@@ -13,6 +13,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Entitlements = require(script.Parent.Parent.Parent.Util.Entitlements)
+local Net = require(ReplicatedStorage.Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local canMockBuy = RateLimit.new(1)
 
 local PurchaseService = {}
 
@@ -63,6 +66,23 @@ function PurchaseService:Init(registry)
 end
 
 function PurchaseService:Start()
+	-- Studio-only mock buy from the menu (never registered in live servers)
+	if RunService:IsStudio() and FeatureFlags.isEnabled("Monetization") then
+		local counter = 0
+		Net.get("RequestMockPurchase").OnServerEvent:Connect(function(player: Player, sku: unknown)
+			if typeof(sku) == "string" and #sku <= 40 and canMockBuy(player) then
+				counter += 1
+				local result = PurchaseService:MockPurchase(player, sku, `studio-{player.UserId}-{os.time()}-{counter}`)
+				Net.get("Notify"):FireClient(player, `Mock purchase {sku}: {result}`, "info")
+			end
+		end)
+		for _, p in game:GetService("Players"):GetPlayers() do
+			p:SetAttribute("MockShop", true)
+		end
+		game:GetService("Players").PlayerAdded:Connect(function(p)
+			p:SetAttribute("MockShop", true)
+		end)
+	end
 	if RunService:IsStudio() and FeatureFlags.isEnabled("Monetization") then
 		local hook = Instance.new("BindableFunction")
 		hook.Name = "DebugMockPurchase"
