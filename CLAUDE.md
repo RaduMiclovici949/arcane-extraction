@@ -58,7 +58,7 @@ Monetization includes **controlled pay-to-win**: Robux can buy gear and convenie
 - Testing tip: `execute_luau` gets its own require cache, so requiring a service there gives a fresh, unstarted copy. Check live state through Player attributes or by firing the real remotes from a client.
 
 ## Update 0.3 (current)
-Record: `docs/UPDATE_0.3.md` (G0 waived by founder; B1/B2 still not run, so new high-risk systems stay behind flags that default off). Coordination: `docs/coordination/` (Codex-owned). Save schema v11 (`Receipts` v9, `Identity` v10, `Expedition` + `Sigils` v11; vault 50). WP3: `Config/Expedition`, `Util/Admission` (`Admission` flag), `Util/SigilRules`; extraction is 8 s (F07).
+Record: `docs/UPDATE_0.3.md` (G0 waived by founder; B1/B2 still not run, so new high-risk systems stay behind flags that default off). Coordination: `docs/coordination/` (Codex-owned). Save schema v11 (`Receipts` v9, `Identity` v10, `Expedition` + `Sigils` v11; vault 50). WP3: `Config/Expedition`, `Util/Admission` (`Admission` flag), `Util/SigilRules`; extraction is 8 s (F07). WP6: `Util/Escrow` (cross-profile trade protocol, journal + replay + audit; `Market` flag stays off), `Util/EconomyRules`, `Config/Housing`.
 
 ## Update 0.25
 Technical stabilization only, gated per work package: `docs/UPDATE_0.25.md` (baseline tag `v0.2-baseline`, branch `feature/update-0.25`). No gameplay, balance, map or save-schema changes. Tests named `Characterization | ...` pin current 0.2 behavior; `(KNOWN DEFECT -> WPn)` ones must be replaced by `Regression | ...` tests when that WP fixes them.

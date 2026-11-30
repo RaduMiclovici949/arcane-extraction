@@ -27,6 +27,7 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | Admission | off | WP3 admission tests + published travel test (B1) |
 | RestorationSigils | off | WP3 sigil tests + multi-client death/extract race (B2) |
 | LivingWorld | off | WP4 scheduler/contribution tests + Studio event run + low-population check |
+| Market | off | escrow on real profiles + crash-at-every-step test in the published test universe + security review |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -325,5 +326,47 @@ The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost
 
 **Multi-client run** (Ghost/Red/Watch, squads, arrest races): **NOT RUN** (needs B2).
 
+## WP6: housing, crafting, research and exchange (0.3.5)
+
+**Scope delivered** (rules and protocol only; nothing new is live)
+- **Cross-profile escrow protocol** (`Util/Escrow`, pure): a state machine over a durable journal. Each step changes one profile and is idempotent, keyed by trade id and step.
+  - Normal path: Listed → Reserved → GoldHeld → ItemDelivered → Settled.
+  - Cancel or Expire is only possible before a buyer.
+  - If the buyer fails before delivery, the trade is aborted: gold is refunded and the item is relisted.
+  - `replay()` finishes or compensates a trade from any journal state, and `audit()` proves each uid has exactly one owner and no gold is negative.
+  - Ownership stays singular: a listed item is reserved (unusable by the seller), buyer gold is held before anything moves, and nothing is ever created.
+- **Market and economy rules** (`Util/EconomyRules`, pure):
+  - Trading needs level 5 plus training; 3 free listings; 24 h listings; 1% listing fee and 5% sale tax (both gold sinks).
+  - Offline jobs pay once, never early, and pay nothing if the clock goes backwards.
+  - Passive income is capped per collection and never negative.
+  - Property: visitors may view or sit, but never store, take, edit or sell.
+- **Housing data** (`Config/Housing`):
+  - 4 neighborhood tiers (Willowbrook → Aetherhaven);
+  - the free rented Tavern room (A20, no rent) plus 5 cosmetic properties;
+  - chests of 10/20/35/50 slots.
+  - The 0.25 house tiers keep working unchanged; the property migration isn't enabled.
+- **Flag `Market`** (off), with an explicit gate: the escrow must run on real DataStore profiles with a crash-at-every-step test in the published test universe, plus a security review.
+
+**Not in this slice:**
+- The live market and direct trade (blocked by design until the gate passes).
+- Property migration and moving physical chests.
+- Facility levels, businesses, and the merchant stock rotation and ledger.
+- Retuning recipes and prices: the existing 0.2 crafting, salvage and research keep working, and the economy candidates need telemetry.
+
+**Tests:** `tests/Economy03.spec.luau`, 11 new tests:
+- a full trade (item moves once, gold moves once, the fee leaves the economy);
+- **a crash after each of the 5 steps, then replaying twice**, which always ends Settled or still Listed and passes the audit;
+- two buyers (first claim wins, the loser keeps their gold);
+- an insufficient-gold abort, relist and sale to the next buyer;
+- cancel/expiry windows, no double listing, invalid price;
+- the market flag being off;
+- fees and limits;
+- offline jobs and passive-income caps;
+- property permissions and housing data.
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0, Lune **278 passed / 0 failed**.
+
+**Studio:** not applicable (no runtime code changed; the escrow is not wired).
+
 ## Next
-WP6: housing, crafting, research and exchange.
+WP7: long-term progression, contracts board (F05), Ascension.

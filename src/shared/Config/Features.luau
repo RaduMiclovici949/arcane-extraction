@@ -82,6 +82,15 @@ local flags: { [string]: Flag } = {
 		gate = "WP4 scheduler/contribution tests + Studio event run + low-population check",
 		description = "Living Hollowmere: clock, weather, eclipse window, world events.",
 	},
+	-- WP6: global market + direct trade (Util/Escrow). Stays OFF until the
+	-- escrow runs on real profiles with crash/recovery tests (founder rule:
+	-- no cross-profile trading without durable recovery proof).
+	Market = {
+		default = false,
+		since = "0.3.5",
+		gate = "escrow on real DataStore profiles + crash-at-every-step test in the published test universe + security review",
+		description = "Player marketplace and direct trade.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -99,6 +108,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 4,
+	Version = 5,
 	Flags = table.freeze(flags),
 })
