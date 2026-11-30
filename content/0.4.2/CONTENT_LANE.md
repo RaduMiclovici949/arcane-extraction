@@ -33,3 +33,7 @@ All historical gate names and quest IDs match the reservation register. Old Oak 
 ## World acceptance checklist
 
 Run `python -B -X utf8 content/0.4.2/world_qa.py --json` to list authored district, socket, neighborhood and gate targets for Studio inspection. Expected coverage is 40 districts, 630 loot sockets, 20 permanent and eight temporary gates, four neighborhoods, and 58 historical reservations. The checklist checks pool references, exact event variants, permanent fallbacks and F07 timing. Physical placement, legal reachability, event signaling and live interruptions still require runtime evidence.
+
+## Grimoire and Atlas entries
+
+Run `python -B -X utf8 content/0.4.2/grimoire_atlas.py` for 134 offline entries. The projection uses authored names, lore, item origins and uses, enemy habitats and counterplay, and region-checked sites. Secret entries include a pending reveal binding and omit puzzle steps, clues and rewards. Keep secret entries server-side until the discovery service authorizes disclosure. Spell and lineage records use Claude's authoritative stable IDs and need a separate integration handoff.

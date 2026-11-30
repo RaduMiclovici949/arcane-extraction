@@ -39,3 +39,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Validated 40 districts, 630 sockets, 28 gates, four neighborhoods and 58 historical reservations. JSON output is reproducible. Three invalid gate cases were rejected. No Studio or runtime activation.
 - Claude commit `af8842ec87b0f42f56062b9650c9ab9e3858194f` adds WP2 identity, combat and save v10. The handoff reports Tavern identity smoke testing and open combat calibration. It supplies no new world or quest binding evidence.
+
+### 0.4 WP7 offline Grimoire and Atlas entries
+
+- Exported 134 records from the 0.4.2 catalogues. Validated counts, secret reveal fields, and three wrong-region reference failures. No runtime or Studio testing.
+- Spell and identity entries need the 0.3 registry handoff. Discovery flags, mastery, milestone and reward bindings remain pending. No shared schema or runtime source was changed.
