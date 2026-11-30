@@ -6,9 +6,37 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Prompts = require(script.Parent.Prompts)
+local WorldClock = require(Shared.Util.WorldClock)
+local Escort = require(script.Parent.QuestEscort)
 local Field = {}
+local ingredients: { [string]: string } = {
+	["SIDE.007"] = "chapel wax",
+	["SIDE.014"] = "waxed cloth",
+	["SIDE.029"] = "axle sleeve blank",
+	["SIDE.035"] = "tinted harbor glass",
+	["SIDE.045"] = "insulating lens cloth",
+	["SIDE.056"] = "folio paper",
+	["SIDE.065"] = "ceramic test blank",
+	["SIDE.075"] = "anchor brass",
+	["TUTORIAL.004"] = "lesson herbs",
+	["HAND.012"] = "practice wax",
+	["MERCHANT.002"] = "clean reed tips",
+	["MERCHANT.003"] = "travel cloth",
+	["MERCHANT.007"] = "gasket stock",
+	["MERCHANT.009"] = "bridge glass",
+	["MERCHANT.011"] = "frostproof binding",
+	["MERCHANT.012"] = "frost ink",
+	["MERCHANT.016"] = "anchor brass",
+	["MERCHANT.019"] = "crown ceramic",
+	["CONTRACT.010"] = "seal ring blank",
+	["CONTRACT.021"] = "foundry blank",
+	["CONTRACT.028"] = "maintenance stock",
+}
+local routeEnds: { [string]: BasePart? } = {}
 local verbs: { [string]: string } = {
 	["inspection.confirm"] = "Inspect",
+	["craft.complete"] = "Craft",
+	["escort.arrive"] = "Start escort",
 	["survey.record"] = "Survey",
 	["fixture.restore"] = "Repair",
 	["gather.commit"] = "Gather",
@@ -51,6 +79,12 @@ local function supported(def: any): boolean
 			and k ~= "minimumWizardLevel"
 			and k ~= "minimumAscensionRank"
 			and not (def.secret and (k == "discoveryId" or k == "revealRequired"))
+			and not (def.id == "SIDE.016" and k == "arrival")
+			and not (def.id == "SIDE.022" and k == "window")
+			and not (def.id == "SIDE.044" and k == "access")
+			and not (def.id == "SIDE.079" and (k == "scheduleId" or k == "window"))
+			and not (def.id == "MAIN.040" and (k == "recipient" or k == "item"))
+			and not (def.id == "MERCHANT.017" and k == "requiresProvenance")
 		then
 			return false
 		end
@@ -73,7 +107,10 @@ local targets: { [string]: Target } = {}
 for _, def in Catalog.Quests do
 	if supported(def) then
 		for _, req in def.objective.requirements do
-			local primary = if req.handoff then req.handoff.recipient else req.speakerBinding or req.anchorId
+			local primary = if req.handoff
+				then req.handoff.recipient
+				elseif req.route then req.route.start
+				else req.speakerBinding or req.anchorId
 			targets[primary] = { def = def, req = req, collect = false }
 			if req.handoff then
 				targets[req.handoff.item] = { def = def, req = req, collect = true }
@@ -128,6 +165,8 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	end
 	local constraints = def.objective.constraints
 	local verified: { [string]: boolean } = {}
+	local now = os.time()
+	local eclipse = WorldClock.eclipse(now)
 	for key, value in constraints do
 		if key == "erasedSignatureCount" then
 			verified[key] = part:GetAttribute("ErasedSignatures") == value
@@ -135,12 +174,31 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			verified[key] = data.Progress.Puzzles
 				and data.Progress.Puzzles[def.secret]
 				and data.Progress.Puzzles[def.secret].revealed == true
+		elseif key == "arrival" and req.route then
+			verified[key] = routeEnds[req.route.arrival] ~= nil
+		elseif def.id == "SIDE.022" and key == "window" then
+			verified[key] = now % 120 < 60
+		elseif def.id == "SIDE.044" and key == "access" then
+			verified[key] = part:GetAttribute("BoundarySurvey") == true
+		elseif def.id == "MAIN.040" then
+			verified[key] = data.Quests.Done["MAIN.039"] ~= nil
+		elseif def.id == "MERCHANT.017" then
+			verified[key] = target.collect or active.custody and active.custody[req.handoff.item] ~= nil
+		elseif def.id == "SIDE.079" then
+			verified[key] = eclipse.open and data.Quests.EclipseClue ~= nil
 		elseif key == "minimumWizardLevel" then
 			verified[key] = data.Level >= value
 		elseif key == "minimumAscensionRank" then
 			verified[key] = data.Ascension.Rank >= value
 		end
 		if not verified[key] then
+			if def.id == "SIDE.079" then
+				services.Notify:FireClient(
+					player,
+					"Next eclipse in " .. tostring(math.max(0, math.ceil((eclipse.startsAt - now) / 60))) .. " minutes.",
+					"info"
+				)
+			end
 			return
 		end
 	end
@@ -148,7 +206,52 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	local custody = active.custody
 	local uid = HttpService:GenerateGUID(false)
 	local fields: { [string]: any } = {}
-	if target.collect then
+	if req.source == "craft.complete" then
+		local input = ingredients[def.id]
+		if not input then
+			return
+		end
+		if part:GetAttribute("Ingredient") == input then
+			local key = req.id .. ".material"
+			custody[key] = custody[key] or { recipe = req.recipeBinding, label = input, uid = uid }
+			services.Notify:FireClient(player, "Collected " .. input .. ". Use the marked workbench.", "info")
+			return
+		end
+		local output = services.CraftingService:FinishFieldRecipe(active, req, input)
+		if not output then
+			services.Notify:FireClient(player, "Fetch " .. input .. " for this job.", "info")
+			return
+		end
+		fields.recipeId, fields.jobId, fields.outputUid = output.recipe, output.job, output.uid
+	elseif req.route then
+		local arrival = routeEnds[req.route.arrival]
+		if not arrival then
+			return
+		end
+		Escort.start(player, active.id, req, part, arrival, function()
+			return services.QuestService:AuthoredInstanceId(player, def.id) == active.id
+		end, function()
+			services.QuestService:RecordAuthored(player, def.id, {
+				characterId = player.UserId,
+				questInstanceId = active.id,
+				targetId = req.anchorId,
+				receiptId = uid,
+				at = os.time(),
+				source = req.source,
+				verifiedConstraints = verified,
+				fields = {
+					actorBinding = req.route.actor,
+					startBinding = req.route.start,
+					arrivalBinding = req.route.arrival,
+					actorId = req.route.actor,
+					startId = part:GetAttribute("Anchor"),
+					arrivalId = arrival:GetAttribute("Anchor"),
+					escortOutcome = "arrived",
+				},
+			})
+		end)
+		return
+	elseif target.collect then
 		if not custody[req.handoff.item] then
 			custody[req.handoff.item] = { uid = uid, origin = part:GetAttribute("Anchor"), label = req.label }
 			services.Notify:FireClient(player, "Collected " .. req.label .. ". Take it to the recipient.", "good")
@@ -204,6 +307,9 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		custody[id] = { uid = uid, origin = id, label = req.label }
 		fields.socketId, fields.itemUid, fields.accessState = id, uid, "authorized quest custody"
 		fields.nodeId, fields.legalAccess, fields.itemId = id, true, id
+		if def.id == "SIDE.079" then
+			fields.scheduleId, fields.windowId, fields.committedAt = "A.eclipse", eclipse.id, now
+		end
 	else
 		return
 	end
@@ -256,11 +362,38 @@ function Field.start(services: any)
 			return
 		end
 		local anchor = instance:GetAttribute("Anchor")
+		if typeof(anchor) == "string" and string.sub(anchor, -8) == ".arrival" then
+			routeEnds[anchor] = instance
+			instance.Position += Vector3.new(0, 0, 26)
+			instance.Transparency = 0.35
+			instance.Color = Color3.fromRGB(110, 173, 139)
+		end
 		local target = if typeof(anchor) == "string" then targets[anchor] else nil
 		if not target then
 			return
 		end
 		local req = target.req
+		if target.def.id == "SIDE.044" then
+			instance:SetAttribute("BoundarySurvey", true)
+		end
+		if req.source == "craft.complete" then
+			local label = assert(ingredients[target.def.id], "Missing field recipe ingredient")
+			local tray = Instance.new("Part")
+			tray.Anchored, tray.Name, tray.Size = true, label, Vector3.new(3, 1, 2)
+			tray.Position = instance.Position + Vector3.new(0, 1, 9)
+			tray:SetAttribute("Ingredient", label)
+			tray.Parent = instance
+			local pick = Prompts.create(
+				tray,
+				{ actionText = "Collect ingredient", objectText = label, maxDistance = 6, holdDuration = 0.6 }
+			)
+			pick:SetAttribute("QuestId", target.def.id)
+			pick:SetAttribute("RequirementId", req.id)
+			CollectionService:AddTag(pick, "AuthoredQuestPrompt")
+			Prompts.onTriggered(pick, function(player)
+				record(player, tray, target, services)
+			end)
+		end
 		if target.def.id == "HIDDEN.005" then
 			instance:SetAttribute("ManifestSerial", 17)
 			for i = 1, 3 do

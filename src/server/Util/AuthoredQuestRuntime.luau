@@ -10,6 +10,7 @@ export type Binding = {
 	-- This grant runs under ReceiptService:Claim, with no yields.
 	grant: (Player, any, any) -> (),
 }
+local WorldClock = require(game:GetService("ReplicatedStorage").Shared.Util.WorldClock)
 local Runtime = {}
 
 function Runtime.new(receipts: any)
@@ -64,6 +65,9 @@ function Runtime.new(receipts: any)
 					remaining = remaining,
 					nextLabel = nextLabel,
 					hint = def.hint,
+					eclipse = if id == "SIDE.079" and data.Quests.EclipseClue
+						then WorldClock.eclipse(os.time())
+						else nil,
 					active = active ~= nil,
 					progress = progress,
 					required = required,

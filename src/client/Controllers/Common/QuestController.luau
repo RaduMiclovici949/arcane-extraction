@@ -159,7 +159,14 @@ function QuestController:Start()
 				})
 			end
 			local text = if entry.active then `{entry.title} ({entry.progress}/{entry.required})` else entry.title
-			ItemUi.row(list, order, `{text} · {entry.detail} {entry.hint or ""}`, Ui.Colors.Gold, actions, 72)
+			local hint = entry.hint or ""
+			if entry.eclipse then
+				local window = entry.eclipse
+				local untilTime = if window.open then window.endsAt else window.startsAt
+				local minutes = math.max(0, math.ceil((untilTime - workspace:GetServerTimeNow()) / 60))
+				hint ..= if window.open then ` Eclipse closes in {minutes} min.` else ` Eclipse opens in {minutes} min.`
+			end
+			ItemUi.row(list, order, `{text} · {entry.detail} {hint}`, Ui.Colors.Gold, actions, 72)
 		end
 		for _, questId in snapshot.available do
 			local def = Quests.ById[questId]

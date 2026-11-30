@@ -28,6 +28,30 @@ local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local CraftingService = {}
+local HttpService = game:GetService("HttpService")
+-- Field recipes consume one labelled, non-tradeable commission input per output.
+-- Both input and output belong to this particular accepted job.
+function CraftingService:FinishFieldRecipe(active: any, requirement: any, input: string): any?
+	local materials = active.custody
+	local packet = materials and materials[requirement.id .. ".material"]
+	if not packet or packet.recipe ~= requirement.recipeBinding or packet.label ~= input then
+		return nil
+	end
+	local key = requirement.id .. ".output"
+	local output = materials[key]
+	if not output then
+		output = {
+			uid = HttpService:GenerateGUID(false),
+			job = HttpService:GenerateGUID(false),
+			recipe = packet.recipe,
+			inputUid = packet.uid,
+			label = requirement.label,
+		}
+		materials[key] = output
+		materials[requirement.id .. ".material"] = nil
+	end
+	return output
+end
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
 CraftingService.OptionalDependencies = { "BuildingService" }
 

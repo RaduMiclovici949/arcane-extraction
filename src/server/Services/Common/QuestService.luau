@@ -219,6 +219,9 @@ local function onAccept(player: Player, questId: unknown)
 			activeCount(data) < Quests.MaxActive
 			and authored.issue(player, data, questId, HttpService:GenerateGUID(false))
 		then
+			if questId == "SIDE.079" then
+				data.Quests.EclipseClue = data.Quests.EclipseClue or os.time()
+			end
 			sendSnapshot(player)
 		end
 		return
@@ -510,6 +513,7 @@ function QuestService:Init(registry)
 		authored = AuthoredQuestRuntime.new(registry.ReceiptService)
 		fieldServices = {
 			QuestService = QuestService,
+			CraftingService = registry.CraftingService,
 			ReceiptService = registry.ReceiptService,
 			AchievementService = registry.AchievementService,
 			secretsEnabled = FeatureFlags.isEnabled("Achievements"),
