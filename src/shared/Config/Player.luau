@@ -28,6 +28,7 @@ local freeClaims: { [string]: FreeClaim } = {
 }
 
 return table.freeze({
+	MaxHealth = 100, -- 0.3 WP2: base before identity maxHealthPct (Roblox default)
 	MaxMana = 100,
 	ManaRegenPerSecond = 8,
 	BaseWalkSpeed = 16,

@@ -344,6 +344,10 @@ local SHAPES: { [number]: string } = {
 
 -- v9 (0.3 WP1): + Receipts
 SHAPES[9] = SHAPES[8] .. "\nReceipts:table"
+-- v10 (0.3 WP2): + Identity
+SHAPES[10] = SHAPES[9]
+	.. "\nIdentity:table\nIdentity.Lineage:string\nIdentity.Path:string"
+	.. "\nIdentity.PathChosen:boolean\nIdentity.PathXP:number"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

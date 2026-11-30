@@ -107,8 +107,15 @@ local function v9(): { [string]: any }
 	return save
 end
 
+local function v10(): { [string]: any }
+	local save = v9()
+	save.DataVersion = 10
+	save.Identity = { Lineage = "Ashborn", Path = "Pyromancer", PathChosen = true, PathXP = 0 }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

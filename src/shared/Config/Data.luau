@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 9, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 10, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 30, -- owner: InventoryService
@@ -76,6 +76,10 @@ return table.freeze({
 		-- owner: ReceiptService (v9, 0.3 WP1). Reward receipts already granted, so a
 		-- retry/reconnect never grants twice: { [key] = { Kind, At } } (Util/ReceiptLedger)
 		Receipts = {},
+		-- owner: IdentityService (v10, 0.3 WP2). Lineage = Config/Lineages id ("" = not
+		-- rolled yet; rolled once, saved before shown). Path = Config/Paths id ("" = none);
+		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
+		Identity = table.freeze({ Lineage = "", Path = "", PathChosen = false, PathXP = 0 }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

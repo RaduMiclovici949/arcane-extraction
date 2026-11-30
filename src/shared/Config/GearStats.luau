@@ -46,6 +46,35 @@ local Rules: { [string]: Rule } = {
 	pristineChance = "Add",
 	rareLuck = "Add",
 	monocle = "Flag",
+	-- Identity (0.3 WP2: lineage + Path, Config/Lineages, Config/Paths). All
+	-- additive fractions, combined with gear and clamped by Config/StatCaps.
+	-- Only read while the Identities feature flag is on.
+	damageBonus = "Add", -- every damaging spell
+	fireDamage = "Add",
+	frostDamage = "Add",
+	stormDamage = "Add",
+	arcaneDamage = "Add",
+	shadowDamage = "Add",
+	earthDamage = "Add",
+	lightDamage = "Add",
+	healBonus = "Add", -- spell healing (not consumables)
+	groundSpeed = "Add",
+	maxHealthPct = "Add",
+	maxManaPct = "Add",
+	critChance = "Add",
+	shieldBonus = "Add",
+	armorRestore = "Add",
+	burnResist = "Add",
+	burnDamage = "Add",
+	slowDurationResist = "Add",
+	slowBonus = "Add",
+	noiseReduction = "Add",
+	trickMagnitude = "Add",
+	trickCooldown = "Add",
+	arcaneManaDiscount = "Add",
+	healManaDiscount = "Add",
+	mobilityManaDiscount = "Add",
+	defensiveManaDiscount = "Add",
 }
 
 return table.freeze({

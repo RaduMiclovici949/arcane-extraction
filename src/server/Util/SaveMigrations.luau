@@ -54,6 +54,11 @@ local Steps: { Step } = {
 	function(data)
 		data.Receipts = data.Receipts or {}
 	end,
+	-- v9 -> v10: lineage + Path identity (0.3 WP2, IdentityService). Empty =
+	-- not rolled yet; nothing is rolled here (only on a live load, flag on).
+	function(data)
+		data.Identity = data.Identity or { Lineage = "", Path = "", PathChosen = false, PathXP = 0 }
+	end,
 }
 
 local SaveMigrations = {}

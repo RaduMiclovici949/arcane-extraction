@@ -141,7 +141,10 @@ local function refresh(humanoid: Humanoid)
 	local multiplier = speedMultiplier(humanoid)
 	local owner = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if owner and GearService then
-		humanoid.WalkSpeed = PlayerConfig.BaseWalkSpeed * GearService:Get(owner, "walkSpeed") * (multiplier or 1)
+		humanoid.WalkSpeed = PlayerConfig.BaseWalkSpeed
+			* GearService:Get(owner, "walkSpeed")
+			* (1 + GearService:Get(owner, "groundSpeed")) -- 0.3 identity (capped; 0 when off)
+			* (multiplier or 1)
 	elseif multiplier then
 		store.walkSpeed = store.walkSpeed or humanoid.WalkSpeed
 		humanoid.WalkSpeed = (store.walkSpeed :: number) * multiplier

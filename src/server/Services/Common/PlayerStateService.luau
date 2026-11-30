@@ -100,7 +100,9 @@ function PlayerStateService:Start()
 		GearService:OnChanged(function(player)
 			local state = states[player]
 			if state then
-				state.maxMana = PlayerConfig.MaxMana + GearService:Get(player, "maxMana")
+				-- 0.3 identity maxManaPct (capped; 0 when the Identities flag is off)
+				state.maxMana = PlayerConfig.MaxMana * (1 + GearService:Get(player, "maxManaPct"))
+					+ GearService:Get(player, "maxMana")
 				state.mana = math.min(state.mana, state.maxMana)
 				player:SetAttribute("MaxMana", state.maxMana)
 				player:SetAttribute("Mana", math.floor(state.mana))

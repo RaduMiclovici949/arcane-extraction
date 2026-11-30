@@ -27,6 +27,10 @@ export type Sources = {
 	Features: any,
 	IdCrosswalk: any,
 	Buildings: any,
+	Lineages: any,
+	Paths: any,
+	GearStats: any,
+	StatCaps: any,
 }
 
 local ConfigCheck = {}
@@ -46,6 +50,10 @@ function ConfigCheck.sources(): Sources
 		Features = require(Config.Features),
 		IdCrosswalk = require(Config.IdCrosswalk),
 		Buildings = require(Config.Buildings),
+		Lineages = require(Config.Lineages),
+		Paths = require(Config.Paths),
+		GearStats = require(Config.GearStats),
+		StatCaps = require(Config.StatCaps),
 	}
 end
 
@@ -242,6 +250,106 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if entry.status == "bound" and entry.kind == "map" and not src.Regions.ById[entry.target] then
 			bad(`{where}: unknown region {entry.target}`)
+		end
+	end
+
+	-- Lineages (0.3 WP2): 7 families x 7 rarities, odds per rarity sum to 100
+	local statRules = src.GearStats.Rules
+	local function statExists(where: string, stat: any)
+		if type(stat) ~= "string" or statRules[stat] == nil then
+			bad(`{where}: unknown stat {stat}`)
+		end
+	end
+	for _, element in src.StatCaps.ElementStat do
+		statExists("StatCaps.ElementStat", element)
+	end
+	for stat in src.StatCaps.Caps do
+		statExists("StatCaps.Caps", stat)
+	end
+	local cells: { [string]: string } = {}
+	local gameplay: { [string]: number } = {}
+	local premium: { [string]: number } = {}
+	for _, lineage in src.Lineages.List do
+		local where = `Lineage {lineage.id}`
+		local family = src.Lineages.Families[lineage.family]
+		if not family then
+			bad(`{where}: unknown family {lineage.family}`)
+		elseif not src.StatCaps.ElementStat[family.element] then
+			bad(`{where}: family element {family.element} has no damage stat`)
+		end
+		if not rarities[lineage.rarity] then
+			bad(`{where}: unknown rarity {lineage.rarity}`)
+		end
+		local cell = `{lineage.family}/{lineage.rarity}`
+		if cells[cell] then
+			bad(`{where}: {cell} already taken by {cells[cell]}`)
+		end
+		cells[cell] = lineage.id
+		statExists(where, lineage.secondary)
+		for _, value in { lineage.elementBonus, lineage.secondaryValue, lineage.gameplayOdds, lineage.premiumOdds } do
+			if not finite(value) or value < 0 then
+				bad(`{where}: values must be finite and >= 0`)
+			end
+		end
+		if gameplay[lineage.rarity] and gameplay[lineage.rarity] ~= lineage.gameplayOdds then
+			bad(`{where}: gameplay odds differ within rarity {lineage.rarity}`)
+		end
+		if premium[lineage.rarity] and premium[lineage.rarity] ~= lineage.premiumOdds then
+			bad(`{where}: premium odds differ within rarity {lineage.rarity}`)
+		end
+		gameplay[lineage.rarity] = lineage.gameplayOdds
+		premium[lineage.rarity] = lineage.premiumOdds
+		-- A07/A08: free gameplay rolls never give Mythical or Divine
+		if (lineage.rarity == "Mythical" or lineage.rarity == "Divine") and lineage.gameplayOdds ~= 0 then
+			bad(`{where}: Mythical/Divine must have 0 gameplay odds`)
+		end
+	end
+	for familyId in src.Lineages.Families do
+		for _, rarity in src.Rarity.Order do
+			if not cells[`{familyId}/{rarity}`] then
+				bad(`Lineages: no {rarity} {familyId} lineage`)
+			end
+		end
+	end
+	local oddsPools: { [string]: { [string]: number } } = { gameplay = gameplay, premium = premium }
+	for name, odds in oddsPools do
+		local sum = 0
+		for _, value in odds do
+			sum += value
+		end
+		if math.abs(sum - 100) > 1e-6 then
+			bad(`Lineages: {name} rarity odds sum to {sum}, not 100`)
+		end
+	end
+	if #src.Lineages.Commons ~= 7 then
+		bad(`Lineages: starting pool must be the 7 Commons, has {#src.Lineages.Commons}`)
+	end
+	for familyId, family in src.Lineages.Families do
+		if not src.Paths.ById[family.path] then
+			bad(`Lineage family {familyId}: recommended path {family.path} doesn't exist`)
+		end
+	end
+
+	-- Paths (0.3 WP2)
+	for _, path in src.Paths.List do
+		local where = `Path {path.id}`
+		if path.primary.element then
+			if not src.StatCaps.ElementStat[path.primary.element] then
+				bad(`{where}: unknown element {path.primary.element}`)
+			end
+		else
+			statExists(where, path.primary.stat)
+		end
+		statExists(where, path.secondary.stat)
+		if
+			not finite(path.primary.level1)
+			or not finite(path.primary.level50)
+			or path.primary.level1 > path.primary.level50
+		then
+			bad(`{where}: primary must grow from level 1 to 50`)
+		end
+		if not finite(path.secondary.level50) or path.secondary.level50 < 0 then
+			bad(`{where}: bad secondary`)
 		end
 	end
 

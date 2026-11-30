@@ -76,6 +76,7 @@ local ADDED: { { string } } = {
 	{ "Quests", "Quests.Active", "Quests.Done" },
 	{ "Settlements" },
 	{ "Receipts" }, -- v9 (0.3 WP1)
+	{ "Identity", "Identity.Lineage", "Identity.Path", "Identity.PathChosen", "Identity.PathXP" }, -- v10 (0.3 WP2)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

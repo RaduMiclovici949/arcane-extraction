@@ -343,9 +343,9 @@ return function(Runtime: any, Test: any)
 			local save = Saves.ByVersion[8]()
 			local before = deepCopy(save)
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(9)
+			expect(save.DataVersion).toBe(Data.Template.DataVersion)
 			expect(type(save.Receipts)).toBe("table")
-			save.DataVersion, save.Receipts = before.DataVersion, nil
+			save.DataVersion, save.Receipts, save.Identity = before.DataVersion, nil, nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()
@@ -357,9 +357,9 @@ return function(Runtime: any, Test: any)
 			expect(save.FutureThing.keep).toBe(true)
 			expect(save.Stash[#save.Stash].id).toBe("Val_FromTheFuture")
 		end)
-		it("a v10 save is refused unchanged (no blind downgrade)", function()
+		it("a save newer than this server is refused unchanged (no blind downgrade)", function()
 			local save = Saves.ByVersion[9]()
-			save.DataVersion = 10
+			save.DataVersion = Data.Template.DataVersion + 1
 			local before = deepCopy(save)
 			expect(SaveGuard.check(save, Data.Template)).toBe("future")
 			expect(same(before, save)).toBe(true)

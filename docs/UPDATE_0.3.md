@@ -23,6 +23,7 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | RetireFishing | **on** | approved removal (rollback = off) |
 | RegionSilverport / RegionMoonspire / RegionAstralDominion | off | WP3 admission, published travel test, bound content |
 | CrimePolicy | off | WP5 action matrix and a 2-3 client Studio run |
+| Identities | off | WP2 identity tests, a Studio roll/choose run, and combat calibration sign-off |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -74,7 +75,10 @@ Existing tests changed only where the schema was intentionally bumped:
 
 **Results** (pinned toolchain `-ToolDir shared-toolchain`): StyLua 0, Selene 0 errors / 0 warnings, Rojo sourcemap 0, luau-lsp 0 errors, Lune **202 passed / 0 failed**.
 
-**Studio:** NOT RUN. Rojo was serving the worktree, but Studio wasn't connected, so the new modules weren't in the place. Next step: Connect, Play the Tavern, and check that the Output has no ConfigCheck problems.
+**Studio (run 2026-11-30, after Rojo connected):** PASS.
+- Tavern: `[Server] Ready (22 services)`, profile loaded.
+- Map (Map1): `Ready (37 services)`, 135 containers, **0** FishingSpot parts, profile loaded.
+- No ConfigCheck problems.
 
 **CI:** NOT RUN (not pushed).
 
@@ -94,5 +98,79 @@ Existing tests changed only where the schema was intentionally bumped:
 - Ledger event kinds v1 are as listed above.
 - These are additive to `docs/coordination/v1`, and nothing there was edited. Proposed: Codex mirrors these enums in the v1 schema (additive, so v1 stays compatible).
 
+## WP2: identity, combat model and equipment rules (0.3.1)
+
+**Scope delivered** (representative slice: functional and tested, behind the `Identities` flag)
+- **Catalogues** (generated from the handoff CSVs, stable ids, versioned):
+  - `Config/Lineages`: 49 lineages, 7 families × 7 rarities, element bonus, secondary stat, gameplay and premium rarity odds.
+  - `Config/Paths`: 12 Paths, primary and secondary, level 1–50.
+  - Validated at boot by ConfigCheck:
+    - one lineage per family and rarity;
+    - each pool's odds sum to 100;
+    - Mythical and Divine have 0 free-roll odds;
+    - stats and elements exist;
+    - recommended Paths exist.
+- **Stat engine:**
+  - 29 identity stats added to `Config/GearStats.Rules`, all additive.
+  - `Config/StatCaps` holds the per-stat caps (healing 35%, speed 15%, crit 20%, HP/MP 20%, shield 25%, armor restore 10%, resist 30%, noise 45%, CDR and mana discounts 20%), plus the shared 50% additive damage cap, crit ×1.5, the 30% resistance cap and the wand tier multipliers.
+  - `Util/IdentityStats` turns a lineage, Path and level into modifiers with sources `race:` and `path:`.
+  - GearService combines them with gear through `Util/Modifiers`, with the caps applied.
+- **Damage pipeline:** `Util/CombatMath` computes base × wand × (1 + capped additive), then expected crit, then capped resistance, with NaN, infinity and negatives guarded.
+  - Live hits apply only the identity additive bonus (it is 0 with the flag off, so results are bit-identical to 0.25).
+  - **Not live yet:** wand tier multipliers and crit (they change every damage number and are gated by combat calibration).
+  - No global cooldown was added.
+- **Live identity effects (flag on):**
+  - element and damage bonus on spell hits;
+  - spell healing bonus (consumables are excluded);
+  - ground speed;
+  - max mana %;
+  - max health % (Humanoid MaxHealth, keeping the current health fraction).
+  - Police runs keep 0.25 behavior (their stats are empty; issued kit is WP5).
+  - Not wired yet, because their systems don't exist or belong to later WPs: noise, slow duration, burn resist and damage, shields, armor restore, trick stats and mana discounts.
+- **IdentityService** (owner of save `Identity`, v10):
+  - One uniformly random Common, rolled once on the server and **saved (confirmed) before it is revealed**.
+  - An unconfirmed save is never revealed, so it can't be used to reroll a lineage the player has seen.
+  - No reroll on reconnect.
+  - The recommended Path comes from the lineage family. The free first choice uses `RequestChoosePath`, with checks in order: types, rate limit, revealed and flag, valid id, not already chosen.
+  - Player attributes: Lineage, Path, PathChosen, PathLevel, PathRecommended.
+  - The Path level is 1 until WP7 adds mastery XP sources.
+- **Client:** `IdentityController` is a placeholder panel listing the 12 Paths with the recommended one first. It's gated on the server's `Lineage` attribute.
+- **Enhancement rules** (`Util/Enhancement`, pure):
+  - +1..+5, success 100/85/65/45/30%, with pity on attempt 1/3/4/5/6;
+  - a failure keeps the level, and the per-item failure counter clears on success;
+  - effects: wand ×(1 + 0.02·level), armor +1 HP per plate per level (A04), trinket +2% relative per level (A05).
+  - No service grants enhancements until the WP6 economy exists.
+- **Effective power v2 (shadow):** gear score × identity multiplier (sqrt of offense × defense), plus a versioned build fingerprint. With no identity it is exactly the 0.25 gear score.
+- **Not in this slice** (carried to their owning WPs, nothing hidden): premium and gameplay lineage rolls and switching (WP9); the identity archive (A19, WP9); paid 5th/6th spell slots (WP9); gear rarity secondaries and sets (WP3/WP6 loot); mastery XP sources (WP7); presets (WP3).
+
+**Save v10:** adds `Identity = { Lineage = "", Path = "", PathChosen = false, PathXP = 0 }`. The migration adds it empty and never rolls (rolls happen only on a live load with the flag on).
+- SaveGuard requires Identity since v10; the fixture and shape are recorded.
+- A v9 server refuses v10 saves as "future" (no blind downgrade).
+- Rollback: turn `Identities` off. Saved identities stay and are ignored.
+
+**Tests:** `tests/Identity03.spec.luau`, 22 new tests:
+- catalogue counts and odds;
+- the full **49 × 12 × levels 1/50 × 8 elements × 4 tiers** matrix (no modifier problems, caps respected, mastery never lowers a stat, a higher tier is never weaker);
+- the Path formula and clamping, and unknown ids failing closed;
+- the worked examples 30.36, 33.825 and 56.826, and Divine/Common = 1.122;
+- caps and bad input;
+- enhancement expected attempts and pity;
+- effective power and fingerprint;
+- IdentityService (flag off is inert; saved before reveal; an unconfirmed save is not revealed; no reroll on reconnect; uniform over the 7 Commons across 7000 rolls; the Path choice is accepted once and ignores invalid, repeated or pre-reveal requests).
+
+Existing tests changed only for the schema bump (v7 now loads to v10; field history and shape gained v10).
+
+**Results:** StyLua 0, Selene 0/0, Rojo 0, luau-lsp 0 errors, Lune **224 passed / 0 failed**.
+
+**Studio** (Workspace `Feature_Identities = true`, Tavern): PASS.
+- Rolled Windborn (Storm Common, +1% speed), saved and then revealed. Walk speed 16 → 16.16.
+- The panel showed 12 Paths with "★ Stormcaller (recommended)".
+- Choosing Wayfarer through the real `RequestChoosePath` remote set Path and PathChosen and hid the panel. Walk speed went to 16.64 (+4%: 1% + 3%).
+- Two client bugs were found and fixed during this run: the panel wasn't parented to PlayerGui, and a client-side flag read happened before the Studio override was readable (the panel now gates on the server attribute).
+- The flag attribute was removed afterwards.
+
+**Combat calibration (gameplay gate, open):** the v0.1 probe already fails the T4 burst target (handoff). Human 1v1/3v3 TTK tests in Studio are **NOT RUN**, so `Identities` stays off outside Studio, and wand multipliers and crit stay unwired.
+
 ## Next
-WP2: identity (random Common lineage, Path choice), combat and equipment data, built on this foundation.
+WP3: expedition admission, ownership and terminal settlement.
+

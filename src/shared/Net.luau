@@ -46,6 +46,7 @@ local REMOTE_NAMES = {
 	"RequestSquadInvite", -- (targetUserId: number)  Tavern; invite a player in this server
 	"RequestSquadRespond", -- (fromUserId: number, accept: boolean)  Tavern; answer an invite
 	"RequestSquadLeave", -- ()  Tavern; leave your squad
+	"RequestChoosePath", -- (pathId: string)  0.3 WP2, Identities flag; the free first Path choice (Tavern)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 

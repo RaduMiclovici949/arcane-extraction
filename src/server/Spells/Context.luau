@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Spells = require(Shared.Config.Spells)
+local CombatMath = require(Shared.Util.CombatMath)
 local MapTags = require(Shared.Util.MapTags)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local Objects = require(script.Parent.Objects)
@@ -203,6 +204,11 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		-- Gear: +spell damage (Archmage's Staff), first hit after turning Red /
 		-- leaving invisibility (Shadowthorn), shields ignored (Void Scepter)
 		amount *= ctx.Gear:Get(caster, "spellDamage") * ctx.Gear:ConsumeAmbush(caster)
+		-- 0.3 identity: lineage + Path additive bonuses, one shared cap (0 = flag off)
+		local additive = CombatMath.additiveDamage(ctx.Gear:GetAll(caster), spell.element)
+		if additive > 0 then
+			amount = CombatMath.damage({ base = amount, additive = additive })
+		end
 		dealt = ctx.Combat:ApplyDamage(humanoid, {
 			amount = amount,
 			source = caster,
@@ -263,7 +269,8 @@ function Context.applyStatuses(ctx: Ctx, caster: Player, spell: Spells.SpellDef,
 		if status.id == "Slow" and spell.element == "Frost" and magnitude then
 			magnitude = math.max(0, 1 - (1 - magnitude) * (1 + ctx.Gear:Get(caster, "frostSlowBonus")))
 		elseif status.id == "Regen" and magnitude then
-			magnitude *= ctx.Gear:Get(caster, "healPower")
+			magnitude =
+				CombatMath.healing(magnitude * ctx.Gear:Get(caster, "healPower"), ctx.Gear:Get(caster, "healBonus"))
 		end
 		ctx.Status:Apply(humanoid, status.id, {
 			duration = status.duration,

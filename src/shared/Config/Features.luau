@@ -49,6 +49,15 @@ local flags: { [string]: Flag } = {
 		gate = "WP3 admission + published travel test + bound content",
 		description = "The Astral Dominion (tier 4) can be queued.",
 	},
+	-- WP2: lineage + Path. On: new profiles roll their random Common lineage
+	-- (saved before it's shown), choose a Path once for free, and identity
+	-- bonuses apply to damage / healing / mana / health / speed. Off = 0.25.
+	Identities = {
+		default = false,
+		since = "0.3.1",
+		gate = "WP2 identity tests + Studio roll/choose run + combat calibration sign-off",
+		description = "Lineages and Paths: starting roll, Path choice and their stat bonuses.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -66,6 +75,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 1,
+	Version = 2,
 	Flags = table.freeze(flags),
 })

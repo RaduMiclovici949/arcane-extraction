@@ -13,6 +13,9 @@
 --   StateService (ghost time), BroomService (speed), MerchantService (sell
 --   price), Prompts (break-in / search hold times), LootService (WP3 luck).
 -- Police use issued gear, so their own traits don't count during a police run.
+-- 0.3 WP2: identity modifiers (IdentityService: lineage + Path) combine with
+-- gear here, clamped by Config/StatCaps; empty while the Identities flag is
+-- off. With the flag on, identity also sets the character's MaxHealth.
 --
 -- Replicates Player attributes for the client: "BreakInTime", "SearchTime"
 -- (hold-time multipliers), "ContainerSense" (studs), "Monocle" (bool).
@@ -25,6 +28,9 @@ local Traits = require(Shared.Config.Traits)
 local GearStats = require(Shared.Config.GearStats)
 local ItemRules = require(Shared.Util.ItemRules)
 local Modifiers = require(Shared.Util.Modifiers)
+local StatCaps = require(Shared.Config.StatCaps)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local PlayerConfig = require(Shared.Config.Player)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 local GearService = {}
@@ -37,6 +43,7 @@ local CombatService: any
 local PlayerStateService: any
 local StateService: any -- Map only
 local StatusService: any
+local IdentityService: any
 
 local AMBUSH_SECONDS = 3
 
@@ -54,8 +61,13 @@ end
 -- Same result as 0.2's per-slot loop (parity-tested in tests/Stats.spec.luau);
 -- now deterministic, and bad modifiers are reported instead of combined.
 local function combine(player: Player?, equipped: any): { [string]: any }
-	local result, problems =
-		Modifiers.combine(Modifiers.fromGear(equipped, Traits, ItemRules.traitOf), GearStats.Rules :: any)
+	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf)
+	if player and IdentityService then
+		for _, modifier in IdentityService:GetModifiers(player) do
+			table.insert(list, modifier)
+		end
+	end
+	local result, problems = Modifiers.combine(list, GearStats.Rules :: any, StatCaps.Caps)
 	for _, problem in problems do
 		warn(
 			`[GearService] ignored modifier {problem.source} {problem.stat} for {if player then player.UserId else "?"}: {problem.problem}`
@@ -72,11 +84,30 @@ local function replicate(player: Player)
 	player:SetAttribute("Monocle", if GearService:Get(player, "monocle") then true else nil)
 end
 
+-- Identity max health (flag on): 100 x (1 + maxHealthPct), keeping the
+-- current health fraction. Flag off leaves Roblox's default alone.
+local function applyMaxHealth(player: Player)
+	if not FeatureFlags.isEnabled("Identities") then
+		return
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return
+	end
+	local maxHealth = PlayerConfig.MaxHealth * (1 + GearService:Get(player, "maxHealthPct"))
+	if math.abs(humanoid.MaxHealth - maxHealth) > 1e-6 then
+		local fraction = humanoid.Health / math.max(1, humanoid.MaxHealth)
+		humanoid.MaxHealth = maxHealth
+		humanoid.Health = maxHealth * fraction
+	end
+end
+
 local function recompute(player: Player)
 	local isPolice = RaidService:IsPolice(player)
 	local equipped = InventoryService:GetEquipped(player)
 	stats[player] = if equipped and not isPolice then combine(player, equipped) else {}
 	replicate(player)
+	applyMaxHealth(player)
 	for _, callback in changedCallbacks do
 		task.spawn(callback, player)
 	end
@@ -93,6 +124,11 @@ function GearService:Get(player: Player, stat: string): any
 	local mine = stats[player]
 	local value = mine and mine[stat]
 	return if value ~= nil then value else defaultOf(rule)
+end
+
+-- Every combined stat of this player (read-only copy; missing = default).
+function GearService:GetAll(player: Player): { [string]: any }
+	return table.clone(stats[player] or {})
 end
 
 -- Fires when a player's gear stats change (equip, run start/end).
@@ -142,6 +178,7 @@ function GearService:Init(registry)
 	PlayerStateService = registry.PlayerStateService
 	StateService = registry.StateService
 	StatusService = registry.StatusService
+	IdentityService = registry.IdentityService
 
 	-- Break-in / search prompts take less time with the right gear
 	Prompts.setHoldMultiplier(function(player: Player, holdKind: string): number
@@ -156,6 +193,16 @@ end
 
 function GearService:Start()
 	InventoryService:OnEquippedChanged(recompute)
+	IdentityService:OnChanged(recompute)
+	local function watchCharacter(player: Player)
+		player.CharacterAdded:Connect(function()
+			task.defer(applyMaxHealth, player)
+		end)
+	end
+	Players.PlayerAdded:Connect(watchCharacter)
+	for _, player in Players:GetPlayers() do
+		watchCharacter(player)
+	end
 	RaidService:OnRunStarted(function(player)
 		lastStandUsed[player] = nil
 		recompute(player) -- police runs ignore own gear

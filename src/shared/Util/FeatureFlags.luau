@@ -6,6 +6,9 @@
 -- An unknown name errors (fail closed: a typo must not read as "off" for a
 -- guard or "on" for a feature). In Studio, a boolean Workspace attribute
 -- "Feature_<Name>" overrides the default so playtests can try either side.
+-- Client code should gate on the server's facts (attributes, snapshots) rather
+-- than read a flag at startup: in Studio the client can start before the
+-- override attribute is readable, so its answer may differ from the server's.
 
 local RunService = game:GetService("RunService")
 
