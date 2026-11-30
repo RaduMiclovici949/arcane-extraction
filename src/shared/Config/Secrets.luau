@@ -14,8 +14,7 @@ local list: { Secret } = {
 		region = "H",
 		displayName = "The Miller's False Floor",
 		solutions = {
-			{ kind = "World", detail = "pull the lever behind the grain sacks" },
-			{ kind = "Spell", detail = "Telekinesis on the floor ring" },
+			{ kind = "World", detail = "lift the loose plank at the Old Mill" },
 		},
 	},
 	{

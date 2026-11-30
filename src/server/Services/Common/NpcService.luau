@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local NpcSchedules = require(Shared.Config.NpcSchedules)
+local MapTags = require(Shared.Util.MapTags)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Schedule = require(Shared.Util.Schedule)
 local WorldClock = require(Shared.Util.WorldClock)
@@ -45,9 +46,9 @@ local npcs: { Npc } = {}
 local function anchors(): { [string]: Vector3 }
 	local out: { [string]: Vector3 } = {}
 	local duplicates: { [string]: boolean } = {}
-	for _, part in CollectionService:GetTagged("Anchor") do
+	for _, part in CollectionService:GetTagged(MapTags.Anchor) do
 		local id = part:GetAttribute("Anchor")
-		if part:IsA("BasePart") and typeof(id) == "string" then
+		if part:IsA("BasePart") and part:IsDescendantOf(workspace) and typeof(id) == "string" then
 			if out[id] then
 				duplicates[id] = true
 			end
@@ -140,13 +141,13 @@ local function step()
 		local danger = dangerNear(npc.root.Position)
 		local decision = NpcRoutine.decide(rows, hhmm, boundSet, danger, shelter)
 		local row = Schedule.at(rows, hhmm)
-		local routeId = if authored and row and not danger then row.anchor else nil
+		local routeId = if authored and row then row.anchor else nil
 		local route = if authored and routeId then authored.routes[routeId] else nil
 		local destination = if decision.anchor then bound[decision.anchor] else nil
-		if route then
-			if npc.route ~= routeId then
-				npc.waypoint = 1
-			end
+		if npc.route ~= routeId then
+			npc.waypoint = 1
+		end
+		if route and not danger then
 			for _, waypoint in route do
 				if not boundSet[waypoint] then
 					route = nil
@@ -161,7 +162,7 @@ local function step()
 				destination = bound[route[npc.waypoint]]
 			end
 		end
-		npc.route = if route then routeId else nil
+		npc.route = routeId
 		npc.model:SetAttribute("Activity", decision.activity)
 		npc.humanoid:MoveTo(destination or npc.root.Position)
 	end
@@ -173,11 +174,16 @@ function NpcService:Start()
 	end
 	local bound = anchors()
 	local hasAuthored = false
+	local hhmm = WorldClock.hhmm(os.time())
 	for id, authored in AuthoredNpcContent do
-		local start = bound[authored.workAnchor]
-		if start and hasAllBindings(authored, bound) then
-			hasAuthored = true
-			spawnNpc(id, start, authored)
+		local row = Schedule.at(authored.schedule, hhmm)
+		if row and hasAllBindings(authored, bound) then
+			local route = authored.routes[row.anchor]
+			local start = bound[if route then route[1] else row.anchor]
+			if start then
+				hasAuthored = true
+				spawnNpc(id, start, authored)
+			end
 		end
 	end
 	if not hasAuthored then

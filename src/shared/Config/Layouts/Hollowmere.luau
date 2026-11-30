@@ -47,6 +47,7 @@ export type BuildingSpec = {
 	shape: string?,
 	hatch: Vector3?, -- underground: world position of the trapdoor (top of the shaft)
 	lever: Vector3?, -- world position of the lever / secret switch
+	switchDiscovery: string?, -- Atlas id recorded for opening this door with its switch
 	shafts: { Vector3 }?,
 }
 
@@ -317,6 +318,7 @@ local buildings: { BuildingSpec } = {
 		facing = "W",
 		hatch = V(180, 0, 74),
 		lever = V(172, 0, 66), -- the loose plank
+		switchDiscovery = "SEC.H.01",
 		containers = {
 			{ type = "SmugglersLockbox", at = V(0, 0, -4) },
 		},

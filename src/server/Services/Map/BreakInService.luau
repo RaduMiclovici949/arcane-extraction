@@ -33,6 +33,7 @@ local BreakInService = {}
 
 local StateService
 local RaidService
+local AchievementService
 local buildings: { [Model]: BuildingState } = {}
 local resetCallbacks: { (Model) -> () } = {}
 local openedCallbacks: { (Player, Model) -> () } = {}
@@ -79,7 +80,13 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 end
 
 local function onBreakIn(state: BuildingState, player: Player)
-	openBy(state, player, "broke into")
+	if not openBy(state, player, "broke into") then
+		return
+	end
+	local secretId = state.model:GetAttribute("SwitchDiscovery")
+	if typeof(secretId) == "string" and state.prompt.Parent ~= state.door then
+		AchievementService:Discover(player, secretId)
+	end
 end
 
 local function register(instance: Instance)
@@ -180,6 +187,7 @@ end
 function BreakInService:Init(registry)
 	StateService = registry.StateService
 	RaidService = registry.RaidService
+	AchievementService = registry.AchievementService
 end
 
 function BreakInService:Start()

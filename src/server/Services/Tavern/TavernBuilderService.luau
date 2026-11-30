@@ -106,6 +106,36 @@ local function table_(parent: Instance, position: Vector3)
 	candle.CanCollide = false
 end
 
+local function authoredAnchors(parent: Instance)
+	local function anchor(id: string, x: number, z: number)
+		local marker = Instance.new("Part")
+		marker.Name = id
+		marker.Size = Vector3.one
+		marker.Position = Vector3.new(x, 1, z)
+		marker.Anchored = true
+		marker.Transparency = 1
+		marker.CanCollide = false
+		marker.CanTouch = false
+		marker.CanQuery = false
+		marker:SetAttribute("Anchor", id)
+		marker.Parent = parent
+		CollectionService:AddTag(marker, MapTags.Anchor)
+	end
+
+	anchor("TAVERN.route", 12, -11)
+	anchor("TAVERN.shelter", 11, -20)
+	-- Work points are on the accessible side of the bar, forge and map board.
+	anchor("T.N1.work", 0, -21)
+	anchor("T.N3.work", 32, 4)
+	anchor("T.N4.work", 10, -21)
+	anchor("T.N7.work", 42, 17)
+	-- Give actors distinct destinations so they can clear the common waypoint.
+	for index, id in { "T.N1", "T.N3", "T.N4", "T.N7" } do
+		anchor(id .. ".home", 4 + index * 3, 31)
+		anchor(id .. ".leisure", 5 + index * 3, 10)
+	end
+end
+
 local function build()
 	local root = Instance.new("Folder")
 	root.Name = "Tavern"
@@ -332,6 +362,7 @@ local function build()
 		end
 	end
 
+	authoredAnchors(root)
 	root.Parent = workspace
 end
 

@@ -517,6 +517,7 @@ local function buildBuilding(parent: Instance, spec: any, all: { any })
 	local model = Instance.new("Model")
 	model.Name = spec.name
 	model:SetAttribute("BuildingType", spec.type)
+	model:SetAttribute("SwitchDiscovery", spec.switchDiscovery)
 
 	local base: CFrame
 	if spec.shape == "underground" then
