@@ -14,6 +14,7 @@
 -- Studio only: ServerStorage.DebugStartEvent:Fire(eventId) starts one now.
 
 local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -21,6 +22,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Events = require(Shared.Config.Events)
+local MapTags = require(Shared.Util.MapTags)
+local StableIds = require(Shared.Util.StableIds)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local WorldClock = require(Shared.Util.WorldClock)
 local EventScheduler = require(Shared.Util.EventScheduler)
@@ -29,6 +33,7 @@ local Util = script.Parent.Parent.Parent.Util
 local Contribution = require(Util.Contribution)
 local Prompts = require(Util.Prompts)
 local Build = require(Util.Build)
+local Catalog = require(Util.AuthoredCatalog)
 
 local WorldService = {}
 
@@ -86,12 +91,11 @@ local function finish(instanceId: string)
 	notifyAll(`{entry.def.displayName} has ended.`, "info")
 end
 
-local function startGather(instanceId: string, def: any, endsAt: number)
+local function startGather(instanceId: string, def: any, endsAt: number, center: Vector3)
 	local ledger = Contribution.new(instanceId)
 	local entry = { def = def, ledger = ledger, parts = {} :: { BasePart } }
 	active[instanceId] = entry
 	local rng = Random.new(seed + #instanceId)
-	local center = Vector3.zero
 	for _ = 1, def.gather.count do
 		local position = groundNear(center, def.gather.radius, rng)
 		if position then
@@ -129,14 +133,14 @@ end
 -- run is an authorized action; leftover raiders are removed at the end.
 local huntTargets: { [Humanoid]: Contribution.Ledger } = {}
 
-local function startHunt(instanceId: string, def: any, endsAt: number)
+local function startHunt(instanceId: string, def: any, endsAt: number, center: Vector3)
 	local ledger = Contribution.new(instanceId)
 	local entry = { def = def, ledger = ledger, parts = {} :: { BasePart } }
 	active[instanceId] = entry
 	local rng = Random.new(seed + #instanceId)
 	local spawned: { Model } = {}
 	for _ = 1, def.hunt.count do
-		local position = groundNear(Vector3.zero, def.hunt.radius, rng)
+		local position = groundNear(center, def.hunt.radius, rng)
 		local model = position and AIService:Spawn(def.hunt.enemy, position)
 		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
 		if model and humanoid then
@@ -160,20 +164,61 @@ local function startHunt(instanceId: string, def: any, endsAt: number)
 	end)
 end
 
+local function authoredVariant(def: Events.EventDef, region: string): any?
+	local number = tonumber(string.sub(def.code, 3))
+	local event = number and Catalog.Events["EV" .. tostring(number)]
+	for _, variant in (event and event.variants or {}) :: { any } do
+		if variant.region == region then
+			return variant
+		end
+	end
+	return nil
+end
+
+local function variantCenter(variant: any): Vector3?
+	local anchor = variant.district .. ".route"
+	local center: Vector3? = nil
+	for _, part in CollectionService:GetTagged(MapTags.Anchor) do
+		if part:IsA("BasePart") and part:IsDescendantOf(workspace) and part:GetAttribute("Anchor") == anchor then
+			if center then
+				return nil
+			end
+			center = part.Position
+		end
+	end
+	return center
+end
+
 local function start(instance: EventScheduler.Instance)
 	local def = Events.ById[instance.eventId]
 	if not def or active[instance.id] then
 		return
 	end
+	local region = StableIds.region(PlaceInfo.mapId() or "Map1")
+	local center = Vector3.zero
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		local variant = region and authoredVariant(def, region)
+		local location = variant and variantCenter(variant)
+		if not location then
+			return
+		end
+		center = location
+	end
 	if def.runtime == "Gather" then
-		startGather(instance.id, def, instance.endsAt)
+		startGather(instance.id, def, instance.endsAt, center)
 	elseif def.runtime == "Hunt" then
-		startHunt(instance.id, def, instance.endsAt)
+		startHunt(instance.id, def, instance.endsAt, center)
 	elseif def.runtime == "Boss" and EncounterService then
 		-- the region's variant; nothing spawns while its arena is unbound
-		local variant = def.variants and def.variants[1]
-		if variant and EncounterService:StartAtArena(variant) then
-			notifyAll(`{def.displayName} has begun!`, "info")
+		for _, encounterId in def.variants or {} :: { string } do
+			if
+				region
+				and string.sub(encounterId, -2) == "." .. region
+				and EncounterService:StartAtArena(encounterId)
+			then
+				notifyAll(`{def.displayName} has begun!`, "info")
+				break
+			end
 		end
 	end
 end

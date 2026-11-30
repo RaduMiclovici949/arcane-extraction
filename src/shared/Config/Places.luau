@@ -12,6 +12,7 @@ export type PlaceKind = "Tavern" | "Map" | "Neighborhood"
 
 export type PlaceDef = {
 	kind: PlaceKind,
+	neighborhoodId: string?, -- authored housing hub; legacy places omit this
 	mapId: string?, -- only for kind == "Map", key into Config/Maps (later)
 }
 

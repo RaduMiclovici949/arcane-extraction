@@ -40,7 +40,7 @@ type Npc = {
 	route: string?,
 	waypoint: number,
 }
-local npcs: { Npc } = {}
+local npcs: { [string]: Npc } = {}
 
 -- Bound anchors in this place: logical id -> position.
 local function anchors(): { [string]: Vector3 }
@@ -75,23 +75,21 @@ local function dangerNear(position: Vector3): boolean
 	return false
 end
 
-local function hasAllBindings(record: AuthoredNpcContent.Record, bound: { [string]: Vector3 }): boolean
-	if not bound[record.workAnchor] or not bound[record.shelter] then
-		return false
+local function startPosition(
+	record: AuthoredNpcContent.Record,
+	row: Schedule.Row,
+	bound: { [string]: Vector3 }
+): Vector3?
+	local route = record.routes[row.anchor]
+	if not route then
+		return bound[row.anchor]
 	end
-	for _, row in record.schedule do
-		local route = record.routes[row.anchor]
-		if route then
-			for _, waypoint in route do
-				if not bound[waypoint] then
-					return false
-				end
-			end
-		elseif not bound[row.anchor] then
-			return false
+	for _, waypoint in route do
+		if not bound[waypoint] then
+			return nil
 		end
 	end
-	return true
+	return bound[route[1]]
 end
 
 local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcContent.Record?)
@@ -118,22 +116,34 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 				line = dialogue.danger or dialogue.greeting
 			elseif activity == "work" then
 				line = dialogue.work or dialogue.help or dialogue.greeting
+			elseif activity == "socialize" then
+				line = dialogue.rumor or dialogue.offDuty or dialogue.greeting
 			else
 				line = dialogue.offDuty or dialogue.greeting
 			end
 		end
 		Notify:FireClient(player, `{displayName}: {line}`, "info")
 	end)
-	table.insert(npcs, { id = id, model = model, humanoid = humanoid, root = root, authored = authored, waypoint = 1 })
+	npcs[id] = { id = id, model = model, humanoid = humanoid, root = root, authored = authored, waypoint = 1 }
 end
 
-local function step()
-	local bound = anchors()
+local function step(bound: { [string]: Vector3 }, localRecords: { [string]: AuthoredNpcContent.Record })
 	local boundSet: { [string]: boolean } = {}
 	for id in bound do
 		boundSet[id] = true
 	end
 	local hhmm = WorldClock.hhmm(os.time())
+	for id, record in localRecords do
+		local row = Schedule.at(record.schedule, hhmm)
+		local at = row and startPosition(record, row, bound)
+		local npc = npcs[id]
+		if at and not npc then
+			spawnNpc(id, at, record)
+		elseif not at and npc then
+			npc.model:Destroy()
+			npcs[id] = nil
+		end
+	end
 	for _, npc in npcs do
 		local authored = npc.authored
 		local rows = if authored then authored.schedule else NpcSchedules.ByNpc[npc.id]
@@ -173,20 +183,13 @@ function NpcService:Start()
 		return
 	end
 	local bound = anchors()
-	local hasAuthored = false
-	local hhmm = WorldClock.hhmm(os.time())
-	for id, authored in AuthoredNpcContent do
-		local row = Schedule.at(authored.schedule, hhmm)
-		if row and hasAllBindings(authored, bound) then
-			local route = authored.routes[row.anchor]
-			local start = bound[if route then route[1] else row.anchor]
-			if start then
-				hasAuthored = true
-				spawnNpc(id, start, authored)
-			end
+	local localRecords: { [string]: AuthoredNpcContent.Record } = {}
+	for id, record in AuthoredNpcContent do
+		if bound[record.home] or bound[record.workAnchor] then
+			localRecords[id] = record
 		end
 	end
-	if not hasAuthored then
+	if next(localRecords) == nil then
 		for id, rows in NpcSchedules.ByNpc do
 			local first = rows[1] and bound[rows[1].anchor]
 			local start = first or (bound["TAVERN"] or Vector3.new(0, 5, 0))
@@ -195,7 +198,7 @@ function NpcService:Start()
 	end
 	task.spawn(function()
 		while true do
-			step()
+			step(bound, localRecords)
 			task.wait(2)
 		end
 	end)

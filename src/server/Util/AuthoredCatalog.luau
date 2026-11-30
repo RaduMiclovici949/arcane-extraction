@@ -1,0 +1,50 @@
+--!strict
+-- The committed JSON is the server's catalog. Rojo imports it directly.
+local source = script.Parent.Parent.Catalog
+local requireCatalog: (ModuleScript) -> any = require
+
+local function read(name: string): any
+	local module = source:FindFirstChild(name)
+	assert(module and module:IsA("ModuleScript"), "Missing authored catalog: " .. name)
+	return requireCatalog(module)
+end
+
+local function index(rows: { any }): { [string]: any }
+	local result: { [string]: any } = {}
+	for _, row in rows do
+		assert(type(row.id) == "string" and result[row.id] == nil, "Invalid or duplicate authored ID")
+		result[row.id] = row
+	end
+	return table.freeze(result)
+end
+
+local anchors = read("anchors") :: { any }
+local bySite: { [string]: { any } } = {}
+for _, anchor in anchors do
+	local rows = bySite[anchor.site] or {}
+	bySite[anchor.site] = rows
+	table.insert(rows, anchor)
+end
+for _, rows in bySite do
+	table.sort(rows, function(a, b)
+		return a.id < b.id
+	end)
+	table.freeze(rows)
+end
+
+return table.freeze({
+	Regions = index(read("regions")),
+	Neighborhoods = index(read("neighborhoods")),
+	Anchors = index(anchors),
+	AnchorsBySite = table.freeze(bySite),
+	Npcs = index(read("npcs")),
+	Providers = index(read("service_providers")),
+	Items = index(read("items")),
+	Enemies = index(read("enemies")),
+	Bosses = index(read("bosses")),
+	Quests = index(read("quests")),
+	QuestEncounters = index(read("quest_encounters")),
+	Events = index(read("events")),
+	Secrets = index(read("secrets")),
+	Historical = read("historical_migration"),
+})

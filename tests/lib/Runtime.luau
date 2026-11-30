@@ -133,7 +133,7 @@ end
 
 local function fileOf(node: Node): string?
 	for _, path in node.filePaths or {} do
-		if string.sub(path, -5) == ".luau" or string.sub(path, -4) == ".lua" then
+		if string.sub(path, -5) == ".luau" or string.sub(path, -4) == ".lua" or string.sub(path, -5) == ".json" then
 			return path
 		end
 	end
@@ -150,6 +150,9 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 	local path = fileOf(node)
 	assert(path, `{node.name} has no source file`)
 	local source = fs.readFile(path)
+	if string.sub(path, -5) == ".json" then
+		return serde.decode("json", source)
+	end
 	local gameProxy = proxyOf(root)
 	local environment = {
 		script = proxyOf(node),

@@ -13,6 +13,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
+local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
+local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
 
 local NeighborhoodBuilderService = {}
 
@@ -141,6 +143,9 @@ local function build()
 		CollectionService:AddTag(lot, MapTags.HomePlot)
 	end
 
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		AuthoredWorld.neighborhood(root, PlaceInfo.neighborhoodId() or "H.HOME")
+	end
 	root.Parent = workspace
 end
 

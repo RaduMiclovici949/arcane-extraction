@@ -23,6 +23,8 @@ local MapTags = require(Shared.Util.MapTags)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
+local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
+local Regions = require(Shared.Config.Regions)
 
 local MapBuilderService = {}
 
@@ -728,6 +730,7 @@ local function channels(parent: Instance, list: { any })
 		pad.CanCollide = false
 		pad:SetAttribute("ChannelName", spec.name)
 		pad:SetAttribute("GateId", spec.id)
+		pad:SetAttribute("EventGateSignal", spec.eventSignal)
 		if spec.openEvery then
 			pad:SetAttribute("OpenEvery", spec.openEvery)
 			pad:SetAttribute("OpenFor", spec.openFor)
@@ -944,11 +947,27 @@ function MapBuilderService:Init(_registry)
 	local mapId = PlaceInfo.mapId() or Maps.Order[1]
 	local map = Maps.ById[mapId]
 	local layoutModule = map and map.layout and Shared.Config.Layouts:FindFirstChild(map.layout)
-	if not layoutModule then
+	local region = Regions.ByMapId[mapId]
+	local flag = region and region.flag
+	local authored = region ~= nil
+		and FeatureFlags.isEnabled("AuthoredWorld")
+		and (flag == nil or FeatureFlags.isEnabled(flag))
+	if not layoutModule and not authored then
 		warn(`[MapBuilderService] No layout for map {mapId}; nothing built`)
 		return
 	end
-	build(require(layoutModule :: ModuleScript) :: any)
+	if layoutModule then
+		build(require(layoutModule :: ModuleScript) :: any)
+	end
+	if authored and region then
+		local layout = AuthoredWorld.region(region.id)
+		if not layoutModule then
+			clearPlaceholder()
+			spawns(layout.root, layout)
+		end
+		channels(layout.root, layout.gates)
+		layout.root.Parent = workspace
+	end
 end
 
 return MapBuilderService

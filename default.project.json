@@ -6,7 +6,25 @@
       "Shared": { "$path": "src/shared" }
     },
     "ServerScriptService": {
-      "Server": { "$path": "src/server" }
+      "Server": {
+        "$path": "src/server",
+        "Catalog": {
+          "$className": "Folder",
+          "regions": { "$path": "content/0.4.2/catalog/regions.json" },
+          "neighborhoods": { "$path": "content/0.4.2/catalog/neighborhoods.json" },
+          "anchors": { "$path": "content/0.4.2/catalog/anchors.json" },
+          "npcs": { "$path": "content/0.4.2/catalog/npcs.json" },
+          "service_providers": { "$path": "content/0.4.2/catalog/service_providers.json" },
+          "items": { "$path": "content/0.4.2/catalog/items.json" },
+          "enemies": { "$path": "content/0.4.2/catalog/enemies.json" },
+          "bosses": { "$path": "content/0.4.2/catalog/bosses.json" },
+          "quests": { "$path": "content/0.4.2/catalog/quests.json" },
+          "quest_encounters": { "$path": "content/0.4.2/catalog/quest_encounters.json" },
+          "events": { "$path": "content/0.4.2/catalog/events.json" },
+          "secrets": { "$path": "content/0.4.2/catalog/secrets.json" },
+          "historical_migration": { "$path": "content/0.4.2/catalog/historical_migration.json" }
+        }
+      }
     },
     "StarterPlayer": {
       "StarterPlayerScripts": {

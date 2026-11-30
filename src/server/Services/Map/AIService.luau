@@ -277,6 +277,17 @@ local function runSpawnPoint(part: Instance)
 				local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
 				local model = AIService:Spawn(typeName, part.Position + offset)
 				if model then
+					local authoredId = part:GetAttribute("AuthoredEnemyId")
+					local authoredName = part:GetAttribute("AuthoredEnemyName")
+					if typeof(authoredId) == "string" then
+						model:SetAttribute("AuthoredEnemyId", authoredId)
+					end
+					if typeof(authoredName) == "string" then
+						local humanoid = model:FindFirstChildOfClass("Humanoid")
+						if humanoid then
+							humanoid.DisplayName = authoredName
+						end
+					end
 					table.insert(alive, model)
 				end
 			end

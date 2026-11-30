@@ -36,5 +36,6 @@ return table.freeze({
 	QuestGiver = "QuestGiver", -- Part: a quest giver stands here. Attribute Giver (Config/Quests givers)
 	Guard = "Guard", -- Model: a hostile AI enemy (AIService), counts as a guard kill -- BasePart: a training dummy stands here (Neighborhood) -- BasePart, attribute Pool (Config/Fishing): where you can fish
 	Npc = "Npc",
+	EncounterArena = "EncounterArena", -- BasePart, attribute EncounterId
 	Anchor = "Anchor", -- BasePart, attribute Anchor: exact authored world locator
 })

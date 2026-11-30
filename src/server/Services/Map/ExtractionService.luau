@@ -127,6 +127,10 @@ local function register(instance: Instance)
 	Prompts.onTriggered(prompt, function(player)
 		begin(player, instance)
 	end)
+	if instance:GetAttribute("EventGateSignal") then
+		instance:SetAttribute("Open", false)
+		prompt.Enabled = false
+	end
 	local every, openFor = instance:GetAttribute("OpenEvery"), instance:GetAttribute("OpenFor")
 	if typeof(every) == "number" and typeof(openFor) == "number" and every > openFor then
 		runSchedule(instance, prompt, channelName, every, openFor)

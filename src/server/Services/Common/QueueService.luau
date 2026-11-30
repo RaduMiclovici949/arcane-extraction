@@ -38,6 +38,13 @@ local ExpeditionService
 local Notify = Net.get("Notify")
 local canRequestJoin = RateLimit.new(2)
 
+local function regionEnabled(mapId: string): boolean
+	local region = Regions.ByMapId[mapId]
+	return not region
+		or not region.flag
+		or (FeatureFlags.isEnabled(region.flag) and FeatureFlags.isEnabled("AuthoredWorld"))
+end
+
 local function notifyAll(players: { Player }, text: string, kind: string)
 	for _, player in players do
 		Notify:FireClient(player, text, kind)
@@ -49,7 +56,7 @@ local function blockedReason(member: Player, map: Maps.MapDef): string?
 	if not DataService:IsLoaded(member) or RaidService:IsInRun(member) or TravelService:IsTraveling(member) then
 		return `{member.DisplayName} isn't ready.`
 	end
-	if FeatureFlags.isEnabled("Admission") then
+	if FeatureFlags.isEnabled("Admission") or Regions.ByMapId[map.id] and Regions.ByMapId[map.id].flag ~= nil then
 		local facts = ExpeditionService:AdmissionMember(member)
 		if not facts then
 			return `{member.DisplayName} isn't ready.`
@@ -106,6 +113,10 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 	end
 	local map = Maps.ById[mapId :: string]
 	if not map or not canRequestJoin(player) then
+		return
+	end
+	if not regionEnabled(map.id) then
+		Notify:FireClient(player, "That region isn't open yet.", "bad")
 		return
 	end
 	-- From the Tavern map board, or your house's Teleport Circle (UPDATE_0.2 §5)
@@ -174,6 +185,10 @@ function QueueService:Init(registry)
 end
 
 function QueueService:Start()
+	workspace:SetAttribute("ExpeditionAdmission", FeatureFlags.isEnabled("Admission"))
+	for _, mapId in Maps.Order do
+		workspace:SetAttribute("ExpeditionOpen_" .. mapId, regionEnabled(mapId))
+	end
 	Net.get("RequestJoinMap").OnServerEvent:Connect(onRequestJoinMap)
 end
 

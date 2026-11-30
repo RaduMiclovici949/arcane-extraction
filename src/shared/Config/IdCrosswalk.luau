@@ -43,6 +43,27 @@ local entries: { Entry } = {
 		proof = "The Gilded Spires: 0.2 placeholder, no place, layout or content; no region match",
 	},
 	{
+		kind = "map",
+		legacy = "Silverport",
+		status = "bound",
+		target = "S",
+		proof = "Authored runtime map with a separate stable ID",
+	},
+	{
+		kind = "map",
+		legacy = "Moonspire",
+		status = "bound",
+		target = "M",
+		proof = "Authored runtime map with a separate stable ID",
+	},
+	{
+		kind = "map",
+		legacy = "AstralDominion",
+		status = "bound",
+		target = "A",
+		proof = "Authored runtime map with a separate stable ID",
+	},
+	{
 		kind = "quest",
 		legacy = "FishingForDinner",
 		status = "retired",
@@ -71,7 +92,7 @@ for _, entry in entries do
 end
 
 return table.freeze({
-	Version = 1,
+	Version = 2,
 	Entries = table.freeze(entries),
 	Index = index,
 })

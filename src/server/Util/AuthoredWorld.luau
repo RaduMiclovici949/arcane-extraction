@@ -1,0 +1,274 @@
+--!strict
+-- Geometry and physical bindings for the authored world. Stable identities
+-- always come from the catalog; offsets only choose model transforms.
+local CollectionService = game:GetService("CollectionService")
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Tags = require(Shared.Util.MapTags)
+local Build = require(script.Parent.Build)
+local Catalog = require(script.Parent.AuthoredCatalog)
+local World = {}
+
+local CELL = 160
+local ROAD = 12
+local GROUND = Color3.fromRGB(105, 124, 96)
+local STONE = Color3.fromRGB(145, 138, 126)
+local WALL = Color3.fromRGB(175, 171, 160)
+local WOOD = Color3.fromRGB(123, 92, 63)
+
+-- Use the inherited combat state machine for each authored role.
+local enemyTypes: { [string]: string } = {
+	ambush = "Bandit",
+	patrol = "ManorGuard",
+	pressure = "BanditBrute",
+	caster = "SwampWitch",
+	armor = "MineGolem",
+	control = "GuardHound",
+	flee = "GoldenGoblin",
+	elite = "BanditChief",
+}
+
+-- The retained Hollowmere layout has absolute positions of its own.
+local hollowmere: { [string]: Vector3 } = {
+	["H.D01"] = Vector3.new(0, 0, 25),
+	["H.D02"] = Vector3.new(24, 0, -24),
+	["H.D03"] = Vector3.new(-86, 0, 180),
+	["H.D04"] = Vector3.new(170, 0, 109),
+	["H.D05"] = Vector3.new(311, 0, -170),
+	["H.D06"] = Vector3.new(-21, 0, -40),
+	["H.D07"] = Vector3.new(99, 0, -112),
+	["H.D08"] = Vector3.new(145, 0, -178),
+	["H.D09"] = Vector3.new(-201, 0, 215),
+	["H.D10"] = Vector3.new(-310, 0, -262),
+}
+local hollowmereGates: { [string]: Vector3 } = {
+	["H.G2"] = Vector3.new(23, 0, -17),
+	["H.G4"] = Vector3.new(106, 0, -116),
+	["H.G5"] = Vector3.new(-312, 0, -263),
+	["H.G7"] = Vector3.new(158, 0, -185),
+}
+
+local function makePart(parent: Instance, name: string, at: Vector3, size: Vector3, color: Color3): Part
+	return Build.part(parent, name, size, CFrame.new(at), color)
+end
+
+local function label(parent: Instance, name: string, at: Vector3, text: string): Part
+	local part = makePart(parent, name, at, Vector3.new(1, 1, 1), STONE)
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	Build.sign(part, text, Color3.new(1, 1, 1))
+	return part
+end
+
+local function road(parent: Instance, a: Vector3, b: Vector3)
+	local mid = (a + b) / 2
+	Build.part(parent, "Road", Vector3.new(ROAD, 0.2, (b - a).Magnitude + ROAD), CFrame.lookAt(mid, b), STONE)
+end
+
+local function room(parent: Instance, name: string, at: Vector3, locked: boolean): Model
+	local model = Instance.new("Model")
+	model.Name = name
+	if locked then
+		model:SetAttribute("BuildingType", "Cottage")
+	end
+	makePart(model, "Floor", at - Vector3.new(0, 0.25, 0), Vector3.new(30, 0.5, 28), STONE)
+	makePart(model, "Roof", at + Vector3.new(0, 10.5, 0), Vector3.new(31, 1, 29), WOOD)
+	for _, side in { -1, 1 } do
+		makePart(model, "Wall", at + Vector3.new(side * 15, 5, 0), Vector3.new(1, 10, 28), WALL)
+		makePart(model, "Front", at + Vector3.new(side * 9.5, 5, -14), Vector3.new(11, 10, 1), WALL)
+	end
+	makePart(model, "Back", at + Vector3.new(0, 5, 14), Vector3.new(30, 10, 1), WALL)
+	if locked then
+		makePart(model, "Door", at + Vector3.new(0, 4.5, -14), Vector3.new(8, 9, 1), WOOD)
+		makePart(model, "Lintel", at + Vector3.new(0, 9.5, -14), Vector3.new(8, 1, 1), WALL)
+		CollectionService:AddTag(model, Tags.Building)
+	end
+	model.Parent = parent
+	return model
+end
+
+function World.anchors(parent: Instance, site: string, center: Vector3)
+	local existing: { [string]: boolean } = {}
+	for _, part in CollectionService:GetTagged(Tags.Anchor) do
+		local id = part:GetAttribute("Anchor")
+		if typeof(id) == "string" then
+			existing[id] = true
+		end
+	end
+	local rows: { any } = Catalog.AnchorsBySite[site] or {}
+	for index, row in rows do
+		if not existing[row.id] then
+			local column = (index - 1) % 12
+			local line = math.floor((index - 1) / 12)
+			local offset = if row.kind == "route" then Vector3.zero else Vector3.new(column * 3 - 36, 0, -9 - line * 3)
+			local marker = makePart(parent, "Anchor", center + offset, Vector3.one, STONE)
+			marker.Transparency = 1
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker:SetAttribute("Anchor", row.id)
+			marker:SetAttribute("AnchorKind", row.kind)
+			marker:SetAttribute("AuthoredSiteId", site)
+			CollectionService:AddTag(marker, Tags.Anchor)
+		end
+	end
+end
+
+type Gate = { id: string, name: string, at: Vector3, eventSignal: string? }
+export type Layout = { root: Folder, gates: { Gate }, spawns: { Vector3 } }
+
+function World.region(regionId: string): Layout
+	local def = assert(Catalog.Regions[regionId], "Unknown authored region")
+	local overlay = regionId == "H"
+	local root = Instance.new("Folder")
+	root.Name = def.name .. " Districts"
+	root:SetAttribute("AuthoredRegionId", regionId)
+	local centers: { [string]: Vector3 } = {}
+	for _, district in def.districts do
+		local center = if overlay
+			then assert(hollowmere[district.id], "Missing Hollowmere district transform")
+			else Vector3.new(district.grid[1] * CELL, 0, district.grid[2] * CELL)
+		centers[district.id] = center
+		local section = Instance.new("Folder")
+		section.Name = district.id
+		section:SetAttribute("DistrictId", district.id)
+		section:SetAttribute("DistrictName", district.name)
+		section.Parent = root
+		if not overlay then
+			local floor =
+				makePart(section, "District", center - Vector3.new(0, 0.65, 0), Vector3.new(CELL, 1, CELL), GROUND)
+			floor:SetAttribute("DistrictId", district.id)
+		end
+		label(section, "District sign", center + Vector3.new(8, 0.5, 8), district.name)
+		World.anchors(section, district.id, center)
+		for index, site in district.sites do
+			if not overlay then
+				local at = center + Vector3.new(25 + (index - 1) % 2 * 36, 0, 27 + math.floor((index - 1) / 2) * 32)
+				local building = room(section, site.socket, at, false)
+				building:SetAttribute("AuthoredSiteId", district.id)
+				label(building, "Entrance", at - Vector3.new(0, 0, 16), site.socket)
+			end
+		end
+		local guarded: Model? = nil
+		for index, socket in district.containers do
+			-- Reserved source sockets are already live in the legacy map.
+			if not socket.reuseBaseline then
+				local column, row = (index - 1) % 5, math.floor((index - 1) / 5)
+				local at = center + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
+				local parent: Instance = section
+				if socket.access == "guarded" then
+					local store = center + Vector3.new(-40, 0, 53)
+					guarded = guarded or room(section, district.name .. " Storehouse", store, true)
+					at = store + Vector3.new(-10 + column * 5, 1, -8 + row * 5)
+					parent = guarded :: Model
+				end
+				local chest = makePart(parent, socket.socket, at, Vector3.new(3, 2, 2), WOOD)
+				chest:SetAttribute("SocketId", socket.id)
+				chest:SetAttribute("AuthoredLootPool", socket.pool)
+				chest:SetAttribute("AuthoredLootAccess", socket.access)
+				chest:SetAttribute("DistrictId", district.id)
+				chest:SetAttribute("ContainerType", if socket.access == "guarded" then "HouseChest" else "SupplyCrate")
+				CollectionService:AddTag(chest, Tags.Container)
+			end
+		end
+	end
+	if not overlay then
+		for _, district in def.districts do
+			for _, neighbor in district.neighbors do
+				if district.id < neighbor then
+					local neighborCenter = assert(centers[neighbor], "Unknown adjacent district")
+					road(root, centers[district.id], neighborCenter)
+				end
+			end
+		end
+	end
+	local enemyOffsets: { [string]: number } = {}
+	for id, enemy in Catalog.Enemies do
+		if enemy.region == regionId then
+			local center = assert(centers[enemy.habitat], "Unknown enemy habitat")
+			local count = enemyOffsets[enemy.habitat] or 0
+			enemyOffsets[enemy.habitat] = count + 1
+			local spawn =
+				makePart(root, "Enemy spawn", center + Vector3.new(25 + count * 8, 0, -36), Vector3.one, STONE)
+			spawn.Transparency = 1
+			spawn.CanCollide = false
+			spawn.CanQuery = false
+			spawn.CanTouch = false
+			local enemyType = assert(enemyTypes[enemy.mechanic], "Unknown enemy role")
+			spawn:SetAttribute("EnemyType", enemyType)
+			spawn:SetAttribute("AuthoredEnemyId", id)
+			spawn:SetAttribute("AuthoredEnemyName", enemy.name)
+			spawn:SetAttribute("AuthoredLootPool", enemy.dropPool)
+			CollectionService:AddTag(spawn, Tags.EnemySpawn)
+		end
+	end
+	for id, boss in Catalog.Bosses do
+		if boss.region == regionId then
+			local center = assert(centers[boss.arena], "Unknown boss arena")
+			local marker = makePart(root, "Boss arena", center + Vector3.new(47, 0, -46), Vector3.one, STONE)
+			marker.Transparency = 1
+			marker.CanCollide = false
+			marker.CanQuery = false
+			marker.CanTouch = false
+			marker:SetAttribute("EncounterId", id)
+			CollectionService:AddTag(marker, Tags.EncounterArena)
+		end
+	end
+	local spawns: { Vector3 } = {}
+	for _, entry in def.entry do
+		table.insert(spawns, assert(centers[entry], "Unknown entry district") + Vector3.new(8, 0, -4))
+	end
+	local existing: { [string]: boolean } = {}
+	for _, part in CollectionService:GetTagged(Tags.Channel) do
+		local id = part:GetAttribute("GateId")
+		if typeof(id) == "string" then
+			existing[id] = true
+		end
+	end
+	local gates: { Gate } = {}
+	local offsets: { [string]: number } = {}
+	for _, gate in def.gates do
+		if not existing[gate.id] then
+			local count = offsets[gate.at] or 0
+			offsets[gate.at] = count + 1
+			table.insert(gates, {
+				id = gate.id,
+				name = gate.name,
+				at = if overlay
+					then assert(hollowmereGates[gate.id], "Missing retained Hollowmere gate")
+					else assert(centers[gate.at], "Unknown gate district") + Vector3.new(12 + count * 18, 0, -19),
+				eventSignal = gate.eventWindow and gate.eventWindow.openSignal,
+			})
+		end
+	end
+	return { root = root, gates = gates, spawns = spawns }
+end
+
+function World.neighborhood(parent: Instance, id: string)
+	local hub = assert(Catalog.Neighborhoods[id], "Unknown neighborhood")
+	parent.Name = hub.name
+	parent:SetAttribute("AuthoredSiteId", id)
+	local positions: { [string]: Vector3 } = { Arrival = Vector3.new(0, 0, 12) }
+	local slots = { Vector3.new(-64, 0, 18), Vector3.new(-64, 0, -34), Vector3.new(63, 0, 18), Vector3.new(63, 0, -34) }
+	local nextSlot = 1
+	for _, edge in hub.adjacency do
+		for _, name in edge do
+			if not positions[name] then
+				positions[name] = assert(slots[nextSlot], "Unexpected neighborhood topology")
+				nextSlot += 1
+			end
+		end
+		road(parent, positions[edge[1]], positions[edge[2]])
+	end
+	for name, services in hub.services do
+		local at = assert(positions[name], "Service area has no road")
+		local building = room(parent, name, at + Vector3.new(0, 0, 24), false)
+		building:SetAttribute("AuthoredSiteId", id)
+		building:SetAttribute("ServiceArea", name)
+		label(building, "Service entrance", at + Vector3.new(0, 0, 8), name)
+		building:SetAttribute("Facilities", table.concat(services, ", "))
+	end
+	World.anchors(parent, id, Vector3.new(4, 0.4, 13))
+end
+
+return World

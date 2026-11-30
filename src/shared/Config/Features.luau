@@ -82,6 +82,12 @@ local flags: { [string]: Flag } = {
 		gate = "WP4 scheduler/contribution tests + Studio event run + low-population check",
 		description = "Living Hollowmere: clock, weather, eclipse window, world events.",
 	},
+	AuthoredWorld = {
+		default = false,
+		since = "0.4",
+		gate = "isolated Studio runtime bindings and B1 published travel",
+		description = "Build the authored district and neighborhood layouts.",
+	},
 	HollowmereAdditionalGates = {
 		default = false,
 		since = "0.4",
@@ -258,6 +264,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 18,
+	Version = 19,
 	Flags = table.freeze(flags),
 })

@@ -10,8 +10,10 @@ local function resolve(): Places.PlaceDef
 	local override = workspace:GetAttribute("PlaceKind")
 	if typeof(override) == "string" and VALID_KINDS[override] then
 		local mapId = workspace:GetAttribute("MapId")
+		local neighborhoodId = workspace:GetAttribute("NeighborhoodId")
 		return {
 			kind = override :: any,
+			neighborhoodId = if typeof(neighborhoodId) == "string" then neighborhoodId else nil,
 			mapId = if typeof(mapId) == "string" then mapId else nil,
 		}
 	end
@@ -28,6 +30,10 @@ end
 
 function PlaceInfo.mapId(): string?
 	return current.mapId
+end
+
+function PlaceInfo.neighborhoodId(): string?
+	return current.neighborhoodId
 end
 
 -- The PlaceId to teleport to for a place kind (and map), or nil if that place

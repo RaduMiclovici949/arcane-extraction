@@ -85,8 +85,16 @@ end
 local function refill(state: ContainerState)
 	state.contents = LootRoll.roll(state.tableId, rng, 0, prophecyBonus(state.part))
 	state.fresh = true
-	state.mimic = rng:NextNumber() < MIMIC_CHANCE
+	local public = state.part:GetAttribute("AuthoredLootAccess") == "public"
+	state.mimic = not public and rng:NextNumber() < MIMIC_CHANCE
 	updateDisplay(state)
+	if public then
+		task.delay(300, function()
+			if containers[state.part] == state and state.part:IsDescendantOf(workspace) then
+				refill(state)
+			end
+		end)
+	end
 end
 
 -- Server-wide flex (UPDATE_0.2 WP9): "Radu found a Legendary Fairy in a Jar!"
@@ -111,7 +119,12 @@ local function onSearch(state: ContainerState, player: Player)
 		Notify:FireClient(player, "You can't loot in this form.", "bad")
 		return
 	end
-	if not StateService:CanLoot(player) then
+	local access = state.part:GetAttribute("AuthoredLootAccess")
+	if access ~= nil and access ~= "public" and access ~= "guarded" then
+		Notify:FireClient(player, "This container requires an authorized permit or commission.", "bad")
+		return
+	end
+	if not StateService:CanLoot(player) and not (access == "public" and StateService:IsGhost(player)) then
 		Notify:FireClient(
 			player,
 			if StateService:IsPolice(player)

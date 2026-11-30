@@ -21,6 +21,9 @@ local list: { MapDef } = {
 	},
 	{ id = "Map2", displayName = "Duskward Town", gearScore = { min = 3, max = 8 }, maxPlayers = 20 },
 	{ id = "Map3", displayName = "The Gilded Spires", gearScore = { min = 7, max = 99 }, maxPlayers = 24 },
+	{ id = "Silverport", displayName = "Silverport", gearScore = { min = 3, max = 8 }, maxPlayers = 20 },
+	{ id = "Moonspire", displayName = "Moonspire", gearScore = { min = 7, max = 99 }, maxPlayers = 24 },
+	{ id = "AstralDominion", displayName = "The Astral Dominion", gearScore = { min = 7, max = 99 }, maxPlayers = 24 },
 }
 
 local byId: { [string]: MapDef } = {}
@@ -32,7 +35,7 @@ end
 
 return table.freeze({
 	ById = table.freeze(byId),
-	Order = table.freeze({ "Map1", "Map2", "Map3" }), -- display order in the Tavern
+	Order = table.freeze({ "Map1", "Silverport", "Moonspire", "AstralDominion" }), -- display order in the Tavern
 
 	-- Rules shared by every map
 	GhostTimeLimit = 180, -- seconds as a ghost before you are forced Red (DESIGN §3) [DEFAULT]

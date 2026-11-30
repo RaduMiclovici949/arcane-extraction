@@ -23,9 +23,16 @@ local Tiers: { TierId } = { "Apprentice", "Adept", "Master", "Archmage" }
 
 local list: { RegionDef } = {
 	{ id = "H", displayName = "Hollowmere", tier = 1, minLevel = 1, mapId = "Map1" },
-	{ id = "S", displayName = "Silverport", tier = 2, minLevel = 10, flag = "RegionSilverport" },
-	{ id = "M", displayName = "Moonspire", tier = 3, minLevel = 35, flag = "RegionMoonspire" },
-	{ id = "A", displayName = "The Astral Dominion", tier = 4, minLevel = 60, flag = "RegionAstralDominion" },
+	{ id = "S", displayName = "Silverport", tier = 2, minLevel = 10, mapId = "Silverport", flag = "RegionSilverport" },
+	{ id = "M", displayName = "Moonspire", tier = 3, minLevel = 35, mapId = "Moonspire", flag = "RegionMoonspire" },
+	{
+		id = "A",
+		displayName = "The Astral Dominion",
+		tier = 4,
+		minLevel = 60,
+		mapId = "AstralDominion",
+		flag = "RegionAstralDominion",
+	},
 }
 
 local byId: { [string]: RegionDef } = {}

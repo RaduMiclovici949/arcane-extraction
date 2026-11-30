@@ -16,6 +16,8 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 local TavernBuilderService = {}
@@ -363,6 +365,9 @@ local function build()
 	end
 
 	authoredAnchors(root)
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		AuthoredWorld.anchors(root, "TAVERN", Vector3.new(10, 1, 28))
+	end
 	root.Parent = workspace
 end
 

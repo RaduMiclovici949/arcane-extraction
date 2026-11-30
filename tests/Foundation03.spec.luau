@@ -125,14 +125,14 @@ return function(Runtime: any, Test: any)
 			end
 			expect(table.concat(gates, ",")).toBe("H1:1,S2:10,M3:35,A4:60")
 		end)
-		it("only Hollowmere is bound to a runtime map; the rest are flagged off", function()
+		it("all regions have runtime map IDs while expansion remains flagged off", function()
 			expect(StableIds.region("Map1")).toBe("H")
 			expect(StableIds.region("Map2")).toBeNil() -- pending: never inferred from a name
 			expect(StableIds.region("Map3")).toBeNil()
 			expect(Regions.ById.H.flag).toBeNil()
 			for _, id in { "S", "M", "A" } do
 				local region = Regions.ById[id]
-				expect(region.mapId).toBeNil()
+				expect(StableIds.region(region.mapId)).toBe(id)
 				expect(FeatureFlags.isEnabled(region.flag)).toBe(false)
 			end
 		end)
@@ -183,7 +183,12 @@ return function(Runtime: any, Test: any)
 			)).toBe(true)
 			expect(contains(
 				broken(function(s)
-					s.IdCrosswalk.Entries[4].legacy = "NoSuchQuest"
+					for _, entry in s.IdCrosswalk.Entries do
+						if entry.kind == "quest" then
+							entry.legacy = "NoSuchQuest"
+							break
+						end
+					end
 				end),
 				"Crosswalk quest:NoSuchQuest: legacy id not found"
 			)).toBe(true)
