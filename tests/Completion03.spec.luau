@@ -9,6 +9,27 @@ local Saves = require("./fixtures/Saves")
 return function(Runtime: any, Test: any)
 	local describe, it, expect = Test.describe, Test.it, Test.expect
 
+	describe("Regression | 0.4 authored NPC data", function()
+		it("carries every roster schedule and resolves each authored route to physical waypoints", function()
+			local records = Runtime.require("ServerScriptService/Server/Util/AuthoredNpcContent")
+			local rosterSize = 0
+			for id, record in records do
+				rosterSize += 1
+				expect(#record.schedule).toBe(8)
+				for _, row in record.schedule do
+					if string.find(row.anchor, ".route.", 1, true) then
+						local route = record.routes[row.anchor]
+						assert(route and #route > 1, `Missing route {row.anchor} for {id}`)
+						for _, waypoint in route do
+							assert(not record.routes[waypoint], `Nested route {waypoint} for {id}`)
+						end
+					end
+				end
+			end
+			expect(rosterSize).toBe(101)
+		end)
+	end)
+
 	-- A real RaidService with a fake inventory that keeps items in `data`.
 	local function raidWorld(data: any)
 		local env, fakes = Services.engine(Runtime)

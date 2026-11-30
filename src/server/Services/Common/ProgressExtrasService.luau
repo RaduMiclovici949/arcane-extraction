@@ -14,9 +14,12 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local Items = require(Shared.Config.Items)
+local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
+local AuthoredJournal = require(Util.AuthoredJournal)
 local ProgressRules = require(Util.ProgressRules)
 local RateLimit = require(Util.RateLimit)
 
@@ -55,6 +58,28 @@ function ProgressExtrasService:TakeRested(player: Player, amount: number): numbe
 	data.Extras.Rested.Pool = left
 	player:SetAttribute("RestedXP", left)
 	return total
+end
+
+-- Project titles from discovery state on the requesting player's save.
+-- Keep unknown legacy ids readable if the corresponding template was retired.
+local function journalTitles(data: any): ({ [string]: string }, { [string]: string })
+	local grimoire: { [string]: string } = {}
+	local atlas: { [string]: string } = {}
+	for id, discovered in data.Grimoire or {} do
+		if discovered then
+			local item = Items[id]
+			grimoire[id] = if item then item.displayName else (AuthoredJournal.Items :: { [string]: string })[id] or id
+		end
+	end
+	for id, discovered in (data.Progress and data.Progress.Atlas) or {} do
+		if discovered then
+			local secret = Secrets.ById[id]
+			atlas[id] = if secret
+				then secret.displayName
+				else (AuthoredJournal.Secrets :: { [string]: string })[id] or id
+		end
+	end
+	return grimoire, atlas
 end
 
 local function onLogin(player: Player)
@@ -117,11 +142,14 @@ function ProgressExtrasService:Start()
 	Net.get("RequestHistory").OnServerEvent:Connect(function(player: Player)
 		local data = enabled() and canClaim(player) and DataService:GetData(player)
 		if data and data.Extras then
+			local grimoireTitles, atlasTitles = journalTitles(data)
 			HistorySnapshot:FireClient(player, {
 				history = data.Extras.History,
 				reputation = data.Extras.Reputation,
 				mastery = data.Extras.Mastery,
 				grimoire = data.Grimoire,
+				grimoireTitles = grimoireTitles,
+				atlasTitles = atlasTitles,
 				atlas = data.Progress and data.Progress.Atlas or {},
 				achievements = data.Progress and data.Progress.Achievements or {},
 			})

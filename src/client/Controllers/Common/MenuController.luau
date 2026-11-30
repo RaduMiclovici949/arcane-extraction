@@ -183,13 +183,30 @@ function MenuController:Start()
 			table.insert(rep, `{kind} {value}`)
 		end
 		row(`Reputation: {table.concat(rep, ", ")}`)
-		local grimoire = 0
-		for _ in s.grimoire or {} do
-			grimoire += 1
+		local grimoire: { string } = {}
+		for id, discovered in s.grimoire or {} do
+			if discovered then
+				local item = Items[id]
+				table.insert(
+					grimoire,
+					if s.grimoireTitles then s.grimoireTitles[id] or id else if item then item.displayName else id
+				)
+			end
 		end
-		row(`Grimoire: {grimoire} items discovered`)
-		for id in s.atlas or {} do
-			row(`  Atlas: {id}`)
+		table.sort(grimoire)
+		row(`Grimoire: {#grimoire} items discovered`)
+		for _, name in grimoire do
+			row(`  {name}`)
+		end
+		local atlas: { string } = {}
+		for id, discovered in s.atlas or {} do
+			if discovered then
+				table.insert(atlas, if s.atlasTitles then s.atlasTitles[id] or id else id)
+			end
+		end
+		table.sort(atlas)
+		for _, name in atlas do
+			row(`  Atlas: {name}`)
 		end
 		for id in s.achievements or {} do
 			row(`  Achievement: {id}`)
