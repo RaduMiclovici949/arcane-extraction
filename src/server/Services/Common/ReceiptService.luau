@@ -39,6 +39,19 @@ local function deepCopy(value: any): any
 	return copy
 end
 
+-- The pre-claim snapshot (0.45 AE-SEC-003). Receipts can be thousands of
+-- entries and `apply` never changes them (they are recorded after it), so
+-- they are not deep-copied: a shallow clone (receipt values are immutable)
+-- restores the map exactly. Everything else is deep-copied so a failed
+-- apply rolls back completely.
+local function snapshotOf(data: any): any
+	local copy = {}
+	for key, value in data do
+		copy[key] = if key == "Receipts" then table.clone(value) else deepCopy(value)
+	end
+	return copy
+end
+
 local function restore(data: any, snapshot: any)
 	for key in table.clone(data) do
 		data[key] = nil
@@ -64,7 +77,11 @@ function ReceiptService:Claim(player: Player, key: string, kind: string, apply: 
 	if ReceiptLedger.has(data.Receipts, key) then
 		return "duplicate", nil
 	end
-	local snapshot = deepCopy(data)
+	if not ReceiptLedger.admit(data.Receipts, kind, Clock.now()) then
+		warn(`[ReceiptService] receipt budget full for {kind}; claim {key} refused`)
+		return "rejected", "receipt budget full"
+	end
+	local snapshot = snapshotOf(data)
 	local problems = Settlement.run({ { name = key, fn = apply } }, data)
 	if #problems > 0 then
 		restore(data, snapshot)
@@ -72,7 +89,6 @@ function ReceiptService:Claim(player: Player, key: string, kind: string, apply: 
 	end
 	local now = Clock.now()
 	ReceiptLedger.record(data.Receipts, key, kind, now)
-	ReceiptLedger.prune(data.Receipts, now)
 	LedgerEvents.emit(player, { kind = "ReceiptCommitted", key = key, receiptKind = kind })
 	return "committed", nil
 end

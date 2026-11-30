@@ -639,6 +639,8 @@ Studio: **NOT RUN** for this batch. The local Rojo server was stopped by the sys
 1. Travel accepts a save without positive durable evidence that this specific run settled (`MapSessionService.settledIn`).
 2. Nested save records aren't validated by SaveGuard.
 
+**Resolved in 0.45 Phase A** (branch `fix/update-0.45-security`, Codex `content/security/RISK_REGISTER.md` AE-SEC-001..006): travel needs the run id in the saved `SettledRuns` (save v19); SaveGuard validates nested records (`SaveGuard.RECORDS`); receipt families have budgets and a hard cap, and claims no longer deep-copy receipts; repeat-bounty history lives in the officer's save (`Law.BountyPairs`); a rolled-back mock purchase reports `Rejected`; CI is `contents: read` with checkout pinned to a commit SHA. Tests: `tests/Security045.spec.luau`, plus additions to `Corrective.spec` and `Corrective2.spec`.
+
 **Outstanding external verification:**
 - Studio runs of everything since the Rojo stop.
 - B1, the published test universe: real DataStore and OrderedDataStore for the market, trade, disconnect marker and leaderboards, plus travel.

@@ -695,4 +695,82 @@ return function(Runtime: any, Test: any)
 			expect(destroyed).toBe(3)
 		end)
 	end)
+	---------------------------------------------------------------------------
+	-- 0.45 AE-SEC-001: travel needs POSITIVE durable evidence of this run
+	---------------------------------------------------------------------------
+	describe("Regression | AE-SEC-001 travel requires positive evidence of the specific settlement", function()
+		local function travelWith(savedCopy: any): number
+			local player, travels, ended = session({
+				HasPendingSettlement = function()
+					return false
+				end,
+				RetrySettlements = function()
+					return 0
+				end,
+			}, {
+				SaveAndWait = function(_, _, _, accept)
+					return accept(deepCopy(savedCopy))
+				end,
+			})
+			task.spawn(ended, player, { outcome = "Extracted", runId = "run-42", items = {}, gold = 0 })
+			task.wait(0.3)
+			return travels()
+		end
+		it("a snapshot without the run (written before it, or unrelated) does not authorize travel", function()
+			local unrelated = Saves.ByVersion[19]() -- no Run, no pending record, other settled ids
+			expect(travelWith(unrelated)).toBe(0)
+		end)
+		it("a snapshot with the run active or pending does not authorize travel", function()
+			local active = Saves.ByVersion[19]()
+			active.Run = { Id = "run-42", MapId = "Map1", Carried = {} }
+			expect(travelWith(active)).toBe(0)
+			local pending = Saves.ByVersion[19]()
+			pending.SettledRuns = { "run-42" }
+			pending.Settlements = { { Id = "run-42", Outcome = "Extracted", Done = {} } }
+			expect(travelWith(pending)).toBe(0)
+		end)
+		it("a snapshot that records this run as settled authorizes travel", function()
+			local settled = Saves.ByVersion[19]()
+			table.insert(settled.SettledRuns, "run-42")
+			expect(travelWith(settled)).toBe(1)
+		end)
+		it("no run id is never evidence", function()
+			local Session = Services.load(
+				Runtime,
+				"ServerScriptService/Server/Services/Map/MapSessionService",
+				Services.engine(Runtime),
+				{ Net = Services.net() }
+			)
+			expect(Session.settledIn(Saves.ByVersion[19](), nil)).toBe(false)
+			expect(Session.settledIn("garbage", "run-42")).toBe(false)
+		end)
+		it("a real settlement writes the run id in the same frame its record is removed", function()
+			local w = world(nearLevel5())
+			w.raid:Extract(w.player)
+			expect(#w.data.Settlements).toBe(0)
+			expect(table.find(w.data.SettledRuns, "run-42") ~= nil).toBe(true)
+		end)
+		it("a settlement still pending leaves no evidence (travel keeps waiting)", function()
+			local w = world(nearLevel5(), {
+				grant = function()
+					return true
+				end,
+			})
+			w.raid:Extract(w.player)
+			expect(#w.data.Settlements).toBe(1)
+			expect(w.data.SettledRuns == nil or table.find(w.data.SettledRuns, "run-42") == nil).toBe(true)
+		end)
+		it("the evidence list is bounded, newest kept", function()
+			local data = nearLevel5()
+			data.SettledRuns = {}
+			for i = 1, 20 do
+				table.insert(data.SettledRuns, `old-{i}`)
+			end
+			local w = world(data)
+			w.raid:Extract(w.player)
+			expect(#w.data.SettledRuns).toBe(20)
+			expect(w.data.SettledRuns[20]).toBe("run-42")
+			expect(w.data.SettledRuns[1]).toBe("old-2")
+		end)
+	end)
 end

@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 18, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 19, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -73,6 +73,9 @@ return table.freeze({
 		-- steps (XP, Grimoire, quests) haven't all succeeded yet; retried on load.
 		-- { { Id, Outcome, MapId, Gold, Reason?, Items, Done = { [step] = true }, At } }
 		Settlements = {},
+		-- owner: RaidService (v19, 0.45 AE-SEC-001). Ids of the most recent fully settled
+		-- runs (newest last, bounded): the positive evidence travel waits for in a saved copy.
+		SettledRuns = {},
 		-- owner: ReceiptService (v9, 0.3 WP1). Reward receipts already granted, so a
 		-- retry/reconnect never grants twice: { [key] = { Kind, At } } (Util/ReceiptLedger)
 		Receipts = {},
@@ -110,6 +113,9 @@ return table.freeze({
 			History = {},
 			Mastery = {},
 		}),
+		-- owner: DownedService (v19, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
+		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
+		Law = table.freeze({ BountyPairs = {} }),
 		-- owner: PropertyService (v18). Migrated from House by Util/HousingMigration; Chests hold items.
 		Property = table.freeze({
 			Id = "TavernRoom",

@@ -55,6 +55,11 @@ function PurchaseService:MockPurchase(
 	if outcome == "duplicate" then
 		return "Duplicate"
 	end
+	if outcome ~= "committed" then
+		-- 0.45 AE-SEC-005: the claim was rolled back, so nothing was granted,
+		-- whatever the inner fulfilment said before the rollback.
+		return "Rejected"
+	end
 	player:SetAttribute("SpellSlotsPaid", Entitlements.count(data.Entitlements, "ExtraSpellSlot"))
 	return result
 end

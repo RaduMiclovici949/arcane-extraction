@@ -51,9 +51,213 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Trades = 17,
 	Extras = 18,
 	Property = 18,
+	SettledRuns = 19,
+	Law = 19,
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
+
+---------------------------------------------------------------------------
+-- Nested shape (0.45 AE-SEC-002). Services index nested records directly
+-- (RaidService reads Settlements[i].Done, ReceiptService reads Receipts[k].At,
+-- ...), so a damaged nested value must refuse the save BEFORE any service
+-- sees it, exactly like a damaged top-level field (quarantined, untouched).
+-- Rules are version-agnostic minima: a field may be missing (an old save,
+-- filled by migrations / Reconcile) but a present one must have its shape.
+---------------------------------------------------------------------------
+
+local function finite(v: any): boolean
+	return type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge
+end
+
+local function isArray(t: any): boolean
+	if type(t) ~= "table" then
+		return false
+	end
+	local n = #t
+	for key in t do
+		if type(key) ~= "number" or key < 1 or key > n or key % 1 ~= 0 then
+			return false
+		end
+	end
+	return true
+end
+
+-- Template sub-tables whose values are player data of a different type than
+-- the template default (an equipped slot holds an item table or false).
+local LOOSE: { [string]: { [string]: boolean } } = {
+	["Equipped.Armor"] = { boolean = true, table = true },
+	["Equipped.Bag"] = { boolean = true, table = true },
+	["Equipped.Wand"] = { boolean = true, table = true },
+	["Equipped.Trinket"] = { boolean = true, table = true },
+}
+
+-- Every declared (string-keyed, non-empty) template table is walked: a
+-- present value must have the template's type. Arrays and empty template
+-- tables hold player data and are checked by RECORDS below instead.
+local function templateProblems(data: any, template: any, prefix: string, out: { string })
+	for key, expected in template do
+		if type(key) ~= "string" or key == "DataVersion" then
+			continue
+		end
+		local path = if prefix == "" then key else `{prefix}.{key}`
+		local actual = data[key]
+		if actual == nil then
+			continue
+		end
+		local loose = LOOSE[path]
+		if loose then
+			if not loose[type(actual)] or actual == true then
+				table.insert(out, `{path} is {type(actual)}`)
+			end
+			continue
+		end
+		if type(actual) ~= type(expected) then
+			table.insert(out, `{path} is {type(actual)}, expected {type(expected)}`)
+		elseif type(expected) == "number" and not finite(actual) then
+			table.insert(out, `{path} is not a finite number`)
+		elseif type(expected) == "table" and #expected == 0 and next(expected) ~= nil then
+			templateProblems(actual, expected, path, out)
+		end
+	end
+end
+
+type Check = (value: any) -> string?
+
+local function arrayOf(check: Check): Check
+	return function(value)
+		if not isArray(value) then
+			return "is not a list"
+		end
+		for i, entry in value do
+			local problem = check(entry)
+			if problem then
+				return `[{i}] {problem}`
+			end
+		end
+		return nil
+	end
+end
+
+local function mapOf(check: Check): Check
+	return function(value)
+		if type(value) ~= "table" then
+			return "is not a table"
+		end
+		for key, entry in value do
+			if type(key) ~= "string" then
+				return `has a non-string key {tostring(key)}`
+			end
+			local problem = check(entry)
+			if problem then
+				return `[{key}] {problem}`
+			end
+		end
+		return nil
+	end
+end
+
+-- fields[name] = "string" | "number" | "boolean" | "table"; a trailing "?"
+-- means optional. Extra fields are allowed (newer optional data).
+local function record(fields: { [string]: string }): Check
+	return function(value)
+		if type(value) ~= "table" then
+			return "is not a record"
+		end
+		for name, spec in fields do
+			local optional = string.sub(spec, -1) == "?"
+			local kind = if optional then string.sub(spec, 1, -2) else spec
+			local v = value[name]
+			if v == nil then
+				if not optional then
+					return `missing {name}`
+				end
+			elseif type(v) ~= kind or (kind == "number" and not finite(v)) then
+				return `{name} is {type(v)}`
+			end
+		end
+		return nil
+	end
+end
+
+local function isString(value: any): string?
+	return if type(value) == "string" then nil else "is not a string"
+end
+
+local function isFinite(value: any): string?
+	return if finite(value) then nil else "is not a finite number"
+end
+
+local function isTrue(value: any): string?
+	return if value == true then nil else "is not true"
+end
+
+-- Nested records that services index. path = dotted path from the save root.
+SaveGuard.RECORDS = table.freeze({
+	{
+		path = "Run",
+		check = record({
+			Id = "string?",
+			MapId = "string?",
+			StartedAt = "number?",
+			CarriedGold = "number?",
+			Carried = "table?",
+			IsRed = "boolean?",
+		}),
+	},
+	{
+		path = "Settlements",
+		check = arrayOf(record({
+			Id = "string",
+			Outcome = "string",
+			MapId = "string?",
+			Reason = "string?",
+			Gold = "number?",
+			Items = "table?",
+			Done = "table",
+			At = "number?",
+			Attempts = "number?",
+			Stuck = "boolean?",
+		})),
+	},
+	{ path = "SettledRuns", check = arrayOf(isString) },
+	{ path = "Receipts", check = mapOf(record({ Kind = "string", At = "number" })) },
+	{ path = "Law.BountyPairs", check = mapOf(isFinite) },
+	{ path = "Quests.Active", check = arrayOf(record({ Id = "string", Progress = "number?" })) },
+	{ path = "Quests.Done", check = mapOf(isFinite) },
+	{ path = "ClaimTimes", check = mapOf(isFinite) },
+	{ path = "Trades.Open", check = mapOf(isTrue) },
+	{ path = "Trades.Applied", check = mapOf(isTrue) },
+	{ path = "Extras.History", check = arrayOf(record({})) },
+} :: { { path: string, check: Check } })
+
+local function at(data: any, path: string): any
+	local value = data
+	for part in string.gmatch(path, "[^%.]+") do
+		if type(value) ~= "table" then
+			return nil
+		end
+		value = value[part]
+	end
+	return value
+end
+
+-- Every nested problem of a save, sorted (empty = fine). Pure.
+function SaveGuard.nestedProblems(data: any, template: any): { string }
+	local problems: { string } = {}
+	templateProblems(data, template, "", problems)
+	for _, rule in SaveGuard.RECORDS do
+		local value = at(data, rule.path)
+		if value ~= nil then
+			local problem = rule.check(value)
+			if problem then
+				table.insert(problems, `{rule.path} {problem}`)
+			end
+		end
+	end
+	table.sort(problems)
+	return problems
+end
 
 -- Top-level fields whose type must match the template when present (a field
 -- missing from an old save is fine: migrations / Reconcile add it).
@@ -97,6 +301,10 @@ function SaveGuard.check(data: any, template: any): (Verdict, string)
 	if #missing > 0 then
 		table.sort(missing)
 		return "malformed", `missing {table.concat(missing, ", ")} (a v{savedAt} save always has them)`
+	end
+	local nested = SaveGuard.nestedProblems(data, template)
+	if #nested > 0 then
+		return "malformed", nested[1]
 	end
 	-- Item corruption (duplicate UIDs, items without uid / id) refuses the save
 	-- BEFORE any economic operation can touch it. Retired templates are fine.

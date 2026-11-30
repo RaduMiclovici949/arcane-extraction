@@ -380,6 +380,8 @@ SHAPES[18] = SHAPES[17]
 	.. "\nExtras.Rested:table\nExtras.Rested.LastSeen:number\nExtras.Rested.Pool:number"
 	.. "\nProperty:table\nProperty.Chests:table\nProperty.Id:string\nProperty.MigratedFrom:number"
 	.. "\nProperty.Neighborhood:string\nProperty.Visits:string"
+-- v19 (0.45 security): + SettledRuns (AE-SEC-001), Law.BountyPairs (AE-SEC-004)
+SHAPES[19] = SHAPES[18] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

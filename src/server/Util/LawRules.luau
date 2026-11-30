@@ -115,6 +115,35 @@ function LawRules.bounty(
 	return wantedLevel * LawRules.BountyPerLevel
 end
 
+-- Keeps a bounty history bounded (0.45 AE-SEC-004): entries past the
+-- repeat window can't suppress anything and are dropped; then the oldest go
+-- until at most `max` remain. Returns how many were dropped.
+LawRules.MaxBountyPairs = 200
+function LawRules.trimBountyHistory(history: { [string]: number }, now: number, max: number?): number
+	local limit = max or LawRules.MaxBountyPairs
+	local window = LawRules.RepeatPairHours * 3600
+	local kept: { { key: string, at: number } } = {}
+	local dropped = 0
+	for key, at in history do
+		if now - at >= window then
+			history[key] = nil
+			dropped += 1
+		else
+			table.insert(kept, { key = key, at = at })
+		end
+	end
+	if #kept > limit then
+		table.sort(kept, function(a, b)
+			return a.at < b.at
+		end)
+		for i = 1, #kept - limit do
+			history[kept[i].key] = nil
+			dropped += 1
+		end
+	end
+	return dropped
+end
+
 export type TerminalEvent = { kind: string, at: number }
 
 -- One outcome from racing events (sorted by time, ties keep list order).

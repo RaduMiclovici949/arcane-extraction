@@ -484,6 +484,17 @@ return function(Runtime: any, Test: any)
 			expect(player:GetAttribute("DataLoaded")).toBeNil()
 			expect(profile.Data.Settlements).toBeNil() -- never migrated
 		end)
+		it("AE-SEC-002: a damaged NESTED settlement record is refused unchanged and quarantined", function()
+			local data = Saves.ByVersion[8]()
+			data.Settlements = { { Id = "run-1", Outcome = "Extracted" } } -- Done missing: RaidService indexes it
+			local before = deepCopy(data)
+			local _, player, calls, profile = dataService({ Data = {}, MetaData = {}, GlobalUpdates = {} }, data)
+			expect(player.kicked ~= nil).toBeTruthy()
+			expect(player:GetAttribute("DataLoaded")).toBeNil()
+			expect(calls.ended).toBe(1)
+			expect(same(before, profile.Data)).toBe(true) -- never migrated / reconciled
+			expect(#calls.quarantined).toBe(1)
+		end)
 		it("when the stored record can't be read, the player is not loaded at all (fail closed)", function()
 			local _, player, calls = dataService(nil, nil, { failReads = true })
 			task.wait(2) -- three reads with backoff (0.5 s + 1 s) before giving up
@@ -498,7 +509,7 @@ return function(Runtime: any, Test: any)
 				expect(calls.started).toBe(1)
 				expect(player.kicked).toBeNil()
 				expect(player:GetAttribute("DataLoaded")).toBe(true)
-				expect(profile.Data.DataVersion).toBe(18)
+				expect(profile.Data.DataVersion).toBe(19)
 				expect(type(profile.Data.Settlements)).toBe("table")
 				expect(type(profile.Data.Receipts)).toBe("table")
 			end

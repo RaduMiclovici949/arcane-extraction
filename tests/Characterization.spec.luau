@@ -139,6 +139,7 @@ local ADDED: { { string } } = {
 		"Property.Neighborhood",
 		"Property.Visits",
 	}, -- v18 (0.3 completion)
+	{ "Law", "Law.BountyPairs", "SettledRuns" }, -- v19 (0.45 security)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -167,6 +168,7 @@ local DATA_HOLDERS = {
 	["Trades.Applied"] = true,
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
+	["Law.BountyPairs"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

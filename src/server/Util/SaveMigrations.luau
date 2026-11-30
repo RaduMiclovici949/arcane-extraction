@@ -123,6 +123,12 @@ local Steps: { Step } = {
 			}
 		end
 	end,
+	-- v18 -> v19 (0.45 security): settled-run evidence for travel (AE-SEC-001)
+	-- and durable repeat-bounty history (AE-SEC-004). Both start empty.
+	function(data)
+		data.SettledRuns = data.SettledRuns or {}
+		data.Law = data.Law or { BountyPairs = {} }
+	end,
 }
 
 local SaveMigrations = {}
