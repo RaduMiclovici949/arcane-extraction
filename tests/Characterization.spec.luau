@@ -139,6 +139,7 @@ local ADDED: { { string } } = {
 		"Property.Neighborhood",
 		"Property.Visits",
 	}, -- v18 (0.3 completion)
+	{}, -- v19: quest history alias, no new fields
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

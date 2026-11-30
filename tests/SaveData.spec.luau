@@ -381,6 +381,9 @@ SHAPES[18] = SHAPES[17]
 	.. "\nProperty:table\nProperty.Chests:table\nProperty.Id:string\nProperty.MigratedFrom:number"
 	.. "\nProperty.Neighborhood:string\nProperty.Visits:string"
 
+-- v19 carries a quest ledger entry forward within the existing save shape.
+SHAPES[19] = SHAPES[18]
+
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do
 		if type(key) == "string" then
@@ -418,6 +421,38 @@ return function(Runtime: any, Test: any)
 						.. actual
 				)
 			end
+		end)
+
+		it("carries completed Fishing for Dinner history to River Delivery once without granting a reward", function()
+			local save = {
+				DataVersion = 18,
+				Gold = 40,
+				XP = 25,
+				Quests = { Active = {}, Done = { FishingForDinner = 100 } },
+			}
+			SaveMigrations.run(save)
+			expect(save.Quests.Done.RiverDelivery).toBe(100)
+			expect(save.Quests.Done.FishingForDinner).toBe(100)
+			SaveMigrations.run(save)
+			expect(save.Quests.Done.RiverDelivery).toBe(100)
+			expect(save.Gold).toBe(40)
+			expect(save.XP).toBe(25)
+		end)
+
+		it("preserves existing River Delivery completion and does not migrate partial fishing progress", function()
+			local completed = {
+				DataVersion = 18,
+				Quests = { Done = { FishingForDinner = 100, RiverDelivery = 200 } },
+			}
+			SaveMigrations.run(completed)
+			expect(completed.Quests.Done.RiverDelivery).toBe(200)
+			local incomplete = {
+				DataVersion = 18,
+				Quests = { Active = { { Id = "FishingForDinner", Progress = 4 } }, Done = {} },
+			}
+			SaveMigrations.run(incomplete)
+			expect(incomplete.Quests.Done.RiverDelivery).toBeNil()
+			expect(incomplete.Quests.Active[1].Progress).toBe(4)
 		end)
 
 		it("migrating an old save sets the current version", function()

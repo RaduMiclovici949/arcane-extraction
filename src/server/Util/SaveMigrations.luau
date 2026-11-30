@@ -123,6 +123,20 @@ local Steps: { Step } = {
 			}
 		end
 	end,
+	-- v18 -> v19: carry historical Fishing for Dinner completion forward.
+	-- Keep the source history and leave active quests and rewards alone.
+	function(data)
+		local done = data.Quests and data.Quests.Done
+		local completedAt = if type(done) == "table" then done.FishingForDinner else nil
+		if
+			type(completedAt) == "number"
+			and completedAt > 0
+			and completedAt < math.huge
+			and done.RiverDelivery == nil
+		then
+			done.RiverDelivery = completedAt
+		end
+	end,
 }
 
 local SaveMigrations = {}
