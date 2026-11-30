@@ -28,6 +28,8 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | RestorationSigils | off | WP3 sigil tests + multi-client death/extract race (B2) |
 | LivingWorld | off | WP4 scheduler/contribution tests + Studio event run + low-population check |
 | Market | off | escrow on real profiles + crash-at-every-step test in the published test universe + security review |
+| Contracts | off | WP7 contract tests + Studio accept/complete/claim run |
+| Ascension | off | founder approval of the reset policy + full dry run + interrupted-reset recovery test |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -368,5 +370,49 @@ The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost
 
 **Studio:** not applicable (no runtime code changed; the escrow is not wired).
 
+## WP7: long-term progression, contracts and Ascension (0.3.6)
+
+**Scope delivered**
+- **Contract board** (F05; `Config/Contracts`, `Util/ContractBoard`, `ContractService`, owner of `Contracts`; flag `Contracts`, off):
+  - 3 daily and 5 weekly offers, deterministic per player and cycle, so reconnecting or changing server shows the same board.
+  - At most 5 active across categories.
+  - One free reroll per category per cycle (it changes only unaccepted offers); later rerolls cost 50 × tier gold (candidate).
+  - Accepted contracts keep their own expiry, and expiring has no penalty.
+  - **An accepted contract can't come back through a reroll in the same cycle.** This farming hole was found in the Studio run, fixed, and covered by a regression test.
+  - Progress comes from the required settlement step "Contracts" (exactly once per run). A completed contract pays once through ReceiptService (`contract:<instance id>`), as gold plus XP.
+  - Remotes: `RequestContractAccept(contractId)`, `RequestContractReroll(category)`, and `ContractSnapshot`.
+- **Ascension** (`Util/Ascension`, `AscensionService`, owner of `Ascension`; flag `Ascension`, off):
+  - A18 bonuses: +1 pp max HP and MP and +2% XP per rank, up to 10 ranks.
+  - **Staged:** only rank I is enabled.
+  - Blocked below level 100, in a run, with pending settlements, or with market listings.
+  - An **exact preview** of what is lost and kept, and a **dry run on a copy** of the save.
+  - The reset and preserve groups don't overlap. Identity, Grimoire, unlocks, quests, stats, receipts, settlements, sigils, paid rights, chest ownership and shards are kept.
+  - **No remote can ascend a real profile:** that needs the founder's approval of the irreversible reset.
+- **F01 proof:** with the flag on, a run is stamped with its rank and reset lineage at start (`Run.AscensionRank` / `AscensionLineage`, carried in settlement records). The "Ascension" settlement step records the first eligible successful extraction per rank once; a run admitted before the reset never counts after it.
+- **Save v12:** `Contracts { Boards, Active, Next }` and `Ascension { Rank, Lineage, AscendedAt, Proofs }`, with SaveGuard, fixture and shape recorded.
+
+**Not in this slice:**
+- Level 1–100 XP curve changes, Path mastery XP sources, achievements and titles, the Atlas, rested XP, login cycle, leaderboards, reputation, history (the 0.25 level/XP/Grimoire keeps working).
+- Squad fill, spectating and reconnect, pings and emotes, voice, and the Dueling Grounds. These need multi-client testing and the Roblox voice APIs.
+- The `Kills` contract templates exist but don't get progress yet (kills aren't in the settlement facts).
+
+**Tests:** `tests/Progression03.spec.luau`, 11 new tests:
+- the board: offer counts, stability, no duplicates;
+- the free then paid reroll, with accepted contracts untouched;
+- the reroll farming regression;
+- max 5 active, board-only accepts;
+- completion only once, and expiry without penalty;
+- ContractService: settlement progress pays exactly once across a retry;
+- Ascension: bonuses and cap; blocked conditions and rank-I staging; the exact preview; the dry run leaves the real save untouched and the reset groups only;
+- F01: first proof only, pre-reset admissions refused, no rank means no proof.
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0, Lune **289 passed / 0 failed**.
+
+**Studio** (Tavern, `Feature_Contracts`): PASS after the fix.
+- Board of 3 daily and 5 weekly; accept through the real remote.
+- 4 paid rerolls never brought the accepted contract back, and a second accept was refused.
+- Gold went down by exactly 4 × 50.
+- The first run of this test found the reroll farming bug, which is now fixed.
+
 ## Next
-WP7: long-term progression, contracts board (F05), Ascension.
+WP8: functional UX and onboarding.

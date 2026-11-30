@@ -68,6 +68,11 @@ local Steps: { Step } = {
 			data.StashSlots = 50
 		end
 	end,
+	-- v11 -> v12: contract board + Ascension record (0.3 WP7)
+	function(data)
+		data.Contracts = data.Contracts or { Boards = {}, Active = {}, Next = 0 }
+		data.Ascension = data.Ascension or { Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }
+	end,
 }
 
 local SaveMigrations = {}

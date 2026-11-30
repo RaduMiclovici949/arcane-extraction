@@ -40,6 +40,8 @@ export type RunSummary = {
 	items: { SummaryItem }, -- kept (Extracted/Returned) or lost (Died)
 	startedAt: number?, -- 0.3 WP3: Run.StartedAt (os.time)
 	role: string?, -- 0.3 WP3: "Police" for police runs
+	ascensionRank: number?, -- 0.3 WP7 (F01): rank + reset lineage the run was admitted at
+	ascensionLineage: number?,
 }
 
 local RaidService = {}
@@ -98,6 +100,8 @@ local function summaryOf(record: any): RunSummary
 		items = record.Items,
 		startedAt = record.StartedAt,
 		role = record.Role,
+		ascensionRank = record.AscensionRank,
+		ascensionLineage = record.AscensionLineage,
 	}
 end
 
@@ -195,6 +199,8 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		Items = summary.items,
 		StartedAt = summary.startedAt, -- 0.3 WP3 (optional; older records lack it)
 		Role = summary.role,
+		AscensionRank = summary.ascensionRank,
+		AscensionLineage = summary.ascensionLineage,
 		Done = {},
 		At = os.time(),
 	}
@@ -268,6 +274,8 @@ local function endExtracted(player: Player, data: any): RunSummary
 		mapId = run.MapId,
 		startedAt = run.StartedAt,
 		role = run.Role,
+		ascensionRank = run.AscensionRank,
+		ascensionLineage = run.AscensionLineage,
 		gold = gold,
 		items = toSummaryItems(items),
 	}
@@ -284,6 +292,8 @@ local function endDied(player: Player, data: any, reason: string): RunSummary
 		mapId = run.MapId,
 		startedAt = run.StartedAt,
 		role = run.Role,
+		ascensionRank = run.AscensionRank,
+		ascensionLineage = run.AscensionLineage,
 		reason = reason,
 		gold = run.CarriedGold,
 		items = toSummaryItems(lost),
@@ -305,6 +315,8 @@ local function endReturned(player: Player, data: any, reason: string): RunSummar
 		mapId = run.MapId,
 		startedAt = run.StartedAt,
 		role = run.Role,
+		ascensionRank = run.AscensionRank,
+		ascensionLineage = run.AscensionLineage,
 		reason = reason,
 		gold = run.CarriedGold,
 		items = toSummaryItems(items),

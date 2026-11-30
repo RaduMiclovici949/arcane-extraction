@@ -48,6 +48,8 @@ local REMOTE_NAMES = {
 	"RequestSquadLeave", -- ()  Tavern; leave your squad
 	"RequestChoosePath", -- (pathId: string)  0.3 WP2, Identities flag; the free first Path choice (Tavern)
 	"RequestArmSigil", -- (arm: boolean)  0.3 WP3, RestorationSigils flag; outside a run
+	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
+	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -61,6 +63,7 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)

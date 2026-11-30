@@ -352,6 +352,7 @@ return function(Runtime: any, Test: any)
 			-- later versions' additions (v10 Identity, v11 Expedition/Sigils/vault) aren't this test's subject
 			save.DataVersion, save.Receipts, save.Identity = before.DataVersion, nil, nil
 			save.Expedition, save.Sigils, save.StashSlots = nil, nil, before.StashSlots
+			save.Contracts, save.Ascension = nil, nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

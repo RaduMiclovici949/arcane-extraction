@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 11, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 12, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -86,6 +86,10 @@ return table.freeze({
 		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
 		-- next run; RunId + Items = the covered run and the items brought into it.
 		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {} }),
+		-- owner: ContractService (v12, 0.3 WP7, F05). Boards per category, active instances.
+		Contracts = table.freeze({ Boards = {}, Active = {}, Next = 0 }),
+		-- owner: AscensionService (v12, 0.3 WP7). Rank 0-10, reset Lineage (F01), Proofs[rank].
+		Ascension = table.freeze({ Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

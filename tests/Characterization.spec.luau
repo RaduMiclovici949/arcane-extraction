@@ -88,6 +88,17 @@ local ADDED: { { string } } = {
 		"Sigils.Items",
 		"Sigils.RunId",
 	}, -- v11 (0.3 WP3)
+	{
+		"Contracts",
+		"Contracts.Active",
+		"Contracts.Boards",
+		"Contracts.Next",
+		"Ascension",
+		"Ascension.AscendedAt",
+		"Ascension.Lineage",
+		"Ascension.Proofs",
+		"Ascension.Rank",
+	}, -- v12 (0.3 WP7)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -103,6 +114,9 @@ local DATA_HOLDERS = {
 	["Quests.Done"] = true,
 	Receipts = true,
 	["Sigils.Items"] = true,
+	["Contracts.Boards"] = true,
+	["Contracts.Active"] = true,
+	["Ascension.Proofs"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

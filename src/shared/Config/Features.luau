@@ -91,6 +91,21 @@ local flags: { [string]: Flag } = {
 		gate = "escrow on real DataStore profiles + crash-at-every-step test in the published test universe + security review",
 		description = "Player marketplace and direct trade.",
 	},
+	-- WP7 F05: contract board (3 daily, 5 weekly, max 5 active, free reroll).
+	Contracts = {
+		default = false,
+		since = "0.3.6",
+		gate = "WP7 contract tests + Studio accept/complete/claim run",
+		description = "Daily and weekly contracts.",
+	},
+	-- WP7: Ascension run stamping (F01 proof). Resetting real profiles also
+	-- needs the founder's approval of the irreversible reset policy.
+	Ascension = {
+		default = false,
+		since = "0.3.6",
+		gate = "founder approval of the reset policy + full dry run + interrupted-reset recovery test",
+		description = "Ascension ranks (staged; rank I first).",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -108,6 +123,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 5,
+	Version = 6,
 	Flags = table.freeze(flags),
 })
