@@ -1,0 +1,76 @@
+{
+  "F01": {
+    "proofKey": "MAIN.038.firstEligibleExtraction",
+    "scope": "character",
+    "source": "expedition.settle",
+    "writeAt": "first_qualifying_committed_settlement",
+    "requiresQuestActivation": false,
+    "survivesAscensionAndHistoryPruning": true,
+    "proofFields": [
+      "characterId",
+      "receiptId",
+      "expeditionId",
+      "outcome",
+      "admissionReceipt",
+      "regionId",
+      "ascensionRankAtAdmission",
+      "ascensionResetReceiptId",
+      "settledAt",
+      "settlementSequence"
+    ],
+    "order": "authoritative_character_settlement_sequence",
+    "claimKey": "MAIN.038.completion"
+  },
+  "F04": {
+    "id": "A.eclipse",
+    "kind": "scheduled_environmental_variation",
+    "site": "A.D09",
+    "clueId": "SIDE.079.eclipseClue",
+    "clueSources": [
+      "A.N19",
+      "A.D09.public-intake.provider"
+    ],
+    "clock": "server",
+    "repeats": true,
+    "countdownAfterClue": true,
+    "windowRule": "Publish each open/close pair and ensure a reachable legal route and usable node for the full admitted interaction budget. Roll forward to the next reachable window after interruption or a missed window.",
+    "numericTuning": "pending cadence, maximum wait, duration and travel/gather budget"
+  },
+  "F05": {
+    "dailyChoices": 3,
+    "weeklyContracts": 5,
+    "maxActiveAcrossTypes": 5,
+    "freeRerollsPerCategoryCycle": 1,
+    "rotatingCategories": [
+      "daily",
+      "weekly"
+    ],
+    "persistentCategories": [
+      "grand",
+      "career"
+    ],
+    "tierRange": [
+      "Apprentice",
+      "Archmage"
+    ],
+    "unfinishedExpiryPenalty": false,
+    "rerollOnlyUnaccepted": true,
+    "offerFields": [
+      "issuedOfferId",
+      "category",
+      "cycleId",
+      "version",
+      "expiresAt",
+      "progress",
+      "rewardId"
+    ],
+    "extraRerolls": "gold; price and enablement depend on validated economy configuration",
+    "candidateExtraRerollGold": "50 * tier"
+  },
+  "F07": {
+    "standardChannelSeconds": 8,
+    "supersedesHistoricalSeconds": 5,
+    "clock": "server",
+    "owner": "accepted_expedition_service"
+  }
+}

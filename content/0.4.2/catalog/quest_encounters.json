@@ -1,0 +1,42 @@
+[
+  {
+    "id": "QE.SIDE.038",
+    "at": "S.D08",
+    "base": "S.E3",
+    "name": "Basin East-Post Prowler",
+    "spawnCondition": "active eligible quest or issued contract; enemy uses inherited archetype and quest-scoped spawn tag",
+    "recovery": "rearm after full reset; cap each quest participant credit to one verified encounter"
+  },
+  {
+    "id": "QE.SIDE.054",
+    "at": "M.D04",
+    "base": "M.E1",
+    "name": "Rescue-Line Scree Hunter",
+    "spawnCondition": "active eligible quest or issued contract; enemy uses inherited archetype and quest-scoped spawn tag",
+    "recovery": "rearm after full reset; cap each quest participant credit to one verified encounter"
+  },
+  {
+    "id": "QE.SIDE.078",
+    "at": "A.D08",
+    "base": "A.E3",
+    "name": "Public-Gate Guardian Shadow",
+    "spawnCondition": "active eligible quest or issued contract; enemy uses inherited archetype and quest-scoped spawn tag",
+    "recovery": "rearm after full reset; cap each quest participant credit to one verified encounter"
+  },
+  {
+    "id": "QE.CONTRACT.011",
+    "at": "S.D01",
+    "base": "S.E1",
+    "name": "Dock Patrol Ambusher",
+    "spawnCondition": "active eligible quest or issued contract; enemy uses inherited archetype and quest-scoped spawn tag",
+    "recovery": "rearm after full reset; cap each quest participant credit to one verified encounter"
+  },
+  {
+    "id": "QE.CONTRACT.025",
+    "at": "H.D09",
+    "base": "H.E1",
+    "name": "Signed Worksite Ambusher",
+    "spawnCondition": "active eligible quest or issued contract; enemy uses inherited archetype and quest-scoped spawn tag",
+    "recovery": "rearm after full reset; cap each quest participant credit to one verified encounter"
+  }
+]

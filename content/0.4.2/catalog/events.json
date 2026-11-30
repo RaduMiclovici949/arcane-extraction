@@ -1,0 +1,1206 @@
+[
+  {
+    "id": "EV1",
+    "name": "Arcane Storm",
+    "size": "minor",
+    "eligibility": [
+      "H",
+      "M"
+    ],
+    "objective": "Recharge two marked ground rods during calm pockets",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Bramble Squall",
+        "mechanic": "ground the logging cut before the road",
+        "district": "H.D09",
+        "reward": "H.P1"
+      },
+      {
+        "region": "M",
+        "name": "Snowline Static",
+        "mechanic": "ground the relay using its dry spur",
+        "district": "M.D10",
+        "reward": "M.P1"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "ground_rod_recharge_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV2",
+    "name": "Merchant Caravan",
+    "size": "minor",
+    "eligibility": [
+      "H",
+      "S"
+    ],
+    "objective": "Keep the wagon on its signed route and deliver its cargo voucher",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Dry Run",
+        "mechanic": "Barley Fields to Salt Harbor with salves",
+        "district": "H.D03",
+        "reward": "H.P2"
+      },
+      {
+        "region": "S",
+        "name": "High Water",
+        "mechanic": "Exchange Quay to Dry Dock with glass orders and a blocked towpath",
+        "district": "S.D01",
+        "reward": "S.P2"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "signed_route_escort_segment_verified",
+        "cargo_voucher_delivery_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV3",
+    "name": "Starfall",
+    "size": "minor",
+    "eligibility": [
+      "H",
+      "A"
+    ],
+    "objective": "Locate impact marks and choose legal samples or the explicitly restricted central claim",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Meadow Fall",
+        "mechanic": "warning rings cross dry furrows",
+        "district": "H.D03",
+        "reward": "H.P3"
+      },
+      {
+        "region": "A",
+        "name": "Anchor Fall",
+        "mechanic": "use unloaded berths between impacts",
+        "district": "A.D10",
+        "reward": "A.P3"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "legal_sample_collected",
+        "authorized_central_claim_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV4",
+    "name": "Wandering Witch",
+    "size": "minor",
+    "eligibility": [
+      "H",
+      "M"
+    ],
+    "objective": "Find the announced district and finish the timed ingredient exchange",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Mire Cure",
+        "mechanic": "bring reed tips for salve",
+        "district": "H.D09",
+        "reward": "H.P4"
+      },
+      {
+        "region": "M",
+        "name": "Frost Ink",
+        "mechanic": "bring a control sample to the sheltered stair",
+        "district": "M.D04",
+        "reward": "M.P4"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "timed_ingredient_exchange_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV5",
+    "name": "Lost Expedition",
+    "size": "minor",
+    "eligibility": [
+      "S",
+      "M"
+    ],
+    "objective": "Recover a legal marked supply bundle and deliver it to a refuge",
+    "variants": [
+      {
+        "region": "S",
+        "name": "Lowwater Team",
+        "mechanic": "cycle the dry ladder before reaching the pack",
+        "district": "S.D07",
+        "reward": "S.P1"
+      },
+      {
+        "region": "M",
+        "name": "Snow Survey",
+        "mechanic": "follow the emergency rope to the control case",
+        "district": "M.D04",
+        "reward": "M.P1"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "marked_supply_delivery_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV6",
+    "name": "Fairy Migration",
+    "size": "minor",
+    "eligibility": [
+      "H",
+      "A"
+    ],
+    "objective": "Survey marked perches or gather naturally shed specimens",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Wax Wings",
+        "mechanic": "follow chapel shadows",
+        "district": "H.D07",
+        "reward": "H.P2"
+      },
+      {
+        "region": "A",
+        "name": "Filament Flock",
+        "mechanic": "read garden bed markers without leaving the public lane",
+        "district": "A.D03",
+        "reward": "A.P2"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "marked_perch_survey_committed",
+        "shed_specimen_collection_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV7",
+    "name": "Smuggler Arrival",
+    "size": "minor",
+    "eligibility": [
+      "S",
+      "A"
+    ],
+    "objective": "Follow the optional whispered clue and use the Veiled Exchange stock window",
+    "variants": [
+      {
+        "region": "S",
+        "name": "Lowwater Broker",
+        "mechanic": "read the numbered dry hook",
+        "district": "S.D07",
+        "reward": "S.P3"
+      },
+      {
+        "region": "A",
+        "name": "Berth Broker",
+        "mechanic": "trade at the empty berth under the spare pennant",
+        "district": "A.D10",
+        "reward": "A.P3"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "authorized_stock_transaction_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV8",
+    "name": "Crimson Moon",
+    "size": "major",
+    "eligibility": [
+      "H",
+      "M"
+    ],
+    "objective": "Clear marked undead groups and protect a relief station",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Bramble Watch",
+        "mechanic": "shades close the logging cut",
+        "district": "H.D09",
+        "reward": "H.P4",
+        "gateSignals": [
+          {
+            "id": "H.G6.window",
+            "trigger": "relief station secured"
+          }
+        ]
+      },
+      {
+        "region": "M",
+        "name": "Errata Night",
+        "mechanic": "roaming echoes pressure the academy court",
+        "district": "M.D01",
+        "reward": "M.P4"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "marked_undead_clear_contribution_verified",
+        "relief_station_defense_verified"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV9",
+    "name": "Treasury Transfer",
+    "size": "major",
+    "eligibility": [
+      "S",
+      "A"
+    ],
+    "objective": "Escort or intercept guarded cargo under existing crime policy",
+    "variants": [
+      {
+        "region": "S",
+        "name": "Bonded Run",
+        "mechanic": "seals change at the tide bell",
+        "district": "S.D03",
+        "reward": "S.P1",
+        "gateSignals": [
+          {
+            "id": "S.G7.window",
+            "trigger": "public lane released after custody handoff"
+          }
+        ]
+      },
+      {
+        "region": "A",
+        "name": "Crown Reserve",
+        "mechanic": "compare the decoy and real serial before the handoff",
+        "district": "A.D06",
+        "reward": "A.P1"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "authorized_cargo_escort_verified",
+        "authorized_cargo_interception_verified"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV10",
+    "name": "Goblin Invasion",
+    "size": "major",
+    "eligibility": [
+      "H",
+      "S"
+    ],
+    "objective": "Recover public supply lanes and contest the marked cache if eligible",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Mill Muster",
+        "mechanic": "clear scouts before turning the dry wheel",
+        "district": "H.D04",
+        "reward": "H.P2"
+      },
+      {
+        "region": "S",
+        "name": "Wharf Muster",
+        "mechanic": "use two landings to prevent encirclement",
+        "district": "S.D03",
+        "reward": "S.P2"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "public_supply_lane_recovered",
+        "eligible_cache_objective_committed"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV11",
+    "name": "Relic Awakening",
+    "size": "major",
+    "eligibility": [
+      "M",
+      "A"
+    ],
+    "objective": "Defeat a guardian after two marked relic contacts are synchronized",
+    "variants": [
+      {
+        "region": "M",
+        "name": "Slate Warden",
+        "mechanic": "read the active citation before grounding",
+        "district": "M.D08",
+        "reward": "M.P3",
+        "gateSignals": [
+          {
+            "id": "M.G7.window",
+            "trigger": "both relic contacts grounded"
+          }
+        ],
+        "encounter": {
+          "id": "EB.EV11.M",
+          "name": "Slate Warden",
+          "arena": "M.D08",
+          "phases": [
+            {
+              "id": "EB.EV11.M.P1",
+              "entry": "encounter_started",
+              "verification": "server encounter phase receipt",
+              "action": "Read the active citation at its safe lectern",
+              "anchor": "EB.EV11.M.P1",
+              "receipt": "citation.confirmed",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "exact active lectern; current citation revision",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV11.M.P2",
+              "entry": "EB.EV11.M.P1.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Within the same attempt ground the two marked relic contacts in the displayed order",
+              "anchor": "EB.EV11.M.P2",
+              "receipt": "contacts.grounded",
+              "requiredDistinctInputs": 2,
+              "qualifyingCondition": "both distinct contacts in displayed order; same attempt",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV11.M.P3",
+              "entry": "EB.EV11.M.P2.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Damage the exposed Warden during the visible grounded window; repeat grounding if it recovers",
+              "anchor": "EB.EV11.M.P3",
+              "receipt": "encounter.success",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "Warden defeated while vulnerable after both contacts; failed windows loop to phase 2",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            }
+          ],
+          "requiredDistinctControls": 2,
+          "controls": [
+            "EB.EV11.M.control.1",
+            "EB.EV11.M.control.2"
+          ],
+          "participation": {
+            "eligibleRole": "existing event admission and crime rules",
+            "requires": [
+              "present eligible participant",
+              "server-confirmed meaningful damage, healing, support or unique objective"
+            ],
+            "minimum": "inherit accepted 0.3 contribution policy; test candidate threshold at G0",
+            "idleCredit": false,
+            "truce": "standing crime rules"
+          },
+          "settlement": {
+            "scope": [
+              "characterId",
+              "eventInstanceId",
+              "encounterId"
+            ],
+            "requires": "terminal success and eligible participation receipt",
+            "personalPool": "M.P3",
+            "personalClaimCap": 1,
+            "physicalLoot": "separate inherited contested ownership and crime rules",
+            "retry": "idempotent; honor existing durable receipt",
+            "awardSource": "existing event contribution payout; this encounter receipt authorizes that payout instead of a second personal grant"
+          },
+          "reset": {
+            "triggers": [
+              "full_wipe",
+              "timeout",
+              "event_close",
+              "server_recovery"
+            ],
+            "actions": [
+              "remove hazards and summoned enemies",
+              "restore controls and public route",
+              "clear unsettled failed-attempt contribution",
+              "preserve committed grants"
+            ],
+            "reentry": "new attempt only while event active; retain event instance claim cap",
+            "failedAttemptPolicy": "Re-arm from phase 1 with a new attempt ID; stale attempt inputs are discarded. Failed exposure alone loops to phase 2 as specified."
+          },
+          "recovery": {
+            "anchor": "EB.EV11.M.retreat",
+            "alwaysAvailable": "separate permanent exit outside encounter hazard",
+            "pathPolicy": "remove truce and gate restrictions on close; keep valid settlement receipts",
+            "fallbackGateId": "M.G1",
+            "thresholdOwner": "accepted combat/event owner; no production thresholds asserted"
+          },
+          "status": "design_specified"
+        }
+      },
+      {
+        "region": "A",
+        "name": "Filament Warden",
+        "mechanic": "release unloaded anchor before striking",
+        "district": "A.D09",
+        "reward": "A.P3",
+        "gateSignals": [
+          {
+            "id": "A.G6.window",
+            "trigger": "unloaded anchor released"
+          }
+        ],
+        "encounter": {
+          "id": "EB.EV11.A",
+          "name": "Filament Warden",
+          "arena": "A.D09",
+          "phases": [
+            {
+              "id": "EB.EV11.A.P1",
+              "entry": "encounter_started",
+              "verification": "server encounter phase receipt",
+              "action": "Observe the load indicator and mark the unloaded anchor",
+              "anchor": "EB.EV11.A.P1",
+              "receipt": "unloaded_anchor.marked",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "authoritative load meter identifies exactly one unloaded release",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV11.A.P2",
+              "entry": "EB.EV11.A.P1.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Ground both marked relic contacts and release only the unloaded anchor",
+              "anchor": "EB.EV11.A.P2",
+              "receipt": "contacts.grounded_and_anchor.released",
+              "requiredDistinctInputs": 3,
+              "qualifyingCondition": "two distinct grounded contacts and selected unloaded release; loaded anchors cannot transition",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV11.A.P3",
+              "entry": "EB.EV11.A.P2.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Strike during the visible released-filament window; repeat safe grounding if it recovers",
+              "anchor": "EB.EV11.A.P3",
+              "receipt": "encounter.success",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "Warden defeated during the exposure window; recover to phase 2 if exposure ends",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            }
+          ],
+          "requiredDistinctControls": 2,
+          "controls": [
+            "EB.EV11.A.control.1",
+            "EB.EV11.A.control.2"
+          ],
+          "participation": {
+            "eligibleRole": "existing event admission and crime rules",
+            "requires": [
+              "present eligible participant",
+              "server-confirmed meaningful damage, healing, support or unique objective"
+            ],
+            "minimum": "inherit accepted 0.3 contribution policy; test candidate threshold at G0",
+            "idleCredit": false,
+            "truce": "standing crime rules"
+          },
+          "settlement": {
+            "scope": [
+              "characterId",
+              "eventInstanceId",
+              "encounterId"
+            ],
+            "requires": "terminal success and eligible participation receipt",
+            "personalPool": "A.P3",
+            "personalClaimCap": 1,
+            "physicalLoot": "separate inherited contested ownership and crime rules",
+            "retry": "idempotent; honor existing durable receipt",
+            "awardSource": "existing event contribution payout; this encounter receipt authorizes that payout instead of a second personal grant"
+          },
+          "reset": {
+            "triggers": [
+              "full_wipe",
+              "timeout",
+              "event_close",
+              "server_recovery"
+            ],
+            "actions": [
+              "remove hazards and summoned enemies",
+              "restore controls and public route",
+              "clear unsettled failed-attempt contribution",
+              "preserve committed grants"
+            ],
+            "reentry": "new attempt only while event active; retain event instance claim cap",
+            "failedAttemptPolicy": "Re-arm from phase 1 with a new attempt ID; stale attempt inputs are discarded. Failed exposure alone loops to phase 2 as specified."
+          },
+          "recovery": {
+            "anchor": "EB.EV11.A.retreat",
+            "alwaysAvailable": "separate permanent exit outside encounter hazard",
+            "pathPolicy": "remove truce and gate restrictions on close; keep valid settlement receipts",
+            "fallbackGateId": "A.G1",
+            "thresholdOwner": "accepted combat/event owner; no production thresholds asserted"
+          },
+          "status": "design_specified"
+        }
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy."
+  },
+  {
+    "id": "EV12",
+    "name": "Arcane Rift",
+    "size": "major",
+    "eligibility": [
+      "M",
+      "A"
+    ],
+    "objective": "Close two portal objectives with stable return routes",
+    "variants": [
+      {
+        "region": "M",
+        "name": "Snowline Split",
+        "mechanic": "synchronize two relays",
+        "district": "M.D10",
+        "reward": "M.P4"
+      },
+      {
+        "region": "A",
+        "name": "Horizon Split",
+        "mechanic": "close the reflected portal before the public lever",
+        "district": "A.D08",
+        "reward": "A.P4",
+        "gateSignals": [
+          {
+            "id": "A.G7.window",
+            "trigger": "stable return route verified"
+          }
+        ]
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "portal_closure_contribution_verified"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV13",
+    "name": "Royal Visit",
+    "size": "major",
+    "eligibility": [
+      "S",
+      "A"
+    ],
+    "objective": "Deliver a route writ and maintain the legal public escort lane",
+    "variants": [
+      {
+        "region": "S",
+        "name": "Canal Procession",
+        "mechanic": "replace the failed lamp before escort",
+        "district": "S.D05",
+        "reward": "S.P1",
+        "gateSignals": [
+          {
+            "id": "S.G6.window",
+            "trigger": "public escort checkpoint cleared"
+          }
+        ]
+      },
+      {
+        "region": "A",
+        "name": "Petition Walk",
+        "mechanic": "keep the public bench open while seals are reviewed",
+        "district": "A.D02",
+        "reward": "A.P1"
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy.",
+    "personalSettlement": {
+      "qualifyingActions": [
+        "route_writ_delivery_committed",
+        "legal_escort_lane_contribution_verified"
+      ],
+      "eligibilityFields": [
+        "characterId",
+        "eventInstanceId",
+        "variantRegion",
+        "phaseId",
+        "targetId",
+        "contributionId",
+        "authorizationReceiptId"
+      ],
+      "claimScope": [
+        "characterId",
+        "eventInstanceId"
+      ],
+      "claimCap": 1,
+      "requiresCommittedContribution": true,
+      "idleCredit": false,
+      "onClose": "freeze_eligible_contributors_and_settle_only_committed_contributions",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "onReconnect": "restore_same_instance_progress_or_existing_claim",
+      "physicalLoot": "inherited_ownership_and_crime_policy"
+    }
+  },
+  {
+    "id": "EV14",
+    "name": "The Hollow King",
+    "size": "major",
+    "eligibility": [
+      "H",
+      "M"
+    ],
+    "objective": "Hold the truce perimeter, break marked seals and banish the King",
+    "variants": [
+      {
+        "region": "H",
+        "name": "Crypt Muster",
+        "mechanic": "candle seals wake bones",
+        "district": "H.D08",
+        "reward": "H.P2",
+        "gateSignals": [
+          {
+            "id": "H.G7.window",
+            "trigger": "public retreat lane marked"
+          }
+        ],
+        "encounter": {
+          "id": "EB.EV14.H",
+          "name": "The Hollow King",
+          "arena": "H.D08",
+          "phases": [
+            {
+              "id": "EB.EV14.H.P1",
+              "entry": "encounter_started",
+              "verification": "server encounter phase receipt",
+              "action": "Hold the marked local truce perimeter and clear summoned bones outside the public retreat lane",
+              "anchor": "EB.EV14.H.P1",
+              "receipt": "perimeter.secured",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "public retreat lane open; server verifies marked perimeter and summons cleared",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV14.H.P2",
+              "entry": "EB.EV14.H.P1.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Break the three marked candle seals while preserving the crypt escape route",
+              "anchor": "EB.EV14.H.P2",
+              "receipt": "seals.broken",
+              "requiredDistinctInputs": 3,
+              "qualifyingCondition": "three distinct candle seals within the same attempt",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV14.H.P3",
+              "entry": "EB.EV14.H.P2.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Banish the exposed King while seals are broken; repeat the seal phase after a protected recovery",
+              "anchor": "EB.EV14.H.P3",
+              "receipt": "encounter.success",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "King banished while all marked seals are broken; recover to phase 2 if exposure ends",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            }
+          ],
+          "requiredDistinctControls": 3,
+          "controls": [
+            "EB.EV14.H.control.1",
+            "EB.EV14.H.control.2",
+            "EB.EV14.H.control.3"
+          ],
+          "participation": {
+            "eligibleRole": "existing event admission and crime rules",
+            "requires": [
+              "present eligible participant",
+              "server-confirmed meaningful damage, healing, support or unique objective"
+            ],
+            "minimum": "inherit accepted 0.3 contribution policy; test candidate threshold at G0",
+            "idleCredit": false,
+            "truce": "local perimeter only; inherited crime and truce guards",
+            "truceExit": "leaving perimeter, event close or attempt cleanup removes encounter-scoped truce; actual crime ownership rules persist"
+          },
+          "settlement": {
+            "scope": [
+              "characterId",
+              "eventInstanceId",
+              "encounterId"
+            ],
+            "requires": "terminal success and eligible participation receipt",
+            "personalPool": "H.P2",
+            "personalClaimCap": 1,
+            "physicalLoot": "separate inherited contested ownership and crime rules",
+            "retry": "idempotent; honor existing durable receipt",
+            "awardSource": "existing event contribution payout; this encounter receipt authorizes that payout instead of a second personal grant"
+          },
+          "reset": {
+            "triggers": [
+              "full_wipe",
+              "timeout",
+              "event_close",
+              "server_recovery"
+            ],
+            "actions": [
+              "remove hazards and summoned enemies",
+              "restore controls and public route",
+              "clear unsettled failed-attempt contribution",
+              "preserve committed grants"
+            ],
+            "reentry": "new attempt only while event active; retain event instance claim cap",
+            "failedAttemptPolicy": "Re-arm from phase 1 with a new attempt ID; stale attempt inputs are discarded. Failed exposure alone loops to phase 2 as specified."
+          },
+          "recovery": {
+            "anchor": "EB.EV14.H.retreat",
+            "alwaysAvailable": "separate permanent exit outside encounter hazard",
+            "pathPolicy": "remove truce and gate restrictions on close; keep valid settlement receipts",
+            "fallbackGateId": "H.G1",
+            "thresholdOwner": "accepted combat/event owner; no production thresholds asserted"
+          },
+          "status": "design_specified"
+        }
+      },
+      {
+        "region": "M",
+        "name": "Snowline Echo",
+        "mechanic": "ward bells drive shades into the quarry lane",
+        "district": "M.D09",
+        "reward": "M.P2",
+        "gateSignals": [
+          {
+            "id": "M.G6.window",
+            "trigger": "echo retreat lane released"
+          }
+        ],
+        "encounter": {
+          "id": "EB.EV14.M",
+          "name": "Hollow King Snowline Echo",
+          "arena": "M.D09",
+          "phases": [
+            {
+              "id": "EB.EV14.M.P1",
+              "entry": "encounter_started",
+              "verification": "server encounter phase receipt",
+              "action": "Hold the signed local truce perimeter and use ward bells to divert shades into the quarry lane",
+              "anchor": "EB.EV14.M.P1",
+              "receipt": "perimeter.secured",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "alternate footpath clear and shade diversion verified by ward bell controller",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV14.M.P2",
+              "entry": "EB.EV14.M.P1.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Break three marked snowline seals while keeping the alternate footpath clear",
+              "anchor": "EB.EV14.M.P2",
+              "receipt": "seals.broken",
+              "requiredDistinctInputs": 3,
+              "qualifyingCondition": "three distinct snowline seals within the same attempt",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            },
+            {
+              "id": "EB.EV14.M.P3",
+              "entry": "EB.EV14.M.P2.verified",
+              "verification": "server encounter phase receipt",
+              "action": "Banish the exposed Echo during the ward-bell window; repeat ward phase on recovery",
+              "anchor": "EB.EV14.M.P3",
+              "receipt": "encounter.success",
+              "requiredDistinctInputs": 1,
+              "qualifyingCondition": "Echo banished during legitimate ward exposure; recover to phase 2 if exposure ends",
+              "evidenceFields": [
+                "eventInstanceId",
+                "encounterId",
+                "attemptId",
+                "phaseId",
+                "targetIds",
+                "receiptId"
+              ]
+            }
+          ],
+          "requiredDistinctControls": 3,
+          "controls": [
+            "EB.EV14.M.control.1",
+            "EB.EV14.M.control.2",
+            "EB.EV14.M.control.3"
+          ],
+          "participation": {
+            "eligibleRole": "existing event admission and crime rules",
+            "requires": [
+              "present eligible participant",
+              "server-confirmed meaningful damage, healing, support or unique objective"
+            ],
+            "minimum": "inherit accepted 0.3 contribution policy; test candidate threshold at G0",
+            "idleCredit": false,
+            "truce": "local perimeter only; inherited crime and truce guards",
+            "truceExit": "leaving perimeter, event close or attempt cleanup removes encounter-scoped truce; actual crime ownership rules persist"
+          },
+          "settlement": {
+            "scope": [
+              "characterId",
+              "eventInstanceId",
+              "encounterId"
+            ],
+            "requires": "terminal success and eligible participation receipt",
+            "personalPool": "M.P2",
+            "personalClaimCap": 1,
+            "physicalLoot": "separate inherited contested ownership and crime rules",
+            "retry": "idempotent; honor existing durable receipt",
+            "awardSource": "existing event contribution payout; this encounter receipt authorizes that payout instead of a second personal grant"
+          },
+          "reset": {
+            "triggers": [
+              "full_wipe",
+              "timeout",
+              "event_close",
+              "server_recovery"
+            ],
+            "actions": [
+              "remove hazards and summoned enemies",
+              "restore controls and public route",
+              "clear unsettled failed-attempt contribution",
+              "preserve committed grants"
+            ],
+            "reentry": "new attempt only while event active; retain event instance claim cap",
+            "failedAttemptPolicy": "Re-arm from phase 1 with a new attempt ID; stale attempt inputs are discarded. Failed exposure alone loops to phase 2 as specified."
+          },
+          "recovery": {
+            "anchor": "EB.EV14.M.retreat",
+            "alwaysAvailable": "separate permanent exit outside encounter hazard",
+            "pathPolicy": "remove truce and gate restrictions on close; keep valid settlement receipts",
+            "fallbackGateId": "M.G1",
+            "thresholdOwner": "accepted combat/event owner; no production thresholds asserted"
+          },
+          "status": "founder_approved_regional_variant",
+          "approval": "F06"
+        }
+      }
+    ],
+    "close": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
+    "settlement": "Once per eligible participant for contribution rewards; physical loot uses existing first collector and crime policy."
+  }
+]

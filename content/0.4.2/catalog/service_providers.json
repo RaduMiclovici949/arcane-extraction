@@ -1,0 +1,722 @@
+[
+  {
+    "id": "TAVERN.public-intake.provider",
+    "anchorId": "TAVERN.public-intake",
+    "site": "TAVERN",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "TAVERN.sealed-intake.provider",
+    "anchorId": "TAVERN.sealed-intake",
+    "site": "TAVERN",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D02.public-intake.provider",
+    "anchorId": "H.D02.public-intake",
+    "site": "H.D02",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D02.sealed-intake.provider",
+    "anchorId": "H.D02.sealed-intake",
+    "site": "H.D02",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D01.public-intake.provider",
+    "anchorId": "H.D01.public-intake",
+    "site": "H.D01",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D01.sealed-intake.provider",
+    "anchorId": "H.D01.sealed-intake",
+    "site": "H.D01",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D06.public-intake.provider",
+    "anchorId": "H.D06.public-intake",
+    "site": "H.D06",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D06.sealed-intake.provider",
+    "anchorId": "H.D06.sealed-intake",
+    "site": "H.D06",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D03.public-intake.provider",
+    "anchorId": "H.D03.public-intake",
+    "site": "H.D03",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D03.sealed-intake.provider",
+    "anchorId": "H.D03.sealed-intake",
+    "site": "H.D03",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D04.public-intake.provider",
+    "anchorId": "H.D04.public-intake",
+    "site": "H.D04",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D04.sealed-intake.provider",
+    "anchorId": "H.D04.sealed-intake",
+    "site": "H.D04",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D05.public-intake.provider",
+    "anchorId": "H.D05.public-intake",
+    "site": "H.D05",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D05.sealed-intake.provider",
+    "anchorId": "H.D05.sealed-intake",
+    "site": "H.D05",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D07.public-intake.provider",
+    "anchorId": "H.D07.public-intake",
+    "site": "H.D07",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D07.sealed-intake.provider",
+    "anchorId": "H.D07.sealed-intake",
+    "site": "H.D07",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D08.public-intake.provider",
+    "anchorId": "H.D08.public-intake",
+    "site": "H.D08",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D08.sealed-intake.provider",
+    "anchorId": "H.D08.sealed-intake",
+    "site": "H.D08",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D09.public-intake.provider",
+    "anchorId": "H.D09.public-intake",
+    "site": "H.D09",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D09.sealed-intake.provider",
+    "anchorId": "H.D09.sealed-intake",
+    "site": "H.D09",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D10.public-intake.provider",
+    "anchorId": "H.D10.public-intake",
+    "site": "H.D10",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.D10.sealed-intake.provider",
+    "anchorId": "H.D10.sealed-intake",
+    "site": "H.D10",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.HOME.public-intake.provider",
+    "anchorId": "H.HOME.public-intake",
+    "site": "H.HOME",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "H.HOME.sealed-intake.provider",
+    "anchorId": "H.HOME.sealed-intake",
+    "site": "H.HOME",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D01.public-intake.provider",
+    "anchorId": "S.D01.public-intake",
+    "site": "S.D01",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D01.sealed-intake.provider",
+    "anchorId": "S.D01.sealed-intake",
+    "site": "S.D01",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D02.public-intake.provider",
+    "anchorId": "S.D02.public-intake",
+    "site": "S.D02",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D02.sealed-intake.provider",
+    "anchorId": "S.D02.sealed-intake",
+    "site": "S.D02",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D03.public-intake.provider",
+    "anchorId": "S.D03.public-intake",
+    "site": "S.D03",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D03.sealed-intake.provider",
+    "anchorId": "S.D03.sealed-intake",
+    "site": "S.D03",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D04.public-intake.provider",
+    "anchorId": "S.D04.public-intake",
+    "site": "S.D04",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D04.sealed-intake.provider",
+    "anchorId": "S.D04.sealed-intake",
+    "site": "S.D04",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D05.public-intake.provider",
+    "anchorId": "S.D05.public-intake",
+    "site": "S.D05",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D05.sealed-intake.provider",
+    "anchorId": "S.D05.sealed-intake",
+    "site": "S.D05",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D06.public-intake.provider",
+    "anchorId": "S.D06.public-intake",
+    "site": "S.D06",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D06.sealed-intake.provider",
+    "anchorId": "S.D06.sealed-intake",
+    "site": "S.D06",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D07.public-intake.provider",
+    "anchorId": "S.D07.public-intake",
+    "site": "S.D07",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D07.sealed-intake.provider",
+    "anchorId": "S.D07.sealed-intake",
+    "site": "S.D07",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D08.public-intake.provider",
+    "anchorId": "S.D08.public-intake",
+    "site": "S.D08",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D08.sealed-intake.provider",
+    "anchorId": "S.D08.sealed-intake",
+    "site": "S.D08",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D09.public-intake.provider",
+    "anchorId": "S.D09.public-intake",
+    "site": "S.D09",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D09.sealed-intake.provider",
+    "anchorId": "S.D09.sealed-intake",
+    "site": "S.D09",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D10.public-intake.provider",
+    "anchorId": "S.D10.public-intake",
+    "site": "S.D10",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.D10.sealed-intake.provider",
+    "anchorId": "S.D10.sealed-intake",
+    "site": "S.D10",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.HOME.public-intake.provider",
+    "anchorId": "S.HOME.public-intake",
+    "site": "S.HOME",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "S.HOME.sealed-intake.provider",
+    "anchorId": "S.HOME.sealed-intake",
+    "site": "S.HOME",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D01.public-intake.provider",
+    "anchorId": "M.D01.public-intake",
+    "site": "M.D01",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D01.sealed-intake.provider",
+    "anchorId": "M.D01.sealed-intake",
+    "site": "M.D01",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D02.public-intake.provider",
+    "anchorId": "M.D02.public-intake",
+    "site": "M.D02",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D02.sealed-intake.provider",
+    "anchorId": "M.D02.sealed-intake",
+    "site": "M.D02",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D03.public-intake.provider",
+    "anchorId": "M.D03.public-intake",
+    "site": "M.D03",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D03.sealed-intake.provider",
+    "anchorId": "M.D03.sealed-intake",
+    "site": "M.D03",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D04.public-intake.provider",
+    "anchorId": "M.D04.public-intake",
+    "site": "M.D04",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D04.sealed-intake.provider",
+    "anchorId": "M.D04.sealed-intake",
+    "site": "M.D04",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D05.public-intake.provider",
+    "anchorId": "M.D05.public-intake",
+    "site": "M.D05",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D05.sealed-intake.provider",
+    "anchorId": "M.D05.sealed-intake",
+    "site": "M.D05",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D06.public-intake.provider",
+    "anchorId": "M.D06.public-intake",
+    "site": "M.D06",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D06.sealed-intake.provider",
+    "anchorId": "M.D06.sealed-intake",
+    "site": "M.D06",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D07.public-intake.provider",
+    "anchorId": "M.D07.public-intake",
+    "site": "M.D07",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D07.sealed-intake.provider",
+    "anchorId": "M.D07.sealed-intake",
+    "site": "M.D07",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D08.public-intake.provider",
+    "anchorId": "M.D08.public-intake",
+    "site": "M.D08",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D08.sealed-intake.provider",
+    "anchorId": "M.D08.sealed-intake",
+    "site": "M.D08",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D09.public-intake.provider",
+    "anchorId": "M.D09.public-intake",
+    "site": "M.D09",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D09.sealed-intake.provider",
+    "anchorId": "M.D09.sealed-intake",
+    "site": "M.D09",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D10.public-intake.provider",
+    "anchorId": "M.D10.public-intake",
+    "site": "M.D10",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.D10.sealed-intake.provider",
+    "anchorId": "M.D10.sealed-intake",
+    "site": "M.D10",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.HOME.public-intake.provider",
+    "anchorId": "M.HOME.public-intake",
+    "site": "M.HOME",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "M.HOME.sealed-intake.provider",
+    "anchorId": "M.HOME.sealed-intake",
+    "site": "M.HOME",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D01.public-intake.provider",
+    "anchorId": "A.D01.public-intake",
+    "site": "A.D01",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D01.sealed-intake.provider",
+    "anchorId": "A.D01.sealed-intake",
+    "site": "A.D01",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D02.public-intake.provider",
+    "anchorId": "A.D02.public-intake",
+    "site": "A.D02",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D02.sealed-intake.provider",
+    "anchorId": "A.D02.sealed-intake",
+    "site": "A.D02",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D03.public-intake.provider",
+    "anchorId": "A.D03.public-intake",
+    "site": "A.D03",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D03.sealed-intake.provider",
+    "anchorId": "A.D03.sealed-intake",
+    "site": "A.D03",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D04.public-intake.provider",
+    "anchorId": "A.D04.public-intake",
+    "site": "A.D04",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D04.sealed-intake.provider",
+    "anchorId": "A.D04.sealed-intake",
+    "site": "A.D04",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D05.public-intake.provider",
+    "anchorId": "A.D05.public-intake",
+    "site": "A.D05",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D05.sealed-intake.provider",
+    "anchorId": "A.D05.sealed-intake",
+    "site": "A.D05",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D06.public-intake.provider",
+    "anchorId": "A.D06.public-intake",
+    "site": "A.D06",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D06.sealed-intake.provider",
+    "anchorId": "A.D06.sealed-intake",
+    "site": "A.D06",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D07.public-intake.provider",
+    "anchorId": "A.D07.public-intake",
+    "site": "A.D07",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D07.sealed-intake.provider",
+    "anchorId": "A.D07.sealed-intake",
+    "site": "A.D07",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D08.public-intake.provider",
+    "anchorId": "A.D08.public-intake",
+    "site": "A.D08",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D08.sealed-intake.provider",
+    "anchorId": "A.D08.sealed-intake",
+    "site": "A.D08",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D09.public-intake.provider",
+    "anchorId": "A.D09.public-intake",
+    "site": "A.D09",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D09.sealed-intake.provider",
+    "anchorId": "A.D09.sealed-intake",
+    "site": "A.D09",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D10.public-intake.provider",
+    "anchorId": "A.D10.public-intake",
+    "site": "A.D10",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.D10.sealed-intake.provider",
+    "anchorId": "A.D10.sealed-intake",
+    "site": "A.D10",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.HOME.public-intake.provider",
+    "anchorId": "A.HOME.public-intake",
+    "site": "A.HOME",
+    "kind": "public",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  },
+  {
+    "id": "A.HOME.sealed-intake.provider",
+    "anchorId": "A.HOME.sealed-intake",
+    "site": "A.HOME",
+    "kind": "restricted",
+    "implementation": "server staffed desk or transaction/escrow endpoint",
+    "runtimeBinding": "pending"
+  }
+]

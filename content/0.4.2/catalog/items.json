@@ -1,0 +1,146 @@
+[
+  {
+    "id": "H.I1",
+    "name": "Flood Bell",
+    "region": "H",
+    "role": "local trade collectible",
+    "source": "H.D03",
+    "uses": "trade or Grimoire",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "H.I2",
+    "name": "Reed Amber",
+    "region": "H",
+    "role": "graded crafting material",
+    "source": "H.D06",
+    "uses": "crafting commission",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "H.I3",
+    "name": "Marsh Salve",
+    "region": "H",
+    "role": "repair ingredient",
+    "source": "H.D09",
+    "uses": "restoration commission",
+    "rarityCandidate": "Common"
+  },
+  {
+    "id": "H.I4",
+    "name": "Chapel Wax",
+    "region": "H",
+    "role": "documented survey sample",
+    "source": "H.D10",
+    "uses": "Grimoire or research",
+    "rarityCandidate": "Rare"
+  },
+  {
+    "id": "S.I1",
+    "name": "Tideglass",
+    "region": "S",
+    "role": "local trade collectible",
+    "source": "S.D03",
+    "uses": "trade or Grimoire",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "S.I2",
+    "name": "Bonded Silver",
+    "region": "S",
+    "role": "graded crafting material",
+    "source": "S.D06",
+    "uses": "crafting commission",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "S.I3",
+    "name": "Lock Oil",
+    "region": "S",
+    "role": "repair ingredient",
+    "source": "S.D09",
+    "uses": "restoration commission",
+    "rarityCandidate": "Common"
+  },
+  {
+    "id": "S.I4",
+    "name": "Signal Salt",
+    "region": "S",
+    "role": "documented survey sample",
+    "source": "S.D10",
+    "uses": "Grimoire or research",
+    "rarityCandidate": "Rare"
+  },
+  {
+    "id": "M.I1",
+    "name": "Frost Ink",
+    "region": "M",
+    "role": "local trade collectible",
+    "source": "M.D03",
+    "uses": "trade or Grimoire",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "M.I2",
+    "name": "Echo Slate",
+    "region": "M",
+    "role": "graded crafting material",
+    "source": "M.D06",
+    "uses": "crafting commission",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "M.I3",
+    "name": "Lens Resin",
+    "region": "M",
+    "role": "repair ingredient",
+    "source": "M.D09",
+    "uses": "restoration commission",
+    "rarityCandidate": "Common"
+  },
+  {
+    "id": "M.I4",
+    "name": "Mnemonic Thread",
+    "region": "M",
+    "role": "documented survey sample",
+    "source": "M.D10",
+    "uses": "Grimoire or research",
+    "rarityCandidate": "Rare"
+  },
+  {
+    "id": "A.I1",
+    "name": "Aether Filament",
+    "region": "A",
+    "role": "local trade collectible",
+    "source": "A.D03",
+    "uses": "trade or Grimoire",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "A.I2",
+    "name": "Crown Ceramic",
+    "region": "A",
+    "role": "graded crafting material",
+    "source": "A.D06",
+    "uses": "crafting commission",
+    "rarityCandidate": "Uncommon"
+  },
+  {
+    "id": "A.I3",
+    "name": "Star Pollen",
+    "region": "A",
+    "role": "repair ingredient",
+    "source": "A.D09",
+    "uses": "restoration commission",
+    "rarityCandidate": "Common"
+  },
+  {
+    "id": "A.I4",
+    "name": "Anchor Brass",
+    "region": "A",
+    "role": "documented survey sample",
+    "source": "A.D10",
+    "uses": "Grimoire or research",
+    "rarityCandidate": "Rare"
+  }
+]

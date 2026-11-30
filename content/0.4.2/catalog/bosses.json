@@ -1,0 +1,274 @@
+[
+  {
+    "id": "H.B1",
+    "region": "H",
+    "name": "Bellkeeper Under the Weir",
+    "arena": "H.D07",
+    "phases": [
+      "Three bell rings close the downstream lane",
+      "Hold at the high-water markers until the sluice opens",
+      "Turn two legal release wheels; punish the exposed clapper"
+    ],
+    "reward": "H.I1",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "H.I1",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "H.B2",
+    "region": "H",
+    "name": "The Blackstone Hound",
+    "arena": "H.D10",
+    "phases": [
+      "A leash rattle precedes a straight charge",
+      "Stand beside a broken mobile gate to make the charge break it",
+      "Unclip the anchor collar before the final pursuit"
+    ],
+    "reward": "H.I2",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "H.I2",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "S.B1",
+    "region": "S",
+    "name": "The Bell Diver",
+    "arena": "S.D05",
+    "phases": [
+      "A rope crossing the quay predicts the diving line",
+      "Cut snagged weights from dry stations to bring the diver up",
+      "Stand behind two rock posts when the diver makes its final pass"
+    ],
+    "reward": "S.I1",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "S.I1",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "S.B2",
+    "region": "S",
+    "name": "The Exchequer Golem",
+    "arena": "S.D04",
+    "phases": [
+      "The golem stamps the next unsafe floor seal",
+      "Read the current serial to present the matching dropped writ",
+      "Use the open audit window before the wrong seals relock"
+    ],
+    "reward": "S.I2",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "S.I2",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "M.B1",
+    "region": "M",
+    "name": "The Errata Choir",
+    "arena": "M.D07",
+    "phases": [
+      "Three wrong citations strike in shelf order",
+      "Return marked slips to their corresponding lecterns",
+      "Take cover behind the credited shelves during the chorus"
+    ],
+    "reward": "M.I1",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "M.I1",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "M.B2",
+    "region": "M",
+    "name": "Relay Custodian",
+    "arena": "M.D10",
+    "phases": [
+      "The custodian rotates power toward two marked contacts",
+      "Isolate the live contact at the dry relay",
+      "Attack during the return-light check"
+    ],
+    "reward": "M.I2",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "M.I2",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "A.B1",
+    "region": "A",
+    "name": "The Crown's Proxy",
+    "arena": "A.D06",
+    "phases": [
+      "The Proxy projects the next restricted lane on the floor",
+      "Place evidence seals on the three public lecterns",
+      "Hold the open hearing lane until the delegation completes"
+    ],
+    "reward": "A.I1",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "A.I1",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  },
+  {
+    "id": "A.B2",
+    "region": "A",
+    "name": "Keeper of Last Anchorage",
+    "arena": "A.D10",
+    "phases": [
+      "An anchor tone indicates which berth will pull",
+      "Release the flagged unloaded berth before the next pull",
+      "Restore the two counterweights and strike during neutral tension"
+    ],
+    "reward": "A.I2",
+    "exit": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
+    "failure": "Reset all interactive controls on a full wipe; retain settled claims and use one encounter instance ID.",
+    "personalSettlement": {
+      "requires": [
+        "terminal_success",
+        "eligible_contribution_in_successful_attempt"
+      ],
+      "contributionKinds": [
+        "effective_damage",
+        "effective_healing",
+        "verified_phase_or_control"
+      ],
+      "claimScope": [
+        "characterId",
+        "encounterInstanceId"
+      ],
+      "claimCap": 1,
+      "reward": "A.I2",
+      "onRetry": "return_committed_receipt_or_resume_pending",
+      "wipe": "clear_failed_attempt_credit_keep_instance_and_committed_grants",
+      "idleCredit": false
+    }
+  }
+]
