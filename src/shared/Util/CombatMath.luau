@@ -53,6 +53,20 @@ function CombatMath.damage(hit: Hit): number
 	return amount * (1 - resistance)
 end
 
+-- A real crit roll (live hits). Only with the CombatModel flag; capped.
+function CombatMath.rollCrit(critChance: number, roll: number): boolean
+	local FeatureFlags = require(script.Parent.FeatureFlags)
+	if not FeatureFlags.isEnabled("CombatModel") then
+		return false
+	end
+	local chance = math.clamp(safe(critChance), 0, (StatCaps.Caps.critChance :: any).max)
+	return roll < chance
+end
+
+function CombatMath.critMultiplier(): number
+	return StatCaps.CritMultiplier
+end
+
 -- Healing with a capped outgoing bonus.
 function CombatMath.healing(base: number, healBonus: number?): number
 	local cap = (StatCaps.Caps.healBonus :: any).max

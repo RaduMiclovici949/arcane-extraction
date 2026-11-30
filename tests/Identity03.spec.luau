@@ -252,6 +252,7 @@ return function(Runtime: any, Test: any)
 						loaded = callback
 					end,
 				},
+				RaidService = { OnSettle = function() end }, -- Path mastery step (0.3 completion)
 			})
 			service:Start()
 			return {

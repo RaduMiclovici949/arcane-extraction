@@ -53,7 +53,16 @@ local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 local ItemLedger = require(Util.ItemLedger)
 
-type ItemInstance = { uid: string, id: string, tier: number, bound: boolean?, c: string?, trait: string? }
+type ItemInstance = {
+	uid: string,
+	id: string,
+	tier: number,
+	bound: boolean?,
+	c: string?,
+	trait: string?,
+	e: number?,
+	ef: number?,
+}
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
 -- Single-slot gear kinds (Spell has several slots, Equipped.Spells).
@@ -435,6 +444,23 @@ function InventoryService:SetTrait(player: Player, uid: string, traitId: string)
 		return false
 	end
 	item.trait = traitId
+	notifyChanged(player, false)
+	return true
+end
+
+-- 0.3 completion: a stash item's enhancement level and failure counter
+-- (Util/Enhancement: e = level 0-5, ef = failures toward the next level).
+function InventoryService:SetEnhancement(player: Player, uid: string, level: number, fails: number): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	local _, item = findInStash(data, uid)
+	if not item then
+		return false
+	end
+	item.e = if level > 0 then level else nil
+	item.ef = if fails > 0 then fails else nil
 	notifyChanged(player, false)
 	return true
 end

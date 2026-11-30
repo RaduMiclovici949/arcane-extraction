@@ -205,9 +205,16 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		-- leaving invisibility (Shadowthorn), shields ignored (Void Scepter)
 		amount *= ctx.Gear:Get(caster, "spellDamage") * ctx.Gear:ConsumeAmbush(caster)
 		-- 0.3 identity: lineage + Path additive bonuses, one shared cap (0 = flag off)
-		local additive = CombatMath.additiveDamage(ctx.Gear:GetAll(caster), spell.element)
+		local gearStats = ctx.Gear:GetAll(caster)
+		local additive = CombatMath.additiveDamage(gearStats, spell.element)
 		if additive > 0 then
 			amount = CombatMath.damage({ base = amount, additive = additive })
+		end
+		-- 0.3 combat model (CombatModel flag, 1 / no crit when off): wand tier x
+		-- enhancement once per hit; a real crit roll (capped chance, x1.5)
+		amount *= ctx.Gear:WandMultiplier(caster)
+		if CombatMath.rollCrit(gearStats.critChance or 0, math.random()) then
+			amount *= CombatMath.critMultiplier()
 		end
 		dealt = ctx.Combat:ApplyDamage(humanoid, {
 			amount = amount,

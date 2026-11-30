@@ -1,0 +1,99 @@
+--!strict
+-- Equipment enhancement at the Tavern workbench (0.3 completion). Inert
+-- while the Enhancement flag is off. Rules: Util/Enhancement (+1..+5, success
+-- 100/85/65/45/30 %, pity on attempt 1/3/4/5/6, failure keeps the level).
+-- Cost per attempt (candidate, pending the economy pass): 100 x next level
+-- gold + next level Essence. Inputs are taken first; if the gold can't be
+-- paid the Essence is returned, so nothing is lost half way. The level and
+-- failure counter live on the item instance (InventoryService owner op), so
+-- they travel with the item.
+--   RequestEnhance(uid) -> Notify + InventorySnapshot
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Items = require(Shared.Config.Items)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Enhancement = require(Shared.Util.Enhancement)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Net = require(Shared.Net)
+local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+
+local EnhancementService = {}
+
+local DataService: any
+local InventoryService: any
+local Notify = Net.get("Notify")
+local canRequest = RateLimit.new(0.5)
+
+EnhancementService.Random = Random.new()
+
+function EnhancementService.cost(nextLevel: number): (number, number)
+	return 100 * nextLevel, nextLevel
+end
+
+local function onEnhance(player: Player, uid: unknown)
+	if typeof(uid) ~= "string" or #uid > 64 or not canRequest(player) or not FeatureFlags.isEnabled("Enhancement") then
+		return
+	end
+	if PlaceInfo.kind() ~= "Tavern" then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or data.Run then
+		return
+	end
+	local item
+	for _, candidate in data.Stash do
+		if candidate.uid == uid then
+			item = candidate
+		end
+	end
+	local template = item and Items[item.id]
+	if not item or not template or not Enhancement.Kinds[template.kind] then
+		Notify:FireClient(player, "Only wands, armor and trinkets in your stash can be enhanced.", "bad")
+		return
+	end
+	if item.bound then
+		Notify:FireClient(player, "Free-kit items can't be enhanced.", "bad")
+		return
+	end
+	local level = item.e or 0
+	if level >= Enhancement.MaxLevel then
+		Notify:FireClient(player, "Already at +5.", "info")
+		return
+	end
+	local gold, essence = EnhancementService.cost(level + 1)
+	if not InventoryService:TakeMaterials(player, { Essence = essence }) then
+		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		return
+	end
+	if not DataService:TrySpendGold(player, gold) then
+		InventoryService:AddMaterials(player, { Essence = essence }) -- give the inputs back
+		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		return
+	end
+	local state, ok =
+		Enhancement.attempt({ level = level, fails = item.ef or 0 }, EnhancementService.Random:NextNumber())
+	InventoryService:SetEnhancement(player, uid, state.level, state.fails)
+	if ok then
+		Notify:FireClient(player, `{template.displayName} is now +{state.level}!`, "good")
+	else
+		Notify:FireClient(
+			player,
+			`The enhancement failed (the item is unharmed). Attempt {state.fails + 1} next.`,
+			"bad"
+		)
+	end
+end
+
+function EnhancementService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+end
+
+function EnhancementService:Start()
+	Net.get("RequestEnhance").OnServerEvent:Connect(onEnhance)
+end
+
+return EnhancementService

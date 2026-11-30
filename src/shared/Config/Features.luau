@@ -151,6 +151,20 @@ local flags: { [string]: Flag } = {
 		gate = "NpcRoutine tests + Studio walk run on bound anchors + server budget check (WP3-01)",
 		description = "Scheduled NPC movement and interaction.",
 	},
+	-- 0.3 completion: item enhancement at the Tavern workbench (+1..+5).
+	Enhancement = {
+		default = false,
+		since = "0.3.9",
+		gate = "enhancement tests + Studio enhance run + economy sign-off on costs",
+		description = "Equipment enhancement +1..+5 with pity.",
+	},
+	-- 0.3 completion: wand tier multiplier + real crits in live hits.
+	CombatModel = {
+		default = false,
+		since = "0.3.9",
+		gate = "combat calibration: human 1v1/3v3 TTK in Studio + founder approval of the damage change",
+		description = "Unified combat model v0.1 (wand tier x enhancement, crits).",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -168,6 +182,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 12,
+	Version = 13,
 	Flags = table.freeze(flags),
 })

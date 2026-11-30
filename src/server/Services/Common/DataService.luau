@@ -29,7 +29,14 @@ local SaveMigrations = require(script.Parent.Parent.Parent.Util.SaveMigrations)
 local SaveGuard = require(script.Parent.Parent.Parent.Util.SaveGuard)
 
 -- bound = true: can never be sold (free starting items). Absent = normal item.
-export type ItemInstance = { uid: string, id: string, tier: number, bound: boolean? }
+export type ItemInstance = {
+	uid: string,
+	id: string,
+	tier: number,
+	bound: boolean?,
+	e: number?, -- 0.3: enhancement level (Util/Enhancement)
+	ef: number?, -- 0.3: failed attempts toward the next level (pity)
+}
 
 -- Present only while the player is inside a map (ARCHITECTURE §6).
 export type RunData = {

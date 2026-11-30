@@ -56,6 +56,7 @@ local REMOTE_NAMES = {
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
 	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
+	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 

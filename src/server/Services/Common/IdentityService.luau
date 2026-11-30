@@ -30,6 +30,7 @@ local RateLimit = require(Util.RateLimit)
 local IdentityService = {}
 
 local DataService: any
+local RaidService: any
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
 local changedCallbacks: { (Player) -> () } = {}
@@ -43,9 +44,18 @@ local function enabled(): boolean
 	return FeatureFlags.isEnabled("Identities")
 end
 
--- Path level from mastery XP. Sources and curve are WP7; until then 1.
-function IdentityService.levelOf(_pathXP: number): number
-	return 1
+-- Path level from mastery XP (Config/Paths curve, clamped 1-50).
+function IdentityService.levelOf(pathXP: number): number
+	local xp = if type(pathXP) == "number" and pathXP == pathXP then math.max(0, pathXP) else 0
+	return math.clamp(1 + math.floor(xp / Paths.XPPerLevel), 1, Paths.MaxLevel)
+end
+
+-- Mastery XP for one settled run: activity XP once, bonus only on success.
+function IdentityService.runXP(outcome: string): number
+	if outcome == "Returned" then
+		return 0
+	end
+	return Paths.RunXP + (if outcome == "Extracted" then Paths.ExtractBonusXP else 0)
 end
 
 local function fireChanged(player: Player)
@@ -156,11 +166,25 @@ end
 
 function IdentityService:Init(registry)
 	DataService = registry.DataService
+	RaidService = registry.RaidService
 end
 
 function IdentityService:Start()
 	Net.get("RequestChoosePath").OnServerEvent:Connect(onChoosePath)
 	DataService:OnLoaded(onLoaded)
+	-- Path mastery from settled runs (exactly once per run, 0.25 H01)
+	RaidService:OnSettle("PathMastery", function(player: Player, data: any, summary: any)
+		local identity = data.Identity
+		if not enabled() or not identity or not identity.PathChosen or summary.role == "Police" then
+			return
+		end
+		local before = IdentityService.levelOf(identity.PathXP)
+		identity.PathXP += IdentityService.runXP(summary.outcome)
+		if IdentityService.levelOf(identity.PathXP) ~= before and revealed[player] then
+			replicate(player, identity)
+			fireChanged(player)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		revealed[player] = nil
 	end)

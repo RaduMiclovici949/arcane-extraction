@@ -28,6 +28,8 @@ local Traits = require(Shared.Config.Traits)
 local GearStats = require(Shared.Config.GearStats)
 local ItemRules = require(Shared.Util.ItemRules)
 local Modifiers = require(Shared.Util.Modifiers)
+local GearBonuses = require(Shared.Util.GearBonuses)
+local Enhancement = require(Shared.Util.Enhancement)
 local StatCaps = require(Shared.Config.StatCaps)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlayerConfig = require(Shared.Config.Player)
@@ -62,6 +64,12 @@ end
 -- now deterministic, and bad modifiers are reported instead of combined.
 local function combine(player: Player?, equipped: any): { [string]: any }
 	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf)
+	-- 0.3 completion: enhanced trinkets and set bonuses (no effect on 0.25 gear:
+	-- un-enhanced items and incomplete sets add nothing)
+	GearBonuses.scaleTrinket(list, equipped)
+	for _, modifier in GearBonuses.setBonus(equipped) do
+		table.insert(list, modifier)
+	end
 	if player and IdentityService then
 		for _, modifier in IdentityService:GetModifiers(player) do
 			table.insert(list, modifier)
@@ -87,14 +95,16 @@ end
 -- Identity max health (flag on): 100 x (1 + maxHealthPct), keeping the
 -- current health fraction. Flag off leaves Roblox's default alone.
 local function applyMaxHealth(player: Player)
-	if not FeatureFlags.isEnabled("Identities") then
+	if not FeatureFlags.isEnabled("Identities") and not FeatureFlags.isEnabled("Enhancement") then
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
+	local equipped = InventoryService:GetEquipped(player)
 	local maxHealth = PlayerConfig.MaxHealth * (1 + GearService:Get(player, "maxHealthPct"))
+		+ GearBonuses.armorBuffer(equipped) -- A04: +1 HP per plate per enhancement level
 	if math.abs(humanoid.MaxHealth - maxHealth) > 1e-6 then
 		local fraction = humanoid.Health / math.max(1, humanoid.MaxHealth)
 		humanoid.MaxHealth = maxHealth
@@ -124,6 +134,22 @@ function GearService:Get(player: Player, stat: string): any
 	local mine = stats[player]
 	local value = mine and mine[stat]
 	return if value ~= nil then value else defaultOf(rule)
+end
+
+-- 0.3 combat model (CombatModel flag): the equipped wand's tier multiplier
+-- x its enhancement (Config/StatCaps.WandMultiplier, Util/Enhancement).
+-- 1 with no wand or the flag off.
+function GearService:WandMultiplier(player: Player): number
+	if not FeatureFlags.isEnabled("CombatModel") then
+		return 1
+	end
+	local equipped = InventoryService:GetEquipped(player)
+	local wand = equipped and equipped.Wand
+	if not wand then
+		return 1
+	end
+	local base = StatCaps.WandMultiplier[math.clamp(wand.tier or 1, 1, 4)]
+	return Enhancement.wandMultiplier(base, wand.e or 0)
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).

@@ -213,4 +213,58 @@ return function(Runtime: any, Test: any)
 			expect(d.activity).toBe("cower")
 		end)
 	end)
+
+	describe("Regression | equipment mechanics (sets, enhancement effects, combat model gate)", function()
+		local GearBonuses = Runtime.require("ReplicatedStorage/Shared/Util/GearBonuses")
+		local CombatMath = Runtime.require("ReplicatedStorage/Shared/Util/CombatMath")
+		it("a set bonus needs both pieces; only one set is active", function()
+			expect(#GearBonuses.setBonus({ Wand = { id = "Wand_EmberStaff" } })).toBe(0)
+			local mods =
+				GearBonuses.setBonus({ Wand = { id = "Wand_EmberStaff" }, Armor = { id = "Armor_FirewovenRobe" } })
+			expect(#mods).toBe(1)
+			expect(mods[1].stat).toBe("fireDamage")
+			expect(mods[1].value).toBe(0.04)
+		end)
+		it("an enhanced trinket scales its numeric traits 2% per level; un-enhanced gear is unchanged", function()
+			local mods = {
+				{ source = "gear:4:Trinket:ManaPearl", stat = "maxMana", value = 15 },
+				{ source = "gear:4:Trinket:Quick", stat = "cooldown", value = 0.9 },
+				{ source = "gear:3:Wand:Oak", stat = "projectileRange", value = 1.15 },
+			}
+			GearBonuses.scaleTrinket(mods, { Trinket = { id = "x", e = 5 } })
+			expect(mods[1].value).toBeNear(16.5, 1e-9)
+			expect(mods[2].value).toBeNear(0.89, 1e-9)
+			expect(mods[3].value).toBe(1.15)
+			local plain = { { source = "gear:4:Trinket:ManaPearl", stat = "maxMana", value = 15 } }
+			GearBonuses.scaleTrinket(plain, { Trinket = { id = "x" } })
+			expect(plain[1].value).toBe(15)
+		end)
+		it("an enhanced armor adds 1 HP per plate per level (A04)", function()
+			expect(GearBonuses.armorBuffer({ Armor = { id = "Armor_ApprenticeRobe", e = 3 } })).toBe(3)
+			expect(GearBonuses.armorBuffer({ Armor = { id = "Armor_ApprenticeRobe" } })).toBe(0)
+		end)
+		it("real crits never happen while the combat model is off", function()
+			expect(CombatMath.rollCrit(1, 0)).toBe(false)
+		end)
+	end)
+
+	describe("Regression | Path mastery XP", function()
+		local env = Services.engine(Runtime)
+		local IdentityService =
+			Services.load(Runtime, "ServerScriptService/Server/Services/Common/IdentityService", env, {
+				Net = Services.net(),
+			})
+		it("level = 1 + XP / 100, clamped 1-50; bad input is level 1", function()
+			expect(IdentityService.levelOf(0)).toBe(1)
+			expect(IdentityService.levelOf(250)).toBe(3)
+			expect(IdentityService.levelOf(1e9)).toBe(50)
+			expect(IdentityService.levelOf(0 / 0)).toBe(1)
+		end)
+		it("activity XP whatever the outcome, bonus only for extracting, nothing for a safe return", function()
+			expect(IdentityService.runXP("Died")).toBe(10)
+			expect(IdentityService.runXP("Arrested")).toBe(10)
+			expect(IdentityService.runXP("Extracted")).toBe(30)
+			expect(IdentityService.runXP("Returned")).toBe(0)
+		end)
+	end)
 end
