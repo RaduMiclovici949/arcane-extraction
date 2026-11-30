@@ -1,0 +1,61 @@
+--!strict
+-- Boss encounter rules (0.3 completion, F02 / bosses.json personalSettlement).
+-- Pure, unit-tested.
+--   * Three beats: phase 1 above 2/3 health, 2 above 1/3, then 3.
+--   * One ENCOUNTER INSTANCE id for the whole spawn; each wipe starts a new
+--     ATTEMPT (its contribution is cleared), the instance id stays, so a
+--     claim is at most once per character per instance (receipt key
+--     "boss:<instanceId>"), whichever attempt succeeds.
+--   * Only contributors to the SUCCESSFUL attempt are eligible; idle
+--     presence never counts (Util/Contribution).
+
+local Contribution = require(script.Parent.Contribution)
+
+local EncounterRules = {}
+
+function EncounterRules.phase(healthFraction: number): number
+	local f = if healthFraction == healthFraction then healthFraction else 1
+	if f > 2 / 3 then
+		return 1
+	elseif f > 1 / 3 then
+		return 2
+	end
+	return 3
+end
+
+export type Instance = {
+	id: string,
+	attempt: number,
+	ledger: Contribution.Ledger,
+	done: boolean,
+}
+
+function EncounterRules.new(instanceId: string): Instance
+	return { id = instanceId, attempt = 1, ledger = Contribution.new(`{instanceId}#1`), done = false }
+end
+
+-- A full wipe: this attempt's credit is cleared, the instance continues.
+function EncounterRules.wipe(instance: Instance)
+	if instance.done then
+		return
+	end
+	Contribution.close(instance.ledger, false)
+	instance.attempt += 1
+	instance.ledger = Contribution.new(`{instance.id}#{instance.attempt}`)
+end
+
+-- Terminal success: returns the eligible user ids (once).
+function EncounterRules.succeed(instance: Instance): { number }
+	if instance.done then
+		return {}
+	end
+	instance.done = true
+	Contribution.close(instance.ledger, true)
+	return Contribution.eligible(instance.ledger, true)
+end
+
+function EncounterRules.receiptKey(instance: Instance): string
+	return `boss:{instance.id}`
+end
+
+return EncounterRules

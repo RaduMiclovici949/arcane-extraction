@@ -1,0 +1,58 @@
+--!strict
+-- Boss encounters (0.3 completion, F02). Records follow the 0.4.2 catalog
+-- shape (content/0.4.2/catalog/bosses.json, Codex-owned): id, region, name,
+-- arena (logical anchor), phases (three beats), reward, personalSettlement.
+-- Only the RUNTIME binding lives here: which enemy type stands in until the
+-- 0.5 model exists, health scale, and the claim reward. One representative
+-- fixture (H.B1) is bound; the other seven bind through the import adapter
+-- when their arenas are bound.
+--
+-- Arenas: logical anchor -> map position. Empty until the Hollowmere
+-- crosswalk is accepted (Codex G0-02), so live spawns FAIL CLOSED; Studio
+-- tests start an encounter at a given position (EncounterService hook).
+
+export type Binding = {
+	id: string, -- catalog boss id (e.g. "H.B1")
+	displayName: string,
+	region: string,
+	arena: string, -- logical anchor
+	phases: { string },
+	enemy: string, -- Config/Guards stand-in type
+	healthScale: number,
+	rewardGold: number, -- candidate personal claim (run gold, secured by extracting)
+	wipeSeconds: number, -- no living contributor near the arena this long = failed attempt
+	arenaRadius: number,
+}
+
+local list: { Binding } = {
+	{
+		id = "H.B1",
+		displayName = "Bellkeeper Under the Weir",
+		region = "H",
+		arena = "H.D07",
+		phases = {
+			"Three bell rings close the downstream lane",
+			"Hold at the high-water markers until the sluice opens",
+			"Turn two legal release wheels; punish the exposed clapper",
+		},
+		enemy = "BanditChief",
+		healthScale = 4,
+		rewardGold = 300,
+		wipeSeconds = 60,
+		arenaRadius = 120,
+	},
+}
+
+local byId: { [string]: Binding } = {}
+for _, def in list do
+	assert(not byId[def.id], `Duplicate encounter {def.id}`)
+	assert(#def.phases == 3, `Encounter {def.id}: three phases`)
+	byId[def.id] = table.freeze(def)
+end
+
+return table.freeze({
+	Version = 1,
+	List = table.freeze(list),
+	ById = table.freeze(byId),
+	Arenas = table.freeze({} :: { [string]: Vector3 }), -- bound by the accepted crosswalk only
+})

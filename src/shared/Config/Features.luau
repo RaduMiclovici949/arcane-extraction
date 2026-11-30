@@ -136,6 +136,13 @@ local flags: { [string]: Flag } = {
 		gate = "storage tests + Studio move run + load-time ledger audit clean on migrated profiles",
 		description = "Soulbound Pouch, Eternal Vault, quick slots and presets.",
 	},
+	-- 0.3 completion: boss encounters (F02 personal claims, wipe/attempts).
+	Encounters = {
+		default = false,
+		since = "0.3.9",
+		gate = "encounter tests + Studio boss run + bound arena anchors (crosswalk G0-02) + multi-client contribution run",
+		description = "Boss encounters with personal claims.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -153,6 +160,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 10,
+	Version = 11,
 	Flags = table.freeze(flags),
 })

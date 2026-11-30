@@ -34,6 +34,7 @@ export type Sources = {
 	Events: any,
 	Secrets: any,
 	NpcSchedules: any,
+	Encounters: any,
 }
 
 local ConfigCheck = {}
@@ -60,6 +61,7 @@ function ConfigCheck.sources(): Sources
 		Events = require(Config.Events),
 		Secrets = require(Config.Secrets),
 		NpcSchedules = require(Config.NpcSchedules),
+		Encounters = require(Config.Encounters),
 	}
 end
 
@@ -372,6 +374,17 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if event.reward and (not finite(event.reward.gold) or event.reward.gold < 0) then
 			bad(`{where}: bad reward`)
+		end
+		if event.hunt and not src.Guards[event.hunt.enemy] then
+			bad(`{where}: unknown hunt enemy {event.hunt.enemy}`)
+		end
+	end
+	for _, encounter in src.Encounters.List do
+		if not src.Guards[encounter.enemy] then
+			bad(`Encounter {encounter.id}: unknown enemy {encounter.enemy}`)
+		end
+		if not finite(encounter.healthScale) or encounter.healthScale <= 0 then
+			bad(`Encounter {encounter.id}: bad health scale`)
 		end
 	end
 	if #src.Events.List ~= 14 then

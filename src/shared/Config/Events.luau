@@ -23,6 +23,7 @@ export type EventDef = {
 	runtime: string?, -- server behavior ("Gather"); nil = not built yet
 	reward: { gold: number }?,
 	gather: { count: number, radius: number }?,
+	hunt: { enemy: string, count: number, radius: number }?, -- runtime "Hunt": kills are the actions
 	variants: { string }?,
 }
 
@@ -130,7 +131,10 @@ local list: { EventDef } = {
 		weight = 3,
 		minutes = { min = 8, max = 12 },
 		legal = true,
-		enabled = false,
+		enabled = true,
+		runtime = "Hunt", -- 0.3 completion: the approved first contested-major prototype (legal hunt)
+		reward = { gold = 80 },
+		hunt = { enemy = "Bandit", count = 6, radius = 140 }, -- stand-in raiders until 0.4/0.5 goblins
 	},
 	{
 		id = "RelicAwakening",

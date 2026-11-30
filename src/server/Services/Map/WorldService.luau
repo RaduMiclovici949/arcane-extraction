@@ -34,6 +34,8 @@ local WorldService = {}
 
 local RaidService: any
 local ReceiptService: any
+local AIService: any
+local CombatService: any
 local Notify = Net.get("Notify")
 
 local seed = math.random(1, 2 ^ 30)
@@ -122,6 +124,41 @@ local function startGather(instanceId: string, def: any, endsAt: number)
 	task.delay(math.max(1, endsAt - os.time()), finish, instanceId)
 end
 
+-- "Hunt" (Goblin Invasion, legal): raiders spawn; each kill by a player in a
+-- run is an authorized action; leftover raiders are removed at the end.
+local huntTargets: { [Humanoid]: Contribution.Ledger } = {}
+
+local function startHunt(instanceId: string, def: any, endsAt: number)
+	local ledger = Contribution.new(instanceId)
+	local entry = { def = def, ledger = ledger, parts = {} :: { BasePart } }
+	active[instanceId] = entry
+	local rng = Random.new(seed + #instanceId)
+	local spawned: { Model } = {}
+	for _ = 1, def.hunt.count do
+		local position = groundNear(Vector3.zero, def.hunt.radius, rng)
+		local model = position and AIService:Spawn(def.hunt.enemy, position)
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		if model and humanoid then
+			huntTargets[humanoid] = ledger
+			table.insert(spawned, model)
+		end
+	end
+	workspace:SetAttribute("ActiveEvent", def.id)
+	notifyAll(`{def.displayName}! Raiders are in the village.`, "info")
+	task.delay(math.max(1, endsAt - os.time()), function()
+		for _, model in spawned do
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			if humanoid then
+				huntTargets[humanoid] = nil
+			end
+			if model.Parent then
+				model:Destroy()
+			end
+		end
+		finish(instanceId)
+	end)
+end
+
 local function start(instance: EventScheduler.Instance)
 	local def = Events.ById[instance.eventId]
 	if not def or active[instance.id] then
@@ -129,18 +166,29 @@ local function start(instance: EventScheduler.Instance)
 	end
 	if def.runtime == "Gather" then
 		startGather(instance.id, def, instance.endsAt)
+	elseif def.runtime == "Hunt" then
+		startHunt(instance.id, def, instance.endsAt)
 	end
 end
 
 function WorldService:Init(registry)
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
+	AIService = registry.AIService
+	CombatService = registry.CombatService
 end
 
 function WorldService:Start()
 	if not FeatureFlags.isEnabled("LivingWorld") then
 		return
 	end
+	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
+		local ledger = huntTargets[humanoid]
+		if ledger and killer and RaidService:IsInRun(killer) then
+			huntTargets[humanoid] = nil
+			Contribution.record(ledger, killer.UserId)
+		end
+	end)
 	if RunService:IsStudio() then
 		local debugStart = Instance.new("BindableEvent")
 		debugStart.Name = "DebugStartEvent"
