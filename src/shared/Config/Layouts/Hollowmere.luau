@@ -677,6 +677,13 @@ return table.freeze({
 		{ id = "H.LegacyGate.SewerOutfall", name = "Sewer Outfall", at = V(318, -16, -200), hidden = true }, -- in the sewers, no sign
 	},
 
+	-- Public approach points at the hall, chapel path and manor outer wall.
+	additionalChannels = {
+		{ id = "H.G2", name = "Town Hall Arch", at = V(23, 0, -17) },
+		{ id = "H.G4", name = "Chapel Road", at = V(106, 0, -116) },
+		{ id = "H.G5", name = "Manor Postern", at = V(-312, 0, -263) },
+	},
+
 	-- Merchants: Pip the Fence on the square, a dockside fence
 	merchants = {
 		{ name = "Pip the Fence", at = V(-16, 0, 12) },

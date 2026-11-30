@@ -82,6 +82,12 @@ local flags: { [string]: Flag } = {
 		gate = "WP4 scheduler/contribution tests + Studio event run + low-population check",
 		description = "Living Hollowmere: clock, weather, eclipse window, world events.",
 	},
+	HollowmereAdditionalGates = {
+		default = false,
+		since = "0.4",
+		gate = "verify the three new gate routes and completed extraction in the isolated test universe",
+		description = "Town Hall Arch, Chapel Road, and Manor Postern.",
+	},
 	-- WP6: global market + direct trade (Util/Escrow). Stays OFF until the
 	-- escrow runs on real profiles with crash/recovery tests (founder rule:
 	-- no cross-profile trading without durable recovery proof).
@@ -252,6 +258,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 17,
+	Version = 18,
 	Flags = table.freeze(flags),
 })

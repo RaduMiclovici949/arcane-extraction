@@ -714,8 +714,8 @@ local function landmarks(parent: Instance, layout: any)
 	inn(parent, layout.inn)
 end
 
-local function channels(parent: Instance, layout: any)
-	for _, spec in layout.channels do
+local function channels(parent: Instance, list: { any })
+	for _, spec in list do
 		local pad = part(
 			parent,
 			spec.name,
@@ -917,7 +917,10 @@ local function build(layout: any)
 	border(scenery, layout)
 	landmarks(scenery, layout)
 	spawns(root, layout)
-	channels(root, layout)
+	channels(root, layout.channels)
+	if layout.additionalChannels and FeatureFlags.isEnabled("HollowmereAdditionalGates") then
+		channels(root, layout.additionalChannels)
+	end
 	merchants(root, layout)
 	if not FeatureFlags.isEnabled("RetireFishing") then
 		fishingSpots(root, layout)
