@@ -145,8 +145,21 @@ local function v14(): { [string]: any }
 	return save
 end
 
+local function v15(): { [string]: any }
+	local save = v14()
+	save.DataVersion = 15
+	save.Storage = {
+		Pouch = { { uid = "uid-pouch-1", id = "Val_HexBag", tier = 1, c = "F" } },
+		Eternal = {},
+		Quick = { "", "", "", "" },
+		Presets = {},
+		PouchBefore = {},
+	}
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

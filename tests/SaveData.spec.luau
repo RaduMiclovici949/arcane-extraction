@@ -364,6 +364,10 @@ SHAPES[13] = SHAPES[12] .. "\nOnboarding:table\nOnboarding.Done:table\nOnboardin
 SHAPES[14] = SHAPES[13]
 	.. "\nEntitlements:table\nEntitlements.Balances:table\nEntitlements.History:table"
 	.. "\nEntitlements.Owned:table\nEntitlements.Pending:table\nEntitlements.Subscriptions:table"
+-- v15 (0.3 completion): + Storage
+SHAPES[15] = SHAPES[14]
+	.. "\nStorage:table\nStorage.Eternal:table\nStorage.Pouch:table\nStorage.PouchBefore:table"
+	.. "\nStorage.Presets:table\nStorage.Quick:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

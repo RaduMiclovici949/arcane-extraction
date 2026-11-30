@@ -77,6 +77,11 @@ function ItemLedger.locations(data: any): { Location }
 	if type(data.Run) == "table" then
 		list("Run.Carried", data.Run.Carried)
 	end
+	-- 0.3 completion: Soulbound Pouch and Eternal Vault are item locations too
+	if type(data.Storage) == "table" then
+		list("Storage.Pouch", data.Storage.Pouch)
+		list("Storage.Eternal", data.Storage.Eternal)
+	end
 	return out
 end
 

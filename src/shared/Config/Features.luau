@@ -129,6 +129,13 @@ local flags: { [string]: Flag } = {
 		gate = "2-3 client Studio run (revive, finish, arrest, bleedout races) + B2",
 		description = "Downed state, revive, surrender and arrest.",
 	},
+	-- 0.3 completion: Soulbound Pouch, Eternal Vault, quick slots, presets.
+	ExtraStorage = {
+		default = false,
+		since = "0.3.9",
+		gate = "storage tests + Studio move run + load-time ledger audit clean on migrated profiles",
+		description = "Soulbound Pouch, Eternal Vault, quick slots and presets.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -146,6 +153,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 9,
+	Version = 10,
 	Flags = table.freeze(flags),
 })

@@ -52,6 +52,10 @@ local REMOTE_NAMES = {
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
 	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
+	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
+	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
+	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
+	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -65,6 +69,7 @@ local REMOTE_NAMES = {
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
 	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you

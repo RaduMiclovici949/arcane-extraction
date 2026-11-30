@@ -46,6 +46,7 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Ascension = 12,
 	Onboarding = 13,
 	Entitlements = 14,
+	Storage = 15,
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"

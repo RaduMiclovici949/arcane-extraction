@@ -86,6 +86,11 @@ local Steps: { Step } = {
 		data.Entitlements = data.Entitlements
 			or { Owned = {}, Balances = {}, Subscriptions = {}, Pending = {}, History = {} }
 	end,
+	-- v14 -> v15: pouch, Eternal Vault, quick slots, presets (0.3 completion)
+	function(data)
+		data.Storage = data.Storage
+			or { Pouch = {}, Eternal = {}, Quick = { "", "", "", "" }, Presets = {}, PouchBefore = {} }
+	end,
 }
 
 local SaveMigrations = {}

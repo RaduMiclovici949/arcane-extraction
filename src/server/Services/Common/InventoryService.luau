@@ -686,6 +686,20 @@ function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
 	return nil
 end
 
+-- Puts an existing item into the bag if it fits (0.3: pouch -> bag).
+function InventoryService:AddToBag(player: Player, item: ItemInstance): boolean
+	local data = getData(player)
+	if not data or not data.Run then
+		return false
+	end
+	if InventoryService:GetFreeBagSlots(player) < ItemRules.slotsOf(item) then
+		return false
+	end
+	table.insert(data.Run.Carried, item)
+	notifyChanged(player, false)
+	return true
+end
+
 -- Removes one item from the bag (e.g. a consumable being used up).
 function InventoryService:TakeFromBag(player: Player, uid: string): ItemInstance?
 	local data = getData(player)

@@ -106,4 +106,60 @@ return function(Runtime: any, Test: any)
 			expect(data.Run ~= nil).toBe(true)
 		end)
 	end)
+
+	describe("Regression | Soulbound Pouch, Eternal Vault, presets (StorageRules)", function()
+		local StorageRules = Runtime.require("ServerScriptService/Server/Util/StorageRules")
+		local ItemLedger = Runtime.require("ServerScriptService/Server/Util/ItemLedger")
+		it("the pouch takes small valuables and scrolls, never gear; 1 free slot, max 4", function()
+			expect((StorageRules.canPouch({ uid = "a", id = "Val_HexBag" }))).toBe(true)
+			expect((StorageRules.canPouch({ uid = "b", id = "Scroll_MinorHeal" }))).toBe(true)
+			expect((StorageRules.canPouch({ uid = "c", id = "Armor_ApprenticeRobe" }))).toBe(false)
+			expect(StorageRules.pouchCapacity(0)).toBe(1)
+			expect(StorageRules.pouchCapacity(9)).toBe(4)
+		end)
+		it("the Eternal Vault refuses free-kit (bound) items", function()
+			expect((StorageRules.canEternal({ uid = "a", id = "Armor_ApprenticeRobe" }))).toBe(true)
+			expect((StorageRules.canEternal({ uid = "b", id = "Armor_ApprenticeRobe", bound = true }))).toBe(false)
+			expect((StorageRules.canEternal({ uid = "c", id = "Scroll_MinorHeal" }))).toBe(false)
+		end)
+		it("arrest confiscates pouch items found during the run only", function()
+			local pouch = { { uid = "old", id = "X" }, { uid = "brought", id = "X" }, { uid = "found", id = "X" } }
+			local taken = StorageRules.pouchConfiscated(pouch, { brought = true }, { old = true })
+			expect(table.concat(taken, ",")).toBe("found")
+		end)
+		it("a preset re-equips owned items once each and lists the missing ones", function()
+			local stash = { { uid = "r1", id = "Armor_ApprenticeRobe" }, { uid = "t1", id = "Tome_FrostBolt" } }
+			local plan, missing = StorageRules.planPreset(stash, {
+				Spells = { "Tome_FrostBolt", "Tome_FrostBolt" },
+				Armor = "Armor_ApprenticeRobe",
+				Bag = "",
+				Wand = "Wand_Nope",
+				Trinket = "",
+			})
+			expect(#plan).toBe(2)
+			expect(table.concat(missing, ",")).toBe("Wand_Nope,Tome_FrostBolt")
+		end)
+		it("slots already holding the wanted item aren't reported missing (found in Studio)", function()
+			local plan, missing = StorageRules.planPreset({}, {
+				Spells = { "Tome_FrostBolt" },
+				Armor = "Armor_ApprenticeRobe",
+				Bag = "",
+				Wand = "",
+				Trinket = "",
+			}, {
+				Spells = { { uid = "s", id = "Tome_FrostBolt" } },
+				Armor = { uid = "r", id = "Armor_ApprenticeRobe" },
+			})
+			expect(#plan).toBe(0)
+			expect(#missing).toBe(0)
+		end)
+		it("the ledger audit sees an item in both the stash and the Eternal Vault as a duplicate", function()
+			local data = Saves.ByVersion[15]()
+			table.insert(data.Stash, { uid = "dup", id = "Val_HexBag", tier = 1 })
+			data.Storage.Eternal = { { uid = "dup", id = "Val_HexBag", tier = 1 } }
+			local report = ItemLedger.audit(data)
+			expect(report.ok).toBe(false)
+			expect(report.duplicates[1].uid).toBe("dup")
+		end)
+	end)
 end

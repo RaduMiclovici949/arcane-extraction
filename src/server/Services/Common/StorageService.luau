@@ -1,0 +1,284 @@
+--!strict
+-- Owner of the save's `Storage` (0.3 completion): Soulbound Pouch, Eternal
+-- Vault, quick slots and loadout presets. Rules: Util/StorageRules.
+-- Inert while the ExtraStorage flag is off. Items move only through owner
+-- operations (InventoryService take/add + this service), one location each;
+-- the load-time ItemLedger audit covers Storage.Pouch and Storage.Eternal.
+--
+-- Remotes (validation: types -> rate limit -> loaded/flag -> rules):
+--   RequestPouch(uid, put)    in a run: bag <-> pouch; outside: pouch -> stash
+--   RequestEternal(uid, put)  outside a run: stash <-> Eternal Vault
+--   RequestQuickSlot(i, uid)  in a run: bind bag consumable uid to slot 1-4 ("" clears)
+--   RequestPreset(i, "Save"|"Apply")  outside a run
+--   -> StorageSnapshot({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
+-- Arrest: settlement step "Storage" confiscates pouch items found that run.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage.Shared
+local Expedition = require(Shared.Config.Expedition)
+local Items = require(Shared.Config.Items)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Net = require(Shared.Net)
+local Util = script.Parent.Parent.Parent.Util
+local StorageRules = require(Util.StorageRules)
+local RateLimit = require(Util.RateLimit)
+
+local StorageService = {}
+
+local DataService: any
+local InventoryService: any
+local RaidService: any
+local Notify = Net.get("Notify")
+local Snapshot = Net.get("StorageSnapshot")
+local canRequest = RateLimit.new(0.25)
+
+local function enabled(): boolean
+	return FeatureFlags.isEnabled("ExtraStorage")
+end
+
+local function pouchSlots(data: any): number
+	local paid = data.Entitlements and data.Entitlements.Owned and data.Entitlements.Owned.PouchSlot or 0
+	return StorageRules.pouchCapacity(paid)
+end
+
+local function send(player: Player, data: any)
+	local storage = data.Storage
+	Snapshot:FireClient(player, {
+		pouch = storage.Pouch,
+		pouchSlots = pouchSlots(data),
+		eternal = storage.Eternal,
+		eternalSlots = Expedition.EternalVaultSlots,
+		quick = storage.Quick,
+		presets = storage.Presets,
+	})
+end
+
+local function bad(player: Player, text: string)
+	Notify:FireClient(player, text, "bad")
+end
+
+local function indexOf(list: { any }, uid: string): number?
+	for index, item in list do
+		if item.uid == uid then
+			return index
+		end
+	end
+	return nil
+end
+
+local function onPouch(player: Player, uid: unknown, put: unknown)
+	if typeof(uid) ~= "string" or #uid > 64 or typeof(put) ~= "boolean" or not canRequest(player) or not enabled() then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Storage then
+		return
+	end
+	local pouch = data.Storage.Pouch
+	if put then
+		if not data.Run then
+			return bad(player, "Fill your pouch during an expedition.")
+		end
+		local item = InventoryService:FindInBag(player, uid)
+		if not item then
+			return
+		end
+		local ok, reason = StorageRules.canPouch(item)
+		if not ok then
+			return bad(player, reason or "Can't pouch that.")
+		end
+		if #pouch >= pouchSlots(data) then
+			return bad(player, "Your pouch is full.")
+		end
+		local taken = InventoryService:TakeFromBag(player, uid)
+		if taken then
+			table.insert(pouch, taken)
+		end
+	else
+		local index = indexOf(pouch, uid)
+		if not index then
+			return
+		end
+		local item = pouch[index]
+		local placed = if data.Run
+			then InventoryService:AddToBag(player, item)
+			else InventoryService:AddToStash(player, item)
+		if not placed then
+			return bad(player, "No room for it.")
+		end
+		table.remove(pouch, index)
+	end
+	send(player, data)
+end
+
+local function onEternal(player: Player, uid: unknown, put: unknown)
+	if typeof(uid) ~= "string" or #uid > 64 or typeof(put) ~= "boolean" or not canRequest(player) or not enabled() then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Storage or data.Run then
+		return
+	end
+	local eternal = data.Storage.Eternal
+	if put then
+		local stashItem
+		for _, item in data.Stash do
+			if item.uid == uid then
+				stashItem = item
+			end
+		end
+		if not stashItem then
+			return
+		end
+		local ok, reason = StorageRules.canEternal(stashItem)
+		if not ok then
+			return bad(player, reason or "Can't vault that.")
+		end
+		if #eternal >= Expedition.EternalVaultSlots then
+			return bad(player, "The Eternal Vault is full.")
+		end
+		local taken = InventoryService:TakeFromStash(player, uid)
+		if taken then
+			table.insert(eternal, taken)
+		end
+	else
+		local index = indexOf(eternal, uid)
+		if not index then
+			return
+		end
+		if not InventoryService:AddToStash(player, eternal[index]) then
+			return bad(player, "Your stash is full.")
+		end
+		table.remove(eternal, index)
+	end
+	send(player, data)
+end
+
+local function onQuickSlot(player: Player, index: unknown, uid: unknown)
+	if typeof(index) ~= "number" or index ~= index or index % 1 ~= 0 then
+		return
+	end
+	if typeof(uid) ~= "string" or #uid > 64 or not canRequest(player) or not enabled() then
+		return
+	end
+	if index < 1 or index > Expedition.QuickSlots then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Storage then
+		return
+	end
+	if uid ~= "" then
+		local item = InventoryService:FindInBag(player, uid)
+		if not item or not Items[item.id] or Items[item.id].kind ~= "Consumable" then
+			return bad(player, "Only consumables in your bag go in quick slots.")
+		end
+	end
+	data.Storage.Quick[index] = uid
+	send(player, data)
+end
+
+local function onPreset(player: Player, index: unknown, action: unknown)
+	if typeof(index) ~= "number" or index ~= index or index % 1 ~= 0 then
+		return
+	end
+	if (action ~= "Save" and action ~= "Apply") or not canRequest(player) or not enabled() then
+		return
+	end
+	if index < 1 or index > Expedition.Presets then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Storage or data.Run then
+		return
+	end
+	if action == "Save" then
+		local equipped = data.Equipped
+		local preset = { Spells = {}, Armor = "", Bag = "", Wand = "", Trinket = "" }
+		for i, item in equipped.Spells do
+			preset.Spells[i] = if item then item.id else ""
+		end
+		for _, kind in { "Armor", "Bag", "Wand", "Trinket" } do
+			preset[kind] = if equipped[kind] then equipped[kind].id else ""
+		end
+		data.Storage.Presets[tostring(index)] = preset
+		Notify:FireClient(player, `Preset {index} saved.`, "good")
+	else
+		local preset = data.Storage.Presets[tostring(index)]
+		if not preset then
+			return bad(player, "That preset is empty.")
+		end
+		local plan, missing = StorageRules.planPreset(data.Stash, preset, data.Equipped)
+		for _, step in plan do
+			InventoryService:Equip(player, step.uid, step.kind, step.index)
+		end
+		if #missing > 0 then
+			Notify:FireClient(player, `Preset applied. Missing: {table.concat(missing, ", ")}.`, "info")
+		else
+			Notify:FireClient(player, `Preset {index} equipped.`, "good")
+		end
+	end
+	send(player, data)
+end
+
+-- Settlement step (exposed for tests): pouch confiscation on arrest, and
+-- quick-slot refs to items that no longer exist are cleared.
+function StorageService:Settle(player: Player, data: any, summary: any)
+	local storage = data.Storage
+	if not storage then
+		return
+	end
+	if summary.outcome == "Arrested" then
+		local brought: { [string]: boolean } = {}
+		for _, uid in summary.brought or {} do
+			brought[uid] = true
+		end
+		local before: { [string]: boolean } = {}
+		for _, uid in storage.PouchBefore or {} do
+			before[uid] = true
+		end
+		for _, uid in StorageRules.pouchConfiscated(storage.Pouch, brought, before) do
+			local index = indexOf(storage.Pouch, uid)
+			if index then
+				table.remove(storage.Pouch, index)
+			end
+		end
+	end
+	for i = 1, Expedition.QuickSlots do
+		storage.Quick[i] = ""
+	end
+	storage.PouchBefore = {}
+end
+
+function StorageService:Init(registry)
+	DataService = registry.DataService
+	InventoryService = registry.InventoryService
+	RaidService = registry.RaidService
+end
+
+function StorageService:Start()
+	Net.get("RequestPouch").OnServerEvent:Connect(onPouch)
+	Net.get("RequestEternal").OnServerEvent:Connect(onEternal)
+	Net.get("RequestQuickSlot").OnServerEvent:Connect(onQuickSlot)
+	Net.get("RequestPreset").OnServerEvent:Connect(onPreset)
+	RaidService:OnRunStarted(function(player: Player)
+		local data = DataService:GetData(player)
+		if data and data.Storage then
+			data.Storage.PouchBefore = {}
+			for _, item in data.Storage.Pouch do
+				table.insert(data.Storage.PouchBefore, item.uid)
+			end
+		end
+	end)
+	RaidService:OnSettle("Storage", function(player: Player, data: any, summary: any)
+		StorageService:Settle(player, data, summary)
+	end)
+	DataService:OnLoaded(function(player: Player, data: any)
+		if enabled() and data.Storage then
+			send(player, data)
+		end
+	end)
+end
+
+return StorageService

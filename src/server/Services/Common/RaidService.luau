@@ -102,7 +102,8 @@ local function summaryOf(record: any): RunSummary
 		role = record.Role,
 		ascensionRank = record.AscensionRank,
 		ascensionLineage = record.AscensionLineage,
-	}
+		brought = record.Brought,
+	} :: any
 end
 
 -- Runs the steps not yet done for one record. Returns true when complete.
@@ -201,6 +202,7 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		Role = summary.role,
 		AscensionRank = summary.ascensionRank,
 		AscensionLineage = summary.ascensionLineage,
+		Brought = (summary :: any).brought,
 		Done = {},
 		At = os.time(),
 	}
@@ -305,6 +307,7 @@ local function endArrested(player: Player, data: any, reason: string): RunSummar
 		gold = run.CarriedGold, -- confiscated
 		items = toSummaryItems(taken),
 		kept = toSummaryItems(kept),
+		brought = run.Brought, -- uids owned before the run (pouch confiscation)
 	} :: any
 end
 

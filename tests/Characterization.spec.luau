@@ -108,6 +108,14 @@ local ADDED: { { string } } = {
 		"Entitlements.Pending",
 		"Entitlements.Subscriptions",
 	}, -- v14 (0.3 WP9)
+	{
+		"Storage",
+		"Storage.Eternal",
+		"Storage.Pouch",
+		"Storage.PouchBefore",
+		"Storage.Presets",
+		"Storage.Quick",
+	}, -- v15 (0.3 completion)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -130,6 +138,7 @@ local DATA_HOLDERS = {
 	["Entitlements.Owned"] = true,
 	["Entitlements.Balances"] = true,
 	["Entitlements.Subscriptions"] = true,
+	["Storage.Presets"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean
