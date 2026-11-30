@@ -10,3 +10,7 @@
 | 1.0 — Public Release | Founder roadmap milestone. Requires explicit release authorization. |
 
 See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issues](KNOWN_ISSUES.md) and [source archive index](docs/coordination/ARCHIVES.md).
+
+## 0.7 — The Ascendant Age backlog
+
+1. **Lineage Evolution through Ascension.** Provide a deterministic free-to-play route to Divine lineages. Exact mechanics and eligibility will be finalized later. Status: backlog.
