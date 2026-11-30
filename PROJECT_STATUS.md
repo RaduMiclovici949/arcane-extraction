@@ -34,3 +34,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Source inventory added for 135 socket locators and loot types, five distinct gates, and 12 quest IDs. Pinned StyLua and Lune checks passed; all source gate names and quest IDs match the historical register. Studio and migration replay: NOT RUN.
 - Next: verify the 58 reserved mappings and the remaining 77 dispositions against accepted world geometry. Preserve existing gate availability and quest history until that handoff.
+
+### 0.4 WP4 offline world acceptance checklist
+
+- Validated 40 districts, 630 sockets, 28 gates, four neighborhoods and 58 historical reservations. JSON output is reproducible. Three invalid gate cases were rejected. No Studio or runtime activation.
+- Claude commit `af8842ec87b0f42f56062b9650c9ab9e3858194f` adds WP2 identity, combat and save v10. The handoff reports Tavern identity smoke testing and open combat calibration. It supplies no new world or quest binding evidence.

@@ -29,3 +29,7 @@ The inventory preserves exact source tokens for coordination. Claude's WP1 Ledge
 Generate a Rojo sourcemap and run `lune run content/0.4.2/hollowmere_inventory.luau` from the content worktree. The JSON output records 135 legacy source sockets, five gates, and 12 quest IDs. Socket positions and generated names are keyed to the inspected layout, so treat ordinals and names as source locators. The layout and its loot/building registries match Claude's WP1 checkpoint `2509761`; its quest config still defines the same 12 historical IDs.
 
 All historical gate names and quest IDs match the reservation register. Old Oak Shrine opens for 120 seconds every 360 seconds. Harbor Boat and the hidden Sewer Outfall are distinct routes with pending aliases. The register reserves 58 of 135 sockets. A one-to-one target mapping for those 58 and dispositions for the other 77 still require source-owner and geometry verification. No migration or availability changed.
+
+## World acceptance checklist
+
+Run `python -B -X utf8 content/0.4.2/world_qa.py --json` to list authored district, socket, neighborhood and gate targets for Studio inspection. Expected coverage is 40 districts, 630 loot sockets, 20 permanent and eight temporary gates, four neighborhoods, and 58 historical reservations. The checklist checks pool references, exact event variants, permanent fallbacks and F07 timing. Physical placement, legal reachability, event signaling and live interruptions still require runtime evidence.
