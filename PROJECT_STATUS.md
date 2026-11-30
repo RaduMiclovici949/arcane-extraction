@@ -71,3 +71,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - Added calibration summaries for authored quest/reward, loot pool and boss phase counts, with grouped sample statistics for measured economy, progression and encounter observations. Synthetic percentile and rejection checks passed. No real balance measurements supplied.
 - Validated four deterministic greybox plans against authored district adjacency; nonreciprocal roads rejected. Physical placements and Studio tests remain pending.
 - [Runtime handoff](content/0.4.2/RUNTIME_HANDOFF.md) records exact snapshot expectations and F07 cases against Claude WP3 `ef38cd8`. Eight seconds confirmed from source. No own-cast cancellation path found. Integration adapters await owner-approved runtime signatures and authorization semantics.
+
+### 0.4 functional UI placeholders
+
+- Offline Roblox UI shell added with 11 sections, wide/touch tab layouts, inventory search projection, objective selection and HUD/touch state controls. Lune creates and checks Roblox instances in both layouts. Live view models and click paths in Studio remain untested. The mount attaches local tab buttons only and sends no runtime requests.
+- WP2/WP8 dependencies remain the owner-supplied authorized snapshots, intent handlers and Studio/device verification. No visual production assets added.
