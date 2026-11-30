@@ -93,3 +93,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 
 - Eight local Studio places now build from authored layouts with placeholder geometry, anchor IDs, interactive mock UI, a Studio-only developer panel and visual registration examples. Validation parsed every serialized place, compiled client/modules and checked asset classes and replacement guards. Studio walk-through and integrated runtime tests were not run.
 - The [preview guide](content/0.4.2/studio_preview/README.md) records how to build/open the previews, replace visuals and run stabilization fixtures. 0.4.5 reuses authored cases; real multiplayer remains not run and deferred to 0.6. Runtime bindings, live permissions, geometry acceptance and test profile adapters remain pending.
+
+### Independent production tooling WP1-WP7
+
+- [Commands and limits](content/production_tools/README.md) cover asset validation, combat/economy probes, rule fixtures, benchmarks, preview security, localization and aggregate analytics.
+- Validated 1,429 authored visual IDs and 1,571 text keys. Isolated runtime checkpoint `0e15906` ran six rule areas and 7,056 combat build cases. The economy probe ran two 128-account, 100-hour synthetic cohorts and re-ran the original probes. No match, economy or performance measurements were collected.
+- WP1 commit `3098caa`; WP2/WP3 commit `7cd6a78`. Blender batch execution, final assets and runtime inspection remain pending. Studio, Studio MCP and Claude's worktree were untouched.
