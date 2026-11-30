@@ -50,6 +50,7 @@ local REMOTE_NAMES = {
 	"RequestArmSigil", -- (arm: boolean)  0.3 WP3, RestorationSigils flag; outside a run
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
+	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 

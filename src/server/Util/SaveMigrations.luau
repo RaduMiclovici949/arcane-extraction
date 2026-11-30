@@ -73,6 +73,14 @@ local Steps: { Step } = {
 		data.Contracts = data.Contracts or { Boards = {}, Active = {}, Next = 0 }
 		data.Ascension = data.Ascension or { Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }
 	end,
+	-- v12 -> v13: onboarding goals (0.3 WP8). Existing players who already
+	-- played a run count as past the tutorial (no banner for veterans).
+	function(data)
+		if not data.Onboarding then
+			local veteran = type(data.Stats) == "table" and (data.Stats.Raids or 0) > 0
+			data.Onboarding = { Done = {}, Skipped = veteran }
+		end
+	end,
 }
 
 local SaveMigrations = {}

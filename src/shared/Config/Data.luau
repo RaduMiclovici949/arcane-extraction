@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 12, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 13, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -90,6 +90,8 @@ return table.freeze({
 		Contracts = table.freeze({ Boards = {}, Active = {}, Next = 0 }),
 		-- owner: AscensionService (v12, 0.3 WP7). Rank 0-10, reset Lineage (F01), Proofs[rank].
 		Ascension = table.freeze({ Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }),
+		-- owner: OnboardingService (v13, 0.3 WP8). Done[step] = true; Skipped = for good.
+		Onboarding = table.freeze({ Done = {}, Skipped = false }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
 		Research = table.freeze({
 			Done = {},

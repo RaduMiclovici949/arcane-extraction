@@ -99,6 +99,7 @@ local ADDED: { { string } } = {
 		"Ascension.Proofs",
 		"Ascension.Rank",
 	}, -- v12 (0.3 WP7)
+	{ "Onboarding", "Onboarding.Done", "Onboarding.Skipped" }, -- v13 (0.3 WP8)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -117,6 +118,7 @@ local DATA_HOLDERS = {
 	["Contracts.Boards"] = true,
 	["Contracts.Active"] = true,
 	["Ascension.Proofs"] = true,
+	["Onboarding.Done"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

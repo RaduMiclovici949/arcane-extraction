@@ -358,6 +358,8 @@ SHAPES[12] = SHAPES[11]
 	.. "\nContracts:table\nContracts.Active:table\nContracts.Boards:table\nContracts.Next:number"
 	.. "\nAscension:table\nAscension.AscendedAt:number\nAscension.Lineage:number"
 	.. "\nAscension.Proofs:table\nAscension.Rank:number"
+-- v13 (0.3 WP8): + Onboarding
+SHAPES[13] = SHAPES[12] .. "\nOnboarding:table\nOnboarding.Done:table\nOnboarding.Skipped:boolean"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

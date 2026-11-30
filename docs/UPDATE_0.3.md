@@ -30,6 +30,7 @@ Source: `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1` (ZIP SHA-256 `95defb8e…96ca
 | Market | off | escrow on real profiles + crash-at-every-step test in the published test universe + security review |
 | Contracts | off | WP7 contract tests + Studio accept/complete/claim run |
 | Ascension | off | founder approval of the reset policy + full dry run + interrupted-reset recovery test |
+| Onboarding | off | WP8 tests + fresh PC and mobile Studio run + formative playtest |
 
 ## WP1: shared foundation (0.3.0)
 
@@ -414,5 +415,43 @@ The WP1 stub test was updated where WP5 intentionally supersedes it (Red→Ghost
 - Gold went down by exactly 4 × 50.
 - The first run of this test found the reroll farming bug, which is now fixed.
 
+## WP8: functional UX and onboarding (0.3.7)
+
+**Scope delivered** (flag `Onboarding`, off)
+- **Centralized, localization-ready text** (`Config/Strings`, with `en`; `Util/Text.get/format`). A missing key or value is visible rather than a crash. New 0.3 strings live here; older ones move here as they're touched.
+- **Onboarding goals** (`Util/Onboarding`, pure): Identity → ChoosePath → ClaimKit → JoinMap → FirstLoot → Extract → Done.
+  - Steps can complete in any order, and done stays done.
+  - The identity steps are left out while Identities is off.
+  - Skipping is always allowed and final.
+  - **It grants nothing:** the starter kit remains the existing once-only free claim, so it can never be granted twice.
+- **OnboardingService** (owner of `Onboarding`, v13). Every step is completed by a real server fact:
+  - the lineage revealed or the Path chosen (IdentityService);
+  - the free claim used (InventoryService);
+  - a run started;
+  - the "Onboarding" settlement step (items kept, or extracted).
+  - It sets the `NextGoal` attribute; `RequestSkipTutorial` skips.
+- **OnboardingController:** a placeholder next-goal banner with a Skip button, gated on the server attribute. It auto-hides 8 s after Done or Skipped.
+- **Save v13:** `Onboarding { Done, Skipped }`. **Existing players who have played a run are migrated as Skipped**, so veterans get no tutorial banner.
+
+**Not in this slice:**
+- Main menu and loading screen, the hub navigation arrow, camera distance settings, touch aim assist, mobile layout review, accessibility settings (text scale, reduced motion, color-blind palette), inventory presets UI, Grimoire, contract and housing screens. The existing 0.25 windows keep working, and the contract board has remotes and a snapshot but no window yet.
+- The formative 12–20 user test and the device performance baseline are **NOT RUN**. They need real players and devices.
+
+**Tests:** `tests/Onboarding03.spec.luau`, 7 new tests:
+- text formatting, missing key and missing value;
+- every step has its text;
+- out-of-order steps and done staying done;
+- identity steps hidden while Identities is off, and skip being final;
+- the v13 migration skips veterans and keeps newcomers;
+- the settlement step completes FirstLoot and Extract, updates NextGoal, and grants nothing.
+
+**Results:** StyLua 0, Selene 0/0, luau-lsp 0, Lune **296 passed / 0 failed**.
+
+**Studio** (Tavern, `Feature_Onboarding` + `Feature_Identities`): PASS.
+- The banner showed "Choose your Arcane Path (it's free the first time)."
+- After choosing Pyromancer through the real remote it moved to JoinMap ("Head to the map board..."); the free kit had already been auto-granted to this new profile, so ClaimKit completed itself.
+- `RequestSkipTutorial` set "Skipped" and showed the skip message.
+- Flags removed afterwards.
+
 ## Next
-WP8: functional UX and onboarding.
+WP9: monetization infrastructure (mock only) and the integrated 0.3 candidate.

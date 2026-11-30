@@ -131,8 +131,15 @@ local function v12(): { [string]: any }
 	return save
 end
 
+local function v13(): { [string]: any }
+	local save = v12()
+	save.DataVersion = 13
+	save.Onboarding = { Done = { Identity = true }, Skipped = false }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
-Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12 } :: { () -> { [string]: any } }
+Saves.ByVersion = { v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13 } :: { () -> { [string]: any } }
 
 -- A v7 save written mid-run (the player disconnected in a map).
 function Saves.v7MidRun(): { [string]: any }

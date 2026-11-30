@@ -106,6 +106,13 @@ local flags: { [string]: Flag } = {
 		gate = "founder approval of the reset policy + full dry run + interrupted-reset recovery test",
 		description = "Ascension ranks (staged; rank I first).",
 	},
+	-- WP8: onboarding goals (NextGoal banner, skippable; grants nothing).
+	Onboarding = {
+		default = false,
+		since = "0.3.7",
+		gate = "WP8 tests + fresh PC and mobile Studio run + formative playtest",
+		description = "First-session goals and tutorial skip.",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -123,6 +130,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 6,
+	Version = 7,
 	Flags = table.freeze(flags),
 })
