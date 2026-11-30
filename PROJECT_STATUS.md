@@ -99,3 +99,9 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - [Commands and limits](content/production_tools/README.md) cover asset validation, combat/economy probes, rule fixtures, benchmarks, preview security, localization and aggregate analytics.
 - Validated 1,429 authored visual IDs and 1,571 text keys. Isolated runtime checkpoint `0e15906` ran six rule areas and 7,056 combat build cases. The economy probe ran two 128-account, 100-hour synthetic cohorts and re-ran the original probes. No match, economy or performance measurements were collected.
 - WP1 commit `3098caa`; WP2/WP3 commit `7cd6a78`. Blender batch execution, final assets and runtime inspection remain pending. Studio, Studio MCP and Claude's worktree were untouched.
+
+### Offline security and recovery assessment WP1-WP10
+
+- [Security tools and risk register](content/security/README.md) pin `0e159069096897a9371bab94cabb95c634faa686`. A verified full local source bundle restored 12 refs. Seven branch SHAs matched the authorized remote.
+- Existing committed suite: 310 passed. New UID conservation: eight seeds and 1,024 pure operations passed, plus 14 save fixtures and 128 receipt identifiers. Inventory: 41 request declarations bound, zero discovered RemoteFunctions, no credential-shaped matches in the pinned snapshot.
+- No P0 confirmed. Two P1 source gaps remain for exact save acknowledgment and nested profile validation. Runtime, published persistence, and multiplayer scenarios remain unverified. No changes to runtime code or production workflow.
