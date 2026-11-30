@@ -1,0 +1,18 @@
+# 0.3 and 0.4 coordination
+
+| Branch | Write owner | Assignment |
+|---|---|---|
+| coordination/shared-contracts | Codex with Claude review | Shared documentation, schema and compatibility changes |
+| feature/claude-0.3 | Claude | Accepted 0.3 work packages, domain services, persistence, authoritative receipts, adapters |
+| feature/codex-0.4 | Codex | 0.4 catalogs, assets, authoring, content QA and design bindings |
+| integration/0.4 | Integration maintainer | Bring in reviewed commits, resolve integration issues with the owning lane, run cross-lane tests |
+| main | Founder / maintainer | Stable source checkpoint and release authorization |
+
+Claude owns runtime semantics. Codex owns content definitions. World and service owners jointly approve each crosswalk. The founder owns policy changes, milestone acceptance and production authorization.
+
+1. Start with the status file and archive authority. Record the exact base and planned paths before a work package. Give each writer its own checkout.
+2. Bring cross-lane interface changes through coordination with both owners. State affected IDs, compatibility, migration, rollback, required tests and the approving commit. Compatible additive changes can stay within v1. Breaking changes require a new major contract and an explicit dual-read or migration plan.
+3. Put each handoff in the lane's commit or review record. Include owner, source and base SHAs, changed paths, contract version, migration and rollback, tests and exact results, unresolved dependencies and the next gate. Use PASS, FAIL, BLOCKED or NOT RUN for each lane. Keep the shared status file under coordination ownership.
+4. Integrate an approved, exact SHA from each lane after both identify the shared contract revision. Inspect overlap before integration. Validate fresh and migrated fixtures, concurrent and retried receipts, rollback and Studio evidence. Return issues to the owning lane and record the tested combination. Main merge, push and publication require explicit authorization.
+
+0.3 starts with G0 and 0.25 runtime acceptance, then the founder-approved first work package. 0.4 can prepare offline content and QA against these contracts. Runtime import and enablement require the accepted 0.3 source and verified G0 crosswalk. Use isolated test places and synthetic profiles.

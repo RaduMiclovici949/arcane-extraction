@@ -61,3 +61,8 @@ Technical stabilization only, gated per work package: `docs/UPDATE_0.25.md` (bas
 
 ## Build order
 See `docs/ARCHITECTURE.md` section 7 (historical). Next up: founder acceptance of Update 0.25 (`docs/UPDATE_0.25.md`), the 2-player and published test-universe runs (blockers B1/B2), then Update 0.3 from its own spec.
+
+
+## Parallel 0.3 / 0.4 work
+
+Read [AGENTS.md](AGENTS.md), the [coordination protocol](docs/coordination/README.md) and the [handoff](docs/coordination/STATUS.md) before starting. Use the dedicated Claude 0.3 worktree and record runtime evidence before gameplay implementation.

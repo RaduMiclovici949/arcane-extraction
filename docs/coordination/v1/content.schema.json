@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Validate a record by referencing its catalog file stem in $defs.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "quests": {
+      "type": "object",
+      "required": [
+        "id",
+        "category",
+        "prerequisites",
+        "activation",
+        "objective",
+        "dialogue"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "category": {
+          "$ref": "#/$defs/id"
+        },
+        "prerequisites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "activation": {
+          "type": "object",
+          "required": [
+            "completedQuestIds",
+            "source"
+          ],
+          "properties": {
+            "completedQuestIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "source": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "objective": {
+          "type": "object",
+          "required": [
+            "requirements"
+          ],
+          "properties": {
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "anchorId",
+                  "source",
+                  "quantity",
+                  "evidenceFields",
+                  "bindings"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "anchorId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "source": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "evidenceFields": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "minItems": 1
+                  },
+                  "bindings": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dialogue": {
+          "type": "object"
+        }
+      }
+    },
+    "npcs": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "schedule",
+        "routes",
+        "dialogue"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schedule": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+              },
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "$ref": "#/$defs/id"
+              }
+            ],
+            "items": false,
+            "minItems": 3
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "points"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "points": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 2
+              }
+            }
+          }
+        },
+        "dialogue": {
+          "type": "object",
+          "required": [
+            "greeting",
+            "quests"
+          ],
+          "properties": {
+            "greeting": {
+              "type": "string",
+              "minLength": 1
+            },
+            "help": {
+              "type": "string",
+              "minLength": 1
+            },
+            "quests": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "object",
+      "required": [
+        "id",
+        "region",
+        "role",
+        "source",
+        "rarityCandidate"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rarityCandidate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "required": [
+        "id",
+        "site",
+        "kind",
+        "label",
+        "runtimeBinding"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "site": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtimeBinding": {
+          "const": "pending"
+        }
+      }
+    },
+    "regions": {
+      "type": "object",
+      "required": [
+        "id",
+        "districts",
+        "gates"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "districts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "neighbors",
+              "containers"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "neighbors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "containers": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "pool",
+                    "access",
+                    "socket"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "pool": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "access": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "socket": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "at",
+              "type",
+              "standardChannelSeconds"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "at": {
+                "$ref": "#/$defs/id"
+              },
+              "type": {
+                "enum": [
+                  "permanent",
+                  "temporary"
+                ]
+              },
+              "standardChannelSeconds": {
+                "const": 8
+              }
+            }
+          }
+        }
+      }
+    },
+    "enemies": {
+      "type": "object",
+      "required": [
+        "id",
+        "region",
+        "mechanic",
+        "telegraph",
+        "counter",
+        "habitat",
+        "dropPool",
+        "reset"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "mechanic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "telegraph": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "habitat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dropPool": {
+          "$ref": "#/$defs/id"
+        },
+        "reset": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "bosses": {
+      "type": "object",
+      "required": [
+        "id",
+        "region",
+        "arena",
+        "phases",
+        "reward",
+        "personalSettlement"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "region": {
+          "$ref": "#/$defs/id"
+        },
+        "arena": {
+          "$ref": "#/$defs/id"
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "reward": {
+          "$ref": "#/$defs/id"
+        },
+        "personalSettlement": {
+          "type": "object",
+          "required": [
+            "claimScope",
+            "claimCap",
+            "idleCredit",
+            "contributionKinds"
+          ],
+          "properties": {
+            "claimScope": {
+              "const": [
+                "characterId",
+                "encounterInstanceId"
+              ]
+            },
+            "claimCap": {
+              "const": 1
+            },
+            "idleCredit": {
+              "const": false
+            },
+            "contributionKinds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "object",
+      "required": [
+        "id",
+        "eligibility",
+        "variants"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "eligibility": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "region",
+              "district",
+              "reward"
+            ],
+            "properties": {
+              "region": {
+                "$ref": "#/$defs/id"
+              },
+              "district": {
+                "$ref": "#/$defs/id"
+              },
+              "reward": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "enum": [
+                  "EV11",
+                  "EV14"
+                ]
+              }
+            }
+          },
+          "else": {
+            "type": "object",
+            "required": [
+              "personalSettlement"
+            ],
+            "properties": {
+              "personalSettlement": {
+                "type": "object",
+                "required": [
+                  "claimScope",
+                  "claimCap",
+                  "idleCredit",
+                  "requiresCommittedContribution",
+                  "qualifyingActions"
+                ],
+                "properties": {
+                  "claimScope": {
+                    "const": [
+                      "characterId",
+                      "eventInstanceId"
+                    ]
+                  },
+                  "claimCap": {
+                    "const": 1
+                  },
+                  "idleCredit": {
+                    "const": false
+                  },
+                  "requiresCommittedContribution": {
+                    "const": true
+                  },
+                  "qualifyingActions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
