@@ -224,7 +224,7 @@ end
 
 -- Settlement step (exposed for tests): pouch confiscation on arrest, and
 -- quick-slot refs to items that no longer exist are cleared.
-function StorageService:Settle(player: Player, data: any, summary: any)
+function StorageService:Settle(_player: Player, data: any, summary: any)
 	local storage = data.Storage
 	if not storage then
 		return

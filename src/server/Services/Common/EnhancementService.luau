@@ -94,6 +94,12 @@ end
 
 function EnhancementService:Start()
 	Net.get("RequestEnhance").OnServerEvent:Connect(onEnhance)
+	-- tells the menu the feature exists here (Tavern, flag on)
+	if FeatureFlags.isEnabled("Enhancement") and PlaceInfo.kind() == "Tavern" then
+		DataService:OnLoaded(function(player: Player)
+			player:SetAttribute("EnhanceEnabled", true)
+		end)
+	end
 end
 
 return EnhancementService

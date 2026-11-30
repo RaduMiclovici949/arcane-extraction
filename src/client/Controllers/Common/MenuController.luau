@@ -1,0 +1,226 @@
+--!strict
+-- The main menu (0.3 completion, WP8): one functional placeholder window for
+-- the 0.3 systems (final look is 0.5). Display + intent only: every action
+-- is a Request* remote the server validates; every list is a server
+-- snapshot. A section appears only after its snapshot arrives, which the
+-- server only sends while that feature's flag is on, so with 0.3 flags off
+-- the menu shows just Settings.
+--   Contracts  : ContractSnapshot -> accept / reroll
+--   Storage    : StorageSnapshot (+ InventorySnapshot) -> pouch / eternal /
+--                presets
+--   Enhance    : InventorySnapshot stash wands / armor / trinkets
+--   Ascension  : RequestAscension Preview -> AscensionPreview -> Confirm
+--   Settings   : reduced motion (LocalPlayer attribute "ReducedMotion",
+--                read by LootRevealController)
+-- The 0.4 offline selectors (Codex qol_views: filter / sort of authorized
+-- snapshots) plug into these lists at integration.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared.Net)
+local Items = require(Shared.Config.Items)
+local Contracts = require(Shared.Config.Contracts)
+local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+
+local LocalPlayer = Players.LocalPlayer
+
+local MenuController = {}
+
+local snapshots: { [string]: any } = {}
+
+local function itemName(item: any): string
+	local template = Items[item.id]
+	local name = if template then template.displayName else item.id
+	return if item.e then `{name} +{item.e}` else name
+end
+
+function MenuController:Start()
+	local gui = Ui.screen("Menu", 9)
+	local toggle = Ui.button(gui, "Menu", UDim2.fromOffset(70, 30), function() end)
+	toggle.Position = UDim2.new(0, 10, 1, -40)
+	local panel = Ui.panel(gui, UDim2.fromOffset(420, 460), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
+	panel.Visible = false
+	local tabs = Instance.new("Frame")
+	tabs.BackgroundTransparency = 1
+	tabs.Size = UDim2.new(1, -20, 0, 30)
+	tabs.Position = UDim2.fromOffset(10, 8)
+	tabs.Parent = panel
+	local tabLayout = Instance.new("UIListLayout")
+	tabLayout.FillDirection = Enum.FillDirection.Horizontal
+	tabLayout.Padding = UDim.new(0, 4)
+	tabLayout.Parent = tabs
+	local list = Ui.list(panel, UDim2.new(1, -20, 1, -52), UDim2.fromOffset(10, 44))
+	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+	local current = "Settings"
+	local render: () -> ()
+
+	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
+		local frame = Instance.new("Frame")
+		frame.BackgroundTransparency = 1
+		frame.Size = UDim2.new(1, -8, 0, 26)
+		frame.Parent = list
+		local label = Ui.label(frame, text, UDim2.new(1, -110, 1, 0), UDim2.fromOffset(0, 0), 13)
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextTruncate = Enum.TextTruncate.AtEnd
+		if buttonText and onClick then
+			local button = Ui.button(frame, buttonText, UDim2.fromOffset(100, 24), onClick)
+			button.Position = UDim2.new(1, -100, 0, 1)
+		end
+	end
+
+	local sections: { [string]: () -> () } = {}
+	sections.Contracts = function()
+		local s = snapshots.ContractSnapshot
+		for _, category in { "Daily", "Weekly" } do
+			row(`{category} board`, "Reroll", function()
+				Net.get("RequestContractReroll"):FireServer(category)
+			end)
+			for _, id in s.boards[category] or {} do
+				local t = Contracts.ById[id]
+				row(`  {id}  (+{t and t.reward.gold or 0} gold)`, "Accept", function()
+					Net.get("RequestContractAccept"):FireServer(id)
+				end)
+			end
+		end
+		row(`Active ({#s.active}/{s.max})`)
+		for _, active in s.active do
+			local t = Contracts.ById[active.Template]
+			row(`  {active.Template}: {active.Progress}/{t and t.count or "?"}`)
+		end
+	end
+	sections.Storage = function()
+		local s = snapshots.StorageSnapshot
+		row(`Soulbound Pouch ({#s.pouch}/{s.pouchSlots})`)
+		for _, item in s.pouch do
+			row(`  {itemName(item)}`, "Take out", function()
+				Net.get("RequestPouch"):FireServer(item.uid, false)
+			end)
+		end
+		row(`Eternal Vault ({#s.eternal}/{s.eternalSlots})`)
+		for _, item in s.eternal do
+			row(`  {itemName(item)}`, "To stash", function()
+				Net.get("RequestEternal"):FireServer(item.uid, false)
+			end)
+		end
+		local inventory = snapshots.InventorySnapshot
+		for _, item in inventory and inventory.stash or {} do
+			if not item.bound then
+				row(`  stash: {itemName(item)}`, "To vault", function()
+					Net.get("RequestEternal"):FireServer(item.uid, true)
+				end)
+			end
+		end
+		for index = 1, 3 do
+			row(`Preset {index}`, "Save", function()
+				Net.get("RequestPreset"):FireServer(index, "Save")
+			end)
+			row("", "Apply", function()
+				Net.get("RequestPreset"):FireServer(index, "Apply")
+			end)
+		end
+	end
+	sections.Enhance = function()
+		local inventory = snapshots.InventorySnapshot
+		row("Enhance at the Tavern workbench (+1..+5)")
+		for _, item in inventory and inventory.stash or {} do
+			local template = Items[item.id]
+			local kind = template and template.kind
+			if (kind == "Wand" or kind == "Armor" or kind == "Trinket") and not item.bound then
+				local nextLevel = (item.e or 0) + 1
+				row(itemName(item), if nextLevel <= 5 then `To +{nextLevel}` else "Max", function()
+					Net.get("RequestEnhance"):FireServer(item.uid)
+				end)
+			end
+		end
+	end
+	sections.Ascension = function()
+		local s = snapshots.AscensionPreview
+		row("Ascension (preview first; confirming is permanent)", "Preview", function()
+			Net.get("RequestAscension"):FireServer("Preview")
+		end)
+		if s then
+			for key, value in s.preview.lose do
+				row(`  lose: {key} {value}`)
+			end
+			row(`  keep: {table.concat(s.preview.keep, ", ")}`)
+			if s.preview.blocked then
+				row(`  blocked: {s.preview.blocked}`)
+			else
+				row(`  next rank: {s.preview.nextRank}`, "Confirm", function()
+					Net.get("RequestAscension"):FireServer("Confirm", s.token)
+				end)
+			end
+		end
+	end
+	sections.Settings = function()
+		local reduced = LocalPlayer:GetAttribute("ReducedMotion") == true
+		row(`Reduced motion: {if reduced then "on" else "off"}`, "Toggle", function()
+			LocalPlayer:SetAttribute("ReducedMotion", not reduced)
+			render()
+		end)
+		row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
+	end
+
+	local order = { "Contracts", "Storage", "Enhance", "Ascension", "Settings" }
+	local needs = {
+		Contracts = "ContractSnapshot",
+		Storage = "StorageSnapshot",
+		Enhance = "EnhanceReady",
+		Ascension = nil,
+		Settings = nil,
+	}
+
+	render = function()
+		Ui.clearRows(list)
+		for _, child in tabs:GetChildren() do
+			if child:IsA("GuiButton") then
+				child:Destroy()
+			end
+		end
+		for _, name in order do
+			local need = needs[name]
+			if need == nil or snapshots[need] ~= nil then
+				Ui.button(tabs, name, UDim2.fromOffset(78, 26), function()
+					current = name
+					render()
+				end, if name == current then Ui.Colors.Good else nil)
+			end
+		end
+		local need = needs[current]
+		if need ~= nil and snapshots[need] == nil then
+			current = "Settings"
+		end
+		sections[current]()
+	end
+
+	for _, remote in { "ContractSnapshot", "StorageSnapshot", "InventorySnapshot", "AscensionPreview" } do
+		Net.get(remote).OnClientEvent:Connect(function(snapshot)
+			snapshots[remote] = snapshot
+			if remote == "AscensionPreview" then
+				current = "Ascension"
+			end
+			if panel.Visible then
+				render()
+			end
+		end)
+	end
+	-- Enhance shows once the server says the feature exists (it answers the
+	-- request with a Notify); the stash list comes from InventorySnapshot.
+	snapshots.EnhanceReady = if LocalPlayer:GetAttribute("EnhanceEnabled") then true else nil
+	LocalPlayer:GetAttributeChangedSignal("EnhanceEnabled"):Connect(function()
+		snapshots.EnhanceReady = if LocalPlayer:GetAttribute("EnhanceEnabled") then true else nil
+	end)
+
+	toggle.MouseButton1Click:Connect(function()
+		panel.Visible = not panel.Visible
+		if panel.Visible then
+			render()
+		end
+	end)
+end
+
+return MenuController

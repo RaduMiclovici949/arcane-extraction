@@ -218,7 +218,9 @@ local function card(found: any, order: number)
 		burst(color)
 	elseif effect == "flash" then
 		burst(color)
-		flash()
+		if not Players.LocalPlayer:GetAttribute("ReducedMotion") then -- 0.3 accessibility setting
+			flash()
+		end
 	end
 	task.delay(CARD_SECONDS, function()
 		frame:Destroy()
