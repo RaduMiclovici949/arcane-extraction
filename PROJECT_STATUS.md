@@ -24,3 +24,8 @@ See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issue
 - Runtime crosswalk v1 binds legacy Map1 to H and leaves Map2 and Map3 pending. The 0.4 catalogue keeps physical sockets and gate mappings pending. Claude's checkpoint retires FishingForDinner. 0.4.2 requests a one-time history migration to RiverDelivery. The history transfer and replay behavior remain unverified. Preserve the legacy ID and ask the runtime owner to specify the migration in the contract handoff.
 - ReceiptService exposes a claim primitive. F01 durable ordered extraction proof and the F02/F03 eligibility emitters still require their service bindings. Do not treat the receipt primitive as encounter or quest integration.
 - Catalogue import commit `841f3247ea2135326ea40bf8f1b1e7574c10a56e`. Archive validation and 29 negative fixtures passed, shared v1 schema checked 1,636 records across eight catalogues, and pinned checks passed with 173 tests.
+
+### 0.4 WP1 pending binding inventory
+
+- Base `51f7eb2dbacd1a9083c536317d91a02750400bbe`. The [binding inventory](content/0.4.2/CONTENT_LANE.md#pending-binding-inventory) validates and enumerates 259 quest evidence predicates across 25 source types, 90 providers and 1,241 world anchors. Coverage and three invalid fixtures passed. All rows remain pending. Runtime and Studio: NOT RUN.
+- Claude checkpoint `2509761` supplies a claim primitive and post-commit ledger event shapes. Owners still need to provide the authorized quest evidence producers, service provider permissions and world anchor resolution before any activation. Next offline batch: reconcile the historical Hollowmere crosswalk against the available source and identify bindings still dependent on geometry.

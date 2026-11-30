@@ -9,3 +9,17 @@ To run the original self-tests on this checkout's data, copy this folder to a te
 All IDs here are authored logical IDs. Runtime activation awaits G0. Preserve legacy saves and routes while reconciling the 58 container reservations with the full 135-slot Hollowmere baseline and verifying the historical gate and quest mappings.
 
 The [runtime contract v1](../../docs/coordination/v1/runtime.md) defines pending F01 through F07 bindings. Claude's handoff needs the accepted runtime SHA, durable expedition and Ascension proof, encounter and event claims, eclipse scheduler, contract issuance, EV14 variant support, and Waygate timing and interruption. NPC providers, world anchors, quest evidence, and item custody also need authoritative resolvers.
+
+## Pending binding inventory
+
+Run `python -B -X utf8 content/0.4.2/binding_inventory.py` from the worktree for counts by quest evidence source. Use `--json` to get exact authored IDs and expected evidence fields. The report covers 259 quest predicates across 25 source types, 90 NPC service providers and 1,241 logical world anchors. These are separate namespaces with references between them.
+
+| Priority | Required handoff |
+|---|---|
+| F01 / MAIN.038 | Durable, ordered expedition proof with verified admission rank and reset lineage; separate Tavern reward claim. Claude's WP1 receipt primitive is available, but the proof producer and quest consumer are pending. |
+| F02 / F03 / F06 | Encounter and event owners bind exact variant, phase and target IDs to authorized contribution and committed claim receipts. |
+| F04 / F05 / F07 | Bind the eclipse window and clue, board lifecycle and Waygate interruption rules through the owning services. |
+| NPC service providers | Resolve public and restricted intake separately and verify authorization while the actor is off shift. |
+| World anchors | Bind logical sites to accepted geometry and stable runtime IDs before enabling dependent content. |
+
+The inventory preserves exact source tokens for coordination. Claude's WP1 LedgerEvents types are post-commit telemetry shapes and do not establish the authored quest evidence interfaces.
