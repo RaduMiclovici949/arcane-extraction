@@ -5,6 +5,7 @@ local Schedule = require(game:GetService("ReplicatedStorage").Shared.Util.Schedu
 
 export type Record = {
 	name: string,
+	role: string,
 	home: string,
 	workAnchor: string,
 	shelter: string,
@@ -25,6 +26,7 @@ for id, npc in Catalog.Npcs do
 	end
 	records[id] = {
 		name = npc.name,
+		role = npc.role,
 		home = npc.routeAnchors.home,
 		workAnchor = npc.routeAnchors.work,
 		shelter = npc.routeAnchors.shelter,

@@ -99,7 +99,12 @@ function MenuController:Start()
 			row(`{category} board`, "Reroll", function()
 				Net.get("RequestContractReroll"):FireServer(category)
 			end)
-			for _, id in s.boards[category] or {} do
+			for _, offer in (s.fieldBoards and s.fieldBoards[category]) or {} do
+				row(offer.title, "Accept", function()
+					Net.get("RequestContractAccept"):FireServer(offer.key)
+				end)
+			end
+			for _, id in (s.boards and s.boards[category]) or {} do
 				local t = Contracts.ById[id]
 				row(`  {id}  (+{t and t.reward.gold or 0} gold)`, "Accept", function()
 					Net.get("RequestContractAccept"):FireServer(id)
@@ -109,7 +114,11 @@ function MenuController:Start()
 		row(`Active ({#s.active}/{s.max})`)
 		for _, active in s.active do
 			local t = Contracts.ById[active.Template]
-			row(`  {active.Template}: {active.Progress}/{t and t.count or "?"}`)
+			if active.Authored then
+				row(active.Title .. " · Track in Quests")
+			else
+				row(`  {active.Template}: {active.Progress}/{t and t.count or "?"}`)
+			end
 		end
 	end
 	sections.Storage = function()

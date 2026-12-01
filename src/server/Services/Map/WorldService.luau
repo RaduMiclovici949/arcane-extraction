@@ -241,6 +241,9 @@ function WorldService:Init(registry)
 			ai = registry.AIService,
 			encounter = registry.EncounterService,
 			merchant = registry.MerchantService,
+			data = registry.DataService,
+			receipts = registry.ReceiptService,
+			quests = registry.QuestService,
 			announce = notifyAll,
 			notify = Notify,
 		}

@@ -27,6 +27,8 @@ local Prompts = require(Util.Prompts)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local NpcService = {}
+NpcService.OptionalDependencies = { "MerchantService" }
+local MerchantService: any
 
 local DANGER_RADIUS = 40
 local Notify = Net.get("Notify")
@@ -104,12 +106,25 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	model:SetAttribute("NpcId", id)
 	if authored then
 		root:SetAttribute("Station", "Quests")
+		model:SetAttribute("NpcRole", authored.role)
 		root:SetAttribute("Giver", id)
 		CollectionService:AddTag(root, MapTags.Station)
 		CollectionService:AddTag(model, MapTags.Npc)
 	end
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
+	if
+		authored
+		and MerchantService
+		and (
+			authored.role == "lumber merchant"
+			or authored.role == "merchant"
+			or authored.role == "traveling merchant"
+			or authored.role == "jeweler"
+		)
+	then
+		MerchantService:BindScheduled(model)
+	end
 	local fixtureDialogue = NpcSchedules.Dialogue[id]
 	local prompt =
 		Prompts.create(root, { actionText = "Talk", objectText = displayName, holdDuration = 0, maxDistance = 10 })
@@ -182,6 +197,10 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 		npc.model:SetAttribute("Activity", decision.activity)
 		npc.humanoid:MoveTo(destination or npc.root.Position)
 	end
+end
+
+function NpcService:Init(registry)
+	MerchantService = registry.MerchantService
 end
 
 function NpcService:Start()

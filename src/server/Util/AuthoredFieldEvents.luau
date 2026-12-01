@@ -265,8 +265,67 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			end
 		end)
 		if id == "EV2" then
+			if variant.region == "H" then
+				fixture(
+					"Caravan stock agent",
+					near + Vector3.new(-5, 0, 8),
+					"Buy contract stock · 12 gold",
+					1,
+					function(player)
+						local data = services.data:GetData(player)
+						local active = data and data.Quests.Authored and data.Quests.Authored["CONTRACT.026"]
+						if
+							not active
+							or not active.event
+							or active.event.guid ~= guid
+							or active.paidOrder
+							or active.matched["CONTRACT.026.V1"]
+						then
+							return
+						end
+						local receipt = "order:" .. active.id
+						services.receipts:Claim(player, receipt, "CaravanStock", function(save: any)
+							assert(services.data:TrySpendGold(player, 12), "Stock needs 12 gold")
+							save.Quests.Authored["CONTRACT.026"].paidOrder =
+								{ receipt = receipt, uid = HttpService:GenerateGUID(false), instance = active.id }
+						end)
+					end
+				)
+			end
 			fixture("Cargo voucher desk", far, "Deliver voucher", 1, function(player)
-				deliver(player, 2, "voucher")
+				if not deliver(player, 2, "voucher") then
+					return
+				end
+				local data = services.data:GetData(player)
+				local active = data and data.Quests.Authored and data.Quests.Authored["CONTRACT.026"]
+				local order = active and active.event and active.event.guid == guid and active.paidOrder
+				if order then
+					local def = Catalog.Quests["CONTRACT.026"]
+					local req = def.objective.requirements[1]
+					local accepted = services.quests:RecordAuthored(player, def.id, {
+						characterId = player.UserId,
+						questInstanceId = order.instance,
+						targetId = req.bindings.targetId,
+						source = req.source,
+						receiptId = order.uid,
+						at = os.time(),
+						verifiedConstraints = { eventId = true, window = true, requiresPaidOrderReceipt = true },
+						fields = {
+							itemBinding = req.handoff.item,
+							recipientBinding = req.handoff.recipient,
+							itemUid = order.uid,
+							recipientId = req.handoff.recipient,
+							provenance = order.receipt,
+							eventId = id,
+							eventInstanceId = guid,
+							phaseId = "delivery",
+							paidOrderReceiptId = order.receipt,
+						},
+					})
+					if accepted then
+						active.paidOrder = nil
+					end
+				end
 			end)
 		elseif id == "EV9" then
 			enemies(2, "ManorGuard", function()

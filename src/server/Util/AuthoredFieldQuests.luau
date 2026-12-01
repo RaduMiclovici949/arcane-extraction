@@ -67,7 +67,7 @@ function Field.reward(def: any): any
 end
 
 local function supported(def: any): boolean
-	if def["repeat"] or def.service.fallbackProviderId == nil then
+	if def.service.fallbackProviderId == nil then
 		return false
 	end
 	if def.category == "watch" or def.category == "hand" then
@@ -90,6 +90,9 @@ local function supported(def: any): boolean
 		end
 	end
 	for _, req in def.objective.requirements do
+		if req.source == "quest_branch.commit" then
+			continue
+		end
 		if
 			(not verbs[req.source] and def.id ~= "HIDDEN.005")
 			or req.targetMatch ~= "exact_authoring_binding"
@@ -102,11 +105,21 @@ local function supported(def: any): boolean
 end
 Field.supported = supported
 
-type Target = { def: any, req: any, collect: boolean }
+type Target = { def: any, req: any, collect: boolean, branch: any?, authorize: boolean? }
 local targets: { [string]: Target } = {}
 for _, def in Catalog.Quests do
 	if supported(def) then
 		for _, req in def.objective.requirements do
+			if req.source == "quest_branch.commit" then
+				for _, branch in def.branches do
+					if branch.path == "legal" then
+						targets[branch.targetAnchor] = { def = def, req = req, collect = false, branch = branch }
+						targets[req.anchorId] =
+							{ def = def, req = req, collect = false, branch = branch, authorize = true }
+					end
+				end
+				continue
+			end
 			local primary = if req.handoff
 				then req.handoff.recipient
 				elseif req.route then req.route.start
@@ -124,10 +137,11 @@ function Field.grant(player: Player, data: any, def: any, services: any)
 	local reward = def.reward
 	if reward.itemQuantity > 0 then
 		data.Quests.ItemClaims = data.Quests.ItemClaims or {}
-		if not data.Quests.ItemClaims[reward.itemClaimKey] then
+		local claimKey = if def["repeat"] then data.Quests.Authored[def.id].id else reward.itemClaimKey
+		if not data.Quests.ItemClaims[claimKey] then
 			local item = assert(services.InventoryService:CreateItem(reward.item), "Unknown quest reward")
 			assert(services.InventoryService:AddToStash(player, item, true), "Quest item delivery failed")
-			data.Quests.ItemClaims[reward.itemClaimKey] = true
+			data.Quests.ItemClaims[claimKey] = true
 		end
 	end
 	assert(services.DataService:AddGold(player, amount.gold), "Quest gold refused")
@@ -206,7 +220,20 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	local custody = active.custody
 	local uid = HttpService:GenerateGUID(false)
 	local fields: { [string]: any } = {}
-	if req.source == "craft.complete" then
+	if target.branch then
+		local branch = target.branch
+		local authorization = custody[branch.id]
+		if target.authorize then
+			custody[branch.id] = { uid = uid, origin = req.anchorId }
+			services.Notify:FireClient(player, "Authority recorded. " .. branch.method .. ".", "info")
+			return
+		end
+		if not authorization or authorization.origin ~= req.anchorId then
+			return
+		end
+		fields.branchId, fields.authorizationReceiptId, fields.convergenceId =
+			branch.id, authorization.uid, branch.convergesTo
+	elseif req.source == "craft.complete" then
 		local input = ingredients[def.id]
 		if not input then
 			return
@@ -316,7 +343,8 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	local ok = services.QuestService:RecordAuthored(player, def.id, {
 		characterId = player.UserId,
 		questInstanceId = active.id,
-		targetId = req.bindings.targetId,
+		targetId = if target.branch then target.branch.targetAnchor else req.bindings.targetId,
+		authorizedBranch = target.branch ~= nil,
 		source = req.source,
 		receiptId = uid,
 		at = os.time(),
@@ -334,14 +362,26 @@ end
 function Field.start(services: any)
 	for _, def in Catalog.Quests do
 		if
-			supported(def)
-			or def.objective.kind == "extract" and def.objective.requirements[1].source == "expedition.settle"
-			or not def["repeat"] and def.objective.requirements[1].encounterId and (Catalog.Bosses[def.objective.requirements[1].encounterId] or Catalog.QuestEncounters[def.objective.requirements[1].encounterId])
-			or def.secret
-				and (def.objective.requirements[1].source == "discovery.reveal" or def.objective.requirements[1].source == "puzzle.step_commit" and def.id ~= "HIDDEN.005")
+			(not def["repeat"] or services.contractsEnabled)
+			and (
+				supported(def)
+				or def.objective.kind == "extract" and def.objective.requirements[1].source == "expedition.settle"
+				or def.objective.requirements[1].encounterId and (Catalog.Bosses[def.objective.requirements[1].encounterId] or Catalog.QuestEncounters[def.objective.requirements[1].encounterId] or Catalog.Enemies[def.objective.requirements[1].encounterId])
+				or def.id == "CONTRACT.029"
+				or def.id == "CONTRACT.026"
+				or def.secret
+					and (def.objective.requirements[1].source == "discovery.reveal" or def.objective.requirements[1].source == "puzzle.step_commit" and def.id ~= "HIDDEN.005")
+			)
 		then
 			services.QuestService:BindAuthored(def.id, {
+				offer = function()
+					return (def.objective.kind ~= "defeat" or services.encountersEnabled)
+						and ((def.id ~= "CONTRACT.029" and def.id ~= "CONTRACT.026") or services.eventsEnabled)
+				end,
 				intake = function(_player, data)
+					if (def.id == "CONTRACT.029" or def.id == "CONTRACT.026") and not services.eventsEnabled then
+						return false
+					end
 					if def.objective.kind == "defeat" and not services.encountersEnabled then
 						return false
 					end
@@ -429,7 +469,10 @@ function Field.start(services: any)
 			instance:SetAttribute("DialogueChoice", req.bindings.choiceId)
 		end
 		local prompt = Prompts.create(instance, {
-			actionText = if target.collect then "Collect parcel" else verbs[req.source] or "Read manifest",
+			actionText = if target.branch
+				then (if target.authorize then "Request authorization" else target.branch.method)
+				elseif target.collect then "Collect parcel"
+				else verbs[req.source] or "Read manifest",
 			objectText = req.label,
 			maxDistance = 9,
 			holdDuration = if req.source == "fixture.restore" then 3 else 0.6,

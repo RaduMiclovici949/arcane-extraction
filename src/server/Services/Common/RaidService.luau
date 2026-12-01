@@ -46,6 +46,7 @@ export type RunSummary = {
 	ascensionRank: number?, -- 0.3 WP7 (F01): rank + reset lineage the run was admitted at
 	ascensionLineage: number?,
 	legalSalvage: number?,
+	contractKills: number?,
 	settledAt: number?,
 }
 
@@ -110,6 +111,7 @@ local function summaryOf(record: any): RunSummary
 		ascensionRank = record.AscensionRank,
 		ascensionLineage = record.AscensionLineage,
 		brought = record.Brought,
+		contractKills = record.ContractKills,
 		settledAt = record.At,
 		legalSalvage = record.LegalSalvage,
 	} :: any
@@ -213,6 +215,7 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		AscensionRank = summary.ascensionRank,
 		AscensionLineage = summary.ascensionLineage,
 		LegalSalvage = summary.legalSalvage,
+		ContractKills = summary.contractKills,
 		Brought = (summary :: any).brought,
 		Done = {},
 		At = os.time(),
@@ -293,6 +296,7 @@ local function endExtracted(player: Player, data: any): RunSummary
 	return {
 		outcome = "Extracted",
 		legalSalvage = legal,
+		contractKills = run.ContractKills,
 		runId = run.Id,
 		mapId = run.MapId,
 		startedAt = run.StartedAt,

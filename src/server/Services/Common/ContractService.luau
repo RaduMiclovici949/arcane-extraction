@@ -15,6 +15,9 @@ local Contracts = require(Shared.Config.Contracts)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
+local FieldBoard = require(Util.AuthoredContractBoard)
+local QuestService: any
+local CombatService: any
 local ContractBoard = require(Util.ContractBoard)
 local RateLimit = require(Util.RateLimit)
 
@@ -34,6 +37,16 @@ end
 
 local function send(player: Player, state: any)
 	local now = os.time()
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		local data = DataService:GetData(player)
+		FieldBoard.prune(data, now)
+		local boards = {}
+		for _, category in { "Daily", "Weekly" } do
+			boards[category] = FieldBoard.board(player, data, category, now, QuestService).offers
+		end
+		Snapshot:FireClient(player, { fieldBoards = boards, active = state.Active, max = Contracts.MaxActive })
+		return
+	end
 	Snapshot:FireClient(player, {
 		boards = {
 			Daily = ContractBoard.board(state, player.UserId, "Daily", now).Offers,
@@ -59,12 +72,26 @@ local function payout(player: Player, instance: any)
 	Notify:FireClient(player, `Contract complete: +{template.reward.gold} gold.`, "good")
 end
 
+function ContractService:Refresh(player: Player)
+	local data = DataService:GetData(player)
+	if enabled() and data and data.Contracts then
+		send(player, data.Contracts)
+	end
+end
+
 local function onAccept(player: Player, contractId: unknown)
 	if typeof(contractId) ~= "string" or #contractId > 64 or not canRequest(player) or not enabled() then
 		return
 	end
 	local data = DataService:GetData(player)
 	if not data or not data.Contracts then
+		return
+	end
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		if not FieldBoard.accept(player, data, contractId, os.time(), QuestService) then
+			Notify:FireClient(player, "This offer is no longer available.", "bad")
+		end
+		send(player, data.Contracts)
 		return
 	end
 	local instance, reason = ContractBoard.accept(data.Contracts, player.UserId, contractId, os.time())
@@ -80,6 +107,23 @@ local function onReroll(player: Player, category: unknown)
 	end
 	local data = DataService:GetData(player)
 	if not data or not data.Contracts then
+		return
+	end
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		local now = os.time()
+		local board = FieldBoard.board(player, data, category, now, QuestService)
+		local tier = 1
+		for _, offer in board.offers do
+			tier = math.max(tier, offer.tier or 1)
+		end
+		if
+			board.version >= Contracts.FreeRerolls
+			and not DataService:TrySpendGold(player, Contracts.RerollGoldPerTier * tier)
+		then
+			return
+		end
+		FieldBoard.board(player, data, category, now, QuestService, true)
+		send(player, data.Contracts)
 		return
 	end
 	local board = ContractBoard.board(data.Contracts, player.UserId, category :: string, os.time())
@@ -101,6 +145,7 @@ function ContractService:Settle(player: Player, data: any, summary: any)
 	end
 	local facts = {
 		ExtractRuns = if summary.outcome == "Extracted" then 1 else 0,
+		Kills = summary.contractKills or 0,
 		ExtractItems = if summary.outcome == "Extracted" then #(summary.items or {}) else 0,
 	}
 	local now = os.time()
@@ -112,12 +157,22 @@ end
 
 function ContractService:Init(registry)
 	DataService = registry.DataService
+	QuestService = registry.QuestService
+	CombatService = registry.CombatService
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
 	ProgressionService = registry.ProgressionService
 end
 
 function ContractService:Start()
+	if enabled() then
+		CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
+			local run = killer and RaidService:GetRun(killer)
+			if run and humanoid.Parent and humanoid.Parent:GetAttribute("EnemyType") then
+				run.ContractKills = (run.ContractKills or 0) + 1
+			end
+		end)
+	end
 	Net.get("RequestContractAccept").OnServerEvent:Connect(onAccept)
 	Net.get("RequestContractReroll").OnServerEvent:Connect(onReroll)
 	RaidService:OnSettle("Contracts", function(player: Player, data: any, summary: any)

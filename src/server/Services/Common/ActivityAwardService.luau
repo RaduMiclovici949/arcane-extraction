@@ -13,6 +13,7 @@ local Awards = {}
 local dataService: any
 local receipts: any
 local inventory: any
+local questService: any
 local store: any
 local terminal: { [string]: any } = {}
 local live: { [string]: boolean } = {}
@@ -34,7 +35,10 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 	end
 	for id, quest in data.Quests.Authored or {} do
 		for _, req in Catalog.Quests[id].objective.requirements do
-			if req.encounterId == encounterId or req.source == "event.contribution_settle" then
+			if
+				req.encounterId == encounterId
+				or req.source == "event.contribution_settle" and quest.event and quest.event.guid == guid
+			then
 				p.quests[id] = quest.id
 			end
 		end
@@ -73,12 +77,32 @@ local function apply(player: Player, data: any, guid: string, result: any)
 							at = result.at,
 							fields = { encounterId = result.activity, instanceId = guid, eligibleContribution = true },
 						})
+					elseif req.source == "event.contribution_settle" and active.event and active.event.guid == guid then
+						Evidence.record(active, {
+							characterId = player.UserId,
+							questInstanceId = active.id,
+							targetId = req.bindings.targetId,
+							source = req.source,
+							receiptId = guid,
+							at = result.at,
+							verifiedPredicate = true,
+							verifiedConstraints = { eventEligibility = true, supportedEventIds = true },
+							fields = {
+								eventId = active.event.code,
+								eventInstanceId = guid,
+								contributionId = guid,
+								settled = true,
+							},
+						})
 					end
 				end
 			end
 		end
 		save.Progress.PendingActivities[guid] = nil
 	end)
+	if outcome == "committed" and questService then
+		questService:RefreshAuthored(player)
+	end
 	if outcome == "duplicate" then
 		data.Progress.PendingActivities[guid] = nil
 	end
@@ -159,6 +183,7 @@ function Awards:Init(registry)
 	dataService = registry.DataService
 	receipts = registry.ReceiptService
 	inventory = registry.InventoryService
+	questService = registry.QuestService
 end
 function Awards:Start()
 	if not enabled() then

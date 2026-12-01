@@ -113,6 +113,31 @@ function MerchantService:SellAtWindow(player: Player, guid: string, region: stri
 	return true
 end
 
+function MerchantService:BindScheduled(model: Model)
+	local root = model.PrimaryPart
+	if not root then
+		return
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local prompt = Prompts.create(root, {
+		actionText = "Sell valuables",
+		objectText = if humanoid then humanoid.DisplayName else "Merchant",
+		holdDuration = 0.5,
+		maxDistance = Maps.InteractRange,
+		keyCode = Enum.KeyCode.F,
+	})
+	local function update()
+		prompt.Enabled = model:GetAttribute("Activity") == "work"
+	end
+	model:GetAttributeChangedSignal("Activity"):Connect(update)
+	update()
+	Prompts.onTriggered(prompt, function(player)
+		if model:GetAttribute("Activity") == "work" then
+			onSell(player)
+		end
+	end)
+end
+
 local function register(instance: Instance)
 	if registered[instance] then
 		return

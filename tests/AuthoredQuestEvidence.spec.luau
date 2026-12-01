@@ -157,6 +157,41 @@ return function(Runtime: any, Test: any)
 		expect(rules.progress(active)).toBe(1)
 	end)
 
+	it("preserves accepted authored contracts across rerolls and rejects stale offer ids", function()
+		local board = Runtime.require("ServerScriptService/Server/Util/AuthoredContractBoard")
+		local runtime = service.new({})
+		local player = { UserId = 1 }
+		local data = { Level = 100, Quests = { Done = {} }, Contracts = { Active = {} } }
+		local bridge = {
+			SupportsOffer = function(_, id)
+				return id ~= "CONTRACT.026" and id ~= "CONTRACT.029"
+			end,
+			IssueOffer = function(_, p, offer)
+				return runtime.issueOffer(p, data, offer)
+			end,
+		}
+		for id, def in catalog.Quests do
+			if def["repeat"] then
+				runtime.bind(id, {
+					intake = function()
+						return true
+					end,
+					grant = function() end,
+				})
+			end
+		end
+		local first = board.board(player, data, "Daily", 500, bridge)
+		expect(#first.offers).toBe(3)
+		local selected = first.offers[1]
+		expect(board.accept(player, data, selected.key, 500, bridge)).toBe(true)
+		local retained = data.Contracts.Active[1].Id
+		local rerolled = board.board(player, data, "Daily", 500, bridge, true)
+		expect(#rerolled.offers).toBe(2)
+		expect(board.accept(player, data, selected.key, 500, bridge)).toBe(false)
+		expect(data.Contracts.Active[1].Id).toBe(retained)
+		expect(board.board(player, data, "Daily", 501, bridge)).toBe(rerolled)
+	end)
+
 	it("loads every authored quest with its exact evidence requirements", function()
 		local count = 0
 		for id, def in catalog.Quests do

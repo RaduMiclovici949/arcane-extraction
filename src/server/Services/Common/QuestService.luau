@@ -490,8 +490,26 @@ function QuestService:BindAuthored(id: string, binding: AuthoredQuestRuntime.Bin
 				return nearAuthoredProvider(player, def) and binding.intake(player, data)
 			end,
 			grant = binding.grant,
+			offer = binding.offer,
 		})
 	end
+end
+
+function QuestService:RefreshAuthored(player: Player)
+	sendSnapshot(player)
+end
+
+function QuestService:SupportsOffer(id: string, player: Player): boolean
+	local data = DataService:GetData(player)
+	return authored ~= nil and data ~= nil and authored.supportsOffer(id, player, data)
+end
+function QuestService:IssueOffer(player: Player, offer: any): boolean
+	local data = DataService:GetData(player)
+	if not authored or not data or not authored.issueOffer(player, data, offer) then
+		return false
+	end
+	sendSnapshot(player)
+	return true
 end
 
 function QuestService:AuthoredInstanceId(player: Player, id: string): string?
@@ -518,6 +536,7 @@ function QuestService:Init(registry)
 			AchievementService = registry.AchievementService,
 			secretsEnabled = FeatureFlags.isEnabled("Achievements"),
 			encountersEnabled = FeatureFlags.isEnabled("Encounters"),
+			contractsEnabled = FeatureFlags.isEnabled("Contracts"),
 			InventoryService = registry.InventoryService,
 			DataService = registry.DataService,
 			ProgressionService = registry.ProgressionService,

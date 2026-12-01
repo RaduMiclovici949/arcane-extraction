@@ -6,6 +6,7 @@ local Evidence = require(script.Parent.AuthoredQuestEvidence)
 local ExtractionProof = require(script.Parent.AuthoredExtractionProof)
 
 export type Binding = {
+	offer: ((Player, any) -> boolean)?,
 	intake: (Player, any) -> boolean,
 	-- This grant runs under ReceiptService:Claim, with no yields.
 	grant: (Player, any, any) -> (),
@@ -96,19 +97,57 @@ function Runtime.new(receipts: any)
 		return true
 	end
 
+	function runtime.supportsOffer(id: string, player: Player, data: any): boolean
+		local binding = bindings[id]
+		return binding ~= nil and (not binding.offer or binding.offer(player, data))
+	end
+
+	function runtime.issueOffer(player: Player, data: any, offer: any): boolean
+		local id = offer.id
+		local binding = bindings[id]
+		if not binding or (data.Quests.Authored and data.Quests.Authored[id]) then
+			return false
+		end
+		local instance = Evidence.new(player.UserId, id, offer.key, os.time(), offer.targets)
+		if not instance then
+			return false
+		end
+		local issued: any = instance
+		issued.expiresAt, issued.event = offer.expiresAt, offer.event
+		data.Quests.Authored = data.Quests.Authored or {}
+		data.Quests.Authored[id] = issued
+		return true
+	end
+
 	function runtime.instanceId(data: any, id: string): string?
 		local active = data.Quests.Authored and data.Quests.Authored[id]
-		return if bindings[id] and active then active.id else nil
+		return if bindings[id]
+				and active
+				and (not active.expiresAt or os.time() < active.expiresAt)
+			then active.id
+			else nil
 	end
 
 	function runtime.record(data: any, id: string, proof: Evidence.Evidence): boolean
 		local active = data.Quests.Authored and data.Quests.Authored[id]
-		return active ~= nil and bindings[id] ~= nil and Evidence.record(active, proof)
+		return active ~= nil
+			and bindings[id] ~= nil
+			and (not active.expiresAt or os.time() < active.expiresAt)
+			and Evidence.record(active, proof)
 	end
 
 	function runtime.abandon(data: any, id: string): boolean
 		if not data.Quests.Authored or not data.Quests.Authored[id] then
 			return false
+		end
+		local abandoned = data.Quests.Authored[id]
+		if abandoned.expiresAt then
+			for i, entry in data.Contracts.Active do
+				if entry.Id == abandoned.id then
+					table.remove(data.Contracts.Active, i)
+					break
+				end
+			end
 		end
 		data.Quests.Authored[id] = nil
 		return true
@@ -122,7 +161,8 @@ function Runtime.new(receipts: any)
 			not active
 			or not binding
 			or not def
-			or data.Quests.Done[id]
+			or (not active.expiresAt and data.Quests.Done[id])
+			or (active.expiresAt and os.time() >= active.expiresAt)
 			or active.characterId ~= player.UserId
 			or not binding.intake(player, data)
 		then
@@ -132,9 +172,19 @@ function Runtime.new(receipts: any)
 		if progress ~= required or required == 0 then
 			return false
 		end
-		local result = receipts:Claim(player, def.reward.claimKey, "AuthoredQuest", function(save: any)
+		local claimKey = if active.expiresAt then "contract:" .. active.id else def.reward.claimKey
+		local result = receipts:Claim(player, claimKey, "AuthoredQuest", function(save: any)
 			binding.grant(player, save, def.reward)
-			save.Quests.Done[id] = os.time()
+			if active.expiresAt then
+				for i, entry in save.Contracts.Active do
+					if entry.Id == active.id then
+						table.remove(save.Contracts.Active, i)
+						break
+					end
+				end
+			else
+				save.Quests.Done[id] = os.time()
+			end
 			save.Quests.Authored[id] = nil
 		end)
 		return result == "committed"

@@ -15,7 +15,7 @@ local ContractBoard = {}
 -- Accepted = templates accepted this cycle: never offered again until the
 -- next cycle (a reroll can't bring an accepted contract back = no farming).
 export type Board = { Cycle: number, Offers: { string }, Rerolls: number, Accepted: { string }? }
-export type Active = { Id: string, Template: string, Progress: number, Expires: number }
+export type Active = { Id: string, Template: string, Progress: number, Expires: number, Authored: boolean? }
 export type State = { Boards: { [string]: Board }, Active: { Active }, Next: number }
 
 function ContractBoard.newState(): State
@@ -126,7 +126,9 @@ function ContractBoard.prune(state: State, now: number): number
 	for i = #state.Active, 1, -1 do
 		local instance = state.Active[i]
 		local template = Contracts.ById[instance.Template]
-		if now >= instance.Expires or not template or instance.Progress >= template.count then
+		if
+			not instance.Authored and (now >= instance.Expires or not template or instance.Progress >= template.count)
+		then
 			table.remove(state.Active, i)
 			removed += 1
 		end
