@@ -1,5 +1,7 @@
 --!strict
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local CollectionService = game:GetService("CollectionService")
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Contribution = require(script.Parent.Contribution)
 local Crime = require(script.Parent.CrimePolicy)
@@ -74,10 +76,45 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 	end
 	task.delay(math.max(0, instance.endsAt - os.time()), close)
 	if variant.encounter then
+		local defeated = false
+		local function bonusLoot(at: Vector3)
+			defeated = true
+			services.state:SetTruce(guid, nil, 0, 0)
+			if not pool or not live() then
+				return
+			end
+			local crate = Build.part(
+				folder,
+				"Contested reliquary",
+				Vector3.new(4, 3, 4),
+				CFrame.new(at),
+				Color3.fromRGB(178, 132, 67)
+			)
+			local prompt = Prompts.create(
+				crate,
+				{ actionText = "Claim (crime)", objectText = crate.Name, maxDistance = 8, holdDuration = 1.5 }
+			)
+			Prompts.onTriggered(prompt, function(player)
+				if
+					not live()
+					or not crate.Parent
+					or not services.raid:IsInRun(player)
+					or services.state:IsPolice(player)
+				then
+					return
+				end
+				if services.inventory:CreateIntoBag(player, pool) then
+					services.state:MakeRed(player, "claimed contested boss treasure")
+					crate:Destroy()
+					close()
+				end
+			end)
+			task.delay(35, close)
+		end
 		local model = services.encounter:Start_(
 			variant.encounter.id,
 			center,
-			{ guid = guid, endsAt = instance.endsAt, setGate = gate }
+			{ guid = guid, endsAt = instance.endsAt, setGate = gate, onSuccess = bonusLoot }
 		)
 		if not model then
 			close()
@@ -88,7 +125,9 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		end
 		model.Destroying:Connect(function()
 			services.state:SetTruce(guid, nil, 0, 0)
-			close()
+			if not defeated then
+				close()
+			end
 		end)
 		return
 	end
@@ -129,6 +168,57 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 	end
 	local near = Vector3.new(-12, 0, 4)
 	local far = Vector3.new(18, 0, 12)
+	local region = variant.region
+	local function districtRoute(id: string): Vector3?
+		for _, marker in CollectionService:GetTagged("Anchor") do
+			if
+				marker:IsA("BasePart")
+				and marker:IsDescendantOf(workspace)
+				and marker:GetAttribute("Anchor") == id .. ".route"
+			then
+				return marker.Position
+			end
+		end
+		return nil
+	end
+	local function hazard(name: string, offset: Vector3, size: Vector3, period: number, warning: number, hot: number)
+		local part = Build.part(
+			folder,
+			name,
+			size,
+			CFrame.new(center + offset),
+			Color3.fromRGB(246, 175, 79),
+			Enum.Material.Neon
+		)
+		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+		local function safe(): boolean
+			return (os.time() - math.floor(instance.startsAt)) % period >= warning + hot
+		end
+		task.spawn(function()
+			local last: { [Player]: number } = {}
+			while live() do
+				local elapsed = (os.time() - math.floor(instance.startsAt)) % period
+				part.Transparency = if elapsed < warning then 0.55 elseif elapsed < warning + hot then 0.12 else 0.9
+				if elapsed >= warning and elapsed < warning + hot then
+					for _, player in Players:GetPlayers() do
+						local char = player.Character
+						local h = char and char:FindFirstChildOfClass("Humanoid")
+						if
+							h
+							and services.raid:IsInRun(player)
+							and MovementGuard.withinRange(player, part.Position, size.X / 2)
+							and (last[player] or 0) < os.time()
+						then
+							last[player] = os.time()
+							services.combat:ApplyDamage(h, { amount = 8 })
+						end
+					end
+				end
+				task.wait(0.35)
+			end
+		end)
+		return safe
+	end
 	local parcel: { [number]: string } = {}
 	local function collect(player: Player)
 		if not parcel[player.UserId] then
@@ -190,30 +280,54 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			moving = true
 			task.spawn(function()
 				local start = cart.Position
-				local goal = center + far + Vector3.yAxis
-				for point = 1, 20 do
-					local deadline = os.clock() + 12
-					while
-						live()
-						and not MovementGuard.withinRange(player, cart.Position, 12)
-						and os.clock() < deadline
-					do
-						task.wait(0.25)
+				local goals = { center + far + Vector3.yAxis }
+				if event.id == "EV2" then
+					local routeIds: { string }
+					if region == "H" then
+						routeIds = { "H.D04", "H.D05" }
+					else
+						routeIds = { "S.D06", "S.D07", "S.D08", "S.D09" }
 					end
-					if not live() then
-						return
+					for _, id in routeIds do
+						local route = districtRoute(id)
+						if route then
+							table.insert(goals, route + Vector3.yAxis * 1.5)
+						end
 					end
-					if
-						not services.raid:IsInRun(player) or not MovementGuard.withinRange(player, cart.Position, 12)
-					then
-						cart.Position = start
-						moving = false
-						return
-					end
-					cart.Position = start:Lerp(goal, point / 20)
-					task.wait(0.5)
 				end
-				if live() and MovementGuard.withinRange(player, cart.Position, 12) then
+				local waypoint = start
+				for _, goal in goals do
+					local steps = math.max(1, math.ceil((goal - waypoint).Magnitude / 5))
+					for point = 1, steps do
+						local deadline = os.clock() + 12
+						while
+							live()
+							and not MovementGuard.withinRange(player, cart.Position, 12)
+							and os.clock() < deadline
+						do
+							task.wait(0.25)
+						end
+						if not live() then
+							return
+						end
+						if
+							not services.raid:IsInRun(player)
+							or not MovementGuard.withinRange(player, cart.Position, 12)
+						then
+							cart.Position = start
+							moving = false
+							return
+						end
+						cart.Position = waypoint:Lerp(goal, point / steps)
+						task.wait(0.65)
+					end
+					waypoint = goal
+				end
+				if
+					live()
+					and MovementGuard.withinRange(player, cart.Position, 12)
+					and (event.id ~= "EV9" or ready(player))
+				then
 					arrived(player)
 				end
 				if cart.Parent then
@@ -225,17 +339,37 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 	end
 	local id = event.id
 	if id == "EV1" or id == "EV12" then
-		local first: { [number]: boolean } = {}
+		local calm = hazard(
+			if id == "EV1" then "Storm discharge" else "Portal surge",
+			Vector3.new(3, 0.2, 0),
+			Vector3.new(18, 0.3, 18),
+			16,
+			4,
+			3
+		)
+		local nameSet: { string }
+		if id == "EV1" then
+			nameSet = if region == "H"
+				then { "Logging cut ground rod", "Road ground rod" }
+				else { "Dry spur ground rod", "Relay ground rod" }
+		elseif region == "M" then
+			nameSet = { "First relay", "Second relay" }
+		else
+			nameSet = { "Reflected portal", "Public return lever" }
+		end
+		local first: { [number]: number } = {}
 		for i, offset in { near, far } do
-			local name = if id == "EV1" then "Ground rod " .. i else "Rift portal " .. i
+			local name = nameSet[i]
 			fixture(name, offset, if id == "EV1" then "Recharge" else "Seal portal", 2, function(player)
-				if os.time() % 12 >= 8 then
+				if not calm() then
 					services.notify:FireClient(player, "Surge active. Wait for the calm pocket.", "info")
 					return
 				end
 				if i == 1 then
-					first[player.UserId] = true
-				elseif first[player.UserId] then
+					first[player.UserId] = os.time()
+				elseif
+					first[player.UserId] and (id ~= "EV12" or region ~= "M" or os.time() - first[player.UserId] < 30)
+				then
 					credit(player, 1, "paired-controls")
 					gate(true)
 				end
@@ -243,10 +377,72 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		end
 	elseif id == "EV2" or id == "EV9" or id == "EV13" then
 		local cleared: { [number]: boolean } = {}
-		if id == "EV13" then
-			fixture("Public route lamp", far, "Repair lamp", 2, function(player)
-				cleared[player.UserId] = true
+		local routeReady: { [number]: boolean } = {}
+		local cargoSerial = (math.floor(instance.startsAt) % 73) + 21
+		local verifiedSerial: { [number]: number } = {}
+		local dispatch: { [number]: number } = {}
+		local function seal(): number
+			return if region == "S" then cargoSerial + math.floor(os.time() / 30) % 3 else cargoSerial
+		end
+		if id == "EV2" and region == "S" then
+			fixture(
+				"Blocked towpath detour",
+				near + Vector3.new(-5, 0, -8),
+				"Clear dry bypass",
+				3,
+				function(player, part)
+					routeReady[player.UserId] = true
+					part.Color = Color3.fromRGB(72, 152, 85)
+				end
+			)
+		elseif id == "EV9" then
+			fixture(
+				if region == "S" then "Tide-bell seal guide" else "Cargo dispatch and decoy manifest",
+				near + Vector3.new(-7, 0, 6),
+				"Check proper seal",
+				1,
+				function(player)
+					local current = seal()
+					dispatch[player.UserId] = current
+					services.notify:FireClient(
+						player,
+						`Valid cargo serial {current}. Ignore the decoy marked {current + 3}.`,
+						"info"
+					)
+				end
+			)
+			for i = 0, 3 do
+				local serial = cargoSerial + i
+				fixture("Cargo seal " .. serial, near + Vector3.new(4 * i, 0, 10), "Verify seal", 0.7, function(player)
+					if dispatch[player.UserId] == serial and seal() == serial then
+						verifiedSerial[player.UserId] = serial
+						services.notify:FireClient(player, "Cargo verified. Escort it to the custody desk.", "good")
+					else
+						services.notify:FireClient(
+							player,
+							"Seal differs from the active dispatch. Check it again.",
+							"info"
+						)
+					end
+				end)
+			end
+			fixture("Custody handoff desk", far, "Transfer custody", 1, function(player)
+				if deliver(player, 1, "custody") then
+					gate(true)
+				end
 			end)
+		end
+		if id == "EV13" then
+			fixture(
+				if region == "S" then "Failed canal lamp" else "Public petition bench",
+				far,
+				if region == "S" then "Replace lamp" else "Review seals and clear bench",
+				2,
+				function(player, part)
+					cleared[player.UserId] = true
+					part.Color = Color3.fromRGB(72, 152, 85)
+				end
+			)
 			fixture("Sealed route writ", near + Vector3.new(4, 0, 0), "Collect writ", 0.6, function(player)
 				collect(player)
 			end)
@@ -255,8 +451,22 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			end)
 		end
 		travel(function(player)
-			return id ~= "EV13" or cleared[player.UserId] == true
+			if id == "EV13" then
+				return cleared[player.UserId] == true
+			end
+			if id == "EV2" and region == "S" then
+				return routeReady[player.UserId] == true
+			end
+			if id == "EV9" then
+				local current = if region == "S" then cargoSerial + math.floor(os.time() / 30) % 3 else cargoSerial
+				return verifiedSerial[player.UserId] == current
+			end
+			return true
 		end, function(player)
+			if id == "EV9" then
+				collect(player)
+				return
+			end
 			credit(player, if id == "EV13" then 2 else 1, "escorted")
 			if id == "EV2" then
 				collect(player)
@@ -292,45 +502,53 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 					end
 				)
 			end
-			fixture("Cargo voucher desk", far, "Deliver voucher", 1, function(player)
-				if not deliver(player, 2, "voucher") then
-					return
-				end
-				local data = services.data:GetData(player)
-				local active = data and data.Quests.Authored and data.Quests.Authored["CONTRACT.026"]
-				local order = active and active.event and active.event.guid == guid and active.paidOrder
-				if order then
-					local def = Catalog.Quests["CONTRACT.026"]
-					local req = def.objective.requirements[1]
-					local accepted = services.quests:RecordAuthored(player, def.id, {
-						characterId = player.UserId,
-						questInstanceId = order.instance,
-						targetId = req.bindings.targetId,
-						source = req.source,
-						receiptId = order.uid,
-						at = os.time(),
-						verifiedConstraints = { eventId = true, window = true, requiresPaidOrderReceipt = true },
-						fields = {
-							itemBinding = req.handoff.item,
-							recipientBinding = req.handoff.recipient,
-							itemUid = order.uid,
-							recipientId = req.handoff.recipient,
-							provenance = order.receipt,
-							eventId = id,
-							eventInstanceId = guid,
-							phaseId = "delivery",
-							paidOrderReceiptId = order.receipt,
-						},
-					})
-					if accepted then
-						active.paidOrder = nil
+			local destination = districtRoute(if region == "H" then "H.D05" else "S.D09")
+			fixture(
+				if region == "H" then "Salt Harbor salve desk" else "Dry Dock glass desk",
+				if destination then destination - center else far,
+				"Deliver voucher",
+				1,
+				function(player)
+					if not deliver(player, 2, "voucher") then
+						return
+					end
+					local data = services.data:GetData(player)
+					local active = data and data.Quests.Authored and data.Quests.Authored["CONTRACT.026"]
+					local order = active and active.event and active.event.guid == guid and active.paidOrder
+					if order then
+						local def = Catalog.Quests["CONTRACT.026"]
+						local req = def.objective.requirements[1]
+						local accepted = services.quests:RecordAuthored(player, def.id, {
+							characterId = player.UserId,
+							questInstanceId = order.instance,
+							targetId = req.bindings.targetId,
+							source = req.source,
+							receiptId = order.uid,
+							at = os.time(),
+							verifiedConstraints = { eventId = true, window = true, requiresPaidOrderReceipt = true },
+							fields = {
+								itemBinding = req.handoff.item,
+								recipientBinding = req.handoff.recipient,
+								itemUid = order.uid,
+								recipientId = req.handoff.recipient,
+								provenance = order.receipt,
+								eventId = id,
+								eventInstanceId = guid,
+								phaseId = "delivery",
+								paidOrderReceiptId = order.receipt,
+							},
+						})
+						if accepted then
+							active.paidOrder = nil
+						end
 					end
 				end
-			end)
+			)
 		elseif id == "EV9" then
 			enemies(2, "ManorGuard", function()
 				fixture("Guarded cargo seal", far, "Intercept cargo (crime)", 2, function(player, p)
-					if claim(player, p, true) then
+					local current = if region == "S" then cargoSerial + math.floor(os.time() / 30) % 3 else cargoSerial
+					if verifiedSerial[player.UserId] == current and claim(player, p, true) then
 						credit(player, 2, "intercept")
 						gate(true)
 					end
@@ -338,15 +556,34 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			end)
 		end
 	elseif id == "EV3" or id == "EV6" then
+		local function safe()
+			return true
+		end
+		if id == "EV3" then
+			safe = hazard(
+				if region == "H" then "Furrow impact ring" else "Loaded berth impact ring",
+				if region == "H" then Vector3.new(3, 0.2, -4) else Vector3.new(8, 0.2, 7),
+				Vector3.new(24, 0.25, 24),
+				17,
+				4,
+				5
+			)
+		end
 		for i = 1, 5 do
 			local contested = id == "EV3" and i == 5
 			local perch = id == "EV6" and i % 2 == 0
 			fixture(
-				if perch then "Marked perch" elseif contested then "Central restricted claim" else "Shed sample",
+				if perch
+					then (if region == "H" then "Chapel shadow perch " else "Public garden marker ") .. i
+					elseif contested then "Central restricted claim"
+					else "Shed sample",
 				Vector3.new(i * 6 - 18, 0, if i % 2 == 0 then 13 else -8),
 				if perch then "Survey" elseif contested then "Claim (crime)" else "Collect",
 				1,
 				function(player, p)
+					if not safe() then
+						return
+					end
 					if perch or claim(player, p, contested) then
 						credit(player, if perch or id == "EV3" and not contested then 1 else 2, "sample-" .. i)
 					end
@@ -356,7 +593,9 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 	elseif id == "EV4" or id == "EV7" then
 		local known: { [number]: boolean } = {}
 		fixture(
-			if id == "EV7" then "Whispered berth clue" else "Sheltered ingredient tray",
+			if id == "EV7"
+				then (if region == "S" then "Numbered dry hook" else "Spare pennant")
+				else (if region == "H" then "Clean reed tips" else "Cold control sample"),
 			near,
 			"Inspect",
 			1,
@@ -369,7 +608,9 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			end
 		)
 		fixture(
-			if id == "EV7" then "Veiled Exchange" else "Witch exchange",
+			if id == "EV7"
+				then (if region == "S" then "Dry-hook broker" else "Empty-berth broker")
+				else (if region == "H" then "Salve exchange" else "Sheltered stair exchange"),
 			far,
 			if id == "EV7" then "Sell valuables (crime)" else "Exchange ingredient",
 			1,
@@ -378,43 +619,99 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 					return
 				end
 				if id == "EV4" then
-					deliver(player, 1, "ingredient")
-				elseif services.merchant:SellAtWindow(player, guid, variant.region) then
-					credit(player, 1, "sale")
+					if parcel[player.UserId] and not used[tostring(player.UserId) .. ":ingredient"] then
+						local product = if region == "H" then "Scroll_MinorHeal" else "Draught_Mana"
+						if services.inventory:CreateIntoBag(player, product) then
+							deliver(player, 1, "ingredient")
+						end
+					end
+				else
+					local data = services.data:GetData(player)
+					if
+						data
+						and data.Quests.Done["HAND.001"]
+						and services.merchant:SellAtWindow(player, guid, region)
+					then
+						credit(player, 1, "sale")
+					end
 				end
 			end
 		)
 	elseif id == "EV5" then
 		local opened: { [number]: boolean } = {}
+		local prepared: { [number]: boolean } = {}
 		fixture(
-			if variant.region == "S" then "Dry ladder" else "Emergency rope",
+			if region == "S" then "Retracted ladder catch" else "Lower emergency rope",
+			near + Vector3.new(-10, 0, 6),
+			if region == "S" then "Lower ladder" else "Tag rope start",
+			1,
+			function(player, part)
+				prepared[player.UserId] = true
+				part.Color = Color3.fromRGB(71, 146, 101)
+			end
+		)
+		fixture(
+			if variant.region == "S" then "Dry ladder latch" else "Upper emergency rope",
 			near,
 			"Secure route",
 			1,
 			function(player)
-				opened[player.UserId] = true
+				if prepared[player.UserId] then
+					opened[player.UserId] = true
+				end
 			end
 		)
-		fixture("Marked supplies", near + Vector3.new(-6, 0, -9), "Recover bundle", 1, function(player)
-			if opened[player.UserId] then
-				collect(player)
+		fixture(
+			if region == "S" then "Lowwater marked pack" else "Snow survey control case",
+			near + Vector3.new(-6, 0, -9),
+			"Recover bundle",
+			1,
+			function(player)
+				if opened[player.UserId] then
+					collect(player)
+				end
 			end
-		end)
+		)
 		fixture("Public refuge", far, "Deliver supplies", 1, function(player)
 			deliver(player, 1, "refuge")
 		end)
 	elseif id == "EV8" or id == "EV10" then
 		local clear = false
-		enemies(3, if id == "EV8" then "RestlessBones" else "Bandit", function()
+		local firstLanding: { [number]: boolean } = {}
+		local wardReached: { [number]: boolean } = {}
+		if id == "EV8" and region == "M" then
+			fixture("Academy ward brazier", near, "Light the relief ward", 2, function(player, part)
+				wardReached[player.UserId] = true
+				part.Material = Enum.Material.Neon
+			end)
+		end
+		if id == "EV10" and region == "S" then
+			fixture("Wharf first landing", near, "Scout escape lane", 1, function(player)
+				firstLanding[player.UserId] = true
+			end)
+		end
+		enemies(3, if id == "EV8" then (if region == "H" then "RestlessBones" else "Warden") else "Bandit", function()
 			clear = true
 		end)
-		fixture(if id == "EV8" then "Relief station" else "Supply lane wheel", far, "Secure route", 3, function(player)
-			if not clear then
-				return
+		fixture(
+			if id == "EV8"
+				then (if region == "H" then "Logging cut relief station" else "Academy Court relief station")
+				else (if region == "H" then "Mill dry wheel" else "Wharf second landing"),
+			far,
+			"Secure route",
+			3,
+			function(player)
+				if
+					not clear
+					or id == "EV10" and region == "S" and not firstLanding[player.UserId]
+					or id == "EV8" and region == "M" and not wardReached[player.UserId]
+				then
+					return
+				end
+				credit(player, if id == "EV8" then 2 else 1, "route")
+				gate(true)
 			end
-			credit(player, if id == "EV8" then 2 else 1, "route")
-			gate(true)
-		end)
+		)
 		if id == "EV10" then
 			fixture("Marked restricted cache", near, "Claim (crime)", 2, function(player, p)
 				if clear and claim(player, p, true) then

@@ -70,6 +70,9 @@ end
 
 local function settle(entry: Running)
 	if entry.controller or entry.def.quest then
+		if entry.event and entry.event.onSuccess then
+			entry.event.onSuccess(entry.center + Vector3.new(7, 1, 7))
+		end
 		local item = entry.def.rewardItem
 		if entry.def.variant then
 			for _, pool in Catalog.Regions[entry.def.region].lootPools do
@@ -293,6 +296,7 @@ function EncounterService:Start()
 		return
 	end
 	CombatService:OnDamaged(onDamaged)
+	CombatService:OnKilled(Arena.killed)
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		CombatService:SetEncounterCheck(function(player: Player?, h: Humanoid)
 			local entry = running[h]

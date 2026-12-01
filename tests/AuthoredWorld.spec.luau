@@ -160,6 +160,88 @@ return function(Runtime: any, Test: any)
 		expect(next(data[players[1]].Progress.PendingActivities)).toBeNil()
 	end)
 
+	it("starts all regional event variants and closes their extraction signals", function()
+		local env = Services.engine(Runtime)
+		local world = Roblox.Instance.new("Folder")
+		env.workspace = world
+		env.Instance = Roblox.Instance
+		local closers = {}
+		env.task = {
+			spawn = function() end,
+			delay = function(_, fn)
+				table.insert(closers, fn)
+			end,
+		}
+		local prompts = {}
+		env.__modules = {
+			Prompts = {
+				create = function(part)
+					prompts[part.Name] = true
+					return {}
+				end,
+				onTriggered = function() end,
+			},
+		}
+		local loaded = Runtime.loadFresh("ServerScriptService/Server/Util/AuthoredFieldEvents", env)
+		local catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+		local count = 0
+		local bosses = 0
+		local signals = 0
+		local ordinary = 0
+		local services = {
+			extraction = {
+				EventWindow = function()
+					return function(open)
+						if not open then
+							signals += 1
+						end
+					end
+				end,
+			},
+			encounter = {
+				Start_ = function(_, id)
+					bosses += 1
+					local model = Roblox.Instance.new("Model")
+					return { Destroying = Services.signal(), name = id, model = model }
+				end,
+			},
+			state = { SetTruce = function() end },
+			awards = {
+				Close = function()
+					ordinary += 1
+				end,
+			},
+			ai = {
+				Spawn = function()
+					return nil
+				end,
+			},
+			announce = function() end,
+		}
+		for _, event in catalog.Events do
+			for _, variant in event.variants do
+				table.clear(prompts)
+				count += 1
+				local now = os.time()
+				loaded.start(
+					event,
+					variant,
+					{ id = variant.name, startsAt = now, endsAt = now + 120 },
+					Roblox.Vector3.zero,
+					services
+				)
+				if not variant.encounter then
+					assert(next(prompts), variant.name .. " did not install its gameplay controls")
+				end
+				table.remove(closers, 1)()
+			end
+		end
+		expect(count).toBe(28)
+		expect(bosses).toBe(4)
+		expect(ordinary).toBe(24)
+		expect(signals).toBe(28)
+	end)
+
 	it("resolves housing assignments to their exact place without replacing the legacy destination", function()
 		local env = Services.engine(Runtime)
 		env.__modules = {

@@ -239,6 +239,7 @@ function WorldService:Init(registry)
 			inventory = registry.InventoryService,
 			extraction = registry.ExtractionService,
 			ai = registry.AIService,
+			combat = registry.CombatService,
 			encounter = registry.EncounterService,
 			merchant = registry.MerchantService,
 			data = registry.DataService,

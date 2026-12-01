@@ -5,6 +5,14 @@ local Build = require(script.Parent.Build)
 local Prompts = require(script.Parent.Prompts)
 local MovementGuard = require(script.Parent.MovementGuard)
 local Arena = {}
+local summonsCredit: { [Humanoid]: ((Player) -> ())? } = {}
+function Arena.killed(humanoid: Humanoid, killer: Player?)
+	local credit = summonsCredit[humanoid]
+	summonsCredit[humanoid] = nil
+	if killer and credit then
+		credit(killer)
+	end
+end
 -- Named physical objectives per phase. Hold/cover require occupied controls;
 -- lure requires the pursuing boss to reach the obstruction; match checks the displayed serial.
 local function encounter(enemy: string, first: { any }, second: { any }, third: { any }): any
@@ -257,6 +265,21 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 					return
 				end
 				mob.Parent = scenery
+				local h = mob:FindFirstChildOfClass("Humanoid")
+				if h then
+					summonsCredit[h] = function(player)
+						if
+							alive()
+							and services.raid:IsInRun(player)
+							and MovementGuard.withinRange(player, entry.center, entry.def.arenaRadius)
+						then
+							credit(player)
+						end
+					end
+					mob.Destroying:Connect(function()
+						summonsCredit[h] = nil
+					end)
+				end
 				table.insert(summons, mob)
 			end
 			if kind == "divert" then
@@ -264,10 +287,7 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 				button(bell, "Ring ward bell", 1.5, function(player)
 					local dest = entry.center + Vector3.new(24, 0, -20)
 					for _, mob in summons do
-						local h = mob:FindFirstChildOfClass("Humanoid")
-						if h then
-							h:MoveTo(dest)
-						end
+						services.ai:Divert(mob, dest, 10)
 					end
 					task.spawn(function()
 						for _ = 1, 30 do

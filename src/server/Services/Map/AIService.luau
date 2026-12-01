@@ -55,6 +55,8 @@ type Guard = {
 	lastBomb: number,
 	lastSpecial: number,
 	lastBlink: number,
+	diversion: Vector3?,
+	diversionEndsAt: number?,
 	building: Model?,
 	leash: number,
 }
@@ -349,6 +351,10 @@ local function acquire(guard: Guard, position: Vector3)
 end
 
 local function think(guard: Guard, now: number)
+	if guard.diversion and guard.diversionEndsAt and now < guard.diversionEndsAt then
+		guard.humanoid:MoveTo(guard.diversion)
+		return
+	end
 	local def = guard.def
 	local position = guard.root.Position
 
@@ -507,6 +513,17 @@ function AIService:Alert(position: Vector3, radius: number, player: Player)
 		then
 			guard.target = player
 		end
+	end
+end
+
+function AIService:Divert(model: Model, destination: Vector3, seconds: number)
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local guard = humanoid and byHumanoid[humanoid]
+	if guard then
+		guard.target = nil
+		guard.diversion = destination
+		guard.diversionEndsAt = os.clock() + seconds
+		guard.humanoid:MoveTo(destination)
 	end
 end
 
