@@ -8,6 +8,11 @@ local Build = require(script.Parent.Build)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local World = {}
 local encounterSites: { [string]: any } = {}
+local securedProofs: { [string]: string } = {
+	["H.D02.goal.MAIN.008.concealed_shift_log"] = "Sealed records office",
+	["S.D07.goal.MAIN.016.hand_tunnel"] = "Bonded tunnel store",
+	["A.D04.goal.MAIN.032.causeway_service"] = "Restricted causeway service room",
+}
 for _, def in Catalog.Quests do
 	for _, req in def.objective.requirements do
 		if req.encounterId and Catalog.QuestEncounters[req.encounterId] then
@@ -126,6 +131,13 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 			marker:SetAttribute("Anchor", row.id)
 			marker:SetAttribute("AnchorKind", row.kind)
 			marker:SetAttribute("AuthoredSiteId", site)
+			local secured = securedProofs[row.id]
+			if secured then
+				local position = center + Vector3.new(51, 0, 45)
+				local archive = room(parent, secured, position, true)
+				marker.Position = position + Vector3.new(0, 1, 6)
+				marker.Parent = archive
+			end
 			CollectionService:AddTag(marker, Tags.Anchor)
 			local encounter = encounterSites[row.id]
 			if encounter then

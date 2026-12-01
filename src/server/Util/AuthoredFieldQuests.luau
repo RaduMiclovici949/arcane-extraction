@@ -129,8 +129,8 @@ for _, def in Catalog.Quests do
 		for _, req in def.objective.requirements do
 			if req.source == "quest_branch.commit" then
 				for _, branch in def.branches do
+					targets[branch.targetAnchor] = { def = def, req = req, collect = false, branch = branch }
 					if branch.path == "legal" then
-						targets[branch.targetAnchor] = { def = def, req = req, collect = false, branch = branch }
 						targets[req.anchorId] =
 							{ def = def, req = req, collect = false, branch = branch, authorize = true }
 					end
@@ -309,7 +309,46 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			services.Notify:FireClient(player, "Authority recorded. " .. branch.method .. ".", "info")
 			return
 		end
-		if not authorization or authorization.origin ~= req.anchorId then
+		if branch.path == "alternative" then
+			if branch.id == "pip_deposition" then
+				if not data.Quests.Done["HAND.001"] then
+					return
+				end
+				authorization = custody.pipDeposition
+				if not authorization then
+					services.Notify:FireClient(
+						player,
+						"Request the confidential deposition from Pip during his shift.",
+						"info"
+					)
+					return
+				end
+			elseif branch.id == "cloister_copy" then
+				local fragments = custody.cloisterFragments
+				if not fragments or not fragments[1] or not fragments[2] then
+					services.Notify:FireClient(
+						player,
+						"Find both marked cloister fragments before verifying the reconstructed copy.",
+						"info"
+					)
+					return
+				end
+				authorization = { uid = uid }
+			else
+				local building = services.BreakInService and services.BreakInService:GetBuildingOf(part)
+				if
+					not building
+					or not services.BreakInService:IsOpen(building)
+					or not services.StateService:IsRed(player)
+				then
+					return
+				end
+				if branch.id == "hand_tunnel" and not data.Quests.Done["HAND.001"] then
+					return
+				end
+				authorization = { uid = uid }
+			end
+		elseif not authorization or authorization.origin ~= req.anchorId then
 			return
 		end
 		fields.branchId, fields.authorizationReceiptId, fields.convergenceId =
@@ -647,6 +686,32 @@ function Field.start(services: any)
 			return
 		end
 		local req = target.req
+		if target.branch and target.branch.id == "cloister_copy" then
+			for i = 1, 2 do
+				local fragment = Instance.new("Part")
+				fragment.Name, fragment.Anchored, fragment.Size = "Cloister fragment " .. i, true, Vector3.new(2, 1, 2)
+				fragment.Position = instance.Position + Vector3.new(if i == 1 then 9 else -9, 1, 9)
+				fragment.Parent = instance
+				local prompt = Prompts.create(
+					fragment,
+					{ actionText = "Record fragment", objectText = fragment.Name, maxDistance = 6, holdDuration = 0.6 }
+				)
+				prompt:SetAttribute("QuestId", target.def.id)
+				prompt:SetAttribute("RequirementId", req.id)
+				CollectionService:AddTag(prompt, "AuthoredQuestPrompt")
+				Prompts.onTriggered(prompt, function(player)
+					local data = services.DataService:GetData(player)
+					local active = data and data.Quests.Authored and data.Quests.Authored[target.def.id]
+					if not active or active.matched[req.id] then
+						return
+					end
+					active.custody = active.custody or {}
+					active.custody.cloisterFragments = active.custody.cloisterFragments or {}
+					active.custody.cloisterFragments[i] = true
+					services.Notify:FireClient(player, fragment.Name .. " recorded.", "good")
+				end)
+			end
+		end
 		if target.def.id == "HAND.002" then
 			for _, building in CollectionService:GetTagged(Tags.Building) do
 				if building:IsA("Model") and building:GetAttribute("BuildingType") == "MayorsHouse" then
@@ -727,6 +792,40 @@ function Field.start(services: any)
 		Prompts.onTriggered(prompt, function(player)
 			record(player, instance, target, services)
 		end)
+	end
+	local function registerContact(instance: Instance)
+		if not instance:IsA("Model") or instance:GetAttribute("NpcId") ~= "H.N03" or not instance.PrimaryPart then
+			return
+		end
+		local prompt = Prompts.create(instance.PrimaryPart, {
+			actionText = "Request deposition",
+			objectText = "Pip",
+			maxDistance = 8,
+			holdDuration = 1,
+			keyCode = Enum.KeyCode.F,
+		})
+		prompt:SetAttribute("QuestId", "MAIN.011")
+		prompt:SetAttribute("RequirementId", "MAIN.011.V1")
+		CollectionService:AddTag(prompt, "AuthoredQuestPrompt")
+		Prompts.onTriggered(prompt, function(player)
+			local data = services.DataService:GetData(player)
+			local active = data and data.Quests.Authored and data.Quests.Authored["MAIN.011"]
+			if
+				not active
+				or active.matched["MAIN.011.V1"]
+				or not data.Quests.Done["HAND.001"]
+				or instance:GetAttribute("Activity") ~= "work"
+			then
+				return
+			end
+			active.custody = active.custody or {}
+			active.custody.pipDeposition = active.custody.pipDeposition or { uid = HttpService:GenerateGUID(false) }
+			services.Notify:FireClient(player, "Deposition authorized. Take it to the protected records desk.", "good")
+		end)
+	end
+	CollectionService:GetInstanceAddedSignal(Tags.Npc):Connect(registerContact)
+	for _, actor in CollectionService:GetTagged(Tags.Npc) do
+		registerContact(actor)
 	end
 	CollectionService:GetInstanceAddedSignal(Tags.Anchor):Connect(bind)
 	for _, part in CollectionService:GetTagged(Tags.Anchor) do
