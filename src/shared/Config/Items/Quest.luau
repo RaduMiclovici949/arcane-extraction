@@ -7,6 +7,14 @@ local Types = require(script.Parent.Types)
 
 local items: { Types.ItemTemplate } = {
 	{
+		id = "Quest_PracticeBundle",
+		kind = "Valuable",
+		displayName = "Practice Bundle",
+		tier = 1,
+		goldValue = 0,
+		theme = "Quest",
+	},
+	{
 		id = "Quest_MayorsLedger",
 		kind = "Valuable",
 		displayName = "Mayor's Ledger",

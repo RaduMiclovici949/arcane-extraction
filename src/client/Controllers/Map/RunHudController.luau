@@ -52,6 +52,8 @@ function RunHudController:Start()
 	eventLabel.TextXAlignment = Enum.TextXAlignment.Right
 	eventLabel.TextWrapped = true
 	local nextEventUpdate = 0
+	local districtLabel = Ui.label(gui, "", UDim2.fromOffset(240, 48), UDim2.fromOffset(12, 292), 12, Ui.Colors.Muted)
+	districtLabel.TextWrapped = true
 
 	-- Bottom-center: extraction progress
 	local channelBar = Ui.progressBar(
@@ -107,6 +109,32 @@ function RunHudController:Start()
 				end
 			end
 			eventLabel.Text = table.concat(lines, "\n")
+			local character = LocalPlayer.Character
+			local position = character and character:GetPivot().Position
+			local best = nil
+			local distance = 80
+			if position then
+				for _, folder in workspace:GetChildren() do
+					if not folder:GetAttribute("AuthoredRegionId") then
+						continue
+					end
+					for _, district in folder:GetChildren() do
+						local sign = district:FindFirstChild("District sign")
+						if sign and sign:IsA("BasePart") then
+							local here = (Vector3.new(sign.Position.X, position.Y, sign.Position.Z) - position).Magnitude
+							if here < distance then
+								best = district
+								distance = here
+							end
+						end
+					end
+				end
+			end
+			districtLabel.Text = if best
+				then tostring(best:GetAttribute("DistrictName")) .. "\n" .. tostring(
+					best:GetAttribute("DistrictInteraction")
+				)
+				else ""
 		end
 		if state == "Ghost" then
 			local endsAt = LocalPlayer:GetAttribute("GhostEndsAt") :: number?

@@ -4,6 +4,8 @@ local HttpService = game:GetService("HttpService")
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
+local ItemTemplates = require(Shared.Config.Items)
+local PlayerConfig = require(Shared.Config.Player)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Prompts = require(script.Parent.Prompts)
 local WorldClock = require(Shared.Util.WorldClock)
@@ -42,6 +44,13 @@ local verbs: { [string]: string } = {
 	["gather.commit"] = "Gather",
 	["quest_item.acquire"] = "Recover",
 	["handoff.commit"] = "Deliver",
+	["job.claim"] = "Claim work order",
+	["watch.qualify"] = "Qualify for the Watch",
+	["equipment.compare"] = "Compare training armor",
+	["marker.place"] = "Mark exit",
+	["marker.clear"] = "Clear exit marker",
+	["loadout.equip"] = "Equip free kit",
+	["order.settle"] = "Review buyer terms",
 	["dialogue.choice_commit"] = "Discuss",
 }
 local colors: { [string]: Color3 } = {
@@ -70,9 +79,6 @@ local function supported(def: any): boolean
 	if def.service.fallbackProviderId == nil then
 		return false
 	end
-	if def.category == "watch" or def.category == "hand" then
-		return false
-	end
 	for k in def.objective.constraints do
 		if
 			k ~= "erasedSignatureCount"
@@ -85,6 +91,17 @@ local function supported(def: any): boolean
 			and not (def.id == "SIDE.079" and (k == "scheduleId" or k == "window"))
 			and not (def.id == "MAIN.040" and (k == "recipient" or k == "item"))
 			and not (def.id == "MERCHANT.017" and k == "requiresProvenance")
+			and not (def.id == "MERCHANT.020" and (k == "sampleRegions" or k == "recipient"))
+			and not (def.id == "MAIN.014" and (k == "sameCycle" or k == "distinctCycleEndpoints"))
+			and not (def.id == "CONTRACT.009" and k == "window")
+			and not (def.id == "MERCHANT.001" and (k == "order" or k == "requiresBuyerReceipt"))
+			and not (def.id == "MERCHANT.010" and k == "completion")
+			and not (def.id == "TUTORIAL.005" and (k == "sameMarker" or k == "ordered"))
+			and not (def.id == "TUTORIAL.007" and (k == "preset" or k == "source" or k == "eligibleOnly"))
+			and not (def.id == "WATCH.001" and (k == "speaker" or k == "qualification"))
+			and not (def.id == "WATCH.006" and k == "permission")
+			and not (def.id == "HAND.002" and (k == "permission" or k == "occupancy"))
+			and not (def.id == "CONTRACT.030" and (k == "sameReport" or k == "reportRevision"))
 		then
 			return false
 		end
@@ -127,6 +144,9 @@ for _, def in Catalog.Quests do
 			targets[primary] = { def = def, req = req, collect = false }
 			if req.handoff then
 				targets[req.handoff.item] = { def = def, req = req, collect = true }
+				if def.id == "MERCHANT.001" then
+					targets[req.anchorId] = { def = def, req = req, collect = false, authorize = true }
+				end
 			end
 		end
 	end
@@ -135,6 +155,11 @@ end
 function Field.grant(player: Player, data: any, def: any, services: any)
 	local amount = Field.reward(def)
 	local reward = def.reward
+	if def.id == "TUTORIAL.002" then
+		local uid = data.Quests.Authored[def.id].trainingBundle
+		services.InventoryService:Unpack(player, uid)
+		services.InventoryService:TakeFromStash(player, uid)
+	end
 	if reward.itemQuantity > 0 then
 		data.Quests.ItemClaims = data.Quests.ItemClaims or {}
 		local claimKey = if def["repeat"] then data.Quests.Authored[def.id].id else reward.itemClaimKey
@@ -159,7 +184,19 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	local def, req = target.def, target.req
 	local data = services.DataService:GetData(player)
 	local active = data and data.Quests.Authored and data.Quests.Authored[def.id]
-	if not active or active.characterId ~= player.UserId or active.matched[req.id] then
+	if not active or active.characterId ~= player.UserId then
+		return
+	end
+	local now = os.time()
+	if def.id == "MAIN.014" and active.tideCycle ~= math.floor(now / 180) then
+		active.tideCycle = math.floor(now / 180)
+		table.clear(active.matched)
+		table.clear(active.receipts)
+		if services.QuestService.RefreshAuthored then
+			services.QuestService:RefreshAuthored(player)
+		end
+	end
+	if active.matched[req.id] then
 		return
 	end
 	if def.objective.aggregate == "ordered_all" then
@@ -173,13 +210,14 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		end
 	end
 	if
-		services.RaidService:IsPolice(player) and (req.source == "quest_item.acquire" or req.source == "gather.commit")
+		services.RaidService:IsPolice(player)
+		and def.id ~= "WATCH.006"
+		and (req.source == "quest_item.acquire" or req.source == "gather.commit")
 	then
 		return
 	end
 	local constraints = def.objective.constraints
 	local verified: { [string]: boolean } = {}
-	local now = os.time()
 	local eclipse = WorldClock.eclipse(now)
 	for key, value in constraints do
 		if key == "erasedSignatureCount" then
@@ -192,6 +230,49 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			verified[key] = routeEnds[req.route.arrival] ~= nil
 		elseif def.id == "SIDE.022" and key == "window" then
 			verified[key] = now % 120 < 60
+		elseif def.id == "TUTORIAL.005" then
+			verified[key] = req.source == "marker.place"
+				or active.markerReceipt ~= nil and player:GetAttribute("QuestExitMarker") ~= nil
+		elseif def.id == "TUTORIAL.007" then
+			verified[key] = not services.RaidService:IsInRun(player)
+		elseif def.id == "WATCH.001" then
+			verified[key] = def.service.primary == "T.N6"
+				and data.Level >= 20
+				and data.Quests.Done["TUTORIAL.001"] ~= nil
+		elseif def.id == "WATCH.006" then
+			verified[key] = active.warrant == req.anchorId and services.RaidService:IsPolice(player)
+		elseif def.id == "HAND.002" then
+			if key == "permission" then
+				local building = services.BreakInService and services.BreakInService:GetBuildingOf(part)
+				verified[key] = building ~= nil
+					and services.BreakInService:IsOpen(building)
+					and services.StateService
+					and services.StateService:IsRed(player)
+			else
+				verified[key] = true
+				for _, actor in CollectionService:GetTagged(Tags.Npc) do
+					if
+						actor:IsA("Model")
+						and actor:GetAttribute("NpcId") == "H.N01"
+						and actor.PrimaryPart
+						and (actor.PrimaryPart.Position - part.Position).Magnitude < 21
+					then
+						verified[key] = false
+						break
+					end
+				end
+			end
+		elseif def.id == "MERCHANT.001" or def.id == "MERCHANT.010" then
+			verified[key] = not services.RaidService:IsPolice(player)
+		elseif def.id == "CONTRACT.009" then
+			verified[key] = now % 120 < 75
+		elseif def.id == "CONTRACT.030" then
+			verified[key] = active.expiresAt ~= nil and now < active.expiresAt and active.targets[req.anchorId] == true
+		elseif def.id == "MAIN.014" then
+			local ebb = req.id == "MAIN.014.V1"
+			verified[key] = if ebb then now % 180 < 75 else now % 180 >= 105
+		elseif def.id == "MERCHANT.020" then
+			verified[key] = req.handoff ~= nil
 		elseif def.id == "SIDE.044" and key == "access" then
 			verified[key] = part:GetAttribute("BoundarySurvey") == true
 		elseif def.id == "MAIN.040" then
@@ -278,7 +359,130 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			})
 		end)
 		return
+	elseif def.id == "MERCHANT.020" and target.collect then
+		local ordinal = tonumber(string.match(req.id, "(%d+)$")) or 0
+		local regions = constraints.sampleRegions
+		local region = regions[ordinal]
+		if not region or custody[req.handoff.item] then
+			return
+		end
+		local sample = services.InventoryService:TakeFromBagWhere(player, function(template)
+			return template.id == region .. ".I4" or template.id == region .. ".I1"
+		end)
+		if not sample then
+			services.Notify:FireClient(player, "Bring the matching regional sample in your expedition bag.", "info")
+			return
+		end
+		custody[req.handoff.item] = { uid = sample.uid, origin = req.handoff.item, label = req.label }
+		services.Notify:FireClient(player, "Sample logged. Submit it to the commission clerk.", "good")
+		return
+	elseif def.id == "MERCHANT.001" and target.authorize then
+		if not custody.buyerOrder then
+			custody.buyerOrder = { receipt = uid, template = "bread" }
+			services.Notify:FireClient(
+				player,
+				"The buyer has signed for one bread parcel. Collect it from the baker.",
+				"info"
+			)
+		end
+		return
+	elseif def.id == "MERCHANT.010" then
+		if not custody.buyerOrder then
+			custody.buyerOrder = { id = uid, revision = 1, item = "S.I1" }
+			services.Notify:FireClient(
+				player,
+				"The original order is for Tideglass. Review the buyer's new terms.",
+				"info"
+			)
+			return
+		end
+		local order = custody.buyerOrder
+		if order.revision == 1 then
+			order.item, order.revision, order.approval = "S.I4", 2, uid
+			services.Notify:FireClient(
+				player,
+				"The buyer has approved Signal Salt instead. Bring one sample in your expedition bag and confirm to settle.",
+				"info"
+			)
+			return
+		end
+		local sample = services.InventoryService:TakeFromBagWhere(player, function(template)
+			return template.id == order.item
+		end)
+		if not sample then
+			return
+		end
+		fields.orderId, fields.buyerApprovalRevision = order.id, tostring(order.revision) .. ":" .. order.approval
+	elseif req.source == "equipment.compare" then
+		local inventory = services.InventoryService
+		local equipped = inventory:GetEquipped(player)
+		local armor = equipped and equipped.Armor and ItemTemplates[equipped.Armor.id]
+		if not armor or services.RaidService:IsInRun(player) then
+			return
+		end
+		if not custody.comparison or custody.comparison.armor ~= armor.id then
+			local speed = PlayerConfig.BaseWalkSpeed * services.GearService:Get(player, "walkSpeed")
+			custody.comparison = { armor = armor.id, snapshot = uid }
+			services.Notify:FireClient(
+				player,
+				armor.displayName
+					.. " · "
+					.. tostring(armor.plates or 0)
+					.. " plates · movement "
+					.. string.format("%.1f", speed)
+					.. " vs "
+					.. PlayerConfig.BaseWalkSpeed
+					.. " unmodified. Interact again to confirm.",
+				"info"
+			)
+			return
+		end
+		fields.equipmentId, fields.derivedStatSnapshotId, fields.acknowledgedMovement =
+			armor.id, custody.comparison.snapshot, true
+	elseif req.source == "marker.place" then
+		local marker: BasePart?
+		for _, station in CollectionService:GetTagged(Tags.Station) do
+			if
+				station:IsA("BasePart")
+				and station:IsDescendantOf(workspace)
+				and station:GetAttribute("Station") == "TravelNeighborhood"
+			then
+				marker = station
+				break
+			end
+		end
+		if not marker then
+			return
+		end
+		player:SetAttribute("QuestExitMarker", marker.Position)
+		active.markerReceipt = uid
+		fields.priorReceiptId = uid
+	elseif req.source == "marker.clear" then
+		if not active.receipts[active.markerReceipt] then
+			return
+		end
+		player:SetAttribute("QuestExitMarker", nil)
+		fields.priorReceiptId = active.markerReceipt
+	elseif req.source == "loadout.equip" then
+		local items = services.InventoryService:EquipTutorialKit(player)
+		if not items then
+			services.Notify:FireClient(player, "Make room for the free kit in your equipment slots.", "info")
+			return
+		end
+		fields.presetId, fields.equippedUids, fields.eligible = "StarterKit", items, true
+	elseif req.source == "watch.qualify" then
+		if data.Quests.WatchLicense then
+			fields.qualificationReceiptId = data.Quests.WatchLicense
+		else
+			data.Quests.WatchLicense = uid
+			fields.qualificationReceiptId = uid
+		end
+		fields.roleId = "Police"
 	elseif target.collect then
+		if def.id == "MERCHANT.001" and not custody.buyerOrder then
+			services.Notify:FireClient(player, "Get the buyer's signed bread order first.", "info")
+			return
+		end
 		if not custody[req.handoff.item] then
 			custody[req.handoff.item] = { uid = uid, origin = part:GetAttribute("Anchor"), label = req.label }
 			services.Notify:FireClient(player, "Collected " .. req.label .. ". Take it to the recipient.", "good")
@@ -290,13 +494,23 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			services.Notify:FireClient(player, "Collect the assigned parcel first.", "info")
 			return
 		end
-		fields.itemUid, fields.provenance = item.uid, item.origin
+		fields.itemUid, fields.provenance =
+			item.uid, if def.id == "MERCHANT.001" then custody.buyerOrder.receipt else item.origin
 		fields.recipientId = part:GetAttribute("Anchor")
 		fields.itemBinding, fields.recipientBinding = item.origin, fields.recipientId
 	elseif req.source == "survey.record" then
 		fields.surveyPointId, fields.observationState = part:GetAttribute("Anchor"), part:GetAttribute("Observation")
 	elseif req.source == "inspection.confirm" then
 		fields.recordId, fields.observedState = part:GetAttribute("Anchor"), part:GetAttribute("Observation")
+		if def.id == "MERCHANT.015" then
+			custody.workOrder = custody.workOrder or { job = HttpService:GenerateGUID(false), review = uid }
+		end
+	elseif req.source == "job.claim" then
+		local work = custody.workOrder
+		if not work or not active.receipts[work.review] then
+			return
+		end
+		fields.priorReceiptId = work.review
 	elseif def.id == "HIDDEN.005" then
 		local manifest = custody[req.id]
 		if not manifest then
@@ -332,7 +546,8 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	elseif req.source == "quest_item.acquire" or req.source == "gather.commit" then
 		local id = req.anchorId
 		custody[id] = { uid = uid, origin = id, label = req.label }
-		fields.socketId, fields.itemUid, fields.accessState = id, uid, "authorized quest custody"
+		fields.socketId, fields.itemUid, fields.accessState =
+			id, uid, if def.id == "HAND.002" then "intrusion" else "authorized quest custody"
 		fields.nodeId, fields.legalAccess, fields.itemId = id, true, id
 		if def.id == "SIDE.079" then
 			fields.scheduleId, fields.windowId, fields.committedAt = "A.eclipse", eclipse.id, now
@@ -369,6 +584,9 @@ function Field.start(services: any)
 				or def.objective.requirements[1].encounterId and (Catalog.Bosses[def.objective.requirements[1].encounterId] or Catalog.QuestEncounters[def.objective.requirements[1].encounterId] or Catalog.Enemies[def.objective.requirements[1].encounterId])
 				or def.id == "CONTRACT.029"
 				or def.id == "CONTRACT.026"
+				or def.id == "HAND.009"
+				or def.id == "TUTORIAL.001"
+				or def.id == "TUTORIAL.002"
 				or def.secret
 					and (def.objective.requirements[1].source == "discovery.reveal" or def.objective.requirements[1].source == "puzzle.step_commit" and def.id ~= "HIDDEN.005")
 			)
@@ -379,10 +597,22 @@ function Field.start(services: any)
 						and ((def.id ~= "CONTRACT.029" and def.id ~= "CONTRACT.026") or services.eventsEnabled)
 				end,
 				intake = function(_player, data)
-					if (def.id == "CONTRACT.029" or def.id == "CONTRACT.026") and not services.eventsEnabled then
+					if
+						(def.id == "CONTRACT.029" or def.id == "CONTRACT.026" or def.id == "HAND.009")
+						and not services.eventsEnabled
+					then
 						return false
 					end
 					if def.objective.kind == "defeat" and not services.encountersEnabled then
+						return false
+					end
+					if def.id == "WATCH.001" and (data.Level < 20 or not data.Quests.Done["TUTORIAL.001"]) then
+						return false
+					end
+					if def.id == "HAND.002" and not services.occupancyEnabled then
+						return false
+					end
+					if def.category == "hand" and def.id ~= "HAND.001" and not data.Quests.Done["HAND.001"] then
 						return false
 					end
 					if def.secret then
@@ -417,6 +647,19 @@ function Field.start(services: any)
 			return
 		end
 		local req = target.req
+		if target.def.id == "HAND.002" then
+			for _, building in CollectionService:GetTagged(Tags.Building) do
+				if building:IsA("Model") and building:GetAttribute("BuildingType") == "MayorsHouse" then
+					local door = building:FindFirstChild("Door")
+					if door and door:IsA("BasePart") then
+						local inside = building:GetPivot().Position
+						instance.Position = Vector3.new(inside.X, door.Position.Y - 1, inside.Z)
+						instance.Parent = building
+					end
+					break
+				end
+			end
+		end
 		if target.def.id == "SIDE.044" then
 			instance:SetAttribute("BoundarySurvey", true)
 		end
@@ -471,6 +714,7 @@ function Field.start(services: any)
 		local prompt = Prompts.create(instance, {
 			actionText = if target.branch
 				then (if target.authorize then "Request authorization" else target.branch.method)
+				elseif target.authorize then "Request buyer order"
 				elseif target.collect then "Collect parcel"
 				else verbs[req.source] or "Read manifest",
 			objectText = req.label,

@@ -31,6 +31,7 @@ local Build = require(script.Parent.Parent.Parent.Util.Build)
 export type DamageInfo = {
 	amount: number,
 	effective: number?,
+	spellId: string?,
 	source: Player?, -- nil for environment / AI
 	element: string?, -- Config/Spells element (armor traits later)
 	isTick: boolean?, -- damage over time (burn); doesn't knock off brooms etc.

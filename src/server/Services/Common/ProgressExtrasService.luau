@@ -30,6 +30,7 @@ local DataService: any
 local RaidService: any
 local ReceiptService: any
 local SpellService: any
+local QuestService: any
 local Notify = Net.get("Notify")
 local HistorySnapshot = Net.get("HistorySnapshot")
 local canClaim = RateLimit.new(1)
@@ -143,6 +144,7 @@ function ProgressExtrasService:Settle(player: Player, data: any, summary: any)
 end
 
 function ProgressExtrasService:Init(registry)
+	QuestService = registry.QuestService
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
@@ -172,6 +174,9 @@ function ProgressExtrasService:Start()
 	end)
 	if SpellService then
 		SpellService:OnCastAccepted(function(player: Player, spellId: string)
+			if QuestService and QuestService:TrainingNearby(player) then
+				return
+			end
 			local data = enabled() and DataService:GetData(player)
 			if data and data.Extras then
 				local casts = (data.Extras.Mastery[spellId] or 0) + 1

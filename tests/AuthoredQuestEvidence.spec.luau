@@ -192,6 +192,26 @@ return function(Runtime: any, Test: any)
 		expect(board.board(player, data, "Daily", 501, bridge)).toBe(rerolled)
 	end)
 
+	it("registers an authoritative runtime binding for every catalogue quest", function()
+		local Services = require("./lib/Services")
+		local env = Services.engine(Runtime)
+		env.__modules = { Prompts = {} }
+		local field = Runtime.loadFresh("ServerScriptService/Server/Util/AuthoredFieldQuests", env)
+		local bindings = {}
+		field.start({
+			contractsEnabled = true,
+			QuestService = {
+				BindAuthored = function(_, id, binding)
+					assert(not bindings[id], id .. " registered twice")
+					bindings[id] = binding
+				end,
+			},
+		})
+		for id in catalog.Quests do
+			assert(bindings[id], id .. " has no runtime binding")
+		end
+	end)
+
 	it("loads every authored quest with its exact evidence requirements", function()
 		local count = 0
 		for id, def in catalog.Quests do

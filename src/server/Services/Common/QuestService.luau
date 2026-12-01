@@ -52,7 +52,10 @@ local LootService: any -- Map
 local BreakInService: any -- Map
 local PoliceService: any -- Map
 local ConstableService: any -- Map
+local ContractService: any
 local fieldServices: any
+local trainingDummy: Model?
+local trainingKey = "TAVERN.goal.TUTORIAL.001.1"
 local providerParts: { [string]: BasePart? } = {}
 local providerActors: { [string]: Model } = {}
 local authored: typeof(AuthoredQuestRuntime.new(nil))?
@@ -219,6 +222,30 @@ local function onAccept(player: Player, questId: unknown)
 			activeCount(data) < Quests.MaxActive
 			and authored.issue(player, data, questId, HttpService:GenerateGUID(false))
 		then
+			if questId == "WATCH.006" then
+				data.Quests.Authored[questId].warrant = Catalog.Quests[questId].objective.requirements[1].anchorId
+			end
+			if questId == "TUTORIAL.002" then
+				local active = data.Quests.Authored[questId]
+				for _, item in data.Packed do
+					if item.id == "Quest_PracticeBundle" then
+						InventoryService:Unpack(player, item.uid)
+						break
+					end
+				end
+				for _, item in InventoryService:GetStash(player) do
+					if item.id == "Quest_PracticeBundle" then
+						active.trainingBundle = item.uid
+						break
+					end
+				end
+				if not active.trainingBundle then
+					local bundle = InventoryService:CreateItem("Quest_PracticeBundle", true)
+					if bundle and InventoryService:AddToStash(player, bundle, true) then
+						active.trainingBundle = bundle.uid
+					end
+				end
+			end
 			if questId == "SIDE.079" then
 				data.Quests.EclipseClue = data.Quests.EclipseClue or os.time()
 			end
@@ -255,7 +282,11 @@ local function onAbandon(player: Player, questId: unknown)
 		return
 	end
 	if authored and authored.abandon(data, questId) then
+		if questId == "TUTORIAL.005" then
+			player:SetAttribute("QuestExitMarker", nil)
+		end
 		sendSnapshot(player)
+		ContractService:Refresh(player)
 		return
 	end
 	for i, entry in data.Quests.Active do
@@ -276,6 +307,7 @@ local function onTurnIn(player: Player, questId: unknown)
 	if authored and data and not def then
 		if authored.turnIn(player, data, questId) then
 			sendSnapshot(player)
+			ContractService:Refresh(player)
 		end
 		return
 	end
@@ -476,7 +508,15 @@ local function nearAuthoredProvider(player: Player, def: any): boolean
 	then
 		return true
 	end
-	local anchor = providerParts[if issuingInTavern then "TAVERN.public-intake" else def.service.fallback]
+	local fallback = if issuingInTavern then "TAVERN.public-intake" else def.service.fallback
+	local provider = Catalog.ProvidersByAnchor[fallback]
+	if provider and provider.kind == "restricted" then
+		local data = DataService:GetData(player)
+		if not data or not data.Quests.Done["HAND.001"] then
+			return false
+		end
+	end
+	local anchor = providerParts[fallback]
 	return anchor ~= nil
 		and anchor:IsDescendantOf(workspace)
 		and MovementGuard.withinRange(player, anchor.Position, Quests.GiverRange)
@@ -493,6 +533,34 @@ function QuestService:BindAuthored(id: string, binding: AuthoredQuestRuntime.Bin
 			offer = binding.offer,
 		})
 	end
+end
+
+function QuestService:TrainingNearby(player: Player): boolean
+	local dummy = trainingDummy
+	return dummy ~= nil
+		and dummy.PrimaryPart ~= nil
+		and self:AuthoredInstanceId(player, "TUTORIAL.001") ~= nil
+		and MovementGuard.withinRange(player, dummy.PrimaryPart.Position, 35)
+end
+
+function QuestService:PackedPracticeBundle(player: Player, uid: string)
+	local id = "TUTORIAL.002"
+	local data = DataService:GetData(player)
+	local active = data and data.Quests.Authored and data.Quests.Authored[id]
+	if not active or active.trainingBundle ~= uid then
+		return
+	end
+	local req = Catalog.Quests[id].objective.requirements[1]
+	self:RecordAuthored(player, id, {
+		characterId = player.UserId,
+		questInstanceId = active.id,
+		targetId = req.bindings.targetId,
+		receiptId = uid,
+		source = req.source,
+		at = os.time(),
+		verifiedConstraints = { item = true, from = true, to = true },
+		fields = { itemUid = uid, fromContainer = "stash", toContainer = "equipped bag" },
+	})
 end
 
 function QuestService:RefreshAuthored(player: Player)
@@ -532,11 +600,16 @@ function QuestService:Init(registry)
 		fieldServices = {
 			QuestService = QuestService,
 			CraftingService = registry.CraftingService,
+			GearService = registry.GearService,
 			ReceiptService = registry.ReceiptService,
 			AchievementService = registry.AchievementService,
 			secretsEnabled = FeatureFlags.isEnabled("Achievements"),
 			encountersEnabled = FeatureFlags.isEnabled("Encounters"),
 			contractsEnabled = FeatureFlags.isEnabled("Contracts"),
+			eventsEnabled = FeatureFlags.isEnabled("LivingWorld"),
+			occupancyEnabled = FeatureFlags.isEnabled("LivingNpcs"),
+			BreakInService = registry.BreakInService,
+			StateService = registry.StateService,
 			InventoryService = registry.InventoryService,
 			DataService = registry.DataService,
 			ProgressionService = registry.ProgressionService,
@@ -546,6 +619,7 @@ function QuestService:Init(registry)
 			Notify = Notify,
 		}
 	end
+	ContractService = registry.ContractService
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	ProgressionService = registry.ProgressionService
@@ -563,6 +637,25 @@ function QuestService:Start()
 	if fieldServices then
 		local function index(instance: Instance)
 			local id = instance:GetAttribute("Anchor")
+			if
+				id == trainingKey
+				and instance:IsA("BasePart")
+				and instance:IsDescendantOf(workspace)
+				and not trainingDummy
+			then
+				local model, humanoid, root = Body.build(
+					{ name = "Training Dummy", color = Color3.fromRGB(142, 115, 74), health = 1000000, walkSpeed = 0 },
+					instance.Position
+				)
+				root.Anchored = true
+				model.Parent = workspace
+				trainingDummy = model
+				humanoid.HealthChanged:Connect(function(health)
+					if health < 950000 then
+						humanoid.Health = humanoid.MaxHealth
+					end
+				end)
+			end
 			if instance:IsA("BasePart") and typeof(id) == "string" and Catalog.ProvidersByAnchor[id] then
 				providerParts[id] = instance
 			elseif instance:IsA("Model") then
@@ -579,6 +672,33 @@ function QuestService:Start()
 			end
 		end
 		Field.start(fieldServices)
+		CombatService:OnDamaged(function(h: Humanoid, info: any)
+			local player = info.source
+			if
+				not trainingDummy
+				or h.Parent ~= trainingDummy
+				or not player
+				or not info.spellId
+				or (info.effective or 0) <= 0
+			then
+				return
+			end
+			local id = "TUTORIAL.001"
+			local active = QuestService:AuthoredInstanceId(player, id)
+			if not active or not table.find(InventoryService:GetEquippedSpellIds(player), info.spellId) then
+				return
+			end
+			QuestService:RecordAuthored(player, id, {
+				characterId = player.UserId,
+				questInstanceId = active,
+				targetId = trainingKey,
+				receiptId = HttpService:GenerateGUID(false),
+				source = "onboarding.dummy_hit",
+				at = os.time(),
+				verifiedConstraints = { target = true, completion = true },
+				fields = { trainingInstanceId = active, dummyId = trainingKey, equippedSpellId = info.spellId },
+			})
+		end)
 		if fieldServices.secretsEnabled then
 			SecretRuntime.start(fieldServices)
 		end
@@ -607,6 +727,26 @@ function QuestService:Start()
 	end, sendSnapshot)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
 		local enemy = humanoid.Parent and humanoid.Parent:GetAttribute("EnemyType")
+		local authoredEnemy = humanoid.Parent and humanoid.Parent:GetAttribute("AuthoredEnemyId")
+		if authored and killer and typeof(authoredEnemy) == "string" then
+			local data = DataService:GetData(killer)
+			for id, active in (data and data.Quests.Authored) or {} do
+				for _, req in Catalog.Quests[id].objective.requirements do
+					if req.encounterId == authoredEnemy then
+						local guid = HttpService:GenerateGUID(false)
+						QuestService:RecordAuthored(killer, id, {
+							characterId = killer.UserId,
+							questInstanceId = active.id,
+							targetId = req.bindings.targetId,
+							source = req.source,
+							receiptId = guid,
+							at = os.time(),
+							fields = { encounterId = authoredEnemy, instanceId = guid, eligibleContribution = true },
+						})
+					end
+				end
+			end
+		end
 		if killer and typeof(enemy) == "string" then
 			progress(killer, "Kill", 1, function(quest)
 				return quest.enemy == enemy

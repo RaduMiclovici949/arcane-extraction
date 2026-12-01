@@ -32,6 +32,8 @@ local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
 local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
+local Regions = require(Shared.Config.Regions)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 type ContainerState = {
 	part: BasePart,
@@ -138,11 +140,16 @@ local function onSearch(state: ContainerState, player: Player)
 	if access == "permit or public commission" then
 		local data = DataService:GetData(player)
 		local district = state.part:GetAttribute("DistrictId")
-		for id in (data and data.Quests.Authored) or {} do
+		commission = data ~= nil
+			and data.Run ~= nil
+			and data.Run.DistrictPermits ~= nil
+			and data.Run.DistrictPermits[district] == true
+		for id, active in (data and data.Quests.Authored) or {} do
 			local quest = Catalog.Quests[id]
 			if
 				quest
 				and quest.location == district
+				and (not active.expiresAt or os.time() < active.expiresAt)
 				and (
 					quest.category == "merchant"
 					or quest.objective.kind == "repair"
@@ -300,7 +307,50 @@ function LootService:Init(registry)
 	AIService = registry.AIService
 end
 
+local function registerPermit(instance: Instance)
+	if not instance:IsA("BasePart") then
+		return
+	end
+	local district = instance:GetAttribute("DistrictId")
+	if typeof(district) ~= "string" then
+		return
+	end
+	local region = Regions.ById[string.sub(district, 1, 1)]
+	if not region then
+		return
+	end
+	local price = 15 * region.tier -- provisional, per expedition and district
+	local prompt = Prompts.create(instance, {
+		actionText = "Buy permit",
+		objectText = tostring(price) .. " gold · this expedition",
+		maxDistance = 8,
+		holdDuration = 0.7,
+	})
+	Prompts.onTriggered(prompt, function(player)
+		local data = DataService:GetData(player)
+		if not data or not data.Run or data.Run.MapId ~= region.mapId or StateService:IsPolice(player) then
+			return
+		end
+		local run = data.Run
+		run.DistrictPermits = run.DistrictPermits or {}
+		if run.DistrictPermits[district] then
+			Notify:FireClient(player, "You already hold this district's permit.", "info")
+		elseif DataService:TrySpendGold(player, price) then
+			run.DistrictPermits[district] = true
+			Notify:FireClient(player, "Permit issued for this expedition.", "good")
+		else
+			Notify:FireClient(player, "You need " .. price .. " gold for this permit.", "bad")
+		end
+	end)
+end
+
 function LootService:Start()
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		CollectionService:GetInstanceAddedSignal("DistrictPermitDesk"):Connect(registerPermit)
+		for _, desk in CollectionService:GetTagged("DistrictPermitDesk") do
+			registerPermit(desk)
+		end
+	end
 	CollectionService:GetInstanceAddedSignal(MapTags.Container):Connect(register)
 	for _, instance in CollectionService:GetTagged(MapTags.Container) do
 		register(instance)

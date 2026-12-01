@@ -74,6 +74,7 @@ local SINGLE_SLOTS = { "Armor", "Bag", "Wand", "Trinket" }
 local InventoryService = {}
 
 local DataService
+local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
@@ -539,6 +540,9 @@ function InventoryService:Pack(player: Player, uid: string): boolean
 	table.remove(data.Stash, index)
 	table.insert(data.Packed, item)
 	notifyChanged(player, false)
+	if item.id == "Quest_PracticeBundle" and questService then
+		questService:PackedPracticeBundle(player, uid)
+	end
 	return true
 end
 
@@ -928,6 +932,48 @@ local function grantClaim(data: any, claimId: string): { string }
 end
 
 -- Seconds until this claim can be used again (0 = ready).
+function InventoryService:EquipTutorialKit(player: Player): { string }?
+	local data = getData(player)
+	if not data or data.Run then
+		return nil
+	end
+	local starter = PlayerConfig.FreeClaims.StarterKit
+	for _, grant in starter.items do
+		if grant.equipKind ~= "Spell" then
+			local item = data.Equipped[grant.equipKind]
+			if item and (not item.bound or item.id ~= grant.templateId) then
+				return nil
+			end
+		elseif grant.equipIndex then
+			local item = data.Equipped.Spells[grant.equipIndex]
+			if item and (not item.bound or item.id ~= grant.templateId) then
+				return nil
+			end
+		end
+	end
+	grantClaim(data, "StarterKit")
+	local found: { string } = {}
+	for _, grant in starter.items do
+		local item
+		if grant.equipKind == "Spell" then
+			for _, spell in data.Equipped.Spells do
+				if spell and spell.bound and spell.id == grant.templateId then
+					item = spell
+					break
+				end
+			end
+		else
+			item = data.Equipped[grant.equipKind]
+		end
+		if not item then
+			return nil
+		end
+		table.insert(found, item.uid)
+	end
+	notifyChanged(player, true)
+	return found
+end
+
 function InventoryService:GetClaimCooldown(player: Player, claimId: string): number
 	local data = getData(player)
 	local claim = PlayerConfig.FreeClaims[claimId]
@@ -1228,6 +1274,7 @@ local function auditOnLoad(player: Player, data: any)
 end
 
 function InventoryService:Init(registry)
+	questService = registry.QuestService
 	DataService = registry.DataService
 end
 

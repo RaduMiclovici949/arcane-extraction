@@ -204,6 +204,34 @@ function QuestController:Start()
 		end
 		refresh()
 	end)
+	local exitMarker = Instance.new("BillboardGui")
+	exitMarker.Name = "TutorialExitMarker"
+	exitMarker.Size = UDim2.fromOffset(150, 30)
+	exitMarker.AlwaysOnTop = true
+	Ui.label(exitMarker, "Known exit", UDim2.fromScale(1, 1), nil, 15, Ui.Colors.Gold)
+	local markerPart: Part? = nil
+	local function showExitMarker()
+		local at = LocalPlayer:GetAttribute("QuestExitMarker")
+		if typeof(at) == "Vector3" then
+			local pin = markerPart or Instance.new("Part")
+			pin.Size = Vector3.one
+			pin.Anchored = true
+			pin.CanCollide = false
+			pin.CanTouch = false
+			pin.CanQuery = false
+			pin.Transparency = 1
+			pin.Position = at + Vector3.yAxis * 4
+			pin.Parent = workspace
+			exitMarker.Adornee = pin
+			markerPart = pin
+		elseif markerPart then
+			markerPart:Destroy()
+			markerPart = nil
+		end
+	end
+	exitMarker.Parent = gui
+	LocalPlayer:GetAttributeChangedSignal("QuestExitMarker"):Connect(showExitMarker)
+	showExitMarker()
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	stations:start()
 end

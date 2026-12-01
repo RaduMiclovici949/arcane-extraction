@@ -226,6 +226,7 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		dealt = ctx.Combat:ApplyDamage(humanoid, {
 			amount = amount,
 			source = caster,
+			spellId = spell.id,
 			element = spell.element,
 			ignoreShield = ctx.Gear:Get(caster, "ignoreShield"),
 		})

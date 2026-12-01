@@ -135,8 +135,9 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 				CollectionService:AddTag(marker, "QuestEncounterSite")
 			end
 			local provider = Catalog.ProvidersByAnchor[row.id]
-			if provider and provider.kind == "public" then
+			if provider then
 				marker:SetAttribute("Station", "Quests")
+				marker:SetAttribute("ConfidentialIntake", provider.kind == "restricted")
 				marker:SetAttribute("Giver", provider.id)
 				CollectionService:AddTag(marker, Tags.Station)
 			end
@@ -163,6 +164,7 @@ function World.region(regionId: string): Layout
 		section.Name = district.id
 		section:SetAttribute("DistrictId", district.id)
 		section:SetAttribute("DistrictName", district.name)
+		section:SetAttribute("DistrictInteraction", district.interaction)
 		section.Parent = root
 		if not overlay then
 			local floor =
@@ -172,6 +174,9 @@ function World.region(regionId: string): Layout
 		local sign = label(section, "District sign", center + Vector3.new(8, 0.5, 8), district.name)
 		sign:SetAttribute("AtlasId", district.id)
 		CollectionService:AddTag(sign, Tags.AtlasSite)
+		local permits = label(section, "Loot permit desk", center + Vector3.new(12, 1, 16), "District permits")
+		permits:SetAttribute("DistrictId", district.id)
+		CollectionService:AddTag(permits, "DistrictPermitDesk")
 		World.anchors(section, district.id, center)
 		for index, site in district.sites do
 			if not overlay then
