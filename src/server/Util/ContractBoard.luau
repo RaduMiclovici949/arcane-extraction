@@ -15,7 +15,7 @@ local ContractBoard = {}
 -- Accepted = templates accepted this cycle: never offered again until the
 -- next cycle (a reroll can't bring an accepted contract back = no farming).
 export type Board = { Cycle: number, Offers: { string }, Rerolls: number, Accepted: { string }? }
-export type Active = { Id: string, Template: string, Progress: number, Expires: number, Authored: boolean? }
+export type Active = { Id: string, Template: string, Progress: number, Expires: number?, Authored: boolean? }
 export type State = { Boards: { [string]: Board }, Active: { Active }, Next: number }
 
 function ContractBoard.newState(): State
@@ -106,11 +106,16 @@ function ContractBoard.accept(state: State, userId: number, templateId: string, 
 end
 
 -- Adds progress from settled run facts. Returns instances that just completed.
-function ContractBoard.progress(state: State, facts: { [string]: number }, now: number): { Active }
+function ContractBoard.progress(state: State, facts: { [string]: number }, now: number, mapId: string?): { Active }
 	local completed = {}
 	for _, instance in state.Active do
 		local template = Contracts.ById[instance.Template]
-		if template and now < instance.Expires and instance.Progress < template.count then
+		if
+			template
+			and (not template.mapId or template.mapId == mapId)
+			and (not instance.Expires or now < instance.Expires)
+			and instance.Progress < template.count
+		then
 			instance.Progress = math.min(template.count, instance.Progress + (facts[template.kind] or 0))
 			if instance.Progress >= template.count then
 				table.insert(completed, instance)
@@ -127,7 +132,8 @@ function ContractBoard.prune(state: State, now: number): number
 		local instance = state.Active[i]
 		local template = Contracts.ById[instance.Template]
 		if
-			not instance.Authored and (now >= instance.Expires or not template or instance.Progress >= template.count)
+			not instance.Authored
+			and ((instance.Expires and now >= instance.Expires) or not template or instance.Progress >= template.count)
 		then
 			table.remove(state.Active, i)
 			removed += 1

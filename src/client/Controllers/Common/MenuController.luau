@@ -95,12 +95,25 @@ function MenuController:Start()
 	local sections: { [string]: () -> () } = {}
 	sections.Contracts = function()
 		local s = snapshots.ContractSnapshot
-		for _, category in { "Daily", "Weekly" } do
-			row(`{category} board`, "Reroll", function()
-				Net.get("RequestContractReroll"):FireServer(category)
-			end)
+		local categories: { string } = { "Daily", "Weekly" }
+		if s.fieldBoards then
+			table.insert(categories, "Grand")
+			table.insert(categories, "Career")
+		end
+		for _, category in categories do
+			if category == "Daily" or category == "Weekly" then
+				row(`{category} board`, "Reroll", function()
+					Net.get("RequestContractReroll"):FireServer(category)
+				end)
+			else
+				row(category .. " contracts")
+			end
 			for _, offer in (s.fieldBoards and s.fieldBoards[category]) or {} do
-				row(offer.title, "Accept", function()
+				local template = Contracts.ById[offer.id]
+				local label = if template and template.mapId
+					then offer.title .. " · " .. template.count .. " extractions"
+					else offer.title
+				row(label, "Accept", function()
 					Net.get("RequestContractAccept"):FireServer(offer.key)
 				end)
 			end
@@ -117,7 +130,7 @@ function MenuController:Start()
 			if active.Authored then
 				row(active.Title .. " · Track in Quests")
 			else
-				row(`  {active.Template}: {active.Progress}/{t and t.count or "?"}`)
+				row(`  {active.Title or active.Template}: {active.Progress}/{t and t.count or "?"}`)
 			end
 		end
 	end

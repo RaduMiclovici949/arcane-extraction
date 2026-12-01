@@ -48,9 +48,50 @@ local function liveEvent(id: string): any?
 	return nil
 end
 
+FieldBoard.categories = table.freeze({ "Daily", "Weekly", "Grand", "Career" })
+
+local function eligible(data: any, mapId: string?): boolean
+	if not mapId then
+		return true
+	end
+	local region = Regions.ByMapId[mapId]
+	return region ~= nil and data.Level >= region.minLevel and (not region.flag or FeatureFlags.isEnabled(region.flag))
+end
+
 function FieldBoard.board(player: Player, data: any, category: string, now: number, quests: any, reroll: boolean?): any
 	local state = data.Contracts
 	state.FieldBoards = state.FieldBoards or {}
+	if category == "Career" then
+		local offers = {}
+		for _, template in Contracts.List do
+			if template.category ~= "Career" or not eligible(data, template.mapId) then
+				continue
+			end
+			if state.CareerDone and state.CareerDone[template.id] then
+				continue
+			end
+			local key = "Career." .. template.id
+			local active = false
+			for _, entry in state.Active do
+				if entry.Id == key then
+					active = true
+					break
+				end
+			end
+			if not active then
+				table.insert(offers, {
+					id = template.id,
+					key = key,
+					title = template.title,
+					category = "Career",
+					cycle = 0,
+					version = 0,
+					tier = template.tier,
+				})
+			end
+		end
+		return { offers = offers }
+	end
 	local cycle = math.floor(now / Contracts.CycleSeconds[category])
 	local board = state.FieldBoards[category]
 	if board and board.cycle == cycle and not reroll then
@@ -64,14 +105,20 @@ function FieldBoard.board(player: Player, data: any, category: string, now: numb
 	state.FieldBoards[category] = board
 	local pool: { any } = {}
 	for _, template in Contracts.List do
-		if template.category == category then
-			table.insert(pool, { id = template.id, title = template.id, gold = template.reward.gold })
+		if template.category == category and eligible(data, template.mapId) then
+			table.insert(pool, {
+				id = template.id,
+				title = template.title or template.id,
+				gold = template.reward.gold,
+				tier = template.tier,
+			})
 		end
 	end
 	for id, def in Catalog.Quests do
 		local region = Regions.ById[def.region]
 		if
-			def["repeat"]
+			(category == "Daily" or category == "Weekly")
+			and def["repeat"]
 			and quests:SupportsOffer(id, player)
 			and region
 			and (not region.flag or FeatureFlags.isEnabled(region.flag))
@@ -129,13 +176,25 @@ function FieldBoard.accept(player: Player, data: any, key: string, now: number, 
 	if #data.Contracts.Active >= Contracts.MaxActive then
 		return false
 	end
-	for _, category in { "Daily", "Weekly" } do
+	for _, category in FieldBoard.categories do
 		local board = FieldBoard.board(player, data, category, now, quests)
 		for index, offer in board.offers do
 			if offer.key ~= key then
 				continue
 			end
 			local id = offer.id
+			local template = Contracts.ById[id]
+			if template and not eligible(data, template.mapId) then
+				return false
+			end
+			if template and template.mapId then
+				for _, entry in data.Contracts.Active do
+					local previous = Contracts.ById[entry.Template]
+					if previous and previous.mapId == template.mapId and (not entry.Expires or now < entry.Expires) then
+						return false
+					end
+				end
+			end
 			local active = {
 				Id = offer.key,
 				Template = id,
@@ -162,7 +221,9 @@ function FieldBoard.accept(player: Player, data: any, key: string, now: number, 
 				active.Authored = true
 			end
 			table.insert(data.Contracts.Active, active)
-			board.accepted[id] = true
+			if board.accepted then
+				board.accepted[id] = true
+			end
 			table.remove(board.offers, index)
 			return true
 		end

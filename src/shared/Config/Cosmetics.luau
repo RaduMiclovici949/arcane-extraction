@@ -49,6 +49,10 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleArchmage = { displayName = "Archmage", slot = "Title" },
 	TitleGrandArchmage = { displayName = "Grand Archmage", slot = "Title" },
 	TitleLorekeeper = { displayName = "Lorekeeper of Hollowmere", slot = "Title" }, -- all 20 lore pages
+	TitleCareerH = { displayName = "Hollowmere Explorer", slot = "Title" },
+	TitleCareerS = { displayName = "Silverport Pathfinder", slot = "Title" },
+	TitleCareerM = { displayName = "Moonspire Surveyor", slot = "Title" },
+	TitleCareerA = { displayName = "Dominion Wayfinder", slot = "Title" },
 	TitleAngler = { displayName = "Angler", slot = "Title" }, -- full fish index (WP5)
 }
 

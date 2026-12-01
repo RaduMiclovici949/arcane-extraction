@@ -4,6 +4,25 @@
 
 The 0.4.2 fields are design identifiers and receipt contracts. Bind them explicitly to the accepted services and world authoring before enabling a feature. Verify existing saved identities first. Quest targets, phase anchors, routes and intake desks in the registries resolve to logical sites in the package. Each world binding starts pending.
 
+## Hollowmere legacy loot crosswalk
+
+The embedded 0.3 final handoff and the separately archived 0.3 final handoff contain the same archive. The source layout at `source_reference/src/shared/Config/Layouts/Hollowmere.luau` has SHA-256 `fc69b80e09706520020515b75fa3643004a593388f526a7d50024ebcd8c61266`. The current Hollowmere layout preserves 135 unique `H.LegacySocket.*` IDs keyed by building origin and container-local coordinates. The map builder sets those IDs on the original containers and preserves their loot tables and building permissions.
+
+All 58 reserved catalog slots remain ambiguous. The ranges below are inclusive and identify every unresolved target.
+
+| District | Reserved targets | Available placement evidence |
+|---|---|---|
+| Market Street | `H.C1.1` through `H.C1.12` | Historical Market Street and original town buildings have several overlapping fixture types. |
+| Town Hall | `H.C2.1` through `H.C2.4` | The Mayor's House is preserved and its desk has a legacy quest loot table. |
+| Barley Fields | `H.C3.1` through `H.C3.14` | Historical field and farm building containers have type and coordinate evidence. |
+| Reed Windmill | `H.C4.1` through `H.C4.3` | The Old Mill is preserved, including its mill container placements. |
+| Lantern Inn | `H.C6.1` through `H.C6.8` | The Crooked Inn and its original room fixtures remain identifiable. |
+| Oswin Chapel | `H.C7.1` through `H.C7.5` | Chapel and Crypt retain separate placements and access. |
+| Bramblewood | `H.C9.1` | The witch and logging approaches are identifiable, with multiple plausible historical loot sources. |
+| Blackstone Manor | `H.C10.1` through `H.C10.11` | The named manor placements have multiple rooms and stable coordinate keys. |
+
+The authored labels describe placement roles such as “public hall 1.” They carry no source locator or earlier ID. Source names and district continuity identify candidate groups, while repeated fixture types and incompatible access categories prevent exact matching by order. Each resolution needs an approved target-to-source locator and confirmation that the source loot table, access, and quest evidence remain authoritative. Until that is available, the builder keeps the original containers and suppresses new instances for these reserves.
+
 ## Quest receipts
 
 - Gate offers and completion on the activation record, explicit prerequisite IDs, the current server-authorized character, and the original access permissions. Use objective requirements as the machine-facing predicates. Match each target and receipt type, apply the objective constraints, and consume each receipt at most once per quest instance. Where an objective requires separate actions, count distinct target IDs. For ordered predicates, require the earlier receipt.

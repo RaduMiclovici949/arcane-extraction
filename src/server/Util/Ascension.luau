@@ -30,6 +30,7 @@ Ascension.Preserve = table.freeze({
 	"Unlocks",
 	"Cosmetics",
 	"Quests",
+	"Contracts",
 	"Stats",
 	"Receipts",
 	"Settlements",

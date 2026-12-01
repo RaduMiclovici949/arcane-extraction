@@ -9,7 +9,10 @@
 
 export type Template = {
 	id: string,
-	category: "Daily" | "Weekly",
+	category: "Daily" | "Weekly" | "Grand" | "Career",
+	title: string?,
+	mapId: string?,
+	unlock: string?,
 	kind: "ExtractItems" | "ExtractRuns" | "Kills",
 	count: number,
 	tier: number,
@@ -78,6 +81,36 @@ local list: { Template } = {
 	{ id = "W.Kills.60", category = "Weekly", kind = "Kills", count = 60, tier = 1, reward = { gold = 600, xp = 400 } },
 }
 
+-- Provisional 30-day Grand cycle, 10–20 extractions, and permanent regional
+-- Career milestones. Career pays a unique title once per character.
+for tier, region in require(script.Parent.Regions).List do
+	local mapId = region.mapId
+	if not mapId then
+		continue
+	end
+	table.insert(list, {
+		id = "G." .. region.id,
+		title = region.displayName .. " Grand expedition",
+		category = "Grand",
+		kind = "ExtractRuns",
+		count = math.min(20, 7 + 3 * tier),
+		tier = tier,
+		mapId = mapId,
+		reward = { gold = 450 * tier, xp = 650 * tier },
+	})
+	table.insert(list, {
+		id = "C." .. region.id,
+		title = region.displayName .. " expedition career",
+		category = "Career",
+		kind = "ExtractRuns",
+		count = 25 * tier,
+		tier = tier,
+		mapId = mapId,
+		reward = { gold = 0, xp = 0 },
+		unlock = "Cosmetic_TitleCareer" .. region.id,
+	})
+end
+
 local byId: { [string]: Template } = {}
 for _, t in list do
 	assert(not byId[t.id], `Duplicate contract template {t.id}`)
@@ -88,8 +121,8 @@ return table.freeze({
 	Version = 1,
 	List = table.freeze(list),
 	ById = table.freeze(byId),
-	Offers = table.freeze({ Daily = 3, Weekly = 5 }),
-	CycleSeconds = table.freeze({ Daily = 24 * 3600, Weekly = 7 * 24 * 3600 }),
+	Offers = table.freeze({ Daily = 3, Weekly = 5, Grand = 1 }),
+	CycleSeconds = table.freeze({ Daily = 24 * 3600, Weekly = 7 * 24 * 3600, Grand = 30 * 24 * 3600 }),
 	MaxActive = 5,
 	FreeRerolls = 1,
 	RerollGoldPerTier = 50,

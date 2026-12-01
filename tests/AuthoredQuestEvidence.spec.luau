@@ -192,6 +192,30 @@ return function(Runtime: any, Test: any)
 		expect(board.board(player, data, "Daily", 501, bridge)).toBe(rerolled)
 	end)
 
+	it("keeps Career progress permanent and rotates Grand without sharing identical objectives", function()
+		local board = Runtime.require("ServerScriptService/Server/Util/AuthoredContractBoard")
+		local progress = Runtime.require("ServerScriptService/Server/Util/ContractBoard")
+		local bridge = {
+			SupportsOffer = function()
+				return false
+			end,
+		}
+		local player = { UserId = 1 }
+		local data = { Level = 1, Quests = { Done = {} }, Contracts = { Active = {} } }
+		local now = 100
+		local grand = board.board(player, data, "Grand", now, bridge).offers[1]
+		local career = board.board(player, data, "Career", now, bridge).offers[1]
+		expect(board.accept(player, data, career.key, now, bridge)).toBe(true)
+		expect(board.accept(player, data, grand.key, now, bridge)).toBe(false)
+		progress.progress(data.Contracts, { ExtractRuns = 15 }, now, "Silverport")
+		expect(data.Contracts.Active[1].Progress).toBe(0)
+		progress.progress(data.Contracts, { ExtractRuns = 15 }, now, "Map1")
+		local nextCycle = now + 60 * 86400
+		progress.prune(data.Contracts, nextCycle)
+		expect(data.Contracts.Active[1].Progress).toBe(15)
+		expect(board.board(player, data, "Grand", nextCycle, bridge).offers[1].key == grand.key).toBe(false)
+	end)
+
 	it("registers an authoritative runtime binding for every catalogue quest", function()
 		local Services = require("./lib/Services")
 		local env = Services.engine(Runtime)

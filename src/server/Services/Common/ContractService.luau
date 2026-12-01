@@ -27,6 +27,7 @@ local DataService: any
 local RaidService: any
 local ReceiptService: any
 local ProgressionService: any
+local UnlockService: any
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("ContractSnapshot")
 local canRequest = RateLimit.new(0.5)
@@ -41,7 +42,7 @@ local function send(player: Player, state: any)
 		local data = DataService:GetData(player)
 		FieldBoard.prune(data, now)
 		local boards = {}
-		for _, category in { "Daily", "Weekly" } do
+		for _, category in FieldBoard.categories do
 			boards[category] = FieldBoard.board(player, data, category, now, QuestService).offers
 		end
 		Snapshot:FireClient(player, { fieldBoards = boards, active = state.Active, max = Contracts.MaxActive })
@@ -60,7 +61,16 @@ end
 -- Pays a completed contract once. Runs inside the settlement step (no yield).
 local function payout(player: Player, instance: any)
 	local template = Contracts.ById[instance.Template]
-	ReceiptService:Claim(player, ContractBoard.receiptKey(instance), "Contract", function()
+	local result = ReceiptService:Claim(player, ContractBoard.receiptKey(instance), "Contract", function(save: any)
+		if template.unlock then
+			assert(
+				UnlockService:Grant(player, template.unlock, nil) or save.Unlocks[template.unlock],
+				"Career unlock refused"
+			)
+			save.Contracts.CareerDone = save.Contracts.CareerDone or {}
+			save.Contracts.CareerDone[template.id] = true
+			return
+		end
 		local ok = DataService:AddGold(player, template.reward.gold)
 		if not ok then
 			error("gold credit refused")
@@ -69,7 +79,10 @@ local function payout(player: Player, instance: any)
 			ProgressionService:AddXP(player, template.reward.xp, "Contract")
 		end
 	end)
-	Notify:FireClient(player, `Contract complete: +{template.reward.gold} gold.`, "good")
+	assert(result ~= "rejected", "Contract reward settlement was rejected")
+	if result == "committed" then
+		Notify:FireClient(player, (template.title or template.id) .. " complete!", "good")
+	end
 end
 
 function ContractService:Refresh(player: Player)
@@ -149,7 +162,9 @@ function ContractService:Settle(player: Player, data: any, summary: any)
 		ExtractItems = if summary.outcome == "Extracted" then #(summary.items or {}) else 0,
 	}
 	local now = os.time()
-	for _, instance in ContractBoard.progress(data.Contracts, facts, now) do
+	for _, instance in
+		ContractBoard.progress(data.Contracts, facts, now, if summary.role ~= "Police" then summary.mapId else nil)
+	do
 		payout(player, instance)
 	end
 	ContractBoard.prune(data.Contracts, now)
@@ -162,6 +177,7 @@ function ContractService:Init(registry)
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
 	ProgressionService = registry.ProgressionService
+	UnlockService = registry.UnlockService
 end
 
 function ContractService:Start()
@@ -177,6 +193,8 @@ function ContractService:Start()
 	Net.get("RequestContractReroll").OnServerEvent:Connect(onReroll)
 	RaidService:OnSettle("Contracts", function(player: Player, data: any, summary: any)
 		ContractService:Settle(player, data, summary)
+	end, function(player: Player)
+		ContractService:Refresh(player)
 	end)
 	DataService:OnLoaded(function(player: Player, data: any)
 		if enabled() and data.Contracts then
