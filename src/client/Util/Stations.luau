@@ -126,6 +126,17 @@ local function addPrompt(self: Manager, instance: Instance)
 	prompt.MaxActivationDistance = PROMPT_DISTANCE
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = instance
+	if instance:GetAttribute("ScheduledService") then
+		local function update()
+			prompt.Enabled = instance:GetAttribute("ServiceOpen") == true
+			local w = handler.window
+			if not prompt.Enabled and w and w.station == instance and self.openName == stationType then
+				self:closeAll()
+			end
+		end
+		instance:GetAttributeChangedSignal("ServiceOpen"):Connect(update)
+		update()
+	end
 	prompt.Triggered:Connect(function()
 		self:open(stationType :: string, instance)
 	end)

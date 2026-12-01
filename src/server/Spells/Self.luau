@@ -14,7 +14,7 @@ local Self = {}
 local function carriesCursed(ctx: Context.Ctx, player: Player): boolean
 	for _, item in ctx.Inventory:GetCarried(player) do
 		local template = Items[item.id]
-		if template and template.cursed then
+		if template and template.cursed and not item.cleansed then
 			return true
 		end
 	end

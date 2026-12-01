@@ -706,10 +706,10 @@ end
 
 -- Does the bag hold an item whose template passes `test`? (hand-carried,
 -- cursed, a lockpick, a key for this building...)
-function InventoryService:CarriesWhere(player: Player, test: (template: any) -> boolean): boolean
+function InventoryService:CarriesWhere(player: Player, test: (template: any, item: ItemInstance) -> boolean): boolean
 	for _, item in self:GetCarried(player) do
 		local template = Items[item.id]
-		if template and test(template) then
+		if template and test(template, item) then
 			return true
 		end
 	end
@@ -726,6 +726,27 @@ function InventoryService:TakeFromBagWhere(player: Player, test: (template: any)
 		end
 	end
 	return nil
+end
+
+-- Cleansing changes the existing owned item and preserves its UID and value.
+function InventoryService:CleanseAtService(player: Player, price: number): (boolean, string)
+	local data = getData(player)
+	if not data then
+		return false, "Profile is loading."
+	end
+	local contents = if data.Run then data.Run.Carried else data.Stash
+	for _, item in contents do
+		local template = Items[item.id]
+		if template and template.cursed and not item.cleansed then
+			if not DataService:TrySpendGold(player, price) then
+				return false, "You need more gold to cleanse that item."
+			end
+			item.cleansed = true
+			notifyChanged(player, false)
+			return true, template.displayName .. " was cleansed."
+		end
+	end
+	return false, "No cursed item needs cleansing."
 end
 
 -- Finds an item in the bag by uid without removing it (read-only copy).

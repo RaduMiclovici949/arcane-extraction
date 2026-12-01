@@ -66,8 +66,8 @@ local function applyVisuals(player: Player)
 	local disguised = humanoid ~= nil and StatusService:Has(humanoid, "Glamour")
 	-- Cursed treasures want to be found: carrying one shows you through walls too
 	local revealed = humanoid ~= nil and StatusService:Has(humanoid, "Revealed")
-		or InventoryService:CarriesWhere(player, function(template)
-			return template.cursed == true
+		or InventoryService:CarriesWhere(player, function(template, item)
+			return template.cursed == true and not item.cleansed
 		end)
 
 	local highlight = character:FindFirstChild(HIGHLIGHT_NAME) :: Highlight?

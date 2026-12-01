@@ -24,11 +24,12 @@ local Util = script.Parent.Parent.Parent.Util
 local NpcRoutine = require(Util.NpcRoutine)
 local AuthoredNpcContent = require(Util.AuthoredNpcContent)
 local Prompts = require(Util.Prompts)
+local Services = require(Util.AuthoredNpcServices)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local NpcService = {}
 NpcService.OptionalDependencies = { "MerchantService" }
-local MerchantService: any
+local npcServices: any
 
 local DANGER_RADIUS = 40
 local Notify = Net.get("Notify")
@@ -113,17 +114,8 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	end
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
-	if
-		authored
-		and MerchantService
-		and (
-			authored.role == "lumber merchant"
-			or authored.role == "merchant"
-			or authored.role == "traveling merchant"
-			or authored.role == "jeweler"
-		)
-	then
-		MerchantService:BindScheduled(model)
+	if authored and FeatureFlags.isEnabled("AuthoredWorld") then
+		Services.bind(model, authored.role, npcServices)
 	end
 	local fixtureDialogue = NpcSchedules.Dialogue[id]
 	local prompt =
@@ -200,7 +192,13 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 end
 
 function NpcService:Init(registry)
-	MerchantService = registry.MerchantService
+	npcServices = {
+		merchant = registry.MerchantService,
+		inventory = registry.InventoryService,
+		combat = registry.CombatService,
+		data = registry.DataService,
+		raid = registry.RaidService,
+	}
 end
 
 function NpcService:Start()

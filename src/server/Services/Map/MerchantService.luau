@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local ItemRules = require(Shared.Util.ItemRules)
+local Items = require(Shared.Config.Items)
 local Sets = require(Shared.Config.Sets)
 local Rarity = require(Shared.Config.Rarity)
 local Maps = require(Shared.Config.Maps)
@@ -30,6 +31,7 @@ local GearService: any
 local RaidService
 local InventoryService
 local QuestService: any
+local DataService: any
 local registered: { [Instance]: boolean } = {}
 
 local Notify = Net.get("Notify")
@@ -113,6 +115,27 @@ function MerchantService:SellAtWindow(player: Player, guid: string, region: stri
 	return true
 end
 
+function MerchantService:BuyVeiledStock(player: Player, id: string, price: number): boolean
+	if StateService:IsPolice(player) or not RaidService:IsInRun(player) then
+		return false
+	end
+	if
+		InventoryService:GetFreeBagSlots(player) < ItemRules.slotsOf({ id = id })
+		or not DataService:TrySpendGold(player, price)
+	then
+		Notify:FireClient(player, "Check your gold and bag space.", "bad")
+		return false
+	end
+	local item = InventoryService:CreateIntoBag(player, id)
+	if not item then
+		DataService:AddGold(player, price)
+		return false
+	end
+	StateService:MakeRed(player, "traded at the Veiled Exchange")
+	Notify:FireClient(player, `Bought {Items[id].displayName} for {price} gold.`, "good")
+	return true
+end
+
 function MerchantService:BindScheduled(model: Model)
 	local root = model.PrimaryPart
 	if not root then
@@ -164,6 +187,7 @@ end
 
 function MerchantService:Init(registry)
 	QuestService = registry.QuestService
+	DataService = registry.DataService
 	StateService = registry.StateService
 	GearService = registry.GearService
 	RaidService = registry.RaidService

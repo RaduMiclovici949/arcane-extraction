@@ -34,6 +34,7 @@ export type ItemInstance = {
 	id: string,
 	tier: number,
 	bound: boolean?,
+	cleansed: boolean?,
 	e: number?, -- 0.3: enhancement level (Util/Enhancement)
 	ef: number?, -- 0.3: failed attempts toward the next level (pity)
 }
