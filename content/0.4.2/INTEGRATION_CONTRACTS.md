@@ -64,6 +64,10 @@ Schedule A.eclipse as an environmental variation at Far Reliquary. Publish the a
 
 Issue three daily choices and five weekly contracts from the existing templates. Retain grand and permanent career contracts and Apprentice–Archmage difficulty. Enforce five active across all categories in every atomic acceptance, including concurrent accepts. Persist category, cycle, offer ID/version, expiry, progress and reward binding. Expire unfinished rotating instances without penalty at the cycle boundary. Accept, settle and retry through the same issued IDs and inherited per-offer claim cap. Each daily or weekly category offers one free reroll per cycle of unaccepted inventory, preserving accepted instances, progress and the category size. Persist the reroll decision, resulting offer version and charge status atomically. Reconnect restores that board state. Further rerolls use gold under the inherited rule. The embedded 50 × tier gold figure is a candidate and requires economy validation. Keep the existing event, access and paid-order bindings on rotating templates.
 
+### Save compatibility for the 0.4 closure
+
+`Contracts.CareerDone` is an optional map of completed template IDs. Grand and Career use the existing `Contracts.Active` entries. Grand has an expiry and Career omits it. Career progress and completion survive Ascension. Item instances gain an optional `cleansed` boolean. Its absence preserves the original curse behavior. No save version bump or profile rewrite is required for these additive fields.
+
 ### F06 and F07
 
 Moonspire Snowline Echo is EV14 / EB.EV14.M, the approved regional Hollow King variation. It shares the existing scheduler, truce and personal claim design. Use the eight-second server-authoritative extraction channel across permanent and temporary gates. Preserve admission, interruption and in-flight resolution under the accepted expedition owner. Verify event close, hazard and disconnect cases in Studio.

@@ -14,10 +14,11 @@ local stations: { [string]: string } = {
 	merchant = "Shop",
 	wandmaker = "Workbench",
 	["expedition coordinator"] = "MapBoard",
+	["Exchange clerk"] = "MarketDesk",
 	["property agent"] = "TravelNeighborhood",
 	["property clerk"] = "HouseOffice",
 	["facility keeper"] = "Library",
-	["Watch archivist"] = "LoreBook",
+	["Watch archivist"] = "JournalDesk",
 }
 local buyers: { [string]: boolean } = {
 	merchant = true,

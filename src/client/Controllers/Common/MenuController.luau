@@ -26,6 +26,7 @@ local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -536,6 +537,21 @@ function MenuController:Start()
 	end
 	LocalPlayer:GetAttributeChangedSignal("MarketEnabled"):Connect(refreshMarket)
 	refreshMarket()
+
+	local stations = Stations.new(gui)
+	local deskTabs: { [string]: string } = { MarketDesk = "Market", JournalDesk = "Journal" }
+	for station, tab in deskTabs do
+		stations:action(station, "Open", tab, function()
+			local required = needs[tab]
+			if required and snapshots[required] == nil then
+				return
+			end
+			current = tab
+			panel.Visible = true
+			render()
+		end)
+	end
+	stations:start()
 
 	toggle.MouseButton1Click:Connect(function()
 		panel.Visible = not panel.Visible
