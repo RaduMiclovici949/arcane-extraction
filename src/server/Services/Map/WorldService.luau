@@ -35,6 +35,8 @@ local Prompts = require(Util.Prompts)
 local Build = require(Util.Build)
 local Catalog = require(Util.AuthoredCatalog)
 
+local FieldEvents = require(Util.AuthoredFieldEvents)
+local field: any
 local WorldService = {}
 
 local RaidService: any
@@ -202,6 +204,11 @@ local function start(instance: EventScheduler.Instance)
 		if not location then
 			return
 		end
+		if field and variant then
+			local authored = Catalog.Events["EV" .. tostring(tonumber(string.sub(def.code, 3)))]
+			FieldEvents.start(authored, variant, instance, location, field)
+			return
+		end
 		center = location
 	end
 	if def.runtime == "Gather" then
@@ -224,6 +231,20 @@ local function start(instance: EventScheduler.Instance)
 end
 
 function WorldService:Init(registry)
+	if FeatureFlags.isEnabled("AuthoredWorld") then
+		field = {
+			raid = registry.RaidService,
+			awards = registry.ActivityAwardService,
+			state = registry.StateService,
+			inventory = registry.InventoryService,
+			extraction = registry.ExtractionService,
+			ai = registry.AIService,
+			encounter = registry.EncounterService,
+			merchant = registry.MerchantService,
+			announce = notifyAll,
+			notify = Notify,
+		}
+	end
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
 	AIService = registry.AIService
@@ -236,6 +257,9 @@ function WorldService:Start()
 		return
 	end
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
+		if field then
+			FieldEvents.killed(humanoid, killer)
+		end
 		local ledger = huntTargets[humanoid]
 		if ledger and killer and RaidService:IsInRun(killer) then
 			huntTargets[humanoid] = nil
@@ -259,7 +283,21 @@ function WorldService:Start()
 		end)
 		debugStart.Parent = ServerStorage
 	end
-	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, Events.List :: any)
+	local defs: { any } = Events.List :: any
+	if field then
+		defs = {}
+		local region = StableIds.region(PlaceInfo.mapId() or "Map1")
+		for _, definition in Events.List do
+			local variant = region and authoredVariant(definition, region)
+			if variant and (not variant.encounter or FeatureFlags.isEnabled("Encounters")) then
+				local candidate = table.clone(definition)
+				candidate.enabled = true
+				table.insert(defs, candidate)
+			end
+		end
+	end
+	local planEnd = os.time() + 12 * 3600
+	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, defs)
 	task.spawn(function()
 		local nextIndex = 1
 		while true do
@@ -270,6 +308,11 @@ function WorldService:Start()
 			local eclipse = WorldClock.eclipse(now)
 			workspace:SetAttribute("EclipseOpen", eclipse.open)
 			workspace:SetAttribute("EclipseStartsAt", eclipse.startsAt)
+			if now >= planEnd then
+				planEnd = now + 12 * 3600
+				plan = EventScheduler.plan(seed + math.floor(now / 3600), now, 12 * 3600, defs)
+				nextIndex = 1
+			end
 			while plan[nextIndex] and plan[nextIndex].startsAt <= now do
 				start(plan[nextIndex])
 				nextIndex += 1

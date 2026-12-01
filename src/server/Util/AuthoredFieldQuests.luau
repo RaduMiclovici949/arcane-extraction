@@ -336,11 +336,15 @@ function Field.start(services: any)
 		if
 			supported(def)
 			or def.objective.kind == "extract" and def.objective.requirements[1].source == "expedition.settle"
+			or not def["repeat"] and def.objective.requirements[1].encounterId and (Catalog.Bosses[def.objective.requirements[1].encounterId] or Catalog.QuestEncounters[def.objective.requirements[1].encounterId])
 			or def.secret
 				and (def.objective.requirements[1].source == "discovery.reveal" or def.objective.requirements[1].source == "puzzle.step_commit" and def.id ~= "HIDDEN.005")
 		then
 			services.QuestService:BindAuthored(def.id, {
 				intake = function(_player, data)
+					if def.objective.kind == "defeat" and not services.encountersEnabled then
+						return false
+					end
 					if def.secret then
 						local puzzles = data.Progress.Puzzles
 						return services.secretsEnabled

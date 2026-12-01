@@ -48,6 +48,11 @@ function RunHudController:Start()
 	local bagLabel = Ui.label(panel, "", UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 92), 14)
 	local bagList = Ui.list(panel, UDim2.new(1, -20, 1, -122), UDim2.fromOffset(10, 116))
 
+	local eventLabel = Ui.label(gui, "", UDim2.new(0.52, 0, 0, 64), UDim2.new(0.48, -12, 0, 46), 13)
+	eventLabel.TextXAlignment = Enum.TextXAlignment.Right
+	eventLabel.TextWrapped = true
+	local nextEventUpdate = 0
+
 	-- Bottom-center: extraction progress
 	local channelBar = Ui.progressBar(
 		gui,
@@ -87,6 +92,22 @@ function RunHudController:Start()
 	RunService.RenderStepped:Connect(function()
 		local state = LocalPlayer:GetAttribute("RunState")
 		local now = workspace:GetServerTimeNow()
+		if now >= nextEventUpdate then
+			nextEventUpdate = now + 1
+			local root = workspace:FindFirstChild("AuthoredEvents")
+			local lines = {}
+			if root then
+				for _, event in root:GetChildren() do
+					local endsAt = tonumber(event:GetAttribute("EndsAt")) or now
+					local progress = event:GetAttribute("Contributions_" .. LocalPlayer.UserId) or 0
+					table.insert(
+						lines,
+						`{event.Name} ({Ui.formatDuration(endsAt - now)}) · {event:GetAttribute("VariantAction")} · {progress} contributions`
+					)
+				end
+			end
+			eventLabel.Text = table.concat(lines, "\n")
+		end
 		if state == "Ghost" then
 			local endsAt = LocalPlayer:GetAttribute("GhostEndsAt") :: number?
 			stateLabel.Text = `GHOST  {Ui.formatDuration((endsAt or now) - now)}`

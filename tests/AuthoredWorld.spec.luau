@@ -85,6 +85,81 @@ return function(Runtime: any, Test: any)
 		expect(count).toBe(20)
 	end)
 
+	it("settles a disconnected contributor on return and excludes a wiped attempt", function()
+		local env, fakes = Services.engine(Runtime)
+		local queued = {}
+		env.task = {
+			spawn = function(fn)
+				table.insert(queued, fn)
+			end,
+			defer = function(fn, p)
+				fn(p)
+			end,
+			delay = function() end,
+		}
+		env.__modules = { FeatureFlags = {
+			isEnabled = function()
+				return true
+			end,
+		} }
+		local awards = Runtime.loadFresh("ServerScriptService/Server/Services/Common/ActivityAwardService", env)
+		local loaded
+		local data = {}
+		local d = {
+			GetData = function(_, p)
+				return data[p]
+			end,
+			OnLoaded = function(_, fn)
+				loaded = fn
+			end,
+		}
+		local count = 0
+		awards:Init({
+			DataService = d,
+			InventoryService = {
+				CreateItem = function(_, id)
+					return { id = id }
+				end,
+				AddToStash = function()
+					count += 1
+					return true
+				end,
+			},
+			ReceiptService = {
+				Claim = function(_, p, key, _, fn)
+					local save = data[p]
+					if save.seen[key] then
+						return "duplicate"
+					end
+					fn(save)
+					save.seen[key] = true
+					return "committed"
+				end,
+			},
+		})
+		d.IsUsingMock = function()
+			return true
+		end
+		awards:Start()
+		table.clear(queued)
+		local players = {}
+		for i = 1, 2 do
+			local p = Services.player(i, fakes.Players)
+			data[p] = { Progress = {}, Quests = {}, seen = {} }
+			players[i] = p
+			awards:Track(p, "test-instance", i, "H.B1")
+		end
+		awards:Close("test-instance", 2, "H.B1", "Encounter", { 2 }, "H.I1", 0)
+		queued[1]()
+		expect(count).toBe(0)
+		for _, p in players do
+			loaded(p)
+			loaded(p)
+		end
+		expect(count).toBe(1)
+		expect(next(data[players[1]].Progress.PendingActivities)).toBeNil()
+	end)
+
 	it("resolves housing assignments to their exact place without replacing the legacy destination", function()
 		local env = Services.engine(Runtime)
 		env.__modules = {

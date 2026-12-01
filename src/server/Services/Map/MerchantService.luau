@@ -29,13 +29,14 @@ local StateService
 local GearService: any
 local RaidService
 local InventoryService
+local QuestService: any
 local registered: { [Instance]: boolean } = {}
 
 local Notify = Net.get("Notify")
 
-local function onSell(player: Player)
+local function onSell(player: Player): boolean
 	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
-		return -- police don't trade
+		return false -- police don't trade
 	end
 	local sold: { any } = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then
@@ -44,7 +45,7 @@ local function onSell(player: Player)
 			"Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).",
 			"info"
 		)
-		return
+		return false
 	end
 
 	local total = 0
@@ -85,6 +86,31 @@ local function onSell(player: Player)
 	end
 	StateService:MakeRed(player, "sold to a merchant")
 	Notify:FireClient(player, `Sold {#sold} item(s) for {total} coins. Extract to bank them!`, "good")
+	return total > 0
+end
+
+-- Called only by the live event broker after its personal clue and distance checks.
+function MerchantService:SellAtWindow(player: Player, guid: string, region: string): boolean
+	if not onSell(player) then
+		return false
+	end
+	if region == "S" then
+		local id = "HAND.009"
+		local active = QuestService:AuthoredInstanceId(player, id)
+		if active then
+			QuestService:RecordAuthored(player, id, {
+				characterId = player.UserId,
+				questInstanceId = active,
+				targetId = "S.D07.goal.HAND.009.1",
+				source = "market.sale_settle",
+				receiptId = guid,
+				at = os.time(),
+				fields = { saleReceiptId = guid, stockWindowId = guid, merchantId = "S.N07" },
+				verifiedConstraints = { market = true, conditions = true },
+			})
+		end
+	end
+	return true
 end
 
 local function register(instance: Instance)
@@ -112,6 +138,7 @@ local function register(instance: Instance)
 end
 
 function MerchantService:Init(registry)
+	QuestService = registry.QuestService
 	StateService = registry.StateService
 	GearService = registry.GearService
 	RaidService = registry.RaidService

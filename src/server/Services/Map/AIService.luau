@@ -112,7 +112,7 @@ local function isPrey(guard: Guard, player: Player): boolean
 end
 
 local function giveDrops(guard: Guard, killer: Player)
-	if not StateService:CanLoot(killer) then
+	if guard.model:GetAttribute("EncounterId") or not StateService:CanLoot(killer) then
 		return
 	end
 	local id = guard.model:GetAttribute("AuthoredEnemyId")
@@ -190,6 +190,7 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 	table.insert(guards, guard)
 	byHumanoid[humanoid] = guard
 	model.Destroying:Connect(function()
+		remove(guard)
 		byHumanoid[humanoid] = nil
 	end)
 	humanoid.Died:Connect(function()

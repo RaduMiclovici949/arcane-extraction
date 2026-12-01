@@ -7,6 +7,14 @@ local Tags = require(Shared.Util.MapTags)
 local Build = require(script.Parent.Build)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local World = {}
+local encounterSites: { [string]: any } = {}
+for _, def in Catalog.Quests do
+	for _, req in def.objective.requirements do
+		if req.encounterId and Catalog.QuestEncounters[req.encounterId] then
+			encounterSites[req.anchorId] = { encounter = req.encounterId, quest = def.id, requirement = req.id }
+		end
+	end
+end
 
 local CELL = 160
 local ROAD = 12
@@ -26,6 +34,8 @@ local enemyTypes: { [string]: string } = {
 	flee = "GoldenGoblin",
 	elite = "BanditChief",
 }
+
+World.enemyTypes = table.freeze(enemyTypes)
 
 -- The retained Hollowmere layout has absolute positions of its own.
 local hollowmere: { [string]: Vector3 } = {
@@ -117,6 +127,13 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 			marker:SetAttribute("AnchorKind", row.kind)
 			marker:SetAttribute("AuthoredSiteId", site)
 			CollectionService:AddTag(marker, Tags.Anchor)
+			local encounter = encounterSites[row.id]
+			if encounter then
+				marker:SetAttribute("EncounterId", encounter.encounter)
+				marker:SetAttribute("QuestId", encounter.quest)
+				marker:SetAttribute("RequirementId", encounter.requirement)
+				CollectionService:AddTag(marker, "QuestEncounterSite")
+			end
 			local provider = Catalog.ProvidersByAnchor[row.id]
 			if provider and provider.kind == "public" then
 				marker:SetAttribute("Station", "Quests")

@@ -517,6 +517,7 @@ function QuestService:Init(registry)
 			ReceiptService = registry.ReceiptService,
 			AchievementService = registry.AchievementService,
 			secretsEnabled = FeatureFlags.isEnabled("Achievements"),
+			encountersEnabled = FeatureFlags.isEnabled("Encounters"),
 			InventoryService = registry.InventoryService,
 			DataService = registry.DataService,
 			ProgressionService = registry.ProgressionService,

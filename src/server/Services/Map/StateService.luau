@@ -26,6 +26,15 @@ local CrimePolicy = require(script.Parent.Parent.Parent.Util.CrimePolicy)
 type RunState = "Ghost" | "Red" | "Police"
 
 local StateService = {}
+local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
+local truces: { [string]: { center: Vector3, radius: number, endsAt: number } } = {}
+function StateService:SetTruce(id: string, center: Vector3?, radius: number, endsAt: number)
+	if center then
+		truces[id] = { center = center, radius = radius, endsAt = endsAt }
+	else
+		truces[id] = nil
+	end
+end
 
 local RaidService
 local GearService: any
@@ -151,6 +160,17 @@ end
 function StateService:CanAttack(attacker: Player, victim: Player): boolean
 	if attacker == victim then
 		return false
+	end
+	for _, zone in truces do
+		if
+			os.time() < zone.endsAt
+			and (
+				MovementGuard.withinRange(attacker, zone.center, zone.radius)
+				or MovementGuard.withinRange(victim, zone.center, zone.radius)
+			)
+		then
+			return false
+		end
 	end
 	local a, v = states[attacker], states[victim]
 	if FeatureFlags.isEnabled("CrimePolicy") then

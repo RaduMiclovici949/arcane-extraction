@@ -10,7 +10,7 @@ local Build = require(script.Parent.Build)
 local Secrets = {}
 local bySite: { [string]: { any } } = {}
 for id, stages in Puzzles.layouts do
-	local def = assert(Catalog.Secrets[id])
+	local def = assert(Catalog.Secrets[id], "Missing secret definition " .. id)
 	for index, spec in stages do
 		local site = spec.site or def.at
 		bySite[site] = bySite[site] or {}

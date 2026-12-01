@@ -30,7 +30,16 @@ local EncounterRules = require(Util.EncounterRules)
 local Contribution = require(Util.Contribution)
 local Prompts = require(Util.Prompts)
 
+local Arena = require(Util.AuthoredArena)
+local Catalog = require(Util.AuthoredCatalog)
+local MovementGuard = require(Util.MovementGuard)
+local HttpService = game:GetService("HttpService")
 local EncounterService = {}
+local Awards: any
+local QuestService: any
+local function binding(id: string): any
+	return if FeatureFlags.isEnabled("AuthoredWorld") and Arena.defs[id] then Arena.defs[id] else Encounters.ById[id]
+end
 
 local AIService: any
 local CombatService: any
@@ -39,7 +48,10 @@ local ReceiptService: any
 local Notify = Net.get("Notify")
 
 type Running = {
-	def: Encounters.Binding,
+	def: any,
+	controller: any?,
+	guid: string,
+	event: any?,
 	instance: EncounterRules.Instance,
 	humanoid: Humanoid,
 	model: Model,
@@ -57,6 +69,29 @@ local function notifyAll(text: string, kind: string)
 end
 
 local function settle(entry: Running)
+	if entry.controller or entry.def.quest then
+		local item = entry.def.rewardItem
+		if entry.def.variant then
+			for _, pool in Catalog.Regions[entry.def.region].lootPools do
+				if pool.id == entry.def.variant.reward then
+					item = pool.localItem
+				end
+			end
+		end
+		if entry.controller then
+			entry.controller.destroy()
+		end
+		Awards:Close(
+			entry.guid,
+			entry.instance.attempt,
+			entry.def.id,
+			"Encounter",
+			EncounterRules.succeed(entry.instance),
+			item,
+			0
+		)
+		return
+	end
 	local key = EncounterRules.receiptKey(entry.instance)
 	for _, userId in EncounterRules.succeed(entry.instance) do
 		local player = Players:GetPlayerByUserId(userId)
@@ -73,8 +108,11 @@ local function settle(entry: Running)
 	end
 end
 
-function EncounterService:Start_(encounterId: string, position: Vector3): Model?
-	local def = Encounters.ById[encounterId]
+function EncounterService:Start_(encounterId: string, position: Vector3, event: any?): Model?
+	local def = binding(encounterId)
+	if def and def.variant and (not event or os.time() >= event.endsAt) then
+		return nil
+	end
 	if not def or not FeatureFlags.isEnabled("Encounters") then
 		return nil
 	end
@@ -90,6 +128,8 @@ function EncounterService:Start_(encounterId: string, position: Vector3): Model?
 	model:SetAttribute("EncounterPhase", 1)
 	local entry: Running = {
 		def = def,
+		guid = if event then event.guid else HttpService:GenerateGUID(false),
+		event = event,
 		instance = EncounterRules.new(`{def.id}:{game.JobId ~= "" and game.JobId or "studio"}:{counter}`),
 		humanoid = humanoid,
 		model = model,
@@ -97,11 +137,41 @@ function EncounterService:Start_(encounterId: string, position: Vector3): Model?
 		phase = 1,
 	}
 	running[humanoid] = entry
-	humanoid.Died:Connect(function()
-		if running[humanoid] == entry then
-			running[humanoid] = nil
-			settle(entry)
+	humanoid.DisplayName = def.displayName
+	if def.stages then
+		Arena.begin(
+			entry,
+			{ raid = RaidService, combat = CombatService, ai = AIService, announce = notifyAll },
+			function(player)
+				if Contribution.record(entry.instance.ledger, player.UserId) then
+					Awards:Track(player, entry.guid, entry.instance.attempt, def.id)
+				end
+			end,
+			function(open)
+				if event and event.setGate then
+					event.setGate(open)
+				end
+			end
+		)
+		if event then
+			task.delay(math.max(0, event.endsAt - os.time()), function()
+				if running[humanoid] ~= entry then
+					return
+				end
+				running[humanoid] = nil
+				entry.controller.destroy()
+				Awards:Close(entry.guid, entry.instance.attempt, def.id, "Encounter", {}, nil, 0)
+				model:Destroy()
+			end)
 		end
+	end
+	humanoid.Died:Connect(function()
+		task.defer(function()
+			if running[humanoid] == entry then
+				running[humanoid] = nil
+				settle(entry)
+			end
+		end)
 	end)
 	notifyAll(`{def.displayName} has awakened: {def.phases[1]}.`, "info")
 	return model
@@ -109,7 +179,7 @@ end
 
 -- Starts an encounter at its bound arena (fails closed when unbound).
 function EncounterService:StartAtArena(encounterId: string): Model?
-	local def = Encounters.ById[encounterId]
+	local def = binding(encounterId)
 	if not def then
 		return nil
 	end
@@ -143,10 +213,25 @@ end
 
 local function onDamaged(humanoid: Humanoid, info: any)
 	local entry = running[humanoid]
-	if not entry or not info.source or info.amount <= 0 then
+	if not entry or not info.source or (info.effective or 0) <= 0 then
 		return
 	end
-	Contribution.record(entry.instance.ledger, info.source.UserId, info.amount)
+	if entry.controller or entry.def.quest then
+		if entry.def.quest and not QuestService:AuthoredInstanceId(info.source, entry.def.quest) then
+			return
+		end
+		if
+			not RaidService:IsInRun(info.source)
+			or not MovementGuard.withinRange(info.source, entry.center, entry.def.arenaRadius)
+		then
+			return
+		end
+		Awards:Track(info.source, entry.guid, entry.instance.attempt, entry.def.id)
+	end
+	Contribution.record(entry.instance.ledger, info.source.UserId, info.effective)
+	if entry.controller or entry.def.quest then
+		return
+	end
 	entry.quietSince = nil
 	local phase = EncounterRules.phase(humanoid.Health / math.max(1, humanoid.MaxHealth))
 	if phase ~= entry.phase then
@@ -177,6 +262,13 @@ local function checkWipes()
 			entry.quietSince = entry.quietSince or now
 			if now - (entry.quietSince :: number) >= entry.def.wipeSeconds then
 				EncounterRules.wipe(entry.instance)
+				if entry.controller then
+					if entry.event and entry.event.setGate then
+						entry.event.setGate(false)
+					end
+					entry.model:PivotTo(CFrame.new(entry.center + Vector3.new(0, 3, 0)))
+					entry.controller.phase(1)
+				end
 				humanoid.Health = humanoid.MaxHealth
 				entry.phase = 1
 				entry.quietSince = nil
@@ -189,6 +281,8 @@ end
 
 function EncounterService:Init(registry)
 	AIService = registry.AIService
+	Awards = registry.ActivityAwardService
+	QuestService = registry.QuestService
 	CombatService = registry.CombatService
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
@@ -200,19 +294,71 @@ function EncounterService:Start()
 	end
 	CombatService:OnDamaged(onDamaged)
 	if FeatureFlags.isEnabled("AuthoredWorld") then
-		for _, marker in CollectionService:GetTagged(MapTags.EncounterArena) do
+		CombatService:SetEncounterCheck(function(player: Player?, h: Humanoid)
+			local entry = running[h]
+			if not entry then
+				return true
+			end
+			return player ~= nil
+				and RaidService:IsInRun(player)
+				and MovementGuard.withinRange(player, entry.center, entry.def.arenaRadius)
+				and (not entry.def.quest or QuestService:AuthoredInstanceId(player, entry.def.quest) ~= nil)
+		end)
+		local function register(marker: Instance)
 			local id = marker:GetAttribute("EncounterId")
-			local def = if typeof(id) == "string" then Encounters.ById[id] else nil
+			local def = if typeof(id) == "string" then binding(id) else nil
 			if marker:IsA("BasePart") and marker:IsDescendantOf(workspace) and def then
 				local prompt =
 					Prompts.create(marker, { actionText = "Challenge", objectText = def.displayName, maxDistance = 10 })
+				if def.quest then
+					prompt:SetAttribute("QuestId", def.quest)
+					prompt:SetAttribute("RequirementId", marker:GetAttribute("RequirementId"))
+					CollectionService:AddTag(prompt, "AuthoredQuestPrompt")
+				end
 				Prompts.onTriggered(prompt, function(player)
-					if RaidService:IsInRun(player) then
+					if def.quest then
+						if
+							not RaidService:IsInRun(player) or not QuestService:AuthoredInstanceId(player, def.quest)
+						then
+							return
+						end
+						for _, other in running do
+							if other.def.id == def.id then
+								return
+							end
+						end
+						EncounterService:Start_(def.id, marker.Position + Vector3.new(0, 0, 9))
+					elseif RaidService:IsInRun(player) then
 						EncounterService:StartAtArena(def.id)
 					end
 				end)
 			end
 		end
+		CollectionService:GetInstanceAddedSignal("QuestEncounterSite"):Connect(register)
+		for _, marker in CollectionService:GetTagged("QuestEncounterSite") do
+			register(marker)
+		end
+		CollectionService:GetInstanceAddedSignal(MapTags.EncounterArena):Connect(register)
+		for _, marker in CollectionService:GetTagged(MapTags.EncounterArena) do
+			register(marker)
+		end
+		CombatService:OnHealed(function(h: Humanoid, healer: Player, amount: number)
+			local recipient = Players:GetPlayerFromCharacter(h.Parent)
+			if not recipient or recipient == healer or not RaidService:IsInRun(healer) then
+				return
+			end
+			for _, entry in running do
+				if
+					entry.controller
+					and entry.instance.ledger.actions[recipient.UserId]
+					and MovementGuard.withinRange(healer, entry.center, entry.def.arenaRadius)
+					and MovementGuard.withinRange(recipient, entry.center, entry.def.arenaRadius)
+				then
+					Contribution.record(entry.instance.ledger, healer.UserId, amount)
+					Awards:Track(healer, entry.guid, entry.instance.attempt, entry.def.id)
+				end
+			end
+		end)
 	end
 	if RunService:IsStudio() then
 		local hook = Instance.new("BindableEvent")

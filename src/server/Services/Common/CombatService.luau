@@ -30,6 +30,7 @@ local Build = require(script.Parent.Parent.Parent.Util.Build)
 
 export type DamageInfo = {
 	amount: number,
+	effective: number?,
 	source: Player?, -- nil for environment / AI
 	element: string?, -- Config/Spells element (armor traits later)
 	isTick: boolean?, -- damage over time (burn); doesn't knock off brooms etc.
@@ -41,6 +42,10 @@ export type DamageInfo = {
 export type DeathPreventer = (humanoid: Humanoid, info: DamageInfo) -> number?
 
 local CombatService = {}
+local encounterFilter: ((Player?, Humanoid) -> boolean)?
+function CombatService:SetEncounterCheck(fn: (Player?, Humanoid) -> boolean)
+	encounterFilter = fn
+end
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
 CombatService.OptionalDependencies = { "StateService" }
 
@@ -49,6 +54,7 @@ local StatusService
 local InventoryService
 local RaidService
 local damagedCallbacks: { (Humanoid, DamageInfo) -> () } = {}
+local healingCallbacks: { (Humanoid, Player, number) -> () } = {}
 local killedCallbacks: { (Humanoid, Player?) -> () } = {}
 local plateBrokenCallbacks: { (Player) -> () } = {}
 local lastDamagedAt: { [Player]: number } = {}
@@ -204,6 +210,15 @@ function CombatService:SetDuelCheck(check: (Player, Player) -> boolean)
 end
 
 function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
+	if encounterFilter and not encounterFilter(source, humanoid) then
+		return false
+	end
+	if
+		humanoid:GetAttribute("EncounterProtected")
+		or (humanoid.Parent and humanoid.Parent:GetAttribute("EncounterProtected"))
+	then
+		return false
+	end
 	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	if source and victim == source then
 		return false -- no self-damage
@@ -285,8 +300,10 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 	end
 
 	StatusService:BreakOn(humanoid, "Hit")
+	local fact = table.clone(info)
+	fact.effective = dealt
 	for _, callback in damagedCallbacks do
-		task.spawn(callback, humanoid, info)
+		task.spawn(callback, humanoid, fact)
 	end
 	if humanoid.Health <= 0 then
 		for _, callback in killedCallbacks do
@@ -298,13 +315,23 @@ end
 
 -- Restores health, capped at MaxHealth (less while burning). Returns how
 -- much was healed.
-function CombatService:Heal(humanoid: Humanoid, amount: number): number
+function CombatService:OnHealed(callback: (Humanoid, Player, number) -> ())
+	table.insert(healingCallbacks, callback)
+end
+
+function CombatService:Heal(humanoid: Humanoid, amount: number, healer: Player?): number
 	if humanoid.Health <= 0 or amount <= 0 then
 		return 0
 	end
 	local before = humanoid.Health
 	humanoid.Health = math.min(humanoid.MaxHealth, before + amount * StatusService:HealMultiplier(humanoid))
-	return humanoid.Health - before
+	local effective = humanoid.Health - before
+	if healer and effective > 0 then
+		for _, callback in healingCallbacks do
+			task.spawn(callback, humanoid, healer, effective)
+		end
+	end
+	return effective
 end
 
 -- Registers a hook that may stop a lethal hit (Phoenix Rebirth, later the

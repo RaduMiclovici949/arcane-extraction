@@ -25,7 +25,21 @@ local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 type Channeling = { channel: BasePart, endsAt: number, gateId: string? }
 
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
+local Pathfinding = game:GetService("PathfindingService")
 local ExtractionService = {}
+local windows: { [string]: string? } = {}
+local gates: { [string]: BasePart? } = {}
+local prompts: { [BasePart]: ProximityPrompt } = {}
+local definitions: { [string]: any } = {}
+for _, region in Catalog.Regions do
+	for _, gate in region.gates do
+		if gate.eventWindow then
+			definitions[gate.eventWindow.openSignal] = gate
+		end
+	end
+end
 
 local RaidService
 local CombatService
@@ -85,13 +99,99 @@ local function notifyAll(text: string, kind: string)
 	end
 end
 
+local function refresh(channel: BasePart)
+	local prompt = prompts[channel]
+	if not prompt then
+		return
+	end
+	local open = channel:GetAttribute("CadenceOpen") == true or channel:GetAttribute("EventLaneOpen") == true
+	channel:SetAttribute("Open", open)
+	prompt.Enabled = open
+	channel.Transparency = if open then 0.2 else 0.85
+end
+
+local function laneClear(part: BasePart, site: string): boolean
+	for _, anchor in CollectionService:GetTagged(MapTags.Anchor) do
+		if anchor:IsA("BasePart") and anchor:GetAttribute("Anchor") == site .. ".route" then
+			local path = Pathfinding:CreatePath({ AgentRadius = 2, AgentHeight = 5 })
+			local ok = pcall(function()
+				path:ComputeAsync(anchor.Position + Vector3.yAxis * 3, part.Position + Vector3.yAxis * 3)
+			end)
+			if not ok or path.Status ~= Enum.PathStatus.Success then
+				return false
+			end
+			for _, guard in CollectionService:GetTagged(MapTags.Guard) do
+				if
+					guard:IsA("Model")
+					and guard.PrimaryPart
+					and (guard.PrimaryPart.Position - part.Position).Magnitude < 10
+				then
+					return false
+				end
+			end
+			return true
+		end
+	end
+	return false
+end
+
+function ExtractionService:EventWindow(variant: any, guid: string, endsAt: number): (boolean) -> ()
+	local signals: { string } = {}
+	for _, signal in variant.gateSignals or {} do
+		local gate = definitions[signal.id]
+		if
+			gate
+			and gate.eventWindow.variantRegion == variant.region
+			and gate.eventWindow.variantDistrict == variant.district
+		then
+			table.insert(signals, signal.id)
+		end
+	end
+	local version = 0
+	return function(requestOpen: boolean)
+		version += 1
+		local token = version
+		for _, signal in signals do
+			local gate = definitions[signal]
+			local part = gates[gate.id]
+			if not part then
+				continue
+			end
+			if not requestOpen then
+				if windows[signal] == guid then
+					windows[signal] = nil
+					part:SetAttribute("EventLaneOpen", false)
+					refresh(part)
+				end
+				continue
+			end
+			windows[signal] = guid
+			task.spawn(function()
+				while token == version and windows[signal] == guid and part.Parent and os.time() < endsAt do
+					local clear = laneClear(part, gate.at)
+					if token ~= version or windows[signal] ~= guid or not part.Parent then
+						return
+					end
+					part:SetAttribute("EventLaneOpen", clear and os.time() < endsAt)
+					refresh(part)
+					task.wait(3)
+				end
+				if token == version and windows[signal] == guid and part.Parent then
+					windows[signal] = nil
+					part:SetAttribute("EventLaneOpen", false)
+					refresh(part)
+				end
+			end)
+		end
+	end
+end
+
 -- Temporary channel: closed, then open for OpenFor seconds once per OpenEvery.
-local function runSchedule(channel: BasePart, prompt: ProximityPrompt, name: string, every: number, openFor: number)
+local function runSchedule(channel: BasePart, name: string, every: number, openFor: number)
 	local function setOpen(open: boolean)
-		channel:SetAttribute("Open", open)
-		prompt.Enabled = open
-		channel.Transparency = if open then 0.2 else 0.85
-		if not open then
+		channel:SetAttribute("CadenceOpen", open)
+		refresh(channel)
+		if channel:GetAttribute("Open") == false then
 			for player, entry in channeling do
 				if entry.channel == channel then
 					cancel(player, "the channel closed")
@@ -127,13 +227,21 @@ local function register(instance: Instance)
 	Prompts.onTriggered(prompt, function(player)
 		begin(player, instance)
 	end)
+	prompts[instance] = prompt
+	local gateId = instance:GetAttribute("GateId")
+	if typeof(gateId) == "string" then
+		gates[gateId] = instance
+		if FeatureFlags.isEnabled("AuthoredWorld") and definitions[gateId .. ".window"] then
+			instance:SetAttribute("EventGateSignal", gateId .. ".window")
+		end
+	end
 	if instance:GetAttribute("EventGateSignal") then
 		instance:SetAttribute("Open", false)
 		prompt.Enabled = false
 	end
 	local every, openFor = instance:GetAttribute("OpenEvery"), instance:GetAttribute("OpenFor")
 	if typeof(every) == "number" and typeof(openFor) == "number" and every > openFor then
-		runSchedule(instance, prompt, channelName, every, openFor)
+		runSchedule(instance, channelName, every, openFor)
 	end
 end
 

@@ -411,7 +411,7 @@ local function tick()
 					})
 				end
 				if entry.def.hps == "magnitude" then
-					CombatService:Heal(humanoid, entry.magnitude * TICK)
+					CombatService:Heal(humanoid, entry.magnitude * TICK, entry.source)
 				end
 			end
 		end
