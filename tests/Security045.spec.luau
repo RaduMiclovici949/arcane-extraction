@@ -416,4 +416,146 @@ return function(Runtime: any, Test: any)
 			expect(string.find(workflow, "persist-credentials: false", 1, true) ~= nil).toBe(true)
 		end)
 	end)
+
+	---------------------------------------------------------------------------
+	describe("Regression | 0.45 v20: every kind of earned data survives, failures change nothing", function()
+		local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+
+		-- A world v19 save with the data the 0.4 branch added (CareerDone,
+		-- cleansed items) and long-lived rights (entitlements, identity,
+		-- progress, mastery, quest/contract progress).
+		local function richWorldV19(): any
+			local save = Saves.ByVersion[19]()
+			save.Contracts.CareerDone = { ["C.Career.Ledger"] = true }
+			save.Contracts.Active =
+				{ { Id = "contract:1", Template = "D.Kills.5", Progress = 3, Expires = 1790009000 } }
+			table.insert(save.Stash, { uid = "uid-cursed-1", id = "Wand_Oak", tier = 1, cleansed = true })
+			save.Entitlements.Owned = { ArchmageClub = true }
+			save.Entitlements.Balances = { AetherShards = 120 }
+			save.Identity.PathXP = 340
+			save.Progress.Achievements.Arrested = 1790000800
+			save.Quests.Active[1].Progress = 2
+			return save
+		end
+		local KEPT = { "Contracts", "Entitlements", "Identity", "Progress", "Ascension", "Storage", "Receipts" }
+
+		it(
+			"CareerDone, cleansed items, entitlements, identity, progress and quest progress are kept exactly",
+			function()
+				local save = richWorldV19()
+				local before = deepCopy(save)
+				expect((SaveGuard.check(save, Data.Template))).toBe("ok")
+				expect((SaveMigrations.runAtomic(save))).toBe(true)
+				expect(save.DataVersion).toBe(20)
+				for _, field in KEPT do
+					expect(same(before[field], save[field])).toBe(true)
+				end
+				expect(same(before.Stash, save.Stash)).toBe(true)
+				expect(same(before.Quests.Active, save.Quests.Active)).toBe(true)
+				expect(save.Contracts.CareerDone["C.Career.Ledger"]).toBe(true)
+				expect((SaveGuard.check(save, Data.Template))).toBe("ok")
+			end
+		)
+
+		it("an ambiguous v19 save holding parts of both histories keeps everything it has", function()
+			local save = richWorldV19()
+			save.Law = { BountyPairs = { ["3:4"] = 1790002000 } } -- security data, no SettledRuns
+			expect((SaveGuard.check(save, Data.Template))).toBe("ok")
+			expect((SaveMigrations.runAtomic(save))).toBe(true)
+			expect(save.Law.BountyPairs["3:4"]).toBe(1790002000)
+			expect(#save.SettledRuns).toBe(0)
+			expect(save.Quests.Done.RiverDelivery).toBe(1790000900)
+		end)
+
+		it("damaged security data in a v19 save is refused (quarantined), not repaired or dropped", function()
+			local bad = Saves.securityV19()
+			bad.SettledRuns = { 123 }
+			expect((SaveGuard.check(bad, Data.Template))).toBe("malformed")
+			local badPairs = Saves.securityV19()
+			badPairs.Law.BountyPairs["1:2"] = "soon"
+			expect((SaveGuard.check(badPairs, Data.Template))).toBe("malformed")
+		end)
+
+		it("an interrupted migration (a step errors) leaves the save exactly as loaded; a retry succeeds", function()
+			local save = richWorldV19()
+			local before = deepCopy(save)
+			local steps = table.clone(SaveMigrations.Steps)
+			steps[#steps] = function(data: any)
+				data.SettledRuns = {} -- partial change first ...
+				error("simulated crash in the v19 -> v20 step")
+			end
+			local ok, err = SaveMigrations.runAtomic(save, steps)
+			expect(ok).toBe(false)
+			expect(string.find(err :: string, "simulated crash", 1, true) ~= nil).toBe(true)
+			expect(same(before, save)).toBe(true)
+			expect(save.DataVersion).toBe(19)
+			expect((SaveMigrations.runAtomic(save))).toBe(true)
+			expect(save.DataVersion).toBe(20)
+		end)
+	end)
+
+	---------------------------------------------------------------------------
+	describe("Regression | 0.45 R6.5 receipt capacity never blocks a long-lived player", function()
+		-- Simulates `days` of play: `perDay` claims of `kind` with unique keys.
+		local function simulate(kind: string, prefix: string, perDay: number, days: number): (number, number)
+			local receipts = {}
+			local start = 1790000000
+			local refused, peak = 0, 0
+			for day = 0, days - 1 do
+				for i = 1, perDay do
+					local now = start + day * 86400 + i * math.floor(86400 / (perDay + 1))
+					if ReceiptLedger.admit(receipts, kind, now) then
+						ReceiptLedger.record(receipts, `{prefix}:{day}:{i}`, kind, now)
+					else
+						refused += 1
+					end
+				end
+				peak = math.max(peak, ReceiptLedger.count(receipts))
+			end
+			return refused, peak
+		end
+
+		it("a year of a Minor event every 8 minutes for 8 hours a day never refuses an event reward", function()
+			local refused, peak = simulate("Event", "event", 60 + 13, 365)
+			expect(refused).toBe(0)
+			expect(peak <= ReceiptLedger.budget("Event")).toBe(true) -- bounded (pruning is lazy, at the budget)
+			local activity = simulate("WorldEvent", "activity", 73, 365)
+			expect(activity).toBe(0)
+		end)
+
+		it("a year of heavy boss / encounter farming (40 a day) never refuses a reward", function()
+			expect((simulate("Boss", "boss", 40, 365))).toBe(0)
+			expect((simulate("Encounter", "activity", 40, 365))).toBe(0)
+		end)
+
+		it("every permanent quest plus 90 days of authored contracts fits the AuthoredQuest budget", function()
+			local receipts = {}
+			local now = 1790000000
+			for i = 1, 220 do
+				expect(ReceiptLedger.admit(receipts, "AuthoredQuest", now)).toBe(true)
+				ReceiptLedger.record(receipts, `quest:{i}`, "AuthoredQuest", now)
+			end
+			for i = 1, 90 * 8 do -- 3 daily + 5 weekly offers' worth every day, all completed
+				expect(ReceiptLedger.admit(receipts, "AuthoredQuest", now + i * 600)).toBe(true)
+				ReceiptLedger.record(receipts, `contract:{i}`, "AuthoredQuest", now + i * 600)
+			end
+		end)
+
+		it("short retention only for instance families: recent and permanent receipts are never pruned", function()
+			expect(ReceiptLedger.retention("Event")).toBe(7 * 86400)
+			expect(ReceiptLedger.retention("Purchase")).toBe(ReceiptLedger.RetentionSeconds)
+			expect(ReceiptLedger.retention("AuthoredQuest")).toBe(ReceiptLedger.RetentionSeconds)
+			expect(ReceiptLedger.retention("Secret")).toBe(ReceiptLedger.RetentionSeconds)
+			local now = 1790000000
+			local receipts = {}
+			local budget = ReceiptLedger.budget("Event")
+			for i = 1, budget do -- all within the last 6 days
+				receipts[`event:{i}`] = { Kind = "Event", At = now - 6 * 86400 }
+			end
+			receipts["purchase:old"] = { Kind = "Purchase", At = now - 30 * 86400 }
+			expect(ReceiptLedger.admit(receipts, "Event", now)).toBe(false) -- refuse, don't drop recent ones
+			expect(ReceiptLedger.count(receipts)).toBe(budget + 1)
+			expect(receipts["purchase:old"] ~= nil).toBe(true)
+		end)
+	end)
 end

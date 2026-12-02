@@ -172,4 +172,41 @@ function SaveMigrations.run(data: any)
 	data.DataVersion = #Steps + 1
 end
 
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for key, entry in value do
+		copy[deepCopy(key)] = deepCopy(entry)
+	end
+	return copy
+end
+
+-- All-or-nothing upgrade (0.45): the steps run on a copy, and `data` changes
+-- only if every step succeeded. A failing step leaves `data` exactly as it
+-- was loaded, so the caller can refuse + quarantine the save instead of a
+-- half-migrated profile being autosaved. `steps` is for tests only.
+function SaveMigrations.runAtomic(data: any, steps: { (any) -> () }?): (boolean, string?)
+	local list = steps or Steps
+	local copy = deepCopy(data)
+	local ok, err = pcall(function()
+		local version = if typeof(copy.DataVersion) == "number" then copy.DataVersion else 1
+		for step = version, #list do
+			list[step](copy)
+		end
+		copy.DataVersion = #list + 1
+	end)
+	if not ok then
+		return false, tostring(err)
+	end
+	for key in data do
+		data[key] = nil
+	end
+	for key, value in copy do
+		data[key] = value
+	end
+	return true, nil
+end
+
 return SaveMigrations

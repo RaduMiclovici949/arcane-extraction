@@ -33,11 +33,36 @@ ReceiptLedger.Budgets = table.freeze({
 	Boss = 1000,
 	Event = 1000,
 	Purchase = 1000,
+	-- 0.45 R6.5: 220 permanent quest completions + authored contract instances
+	AuthoredQuest = 1500,
+	-- activity awards (ActivityAwardService, key activity:<guid>)
+	Encounter = 1000,
+	WorldEvent = 1000,
 } :: { [string]: number })
 ReceiptLedger.DefaultBudget = 500
+-- 0.45 R6.5: shorter retention for instance-scoped, high-frequency families.
+-- Their keys embed a server-generated id that is never reused (event:<id>,
+-- boss:<id>, activity:<guid>) or the current day (login:<day>), and they are
+-- only claimed while that instance settles, so a duplicate can only arrive
+-- minutes after the first claim. A week is far beyond that window, and keeps
+-- an active player (a Minor event every 8-15 minutes) inside the budget
+-- instead of having rewards refused after ~2 months. Permanent facts (quest
+-- completions, discoveries, purchases) keep the full window and also have a
+-- second durable guard (Quests.Done, Quests.ItemClaims, Entitlements).
+ReceiptLedger.RetentionByKind = table.freeze({
+	Event = 7 * 24 * 3600,
+	Boss = 7 * 24 * 3600,
+	Encounter = 7 * 24 * 3600,
+	WorldEvent = 7 * 24 * 3600,
+	Login = 7 * 24 * 3600,
+} :: { [string]: number })
 
 function ReceiptLedger.budget(kind: string): number
 	return ReceiptLedger.Budgets[kind] or ReceiptLedger.DefaultBudget
+end
+
+function ReceiptLedger.retention(kind: string): number
+	return ReceiptLedger.RetentionByKind[kind] or ReceiptLedger.RetentionSeconds
 end
 
 function ReceiptLedger.validKey(key: any): boolean
@@ -77,7 +102,7 @@ function ReceiptLedger.prune(receipts: Receipts, now: number, target: number?): 
 	end
 	local old: { { key: string, at: number } } = {}
 	for key, receipt in receipts do
-		if now - receipt.At > ReceiptLedger.RetentionSeconds then
+		if now - receipt.At > ReceiptLedger.retention(receipt.Kind) then
 			table.insert(old, { key = key, at = receipt.At })
 		end
 	end
@@ -100,7 +125,7 @@ end
 local function pruneKind(receipts: Receipts, kind: string, keepBelow: number, count: number, now: number): number
 	local old: { { key: string, at: number } } = {}
 	for key, receipt in receipts do
-		if receipt.Kind == kind and now - receipt.At > ReceiptLedger.RetentionSeconds then
+		if receipt.Kind == kind and now - receipt.At > ReceiptLedger.retention(receipt.Kind) then
 			table.insert(old, { key = key, at = receipt.At })
 		end
 	end

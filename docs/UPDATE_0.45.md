@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: WP2 docs committed -> §6 save extras -> §9 review -> §14/§17.
-- Next action: §6 fixture assertions (CareerDone, cleansed, Entitlements, Identity, progress), interrupted/ambiguous migration tests, receipt capacity review.
+- Current work package: §6 committed -> §9 review (architecture, security, reliability, quality) -> §7.3 -> §14/§17.
+- Next action: §9 review of the 0.45 diff + remote handlers (validation order, rate limits, ownership), then §7.3 acceptance sweep.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -48,10 +48,10 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R5.2 | Conflict + silent-merge review (§5) | VERIFIED | see "Save versions"; RaidService/Data reviewed |
 | R5.3 | Initial integrated verification (§5) | VERIFIED | check.ps1 417/0 after merge |
 | R6.1 | v20 policy for both v19 shapes (§6) | DONE-OFFLINE | Security045 spec "both historical v19 saves" |
-| R6.2 | Preserve CareerDone, cleansed, entitlements, identity, progress (§6) | TODO | add explicit fixture assertions |
-| R6.3 | Interrupted migration, malformed/ambiguous, quarantine (§6) | PARTIAL | replay test done; interrupted + ambiguous TODO |
+| R6.2 | Preserve CareerDone, cleansed, entitlements, identity, progress (§6) | VERIFIED (offline) | Security045 "every kind of earned data survives": exact subtree equality across v19 -> v20 |
+| R6.3 | Interrupted migration, malformed/ambiguous, quarantine (§6) | VERIFIED (offline) | `SaveMigrations.runAtomic` + DataService refuse/quarantine/kick on failure (D4); ambiguous + damaged v19 tests |
 | R6.4 | Revalidate Phase A protections (§6) | PARTIAL | Security045 + Corrective2 suites pass post-merge; Studio TODO |
-| R6.5 | Receipt capacity / lifecycle (§6) | TODO | |
+| R6.5 | Receipt capacity / lifecycle (§6) | VERIFIED (offline) | D5 fixed: per-family retention + budgets; 1-year simulations never refuse |
 | R7.1 | Squad + Watch communication (§7.1) | DONE-OFFLINE | `CommsService`, `Util/CommsRules`, `Config/Comms`, `CommsController`; flags `SquadComms`, `VoiceChannels` (off); Integration045 comms tests; Studio TODO; real voice = 0.6 |
 | R7.2 | Buyer-visible trade history (§7.2) | VERIFIED (single client) | Studio: list → search → `MarketHistory`; two-player sale = 0.6 multi-client |
 | R7.3 | Other missing 0.3 acceptance items (§7) | TODO | |
@@ -71,6 +71,8 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 
 | ID | Sev | Defect | Status |
 |---|---|---|---|
+| D4 | P1 | A migration step that errors left a half-migrated save in the live session (autosaved, player without a loaded profile) | fixed: `SaveMigrations.runAtomic` (copy, commit on success); DataService refuses + quarantines + kicks, data unchanged |
+| D5 | P2 | Receipt budgets vs 90-day retention: an active player (Minor event every 8-15 min) would have event rewards refused after ~2 months; `AuthoredQuest` (220 permanent + contract instances) fell back to the 500 default | fixed: `ReceiptLedger.RetentionByKind` 7 days for instance-scoped families (Event, Boss, Encounter, WorldEvent, Login), budgets for AuthoredQuest 1500 / Encounter / WorldEvent 1000; permanent facts keep 90 days + their second guard (Quests.Done, ItemClaims) |
 | D3 | P3 | Buying your own market listing said "no longer available or not enough gold" | fixed (`TradeLedger.accept` names the reason) |
 | D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 

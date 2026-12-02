@@ -111,10 +111,10 @@ local function profileKey(player: Player): string
 	return `Player_{player.UserId}`
 end
 
--- Upgrades old saves to the current DataVersion. Add a step per version bump.
--- Upgrades old saves to the current DataVersion (Util/SaveMigrations).
-local function migrate(data: SaveData)
-	SaveMigrations.run(data)
+-- Upgrades old saves to the current DataVersion (Util/SaveMigrations),
+-- all or nothing: on failure the data is unchanged and the reason returned.
+local function migrate(data: SaveData): (boolean, string?)
+	return SaveMigrations.runAtomic(data)
 end
 
 local function replicate(player: Player, data: SaveData)
@@ -236,7 +236,18 @@ local function loadPlayer(player: Player)
 	end
 	profile:AddUserId(player.UserId) -- GDPR: links the key to the user for erasure requests
 	SaveGuard.normalizeVersion(profile.Data) -- no DataVersion = v1
-	migrate(profile.Data) -- old shape first (each step sees the save as it was)
+	-- old shape first (each step sees the save as it was); a failing step
+	-- refuses the save unchanged, like a malformed one (0.45 R6.3)
+	local migrated, migrateError = migrate(profile.Data)
+	if not migrated then
+		warn(`[DataService] migration failed for {player.UserId}: {migrateError}`)
+		quarantine(player, `migration failed: {migrateError}`, profile.Data)
+		profile:EndSession() -- data untouched
+		if player.Parent == Players then
+			player:Kick(KICK_BAD_SAVE)
+		end
+		return
+	end
 	profile:Reconcile() -- then fill in any template fields still missing
 
 	profile.OnSessionEnd:Connect(function()
