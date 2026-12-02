@@ -147,7 +147,7 @@ return function(Runtime: any, Test: any)
 		local function profile(gold: number, uids: { string }): any
 			local stash = {}
 			for _, uid in uids do
-				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+				table.insert(stash, { uid = uid, id = "Wand_Oak", tier = 1 })
 			end
 			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
 		end
@@ -156,7 +156,7 @@ return function(Runtime: any, Test: any)
 				id = id,
 				seller = 1,
 				buyer = 2,
-				item = { uid = "u" .. id, id = "Val_HexBag", tier = 1 },
+				item = { uid = "u" .. id, id = "Wand_Oak", tier = 1 },
 				price = price,
 				fee = math.floor(price * 0.05),
 				state = "Accepted",
@@ -167,7 +167,7 @@ return function(Runtime: any, Test: any)
 		it("a market sale is shown anonymously and in both players' own history", function()
 			local store = TradeLedger.memoryStore()
 			TradeHistory.recordSale(store, record("t1", 200, true), "Rare", 1790000000)
-			local view = TradeHistory.view(store, "Val_HexBag", nil, {})
+			local view = TradeHistory.view(store, "Wand_Oak", nil, {})
 			expect(#view.sales).toBe(1)
 			expect(view.sales[1].price).toBe(200)
 			expect(view.sales[1].rarity).toBe("Rare")
@@ -185,7 +185,7 @@ return function(Runtime: any, Test: any)
 		it("direct (friend) trades stay out of the market price history", function()
 			local store = TradeLedger.memoryStore()
 			TradeHistory.recordSale(store, record("gift", 1, false), nil, 1790000000)
-			expect(#TradeHistory.view(store, "Val_HexBag", nil, {}).sales).toBe(0)
+			expect(#TradeHistory.view(store, "Wand_Oak", nil, {}).sales).toBe(0)
 			expect(TradeHistory.mine(store, 2)[1].market).toBe(false)
 		end)
 
@@ -193,13 +193,13 @@ return function(Runtime: any, Test: any)
 			local store = TradeLedger.memoryStore()
 			TradeHistory.recordSale(store, record("t1", 100, true), nil, 1)
 			TradeHistory.recordSale(store, record("t1", 100, true), nil, 2)
-			expect(#TradeHistory.view(store, "Val_HexBag", nil, {}).sales).toBe(1)
+			expect(#TradeHistory.view(store, "Wand_Oak", nil, {}).sales).toBe(1)
 			expect(#TradeHistory.mine(store, 1)).toBe(1)
 			for i = 1, TradeHistory.HistoryKept + 5 do
 				TradeHistory.recordSale(store, record(`b{i}`, 10 + i, true), nil, 100 + i)
 			end
 			expect(#TradeHistory.mine(store, 2)).toBe(TradeHistory.HistoryKept)
-			local sales = TradeHistory.view(store, "Val_HexBag", nil, {}).sales
+			local sales = TradeHistory.view(store, "Wand_Oak", nil, {}).sales
 			expect(#sales).toBe(TradeHistory.SalesKept)
 			expect(sales[1].at > sales[2].at).toBe(true) -- newest first
 		end)
@@ -215,7 +215,7 @@ return function(Runtime: any, Test: any)
 			expect(even.median).toBe(15)
 			expect(even.listings).toBe(2)
 			expect(even.cheapest).toBe(40)
-			local filtered = TradeHistory.view(TradeLedger.memoryStore(), "Val_HexBag", "Rare", {})
+			local filtered = TradeHistory.view(TradeLedger.memoryStore(), "Wand_Oak", "Rare", {})
 			expect(filtered.summary.sales).toBe(0)
 		end)
 
@@ -230,9 +230,9 @@ return function(Runtime: any, Test: any)
 				return nil
 			end)
 			TradeHistory.recordSale(store, committed, nil, 1790000000)
-			expect(TradeHistory.view(store, "Val_HexBag", nil, {}).summary.median).toBe(120)
+			expect(TradeHistory.view(store, "Wand_Oak", nil, {}).summary.median).toBe(120)
 			expect(TradeHistory.mine(store, 1)[1].net).toBe(114)
-			expect(TradeHistory.mine(store, 2)[1].templateId).toBe("Val_HexBag")
+			expect(TradeHistory.mine(store, 2)[1].templateId).toBe("Wand_Oak")
 		end)
 	end)
 	describe("Regression | 0.45 squad and Watch communication rules", function()
@@ -381,6 +381,100 @@ return function(Runtime: any, Test: any)
 			local _, uses = string.gsub(source, "EncounterRules%.respawnReady%(", "")
 			expect(uses >= 2).toBe(true)
 			expect(string.find(source, "defeatedAt[entry.def.id] = os.time()", 1, true) ~= nil).toBe(true)
+		end)
+	end)
+
+	describe("Regression | 0.45 F01 Ghost status has no time limit", function()
+		local fs = require("@lune/fs")
+		it("no Ghost timer remains in config, state, run data or HUD", function()
+			local Maps = Runtime.require("ReplicatedStorage/Shared/Config/Maps")
+			expect(Maps.GhostTimeLimit).toBeNil()
+			local state = fs.readFile("src/server/Services/Map/StateService.luau")
+			expect(string.find(state, "ghost time ran out", 1, true)).toBeNil()
+			expect(string.find(state, "GhostEndsAt", 1, true)).toBeNil()
+			expect(string.find(state, "GhostTimeLimit", 1, true)).toBeNil()
+			local raid = fs.readFile("src/server/Services/Common/RaidService.luau")
+			expect(string.find(raid, "GetGhostSecondsLeft", 1, true)).toBeNil()
+			local hud = fs.readFile("src/client/Controllers/Map/RunHudController.luau")
+			expect(string.find(hud, "GhostEndsAt", 1, true)).toBeNil()
+			-- every remaining way to turn Red names a crime or a sale
+			for reason in string.gmatch(state, 'MakeRed%(player, "([^"]+)"') do
+				expect(reason ~= "ghost time ran out").toBe(true)
+			end
+		end)
+	end)
+
+	describe("Regression | 0.45 F02 criminal commerce", function()
+		local ItemRules = Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")
+		local Items = Runtime.require("ReplicatedStorage/Shared/Config/Items")
+		local TradeLedger = Runtime.require("ServerScriptService/Server/Util/TradeLedger")
+		local function firstOf(kind: string, rarity: string?): string
+			for id, template in Items do
+				if
+					type(template) == "table"
+					and template.kind == kind
+					and (rarity == nil or template.rarity == rarity)
+				then
+					return id
+				end
+			end
+			error(`no {kind} template`)
+		end
+
+		it(
+			"ordinary valuables (incl. regional loot) can't trade; equipment and tomes still can; bound never",
+			function()
+				expect(ItemRules.tradeBlockReason({ uid = "a", id = "H.I1", tier = 1 })).toBe(
+					"ordinary loot sells only to merchants in expedition maps"
+				)
+				expect(ItemRules.tradeBlockReason({ uid = "b", id = firstOf("Valuable"), tier = 1 }) ~= nil).toBe(true)
+				expect(ItemRules.tradeBlockReason({ uid = "c", id = firstOf("Wand"), tier = 1 })).toBeNil()
+				expect(ItemRules.tradeBlockReason({ uid = "d", id = firstOf("Spell"), tier = 1 })).toBeNil()
+				expect(ItemRules.tradeBlockReason({ uid = "e", id = firstOf("Wand"), tier = 1, bound = true }) ~= nil).toBe(
+					true
+				)
+				expect(ItemRules.tradeBlockReason({ uid = "f", id = "Nope", tier = 1 })).toBe("unknown item")
+			end
+		)
+
+		it(
+			"only Mythical and Divine collectibles are tradable valuables; an instance field can't upgrade one",
+			function()
+				expect(ItemRules.TradableValuableRarities.Mythical).toBe(true)
+				expect(ItemRules.TradableValuableRarities.Divine).toBe(true)
+				expect(ItemRules.TradableValuableRarities.Legendary).toBeNil()
+				-- a forged instance rarity on an ordinary valuable changes nothing
+				local forged = { uid = "g", id = "H.I1", tier = 1, r = "Divine" }
+				expect(ItemRules.tradeBlockReason(forged) ~= nil).toBe(true)
+			end
+		)
+
+		it("the ledger refuses to list or offer an ordinary valuable and touches nothing", function()
+			local store = TradeLedger.memoryStore()
+			local item = { uid = "v1", id = "H.I1", tier = 1 }
+			local seller = {
+				Gold = 0,
+				Stash = { item },
+				Trades = { Open = {}, Applied = {}, Escrow = {} },
+			}
+			local record, reason = TradeLedger.list(store, seller, 1, "tv", "v1", 500, 25)
+			expect(record).toBeNil()
+			expect(reason).toBe("ordinary loot sells only to merchants in expedition maps")
+			expect(seller.Stash[1]).toBe(item)
+			expect(#seller.Trades.Escrow).toBe(0)
+			expect(store.update("trade:tv", function()
+				return nil
+			end)).toBeNil()
+		end)
+
+		it("merchants trade only in expedition maps, and a Ghost turns Red only after a completed sale", function()
+			local fs = require("@lune/fs")
+			local source = fs.readFile("src/server/Services/Map/MerchantService.luau")
+			local guard = string.find(source, 'PlaceInfo.kind() ~= "Map"', 1, true)
+			local empty = string.find(source, "if #sold == 0 then", 1, true)
+			local red = string.find(source, 'StateService:MakeRed(player, "sold to a merchant")', 1, true)
+			expect(guard ~= nil and empty ~= nil and red ~= nil).toBe(true)
+			expect((guard :: number) < (empty :: number) and (empty :: number) < (red :: number)).toBe(true)
 		end)
 	end)
 end

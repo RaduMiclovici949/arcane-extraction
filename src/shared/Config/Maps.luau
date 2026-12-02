@@ -38,7 +38,6 @@ return table.freeze({
 	Order = table.freeze({ "Map1", "Silverport", "Moonspire", "AstralDominion" }), -- display order in the Tavern
 
 	-- Rules shared by every map
-	GhostTimeLimit = 180, -- seconds as a ghost before you are forced Red (DESIGN §3) [DEFAULT]
 	ChannelSeconds = 8, -- extraction channel time, interrupted by damage. 0.3: 8 s (F07, Config/Expedition)
 	ChannelRadius = 10, -- studs you may move from the channel while channeling
 	InteractRange = 12, -- max studs from a door / container / merchant (server check)

@@ -170,7 +170,7 @@ local Traits: { [string]: Trait } = {
 	},
 	GhostLantern = {
 		displayName = "Lingering",
-		description = "+60s ghost time",
+		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
 		slot = "Trinket",
 		tier = 3,
 		mods = { ghostTime = 60 },
@@ -256,7 +256,7 @@ local Traits: { [string]: Trait } = {
 	},
 	Nightshade = {
 		displayName = "Nightshade",
-		description = "Ghost time +45s",
+		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
 		slot = "Armor",
 		tier = 3,
 		mods = { ghostTime = 45 },

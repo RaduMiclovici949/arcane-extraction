@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: complete (final report below). Stop: no main merge, no 0.47.
-- Next action: founder review of the final report; B1 on the published test universe.
+- Current work package: 0.45 closure (founder, 2026-12-02): WP01 done -> WP02 boss respawn per boss.
+- Next action: WP02-WP04 code, then WP05 Studio per location.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -66,6 +66,15 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R12 | External gates preserved (§12) | DONE | SquadComms, VoiceChannels default off; no flag default changed; B1, 0.6 gates documented |
 | R14 | Final acceptance suite + review (§14) | DONE | see Final handoff report |
 | R17 | Final handoff report (§17) | DONE | this file, end |
+| C-F01 | Closure WP01 F01: no Ghost timer | VERIFIED | timer loop, `GhostEndsAt`, `Maps.GhostTimeLimit`, `GetGhostSecondsLeft` removed; Integration045 F01 test; Studio: no `GhostEndsAt`, Ghost kept |
+| C-F02 | Closure WP01 F02: criminal commerce | VERIFIED | `ItemRules.tradeBlockReason` (template kind + rarity) in `TradeLedger.list` (market + direct offers); `MerchantService` Map-only; tests; Studio: sale -> Red, banked 120 on extraction; empty-bag sale stays Ghost; Tavern listing of a valuable refused (fee refunded), equipment listed; salvage -> 3 Essence + 3 Metal |
+| C-F03 | Closure WP02 F03: per-boss respawn | TODO | |
+| C-F04 | Closure WP03 F04: event loot at risk | TODO | |
+| C-F05 | Closure WP04 F05: escort control | TODO | |
+| C-WP05 | Closure WP05: Studio per location (9) + screenshots | TODO | |
+| C-WP06 | Closure WP06: coverage + regional performance | TODO | |
+| C-WP07 | Closure WP07: regression + review | TODO | |
+| C-WP08 | Closure WP08: checkpoint + report | TODO | |
 
 ## Defects
 

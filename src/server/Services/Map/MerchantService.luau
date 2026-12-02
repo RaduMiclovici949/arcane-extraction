@@ -6,7 +6,9 @@
 --     items, so there is no way to turn free gear into gold.
 --   * Gold is paid as CARRIED coins (Run.CarriedGold): banked only on
 --     extraction, lost on death.
---   * Selling anything turns you Red.
+--   * A completed sale turns a Ghost Red (0.45 F02); an empty bag, police or
+--     a failed sale change nothing. Merchants only trade in expedition maps:
+--     ordinary loot can't be liquidated in the Tavern or a neighborhood.
 --
 -- Map setup: a BasePart tagged "Merchant" (or a Model tagged "Merchant" with
 -- a PrimaryPart). One prompt sells every sellable item in the bag.
@@ -22,6 +24,7 @@ local Rarity = require(Shared.Config.Rarity)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 local MerchantService = {}
@@ -37,8 +40,8 @@ local registered: { [Instance]: boolean } = {}
 local Notify = Net.get("Notify")
 
 local function onSell(player: Player): boolean
-	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
-		return false -- police don't trade
+	if PlaceInfo.kind() ~= "Map" or not RaidService:IsInRun(player) or StateService:IsPolice(player) then
+		return false -- expedition maps only; police don't trade
 	end
 	local sold: { any } = InventoryService:TakeSellableFromBag(player)
 	if #sold == 0 then

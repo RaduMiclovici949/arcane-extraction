@@ -1,7 +1,7 @@
 --!strict
 -- In-map HUD (display only): Ghost/Red badge with the ghost timer, carried
 -- coins, bag contents, and the extraction channel progress bar.
--- Reads server-owned Player attributes (RunState, GhostEndsAt, CarriedGold,
+-- Reads server-owned Player attributes (RunState, CarriedGold,
 -- ExtractEndsAt, ExtractDuration) and the inventory snapshot.
 
 local Players = game:GetService("Players")
@@ -137,10 +137,9 @@ function RunHudController:Start()
 				else ""
 		end
 		if state == "Ghost" then
-			local endsAt = LocalPlayer:GetAttribute("GhostEndsAt") :: number?
-			stateLabel.Text = `GHOST  {Ui.formatDuration((endsAt or now) - now)}`
+			stateLabel.Text = "GHOST"
 			stateLabel.TextColor3 = Ui.Colors.Ghost
-			hintLabel.Text = "Safe. Break into a building or sell to go Red."
+			hintLabel.Text = "Safe until you commit a crime (break in, steal, attack) or sell to a merchant."
 		elseif state == "Red" then
 			stateLabel.Text = "RED"
 			stateLabel.TextColor3 = Ui.Colors.Red

@@ -1,23 +1,23 @@
 --!strict
 -- Owns Ghost / Red for every player in this map (DESIGN §3).
 --
---   Ghost: can't be hurt, can't attack, can't loot or sell. Passes through
---          other characters. Forced Red after Maps.GhostTimeLimit seconds.
+--   Ghost: can't be hurt, can't attack, can't loot. Passes through other
+--          characters. Stays a Ghost until an approved crime (0.45 founder
+--          F01, GC §B "No neutral timer": there is no Ghost time limit).
 --   Red:   can fight and be killed, loot, sell. Permanent until the run ends.
 --
--- You turn Red by breaking into a building or selling (callers use MakeRed).
+-- You turn Red by breaking into a building or completing a sale to an
+-- expedition merchant (callers use MakeRed).
 -- Red is persisted through RaidService:MarkRed so leaving = death.
 -- Squad rule: MakeRed also turns squadmates in this server Red.
 --
 -- Replicates Player attributes:
 --   "RunState"    : "Ghost" | "Red" | "Police" | nil (not in a run)
---   "GhostEndsAt" : workspace:GetServerTimeNow() when the ghost timer forces Red
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
-local Maps = require(Shared.Config.Maps)
 local Net = require(Shared.Net)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -37,12 +37,10 @@ function StateService:SetTruce(id: string, center: Vector3?, radius: number, end
 end
 
 local RaidService
-local GearService: any
 local SquadService
 local StatusService
 local InventoryService: any
 local states: { [Player]: RunState? } = {}
-local ghostEndsAt: { [Player]: number } = {}
 local redCallbacks: { (Player, string) -> () } = {}
 
 local Notify = Net.get("Notify")
@@ -104,18 +102,9 @@ local function applyVisuals(player: Player)
 	end
 end
 
--- ghostSeconds: how much ghost time is left (defaults to the full limit)
-local function setState(player: Player, state: RunState?, ghostSeconds: number?)
+local function setState(player: Player, state: RunState?)
 	states[player] = state
 	player:SetAttribute("RunState", state)
-	if state == "Ghost" then
-		local endsAt = workspace:GetServerTimeNow() + (ghostSeconds or Maps.GhostTimeLimit)
-		ghostEndsAt[player] = endsAt
-		player:SetAttribute("GhostEndsAt", endsAt)
-	else
-		ghostEndsAt[player] = nil
-		player:SetAttribute("GhostEndsAt", nil)
-	end
 	applyVisuals(player)
 end
 
@@ -210,7 +199,6 @@ end
 
 function StateService:Init(registry)
 	RaidService = registry.RaidService
-	GearService = registry.GearService
 	SquadService = registry.SquadService
 	StatusService = registry.StatusService
 	InventoryService = registry.InventoryService
@@ -230,16 +218,8 @@ function StateService:Start()
 			setState(player, "Red")
 			return
 		end
-		-- Wizards arrive as ghosts. The ghost clock is saved in the run, so
-		-- leaving and rejoining continues it instead of starting over.
-		-- Ghost Lantern / Nightshade Cloak add ghost time
-		local limit = Maps.GhostTimeLimit + GearService:Get(player, "ghostTime")
-		local remaining = RaidService:GetGhostSecondsLeft(player, limit)
-		setState(player, "Ghost", remaining)
-		if remaining <= 0 then
-			StateService:MakeRed(player, "ghost time ran out")
-			return
-		end
+		-- Wizards arrive as ghosts and stay ghosts until a crime (F01).
+		setState(player, "Ghost")
 		-- Squad rule also covers late arrivals: joining a squad that's already Red
 		for _, mate in SquadService:GetSquadmatesHere(player) do
 			if states[mate] == "Red" then
@@ -285,20 +265,6 @@ function StateService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		states[player] = nil
-		ghostEndsAt[player] = nil
-	end)
-
-	-- Ghost time limit (DESIGN §3): no permanent ghost spotters.
-	task.spawn(function()
-		while true do
-			task.wait(0.5)
-			local now = workspace:GetServerTimeNow()
-			for player, endsAt in ghostEndsAt do
-				if now >= endsAt then
-					StateService:MakeRed(player, "ghost time ran out")
-				end
-			end
-		end
 	end)
 end
 

@@ -44,6 +44,31 @@ function ItemRules.sellPrice(item: ItemLike): number?
 	return nil
 end
 
+-- 0.45 founder F02: rarities whose collectible loot (kind "Valuable") may be
+-- traded between players. Ordinary valuables are expedition-merchant loot:
+-- they sell only to merchants in expedition maps (which turns a Ghost Red).
+ItemRules.TradableValuableRarities = table.freeze({ Mythical = true, Divine = true })
+
+-- Why this stash item can't be listed on the market or offered in a player
+-- trade, or nil if it can. Server-authoritative: reads the item's template
+-- (kind, rarity) from Config/Items, never client data. Equipment, tomes and
+-- other non-valuable kinds keep their existing trade rules; bound items never
+-- trade.
+function ItemRules.tradeBlockReason(item: ItemLike): string?
+	local template = Items[item.id]
+	if not template then
+		return "unknown item"
+	end
+	if item.bound then
+		return "free-kit items can't be traded"
+	end
+	-- the TEMPLATE's rarity: an instance field can't upgrade a valuable
+	if template.kind == "Valuable" and not ItemRules.TradableValuableRarities[ItemRules.rarityOf(template :: any)] then
+		return "ordinary loot sells only to merchants in expedition maps"
+	end
+	return nil
+end
+
 -- The gear trait an item has (Config/Traits id): the instance's own trait
 -- (rerolled at the Enchanting Table) or else its template's.
 function ItemRules.traitOf(item: ItemLike & { trait: string? }): string?

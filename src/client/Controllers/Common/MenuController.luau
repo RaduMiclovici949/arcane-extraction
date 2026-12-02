@@ -22,6 +22,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -441,7 +442,8 @@ function MenuController:Start()
 				marketPrice = value
 			end)
 			for _, item in inventory.stash do
-				if Items[item.id] and not item.bound then
+				-- same rule the server enforces (F02): ordinary loot sells to map merchants
+				if ItemRules.tradeBlockReason(item) == nil then
 					row(itemName(item), "List", function()
 						local price = tonumber(priceBox.Text)
 						if price and price > 0 and price % 1 == 0 then

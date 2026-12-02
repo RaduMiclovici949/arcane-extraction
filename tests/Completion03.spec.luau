@@ -330,7 +330,7 @@ return function(Runtime: any, Test: any)
 		local function profile(gold: number, uids: { string }): any
 			local stash = {}
 			for _, uid in uids do
-				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+				table.insert(stash, { uid = uid, id = "Wand_Oak", tier = 1 })
 			end
 			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
 		end
@@ -580,7 +580,7 @@ return function(Runtime: any, Test: any)
 		local function profile(gold: number, uids: { string }): any
 			local stash = {}
 			for _, uid in uids do
-				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+				table.insert(stash, { uid = uid, id = "Wand_Oak", tier = 1 })
 			end
 			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
 		end
@@ -596,17 +596,17 @@ return function(Runtime: any, Test: any)
 				TradeLedger.expiresAt = nil
 				MarketIndex.add(
 					index,
-					{ tradeId = "m1", templateId = "Val_HexBag", price = 120, seller = 1, expiresAt = now + 3600 }
+					{ tradeId = "m1", templateId = "Wand_Oak", price = 120, seller = 1, expiresAt = now + 3600 }
 				)
 				MarketIndex.add(
 					index,
-					{ tradeId = "m2", templateId = "Val_HexBag", price = 90, seller = 2, expiresAt = now + 3600 }
+					{ tradeId = "m2", templateId = "Wand_Oak", price = 90, seller = 2, expiresAt = now + 3600 }
 				)
-				local found = MarketIndex.search(index, "Val_HexBag", nil, now)
+				local found = MarketIndex.search(index, "Wand_Oak", nil, now)
 				expect(found[1].tradeId).toBe("m2")
 				expect((TradeLedger.accept(records, buyer, 3, "m2"))).toBe(true)
-				MarketIndex.remove(index, "Val_HexBag", "m2")
-				expect(#MarketIndex.search(index, "Val_HexBag", nil, now)).toBe(1)
+				MarketIndex.remove(index, "Wand_Oak", "m2")
+				expect(#MarketIndex.search(index, "Wand_Oak", nil, now)).toBe(1)
 				TradeLedger.sync(records, other, 2, "m2") -- seller's next load, any server
 				expect(other.Gold).toBe(85)
 				expect(buyer.Gold).toBe(410)

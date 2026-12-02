@@ -19,6 +19,8 @@
 -- in the seller's Escrow (audited location); the buyer gets it only after
 -- he has paid.
 
+local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
+
 export type Record = {
 	id: string,
 	seller: number,
@@ -87,8 +89,11 @@ function TradeLedger.list(
 		return nil, "not in your stash"
 	end
 	local item = seller.Stash[index]
-	if item.bound then
-		return nil, "free-kit items can't be traded"
+	-- one rule for market listings and direct offers (0.45 F02): bound
+	-- items and ordinary valuables never trade between players
+	local blocked = ItemRules.tradeBlockReason(item)
+	if blocked then
+		return nil, blocked
 	end
 	if price ~= price or price <= 0 or price % 1 ~= 0 or fee < 0 or fee > price then
 		return nil, "bad price"

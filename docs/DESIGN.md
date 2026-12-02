@@ -57,8 +57,8 @@ The v1.1 zip (SHA-256 `95defb8ed90282f42d9ddbad29a83942d41588a5e71a251cb5c55ab3f
 | World | 20-minute day/night, five weathers, scheduled events; the Hollow King is event EV14 (Moonspire variant: Snowline Echo). | APPROVED | M §10, F02, F03, F06 |
 
 ### Unresolved conflicts (do not guess; ask the founder)
-1. **Selling as a Ghost.** §7 and the built `MerchantService` turn a seller Red. M §4 says Ghost protection lasts until a crime, and no approved source calls selling a crime.
-2. **Ghost time limit: decided, built differs.** Approved rule: **"No neutral timer"** (GC §B, v1.1 `specifications/GAMEPLAY_CONTRACTS.md` line 22; founder 0.45 assignment): Ghost protection lasts until a crime. The build still has §3's 3-minute forced Red (`Config/Maps.GhostTimeLimit = 180`, `GhostEndsAt`). This is a recorded **design-vs-built conflict**; 0.45 is stabilization and doesn't change gameplay, so removing the timer needs a founder-scheduled change (KNOWN_ISSUES `KI-045-01`).
+1. ~~Selling as a Ghost~~ **Resolved (founder F02, 2026-12-02):** a completed sale to an expedition-map merchant turns a Ghost Red (no change on an empty or failed sale). Ordinary valuables sell only to expedition merchants (no Tavern / neighborhood liquidation, no market listing or player trade); materials keep their crafting/salvage uses; Mythical and Divine collectibles may be listed. Built: `MerchantService` (Map only), `ItemRules.tradeBlockReason`, enforced in `TradeLedger.list`.
+2. ~~Ghost time limit~~ **Resolved (founder F01, 2026-12-02):** "No neutral timer" (GC §B line 22). The 3-minute forced Red was removed in 0.45; a Ghost stays a Ghost until an approved crime or a completed merchant sale. The Ghost Lantern / Nightshade "ghost time" traits have no effect until retuned in 0.47.
 3. **Bounty formula.** §5 pays 50% of the victim's carried value. The built 0.3 arrest bounty is wanted level × 50 g with repeat-pair suppression (`Util/LawRules`). GC §B lists candidate controls but no formula.
 4. **Paid random spins and the free daily spin** (§16). Not in the 0.3 monetization catalogue. Paid random lineage rolls are approved (A08) with odds and deterministic alternatives.
 5. **Apprentice role, bribes, police ranks** (§15). Bribes are a GC candidate "do not enable until founder accepts"; the Apprentice role and police ranks are absent from M. Treat them as unapproved.
@@ -110,7 +110,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - You become **Red** when you break into a building, or sell to a merchant.
 - ~~**Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).~~ **[SUPERSEDED]**: crime is individual (§0).
 - **Squads (as built) [DEFAULT]:** formed in the Tavern with the Squad button (invite, accept/decline, leave), up to 4. The first member leads and picks the map; every member must be ready and inside the map's gear score bracket; the squad teleports together into one server. Squads dissolve when you leave the Tavern and are re-formed after each run (keeping them across trips needs MemoryStore, later). Squad sell bonus not built yet.
-- **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters. The ghost clock is saved in the run, so leaving and rejoining continues it instead of resetting it.
+- ~~**Ghost time limit:** after 3 minutes as a ghost you are forced Red.~~ **SUPERSEDED (F01, 0.45):** no Ghost time limit.
 - **Leaving the game while Red = death.** Carried items and equipped gear are lost.
 - **Dying as a Ghost** (e.g. falling off the map) costs nothing: you respawn and the run and ghost timer continue. **[DEFAULT]**
 - Ghosts can't cast spells, loot, or be hit; spell projectiles fly through them (so ghosts can't be used as shields).
