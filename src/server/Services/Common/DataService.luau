@@ -257,6 +257,12 @@ local function loadPlayer(player: Player)
 	if usingMock and profile.SessionLoadCount <= 1 and DataConfig.StudioStartingGold > 0 then
 		profile.Data.Gold = DataConfig.StudioStartingGold -- Studio testing only (mock store)
 	end
+	-- Studio testing only (mock store): Workspace attribute "StudioStartingLevel"
+	-- starts a new mock profile at that wizard level (level-gated features).
+	local studioLevel = workspace:GetAttribute("StudioStartingLevel")
+	if usingMock and profile.SessionLoadCount <= 1 and typeof(studioLevel) == "number" and studioLevel >= 1 then
+		profile.Data.Level = math.clamp(math.floor(studioLevel), 1, 100)
+	end
 	replicate(player, profile.Data)
 	player:SetAttribute("DataLoaded", true)
 

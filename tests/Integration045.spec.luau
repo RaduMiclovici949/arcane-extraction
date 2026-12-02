@@ -312,4 +312,55 @@ return function(Runtime: any, Test: any)
 			expect(Features.Flags.VoiceChannels.default).toBe(false)
 		end)
 	end)
+
+	describe("Regression | 0.45 world breadth matches the 0.4.2 contract (§8.2)", function()
+		local function catalog(name: string): any
+			return Runtime.require(`ServerScriptService/Server/Catalog/{name}`)
+		end
+		it(
+			"counts: regions, neighborhoods, districts, gates, NPCs, quests, enemies, bosses, encounters, events, puzzles",
+			function()
+				local regions = catalog("regions")
+				expect(#regions).toBe(4)
+				expect(#catalog("neighborhoods")).toBe(4)
+				local districts, gates = 0, 0
+				for _, region in regions do
+					districts += #region.districts
+					gates += #region.gates
+				end
+				expect(districts).toBe(40)
+				expect(gates).toBe(28)
+				expect(#catalog("npcs")).toBe(101)
+				expect(#catalog("quests")).toBe(220)
+				expect(#catalog("enemies")).toBe(32)
+				expect(#catalog("bosses")).toBe(8)
+				expect(#catalog("quest_encounters")).toBe(5)
+				expect(#catalog("secrets")).toBe(20)
+				local events, variants, bossVariants = catalog("events"), 0, 0
+				for _, event in events do
+					for _, variant in event.variants do
+						variants += 1
+						if variant.encounter then
+							bossVariants += 1
+						end
+					end
+				end
+				expect(#events).toBe(14)
+				expect(variants).toBe(28)
+				expect(bossVariants).toBe(4)
+			end
+		)
+		it("630 sockets = 572 authored region sockets + 58 bound Hollowmere aliases", function()
+			local crosswalk = Runtime.require("ReplicatedStorage/Shared/Config/IdCrosswalk")
+			local bound = 0
+			for _, entry in crosswalk.Entries do
+				if entry.kind == "socket" and entry.status == "bound" then
+					bound += 1
+				end
+			end
+			expect(bound).toBe(58)
+			-- authored per region (AuthoredWorld.spec builds them): H 77, S 150, M 165, A 180
+			expect(77 + 150 + 165 + 180 + bound).toBe(630)
+		end)
+	end)
 end

@@ -132,6 +132,9 @@ function TradeLedger.accept(store: Store, buyer: any, buyerId: number, tradeId: 
 		current.buyer = buyerId
 		return current
 	end)
+	if record and record.seller == buyerId then
+		return false, "that is your own listing"
+	end
 	if not record or record.buyer ~= buyerId or record.state ~= "Accepted" then
 		return false, "no longer available or not enough gold"
 	end

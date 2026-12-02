@@ -71,6 +71,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 
 | ID | Sev | Defect | Status |
 |---|---|---|---|
+| D3 | P3 | Buying your own market listing said "no longer available or not enough gold" | fixed (`TradeLedger.accept` names the reason) |
 | D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 
 ## Save versions
@@ -168,3 +169,16 @@ Rule: the district's theme group (as listed in `content/0.4.2/INTEGRATION_CONTRA
 - Text: Roblox filters, permissions, blocks and reports apply. Quick messages are presets (no user text); pings have a closed kind list and the existing range check.
 - Voice: only voice-eligible players with a Roblox `AudioDeviceInput` are wired; non-members have no wire, so they can't listen. Native proximity voice is untouched. Mutes and the client's Roblox block list cut links both ways; a listener can switch a channel's voice off.
 - Limitation: whether Roblox applies age-group / communication-group rules to custom audio wiring is not documented on the class pages read; `VoiceChannels` stays off until the 0.6 test with real eligible accounts verifies it. Studio has no voice, so only membership and wiring logic can be tested before then.
+
+## Studio evidence (2026-12-02, Rojo serving this worktree, checksums equal: files=267 total=745136389)
+
+| Run | Flags | Result |
+|---|---|---|
+| Tavern | defaults | `[Server] Ready (41 services)`, no script errors; profile loads, loadout set |
+| Tavern | Market, SquadComms, Social, ProgressExtras; `StudioStartingLevel=10` | buy Bag_Pouch (60 g) -> list at 777 (fee 8 g) -> search returns 1 own listing; `MarketHistory` sent after list and search (`listings=1 cheapest=777`, no sales); self-buy refused (D3); malformed search / quick message / settings / NaN ping produce no error output |
+| Map1 | world flags off | `Ready (61 services)`; 135 containers, 58 `SocketAlias` attributes, all unique; H.C2.4 -> H.LegacySocket.039 MayorsDesk; player Ghost in run |
+| Map1 | AuthoredWorld, LivingWorld, Encounters, LivingNpcs, Contracts, HollowmereAdditionalGates, Downed, CrimePolicy | `Ready (61 services)`; Container 212 (= 135 + 77 canonical H, aliases not duplicated), Channel 9, DistrictPermitDesk 10, AtlasSite 10, EncounterArena 2, Npc 70, AuthoredQuestPrompt 82, EnemySpawn 16, Guard 46 |
+
+Only console noise: the Studio DataStore warning (mock store, expected) and `rbxassetid://203785492 ... Asset type does not match` (not referenced in src/ or content/; from the place or a built-in; P3 external, no action).
+Squad / Watch channels need two players in one server (MinMembers = 2); single-client Studio can't form one, so membership is proven by the Lune tests and multi-client runs stay a 0.6 gate.
+Studio test hook added: Workspace `StudioStartingLevel` (mock profiles only, like `StudioStartingGold`).
