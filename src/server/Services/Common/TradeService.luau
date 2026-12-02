@@ -154,7 +154,13 @@ local function onAccept(player: Player, tradeId: unknown)
 		return
 	end
 	DataService:SaveNow(player)
-	recordHistory(tradeId :: string)
+	-- history is auxiliary: a failure there must never stop delivery below
+	local historyOk, historyError = pcall(function()
+		recordHistory(tradeId :: string)
+	end)
+	if not historyOk then
+		warn(`[TradeService] trade history not recorded for {tradeId}: {historyError}`)
+	end
 	-- the seller finishes now if here, else on their next load
 	for _, other in Players:GetPlayers() do
 		local otherSave = other ~= player and DataService:GetData(other)

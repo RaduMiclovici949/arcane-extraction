@@ -271,20 +271,27 @@ local function reconcile()
 			if not textEnabled() then
 				break
 			end
-			local list = roster()
-			local desired = CommsRules.channels(list)
-			local previous = channels
-			channels = desired
-			for key in previous do
-				if not desired[key] then
-					syncText(key, nil)
+			-- one failing pass (a service error, a player leaving mid-yield) must
+			-- not leave `running` stuck: comms would never update again (D6)
+			local ok, err = pcall(function()
+				local list = roster()
+				local desired = CommsRules.channels(list)
+				local previous = channels
+				channels = desired
+				for key in previous do
+					if not desired[key] then
+						syncText(key, nil)
+					end
 				end
+				for key, ids in desired do
+					syncText(key, ids)
+				end
+				syncVoice(list)
+				publish(list)
+			end)
+			if not ok then
+				warn(`[CommsService] reconcile failed: {err}`)
 			end
-			for key, ids in desired do
-				syncText(key, ids)
-			end
-			syncVoice(list)
-			publish(list)
 		end
 		running = false
 	end)

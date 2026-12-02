@@ -73,6 +73,8 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 |---|---|---|---|
 | D4 | P1 | A migration step that errors left a half-migrated save in the live session (autosaved, player without a loaded profile) | fixed: `SaveMigrations.runAtomic` (copy, commit on success); DataService refuses + quarantines + kicks, data unchanged |
 | D5 | P2 | Receipt budgets vs 90-day retention: an active player (Minor event every 8-15 min) would have event rewards refused after ~2 months; `AuthoredQuest` (220 permanent + contract instances) fell back to the 500 default | fixed: `ReceiptLedger.RetentionByKind` 7 days for instance-scoped families (Event, Boss, Encounter, WorldEvent, Login), budgets for AuthoredQuest 1500 / Encounter / WorldEvent 1000; permanent facts keep 90 days + their second guard (Quests.Done, ItemClaims) |
+| D6 | P2 | `CommsService` reconcile: an error inside a pass left `running = true`, so channels never updated again on that server | fixed: each pass in `pcall`, warns |
+| D7 | P3 | `TradeService` accept: a trade-history error would skip buyer/seller delivery after a committed trade (store calls are already guarded; defensive) | fixed: history in `pcall` |
 | D3 | P3 | Buying your own market listing said "no longer available or not enough gold" | fixed (`TradeLedger.accept` names the reason) |
 | D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 
