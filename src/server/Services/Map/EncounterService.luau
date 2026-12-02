@@ -28,6 +28,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local EncounterRules = require(Util.EncounterRules)
 local Contribution = require(Util.Contribution)
+local Clock = require(Util.Clock)
 local Prompts = require(Util.Prompts)
 
 local Arena = require(Util.AuthoredArena)
@@ -72,7 +73,7 @@ end
 
 local function settle(entry: Running)
 	if not entry.def.quest and not entry.event then
-		defeatedAt[entry.def.id] = os.time()
+		defeatedAt[entry.def.id] = Clock.now()
 	end
 	if entry.controller or entry.def.quest then
 		if entry.event and entry.event.onSuccess then
@@ -196,7 +197,8 @@ function EncounterService:StartAtArena(encounterId: string): Model?
 			return nil
 		end
 	end
-	if not EncounterRules.respawnReady(defeatedAt[encounterId], os.time(), Encounters.PermanentRespawnSeconds) then
+	local respawn = EncounterRules.respawnSeconds(Encounters, encounterId)
+	if not EncounterRules.respawnReady(defeatedAt[encounterId], Clock.now(), respawn) then
 		return nil
 	end
 	local position = Encounters.Arenas[def.arena]
@@ -342,8 +344,9 @@ function EncounterService:Start()
 						EncounterService:Start_(def.id, marker.Position + Vector3.new(0, 0, 9))
 					elseif RaidService:IsInRun(player) then
 						local last = defeatedAt[def.id]
-						if not EncounterRules.respawnReady(last, os.time(), Encounters.PermanentRespawnSeconds) then
-							local wait = Encounters.PermanentRespawnSeconds - (os.time() - (last :: number))
+						local respawn = EncounterRules.respawnSeconds(Encounters, def.id)
+						if not EncounterRules.respawnReady(last, Clock.now(), respawn) then
+							local wait = respawn - (Clock.now() - (last :: number))
 							Notify:FireClient(
 								player,
 								`{def.displayName} was defeated recently. It returns in {math.ceil(wait / 60)} min.`,

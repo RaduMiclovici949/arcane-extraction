@@ -417,6 +417,17 @@ function ConfigCheck.run(src: Sources): { string }
 			bad(`Encounter {encounter.id}: bad health scale`)
 		end
 	end
+	if not finite(src.Encounters.PermanentRespawnSeconds) or src.Encounters.PermanentRespawnSeconds <= 0 then
+		bad("Encounters: bad PermanentRespawnSeconds")
+	end
+	for bossId, seconds in src.Encounters.RespawnSecondsByBoss do
+		if not (src.Encounters.ById[bossId] or string.match(bossId, "^[HSMA]%.B%d+$")) then
+			bad(`Encounters: respawn time for unknown boss {bossId}`)
+		end
+		if not finite(seconds) or seconds <= 0 then
+			bad(`Encounters: bad respawn time for {bossId}`)
+		end
+	end
 	local achievementStats = { Raids = true, Extractions = true, Deaths = true, Arrests = true, Grimoire = true }
 	for _, achievement in src.Achievements.List do
 		if not achievementStats[achievement.stat] then

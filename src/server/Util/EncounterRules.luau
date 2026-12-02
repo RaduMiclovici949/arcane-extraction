@@ -13,6 +13,12 @@ local Contribution = require(script.Parent.Contribution)
 
 local EncounterRules = {}
 
+-- Respawn time of one permanent boss (Config/Encounters; per boss, else the
+-- default).
+function EncounterRules.respawnSeconds(config: any, bossId: string): number
+	return config.RespawnSecondsByBoss[bossId] or config.PermanentRespawnSeconds
+end
+
 -- May a permanent (non-quest, non-event) boss spawn again? `defeatedAt` = the
 -- last successful kill on this server (nil = never). Pure.
 function EncounterRules.respawnReady(defeatedAt: number?, now: number, respawnSeconds: number): boolean

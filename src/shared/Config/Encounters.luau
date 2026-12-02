@@ -71,8 +71,20 @@ return table.freeze({
 	List = table.freeze(list),
 	ById = table.freeze(byId),
 	Arenas = table.freeze({} :: { [string]: Vector3 }), -- bound by the accepted crosswalk only
-	-- [DEFAULT] 0.45 (D8): a permanent boss defeated on this server can be
-	-- challenged again only after this many seconds. F02 grants a reward per
-	-- genuine spawn; without a respawn time players could spawn one at will.
-	PermanentRespawnSeconds = 1800,
+	-- 0.45 (D8, founder F03 2026-12-02): a permanent boss defeated on this
+	-- server can be challenged again only after its respawn time. F02 grants a
+	-- reward per genuine spawn; without a respawn time players could spawn one
+	-- at will. 30 minutes is an APPROVED PROVISIONAL value (balance in 0.47).
+	PermanentRespawnSeconds = 1800, -- default for any boss not listed below
+	-- Per boss (catalog ids; tune in 0.47). Checked by Util/ConfigCheck.
+	RespawnSecondsByBoss = table.freeze({
+		["H.B1"] = 1800,
+		["H.B2"] = 1800,
+		["S.B1"] = 1800,
+		["S.B2"] = 1800,
+		["M.B1"] = 1800,
+		["M.B2"] = 1800,
+		["A.B1"] = 1800,
+		["A.B2"] = 1800,
+	} :: { [string]: number }),
 })

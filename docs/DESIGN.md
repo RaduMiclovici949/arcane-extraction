@@ -112,7 +112,8 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - **Squads (as built) [DEFAULT]:** formed in the Tavern with the Squad button (invite, accept/decline, leave), up to 4. The first member leads and picks the map; every member must be ready and inside the map's gear score bracket; the squad teleports together into one server. Squads dissolve when you leave the Tavern and are re-formed after each run (keeping them across trips needs MemoryStore, later). Squad sell bonus not built yet.
 - ~~**Ghost time limit:** after 3 minutes as a ghost you are forced Red.~~ **SUPERSEDED (F01, 0.45):** no Ghost time limit.
 - **Leaving the game while Red = death.** Carried items and equipped gear are lost.
-- **Dying as a Ghost** (e.g. falling off the map) costs nothing: you respawn and the run and ghost timer continue. **[DEFAULT]**
+- **Dying as a Ghost** (e.g. falling off the map) costs nothing: you respawn and the run continues. **[DEFAULT]**
+- **Event and boss loot (0.45, founder F04):** an item earned from a world event or a field encounter / boss goes into the bag of the run that earned it: lost on death, banked on extraction. A full bag keeps it waiting until there is room; if the run ends first it is lost. Gold from events and bosses is carried gold (same risk). Quest progress from them is permanent. Permanent bosses respawn 30 minutes after a kill, per boss (F03, provisional).
 - Ghosts can't cast spells, loot, or be hit; spell projectiles fly through them (so ghosts can't be used as shields).
 
 ## 4. Maps

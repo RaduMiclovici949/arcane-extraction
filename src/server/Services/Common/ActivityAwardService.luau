@@ -1,11 +1,21 @@
 --!strict
 -- The character carries a pointer to its contributed attempt. Terminal results
 -- live outside player profiles so a disconnected contributor can settle on return.
+--
+-- 0.45 F04 (founder): a physical item from an event or a field encounter is
+-- expedition loot. It goes into the bag of the SAME run the player
+-- contributed in (lost on death, banked on extraction), never straight into
+-- the stash. A full bag leaves the claim pending (nothing granted, retried
+-- every minute); once that run has ended the item is forfeited, while the
+-- permanent parts (quest evidence) still settle once. No event is an approved
+-- peaceful activity today.
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Items = require(Shared.Config.Items)
+local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Catalog = require(Util.AuthoredCatalog)
 local Evidence = require(Util.AuthoredQuestEvidence)
@@ -15,6 +25,8 @@ local receipts: any
 local inventory: any
 local questService: any
 local store: any
+local Notify = Net.get("Notify")
+local bagFullNoticed: { [string]: boolean } = {}
 local terminal: { [string]: any } = {}
 local live: { [string]: boolean } = {}
 -- Pending activity claims older than this are dropped (matches the 7-day
@@ -34,7 +46,8 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 	local pending = data.Progress.PendingActivities
 	local p = pending[guid]
 	if not p or p.attempt ~= attempt then
-		p = { attempt = attempt, quests = {}, at = os.time() }
+		-- run = the run this contribution belongs to (F04: loot lands only there)
+		p = { attempt = attempt, quests = {}, at = os.time(), run = data.Run and data.Run.StartedAt }
 		pending[guid] = p
 	end
 	for id, quest in data.Quests.Authored or {} do
@@ -64,9 +77,13 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		return
 	end
 	local key = "activity:" .. guid
-	local outcome = receipts:Claim(player, key, result.kind, function(save: any)
-		if result.item then
-			assert(inventory:AddToStash(player, assert(inventory:CreateItem(result.item)), true))
+	-- F04: physical loot only into the bag of the run that earned it
+	local sameRun = data.Run ~= nil and p.run ~= nil and data.Run.StartedAt == p.run
+	local item = if result.item and sameRun then result.item else nil
+	local outcome, problem = receipts:Claim(player, key, result.kind, function(save: any)
+		if item then
+			-- first, so a full bag fails the whole claim before anything changes
+			assert(inventory:CreateIntoBag(player, item), "bag full")
 		end
 		if result.gold > 0 then
 			assert(dataService:AddGold(player, result.gold))
@@ -108,8 +125,24 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		end
 		save.Progress.PendingActivities[guid] = nil
 	end)
-	if outcome == "committed" and questService then
-		questService:RefreshAuthored(player)
+	if outcome == "committed" then
+		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
+		if item then
+			Notify:FireClient(player, `{name} is in your bag. Extract to keep it.`, "good")
+		elseif result.item then
+			Notify:FireClient(player, `{name} was lost: its expedition ended before the reward settled.`, "info")
+		end
+		bagFullNoticed[`{player.UserId}:{guid}`] = nil
+		if questService then
+			questService:RefreshAuthored(player)
+		end
+	elseif item and problem and string.find(problem, "bag full", 1, true) then
+		-- stays pending; recover() retries every minute while this run lasts
+		if not bagFullNoticed[`{player.UserId}:{guid}`] then
+			bagFullNoticed[`{player.UserId}:{guid}`] = true
+			local name = Items[item] and Items[item].displayName or "reward"
+			Notify:FireClient(player, `Bag full: make room to collect {name}.`, "info")
+		end
 	end
 	if outcome == "duplicate" then
 		data.Progress.PendingActivities[guid] = nil
@@ -214,6 +247,14 @@ function Awards:Start()
 	end
 	dataService:OnLoaded(function(player: Player)
 		task.defer(recover, player)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		local prefix = `{player.UserId}:`
+		for key in table.clone(bagFullNoticed) do
+			if string.sub(key, 1, #prefix) == prefix then
+				bagFullNoticed[key] = nil
+			end
+		end
 	end)
 	task.spawn(function()
 		while true do

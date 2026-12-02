@@ -85,7 +85,8 @@ return function(Runtime: any, Test: any)
 		expect(count).toBe(20)
 	end)
 
-	it("settles a disconnected contributor on return and excludes a wiped attempt", function()
+	-- shared harness: a fresh ActivityAwardService with fake data / bag / receipts
+	local function awardHarness(bagSize: number)
 		local env, fakes = Services.engine(Runtime)
 		local queued = {}
 		env.task = {
@@ -97,23 +98,44 @@ return function(Runtime: any, Test: any)
 			end,
 			delay = function() end,
 		}
-		env.__modules = { FeatureFlags = {
-			isEnabled = function()
-				return true
-			end,
-		} }
+		local notices = {}
+		env.__modules = {
+			FeatureFlags = {
+				isEnabled = function()
+					return true
+				end,
+			},
+			Net = {
+				get = function()
+					return {
+						FireClient = function(_, _, text)
+							table.insert(notices, text)
+						end,
+					}
+				end,
+			},
+		}
 		local awards = Runtime.loadFresh("ServerScriptService/Server/Services/Common/ActivityAwardService", env)
-		local loaded
-		local data = {}
+		local h = {
+			notices = notices,
+			awards = awards,
+			queued = queued,
+			data = {},
+			stashed = 0,
+			fakes = fakes,
+			bagSize = bagSize,
+		}
 		local d = {
 			GetData = function(_, p)
-				return data[p]
+				return h.data[p]
 			end,
 			OnLoaded = function(_, fn)
-				loaded = fn
+				h.loaded = fn
+			end,
+			IsUsingMock = function()
+				return true
 			end,
 		}
-		local count = 0
 		awards:Init({
 			DataService = d,
 			InventoryService = {
@@ -121,43 +143,110 @@ return function(Runtime: any, Test: any)
 					return { id = id }
 				end,
 				AddToStash = function()
-					count += 1
+					h.stashed += 1 -- F04: event loot must never take this path
 					return true
+				end,
+				CreateIntoBag = function(_, p, id)
+					local run = h.data[p].Run
+					if not run or #run.Carried >= h.bagSize then
+						return nil
+					end
+					local item = { id = id }
+					table.insert(run.Carried, item)
+					return item
 				end,
 			},
 			ReceiptService = {
 				Claim = function(_, p, key, _, fn)
-					local save = data[p]
+					local save = h.data[p]
 					if save.seen[key] then
 						return "duplicate"
 					end
-					fn(save)
+					local ok, problem = pcall(fn, save)
+					if not ok then
+						return "rejected", tostring(problem)
+					end
 					save.seen[key] = true
 					return "committed"
 				end,
 			},
 		})
-		d.IsUsingMock = function()
-			return true
-		end
 		awards:Start()
 		table.clear(queued)
+		return h
+	end
+
+	it("settles a disconnected contributor on return and excludes a wiped attempt", function()
+		local h = awardHarness(10)
 		local players = {}
 		for i = 1, 2 do
-			local p = Services.player(i, fakes.Players)
-			data[p] = { Progress = {}, Quests = {}, seen = {} }
+			local p = Services.player(i, h.fakes.Players)
+			h.data[p] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
 			players[i] = p
-			awards:Track(p, "test-instance", i, "H.B1")
+			h.awards:Track(p, "test-instance", i, "H.B1")
 		end
-		awards:Close("test-instance", 2, "H.B1", "Encounter", { 2 }, "H.I1", 0)
-		queued[1]()
-		expect(count).toBe(0)
+		h.awards:Close("test-instance", 2, "H.B1", "Encounter", { 2 }, "H.I1", 0)
+		h.queued[1]()
 		for _, p in players do
-			loaded(p)
-			loaded(p)
+			h.loaded(p)
+			h.loaded(p)
 		end
-		expect(count).toBe(1)
-		expect(next(data[players[1]].Progress.PendingActivities)).toBeNil()
+		expect(#h.data[players[1]].Run.Carried).toBe(0) -- wiped attempt: nothing
+		expect(#h.data[players[2]].Run.Carried).toBe(1) -- exactly once, into the bag
+		expect(h.stashed).toBe(0)
+		expect(next(h.data[players[1]].Progress.PendingActivities)).toBeNil()
+	end)
+
+	it(
+		"Regression | 0.45 F04 event loot is at extraction risk: same run's bag, full bag waits, ended run forfeits",
+		function()
+			local h = awardHarness(1)
+			local full = Services.player(1, h.fakes.Players)
+			local gone = Services.player(2, h.fakes.Players)
+			h.data[full] =
+				{ Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+			h.data[gone] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
+			h.awards:Track(full, "ev", 1, "H.EV1")
+			h.awards:Track(gone, "ev", 1, "H.EV1")
+			-- the second contributor extracts / dies before the event settles
+			h.data[gone].Run = nil
+			h.awards:Close("ev", 1, "H.EV1", "WorldEvent", { 1, 2 }, "H.I1", 0)
+			h.queued[1]()
+			h.loaded(full)
+			h.loaded(full) -- a retry with the bag still full
+			h.loaded(gone)
+			-- full bag: nothing granted, the claim stays pending (no receipt used)
+			expect(#h.data[full].Run.Carried).toBe(1)
+			expect(h.data[full].seen["activity:ev"]).toBeNil()
+			expect(h.data[full].Progress.PendingActivities.ev ~= nil).toBe(true)
+			-- ended run: the item is forfeited, the claim closes once (no later grant)
+			expect(h.data[gone].seen["activity:ev"]).toBe(true)
+			expect(h.data[gone].Progress.PendingActivities.ev).toBeNil()
+			h.data[gone].Run = { StartedAt = 200, Carried = {} } -- a later run gets nothing
+			h.loaded(gone)
+			expect(#h.data[gone].Run.Carried).toBe(0)
+			-- room made: the next retry puts it in the bag, exactly once
+			table.remove(h.data[full].Run.Carried, 1)
+			h.loaded(full)
+			h.loaded(full)
+			expect(#h.data[full].Run.Carried).toBe(1)
+			expect(h.data[full].Run.Carried[1].id).toBe("H.I1")
+			expect(h.stashed).toBe(0)
+		end
+	)
+
+	it("Regression | 0.45 F04 no world reward path puts items straight into the stash", function()
+		local fs = require("@lune/fs")
+		for _, path in
+			{
+				"src/server/Services/Common/ActivityAwardService.luau",
+				"src/server/Util/AuthoredFieldEvents.luau",
+				"src/server/Services/Map/WorldService.luau",
+				"src/server/Services/Map/EncounterService.luau",
+			}
+		do
+			expect(string.find(fs.readFile(path), "AddToStash", 1, true)).toBeNil()
+		end
 	end)
 
 	it("starts all regional event variants and closes their extraction signals", function()
