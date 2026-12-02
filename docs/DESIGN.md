@@ -1,12 +1,74 @@
 # Arcane Extraction: Game Design
 
-Source of truth for how the game works. Code must match this file. If a rule changes, update this file in the same commit.
+How the game works. **Read §0 first.** Most of §1–§16 is the 0.2 design (Nov 2026). The founder-approved 0.3 design and the 0.4.2 amendments replaced parts of it, and §0 says which parts. When a rule changes, update this file in the same commit. Branch and checkpoint status is **not** kept here (see `CLAUDE.md` "Start here").
 
-Items marked **[DEFAULT]** were not decided by Radu yet. They are placeholders: build them as written, but expect them to change.
+Status labels:
+- **[APPROVED]**: founder-approved rule.
+- **[PROVISIONAL]**: an approved default or candidate value, adjustable by config and subject to calibration. Older text says **[DEFAULT]**, which means the same: build as written, expect change.
+- **[BUILT]**: implemented in `src/`. Most 0.3 systems sit behind default-off flags (`Config/Features`); their verification level is in `docs/UPDATE_0.3.md`.
+- **[FUTURE]**: approved direction for a later update. Don't build it now.
+- **[SUPERSEDED]**: older text kept for history. Don't build it.
+
+## 0. Governing sources and corrections
+
+### Sources, in order of authority
+| Key | Source | Where |
+|---|---|---|
+| FD | Latest explicit founder decisions (chat), recorded in a repo doc | Repo docs; ask if unrecorded |
+| F | 0.4.2 amendments **F01–F07** (they override older design on their own topics) | `content/0.4.2/FINAL_VERIFICATION.md` amendment table, on branch `integration/update-0.4`; archive `Arcane_Extraction_0.4.2_Claude_Code_Handoff.zip` |
+| A | 0.3 approved defaults **A01–A24** | `Arcane_Extraction_0.3_FINAL_HANDOFF_v1.1.zip` → `Arcane_Extraction_0.3/APPROVED_DEFAULTS_A01_A24.md` |
+| D | 0.3 final decisions (Round 14, R01–R18, J01–J12) | same v1.1 zip → `FINAL_DECISIONS.md` |
+| M | 0.3 Master Design Bible | same v1.1 zip → `design/MASTER_DESIGN.md` (§ numbers below are its sections) |
+| GC | 0.3 gameplay contracts (candidate detail) | same v1.1 zip → `specifications/GAMEPLAY_CONTRACTS.md` |
+| CE | Official version roadmap | same v1.1 zip → `CURRENT_EXECUTION_AND_COORDINATION.md` "Official roadmap" |
+| U3 | What 0.3 actually built and verified | `docs/UPDATE_0.3.md` (flags, status tables at its end) |
+
+The v1.1 zip (SHA-256 `95defb8ed90282f42d9ddbad29a83942d41588a5e71a251cb5c55ab3fc96ca6d`) is in the founder's `Downloads` folder. `docs/coordination/ARCHIVES.md` and `reference-archives/` still point at **v1.0** (`edc97d93…`), which lacks A01–A24. Use v1.1. Content for all four regions is the 0.4.2 catalog (`content/0.4.2/catalog/` on `integration/update-0.4`). `docs/CONTENT_T1.md` covers T1 (Hollowmere) only. The 0.47 archives are **[FUTURE]**.
+
+### Corrections that override §1–§16
+| Topic | Governing rule | Status | Source |
+|---|---|---|---|
+| Identity | A **wizarding RPG with extraction mechanics**, not merely an extraction shooter. Third-person; PC and mobile equally important. Tagline "Magic comes at a price". | APPROVED | M §1 |
+| Scope: T1 vs full game | **Four regions, one per equipment tier:** Hollowmere (T1), Silverport (T2), Moonspire (T3), The Astral Dominion (T4), each with a neighborhood. All four are designed; 0.3 built Hollowmere only, and 0.4 adds content for all four with placeholder art. The 0.2 "3 maps" and the Map2/Map3 names (Duskward Town, Gilded Spires) are **SUPERSEDED**; their mapping to regions is still pending (`Config/IdCrosswalk`). | APPROVED; T2–T4 runtime behind `Region*` flags | M §3, CE roadmap, U3 "Feature flags" |
+| Versions | 0.4 = content and QoL (placeholders); 0.5 = final visuals, animation and audio; 0.6 = beta and optimization (incl. real multiplayer); 1.0 = public release. §12's launch/update plan is **SUPERSEDED**. | APPROVED | CE "Official roadmap", M §2 |
+| Map entry | Gear score **and** wizard level: T2 L10, T3 L35, T4 L60. First five meaningful expeditions get beginner protection. | APPROVED (built: `Admission` flag, off) | M §3, A13 |
+| Server size | 20 players, at most 4 Watch officers; solo and squad queues; squads of max 3 (built squads allow 4: **[BUILT]** 0.2 value). | APPROVED (A12) | A12, M §3 |
+| Expedition servers | Persistent, unlimited duration; same-server reentry cooldown 120 s; a combat disconnect leaves the character vulnerable for 60 s. | APPROVED / PROVISIONAL values | M §3, A14 |
+| Extraction | Waygates, **8-second** channel at all gates, cancelled by damage, leaving the zone, or casting. Supersedes §4's 5 s. | APPROVED, BUILT | F07, M §3, U3 |
+| Ghost protection | A Ghost can't be harmed and stays protected **until it commits a crime** (burglary, theft, attacking players, restricted entry). Legal work (gathering, couriers, legal PvE, peaceful quests, public events) does not turn you Red. Red lasts until extraction, arrest or death. | APPROVED | M §4, GC §B action matrix |
+| Squad crime | Crime status is **individual**; knowingly assisting a crime makes the helper Red. §3's "whole squad becomes Red" is **SUPERSEDED**. | APPROVED | D Round 14, M §4/§11 |
+| Police | **Arcane Watch**: wizard level 20 + qualification; issued equipment; no building loot; corrupt officers lose authority (A16). Arrest needs a downed or surrendered Red. | APPROVED (built: `CrimePolicy`/`Downed` flags, off) | A15, A16, M §4, GC §B |
+| Arrest and prison | Arrest = back to the Tavern, keep entry gear, lose expedition loot (incl. Soulbound Pouch). **No prison, escape or bail.** §15 "Arcane Prison" is **SUPERSEDED**. | APPROVED | M §4, CE roadmap note |
+| Death | 30 s downed state (revive, surrender, finish). Death drops all uninsured gear and loot; insured gear returns via Restoration Sigils. | APPROVED | M §4, A11 |
+| Combat | 100 HP, 100 MP, 8 MP/s regen, no passive HP regen; 25 HP armor plates (enhancement adds a separate +1 HP per plate per rank). **Equipment advantage is dominant** (T4 vs T1 target 3–5x effective strength; 1v1 target 8–15 s). No global cooldown. Numbers beyond these are calibration candidates. | APPROVED; numbers PROVISIONAL | M §5, D Round 14, A04 |
+| Spell slots | 2 to start, **4 ordinary max, 6 total with paid slots**; every slot counts toward gear score. Supersedes §9's "only up to the free max". | APPROVED, BUILT | D Round 14, M §5 |
+| Equipment | 4 tiers (Apprentice, Adept, Master, Archmage), independent of **7 rarities** (Common to Divine); enhancement +1..+5. Higher-tier items can be owned early, but expedition loadouts must be tier-compatible. | APPROVED | M §5, A03 |
+| Inventory | **8 base carry slots** (§6 says 4, and 4 is still **[BUILT]**: approved but not yet applied); 4 quick consumable slots; Personal Vault 50 (max 300); Soulbound Pouch; Eternal Vault. | APPROVED | M §7, GC §C |
+| Brooms | Survive ordinary death; gold-funded unlocks reset on Ascension; paid unlocks survive. | APPROVED | A01, A02 |
+| Economy | Gold + Aether Shards; start with 500 g. Restoration Sigils replace §9's "Insurance scroll". Grand Exchange: global, L5 unlock, 1% listing fee + 5% tax (built behind `Market`, off). | APPROVED; values PROVISIONAL | M §6, A11 |
+| Housing | Free rented Tavern room first. 4 neighborhood tiers (Willowbrook, Silvergrove, Mooncrest, Aetherhaven) set the facility tier; 5 property tiers (Cottage, Townhouse, Manor, Tower, Astral Estate) are space and visuals. Multiple passive businesses. §8's 4-tier house list and prices are 0.2 **[BUILT]** values; migration built (`Util/HousingMigration`). | APPROVED | M §8, A20, A21 |
+| Progression | Levels 1–100, **no stat gain from ordinary levels**, and levels **do** gate maps (supersedes "never gates maps"). Path mastery 50, spell mastery 6 ranks. | APPROVED | M §9 |
+| Ascension | Replaces §11 Prestige: optional at level 100, max 10 ranks, +1 percentage point max HP/MP and +2% XP per rank; preserves/resets per M §9. | APPROVED; enabling it needs founder approval (`Ascension` flag) | A18, M §9, F01 |
+| Contracts and login | Daily, weekly, Grand and Career contracts, max 5 active, one free reroll per category cycle. The 7-day login cycle pauses instead of resetting. | APPROVED | F05, M §9 |
+| Monetization | Purchasable power is allowed, but **all persistent power counts toward gear score**, paid HP/MP is capped at +20% (A06), paid gear is lost normally, there are no unsolicited post-death prompts, and there are **no private servers**. Mythical/Divine lineages via premium rolls or guaranteed purchase (A08/A09). Archmage Club VIP (A23); Arcane Chronicle 30 days, 30 levels (A22). Real Robux only after receipt and safety tests (A24). §9 rule 1 ("no exclusive power") and the private-servers row are **SUPERSEDED**. | APPROVED; prices PROVISIONAL | M §12, A06–A09, A22–A24 |
+| Removed | **Fishing removed** (`RetireFishing` on; history kept). Prison removed. | APPROVED, BUILT | M §2, CE |
+| Familiars | Later: direct purchase only, one active, permanent, **no familiar progression**. §16's eggs, levels, evolution and shiny hatches are **SUPERSEDED**. | FUTURE | M §2, M §11 |
+| Social | Optional squad fill, squad-only spectate, interruptible revive; proximity voice where eligible, plus a **dedicated squad channel and Watch Radio** (not built yet). Dueling Grounds 1v1/2v2/3v3, no item loss. | APPROVED | D Round 14, M §11 |
+| World | 20-minute day/night, five weathers, scheduled events; the Hollow King is event EV14 (Moonspire variant: Snowline Echo). | APPROVED | M §10, F02, F03, F06 |
+
+### Unresolved conflicts (do not guess; ask the founder)
+1. **Selling as a Ghost.** §7 and the built `MerchantService` turn a seller Red. M §4 says Ghost protection lasts until a crime, and no approved source calls selling a crime.
+2. **Ghost time limit.** §3's 3-minute forced Red (built: `Config/Maps.GhostTimeLimit = 180`) is not in the 0.3 sources, and M §4's "protection lasts until crime" suggests no limit. No explicit founder decision was found.
+3. **Bounty formula.** §5 pays 50% of the victim's carried value. The built 0.3 arrest bounty is wanted level × 50 g with repeat-pair suppression (`Util/LawRules`). GC §B lists candidate controls but no formula.
+4. **Paid random spins and the free daily spin** (§16). Not in the 0.3 monetization catalogue. Paid random lineage rolls are approved (A08) with odds and deterministic alternatives.
+5. **Apprentice role, bribes, police ranks** (§15). Bribes are a GC candidate "do not enable until founder accepts"; the Apprentice role and police ranks are absent from M. Treat them as unapproved.
+
 
 ---
 
 ## 1. Core loop
+> **§0 overrides:** four tiered regions; Ghost until a crime; 8 s extraction; death drops uninsured gear (Restoration Sigils); arrest keeps gear. Brooms survive death (A01).
+
 
 ```
 Tavern (safe) ──pick map (gated by power level)──▶ Map (open server, drop in / drop out)
@@ -27,14 +89,18 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 ```
 
 ## 2. Places
+> **§0 overrides:** four regions (not "3 at launch"), each with a neighborhood; a free Tavern room is the first home.
+
 
 | Place | What happens | PvP |
 |---|---|---|
 | **Wizard's Tavern** (hub) | A **walkable lobby** (not a menu): you walk up to stations. Stash chest (equip, pack), Quartermaster (free gear), Map board (pick map; role later), Shop at the bar (all tiers, expensive). Form squad later. | No |
-| **Maps** (3 at launch) | Looting, PvP, selling, extraction | Yes (red only) |
+| **Maps** (four tiered regions; §0) | Looting, PvP, selling, extraction | Yes (red only) |
 | **Neighborhood** | Your house, buildings, research, home shop | No |
 
 ## 3. Player states (in a map)
+> **§0 overrides:** individual crime (no squad-wide Red); Watch replaces Police. See unresolved conflicts 1–2 for selling and the ghost timer.
+
 
 | State | Can be hurt | Can attack | Can loot | Can sell | Notes |
 |---|---|---|---|---|---|
@@ -42,7 +108,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 | **Red** | Yes | Yes | Yes | Yes | Permanent until you extract or die. |
 
 - You become **Red** when you break into a building, or sell to a merchant.
-- **Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).
+- ~~**Squad rule:** if one squad member becomes Red, the whole squad becomes Red (team decision).~~ **[SUPERSEDED]**: crime is individual (§0).
 - **Squads (as built) [DEFAULT]:** formed in the Tavern with the Squad button (invite, accept/decline, leave), up to 4. The first member leads and picks the map; every member must be ready and inside the map's gear score bracket; the squad teleports together into one server. Squads dissolve when you leave the Tavern and are re-formed after each run (keeping them across trips needs MemoryStore, later). Squad sell bonus not built yet.
 - **Ghost time limit:** after 3 minutes as a ghost you are forced Red. **[DEFAULT]** Prevents permanent ghost spotters. The ghost clock is saved in the run, so leaving and rejoining continues it instead of resetting it.
 - **Leaving the game while Red = death.** Carried items and equipped gear are lost.
@@ -50,12 +116,14 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - Ghosts can't cast spells, loot, or be hit; spell projectiles fly through them (so ghosts can't be used as shields).
 
 ## 4. Maps
+> **§0 overrides:** 20 players / 4 officers; persistent servers; level + gear score entry; 8 s extraction (F07); 120 s reentry; 60 s disconnect vulnerability.
+
 
 - **Open servers, not raids.** Players join and leave at any time, solo or as a squad.
 - A map server **closes** when active players stay below a threshold for a set time. Players inside are teleported out as if they extracted. **[DEFAULT: under 4 players for 5 minutes, and only after the server has had 4+ players at least once, so a quiet launch day doesn't keep booting lone players]**
 - **Max players per server** is set per map in config, based on map size. **[DEFAULT: Map 1 = 16, Map 2 = 20, Map 3 = 24]**
 - **Power level lock:** each map has a gear score range. You can only join a map that matches your gear score, so new players never meet max-gear players.
-- **Extraction:** leave through one of several **Channels** (magic portals). Channeling takes a few seconds and can be interrupted by damage. **[DEFAULT: 5s]**
+- **Extraction:** leave through one of several **Channels** (Waygates). Channeling takes **8 s** (F07, **[BUILT]**) and is interrupted by damage, leaving the zone or casting.
 - **AI enemies** guard some buildings. **[DEFAULT: Library 1 Warden (120 HP, 14 dmg), Vault 2 Vault Keepers (180 HP, 20 dmg), Houses none.]** Guards ignore Ghosts, chase Red players they can see, hit in melee (armor plates absorb it), give up past a leash distance and walk back. Spells kill them; they respawn when their building resets.
 
 ### Buildings and containers
@@ -66,6 +134,8 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 - Searching a container takes everything that fits in your bag; whatever doesn't fit stays inside.
 
 ## 5. Roles
+> **§0 overrides:** Magic Police is now the **Arcane Watch** (L20 + qualification, A15); arrest needs a downed or surrendered Red. The bounty formula is unresolved (conflict 3).
+
 
 ### Wizard (default)
 Loots, sells, extracts. Everything above.
@@ -79,6 +149,8 @@ Chosen in the Tavern before joining a map. Inspired by cops in cops-and-robbers 
 - **As built [DEFAULT]:** "Police" button per map on the map board. Police join **solo** (answers "can they be squads?" with no, for now), any map (fixed loadout, no gear score check). Issued loadout: Fireball + Frost Bolt, 2 plates; their own gear and packed items stay safe at home. Police vs Red and Red vs Police can fight; police can't hurt ghosts or other police, can't break in, loot or sell; AI guards ignore police. Dying as police costs nothing (respawn in the map). Bounty for the last police hit within 10s on a Red player who dies: **50% of the carried coins + unbound valuables** (what a merchant would pay), banked immediately; counts as an Arrest. No flat bounty and gear/bound items don't count, so a police player and a friend can never farm gold (the victim always loses more than the officer gains). Over the cap on arrival = sent back, nothing lost.
 
 ## 6. Items
+> **§0 overrides:** 8 base carry slots (approved; 4 still built); 4 ordinary + 2 paid spell slots; 4 tiers × 7 rarities; enhancement.
+
 
 Every item instance has a **unique ID** (for dupe detection), a **template**, and a **tier (1–4)**.
 
@@ -107,6 +179,8 @@ Armor, wands and trinkets carry a **trait** (`Config/Traits`); traits of the sam
 - Extracting can push the stash over its slot limit so extracted loot is never lost; over the limit you just can't add more until you make room.
 
 ## 7. Economy
+> **§0 overrides:** start with 500 g; Aether Shards; Restoration Sigils; Grand Exchange. Selling turning you Red is unresolved (conflict 1).
+
 
 ### Selling
 - Valuables can **only be sold to merchants inside maps**, never in the Tavern. Merchants buy **Valuables** (full goldValue) and **unbound spell tomes at 30%** of their goldValue (CONTENT_T1 §0), never bound items. Big valuables take **2 bag slots** (Painted Portrait, Bronze Astrolabe, Gilded Reliquary).
@@ -124,6 +198,8 @@ Armor, wands and trinkets carry a **trait** (`Config/Traits`); traits of the sam
 - Each map accepts a gear score range.
 
 ## 8. Housing
+> **§0 overrides:** neighborhood tiers set the facility tier; property tiers are cosmetic and spatial; Tavern room first (A20).
+
 
 - Buy a **House** (tier 1) in the Neighborhood with gold. Upgrade to tier 2, 3, 4.
 - **House tier** unlocks the matching home shop tier.
@@ -141,6 +217,8 @@ Armor, wands and trinkets carry a **trait** (`Config/Traits`); traits of the sam
 - **Home shop:** about 30% cheaper than the Tavern; offers need your house tier (and research for unlocked spells).
 
 ## 9. Monetization: controlled pay-to-win
+> **§0 overrides:** purchasable power is allowed but capped and always scored. Rule 1 and the private-servers row are SUPERSEDED (M §12, D Round 14). Insurance is Restoration Sigils (A11). No live products before A24.
+
 
 Radu's decision: paying can give an advantage, but **never a game-breaking one**. These rules keep it fair enough that free players stay (they are the paying players' opponents and the server population).
 
@@ -173,6 +251,8 @@ Radu's decision: paying can give an advantage, but **never a game-breaking one**
 - (Paid random items are allowed: eggs and spins, with odds shown and pity counters, see §16.)
 
 ## 10. Retention plan
+> **§0 overrides:** contracts per F05 (daily, weekly, Grand, Career; max 5 active); the login cycle pauses instead of resetting (M §9). The rest is PROVISIONAL.
+
 
 The Roblox discovery algorithm rewards 28-day retention (day 1, days 2–7, days 8–28), co-play (friends) and spend. Sessions of 19+ minutes are the healthiest range, which this loop fits. Roblox Creator Rewards also pay 5 Robux per active spender per day when the game is among the first three they play for 10+ minutes, so being a daily habit is directly worth money.
 
@@ -199,6 +279,8 @@ The Roblox discovery algorithm rewards 28-day retention (day 1, days 2–7, days
 - **House visits** to show trophies.
 
 ## 11. Prestige
+> **SUPERSEDED by Ascension** (A18, M §9): see §0.
+
 
 Once you've maxed out, you can reset for permanent status and small permanent perks.
 
@@ -213,6 +295,8 @@ Once you've maxed out, you can reset for permanent status and small permanent pe
 - **Fairness:** prestige level adds to effective gear score, so veterans with fresh gear don't get matched into the newbie map. **[DEFAULT: +1 bracket per 2 prestige levels]**
 
 ## 12. Roadmap
+> **SUPERSEDED** by the official version roadmap (CE): see §0 "Versions". Kept for history.
+
 
 ### Launch (MVP)
 Core loop (Tavern → map → ghost/red → loot → sell → extract/die), 3 maps, police role, AI guards, brooms, houses + buildings + research, controlled P2W shop, tutorial heist, daily contracts, login streak, squad sell bonus, invite reward, battle pass S1, prestige, weekly leaderboards.
@@ -259,6 +343,8 @@ Plus the four priority mechanics:
 - Exact prices and caps for paid products (section 9).
 
 ## 15. Approved features (2026-11-28, Radu)
+> **§0 overrides (later founder decisions, 29–30 Nov):** no Arcane Prison; wanted levels per GC §B (0 Citizen … 5 Most Wanted). Bribes, the Apprentice role and police ranks are unapproved (conflict 5). Spell mastery is 6 ranks (M §9).
+
 
 Inspired by the Rob Run cops-and-robbers loop. Numbers are [DEFAULT] starting values.
 
@@ -301,6 +387,8 @@ Inspired by the Rob Run cops-and-robbers loop. Numbers are [DEFAULT] starting va
 New spells 51–62 are in `docs/CONTENT_T1.md` §1.
 
 ## 16. Young-audience features (approved 2026-11-28, Radu: "add all")
+> **§0 overrides:** familiars are FUTURE and simpler (M §11). Fishing is removed. Duel Arena = Dueling Grounds. Hollow King = EV14. Paid and free spins are unresolved (conflict 4).
+
 
 Numbers are [DEFAULT] starting values.
 
@@ -350,6 +438,8 @@ Numbers are [DEFAULT] starting values.
 - No gold wagers in duels. Trading (later) needs a value check so younger players don't get scammed. Arrests stay cartoonish (magic-light handcuffs).
 
 ## Wizard level (Update 0.2 WP6)
+> **§0 overrides:** levels gate maps (T2 L10, T3 L35, T4 L60) and give no stat increases (M §9). XP values are PROVISIONAL.
+
 Level 1-100. XP to next level = 150 + 50 x level (1->2 = 200; ~3,600 XP to level 10; ~262,000 to 100). XP **[DEFAULT]**: extraction 50 + 1 per 10 gold extracted, break-in 10, container searched 2, guard killed 15, player killed 25, arrest 40, first time ever extracting an item (Grimoire) 5, fish 3, quests 75-200. Every level pays 50g x level (max 2,000g); levels 5/10/15/20/25/30/40/50/60/75/100 add titles, cosmetics or items (`Config/Progression`). Level shows on nameplates and the HUD and never gates maps.
 
 ## Loot reveal (Update 0.2 WP9)

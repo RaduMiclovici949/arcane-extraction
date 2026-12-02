@@ -13,6 +13,17 @@ local HousingMigration = require(script.Parent.HousingMigration)
 
 export type Step = (data: any) -> ()
 
+-- Fishing was retired in 0.3 and its quest became River Delivery in 0.4:
+-- a completed FishingForDinner counts as a completed RiverDelivery. Keeps the
+-- source entry, never overwrites an existing RiverDelivery, ignores bad values.
+local function carryRiverDelivery(data: any)
+	local done = if type(data.Quests) == "table" then data.Quests.Done else nil
+	local completedAt = if type(done) == "table" then done.FishingForDinner else nil
+	if type(completedAt) == "number" and completedAt > 0 and completedAt < math.huge and done.RiverDelivery == nil then
+		done.RiverDelivery = completedAt
+	end
+end
+
 local Steps: { Step } = {
 	-- v1 -> v2: wand and trinket slots (UPDATE_0.2 WP2)
 	function(data)
@@ -126,16 +137,25 @@ local Steps: { Step } = {
 	-- v18 -> v19: carry historical Fishing for Dinner completion forward.
 	-- Keep the source history and leave active quests and rewards alone.
 	function(data)
-		local done = data.Quests and data.Quests.Done
-		local completedAt = if type(done) == "table" then done.FishingForDinner else nil
-		if
-			type(completedAt) == "number"
-			and completedAt > 0
-			and completedAt < math.huge
-			and done.RiverDelivery == nil
-		then
-			done.RiverDelivery = completedAt
+		carryRiverDelivery(data)
+	end,
+	-- v19 -> v20 (0.45 security, renumbered at integration): settled-run evidence
+	-- for travel (AE-SEC-001) and durable repeat-bounty history (AE-SEC-004).
+	-- Two different v19 shapes exist: the world line (above step) and the
+	-- pre-integration security line, whose v19 step added these two fields but
+	-- never carried Fishing for Dinner forward. Fill only what is missing, and
+	-- carry the quest history again (the carry only writes an absent entry), so
+	-- both shapes end at the same v20 without losing data.
+	function(data)
+		if type(data.SettledRuns) ~= "table" then
+			data.SettledRuns = {}
 		end
+		if type(data.Law) ~= "table" then
+			data.Law = { BountyPairs = {} }
+		elseif type(data.Law.BountyPairs) ~= "table" then
+			data.Law.BountyPairs = {}
+		end
+		carryRiverDelivery(data)
 	end,
 }
 

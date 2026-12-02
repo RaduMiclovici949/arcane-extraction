@@ -8,11 +8,20 @@ on:
   push:
   pull_request:
 
+# 0.45 AE-SEC-006: least privilege. The job only reads the repository; the
+# token the tool installer gets (GitHub API rate limits for release
+# downloads) is read-only too.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # Pinned to a reviewed commit (actions/checkout v4.2.2); bump deliberately.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
 
       - name: Load pins
         run: grep -E '^[A-Z0-9_]+=' tools/pins.txt >> "$GITHUB_ENV"

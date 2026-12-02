@@ -380,9 +380,11 @@ SHAPES[18] = SHAPES[17]
 	.. "\nExtras.Rested:table\nExtras.Rested.LastSeen:number\nExtras.Rested.Pool:number"
 	.. "\nProperty:table\nProperty.Chests:table\nProperty.Id:string\nProperty.MigratedFrom:number"
 	.. "\nProperty.Neighborhood:string\nProperty.Visits:string"
-
--- v19 carries a quest ledger entry forward within the existing save shape.
+-- v19 (0.4 world): carries a quest ledger entry forward within the existing save shape.
 SHAPES[19] = SHAPES[18]
+-- v20 (0.45 security; v19 on the pre-integration security branch f83f787):
+-- + SettledRuns (AE-SEC-001), Law.BountyPairs (AE-SEC-004)
+SHAPES[20] = SHAPES[19] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

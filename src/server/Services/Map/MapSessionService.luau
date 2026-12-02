@@ -38,19 +38,26 @@ local SAVE_TIMEOUT = 15
 -- apart; then the player stays here (playing safely, data with this session).
 MapSessionService.SaveRetry = { attempts = 5, delay = 6 }
 
--- The saved copy must show this run fully settled: no Run for it and no
--- pending settlement record for it. An earlier save finishing late doesn't.
-local function settledIn(saved: any, runId: string?): boolean
-	if saved.Run ~= nil and (runId == nil or saved.Run.Id == runId) then
+-- The saved copy must POSITIVELY show this run settled (0.45 AE-SEC-001):
+-- its id is in SettledRuns (written in the same frame its last settlement
+-- step finished), it isn't the active Run and no record for it is pending.
+-- The mere absence of the run (an earlier save finishing late, a snapshot
+-- written before the run even started) is not evidence. No id = no travel.
+function MapSessionService.settledIn(saved: any, runId: string?): boolean
+	if type(runId) ~= "string" or type(saved) ~= "table" then
 		return false
 	end
-	for _, record in saved.Settlements or {} do
-		if runId == nil or record.Id == runId then
+	if type(saved.Run) == "table" and saved.Run.Id == runId then
+		return false
+	end
+	for _, record in (if type(saved.Settlements) == "table" then saved.Settlements else {}) do
+		if type(record) == "table" and record.Id == runId then
 			return false
 		end
 	end
-	return true
+	return type(saved.SettledRuns) == "table" and table.find(saved.SettledRuns, runId) ~= nil
 end
+local settledIn = MapSessionService.settledIn
 
 local function waitForSave(player: Player, runId: string?): boolean
 	local policy = MapSessionService.SaveRetry

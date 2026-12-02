@@ -140,6 +140,7 @@ local ADDED: { { string } } = {
 		"Property.Visits",
 	}, -- v18 (0.3 completion)
 	{}, -- v19: quest history alias, no new fields
+	{ "Law", "Law.BountyPairs", "SettledRuns" }, -- v20 (0.45 security, v19 before integration)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -168,6 +169,7 @@ local DATA_HOLDERS = {
 	["Trades.Applied"] = true,
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
+	["Law.BountyPairs"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

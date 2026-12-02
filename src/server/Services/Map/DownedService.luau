@@ -39,13 +39,13 @@ local StatusService: any
 local StateService: any
 local RaidService: any
 local WantedService: any
+local DataService: any
 
 local Notify = Net.get("Notify")
 local canSurrender = RateLimit.new(2)
 
 type Entry = { token: number, surrendered: boolean, prompts: { ProximityPrompt } }
 local downed: { [Player]: Entry } = {}
-local bountyHistory: { [string]: number } = {}
 local counter = 0
 
 local function enabled(): boolean
@@ -112,6 +112,22 @@ local function revive(target: Player, reviver: Player)
 	Notify:FireClient(target, `{reviver.DisplayName} revived you.`, "good")
 end
 
+-- Repeat-pair history lives in the officer's save (0.45 AE-SEC-004), so the
+-- suppression survives server restarts and moves with the officer between
+-- servers. It's written in the same frame as the carried bounty gold, so one
+-- save carries both. No loaded save = no bounty (never pay unrecorded).
+local function payableBounty(officer: Player, target: Player, wantedLevel: number): number
+	local data: any = DataService:GetData(officer)
+	if not data then
+		return 0
+	end
+	data.Law = data.Law or { BountyPairs = {} }
+	local history = data.Law.BountyPairs
+	local now = os.time()
+	LawRules.trimBountyHistory(history, now)
+	return LawRules.bounty(officer.UserId, target.UserId, wantedLevel, now, history)
+end
+
 local function arrest(target: Player, officer: Player)
 	if not downed[target] or officer == target then
 		return
@@ -129,8 +145,7 @@ local function arrest(target: Player, officer: Player)
 	clear(target)
 	if RaidService:Arrest(target, `arrested by {officer.DisplayName}`) then
 		RaidService:AddArrest(officer)
-		local bounty =
-			LawRules.bounty(officer.UserId, target.UserId, math.max(1, wantedLevel), os.time(), bountyHistory)
+		local bounty = payableBounty(officer, target, math.max(1, wantedLevel))
 		if bounty > 0 then
 			RaidService:AddCarriedGold(officer, bounty)
 		end
@@ -219,6 +234,7 @@ function DownedService:Init(registry)
 	StateService = registry.StateService
 	RaidService = registry.RaidService
 	WantedService = registry.WantedService
+	DataService = registry.DataService
 end
 
 function DownedService:Start()

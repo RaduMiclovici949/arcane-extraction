@@ -123,6 +123,9 @@ end
 -- is rolled back, so a retry starts from exactly the state before it and its
 -- reward is applied exactly once. `Done` is set in the same frame as the
 -- step's successful changes, so both are saved together.
+-- How many settled run ids the save keeps as travel evidence (AE-SEC-001).
+RaidService.SettledRunsKept = 20
+
 local MAX_ATTEMPTS = 5 -- per step per server session; then the record is "Stuck" (kept, logged)
 
 local function deepCopy(value: any): any
@@ -196,14 +199,25 @@ local function runPending(player: Player, data: any, record: any): boolean
 	local done = recordById(data, id)
 	if done then
 		table.remove(data.Settlements, table.find(data.Settlements, done) :: number)
+		-- Positive evidence (0.45 AE-SEC-001), same frame as the removal so
+		-- one save write carries both: travel waits for a saved copy with it.
+		data.SettledRuns = data.SettledRuns or {}
+		if not table.find(data.SettledRuns, id) then
+			table.insert(data.SettledRuns, id)
+		end
+		while #data.SettledRuns > RaidService.SettledRunsKept do
+			table.remove(data.SettledRuns, 1)
+		end
 	end
 	return true
 end
 
 local function settle(player: Player, data: any, summary: RunSummary, notifyObservers: boolean)
 	data.Settlements = data.Settlements or {}
+	-- Every settled run has an id, and observers (travel) see that same id.
+	summary.runId = summary.runId or `{summary.mapId}:{os.time()}`
 	local record = {
-		Id = summary.runId or `{summary.mapId}:{os.time()}`,
+		Id = summary.runId,
 		Outcome = summary.outcome,
 		MapId = summary.mapId,
 		GateId = summary.gateId,
