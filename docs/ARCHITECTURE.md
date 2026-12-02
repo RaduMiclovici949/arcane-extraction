@@ -66,7 +66,7 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **MapSessionService** | Sends players home when their run ends (Studio: shows the summary and restarts the run), population tracking, **closing the server** when it stays under the threshold. |
 | **MapBuilderService** | Builds the map from its layout (`Config/Maps` `layout` → `Config/Layouts/<name>`, e.g. Hollowmere) when the place has no tagged map content: terrain (ground, roads, river, hill), forest border, buildings with containers/doors/levers/guard posts, channels (incl. temporary ones), merchants, spawns, landmarks. Uses a model from `ServerStorage.MapAssets[asset]` as a building's shell when present (pivot = floor center, door side = +Z, open doorway), else greybox walls. |
 | **ConsumableService** | Using consumable scrolls from the bag (`RequestUseConsumable(uid)`): server-timed cast, interrupted by damage, scroll removed only when the effect applies. |
-| **StateService** | Ghost/Red per player, ghost timer, squad-wide Red. Answers `CanAttack(a, b)` and `CanBeHurt(p)`. |
+| **StateService** | Ghost/Red per player (no Ghost timer since 0.45 F01), squad-wide Red. Answers `CanAttack(a, b)` and `CanBeHurt(p)`. |
 | **BreakInService** | Building doors/locks, break-in progress, turning players Red. |
 | **LootService** | Containers, loot table rolls (from config), pickup into the bag via InventoryService. |
 | **MerchantService** | Selling valuables → carried coins. Turns seller Red. |

@@ -235,6 +235,20 @@ return function(Runtime: any, Test: any)
 		end
 	)
 
+	it("Regression | 0.45 F04 a player who died and contributed again gets the loot in the new run", function()
+		local h = awardHarness(5)
+		local p = Services.player(1, h.fakes.Players)
+		h.data[p] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
+		h.awards:Track(p, "ev2", 1, "H.EV1")
+		h.data[p].Run = { StartedAt = 200, Carried = {} } -- died, new run, same event
+		h.awards:Track(p, "ev2", 1, "H.EV1")
+		h.awards:Close("ev2", 1, "H.EV1", "WorldEvent", { 1 }, "H.I1", 0)
+		h.queued[1]()
+		h.loaded(p)
+		expect(#h.data[p].Run.Carried).toBe(1)
+		expect(h.stashed).toBe(0)
+	end)
+
 	it("Regression | 0.45 F04 no world reward path puts items straight into the stash", function()
 		local fs = require("@lune/fs")
 		for _, path in

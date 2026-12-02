@@ -99,7 +99,7 @@ Gold ──▶ buy spells / armor / bags / brooms (Tavern or Home shop)
 | **Neighborhood** | Your house, buildings, research, home shop | No |
 
 ## 3. Player states (in a map)
-> **§0 overrides:** individual crime (no squad-wide Red); Watch replaces Police. See unresolved conflicts 1–2 for selling and the ghost timer.
+> **§0 overrides:** individual crime (no squad-wide Red); Watch replaces Police. Selling and the Ghost timer were resolved in 0.45 (founder F01 / F02, conflicts 1–2).
 
 
 | State | Can be hurt | Can attack | Can loot | Can sell | Notes |

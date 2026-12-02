@@ -49,6 +49,9 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 		-- run = the run this contribution belongs to (F04: loot lands only there)
 		p = { attempt = attempt, quests = {}, at = os.time(), run = data.Run and data.Run.StartedAt }
 		pending[guid] = p
+	elseif data.Run then
+		-- the latest run that contributed receives the loot (died and came back)
+		p.run = data.Run.StartedAt
 	end
 	for id, quest in data.Quests.Authored or {} do
 		local def = Catalog.Quests[id]

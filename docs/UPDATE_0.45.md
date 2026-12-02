@@ -73,7 +73,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | C-F05 | Closure WP04 F05: escort control | VERIFIED (single client) | pure `Util/EscortControl` (claim / update), `Config/Events.Escort` {ControlRange 12, AreaRadius 60, InactiveSeconds 12} + ConfigCheck; escort loop no longer rewinds a released cart. Tests: eligibility + one driver, release on left / ineligible / away with hand-over to a ready player, inactivity threshold, deterministic reassignment, wiring. Studio EV02 H: cart moved 39 studs with the driver, held (no rewind) after 14 s away, auto-reassigned on return, released on leaving the area; notices shown. Two-client hand-over: automated only (0.6) |
 | C-WP05 | Closure WP05: Studio per location (9) + screenshots | VERIFIED (single client) | see "Closure Studio evidence"; 9/9 locations; checksums equal (files=268 total=1150390396); attributes restored (only `Feature_ExtraStorage`) |
 | C-WP06 | Closure WP06: coverage + regional performance | VERIFIED | see "Closure coverage and performance" |
-| C-WP07 | Closure WP07: regression + review | TODO | |
+| C-WP07 | Closure WP07: regression + review | VERIFIED | see "Closure review" |
 | C-WP08 | Closure WP08: checkpoint + report | TODO | |
 
 ## Defects
@@ -262,6 +262,23 @@ Performance (Studio, one process, one client, 30 flags, one event live; not a pr
 | Astral Dominion | 60.0 Hz, 16.66 ms | 19.1 ms | 2248 (event live) | 40 | 900 MB |
 
 Client: 60 fps (worst 22.1 ms) in Moonspire with Studio in the foreground; a background Studio window throttles to ~15 fps, so other client readings are not game measurements. Memory figures are the whole Studio process (client + server + editor). Event cleanup: the event folder and its instances are gone after the window closes (H, S); `Util/Prompts` disconnects per-prompt connections on Destroying (D10).
+
+## Closure review (0.45 closure WP07, 2026-12-02)
+
+Suite: StyLua, Selene, luau-lsp strict (0 errors), Lune 461 passed / 0 failed (444 before the closure, none removed: one test moved onto a shared harness with its assertions kept), offline `rojo build` (895 KB), Studio 9 locations, checksums equal. Save schema unchanged (v20; the pending-activity `run` field is an optional field in a dynamic record, SaveGuard accepts extra fields).
+
+Review of the closure changes (F01-F05, D13):
+- Security / client authority: every new rule is server-side (`ItemRules.tradeBlockReason` on the template, `TradeLedger.list`, `MerchantService` place check, `EscortControl` fed server observations, respawn timer server memory). The client list filter is display only.
+- Reward duplication: event / encounter items claim through `ReceiptService:Claim` (`activity:<guid>`, all-or-nothing, item created first); a full bag fails the claim without spending the receipt; repeat loads are `duplicate`. Boss receipts are per spawn instance (`boss:<id>:<job>:<counter>`).
+- Receipt pruning vs replay: activity / boss / event receipts are pruned after 7 days, but replay needs the same key: a pending activity is removed in the same claim that writes the receipt and expires after 7 days (D9); boss and event keys embed a server-unique instance id that never recurs. Pruning can't re-open them.
+- Ownership loss: an item is forfeited only when its run ended before settlement (designed, notified); a full bag waits instead of dropping. Found and fixed in review: the pending claim kept the FIRST contributing run, so a player who died and contributed again in a new run lost the item (now the latest run; test added).
+- Unbounded state / connections: `bagFullNoticed` cleared on PlayerRemoving; escort state lives in the event closure; no new connections outside instance lifetimes; event instances cleaned (WP06).
+- Flags: F01 / F02 / D13 apply with any flags (core loop); F03 / F04 / F05 run only where `Encounters` / `AuthoredWorld` already gate them.
+- Duplicated logic / abstractions: one trade rule (`ItemRules`), one escort rule (`EscortControl`, pure), one respawn lookup (`EncounterRules.respawnSeconds`).
+- Note: market listings created before F02 are not re-checked on purchase; `Market` is off everywhere, so none exist. Re-check at accept if the market is enabled with old data.
+- `ghostTime` trait stat is now unused (Ghost Lantern / Nightshade) -> 0.47 retune (KI-045-01).
+
+Defects: D1-D13 all fixed (D13 P1 closure regression; rest as listed). Open P0 / P1: none. Open known issues: KI-045-03 (voice, external), KI-045-04 (multi-client, 0.6), KI-045-08 (neighborhood tiers, founder). Omission audit against WP01-WP08: every closure row C-F01..C-WP08 has evidence; deferred external checks listed in the final report.
 
 ## Final handoff report (2026-12-02)
 
