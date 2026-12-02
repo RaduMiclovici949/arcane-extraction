@@ -20,7 +20,7 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: 0.45 closure (founder, 2026-12-02): WP01-WP04 done; WP05 in progress (A region + M sale + perf left), then WP06-WP08.
+- Current work package: 0.45 closure (founder, 2026-12-02): WP01-WP06 done -> WP07 review, WP08 report.
 - Next action: WP02-WP04 code, then WP05 Studio per location.
 - Known defects open: see "Defects" below.
 
@@ -71,8 +71,8 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | C-F03 | Closure WP02 F03: per-boss respawn | VERIFIED | `Encounters.RespawnSecondsByBoss` (8 bosses, 1800 s) + `EncounterRules.respawnSeconds`, `Clock.now()` (Studio fast-forward), ConfigCheck; tests: wipe never locks / succeed once / new key per spawn / check order. Studio (30 flags): H.B1 kill -> 3 immediate challenges refused, refused at +29 min, at +31 min two triggers -> exactly 1 instance. Concurrency: StartAtArena checks live + respawn before a non-yielding spawn. Limitation: timer per server, in memory (server hop / restart) -> KI-045-07 |
 | C-F04 | Closure WP03 F04: event loot at risk | VERIFIED | audit: events EV* item (`awards:Close` -> ActivityAwardService), event / quest / arena boss items (same), event gold + boss gold (`AddCarriedGold`, already at risk), event pickups / EV4 products (`CreateIntoBag`, at risk), secrets (once-per-account discovery, stash, kept), quest turn-in (quest reward, kept). ActivityAwardService now uses `CreateIntoBag` of the contributing run only; full bag -> pending + retry; ended run -> forfeit, evidence once. Tests (AuthoredWorld): wiped attempt / once / bag full waits / ended run forfeits / no AddToStash in world reward paths. Studio: H.B1 Flood Bell -> bag ("Extract to keep it"), stash 0; extraction -> stash 1; death -> bag item lost |
 | C-F05 | Closure WP04 F05: escort control | VERIFIED (single client) | pure `Util/EscortControl` (claim / update), `Config/Events.Escort` {ControlRange 12, AreaRadius 60, InactiveSeconds 12} + ConfigCheck; escort loop no longer rewinds a released cart. Tests: eligibility + one driver, release on left / ineligible / away with hand-over to a ready player, inactivity threshold, deterministic reassignment, wiring. Studio EV02 H: cart moved 39 studs with the driver, held (no rewind) after 14 s away, auto-reassigned on return, released on leaving the area; notices shown. Two-client hand-over: automated only (0.6) |
-| C-WP05 | Closure WP05: Studio per location (9) + screenshots | IN PROGRESS | Done (30 flags, mock profile): Tavern (Ready 41, 14 UIs); Willowbrook / Silvergrove / Mooncrest / Aetherhaven each loaded separately (Ready 46, own root + NPCs + anchors, 41 stations, 8 plots, house buy, chest in / out, invalid chest refused, travel message); Hollowmere + Silverport full scenario (walk, permit, NPC talk, quest intake, break-in, loot, event, boss kill -> reward in bag, merchant sale, 8 s extraction banked); Moonspire all but merchant sale (buyers off shift at night). TODO: Moonspire sale in daytime, Astral Dominion, H / S / A performance. Screenshots: `C:/Users/radum/Documents/ChatGPT/arcane extraction/evidence/0.45/<Location>/`. Found D13 (fixed), KI-045-08 |
-| C-WP06 | Closure WP06: coverage + regional performance | TODO | |
+| C-WP05 | Closure WP05: Studio per location (9) + screenshots | VERIFIED (single client) | see "Closure Studio evidence"; 9/9 locations; checksums equal (files=268 total=1150390396); attributes restored (only `Feature_ExtraStorage`) |
+| C-WP06 | Closure WP06: coverage + regional performance | VERIFIED | see "Closure coverage and performance" |
 | C-WP07 | Closure WP07: regression + review | TODO | |
 | C-WP08 | Closure WP08: checkpoint + report | TODO | |
 
@@ -216,6 +216,52 @@ Studio test hook added: Workspace `StudioStartingLevel` (mock profiles only, lik
 | Neighborhood | `Ready (46 services)`, no errors |
 | Map1 | `Ready (61 services)`, no errors; H.B2 spawn -> kill -> immediate re-challenge refused (D8) |
 | Map1 performance (§10.7) | 4 events live, 101 humanoids, 4227 workspace instances: server heartbeat 60 Hz (avg 16.67 ms, worst 20.9 ms over 10 s); client 60 fps (worst 21.5 ms over 8 s). Studio shares one process, so its 2.1 GB memory figure is not a per-server number; real device profiling is 0.6 |
+
+## Closure Studio evidence (0.45 closure WP05, 2026-12-02)
+
+All runs: Rojo serving this worktree, 30 default-off flags on (not Voice / VoiceChannels / Monetization), mock profile only (`StudioStartingLevel` 25 / 40 / 70), Studio-only hooks (`DebugPromptTrigger`, `DebugStartEvent`, `DebugSetLoadout`, `MoveGuardReset`). Boss stage puzzles were bypassed by clearing `EncounterProtected` from the test script (stages were verified in the earlier H runs); the kill, settlement and reward ran through the real code. Console every run: only the mock DataStore warning, asset 203785492 (external) and Studio's Assistant-plugin notice. B1 (published universe) not run.
+
+| Location | Startup (identity, services, spawn, content) | Gameplay / housing scenarios |
+|---|---|---|
+| Tavern | Ready (41); 34 stations, 13 NPCs, 1 quest giver; 14 UIs | spawn, Path offer, quest prompt |
+| Willowbrook (H.HOME) | Ready (46); root Willowbrook, 25 NPCs, 41 stations (16 kinds), 8 plots | house bought (Cottage), chest bought, item into chest and back, invalid chest refused, travel to Tavern (Studio message), NPC talk |
+| Silvergrove (S.HOME) | Ready (46); own root, S NPCs, S.HOME anchors | same as Willowbrook |
+| Mooncrest (M.HOME) | Ready (46); M.HOME anchors, own NPCs | same |
+| Aetherhaven (A.HOME) | Ready (46); A.HOME anchors, own NPCs | same |
+| Hollowmere (Map1, H) | Ready (61); 10 districts, 9 gates (7 + 2 legacy aliases), 212 containers, 2 arenas, 10 Atlas sites, 16 enemy spawns | walk 19 studs; permit H.D08 (15 g); talk Cedric Barley; quest intake (11 offers); break-in -> Red; loot; EV01 in H.D09; H.B1 Bellkeeper killed -> Flood Bell in bag; sold 4 items (154 carried); H.G1 extraction 8 s -> +154 banked |
+| Silverport (S) | Ready (61); 10 districts, 7 gates, 150 containers, 2 arenas, 8 enemy spawns | walk; permit S.D02 (30 g); talk Elsin Reef; quest intake; break-in; loot; EV05 in S.D07; S.B1 Bell Diver -> Tideglass in bag; sold 5 (185) to Brin Ledger; extraction interrupted by damage (correct), retried -> +185 |
+| Moonspire (M) | Ready (61); 10 districts, 7 gates, 165 containers, 2 arenas | walk; permit M.D02 (45 g); talk Pella Page; quest intake; break-in; loot; EV11 in M.D08; M.B1 Errata Choir -> Frost Ink in bag; sale to Kora Margin (cataloguer, D13) at 09:18: Ghost -> Red, 120 carried |
+| Astral Dominion (A) | Ready (61); 10 districts, 7 gates, 180 containers, 2 arenas | walk; permit A.D07 (60 g); talk Orla Plane (08:14; no NPC out at night by schedule); quest intake (11); break-in; loot; EV12 in A.D08; A.B1 Crown's Proxy -> Aether Filament in bag; sold to Cyr Seal (record keeper, D13) 80; A.G1 extraction -> +80 |
+
+Screenshots (not committed): `C:/Users/radum/Documents/ChatGPT/arcane extraction/evidence/0.45/` with `Tavern/01_spawn.png`, `Neighborhood_<Name>/01_spawn_home.png` + `02_npc_service.png` (4 neighborhoods), `Region_<X>_<Name>/01_spawn.png`, `02_npc_interaction.png`, `03_boss_hostile.png`, `04_extraction_gate.png` (4 regions): 21 files.
+
+Findings: D13 (fixed), KI-045-08 (neighborhood tiers 2-4 have no player route). Scheduled buyers work daytime only in every region (by design; Hollowmere also has 2 always-on merchants).
+
+## Closure coverage and performance (0.45 closure WP06)
+
+| Content | Catalog | Runtime binding (Studio) |
+|---|---|---|
+| Regions / neighborhoods | 4 / 4 | 4 maps + 4 neighborhood configs boot (above) |
+| Districts | 40 | 10 per region (`DistrictId` sections, 10 permit desks each) |
+| NPCs | 101 (T 13, 22 per region) | Tavern 13; regional NPCs spawn by schedule (16 out in A at 08:14, 1 in M at 22:20); neighborhoods 25 each incl. 3 dummies |
+| Quests | 220 | 11 offers at a field intake in each region; catalog test (Integration045) |
+| Sockets | 630 records incl. aliases | Hollowmere aliases test (58 alias attributes, not counted as physical) |
+| Gates | 28 | 7 per region (+ 2 legacy Hollowmere aliases) |
+| Enemies / bosses | 32 / 8 | 8 spawns per region (16 in H incl. legacy); 2 arenas per region, B1 killed in each |
+| Quest encounters / event boss variants | 5 / 4 | QuestEncounterSite 1-2 per region; EV14 variants verified earlier (H) |
+| Events / variants | 14 / 28 | one event per region started here (EV01, EV05, EV11, EV12), 9 earlier in H |
+| Secrets | 20 | 10 Atlas sites per region; puzzle runtime test (20) |
+
+Performance (Studio, one process, one client, 30 flags, one event live; not a production scalability claim):
+
+| Region | Server heartbeat (10 s) | Worst frame | Instances (before / during / after event) | Non-player humanoids | Lua heap |
+|---|---|---|---|---|---|
+| Hollowmere | 60.1 Hz, 16.67 ms | 21.6 ms | 4079 / 4086 / 4078 | 91 | 868 MB |
+| Silverport | 60.1 Hz, 16.67 ms | 21.0 ms | 2364 / 2374 / 2352 | 54 | 878 MB |
+| Moonspire | 60.0 Hz, 16.66 ms | 21.1 ms | 2115 (event live) | 34 | 937 MB |
+| Astral Dominion | 60.0 Hz, 16.66 ms | 19.1 ms | 2248 (event live) | 40 | 900 MB |
+
+Client: 60 fps (worst 22.1 ms) in Moonspire with Studio in the foreground; a background Studio window throttles to ~15 fps, so other client readings are not game measurements. Memory figures are the whole Studio process (client + server + editor). Event cleanup: the event folder and its instances are gone after the window closes (H, S); `Util/Prompts` disconnects per-prompt connections on Destroying (D10).
 
 ## Final handoff report (2026-12-02)
 
