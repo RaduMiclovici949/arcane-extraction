@@ -140,4 +140,99 @@ return function(Runtime: any, Test: any)
 			expect(string.find(twice, "socket alias H.C1.1 already bound", 1, true) ~= nil).toBe(true)
 		end)
 	end)
+
+	describe("Regression | 0.45 buyer-visible trade history", function()
+		local TradeLedger = Runtime.require("ServerScriptService/Server/Util/TradeLedger")
+		local TradeHistory = Runtime.require("ServerScriptService/Server/Util/TradeHistory")
+		local function profile(gold: number, uids: { string }): any
+			local stash = {}
+			for _, uid in uids do
+				table.insert(stash, { uid = uid, id = "Val_HexBag", tier = 1 })
+			end
+			return { Gold = gold, Stash = stash, Trades = { Escrow = {}, Applied = {}, Open = {} } }
+		end
+		local function record(id: string, price: number, market: boolean): any
+			return {
+				id = id,
+				seller = 1,
+				buyer = 2,
+				item = { uid = "u" .. id, id = "Val_HexBag", tier = 1 },
+				price = price,
+				fee = math.floor(price * 0.05),
+				state = "Accepted",
+				expiresAt = if market then 2000000000 else nil,
+			}
+		end
+
+		it("a market sale is shown anonymously and in both players' own history", function()
+			local store = TradeLedger.memoryStore()
+			TradeHistory.recordSale(store, record("t1", 200, true), "Rare", 1790000000)
+			local view = TradeHistory.view(store, "Val_HexBag", nil, {})
+			expect(#view.sales).toBe(1)
+			expect(view.sales[1].price).toBe(200)
+			expect(view.sales[1].rarity).toBe("Rare")
+			for key in view.sales[1] do
+				expect(key == "price" or key == "rarity" or key == "at").toBe(true) -- no ids leave the server
+			end
+			local bought = TradeHistory.mine(store, 2)[1]
+			expect(bought.side).toBe("Bought")
+			expect(bought.net).toBe(-200)
+			local sold = TradeHistory.mine(store, 1)[1]
+			expect(sold.side).toBe("Sold")
+			expect(sold.net).toBe(190) -- price minus the 5 % tax
+		end)
+
+		it("direct (friend) trades stay out of the market price history", function()
+			local store = TradeLedger.memoryStore()
+			TradeHistory.recordSale(store, record("gift", 1, false), nil, 1790000000)
+			expect(#TradeHistory.view(store, "Val_HexBag", nil, {}).sales).toBe(0)
+			expect(TradeHistory.mine(store, 2)[1].market).toBe(false)
+		end)
+
+		it("a retried write never adds a second row, and history stays bounded", function()
+			local store = TradeLedger.memoryStore()
+			TradeHistory.recordSale(store, record("t1", 100, true), nil, 1)
+			TradeHistory.recordSale(store, record("t1", 100, true), nil, 2)
+			expect(#TradeHistory.view(store, "Val_HexBag", nil, {}).sales).toBe(1)
+			expect(#TradeHistory.mine(store, 1)).toBe(1)
+			for i = 1, TradeHistory.HistoryKept + 5 do
+				TradeHistory.recordSale(store, record(`b{i}`, 10 + i, true), nil, 100 + i)
+			end
+			expect(#TradeHistory.mine(store, 2)).toBe(TradeHistory.HistoryKept)
+			local sales = TradeHistory.view(store, "Val_HexBag", nil, {}).sales
+			expect(#sales).toBe(TradeHistory.SalesKept)
+			expect(sales[1].at > sales[2].at).toBe(true) -- newest first
+		end)
+
+		it("summary gives the range, median and the cheapest current listing", function()
+			local odd = TradeHistory.summarize({ { price = 30 }, { price = 10 }, { price = 20 } } :: any, {})
+			expect(odd.low).toBe(10)
+			expect(odd.median).toBe(20)
+			expect(odd.high).toBe(30)
+			expect(odd.cheapest).toBeNil()
+			local even =
+				TradeHistory.summarize({ { price = 10 }, { price = 21 } } :: any, { { price = 50 }, { price = 40 } })
+			expect(even.median).toBe(15)
+			expect(even.listings).toBe(2)
+			expect(even.cheapest).toBe(40)
+			local filtered = TradeHistory.view(TradeLedger.memoryStore(), "Val_HexBag", "Rare", {})
+			expect(filtered.summary.sales).toBe(0)
+		end)
+
+		it("end to end: a real market listing accepted through TradeLedger is recorded once", function()
+			local store = TradeLedger.memoryStore()
+			local seller, buyer = profile(0, { "w1" }), profile(500, {})
+			TradeLedger.expiresAt = 2000000000
+			TradeLedger.list(store, seller, 1, "m1", "w1", 120, 6)
+			TradeLedger.expiresAt = nil
+			expect((TradeLedger.accept(store, buyer, 2, "m1"))).toBe(true)
+			local committed = store.update("trade:m1", function()
+				return nil
+			end)
+			TradeHistory.recordSale(store, committed, nil, 1790000000)
+			expect(TradeHistory.view(store, "Val_HexBag", nil, {}).summary.median).toBe(120)
+			expect(TradeHistory.mine(store, 1)[1].net).toBe(114)
+			expect(TradeHistory.mine(store, 2)[1].templateId).toBe("Val_HexBag")
+		end)
+	end)
 end

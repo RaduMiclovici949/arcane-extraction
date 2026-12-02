@@ -17,20 +17,61 @@ Implementation record for 0.45. Branch `integration/update-0.45` (worktree `work
 
 The separate "full 0.45 execution prompt" referenced in the authorization was not received; this record covers items 1–10.
 
-## Requirement tracker
+## Execution checkpoint
 
-| # | Requirement | Status | Evidence |
+- Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
+- Current work package: WP4 (trade history committed) -> WP5 communications -> WP2 docs.
+- Next action: build CommsService (squad/Watch text + voice channels, quick messages, typed pings) behind default-off flags.
+- Known defects open: see "Defects" below.
+
+## Requirement register
+
+Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) · UNTESTED (implemented, no test) · PARTIAL · TODO · BLOCKED · DEFERRED.
+
+| ID | Requirement (assignment §) | Status | Evidence / blocker |
 |---|---|---|---|
-| 1 | Integration worktree + branch | DONE | `integration/update-0.45` pushed |
-| 2 | Security branch merged | DONE | merge `12191c0` (parents `f34e9d2`, `c05c95c`) |
-| 3 | Save v20 | DONE (offline) | see "Save versions"; Lune regression tests |
-| 4 | Docs drafts committed + reconciled | IN PROGRESS | draft preserved in `c05c95c` |
-| 5 | 58 Hollowmere aliases | DONE (offline) | `Config/IdCrosswalk` kind `socket`; `tests/Integration045.spec.luau` |
-| 6a | Squad / Watch communication | TODO | |
-| 6b | Buyer-visible trade history | TODO | |
-| 7 | `96fbd8d` backup | DONE | tag `archive/coordination/shared-contracts-96fbd8d` (content: 4 lines in PROJECT_STATUS.md, no secrets) |
-| 8 | Studio verification | TODO | |
-| 9 | Checkpoints pushed | ONGOING | |
+| R2.1 | Checkpoints + worktrees verified unchanged (§2) | VERIFIED | readiness report 2026-12-02; f34e9d2 / f83f787 / 54b4e8b confirmed |
+| R2.2 | Read governing docs + handoffs (§2) | VERIFIED | Codex Pre045 00/01/04/05/08/11 read; 02 and 06 to read for WP12 |
+| R2.3 | Exclusive worktree ownership (§2) | VERIFIED | new worktree `integration-0.45`; no other lane active (Codex unavailable) |
+| R2.4 | Preserve history, other worktrees, untracked, local-only (§2) | VERIFIED | no edits outside integration-0.45 except committing my own draft on the security branch (c05c95c) |
+| R2.5 | Back up 96fbd8d (§2) | VERIFIED | tag `archive/coordination/shared-contracts-96fbd8d` on origin; content = 4 lines of PROJECT_STATUS.md |
+| R2.6 | Never commit error.log / ids / junk (§2) | ONGOING | `git status` checked before each commit |
+| R3.1 | Assignment preserved + register + checkpoint (§3) | DONE | this file, `UPDATE_0.45_ASSIGNMENT.md` |
+| R4.1 | Docs drafts preserved, corrected, committed, integrated (§4) | PARTIAL | draft committed c05c95c and merged; corrections TODO |
+| R4.2 | Startup instructions / checkpoint refs (§4) | TODO | |
+| R4.3 | 0.3 v1.1 incl. A01–A24; v1.0 refs obsolete (§4) | TODO | |
+| R4.4 | F05 reroll scope Daily/Weekly (§4) | TODO | |
+| R4.5 | "No neutral timer" (§4) | TODO | design-vs-built conflict to record, no gameplay change |
+| R4.6 | 58 alias references (§4) | TODO | |
+| R4.7 | 0.4 amendments, ownership, STATUS/ARCHIVES/KNOWN_ISSUES/DECISION_LOG, 0.45/0.47 boundary (§4) | TODO | |
+| R5.1 | Branch from f34e9d2, merge f83f787, both histories (§5) | VERIFIED | merge 12191c0 |
+| R5.2 | Conflict + silent-merge review (§5) | VERIFIED | see "Save versions"; RaidService/Data reviewed |
+| R5.3 | Initial integrated verification (§5) | VERIFIED | check.ps1 417/0 after merge |
+| R6.1 | v20 policy for both v19 shapes (§6) | DONE-OFFLINE | Security045 spec "both historical v19 saves" |
+| R6.2 | Preserve CareerDone, cleansed, entitlements, identity, progress (§6) | TODO | add explicit fixture assertions |
+| R6.3 | Interrupted migration, malformed/ambiguous, quarantine (§6) | PARTIAL | replay test done; interrupted + ambiguous TODO |
+| R6.4 | Revalidate Phase A protections (§6) | PARTIAL | Security045 + Corrective2 suites pass post-merge; Studio TODO |
+| R6.5 | Receipt capacity / lifecycle (§6) | TODO | |
+| R7.1 | Squad + Watch communication (§7.1) | TODO | |
+| R7.2 | Buyer-visible trade history (§7.2) | DONE-OFFLINE | `Util/TradeHistory`, TradeService, MenuController Market tab; Studio TODO |
+| R7.3 | Other missing 0.3 acceptance items (§7) | TODO | |
+| R8.1 | 58 Hollowmere aliases (§8.1) | DONE-OFFLINE | 7478e87; Integration045 spec; Studio attribute check TODO |
+| R8.2 | World content counts + functional verification (§8.2) | TODO | |
+| R9.1 | Architecture review (§9.1) | TODO | |
+| R9.2 | Security review (§9.2) | TODO | |
+| R9.3 | Reliability review (§9.3) | TODO | |
+| R9.4 | Code quality review (§9.4) | TODO | |
+| R10.1–R10.7 | Studio: startup, core loop, combat/law, world, economy, UI, performance (§10) | TODO | |
+| R11 | Defects processed P0–P3 (§11) | ONGOING | |
+| R12 | External gates preserved (§12) | ONGOING | all new features default-off |
+| R14 | Final acceptance suite + review (§14) | TODO | |
+| R17 | Final handoff report (§17) | TODO | |
+
+## Defects
+
+| ID | Sev | Defect | Status |
+|---|---|---|---|
+| D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | open -> WP5 |
 
 ## Save versions
 

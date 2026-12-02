@@ -95,6 +95,7 @@ local REMOTE_NAMES = {
 	"LeaderboardSnapshot", -- ({ category, top = { { userId, value } } })
 	"PropertySnapshot", -- ({ property, neighborhood, chests, spots, visits })
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
+	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
 	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })

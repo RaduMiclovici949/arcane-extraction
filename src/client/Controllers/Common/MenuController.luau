@@ -332,6 +332,21 @@ function MenuController:Start()
 		return input
 	end
 
+	local function rarityTag(rarity: any): string
+		return if typeof(rarity) == "string" then ` ({rarity})` else ""
+	end
+	local function ago(at: any): string
+		if typeof(at) ~= "number" then
+			return ""
+		end
+		local seconds = math.max(0, workspace:GetServerTimeNow() - at)
+		if seconds < 3600 then
+			return `{math.max(1, math.floor(seconds / 60))} min ago`
+		elseif seconds < 86400 then
+			return `{math.floor(seconds / 3600)} h ago`
+		end
+		return `{math.floor(seconds / 86400)} d ago`
+	end
 	sections.Market = function()
 		local search = marketInput("Item name", marketSearch, function(value)
 			marketSearch = value
@@ -387,6 +402,31 @@ function MenuController:Start()
 			end
 			if count == 0 and snapshots.MarketResults then
 				row("No active listings")
+			end
+			-- 0.45: what this item actually sold for (anonymous market sales)
+			local history = snapshots.MarketHistory
+			if history and history.templateId == templateId and history.summary then
+				local summary = history.summary
+				if summary.sales > 0 then
+					row(`Recent sales: {summary.sales} · {summary.low}-{summary.high} gold (typical {summary.median})`)
+					for index = 1, math.min(5, #history.sales) do
+						local sale = history.sales[index]
+						row(`  sold for {sale.price} gold{rarityTag(sale.rarity)} · {ago(sale.at)}`)
+					end
+				else
+					row("No recent market sales of this item")
+				end
+			end
+		end
+		row("Prices are set by players. A 1% listing fee and a 5% sale tax are kept by the market.")
+		local mine = snapshots.MarketHistory and snapshots.MarketHistory.mine
+		if mine and #mine > 0 then
+			row("Your recent trades")
+			for index = 1, math.min(8, #mine) do
+				local trade = mine[index]
+				local name = if Items[trade.templateId] then Items[trade.templateId].displayName else trade.templateId
+				local money = if trade.side == "Sold" then `+{trade.net} gold (after tax)` else `-{trade.price} gold`
+				row(`  {trade.side} {name}{rarityTag(trade.rarity)} · {money} · {ago(trade.at)}`)
 			end
 		end
 		local inventory = snapshots.InventorySnapshot
@@ -499,6 +539,7 @@ function MenuController:Start()
 			"LeaderboardSnapshot",
 			"PropertySnapshot",
 			"MarketResults",
+			"MarketHistory",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)

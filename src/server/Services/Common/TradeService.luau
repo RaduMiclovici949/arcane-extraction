@@ -8,6 +8,9 @@
 --   RequestTradeAccept(tradeId)                 buyer
 --   RequestTradeCancel(tradeId)                 seller, before acceptance
 --   -> TradeOffer({ tradeId, from, item, price }) to the buyer
+--   -> MarketHistory({ templateId?, sales, summary?, mine }) (0.45): recent
+--      anonymous market sales + price range of the searched item, and the
+--      player's own bought/sold trades (Util/TradeHistory).
 -- Fee: Util/EconomyRules.marketCosts tax (a gold sink). Open trade ids are
 -- kept in save.Trades.Open and synced on every load, so a participant who
 -- was offline (or a crash) finishes the trade later; nothing is lost.
@@ -26,6 +29,7 @@ local Util = script.Parent.Parent.Parent.Util
 local TradeLedger = require(Util.TradeLedger)
 local EconomyRules = require(Util.EconomyRules)
 local MarketIndex = require(Util.MarketIndex)
+local TradeHistory = require(Util.TradeHistory)
 local ItemRules = require(Shared.Util.ItemRules)
 local RateLimit = require(Util.RateLimit)
 
@@ -40,6 +44,28 @@ local canRequest = RateLimit.new(1)
 local store: TradeLedger.Store
 local index: any
 local MarketResults = Net.get("MarketResults")
+local MarketHistory = Net.get("MarketHistory")
+
+-- 0.45: history rows for both sides once the buyer's accept committed.
+local function recordHistory(tradeId: string)
+	local record = store.update(`trade:{tradeId}`, function()
+		return nil
+	end)
+	if record and record.state == "Accepted" then
+		TradeHistory.recordSale(index, record, ItemRules.rarityOf(record.item), os.time())
+	end
+end
+
+local function sendHistory(player: Player, templateId: string?, rarity: string?, listings: { any }?)
+	local payload: { [string]: any } = { mine = TradeHistory.mine(index, player.UserId) }
+	if templateId then
+		local view = TradeHistory.view(index, templateId, rarity, listings or {})
+		payload.templateId = templateId
+		payload.sales = view.sales
+		payload.summary = view.summary
+	end
+	MarketHistory:FireClient(player, payload)
+end
 
 local function liveStore(): TradeLedger.Store
 	local dataStore = DataStoreService:GetDataStore("Trades_v1")
@@ -128,6 +154,7 @@ local function onAccept(player: Player, tradeId: unknown)
 		return
 	end
 	DataService:SaveNow(player)
+	recordHistory(tradeId :: string)
 	-- the seller finishes now if here, else on their next load
 	for _, other in Players:GetPlayers() do
 		local otherSave = other ~= player and DataService:GetData(other)
@@ -208,8 +235,10 @@ local function onMarketSearch(player: Player, templateId: unknown, rarity: unkno
 	if typeof(templateId) ~= "string" or #templateId > 64 or not canRequest(player) or not enabled() then
 		return
 	end
-	local filter = if typeof(rarity) == "string" then rarity else nil
-	MarketResults:FireClient(player, MarketIndex.search(index, templateId :: string, filter, os.time()))
+	local filter = if typeof(rarity) == "string" and #(rarity :: string) <= 32 then rarity :: string else nil
+	local listings = MarketIndex.search(index, templateId :: string, filter, os.time())
+	MarketResults:FireClient(player, listings)
+	sendHistory(player, templateId :: string, filter, listings)
 end
 
 local function onMarketBuy(player: Player, tradeId: unknown, templateId: unknown)
@@ -245,6 +274,9 @@ function TradeService:Start()
 		end
 		if save.Trades then
 			syncAll(player, save) -- finish anything left by a crash / while offline
+		end
+		if enabled() then
+			sendHistory(player, nil, nil, nil)
 		end
 	end)
 end
