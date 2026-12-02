@@ -6,6 +6,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
 local Build = require(script.Parent.Build)
 local Catalog = require(script.Parent.AuthoredCatalog)
+local Regions = require(Shared.Config.Regions)
 local World = {}
 local encounterSites: { [string]: any } = {}
 local securedProofs: { [string]: string } = {
@@ -41,6 +42,46 @@ local enemyTypes: { [string]: string } = {
 }
 
 World.enemyTypes = table.freeze(enemyTypes)
+
+-- Existing container tables (Config/LootTables) used for authored sockets,
+-- by catalog access level. 0.46 (audit F-01/F-10): one type per access left
+-- whole themes (Inn, Market, Chapel, Crypt, Cursed, Treasure, Witch, Mine,
+-- Bandit) unreachable outside the legacy Hollowmere buildings. A socket takes
+-- the type at its position in the district (stable: same socket, same type).
+local containerTypes: { [string]: { string } } = {
+	public = { "SupplyCrate", "Cupboard", "Wardrobe", "MarketCounter", "InnRoom", "OfferingBox" },
+	["permit or public commission"] = {
+		"BarnCrate",
+		"WarehouseCrate",
+		"ApothecaryShelf",
+		"Bookshelf",
+		"OreCart",
+		"GrainSack",
+	},
+	guarded = { "HouseChest", "Lockbox", "Sarcophagus", "WitchShelf", "SmugglersLockbox", "ChapelReliquary" },
+	restricted = { "StudyDesk", "Safe", "VaultSafe", "ManorStudy", "ForemansDesk" },
+}
+for _, list in containerTypes do
+	table.freeze(list)
+end
+World.containerTypes = table.freeze(containerTypes)
+-- socket id -> container type for one region: each access level cycles
+-- through its list in catalog order across the whole region, so every type
+-- appears in every region (a district has only 1-6 sockets per access).
+function World.containerTypesFor(regionId: string): { [string]: string }
+	local result: { [string]: string } = {}
+	local seen: { [string]: number } = {}
+	for _, district in assert(Catalog.Regions[regionId], "Unknown authored region").districts do
+		for _, socket in district.containers do
+			local list = containerTypes[socket.access]
+			if list and not socket.reuseBaseline then
+				seen[socket.access] = (seen[socket.access] or 0) + 1
+				result[socket.id] = list[(seen[socket.access] - 1) % #list + 1]
+			end
+		end
+	end
+	return result
+end
 
 -- The retained Hollowmere layout has absolute positions of its own.
 local hollowmere: { [string]: Vector3 } = {
@@ -162,6 +203,7 @@ export type Layout = { root: Folder, gates: { Gate }, spawns: { Vector3 } }
 
 function World.region(regionId: string): Layout
 	local def = assert(Catalog.Regions[regionId], "Unknown authored region")
+	local socketTypes = World.containerTypesFor(regionId)
 	local overlay = regionId == "H"
 	local root = Instance.new("Folder")
 	root.Name = def.name .. " Districts"
@@ -216,15 +258,10 @@ function World.region(regionId: string): Layout
 				chest:SetAttribute("AuthoredLootPool", socket.pool)
 				chest:SetAttribute("AuthoredLootAccess", socket.access)
 				chest:SetAttribute("DistrictId", district.id)
-				local containerTypes: { [string]: string } = {
-					public = "SupplyCrate",
-					guarded = "HouseChest",
-					restricted = "StudyDesk",
-					["permit or public commission"] = "BarnCrate",
-				}
 				local cooldowns: { [string]: number } = { public = 300, standard = 420, guarded = 600 }
 				chest:SetAttribute("RefillSeconds", cooldowns[socket.cooldownKey])
-				chest:SetAttribute("ContainerType", containerTypes[socket.access])
+				chest:SetAttribute("ContainerType", socketTypes[socket.id])
+				chest:SetAttribute("RegionTier", Regions.ById[regionId].tier)
 				CollectionService:AddTag(chest, Tags.Container)
 			end
 		end

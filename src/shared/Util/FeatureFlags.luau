@@ -33,6 +33,12 @@ function FeatureFlags.isEnabled(name: string): boolean
 		if typeof(attribute) == "boolean" then
 			return attribute
 		end
+		-- 0.46: a whole named configuration (Config/Features.Profiles)
+		local profileName = workspace:GetAttribute("FeatureProfile")
+		local profile = if typeof(profileName) == "string" then Features.Profiles[profileName] else nil
+		if profile and profile[name] ~= nil then
+			return profile[name]
+		end
 	end
 	return flag.default
 end

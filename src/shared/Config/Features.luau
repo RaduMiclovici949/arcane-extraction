@@ -277,7 +277,69 @@ for name, flag in flags do
 	table.freeze(flag)
 end
 
+-- 0.46 (WP02): the intended gameplay configuration. `default` above is the
+-- RELEASE gate (what may run outside Studio today); this profile is the
+-- approved game as designed, used for Studio audits and journeys. Every flag
+-- appears exactly once: `on` (approved gameplay) or `off` (with the reason it
+-- stays off even in the intended configuration). Studio only: Workspace
+-- attribute FeatureProfile = "Gameplay" applies it; a Feature_<Name>
+-- attribute still overrides one flag. Outside Studio profiles do nothing.
+local gameplay: { on: { string }, off: { [string]: string } } = {
+	on = {
+		"RetireFishing",
+		"RegionSilverport",
+		"RegionMoonspire",
+		"RegionAstralDominion",
+		"Identities",
+		"Admission",
+		"RestorationSigils",
+		"LivingWorld",
+		"AuthoredWorld",
+		"HollowmereAdditionalGates",
+		"Market",
+		"Contracts",
+		"Ascension",
+		"Onboarding",
+		"Downed",
+		"ExtraStorage",
+		"Encounters",
+		"LivingNpcs",
+		"Enhancement",
+		"CombatModel",
+		"Achievements",
+		"Social",
+		"Duels",
+		"ProgressExtras",
+		"Leaderboards",
+		"Property",
+		"GearRarity",
+		"AutoFill",
+		"DisconnectBody",
+		"SquadComms",
+		"CrimePolicy",
+	},
+	off = {
+		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
+		Voice = "native voice eligibility needs real eligible accounts (0.6)",
+		VoiceChannels = "custom voice wiring needs real eligible accounts (0.6)",
+	},
+}
+local profile: { [string]: boolean } = {}
+for _, name in gameplay.on do
+	assert(flags[name] and profile[name] == nil, `Gameplay profile: unknown or repeated flag {name}`)
+	profile[name] = true
+end
+for name in gameplay.off do
+	assert(flags[name] and profile[name] == nil, `Gameplay profile: unknown or repeated flag {name}`)
+	profile[name] = false
+end
+for name in flags do
+	assert(profile[name] ~= nil, `Gameplay profile must place flag {name} in on or off`)
+end
+
 return table.freeze({
 	Version = 20,
 	Flags = table.freeze(flags),
+	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
+	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),
 })

@@ -629,6 +629,18 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 	if ItemRules.slotsOf({ id = templateId }) > free then
 		return nil
 	end
+	local item = self:CreateLoot(templateId, condition)
+	if not item then
+		return nil
+	end
+	table.insert(data.Run.Carried, item)
+	notifyChanged(player, false)
+	return item
+end
+
+-- A new found-loot instance that is not in any profile yet (CreateIntoBag
+-- puts it in a bag; ReservedDropService keeps it on the ground, QA46-01).
+function InventoryService:CreateLoot(templateId: string, condition: string?): ItemInstance?
 	local item = self:CreateItem(templateId, false, condition)
 	-- 0.3: found equipment rolls a rarity + secondaries (GearRarity flag)
 	local template = Items[templateId]
@@ -641,11 +653,6 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 			mutable.s = secondaries
 		end
 	end
-	if not item then
-		return nil
-	end
-	table.insert(data.Run.Carried, item)
-	notifyChanged(player, false)
 	return item
 end
 
@@ -1232,6 +1239,7 @@ local JOURNALED = {
 	"MovePackedIntoBag",
 	"MoveBagToPacked",
 	"CreateIntoBag",
+	"AddToBag",
 	"AddMaterials",
 	"TakeMaterials",
 	"TakeFromBag",

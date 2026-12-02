@@ -1,0 +1,374 @@
+[
+  {
+    "id": "ThirdCircle",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_AncientTome"
+      },
+      {
+        "count": 2,
+        "templateId": "Val_StarChart"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksSpellSlots": 3,
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "FourthCircle",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_ArchmagesGrimoire"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksSpellSlots": 4,
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "ShadowBolt",
+    "inputs": [
+      {
+        "count": 3,
+        "templateId": "Val_HerbBundle"
+      }
+    ],
+    "minHouseTier": 1,
+    "unlocksItem": "Spell_ShadowBolt",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "ArcaneMissile",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SilverChalice"
+      }
+    ],
+    "minHouseTier": 1,
+    "unlocksItem": "Spell_ArcaneMissile",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Entangle",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SpellInkPot"
+      }
+    ],
+    "minHouseTier": 1,
+    "unlocksItem": "Spell_Entangle",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Regrowth",
+    "inputs": [
+      {
+        "count": 4,
+        "templateId": "Val_HerbBundle"
+      }
+    ],
+    "minHouseTier": 1,
+    "unlocksItem": "Spell_Regrowth",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Blink",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_EnchantedQuill"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_JarOfFireflies"
+      }
+    ],
+    "minHouseTier": 1,
+    "unlocksItem": "Spell_Blink",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Thunderbolt",
+    "inputs": [
+      {
+        "count": 3,
+        "templateId": "Val_AncientTome"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_Thunderbolt",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "FrostNova",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_EnchantedQuill"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_FrostNova",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Dispel",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SpellInkPot"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_Dispel",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "FlameWall",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SpellInkPot"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_SilverChalice"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_FlameWall",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "GlacialWard",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SilverChalice"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_GlacialWard",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "MistVeil",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SilverChalice"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_EnchantedQuill"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_MistVeil",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "LightningDash",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_EnchantedQuill"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_SpellInkPot"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_LightningDash",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Illusion",
+    "inputs": [
+      {
+        "count": 3,
+        "templateId": "Val_EnchantedQuill"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_Illusion",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "OwlFamiliar",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_SpellInkPot"
+      },
+      {
+        "count": 2,
+        "templateId": "Val_SilverChalice"
+      }
+    ],
+    "minHouseTier": 2,
+    "unlocksItem": "Spell_OwlFamiliar",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Ignite",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_GriffinFeather"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_Ignite",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Telekinesis",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_StarChart"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_Telekinesis",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "ThornBarrier",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_AncientTome"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_ThornBarrier",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "SoulLeech",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_GriffinFeather"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_AncientTome"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_SoulLeech",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "FrozenTomb",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_StarChart"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_AncientTome"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_FrozenTomb",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "MirrorShield",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_AncientTome"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_StarChart"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_MirrorShield",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "ChainLightning",
+    "inputs": [
+      {
+        "count": 3,
+        "templateId": "Val_AncientTome"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_ChainLightning",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "Blizzard",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_GriffinFeather"
+      },
+      {
+        "count": 2,
+        "templateId": "Val_StarChart"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_Blizzard",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "RadiantBeam",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_StarChart"
+      },
+      {
+        "count": 2,
+        "templateId": "Val_GriffinFeather"
+      }
+    ],
+    "minHouseTier": 3,
+    "unlocksItem": "Spell_RadiantBeam",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "WildGrowth",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_AngelFeather"
+      }
+    ],
+    "minHouseTier": 4,
+    "unlocksItem": "Spell_WildGrowth",
+    "unobtainableInputs": {}
+  },
+  {
+    "id": "PhaseDoor",
+    "inputs": [
+      {
+        "count": 2,
+        "templateId": "Val_VoidCrystal"
+      },
+      {
+        "count": 1,
+        "templateId": "Val_LivingCrystal"
+      }
+    ],
+    "minHouseTier": 4,
+    "unlocksItem": "Spell_PhaseDoor",
+    "unobtainableInputs": {}
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "at": "S.D01",
+    "base": "S.E1",
+    "baseExists": true,
+    "id": "QE.CONTRACT.011",
+    "name": "Dock Patrol Ambusher",
+    "usedBy": [
+      "CONTRACT.011"
+    ]
+  },
+  {
+    "at": "H.D09",
+    "base": "H.E1",
+    "baseExists": true,
+    "id": "QE.CONTRACT.025",
+    "name": "Signed Worksite Ambusher",
+    "usedBy": [
+      "CONTRACT.025"
+    ]
+  },
+  {
+    "at": "S.D08",
+    "base": "S.E3",
+    "baseExists": true,
+    "id": "QE.SIDE.038",
+    "name": "Basin East-Post Prowler",
+    "usedBy": [
+      "SIDE.038"
+    ]
+  },
+  {
+    "at": "M.D04",
+    "base": "M.E1",
+    "baseExists": true,
+    "id": "QE.SIDE.054",
+    "name": "Rescue-Line Scree Hunter",
+    "usedBy": [
+      "SIDE.054"
+    ]
+  },
+  {
+    "at": "A.D08",
+    "base": "A.E3",
+    "baseExists": true,
+    "id": "QE.SIDE.078",
+    "name": "Public-Gate Guardian Shadow",
+    "usedBy": [
+      "SIDE.078"
+    ]
+  }
+]

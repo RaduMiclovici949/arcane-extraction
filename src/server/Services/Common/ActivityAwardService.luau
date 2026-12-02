@@ -9,21 +9,30 @@
 -- every minute); once that run has ended the item is forfeited, while the
 -- permanent parts (quest evidence) still settle once. No event is an approved
 -- peaceful activity today.
+--
+-- 0.46 QA46-01 (founder): a full bag no longer leaves the claim pending. The
+-- claim settles and the item is laid on the ground reserved for the player
+-- and that run (ReservedDropService, Map only): pick it up and extract to
+-- keep it. The pending retry remains only as the fallback when no drop can be
+-- made (no body to drop at, drop cap, not in a Map server).
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Catalog = require(Util.AuthoredCatalog)
 local Evidence = require(Util.AuthoredQuestEvidence)
 local Awards = {}
+Awards.OptionalDependencies = { "ReservedDropService" }
 local dataService: any
 local receipts: any
 local inventory: any
 local questService: any
+local reserved: any -- ReservedDropService (Map only)
 local store: any
 local Notify = Net.get("Notify")
 local bagFullNoticed: { [string]: boolean } = {}
@@ -83,8 +92,13 @@ local function apply(player: Player, data: any, guid: string, result: any)
 	-- F04: physical loot only into the bag of the run that earned it
 	local sameRun = data.Run ~= nil and p.run ~= nil and data.Run.StartedAt == p.run
 	local item = if result.item and sameRun then result.item else nil
+	-- QA46-01: no room in the bag -> owner-reserved ground drop, if one can be made
+	local overflow = item ~= nil
+		and reserved ~= nil
+		and inventory:GetFreeBagSlots(player) < ItemRules.slotsOf({ id = item })
+		and reserved:CanDrop(player)
 	local outcome, problem = receipts:Claim(player, key, result.kind, function(save: any)
-		if item then
+		if item and not overflow then
 			-- first, so a full bag fails the whole claim before anything changes
 			assert(inventory:CreateIntoBag(player, item), "bag full")
 		end
@@ -127,10 +141,14 @@ local function apply(player: Player, data: any, guid: string, result: any)
 			end
 		end
 		save.Progress.PendingActivities[guid] = nil
+		if overflow then
+			-- last step: nothing after it can fail and roll the claim back
+			assert(reserved:Drop(player, item :: string, nil, nil, key), "reserved drop failed")
+		end
 	end)
 	if outcome == "committed" then
 		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
-		if item then
+		if item and not overflow then
 			Notify:FireClient(player, `{name} is in your bag. Extract to keep it.`, "good")
 		elseif result.item then
 			Notify:FireClient(player, `{name} was lost: its expedition ended before the reward settled.`, "info")
@@ -240,6 +258,7 @@ function Awards:Init(registry)
 	receipts = registry.ReceiptService
 	inventory = registry.InventoryService
 	questService = registry.QuestService
+	reserved = registry.ReservedDropService
 end
 function Awards:Start()
 	if not enabled() then

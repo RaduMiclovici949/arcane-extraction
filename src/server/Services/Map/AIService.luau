@@ -28,6 +28,9 @@ local Shared = ReplicatedStorage.Shared
 local Guards = require(Shared.Config.Guards)
 local MapBuildings = require(Shared.Config.MapBuildings)
 local Items = require(Shared.Config.Items)
+local Regions = require(Shared.Config.Regions)
+local Maps = require(Shared.Config.Maps)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local MapTags = require(Shared.Util.MapTags)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
@@ -68,6 +71,7 @@ local StatusService: any
 local CombatService: any
 local BreakInService: any
 local InventoryService: any
+local ReservedDropService: any
 local ConstableService: any -- optional
 local guards: { Guard } = {}
 local byHumanoid: { [Humanoid]: Guard } = {} -- kept until the body is gone (drops)
@@ -122,10 +126,19 @@ local function giveDrops(guard: Guard, killer: Player)
 	local drops = guard.def.drops
 	local ids
 	if enemy then
-		ids =
-			LootRoll.roll(if enemy.mechanic == "elite" then "HouseChest" else "SupplyCrate", rng, 0, 0, enemy.dropPool)
+		-- 0.46 (F-08): drops follow the enemy's region tier like containers
+		local tier = Regions.ById[enemy.region] and Regions.ById[enemy.region].tier or 1
+		ids = LootRoll.roll(
+			if enemy.mechanic == "elite" then "HouseChest" else "SupplyCrate",
+			rng,
+			0,
+			0,
+			enemy.dropPool,
+			tier
+		)
 	elseif drops then
-		ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1)
+		local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
+		ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1, nil, if region then region.tier else 1)
 		if drops.item then
 			table.insert(ids, drops.item)
 		end
@@ -133,11 +146,17 @@ local function giveDrops(guard: Guard, killer: Player)
 		return
 	end
 	local found = {}
+	local root = guard.model.PrimaryPart
 	for _, templateId in ids do
 		local template = Items[templateId]
 		local condition = if template and template.kind == "Valuable" then LootRoll.rollCondition(rng, 0) else nil
 		local item = InventoryService:CreateIntoBag(killer, templateId, condition)
-		if item then
+		if not item then
+			-- QA46-01: what does not fit lies where the enemy fell, reserved for the killer
+			if not ReservedDropService:Drop(killer, templateId, condition, root and root.Position, "enemy") then
+				Notify:FireClient(killer, "Too much loot on the ground: this drop is lost.", "bad")
+			end
+		else
 			table.insert(found, {
 				id = templateId,
 				c = item.c,
@@ -149,8 +168,6 @@ local function giveDrops(guard: Guard, killer: Player)
 	end
 	if #found > 0 then
 		LootFound:FireClient(killer, found)
-	elseif #ids > 0 then
-		Notify:FireClient(killer, "Your bag is full: the loot is lost.", "bad")
 	end
 end
 
@@ -548,6 +565,7 @@ function AIService:Init(registry)
 	CombatService = registry.CombatService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
+	ReservedDropService = registry.ReservedDropService
 	ConstableService = registry.ConstableService
 end
 

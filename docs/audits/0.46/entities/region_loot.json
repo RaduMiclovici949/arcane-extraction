@@ -1,0 +1,180 @@
+[
+  {
+    "containerTypes": {
+      "ApothecaryShelf": 8,
+      "BanditChest": 7,
+      "BarnCrate": 5,
+      "BlacksmithRack": 3,
+      "Bookshelf": 10,
+      "Cauldron": 2,
+      "ChapelReliquary": 4,
+      "ChiefStrongbox": 1,
+      "Cupboard": 13,
+      "ForemansDesk": 5,
+      "GrainSack": 7,
+      "HarborDesk": 2,
+      "HouseChest": 21,
+      "InnRoom": 1,
+      "JewelCase": 2,
+      "Lectern": 1,
+      "Lockbox": 10,
+      "ManorGallery": 3,
+      "ManorStudy": 6,
+      "MarketCounter": 6,
+      "MayorsDesk": 1,
+      "OfferingBox": 3,
+      "OreCart": 10,
+      "Safe": 8,
+      "Sarcophagus": 5,
+      "SewerNook": 4,
+      "SmugglersLockbox": 6,
+      "StudyDesk": 7,
+      "SupplyCrate": 9,
+      "VaultSafe": 6,
+      "Wardrobe": 13,
+      "WarehouseCrate": 17,
+      "WitchShelf": 6
+    },
+    "region": "H",
+    "tier": 1,
+    "valuablesByRarity": {
+      "Common": 29,
+      "Epic": 12,
+      "Legendary": 9,
+      "Rare": 27,
+      "Uncommon": 41
+    },
+    "valuablesByTier": [
+      59,
+      41,
+      18,
+      0
+    ]
+  },
+  {
+    "containerTypes": {
+      "ApothecaryShelf": 8,
+      "BarnCrate": 9,
+      "Bookshelf": 8,
+      "ChapelReliquary": 5,
+      "Cupboard": 5,
+      "ForemansDesk": 7,
+      "GrainSack": 8,
+      "HouseChest": 6,
+      "InnRoom": 5,
+      "Lockbox": 6,
+      "ManorStudy": 7,
+      "MarketCounter": 5,
+      "OfferingBox": 5,
+      "OreCart": 8,
+      "Safe": 7,
+      "Sarcophagus": 6,
+      "SmugglersLockbox": 6,
+      "StudyDesk": 7,
+      "SupplyCrate": 5,
+      "VaultSafe": 7,
+      "Wardrobe": 5,
+      "WarehouseCrate": 9,
+      "WitchShelf": 6
+    },
+    "region": "S",
+    "tier": 2,
+    "valuablesByRarity": {
+      "Common": 16,
+      "Epic": 18,
+      "Legendary": 9,
+      "Rare": 20,
+      "Uncommon": 26
+    },
+    "valuablesByTier": [
+      0,
+      41,
+      30,
+      18
+    ]
+  },
+  {
+    "containerTypes": {
+      "ApothecaryShelf": 8,
+      "BarnCrate": 9,
+      "Bookshelf": 8,
+      "ChapelReliquary": 7,
+      "Cupboard": 5,
+      "ForemansDesk": 8,
+      "GrainSack": 8,
+      "HouseChest": 8,
+      "InnRoom": 5,
+      "Lockbox": 8,
+      "ManorStudy": 8,
+      "MarketCounter": 5,
+      "OfferingBox": 5,
+      "OreCart": 8,
+      "Safe": 8,
+      "Sarcophagus": 8,
+      "SmugglersLockbox": 7,
+      "StudyDesk": 8,
+      "SupplyCrate": 5,
+      "VaultSafe": 8,
+      "Wardrobe": 5,
+      "WarehouseCrate": 9,
+      "WitchShelf": 7
+    },
+    "region": "M",
+    "tier": 3,
+    "valuablesByRarity": {
+      "Common": 10,
+      "Epic": 13,
+      "Legendary": 6,
+      "Rare": 13,
+      "Uncommon": 16
+    },
+    "valuablesByTier": [
+      0,
+      0,
+      30,
+      28
+    ]
+  },
+  {
+    "containerTypes": {
+      "ApothecaryShelf": 8,
+      "BarnCrate": 9,
+      "Bookshelf": 8,
+      "ChapelReliquary": 8,
+      "Cupboard": 5,
+      "ForemansDesk": 10,
+      "GrainSack": 8,
+      "HouseChest": 9,
+      "InnRoom": 5,
+      "Lockbox": 9,
+      "ManorStudy": 10,
+      "MarketCounter": 5,
+      "OfferingBox": 5,
+      "OreCart": 8,
+      "Safe": 10,
+      "Sarcophagus": 8,
+      "SmugglersLockbox": 8,
+      "StudyDesk": 10,
+      "SupplyCrate": 5,
+      "VaultSafe": 10,
+      "Wardrobe": 5,
+      "WarehouseCrate": 9,
+      "WitchShelf": 8
+    },
+    "region": "A",
+    "tier": 4,
+    "valuablesByRarity": {
+      "Common": 6,
+      "Epic": 6,
+      "Legendary": 3,
+      "Rare": 5,
+      "Uncommon": 8
+    },
+    "valuablesByTier": [
+      0,
+      0,
+      0,
+      28
+    ]
+  }
+]

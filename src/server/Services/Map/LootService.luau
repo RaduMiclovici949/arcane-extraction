@@ -86,6 +86,17 @@ local function prophecyBonus(part: BasePart): number
 	return if buildingType == blessed then 1 else 0
 end
 
+-- 0.46 (F-01): containers roll their region's equipment tier. Authored
+-- sockets carry RegionTier; legacy containers use this map's region.
+local function regionTier(part: BasePart): number
+	local tier = part:GetAttribute("RegionTier")
+	if typeof(tier) == "number" then
+		return tier
+	end
+	local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
+	return if region then region.tier else 1
+end
+
 local function roll(state: ContainerState, luck: number): { string }
 	local pool = state.part:GetAttribute("AuthoredLootPool")
 	return LootRoll.roll(
@@ -93,7 +104,8 @@ local function roll(state: ContainerState, luck: number): { string }
 		rng,
 		luck,
 		prophecyBonus(state.part),
-		if typeof(pool) == "string" then pool else nil
+		if typeof(pool) == "string" then pool else nil,
+		regionTier(state.part)
 	)
 end
 

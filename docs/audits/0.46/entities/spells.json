@@ -1,0 +1,783 @@
+[
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "ArcaneBarrage",
+    "kind": "Projectile",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "ArcaneMissile",
+    "kind": "Projectile",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "ArcaneWard",
+    "kind": "Shield",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "handler": true,
+    "id": "Bind",
+    "kind": "Police",
+    "source": "Issued",
+    "tier": 1,
+    "tomeSources": {}
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Blink",
+    "kind": "Teleport",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "Blizzard",
+    "kind": "Zone",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "CatForm",
+    "kind": "Self",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "ChainLightning",
+    "kind": "Projectile",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "CurseOfFrailty",
+    "kind": "Status",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Dispel",
+    "kind": "Utility",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "EarthSpike",
+    "kind": "Area",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "EmberSpray",
+    "kind": "Beam",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "Entangle",
+    "kind": "Status",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "FeatherFall",
+    "kind": "Self",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "FireBomb",
+    "kind": "Projectile",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "Fireball",
+    "kind": "Projectile",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "free-claim:StarterKit",
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "FlameWall",
+    "kind": "Wall",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "FrostBolt",
+    "kind": "Projectile",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "free-claim:FrostBolt",
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "FrostNova",
+    "kind": "Area",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "FrozenTomb",
+    "kind": "Self",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "GlacialWard",
+    "kind": "Shield",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "Glamour",
+    "kind": "Self",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "GravityWell",
+    "kind": "Zone",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "Gust",
+    "kind": "Area",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "Hex",
+    "kind": "Status",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "IceShards",
+    "kind": "Projectile",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "IceWall",
+    "kind": "Wall",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "Ignite",
+    "kind": "Status",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Illusion",
+    "kind": "Summon",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Knock",
+    "kind": "Utility",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "LightningDash",
+    "kind": "Dash",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "ManaSiphon",
+    "kind": "Beam",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "Meteor",
+    "kind": "Area",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "MimicTrap",
+    "kind": "Summon",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "MirrorShield",
+    "kind": "Shield",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "MistVeil",
+    "kind": "Zone",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "NightEyes",
+    "kind": "Self",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "Overcharge",
+    "kind": "Self",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "OwlFamiliar",
+    "kind": "Summon",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Frost",
+    "handler": true,
+    "id": "PermafrostLance",
+    "kind": "Projectile",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "PhaseDoor",
+    "kind": "Teleport",
+    "source": "Research",
+    "tier": 4,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Fire",
+    "handler": true,
+    "id": "PhoenixRebirth",
+    "kind": "SingleUse",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "Quake",
+    "kind": "Area",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Light",
+    "handler": true,
+    "id": "RadiantBeam",
+    "kind": "Beam",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "RecallSigil",
+    "kind": "SingleUse",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "Regrowth",
+    "kind": "Self",
+    "source": "Research",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Rewind",
+    "kind": "Teleport",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Light",
+    "handler": true,
+    "id": "Sanctuary",
+    "kind": "Zone",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "ShadowBolt",
+    "kind": "Projectile",
+    "source": "Research",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "ShadowStep",
+    "kind": "Teleport",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "Silence",
+    "kind": "Status",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "handler": true,
+    "id": "SirenLight",
+    "kind": "Police",
+    "source": "Issued",
+    "tier": 1,
+    "tomeSources": {}
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "SoulLeech",
+    "kind": "Projectile",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "Spark",
+    "kind": "Projectile",
+    "source": "Buy",
+    "tier": 1,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "StaticField",
+    "kind": "Zone",
+    "source": "Loot",
+    "tier": 2,
+    "tomeSources": [
+      "container-pool:Tome@Lectern",
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "StoneSkin",
+    "kind": "Shield",
+    "source": "Buy",
+    "tier": 2,
+    "tomeSources": [
+      "shop:Home",
+      "shop:Tavern"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "StormCall",
+    "kind": "Area",
+    "source": "Loot",
+    "tier": 4,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Arcane",
+    "handler": true,
+    "id": "Telekinesis",
+    "kind": "Utility",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "ThornBarrier",
+    "kind": "Wall",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Storm",
+    "handler": true,
+    "id": "Thunderbolt",
+    "kind": "Projectile",
+    "source": "Research",
+    "tier": 3,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Shadow",
+    "handler": true,
+    "id": "Vanish",
+    "kind": "Self",
+    "source": "Loot",
+    "tier": 3,
+    "tomeSources": [
+      "container-pool:Tome@Safe",
+      "container-pool:Tome@Sarcophagus"
+    ]
+  },
+  {
+    "acquirable": true,
+    "element": "Earth",
+    "handler": true,
+    "id": "WildGrowth",
+    "kind": "Area",
+    "source": "Research",
+    "tier": 4,
+    "tomeSources": [
+      "shop:Home+research"
+    ]
+  }
+]

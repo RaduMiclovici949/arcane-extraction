@@ -52,6 +52,16 @@ local healers: { [string]: boolean } = {
 	alchemist = true,
 	herbalist = true,
 }
+-- Scheduled vendors (role -> stock kind) and Watch standing desks.
+local vendors: { [string]: string } = {
+	["traveling merchant"] = "stock",
+	["Black Market trader"] = "veiled stock",
+}
+local watch: { [string]: boolean } = {
+	["Watch commander"] = true,
+	["patrol lead"] = true,
+	["patrol supervisor"] = true,
+}
 local veiledStock = {
 	{ id = "Tool_Lockpick", price = 38 },
 	{ id = "Scroll_MendPlate", price = 32 },
@@ -128,8 +138,8 @@ function Services.bind(model: Model, role: string, registry: any)
 			local ok, reason = registry.inventory:CleanseAtService(player, 25)
 			Notify:FireClient(player, reason, if ok then "good" else "info")
 		end)
-	elseif role == "traveling merchant" or role == "Black Market trader" then
-		local restricted = role == "Black Market trader"
+	elseif vendors[role] then
+		local restricted = vendors[role] == "veiled stock"
 		local offers = if restricted then veiledStock else stock
 		local function offer()
 			return offers[math.floor(os.time() / 1200) % #offers + 1]
@@ -189,7 +199,7 @@ function Services.bind(model: Model, role: string, registry: any)
 				task.wait(2)
 			end
 		end)
-	elseif role == "Watch commander" or role == "patrol lead" or role == "patrol supervisor" then
+	elseif watch[role] then
 		action("Check Watch standing", "Arcane Watch", function(player)
 			local data = registry.data:GetData(player)
 			local qualified = data.Quests.WatchLicense ~= nil
@@ -204,5 +214,16 @@ function Services.bind(model: Model, role: string, registry: any)
 		end)
 	end
 end
+
+-- Read-only view of the role -> service mapping above, for completeness
+-- checks (tests, tools/audit): which authored roles offer which service.
+Services.Roles = table.freeze({
+	stations = table.freeze(table.clone(stations)),
+	buyers = table.freeze(table.clone(buyers)),
+	smiths = table.freeze(table.clone(smiths)),
+	healers = table.freeze(table.clone(healers)),
+	vendors = table.freeze(table.clone(vendors)),
+	watch = table.freeze(table.clone(watch)),
+})
 
 return table.freeze(Services)

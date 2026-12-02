@@ -140,18 +140,58 @@ end
 -- Template ids this container gives (empty if the type is unknown).
 -- rareLuck: Lucky Clover bonus to Epic/Legendary weights (0 = none).
 -- bonusRolls: extra valuable rolls (Observatory prophecy).
+-- 0.46 (audit F-01): the four regions are the four equipment tiers (MASTER
+-- DESIGN §3, "one per equipment tier"; 0.4.2 "existing weighted tier
+-- tables"). A container in a tier-N region rolls its own tier weights moved
+-- up N-1 tiers (capped at 4), and its pool extras reach N-1 tiers higher.
+-- Tier 1 (Hollowmere) is unchanged. Weights stay [DEFAULT] (balance: 0.65).
+local function forRegion(container: LootTables.Container, regionTier: number?): LootTables.Container
+	local shift = math.clamp(math.floor(regionTier or 1) - 1, 0, 3)
+	if shift == 0 then
+		return container
+	end
+	local tiers: { [number]: number } = {}
+	for tier, weight in container.tiers do
+		local moved = math.min(4, tier + shift)
+		tiers[moved] = (tiers[moved] or 0) + weight
+	end
+	local extras: { LootTables.Extra } = {}
+	for _, extra in (container.extras or {}) :: { LootTables.Extra } do
+		table.insert(
+			extras,
+			if extra.pool
+				then { pool = extra.pool, chance = extra.chance, maxTier = math.min(4, (extra.maxTier or 4) + shift) }
+				else extra
+		)
+	end
+	return {
+		displayName = container.displayName,
+		rolls = container.rolls,
+		searchSeconds = container.searchSeconds,
+		themes = container.themes,
+		tiers = tiers,
+		empty = container.empty,
+		rarity = container.rarity,
+		extras = extras,
+	}
+end
+LootRoll.forRegion = forRegion
+
+-- regionTier: tier of the region the container is in (nil = 1, Hollowmere).
 function LootRoll.roll(
 	containerType: string,
 	rng: Random,
 	rareLuck: number?,
 	bonusRolls: number?,
-	regionalPool: string?
+	regionalPool: string?,
+	regionTier: number?
 ): { string }
-	local container = LootTables.Containers[containerType]
+	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
-	if not container then
+	if not base then
 		return result
 	end
+	local container = forRegion(base, regionTier)
 	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
 			local id = rollValuable(container, rng, rareLuck or 0)
@@ -191,10 +231,11 @@ function LootRoll.rollCondition(rng: Random, pristineBonus: number?): string
 end
 
 -- Valuables this container can roll at all (for tests and tools).
-function LootRoll.possibleValuables(containerType: string): { string }
-	local container = LootTables.Containers[containerType]
+function LootRoll.possibleValuables(containerType: string, regionTier: number?): { string }
+	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
-	if container then
+	if base then
+		local container = forRegion(base, regionTier)
 		for _, rarity in Rarity.Order do
 			for tier in container.tiers do
 				for _, id in candidates(container, rarity, tier) do

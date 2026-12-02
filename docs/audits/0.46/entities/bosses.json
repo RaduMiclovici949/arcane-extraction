@@ -1,0 +1,246 @@
+[
+  {
+    "arena": "A.D06",
+    "id": "A.B1",
+    "name": "The Crown's Proxy",
+    "phases": [
+      "The Proxy projects the next restricted lane on the floor",
+      "Place evidence seals on the three public lecterns",
+      "Hold the open hearing lane until the delegation completes"
+    ],
+    "region": "A",
+    "respawnSeconds": 1800,
+    "reward": "A.I1",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "ManorGuard"
+  },
+  {
+    "arena": "A.D10",
+    "id": "A.B2",
+    "name": "Keeper of Last Anchorage",
+    "phases": [
+      "An anchor tone indicates which berth will pull",
+      "Release the flagged unloaded berth before the next pull",
+      "Restore the two counterweights and strike during neutral tension"
+    ],
+    "region": "A",
+    "respawnSeconds": 1800,
+    "reward": "A.I2",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "MineGolem"
+  },
+  {
+    "arena": "H.D07",
+    "id": "H.B1",
+    "name": "Bellkeeper Under the Weir",
+    "phases": [
+      "Three bell rings close the downstream lane",
+      "Hold at the high-water markers until the sluice opens",
+      "Turn two legal release wheels; punish the exposed clapper"
+    ],
+    "region": "H",
+    "respawnSeconds": 1800,
+    "reward": "H.I1",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "BanditChief"
+  },
+  {
+    "arena": "H.D10",
+    "id": "H.B2",
+    "name": "The Blackstone Hound",
+    "phases": [
+      "A leash rattle precedes a straight charge",
+      "Stand beside a broken mobile gate to make the charge break it",
+      "Unclip the anchor collar before the final pursuit"
+    ],
+    "region": "H",
+    "respawnSeconds": 1800,
+    "reward": "H.I2",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "GuardHound"
+  },
+  {
+    "arena": "M.D07",
+    "id": "M.B1",
+    "name": "The Errata Choir",
+    "phases": [
+      "Three wrong citations strike in shelf order",
+      "Return marked slips to their corresponding lecterns",
+      "Take cover behind the credited shelves during the chorus"
+    ],
+    "region": "M",
+    "respawnSeconds": 1800,
+    "reward": "M.I1",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "Warden"
+  },
+  {
+    "arena": "M.D10",
+    "id": "M.B2",
+    "name": "Relay Custodian",
+    "phases": [
+      "The custodian rotates power toward two marked contacts",
+      "Isolate the live contact at the dry relay",
+      "Attack during the return-light check"
+    ],
+    "region": "M",
+    "respawnSeconds": 1800,
+    "reward": "M.I2",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "MineGolem"
+  },
+  {
+    "arena": "S.D05",
+    "id": "S.B1",
+    "name": "The Bell Diver",
+    "phases": [
+      "A rope crossing the quay predicts the diving line",
+      "Cut snagged weights from dry stations to bring the diver up",
+      "Stand behind two rock posts when the diver makes its final pass"
+    ],
+    "region": "S",
+    "respawnSeconds": 1800,
+    "reward": "S.I1",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "BanditBrute"
+  },
+  {
+    "arena": "S.D04",
+    "id": "S.B2",
+    "name": "The Exchequer Golem",
+    "phases": [
+      "The golem stamps the next unsafe floor seal",
+      "Read the current serial to present the matching dropped writ",
+      "Use the open audit window before the wrong seals relock"
+    ],
+    "region": "S",
+    "respawnSeconds": 1800,
+    "reward": "S.I2",
+    "rewardItemExists": true,
+    "runtimeBinding": true,
+    "standIn": "MineGolem"
+  },
+  {
+    "arena": "A.D09",
+    "eventBossVariant": true,
+    "id": "EB.EV11.A",
+    "name": "Filament Warden",
+    "phases": [
+      "Observe the load indicator and mark the unloaded anchor",
+      "Ground both marked relic contacts and release only the unloaded anchor",
+      "Strike during the visible released-filament window; repeat safe grounding if it recovers"
+    ],
+    "region": "A",
+    "runtimeBinding": true,
+    "standIn": "MineGolem"
+  },
+  {
+    "arena": "M.D08",
+    "eventBossVariant": true,
+    "id": "EB.EV11.M",
+    "name": "Slate Warden",
+    "phases": [
+      "Read the active citation at its safe lectern",
+      "Within the same attempt ground the two marked relic contacts in the displayed order",
+      "Damage the exposed Warden during the visible grounded window; repeat grounding if it recovers"
+    ],
+    "region": "M",
+    "runtimeBinding": true,
+    "standIn": "MineGolem"
+  },
+  {
+    "arena": "H.D08",
+    "eventBossVariant": true,
+    "id": "EB.EV14.H",
+    "name": "The Hollow King",
+    "phases": [
+      "Hold the marked local truce perimeter and clear summoned bones outside the public retreat lane",
+      "Break the three marked candle seals while preserving the crypt escape route",
+      "Banish the exposed King while seals are broken; repeat the seal phase after a protected recovery"
+    ],
+    "region": "H",
+    "runtimeBinding": true,
+    "standIn": "Warden"
+  },
+  {
+    "arena": "M.D09",
+    "eventBossVariant": true,
+    "id": "EB.EV14.M",
+    "name": "Hollow King Snowline Echo",
+    "phases": [
+      "Hold the signed local truce perimeter and use ward bells to divert shades into the quarry lane",
+      "Break three marked snowline seals while keeping the alternate footpath clear",
+      "Banish the exposed Echo during the ward-bell window; repeat ward phase on recovery"
+    ],
+    "region": "M",
+    "runtimeBinding": true,
+    "standIn": "Warden"
+  },
+  {
+    "arena": "S.D01",
+    "eventBossVariant": true,
+    "id": "QE.CONTRACT.011",
+    "name": "Dock Patrol Ambusher",
+    "phases": [
+      "Dock Patrol Ambusher"
+    ],
+    "region": "S",
+    "runtimeBinding": true,
+    "standIn": "Bandit"
+  },
+  {
+    "arena": "H.D09",
+    "eventBossVariant": true,
+    "id": "QE.CONTRACT.025",
+    "name": "Signed Worksite Ambusher",
+    "phases": [
+      "Signed Worksite Ambusher"
+    ],
+    "region": "H",
+    "runtimeBinding": true,
+    "standIn": "Bandit"
+  },
+  {
+    "arena": "S.D08",
+    "eventBossVariant": true,
+    "id": "QE.SIDE.038",
+    "name": "Basin East-Post Prowler",
+    "phases": [
+      "Basin East-Post Prowler"
+    ],
+    "region": "S",
+    "runtimeBinding": true,
+    "standIn": "BanditBrute"
+  },
+  {
+    "arena": "M.D04",
+    "eventBossVariant": true,
+    "id": "QE.SIDE.054",
+    "name": "Rescue-Line Scree Hunter",
+    "phases": [
+      "Rescue-Line Scree Hunter"
+    ],
+    "region": "M",
+    "runtimeBinding": true,
+    "standIn": "Bandit"
+  },
+  {
+    "arena": "A.D08",
+    "eventBossVariant": true,
+    "id": "QE.SIDE.078",
+    "name": "Public-Gate Guardian Shadow",
+    "phases": [
+      "Public-Gate Guardian Shadow"
+    ],
+    "region": "A",
+    "runtimeBinding": true,
+    "standIn": "BanditBrute"
+  }
+]

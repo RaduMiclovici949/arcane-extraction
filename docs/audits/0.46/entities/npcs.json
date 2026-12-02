@@ -1,0 +1,2910 @@
+[
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.HOME.public-intake",
+      "publicProviderId": "A.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.HOME.sealed-intake",
+      "restrictedProviderId": "A.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.HOME.N1",
+    "name": "Via Moor",
+    "quests": {},
+    "region": "A",
+    "role": "property clerk",
+    "services": [
+      "station:HouseOffice"
+    ],
+    "site": "A.HOME",
+    "workMinutesPerDay": 465
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.HOME.public-intake",
+      "publicProviderId": "A.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.HOME.sealed-intake",
+      "restrictedProviderId": "A.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.HOME.N2",
+    "name": "Oss Plate",
+    "quests": {},
+    "region": "A",
+    "role": "facility keeper",
+    "services": [
+      "station:Library"
+    ],
+    "site": "A.HOME",
+    "workMinutesPerDay": 610
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D01.public-intake",
+      "publicProviderId": "A.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D01.sealed-intake",
+      "restrictedProviderId": "A.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N01",
+    "name": "Sio Arrival",
+    "quests": [
+      "MAIN.029",
+      "SIDE.061"
+    ],
+    "region": "A",
+    "role": "gate steward",
+    "services": {},
+    "site": "A.D01",
+    "workMinutesPerDay": 470
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D02.public-intake",
+      "publicProviderId": "A.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D02.sealed-intake",
+      "restrictedProviderId": "A.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N02",
+    "name": "Amal Reed",
+    "quests": [
+      "CONTRACT.023",
+      "HAND.013",
+      "HIDDEN.010",
+      "HIDDEN.012",
+      "MAIN.030",
+      "MAIN.036",
+      "MERCHANT.020",
+      "SIDE.062",
+      "WATCH.013"
+    ],
+    "region": "A",
+    "role": "petition clerk",
+    "services": {},
+    "site": "A.D02",
+    "workMinutesPerDay": 495
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D03.public-intake",
+      "publicProviderId": "A.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D03.sealed-intake",
+      "restrictedProviderId": "A.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N03",
+    "name": "Pavo Bloom",
+    "quests": [
+      "CONTRACT.020",
+      "HIDDEN.011",
+      "MAIN.031",
+      "MERCHANT.017",
+      "SIDE.063"
+    ],
+    "region": "A",
+    "role": "gardener",
+    "services": {},
+    "site": "A.D03",
+    "workMinutesPerDay": 540
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D04.public-intake",
+      "publicProviderId": "A.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D04.sealed-intake",
+      "restrictedProviderId": "A.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N04",
+    "name": "Leta Glass",
+    "quests": [
+      "MAIN.032",
+      "SIDE.064"
+    ],
+    "region": "A",
+    "role": "reflection tender",
+    "services": {},
+    "site": "A.D04",
+    "workMinutesPerDay": 495
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D05.public-intake",
+      "publicProviderId": "A.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D05.sealed-intake",
+      "restrictedProviderId": "A.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N05",
+    "name": "Ari Forge",
+    "quests": [
+      "CONTRACT.021",
+      "MERCHANT.016",
+      "SIDE.065"
+    ],
+    "region": "A",
+    "role": "anchor smith",
+    "services": [
+      "repair armor"
+    ],
+    "site": "A.D05",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D06.public-intake",
+      "publicProviderId": "A.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D06.sealed-intake",
+      "restrictedProviderId": "A.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N06",
+    "name": "Vera Sash",
+    "quests": [
+      "HAND.014",
+      "MAIN.033",
+      "SIDE.066"
+    ],
+    "region": "A",
+    "role": "palace attendant",
+    "services": {},
+    "site": "A.D06",
+    "workMinutesPerDay": 475
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D07.public-intake",
+      "publicProviderId": "A.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D07.sealed-intake",
+      "restrictedProviderId": "A.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N07",
+    "name": "Cyr Seal",
+    "quests": [
+      "HAND.015",
+      "MERCHANT.018",
+      "SIDE.067",
+      "WATCH.014",
+      "WATCH.015"
+    ],
+    "region": "A",
+    "role": "record keeper",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "A.D07",
+    "workMinutesPerDay": 485
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D08.public-intake",
+      "publicProviderId": "A.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D08.sealed-intake",
+      "restrictedProviderId": "A.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N08",
+    "name": "Dema Reach",
+    "quests": [
+      "CONTRACT.022",
+      "MAIN.034",
+      "SIDE.068"
+    ],
+    "region": "A",
+    "role": "lock keeper",
+    "services": {},
+    "site": "A.D08",
+    "workMinutesPerDay": 605
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D09.public-intake",
+      "publicProviderId": "A.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D09.sealed-intake",
+      "restrictedProviderId": "A.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N09",
+    "name": "Eon Reliq",
+    "quests": [
+      "MERCHANT.019",
+      "SIDE.069"
+    ],
+    "region": "A",
+    "role": "curator",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "A.D09",
+    "workMinutesPerDay": 545
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D10.public-intake",
+      "publicProviderId": "A.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D10.sealed-intake",
+      "restrictedProviderId": "A.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N10",
+    "name": "Tamsin Far",
+    "quests": [
+      "CONTRACT.019",
+      "CONTRACT.024",
+      "MAIN.035",
+      "SIDE.070"
+    ],
+    "region": "A",
+    "role": "anchor keeper",
+    "services": {},
+    "site": "A.D10",
+    "workMinutesPerDay": 605
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D01.public-intake",
+      "publicProviderId": "A.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D01.sealed-intake",
+      "restrictedProviderId": "A.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N11",
+    "name": "Nio Span",
+    "quests": [
+      "SIDE.071"
+    ],
+    "region": "A",
+    "role": "bridge guide",
+    "services": {},
+    "site": "A.D01",
+    "workMinutesPerDay": 620
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D02.public-intake",
+      "publicProviderId": "A.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D02.sealed-intake",
+      "restrictedProviderId": "A.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N12",
+    "name": "Kiri Plea",
+    "quests": [
+      "SIDE.072"
+    ],
+    "region": "A",
+    "role": "mediator",
+    "services": {},
+    "site": "A.D02",
+    "workMinutesPerDay": 510
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D03.public-intake",
+      "publicProviderId": "A.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D03.sealed-intake",
+      "restrictedProviderId": "A.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N13",
+    "name": "Fara Loam",
+    "quests": [
+      "SIDE.073"
+    ],
+    "region": "A",
+    "role": "seed keeper",
+    "services": {},
+    "site": "A.D03",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D04.public-intake",
+      "publicProviderId": "A.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D04.sealed-intake",
+      "restrictedProviderId": "A.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N14",
+    "name": "Juno Gleam",
+    "quests": [
+      "SIDE.074"
+    ],
+    "region": "A",
+    "role": "mirror surveyor",
+    "services": {},
+    "site": "A.D04",
+    "workMinutesPerDay": 475
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D05.public-intake",
+      "publicProviderId": "A.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D05.sealed-intake",
+      "restrictedProviderId": "A.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N15",
+    "name": "Reva Tongs",
+    "quests": [
+      "SIDE.075"
+    ],
+    "region": "A",
+    "role": "foundry tester",
+    "services": [
+      "repair armor"
+    ],
+    "site": "A.D05",
+    "workMinutesPerDay": 610
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D06.public-intake",
+      "publicProviderId": "A.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D06.sealed-intake",
+      "restrictedProviderId": "A.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N16",
+    "name": "Tarin Hem",
+    "quests": [
+      "SIDE.076"
+    ],
+    "region": "A",
+    "role": "palace courier",
+    "services": {},
+    "site": "A.D06",
+    "workMinutesPerDay": 610
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D07.public-intake",
+      "publicProviderId": "A.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D07.sealed-intake",
+      "restrictedProviderId": "A.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N17",
+    "name": "Lys Imprint",
+    "quests": [
+      "SIDE.077"
+    ],
+    "region": "A",
+    "role": "scribe",
+    "services": {},
+    "site": "A.D07",
+    "workMinutesPerDay": 560
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D08.public-intake",
+      "publicProviderId": "A.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D08.sealed-intake",
+      "restrictedProviderId": "A.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N18",
+    "name": "Orla Plane",
+    "quests": [
+      "SIDE.078"
+    ],
+    "region": "A",
+    "role": "gate examiner",
+    "services": {},
+    "site": "A.D08",
+    "workMinutesPerDay": 590
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D09.public-intake",
+      "publicProviderId": "A.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D09.sealed-intake",
+      "restrictedProviderId": "A.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N19",
+    "name": "Nial Relic",
+    "quests": [
+      "SIDE.079"
+    ],
+    "region": "A",
+    "role": "registrar",
+    "services": {},
+    "site": "A.D09",
+    "workMinutesPerDay": 500
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "A.D10.public-intake",
+      "publicProviderId": "A.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "A.D10.sealed-intake",
+      "restrictedProviderId": "A.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "A.N20",
+    "name": "Mara Moor",
+    "quests": [
+      "SIDE.080"
+    ],
+    "region": "A",
+    "role": "moorings runner",
+    "services": {},
+    "site": "A.D10",
+    "workMinutesPerDay": 600
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.HOME.public-intake",
+      "publicProviderId": "H.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.HOME.sealed-intake",
+      "restrictedProviderId": "H.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.HOME.N1",
+    "name": "Linn Wattle",
+    "quests": {},
+    "region": "H",
+    "role": "property clerk",
+    "services": [
+      "station:HouseOffice"
+    ],
+    "site": "H.HOME",
+    "workMinutesPerDay": 490
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.HOME.public-intake",
+      "publicProviderId": "H.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.HOME.sealed-intake",
+      "restrictedProviderId": "H.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.HOME.N2",
+    "name": "Toma Reed",
+    "quests": {},
+    "region": "H",
+    "role": "facility keeper",
+    "services": [
+      "station:Library"
+    ],
+    "site": "H.HOME",
+    "workMinutesPerDay": 610
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D02.public-intake",
+      "publicProviderId": "H.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D02.sealed-intake",
+      "restrictedProviderId": "H.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N01",
+    "name": "Mayor Aldous",
+    "quests": [
+      "CONTRACT.006",
+      "CONTRACT.027",
+      "MAIN.008",
+      "MAIN.011",
+      "SIDE.011",
+      "WATCH.004"
+    ],
+    "region": "H",
+    "role": "mayor",
+    "services": {},
+    "site": "H.D02",
+    "workMinutesPerDay": 495
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D01.public-intake",
+      "publicProviderId": "H.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D01.sealed-intake",
+      "restrictedProviderId": "H.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N02",
+    "name": "Old Marta",
+    "quests": [
+      "MERCHANT.001",
+      "MERCHANT.002",
+      "MERCHANT.003",
+      "SIDE.001",
+      "TUTORIAL.006",
+      "WATCH.002"
+    ],
+    "region": "H",
+    "role": "herbalist",
+    "services": [
+      "cleanse cursed item"
+    ],
+    "site": "H.D01",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D06.public-intake",
+      "publicProviderId": "H.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D06.sealed-intake",
+      "restrictedProviderId": "H.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N03",
+    "name": "Pip the Fence",
+    "quests": [
+      "HAND.001",
+      "HAND.002",
+      "HAND.003",
+      "HAND.004",
+      "HAND.005"
+    ],
+    "region": "H",
+    "role": "criminal contact",
+    "services": {},
+    "site": "H.D06",
+    "workMinutesPerDay": 410
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D03.public-intake",
+      "publicProviderId": "H.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D03.sealed-intake",
+      "restrictedProviderId": "H.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N04",
+    "name": "Cedric Barley",
+    "quests": [
+      "CONTRACT.001",
+      "CONTRACT.002",
+      "CONTRACT.026",
+      "MAIN.005",
+      "MERCHANT.004"
+    ],
+    "region": "H",
+    "role": "farmer",
+    "services": {},
+    "site": "H.D03",
+    "workMinutesPerDay": 530
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D01.public-intake",
+      "publicProviderId": "H.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D01.sealed-intake",
+      "restrictedProviderId": "H.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N05",
+    "name": "Agnes Crust",
+    "quests": [
+      "SIDE.002",
+      "SIDE.006",
+      "SIDE.013"
+    ],
+    "region": "H",
+    "role": "baker",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "H.D01",
+    "workMinutesPerDay": 620
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D01.public-intake",
+      "publicProviderId": "H.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D01.sealed-intake",
+      "restrictedProviderId": "H.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N06",
+    "name": "Edmund Gilt",
+    "quests": {},
+    "region": "H",
+    "role": "jeweler",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "H.D01",
+    "workMinutesPerDay": 620
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D01.public-intake",
+      "publicProviderId": "H.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D01.sealed-intake",
+      "restrictedProviderId": "H.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N07",
+    "name": "Nora Threadwell",
+    "quests": [
+      "SIDE.014"
+    ],
+    "region": "H",
+    "role": "tailor",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "H.D01",
+    "workMinutesPerDay": 620
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D04.public-intake",
+      "publicProviderId": "H.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D04.sealed-intake",
+      "restrictedProviderId": "H.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N08",
+    "name": "Elias Reed",
+    "quests": [
+      "CONTRACT.003",
+      "CONTRACT.028",
+      "MAIN.003",
+      "MAIN.006",
+      "MERCHANT.005",
+      "SIDE.004",
+      "SIDE.015"
+    ],
+    "region": "H",
+    "role": "miller",
+    "services": {},
+    "site": "H.D04",
+    "workMinutesPerDay": 645
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D05.public-intake",
+      "publicProviderId": "H.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D05.sealed-intake",
+      "restrictedProviderId": "H.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N09",
+    "name": "Tobin Salt",
+    "quests": [
+      "CONTRACT.005",
+      "CONTRACT.029",
+      "MAIN.002",
+      "MAIN.012",
+      "SIDE.005",
+      "SIDE.016"
+    ],
+    "region": "H",
+    "role": "dockmaster",
+    "services": {},
+    "site": "H.D05",
+    "workMinutesPerDay": 475
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D06.public-intake",
+      "publicProviderId": "H.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D06.sealed-intake",
+      "restrictedProviderId": "H.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N10",
+    "name": "Mabel Lantern",
+    "quests": [
+      "SIDE.017"
+    ],
+    "region": "H",
+    "role": "innkeeper",
+    "services": {},
+    "site": "H.D06",
+    "workMinutesPerDay": 490
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D07.public-intake",
+      "publicProviderId": "H.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D07.sealed-intake",
+      "restrictedProviderId": "H.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N11",
+    "name": "Father Oswin",
+    "quests": [
+      "CONTRACT.030",
+      "HIDDEN.001",
+      "HIDDEN.002",
+      "HIDDEN.003",
+      "MAIN.004",
+      "MAIN.007",
+      "MAIN.010",
+      "SIDE.007",
+      "SIDE.018"
+    ],
+    "region": "H",
+    "role": "chapel keeper",
+    "services": [
+      "cleanse cursed item"
+    ],
+    "site": "H.D07",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D08.public-intake",
+      "publicProviderId": "H.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D08.sealed-intake",
+      "restrictedProviderId": "H.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N12",
+    "name": "Corvin Dusk",
+    "quests": [
+      "SIDE.008",
+      "WATCH.003"
+    ],
+    "region": "H",
+    "role": "gravedigger",
+    "services": {},
+    "site": "H.D08",
+    "workMinutesPerDay": 520
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D09.public-intake",
+      "publicProviderId": "H.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D09.sealed-intake",
+      "restrictedProviderId": "H.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N13",
+    "name": "Hilda Bramble",
+    "quests": [
+      "CONTRACT.004",
+      "CONTRACT.025",
+      "MAIN.009",
+      "SIDE.009",
+      "SIDE.019"
+    ],
+    "region": "H",
+    "role": "lumber merchant",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "H.D09",
+    "workMinutesPerDay": 635
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D10.public-intake",
+      "publicProviderId": "H.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D10.sealed-intake",
+      "restrictedProviderId": "H.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N14",
+    "name": "Edmund Blackstone",
+    "quests": [
+      "SIDE.003",
+      "SIDE.010",
+      "SIDE.020"
+    ],
+    "region": "H",
+    "role": "noble",
+    "services": {},
+    "site": "H.D10",
+    "workMinutesPerDay": 500
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D09.public-intake",
+      "publicProviderId": "H.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D09.sealed-intake",
+      "restrictedProviderId": "H.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N15",
+    "name": "Lyra Moss",
+    "quests": {},
+    "region": "H",
+    "role": "witch",
+    "services": [
+      "cleanse cursed item"
+    ],
+    "site": "H.D09",
+    "workMinutesPerDay": 500
+  },
+  {
+    "fallback": {
+      "acts": [
+        "quest_offer",
+        "quest_reissue",
+        "quest_turn_in"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D06.public-intake",
+      "publicProviderId": "H.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D06.sealed-intake",
+      "restrictedProviderId": "H.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission; never reveal rotating shop or transact outside stock window"
+    },
+    "id": "H.N16",
+    "name": "The Nameless Merchant",
+    "quests": {},
+    "region": "H",
+    "role": "Black Market trader",
+    "services": [
+      "sells veiled stock"
+    ],
+    "site": "H.D06",
+    "workMinutesPerDay": 390
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D02.public-intake",
+      "publicProviderId": "H.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D02.sealed-intake",
+      "restrictedProviderId": "H.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N17",
+    "name": "Sergeant Holt",
+    "quests": {},
+    "region": "H",
+    "role": "patrol supervisor",
+    "services": [
+      "Watch standing"
+    ],
+    "site": "H.D02",
+    "workMinutesPerDay": 555
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D08.public-intake",
+      "publicProviderId": "H.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D08.sealed-intake",
+      "restrictedProviderId": "H.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N18",
+    "name": "Constable Iris Vale",
+    "quests": {},
+    "region": "H",
+    "role": "investigator",
+    "services": {},
+    "site": "H.D08",
+    "workMinutesPerDay": 580
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D05.public-intake",
+      "publicProviderId": "H.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D05.sealed-intake",
+      "restrictedProviderId": "H.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N19",
+    "name": "Constable Dorian Pike",
+    "quests": {},
+    "region": "H",
+    "role": "gate guard",
+    "services": {},
+    "site": "H.D05",
+    "workMinutesPerDay": 580
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "H.D01.public-intake",
+      "publicProviderId": "H.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "H.D01.sealed-intake",
+      "restrictedProviderId": "H.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "H.N20",
+    "name": "Constable Maeve Thorn",
+    "quests": [
+      "SIDE.012"
+    ],
+    "region": "H",
+    "role": "market patrol",
+    "services": {},
+    "site": "H.D01",
+    "workMinutesPerDay": 580
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.HOME.public-intake",
+      "publicProviderId": "M.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.HOME.sealed-intake",
+      "restrictedProviderId": "M.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.HOME.N1",
+    "name": "Una Fold",
+    "quests": {},
+    "region": "M",
+    "role": "property clerk",
+    "services": [
+      "station:HouseOffice"
+    ],
+    "site": "M.HOME",
+    "workMinutesPerDay": 470
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.HOME.public-intake",
+      "publicProviderId": "M.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.HOME.sealed-intake",
+      "restrictedProviderId": "M.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.HOME.N2",
+    "name": "Jens Stair",
+    "quests": {},
+    "region": "M",
+    "role": "facility keeper",
+    "services": [
+      "station:Library"
+    ],
+    "site": "M.HOME",
+    "workMinutesPerDay": 590
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D01.public-intake",
+      "publicProviderId": "M.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D01.sealed-intake",
+      "restrictedProviderId": "M.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N01",
+    "name": "Iona Chalk",
+    "quests": [
+      "MAIN.021",
+      "MAIN.027",
+      "MERCHANT.015",
+      "SIDE.041"
+    ],
+    "region": "M",
+    "role": "dean",
+    "services": {},
+    "site": "M.D01",
+    "workMinutesPerDay": 535
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D02.public-intake",
+      "publicProviderId": "M.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D02.sealed-intake",
+      "restrictedProviderId": "M.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N02",
+    "name": "Pella Page",
+    "quests": [
+      "HIDDEN.007",
+      "MAIN.022",
+      "SIDE.042",
+      "WATCH.011"
+    ],
+    "region": "M",
+    "role": "librarian",
+    "services": {},
+    "site": "M.D02",
+    "workMinutesPerDay": 535
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D03.public-intake",
+      "publicProviderId": "M.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D03.sealed-intake",
+      "restrictedProviderId": "M.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N03",
+    "name": "Renn Vial",
+    "quests": [
+      "CONTRACT.013",
+      "MERCHANT.012",
+      "SIDE.043",
+      "WATCH.010"
+    ],
+    "region": "M",
+    "role": "technician",
+    "services": [
+      "repair armor"
+    ],
+    "site": "M.D03",
+    "workMinutesPerDay": 535
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D04.public-intake",
+      "publicProviderId": "M.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D04.sealed-intake",
+      "restrictedProviderId": "M.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N04",
+    "name": "Kellan Cairn",
+    "quests": [
+      "CONTRACT.014",
+      "MERCHANT.014",
+      "SIDE.044"
+    ],
+    "region": "M",
+    "role": "trail guide",
+    "services": {},
+    "site": "M.D04",
+    "workMinutesPerDay": 635
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D05.public-intake",
+      "publicProviderId": "M.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D05.sealed-intake",
+      "restrictedProviderId": "M.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N05",
+    "name": "Neri Prism",
+    "quests": [
+      "CONTRACT.015",
+      "MERCHANT.013",
+      "SIDE.045"
+    ],
+    "region": "M",
+    "role": "astronomer",
+    "services": {},
+    "site": "M.D05",
+    "workMinutesPerDay": 560
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D06.public-intake",
+      "publicProviderId": "M.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D06.sealed-intake",
+      "restrictedProviderId": "M.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N06",
+    "name": "Sable Stitch",
+    "quests": [
+      "HAND.012",
+      "MAIN.024",
+      "MERCHANT.011",
+      "SIDE.046"
+    ],
+    "region": "M",
+    "role": "bookbinder",
+    "services": {},
+    "site": "M.D06",
+    "workMinutesPerDay": 635
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D07.public-intake",
+      "publicProviderId": "M.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D07.sealed-intake",
+      "restrictedProviderId": "M.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N07",
+    "name": "Arden Quire",
+    "quests": [
+      "CONTRACT.018",
+      "HAND.010",
+      "HAND.011",
+      "HIDDEN.009",
+      "MAIN.023",
+      "MAIN.026",
+      "SIDE.047"
+    ],
+    "region": "M",
+    "role": "archivist",
+    "services": {},
+    "site": "M.D07",
+    "workMinutesPerDay": 525
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D08.public-intake",
+      "publicProviderId": "M.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D08.sealed-intake",
+      "restrictedProviderId": "M.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N08",
+    "name": "Mina Hush",
+    "quests": [
+      "CONTRACT.016",
+      "SIDE.048"
+    ],
+    "region": "M",
+    "role": "vault keeper",
+    "services": {},
+    "site": "M.D08",
+    "workMinutesPerDay": 390
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D09.public-intake",
+      "publicProviderId": "M.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D09.sealed-intake",
+      "restrictedProviderId": "M.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N09",
+    "name": "Fen Ice",
+    "quests": [
+      "CONTRACT.017",
+      "SIDE.049"
+    ],
+    "region": "M",
+    "role": "archaeologist",
+    "services": {},
+    "site": "M.D09",
+    "workMinutesPerDay": 535
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D10.public-intake",
+      "publicProviderId": "M.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D10.sealed-intake",
+      "restrictedProviderId": "M.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N10",
+    "name": "Olwen Spur",
+    "quests": [
+      "HIDDEN.008",
+      "MAIN.025",
+      "MAIN.028",
+      "SIDE.050",
+      "WATCH.012"
+    ],
+    "region": "M",
+    "role": "relay keeper",
+    "services": {},
+    "site": "M.D10",
+    "workMinutesPerDay": 610
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D01.public-intake",
+      "publicProviderId": "M.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D01.sealed-intake",
+      "restrictedProviderId": "M.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N11",
+    "name": "Tavi Rule",
+    "quests": [
+      "SIDE.051"
+    ],
+    "region": "M",
+    "role": "proctor",
+    "services": {},
+    "site": "M.D01",
+    "workMinutesPerDay": 550
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D02.public-intake",
+      "publicProviderId": "M.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D02.sealed-intake",
+      "restrictedProviderId": "M.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N12",
+    "name": "Kora Margin",
+    "quests": [
+      "SIDE.052"
+    ],
+    "region": "M",
+    "role": "cataloguer",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "M.D02",
+    "workMinutesPerDay": 550
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D03.public-intake",
+      "publicProviderId": "M.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D03.sealed-intake",
+      "restrictedProviderId": "M.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N13",
+    "name": "Wren Flask",
+    "quests": [
+      "SIDE.053"
+    ],
+    "region": "M",
+    "role": "alchemist",
+    "services": [
+      "cleanse cursed item"
+    ],
+    "site": "M.D03",
+    "workMinutesPerDay": 625
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D04.public-intake",
+      "publicProviderId": "M.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D04.sealed-intake",
+      "restrictedProviderId": "M.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N14",
+    "name": "Galen Drift",
+    "quests": [
+      "SIDE.054"
+    ],
+    "region": "M",
+    "role": "rescuer",
+    "services": {},
+    "site": "M.D04",
+    "workMinutesPerDay": 525
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D05.public-intake",
+      "publicProviderId": "M.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D05.sealed-intake",
+      "restrictedProviderId": "M.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N15",
+    "name": "Cato Sight",
+    "quests": [
+      "SIDE.055"
+    ],
+    "region": "M",
+    "role": "lens maker",
+    "services": {},
+    "site": "M.D05",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D06.public-intake",
+      "publicProviderId": "M.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D06.sealed-intake",
+      "restrictedProviderId": "M.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N16",
+    "name": "Eda Folio",
+    "quests": [
+      "SIDE.056"
+    ],
+    "region": "M",
+    "role": "copyist",
+    "services": {},
+    "site": "M.D06",
+    "workMinutesPerDay": 540
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D07.public-intake",
+      "publicProviderId": "M.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D07.sealed-intake",
+      "restrictedProviderId": "M.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N17",
+    "name": "Rhea Index",
+    "quests": [
+      "SIDE.057"
+    ],
+    "region": "M",
+    "role": "registrar",
+    "services": {},
+    "site": "M.D07",
+    "workMinutesPerDay": 480
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D08.public-intake",
+      "publicProviderId": "M.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D08.sealed-intake",
+      "restrictedProviderId": "M.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N18",
+    "name": "Ivar Lock",
+    "quests": [
+      "SIDE.058"
+    ],
+    "region": "M",
+    "role": "conservator",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "M.D08",
+    "workMinutesPerDay": 540
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D09.public-intake",
+      "publicProviderId": "M.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D09.sealed-intake",
+      "restrictedProviderId": "M.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N19",
+    "name": "Lio Cairn",
+    "quests": [
+      "SIDE.059"
+    ],
+    "region": "M",
+    "role": "surveyor",
+    "services": {},
+    "site": "M.D09",
+    "workMinutesPerDay": 550
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "M.D10.public-intake",
+      "publicProviderId": "M.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "M.D10.sealed-intake",
+      "restrictedProviderId": "M.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "M.N20",
+    "name": "Venn Spark",
+    "quests": [
+      "SIDE.060"
+    ],
+    "region": "M",
+    "role": "line tender",
+    "services": {},
+    "site": "M.D10",
+    "workMinutesPerDay": 640
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.HOME.public-intake",
+      "publicProviderId": "S.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.HOME.sealed-intake",
+      "restrictedProviderId": "S.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.HOME.N1",
+    "name": "Miri Sole",
+    "quests": {},
+    "region": "S",
+    "role": "property clerk",
+    "services": [
+      "station:HouseOffice"
+    ],
+    "site": "S.HOME",
+    "workMinutesPerDay": 510
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.HOME.public-intake",
+      "publicProviderId": "S.HOME.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.HOME.sealed-intake",
+      "restrictedProviderId": "S.HOME.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.HOME.N2",
+    "name": "Beck Parcel",
+    "quests": {},
+    "region": "S",
+    "role": "facility keeper",
+    "services": [
+      "station:Library"
+    ],
+    "site": "S.HOME",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D01.public-intake",
+      "publicProviderId": "S.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D01.sealed-intake",
+      "restrictedProviderId": "S.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N01",
+    "name": "Ada Keel",
+    "quests": [
+      "CONTRACT.011",
+      "MAIN.013",
+      "MERCHANT.006",
+      "MERCHANT.010",
+      "SIDE.021"
+    ],
+    "region": "S",
+    "role": "pilot",
+    "services": {},
+    "site": "S.D01",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D02.public-intake",
+      "publicProviderId": "S.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D02.sealed-intake",
+      "restrictedProviderId": "S.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N02",
+    "name": "Finch Oar",
+    "quests": [
+      "CONTRACT.008",
+      "HAND.007",
+      "HIDDEN.004",
+      "HIDDEN.005",
+      "MAIN.014",
+      "MAIN.015",
+      "MERCHANT.007",
+      "SIDE.022"
+    ],
+    "region": "S",
+    "role": "lock tender",
+    "services": {},
+    "site": "S.D02",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D03.public-intake",
+      "publicProviderId": "S.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D03.sealed-intake",
+      "restrictedProviderId": "S.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N03",
+    "name": "Mera Stave",
+    "quests": [
+      "CONTRACT.007",
+      "CONTRACT.010",
+      "SIDE.023",
+      "WATCH.006"
+    ],
+    "region": "S",
+    "role": "cooper",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "S.D03",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D04.public-intake",
+      "publicProviderId": "S.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D04.sealed-intake",
+      "restrictedProviderId": "S.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N04",
+    "name": "Selwyn Writ",
+    "quests": [
+      "HIDDEN.006",
+      "MAIN.017",
+      "MAIN.018",
+      "MERCHANT.008",
+      "SIDE.024"
+    ],
+    "region": "S",
+    "role": "auditor",
+    "services": {},
+    "site": "S.D04",
+    "workMinutesPerDay": 480
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D05.public-intake",
+      "publicProviderId": "S.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D05.sealed-intake",
+      "restrictedProviderId": "S.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N05",
+    "name": "Nima Wick",
+    "quests": [
+      "CONTRACT.009",
+      "MERCHANT.009",
+      "SIDE.025",
+      "WATCH.005"
+    ],
+    "region": "S",
+    "role": "lamplighter",
+    "services": {},
+    "site": "S.D05",
+    "workMinutesPerDay": 405
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D06.public-intake",
+      "publicProviderId": "S.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D06.sealed-intake",
+      "restrictedProviderId": "S.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N06",
+    "name": "Vesta Gilt",
+    "quests": [
+      "CONTRACT.012",
+      "HAND.008",
+      "SIDE.026",
+      "WATCH.008"
+    ],
+    "region": "S",
+    "role": "estate steward",
+    "services": {},
+    "site": "S.D06",
+    "workMinutesPerDay": 505
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D07.public-intake",
+      "publicProviderId": "S.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D07.sealed-intake",
+      "restrictedProviderId": "S.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N07",
+    "name": "Orrin Silt",
+    "quests": [
+      "HAND.006",
+      "HAND.009",
+      "MAIN.016",
+      "SIDE.027"
+    ],
+    "region": "S",
+    "role": "tunnel guide",
+    "services": {},
+    "site": "S.D07",
+    "workMinutesPerDay": 640
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D08.public-intake",
+      "publicProviderId": "S.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D08.sealed-intake",
+      "restrictedProviderId": "S.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N08",
+    "name": "Tess Nacre",
+    "quests": [
+      "MAIN.019",
+      "SIDE.028",
+      "WATCH.007",
+      "WATCH.009"
+    ],
+    "region": "S",
+    "role": "case clerk",
+    "services": {},
+    "site": "S.D08",
+    "workMinutesPerDay": 470
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D09.public-intake",
+      "publicProviderId": "S.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D09.sealed-intake",
+      "restrictedProviderId": "S.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N09",
+    "name": "Leif Spoke",
+    "quests": [
+      "MAIN.020",
+      "SIDE.029"
+    ],
+    "region": "S",
+    "role": "wright",
+    "services": [
+      "repair armor"
+    ],
+    "site": "S.D09",
+    "workMinutesPerDay": 605
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D10.public-intake",
+      "publicProviderId": "S.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D10.sealed-intake",
+      "restrictedProviderId": "S.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N10",
+    "name": "Una Gale",
+    "quests": [
+      "SIDE.030"
+    ],
+    "region": "S",
+    "role": "signal keeper",
+    "services": {},
+    "site": "S.D10",
+    "workMinutesPerDay": 395
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D01.public-intake",
+      "publicProviderId": "S.D01.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D01.sealed-intake",
+      "restrictedProviderId": "S.D01.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N11",
+    "name": "Brin Ledger",
+    "quests": [
+      "SIDE.031"
+    ],
+    "region": "S",
+    "role": "weighmaster",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "S.D01",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D02.public-intake",
+      "publicProviderId": "S.D02.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D02.sealed-intake",
+      "restrictedProviderId": "S.D02.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N12",
+    "name": "Etta Brine",
+    "quests": [
+      "SIDE.032"
+    ],
+    "region": "S",
+    "role": "ferrier",
+    "services": {},
+    "site": "S.D02",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D03.public-intake",
+      "publicProviderId": "S.D03.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D03.sealed-intake",
+      "restrictedProviderId": "S.D03.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N13",
+    "name": "Jori Bale",
+    "quests": [
+      "SIDE.033"
+    ],
+    "region": "S",
+    "role": "salvage broker",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "S.D03",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D04.public-intake",
+      "publicProviderId": "S.D04.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D04.sealed-intake",
+      "restrictedProviderId": "S.D04.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N14",
+    "name": "Nell Coin",
+    "quests": [
+      "SIDE.034"
+    ],
+    "region": "S",
+    "role": "assayer",
+    "services": [
+      "buys valuables"
+    ],
+    "site": "S.D04",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D05.public-intake",
+      "publicProviderId": "S.D05.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D05.sealed-intake",
+      "restrictedProviderId": "S.D05.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N15",
+    "name": "Rufus Pane",
+    "quests": [
+      "SIDE.035"
+    ],
+    "region": "S",
+    "role": "glazier",
+    "services": {},
+    "site": "S.D05",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D06.public-intake",
+      "publicProviderId": "S.D06.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D06.sealed-intake",
+      "restrictedProviderId": "S.D06.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N16",
+    "name": "Sera Palm",
+    "quests": [
+      "SIDE.036"
+    ],
+    "region": "S",
+    "role": "housekeeper",
+    "services": {},
+    "site": "S.D06",
+    "workMinutesPerDay": 500
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D07.public-intake",
+      "publicProviderId": "S.D07.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D07.sealed-intake",
+      "restrictedProviderId": "S.D07.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N17",
+    "name": "Kit Lowwater",
+    "quests": [
+      "SIDE.037"
+    ],
+    "region": "S",
+    "role": "courier",
+    "services": {},
+    "site": "S.D07",
+    "workMinutesPerDay": 620
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D08.public-intake",
+      "publicProviderId": "S.D08.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D08.sealed-intake",
+      "restrictedProviderId": "S.D08.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N18",
+    "name": "Harrow Fen",
+    "quests": [
+      "SIDE.038"
+    ],
+    "region": "S",
+    "role": "patrol lead",
+    "services": [
+      "Watch standing"
+    ],
+    "site": "S.D08",
+    "workMinutesPerDay": 575
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D09.public-intake",
+      "publicProviderId": "S.D09.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D09.sealed-intake",
+      "restrictedProviderId": "S.D09.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N19",
+    "name": "Elsin Reef",
+    "quests": [
+      "SIDE.039"
+    ],
+    "region": "S",
+    "role": "rigger",
+    "services": {},
+    "site": "S.D09",
+    "workMinutesPerDay": 530
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "S.D10.public-intake",
+      "publicProviderId": "S.D10.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "S.D10.sealed-intake",
+      "restrictedProviderId": "S.D10.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "S.N20",
+    "name": "Moss Greaves",
+    "quests": [
+      "SIDE.040"
+    ],
+    "region": "S",
+    "role": "weather reader",
+    "services": {},
+    "site": "S.D10",
+    "workMinutesPerDay": 485
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N1",
+    "name": "Bramblewick",
+    "quests": {},
+    "region": "T",
+    "role": "tavern keeper",
+    "services": [
+      "station:TravelNeighborhood"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 495
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N10",
+    "name": "Beatrice Hearthstone",
+    "quests": {},
+    "region": "T",
+    "role": "property agent",
+    "services": [
+      "station:TravelNeighborhood"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 470
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N11",
+    "name": "Nessa Vale",
+    "quests": {},
+    "region": "T",
+    "role": "healer",
+    "services": [
+      "cleanse cursed item"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N12",
+    "name": "Felix Bright",
+    "quests": {},
+    "region": "T",
+    "role": "traveling merchant",
+    "services": [
+      "sells stock"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 630
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N13",
+    "name": "Archivist Weller",
+    "quests": {},
+    "region": "T",
+    "role": "Watch archivist",
+    "services": [
+      "station:JournalDesk"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 585
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N2",
+    "name": "Professor Elowen",
+    "quests": {},
+    "region": "T",
+    "role": "researcher",
+    "services": [
+      "station:LoreBook"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 540
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N3",
+    "name": "Garrick Ironwood",
+    "quests": {},
+    "region": "T",
+    "role": "blacksmith",
+    "services": [
+      "station:Workbench",
+      "repair armor"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N4",
+    "name": "Tilda Copperpot",
+    "quests": {},
+    "region": "T",
+    "role": "merchant",
+    "services": [
+      "station:Shop",
+      "buys valuables"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N5",
+    "name": "Silas Wren",
+    "quests": {},
+    "region": "T",
+    "role": "wandmaker",
+    "services": [
+      "station:Workbench"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 615
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N6",
+    "name": "Captain Brann",
+    "quests": [
+      "WATCH.001"
+    ],
+    "region": "T",
+    "role": "Watch commander",
+    "services": [
+      "Watch standing"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 595
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N7",
+    "name": "Mira Ashford",
+    "quests": [
+      "MAIN.001",
+      "MAIN.037",
+      "MAIN.038",
+      "MAIN.039",
+      "MAIN.040",
+      "TUTORIAL.001",
+      "TUTORIAL.002",
+      "TUTORIAL.003",
+      "TUTORIAL.004",
+      "TUTORIAL.005",
+      "TUTORIAL.007",
+      "TUTORIAL.008"
+    ],
+    "region": "T",
+    "role": "expedition coordinator",
+    "services": [
+      "station:MapBoard"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 505
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N8",
+    "name": "Jasper Quill",
+    "quests": {},
+    "region": "T",
+    "role": "Exchange clerk",
+    "services": [
+      "station:MarketDesk"
+    ],
+    "site": "TAVERN",
+    "workMinutesPerDay": 470
+  },
+  {
+    "fallback": {
+      "acts": [
+        "offer",
+        "reissue",
+        "turn_in",
+        "service_redirect"
+      ],
+      "provider": "server_staffed_intake",
+      "public": "TAVERN.public-intake",
+      "publicProviderId": "TAVERN.public-intake.provider",
+      "requiresOriginalEligibility": true,
+      "restricted": "TAVERN.sealed-intake",
+      "restrictedProviderId": "TAVERN.sealed-intake.provider",
+      "restrictedVisibility": "eligible discovery and faction permission"
+    },
+    "id": "T.N9",
+    "name": "Rowan Flint",
+    "quests": {},
+    "region": "T",
+    "role": "duel instructor",
+    "services": {},
+    "site": "TAVERN",
+    "workMinutesPerDay": 470
+  }
+]

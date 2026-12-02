@@ -86,7 +86,7 @@ return function(Runtime: any, Test: any)
 	end)
 
 	-- shared harness: a fresh ActivityAwardService with fake data / bag / receipts
-	local function awardHarness(bagSize: number)
+	local function awardHarness(bagSize: number, reserved: any?)
 		local env, fakes = Services.engine(Runtime)
 		local queued = {}
 		env.task = {
@@ -137,6 +137,7 @@ return function(Runtime: any, Test: any)
 			end,
 		}
 		awards:Init({
+			ReservedDropService = reserved,
 			DataService = d,
 			InventoryService = {
 				CreateItem = function(_, id)
@@ -145,6 +146,10 @@ return function(Runtime: any, Test: any)
 				AddToStash = function()
 					h.stashed += 1 -- F04: event loot must never take this path
 					return true
+				end,
+				GetFreeBagSlots = function(_, p)
+					local run = h.data[p].Run
+					return if run then math.max(0, h.bagSize - #run.Carried) else 0
 				end,
 				CreateIntoBag = function(_, p, id)
 					local run = h.data[p].Run
@@ -234,6 +239,48 @@ return function(Runtime: any, Test: any)
 			expect(h.stashed).toBe(0)
 		end
 	)
+
+	it("Regression | 0.46 QA46-01 a full bag settles the claim once as an owner-reserved ground drop", function()
+		local drops = {}
+		local canDrop = true
+		local reserved = {
+			CanDrop = function()
+				return canDrop
+			end,
+			Drop = function(_, p, templateId, _, _, source)
+				table.insert(drops, { owner = p, id = templateId, source = source })
+				return true
+			end,
+		}
+		local h = awardHarness(1, reserved)
+		local full = Services.player(1, h.fakes.Players)
+		local noBody = Services.player(2, h.fakes.Players)
+		h.data[full] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+		h.data[noBody] =
+			{ Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+		h.awards:Track(full, "ev3", 1, "H.EV1")
+		h.awards:Track(noBody, "ev3", 1, "H.EV1")
+		canDrop = false -- the second player has no body to drop at when it settles
+		h.awards:Close("ev3", 1, "H.EV1", "WorldEvent", { 1, 2 }, "H.I1", 0)
+		canDrop = true
+		h.queued[1]()
+		h.loaded(full)
+		h.loaded(full) -- a retry finds the receipt: no second drop
+		expect(#drops).toBe(1)
+		expect(drops[1].owner).toBe(full)
+		expect(drops[1].id).toBe("H.I1")
+		expect(drops[1].source).toBe("activity:ev3")
+		expect(h.data[full].seen["activity:ev3"]).toBe(true)
+		expect(h.data[full].Progress.PendingActivities.ev3).toBeNil()
+		expect(#h.data[full].Run.Carried).toBe(1) -- not forced into the bag
+		expect(h.stashed).toBe(0) -- never the stash
+		-- no drop possible at settle time -> fallback: still pending, retried
+		expect(h.data[noBody].Progress.PendingActivities.ev3 ~= nil).toBe(true)
+		h.loaded(noBody)
+		expect(#drops).toBe(2)
+		expect(drops[2].owner).toBe(noBody)
+		expect(h.data[noBody].Progress.PendingActivities.ev3).toBeNil()
+	end)
 
 	it("Regression | 0.45 F04 a player who died and contributed again gets the loot in the new run", function()
 		local h = awardHarness(5)

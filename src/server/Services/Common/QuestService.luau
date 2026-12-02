@@ -39,10 +39,11 @@ local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 local QuestService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
 QuestService.OptionalDependencies =
-	{ "BreakInService", "ConstableService", "LootService", "PoliceService", "StateService" }
+	{ "BreakInService", "ConstableService", "LootService", "PoliceService", "ReservedDropService", "StateService" }
 
 local DataService: any
 local InventoryService: any
+local ReservedDropService: any -- Map only (QA46-01)
 local ProgressionService: any
 local RaidService: any
 local CombatService: any
@@ -392,6 +393,12 @@ local function onFound(player: Player, found: { any }, part: BasePart)
 			if InventoryService:CreateIntoBag(player, quest.item) then
 				run.given[def.id] = true
 				Notify:FireClient(player, `You found the {Items[quest.item :: string].displayName}!`, "good")
+			elseif
+				ReservedDropService
+				and ReservedDropService:Drop(player, quest.item :: string, nil, part.Position, "quest:" .. def.id)
+			then
+				-- QA46-01: the quest item waits on the ground, reserved for this player
+				run.given[def.id] = true
 			end
 		elseif quest and quest.kind == "ExtractFrom" and quest.container == containerType then
 			for _, item in found do
@@ -622,6 +629,7 @@ function QuestService:Init(registry)
 	ContractService = registry.ContractService
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
+	ReservedDropService = registry.ReservedDropService
 	ProgressionService = registry.ProgressionService
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
