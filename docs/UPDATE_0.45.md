@@ -20,7 +20,7 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: 0.45 closure (founder, 2026-12-02): WP01-WP06 done -> WP07 review, WP08 report.
+- Current work package: 0.45 closure (founder, 2026-12-02): 0.45 closure complete (WP01-WP08); awaiting founder acceptance. No main merge, no 0.47.
 - Next action: WP02-WP04 code, then WP05 Studio per location.
 - Known defects open: see "Defects" below.
 
@@ -74,7 +74,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | C-WP05 | Closure WP05: Studio per location (9) + screenshots | VERIFIED (single client) | see "Closure Studio evidence"; 9/9 locations; checksums equal (files=268 total=1150390396); attributes restored (only `Feature_ExtraStorage`) |
 | C-WP06 | Closure WP06: coverage + regional performance | VERIFIED | see "Closure coverage and performance" |
 | C-WP07 | Closure WP07: regression + review | VERIFIED | see "Closure review" |
-| C-WP08 | Closure WP08: checkpoint + report | TODO | |
+| C-WP08 | Closure WP08: checkpoint + report | VERIFIED | "Closure report" below; CI green per commit |
 
 ## Defects
 
@@ -300,3 +300,23 @@ Defects: D1-D13 all fixed (D13 P1 closure regression; rest as listed). Open P0 /
 16. **Repo state:** integration worktree clean and equal to origin; main = origin/main = `f34e9d2` (untouched); other worktrees unchanged (stable-main keeps its 2 pre-existing untracked files); tag `archive/coordination/shared-contracts-96fbd8d` on origin. Local Rojo now serves this worktree (port 34872).
 17. **Post-acceptance consolidation:** follow Codex Pre045 `06_POST045_CONSOLIDATION_PLAN.md`: founder accepts -> fast-forward/merge to main by founder -> retire `fix/update-0.45-security` and `integration/update-0.4` labels behind archive tags -> 0.47 worktrees from the accepted SHA.
 18. **Recommendation: conditionally ready** for 0.47 planning: all offline and single-client Studio acceptance passes with no open P0/P1; conditions are B1 on the published test universe and the founder decisions above. Not ready for public enablement of the new flags until the 0.6 multi-client and voice gates pass.
+
+## Closure report (0.45 final closure, 2026-12-02)
+
+Evidence kinds: **V** verified implementation (code + Lune), **S** locally verified gameplay (Studio, one client, mock profile), **A** automated simulation only, **X** untested external behavior, **B** blocker.
+
+1. **Work packages:** WP01 `f1ed914`, WP02-03 `c01d4fd`, WP04 `840547f`, WP05 `f979d29` + `7a8b570`, WP06 `7a8b570`, WP07 `b373411`, WP08 this commit. All VERIFIED in the register (C-F01..C-WP08).
+2. **Founder decisions:** F01 no Ghost timer (V, S). F02 Red only after a completed expedition sale; ordinary loot sells only to expedition merchants; Mythical / Divine listable (V, S; the Mythical / Divine path is V only, no such items exist yet). F03 30 min per boss (V, S). F04 event loot at extraction risk (V, S). F05 escort control (V, S single client, A for hand-over).
+3. **Locations (9/9, S):** Tavern; Willowbrook, Silvergrove, Mooncrest, Aetherhaven (each loaded separately); Hollowmere, Silverport, Moonspire, Astral Dominion. Matrix: "Closure Studio evidence".
+4. **Scenarios per region (S):** walking, district permit, NPC talk, quest intake, break-in, loot, world event, permanent boss kill with the reward in the bag, merchant sale, extraction and settlement; plus extraction interruption (S), death loses the bag (S, H), re-challenge refusal and respawn at +31 min (S, H), escort (S, H).
+5. **Screenshots:** 21 PNGs under `C:/Users/radum/Documents/ChatGPT/arcane extraction/evidence/0.45/` (Tavern, 4 neighborhoods x 2, 4 regions x 4: spawn, NPC, boss / hostiles, extraction gate). Not committed.
+6. **Tests:** Lune 461 / 0 (444 preserved + 17 closure regressions), StyLua, Selene, luau-lsp strict 0 errors, offline rojo build, Studio checksums equal (268 files), CI green on every closure commit.
+7. **Defects fixed in the closure:** D13 (P1, regions M / A had no buyer after F02); review fix: event loot goes to the latest contributing run. Earlier: D1-D12.
+8. **Remaining defects / issues:** no open P0 / P1. KI-045-08 neighborhood tiers 2-4 have no player route (founder decision); `ghostTime` trait stat unused (0.47 retune); pre-F02 market listings not re-checked on purchase (Market off, none exist); F03 timer is per server and in memory (server hop / restart, KI-045-07).
+9. **Regional performance (S, Studio, one process):** all four regions 60 Hz server heartbeat, worst frame 19.1-21.6 ms with an event live; client 60 fps in the foreground; event instances fully cleaned up. Not a production scalability claim.
+10. **Requirement accounting:** register rows R2.1-R17 (0.45) and C-F01..C-WP08 (closure) all have status and evidence; catalog vs runtime coverage table in "Closure coverage and performance".
+11. **Deferred external verification (X):** B1 published test universe (cross-place travel, real DataStore / OrderedDataStore, receipts at scale), multi-client (escort hand-over, squad / Watch channels, trades, PvP, arrest), real voice, devices / mobile performance.
+12. **Flags and gates:** all high-risk flags still default off (Market, AuthoredWorld, region flags, Encounters, Monetization MOCK only, Voice / VoiceChannels). Gates open: B1, B2 (0.6). No purchase prompt or receipt callback in `src`.
+13. **Checkpoint:** `integration/update-0.45` = origin, worktree clean; `main` = `f34e9d2` untouched; `fix/update-0.45-security` preserved (`c05c95c`, contains `f83f787`). Nothing published.
+14. **Recommendation:** ready for founder acceptance of 0.45 as a closed integration branch. Conditions before public enablement of the flagged systems: B1 on the published test universe, B2 multi-client runs, and a decision on KI-045-08.
+15. **Safe main consolidation (founder runs it after acceptance):** (a) confirm CI green on the final head; (b) tag the current main `archive/main-pre-045`; (c) from a clean clone `git checkout main && git merge --ff-only origin/integration/update-0.45` (main is an ancestor; no merge commit needed) or open a PR and merge without squash; (d) re-run `tools/check.ps1` and one Studio boot per place kind on main; (e) push main; (f) tag `archive/fix-update-0.45-security` and `archive/integration-update-0.4`, then delete those branches only after the tags are on origin; (g) start 0.47 from the new main.
