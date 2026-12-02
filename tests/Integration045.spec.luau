@@ -599,4 +599,31 @@ return function(Runtime: any, Test: any)
 			expect(Events.Escort.AreaRadius >= Events.Escort.ControlRange).toBe(true)
 		end)
 	end)
+
+	describe("Regression | 0.45 D13 every expedition region has a merchant who buys loot", function()
+		it("each region's catalog NPCs include at least two buyers (F02 left no other outlet)", function()
+			local fs = require("@lune/fs")
+			local serde = require("@lune/serde")
+			local source = fs.readFile("src/server/Util/AuthoredNpcServices.luau")
+			local block = assert(string.match(source, "local buyers: { %[string%]: boolean } = (%b{})"))
+			local roles: { [string]: boolean } = {}
+			for bare in string.gmatch(block, "%s([%a]+) = true") do
+				roles[bare] = true
+			end
+			for quoted in string.gmatch(block, '%["([^"]+)"%] = true') do
+				roles[quoted] = true
+			end
+			expect(roles.conservator and roles.curator).toBe(true)
+			local npcs = serde.decode("json", fs.readFile("content/0.4.2/catalog/npcs.json"))
+			for _, region in { "H", "S", "M", "A" } do
+				local n = 0
+				for _, npc in npcs do
+					if string.sub(npc.id, 1, 2) == region .. "." and roles[npc.role] then
+						n += 1
+					end
+				end
+				expect(n >= 2).toBe(true)
+			end
+		end)
+	end)
 end

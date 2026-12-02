@@ -20,7 +20,7 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: 0.45 closure (founder, 2026-12-02): WP01-WP04 done -> WP05 Studio per location.
+- Current work package: 0.45 closure (founder, 2026-12-02): WP01-WP04 done; WP05 in progress (A region + M sale + perf left), then WP06-WP08.
 - Next action: WP02-WP04 code, then WP05 Studio per location.
 - Known defects open: see "Defects" below.
 
@@ -71,7 +71,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | C-F03 | Closure WP02 F03: per-boss respawn | VERIFIED | `Encounters.RespawnSecondsByBoss` (8 bosses, 1800 s) + `EncounterRules.respawnSeconds`, `Clock.now()` (Studio fast-forward), ConfigCheck; tests: wipe never locks / succeed once / new key per spawn / check order. Studio (30 flags): H.B1 kill -> 3 immediate challenges refused, refused at +29 min, at +31 min two triggers -> exactly 1 instance. Concurrency: StartAtArena checks live + respawn before a non-yielding spawn. Limitation: timer per server, in memory (server hop / restart) -> KI-045-07 |
 | C-F04 | Closure WP03 F04: event loot at risk | VERIFIED | audit: events EV* item (`awards:Close` -> ActivityAwardService), event / quest / arena boss items (same), event gold + boss gold (`AddCarriedGold`, already at risk), event pickups / EV4 products (`CreateIntoBag`, at risk), secrets (once-per-account discovery, stash, kept), quest turn-in (quest reward, kept). ActivityAwardService now uses `CreateIntoBag` of the contributing run only; full bag -> pending + retry; ended run -> forfeit, evidence once. Tests (AuthoredWorld): wiped attempt / once / bag full waits / ended run forfeits / no AddToStash in world reward paths. Studio: H.B1 Flood Bell -> bag ("Extract to keep it"), stash 0; extraction -> stash 1; death -> bag item lost |
 | C-F05 | Closure WP04 F05: escort control | VERIFIED (single client) | pure `Util/EscortControl` (claim / update), `Config/Events.Escort` {ControlRange 12, AreaRadius 60, InactiveSeconds 12} + ConfigCheck; escort loop no longer rewinds a released cart. Tests: eligibility + one driver, release on left / ineligible / away with hand-over to a ready player, inactivity threshold, deterministic reassignment, wiring. Studio EV02 H: cart moved 39 studs with the driver, held (no rewind) after 14 s away, auto-reassigned on return, released on leaving the area; notices shown. Two-client hand-over: automated only (0.6) |
-| C-WP05 | Closure WP05: Studio per location (9) + screenshots | TODO | |
+| C-WP05 | Closure WP05: Studio per location (9) + screenshots | IN PROGRESS | Done (30 flags, mock profile): Tavern (Ready 41, 14 UIs); Willowbrook / Silvergrove / Mooncrest / Aetherhaven each loaded separately (Ready 46, own root + NPCs + anchors, 41 stations, 8 plots, house buy, chest in / out, invalid chest refused, travel message); Hollowmere + Silverport full scenario (walk, permit, NPC talk, quest intake, break-in, loot, event, boss kill -> reward in bag, merchant sale, 8 s extraction banked); Moonspire all but merchant sale (buyers off shift at night). TODO: Moonspire sale in daytime, Astral Dominion, H / S / A performance. Screenshots: `C:/Users/radum/Documents/ChatGPT/arcane extraction/evidence/0.45/<Location>/`. Found D13 (fixed), KI-045-08 |
 | C-WP06 | Closure WP06: coverage + regional performance | TODO | |
 | C-WP07 | Closure WP07: regression + review | TODO | |
 | C-WP08 | Closure WP08: checkpoint + report | TODO | |
@@ -89,6 +89,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | D10 | P3 | `Util/Prompts`: one `PlayerRemoving` connection per prompt, never disconnected (authored content creates prompts continually) | fixed: disconnected on `Destroying` |
 | D11 | P3 | Secret puzzle: a rejected discovery grant set `revealed = true`, which alone opens hidden-quest intake | fixed: keeps only the previously saved reveal |
 | D12 | P3 | `QuestService` kill hook / `ActivityAwardService.Track` crash for a saved authored quest id missing from the catalog | fixed: nil guards |
+| D13 | P1 (closure regression) | Moonspire and the Astral Dominion had no NPC whose role buys valuables; once F02 removed the market route, T3 / T4 loot had no gold outlet | fixed: `conservator`, `cataloguer` (M) and `curator`, `record keeper` (A) buy valuables (scheduled, daytime like every regional buyer); test: every region has >= 2 buyers |
 | D3 | P3 | Buying your own market listing said "no longer available or not enough gold" | fixed (`TradeLedger.accept` names the reason) |
 | D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 

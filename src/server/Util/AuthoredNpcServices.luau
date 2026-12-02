@@ -30,6 +30,13 @@ local buyers: { [string]: boolean } = {
 	cooper = true,
 	tailor = true,
 	baker = true,
+	-- 0.45 D13: Moonspire and the Astral Dominion had no buyer, so once
+	-- ordinary loot sold only to expedition merchants (F02) T3 / T4 loot had
+	-- no outlet. Relic and archive roles buy valuables there.
+	conservator = true,
+	cataloguer = true,
+	curator = true,
+	["record keeper"] = true,
 }
 local smiths: { [string]: boolean } = {
 	blacksmith = true,
