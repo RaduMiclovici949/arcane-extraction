@@ -8,6 +8,8 @@ local Crime = require(script.Parent.CrimePolicy)
 local Prompts = require(script.Parent.Prompts)
 local Build = require(script.Parent.Build)
 local MovementGuard = require(script.Parent.MovementGuard)
+local EscortControl = require(script.Parent.EscortControl)
+local EventsConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Events)
 local FieldEvents = {}
 local activities: { [string]: any } = {}
 local kills: { [Humanoid]: (Player) -> () } = {}
@@ -272,9 +274,51 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		end
 	end
 	local function travel(ready: (Player) -> boolean, arrived: (Player) -> ())
+		-- F05: control belongs to one eligible participant at a time and is
+		-- released / reassigned by EscortControl; a released cart holds position.
+		local escort = EventsConfig.Escort
+		local control = EscortControl.new()
+		local controlConfig = { inactiveSeconds = escort.InactiveSeconds }
 		local moving = false
+		local function candidate(player: Player, cartPosition: Vector3, withReady: boolean): EscortControl.Candidate
+			local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			local eligible = services.raid:IsInRun(player) and h ~= nil and h.Health > 0
+			return {
+				eligible = eligible,
+				ready = eligible and withReady and ready(player),
+				near = eligible and MovementGuard.withinRange(player, cartPosition, escort.ControlRange),
+				inArea = eligible and MovementGuard.withinRange(player, cartPosition, escort.AreaRadius),
+			}
+		end
+		local function resolve(cart: BasePart): Player?
+			local candidates: { [number]: EscortControl.Candidate } = {}
+			for _, player in Players:GetPlayers() do
+				-- event readiness only matters for whoever may take control
+				candidates[player.UserId] =
+					candidate(player, cart.Position, control.driver == nil or control.driver == player.UserId)
+			end
+			local before = control.driver
+			local driver, released = EscortControl.update(control, candidates, os.clock(), controlConfig)
+			if released and before then
+				local old = Players:GetPlayerByUserId(before)
+				if old then
+					services.notify:FireClient(old, "You lost control of the escort.", "info")
+				end
+			end
+			local player = if driver then Players:GetPlayerByUserId(driver) else nil
+			if player and driver ~= before then
+				services.notify:FireClient(player, "You are escorting the cart. Stay close.", "info")
+			end
+			return player
+		end
 		fixture("Signed escort route", near, "Escort", 1, function(player, cart)
-			if moving or not ready(player) then
+			if not EscortControl.claim(control, player.UserId, candidate(player, cart.Position, true), os.clock()) then
+				if control.driver and control.driver ~= player.UserId then
+					services.notify:FireClient(player, "Someone else is escorting this cart.", "info")
+				end
+				return
+			end
+			if moving then
 				return
 			end
 			moving = true
@@ -296,26 +340,20 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 					end
 				end
 				local waypoint = start
+				local driver: Player? = nil
 				for _, goal in goals do
 					local steps = math.max(1, math.ceil((goal - waypoint).Magnitude / 5))
 					for point = 1, steps do
-						local deadline = os.clock() + 12
+						-- the cart only moves with a present driver; otherwise it waits
+						driver = resolve(cart)
 						while
 							live()
-							and not MovementGuard.withinRange(player, cart.Position, 12)
-							and os.clock() < deadline
+							and not (driver and MovementGuard.withinRange(driver, cart.Position, escort.ControlRange))
 						do
 							task.wait(0.25)
+							driver = resolve(cart)
 						end
 						if not live() then
-							return
-						end
-						if
-							not services.raid:IsInRun(player)
-							or not MovementGuard.withinRange(player, cart.Position, 12)
-						then
-							cart.Position = start
-							moving = false
 							return
 						end
 						cart.Position = waypoint:Lerp(goal, point / steps)
@@ -323,16 +361,19 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 					end
 					waypoint = goal
 				end
+				driver = resolve(cart)
 				if
 					live()
-					and MovementGuard.withinRange(player, cart.Position, 12)
-					and (event.id ~= "EV9" or ready(player))
+					and driver
+					and MovementGuard.withinRange(driver, cart.Position, escort.ControlRange)
+					and (event.id ~= "EV9" or ready(driver))
 				then
-					arrived(player)
+					arrived(driver)
 				end
 				if cart.Parent then
 					cart.Position = start
 				end
+				control.driver = nil
 				moving = false
 			end)
 		end)

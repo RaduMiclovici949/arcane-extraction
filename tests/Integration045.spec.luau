@@ -519,4 +519,84 @@ return function(Runtime: any, Test: any)
 			expect((guard :: number) < (empty :: number) and (empty :: number) < (red :: number)).toBe(true)
 		end)
 	end)
+
+	describe("Regression | 0.45 F05 escort control", function()
+		local Escort = Runtime.require("ServerScriptService/Server/Util/EscortControl")
+		local config = { inactiveSeconds = 12 }
+		local function c(near: boolean, extra: { [string]: any }?): any
+			local x = { eligible = true, ready = true, near = near, inArea = true }
+			for k, v in extra or {} do
+				x[k] = v
+			end
+			return x
+		end
+
+		it(
+			"only an eligible, event-ready participant next to the cart can take control; one driver at a time",
+			function()
+				local s = Escort.new()
+				expect(Escort.claim(s, 1, c(true, { eligible = false }), 0)).toBe(false)
+				expect(Escort.claim(s, 1, c(true, { ready = false }), 0)).toBe(false)
+				expect(Escort.claim(s, 1, c(false), 0)).toBe(false)
+				expect(Escort.claim(s, 1, c(true), 0)).toBe(true)
+				expect(Escort.claim(s, 2, c(true), 0)).toBe(false) -- held by player 1
+				expect(Escort.claim(s, 1, c(true), 1)).toBe(true) -- the driver may press again
+				expect(s.driver).toBe(1)
+			end
+		)
+
+		it("disconnect, leaving the run or the area release at once and hand over to a ready player nearby", function()
+			for _, case in
+				{
+					{ nil, "left" },
+					{ c(true, { eligible = false }), "ineligible" },
+					{ c(false, { inArea = false }), "away" },
+				}
+			do
+				local s = Escort.new()
+				Escort.claim(s, 5, c(true), 0)
+				local driver, why =
+					Escort.update(s, { [5] = case[1], [9] = c(true), [7] = c(true, { ready = false }) }, 1, config)
+				expect(why).toBe(case[2])
+				expect(driver).toBe(9) -- 7 is near but not event-ready
+			end
+		end)
+
+		it("inactivity past the threshold releases; staying near keeps control; nobody near = cart waits", function()
+			local s = Escort.new()
+			Escort.claim(s, 3, c(true), 0)
+			expect((Escort.update(s, { [3] = c(false) }, 11, config))).toBe(3) -- away 11 s, still the driver
+			expect((Escort.update(s, { [3] = c(true) }, 11.5, config))).toBe(3) -- came back: timer resets
+			expect((Escort.update(s, { [3] = c(false) }, 23, config))).toBe(3)
+			local driver, why = Escort.update(s, { [3] = c(false), [4] = c(false) }, 24, config)
+			expect(driver).toBeNil()
+			expect(why).toBe("inactive")
+			-- the former driver can retake it by coming back and pressing again
+			expect(Escort.claim(s, 3, c(true), 30)).toBe(true)
+		end)
+
+		it("reassignment is deterministic and never picks an ineligible player", function()
+			local s = Escort.new()
+			local driver = Escort.update(s, {
+				[30] = c(true),
+				[12] = c(true),
+				[2] = c(true, { eligible = false, ready = false }),
+				[8] = c(false),
+			}, 0, config)
+			expect(driver).toBe(12)
+		end)
+
+		it("the escort uses EscortControl, holds position when released and has valid config", function()
+			local fs = require("@lune/fs")
+			local source = fs.readFile("src/server/Util/AuthoredFieldEvents.luau")
+			expect(string.find(source, "EscortControl.claim(", 1, true) ~= nil).toBe(true)
+			expect(string.find(source, "EscortControl.update(", 1, true) ~= nil).toBe(true)
+			-- the old rewind-on-leave path is gone: the only reset is after the route ends
+			local _, resets = string.gsub(source, "cart%.Position = start", "")
+			expect(resets).toBe(1)
+			local Events = Runtime.require("ReplicatedStorage/Shared/Config/Events")
+			expect(Events.Escort.InactiveSeconds > 0).toBe(true)
+			expect(Events.Escort.AreaRadius >= Events.Escort.ControlRange).toBe(true)
+		end)
+	end)
 end

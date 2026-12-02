@@ -417,6 +417,15 @@ function ConfigCheck.run(src: Sources): { string }
 			bad(`Encounter {encounter.id}: bad health scale`)
 		end
 	end
+	for _, key in { "ControlRange", "AreaRadius", "InactiveSeconds" } do
+		local value = src.Events.Escort[key]
+		if not finite(value) or value <= 0 then
+			bad(`Events.Escort: bad {key}`)
+		end
+	end
+	if src.Events.Escort.AreaRadius < src.Events.Escort.ControlRange then
+		bad("Events.Escort: AreaRadius must be at least ControlRange")
+	end
 	if not finite(src.Encounters.PermanentRespawnSeconds) or src.Encounters.PermanentRespawnSeconds <= 0 then
 		bad("Encounters: bad PermanentRespawnSeconds")
 	end

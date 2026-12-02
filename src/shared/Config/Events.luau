@@ -190,6 +190,13 @@ end
 
 return table.freeze({
 	Version = 1,
+	-- Escort carts (EV2 / EV9 / EV13; founder F05, Util/EscortControl).
+	-- [DEFAULT] values: control range = the old 12-stud follow range.
+	Escort = table.freeze({
+		ControlRange = 12, -- studs: the driver must be this close for the cart to move
+		AreaRadius = 60, -- studs from the cart: leaving releases control at once
+		InactiveSeconds = 12, -- away from the cart (inside the area) this long releases control
+	}),
 	List = table.freeze(list),
 	ById = table.freeze(byId),
 })
