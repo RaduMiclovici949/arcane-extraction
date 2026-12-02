@@ -22,6 +22,7 @@ local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local StableIds = require(Shared.Util.StableIds)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Regions = require(Shared.Config.Regions)
@@ -280,6 +281,14 @@ local function containerPart(parent: Instance, base: CFrame, spec: any, index: n
 	)
 	chest:SetAttribute("ContainerType", spec.type)
 	chest:SetAttribute("SocketId", spec.socketId)
+	-- 0.45: the catalog alias of a retained legacy container (identity only;
+	-- loot table, permissions and position stay the legacy container's).
+	if spec.socketId then
+		local alias = StableIds.socketAlias(spec.socketId)
+		if alias then
+			chest:SetAttribute("SocketAlias", alias)
+		end
+	end
 	CollectionService:AddTag(chest, MapTags.Container)
 end
 

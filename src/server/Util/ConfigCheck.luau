@@ -26,6 +26,7 @@ export type Sources = {
 	Regions: any,
 	Features: any,
 	IdCrosswalk: any,
+	Hollowmere: any,
 	Buildings: any,
 	Lineages: any,
 	Paths: any,
@@ -56,6 +57,7 @@ function ConfigCheck.sources(): Sources
 		Regions = require(Config.Regions),
 		Features = require(Config.Features),
 		IdCrosswalk = require(Config.IdCrosswalk),
+		Hollowmere = require(Config.Layouts.Hollowmere),
 		Buildings = require(Config.Buildings),
 		Lineages = require(Config.Lineages),
 		Paths = require(Config.Paths),
@@ -235,7 +237,19 @@ function ConfigCheck.run(src: Sources): { string }
 	end
 
 	-- Crosswalk: legacy ids must exist; bound targets must exist
+	local legacySockets: { [string]: boolean } = {}
+	for _, building in src.Hollowmere.buildings do
+		for _, socket in building.containers do
+			if socket.socketId then
+				legacySockets[socket.socketId] = true
+			end
+		end
+	end
+	local socketTargets: { [string]: string } = {}
 	local exists = {
+		socket = function(id)
+			return legacySockets[id] == true
+		end,
 		map = function(id)
 			return src.Maps.ById[id] ~= nil
 		end,
@@ -264,6 +278,16 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if entry.status == "bound" and entry.kind == "map" and not src.Regions.ById[entry.target] then
 			bad(`{where}: unknown region {entry.target}`)
+		end
+		if entry.kind == "socket" and entry.status == "bound" then
+			local target = entry.target
+			if type(target) ~= "string" or not string.match(target, "^H%.C%d+%.%d+$") then
+				bad(`{where}: bad socket alias {tostring(target)}`)
+			elseif socketTargets[target] then
+				bad(`{where}: socket alias {target} already bound to {socketTargets[target]}`)
+			else
+				socketTargets[target] = entry.legacy
+			end
 		end
 	end
 
