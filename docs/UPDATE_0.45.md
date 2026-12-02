@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: §6 committed -> §9 review (architecture, security, reliability, quality) -> §7.3 -> §14/§17.
-- Next action: §9 review of the 0.45 diff + remote handlers (validation order, rate limits, ownership), then §7.3 acceptance sweep.
+- Current work package: §9 + Studio all-flags committed -> §14 final acceptance -> §17 report.
+- Next action: read Codex Pre045 02 and 06 for the acceptance comparison, final check.ps1, final report.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -54,14 +54,14 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R6.5 | Receipt capacity / lifecycle (§6) | VERIFIED (offline) | D5 fixed: per-family retention + budgets; 1-year simulations never refuse |
 | R7.1 | Squad + Watch communication (§7.1) | DONE-OFFLINE | `CommsService`, `Util/CommsRules`, `Config/Comms`, `CommsController`; flags `SquadComms`, `VoiceChannels` (off); Integration045 comms tests; Studio TODO; real voice = 0.6 |
 | R7.2 | Buyer-visible trade history (§7.2) | VERIFIED (single client) | Studio: list → search → `MarketHistory`; two-player sale = 0.6 multi-client |
-| R7.3 | Other missing 0.3 acceptance items (§7) | TODO | |
+| R7.3 | Other missing 0.3 acceptance items (§7) | DONE | 0.3 Not-implemented list: all built in 0.3 final except voice channels + trade history (now 0.45); 0.3 final's unrun Studio batch covered by the all-flags runs |
 | R8.1 | 58 Hollowmere aliases (§8.1) | VERIFIED | Studio: 58 unique `SocketAlias` in both world modes, no duplicates |
 | R8.2 | World content counts + functional verification (§8.2) | PARTIAL | counts test (Integration045); Studio: authored overlay, 9 events incl. EV14 boss, quest encounter, both H bosses; per-quest play not claimed |
-| R9.1 | Architecture review (§9.1) | TODO | |
-| R9.2 | Security review (§9.2) | TODO | |
-| R9.3 | Reliability review (§9.3) | TODO | |
-| R9.4 | Code quality review (§9.4) | TODO | |
-| R10.1–R10.7 | Studio: startup, core loop, combat/law, world, economy, UI, performance (§10) | TODO | |
+| R9.1 | Architecture review (§9.1) | DONE | new modules follow owner/Loader/Net rules; see §9 review |
+| R9.2 | Security review (§9.2) | DONE | 0.45 code + independent 0.4 handler review; D8 (P1) fixed |
+| R9.3 | Reliability review (§9.3) | DONE | D4, D6, D7, D9, D10 fixed |
+| R9.4 | Code quality review (§9.4) | DONE | strict types, StyLua, Selene clean; D12 nil guards; duplicate DataService comment removed |
+| R10.1–R10.7 | Studio: startup, core loop, combat/law, world, economy, UI, performance (§10) | PARTIAL | startup all places (defaults + all flags), core loop extraction, world events/bosses/encounter, market, UI construction, performance sample; multi-client PvP/arrest/trade = 0.6 |
 | R11 | Defects processed P0–P3 (§11) | ONGOING | |
 | R12 | External gates preserved (§12) | ONGOING | all new features default-off |
 | R14 | Final acceptance suite + review (§14) | TODO | |
@@ -75,6 +75,11 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | D5 | P2 | Receipt budgets vs 90-day retention: an active player (Minor event every 8-15 min) would have event rewards refused after ~2 months; `AuthoredQuest` (220 permanent + contract instances) fell back to the 500 default | fixed: `ReceiptLedger.RetentionByKind` 7 days for instance-scoped families (Event, Boss, Encounter, WorldEvent, Login), budgets for AuthoredQuest 1500 / Encounter / WorldEvent 1000; permanent facts keep 90 days + their second guard (Quests.Done, ItemClaims) |
 | D6 | P2 | `CommsService` reconcile: an error inside a pass left `running = true`, so channels never updated again on that server | fixed: each pass in `pcall`, warns |
 | D7 | P3 | `TradeService` accept: a trade-history error would skip buyer/seller delivery after a committed trade (store calls are already guarded; defensive) | fixed: history in `pcall` |
+| D8 | P1 | Permanent bosses (non-quest, non-event) restarted on any in-run player's Challenge; each genuine spawn pays a new F02 reward, so a squad could farm regional items at will | fixed: `Config/Encounters.PermanentRespawnSeconds` [DEFAULT 1800] after a kill on this server (`EncounterRules.respawnReady`); Studio: kill then immediate re-challenge refused |
+| D9 | P2 | `PendingActivities` never expired: an activity whose server died before settling was polled (`GetAsync`) every 60 s forever and grew the save | fixed: dropped after 7 days (= instance receipt retention) |
+| D10 | P3 | `Util/Prompts`: one `PlayerRemoving` connection per prompt, never disconnected (authored content creates prompts continually) | fixed: disconnected on `Destroying` |
+| D11 | P3 | Secret puzzle: a rejected discovery grant set `revealed = true`, which alone opens hidden-quest intake | fixed: keeps only the previously saved reveal |
+| D12 | P3 | `QuestService` kill hook / `ActivityAwardService.Track` crash for a saved authored quest id missing from the catalog | fixed: nil guards |
 | D3 | P3 | Buying your own market listing said "no longer available or not enough gold" | fixed (`TradeLedger.accept` names the reason) |
 | D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 
@@ -186,3 +191,18 @@ Rule: the district's theme group (as listed in `content/0.4.2/INTEGRATION_CONTRA
 Only console noise: the Studio DataStore warning (mock store, expected) and `rbxassetid://203785492 ... Asset type does not match` (not referenced in src/ or content/; from the place or a built-in; P3 external, no action).
 Squad / Watch channels need two players in one server (MinMembers = 2); single-client Studio can't form one, so membership is proven by the Lune tests and multi-client runs stay a 0.6 gate.
 Studio test hook added: Workspace `StudioStartingLevel` (mock profiles only, like `StudioStartingGold`).
+
+### §9 review (2026-12-02)
+
+- 0.45 code (comms, trade history, aliases, migrations, receipts): handlers follow types -> range -> rate limit -> state -> rules; D6, D7 fixed.
+- 0.4 world code (Authored* utils, Encounter/World/Activity/Quest/Contract services): independent read-only review of every client-triggered path (4 quest remotes, 2 contract remotes, ~15 prompt sites). D8-D12 confirmed by reading and fixed. Handlers confirmed fine: quest accept/abandon/turn-in/snapshot, contract accept/reroll (Daily/Weekly only), wisp gather, field-event fixtures, arena buttons, quest-encounter Challenge, authored quest prompts, secret controls, NPC services (server prices, two-step veiled stock, `Transact`), Talk; every system inert with its flag off.
+- Open design questions (not changed): escort events use one shared "moving" flag, so one player can stall an escort (KI-045-05); authored world-event rewards go to the stash, so a Ghost with one legal action gets a risk-free regional item per event (KI-045-06).
+
+### Studio, all flags (31 default-off flags on except Voice / VoiceChannels; `StudioStartingLevel = 25`)
+
+| Place | Result |
+|---|---|
+| Tavern | `Ready (41 services)`, no errors; Identity, Onboarding, Menu, Comms, Quests, Squad, Spectate UIs built; quest / contract snapshots served |
+| Neighborhood | `Ready (46 services)`, no errors |
+| Map1 | `Ready (61 services)`, no errors; H.B2 spawn -> kill -> immediate re-challenge refused (D8) |
+| Map1 performance (§10.7) | 4 events live, 101 humanoids, 4227 workspace instances: server heartbeat 60 Hz (avg 16.67 ms, worst 20.9 ms over 10 s); client 60 fps (worst 21.5 ms over 8 s). Studio shares one process, so its 2.1 GB memory figure is not a per-server number; real device profiling is 0.6 |

@@ -61,6 +61,8 @@ type Running = {
 }
 local running: { [Humanoid]: Running } = {}
 local counter = 0
+-- last successful kill per permanent boss on this server (D8 respawn time)
+local defeatedAt: { [string]: number } = {}
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -69,6 +71,9 @@ local function notifyAll(text: string, kind: string)
 end
 
 local function settle(entry: Running)
+	if not entry.def.quest and not entry.event then
+		defeatedAt[entry.def.id] = os.time()
+	end
 	if entry.controller or entry.def.quest then
 		if entry.event and entry.event.onSuccess then
 			entry.event.onSuccess(entry.center + Vector3.new(7, 1, 7))
@@ -190,6 +195,9 @@ function EncounterService:StartAtArena(encounterId: string): Model?
 		if entry.def.id == encounterId then
 			return nil
 		end
+	end
+	if not EncounterRules.respawnReady(defeatedAt[encounterId], os.time(), Encounters.PermanentRespawnSeconds) then
+		return nil
 	end
 	local position = Encounters.Arenas[def.arena]
 	local marker: BasePart? = nil
@@ -333,6 +341,16 @@ function EncounterService:Start()
 						end
 						EncounterService:Start_(def.id, marker.Position + Vector3.new(0, 0, 9))
 					elseif RaidService:IsInRun(player) then
+						local last = defeatedAt[def.id]
+						if not EncounterRules.respawnReady(last, os.time(), Encounters.PermanentRespawnSeconds) then
+							local wait = Encounters.PermanentRespawnSeconds - (os.time() - (last :: number))
+							Notify:FireClient(
+								player,
+								`{def.displayName} was defeated recently. It returns in {math.ceil(wait / 60)} min.`,
+								"info"
+							)
+							return
+						end
 						EncounterService:StartAtArena(def.id)
 					end
 				end)

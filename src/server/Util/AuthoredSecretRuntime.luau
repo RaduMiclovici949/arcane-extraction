@@ -90,9 +90,14 @@ local function use(player: Player, row: any, control: number, services: any)
 	local finished, message = Puzzles.input(state, def.id, row.step, control, os.time() % 120 < 60)
 	if finished and row.step == 3 and not grant(player, def, services) then
 		-- A rejected receipt may have restored the entire profile tree.
+		-- D11: keep only what was already saved; a failed grant must not mark
+		-- the secret revealed (that alone opens hidden-quest intake)
 		local restored = services.DataService:GetData(player)
-		if restored then
-			restored.Progress.Puzzles[def.id] = { step = 1, revealed = true }
+		if restored and restored.Progress then
+			restored.Progress.Puzzles = restored.Progress.Puzzles or {}
+			local prior = restored.Progress.Puzzles[def.id]
+			restored.Progress.Puzzles[def.id] =
+				{ step = 1, revealed = if type(prior) == "table" and prior.revealed == true then true else nil }
 		end
 		player:SetAttribute(phaseKey, 1)
 		services.Notify:FireClient(player, "The discovery could not be saved. Revisit the clue.", "bad")

@@ -17,6 +17,10 @@ local questService: any
 local store: any
 local terminal: { [string]: any } = {}
 local live: { [string]: boolean } = {}
+-- Pending activity claims older than this are dropped (matches the 7-day
+-- receipt retention of the Encounter / WorldEvent families).
+local PENDING_SECONDS = 7 * 24 * 3600
+
 local function enabled()
 	return FeatureFlags.isEnabled("AuthoredWorld")
 end
@@ -34,7 +38,11 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 		pending[guid] = p
 	end
 	for id, quest in data.Quests.Authored or {} do
-		for _, req in Catalog.Quests[id].objective.requirements do
+		local def = Catalog.Quests[id]
+		if not def then
+			continue -- a quest removed from the catalog (D12)
+		end
+		for _, req in def.objective.requirements do
 			if
 				req.encounterId == encounterId
 				or req.source == "event.contribution_settle" and quest.event and quest.event.guid == guid
@@ -160,8 +168,20 @@ local function recover(player: Player)
 	if not data or not data.Progress.PendingActivities then
 		return
 	end
-	for guid in table.clone(data.Progress.PendingActivities) :: { [string]: any } do
+	local now = os.time()
+	for guid, pending in table.clone(data.Progress.PendingActivities) :: { [string]: any } do
 		local result = terminal[guid]
+		-- D9: an activity whose server died before it settled never gets a
+		-- result; stop polling it (and growing the save) after the receipt
+		-- retention for instance families has passed.
+		if
+			not result
+			and not live[guid]
+			and (type(pending) ~= "table" or type(pending.at) ~= "number" or now - pending.at > PENDING_SECONDS)
+		then
+			data.Progress.PendingActivities[guid] = nil
+			continue
+		end
 		if not result and not live[guid] and store then
 			local ok, saved = pcall(function()
 				return store:GetAsync(guid)

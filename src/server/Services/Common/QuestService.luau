@@ -731,7 +731,8 @@ function QuestService:Start()
 		if authored and killer and typeof(authoredEnemy) == "string" then
 			local data = DataService:GetData(killer)
 			for id, active in (data and data.Quests.Authored) or {} do
-				for _, req in Catalog.Quests[id].objective.requirements do
+				local def = Catalog.Quests[id]
+				for _, req in (if def then def.objective.requirements else {}) :: { any } do
 					if req.encounterId == authoredEnemy then
 						local guid = HttpService:GenerateGUID(false)
 						QuestService:RecordAuthored(killer, id, {

@@ -13,6 +13,12 @@ local Contribution = require(script.Parent.Contribution)
 
 local EncounterRules = {}
 
+-- May a permanent (non-quest, non-event) boss spawn again? `defeatedAt` = the
+-- last successful kill on this server (nil = never). Pure.
+function EncounterRules.respawnReady(defeatedAt: number?, now: number, respawnSeconds: number): boolean
+	return defeatedAt == nil or now - defeatedAt >= respawnSeconds
+end
+
 function EncounterRules.phase(healthFraction: number): number
 	local f = if healthFraction == healthFraction then healthFraction else 1
 	if f > 2 / 3 then

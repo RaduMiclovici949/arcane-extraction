@@ -128,10 +128,15 @@ function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 		handler(player)
 	end)
 
-	Players.PlayerRemoving:Connect(function(player)
+	local removing = Players.PlayerRemoving:Connect(function(player)
 		holdStarted[player] = nil
 		holdEnded[player] = nil
 		lastTrigger[player] = nil
+	end)
+	-- authored content creates prompts all the time (events, arenas, NPC
+	-- schedules): don't keep one connection per destroyed prompt (D10)
+	prompt.Destroying:Connect(function()
+		removing:Disconnect()
 	end)
 
 	if RunService:IsStudio() then
