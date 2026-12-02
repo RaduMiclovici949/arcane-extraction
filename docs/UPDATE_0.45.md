@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: §9 + Studio all-flags committed -> §14 final acceptance -> §17 report.
-- Next action: read Codex Pre045 02 and 06 for the acceptance comparison, final check.ps1, final report.
+- Current work package: complete (final report below). Stop: no main merge, no 0.47.
+- Next action: founder review of the final report; B1 on the published test universe.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -31,7 +31,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | ID | Requirement (assignment §) | Status | Evidence / blocker |
 |---|---|---|---|
 | R2.1 | Checkpoints + worktrees verified unchanged (§2) | VERIFIED | readiness report 2026-12-02; f34e9d2 / f83f787 / 54b4e8b confirmed |
-| R2.2 | Read governing docs + handoffs (§2) | VERIFIED | Codex Pre045 00/01/04/05/08/11 read; 02 and 06 to read for WP12 |
+| R2.2 | Read governing docs + handoffs (§2) | VERIFIED | Codex Pre045 00/01/02/04/05/06/08/11 read |
 | R2.3 | Exclusive worktree ownership (§2) | VERIFIED | new worktree `integration-0.45`; no other lane active (Codex unavailable) |
 | R2.4 | Preserve history, other worktrees, untracked, local-only (§2) | VERIFIED | no edits outside integration-0.45 except committing my own draft on the security branch (c05c95c) |
 | R2.5 | Back up 96fbd8d (§2) | VERIFIED | tag `archive/coordination/shared-contracts-96fbd8d` on origin; content = 4 lines of PROJECT_STATUS.md |
@@ -50,7 +50,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R6.1 | v20 policy for both v19 shapes (§6) | DONE-OFFLINE | Security045 spec "both historical v19 saves" |
 | R6.2 | Preserve CareerDone, cleansed, entitlements, identity, progress (§6) | VERIFIED (offline) | Security045 "every kind of earned data survives": exact subtree equality across v19 -> v20 |
 | R6.3 | Interrupted migration, malformed/ambiguous, quarantine (§6) | VERIFIED (offline) | `SaveMigrations.runAtomic` + DataService refuse/quarantine/kick on failure (D4); ambiguous + damaged v19 tests |
-| R6.4 | Revalidate Phase A protections (§6) | PARTIAL | Security045 + Corrective2 suites pass post-merge; Studio TODO |
+| R6.4 | Revalidate Phase A protections (§6) | VERIFIED (offline + Studio single place) | Security045 / Corrective2 pass; Studio extraction settled and restarted cleanly; real cross-place travel = B1 |
 | R6.5 | Receipt capacity / lifecycle (§6) | VERIFIED (offline) | D5 fixed: per-family retention + budgets; 1-year simulations never refuse |
 | R7.1 | Squad + Watch communication (§7.1) | DONE-OFFLINE | `CommsService`, `Util/CommsRules`, `Config/Comms`, `CommsController`; flags `SquadComms`, `VoiceChannels` (off); Integration045 comms tests; Studio TODO; real voice = 0.6 |
 | R7.2 | Buyer-visible trade history (§7.2) | VERIFIED (single client) | Studio: list → search → `MarketHistory`; two-player sale = 0.6 multi-client |
@@ -62,10 +62,10 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R9.3 | Reliability review (§9.3) | DONE | D4, D6, D7, D9, D10 fixed |
 | R9.4 | Code quality review (§9.4) | DONE | strict types, StyLua, Selene clean; D12 nil guards; duplicate DataService comment removed |
 | R10.1–R10.7 | Studio: startup, core loop, combat/law, world, economy, UI, performance (§10) | PARTIAL | startup all places (defaults + all flags), core loop extraction, world events/bosses/encounter, market, UI construction, performance sample; multi-client PvP/arrest/trade = 0.6 |
-| R11 | Defects processed P0–P3 (§11) | ONGOING | |
-| R12 | External gates preserved (§12) | ONGOING | all new features default-off |
-| R14 | Final acceptance suite + review (§14) | TODO | |
-| R17 | Final handoff report (§17) | TODO | |
+| R11 | Defects processed P0–P3 (§11) | DONE | D1, D3-D12 fixed (D2 id unused); 0 open P0/P1; design questions KI-045-01, 02, 05, 06, 07 |
+| R12 | External gates preserved (§12) | DONE | SquadComms, VoiceChannels default off; no flag default changed; B1, 0.6 gates documented |
+| R14 | Final acceptance suite + review (§14) | DONE | see Final handoff report |
+| R17 | Final handoff report (§17) | DONE | this file, end |
 
 ## Defects
 
@@ -206,3 +206,24 @@ Studio test hook added: Workspace `StudioStartingLevel` (mock profiles only, lik
 | Neighborhood | `Ready (46 services)`, no errors |
 | Map1 | `Ready (61 services)`, no errors; H.B2 spawn -> kill -> immediate re-challenge refused (D8) |
 | Map1 performance (§10.7) | 4 events live, 101 humanoids, 4227 workspace instances: server heartbeat 60 Hz (avg 16.67 ms, worst 20.9 ms over 10 s); client 60 fps (worst 21.5 ms over 8 s). Studio shares one process, so its 2.1 GB memory figure is not a per-server number; real device profiling is 0.6 |
+
+## Final handoff report (2026-12-02)
+
+1. **Branch:** `integration/update-0.45`, pushed; head = the commit that adds this report (parent `bf9d131`). Worktree `worktrees/integration-0.45`.
+2. **Integration:** branched from `f34e9d2` (0.4 final = main); merged security `f83f787` (+ docs draft `c05c95c`) as `12191c0`, both histories kept. Textual conflicts (SaveMigrations, fixtures, Characterization, Corrective) and silent ones (Config/Data, RaidService run ids / settlement) reviewed by hand. Checkpoints re-verified unchanged at start.
+3. **0.3 outstanding:** squad channel + Watch Radio (text, presets, typed pings, audio-API voice; flags off) and buyer-visible trade history: built. Rest of the 0.3 list was built in 0.3 final; its unrun Studio batch is now covered by the all-flags runs.
+4. **0.4 outstanding:** 58 Hollowmere aliases bound; world breadth counts tested; 0.4 handler review found and fixed D8-D12.
+5. **Crosswalk:** `Config/IdCrosswalk` v3, 58 `socket` entries bound one-to-one to existing `H.LegacySocket.*` (founder-authorized new canonical mapping; no historical equivalence claimed), `SocketByAlias`, `StableIds.socketAlias`, ConfigCheck validation, `SocketAlias` attribute; Studio: 58 unique, no duplicate containers.
+6. **Saves:** v20 (`SettledRuns`, `Law.BountyPairs`, RiverDelivery carry); both v19 shapes and v1-v18 reach the same v20; earned data kept exactly; migration is atomic (D4); damaged saves refused + quarantined; receipts: per-family retention/budgets (D5).
+7. **Architecture:** new code follows owner/Loader/Net/flag rules (CommsService stores nothing; TradeHistory pure over the trade store; CommsRules pure).
+8. **Security:** Phase A protections re-verified post-merge; D8 (P1 reward farming) fixed; remotes validated in order and rate-limited (static tests).
+9. **Defects:** P1 D4, D8; P2 D1, D5, D6, D9; P3 D3, D7, D10, D11, D12. All fixed; 0 open P0/P1. Open design questions: KI-045-01/02/05/06/07.
+10. **Automated:** `tools/check.ps1` all passed: StyLua, Selene 0/0, luau-lsp strict 0 errors, sourcemap, Lune **444 passed / 0 failed** (417 after the merge; world 373, security 392 before). Offline `rojo build` OK. GitHub Checks green on every pushed integration commit.
+11. **Studio:** see "Studio evidence" and "Studio, all flags" above (Tavern, Neighborhood, Map1 in default and all-flag modes; market list/search/history; extraction; 9 events incl. EV14 boss; quest encounter; both H bosses; boss respawn refusal). Single client only.
+12. **Performance:** Map1 all flags, 4 events, 101 humanoids: server 60 Hz (worst 20.9 ms), client 60 fps (worst 21.5 ms). Device profiling: 0.6.
+13. **Coverage:** every register row has a status and evidence; second-pass omission check done against §1-§17.
+14. **Untested / blockers:** multi-client (squad/Watch channels, player-to-player trade, PvP, arrest, downed/revive), real voice, real DataStore / OrderedDataStore, cross-place travel (B1), devices.
+15. **Deferred gates:** B1 (published universe); 0.6: B2 multiplayer, voice eligibility, devices; founder: Ghost timer (KI-045-01), selling as Ghost, boss respawn value, event reward risk, real purchases (off), Ascension on real profiles.
+16. **Repo state:** integration worktree clean and equal to origin; main = origin/main = `f34e9d2` (untouched); other worktrees unchanged (stable-main keeps its 2 pre-existing untracked files); tag `archive/coordination/shared-contracts-96fbd8d` on origin. Local Rojo now serves this worktree (port 34872).
+17. **Post-acceptance consolidation:** follow Codex Pre045 `06_POST045_CONSOLIDATION_PLAN.md`: founder accepts -> fast-forward/merge to main by founder -> retire `fix/update-0.45-security` and `integration/update-0.4` labels behind archive tags -> 0.47 worktrees from the accepted SHA.
+18. **Recommendation: conditionally ready** for 0.47 planning: all offline and single-client Studio acceptance passes with no open P0/P1; conditions are B1 on the published test universe and the founder decisions above. Not ready for public enablement of the new flags until the 0.6 multi-client and voice gates pass.
