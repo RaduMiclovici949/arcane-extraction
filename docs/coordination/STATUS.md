@@ -1,4 +1,12 @@
-# Coordination handoff — 2026-11-30
+# Coordination handoff — 2026-12-02 (current)
+
+- **Update 0.45** in progress on `integration/update-0.45` (worktree `integration-0.45`), base `main` = 0.4 final `f34e9d2`, security `f83f787` merged. Claude owns the whole assignment; Codex is unavailable. Status, register and evidence: [`docs/UPDATE_0.45.md`](../UPDATE_0.45.md).
+- B1 (published travel and persistence) is still an activation gate. B2 and voice eligibility are 0.6.
+- Archives: [index](ARCHIVES.md). Use the 0.3 **v1.1** zip; v1.0 is obsolete.
+
+The 2026-11-30 handoff below is **historical** (main, G0 and A01–A24 statements there are superseded; see `DECISION_LOG.md`).
+
+## Coordination handoff — 2026-11-30 (historical)
 
 - Local and remote main: `46c274b13d59ca2b5e83b8541175afbf2daf0e90`, second 0.25 corrective batch. Founder reported Codex approval and merge. GitHub exact-SHA [Checks](https://github.com/RaduMiclovici949/arcane-extraction/actions/runs/46328023256/job/141551203680) passed. Checkout originally clean on `feature/update-0.25` at the same SHA, with ignored `.claude/` and `sourcemap.json`.
 - **B1 BLOCKED / runtime NOT RUN here.** The exact baseline has an empty `Config/Places.ById` and no passing isolated published run was available. Founder/test owner supplies environment and exact-build evidence of real cross-place travel, durable saves, session ownership and settlement across failure/rejoin.

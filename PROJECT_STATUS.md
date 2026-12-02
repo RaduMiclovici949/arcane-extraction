@@ -2,12 +2,24 @@
 
 | Milestone | Scope and gate |
 |---|---|
-| 0.25 — Foundation and Stability | Corrected main has passing GitHub checks. B1/B2 runtime acceptance remains pending. |
-| 0.3 — The Living World | G0 reconciliation and founder-approved work packages. Claude owns runtime. |
-| 0.4 — Aetheria Comes Alive | Codex can author and validate offline now. Runtime imports depend on the accepted 0.3 baseline and verified bindings. |
-| 0.5 — Visual, Animation and Audio Overhaul | Use the 0.5 production package after 0.4 acceptance. Golden sample approval precedes production. |
-| 0.6 — Beta and Optimization | Founder roadmap milestone. Detailed scope and acceptance remain open. |
-| 1.0 — Public Release | Founder roadmap milestone. Requires explicit release authorization. |
+| 0.25 — Foundation and Stability | Done. B1/B2 runtime acceptance still pending (B2 moved to 0.6). |
+| 0.3 — Core gameplay | Done (`feature/update-0.3` @ `54b4e8b`; G0 waived by founder). |
+| 0.4 — World and content | Done; on `main` @ `f34e9d2`. |
+| **0.45 — Security and engineering stabilization** | **In progress** on `integration/update-0.45` (`docs/UPDATE_0.45.md`). No main merge, publish or live purchases without founder approval. |
+| 0.47 — Ascendant Age: gameplay, content, depth, progression, UX | Future. Starts only after 0.45 acceptance. 0.47 archives are design input, not 0.45 scope. |
+| 0.5 — Premium art and audio | Use the 0.5 production package after 0.47. Golden sample approval precedes production. |
+| 0.6 — Optimization, multiplayer, devices | Real multiplayer (B2), voice eligibility and device validation. |
+| Closed Alpha | After 0.6. |
+| 0.7 — Commercial, social, professions, retention, growth | Future. |
+| 0.8 — Art for 0.7 | Future. |
+| Beta | After 0.8. |
+| 1.0 — Launch | Requires explicit release authorization. |
+
+Founder sequence 2026-12-02 (Codex Pre045 handoff `01_PROJECT_STATE.md`).
+
+## Backlog (pending scope review)
+
+1. **Lineage Evolution through Ascension** (recorded 2026-11-30 as "0.7 — The Ascendant Age backlog", local commit `96fbd8d`, archived as tag `archive/coordination/shared-contracts-96fbd8d`). A deterministic free-to-play route to Divine lineages; mechanics and eligibility to be finalized. The "Ascendant Age" name now belongs to 0.47, so the milestone for this item is unassigned until the founder's scope review.
 
 See [baseline and runtime evidence](docs/coordination/STATUS.md), [current issues](KNOWN_ISSUES.md) and [source archive index](docs/coordination/ARCHIVES.md).
 

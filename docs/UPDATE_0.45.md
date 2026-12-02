@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: WP5 committed -> Studio sync (WP Studio) -> WP2 docs.
-- Next action: Studio verification of comms/trade history/aliases, then docs reconciliation.
+- Current work package: WP2 docs committed -> §6 save extras -> §9 review -> §14/§17.
+- Next action: §6 fixture assertions (CareerDone, cleansed, Entitlements, Identity, progress), interrupted/ambiguous migration tests, receipt capacity review.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -37,13 +37,13 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R2.5 | Back up 96fbd8d (§2) | VERIFIED | tag `archive/coordination/shared-contracts-96fbd8d` on origin; content = 4 lines of PROJECT_STATUS.md |
 | R2.6 | Never commit error.log / ids / junk (§2) | ONGOING | `git status` checked before each commit |
 | R3.1 | Assignment preserved + register + checkpoint (§3) | DONE | this file, `UPDATE_0.45_ASSIGNMENT.md` |
-| R4.1 | Docs drafts preserved, corrected, committed, integrated (§4) | PARTIAL | draft committed c05c95c and merged; corrections TODO |
-| R4.2 | Startup instructions / checkpoint refs (§4) | TODO | |
-| R4.3 | 0.3 v1.1 incl. A01–A24; v1.0 refs obsolete (§4) | TODO | |
-| R4.4 | F05 reroll scope Daily/Weekly (§4) | TODO | |
-| R4.5 | "No neutral timer" (§4) | TODO | design-vs-built conflict to record, no gameplay change |
-| R4.6 | 58 alias references (§4) | TODO | |
-| R4.7 | 0.4 amendments, ownership, STATUS/ARCHIVES/KNOWN_ISSUES/DECISION_LOG, 0.45/0.47 boundary (§4) | TODO | |
+| R4.1 | Docs drafts preserved, corrected, committed, integrated (§4) | VERIFIED | draft c05c95c merged; corrected in the WP2 commit |
+| R4.2 | Startup instructions / checkpoint refs (§4) | DONE | CLAUDE.md Start here (integration branch current, main = f34e9d2), AGENTS.md, STATUS.md, README |
+| R4.3 | 0.3 v1.1 incl. A01–A24; v1.0 refs obsolete (§4) | DONE | SHA re-verified `95defb8e…`; ARCHIVES, DESIGN §0, KNOWN_ISSUES, DECISION_LOG |
+| R4.4 | F05 reroll scope Daily/Weekly (§4) | DONE | DESIGN §0, Config/Contracts comment, ARCHITECTURE; code already enforces (`ContractService` onReroll) |
+| R4.5 | "No neutral timer" (§4) | DONE | GC §B line 22 cited; DESIGN §0 conflict 2, KNOWN_ISSUES KI-045-01; Studio confirmed built 180 s timer (`GhostEndsAt`) |
+| R4.6 | 58 alias references (§4) | DONE | CLAUDE.md, KNOWN_ISSUES, DECISION_LOG, INTEGRATION_CONTRACTS note; archive JSON left `pendingG0` by design |
+| R4.7 | 0.4 amendments, ownership, STATUS/ARCHIVES/KNOWN_ISSUES/DECISION_LOG, 0.45/0.47 boundary (§4) | DONE | PROJECT_STATUS roadmap (0.45 → 0.47 → … → 1.0) + 96fbd8d backlog; DECISION_LOG 2026-12-02 entry |
 | R5.1 | Branch from f34e9d2, merge f83f787, both histories (§5) | VERIFIED | merge 12191c0 |
 | R5.2 | Conflict + silent-merge review (§5) | VERIFIED | see "Save versions"; RaidService/Data reviewed |
 | R5.3 | Initial integrated verification (§5) | VERIFIED | check.ps1 417/0 after merge |
@@ -53,10 +53,10 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R6.4 | Revalidate Phase A protections (§6) | PARTIAL | Security045 + Corrective2 suites pass post-merge; Studio TODO |
 | R6.5 | Receipt capacity / lifecycle (§6) | TODO | |
 | R7.1 | Squad + Watch communication (§7.1) | DONE-OFFLINE | `CommsService`, `Util/CommsRules`, `Config/Comms`, `CommsController`; flags `SquadComms`, `VoiceChannels` (off); Integration045 comms tests; Studio TODO; real voice = 0.6 |
-| R7.2 | Buyer-visible trade history (§7.2) | DONE-OFFLINE | `Util/TradeHistory`, TradeService, MenuController Market tab; Studio TODO |
+| R7.2 | Buyer-visible trade history (§7.2) | VERIFIED (single client) | Studio: list → search → `MarketHistory`; two-player sale = 0.6 multi-client |
 | R7.3 | Other missing 0.3 acceptance items (§7) | TODO | |
-| R8.1 | 58 Hollowmere aliases (§8.1) | DONE-OFFLINE | 7478e87; Integration045 spec; Studio attribute check TODO |
-| R8.2 | World content counts + functional verification (§8.2) | TODO | |
+| R8.1 | 58 Hollowmere aliases (§8.1) | VERIFIED | Studio: 58 unique `SocketAlias` in both world modes, no duplicates |
+| R8.2 | World content counts + functional verification (§8.2) | PARTIAL | counts test (Integration045); Studio: authored overlay, 9 events incl. EV14 boss, quest encounter, both H bosses; per-quest play not claimed |
 | R9.1 | Architecture review (§9.1) | TODO | |
 | R9.2 | Security review (§9.2) | TODO | |
 | R9.3 | Reliability review (§9.3) | TODO | |

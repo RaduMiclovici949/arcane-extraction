@@ -49,7 +49,8 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 | **MovementGuardService** | (no saved data, 0.25 WP5) Samples every character 4x/s against walk / broom / server-granted speed (`Util/MovementEnvelope`; falling free); 3 strikes or one far move -> put back at the last accepted position, never a kick. Server moves call `Util/MovementGuard.teleported`, pushes call `allow`. |
 | **BroomService** | Owned brooms (`OwnedBrooms`, never lost), buying brooms in the Tavern, summon/dismiss in maps (`Flying`/`BroomSpeed` attributes; flight physics run on the client in `Controllers/Map/BroomController`). Knock-off on damage. |
 | **PurchaseService** | All Robux purchases: `ProcessReceipt` (idempotent, purchase IDs stored in the profile so nothing is granted twice), game passes, subscription status. Grants items only through InventoryService/DataService. Enforces caps from `Config/Products.luau`. |
-| **ContractService** | Daily contracts, login streak, rerolls. |
+| **ContractService** | F05 contract board (owner of `Contracts`): Daily / Weekly offers and rerolls (Daily and Weekly only), Grand and Career contracts, max 5 active. |
+| **CommsService** (0.45) | Squad channel + Watch Radio membership (server-derived), TextChatService channels, preset quick messages, Roblox audio-API voice wires; stores nothing (`SquadComms` / `VoiceChannels` flags). |
 | **ProgressionService** | Wizard level 1-100 (`Level`, `XP`, `Grimoire`; Config/Progression, Util/Levels): XP from extraction, break-ins, searches, kills, arrests, fish, first-time extractions; level rewards (gold, cosmetics, items). Later: prestige. |
 
 ### Tavern
@@ -114,7 +115,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 8,                  -- bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 8,                  -- (0.25 example; current: Config/Data, v20) bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,

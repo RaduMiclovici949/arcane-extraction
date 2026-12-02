@@ -1,13 +1,13 @@
 # Arcane Extraction (working title)
 
-Magic-themed extraction shooter for Roblox. This is the foundation: the project architecture plus the first vertical slice (server-authoritative spell casting).
+A wizarding RPG with extraction mechanics for Roblox ("Magic comes at a price"). Current work: Update 0.45 integration and stabilization; start with `CLAUDE.md` "Start here" and `docs/DESIGN.md` §0. The setup notes below date from the first vertical slice and still apply.
 
 ## Setup
 
 1. Install [Rojo](https://rojo.space) (VS Code extension + Studio plugin), or `aftman`/`rokit` → `rojo`.
 2. Open this folder in VS Code and run `rojo serve`.
 3. Open a Baseplate in Roblox Studio, click **Connect** in the Rojo plugin.
-4. Press Play. `1` / left-click = Fireball, `2` / right-click = Frost Bolt. On mobile, on-screen buttons appear and you aim at the screen center.
+4. Press Play. Left click casts the selected spell slot, `1`-`4` / scroll / `Q` select. On mobile, Cast and Swap buttons appear.
 
 To test damage, drop a dummy (Avatar tab → Rig Builder) into the workspace, or run a local server with 2 players (Test tab → Clients and Servers).
 

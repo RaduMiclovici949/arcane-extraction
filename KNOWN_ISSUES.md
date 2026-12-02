@@ -2,7 +2,11 @@
 
 - **B1, founder/test owner:** BLOCKED. Published-place mapping is empty in main and no verified isolated persistence or cross-place travel result was available.
 - **B2, founder/test owner:** NOT RUN here. No verified 2–3 client evidence was available. See [0.25 runtime procedures](docs/UPDATE_0.25.md#founder-instructions-the-remaining-release-tests-b1-b2).
-- **G0, lane owners:** Accepted 0.3 commit, actual receipt and storage bindings, historical Hollowmere crosswalk and verified world geometry pending. Preserve historical IDs.
-- **A01–A24, founder:** Separately labeled approval evidence not found. Do not infer a mapping from the 67 numbered decisions.
+- **G0:** waived by the founder for 0.3. The historical Hollowmere crosswalk is resolved in 0.45: 58 aliases bound to existing containers (`Config/IdCrosswalk` v3), saved ids kept.
+- **A01–A24:** resolved. The register is `APPROVED_DEFAULTS_A01_A24.md` in the 0.3 v1.1 zip (`95defb8e…`); v1.0 (`edc97d93…`) lacked it.
+- **KI-045-01 Ghost timer (design vs built):** approved rule "No neutral timer" (GC §B); the build forces Red after 180 s (`Config/Maps.GhostTimeLimit`). Not changed in 0.45 (stabilization); needs a founder-scheduled gameplay change.
+- **KI-045-02 Selling as a Ghost:** built `MerchantService` turns a seller Red; no approved source calls selling a crime. Open founder question (`docs/DESIGN.md` §0 conflict 1).
+- **KI-045-03 Voice channels:** built on the Roblox audio API behind `VoiceChannels` (off). Whether Roblox applies age-group / communication rules to custom wiring is undocumented; needs real voice-eligible accounts (0.6).
+- **KI-045-04 Multi-client:** squad / Watch channel membership, trade between two players and 2–20 player runs are unit-tested only; real multi-client runs are 0.6 (B2).
 - **Tuning, design and runtime owners:** Eclipse cadence and travel margin, additional reroll price, balance defaults and 0.5 golden samples require their relevant validation or approval.
 - See [tool verification](docs/coordination/TOOLS.md) for local check availability and tool limitations.

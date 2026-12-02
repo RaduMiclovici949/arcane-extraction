@@ -1,10 +1,12 @@
 --!strict
 -- Contract board (Update 0.3 WP7, F05). Candidate numbers.
 -- Daily: 3 offers per day; Weekly: 5 per week; at most 5 active contracts
--- across every category (daily, weekly, grand, permanent). One free reroll
--- per category per cycle (changes only unaccepted offers); later rerolls
--- cost RerollGoldPerTier x tier (candidate). Accepted contracts survive the
--- cycle change until their own expiry; no streaks, no penalties.
+-- across every category (daily, weekly, grand, permanent). Rerolls apply to
+-- the Daily and Weekly boards only (F05): one free per cycle (changes only
+-- unaccepted offers); later rerolls cost RerollGoldPerTier x tier
+-- (candidate). Grand and Career contracts are never rerolled. Accepted
+-- contracts survive the cycle change until their own expiry; no streaks,
+-- no penalties.
 -- Templates use the run-settlement facts RaidService already records.
 
 export type Template = {
