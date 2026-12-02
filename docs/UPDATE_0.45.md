@@ -20,8 +20,8 @@ The separate "full 0.45 execution prompt" referenced in the authorization was no
 ## Execution checkpoint
 
 - Branch `integration/update-0.45`; last pushed commit: see `git log -1`. Full assignment: `docs/UPDATE_0.45_ASSIGNMENT.md`.
-- Current work package: WP4 (trade history committed) -> WP5 communications -> WP2 docs.
-- Next action: build CommsService (squad/Watch text + voice channels, quick messages, typed pings) behind default-off flags.
+- Current work package: WP5 committed -> Studio sync (WP Studio) -> WP2 docs.
+- Next action: Studio verification of comms/trade history/aliases, then docs reconciliation.
 - Known defects open: see "Defects" below.
 
 ## Requirement register
@@ -52,7 +52,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 | R6.3 | Interrupted migration, malformed/ambiguous, quarantine (§6) | PARTIAL | replay test done; interrupted + ambiguous TODO |
 | R6.4 | Revalidate Phase A protections (§6) | PARTIAL | Security045 + Corrective2 suites pass post-merge; Studio TODO |
 | R6.5 | Receipt capacity / lifecycle (§6) | TODO | |
-| R7.1 | Squad + Watch communication (§7.1) | TODO | |
+| R7.1 | Squad + Watch communication (§7.1) | DONE-OFFLINE | `CommsService`, `Util/CommsRules`, `Config/Comms`, `CommsController`; flags `SquadComms`, `VoiceChannels` (off); Integration045 comms tests; Studio TODO; real voice = 0.6 |
 | R7.2 | Buyer-visible trade history (§7.2) | DONE-OFFLINE | `Util/TradeHistory`, TradeService, MenuController Market tab; Studio TODO |
 | R7.3 | Other missing 0.3 acceptance items (§7) | TODO | |
 | R8.1 | 58 Hollowmere aliases (§8.1) | DONE-OFFLINE | 7478e87; Integration045 spec; Studio attribute check TODO |
@@ -71,7 +71,7 @@ Status: VERIFIED (evidence) · DONE-OFFLINE (implemented, automated tests only) 
 
 | ID | Sev | Defect | Status |
 |---|---|---|---|
-| D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | open -> WP5 |
+| D1 | P2 | `SocialService` ping uses `SquadService:GetMembers` (Tavern-only squads), so map pings never reach squad mates | fixed (`SocialService.pingRecipients`) |
 
 ## Save versions
 
@@ -160,3 +160,11 @@ Rule: the district's theme group (as listed in `content/0.4.2/INTEGRATION_CONTRA
 |---|---|---|
 | 2026-12-02 | `tools/check.ps1` after merge | StyLua, Selene, luau-lsp strict, Lune 417/0 |
 | 2026-12-02 | `tools/check.ps1` after aliases | Lune 421/0 |
+
+## Communication design (R7.1)
+
+- Supported Roblox APIs only: TextChatService `TextChannel` (`AddUserAsync`, server `ShouldDeliverCallback`) and the audio API (`AudioDeviceInput` per voice-enabled player, `AudioDeviceOutput.Player` = the one listener, `Wire`). Docs checked 2026-12-02 (create.roblox.com engine reference).
+- Membership is server-derived: Map squads from saved `Run.SquadId`, Tavern squads from SquadService, Watch from `StateService:IsPolice`. Recomputed on join/leave, run start/end and the `RunState` / `SquadMembers` / `VoiceEligible` attributes. A player is in at most one channel (officers queue solo).
+- Text: Roblox filters, permissions, blocks and reports apply. Quick messages are presets (no user text); pings have a closed kind list and the existing range check.
+- Voice: only voice-eligible players with a Roblox `AudioDeviceInput` are wired; non-members have no wire, so they can't listen. Native proximity voice is untouched. Mutes and the client's Roblox block list cut links both ways; a listener can switch a channel's voice off.
+- Limitation: whether Roblox applies age-group / communication-group rules to custom audio wiring is not documented on the class pages read; `VoiceChannels` stays off until the 0.6 test with real eligible accounts verifies it. Studio has no voice, so only membership and wiring logic can be tested before then.

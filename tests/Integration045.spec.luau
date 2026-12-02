@@ -235,4 +235,81 @@ return function(Runtime: any, Test: any)
 			expect(TradeHistory.mine(store, 2)[1].templateId).toBe("Val_HexBag")
 		end)
 	end)
+	describe("Regression | 0.45 squad and Watch communication rules", function()
+		local CommsRules = Runtime.require("ServerScriptService/Server/Util/CommsRules")
+		local Comms = Runtime.require("ReplicatedStorage/Shared/Config/Comms")
+		local function m(userId: number, squad: string?, watch: boolean?, voice: boolean?): any
+			return { userId = userId, squad = squad, watch = watch == true, voice = voice ~= false }
+		end
+
+		it("channels hold only squad mates / on-duty officers in this server, at least two", function()
+			local channels = CommsRules.channels({
+				m(1, "A"),
+				m(2, "A"),
+				m(3, "B"), -- alone here: no channel
+				m(4, nil, true),
+				m(5, "A", true), -- an officer is on the Watch Radio, never in a squad channel
+				m(6),
+			})
+			expect(#channels["squad:A"]).toBe(2)
+			expect(channels["squad:B"]).toBeNil()
+			expect(#channels.watch).toBe(2)
+			expect(table.find(channels["squad:A"], 5)).toBeNil()
+			local key = CommsRules.peersOf(channels, 6)
+			expect(key).toBeNil()
+		end)
+
+		it("voice links only connect voice-capable members of the same channel; mutes and blocks cut them", function()
+			local roster = { m(1, "A"), m(2, "A"), m(3, "A", false, false), m(4, "B"), m(5, "B") }
+			local channels = CommsRules.channels(roster)
+			local links = CommsRules.voiceLinks(channels, roster, {})
+			expect(links["1>2"]).toBe(true)
+			expect(links["2>1"]).toBe(true)
+			expect(links["1>3"]).toBeNil() -- 3 has no voice: hears nothing, says nothing
+			expect(links["3>1"]).toBeNil()
+			expect(links["1>4"]).toBeNil() -- other squad: no listening in
+			local muted = CommsRules.voiceLinks(channels, roster, { [2] = { [1] = true } })
+			expect(muted["1>2"]).toBeNil() -- 2 muted / blocked 1
+			expect(muted["2>1"]).toBeNil() -- and 1 no longer hears 2 either (a block works both ways)
+			expect(muted["4>5"]).toBe(true)
+		end)
+
+		it("leaving, disconnecting and role changes remove exactly the affected links", function()
+			local before = CommsRules.voiceLinks(
+				CommsRules.channels({ m(1, "A"), m(2, "A"), m(3, "A") }),
+				{ m(1, "A"), m(2, "A"), m(3, "A") },
+				{}
+			)
+			local afterRoster = { m(1, "A"), m(2, "A"), m(3, nil, true) } -- 3 went on Watch duty
+			local after = CommsRules.voiceLinks(CommsRules.channels(afterRoster), afterRoster, {})
+			local added, removed = CommsRules.diff(before, after)
+			expect(#added).toBe(0)
+			expect(table.concat(removed, ",")).toBe("1>3,2>3,3>1,3>2")
+			local speaker, listener = CommsRules.parseLink("12>34")
+			expect(speaker).toBe(12)
+			expect(listener).toBe(34)
+			expect((CommsRules.parseLink("x>1"))).toBeNil()
+		end)
+
+		it("quick messages: presets only, Watch presets only on the Watch Radio, nothing without a channel", function()
+			expect(CommsRules.quickMessage("Regroup", "squad:A").text).toBe("Regroup on me!")
+			expect(CommsRules.quickMessage("Backup", "squad:A")).toBeNil()
+			expect(CommsRules.quickMessage("Backup", "watch") ~= nil).toBe(true)
+			expect(CommsRules.quickMessage("Regroup", nil)).toBeNil()
+			expect(CommsRules.quickMessage("<b>free text</b>", "watch")).toBeNil()
+			expect(CommsRules.quickMessage(42, "watch")).toBeNil()
+		end)
+
+		it("ping kinds are a closed list (unknown -> Location)", function()
+			expect(CommsRules.pingKind("Danger")).toBe("Danger")
+			expect(CommsRules.pingKind("Secret")).toBe(Comms.PingKinds[1])
+			expect(CommsRules.pingKind(nil)).toBe("Location")
+		end)
+
+		it("communication flags ship off", function()
+			local Features = Runtime.require("ReplicatedStorage/Shared/Config/Features")
+			expect(Features.Flags.SquadComms.default).toBe(false)
+			expect(Features.Flags.VoiceChannels.default).toBe(false)
+		end)
+	end)
 end

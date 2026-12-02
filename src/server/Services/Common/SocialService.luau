@@ -1,8 +1,10 @@
 --!strict
 -- Social basics (0.3 completion, WP7). Inert while the Social flag is off.
---   RequestPing(position): a map ping shown to your squad only (never to
+--   RequestPing(position, kind?): a ping shown to your squad only (never to
 --     strangers; the server checks range, so it can't reveal anything you
---     couldn't see). -> SquadPing(fromPlayer, position)
+--     couldn't see). kind = Config/Comms.PingKinds (default Location).
+--     With SquadComms on, CommsService decides the recipients (squad, or the
+--     Watch Radio for officers). -> SquadPing(fromPlayer, position, kind)
 --   RequestEmote(emoteId): plays a known emote (attribute "Emote" for 3 s).
 --   RequestInspect(userId): limited public card of a player in this server:
 --     lineage, Path, level, gear score. Never inventory, gold or position.
@@ -16,14 +18,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
+local CommsRules = require(Util.CommsRules)
 
 local SocialService = {}
 
 local SquadService: any
 local InventoryService: any
 local DataService: any
+local CommsService: any
 local SquadPing = Net.get("SquadPing")
 local InspectCard = Net.get("InspectCard")
 
@@ -42,7 +47,21 @@ local function finiteVector(v: Vector3): boolean
 	return v.X == v.X and v.Y == v.Y and v.Z == v.Z and v.Magnitude < 1e6
 end
 
-local function onPing(player: Player, position: unknown)
+-- Who sees this player's pings. 0.45 fix (D1): in a map, squads come from
+-- the saved Run.SquadId (GetSquadmatesHere); GetMembers is the Tavern squad
+-- and was always empty in maps.
+function SocialService.pingRecipients(player: Player): { Player }
+	if FeatureFlags.isEnabled("SquadComms") and CommsService then
+		local _, members = CommsService:GetChannel(player)
+		return members
+	end
+	if PlaceInfo.kind() == "Map" then
+		return SquadService:GetSquadmatesHere(player)
+	end
+	return SquadService:GetMembers(player) or {}
+end
+
+local function onPing(player: Player, position: unknown, kind: unknown)
 	if typeof(position) ~= "Vector3" or not finiteVector(position :: Vector3) then
 		return
 	end
@@ -53,9 +72,10 @@ local function onPing(player: Player, position: unknown)
 	if not root or ((position :: Vector3) - root.Position).Magnitude > SocialService.PingRange then
 		return
 	end
-	for _, member in SquadService:GetMembers(player) or {} do
+	local pingKind = CommsRules.pingKind(kind)
+	for _, member in SocialService.pingRecipients(player) do
 		if member ~= player then
-			SquadPing:FireClient(member, player, position)
+			SquadPing:FireClient(member, player, position, pingKind)
 		end
 	end
 end
@@ -103,6 +123,7 @@ function SocialService:Init(registry)
 	SquadService = registry.SquadService
 	InventoryService = registry.InventoryService
 	DataService = registry.DataService
+	CommsService = registry.CommsService
 end
 
 function SocialService:Start()

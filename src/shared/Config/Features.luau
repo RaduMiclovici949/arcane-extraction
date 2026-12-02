@@ -247,6 +247,20 @@ local flags: { [string]: Flag } = {
 		gate = "voice enabled in Game Settings + real eligibility test (0.6)",
 		description = "Native Roblox voice eligibility.",
 	},
+	-- 0.45: squad channel + Watch Radio (text, presets, typed pings).
+	SquadComms = {
+		default = false,
+		since = "0.45.0",
+		gate = "Studio channel run + 2-3 client membership test (multiplayer: 0.6)",
+		description = "Private squad and Arcane Watch text channels, quick messages and typed pings.",
+	},
+	-- 0.45: native audio-API voice for those channels (needs Voice too).
+	VoiceChannels = {
+		default = false,
+		since = "0.45.0",
+		gate = "real voice-eligible accounts on the test universe: eligibility, blocks, age groups (0.6)",
+		description = "Private squad and Watch Radio voice channels (Roblox audio API).",
+	},
 	-- WP5: every interaction goes through Util/CrimePolicy. Off = the 0.25
 	-- StateService rules decide.
 	CrimePolicy = {
@@ -264,6 +278,6 @@ for name, flag in flags do
 end
 
 return table.freeze({
-	Version = 19,
+	Version = 20,
 	Flags = table.freeze(flags),
 })

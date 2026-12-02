@@ -58,7 +58,9 @@ local REMOTE_NAMES = {
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
 	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
-	"RequestPing", -- (position: Vector3)  0.3, Social; shown to your squad only, within range
+	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
+	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
+	"RequestCommsSettings", -- ({ squadVoice?, watchVoice?, blocked?, mute?, unmute? })  0.45, SquadComms; your own voice-channel preferences
 	"RequestEmote", -- (emoteId: string)  0.3, Social; Wave / Cheer / Bow / Point
 	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
 	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
@@ -97,7 +99,8 @@ local REMOTE_NAMES = {
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
-	"SquadPing", -- (from: Player, position: Vector3)  0.3, squad mates only
+	"SquadPing", -- (from: Player, position: Vector3, kind: string)  0.3, squad mates (0.45: or Watch Radio) only
+	"CommsMessage", -- (from: Player, key: string, channel: string)  0.45, a preset quick message on your channel
 	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })
 	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })
 	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
