@@ -35,7 +35,28 @@ LawRules.WatchCap = 4
 LawRules.RepeatPairHours = 24
 LawRules.BountyPerLevel = 50
 
-export type Wanted = { heat: number, district: string?, seenAt: number? }
+export type Wanted = { heat: number, district: string?, seenAt: number?, lastKnown: Vector3? }
+
+-- 0.46 M4.6: police see a district + coarse last-known spot only while the
+-- evidence is fresh (Config/Watch.MarkerSeconds); never a permanent marker.
+LawRules.MarkerSeconds = 30 -- [DEFAULT] mirrors Config/Watch.MarkerSeconds
+LawRules.LastKnownGrid = 40 -- studs: the last-known spot is snapped to this grid
+
+function LawRules.coarse(position: Vector3): Vector3
+	local grid = LawRules.LastKnownGrid
+	return Vector3.new(math.floor(position.X / grid + 0.5) * grid, 0, math.floor(position.Z / grid + 0.5) * grid)
+end
+
+-- Fresh evidence (a witness saw them) without adding heat.
+function LawRules.sighted(wanted: Wanted, district: string, now: number, position: Vector3?)
+	wanted.district = district
+	wanted.seenAt = now
+	wanted.lastKnown = if position then LawRules.coarse(position) else wanted.lastKnown
+end
+
+function LawRules.markerActive(wanted: Wanted, now: number): boolean
+	return wanted.district ~= nil and wanted.seenAt ~= nil and now - wanted.seenAt <= LawRules.MarkerSeconds
+end
 
 function LawRules.newWanted(): Wanted
 	return { heat = 0 }

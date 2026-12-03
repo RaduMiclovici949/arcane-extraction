@@ -69,6 +69,12 @@ local function carriedValue(run: any): number
 	return value
 end
 
+-- 0.46 A16: issued gear is reclaimed (a corrupt officer falls back to their
+-- own equipped gear: never a copy of the issued kit).
+function PoliceService:Reclaim(player: Player)
+	unequip(player)
+end
+
 -- Called by DeathService right before a Red player's death is applied.
 function PoliceService:GetPoliceCount(): number
 	return policeCount()

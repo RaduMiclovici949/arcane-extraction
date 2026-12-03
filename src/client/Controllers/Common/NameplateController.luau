@@ -16,6 +16,10 @@ local function textFor(player: Player): (string, string)
 	local level = player:GetAttribute("Level") or 1
 	local titleId = player:GetAttribute("CosmeticTitle")
 	local title = if typeof(titleId) == "string" and Cosmetics[titleId] then Cosmetics[titleId].displayName else ""
+	local rank = player:GetAttribute("WatchRank") -- 0.46 GC.B.23: on-duty Watch rank title (cosmetic)
+	if player:GetAttribute("RunState") == "Police" and typeof(rank) == "string" then
+		title = `Watch {rank}`
+	end
 	return `{player.DisplayName}  ·  Lv {level}`, title
 end
 
@@ -57,6 +61,8 @@ local function attach(player: Player, character: Model)
 	refresh()
 	player:GetAttributeChangedSignal("Level"):Connect(refresh)
 	player:GetAttributeChangedSignal("CosmeticTitle"):Connect(refresh)
+	player:GetAttributeChangedSignal("RunState"):Connect(refresh)
+	player:GetAttributeChangedSignal("WatchRank"):Connect(refresh)
 	gui.Parent = head
 end
 

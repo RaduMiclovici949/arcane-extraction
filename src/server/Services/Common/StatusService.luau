@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Statuses = require(ReplicatedStorage.Shared.Config.Statuses)
 local PlayerConfig = require(ReplicatedStorage.Shared.Config.Player)
+local CombatRules = require(script.Parent.Parent.Parent.Util.CombatRules)
 
 export type ApplyOptions = {
 	duration: number,
@@ -53,6 +54,9 @@ local saved: { [Humanoid]: Saved } = setmetatable({}, { __mode = "k" }) :: any
 local hiddenParts: { [Humanoid]: { [Instance]: number } } = setmetatable({}, { __mode = "k" }) :: any
 local changedCallbacks: { (Humanoid) -> () } = {}
 local interruptCallbacks: { (Humanoid) -> () } = {}
+-- 0.46 M5.10: hard crowd control history per target (diminishing returns)
+local ccHistory: { [Humanoid]: CombatRules.CcState } = {}
+local controlledCallbacks: { (Humanoid) -> () } = {}
 
 local function fire(callbacks: { (Humanoid) -> () }, humanoid: Humanoid)
 	for _, callback in callbacks do
@@ -228,6 +232,28 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 		options = table.clone(options)
 		options.magnitude = 1 - (1 - (options.magnitude :: number)) * (1 - math.min(resist, 1))
 	end
+	local now = os.clock()
+	if def.hardCC then
+		-- M5.10: repeated hard CC is shorter each time, then briefly impossible
+		local state = ccHistory[humanoid]
+		if not state then
+			state = CombatRules.newCc()
+			ccHistory[humanoid] = state
+			humanoid.Destroying:Once(function()
+				ccHistory[humanoid] = nil
+			end)
+		end
+		local duration = CombatRules.diminish(state, now, options.duration)
+		if duration <= 0 then
+			humanoid:SetAttribute("CcImmune", true)
+			task.delay(0.5, function()
+				humanoid:SetAttribute("CcImmune", nil)
+			end)
+			return false
+		end
+		options = table.clone(options)
+		options.duration = duration
+	end
 	local list = active[humanoid]
 	if not list then
 		list = {}
@@ -236,7 +262,6 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 			self:Clear(humanoid)
 		end)
 	end
-	local now = os.clock()
 	local magnitude = options.magnitude or 1
 	local existing = list[id]
 	if existing and def.stacking == "Strongest" and existing.expires > now and existing.magnitude < magnitude then
@@ -253,6 +278,9 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 		element = options.element or def.element,
 	}
 	refresh(humanoid)
+	if def.interrupts then
+		fire(controlledCallbacks, humanoid) -- M5.8: interrupt-type effects break casts
+	end
 	return true
 end
 
@@ -372,6 +400,12 @@ end
 
 -- Breaks whatever this humanoid is channeling (extraction, scrolls, beams,
 -- Recall). Listeners decide what that means for them.
+-- 0.46 M5.8: fires when an interrupt-type status (root, frog, silence)
+-- lands; spell casts, wind-ups and consumables listen (extraction does not).
+function StatusService:OnControlled(callback: (Humanoid) -> ())
+	table.insert(controlledCallbacks, callback)
+end
+
 function StatusService:Interrupt(humanoid: Humanoid)
 	fire(interruptCallbacks, humanoid)
 end

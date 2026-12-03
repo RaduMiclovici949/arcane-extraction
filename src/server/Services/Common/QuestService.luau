@@ -98,6 +98,14 @@ local function activeEntry(data: any, questId: string): any?
 	return nil
 end
 
+-- 0.46 GC.B.20: the remediation duty exists only while suspended.
+local function offerable(def: Quests.QuestDef, data: any): boolean
+	if FeatureFlags.retired(def) then
+		return false
+	end
+	return not def.remediation or (type(data.Law) == "table" and data.Law.SuspendedUntilQuest == true)
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -116,8 +124,8 @@ local function sendSnapshot(player: Player)
 		local done = data.Quests.Done[def.id]
 		if
 			not activeEntry(data, def.id)
-			and not FeatureFlags.retired(def)
-			and (not done or now - done >= Quests.CooldownHours * 3600)
+			and offerable(def, data)
+			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
 		then
 			table.insert(available, def.id)
 		end
@@ -139,6 +147,9 @@ local function complete(player: Player, data: any, questId: string)
 		end
 	end
 	data.Quests.Done[questId] = os.time()
+	if def.remediation and type(data.Law) == "table" then
+		data.Law.SuspendedUntilQuest = nil -- 0.46 GC.B.20: Watch qualification restored
+	end
 	if def.task.kind == "ExtractItem" and def.task.item then
 		InventoryService:TakeFromStashByTemplate(player, { { templateId = def.task.item, count = 1 } })
 	end
@@ -254,11 +265,14 @@ local function onAccept(player: Player, questId: unknown)
 		end
 		return
 	end
-	if not def or not data or FeatureFlags.retired(def) then
+	if not def or not data or not offerable(def, data) then
 		return
 	end
 	local done = data.Quests.Done[questId]
-	if activeEntry(data, questId) or (done and os.time() - done < Quests.CooldownHours * 3600) then
+	if
+		activeEntry(data, questId)
+		or (done and not def.remediation and os.time() - done < Quests.CooldownHours * 3600)
+	then
 		return
 	end
 	if activeCount(data) >= Quests.MaxActive then

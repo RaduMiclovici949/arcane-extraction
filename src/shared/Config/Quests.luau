@@ -40,6 +40,7 @@ export type QuestDef = {
 	reward: { gold: number?, xp: number, items: { string }? },
 	police: boolean?, -- shown as a police quest
 	retiredBy: string?, -- Config/Features flag: while on, not offered (history and active entries kept)
+	remediation: boolean?, -- 0.46 GC.B.20: offered only while Watch qualification is suspended; completing it restores it
 }
 
 local list: { QuestDef } = {
@@ -133,6 +134,16 @@ local list: { QuestDef } = {
 		task = { kind = "Alarm", count = 3 },
 		reward = { gold = 150, xp = 100 },
 		police = true,
+	},
+	{
+		-- 0.46 WP16 GC.B.20 [DEFAULT]: the remediation duty after corruption (no paid clean slate)
+		id = "WatchRemediation",
+		giver = "Brann",
+		displayName = "Remediation Duty",
+		description = "Walk 3 landmarks as a Ghost and extract without turning Red to restore your Watch qualification.",
+		task = { kind = "GhostTour", count = 3 },
+		reward = { xp = 25 },
+		remediation = true,
 	},
 	{
 		id = "RatPatrol",

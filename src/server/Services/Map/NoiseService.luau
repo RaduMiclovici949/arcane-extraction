@@ -74,7 +74,8 @@ function NoiseService:Start()
 			task.wait(FOOTSTEP_INTERVAL)
 			for _, player in Players:GetPlayers() do
 				local root = rootOf(player)
-				if root and StateService:IsRed(player) then
+				-- 0.46 M5.5: crouching wizards make no footstep noise
+				if root and StateService:IsRed(player) and player:GetAttribute("MoveMode") ~= "Crouch" then
 					local velocity = root.AssemblyLinearVelocity
 					local kind = Noise.movementKind(Vector3.new(velocity.X, 0, velocity.Z).Magnitude)
 					if kind then
