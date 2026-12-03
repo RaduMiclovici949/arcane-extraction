@@ -1,7 +1,7 @@
 --!strict
 -- Research recipes (DESIGN §8, §12 "Research needs valuables, not just gold").
 -- Research runs in an Arcane Library, one at a time, in real time (also
--- while offline). Finishing it either unlocks `unlocksItem` in the home shop
+-- while offline); 0.46 adds queues (below). Finishing it either unlocks `unlocksItem` in the home shop
 -- or raises your spell slots to `unlocksSpellSlots` (Util/SpellSlots).
 --
 -- Spell research uses the spell id as the research id. Costs:
@@ -120,4 +120,12 @@ end
 return table.freeze({
 	List = table.freeze(list),
 	ById = table.freeze(byId),
+	-- 0.46 M8.27: one research runs at a time; research queues = how many you
+	-- can line up (the running one included). One is free, one is earned at
+	-- QueueLevel, one is the MOCK entitlement QueueEntitlement (Config/Products
+	-- "ResearchQueue"). Queued research is paid when queued and starts by itself
+	-- when the one before it ends (also offline). [DEFAULT] (0.46 autonomous design): QueueLevel.
+	QueueLevel = 25,
+	QueueEntitlement = "ResearchQueue",
+	MaxQueues = 3,
 })

@@ -118,8 +118,24 @@ local REMOTE_NAMES = {
 	"RequestLeaderboard", -- (category: string, period: string?)  0.3/0.46 M9.20, Lifetime | Weekly | Seasonal
 	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood
 	"RequestChest", -- (chestIndex: number, uid: string, put: boolean)  0.3, Property; owner only
-	"RequestVisitPrivacy", -- ("Public"|"Private")  0.3, Property
-	"RequestVisit", -- (ownerUserId: number)  0.3, Property; a Public home in this server
+	"RequestVisitPrivacy", -- ("Public"|"Friends"|"Private")  0.3, Property (Friends: 0.46 WP11)
+	"RequestVisit", -- (ownerUserId: number)  0.3, Property; a home in this server whose visit mode lets you in
+	-- 0.46 WP11 housing
+	"RequestCraftClaim", -- (facility: string)  M8.22: claim a finished timed craft job into the stash
+	"RequestTrackRecipe", -- (recipeId: string, on: boolean)  QOL.13: track a recipe's ingredients
+	"RequestSetTheme", -- (slot: "Interior"|"Exterior", themeId: string)  M8.6: wear an owned theme ("" = free one)
+	"RequestBuyDecor", -- (kind: "Theme"|"Furniture", id: string)  FDL.R7.41: buy a gold-priced theme / furniture
+	"RequestPlaceDecor", -- (furnitureId: string, zone: string, x: number, z: number, rotation: number)  M8.7 plot-local, snapped + validated
+	"RequestMoveDecor", -- (index: number, zone: string, x: number, z: number, rotation: number)  FD42.56.c
+	"RequestRemoveDecor", -- (index: number)  put a placed piece back in storage
+	"RequestUndoDecor", -- ()  FD42.56.e: undo your last placement action this session
+	"RequestBusiness", -- (businessId: string)  M8.28: buy or upgrade a business (Config/Businesses)
+	"RequestShowcase", -- (on: boolean)  M8.14: list your estate in the showcase / property directory
+	"RequestRecommend", -- (ownerUserId: number)  M8.14: recommend a showcased estate you visited (once a day)
+	"RequestVisitPreview", -- (ownerUserId: number)  QOL.62: what you may do there (owner: per mode + visitors)
+	"RequestVisitorControl", -- (action: "Eject")  CAT.nb.2: send visitors on your lot back to the square
+	"RequestCommunity", -- (action: "Board" | "HandIn")  CAT.nb.1 / WS.18: noticeboard, community activity
+	"RequestPropertyDirectory", -- ()  FD42.40.b: showcased estates (Tavern / Neighborhood)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -138,6 +154,10 @@ local REMOTE_NAMES = {
 	"LootRequest", -- (fromUserId: number, fromName: string, kind: string)  0.46, to eligible teammates
 	"TrialState", -- ({ kind?, goal?, progress?, endsAt?, best, result?, time? })  0.46 GC.E.4
 	"PropertySnapshot", -- ({ property, neighborhood, chests, spots, visits })
+	"CraftJobs", -- ({ jobs = { [facility] = { recipe, endsAt } }, tracked = { recipeId }, now })  0.46 WP11
+	"VisitPreview", -- ({ ownerUserId, name, preview, modes?, visitors? })  0.46 QOL.62
+	"CommunitySnapshot", -- ({ neighborhood, notices, activity, progress, goal, handInsLeft, showcase })  0.46 CAT.nb.1
+	"PropertyDirectory", -- ({ rows = { EstateRules.DirectoryRow }, here = JobId })  0.46 FD42.40.b
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
@@ -148,7 +168,7 @@ local REMOTE_NAMES = {
 	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })
 	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
-	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, now })  Neighborhood state, after every change
+	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, decor, businesses, estate, now })  Neighborhood state, after every change
 	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
 	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46

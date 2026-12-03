@@ -119,7 +119,7 @@ function Entitlements.fulfil(
 			return "Rejected"
 		end
 		state.Balances[product.grants] = product.seconds or 3600
-	elseif product.kind == "Cosmetic" then
+	elseif product.kind == "Cosmetic" or product.kind == "Decor" then
 		if (state.Owned[product.grants] or 0) > 0 then
 			log(state, receipt, sku, now, "Rejected")
 			return "Rejected"

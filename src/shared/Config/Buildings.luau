@@ -39,7 +39,10 @@ local list: { BuildingDef } = {
 		displayName = "Alchemy Lab",
 		kind = "Production",
 		minHouseTier = 1,
-		description = "Passive gold, 8h cap (16h with a Treasury).",
+		-- 0.46 FB.25: replaced by the Potion Distillery business (Config/Businesses);
+		-- the v26 migration moved every owned lab there for free.
+		description = "Became the Potion Distillery business (Community Hall business desk).",
+		disabled = true,
 		levels = {
 			{ cost = 1500, goldPerHour = 60 },
 			{ cost = 4000, goldPerHour = 130 },
@@ -57,7 +60,7 @@ local list: { BuildingDef } = {
 	},
 	{
 		id = "HerbGarden",
-		displayName = "Herb Garden",
+		displayName = "Healing Herb Bed", -- 0.46: renamed; "Herb Garden" is now the gold business
 		kind = "Garden",
 		minHouseTier = 1,
 		description = "Grows Minor Heal scrolls (L2: Greater Heal too).",

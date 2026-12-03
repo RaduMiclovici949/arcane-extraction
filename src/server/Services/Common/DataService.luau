@@ -12,6 +12,8 @@
 --   Level, XP, Grimoire -> ProgressionService
 --   Quests -> QuestService
 --   House.Tier, House.Furniture -> HouseService, House.Buildings -> BuildingService, Research -> ResearchService
+--   (v26, 0.46 WP11) House.Theme, House.Decor -> DecorService, Crafting -> CraftingService,
+--   Businesses -> BusinessService, Estate -> EstateService
 -- Other services may read via GetData but must not write fields they don't own.
 --
 -- Replication: Gold is mirrored to the Player attribute "Gold" and
@@ -71,7 +73,11 @@ export type SaveData = {
 		Tier: number, -- HouseService; 0 = no house
 		Buildings: { { Type: string, Level: number, LastCollected: number } }, -- BuildingService
 	},
-	Research: { Done: { string }, Active: { Id: string, EndsAt: number }? }, -- ResearchService
+	Research: {
+		Done: { string },
+		Active: { Id: string, EndsAt: number }?,
+		Queue: { { Id: string, Seconds: number } }, -- v26 (M8.27)
+	}, -- ResearchService
 	Run: RunData?,
 	Unlocks: { [string]: boolean }, -- UnlockService
 	Materials: { [string]: number }, -- InventoryService

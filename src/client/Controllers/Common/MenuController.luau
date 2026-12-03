@@ -14,7 +14,8 @@
 --                expeditions + the next goal (FD42.60), and the quest
 --                journal: finished quests, prerequisites, main-story scene
 --                replay (QuestJournal / QuestScene; read-only, no rewards)
---   Directory  : DirectorySnapshot (Tavern / Neighborhood) -> search the
+--   Directory  : DirectorySnapshot + PropertyDirectory (0.46 FD42.40.b showcased
+--                estates) (Tavern / Neighborhood) -> search the
 --                NPC directory (Shared/Util/DirectoryView), 0.46
 --   Settings   : 0.46 WP16 saved settings (Util/MenuTabs.settings;
 --                SettingsController / SettingsService)
@@ -33,6 +34,7 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local EstateRules = require(Shared.Util.EstateRules)
 local DirectoryView = require(Shared.Util.DirectoryView)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
@@ -336,8 +338,11 @@ function MenuController:Start()
 	end
 	sections.Home = function()
 		local s = snapshots.PropertySnapshot
-		row(`{s.property} in {s.neighborhood} - visits: {s.visits}`, "Toggle", function()
-			Net.get("RequestVisitPrivacy"):FireServer(if s.visits == "Public" then "Private" else "Public")
+		-- 0.46 CAT.nb.2: Public -> Friends -> Private (previews at the Property Row)
+		row(`{s.property} in {s.neighborhood} - visits: {s.visits}`, "Change", function()
+			local modes = EstateRules.VisitModes
+			local index = table.find(modes, s.visits) or 0
+			Net.get("RequestVisitPrivacy"):FireServer(modes[index % #modes + 1])
 		end)
 		row(`Chests {#s.chests}/{s.spots}`)
 		if #s.chests < s.spots then
@@ -585,6 +590,19 @@ function MenuController:Start()
 				row(`    {table.concat(person.services, ", ")}`)
 			end
 		end
+		-- 0.46 FD42.40.b: showcased estates (opt-in, fixed facts); visit from the Property Row
+		local properties = snapshots.PropertyDirectory
+		if properties then
+			local estates = EstateRules.filterDirectory(properties.rows, directorySearch)
+			row(`{#estates} showcased estate(s)`)
+			for index = 1, math.min(40, #estates) do
+				local estate = estates[index]
+				row(
+					`{estate.name} · {estate.neighborhood} {estate.house} · {estate.exterior}/{estate.interior} · `
+						.. `{estate.recommends} rec. · visits {estate.visits}`
+				)
+			end
+		end
 	end
 	local tabState: { [string]: any } = {}
 	local function ctx(): MenuTabs.Ctx
@@ -711,6 +729,7 @@ function MenuController:Start()
 			"MarketResults",
 			"MarketHistory",
 			"DirectorySnapshot",
+			"PropertyDirectory",
 			"QuestJournal",
 			"QuestScene",
 			"SpellbookSnapshot",
@@ -780,6 +799,9 @@ function MenuController:Start()
 			local kind = PlaceInfo.kind()
 			if snapshots.DirectorySnapshot == nil and (kind == "Tavern" or kind == "Neighborhood") then
 				Net.get("RequestDirectory"):FireServer()
+			end
+			if kind == "Tavern" or kind == "Neighborhood" then
+				Net.get("RequestPropertyDirectory"):FireServer()
 			end
 			if kind ~= "Map" then
 				Net.get("RequestSpellbook"):FireServer() -- learned spells + replacement tomes (A10)

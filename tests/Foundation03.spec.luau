@@ -372,6 +372,9 @@ return function(Runtime: any, Test: any)
 			save.Contracts, save.Ascension, save.Onboarding, save.Entitlements, save.Storage = nil, nil, nil, nil, nil
 			save.Progress, save.Trades, save.Extras, save.Property = nil, nil, nil, nil
 			save.SettledRuns, save.Law, save.Spellbook, save.Conduct = nil, nil, nil, nil
+			-- v26 adds house themes / decor / research queue, migrates the Alchemy Lab (FB.25)
+			save.Crafting, save.Businesses, save.Estate = nil, nil, nil
+			save.House, save.Research = before.House, before.Research
 			-- v25 adds achievement counters inside Stats (Progression046 checks them)
 			save.Stats = before.Stats
 			-- v24 only adds inside tables cleared here (Sigils, Trades, Social)

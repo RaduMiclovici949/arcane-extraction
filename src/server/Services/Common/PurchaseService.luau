@@ -177,7 +177,7 @@ function PurchaseService:MockPurchase(
 				end
 				d.Entitlements.Balances.Gold = 0
 			end
-			if product.kind == "Cosmetic" then
+			if product.kind == "Cosmetic" or product.kind == "Decor" then -- Decor: 0.46 WP11 themes / furniture
 				UnlockService:Grant(player, product.grants, nil)
 			end
 		end

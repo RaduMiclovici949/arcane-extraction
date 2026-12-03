@@ -10,6 +10,9 @@
 -- salvage, View All Storage: BulkController), "Undo" for the last
 -- equipment change (QOL.18) and "Compare" = the server's stats after
 -- equipping, confirmed before replacing (M5.E4, FD42.29, QOL.15).
+-- 0.46 WP11 QOL.13: inspection shows the recipes that make and use the item
+-- and, for tracked recipes that need it, how many of each ingredient you
+-- have (Shared/Util/RecipeIndex; tracked list from CraftJobs).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,7 +21,7 @@ local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local ItemRules = require(Shared.Util.ItemRules)
 local Rarity = require(Shared.Config.Rarity)
-local Crafting = require(Shared.Config.Crafting)
+local RecipeIndex = require(Shared.Util.RecipeIndex)
 local Quests = require(Shared.Config.Quests)
 local Net = require(Shared.Net)
 local QolViews = require(script.Parent.Parent.QolViews)
@@ -98,28 +101,30 @@ function StashWindow.build(stations: any, inventory: any)
 	favButton.Position = UDim2.new(1, -88, 0, 4)
 	local lockButton = Ui.button(detail, "Lock", UDim2.fromOffset(84, 28), function() end)
 	lockButton.Position = UDim2.new(1, -88, 0, 38)
+	local tracked: { string } = {}
+	Net.get("CraftJobs").OnClientEvent:Connect(function(snapshot: any)
+		tracked = snapshot.tracked or {}
+	end)
 	local function usesOf(id: string): string
-		local recipes: { string } = {}
-		for recipeId, recipe in Crafting.Recipes do
-			if recipe.valuables and recipe.valuables[id] then
-				table.insert(recipes, recipeId)
-			end
-		end
-		table.sort(recipes)
+		local snapshot = latest
+		local recipesText = RecipeIndex.inspect(
+			id,
+			tracked,
+			if snapshot then snapshot.materials or {} else {},
+			if snapshot then RecipeIndex.counts(snapshot.stash) else {},
+			(game:GetService("Players").LocalPlayer:GetAttribute("Gold") or 0) :: number
+		)
 		local quests: { string } = {}
 		for _, quest in Quests.List do
 			if quest.task.item == id then
 				table.insert(quests, quest.displayName)
 			end
 		end
-		local parts: { string } = {}
-		if #recipes > 0 then
-			table.insert(parts, "Recipes: " .. table.concat(recipes, ", "))
-		end
+		local parts: { string } = { recipesText }
 		if #quests > 0 then
 			table.insert(parts, "Quests: " .. table.concat(quests, ", "))
 		end
-		return if #parts > 0 then table.concat(parts, ". ") else "Not used by recipes or quests."
+		return table.concat(parts, ". ")
 	end
 	local function showDetail(item: any?)
 		favButton.Visible = item ~= nil

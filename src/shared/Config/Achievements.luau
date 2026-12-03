@@ -22,6 +22,7 @@ export type Achievement = {
 	stat: string,
 	count: number,
 	title: string?,
+	furniture: string?, -- 0.46 FDL.R7.41: Config/Furniture id granted as Furniture_<id>
 }
 
 local list: { Achievement } = {
@@ -84,9 +85,17 @@ local list: { Achievement } = {
 		stat = "Bosses",
 		count = 5,
 		title = "TitleBossSlayer",
+		furniture = "WizardStatue",
 	},
 	-- Exploration
-	{ id = "Cartographer", displayName = "Cartographer", category = "Exploration", stat = "Atlas", count = 5 },
+	{
+		id = "Cartographer",
+		displayName = "Cartographer",
+		category = "Exploration",
+		stat = "Atlas",
+		count = 5,
+		furniture = "StarMap",
+	},
 	{
 		id = "Pathfinder",
 		displayName = "Pathfinder",

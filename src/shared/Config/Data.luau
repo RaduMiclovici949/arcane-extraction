@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 25, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 26, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -58,6 +58,11 @@ return table.freeze({
 			Buildings = {}, -- owner: BuildingService. Array of { Type, Level, LastCollected }
 			-- owner: HouseService (v5). Furniture on each spot (Config/Furniture id, "" = none)
 			Furniture = table.freeze({ Seat = "", Wall = "", Light = "", Floor = "" }),
+			-- owner: DecorService (v26, 0.46 M8.6). Chosen theme per slot (Config/HouseThemes id, "" = free one)
+			Theme = table.freeze({ Interior = "", Exterior = "" }),
+			-- owner: DecorService (v26, 0.46 M8.7). Freely placed furniture (Util/Placement):
+			-- { { Id = Config/Furniture id, Zone = "Interior"|"Garden", X, Z = plot studs, R = degrees } }
+			Decor = {},
 		}),
 		-- owner: RaidService (v5). Trophy wall: the most valuable items ever extracted, best first
 		-- ({ id, c, value }), at most 5
@@ -181,8 +186,26 @@ return table.freeze({
 		}),
 		Storage = table.freeze({ Pouch = {}, Eternal = {}, Quick = { "", "", "", "" }, Presets = {}, PouchBefore = {} }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
+		-- Queue (v26, 0.46 M8.27) = paid research waiting to start: { { Id, Seconds } } (Util/JobRules)
 		Research = table.freeze({
 			Done = {},
+			Queue = {},
+		}),
+		-- owner: CraftingService (v26, 0.46 M8.22 / QOL.13). Jobs[facility] = { Recipe, EndsAt } (one
+		-- timed job per facility, paid at start); Tracked = recipe ids the player tracks.
+		Crafting = table.freeze({ Jobs = {}, Tracked = {} }),
+		-- owner: BusinessService (v26, 0.46 M8.28 / FB.24). Owned[businessId] = tier 1-3;
+		-- LastCollected = when the shared till was emptied (Util/BusinessRules). FB.25: a v25
+		-- Alchemy Lab became Owned.PotionDistillery at the same tier.
+		Businesses = table.freeze({ Owned = {}, LastCollected = 0 }),
+		-- owner: EstateService (v26, 0.46 M8.14 / WS.18). Showcase = opted in to the public showcase
+		-- and directory; Recommends = recommendations received; Recommended[ownerUserId] = day you
+		-- last recommended them; Community = today's community activity hand-ins.
+		Estate = table.freeze({
+			Showcase = false,
+			Recommends = 0,
+			Recommended = {},
+			Community = table.freeze({ Day = 0, Count = 0 }),
 		}),
 		-- owner: UnlockService (v3). Permanent unlocks: "Lore_<n>", "Cosmetic_<id>",
 		-- "Furniture_<id>" -> true. Never lost.
