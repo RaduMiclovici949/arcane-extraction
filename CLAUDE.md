@@ -9,7 +9,7 @@ Read this section, then only the docs your task needs. Volatile branch status li
 
 | Checkpoint | Branch (worktree) | Owner | What it is | Evidence |
 |---|---|---|---|---|
-| **0.46 (current)** | `integration/update-0.46` (`integration-0.46`) | Claude | 984-requirement register; 212 gaps closed; save **v27** | `docs/UPDATE_0.46.md`, `docs/audits/0.46/runtime/` |
+| **0.46 (current)** | `integration/update-0.46` @ closure `c09b778` (`integration-0.46`) | Claude | 984-requirement register; 212 gaps closed; save **v27** | `docs/UPDATE_0.46.md`, `docs/audits/0.46/runtime/` |
 | 0.45 = main | `main` @ `657fba4` (tag `v0.45`) | founder | accepted 0.45 (save v20) | `docs/UPDATE_0.45.md` |
 
 Inspect another branch with `git show <branch>:<path>`; never edit another lane's worktree. Codex is unavailable; Claude owns the assignment.
