@@ -30,6 +30,7 @@ local Prophecy = require(Shared.Util.Prophecy)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
+local Announce = require(Util.Announce)
 local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
@@ -42,6 +43,7 @@ type ContainerState = {
 	fresh: boolean, -- nobody has searched since the last roll
 	prompt: ProximityPrompt,
 	mimic: boolean?, -- searching it wakes a Mimic (AIService)
+	refreshing: boolean?, -- 0.46 FB.8: a refresh timer is running
 }
 
 export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
@@ -126,17 +128,39 @@ local function refill(state: ContainerState)
 	end
 end
 
+-- Starts the container's own refresh timer once it is empty (once per depletion).
+local function scheduleRefresh(state: ContainerState)
+	if state.refreshing or #state.contents > 0 or typeof(state.part:GetAttribute("RefillSeconds")) == "number" then
+		return
+	end
+	local building = BreakInService:GetBuildingOf(state.part)
+	local kind = building and building:GetAttribute("BuildingType")
+	local seconds = LootRoll.refreshSeconds(if typeof(kind) == "string" then kind else nil, building ~= nil)
+	state.refreshing = true
+	state.part:SetAttribute("RefreshAt", workspace:GetServerTimeNow() + seconds)
+	task.delay(seconds, function()
+		state.refreshing = false
+		state.part:SetAttribute("RefreshAt", nil)
+		if containers[state.part] == state and state.part:IsDescendantOf(workspace) then
+			refill(state)
+		end
+	end)
+end
+
 -- Server-wide flex (UPDATE_0.2 WP9): "Radu found a Legendary Fairy in a Jar!"
+-- 0.46 M7.9: one collapsed line per search (Util/Announce); the
+-- universe-wide message waits for a committed extraction (AnnounceService).
 local function announceLegendaries(player: Player, found: { Found })
+	local finds = {}
 	for _, item in found do
-		-- Legendary and above (0.3: Mythical, Divine). No location is shared.
-		if (table.find(Rarity.Order, item.rarity) or 1) >= (table.find(Rarity.Order, "Legendary") :: number) then
-			local template = Items[item.id]
-			local text =
-				`{player.DisplayName} found a {item.rarity} {if template then template.displayName else item.id}!`
-			for _, other in Players:GetPlayers() do
-				Notify:FireClient(other, text, "legendary")
-			end
+		local template = Items[item.id]
+		table.insert(finds, { name = if template then template.displayName else item.id, rarity = item.rarity })
+	end
+	-- Legendary and above (0.3: Mythical, Divine). No location is shared.
+	local text = Announce.line(player.DisplayName, Announce.select(finds, Rarity.Order, "Legendary"), "found")
+	if text then
+		for _, other in Players:GetPlayers() do
+			Notify:FireClient(other, text, "legendary")
 		end
 	end
 end
@@ -225,6 +249,7 @@ local function onSearch(state: ContainerState, player: Player)
 	state.fresh = false
 	if #state.contents == 0 then
 		updateDisplay(state)
+		scheduleRefresh(state)
 		Notify:FireClient(player, "Empty.", "info")
 		return
 	end
@@ -264,6 +289,7 @@ local function onSearch(state: ContainerState, player: Player)
 	end
 	state.contents = leftover
 	updateDisplay(state)
+	scheduleRefresh(state)
 
 	if #found > 0 then
 		LootFound:FireClient(player, found)
@@ -384,13 +410,8 @@ function LootService:Start()
 		register(instance)
 	end
 
-	BreakInService:OnReset(function(building)
-		for part, state in containers do
-			if part:IsDescendantOf(building) then
-				refill(state)
-			end
-		end
-	end)
+	-- 0.46 FB.8: a building reset (relock) no longer refills its containers;
+	-- each refreshes on its own timer after it was emptied (scheduleRefresh).
 end
 
 return LootService

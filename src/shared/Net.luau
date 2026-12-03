@@ -93,7 +93,7 @@ local REMOTE_NAMES = {
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
-	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy", quoteVersion?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing
+	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill", quoteVersion or name?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
 	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
@@ -183,6 +183,7 @@ local REMOTE_NAMES = {
 	"RequestDodge", -- (direction: Vector3)  M5.5 dodge roll, server-checked cooldown + i-frames
 	"RequestWandStrike", -- (aim: Vector3)  M5.15 weak melee when out of mana (WandStrikeService)
 	"RequestStatSheet", -- ()  IP.3 (StatSheetService)
+	"RequestDropItem", -- (uid: string)  M7.3 drop a bag item on the ground (CorpseService, Map)
 	"StatSheet", -- (sheet: Shared/Util/StatSheet.Sheet)  IP.3
 	"RequestBribeOffer", -- (officerUserId: number)  A16: offer Watch.BribeShare of your carried coins (CorruptionService)
 	"RequestBribeRespond", -- (fromUserId: number, accept: boolean)  A16 officer's answer

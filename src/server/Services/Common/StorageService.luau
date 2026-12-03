@@ -190,7 +190,16 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		return
 	end
 	if
-		(action ~= "Save" and action ~= "Apply" and action ~= "Quote" and action ~= "Buy")
+		(
+			action ~= "Save"
+			and action ~= "Apply"
+			and action ~= "Quote"
+			and action ~= "Buy"
+			and action ~= "Name"
+			and action ~= "ApplyLast"
+			and action ~= "RefillQuote"
+			and action ~= "Refill"
+		)
 		or not canRequest(player)
 		or not enabled()
 	then
@@ -205,7 +214,74 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 	if not data or not data.Storage or data.Run then
 		return
 	end
-	if action == "Quote" or action == "Buy" then
+	if action == "ApplyLast" then
+		-- QOL.17: the last-used preset (index is ignored)
+		local best, bestAt = nil, -1
+		for key, preset in data.Storage.Presets do
+			local at = tonumber(preset.LastUsed) or -1
+			if at > bestAt and tonumber(key) then
+				best, bestAt = tonumber(key), at
+			end
+		end
+		if not best or bestAt < 0 then
+			return bad(player, "No preset used yet.")
+		end
+		index = best :: number
+		action = "Apply"
+	end
+	if action == "RefillQuote" or action == "Refill" then
+		-- FD42.31: top up the preset's consumable kit before deploying: pack
+		-- owned copies, buy the rest at the quoted prices (confirmation =
+		-- the quote's version), then pack them. Nothing changes on a quote.
+		local preset = data.Storage.Presets[tostring(index)]
+		if not preset or type(preset.Consumables) ~= "table" or next(preset.Consumables) == nil then
+			return bad(player, "Save the preset with consumables in your bag first.")
+		end
+		if not ShopService then
+			return
+		end
+		local _, buy = StorageRules.planRefill(data.Stash, data.Packed or {}, preset.Consumables)
+		local quote = ShopService:QuoteMissing(buy)
+		if action == "RefillQuote" then
+			Net.get("PresetQuote"):FireClient(player, { index = index, quote = quote, refill = true })
+			return
+		end
+		if typeof(version) ~= "string" or #(version :: string) > 2000 or not quote or quote.version ~= version then
+			bad(player, "Prices or stock changed. Check the new quote.")
+			Net.get("PresetQuote"):FireClient(player, { index = index, quote = quote, refill = true })
+			return
+		end
+		if #quote.lines > 0 then
+			local ok, problem = ShopService:BuyMissing(player, buy, version :: string)
+			if not ok then
+				bad(player, problem or "Purchase failed.")
+				return
+			end
+		end
+		local pack = StorageRules.planRefill(data.Stash, data.Packed or {}, preset.Consumables)
+		local packed = 0
+		for _, uid in pack do
+			if InventoryService:Pack(player, uid) then
+				packed += 1
+			end
+		end
+		Notify:FireClient(
+			player,
+			`Refilled: packed {packed} consumable(s){if #quote.lines > 0 then ` ({quote.total} gold)` else ""}.`,
+			"good"
+		)
+	elseif action == "Name" then
+		-- QOL.17: a name from the fixed list (no free text)
+		local preset = data.Storage.Presets[tostring(index)]
+		if not preset then
+			return bad(player, "Save the preset first.")
+		end
+		if typeof(version) ~= "string" or not table.find(Expedition.PresetNames, version :: string) then
+			return
+		end
+		preset.Name = version
+		Notify:FireClient(player, `Preset {index} is now "{version}".`, "good")
+	elseif action == "Quote" or action == "Buy" then
 		-- 0.46 FD42.30.b: buy what the preset is missing, at the quoted prices
 		local preset = data.Storage.Presets[tostring(index)]
 		if not preset or not ShopService then
@@ -235,7 +311,23 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		end
 	elseif action == "Save" then
 		local equipped = data.Equipped
-		local preset = { Spells = {}, Armor = "", Bag = "", Wand = "", Trinket = "" }
+		local old = data.Storage.Presets[tostring(index)]
+		local preset: any = {
+			Spells = {},
+			Armor = "",
+			Bag = "",
+			Wand = "",
+			Trinket = "",
+			Name = old and old.Name or nil,
+			LastUsed = old and old.LastUsed or nil,
+			Consumables = {}, -- FD42.31 refill kit: consumables packed now
+		}
+		for _, item in data.Packed or {} do
+			local template = Items[item.id]
+			if template and template.kind == "Consumable" and not item.bound then
+				preset.Consumables[item.id] = (preset.Consumables[item.id] or 0) + 1
+			end
+		end
 		for i, item in equipped.Spells do
 			preset.Spells[i] = if item then item.id else ""
 		end
@@ -253,6 +345,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		for _, step in plan do
 			InventoryService:Equip(player, step.uid, step.kind, step.index)
 		end
+		preset.LastUsed = os.time() -- QOL.17 remembered
 		if #missing > 0 then
 			Notify:FireClient(player, `Preset applied. Missing: {table.concat(missing, ", ")}.`, "info")
 		else

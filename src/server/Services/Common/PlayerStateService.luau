@@ -29,6 +29,7 @@ type State = {
 	freeCasts: number, -- casts left that cost no mana (Overcharge)
 	regenPause: number, -- seconds of no regen once the free casts run out
 	regenPausedUntil: number, -- os.clock()
+	regenFactor: number, -- 0.46 GC.D.13: x regen (Lich's Phylactery 0.8; CurseService)
 }
 
 local PlayerStateService = {}
@@ -48,6 +49,7 @@ local function newState(): State
 		freeCasts = 0,
 		regenPause = 0,
 		regenPausedUntil = 0,
+		regenFactor = 1,
 	}
 end
 
@@ -123,7 +125,8 @@ function PlayerStateService:Start()
 		for player, state in states do
 			if state.mana < state.maxMana and now >= state.regenPausedUntil then
 				local before = math.floor(state.mana)
-				state.mana = math.min(state.maxMana, state.mana + PlayerConfig.ManaRegenPerSecond * dt)
+				state.mana =
+					math.min(state.maxMana, state.mana + PlayerConfig.ManaRegenPerSecond * state.regenFactor * dt)
 				-- Only replicate whole-number changes to avoid spamming the network every frame
 				if math.floor(state.mana) ~= before then
 					player:SetAttribute("Mana", math.floor(state.mana))
@@ -156,6 +159,14 @@ function PlayerStateService:HasSpell(player: Player, spellId: string): boolean
 end
 
 -- Loadout from equipped gear. Ignored while an override is active.
+-- 0.46 GC.D.13: mana regen multiplier (1 = normal), set by CurseService.
+function PlayerStateService:SetManaRegenFactor(player: Player, factor: number)
+	local state = states[player]
+	if state and factor == factor then
+		state.regenFactor = math.clamp(factor, 0, 1)
+	end
+end
+
 function PlayerStateService:SetLoadout(player: Player, spellIds: { string })
 	local state = states[player]
 	if state and not overrides[player] then

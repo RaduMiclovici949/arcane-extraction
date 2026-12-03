@@ -132,8 +132,8 @@ local function show(summary: any)
 			end, Color3.fromRGB(40, 120, 60))
 			kit.Name = "ClaimKit"
 			kit.Position = UDim2.new(0, 20, 1, -74)
-			local preset = Ui.button(panel, "Re-equip preset 1", UDim2.fromOffset(150, 30), function()
-				Net.get("RequestPreset"):FireServer(1, "Apply")
+			local preset = Ui.button(panel, "Re-equip last preset", UDim2.fromOffset(150, 30), function()
+				Net.get("RequestPreset"):FireServer(1, "ApplyLast") -- QOL.17
 			end)
 			preset.Name = "ApplyPreset"
 			preset.Position = UDim2.new(1, -170, 1, -74)

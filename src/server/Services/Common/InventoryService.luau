@@ -370,6 +370,75 @@ local function equipFromStash(data: any, uid: string, kind: EquipKind, index: nu
 	return true
 end
 
+-- 0.46 GC.A.11: in a run, looted gear in the bag can be swapped into a slot
+-- when the gate (RunEquipService, Map) allows it; the replaced item goes into
+-- the bag. One non-yielding step; refused if the bag would overflow.
+local runEquipGate: ((Player, any) -> string?)? = nil
+
+function InventoryService:SetRunEquipGate(gate: (Player, any) -> string?)
+	runEquipGate = gate
+end
+
+-- Returns why not (nil = equipped).
+function InventoryService:EquipFromBag(player: Player, uid: string, kind: EquipKind, index: number?): string?
+	local data = getData(player)
+	if not data or not data.Run then
+		return "not in a run"
+	end
+	if not runEquipGate then
+		return "gear is locked during a run"
+	end
+	normalize(data)
+	local carried = data.Run.Carried
+	local at: number? = nil
+	for i, item in carried do
+		if item.uid == uid then
+			at = i
+			break
+		end
+	end
+	local item = at and carried[at]
+	local template = item and Items[item.id]
+	if not at or not item or not template or template.kind ~= kind then
+		return "that isn't in your bag"
+	end
+	local slot = index or 1
+	if kind == "Spell" and slot > spellSlotsFor(data) then
+		return "that spell slot is locked"
+	end
+	local why = runEquipGate(player, item)
+	if why then
+		return why
+	end
+	local previous: any
+	if kind == "Spell" then
+		previous = data.Equipped.Spells[slot]
+		data.Equipped.Spells[slot] = item
+	else
+		previous = data.Equipped[kind]
+		data.Equipped[kind] = item
+	end
+	table.remove(carried, at)
+	if previous then
+		table.insert(carried, at, previous)
+	end
+	if ItemRules.slotsUsed(carried) > bagSlotsFor(data) then
+		-- undo exactly (e.g. a smaller bag swapped in): never lose an item
+		if previous then
+			table.remove(carried, at)
+		end
+		table.insert(carried, at, item)
+		if kind == "Spell" then
+			data.Equipped.Spells[slot] = previous or false
+		else
+			data.Equipped[kind] = previous or false
+		end
+		return "your bag would overflow"
+	end
+	notifyChanged(player, true)
+	return nil
+end
+
 -- QOL.18: the last equipment change per player, undoable for UNDO_SECONDS
 -- while the previous item is still in the stash (or the slot was empty).
 local UNDO_SECONDS = 60
@@ -1243,7 +1312,17 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 	end
 	local data = getData(player)
 	if data and data.Run then
-		Notify:FireClient(player, "Gear is locked during a run.", "bad")
+		local why = InventoryService:EquipFromBag(
+			player,
+			uid :: string,
+			kind :: EquipKind,
+			if kind == "Spell" then index :: number else nil
+		)
+		if why then
+			Notify:FireClient(player, `Can't equip: {why}.`, "bad")
+		else
+			Notify:FireClient(player, "Equipped from your bag.", "good")
+		end
 		return
 	end
 	InventoryService:Equip(player, uid :: string, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
@@ -1516,6 +1595,16 @@ function InventoryService:Init(registry)
 end
 
 function InventoryService:Start()
+	-- Studio only: ServerStorage.DebugInventoryRefresh:Fire(player) re-sends
+	-- the snapshot so a test script can read bag uids (mock saves only).
+	if game:GetService("RunService"):IsStudio() then
+		local debug = Instance.new("BindableEvent")
+		debug.Name = "DebugInventoryRefresh"
+		debug.Event:Connect(function(player: Player)
+			InventoryService:Refresh(player)
+		end)
+		debug.Parent = game:GetService("ServerStorage")
+	end
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
 		auditOnLoad(player, data)

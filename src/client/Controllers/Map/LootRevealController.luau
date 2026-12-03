@@ -14,6 +14,7 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CurseRules = require(Shared.Util.CurseRules)
 local Items = require(Shared.Config.Items)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -209,6 +210,15 @@ local function card(found: any, order: number)
 		Ui.Colors.Gold
 	)
 	bottom.TextXAlignment = Enum.TextXAlignment.Center
+	-- 0.46 GC.D.13: a cursed find shows its penalty on the card (no silent curses)
+	local curse = CurseRules.text({ id = found.id }, Items)
+	if curse then
+		frame.Size = UDim2.fromOffset(150, 136)
+		local warning =
+			Ui.label(frame, `CURSED: {curse}`, UDim2.new(1, -12, 0, 40), UDim2.fromOffset(6, 90), 11, Ui.Colors.Bad)
+		warning.TextWrapped = true
+		warning.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	-- pop in
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0.2

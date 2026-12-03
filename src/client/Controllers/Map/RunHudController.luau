@@ -15,6 +15,8 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Items = require(Shared.Config.Items)
 local RequestUseConsumable = require(Shared.Net).get("RequestUseConsumable")
 local RequestUnstuck = require(Shared.Net).get("RequestUnstuck")
+local RequestEquip = require(Shared.Net).get("RequestEquip")
+local RequestDropItem = require(Shared.Net).get("RequestDropItem")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
@@ -99,6 +101,34 @@ function RunHudController:Start()
 					text = "Use",
 					onClick = function()
 						RequestUseConsumable:FireServer(item.uid, centerAim())
+					end,
+				})
+			end
+			-- 0.46 GC.A.11: looted gear can be equipped out of combat (server decides)
+			local kind = template and template.kind
+			if kind == "Armor" or kind == "Wand" or kind == "Trinket" or kind == "Bag" or kind == "Spell" then
+				table.insert(actions, {
+					text = "Equip",
+					onClick = function()
+						local slot = 1
+						if kind == "Spell" then
+							local equipped = snapshot.equipped and snapshot.equipped.Spells or {}
+							for index = 1, snapshot.spellSlots or 2 do
+								if not equipped[index] then
+									slot = index
+									break
+								end
+							end
+						end
+						RequestEquip:FireServer(item.uid, kind, slot)
+					end,
+				})
+			end
+			if not item.bound then
+				table.insert(actions, {
+					text = "Drop",
+					onClick = function()
+						RequestDropItem:FireServer(item.uid) -- M7.3 (anyone can pick it up)
 					end,
 				})
 			end

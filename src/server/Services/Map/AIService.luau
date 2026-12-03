@@ -648,13 +648,15 @@ end
 -- it (walls halve the reach) walks to the last heard position and looks
 -- around. Never a sighting: chasing still needs `acquire` (line of sight).
 -- Returns how many guards turned to investigate.
-function AIService:Hear(position: Vector3, radius: number, source: Instance?): number
+-- creaturesOnly (0.46 GC.D.13 Hollow Heart): only wild creatures respond.
+function AIService:Hear(position: Vector3, radius: number, source: Instance?, creaturesOnly: boolean?): number
 	local turned = 0
 	for _, guard in guards do
 		local root = guard.root
 		local distance = (root.Position - position).Magnitude
 		if
 			guard.target == nil
+			and (not creaturesOnly or guard.legal == true)
 			and not guard.def.flees
 			and guard.humanoid.Health > 0
 			and distance <= radius

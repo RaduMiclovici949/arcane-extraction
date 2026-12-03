@@ -14,6 +14,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CurseRules = require(Shared.Util.CurseRules)
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -130,6 +131,10 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 		local template = Items[item.id]
 		local marks = (if item.fav then "Favorite. " else "") .. (if item.lk then "Locked. " else "")
+		local curse = CurseRules.text(item, Items) -- GC.D.13: no silent curses
+		if curse then
+			marks ..= `Cursed: {curse} `
+		end
 		detailLabel.Text =
 			`{ItemUi.name(item)} · {template and template.kind or "?"} · tier {item.tier or 1} · {ItemRules.rarityOf(
 				item

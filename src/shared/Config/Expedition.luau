@@ -29,6 +29,20 @@ return table.freeze({
 	SoulboundMax = 4,
 	EternalVaultSlots = 10,
 	Presets = 3,
+	-- 0.46 QOL.17: names a preset can take (a fixed list: no user text to
+	-- filter). [DEFAULT] (0.46 autonomous design)
+	PresetNames = {
+		"Burglar",
+		"Brawler",
+		"Stealth",
+		"Hunter",
+		"Healer",
+		"Boss fight",
+		"Explorer",
+		"Treasure maps",
+		"Watch patrol",
+		"Beginner",
+	},
 
 	-- A11 Restoration Sigils: each consumed sigil restores up to this much
 	-- item value (Util/ItemRules sell value) of pre-entry items lost on death.

@@ -127,6 +127,28 @@ local function rollValuable(
 	return nil
 end
 
+-- 0.46 FB.8: how long a depleted container takes to refresh, by where it
+-- stands: outside buildings (legal) / in a home / in a secure building.
+function LootRoll.refreshSeconds(buildingType: string?, inBuilding: boolean): number
+	if not inBuilding then
+		return LootTables.RefreshSeconds.Legal
+	end
+	return if buildingType and LootTables.SecureBuildings[buildingType]
+		then LootTables.RefreshSeconds.Secure
+		else LootTables.RefreshSeconds.Residential
+end
+
+-- [DEFAULT] (0.46 autonomous design, M3.6 "~0.5%")
+LootRoll.TierUpChance = 0.005
+
+-- M3.6: the tier cap of one gear draw (`roll` in [0, 1)).
+function LootRoll.gearCap(maxTier: number, roll: number): number
+	if maxTier < 4 and roll < LootRoll.TierUpChance then
+		return maxTier + 1
+	end
+	return maxTier
+end
+
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if rng:NextNumber() >= extra.chance then
 		return nil
@@ -134,9 +156,15 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.id then
 		return extra.id
 	end
+	-- 0.46 M3.6: a very rare gear draw reaches one tier higher (T4 cap); it can
+	-- be carried and extracted but not equipped in this region (GearRules).
+	local maxTier = extra.maxTier or 4
+	if extra.pool == "Gear" and maxTier < 4 then
+		maxTier = LootRoll.gearCap(maxTier, rng:NextNumber())
+	end
 	local list: { string } = {}
 	for _, template in (pools[extra.pool or ""] or {}) :: { Items.ItemTemplate } do
-		if template.tier <= (extra.maxTier or 4) then
+		if template.tier <= maxTier then
 			table.insert(list, template.id)
 		end
 	end

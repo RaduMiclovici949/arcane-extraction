@@ -7,14 +7,28 @@
 --   * take: an item leaves the ledger BEFORE it is put anywhere; if the put
 --     fails it goes back. A second take of the same uid finds nothing.
 --   * The Watch confiscates: `confiscate` removes everything, nobody gets it.
+--   * 0.46 M7.3: the same ledger holds items a player dropped (kind "drop").
+--   * 0.46 GC.C.2: a bag someone is interacting with never expires (`busy`),
+--     and every bag that leaves the ledger is logged with a reason
+--     (emptied / confiscated / expired), newest last, capped at LogSize.
 
-export type Bag = { id: string, owner: number, items: { any }, expires: number }
-export type Ledger = { bags: { [string]: Bag }, counter: number }
+export type Bag = { id: string, owner: number, items: { any }, expires: number, kind: string }
+export type LogEntry = { id: string, reason: string, at: number, items: number }
+export type Ledger = { bags: { [string]: Bag }, counter: number, log: { LogEntry } }
 
 local Remains = {}
 
+Remains.LogSize = 200
+
 function Remains.new(): Ledger
-	return { bags = {}, counter = 0 }
+	return { bags = {}, counter = 0, log = {} }
+end
+
+local function record(ledger: Ledger, id: string, reason: string, now: number, items: number)
+	table.insert(ledger.log, { id = id, reason = reason, at = now, items = items })
+	while #ledger.log > Remains.LogSize do
+		table.remove(ledger.log, 1)
+	end
 end
 
 function Remains.eligible(lost: { any }, insured: { [string]: boolean }): { any }
@@ -35,12 +49,19 @@ function Remains.eligible(lost: { any }, insured: { [string]: boolean }): { any 
 	return result
 end
 
-function Remains.add(ledger: Ledger, owner: number, items: { any }, now: number, seconds: number): Bag?
+function Remains.add(ledger: Ledger, owner: number, items: { any }, now: number, seconds: number, kind: string?): Bag?
 	if #items == 0 then
 		return nil
 	end
 	ledger.counter += 1
-	local bag = { id = `remains:{owner}:{ledger.counter}`, owner = owner, items = items, expires = now + seconds }
+	local bagKind = kind or "remains"
+	local bag = {
+		id = `{bagKind}:{owner}:{ledger.counter}`,
+		owner = owner,
+		items = items,
+		expires = now + seconds,
+		kind = bagKind,
+	}
 	ledger.bags[bag.id] = bag
 	return bag
 end
@@ -50,7 +71,9 @@ end
 function Remains.take(ledger: Ledger, bagId: string, now: number, put: (any) -> boolean): { any }
 	local bag = ledger.bags[bagId]
 	local taken = {}
-	if not bag or now >= bag.expires then
+	-- a bag past its time is still takeable until the sweep removes it (the
+	-- sweep keeps bags someone is interacting with: GC.C.2)
+	if not bag then
 		return taken
 	end
 	local index = 1
@@ -65,24 +88,29 @@ function Remains.take(ledger: Ledger, bagId: string, now: number, put: (any) -> 
 	end
 	if #bag.items == 0 then
 		ledger.bags[bagId] = nil
+		record(ledger, bagId, "emptied", now, #taken)
 	end
 	return taken
 end
 
-function Remains.confiscate(ledger: Ledger, bagId: string): number
+function Remains.confiscate(ledger: Ledger, bagId: string, now: number?): number
 	local bag = ledger.bags[bagId]
 	if not bag then
 		return 0
 	end
 	ledger.bags[bagId] = nil
+	record(ledger, bagId, "confiscated", now or bag.expires, #bag.items)
 	return #bag.items
 end
 
-function Remains.expire(ledger: Ledger, now: number): { string }
+-- Removes expired bags nobody is interacting with (`busy` ids are kept until
+-- the interaction ends).
+function Remains.expire(ledger: Ledger, now: number, busy: { [string]: any }?): { string }
 	local gone = {}
 	for id, bag in ledger.bags do
-		if now >= bag.expires then
+		if now >= bag.expires and not (busy and busy[id]) then
 			ledger.bags[id] = nil
+			record(ledger, id, "expired", now, #bag.items)
 			table.insert(gone, id)
 		end
 	end

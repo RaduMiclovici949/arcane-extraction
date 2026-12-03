@@ -61,9 +61,37 @@ function MenuSections046.presetQuote(
 )
 	local answer = snapshots.PresetQuote
 	local quote = answer and answer.index == index and answer.quote
+	local refill = answer and answer.refill == true
 	if not quote then
 		row("", "Buy missing", function()
 			Net.get("RequestPreset"):FireServer(index, "Quote")
+		end)
+		-- FD42.31: refill the consumables this preset was saved with
+		row("", "Refill consumables", function()
+			Net.get("RequestPreset"):FireServer(index, "RefillQuote")
+		end)
+		return
+	end
+	if refill then
+		row("    Refill: owned copies are packed first; the rest is bought.")
+		for _, line in quote.lines do
+			row(`    buy {name(line.templateId)} · {line.price} gold`)
+		end
+		for _, templateId in quote.unavailable do
+			row(`    {name(templateId)}: not sold in the Tavern right now`)
+		end
+		row(
+			if #quote.lines > 0
+				then `    Total {quote.total} gold, then pack`
+				else "    Nothing to buy: pack owned copies",
+			"Confirm",
+			function()
+				snapshots.PresetQuote = nil
+				Net.get("RequestPreset"):FireServer(index, "Refill", quote.version)
+			end
+		)
+		row("", "Cancel", function()
+			snapshots.PresetQuote = nil
 		end)
 		return
 	end

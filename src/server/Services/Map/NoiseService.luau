@@ -21,6 +21,9 @@ local SpellService: any
 local GearService: any
 local RaidService: any
 local StateService: any
+local CurseService: any
+
+NoiseService.OptionalDependencies = { "CurseService" }
 
 local FOOTSTEP_INTERVAL = 0.5
 
@@ -36,6 +39,9 @@ function NoiseService:Emit(player: Player, position: Vector3, kind: string): num
 		GearService:Get(player, "noiseReduction"),
 		if typeof(weather) == "string" then weather else nil
 	)
+	if CurseService then
+		radius *= CurseService:NoiseFactor(player) -- GC.D.13 Cursed Doll
+	end
 	player:SetAttribute("NoiseRadius", math.floor(radius * 10 + 0.5) / 10)
 	return AIService:Hear(position, radius, player.Character)
 end
@@ -52,6 +58,7 @@ function NoiseService:Init(registry)
 	GearService = registry.GearService
 	RaidService = registry.RaidService
 	StateService = registry.StateService
+	CurseService = registry.CurseService
 end
 
 function NoiseService:Start()

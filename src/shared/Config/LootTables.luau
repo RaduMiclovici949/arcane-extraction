@@ -388,6 +388,19 @@ for _, container in containers do
 end
 
 return table.freeze({
+	-- 0.46 FB.8: a depleted container refreshes on its own timer: public
+	-- ("legal") 180 s, inside a home 300 s, inside a secure building 600 s.
+	-- Never refilled by a building reset. [DEFAULT] secure list (0.46 autonomous design)
+	RefreshSeconds = table.freeze({ Legal = 180, Residential = 300, Secure = 600 }),
+	SecureBuildings = table.freeze({
+		Strongroom = true,
+		Manor = true,
+		MayorsHouse = true,
+		Jeweler = true,
+		Library = true,
+		Vault = true,
+		Bank = true,
+	}),
 	Containers = table.freeze(containers),
 	Common = table.freeze(Common),
 })

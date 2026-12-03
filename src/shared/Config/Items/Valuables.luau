@@ -943,6 +943,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 350,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Noise", amount = 1.2, text = "Your noise carries 20% farther." },
 		theme = "Cursed",
 	},
 	-- Tier 3
@@ -1227,6 +1228,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 900,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Pulse", amount = 35, text = "Screams every 15 s: guards within 35 studs come to look." },
 		theme = "Cursed",
 	},
 	-- Tier 4
@@ -1482,6 +1484,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 2000,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Slow", amount = 0.9, text = "You move 10% slower while carrying it." },
 		theme = "Cursed",
 	},
 	{
@@ -1492,6 +1495,20 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 2500,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "ManaRegen", amount = 0.8, text = "Your mana regenerates 20% slower." },
+		theme = "Cursed",
+	},
+	-- 0.46 GC.D.13: the Hollow Heart (Claude 0.46 autonomous design; value
+	-- [DEFAULT], calibration 0.65). Cursed: it draws creatures to its carrier.
+	{
+		id = "Val_HollowHeart",
+		kind = "Valuable",
+		displayName = "Hollow Heart",
+		tier = 4,
+		goldValue = 3200,
+		rarity = "Legendary",
+		cursed = true,
+		curse = { kind = "Lure", amount = 60, text = "Beats every 10 s: creatures within 60 studs are drawn to you." },
 		theme = "Cursed",
 	},
 	-- 0.46 FD46-02 (founder 2026-12-03): the eight jackpot collectibles of

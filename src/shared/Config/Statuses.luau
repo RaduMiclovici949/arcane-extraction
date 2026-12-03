@@ -77,6 +77,7 @@ local Statuses: { [string]: StatusDef } = {
 	Dodge = { invulnerable = true }, -- M5.5 brief i-frames while rolling
 	WindUp = { speed = "magnitude" }, -- M5.3 powerful spells slow their caster
 	Mending = { hps = "magnitude" }, -- M5.13 heal scroll over time (moving allowed)
+	CurseWeight = { speed = "magnitude" }, -- GC.D.13 carrying the Cursed Idol (CurseService)
 }
 
 for _, def in Statuses do

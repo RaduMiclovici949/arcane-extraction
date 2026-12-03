@@ -29,6 +29,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Expedition = require(Shared.Config.Expedition)
 local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
@@ -192,10 +193,33 @@ function MenuController:Start()
 				end)
 			end
 		end
+		local lastAt, lastIndex = -1, nil
+		for key, preset in s.presets or {} do
+			if (tonumber(preset.LastUsed) or -1) > lastAt then
+				lastAt, lastIndex = tonumber(preset.LastUsed) or -1, tonumber(key)
+			end
+		end
+		if lastIndex then
+			row("Last used preset", "Re-equip", function()
+				Net.get("RequestPreset"):FireServer(1, "ApplyLast")
+			end)
+		end
 		for index = 1, s.presetSlots or 3 do
-			row(`Preset {index}`, "Save", function()
+			local preset = (s.presets or {})[tostring(index)]
+			local label = `Preset {index}`
+				.. (if preset and preset.Name then `: {preset.Name}` else "")
+				.. (if index == lastIndex then " (last used)" else "")
+			row(label, "Save", function()
 				Net.get("RequestPreset"):FireServer(index, "Save")
 			end)
+			if preset then
+				-- QOL.17: cycle through the fixed name list
+				local names = Expedition.PresetNames
+				local at = table.find(names, preset.Name or "") or 0
+				row("", "Name", function()
+					Net.get("RequestPreset"):FireServer(index, "Name", names[at % #names + 1])
+				end)
+			end
 			row("", "Apply", function()
 				Net.get("RequestPreset"):FireServer(index, "Apply")
 			end)
