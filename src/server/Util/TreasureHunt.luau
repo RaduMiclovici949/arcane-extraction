@@ -57,4 +57,78 @@ function TreasureHunt.consumesToken(finderUserId: number, claimerUserId: number)
 	return finderUserId == claimerUserId
 end
 
+---------------------------------------------------------------------------
+-- 0.47 B05 authored trails (server Config/TreasureTrails). Same frame as the
+-- random hunt: three clue sites, one shared stash, finder-only clues, expiry,
+-- the map consumed on the finder's claim. The clue tells which landmark comes
+-- next (a riddle), never coordinates or a direction to the stash.
+---------------------------------------------------------------------------
+
+TreasureHunt.PuzzleKinds = table.freeze({ "riddle", "search", "ordered", "night", "day" })
+
+-- A step between two authored clue sites keeps the random hunt's spacing.
+function TreasureHunt.validStep(from: Vector3, to: Vector3): boolean
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude
+	return flat >= TreasureHunt.MinStep and flat <= TreasureHunt.MaxStep
+end
+
+-- Night / day marks only show in their WorldClock phase. Without the living
+-- world (no visible clock) every mark is readable.
+function TreasureHunt.windowOpen(puzzle: string, isNight: boolean, clockOn: boolean): boolean
+	if not clockOn then
+		return true
+	elseif puzzle == "night" then
+		return isNight
+	elseif puzzle == "day" then
+		return not isNight
+	end
+	return true
+end
+
+-- Ordered marks: `pressed` is the sequence so far. Returns the new sequence,
+-- whether it is solved, and whether a wrong mark reset it (no penalty).
+function TreasureHunt.press(pressed: { string }, order: { string }, symbol: string): ({ string }, boolean, boolean)
+	local nextIndex = #pressed + 1
+	if order[nextIndex] ~= symbol then
+		return {}, false, true
+	end
+	local result = table.clone(pressed)
+	table.insert(result, symbol)
+	return result, #result == #order, false
+end
+
+-- Which trail a found map starts: one of the current region, with every clue
+-- anchor present in this place, not already completed by this character and
+-- not already running for them. nil = fall back to the random hunt.
+function TreasureHunt.pickTrail(
+	trails: { any },
+	regionId: string?,
+	present: (anchorId: string) -> boolean,
+	completed: (trailId: string) -> boolean,
+	active: (trailId: string) -> boolean,
+	random: () -> number
+): any?
+	local options = {}
+	for _, trail in trails do
+		if trail.region == regionId and not completed(trail.id) and not active(trail.id) then
+			local ok = #trail.clues >= TreasureHunt.Stages
+			for _, clue in trail.clues do
+				ok = ok and present(clue.anchor)
+			end
+			if ok then
+				table.insert(options, trail)
+			end
+		end
+	end
+	if #options == 0 then
+		return nil
+	end
+	return options[math.clamp(math.floor(random() * #options) + 1, 1, #options)]
+end
+
+-- The once-per-character trail completion receipt.
+function TreasureHunt.trailReceipt(trailId: string): string
+	return `trail:{trailId}`
+end
+
 return TreasureHunt

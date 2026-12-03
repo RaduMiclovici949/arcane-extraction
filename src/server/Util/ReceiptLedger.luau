@@ -38,6 +38,8 @@ ReceiptLedger.Budgets = table.freeze({
 	-- activity awards (ActivityAwardService, key activity:<guid>)
 	Encounter = 1000,
 	WorldEvent = 1000,
+	-- 0.47 B01: deep expedition stage payouts (key deep:<runId>:<stage receipt>)
+	DeepExpedition = 1000,
 } :: { [string]: number })
 ReceiptLedger.DefaultBudget = 500
 -- 0.45 R6.5: shorter retention for instance-scoped, high-frequency families.
@@ -55,6 +57,7 @@ ReceiptLedger.RetentionByKind = table.freeze({
 	Encounter = 7 * 24 * 3600,
 	WorldEvent = 7 * 24 * 3600,
 	Login = 7 * 24 * 3600,
+	DeepExpedition = 7 * 24 * 3600, -- 0.47: run-scoped keys (run GUID), settled once
 } :: { [string]: number })
 
 function ReceiptLedger.budget(kind: string): number

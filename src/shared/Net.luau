@@ -44,6 +44,7 @@ local REMOTE_NAMES = {
 	"RequestItemMark", -- (uid: string, mark: "fav" | "lk", on: boolean)  0.46: favorite / lock a stash item
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
+	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
 	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
 	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
 	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
@@ -98,7 +99,7 @@ local REMOTE_NAMES = {
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
-	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill", quoteVersion or name?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
+	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill"|"Template", quoteVersion or name or kit template id?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
 	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
@@ -179,7 +180,8 @@ local REMOTE_NAMES = {
 	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, decor, businesses, estate, now })  Neighborhood state, after every change
 	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
-	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
+	"QuestJournal", -- ({ entries = { QuestJournal.Entry }, trails = { completed, active }? })  0.46; 0.47 B05 trail progress (TreasureTrails flag)
+	"DeepExpeditionSnapshot", -- ({ active = { name, stage, stages, cleared, status, objective, district, interaction, progress, needed, carrying }? })  0.47 B01
 	"CrimeWarning", -- (category, title, text)  0.46: first crime of a kind; nothing happened yet
 	"VeiledStock", -- ({ window, closesAt, offers = { index, name, price, rare, left } })  0.46 Veiled Exchange
 	"SigilState", -- ({ enabled, credits, armed, nextCover, appraisal, cover, price, goldPending, gold })  0.46
