@@ -102,8 +102,8 @@
    "provisional": true,
    "quote": "Free gameplay race rolls consume earned-only tickets and draw Common through Legendary.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: earned-only tickets (weekly contracts <=2/week via ContractService:OnCompleted, levels 10/35/60/100, one per Ascension; receipts ticket:<key>), RequestLineageRoll(false) rolls gameplay odds 45/30/16/7/2, duplicate keeps the ticket, saved before shown. Rules: tests/Progression046.spec (IdentityRules.rollLineage).",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): ticket from Ascension rank 1, ticket roll added Infernal to the archive, second roll refused (no tickets). Batch 3: earned-only tickets (weekly contracts <=2/week via ContractService:OnCompleted, levels 10/35/60/100, one per Ascension; receipts ticket:<key>), RequestLineageRoll(false) rolls gameplay odds 45/30/16/7/2, duplicate keeps the ticket, saved before shown. Rules: tests/Progression046.spec (IdentityRules.rollLineage).",
    "resolvedIn": "WP16"
   },
   {
@@ -131,8 +131,8 @@
    "provisional": true,
    "quote": "Earned Aether Shards may redeem guaranteed premium lineages, including Mythical/Divine.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: RequestRedeemLineage spends Aether Shards (PurchaseService:SpendShards) for a chosen lineage incl. Mythical/Divine at Config/Identity.ShardCost; shards never feed rolls (rolls use tickets / LineageRolls only), not transferable. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): 10 shards from Ascension; redeemed Ashborn for 5 shards (chosen lineage, deterministic). Batch 3: RequestRedeemLineage spends Aether Shards (PurchaseService:SpendShards) for a chosen lineage incl. Mythical/Divine at Config/Identity.ShardCost; shards never feed rolls (rolls use tickets / LineageRolls only), not transferable. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -314,8 +314,8 @@
    "provisional": true,
    "quote": "Identity archive starts with two slots per category and can expand to 12 per category.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: Essence Archive Identity.Archive, 2 + ArchiveSlot + 1 at ranks 2/4/6/8/10 (max 12); full -> one pending claim (RequestArchiveResolve replace/discard), nothing replaced silently; Paths are the second category (owned list, max 12 Paths). Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): archive filled 2/2, third lineage became a pending claim, resolved by replacing slot 1 by choice. Batch 3: Essence Archive Identity.Archive, 2 + ArchiveSlot + 1 at ranks 2/4/6/8/10 (max 12); full -> one pending claim (RequestArchiveResolve replace/discard), nothing replaced silently; Paths are the second category (owned list, max 12 Paths). Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -1949,8 +1949,8 @@
    "provisional": true,
    "quote": "One active specialization, additional identities unlocked via gold/Robux/eligible rolls; no free prestige change",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: one active Path; further Paths for 1000 gold (RequestUnlockPath, one Transact), mock PathUnlock 199 (chosen) / PathRandom 49; owned Paths keep mastery; Ascension never changes Paths. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): Cryomancer unlocked for 1000 gold; repeat unlock refused; mock Random Path row shows 1/10 odds. Batch 3: one active Path; further Paths for 1000 gold (RequestUnlockPath, one Transact), mock PathUnlock 199 (chosen) / PathRandom 49; owned Paths keep mastery; Ascension never changes Paths. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -1964,8 +1964,8 @@
    "provisional": true,
    "quote": "Switch in safe hubs, small fixed Robux fee.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: switch active lineage (archive slot) or Path only in Tavern/home (IdentityService:CanSwitch), mock IdentitySwitch 19 or 250 gold (RequestIdentitySwitch, autonomous design so it works with Monetization off); already-active is refused (nothing charged); Identity tab shows each option's stat line first. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): Path switched for 250 gold; lineage switch refused at 0 gold, then done via mock IdentitySwitch (Granted). Batch 3: switch active lineage (archive slot) or Path only in Tavern/home (IdentityService:CanSwitch), mock IdentitySwitch 19 or 250 gold (RequestIdentitySwitch, autonomous design so it works with Monetization off); already-active is refused (nothing charged); Identity tab shows each option's stat line first. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -3413,8 +3413,8 @@
    "provisional": false,
    "quote": "Permanent achievements, one visible title and badges.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: 24 achievements in 9 categories on RaidService Stats (CountStat: Kills, Bosses, Burglaries, TreasureMaps, Crafts, Trades, GoldEarned, CleanExtractions, CloseCalls) + Grimoire/Atlas/Ascension; evaluated at settlement, on stat change outside runs and on load; titles are wearable Cosmetic_ titles (was a DISCONNECTED Title_ unlock, migrated in v25); inspect card shows worn title + badges (SocialController). Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): Red extraction settled -> First Escape earned -> TitleFirstEscape owned; Ascension title worn; inspect card shows title + badges. Batch 3: 24 achievements in 9 categories on RaidService Stats (CountStat: Kills, Bosses, Burglaries, TreasureMaps, Crafts, Trades, GoldEarned, CleanExtractions, CloseCalls) + Grimoire/Atlas/Ascension; evaluated at settlement, on stat change outside runs and on load; titles are wearable Cosmetic_ titles (was a DISCONNECTED Title_ unlock, migrated in v25); inspect card shows worn title + badges (SocialController). Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -3428,8 +3428,8 @@
    "provisional": true,
    "quote": "Separate merchant/faction/Watch/criminal reputations.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: Config/Factions thresholds 0/100/400/1000/2500/5000, separate Watch/Criminal/Merchant/Veiled/Exchange reputation; gains: police extract, arrests made, Red extract (summary.wasRed, now carried in settlements), arrested -10, profit, Veiled purchase, completed trades. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): Red extraction with profit: Rep_Criminal 0 -> 10, Rep_Merchant 0 -> 5 (Red extractions previously gave nothing). Batch 3: Config/Factions thresholds 0/100/400/1000/2500/5000, separate Watch/Criminal/Merchant/Veiled/Exchange reputation; gains: police extract, arrests made, Red extract (summary.wasRed, now carried in settlements), arrested -10, profit, Veiled purchase, completed trades. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -3954,8 +3954,8 @@
    "provisional": false,
    "quote": "Social hub emotes/showcases/casual interaction.",
    "wp": "WP14",
-   "status": "IMPLEMENTED_UNVERIFIED",
-   "evidence": "Batch 3: SocialController emote bar (Wave/Cheer/Bow/Point) -> bubbles over heads via EmoteShown; inspect card popup. Showcases: trophy wall (HouseService).",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): emote bar remote -> EmoteShown -> bubble over the head; inspect card popup data. Batch 3: SocialController emote bar (Wave/Cheer/Bow/Point) -> bubbles over heads via EmoteShown; inspect card popup. Showcases: trophy wall (HouseService).",
    "resolvedIn": "WP16"
   },
   {
@@ -5446,8 +5446,8 @@
    "provisional": false,
    "quote": "Approved names: Arcane Watch (law), The Hollow Hand (criminal organization), The Veiled Exchange (black market), Grand Exchange (player market).",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: Arcane Watch, The Hollow Hand, The Veiled Exchange, Grand Exchange (+ Merchants' Guild) with standings on the Chronicle tab; the proposed extra factions are not adopted (autonomous design). Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): five faction standings rendered on the Chronicle tab with live values. Batch 3: Arcane Watch, The Hollow Hand, The Veiled Exchange, Grand Exchange (+ Merchants' Guild) with standings on the Chronicle tab; the proposed extra factions are not adopted (autonomous design). Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -5503,8 +5503,8 @@
    "provisional": true,
    "quote": "Fishing titles removed.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: titles First Escape, The Unseen, Master Thief, Treasure Hunter, The Collector, Against All Odds, The Timeless, etc. as Title cosmetics; no fishing titles. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): TitleFirstEscape and TitleAscendant1 owned and wearable (RequestEquipCosmetic). Batch 3: titles First Escape, The Unseen, Master Thief, Treasure Hunter, The Collector, Against All Odds, The Timeless, etc. as Title cosmetics; no fishing titles. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -5919,8 +5919,8 @@
    "provisional": true,
    "quote": "Direct known Path unlock gold 1000/one of 12, free starter",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: Config/Identity.PathGoldCost 1000 charged in one InventoryService:Transact; the first Path stays free (RequestChoosePath). Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): unlock charged exactly 1000 gold (50000 -> 49000). Batch 3: Config/Identity.PathGoldCost 1000 charged in one InventoryService:Transact; the first Path stays free (RequestChoosePath). Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -8198,8 +8198,8 @@
    "provisional": false,
    "quote": "Complete the Level 100 and Ascension X gameplay path",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "Batch 3: Ascension.EnabledRanks 10, rank titles I-X, archive slots, tickets, XP growth; blocked by open listings/orders (FB.33); Gold/Level/inventory re-replicated after the reset. The founder-gated Ascension flag still controls real resets. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch3.md): rank 1 Ascension end to end: preview token, reset, Level/Gold re-replicated, shards, ticket, title. Batch 3: Ascension.EnabledRanks 10, rank titles I-X, archive slots, tickets, XP growth; blocked by open listings/orders (FB.33); Gold/Level/inventory re-replicated after the reset. The founder-gated Ascension flag still controls real resets. Rules: tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -8299,8 +8299,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": "IMPLEMENTED_UNVERIFIED",
-   "evidence": "Batch 3: the Emotes privacy now filters who receives EmoteShown (SocialService:Allows per viewer); duels / inspect already filtered.",
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: the Emotes privacy now filters who receives EmoteShown (SocialService:Allows per viewer); duels / inspect already filtered. Per-viewer filter uses SocialService:Allows (privacy rules covered by Completion03/Economy046 tests); two-player Studio run not done.",
    "resolvedIn": "WP16"
   },
   {

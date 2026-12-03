@@ -336,7 +336,7 @@ local function onUnlockPath(player: Player, pathId: unknown)
 		return
 	end
 	IdentityRules.unlockPath(identity, pathId :: string)
-	Notify:FireClient(player, `Path of the {pathId} unlocked. Switch to it at the Wardrobe of Selves.`, "good")
+	Notify:FireClient(player, `Path of the {pathId} unlocked. Switch to it from the Identity menu.`, "good")
 	refresh(player, identity)
 end
 
