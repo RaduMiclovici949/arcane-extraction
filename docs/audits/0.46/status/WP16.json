@@ -818,5 +818,9 @@
  "QA.Q54": [
   "VERIFIED_RUNTIME",
   "Studio Device Simulator (iPhone 17 Pro, touch, runtime/wp16-housing.md): touch Cast/Swap plus a touch bar with every context action (Dodge, Sprint, Strike, Crouch, Heal/Mend with counts, Broom, Map, Stats, Bounties; Surrender/Bribe while Red). Fixed during the run: Dodge/Surrender/Bribe/Stat sheet had no touch button (Roblox CAS button limit), and the minimap/consumables covered Cast. Overlap scan clean. Taps were not driven by MCP under emulation."
+ ],
+ "MON.11": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: every server Notify message (incl. ctx.notify in spell handlers and notify wrappers) and every client controller / Util window label, button, title and placeholder literal moved to Config/Strings (namespaced keys <Service>.* and Ui.<Controller>.*), read through Util/Text (get / format with {name} placeholders); English wording unchanged. Remaining inline text is data (Config display names) or reason strings returned by rule helpers. tests/Strings046.spec (keys exist, unique, placeholders well formed, source scan ratchet)."
  ]
 }

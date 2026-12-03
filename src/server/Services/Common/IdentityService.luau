@@ -33,6 +33,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Lineages = require(Shared.Config.Lineages)
+local Text = require(Shared.Util.Text)
 local Paths = require(Shared.Config.Paths)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local IdentityStats = require(Shared.Util.IdentityStats)
@@ -142,14 +143,14 @@ local function onChoosePath(player: Player, pathId: unknown)
 	end
 	local identity = data.Identity
 	if identity.PathChosen then
-		Notify:FireClient(player, "Your Path is already chosen.", "bad")
+		Notify:FireClient(player, Text.get("Identity.YourPathIsAlready"), "bad")
 		return
 	end
 	identity.Path = path.id
 	identity.PathChosen = true
 	replicate(player, identity)
 	fireChanged(player)
-	Notify:FireClient(player, `You walk the Path of the {path.id}.`, "good")
+	Notify:FireClient(player, Text.format("Identity.YouWalkThePath", { id = path.id }), "good")
 end
 
 -- Persistent stat modifiers of this player's identity ({} when off / none).
@@ -270,8 +271,8 @@ local function obtain(player: Player, data: any, lineageId: string, how: string)
 		Notify:FireClient(
 			player,
 			if result == "archived"
-				then `{how}: {name} joins your Essence Archive.`
-				else `{how}: {name} is waiting: your archive is full, choose what it replaces.`,
+				then Text.format("Identity.JoinsYourEssenceArchive", { how = how, name = name })
+				else Text.format("Identity.IsWaitingYourArchive", { how = how, name = name }),
 			"good"
 		)
 	end
@@ -284,7 +285,7 @@ function IdentityService:GrantTicket(player: Player, key: string, why: string): 
 		d.Identity.Tickets += 1
 	end)
 	if outcome == "committed" then
-		Notify:FireClient(player, `+1 lineage ticket ({why}).`, "good")
+		Notify:FireClient(player, Text.format("Identity.N1LineageTicket", { why = why }), "good")
 		IdentityService:SendSnapshot(player)
 		return true
 	end
@@ -314,11 +315,11 @@ local function onUnlockPath(player: Player, pathId: unknown)
 		return
 	end
 	if not identity.PathChosen then
-		Notify:FireClient(player, "Choose your first Path first (it's free).", "bad")
+		Notify:FireClient(player, Text.get("Identity.ChooseYourFirstPath"), "bad")
 		return
 	end
 	if IdentityRules.ownsPath(identity, pathId :: string) then
-		Notify:FireClient(player, "You already know that Path.", "bad")
+		Notify:FireClient(player, Text.get("Identity.YouAlreadyKnowThat"), "bad")
 		return
 	end
 	local ok, failure = InventoryService:Transact(player, {
@@ -329,14 +330,14 @@ local function onUnlockPath(player: Player, pathId: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "not enough gold"
-				then `Not enough gold ({IdentityConfig.PathGoldCost}).`
-				else "Unlock failed.",
+				then Text.format("Identity.NotEnoughGold", { PathGoldCost = IdentityConfig.PathGoldCost })
+				else Text.get("Identity.UnlockFailed"),
 			"bad"
 		)
 		return
 	end
 	IdentityRules.unlockPath(identity, pathId :: string)
-	Notify:FireClient(player, `Path of the {pathId} unlocked. Switch to it from the Identity menu.`, "good")
+	Notify:FireClient(player, Text.format("Identity.PathOfTheUnlocked", { pathId = pathId }), "good")
 	refresh(player, identity)
 end
 
@@ -350,17 +351,17 @@ local function onRoll(player: Player, paid: unknown)
 		return
 	end
 	if IdentityRules.pending(identity) then
-		Notify:FireClient(player, "Choose what your pending lineage replaces first.", "bad")
+		Notify:FireClient(player, Text.get("Identity.ChooseWhatYourPending"), "bad")
 		return
 	end
 	local balances = data.Entitlements.Balances
 	if paid then
 		if (balances.LineageRolls or 0) <= 0 then
-			Notify:FireClient(player, "No paid lineage rolls.", "bad")
+			Notify:FireClient(player, Text.get("Identity.NoPaidLineageRolls"), "bad")
 			return
 		end
 	elseif identity.Tickets <= 0 then
-		Notify:FireClient(player, "No lineage tickets. Weekly contracts and milestones earn them.", "bad")
+		Notify:FireClient(player, Text.get("Identity.NoLineageTicketsWeekly"), "bad")
 		return
 	end
 	-- the roll and the spent ticket are one change, saved before it's shown
@@ -369,7 +370,7 @@ local function onRoll(player: Player, paid: unknown)
 		-- a duplicate costs nothing (the ticket is kept)
 		Notify:FireClient(
 			player,
-			`You rolled {Lineages.ById[lineageId].displayName}, which you already have. Roll kept.`,
+			Text.format("Identity.YouRolledWhichYou", { value = Lineages.ById[lineageId].displayName }),
 			"info"
 		)
 		return
@@ -394,15 +395,15 @@ local function onRedeem(player: Player, lineageId: unknown)
 		return
 	end
 	if IdentityRules.ownsLineage(identity, lineageId :: string) then
-		Notify:FireClient(player, "You already have that lineage.", "bad")
+		Notify:FireClient(player, Text.get("Identity.YouAlreadyHaveThat"), "bad")
 		return
 	end
 	if IdentityRules.pending(identity) then
-		Notify:FireClient(player, "Choose what your pending lineage replaces first.", "bad")
+		Notify:FireClient(player, Text.get("Identity.ChooseWhatYourPending"), "bad")
 		return
 	end
 	if not PurchaseService:SpendShards(player, cost) then
-		Notify:FireClient(player, `Not enough Aether Shards ({cost}).`, "bad")
+		Notify:FireClient(player, Text.format("Identity.NotEnoughAetherShards", { cost = cost }), "bad")
 		return
 	end
 	obtain(player, data, lineageId :: string, "Shard redemption")
@@ -419,7 +420,11 @@ local function onResolve(player: Player, index: unknown)
 		return
 	end
 	if IdentityRules.resolvePending(identity, index :: number) then
-		Notify:FireClient(player, if index == 0 then "Pending lineage discarded." else "Archive updated.", "info")
+		Notify:FireClient(
+			player,
+			if index == 0 then Text.get("Identity.PendingLineageDiscarded") else Text.get("Identity.ArchiveUpdated"),
+			"info"
+		)
 		IdentityService:SendSnapshot(player)
 	end
 end
@@ -484,7 +489,7 @@ local function onSwitch(player: Player, args: unknown)
 	end
 	local why = if clean then IdentityService:CanSwitch(player, clean) else "choose a lineage or Path"
 	if why then
-		Notify:FireClient(player, `Can't switch: {why}.`, "bad")
+		Notify:FireClient(player, Text.format("Identity.CantSwitch", { why = why }), "bad")
 		return
 	end
 	local ok, failure = InventoryService:Transact(player, {
@@ -495,14 +500,14 @@ local function onSwitch(player: Player, args: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "not enough gold"
-				then `Not enough gold ({IdentityConfig.SwitchGoldCost}).`
-				else "Switch failed.",
+				then Text.format("Identity.NotEnoughGold2", { SwitchGoldCost = IdentityConfig.SwitchGoldCost })
+				else Text.get("Identity.SwitchFailed"),
 			"bad"
 		)
 		return
 	end
 	IdentityService:Switch(player, clean)
-	Notify:FireClient(player, "Identity switched.", "good")
+	Notify:FireClient(player, Text.get("Identity.IdentitySwitched"), "good")
 end
 
 -- MON.4 / M5.B1 mock Robux Path unlocks: a chosen one, or uniform over the
@@ -537,7 +542,7 @@ function IdentityService:GrantPath(player: Player, pathId: string?): string?
 		chosen = pool[IdentityService.Random:NextInteger(1, #pool)]
 	end
 	IdentityRules.unlockPath(identity, chosen :: string)
-	Notify:FireClient(player, `Path of the {chosen} unlocked.`, "good")
+	Notify:FireClient(player, Text.format("Identity.PathOfTheUnlocked2", { chosen = chosen }), "good")
 	refresh(player, identity)
 	return chosen
 end
@@ -567,7 +572,11 @@ function IdentityService:AddPathXP(player: Player, amount: number, event: string
 		replicate(player, identity)
 		fireChanged(player)
 		if ActionXp.PathMilestones[after] then
-			Notify:FireClient(player, `{identity.Path} mastery {after}: milestone reached.`, "good")
+			Notify:FireClient(
+				player,
+				Text.format("Identity.MasteryMilestoneReached", { Path = identity.Path, after = after }),
+				"good"
+			)
 		end
 	end
 	return granted

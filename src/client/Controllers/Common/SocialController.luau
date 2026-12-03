@@ -14,6 +14,7 @@ local Debris = game:GetService("Debris")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Achievements = require(Shared.Config.Achievements)
+local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local SquadPlay = require(Shared.Config.SquadPlay)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -68,7 +69,7 @@ function SocialController:Start()
 	bar.Parent = gui
 	local open = false
 	local buttons: { TextButton } = {}
-	local toggle = Ui.button(bar, "Emotes", UDim2.fromOffset(64, 30), function()
+	local toggle = Ui.button(bar, Text.get("Ui.Social.Emotes"), UDim2.fromOffset(64, 30), function()
 		open = not open
 		for _, button in buttons do
 			button.Visible = open
@@ -89,7 +90,7 @@ function SocialController:Start()
 	-- server delivers only to eligible teammates (squad, blocks, privacy)
 	local askOpen = false
 	local askButtons: { TextButton } = {}
-	local ask = Ui.button(bar, "Ask squad", UDim2.fromOffset(84, 30), function()
+	local ask = Ui.button(bar, Text.get("Ui.Social.AskSquad"), UDim2.fromOffset(84, 30), function()
 		askOpen = not askOpen
 		for _, button in askButtons do
 			button.Visible = askOpen
@@ -159,7 +160,7 @@ function SocialController:Start()
 	body.TextWrapped = true
 	body.TextXAlignment = Enum.TextXAlignment.Left
 	body.TextYAlignment = Enum.TextYAlignment.Top
-	local close = Ui.button(card, "Close", UDim2.fromOffset(100, 32), function()
+	local close = Ui.button(card, Text.get("Ui.Social.Close"), UDim2.fromOffset(100, 32), function()
 		card.Visible = false
 	end)
 	close.Position = UDim2.new(1, -110, 1, -42)

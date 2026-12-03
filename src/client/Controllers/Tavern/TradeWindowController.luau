@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -41,14 +42,14 @@ function TradeWindowController:Start()
 	popupText.TextWrapped = true
 	local onYes: (() -> ())? = nil
 	local onNo: (() -> ())? = nil
-	local yes = Ui.button(popup, "Accept", UDim2.fromOffset(160, 36), function()
+	local yes = Ui.button(popup, Text.get("Ui.TradeWindow.Accept"), UDim2.fromOffset(160, 36), function()
 		popup.Visible = false
 		if onYes then
 			onYes()
 		end
 	end, Ui.Colors.Good)
 	yes.Position = UDim2.new(0, 10, 1, -46)
-	local no = Ui.button(popup, "Decline", UDim2.fromOffset(160, 36), function()
+	local no = Ui.button(popup, Text.get("Ui.TradeWindow.Decline"), UDim2.fromOffset(160, 36), function()
 		popup.Visible = false
 		if onNo then
 			onNo()
@@ -61,24 +62,29 @@ function TradeWindowController:Start()
 		popup.Visible = true
 	end
 	Net.get("TradeRequest").OnClientEvent:Connect(function(fromId: number, fromName: string)
-		ask(`{fromName} wants to trade with you.`, function()
+		ask(Text.format("Ui.TradeWindow.WantsToTradeWith", { fromName = fromName }), function()
 			Net.get("RequestTradeRespond"):FireServer(fromId, true)
 		end, function()
 			Net.get("RequestTradeRespond"):FireServer(fromId, false)
 		end)
 	end)
 	Net.get("GiftOffer").OnClientEvent:Connect(function(gift: any)
-		ask(`{gift.from} offers you a gift: {itemText(gift.item)}. Gifts are free.`, function()
-			Net.get("RequestGiftRespond"):FireServer(gift.giftId, true)
-		end, function()
-			Net.get("RequestGiftRespond"):FireServer(gift.giftId, false)
-		end)
+		ask(
+			Text.format("Ui.TradeWindow.OffersYouAGift", { from = gift.from, itemText = itemText(gift.item) }),
+			function()
+				Net.get("RequestGiftRespond"):FireServer(gift.giftId, true)
+			end,
+			function()
+				Net.get("RequestGiftRespond"):FireServer(gift.giftId, false)
+			end
+		)
 	end)
 
 	-- the trade window
 	local panel = Ui.panel(gui, UDim2.fromOffset(640, 440), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	panel.Visible = false
-	local title = Ui.label(panel, "Trade", UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 18)
+	local title =
+		Ui.label(panel, Text.get("Ui.TradeWindow.Trade"), UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 18)
 	title.Font = Enum.Font.GothamBold
 	local mineList = Ui.list(panel, UDim2.new(0.5, -15, 0, 170), UDim2.fromOffset(10, 36))
 	local theirList = Ui.list(panel, UDim2.new(0.5, -15, 0, 170), UDim2.new(0.5, 5, 0, 36))
@@ -90,7 +96,7 @@ function TradeWindowController:Start()
 	local goldBox = Instance.new("TextBox")
 	goldBox.Size = UDim2.fromOffset(140, 30)
 	goldBox.Position = UDim2.new(0.5, 5, 0, 326)
-	goldBox.PlaceholderText = "Your gold"
+	goldBox.PlaceholderText = Text.get("Ui.TradeWindow.YourGold")
 	goldBox.Text = ""
 	goldBox.ClearTextOnFocus = false
 	goldBox.BackgroundColor3 = Ui.Colors.PanelLight
@@ -110,13 +116,13 @@ function TradeWindowController:Start()
 		gold = if n and n >= 0 and n % 1 == 0 then n else 0
 		send()
 	end)
-	local confirm = Ui.button(panel, "Confirm", UDim2.fromOffset(200, 40), function()
+	local confirm = Ui.button(panel, Text.get("Ui.TradeWindow.Confirm"), UDim2.fromOffset(200, 40), function()
 		if view then
 			Net.get("RequestTradeConfirm"):FireServer(view.id, view.rev)
 		end
 	end, Ui.Colors.Good)
 	confirm.Position = UDim2.new(1, -420, 1, -50)
-	local cancel = Ui.button(panel, "Cancel", UDim2.fromOffset(200, 40), function()
+	local cancel = Ui.button(panel, Text.get("Ui.TradeWindow.Cancel"), UDim2.fromOffset(200, 40), function()
 		if view then
 			Net.get("RequestTradeClose"):FireServer(view.id)
 		end
@@ -137,7 +143,7 @@ function TradeWindowController:Start()
 				label.TextTruncate = Enum.TextTruncate.AtEnd
 				local add = Ui.button(
 					rowFrame,
-					if giftTarget then "Gift" else "Add",
+					if giftTarget then Text.get("Ui.TradeWindow.Gift") else Text.get("Ui.TradeWindow.Add"),
 					UDim2.fromOffset(64, 24),
 					function()
 						if giftTarget then
@@ -159,7 +165,7 @@ function TradeWindowController:Start()
 		if not view then
 			return
 		end
-		title.Text = `Trade with {view.them.name} · revision {view.rev}`
+		title.Text = Text.format("Ui.TradeWindow.TradeWithRevision", { name = view.them.name, rev = view.rev })
 		Ui.clearRows(mineList)
 		Ui.clearRows(theirList)
 		local function side(list: ScrollingFrame, offer: any, mine: boolean)
@@ -181,22 +187,36 @@ function TradeWindowController:Start()
 				label.TextXAlignment = Enum.TextXAlignment.Left
 				label.TextTruncate = Enum.TextTruncate.AtEnd
 				if mine then
-					local remove = Ui.button(rowFrame, "Remove", UDim2.fromOffset(64, 22), function()
-						local index = table.find(offered, item.uid)
-						if index then
-							table.remove(offered, index)
-							send()
+					local remove = Ui.button(
+						rowFrame,
+						Text.get("Ui.TradeWindow.Remove"),
+						UDim2.fromOffset(64, 22),
+						function()
+							local index = table.find(offered, item.uid)
+							if index then
+								table.remove(offered, index)
+								send()
+							end
 						end
-					end)
+					)
 					remove.Position = UDim2.new(1, -66, 0, 1)
 				end
 			end
-			Ui.label(list, `Gold: {offer.gold}`, UDim2.new(1, -8, 0, 22), UDim2.new(), 13, Ui.Colors.Gold)
+			Ui.label(
+				list,
+				Text.format("Ui.TradeWindow.Gold", { gold = offer.gold }),
+				UDim2.new(1, -8, 0, 22),
+				UDim2.new(),
+				13,
+				Ui.Colors.Gold
+			)
 		end
 		side(mineList, view.me, true)
 		side(theirList, view.them, false)
 		warnings.Text = table.concat(view.warnings or {}, "\n")
-		confirm.Text = if view.me.confirmed then "Waiting for them" else `Confirm revision {view.rev}`
+		confirm.Text = if view.me.confirmed
+			then Text.get("Ui.TradeWindow.WaitingForThem")
+			else Text.format("Ui.TradeWindow.ConfirmRevision", { rev = view.rev })
 		renderStash()
 	end
 
@@ -240,10 +260,10 @@ function TradeWindowController:Start()
 			return -- finish the open trade first
 		end
 		giftTarget = target
-		title.Text = "Choose a gift (level 5+, worth 500 gold or less, 3 a day)"
+		title.Text = Text.get("Ui.TradeWindow.ChooseAGiftLevel")
 		Ui.clearRows(mineList)
 		Ui.clearRows(theirList)
-		warnings.Text = "Gifts are final. The other player must accept."
+		warnings.Text = Text.get("Ui.TradeWindow.GiftsAreFinalThe")
 		panel.Visible = true
 		renderStash()
 	end)

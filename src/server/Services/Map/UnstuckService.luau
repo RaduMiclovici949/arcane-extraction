@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config.Unstuck)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -85,7 +86,7 @@ local function onRequest(player: Player)
 		cooldownUntil = cooldownUntil[player] or 0,
 	})
 	if reason or not root then
-		Notify:FireClient(player, reason or "You can't do that now.", "bad")
+		Notify:FireClient(player, reason or Text.get("Unstuck.YouCantDoThat"), "bad")
 		return
 	end
 	channeling[player] = true
@@ -93,7 +94,7 @@ local function onRequest(player: Player)
 	local startedAt = os.clock()
 	player:SetAttribute("UnstuckEndsAt", workspace:GetServerTimeNow() + Config.ChannelSeconds)
 	player:SetAttribute("UnstuckDuration", Config.ChannelSeconds)
-	Notify:FireClient(player, "Getting unstuck... stand still for 10 seconds.", "info")
+	Notify:FireClient(player, Text.get("Unstuck.GettingUnstuckStandStill"), "info")
 	task.spawn(function()
 		while os.clock() - startedAt < Config.ChannelSeconds do
 			task.wait(0.25)
@@ -106,7 +107,7 @@ local function onRequest(player: Player)
 			then
 				clear(player)
 				if player.Parent == Players then
-					Notify:FireClient(player, "Unstuck cancelled: you moved or were hit.", "bad")
+					Notify:FireClient(player, Text.get("Unstuck.UnstuckCancelledYouMoved"), "bad")
 				end
 				return
 			end
@@ -115,13 +116,13 @@ local function onRequest(player: Player)
 		local current = rootOf(player)
 		local destination = current and Unstuck.pick(current.Position, candidates(), zones())
 		if not current or not destination then
-			Notify:FireClient(player, "No safe spot nearby. Try walking a little first.", "bad")
+			Notify:FireClient(player, Text.get("Unstuck.NoSafeSpotNearby"), "bad")
 			return
 		end
 		cooldownUntil[player] = os.clock() + Config.CooldownSeconds
 		MovementGuard.teleported(player, destination)
 		current.CFrame = CFrame.new(destination)
-		Notify:FireClient(player, "You're free.", "good")
+		Notify:FireClient(player, Text.get("Unstuck.YoureFree"), "good")
 	end)
 end
 

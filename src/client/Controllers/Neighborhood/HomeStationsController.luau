@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Maps = require(Shared.Config.Maps)
 local Spells = require(Shared.Config.Spells)
 local Traits = require(Shared.Config.Traits)
@@ -49,7 +50,10 @@ local function buildEnchanting(stations: Stations.Manager)
 	local cost = Crafting.Enchant
 	Ui.label(
 		body,
-		`Reroll an armor's or trinket's trait to another of its tier. Cost: {cost.essence} Essence + {cost.gem} Gem + {cost.goldPerTier}g x tier.`,
+		Text.format(
+			"Ui.HomeStations.RerollAnArmorsOr",
+			{ essence = cost.essence, gem = cost.gem, goldPerTier = cost.goldPerTier }
+		),
 		UDim2.new(1, 0, 0, 34),
 		UDim2.new(),
 		13,
@@ -76,14 +80,7 @@ local function buildEnchanting(stations: Stations.Manager)
 			end
 		end
 		if order == 0 then
-			Ui.label(
-				list,
-				"Put an armor or trinket in your stash to enchant it.",
-				UDim2.new(1, -8, 0, 24),
-				nil,
-				12,
-				Ui.Colors.Muted
-			)
+			Ui.label(list, Text.get("Ui.HomeStations.PutAnArmorOr"), UDim2.new(1, -8, 0, 24), nil, 12, Ui.Colors.Muted)
 		end
 	end)
 end
@@ -114,7 +111,7 @@ local function buildPractice(stations: Stations.Manager)
 	local body = stations:window("PracticeYard", "Practice Yard", Vector2.new(520, 400))
 	Ui.label(
 		body,
-		`Pick up to {PlayerConfig.MaxSpellSlots} spells you own. Casting is free here; hit the dummies to see your DPS.`,
+		Text.format("Ui.HomeStations.PickUpToSpells", { MaxSpellSlots = PlayerConfig.MaxSpellSlots }),
 		UDim2.new(1, 0, 0, 34),
 		UDim2.new(),
 		13,
@@ -122,11 +119,11 @@ local function buildPractice(stations: Stations.Manager)
 	)
 	local picked: { string } = {}
 	local list = Ui.list(body, UDim2.new(1, 0, 1, -84), UDim2.fromOffset(0, 40))
-	local load = Ui.button(body, "Load picked spells", UDim2.fromOffset(170, 32), function()
+	local load = Ui.button(body, Text.get("Ui.HomeStations.LoadPickedSpells"), UDim2.fromOffset(170, 32), function()
 		Net.get("RequestPracticeLoadout"):FireServer(picked)
 	end, Color3.fromRGB(60, 110, 70))
 	load.Position = UDim2.new(0, 0, 1, -36)
-	local back = Ui.button(body, "Back to my gear", UDim2.fromOffset(150, 32), function()
+	local back = Ui.button(body, Text.get("Ui.HomeStations.BackToMyGear"), UDim2.fromOffset(150, 32), function()
 		table.clear(picked)
 		Net.get("RequestPracticeLoadout"):FireServer(nil)
 	end)
@@ -216,7 +213,7 @@ local function buildFurniture(stations: Stations.Manager)
 		if #owned == 0 then
 			Ui.label(
 				list,
-				"Find furniture blueprints as loot to decorate.",
+				Text.get("Ui.HomeStations.FindFurnitureBlueprintsAs"),
 				UDim2.new(1, -8, 0, 24),
 				nil,
 				12,

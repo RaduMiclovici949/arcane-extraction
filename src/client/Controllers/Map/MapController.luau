@@ -20,6 +20,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MapTags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local MapMath = require(Shared.Util.MapMath)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -128,7 +129,7 @@ function MapController:Start()
 	arrow.AnchorPoint = Vector2.new(0.5, 0.5)
 	arrow.TextXAlignment = Enum.TextXAlignment.Center
 	arrow.ZIndex = 3
-	local mapButton = Ui.button(mini, "Map", UDim2.fromOffset(44, 20), function()
+	local mapButton = Ui.button(mini, Text.get("Ui.Map.Map"), UDim2.fromOffset(44, 20), function()
 		MapController:ToggleMap()
 	end)
 	mapButton.Position = UDim2.fromOffset(4, 4)
@@ -174,14 +175,14 @@ function MapController:Start()
 	local side = Ui.list(panel, UDim2.fromOffset(150, 380), UDim2.fromOffset(460, 20))
 	local hint = Ui.label(
 		panel,
-		"Click / tap the map to place a marker (max 5).",
+		Text.get("Ui.Map.ClickTapTheMap"),
 		UDim2.fromOffset(150, 40),
 		UDim2.fromOffset(460, 404),
 		11,
 		Ui.Colors.Muted
 	)
 	hint.TextWrapped = true
-	local close = Ui.button(panel, "Close", UDim2.fromOffset(60, 22), function()
+	local close = Ui.button(panel, Text.get("Ui.Map.Close"), UDim2.fromOffset(60, 22), function()
 		panel.Visible = false
 	end)
 	close.Position = UDim2.new(1, -66, 0, 2)
@@ -222,11 +223,11 @@ function MapController:Start()
 			order += 1
 			Ui.label(side, text, UDim2.new(1, -6, 0, 18), nil, 12, color).LayoutOrder = order
 		end
-		sideLine("Legend", Ui.Colors.Gold)
+		sideLine(Text.get("Ui.Map.Legend"), Ui.Colors.Gold)
 		for _, kind in { "Waygate", "Landmark", "Atlas", "Ping", "Marker" } do
 			sideLine(`● {kind}`, COLORS[kind])
 		end
-		sideLine("Your markers", Ui.Colors.Gold)
+		sideLine(Text.get("Ui.Map.YourMarkers"), Ui.Colors.Gold)
 		for index, marker in SettingsController:Markers() do
 			order += 1
 			local row = Instance.new("Frame")
@@ -235,7 +236,7 @@ function MapController:Start()
 			row.LayoutOrder = order
 			row.Parent = side
 			Ui.label(row, `{index}: {marker.x}, {marker.z}`, UDim2.new(1, -64, 1, 0), UDim2.new(), 12)
-			local remove = Ui.button(row, "Remove", UDim2.fromOffset(60, 20), function()
+			local remove = Ui.button(row, Text.get("Ui.Map.Remove"), UDim2.fromOffset(60, 20), function()
 				SettingsController:RemoveMarker(index)
 			end)
 			remove.Position = UDim2.new(1, -60, 0, 1)

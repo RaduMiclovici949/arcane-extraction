@@ -19,6 +19,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
@@ -62,7 +63,7 @@ local function cancel(player: Player, reason: string?)
 	channeling[player] = nil
 	clearAttributes(player)
 	if reason then
-		Notify:FireClient(player, `Extraction interrupted: {reason}`, "bad")
+		Notify:FireClient(player, Text.format("Extraction.ExtractionInterrupted", { reason = reason }), "bad")
 	end
 end
 
@@ -84,7 +85,7 @@ local function begin(player: Player, channel: BasePart)
 	}
 	player:SetAttribute("ExtractEndsAt", endsAt)
 	player:SetAttribute("ExtractDuration", Maps.ChannelSeconds)
-	Notify:FireClient(player, "Channeling... stay close and don't get hit!", "info")
+	Notify:FireClient(player, Text.get("Extraction.ChannelingStayCloseAnd"), "info")
 end
 
 local function complete(player: Player, entry: Channeling)
@@ -204,10 +205,13 @@ local function runSchedule(channel: BasePart, name: string, every: number, openF
 		while channel.Parent do
 			task.wait(every - openFor)
 			setOpen(true)
-			notifyAll(`The {name} is open for {math.floor(openFor / 60 + 0.5)} minutes!`, "info")
+			notifyAll(
+				Text.format("Extraction.TheIsOpenFor", { name = name, value = math.floor(openFor / 60 + 0.5) }),
+				"info"
+			)
 			task.wait(openFor)
 			setOpen(false)
-			notifyAll(`The {name} has closed.`, "info")
+			notifyAll(Text.format("Extraction.TheHasClosed", { name = name }), "info")
 		end
 	end)
 end

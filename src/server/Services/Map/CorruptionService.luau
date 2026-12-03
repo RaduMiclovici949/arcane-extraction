@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Watch = require(Shared.Config.Watch)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -64,7 +65,7 @@ local function onOffer(player: Player, officerUserId: unknown)
 	local run = RaidService:GetRun(player)
 	local amount = run and WatchRules.bribeAmount(run.CarriedGold)
 	if not amount then
-		Notify:FireClient(player, "You carry no coins to offer.", "bad")
+		Notify:FireClient(player, Text.get("Corruption.YouCarryNoCoins"), "bad")
 		return
 	end
 	if not near(player, officer) then
@@ -72,7 +73,11 @@ local function onOffer(player: Player, officerUserId: unknown)
 	end
 	offers[officer] = { from = player, amount = amount, expires = os.clock() + Watch.BribeSeconds }
 	BribeOffer:FireClient(officer, player.UserId, player.DisplayName, amount, Watch.BribeSeconds)
-	Notify:FireClient(player, `You offered {officer.DisplayName} {amount} gold.`, "info")
+	Notify:FireClient(
+		player,
+		Text.format("Corruption.YouOfferedGold", { DisplayName = officer.DisplayName, amount = amount }),
+		"info"
+	)
 end
 
 local function onRespond(officer: Player, fromUserId: unknown, accept: unknown)
@@ -89,11 +94,15 @@ local function onRespond(officer: Player, fromUserId: unknown, accept: unknown)
 	offers[officer] = nil
 	local briber = offer.from
 	if not accept then
-		Notify:FireClient(briber, `{officer.DisplayName} refused your bribe.`, "info")
+		Notify:FireClient(
+			briber,
+			Text.format("Corruption.RefusedYourBribe", { DisplayName = officer.DisplayName }),
+			"info"
+		)
 		return
 	end
 	if os.clock() > offer.expires or not briber.Parent then
-		Notify:FireClient(officer, "That offer has lapsed.", "info")
+		Notify:FireClient(officer, Text.get("Corruption.ThatOfferHasLapsed"), "info")
 		return
 	end
 	if not StateService:IsPolice(officer) or not StateService:IsRed(briber) or not near(officer, briber) then
@@ -106,11 +115,11 @@ local function onRespond(officer: Player, fromUserId: unknown, accept: unknown)
 		data ~= nil and type(data.Law) == "table" and data.Law.SuspendedUntilQuest == true
 	)
 	if not data or not ok then
-		Notify:FireClient(officer, `You can't take it: {why or "no save"}.`, "bad")
+		Notify:FireClient(officer, Text.format("Corruption.YouCantTakeIt", { value = why or "no save" }), "bad")
 		return
 	end
 	if not RaidService:MoveCarriedGold(briber, officer, offer.amount) then
-		Notify:FireClient(officer, "The coins are gone.", "info")
+		Notify:FireClient(officer, Text.get("Corruption.TheCoinsAreGone"), "info")
 		return
 	end
 	-- Same frame: authority revoked, kit reclaimed, penalty recorded.
@@ -122,7 +131,11 @@ local function onRespond(officer: Player, fromUserId: unknown, accept: unknown)
 	if ProgressExtrasService then
 		ProgressExtrasService:LoseReputation(officer, "Watch", -Watch.CorruptionReputation)
 	end
-	Notify:FireClient(briber, `{officer.DisplayName} took your {offer.amount} gold.`, "good")
+	Notify:FireClient(
+		briber,
+		Text.format("Corruption.TookYourGold", { DisplayName = officer.DisplayName, amount = offer.amount }),
+		"good"
+	)
 end
 
 function CorruptionService:Init(registry)

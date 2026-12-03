@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local LootTables = require(Shared.Config.LootTables)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Rarity = require(Shared.Config.Rarity)
@@ -169,7 +170,7 @@ local function onSearch(state: ContainerState, player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and not StatusService:CanLoot(humanoid) then
-		Notify:FireClient(player, "You can't loot in this form.", "bad")
+		Notify:FireClient(player, Text.get("Loot.YouCantLootIn"), "bad")
 		return
 	end
 	local access = state.part:GetAttribute("AuthoredLootAccess")
@@ -199,7 +200,7 @@ local function onSearch(state: ContainerState, player: Player)
 		end
 	end
 	if access == "permit or public commission" and not commission then
-		Notify:FireClient(player, "This container requires an authorized permit or commission.", "bad")
+		Notify:FireClient(player, Text.get("Loot.ThisContainerRequiresAn"), "bad")
 		return
 	end
 	-- 0.46 (GC B.8): a Ghost at a private container in an open building
@@ -222,8 +223,8 @@ local function onSearch(state: ContainerState, player: Player)
 		Notify:FireClient(
 			player,
 			if StateService:IsPolice(player)
-				then "Police don't loot."
-				else "Ghosts can't loot. Break into the building first.",
+				then Text.get("Loot.PoliceDontLoot")
+				else Text.get("Loot.GhostsCantLootBreak"),
 			"bad"
 		)
 		return
@@ -238,7 +239,7 @@ local function onSearch(state: ContainerState, player: Player)
 	if state.mimic and AIService then
 		state.mimic = false
 		AIService:Spawn("Mimic", state.part.Position + Vector3.new(0, 1, 0), { target = player })
-		Notify:FireClient(player, "It's a Mimic!", "bad")
+		Notify:FireClient(player, Text.get("Loot.ItsAMimic"), "bad")
 		return
 	end
 	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
@@ -250,7 +251,7 @@ local function onSearch(state: ContainerState, player: Player)
 	if #state.contents == 0 then
 		updateDisplay(state)
 		scheduleRefresh(state)
-		Notify:FireClient(player, "Empty.", "info")
+		Notify:FireClient(player, Text.get("Loot.Empty"), "info")
 		return
 	end
 
@@ -299,7 +300,7 @@ local function onSearch(state: ContainerState, player: Player)
 		end
 	end
 	if #state.contents > 0 then
-		Notify:FireClient(player, "Your bag is full.", "bad")
+		Notify:FireClient(player, Text.get("Loot.YourBagIsFull"), "bad")
 	end
 end
 
@@ -388,12 +389,12 @@ local function registerPermit(instance: Instance)
 		local run = data.Run
 		run.DistrictPermits = run.DistrictPermits or {}
 		if run.DistrictPermits[district] then
-			Notify:FireClient(player, "You already hold this district's permit.", "info")
+			Notify:FireClient(player, Text.get("Loot.YouAlreadyHoldThis"), "info")
 		elseif DataService:TrySpendGold(player, price) then
 			run.DistrictPermits[district] = true
-			Notify:FireClient(player, "Permit issued for this expedition.", "good")
+			Notify:FireClient(player, Text.get("Loot.PermitIssuedForThis"), "good")
 		else
-			Notify:FireClient(player, "You need " .. price .. " gold for this permit.", "bad")
+			Notify:FireClient(player, Text.format("Loot.YouNeedGoldFor", { price = price }), "bad")
 		end
 	end)
 end

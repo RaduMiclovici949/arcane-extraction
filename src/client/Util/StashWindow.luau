@@ -25,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CurseRules = require(Shared.Util.CurseRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -53,7 +54,7 @@ function StashWindow.build(stations: any, inventory: any)
 	search.Position = UDim2.fromOffset(0, 30)
 	search.BackgroundColor3 = Ui.Colors.PanelLight
 	search.TextColor3 = Ui.Colors.Text
-	search.PlaceholderText = "Search stash"
+	search.PlaceholderText = Text.get("Ui.StashWindow.SearchStash")
 	search.Text = ""
 	search.TextSize = 14
 	search.ClearTextOnFocus = false
@@ -92,7 +93,7 @@ function StashWindow.build(stations: any, inventory: any)
 	}
 	local filterIndex = 1
 	local filterButton: TextButton
-	filterButton = Ui.button(body, "All", UDim2.fromOffset(80, 28), function()
+	filterButton = Ui.button(body, Text.get("Ui.StashWindow.All"), UDim2.fromOffset(80, 28), function()
 		filterIndex = filterIndex % #filters + 1
 		filterButton.Text = filters[filterIndex].label
 		if latest then
@@ -109,14 +110,19 @@ function StashWindow.build(stations: any, inventory: any)
 	detail.Size = UDim2.fromOffset(330, 70)
 	detail.Position = UDim2.new(0, 0, 1, -72)
 	detail.Parent = body
-	local detailLabel =
-		Ui.label(detail, "Select an item (Info) to inspect it.", UDim2.new(1, -96, 1, -4), UDim2.fromOffset(6, 2), 11)
+	local detailLabel = Ui.label(
+		detail,
+		Text.get("Ui.StashWindow.SelectAnItemInfo"),
+		UDim2.new(1, -96, 1, -4),
+		UDim2.fromOffset(6, 2),
+		11
+	)
 	detailLabel.TextWrapped = true
 	detailLabel.TextXAlignment = Enum.TextXAlignment.Left
 	detailLabel.TextYAlignment = Enum.TextYAlignment.Top
-	local favButton = Ui.button(detail, "Favorite", UDim2.fromOffset(84, 28), function() end)
+	local favButton = Ui.button(detail, Text.get("Ui.StashWindow.Favorite"), UDim2.fromOffset(84, 28), function() end)
 	favButton.Position = UDim2.new(1, -88, 0, 4)
-	local lockButton = Ui.button(detail, "Lock", UDim2.fromOffset(84, 28), function() end)
+	local lockButton = Ui.button(detail, Text.get("Ui.StashWindow.Lock"), UDim2.fromOffset(84, 28), function() end)
 	lockButton.Position = UDim2.new(1, -88, 0, 38)
 	local tracked: { string } = {}
 	Net.get("CraftJobs").OnClientEvent:Connect(function(snapshot: any)
@@ -151,7 +157,7 @@ function StashWindow.build(stations: any, inventory: any)
 		favButton.Visible = item ~= nil
 		lockButton.Visible = item ~= nil
 		if not item then
-			detailLabel.Text = "Select an item (Info) to inspect it."
+			detailLabel.Text = Text.get("Ui.StashWindow.SelectAnItemInfo")
 			return
 		end
 		local template = Items[item.id]
@@ -160,15 +166,18 @@ function StashWindow.build(stations: any, inventory: any)
 		if curse then
 			marks ..= `Cursed: {curse} `
 		end
-		detailLabel.Text =
-			`{ItemUi.name(item)} · {template and template.kind or "?"} · tier {item.tier or 1} · {ItemRules.rarityOf(
-				item
-			)} · sells {ItemRules.sellPrice(item) or 0}g. {marks}{usesOf(item.id)} {GrimoireDetails.itemLine(
-				item.id,
-				GrimoireState.entries()
-			)}`
-		favButton.Text = if item.fav then "Unfavorite" else "Favorite"
-		lockButton.Text = if item.lk then "Unlock" else "Lock"
+		detailLabel.Text = Text.format("Ui.StashWindow.TierSellsG", {
+			name = ItemUi.name(item),
+			value = template and template.kind or "?",
+			value2 = item.tier or 1,
+			rarityOf = ItemRules.rarityOf(item),
+			value3 = ItemRules.sellPrice(item) or 0,
+			marks = marks,
+			usesOf = usesOf(item.id),
+			itemLine = GrimoireDetails.itemLine(item.id, GrimoireState.entries()),
+		})
+		favButton.Text = if item.fav then Text.get("Ui.StashWindow.Unfavorite") else Text.get("Ui.StashWindow.Favorite")
+		lockButton.Text = if item.lk then Text.get("Ui.StashWindow.Unlock") else Text.get("Ui.StashWindow.Lock")
 	end
 	favButton.Activated:Connect(function()
 		local item = latest
@@ -229,7 +238,7 @@ function StashWindow.build(stations: any, inventory: any)
 			button.Position = UDim2.fromOffset(4, 4 + (index - 1) * 30)
 			button.ZIndex = 21
 		end
-		local close = Ui.button(menu, "Close", UDim2.fromOffset(142, 26), function()
+		local close = Ui.button(menu, Text.get("Ui.StashWindow.Close"), UDim2.fromOffset(142, 26), function()
 			menu.Visible = false
 		end)
 		close.Position = UDim2.fromOffset(4, 4 + #actions * 30)
@@ -339,16 +348,20 @@ function StashWindow.build(stations: any, inventory: any)
 		for _, item in snapshot.stash do
 			worth += ItemRules.sellPrice(item) or 0
 		end
-		stashHeader.Text =
-			`Stash {#snapshot.stash}/{snapshot.stashSlots} · {worth}g · GS {snapshot.gearScore or GearScore.compute(
-				snapshot.equipped
-			)}`
+		stashHeader.Text = Text.format("Ui.StashWindow.StashGGS", {
+			stashCount = #snapshot.stash,
+			stashSlots = snapshot.stashSlots,
+			worth = worth,
+			value = snapshot.gearScore or GearScore.compute(snapshot.equipped),
+		})
 		-- FB.14: items owed to you that didn't fit wait in Recovery
 		local owed = if type(snapshot.recovery) == "table" then #snapshot.recovery else 0
 		recoveryButton.Visible = owed > 0 and not snapshot.inRun
-		recoveryButton.Text = `Claim recovered ({owed})`
+		recoveryButton.Text = Text.format("Ui.StashWindow.ClaimRecovered", { owed = owed })
 		expandButton.Visible = snapshot.vaultExpand ~= nil and not snapshot.inRun
-		expandButton.Text = if snapshot.vaultExpand then `+10 slots: {snapshot.vaultExpand}g` else ""
+		expandButton.Text = if snapshot.vaultExpand
+			then Text.format("Ui.StashWindow.N10SlotsG", { vaultExpand = snapshot.vaultExpand })
+			else ""
 		local rows: { QolViews.Item } = {}
 		local byUid: { [string]: any } = {}
 		for _, item in snapshot.stash do
@@ -455,11 +468,11 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 	end)
 	-- tools row: All storage (bulk / View All Storage) and Undo
-	local storageButton = Ui.button(body, "All storage", UDim2.fromOffset(110, 26), function()
+	local storageButton = Ui.button(body, Text.get("Ui.StashWindow.AllStorage"), UDim2.fromOffset(110, 26), function()
 		BulkController:Open("Storage")
 	end)
 	storageButton.Position = UDim2.new(0, 0, 1, -30)
-	local undoButton = Ui.button(body, "Undo equip", UDim2.fromOffset(110, 26), function()
+	local undoButton = Ui.button(body, Text.get("Ui.StashWindow.UndoEquip"), UDim2.fromOffset(110, 26), function()
 		Net.get("RequestUndoEquip"):FireServer()
 	end)
 	undoButton.Position = UDim2.new(0, 116, 1, -30)
@@ -491,7 +504,7 @@ function StashWindow.build(stations: any, inventory: any)
 	compareText.TextYAlignment = Enum.TextYAlignment.Top
 	compareText.ZIndex = 6
 	local pending: any = nil
-	local equipButton = Ui.button(compare, "Equip", UDim2.fromOffset(130, 30), function()
+	local equipButton = Ui.button(compare, Text.get("Ui.StashWindow.Equip"), UDim2.fromOffset(130, 30), function()
 		if pending then
 			inventory:Equip(pending.uid, pending.kind, pending.index or 1)
 		end
@@ -499,7 +512,7 @@ function StashWindow.build(stations: any, inventory: any)
 	end, Ui.Colors.Good)
 	equipButton.Position = UDim2.new(0, 8, 1, -38)
 	equipButton.ZIndex = 6
-	local keepButton = Ui.button(compare, "Keep current", UDim2.fromOffset(130, 30), function()
+	local keepButton = Ui.button(compare, Text.get("Ui.StashWindow.KeepCurrent"), UDim2.fromOffset(130, 30), function()
 		compare.Visible = false
 	end)
 	keepButton.Position = UDim2.new(1, -138, 1, -38)
@@ -559,7 +572,7 @@ function StashWindow.build(stations: any, inventory: any)
 			else
 				local empty = Ui.label(
 					equippedList,
-					`{label}: empty`,
+					Text.format("Ui.StashWindow.Empty", { label = label }),
 					UDim2.new(1, -8, 0, ItemUi.ROW_HEIGHT),
 					nil,
 					13,
@@ -577,7 +590,10 @@ function StashWindow.build(stations: any, inventory: any)
 		slotRow("Trinket", snapshot.equipped.Trinket, "Trinket", 1)
 
 		Ui.clearRows(packedList)
-		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`
+		packedHeader.Text = Text.format(
+			"Ui.StashWindow.BagForNextRun",
+			{ slotsUsed = ItemRules.slotsUsed(snapshot.packed), bagSlots = snapshot.bagSlots }
+		)
 		for i, item in snapshot.packed do
 			local unpack: { ItemUi.Action } = {
 				{
@@ -592,7 +608,7 @@ function StashWindow.build(stations: any, inventory: any)
 		if #snapshot.packed == 0 then
 			Ui.label(
 				packedList,
-				"Pack scrolls to use in a map, or valuables to sell there.",
+				Text.get("Ui.StashWindow.PackScrollsToUse"),
 				UDim2.new(1, -8, 0, 36),
 				nil,
 				12,

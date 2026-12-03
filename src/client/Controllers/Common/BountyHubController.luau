@@ -7,6 +7,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -23,7 +24,7 @@ function BountyHubController:Start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local stations = Stations.new(gui)
 	local body = stations:window("Bounties", "Watch bounties", Vector2.new(440, 340))
-	local source = Ui.label(body, "Loading...", UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 0), 12)
+	local source = Ui.label(body, Text.get("Ui.BountyHub.Loading"), UDim2.new(1, 0, 0, 20), UDim2.fromOffset(0, 0), 12)
 	local rows = Ui.list(body, UDim2.new(1, 0, 1, -28), UDim2.fromOffset(0, 26))
 	local frame = body.Parent :: Frame
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
@@ -36,18 +37,24 @@ function BountyHubController:Start()
 			return
 		end
 		source.Text = if crossServer == true
-			then "Posted by the Watch across every region. Districts only, never names."
-			else "Posted by this station's Watch (this server). Districts only, never names."
+			then Text.get("Ui.BountyHub.PostedByTheWatch")
+			else Text.get("Ui.BountyHub.PostedByThisStations")
 		Ui.clearRows(rows)
 		if #list == 0 then
-			Ui.label(rows, "No bounties posted right now.", UDim2.new(1, -8, 0, 22), nil, 14)
+			Ui.label(rows, Text.get("Ui.BountyHub.NoBountiesPostedRight"), UDim2.new(1, -8, 0, 22), nil, 14)
 		end
 		for index, row in list do
 			if type(row) == "table" and type(row.level) == "number" then
 				local word = LEVEL_WORDS[math.clamp(row.level, 1, #LEVEL_WORDS)]
 				local label = Ui.label(
 					rows,
-					`{row.region} - {row.district}: {row.count} wanted, highest level {row.level} ({word})`,
+					Text.format("Ui.BountyHub.WantedHighestLevel", {
+						region = row.region,
+						district = row.district,
+						count = row.count,
+						level = row.level,
+						word = word,
+					}),
 					UDim2.new(1, -8, 0, 22),
 					nil,
 					14

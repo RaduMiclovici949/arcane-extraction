@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -85,8 +86,8 @@ function ConsumableController:Start()
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	local function refreshCounts()
-		healLabel.Text = `[F] Heal  x{#scrollsFor("Heal")}`
-		mendLabel.Text = `[G] Mend  x{#scrollsFor("Plate")}`
+		healLabel.Text = Text.format("Ui.Consumable.FHealX", { value = #scrollsFor("Heal") })
+		mendLabel.Text = Text.format("Ui.Consumable.GMendX", { value = #scrollsFor("Plate") })
 		TouchActions.setTitle("UseHeal", `Heal {#scrollsFor("Heal")}`)
 		TouchActions.setTitle("UseMend", `Mend {#scrollsFor("Plate")}`)
 	end
@@ -109,7 +110,8 @@ function ConsumableController:Start()
 
 	RunService.RenderStepped:Connect(function()
 		if Ui.updateTimedBar(castBar, LocalPlayer, "UsingEndsAt", "UsingDuration") then
-			castBar.text.Text = `Casting {LocalPlayer:GetAttribute("UsingName") or ""}...`
+			castBar.text.Text =
+				Text.format("Ui.Consumable.Casting", { value = LocalPlayer:GetAttribute("UsingName") or "" })
 		end
 	end)
 end

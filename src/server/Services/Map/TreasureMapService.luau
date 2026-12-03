@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local MapTags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 
 local TreasureMapService = {}
@@ -119,7 +120,7 @@ local function placeClue(
 	local read = false
 	Prompts.onTriggered(prompt, function(reader: Player)
 		if reader ~= player then
-			Notify:FireClient(reader, "The marks mean nothing to you without the map.", "info")
+			Notify:FireClient(reader, Text.get("TreasureMap.TheMarksMeanNothing"), "info")
 			return
 		end
 		if read then
@@ -162,21 +163,28 @@ function TreasureMapService:MapFound(player: Player)
 		local spot = randomSpot()
 		if spot then
 			placeStash(player, spot, workspace:GetServerTimeNow() + STASH_SECONDS)
-			Notify:FireClient(player, "The treasure map shows a hidden stash! Follow the marker (10 minutes).", "good")
+			Notify:FireClient(player, Text.get("TreasureMap.TheTreasureMapShows"), "good")
 		end
 		return
 	end
 	local function stage(index: number)
 		if index >= #sites then
 			placeStash(player, sites[#sites], expiresAt)
-			Notify:FireClient(player, "The last mark points to the stash. Dig it up before anyone else does!", "good")
+			Notify:FireClient(player, Text.get("TreasureMap.TheLastMarkPoints"), "good")
 			return
 		end
 		placeClue(player, sites[index], sites[index + 1], index + 1 == #sites, expiresAt, function()
 			stage(index + 1)
 		end)
 	end
-	Notify:FireClient(player, TreasureHunt.clue(start, sites[1], false) .. ` ({#sites - 1} marks, 15 minutes)`, "good")
+	Notify:FireClient(
+		player,
+		Text.format(
+			"TreasureMap.Marks15Minutes",
+			{ clue = TreasureHunt.clue(start, sites[1], false), value = #sites - 1 }
+		),
+		"good"
+	)
 	stage(1)
 end
 
@@ -208,7 +216,7 @@ function TreasureMapService:Start()
 				return template.treasureMap == true
 			end)
 			if used then
-				Notify:FireClient(player, "Your treasure map is used up.", "info")
+				Notify:FireClient(player, Text.get("TreasureMap.YourTreasureMapIs"), "info")
 			end
 		end
 	end)

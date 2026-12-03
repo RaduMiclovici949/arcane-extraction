@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Shops = require(Shared.Config.Shops)
 local Brooms = require(Shared.Config.Brooms)
 local Lore = require(Shared.Config.Lore)
@@ -49,7 +50,7 @@ local function buildQuartermaster(stations: Stations.Manager): () -> ()
 	local body = stations:window("Quartermaster", "Free Gear", Vector2.new(420, 250))
 	Ui.label(
 		body,
-		"Free gear is bound: it can't be sold and is lost if you die. Come back any time for a new starter kit.",
+		Text.get("Ui.Tavern.FreeGearIsBound"),
 		UDim2.new(1, 0, 0, 40),
 		UDim2.fromOffset(0, 0),
 		13,
@@ -81,7 +82,7 @@ local function buildQuartermaster(stations: Stations.Manager): () -> ()
 				button.Text = `{claim.displayName}\n{Ui.formatDuration(wait)}`
 				button.BackgroundColor3 = Ui.Colors.PanelLight
 			else
-				button.Text = `Claim {claim.displayName}`
+				button.Text = Text.format("Ui.Tavern.Claim", { displayName = claim.displayName })
 				button.BackgroundColor3 = Color3.fromRGB(60, 90, 140)
 			end
 		end
@@ -116,7 +117,7 @@ local function buildLoreBook(stations: Stations.Manager)
 			)
 			label.LayoutOrder = index
 		end
-		header.Text = `{count} / {#Lore} pages found. Find them in Hollowmere's containers; all of them earns a title.`
+		header.Text = Text.format("Ui.Tavern.PagesFoundFindThem", { count = count, LoreCount = #Lore })
 	end
 	LocalPlayer:GetAttributeChangedSignal("LorePages"):Connect(refresh)
 	refresh()
@@ -124,7 +125,7 @@ end
 
 -- Broom rows appended to the shop list; rebuilt when OwnedBrooms changes.
 local function addBroomRows(list: ScrollingFrame)
-	local broomHeader = Ui.label(list, "Brooms (permanent, never lost)", UDim2.new(1, -8, 0, 26), nil, 15)
+	local broomHeader = Ui.label(list, Text.get("Ui.Tavern.BroomsPermanentNeverLost"), UDim2.new(1, -8, 0, 26), nil, 15)
 	broomHeader.Font = Enum.Font.GothamBold
 	broomHeader.LayoutOrder = 1000
 	local rows: { Frame } = {}

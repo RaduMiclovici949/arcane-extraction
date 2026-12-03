@@ -27,6 +27,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemRules = require(Shared.Util.ItemRules)
 local Shops = require(Shared.Config.Shops)
@@ -240,7 +241,11 @@ local function onOpen(player: Player, targetId: unknown)
 		return
 	end
 	if SocialService and not SocialService:Allows(player, target, "Trades") then
-		Notify:FireClient(player, `{target.DisplayName} isn't taking trade requests from you.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("DirectTrade.IsntTakingTradeRequests", { DisplayName = target.DisplayName }),
+			"bad"
+		)
 		return
 	end
 	-- answering someone who already asked you opens the trade at once
@@ -264,7 +269,11 @@ local function onOpen(player: Player, targetId: unknown)
 	requests[target] = requests[target] or {}
 	requests[target][player] = os.clock() + DirectTradeService.RequestSeconds
 	Net.get("TradeRequest"):FireClient(target, player.UserId, player.DisplayName)
-	Notify:FireClient(player, `Trade request sent to {target.DisplayName}.`, "info")
+	Notify:FireClient(
+		player,
+		Text.format("DirectTrade.TradeRequestSentTo", { DisplayName = target.DisplayName }),
+		"info"
+	)
 end
 
 local function onRespond(player: Player, fromId: unknown, accept: unknown)
@@ -279,7 +288,11 @@ local function onRespond(player: Player, fromId: unknown, accept: unknown)
 		onOpen(player, fromId)
 	elseif requests[player] then
 		requests[player][from] = nil
-		Notify:FireClient(from, `{player.DisplayName} declined the trade.`, "info")
+		Notify:FireClient(
+			from,
+			Text.format("DirectTrade.DeclinedTheTrade", { DisplayName = player.DisplayName }),
+			"info"
+		)
 	end
 end
 
@@ -304,7 +317,7 @@ local function onSet(player: Player, sessionId: unknown, uids: unknown, gold: un
 	end
 	local problem = SwapLedger.offerProblem(DataService:GetData(player), list, gold :: number)
 	if problem then
-		Notify:FireClient(player, `Can't offer that: {problem}.`, "bad")
+		Notify:FireClient(player, Text.format("DirectTrade.CantOfferThat", { problem = problem }), "bad")
 		return
 	end
 	me.uids, me.gold, me.changedAt = list, gold :: number, os.clock()
@@ -339,8 +352,8 @@ local function onConfirm(player: Player, sessionId: unknown, rev: unknown)
 	else
 		session.rev += 1
 		session.a.confirmed, session.b.confirmed = nil, nil
-		Notify:FireClient(session.a.player, `Trade failed: {reason}.`, "bad")
-		Notify:FireClient(session.b.player, `Trade failed: {reason}.`, "bad")
+		Notify:FireClient(session.a.player, Text.format("DirectTrade.TradeFailed", { reason = reason }), "bad")
+		Notify:FireClient(session.b.player, Text.format("DirectTrade.TradeFailed", { reason = reason }), "bad")
 		push(session)
 	end
 end
@@ -378,11 +391,15 @@ local function onGift(player: Player, targetId: unknown, uid: unknown)
 	end
 	local problem = TradeRules.giftProblem(data.Level or 1, data.Trades.Gifts, os.time(), item, value(item))
 	if problem then
-		Notify:FireClient(player, `Can't gift that: {problem}.`, "bad")
+		Notify:FireClient(player, Text.format("DirectTrade.CantGiftThat", { problem = problem }), "bad")
 		return
 	end
 	if SocialService and not SocialService:Allows(player, target, "Trades") then
-		Notify:FireClient(player, `{target.DisplayName} isn't taking gifts from you.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("DirectTrade.IsntTakingGiftsFrom", { DisplayName = target.DisplayName }),
+			"bad"
+		)
 		return
 	end
 	local giftId = HttpService:GenerateGUID(false)
@@ -394,7 +411,7 @@ local function onGift(player: Player, targetId: unknown, uid: unknown)
 		item = { id = item.id, tier = item.tier, c = item.c, rarity = ItemRules.rarityOf(item) },
 		value = value(item),
 	})
-	Notify:FireClient(player, `Gift offered to {target.DisplayName}.`, "info")
+	Notify:FireClient(player, Text.format("DirectTrade.GiftOfferedTo", { DisplayName = target.DisplayName }), "info")
 end
 
 local function onGiftRespond(player: Player, giftId: unknown, accept: unknown)
@@ -407,7 +424,11 @@ local function onGiftRespond(player: Player, giftId: unknown, accept: unknown)
 	end
 	gifts[giftId :: string] = nil
 	if not accept or os.clock() > gift.expires or not gift.from.Parent then
-		Notify:FireClient(gift.from, `{player.DisplayName} didn't take the gift. You keep it.`, "info")
+		Notify:FireClient(
+			gift.from,
+			Text.format("DirectTrade.DidntTakeTheGift", { DisplayName = player.DisplayName }),
+			"info"
+		)
 		return
 	end
 	local fromData = DataService:GetData(gift.from)
@@ -419,7 +440,7 @@ local function onGiftRespond(player: Player, giftId: unknown, accept: unknown)
 		end
 	end
 	if not item or TradeRules.giftProblem(fromData.Level or 1, fromData.Trades.Gifts, os.time(), item, value(item)) then
-		Notify:FireClient(player, "That gift is no longer available.", "bad")
+		Notify:FireClient(player, Text.get("DirectTrade.ThatGiftIsNo"), "bad")
 		return
 	end
 	local ok, reason = execute(
@@ -432,10 +453,14 @@ local function onGiftRespond(player: Player, giftId: unknown, accept: unknown)
 	)
 	if ok then
 		TradeRules.countGift(fromData.Trades.Gifts, os.time())
-		Notify:FireClient(gift.from, `{player.DisplayName} accepted your gift.`, "good")
-		Notify:FireClient(player, "Gift received. It's in your stash.", "good")
+		Notify:FireClient(
+			gift.from,
+			Text.format("DirectTrade.AcceptedYourGift", { DisplayName = player.DisplayName }),
+			"good"
+		)
+		Notify:FireClient(player, Text.get("DirectTrade.GiftReceivedItsIn"), "good")
 	else
-		Notify:FireClient(player, `The gift failed: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("DirectTrade.TheGiftFailed", { reason = reason }), "bad")
 	end
 end
 

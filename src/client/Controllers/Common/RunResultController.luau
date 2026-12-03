@@ -15,6 +15,7 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local RunResultController = {}
@@ -42,10 +43,10 @@ local function show(summary: any)
 	local title = Ui.label(
 		panel,
 		if extracted
-			then "EXTRACTED!"
-			elseif died then "YOU DIED"
-			elseif summary.outcome == "Arrested" then "ARRESTED"
-			else "RUN ENDED",
+			then Text.get("Ui.RunResult.EXTRACTED")
+			elseif died then Text.get("Ui.RunResult.YOUDIED")
+			elseif summary.outcome == "Arrested" then Text.get("Ui.RunResult.ARRESTED")
+			else Text.get("Ui.RunResult.RUNENDED"),
 		UDim2.new(1, -20, 0, 40),
 		UDim2.fromOffset(10, 10),
 		30,
@@ -56,8 +57,8 @@ local function show(summary: any)
 
 	local gold = tonumber(summary.gold) or 0
 	local goldLine = if extracted
-		then `+{gold} gold banked`
-		elseif died and gold > 0 then `{gold} carried coins lost`
+		then Text.format("Ui.RunResult.GoldBanked", { gold = gold })
+		elseif died and gold > 0 then Text.format("Ui.RunResult.CarriedCoinsLost", { gold = gold })
 		else ""
 	Ui.label(panel, goldLine, UDim2.new(1, -20, 0, 22), UDim2.fromOffset(10, 52), 18, Ui.Colors.Gold).TextXAlignment =
 		Enum.TextXAlignment.Center
@@ -92,7 +93,7 @@ local function show(summary: any)
 	if #items == 0 then
 		Ui.label(
 			list,
-			if died then "Nothing. Claim a free starter kit in the Tavern." else "Nothing.",
+			if died then Text.get("Ui.RunResult.NothingClaimAFree") else Text.get("Ui.RunResult.Nothing"),
 			UDim2.new(1, 0, 0, 20),
 			nil,
 			14,
@@ -103,7 +104,7 @@ local function show(summary: any)
 		local tier = tonumber(item.tier) or 1
 		local row = Ui.label(
 			list,
-			`{item.name}  (tier {tier})`,
+			Text.format("Ui.RunResult.Tier", { name = item.name, tier = tier }),
 			UDim2.new(1, 0, 0, 20),
 			nil,
 			14,
@@ -117,9 +118,7 @@ local function show(summary: any)
 		local inTavern = PlaceInfo.kind() == "Tavern"
 		local note = Ui.label(
 			panel,
-			if inTavern
-				then "Get back in: claim the free kit or re-equip a saved preset."
-				else "Back in the Tavern: claim the free kit or re-equip a saved preset.",
+			if inTavern then Text.get("Ui.RunResult.GetBackInClaim") else Text.get("Ui.RunResult.BackInTheTavern"),
 			UDim2.new(1, -20, 0, 18),
 			UDim2.new(0, 10, 1, -96),
 			12,
@@ -127,20 +126,25 @@ local function show(summary: any)
 		)
 		note.TextXAlignment = Enum.TextXAlignment.Center
 		if inTavern then
-			local kit = Ui.button(panel, "Claim starter kit", UDim2.fromOffset(150, 30), function()
+			local kit = Ui.button(panel, Text.get("Ui.RunResult.ClaimStarterKit"), UDim2.fromOffset(150, 30), function()
 				Net.get("RequestClaim"):FireServer("StarterKit")
 			end, Color3.fromRGB(40, 120, 60))
 			kit.Name = "ClaimKit"
 			kit.Position = UDim2.new(0, 20, 1, -74)
-			local preset = Ui.button(panel, "Re-equip last preset", UDim2.fromOffset(150, 30), function()
-				Net.get("RequestPreset"):FireServer(1, "ApplyLast") -- QOL.17
-			end)
+			local preset = Ui.button(
+				panel,
+				Text.get("Ui.RunResult.ReEquipLastPreset"),
+				UDim2.fromOffset(150, 30),
+				function()
+					Net.get("RequestPreset"):FireServer(1, "ApplyLast") -- QOL.17
+				end
+			)
 			preset.Name = "ApplyPreset"
 			preset.Position = UDim2.new(1, -170, 1, -74)
 		end
 	end
 
-	local close = Ui.button(panel, "Continue", UDim2.fromOffset(140, 36), function()
+	local close = Ui.button(panel, Text.get("Ui.RunResult.Continue"), UDim2.fromOffset(140, 36), function()
 		panel:Destroy()
 	end, if extracted then Color3.fromRGB(40, 120, 60) else nil)
 	close.AnchorPoint = Vector2.new(0.5, 1)

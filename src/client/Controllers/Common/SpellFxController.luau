@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
+local Text = require(Shared.Util.Text)
 local Projectile = require(Shared.Util.Projectile)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -191,7 +192,7 @@ function SpellFxController:Start()
 		updateBeams()
 		if Ui.updateTimedBar(bar, LocalPlayer, "ChannelEndsAt", "ChannelDuration") then
 			local spell = Spells[LocalPlayer:GetAttribute("ChannelSpell") :: string? or ""]
-			bar.text.Text = if spell then `{spell.displayName}...` else "Channeling..."
+			bar.text.Text = if spell then `{spell.displayName}...` else Text.get("Ui.SpellFx.Channeling")
 		end
 	end)
 end

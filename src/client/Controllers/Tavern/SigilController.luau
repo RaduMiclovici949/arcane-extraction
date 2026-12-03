@@ -7,6 +7,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -21,19 +22,19 @@ function SigilController:Start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local stations = Stations.new(gui)
 	local body = stations:window("SigilShrine", "Restoration Sigils", Vector2.new(460, 300))
-	local info = Ui.label(body, "Loading...", UDim2.new(1, 0, 0, 150), UDim2.fromOffset(0, 0), 14)
+	local info = Ui.label(body, Text.get("Ui.Sigil.Loading"), UDim2.new(1, 0, 0, 150), UDim2.fromOffset(0, 0), 14)
 	info.TextWrapped = true
 	info.TextXAlignment = Enum.TextXAlignment.Left
 	info.TextYAlignment = Enum.TextYAlignment.Top
 	local state: any = nil
-	local arm = Ui.button(body, "Arm", UDim2.fromOffset(200, 40), function()
+	local arm = Ui.button(body, Text.get("Ui.Sigil.Arm"), UDim2.fromOffset(200, 40), function()
 		if state then
 			Net.get("RequestArmSigil"):FireServer(not state.armed)
 		end
 	end)
 	arm.Position = UDim2.new(0, 0, 1, -96)
 	arm.Name = "Arm"
-	local buy = Ui.button(body, "Buy", UDim2.fromOffset(220, 40), function()
+	local buy = Ui.button(body, Text.get("Ui.Sigil.Buy"), UDim2.fromOffset(220, 40), function()
 		if state then
 			Net.get("RequestBuySigil"):FireServer(state.price)
 		end
@@ -46,7 +47,7 @@ function SigilController:Start()
 			return
 		end
 		if not state.enabled then
-			info.Text = "Restoration Sigils are not available on this server yet."
+			info.Text = Text.get("Ui.Sigil.RestorationSigilsAreNot")
 			arm.Visible, buy.Visible = false, false
 			return
 		end
@@ -58,9 +59,9 @@ function SigilController:Start()
 			`Your loadout now: appraised {state.appraisal} gold.`,
 		}, "\n")
 		arm.Visible = state.credits > 0
-		arm.Text = if state.armed then "Disarm" else "Arm for next run"
+		arm.Text = if state.armed then Text.get("Ui.Sigil.Disarm") else Text.get("Ui.Sigil.ArmForNextRun")
 		buy.Visible = state.price > 0 and state.goldPending == 0
-		buy.Text = `Buy + arm: {state.price} g (covers {state.cover})`
+		buy.Text = Text.format("Ui.Sigil.BuyArmGCovers", { price = state.price, cover = state.cover })
 	end
 
 	Net.get("SigilState").OnClientEvent:Connect(function(snapshot: any)

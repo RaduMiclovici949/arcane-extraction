@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Furniture = require(Shared.Config.Furniture)
+local Text = require(Shared.Util.Text)
 local HouseThemes = require(Shared.Config.HouseThemes)
 local Businesses = require(Shared.Config.Businesses)
 local Crafting = require(Shared.Config.Crafting)
@@ -102,7 +103,7 @@ end
 local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 	local body = stations:window("Decor", "Decor & Themes", Vector2.new(640, 470))
 	local status = Ui.label(body, "", UDim2.new(1, -130, 0, 30), UDim2.fromOffset(0, 0), 13, Ui.Colors.Muted)
-	local undo = Ui.button(body, "Undo last", UDim2.fromOffset(120, 28), function()
+	local undo = Ui.button(body, Text.get("Ui.Estate.UndoLast"), UDim2.fromOffset(120, 28), function()
 		Net.get("RequestUndoDecor"):FireServer()
 	end)
 	undo.Position = UDim2.new(1, -120, 0, 0)
@@ -121,25 +122,27 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 			rotation = rotation,
 		})
 		if why then
-			status.Text = `Can't place: {why}.`
+			status.Text = Text.format("Ui.Estate.CantPlace", { why = why })
 		end
 	end
 
 	return function()
 		Ui.clearRows(list)
 		if not home or not home.decor then
-			status.Text = "Buy a house at the House Office to decorate it."
+			status.Text = Text.get("Ui.Estate.BuyAHouseAt")
 			return
 		end
 		local decor = home.decor
-		status.Text =
-			`Placed {#decor.decor}/{decor.maxPieces} pieces. Themes change your house's look; the shape is fixed.`
+		status.Text = Text.format(
+			"Ui.Estate.PlacedPiecesThemesChange",
+			{ decorCount = #decor.decor, maxPieces = decor.maxPieces }
+		)
 		local order = 0
 		local function nextOrder(): number
 			order += 1
 			return order
 		end
-		note(list, nextOrder(), "Themes")
+		note(list, nextOrder(), Text.get("Ui.Estate.Themes"))
 		for _, theme in HouseThemes.List do
 			local owned = table.find(decor.ownedThemes, theme.id) ~= nil
 			local wearing = EstateRules.themeOf(decor.theme, theme.slot).id == theme.id
@@ -185,7 +188,7 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 			)
 		end
 
-		note(list, nextOrder(), "Furniture")
+		note(list, nextOrder(), Text.get("Ui.Estate.Furniture"))
 		local ids: { string } = {}
 		for id in Furniture.ById do
 			table.insert(ids, id)
@@ -233,7 +236,7 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 			)
 		end
 
-		note(list, nextOrder(), "Placed furniture")
+		note(list, nextOrder(), Text.get("Ui.Estate.PlacedFurniture"))
 		for index, piece in decor.decor do
 			local def = Furniture.ById[piece.Id]
 			ItemUi.row(
@@ -259,7 +262,7 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 			)
 		end
 		if #decor.decor == 0 then
-			note(list, nextOrder(), "Nothing placed yet: pick an owned piece and press Place.", Ui.Colors.Muted)
+			note(list, nextOrder(), Text.get("Ui.Estate.NothingPlacedYetPick"), Ui.Colors.Muted)
 		end
 	end
 end
@@ -271,7 +274,7 @@ end
 local function buildBusinesses(stations: Stations.Manager): (() -> (), () -> ())
 	local body = stations:window("Businesses", "Business Desk", Vector2.new(640, 420))
 	local till = Ui.label(body, "", UDim2.new(1, -150, 0, 44), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
-	local collect = Ui.button(body, "Collect all", UDim2.fromOffset(140, 30), function()
+	local collect = Ui.button(body, Text.get("Ui.Estate.CollectAll"), UDim2.fromOffset(140, 30), function()
 		Net.get("RequestCollect"):FireServer()
 	end, Color3.fromRGB(150, 120, 40))
 	collect.Position = UDim2.new(1, -140, 0, 0)
@@ -311,7 +314,7 @@ local function buildBusinesses(stations: Stations.Manager): (() -> (), () -> ())
 	local function tick()
 		local view = home and home.businesses
 		if not view then
-			till.Text = "Buy a house to run businesses."
+			till.Text = Text.get("Ui.Estate.BuyAHouseTo")
 			return
 		end
 		local elapsed = os.clock() - homeAt
@@ -321,8 +324,13 @@ local function buildBusinesses(stations: Stations.Manager): (() -> (), () -> ())
 				view.pending + math.floor(view.rate * elapsed / 3600),
 				math.floor(view.rate * view.capHours)
 			)
-		till.Text = `Till: {pending} gold{if view.full then " (FULL)" else ""}  ·  earning {view.rate} g/h `
-			.. `(neighborhood cap {view.cap} g/h, holds {view.capHours} h)`
+		till.Text = Text.format("Ui.Estate.TillGoldEarningG", {
+			pending = pending,
+			value = if view.full then " (FULL)" else "",
+			rate = view.rate,
+			cap = view.cap,
+			capHours = view.capHours,
+		})
 	end
 	return refresh, tick
 end
@@ -350,7 +358,7 @@ local function buildJobs(stations: Stations.Manager): () -> ()
 		shown = key
 		Ui.clearRows(list)
 		local queues = if home and home.research then home.research.queues or 1 else 1
-		header.Text = `{#rows} job(s). Timed crafting runs one job per facility; research: {queues} queue(s).`
+		header.Text = Text.format("Ui.Estate.JobSTimedCrafting", { rowsCount = #rows, queues = queues })
 		for i, row in rows do
 			local timeText = if row.state == "Ready"
 				then (if row.kind == "Craft" then "ready to claim" else "finishing")
@@ -372,7 +380,7 @@ local function buildJobs(stations: Stations.Manager): () -> ()
 			ItemUi.row(list, i, `{row.label}  ·  {row.place}  ·  {timeText}`, color, actions, 70)
 		end
 		if #rows == 0 then
-			note(list, 1, "Nothing crafting or researching. Advanced recipes and research run here.", Ui.Colors.Muted)
+			note(list, 1, Text.get("Ui.Estate.NothingCraftingOrResearching"), Ui.Colors.Muted)
 		end
 	end
 end
@@ -384,7 +392,7 @@ end
 local function buildNoticeboard(stations: Stations.Manager): ((any) -> (), (any) -> ())
 	local body = stations:window("Noticeboard", "Community Hall", Vector2.new(600, 480))
 	local activityLabel = Ui.label(body, "", UDim2.new(1, -150, 0, 56), UDim2.fromOffset(0, 0), 13)
-	local handIn = Ui.button(body, "Hand in", UDim2.fromOffset(140, 30), function()
+	local handIn = Ui.button(body, Text.get("Ui.Estate.HandIn"), UDim2.fromOffset(140, 30), function()
 		Net.get("RequestCommunity"):FireServer("HandIn")
 	end, Color3.fromRGB(60, 110, 70))
 	handIn.Position = UDim2.new(1, -140, 0, 0)
@@ -393,7 +401,7 @@ local function buildNoticeboard(stations: Stations.Manager): ((any) -> (), (any)
 	local previewLabel = Ui.label(body, "", UDim2.new(1, -130, 0, 56), UDim2.new(0, 0, 1, -56), 12, Ui.Colors.Muted)
 	previewLabel.TextYAlignment = Enum.TextYAlignment.Top
 	local visitOwner: number? = nil
-	local visit = Ui.button(body, "Visit", UDim2.fromOffset(120, 30), function()
+	local visit = Ui.button(body, Text.get("Ui.Estate.Visit"), UDim2.fromOffset(120, 30), function()
 		if visitOwner then
 			Net.get("RequestVisit"):FireServer(visitOwner)
 		end
@@ -407,7 +415,8 @@ local function buildNoticeboard(stations: Stations.Manager): ((any) -> (), (any)
 		end
 	end)
 	local function showPreview(reply: any)
-		previewLabel.Text = `{reply.name}'s estate: ` .. table.concat(reply.preview.lines, " ")
+		previewLabel.Text =
+			Text.format("Ui.Estate.SEstate", { name = reply.name, concat = table.concat(reply.preview.lines, " ") })
 		visitOwner = reply.ownerUserId
 		visit.Visible = reply.preview.canEnter == true
 	end
@@ -415,16 +424,21 @@ local function buildNoticeboard(stations: Stations.Manager): ((any) -> (), (any)
 		Ui.clearRows(list)
 		local act = snapshot.activity
 		activityLabel.Text = if act
-			then `{act.displayName}: {act.description} Hand in {act.per} {act.material} for {act.gold} gold `
-				.. `({snapshot.handInsLeft} left today). Neighborhood progress {math.min(
-					snapshot.progress,
-					snapshot.goal
-				)}/{snapshot.goal}.`
-			else "No community activity here."
+			then Text.format("Ui.Estate.HandInForGold", {
+				displayName = act.displayName,
+				description = act.description,
+				per = act.per,
+				material = act.material,
+				gold = act.gold,
+				handInsLeft = snapshot.handInsLeft,
+				progress = math.min(snapshot.progress, snapshot.goal),
+				goal = snapshot.goal,
+			})
+			else Text.get("Ui.Estate.NoCommunityActivityHere")
 		handIn.Visible = act ~= nil
 		local order = 0
 		order += 1
-		note(list, order, "Notices")
+		note(list, order, Text.get("Ui.Estate.Notices"))
 		for _, text in snapshot.notices do
 			order += 1
 			local label = Ui.label(list, text, UDim2.new(1, -8, 0, 20), nil, 12)
@@ -432,10 +446,10 @@ local function buildNoticeboard(stations: Stations.Manager): ((any) -> (), (any)
 		end
 		if #snapshot.notices == 0 then
 			order += 1
-			note(list, order, "No notices yet.", Ui.Colors.Muted)
+			note(list, order, Text.get("Ui.Estate.NoNoticesYet"), Ui.Colors.Muted)
 		end
 		order += 1
-		note(list, order, "Showcased estates in this neighborhood")
+		note(list, order, Text.get("Ui.Estate.ShowcasedEstatesInThis"))
 		for _, row in snapshot.showcase do
 			order += 1
 			local ownerId = row.userId
@@ -493,7 +507,7 @@ local function buildPropertyRow(stations: Stations.Manager): RowUi
 		button.Position = UDim2.fromOffset((i - 1) * 100, 54)
 		modeButtons[mode] = button
 	end
-	local eject = Ui.button(body, "Send visitors away", UDim2.fromOffset(160, 26), function()
+	local eject = Ui.button(body, Text.get("Ui.Estate.SendVisitorsAway"), UDim2.fromOffset(160, 26), function()
 		Net.get("RequestVisitorControl"):FireServer("Eject")
 	end, Color3.fromRGB(120, 60, 60))
 	eject.Position = UDim2.fromOffset(310, 54)
@@ -504,19 +518,25 @@ local function buildPropertyRow(stations: Stations.Manager): RowUi
 	search.Position = UDim2.fromOffset(0, 122)
 	search.BackgroundColor3 = Ui.Colors.PanelLight
 	search.TextColor3 = Ui.Colors.Text
-	search.PlaceholderText = "Search estates: owner, neighborhood, house or theme"
+	search.PlaceholderText = Text.get("Ui.Estate.SearchEstatesOwnerNeighborhood")
 	search.Text = ""
 	search.TextSize = 14
 	search.ClearTextOnFocus = false
 	search.Parent = body
-	local refreshButton = Ui.button(body, "Search", UDim2.fromOffset(100, 28), function()
+	local refreshButton = Ui.button(body, Text.get("Ui.Estate.Search"), UDim2.fromOffset(100, 28), function()
 		Net.get("RequestPropertyDirectory"):FireServer()
 	end)
 	refreshButton.Position = UDim2.new(1, -100, 0, 122)
 	local list = Ui.list(body, UDim2.new(1, 0, 1, -230), UDim2.fromOffset(0, 156))
 	local previewLabel = Ui.label(body, "", UDim2.new(1, -130, 0, 64), UDim2.new(0, 0, 1, -66), 12)
 	previewLabel.TextYAlignment = Enum.TextYAlignment.Top
-	local visit = Ui.button(body, "Visit", UDim2.fromOffset(120, 30), function() end, Color3.fromRGB(70, 90, 150))
+	local visit = Ui.button(
+		body,
+		Text.get("Ui.Estate.Visit"),
+		UDim2.fromOffset(120, 30),
+		function() end,
+		Color3.fromRGB(70, 90, 150)
+	)
 	visit.Position = UDim2.new(1, -120, 1, -64)
 	visit.Visible = false
 
@@ -527,12 +547,17 @@ local function buildPropertyRow(stations: Stations.Manager): RowUi
 	local function refresh()
 		local estate = home and home.estate
 		estateLabel.Text = if estate
-			then `Your estate: {if estate.showcase then "in the showcase" else "not showcased"}  ·  {estate.recommends} recommendations`
-			else "Buy a house to showcase it."
-		showcase.Text = if estate and estate.showcase then "Leave showcase" else "Join showcase"
+			then Text.format("Ui.Estate.YourEstateRecommendations", {
+				value = if estate.showcase then "in the showcase" else "not showcased",
+				recommends = estate.recommends,
+			})
+			else Text.get("Ui.Estate.BuyAHouseTo2")
+		showcase.Text = if estate and estate.showcase
+			then Text.get("Ui.Estate.LeaveShowcase")
+			else Text.get("Ui.Estate.JoinShowcase")
 		visitsLabel.Text = if visitsMode
-			then `Visiting controls  ·  visits: {visitsMode}`
-			else "Visiting controls  ·  house visits are not open in this build"
+			then Text.format("Ui.Estate.VisitingControlsVisits", { visitsMode = visitsMode })
+			else Text.get("Ui.Estate.VisitingControlsHouseVisits")
 		for mode, button in modeButtons do
 			button.BackgroundColor3 = if mode == visitsMode then Ui.Colors.Good else Ui.Colors.PanelLight
 		end
@@ -560,7 +585,7 @@ local function buildPropertyRow(stations: Stations.Manager): RowUi
 			)
 		end
 		if #rows == 0 then
-			note(list, 1, "No showcased estates match. Owners opt in with Join showcase.", Ui.Colors.Muted)
+			note(list, 1, Text.get("Ui.Estate.NoShowcasedEstatesMatch"), Ui.Colors.Muted)
 		end
 	end
 	search.FocusLost:Connect(refresh)
@@ -597,12 +622,15 @@ local function buildPropertyRow(stations: Stations.Manager): RowUi
 					)
 				end
 				local visitors = if #reply.visitors > 0 then table.concat(reply.visitors, ", ") else "nobody"
-				grantLabel.Text = table.concat(parts, "  ·  ")
-					.. `\nVisitors never store, take or move anything. On your lot now: {visitors}.`
+				grantLabel.Text = Text.format(
+					"Ui.Estate.VisitorsNeverStoreTake",
+					{ concat = table.concat(parts, "  ·  "), visitors = visitors }
+				)
 				return
 			end
 			lastPreview = reply
-			previewLabel.Text = `{reply.name}'s estate:\n` .. table.concat(preview.lines, "\n")
+			previewLabel.Text =
+				Text.format("Ui.Estate.SEstate2", { name = reply.name, concat = table.concat(preview.lines, "\n") })
 			local row
 			for _, r in directory.rows do
 				if r.userId == reply.ownerUserId then

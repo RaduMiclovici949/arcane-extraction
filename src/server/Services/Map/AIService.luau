@@ -34,6 +34,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Guards = require(Shared.Config.Guards)
+local Text = require(Shared.Util.Text)
 local MapBuildings = require(Shared.Config.MapBuildings)
 local Items = require(Shared.Config.Items)
 local Regions = require(Shared.Config.Regions)
@@ -212,7 +213,7 @@ local function giveDrops(guard: Guard, killer: Player)
 		if not item then
 			-- QA46-01: what does not fit lies where the enemy fell, reserved for the killer
 			if not ReservedDropService:Drop(killer, templateId, condition, root and root.Position, "enemy") then
-				Notify:FireClient(killer, "Too much loot on the ground: this drop is lost.", "bad")
+				Notify:FireClient(killer, Text.get("AI.TooMuchLootOn"), "bad")
 			end
 		else
 			table.insert(found, {
@@ -870,7 +871,7 @@ local function trySpawnGoblin()
 		local pivot = building:GetPivot()
 		AIService:Spawn("GoldenGoblin", pivot.Position + pivot.LookVector * 14)
 		for _, player in Players:GetPlayers() do
-			Notify:FireClient(player, "A Golden Goblin is loose in the village!", "info")
+			Notify:FireClient(player, Text.get("AI.AGoldenGoblinIs"), "info")
 		end
 	end
 end

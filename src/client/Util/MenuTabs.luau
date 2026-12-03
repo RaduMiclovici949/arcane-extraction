@@ -17,6 +17,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared.Config.Settings)
+local Text = require(Shared.Util.Text)
 local SettingsRules = require(Shared.Util.SettingsRules)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local Grimoire = require(Shared.Config.Grimoire)
@@ -129,7 +130,7 @@ function MenuTabs.settings(ctx: Ctx)
 			end)
 		elseif pref.kind == "key" then
 			local waiting = ctx.state.rebinding == key
-			buttons(ctx, if waiting then `{pref.label}: press a key...` else text, {
+			buttons(ctx, if waiting then Text.format("Ui.MenuTabs.PressAKey", { label = pref.label }) else text, {
 				{
 					"Rebind",
 					function()

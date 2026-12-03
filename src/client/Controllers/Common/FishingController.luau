@@ -8,6 +8,7 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local FeatureFlags = require(ReplicatedStorage:WaitForChild("Shared").Util.FeatureFlags)
@@ -28,7 +29,7 @@ function FishingController:Start()
 	panel.Visible = false
 	local text = Ui.label(panel, "", UDim2.new(1, -20, 0, 30), UDim2.fromOffset(10, 6), 18)
 	text.TextXAlignment = Enum.TextXAlignment.Center
-	local reel = Ui.button(panel, "Reel (R)", UDim2.fromOffset(120, 24), function()
+	local reel = Ui.button(panel, Text.get("Ui.Fishing.ReelR"), UDim2.fromOffset(120, 24), function()
 		RequestFishReel:FireServer()
 	end, Color3.fromRGB(60, 110, 160))
 	reel.AnchorPoint = Vector2.new(0.5, 0)
@@ -48,7 +49,7 @@ function FishingController:Start()
 		panel.Visible = typeof(biteAt) == "number"
 		if typeof(biteAt) == "number" then
 			local biting = workspace:GetServerTimeNow() >= biteAt
-			text.Text = if biting then "BITE! Reel in!" else "Waiting for a bite..."
+			text.Text = if biting then Text.get("Ui.Fishing.BITEReelIn") else Text.get("Ui.Fishing.WaitingForABite")
 			text.TextColor3 = if biting then Ui.Colors.Gold else Ui.Colors.Text
 		end
 	end)

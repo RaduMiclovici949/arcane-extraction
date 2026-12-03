@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Lineages = require(Shared.Config.Lineages)
+local Text = require(Shared.Util.Text)
 local Paths = require(Shared.Config.Paths)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -54,9 +55,10 @@ function IdentityController:Start()
 		end
 		local lineage = Lineages.ById[lineageId]
 		local recommended = LocalPlayer:GetAttribute("PathRecommended")
-		title.Text = `You are {if lineage then lineage.displayName else lineageId} ({if lineage
-			then lineage.family
-			else "?"}). Choose your Path (free, once):`
+		title.Text = Text.format("Ui.Identity.YouAreChooseYour", {
+			displayName = if lineage then lineage.displayName else lineageId,
+			family = if lineage then lineage.family else "?",
+		})
 		for _, child in list:GetChildren() do
 			if child:IsA("GuiButton") then
 				child:Destroy()
@@ -66,7 +68,9 @@ function IdentityController:Start()
 			local isRecommended = path.id == recommended
 			local button = Ui.button(
 				list,
-				if isRecommended then `★ {describe(path)}  (recommended)` else describe(path),
+				if isRecommended
+					then Text.format("Ui.Identity.Recommended", { describe = describe(path) })
+					else describe(path),
 				UDim2.new(1, 0, 0, 24),
 				function()
 					RequestChoosePath:FireServer(path.id)

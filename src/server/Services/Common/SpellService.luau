@@ -30,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
+local Text = require(Shared.Util.Text)
 local SpellBalance = require(ReplicatedStorage.Shared.Config.SpellBalance)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Projectile = require(Shared.Util.Projectile)
@@ -202,7 +203,11 @@ local function cancelWindUp(player: Player, why: string?)
 	end
 	if why then
 		local spell = Spells[pending.spellId]
-		Notify:FireClient(player, `{spell and spell.displayName or "Spell"} interrupted: {why}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Spell.Interrupted", { value = spell and spell.displayName or "Spell", why = why }),
+			"bad"
+		)
 	end
 end
 
@@ -497,7 +502,11 @@ function SpellService:Start()
 		local channel = channels[player]
 		if channel and channel.breakOnDamage then
 			endChannel(player, false)
-			Notify:FireClient(player, `{channel.spell.displayName} interrupted: heavy hit.`, "bad")
+			Notify:FireClient(
+				player,
+				Text.format("Spell.InterruptedHeavyHit", { displayName = channel.spell.displayName }),
+				"bad"
+			)
 		end
 	end)
 	local function onPlayer(player: Player)

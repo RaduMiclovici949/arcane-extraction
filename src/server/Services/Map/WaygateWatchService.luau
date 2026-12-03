@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Camping = require(Shared.Config.Camping)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -45,7 +46,7 @@ end
 -- The response (exposed for tests through the service).
 function WaygateWatchService:Respond(player: Player, gate: Vector3)
 	AIService:Hear(gate, Camping.HearRadius, nil)
-	Notify:FireClient(player, "A Waygate warden asks you to keep the gate clear: extract or move along.", "info")
+	Notify:FireClient(player, Text.get("WaygateWatch.AWaygateWardenAsks"), "info")
 	if StateService:IsRed(player) and ConstableService then
 		ConstableService:Alarm(gate, player, "a thief lurking by a Waygate")
 	end

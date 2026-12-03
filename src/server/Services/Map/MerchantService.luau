@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local ItemRules = require(Shared.Util.ItemRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local BulkQuote = require(Shared.Util.BulkQuote)
 local SaleRules = require(script.Parent.Parent.Parent.Util.SaleRules)
@@ -59,24 +60,20 @@ end
 -- Pays for items already taken out of the bag (one step, so nothing is sold twice).
 finishSale = function(player: Player, sold: { any }): boolean
 	if #sold == 0 then
-		Notify:FireClient(
-			player,
-			"Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).",
-			"info"
-		)
+		Notify:FireClient(player, Text.get("Merchant.NothingToSellMerchants"), "info")
 		return false
 	end
 
 	-- Collection sets (Config/Sets) and Merchant's Coin (SaleRules)
 	local total, setNames = SaleRules.total(sold, GearService:Get(player, "sellPrice"))
 	if #setNames > 0 then
-		Notify:FireClient(player, `Set bonus: {table.concat(setNames, ", ")}!`, "good")
+		Notify:FireClient(player, Text.format("Merchant.SetBonus", { concat = table.concat(setNames, ", ") }), "good")
 	end
 	if total > 0 then
 		RaidService:AddCarriedGold(player, total)
 	end
 	StateService:MakeRed(player, "sold to a merchant")
-	Notify:FireClient(player, `Sold {#sold} item(s) for {total} coins. Extract to bank them!`, "good")
+	Notify:FireClient(player, Text.format("Merchant.SoldItemSFor", { soldCount = #sold, total = total }), "good")
 	return total > 0
 end
 
@@ -199,7 +196,7 @@ function MerchantService:BuyVeiledStock(player: Player, id: string, price: numbe
 		InventoryService:GetFreeBagSlots(player) < ItemRules.slotsOf({ id = id })
 		or not DataService:TrySpendGold(player, price)
 	then
-		Notify:FireClient(player, "Check your gold and bag space.", "bad")
+		Notify:FireClient(player, Text.get("Merchant.CheckYourGoldAnd"), "bad")
 		return false
 	end
 	local item = InventoryService:CreateIntoBag(player, id)
@@ -208,7 +205,11 @@ function MerchantService:BuyVeiledStock(player: Player, id: string, price: numbe
 		return false
 	end
 	StateService:MakeRed(player, "traded at the Veiled Exchange")
-	Notify:FireClient(player, `Bought {Items[id].displayName} for {price} gold.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Merchant.BoughtForGold", { value = Items[id].displayName, price = price }),
+		"good"
+	)
 	return true
 end
 

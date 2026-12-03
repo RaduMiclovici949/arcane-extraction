@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Events = require(Shared.Config.Events)
+local Text = require(Shared.Util.Text)
 local World = require(Shared.Config.World)
 local MapTags = require(Shared.Util.MapTags)
 local StableIds = require(Shared.Util.StableIds)
@@ -106,14 +107,18 @@ local function finish(instanceId: string)
 				end
 			end)
 			if outcome == "committed" then
-				Notify:FireClient(player, `{entry.def.displayName}: +{gold} gold for your help.`, "good")
+				Notify:FireClient(
+					player,
+					Text.format("World.GoldForYourHelp", { displayName = entry.def.displayName, gold = gold }),
+					"good"
+				)
 			end
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", nil)
 	huntGoals[entry.ledger] = nil
 	publishProgress(nil, nil)
-	notifyAll(`{entry.def.displayName} has ended.`, "info")
+	notifyAll(Text.format("World.HasEnded", { displayName = entry.def.displayName }), "info")
 end
 
 local function startGather(instanceId: string, def: any, endsAt: number, center: Vector3)
@@ -152,7 +157,7 @@ local function startGather(instanceId: string, def: any, endsAt: number, center:
 	end
 	workspace:SetAttribute("ActiveEvent", def.id)
 	publishProgress(ledger, def.gather.count)
-	notifyAll(`{def.displayName} has begun somewhere in the village.`, "info")
+	notifyAll(Text.format("World.HasBegunSomewhereIn", { displayName = def.displayName }), "info")
 	task.delay(math.max(1, endsAt - os.time()), finish, instanceId)
 end
 
@@ -178,7 +183,7 @@ local function startHunt(instanceId: string, def: any, endsAt: number, center: V
 	workspace:SetAttribute("ActiveEvent", def.id)
 	huntGoals[ledger] = #spawned
 	publishProgress(ledger, #spawned)
-	notifyAll(`{def.displayName}! Raiders are in the village.`, "info")
+	notifyAll(Text.format("World.RaidersAreInThe", { displayName = def.displayName }), "info")
 	task.delay(math.max(1, endsAt - os.time()), function()
 		for _, model in spawned do
 			local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -250,7 +255,7 @@ local function start(instance: EventScheduler.Instance)
 				and string.sub(encounterId, -2) == "." .. region
 				and EncounterService:StartAtArena(encounterId)
 			then
-				notifyAll(`{def.displayName} has begun!`, "info")
+				notifyAll(Text.format("World.HasBegun", { displayName = def.displayName }), "info")
 				break
 			end
 		end

@@ -8,6 +8,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -18,10 +19,10 @@ function StatSheetController:Start()
 	local gui = Ui.screen("StatSheet", 20)
 	local panel = Ui.panel(gui, UDim2.fromOffset(300, 380), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	panel.Visible = false
-	Ui.label(panel, "Character stats", UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 8), 16)
+	Ui.label(panel, Text.get("Ui.StatSheet.CharacterStats"), UDim2.new(1, -20, 0, 26), UDim2.fromOffset(10, 8), 16)
 	local summary = Ui.label(panel, "", UDim2.new(1, -20, 0, 70), UDim2.fromOffset(10, 36), 13)
 	local list = Ui.list(panel, UDim2.new(1, -20, 1, -160), UDim2.fromOffset(10, 110))
-	local close = Ui.button(panel, "Close", UDim2.fromOffset(80, 28), function()
+	local close = Ui.button(panel, Text.get("Ui.StatSheet.Close"), UDim2.fromOffset(80, 28), function()
 		panel.Visible = false
 	end)
 	close.Position = UDim2.new(1, -90, 1, -38)
@@ -31,9 +32,16 @@ function StatSheetController:Start()
 		if type(sheet) ~= "table" then
 			return
 		end
-		summary.Text = `Health {sheet.health}/{sheet.maxHealth}   Mana {sheet.mana}/{sheet.maxMana}\n`
-			.. `Plates {sheet.plates}/{sheet.maxPlates}   Gear score {sheet.gearScore}\n`
-			.. `Wand power x{string.format("%.2f", sheet.wandMultiplier or 1)}`
+		summary.Text = Text.format("Ui.StatSheet.HealthManaPlatesGear", {
+			health = sheet.health,
+			maxHealth = sheet.maxHealth,
+			mana = sheet.mana,
+			maxMana = sheet.maxMana,
+			plates = sheet.plates,
+			maxPlates = sheet.maxPlates,
+			gearScore = sheet.gearScore,
+			format = string.format("%.2f", sheet.wandMultiplier or 1),
+		})
 		Ui.clearRows(list)
 		for index, row in sheet.rows or {} do
 			local label = Ui.label(list, `{row.key}: {row.text}`, UDim2.new(1, -8, 0, 20), nil, 12)

@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -119,7 +120,7 @@ local function onLogin(player: Player)
 	local login = data.Extras.Login
 	local gold, day, index = ProgressRules.login(login.LastDay, login.Cycle, os.time())
 	if not gold then
-		Notify:FireClient(player, "Today's reward is already claimed.", "info")
+		Notify:FireClient(player, Text.get("ProgressExtras.TodaysRewardIsAlready"), "info")
 		return
 	end
 	local outcome = ReceiptService:Claim(player, `login:{day}`, "Login", function(d: any)
@@ -131,7 +132,11 @@ local function onLogin(player: Player)
 		d.Extras.Login.Cycle = index
 	end)
 	if outcome == "committed" then
-		Notify:FireClient(player, `Daily reward (day {index}): +{gold} gold.`, "good")
+		Notify:FireClient(
+			player,
+			Text.format("ProgressExtras.DailyRewardDayGold", { index = index, gold = gold }),
+			"good"
+		)
 	end
 end
 
@@ -217,7 +222,10 @@ function ProgressExtrasService:Start()
 					if rank > before then
 						Notify:FireClient(
 							player,
-							`Spell mastery: {spellId} is now {ProgressRules.masteryName(rank)}.`,
+							Text.format(
+								"ProgressExtras.SpellMasteryIsNow",
+								{ spellId = spellId, masteryName = ProgressRules.masteryName(rank) }
+							),
 							"good"
 						)
 					end

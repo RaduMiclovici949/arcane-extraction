@@ -25,7 +25,7 @@ function OnboardingController:Start()
 	panel.Visible = false
 	local label = Ui.label(panel, "", UDim2.new(1, -100, 1, -12), UDim2.fromOffset(10, 6), 15)
 	label.TextWrapped = true
-	local skip = Ui.button(panel, "Skip", UDim2.fromOffset(70, 26), function()
+	local skip = Ui.button(panel, Text.get("Ui.Onboarding.Skip"), UDim2.fromOffset(70, 26), function()
 		RequestSkipTutorial:FireServer()
 	end)
 	skip.Position = UDim2.new(1, -80, 0.5, -13)

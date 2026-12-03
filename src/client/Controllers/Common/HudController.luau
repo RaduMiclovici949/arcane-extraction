@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Spells = require(Shared.Config.Spells)
+local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local Loadout = require(Shared.Util.Loadout)
 
@@ -51,7 +52,9 @@ local function makeLevel(parent: Instance)
 		local level = LocalPlayer:GetAttribute("Level") or 1
 		local xp = LocalPlayer:GetAttribute("XP") or 0
 		local nextXp = LocalPlayer:GetAttribute("XPNext") or 0
-		label.Text = if nextXp > 0 then `Level {level}  ·  {xp} / {nextXp} XP` else `Level {level}  ·  MAX`
+		label.Text = if nextXp > 0
+			then Text.format("Ui.Hud.LevelXP", { level = level, xp = xp, nextXp = nextXp })
+			else Text.format("Ui.Hud.LevelMAX", { level = level })
 	end
 	for _, name in { "Level", "XP", "XPNext" } do
 		LocalPlayer:GetAttributeChangedSignal(name):Connect(refresh)
@@ -92,7 +95,7 @@ local function makeManaBar(parent: Instance)
 		local maxMana = (LocalPlayer:GetAttribute("MaxMana") :: number?) or 100
 		fill.Size = UDim2.fromScale(math.clamp(mana / maxMana, 0, 1), 1)
 		local free = (LocalPlayer:GetAttribute("FreeCasts") :: number?) or 0
-		freeLabel.Text = if free > 0 then `OVERCHARGED: {free} free` else ""
+		freeLabel.Text = if free > 0 then Text.format("Ui.Hud.OVERCHARGEDFree", { free = free }) else ""
 	end
 	LocalPlayer:GetAttributeChangedSignal("Mana"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("FreeCasts"):Connect(refresh)
@@ -270,7 +273,7 @@ local function refreshHotbar(slots: { SlotUi })
 		if spell then
 			slot.swatch.BackgroundColor3 = spell.color
 		end
-		slot.name.Text = if spell then spell.displayName else "Empty"
+		slot.name.Text = if spell then spell.displayName else Text.get("Ui.Hud.Empty")
 		slot.name.TextTransparency = if spell then 0 else 0.5
 	end
 end

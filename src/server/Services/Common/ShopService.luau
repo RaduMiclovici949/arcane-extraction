@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Shops = require(Shared.Config.Shops)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Relocation = require(Shared.Util.Relocation)
@@ -73,7 +74,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 
 	-- 0.46 M6.7: rotating stock (essentials always in stock)
 	if not ShopRotation.available(offer.templateId, template.tier, os.time()) then
-		Notify:FireClient(player, "That's out of stock until the next delivery.", "bad")
+		Notify:FireClient(player, Text.get("Shop.ThatsOutOfStock"), "bad")
 		return
 	end
 	local reason = gateReason(data, offer)
@@ -91,14 +92,21 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "stash full"
-				then "Your stash is full."
-				elseif failure == "not enough gold" then `Not enough gold ({offer.price} needed).`
-				else "Purchase failed. Nothing was charged.",
+				then Text.get("Shop.YourStashIsFull")
+				elseif failure == "not enough gold" then Text.format(
+					"Shop.NotEnoughGoldNeeded",
+					{ price = offer.price }
+				)
+				else Text.get("Shop.PurchaseFailedNothingWas"),
 			"bad"
 		)
 		return
 	end
-	Notify:FireClient(player, `Bought {template.displayName} for {offer.price} gold. It's in your stash.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Shop.BoughtForGoldIts", { displayName = template.displayName, price = offer.price }),
+		"good"
+	)
 end
 
 local function tierOf(templateId: string): number?

@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local CurseRules = require(Shared.Util.CurseRules)
 
@@ -58,7 +59,11 @@ local function tick(player: Player, now: number)
 			seen[item.uid] = true
 			if not track.known[item.uid] then
 				local template = Items[item.id]
-				Notify:FireClient(player, `{template.displayName} is cursed: {text}`, "bad")
+				Notify:FireClient(
+					player,
+					Text.format("Curse.IsCursed", { displayName = template.displayName, text = text }),
+					"bad"
+				)
 			end
 		end
 	end

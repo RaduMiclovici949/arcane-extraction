@@ -15,6 +15,7 @@ local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CurseRules = require(Shared.Util.CurseRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -214,8 +215,14 @@ local function card(found: any, order: number)
 	local curse = CurseRules.text({ id = found.id }, Items)
 	if curse then
 		frame.Size = UDim2.fromOffset(150, 136)
-		local warning =
-			Ui.label(frame, `CURSED: {curse}`, UDim2.new(1, -12, 0, 40), UDim2.fromOffset(6, 90), 11, Ui.Colors.Bad)
+		local warning = Ui.label(
+			frame,
+			Text.format("Ui.LootReveal.CURSED", { curse = curse }),
+			UDim2.new(1, -12, 0, 40),
+			UDim2.fromOffset(6, 90),
+			11,
+			Ui.Colors.Bad
+		)
 		warning.TextWrapped = true
 		warning.TextXAlignment = Enum.TextXAlignment.Center
 	end

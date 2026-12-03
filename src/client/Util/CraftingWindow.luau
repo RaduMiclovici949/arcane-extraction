@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Crafting = require(Shared.Config.Crafting)
 local Salvage = require(Shared.Util.Salvage)
 local JobRules = require(Shared.Util.JobRules)
@@ -52,7 +53,13 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	local body = stations:window(options.stationType, options.title, Vector2.new(620, 440))
 	local materialsLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
 	local jobLabel = Ui.label(body, "", UDim2.new(1, -100, 0, 26), UDim2.fromOffset(0, 36), 13, Ui.Colors.Info)
-	local claim = Ui.button(body, "Claim", UDim2.fromOffset(92, 26), function() end, Color3.fromRGB(60, 120, 70))
+	local claim = Ui.button(
+		body,
+		Text.get("Ui.CraftingWindow.Claim"),
+		UDim2.fromOffset(92, 26),
+		function() end,
+		Color3.fromRGB(60, 120, 70)
+	)
 	claim.Position = UDim2.new(1, -92, 0, 36)
 	claim.Visible = false
 	local recipeList =
@@ -134,7 +141,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 			end
 		end
 		claim.Visible = false
-		jobLabel.Text = "Advanced recipes (tier 2+) run as a timed job here, one at a time."
+		jobLabel.Text = Text.get("Ui.CraftingWindow.AdvancedRecipesTier2")
 	end
 	Net.get("CraftJobs").OnClientEvent:Connect(function(snapshot: any)
 		jobs = snapshot
@@ -158,7 +165,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 		for _, material in Crafting.Materials do
 			table.insert(parts, `{material} {(snapshot.materials or {})[material] or 0}`)
 		end
-		materialsLabel.Text = "Materials: " .. table.concat(parts, "   ")
+		materialsLabel.Text = Text.format("Ui.CraftingWindow.Materials", { concat = table.concat(parts, "   ") })
 		local list = salvageList
 		if list then
 			Ui.clearRows(list)

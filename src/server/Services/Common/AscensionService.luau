@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
@@ -69,20 +70,20 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 	local issued = tokens[player]
 	tokens[player] = nil
 	if not FeatureFlags.isEnabled("Ascension") then
-		Notify:FireClient(player, "Ascension isn't available yet.", "bad")
+		Notify:FireClient(player, Text.get("Ascension.AscensionIsntAvailableYet"), "bad")
 		return
 	end
 	if typeof(token) ~= "string" or not issued or issued.token ~= token or os.clock() - issued.at > 60 then
-		Notify:FireClient(player, "Review the preview again before ascending.", "bad")
+		Notify:FireClient(player, Text.get("Ascension.ReviewThePreviewAgain"), "bad")
 		return
 	end
 	local reason = Ascension.blocked(data, AscensionService.openTrades(data))
 	if reason then
-		Notify:FireClient(player, `Can't ascend: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Ascension.CantAscend", { reason = reason }), "bad")
 		return
 	end
 	Ascension.apply(data, os.time())
-	Notify:FireClient(player, `You ascended to rank {data.Ascension.Rank}.`, "good")
+	Notify:FireClient(player, Text.format("Ascension.YouAscendedToRank", { Rank = data.Ascension.Rank }), "good")
 	-- M6.2: 10 Aether Shards per Ascension (once per reset lineage)
 	if ProgressionService then
 		ProgressionService:GrantShards(

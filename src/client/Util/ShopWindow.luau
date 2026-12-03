@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local ShopRotation = require(Shared.Util.ShopRotation)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
@@ -76,7 +77,8 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 			if window ~= shownWindow then
 				refresh()
 			end
-			restock.Text = `New stock in {Ui.formatDuration(nextAt - now)}. Essentials are always here.`
+			restock.Text =
+				Text.format("Ui.ShopWindow.NewStockInEssentials", { formatDuration = Ui.formatDuration(nextAt - now) })
 			task.wait(1)
 		end
 	end)

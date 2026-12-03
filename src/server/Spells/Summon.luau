@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Context = require(script.Parent.Context)
 local Objects = require(script.Parent.Objects)
@@ -150,7 +151,7 @@ local function mimicTrap(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 	Prompts.onTriggered(prompt, function(player)
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		if not humanoid or Context.isAlly(ctx, cast.player, humanoid) then
-			ctx.notify(player, "That's a Mimic Trap. Don't open it!", "info")
+			ctx.notify(player, Text.get("Summon.ThatsAMimicTrap"), "info")
 			return
 		end
 		if Context.canAffect(ctx, cast.player, humanoid) then
@@ -158,7 +159,7 @@ local function mimicTrap(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 			ctx.fx(spell.id, "Burst", { position = chest.Position, radius = 4 })
 			remove()
 		else
-			ctx.notify(player, "Empty.", "info")
+			ctx.notify(player, Text.get("Summon.Empty"), "info")
 		end
 	end)
 	task.delay(spell.duration :: number, remove)

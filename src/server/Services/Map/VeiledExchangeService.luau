@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Regions = require(Shared.Config.Regions)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -153,18 +154,18 @@ local function onBuy(player: Player, window: unknown, index: unknown)
 	end
 	local at = contacts[player]
 	if not at or not at.Parent or not MovementGuard.withinRange(player, at.Position, REACH) then
-		Notify:FireClient(player, "The merchant is gone. Find them again.", "info")
+		Notify:FireClient(player, Text.get("VeiledExchange.TheMerchantIsGone"), "info")
 		return
 	end
 	local s = stock()
 	if s.window ~= window then
-		Notify:FireClient(player, "That stock has moved on. Find the merchant's new spot.", "info")
+		Notify:FireClient(player, Text.get("VeiledExchange.ThatStockHasMoved"), "info")
 		send(player)
 		return
 	end
 	local offer = s.offers[math.floor(index)]
 	if not offer or offer.left <= 0 then
-		Notify:FireClient(player, "Already sold.", "info")
+		Notify:FireClient(player, Text.get("VeiledExchange.AlreadySold"), "info")
 		send(player)
 		return
 	end

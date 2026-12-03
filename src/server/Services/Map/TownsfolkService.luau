@@ -29,6 +29,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local MapTags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Regions = require(Shared.Config.Regions)
 local Maps = require(Shared.Config.Maps)
@@ -351,7 +352,7 @@ local function act(villager: Villager, now: number)
 			bubble(villager, "!", Color3.fromRGB(255, 80, 60), REPORT_TIMEOUT)
 			Notify:FireClient(
 				witnessing.player,
-				`{villager.identity.name} saw you! They're running to the Constable Post.`,
+				Text.format("Townsfolk.SawYouTheyreRunning", { name = villager.identity.name }),
 				"bad"
 			)
 		end

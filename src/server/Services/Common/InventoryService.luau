@@ -41,6 +41,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -495,7 +496,7 @@ function InventoryService:Deliver(player: Player, item: ItemInstance, source: st
 	local held = table.clone(item) :: any
 	held.rs = string.sub(source, 1, 40)
 	table.insert(data.Recovery.Inbox, held)
-	Notify:FireClient(player, `Your stash is full: {source} item kept in Recovery. Claim it from the stash.`, "info")
+	Notify:FireClient(player, Text.format("Inventory.YourStashIsFull", { source = source }), "info")
 	notifyChanged(player, false)
 	return "Recovery"
 end
@@ -1382,21 +1383,28 @@ local function onRequestClaim(player: Player, claimId: unknown)
 		return
 	end
 	if data.Run then
-		Notify:FireClient(player, "You can't claim gear during a run.", "bad")
+		Notify:FireClient(player, Text.get("Inventory.YouCantClaimGear"), "bad")
 		return
 	end
 	local wait = InventoryService:GetClaimCooldown(player, claimId :: string)
 	if wait > 0 then
-		Notify:FireClient(player, `{claim.displayName} can be claimed again in {formatWait(wait)}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format(
+				"Inventory.CanBeClaimedAgain",
+				{ displayName = claim.displayName, formatWait = formatWait(wait) }
+			),
+			"bad"
+		)
 		return
 	end
 	local given = grantClaim(data, claimId :: string)
 	if #given == 0 then
-		Notify:FireClient(player, `Nothing to claim: those slots are already filled.`, "info")
+		Notify:FireClient(player, Text.get("Inventory.NothingToClaimThose"), "info")
 		return
 	end
 	notifyChanged(player, true)
-	Notify:FireClient(player, `Claimed: {table.concat(given, ", ")}`, "good")
+	Notify:FireClient(player, Text.format("Inventory.Claimed", { concat = table.concat(given, ", ") }), "good")
 end
 
 local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index: unknown)
@@ -1419,9 +1427,9 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 			if kind == "Spell" then index :: number else nil
 		)
 		if why then
-			Notify:FireClient(player, `Can't equip: {why}.`, "bad")
+			Notify:FireClient(player, Text.format("Inventory.CantEquip", { why = why }), "bad")
 		else
-			Notify:FireClient(player, "Equipped from your bag.", "good")
+			Notify:FireClient(player, Text.get("Inventory.EquippedFromYourBag"), "good")
 		end
 		return
 	end
@@ -1436,7 +1444,7 @@ local function onUndoEquip(player: Player)
 	local why = InventoryService:UndoEquip(player)
 	Notify:FireClient(
 		player,
-		if why then `Can't undo: {why}.` else "Equipment change undone.",
+		if why then Text.format("Inventory.CantUndo", { why = why }) else Text.get("Inventory.EquipmentChangeUndone"),
 		if why then "bad" else "good"
 	)
 end
@@ -1480,7 +1488,7 @@ local function onRequestUnequip(player: Player, kind: unknown, index: unknown)
 	end
 	local data = getData(player)
 	if data and data.Run then
-		Notify:FireClient(player, "Gear is locked during a run.", "bad")
+		Notify:FireClient(player, Text.get("Inventory.GearIsLockedDuring"), "bad")
 		return
 	end
 	InventoryService:Unequip(player, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
@@ -1496,12 +1504,12 @@ local function onPackRequest(pack: boolean)
 		end
 		local data = getData(player)
 		if data and data.Run then
-			Notify:FireClient(player, "You can't repack during a run.", "bad")
+			Notify:FireClient(player, Text.get("Inventory.YouCantRepackDuring"), "bad")
 			return
 		end
 		if pack then
 			if not InventoryService:Pack(player, uid :: string) then
-				Notify:FireClient(player, "Your bag is full.", "bad")
+				Notify:FireClient(player, Text.get("Inventory.YourBagIsFull"), "bad")
 			end
 		else
 			InventoryService:Unpack(player, uid :: string)
@@ -1733,7 +1741,9 @@ function InventoryService:Start()
 		local why = InventoryService:ExpandVault(player, cost :: number)
 		Notify:FireClient(
 			player,
-			if why then `Can't expand the vault: {why}.` else "Personal Vault expanded by 10 slots.",
+			if why
+				then Text.format("Inventory.CantExpandTheVault", { why = why })
+				else Text.get("Inventory.PersonalVaultExpandedBy"),
 			if why then "bad" else "good"
 		)
 	end)
@@ -1746,7 +1756,9 @@ function InventoryService:Start()
 		local moved, why = InventoryService:ClaimRecovery(player, uid :: string)
 		Notify:FireClient(
 			player,
-			if moved > 0 then `Claimed {moved} recovered item(s).` else `Nothing claimed: {why or "nothing to claim"}.`,
+			if moved > 0
+				then Text.format("Inventory.ClaimedRecoveredItemS", { moved = moved })
+				else Text.format("Inventory.NothingClaimed", { value = why or "nothing to claim" }),
 			if moved > 0 then "good" else "bad"
 		)
 	end)

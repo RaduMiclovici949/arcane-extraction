@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Prompts = require(script.Parent.Prompts)
 local NpcDuties = require(script.Parent.NpcDuties)
@@ -120,13 +121,13 @@ function Services.bind(model: Model, role: string, registry: any)
 		action("Repair armor", "10 gold per plate", function(player)
 			local hp, max = registry.combat:GetPlates(player)
 			if hp >= max then
-				Notify:FireClient(player, "Your armor plates are intact.", "info")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.YourArmorPlatesAre"), "info")
 				return
 			end
 			if registry.data:TrySpendGold(player, 10) then
 				registry.combat:RestorePlates(player, 1)
 			else
-				Notify:FireClient(player, "You need 10 gold to repair a plate.", "bad")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.YouNeed10Gold"), "bad")
 			end
 		end)
 	elseif healers[role] then
@@ -140,7 +141,7 @@ function Services.bind(model: Model, role: string, registry: any)
 		action("Ask", "Veiled contact", function(player)
 			local data = registry.data:GetData(player)
 			if not data.Quests.Done["HAND.001"] or not registry.veiled then
-				Notify:FireClient(player, "The contact looks straight through you.", "info")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.TheContactLooksStraight"), "info")
 				return
 			end
 			registry.veiled:Open(player, root)
@@ -158,7 +159,7 @@ function Services.bind(model: Model, role: string, registry: any)
 		local prompt = action("Buy current stock", label(), function(player)
 			local item = offer()
 			if shown ~= item then
-				Notify:FireClient(player, "Stock changed. Check the new offer.", "info")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.StockChangedCheckThe"), "info")
 				return
 			end
 			if registry.raid:IsInRun(player) then
@@ -171,7 +172,9 @@ function Services.bind(model: Model, role: string, registry: any)
 			})
 			Notify:FireClient(
 				player,
-				if ok then "Purchase delivered to your stash." else "Check your gold and stash space.",
+				if ok
+					then Text.get("AuthoredNpcServices.PurchaseDeliveredToYour")
+					else Text.get("AuthoredNpcServices.CheckYourGoldAnd"),
 				if ok then "good" else "bad"
 			)
 		end)
@@ -192,9 +195,12 @@ function Services.bind(model: Model, role: string, registry: any)
 			local rep = data.Extras and data.Extras.Reputation.Watch or 0
 			Notify:FireClient(
 				player,
-				`Watch reputation {rep}. {if qualified
-					then "Qualified for Watch assignments."
-					else "See Brann after training at level 20."}`,
+				Text.format("AuthoredNpcServices.WatchReputation", {
+					rep = rep,
+					value = if qualified
+						then "Qualified for Watch assignments."
+						else "See Brann after training at level 20.",
+				}),
 				"info"
 			)
 		end)

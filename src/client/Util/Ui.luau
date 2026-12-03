@@ -2,6 +2,7 @@
 -- Tiny helpers so every screen looks the same. Placeholder art: swap for a
 -- proper UI kit later without touching controller logic.
 
+local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 local Ui = {}
 
 local BASE_COLORS = table.freeze({
@@ -230,7 +231,7 @@ function Ui.goldPanel(gui: ScreenGui, player: Player)
 	local panel = Ui.panel(gui, UDim2.fromOffset(170, 36), UDim2.fromOffset(12, 60))
 	local label = Ui.label(panel, "", UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 18, Ui.Colors.Gold)
 	local function refresh()
-		label.Text = `Gold: {player:GetAttribute("Gold") or 0}`
+		label.Text = Text.format("Ui.Ui.Gold", { value = player:GetAttribute("Gold") or 0 })
 	end
 	player:GetAttributeChangedSignal("Gold"):Connect(refresh)
 	refresh()

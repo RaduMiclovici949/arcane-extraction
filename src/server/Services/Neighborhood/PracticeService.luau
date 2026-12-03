@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Spells = require(Shared.Config.Spells)
 local PlayerConfig = require(Shared.Config.Player)
 local MapTags = require(Shared.Util.MapTags)
@@ -146,7 +147,7 @@ local function onRequestPracticeLoadout(player: Player, spellIds: unknown)
 		return
 	end
 	if BuildingService:GetLevel(player, "PracticeYard") <= 0 then
-		Notify:FireClient(player, "Build a Practice Yard first.", "bad")
+		Notify:FireClient(player, Text.get("Practice.BuildAPracticeYard"), "bad")
 		return
 	end
 	local owned = ownedSpells(player)
@@ -159,7 +160,7 @@ local function onRequestPracticeLoadout(player: Player, spellIds: unknown)
 	end
 	practicing[player] = true
 	PlayerStateService:SetLoadoutOverride(player, loadout)
-	Notify:FireClient(player, "Practice loadout ready: casting is free here.", "good")
+	Notify:FireClient(player, Text.get("Practice.PracticeLoadoutReadyCasting"), "good")
 end
 
 function PracticeService:Init(registry)

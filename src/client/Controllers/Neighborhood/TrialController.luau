@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Trials = require(Shared.Config.Trials)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -39,15 +40,15 @@ function TrialController:Start()
 	panel.Visible = false
 	local status = Ui.label(panel, "", UDim2.new(1, -16, 0, 48), UDim2.fromOffset(8, 4), 14)
 	status.TextWrapped = true
-	local course = Ui.button(panel, "Broom course", UDim2.fromOffset(108, 28), function()
+	local course = Ui.button(panel, Text.get("Ui.Trial.BroomCourse"), UDim2.fromOffset(108, 28), function()
 		Net.get("RequestTrial"):FireServer("Course")
 	end)
 	course.Position = UDim2.fromOffset(8, 56)
-	local spells = Ui.button(panel, "Spell trial", UDim2.fromOffset(108, 28), function()
+	local spells = Ui.button(panel, Text.get("Ui.Trial.SpellTrial"), UDim2.fromOffset(108, 28), function()
 		Net.get("RequestTrial"):FireServer("SpellTrial")
 	end)
 	spells.Position = UDim2.fromOffset(124, 56)
-	local stopButton = Ui.button(panel, "Stop", UDim2.fromOffset(224, 26), function()
+	local stopButton = Ui.button(panel, Text.get("Ui.Trial.Stop"), UDim2.fromOffset(224, 26), function()
 		Net.get("RequestTrial"):FireServer("Stop")
 	end)
 	stopButton.Position = UDim2.fromOffset(8, 88)
@@ -72,7 +73,12 @@ function TrialController:Start()
 			course.Visible, spells.Visible = not running, not running
 			if running then
 				local left = math.max(0, (state.endsAt or 0) - workspace:GetServerTimeNow())
-				status.Text = `{state.kind}: {state.progress}/{state.goal} · {string.format("%.1f", left)} s left`
+				status.Text = Text.format("Ui.Trial.SLeft", {
+					kind = state.kind,
+					progress = state.progress,
+					goal = state.goal,
+					format = string.format("%.1f", left),
+				})
 			else
 				status.Text = bestText()
 			end

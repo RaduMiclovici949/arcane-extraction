@@ -19,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Quests = require(Shared.Config.Quests)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
@@ -94,7 +95,7 @@ function QuestController:Start()
 				end
 			end
 		end
-		markerLabel.Text = "Quest: " .. label
+		markerLabel.Text = Text.format("Ui.Quest.Quest", { label = label })
 		marker.Adornee = target :: any
 		marker.Parent = if target then gui else nil
 	end
@@ -141,7 +142,10 @@ function QuestController:Start()
 			showObjective(prompt)
 		end
 		tracker.Text = if #lines > 0
-			then (if anyPinned then "PINNED QUESTS\n" else "QUESTS\n") .. table.concat(lines, "\n")
+			then (if anyPinned then Text.get("Ui.Quest.PINNEDQUESTS") else Text.get("Ui.Quest.QUESTS")) .. table.concat(
+				lines,
+				"\n"
+			)
 			else ""
 		tracker.Visible = SettingsController:Get("Hud_Quests") ~= false
 		updateWaypoint()
@@ -157,7 +161,7 @@ function QuestController:Start()
 			order += 1
 			Ui.label(list, text, UDim2.new(1, -8, 0, 22), nil, 14, Ui.Colors.Gold).LayoutOrder = order
 		end
-		header(`Active ({activeTotal}/{snapshot.max})`)
+		header(Text.format("Ui.Quest.Active", { activeTotal = activeTotal, max = snapshot.max }))
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
 			if def then
@@ -197,7 +201,7 @@ function QuestController:Start()
 		header(
 			if typeof(giver) == "string" and Quests.Givers[giver]
 				then Quests.Givers[giver].displayName
-				else "Quest board"
+				else Text.get("Ui.Quest.QuestBoard")
 		)
 		for _, entry in snapshot.authored or {} do
 			order += 1
@@ -300,7 +304,7 @@ function QuestController:Start()
 	exitMarker.Name = "TutorialExitMarker"
 	exitMarker.Size = UDim2.fromOffset(150, 30)
 	exitMarker.AlwaysOnTop = true
-	Ui.label(exitMarker, "Known exit", UDim2.fromScale(1, 1), nil, 15, Ui.Colors.Gold)
+	Ui.label(exitMarker, Text.get("Ui.Quest.KnownExit"), UDim2.fromScale(1, 1), nil, 15, Ui.Colors.Gold)
 	local markerPart: Part? = nil
 	local function showExitMarker()
 		local at = LocalPlayer:GetAttribute("QuestExitMarker")

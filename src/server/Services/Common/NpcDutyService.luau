@@ -13,6 +13,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Regions = require(Shared.Config.Regions)
+local Text = require(Shared.Util.Text)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -128,11 +129,7 @@ end
 local function examine(player: Player, owner: Player, index: number)
 	local case = cases[owner]
 	if player ~= owner or not case then
-		Notify:FireClient(
-			player,
-			"A clue for someone else's case. Constable Vale would not approve of meddling.",
-			"info"
-		)
+		Notify:FireClient(player, Text.get("NpcDuty.AClueForSomeone"), "info")
 		return
 	end
 	if case.found[index] then
@@ -147,14 +144,21 @@ local function examine(player: Player, owner: Player, index: number)
 		end
 	end
 	local done = if count >= #case.parts then " That's all of them: report to Constable Vale." else ""
-	Notify:FireClient(player, `Clue {count}/{#case.parts}: {case.case.clues[index]}{done}`, "info")
+	Notify:FireClient(
+		player,
+		Text.format(
+			"NpcDuty.Clue",
+			{ count = count, partsCount = #case.parts, value = case.case.clues[index], done = done }
+		),
+		"info"
+	)
 end
 
 local function openCase(player: Player, origin: Vector3, run: string)
 	local case = NpcDuties.Cases[rng:NextInteger(1, #NpcDuties.Cases)]
 	local spots = NpcDuties.pickSpots(candidates(), origin, rng :: any)
 	if #spots == 0 then
-		Notify:FireClient(player, 'Vale: "Quiet day. No cases worth your time."', "info")
+		Notify:FireClient(player, Text.get("NpcDuty.ValeQuietDayNo"), "info")
 		return
 	end
 	local record: Case = { run = run, case = case, parts = {}, found = {}, done = false }
@@ -185,7 +189,10 @@ local function openCase(player: Player, origin: Vector3, run: string)
 	local hint = NpcDuties.compass(origin, spots[1])
 	Notify:FireClient(
 		player,
-		`Vale: "{case.title}. {case.intro} Find the {#spots} clues (glowing blue). Try {hint} of here first."`,
+		Text.format(
+			"NpcDuty.ValeFindTheClues",
+			{ title = case.title, intro = case.intro, spotsCount = #spots, hint = hint }
+		),
 		"info"
 	)
 end
@@ -193,11 +200,7 @@ end
 local function investigator(player: Player, origin: Vector3)
 	local run = runIdOf(player)
 	if not run or not RaidService:IsInRun(player) then
-		Notify:FireClient(
-			player,
-			'Vale: "Cases are for wizards on an expedition. Come back with your boots on."',
-			"info"
-		)
+		Notify:FireClient(player, Text.get("NpcDuty.ValeCasesAreFor"), "info")
 		return
 	end
 	if cases[player] and cases[player].run ~= run then
@@ -209,7 +212,7 @@ local function investigator(player: Player, origin: Vector3)
 		return
 	end
 	if case.done then
-		Notify:FireClient(player, 'Vale: "One case per expedition. Even detectives need sleep."', "info")
+		Notify:FireClient(player, Text.get("NpcDuty.ValeOneCasePer"), "info")
 		return
 	end
 	local missing: Vector3? = nil
@@ -224,7 +227,10 @@ local function investigator(player: Player, origin: Vector3)
 	if missing then
 		Notify:FireClient(
 			player,
-			`Vale: "{found}/{#case.found} clues. The next one is {NpcDuties.compass(origin, missing)} of here."`,
+			Text.format(
+				"NpcDuty.ValeCluesTheNext",
+				{ found = found, foundCount = #case.found, compass = NpcDuties.compass(origin, missing) }
+			),
 			"info"
 		)
 		return
@@ -237,7 +243,7 @@ local function investigator(player: Player, origin: Vector3)
 	ProgressionService:AddXP(player, NpcDuties.xp(tier), "Investigation")
 	Notify:FireClient(
 		player,
-		`Vale: "{case.case.verdict}" Case closed: +{NpcDuties.fee(tier)} gold (extract to keep it).`,
+		Text.format("NpcDuty.ValeCaseClosedGold", { verdict = case.case.verdict, fee = NpcDuties.fee(tier) }),
 		"good"
 	)
 end
@@ -253,7 +259,7 @@ local function alarm(player: Player, at: Vector3): boolean
 	end
 	gateAlarmAt[player] = now
 	ConstableService:Alarm(at, player, "GateGuard")
-	Notify:FireClient(player, 'Pike: "Halt! Wanted wizard at the gate!" He blows his whistle.', "bad")
+	Notify:FireClient(player, Text.get("NpcDuty.PikeHaltWantedWizard"), "bad")
 	return true
 end
 
@@ -273,17 +279,18 @@ local function directions(player: Player, origin: Vector3)
 		end
 	end
 	if not best then
-		Notify:FireClient(player, 'Pike: "Every Waygate is shut right now. Wait for one to open."', "info")
+		Notify:FireClient(player, Text.get("NpcDuty.PikeEveryWaygateIs"), "info")
 		return
 	end
 	local name = best:GetAttribute("ChannelName")
 	local distance = math.floor((best.Position - from).Magnitude / 10 + 0.5) * 10
 	Notify:FireClient(
 		player,
-		`Pike: "Nearest open Waygate: {if typeof(name) == "string" then name else "the Waygate"}, about {distance} studs {NpcDuties.compass(
-			from,
-			best.Position
-		)}. Keep your hands where I can see them."`,
+		Text.format("NpcDuty.PikeNearestOpenWaygate", {
+			name = if typeof(name) == "string" then name else "the Waygate",
+			distance = distance,
+			compass = NpcDuties.compass(from, best.Position),
+		}),
 		"info"
 	)
 end
@@ -323,12 +330,12 @@ end
 
 local function spar(player: Player, model: Model)
 	if not DuelService or not DuelService:IsEnabled() then
-		Notify:FireClient(player, 'Flint: "The Dueling Grounds are closed today. Practice your footwork."', "info")
+		Notify:FireClient(player, Text.get("NpcDuty.FlintTheDuelingGrounds"), "info")
 		return
 	end
 	local partnerId, listed = NpcDuties.sparring(sparring, player.UserId)
 	if not listed then
-		Notify:FireClient(player, 'Flint: "Off the list. Come back when your wand stops shaking."', "info")
+		Notify:FireClient(player, Text.get("NpcDuty.FlintOffTheList"), "info")
 		return
 	end
 	local partner = partnerId and Players:GetPlayerByUserId(partnerId)
@@ -336,11 +343,7 @@ local function spar(player: Player, model: Model)
 		if partnerId then
 			table.insert(sparring, player.UserId) -- they left: wait for the next one
 		end
-		Notify:FireClient(
-			player,
-			'Flint: "You\'re on the sparring list. The next wizard who signs up faces you. No prizes, no grudges."',
-			"info"
-		)
+		Notify:FireClient(player, Text.get("NpcDuty.FlintYoureOnThe"), "info")
 		return
 	end
 	local root = model.PrimaryPart :: BasePart
@@ -349,8 +352,8 @@ local function spar(player: Player, model: Model)
 	place(partner, a, b)
 	place(player, b, a)
 	if not DuelService:Begin(partner, player) then
-		Notify:FireClient(player, 'Flint: "Not now: one of you is busy."', "bad")
-		Notify:FireClient(partner, 'Flint: "Not now: one of you is busy."', "bad")
+		Notify:FireClient(player, Text.get("NpcDuty.FlintNotNowOne"), "bad")
+		Notify:FireClient(partner, Text.get("NpcDuty.FlintNotNowOne"), "bad")
 	end
 end
 

@@ -13,6 +13,7 @@ local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 
@@ -77,15 +78,11 @@ local function waitForSave(player: Player, runId: string?): boolean
 			return true
 		end
 		if attempt == 1 then
-			Notify:FireClient(player, "Saving your run before travelling...", "info")
+			Notify:FireClient(player, Text.get("MapSession.SavingYourRunBefore"), "info")
 		end
 		task.wait(policy.delay)
 	end
-	Notify:FireClient(
-		player,
-		"We couldn't confirm your save yet, so you're staying here. Your run is kept; leaving the game is safe.",
-		"bad"
-	)
+	Notify:FireClient(player, Text.get("MapSession.WeCouldntConfirmYour"), "bad")
 	return false
 end
 
@@ -110,7 +107,7 @@ end
 local function closeServer()
 	closing = true
 	for _, player in Players:GetPlayers() do
-		Notify:FireClient(player, "This map is closing. You were extracted with everything you carried.", "info")
+		Notify:FireClient(player, Text.get("MapSession.ThisMapIsClosing"), "info")
 		if RaidService:IsInRun(player) then
 			RaidService:Extract(player) -- OnRunEnded sends them home
 		end

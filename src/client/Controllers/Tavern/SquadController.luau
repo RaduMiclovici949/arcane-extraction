@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Squads = require(Shared.Config.Squads)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
@@ -38,7 +39,7 @@ function SquadController:Start()
 
 	local window = Ui.panel(gui, UDim2.fromOffset(380, 360), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	window.Visible = false
-	local title = Ui.label(window, "Squad", UDim2.new(1, -60, 0, 30), UDim2.fromOffset(12, 8), 22)
+	local title = Ui.label(window, Text.get("Ui.Squad.Squad"), UDim2.new(1, -60, 0, 30), UDim2.fromOffset(12, 8), 22)
 	title.Font = Enum.Font.GothamBlack
 	local close = Ui.button(window, "X", UDim2.fromOffset(32, 32), function()
 		window.Visible = false
@@ -46,7 +47,7 @@ function SquadController:Start()
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -8, 0, 8)
 	local membersHeader = ItemUi.header(window, "", 12, 44, 260)
-	local leave = Ui.button(window, "Leave", UDim2.fromOffset(80, 26), function()
+	local leave = Ui.button(window, Text.get("Ui.Squad.Leave"), UDim2.fromOffset(80, 26), function()
 		Net.get("RequestSquadLeave"):FireServer()
 	end)
 	leave.Position = UDim2.new(1, -92, 0, 42)
@@ -54,7 +55,7 @@ function SquadController:Start()
 	ItemUi.header(window, "Players here", 12, 200, 260)
 	local playersList = Ui.list(window, UDim2.new(1, -24, 1, -240), UDim2.fromOffset(12, 228))
 
-	local toggle = Ui.button(gui, "Squad", UDim2.fromOffset(170, 32), function()
+	local toggle = Ui.button(gui, Text.get("Ui.Squad.Squad"), UDim2.fromOffset(170, 32), function()
 		window.Visible = not window.Visible
 	end)
 	toggle.Position = UDim2.fromOffset(12, 102)
@@ -63,9 +64,13 @@ function SquadController:Start()
 		local members = parseMembers()
 		local leaderId = LocalPlayer:GetAttribute("SquadLeader")
 		local isLeader = #members == 0 or leaderId == LocalPlayer.UserId
-		membersHeader.Text = if #members > 0 then `Your squad  {#members}/{Squads.MaxSize}` else "You're solo"
+		membersHeader.Text = if #members > 0
+			then Text.format("Ui.Squad.YourSquad", { membersCount = #members, MaxSize = Squads.MaxSize })
+			else Text.get("Ui.Squad.YoureSolo")
 		leave.Visible = #members > 0
-		toggle.Text = if #members > 0 then `Squad ({#members})` else "Squad"
+		toggle.Text = if #members > 0
+			then Text.format("Ui.Squad.Squad2", { membersCount = #members })
+			else Text.get("Ui.Squad.Squad")
 
 		Ui.clearRows(membersList)
 		for i, member in members do
@@ -75,7 +80,7 @@ function SquadController:Start()
 		if #members == 0 then
 			Ui.label(
 				membersList,
-				"Invite players below. The leader picks the map; everyone joins the same server.",
+				Text.get("Ui.Squad.InvitePlayersBelowThe"),
 				UDim2.new(1, -8, 0, 40),
 				nil,
 				12,
@@ -105,7 +110,14 @@ function SquadController:Start()
 			end
 		end
 		if order == 0 then
-			Ui.label(playersList, "Nobody else is here right now.", UDim2.new(1, -8, 0, 24), nil, 12, Ui.Colors.Muted)
+			Ui.label(
+				playersList,
+				Text.get("Ui.Squad.NobodyElseIsHere"),
+				UDim2.new(1, -8, 0, 24),
+				nil,
+				12,
+				Ui.Colors.Muted
+			)
 		end
 	end
 
@@ -121,18 +133,18 @@ function SquadController:Start()
 		pendingFrom = nil
 		popup.Visible = false
 	end
-	local accept = Ui.button(popup, "Accept", UDim2.fromOffset(130, 36), function()
+	local accept = Ui.button(popup, Text.get("Ui.Squad.Accept"), UDim2.fromOffset(130, 36), function()
 		answer(true)
 	end, Color3.fromRGB(40, 120, 60))
 	accept.Position = UDim2.fromOffset(20, 60)
-	local decline = Ui.button(popup, "Decline", UDim2.fromOffset(130, 36), function()
+	local decline = Ui.button(popup, Text.get("Ui.Squad.Decline"), UDim2.fromOffset(130, 36), function()
 		answer(false)
 	end)
 	decline.Position = UDim2.fromOffset(170, 60)
 
 	Net.get("SquadInvite").OnClientEvent:Connect(function(fromUserId: number, fromName: string)
 		pendingFrom = fromUserId
-		popupText.Text = `{fromName} invited you to their squad.`
+		popupText.Text = Text.format("Ui.Squad.InvitedYouToTheir", { fromName = fromName })
 		popup.Visible = true
 		task.delay(Squads.InviteSeconds, function()
 			if pendingFrom == fromUserId then

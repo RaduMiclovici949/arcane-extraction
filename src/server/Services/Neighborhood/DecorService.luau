@@ -23,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Furniture = require(Shared.Config.Furniture)
+local Text = require(Shared.Util.Text)
 local HouseThemes = require(Shared.Config.HouseThemes)
 local Placement = require(Shared.Util.Placement)
 local EstateRules = require(Shared.Util.EstateRules)
@@ -154,7 +155,7 @@ function DecorService:Revalidate(player: Player)
 	end
 	if #misfits > 0 then
 		undoStacks[player] = nil
-		Notify:FireClient(player, `{#misfits} furniture piece(s) no longer fit and went back to storage.`, "info")
+		Notify:FireClient(player, Text.format("Decor.FurniturePieceSNo", { misfitsCount = #misfits }), "info")
 	end
 end
 
@@ -169,12 +170,12 @@ local function editable(player: Player): (any, BasePart?)
 		return nil, nil
 	end
 	if data.House.Tier <= 0 then
-		Notify:FireClient(player, "Buy a house first (House Office).", "bad")
+		Notify:FireClient(player, Text.get("Decor.BuyAHouseFirst"), "bad")
 		return nil, nil
 	end
 	local plot = HouseService:GetPlot(player)
 	if not plot then
-		Notify:FireClient(player, "Your lot isn't in this server.", "bad")
+		Notify:FireClient(player, Text.get("Decor.YourLotIsntIn"), "bad")
 		return nil, nil
 	end
 	return data, plot
@@ -208,7 +209,7 @@ local function candidate(
 		owned = UnlockService:Has(player, `Furniture_{id}`),
 	})
 	if why then
-		Notify:FireClient(player, `Can't place that: {why}.`, "bad")
+		Notify:FireClient(player, Text.format("Decor.CantPlaceThat", { why = why }), "bad")
 		return nil
 	end
 	return piece
@@ -281,7 +282,7 @@ local function onUndo(player: Player)
 	local stack = undoStacks[player]
 	local entry = stack and table.remove(stack)
 	if not data or not plot or not entry then
-		Notify:FireClient(player, "Nothing to undo.", "info")
+		Notify:FireClient(player, Text.get("Decor.NothingToUndo"), "info")
 		return
 	end
 	local decor: { Placement.Piece } = data.House.Decor
@@ -305,7 +306,7 @@ local function onUndo(player: Player)
 			owned = true,
 		})
 		if why then
-			Notify:FireClient(player, `Can't undo: {why}.`, "bad")
+			Notify:FireClient(player, Text.format("Decor.CantUndo", { why = why }), "bad")
 			return
 		end
 		decor[index] = before
@@ -319,12 +320,12 @@ local function onUndo(player: Player)
 			owned = UnlockService:Has(player, `Furniture_{entry.piece.Id}`),
 		})
 		if why then
-			Notify:FireClient(player, `Can't undo: {why}.`, "bad")
+			Notify:FireClient(player, Text.format("Decor.CantUndo", { why = why }), "bad")
 			return
 		end
 		table.insert(decor, entry.piece)
 	end
-	Notify:FireClient(player, "Undone.", "info")
+	Notify:FireClient(player, Text.get("Decor.Undone"), "info")
 	changed(player)
 end
 
@@ -345,7 +346,7 @@ local function onSetTheme(player: Player, slot: unknown, themeId: unknown)
 			return
 		end
 		if not EstateRules.themeOwned(theme, data.Unlocks, data.Level or 1) then
-			Notify:FireClient(player, `You don't own {theme.displayName} yet.`, "bad")
+			Notify:FireClient(player, Text.format("Decor.YouDontOwnYet", { displayName = theme.displayName }), "bad")
 			return
 		end
 	end
@@ -381,11 +382,11 @@ local function onBuy(player: Player, kind: unknown, id: unknown)
 	end
 	local unlockId = `{kind}_{id}`
 	if UnlockService:Has(player, unlockId) then
-		Notify:FireClient(player, `You already own {name}.`, "info")
+		Notify:FireClient(player, Text.format("Decor.YouAlreadyOwn", { name = name }), "info")
 		return
 	end
 	if not DataService:TrySpendGold(player, price) then
-		Notify:FireClient(player, `Not enough gold ({price} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Decor.NotEnoughGoldNeeded", { price = price }), "bad")
 		return
 	end
 	UnlockService:Grant(player, unlockId, `Bought {name}!`)

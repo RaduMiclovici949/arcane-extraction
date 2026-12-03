@@ -30,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -115,7 +116,7 @@ local function revive(target: Player, reviver: Player)
 		targetDowned = true,
 	})
 	if not verdict.allowed then
-		Notify:FireClient(reviver, `Can't revive: {verdict.reason}.`, "bad")
+		Notify:FireClient(reviver, Text.format("Downed.CantRevive", { reason = verdict.reason }), "bad")
 		return
 	end
 	if verdict.crime then
@@ -126,7 +127,7 @@ local function revive(target: Player, reviver: Player)
 	if humanoid and humanoid.Health > 0 then
 		humanoid.Health = math.max(humanoid.Health, humanoid.MaxHealth * Expedition.ReviveHealthFraction)
 	end
-	Notify:FireClient(target, `{reviver.DisplayName} revived you.`, "good")
+	Notify:FireClient(target, Text.format("Downed.RevivedYou", { DisplayName = reviver.DisplayName }), "good")
 end
 
 -- Repeat-pair history lives in the officer's save (0.45 AE-SEC-004), so the
@@ -155,7 +156,7 @@ local function arrest(target: Player, officer: Player)
 		targetDowned = true,
 	})
 	if not verdict.allowed then
-		Notify:FireClient(officer, `Can't arrest: {verdict.reason}.`, "bad")
+		Notify:FireClient(officer, Text.format("Downed.CantArrest", { reason = verdict.reason }), "bad")
 		return
 	end
 	local wantedLevel = if WantedService then WantedService:GetLevel(target) else 1
@@ -175,7 +176,11 @@ local function arrest(target: Player, officer: Player)
 		if bounty > 0 then
 			RaidService:AddCarriedGold(officer, bounty)
 		end
-		Notify:FireClient(officer, `Arrest made.{if bounty > 0 then ` Bounty +{bounty} gold.` else ""}`, "good")
+		Notify:FireClient(
+			officer,
+			Text.format("Downed.ArrestMade", { value = if bounty > 0 then ` Bounty +{bounty} gold.` else "" }),
+			"good"
+		)
 	end
 end
 
@@ -229,7 +234,7 @@ local function down(player: Player, surrendered: boolean)
 			and SquadService:GetSquadId(finisher) ~= nil
 			and SquadService:GetSquadId(finisher) == SquadService:GetSquadId(player)
 		if not WatchRules.canFinish(stateOf(finisher), stateOf(player), squad) then
-			Notify:FireClient(finisher, "Only a Red wizard can finish a hostile downed player.", "bad")
+			Notify:FireClient(finisher, Text.get("Downed.OnlyARedWizard"), "bad")
 			return
 		end
 		CombatService:ApplyDamage(target, { amount = target.MaxHealth * 10, source = finisher, finish = true })
@@ -246,7 +251,7 @@ local function down(player: Player, surrendered: boolean)
 		end
 		if current.surrendered then
 			clear(player) -- nobody came: free to go (still Red)
-			Notify:FireClient(player, "No officer came. You're free to move.", "info")
+			Notify:FireClient(player, Text.get("Downed.NoOfficerCameYoure"), "info")
 		else
 			local h = humanoidOf(player)
 			clear(player)
@@ -257,7 +262,7 @@ local function down(player: Player, surrendered: boolean)
 	end)
 	Notify:FireClient(
 		player,
-		if surrendered then "You surrendered. The Watch can arrest you." else "You're down! Wait for a revive.",
+		if surrendered then Text.get("Downed.YouSurrenderedTheWatch") else Text.get("Downed.YoureDownWaitFor"),
 		"bad"
 	)
 end
@@ -295,12 +300,12 @@ local function onSurrender(player: Player)
 	local quiet = os.clock() - CombatService:GetLastDamagedAt(player)
 	local verdict = CrimePolicy.classify("Surrender", { actorState = stateOf(player), secondsSinceDamage = quiet })
 	if not verdict.allowed then
-		Notify:FireClient(player, `Can't surrender: {verdict.reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Downed.CantSurrender", { reason = verdict.reason }), "bad")
 		return
 	end
 	local from = MovementGuard.verifiedPosition(player) or rootPosition(player)
 	if not from or not officerNear(player) then
-		Notify:FireClient(player, "Can't surrender: no Watch officer is close enough to accept it.", "bad")
+		Notify:FireClient(player, Text.get("Downed.CantSurrenderNoWatch"), "bad")
 		return
 	end
 	counter += 1
@@ -308,7 +313,7 @@ local function onSurrender(player: Player)
 	surrendering[player] = entry
 	player:SetAttribute("SurrenderEndsAt", workspace:GetServerTimeNow() + Watch.SurrenderHoldSeconds)
 	player:SetAttribute("SurrenderDuration", Watch.SurrenderHoldSeconds)
-	Notify:FireClient(player, "Surrendering... stay still with your hands up.", "info")
+	Notify:FireClient(player, Text.get("Downed.SurrenderingStayStillWith"), "info")
 	task.delay(Watch.SurrenderHoldSeconds, function()
 		if surrendering[player] ~= entry then
 			return
@@ -324,7 +329,7 @@ local function onSurrender(player: Player)
 			or downed[player]
 			or not WatchRules.surrenderHolds(os.clock() - entry.startedAt, moved, officerNear(player), entry.hit)
 		then
-			Notify:FireClient(player, "Surrender cancelled.", "bad")
+			Notify:FireClient(player, Text.get("Downed.SurrenderCancelled"), "bad")
 			return
 		end
 		down(player, true)
@@ -349,7 +354,7 @@ function DownedService:Start()
 		if player and entry then
 			entry.hit = true -- GC.B.22: being hit cancels a surrender
 			stopSurrendering(player)
-			Notify:FireClient(player, "Surrender interrupted: you were hit.", "bad")
+			Notify:FireClient(player, Text.get("Downed.SurrenderInterruptedYouWere"), "bad")
 		end
 	end)
 	CombatService:AddDeathPreventer(function(humanoid: Humanoid, info: any): number?
