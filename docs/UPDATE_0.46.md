@@ -1,6 +1,8 @@
 # Update 0.46: completeness audit and remediation, final acceptance report
 
-Branch `integration/update-0.46`. Written by Claude, 2026-12-03. This is Claude's **technical acceptance**. It is not the founder's final acceptance: nothing here is merged into `main`, published, or turned on outside Studio. The founder decides those.
+Branch `integration/update-0.46`. Written by Claude, 2026-12-03.
+
+> **Founder acceptance (2026-12-03).** The founder accepted the technical closure at `c09b778`, including the documentation follow-up `a307f87`, and approved every documented autonomous design decision as a **provisional development default**, subject to future design reconciliation and balance calibration. External gates, approved deferrals and remaining limitations stay explicitly tracked (§26–§28, KNOWN_ISSUES). The acceptance does not authorize publication, live monetization, production feature-flag activation, or bypassing any external verification gate. 0.46 is merged into `main` and tagged `v0.46`. The accepted baseline for future design is [`docs/BASELINE_0.46/`](BASELINE_0.46/README.md). Recorded in `DECISION_LOG.md`.
 
 Tables marked "generated" come from the register (`docs/audits/0.46/requirements.json` + `entities/*.json`) through `tools/audit/report.py`; regenerate them, do not edit them by hand.
 

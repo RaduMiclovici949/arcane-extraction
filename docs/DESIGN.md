@@ -11,6 +11,8 @@ Status labels:
 
 ## 0. Governing sources and corrections
 
+**Accepted baseline (2026-12-03):** Update 0.46 is founder-accepted (`v0.46`). Current game behavior, numbers and persistence are described in [`docs/BASELINE_0.46/`](BASELINE_0.46/README.md). Values marked `[DEFAULT] (0.46 autonomous design)` are founder-approved **provisional defaults**: a later founder decision or reconciled design bible replaces them. Future bibles (0.47+) are reconciled against that baseline before any implementation.
+
 ### Sources, in order of authority
 | Key | Source | Where |
 |---|---|---|
@@ -22,6 +24,7 @@ Status labels:
 | GC | 0.3 gameplay contracts (candidate detail) | same v1.1 zip → `specifications/GAMEPLAY_CONTRACTS.md` |
 | CE | Official version roadmap | same v1.1 zip → `CURRENT_EXECUTION_AND_COORDINATION.md` "Official roadmap" |
 | U3 | What 0.3 actually built and verified | `docs/UPDATE_0.3.md` (flags, status tables at its end) |
+| B46 | What 0.46 actually does (accepted baseline; provisional defaults marked) | `docs/BASELINE_0.46/`, `docs/UPDATE_0.46.md` |
 
 The v1.1 zip (SHA-256 `95defb8ed90282f42d9ddbad29a83942d41588a5e71a251cb5c55ab3fc96ca6d`, verified 2026-12-02) is the authoritative 0.3 source; it is in the founder's `Downloads` folder and listed in `docs/coordination/ARCHIVES.md`. The older **v1.0** zip (`edc97d93…`, also embedded in the 0.4.2 handoff) lacks `APPROVED_DEFAULTS_A01_A24.md` and is **obsolete**; don't cite it. Content for all four regions is the 0.4.2 catalog (`content/0.4.2/catalog/`, on `main` since 0.4). `docs/CONTENT_T1.md` covers T1 (Hollowmere) only. The 0.47 archives are **[FUTURE]**: use them only to check 0.45 scope boundaries and compatibility.
 

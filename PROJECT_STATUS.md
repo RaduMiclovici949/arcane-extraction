@@ -5,8 +5,9 @@
 | 0.25 — Foundation and Stability | Done. B1/B2 runtime acceptance still pending (B2 moved to 0.6). |
 | 0.3 — Core gameplay | Done (`feature/update-0.3` @ `54b4e8b`; G0 waived by founder). |
 | 0.4 — World and content | Done; on `main` @ `f34e9d2`. |
-| **0.45 — Security and engineering stabilization** | **In progress** on `integration/update-0.45` (`docs/UPDATE_0.45.md`). No main merge, publish or live purchases without founder approval. |
-| 0.47 — Ascendant Age: gameplay, content, depth, progression, UX | Future. Starts only after 0.45 acceptance. 0.47 archives are design input, not 0.45 scope. |
+| 0.45 — Security and engineering stabilization | Done; founder-accepted 2026-12-02, tag `v0.45` (`docs/UPDATE_0.45.md`). |
+| **0.46 — Completeness audit and remediation** | **Done; founder-accepted 2026-12-03.** On `main`, tag `v0.46` (`docs/UPDATE_0.46.md`). Baseline for future design: `docs/BASELINE_0.46/`. No publication, live monetization or production flag activation. |
+| 0.47 — Ascendant Age: gameplay, content, depth, progression, UX | Not started. Its Master Bible must first be reconciled against the accepted 0.46 baseline (`docs/BASELINE_0.46/`); implementation needs a separate founder authorization. |
 | 0.5 — Premium art and audio | Use the 0.5 production package after 0.47. Golden sample approval precedes production. |
 | 0.6 — Optimization, multiplayer, devices | Real multiplayer (B2), voice eligibility and device validation. |
 | Closed Alpha | After 0.6. |
@@ -15,7 +16,7 @@
 | Beta | After 0.8. |
 | 1.0 — Launch | Requires explicit release authorization. |
 
-Founder sequence 2026-12-02 (Codex Pre045 handoff `01_PROJECT_STATE.md`).
+Founder sequence 2026-12-02 (Codex Pre045 handoff `01_PROJECT_STATE.md`); 0.46 inserted by the founder on 2026-12-02 and accepted on 2026-12-03.
 
 ## Backlog (pending scope review)
 

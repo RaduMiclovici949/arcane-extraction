@@ -3,20 +3,21 @@
 ## Start here
 Read this section, then only the docs your task needs. Volatile branch status lives **here only**. `docs/DESIGN.md` holds the rules, not status.
 
-**Assignment: Update 0.46, completeness audit and remediation** (founder 2026-12-02/03; final report `docs/UPDATE_0.46.md`, register `docs/audits/0.46/`, continuation notes `docs/audits/0.46/EXECUTION_STATE.md`). Technically closed by Claude on `integration/update-0.46`; **awaiting founder acceptance**. Not authorized: merging to `main`, publishing, live Robux products, production profile resets, Update 0.47 work.
+**No active implementation assignment.** Update 0.46 is **founder-accepted** (2026-12-03): `main` = tag `v0.46`. Final report `docs/UPDATE_0.46.md`; accepted gameplay baseline and design delta [`docs/BASELINE_0.46/`](docs/BASELINE_0.46/README.md); register `docs/audits/0.46/`. **Next:** the founder reconciles the 0.47 Master Bible against that baseline; do not implement 0.47 until the founder authorizes it. Not authorized: publishing, live Robux products, production feature-flag activation, production profile resets, bypassing B1 / B2 / A24 / voice gates.
 
 **Where to work** (worktrees under `C:/Users/radum/Documents/ChatGPT/arcane extraction/worktrees/`):
 
 | Checkpoint | Branch (worktree) | Owner | What it is | Evidence |
 |---|---|---|---|---|
-| **0.46 (current)** | `integration/update-0.46` @ closure `c09b778` (`integration-0.46`) | Claude | 984-requirement register; 212 gaps closed; save **v27** | `docs/UPDATE_0.46.md`, `docs/audits/0.46/runtime/` |
-| 0.45 = main | `main` @ `657fba4` (tag `v0.45`) | founder | accepted 0.45 (save v20) | `docs/UPDATE_0.45.md` |
+| **0.46 = main (current)** | `main` @ tag `v0.46` (main checkout `Desktop/arcane-extraction`) | founder | accepted 0.46: 984-requirement register, 0 gaps; save **v27**; 808 tests | `docs/UPDATE_0.46.md`, `docs/BASELINE_0.46/` |
+| 0.46 integration | `integration/update-0.46` @ `c09b778` closure (`integration-0.46`) | Claude | merged into main; keep for history | same |
+| 0.45 | tag `v0.45` (`657fba4`) | founder | accepted 0.45 (save v20) | `docs/UPDATE_0.45.md` |
 
-Inspect another branch with `git show <branch>:<path>`; never edit another lane's worktree. Codex is unavailable; Claude owns the assignment.
+New work starts on a new branch from `main` with its own worktree; `main` must always run. Inspect another branch with `git show <branch>:<path>`; never edit another lane's worktree. Codex is unavailable; Claude owns the assignment.
 
 **Register workflow (0.46):** requirement statuses live in `docs/audits/0.46/status/WPxx.json` → `python -X utf8 tools/audit/apply_status.py` → `lune run tools/audit/register` (entities, flags; needs a fresh sourcemap) → `python -X utf8 tools/audit/report.py` (regenerates the tables in `docs/UPDATE_0.46.md`). VERIFIED_RUNTIME only with a recorded Studio run in `docs/audits/0.46/runtime/`. Values Claude invented are marked `[DEFAULT] (0.46 autonomous design)` and listed in the report's autonomous-design log.
 
-**Which source governs a decision:** latest explicit founder decision → 0.4.2 amendments F01–F07 (on their topics) → 0.3 v1.1 (`APPROVED_DEFAULTS_A01_A24.md`, `FINAL_DECISIONS.md`, `design/MASTER_DESIGN.md`, `specifications/GAMEPLAY_CONTRACTS.md`) → `docs/DESIGN.md` → 0.2 docs. Where each lives and how to read it: [`docs/DESIGN.md` §0](docs/DESIGN.md#0-governing-sources-and-corrections). The 0.47 archives (`AE047_*`, `Arcane_Extraction_047_*`) are **future** design, approved for later. Don't build from them before 0.46 is accepted by the founder.
+**Which source governs a decision:** latest explicit founder decision → 0.4.2 amendments F01–F07 (on their topics) → 0.3 v1.1 (`APPROVED_DEFAULTS_A01_A24.md`, `FINAL_DECISIONS.md`, `design/MASTER_DESIGN.md`, `specifications/GAMEPLAY_CONTRACTS.md`) → `docs/DESIGN.md` → 0.2 docs. Where each lives and how to read it: [`docs/DESIGN.md` §0](docs/DESIGN.md#0-governing-sources-and-corrections). The 0.47 archives (`AE047_*`, `Arcane_Extraction_047_*`) are **future** design, approved for later. They are reconciled against `docs/BASELINE_0.46/` before anything is built from them.
 
 **Historical documents (not your assignment):** `docs/UPDATE_0.2.md`, `docs/UPDATE_0.25.md`, `docs/UPDATE_0.3.md` (implementation records), `docs/coordination/KICKOFF_CLAUDE.md` and `KICKOFF_CODEX.md` (0.3/0.4 kickoffs), `docs/coordination/STATUS.md` (handoff history), the milestone table in `PROJECT_STATUS.md`, `docs/ARCHITECTURE.md` §7 (build order) and `docs/archive/`.
 

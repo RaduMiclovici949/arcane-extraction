@@ -1,4 +1,11 @@
-# 0.3 and 0.4 coordination
+# Coordination
+
+## Current state (2026-12-03)
+- `main` = Update 0.46, founder-accepted, tag `v0.46`. Codex has been unavailable since 0.45; Claude is the only implementation lane. The table and steps below are the 0.3 / 0.4 two-lane protocol, kept for when a second lane returns.
+- **Next:** design reconciliation of the 0.47 Master Bible against `docs/BASELINE_0.46/`. No 0.47 implementation without founder authorization.
+- **Engineering standards in force:** `docs/CODING.md` checklist; `tools/check.ps1` (StyLua, Selene, luau-lsp strict 0 errors, Lune tests) before every commit; one data owner per save field, new field = DataVersion bump + `Util/SaveMigrations` step + `SaveGuard.RECORDS` entry; remotes only in `Shared/Net`, validated types → range → rate → state → rules; config is data; player text in `Config/Strings` (`tests/Strings046.spec` rejects new inline literals); touch actions through `Client/Util/TouchActions`; Studio-only debug hooks; requirement status changes through the 0.46 register workflow (`docs/audits/0.46/`, `tools/audit/`); VERIFIED_RUNTIME only with recorded Studio evidence.
+
+# 0.3 and 0.4 coordination (historical protocol)
 
 | Branch | Write owner | Assignment |
 |---|---|---|
