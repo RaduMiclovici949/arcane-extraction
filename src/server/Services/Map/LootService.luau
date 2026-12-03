@@ -399,7 +399,40 @@ local function registerPermit(instance: Instance)
 	end)
 end
 
+-- 0.47 Studio only (acceptance tests of real loot, never live servers):
+-- ServerStorage.DebugLootInspect:Invoke("find", pool) lists containers whose
+-- CURRENT roll holds an item of that drop pool ({ part, access, items });
+-- Invoke("reroll") rolls every container again exactly like a refresh.
+local function debugInspect(op: string, pool: string?): any
+	local out = {}
+	if op == "reroll" then
+		for _, state in containers do
+			refill(state)
+		end
+		return #out
+	end
+	for part, state in containers do
+		local match: { string } = {}
+		for _, templateId in state.contents do
+			local template = Items[templateId]
+			if template and template.dropPool == pool then
+				table.insert(match, templateId)
+			end
+		end
+		if #match > 0 then
+			table.insert(out, { part = part, access = part:GetAttribute("AuthoredLootAccess"), items = match })
+		end
+	end
+	return out
+end
+
 function LootService:Start()
+	if game:GetService("RunService"):IsStudio() then
+		local hook = Instance.new("BindableFunction")
+		hook.Name = "DebugLootInspect"
+		hook.OnInvoke = debugInspect
+		hook.Parent = game:GetService("ServerStorage")
+	end
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		CollectionService:GetInstanceAddedSignal("DistrictPermitDesk"):Connect(registerPermit)
 		for _, desk in CollectionService:GetTagged("DistrictPermitDesk") do

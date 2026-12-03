@@ -149,6 +149,18 @@ function LootRoll.gearCap(maxTier: number, roll: number): number
 	return maxTier
 end
 
+-- Template ids of a pool within [minTier, maxTier] (0.47: minTier for the
+-- FA-0.47-01 tome bands), in the pool's stable id order.
+function LootRoll.poolCandidates(pool: string, minTier: number, maxTier: number): { string }
+	local list: { string } = {}
+	for _, template in (pools[pool] or {}) :: { Items.ItemTemplate } do
+		if template.tier <= maxTier and template.tier >= minTier then
+			table.insert(list, template.id)
+		end
+	end
+	return list
+end
+
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if rng:NextNumber() >= extra.chance then
 		return nil
@@ -162,12 +174,7 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.pool == "Gear" and maxTier < 4 then
 		maxTier = LootRoll.gearCap(maxTier, rng:NextNumber())
 	end
-	local list: { string } = {}
-	for _, template in (pools[extra.pool or ""] or {}) :: { Items.ItemTemplate } do
-		if template.tier <= maxTier then
-			table.insert(list, template.id)
-		end
-	end
+	local list = LootRoll.poolCandidates(extra.pool or "", extra.minTier or 1, maxTier)
 	if #list == 0 then
 		return nil
 	end
@@ -212,7 +219,12 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 		table.insert(
 			extras,
 			if extra.pool
-				then { pool = extra.pool, chance = extra.chance, maxTier = math.min(4, (extra.maxTier or 4) + shift) }
+				then {
+					pool = extra.pool,
+					chance = extra.chance,
+					minTier = if extra.minTier then math.min(4, extra.minTier + shift) else nil,
+					maxTier = math.min(4, (extra.maxTier or 4) + shift),
+				}
 				else extra
 		)
 	end

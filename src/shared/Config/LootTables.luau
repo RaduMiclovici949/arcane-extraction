@@ -14,8 +14,17 @@
 -- item with its own chance: a specific `id`, or a random item from a
 -- `pool` (items with that dropPool, up to `maxTier`).
 -- Item instances are only created at pickup, so nothing here can be duped.
+--
+-- 0.47 FA-0.47-01 (dual spell acquisition) [DEFAULT] (0.47 autonomous design):
+-- every Research spell's tome is also loot (pool "ResearchTome"). Scholarly
+-- sources (lecterns, studies, bookshelves, witch shelves, crypts) drop tomes
+-- of exactly the region's tier; secure high-risk sources (safes, vaults,
+-- strongboxes, smugglers' boxes, buried treasure, and the elites that roll
+-- them) rarely drop the NEXT tier. Chances stay low (<= 6 %, one random
+-- spell of ~27 per tier) so research remains the reliable route.
 
-export type Extra = { id: string?, pool: string?, chance: number, maxTier: number? }
+-- `minTier` / `maxTier` bound a pool draw; both move up with the region tier.
+export type Extra = { id: string?, pool: string?, chance: number, minTier: number?, maxTier: number? }
 export type Container = {
 	displayName: string,
 	rolls: number,
@@ -118,7 +127,10 @@ local containers: { [string]: Container } = {
 		themes = { "Study" },
 		tiers = T1_SOME_T2,
 		empty = 0.2,
-		extras = { { pool = "Lore", chance = 0.06 } },
+		extras = {
+			{ pool = "Lore", chance = 0.06 },
+			{ pool = "ResearchTome", chance = 0.012, minTier = 1, maxTier = 1 },
+		},
 	},
 	StudyDesk = {
 		displayName = "Study Desk",
@@ -127,6 +139,7 @@ local containers: { [string]: Container } = {
 		themes = { "Study" },
 		tiers = T1_T2,
 		empty = 0.1,
+		extras = { { pool = "ResearchTome", chance = 0.025, minTier = 1, maxTier = 1 } },
 	},
 	MayorsDesk = {
 		displayName = "Mayor's Desk",
@@ -143,7 +156,11 @@ local containers: { [string]: Container } = {
 		searchSeconds = 1.5,
 		themes = { "Study" },
 		tiers = UP_TO_T3,
-		extras = { { pool = "Tome", chance = 0.35, maxTier = 2 }, { pool = "SpellScroll", chance = 0.05, maxTier = 2 } },
+		extras = {
+			{ pool = "Tome", chance = 0.35, maxTier = 2 },
+			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.04, minTier = 1, maxTier = 1 },
+		},
 	},
 
 	-- Chapel / crypt
@@ -174,6 +191,7 @@ local containers: { [string]: Container } = {
 			{ pool = "Tome", chance = 0.08, maxTier = 2 },
 			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
 			{ pool = "Gear", chance = 0.04, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.015, minTier = 1, maxTier = 1 },
 		},
 	},
 
@@ -194,7 +212,11 @@ local containers: { [string]: Container } = {
 		themes = { "Treasure", "Study" },
 		tiers = UP_TO_T3,
 		rarity = START_RARE,
-		extras = { { pool = "Gear", chance = 0.08, maxTier = 2 }, { pool = "Tome", chance = 0.05, maxTier = 2 } },
+		extras = {
+			{ pool = "Gear", chance = 0.08, maxTier = 2 },
+			{ pool = "Tome", chance = 0.05, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.02, minTier = 2, maxTier = 2 },
+		},
 	},
 	SmugglersLockbox = {
 		displayName = "Smuggler's Lockbox",
@@ -203,6 +225,7 @@ local containers: { [string]: Container } = {
 		themes = { "Bandit", "Cargo", "Treasure" },
 		tiers = T1_T2,
 		rarity = START_UNCOMMON,
+		extras = { { pool = "ResearchTome", chance = 0.015, minTier = 2, maxTier = 2 } },
 	},
 	BuriedTreasure = {
 		displayName = "Buried Treasure",
@@ -211,7 +234,10 @@ local containers: { [string]: Container } = {
 		themes = { "Treasure" },
 		tiers = T1_T2,
 		rarity = START_RARE,
-		extras = { { pool = "Gear", chance = 0.15, maxTier = 2 } },
+		extras = {
+			{ pool = "Gear", chance = 0.15, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.06, minTier = 2, maxTier = 2 },
+		},
 	},
 
 	-- Market Street (WP8)
@@ -280,7 +306,10 @@ local containers: { [string]: Container } = {
 		searchSeconds = 2.5,
 		themes = { "Study", "Living" },
 		tiers = T1_T2,
-		extras = { { id = "Key_ManorVault", chance = 0.2 } },
+		extras = {
+			{ id = "Key_ManorVault", chance = 0.2 } :: Extra,
+			{ pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1 },
+		},
 	},
 	ManorGallery = {
 		displayName = "Gallery Wall",
@@ -297,7 +326,10 @@ local containers: { [string]: Container } = {
 		themes = { "Treasure" },
 		tiers = UP_TO_T3,
 		rarity = START_RARE,
-		extras = { { pool = "Gear", chance = 0.15, maxTier = 2 } },
+		extras = {
+			{ pool = "Gear", chance = 0.15, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.035, minTier = 2, maxTier = 2 },
+		},
 	},
 
 	-- Witch's hut (WP8)
@@ -308,6 +340,7 @@ local containers: { [string]: Container } = {
 		themes = { "Witch" },
 		tiers = T1_T2,
 		empty = 0.1,
+		extras = { { pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1 } },
 	},
 	Cauldron = {
 		displayName = "Cauldron",
@@ -334,7 +367,10 @@ local containers: { [string]: Container } = {
 		themes = { "Bandit", "Treasure" },
 		tiers = T1_T2,
 		rarity = START_RARE,
-		extras = { { pool = "Gear", chance = 0.2, maxTier = 2 } },
+		extras = {
+			{ pool = "Gear", chance = 0.2, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.03, minTier = 2, maxTier = 2 },
+		},
 	},
 
 	-- Old mine (WP8)

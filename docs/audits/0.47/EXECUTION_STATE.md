@@ -1,7 +1,7 @@
 # 0.47 execution state (read first after a context reset)
 
 Branch `integration/update-0.47`, worktree `Documents/ChatGPT/arcane extraction/worktrees/integration-0.47`. Rojo serves from this worktree.
-Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 848/848.
+Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 853/853.
 Bible extract (re-extract if gone): scratchpad `bible047/`; chapter briefs `Chapters/0.47X_*/START_HERE.md`.
 Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0.47-01 dual spell acquisition).
 
@@ -9,7 +9,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | Ch | Status | Notes |
 |---|---|---|
 | A | LOCAL BENCHMARK DONE; independent review pending (founder/reviewer) | engine for 66 new spells (A-BENCH-1); School Starter + public study, save v28 (A-BENCH-2); FA-0.47-01 learning/custody (A-BENCH-3); evidence JSON `evidence/evidence_047.json` |
-| B | NEXT | first deliverable: `ResearchTome` loot sources + full-chain runtime acceptance (FA-0.47-01) |
+| B | IN PROGRESS | B-1 done: `ResearchTome` sources (11 container types, tier bands via LootRoll `minTier`), full chain B-BENCH-1. Next: routes/modifiers, deep expeditions, treasure trails, loot pools/sockets |
 | C–H | not started | |
 
 ## Chapter A decisions (autonomous design, [DEFAULT] 0.47)
@@ -24,8 +24,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 ## Open seams (declared in A, closed later)
 | Seam | Owner | What closes it |
 |---|---|---|
-| `ResearchTome` pool has no loot source | B (+D/E/F) | sources across regional containers, libraries, vaults, enemies, bosses; rates keep research relevant; test: every Research tome reachable |
-| FA-0.47-01 full runtime chain (discover → die → lose → discover → extract → study) | B | Studio run on a live source |
+| `ResearchTome` further sources: bosses, world events, secrets, authored hunts | D/E/F | base sources closed in B-1 (containers + elites rolling VaultSafe/BuriedTreasure) |
 | Multi-player spell checks (Prism Seal/Constellation wards, Hoarfrost attacker slow, Cyclone haste, Searing Halo, Purity Wave on a squadmate, False Footsteps noise) | H | multi-client Studio run |
 | `SpellCrossing` / `GlyphAnchor` anchors placed in regions | D | authored placements + traversal |
 | School Archive station in a hand-built Tavern (placeholder builder has it) | D/H | station placed in the real Tavern |
@@ -33,3 +32,5 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | 21 crafted-tome recipes (`SP.Recipe.<id>`) | F | crafting recipes granting physical tomes |
 | Mastery behaviour branches | G | Progression mastery unlock + persistence |
 | SP04 school journeys end to end (T2–T4 sites) | B/D/H | region sites + final playthrough |
+| Utility_Magic_6 noncombat spells missing (Kindle Lantern, Lift Fixture, ...) | A | found by the evidence pass; build before A review |
+| Seven new spells not yet exercised in Studio (ShatterOrb, WhiteoutVeil, CelestialConductor, EyeOfTheTempest, EclipseBlade, MountainHeart applied, BarkWard) | A | A-BENCH-4 |
