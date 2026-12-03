@@ -7,6 +7,8 @@
 -- the action doesn't happen. Red players and legal actions never ask; police
 -- never commit crimes here (their rules are in CrimePolicy).
 -- Remote: RequestCrimeConsent(category) (in a run).
+-- 0.46 WP16: during the staged tutorial no crime happens before the explicit
+-- Ghost-or-Red decision (TutorialService:CrimeLocked shows it instead).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
@@ -21,6 +23,7 @@ local CrimeConsentService = {}
 local DataService: any
 local StateService: any
 local RaidService: any
+local TutorialService: any
 
 local Warning = Net.get("CrimeWarning")
 local Notify = Net.get("Notify")
@@ -38,6 +41,9 @@ function CrimeConsentService:Commit(player: Player, category: string, reason: st
 		return true
 	end
 	if not StateService:IsGhost(player) then
+		return false
+	end
+	if TutorialService and TutorialService:CrimeLocked(player) then
 		return false
 	end
 	if self:IsConfirmed(player, category) then
@@ -71,6 +77,7 @@ function CrimeConsentService:Init(registry)
 	DataService = registry.DataService
 	StateService = registry.StateService
 	RaidService = registry.RaidService
+	TutorialService = registry.TutorialService
 end
 
 function CrimeConsentService:Start()

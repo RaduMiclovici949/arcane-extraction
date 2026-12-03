@@ -21,6 +21,7 @@ local Entitlements = require(script.Parent.Parent.Parent.Util.Entitlements)
 local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Players = game:GetService("Players")
 local Net = require(ReplicatedStorage.Shared.Net)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local canMockBuy = RateLimit.new(1)
 
@@ -35,6 +36,7 @@ local InventoryService: any
 local UnlockService: any
 local EnhancementService: any
 local ResearchService: any
+local TutorialService: any
 local canHistory = RateLimit.new(0.5)
 
 -- Policy facts. Real values come from PolicyService when purchases go live;
@@ -50,6 +52,15 @@ function PurchaseService:Precheck(player: Player, sku: string, args: any?): stri
 	end
 	if product.available == false then
 		return "not on sale yet"
+	end
+	-- MON.10 (0.46 WP16): no store during the staged tutorial
+	if
+		not Entitlements.canPrompt(
+			{ inTutorial = TutorialService ~= nil and TutorialService:InTutorial(player) },
+			DEFAULT_POLICY
+		)
+	then
+		return Text.get("Tutorial.NoShop")
 	end
 	local limit = data.Entitlements.Balances.SpendLimit or 0
 	local spent = MonetizationRules.spentLast30(data.Entitlements.History, os.time())
@@ -288,6 +299,7 @@ function PurchaseService:Init(registry)
 	EnhancementService = registry.EnhancementService
 	ResearchService = registry.ResearchService
 	IdentityService = registry.IdentityService
+	TutorialService = registry.TutorialService
 end
 
 function PurchaseService:Start()

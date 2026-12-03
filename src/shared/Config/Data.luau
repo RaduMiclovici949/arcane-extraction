@@ -115,6 +115,8 @@ return table.freeze({
 		-- owner: AscensionService (v12, 0.3 WP7). Rank 0-10, reset Lineage (F01), Proofs[rank].
 		Ascension = table.freeze({ Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }),
 		-- owner: OnboardingService (v13, 0.3 WP8). Done[step] = true; Skipped = for good.
+		-- 0.46 WP16: optional Onboarding.Tutorial (owner TutorialService, created
+		-- lazily for new players; Util/TutorialSteps.State, SaveGuard.RECORDS).
 		Onboarding = table.freeze({ Done = {}, Skipped = false }),
 		-- owner: PurchaseService (v14, 0.3 WP9, mock only). Paid rights, balances, subscriptions,
 		-- undeliverable receipts kept for later, bounded purchase history (Util/Entitlements).

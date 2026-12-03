@@ -89,6 +89,8 @@ local REMOTE_NAMES = {
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
+	"RequestTutorial", -- (action: "Skip"|"Step"|"Decide", arg: string?)  0.46 WP16 staged tutorial (Onboarding flag): Step = "Got it" / client-seen step id, Decide = "Legal"|"Red"
+	"TutorialSnapshot", -- ({ active, step, index, done, total, skipped, ackIn?, crime?, firstExpeditionSeconds?, durationSeconds?, timeline })
 	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault

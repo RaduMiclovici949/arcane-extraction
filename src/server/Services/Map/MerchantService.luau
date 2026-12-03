@@ -36,6 +36,7 @@ local RaidService
 local InventoryService
 local QuestService: any
 local DataService: any
+local TutorialService: any
 local registered: { [Instance]: boolean } = {}
 
 local Notify = Net.get("Notify")
@@ -45,6 +46,9 @@ local finishSale: (Player, { any }) -> boolean
 local function canSell(player: Player): boolean
 	if PlaceInfo.kind() ~= "Map" then
 		return false -- expedition maps only (F02)
+	end
+	if TutorialService and StateService:IsGhost(player) and TutorialService:CrimeLocked(player) then
+		return false -- 0.46 WP16: a sale turns a Ghost Red; the tutorial decision comes first
 	end
 	return RaidService:IsInRun(player) == true and StateService:IsPolice(player) ~= true
 end
@@ -192,6 +196,9 @@ function MerchantService:BuyVeiledStock(player: Player, id: string, price: numbe
 	if StateService:IsPolice(player) or not RaidService:IsInRun(player) then
 		return false
 	end
+	if TutorialService and StateService:IsGhost(player) and TutorialService:CrimeLocked(player) then
+		return false -- 0.46 WP16: the Veiled Exchange turns a Ghost Red; tutorial decision first
+	end
 	if
 		InventoryService:GetFreeBagSlots(player) < ItemRules.slotsOf({ id = id })
 		or not DataService:TrySpendGold(player, price)
@@ -280,6 +287,7 @@ function MerchantService:Init(registry)
 	GearService = registry.GearService
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
+	TutorialService = registry.TutorialService
 end
 
 function MerchantService:Start()
