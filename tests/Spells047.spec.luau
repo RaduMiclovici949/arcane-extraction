@@ -29,36 +29,43 @@ return function(Runtime: any, Test: any)
 		Light = "Sunlance",
 	}
 
-	describe("0.47A | SP01 school parity and the 128-spell roster", function()
+	describe("0.47A | SP01 school parity and the 134-spell roster", function()
 		it("keeps all 62 inherited spell ids", function()
 			expect(#INHERITED).toBe(62)
 			for _, id in INHERITED do
 				expect(Spells[id] ~= nil).toBe(true)
 			end
 		end)
-		it("has 128 spells: 126 ordinary (18 per school, 3/5/5/5 by tier) and 2 Watch-issued", function()
-			local total, issued = 0, 0
-			local count: { [string]: { number } } = {}
-			for _, school in SCHOOLS do
-				count[school] = { 0, 0, 0, 0 }
-			end
-			for _, spell in Spells do
-				total += 1
-				if spell.source == "Issued" then
-					issued += 1
-				else
-					local row = count[spell.element]
-					expect(row ~= nil).toBe(true)
-					row[spell.tier] += 1
+		-- GDE-G02 noncombat utility spells (mode "Fixture") sit outside the combat parity
+		it(
+			"has 134 spells: 126 ordinary (18 per school, 3/5/5/5 by tier), 6 noncombat utility, 2 Watch-issued",
+			function()
+				local total, issued, utility = 0, 0, 0
+				local count: { [string]: { number } } = {}
+				for _, school in SCHOOLS do
+					count[school] = { 0, 0, 0, 0 }
+				end
+				for _, spell in Spells do
+					total += 1
+					if spell.source == "Issued" then
+						issued += 1
+					elseif spell.mode == "Fixture" then
+						utility += 1
+					else
+						local row = count[spell.element]
+						expect(row ~= nil).toBe(true)
+						row[spell.tier] += 1
+					end
+				end
+				expect(total).toBe(134)
+				expect(issued).toBe(2)
+				expect(utility).toBe(6)
+				for _, school in SCHOOLS do
+					local row = count[school]
+					expect(`{school} {row[1]}/{row[2]}/{row[3]}/{row[4]}`).toBe(`{school} 3/5/5/5`)
 				end
 			end
-			expect(total).toBe(128)
-			expect(issued).toBe(2)
-			for _, school in SCHOOLS do
-				local row = count[school]
-				expect(`{school} {row[1]}/{row[2]}/{row[3]}/{row[4]}`).toBe(`{school} 3/5/5/5`)
-			end
-		end)
+		)
 		it("every school has a tier 4 capstone that deals damage (viable offensive progression)", function()
 			for _, school in SCHOOLS do
 				local found = false

@@ -254,6 +254,10 @@ def main():
     acquisitions = load_json(chapter / 'Data/School_Acquisition_66.json')
 
     rt = runtime_spells(repo)
+    # GDE-G02 noncombat utility spells (mode "Fixture") are not catalogue rows
+    utility = {sid for sid, s in rt.items() if 'fixture' in s['fields']}
+    assert len(utility) == 6, sorted(utility)
+    rt = {sid: s for sid, s in rt.items() if sid not in utility}
     recipes = runtime_research(repo)
     tome_value = tome_values(repo)
     inherited = set(inherited_ids(repo))

@@ -17,6 +17,11 @@
 --   Decoy       : 0.47A False Footsteps. A thrown sound at the aimed spot
 --                 (Noise "decoy", twice): guards and townsfolk go to look.
 --                 No crime change, no fake markers. Expeditions only.
+--   Fixture     : 0.47A GDE-G02 noncombat utility (Kindle Lantern, Lift
+--                 Fixture, Detect Resonance, Mend Fixture, Read Rune, Ground
+--                 Conduit). Aim at a MagicFixture of the spell's `fixture`
+--                 kind; FixtureService re-checks range, sight and access and
+--                 does the effect. Legal for Ghosts, never a crime or PvP.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -238,6 +243,29 @@ local function decoy(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	return true
 end
 
+-- 0.47A GDE-G02 noncombat utility on marked fixtures
+local function fixture(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
+	local spell = cast.spell
+	local fixtures = ctx.Fixtures
+	local result = aimHit(cast, (spell.range or 12) + 4)
+	local target = result and fixtures:Resolve(result.Instance)
+	local reason: string? = nil
+	if not target then
+		reason = "Fixture.NoTarget"
+	elseif target:GetAttribute("Fixture") ~= spell.fixture then
+		reason = "Fixture.WrongKind"
+	else
+		local ok, why = fixtures:Use(cast.player, target, spell.fixture :: string, spell.range)
+		if ok then
+			ctx.fx(spell.id, "Burst", { position = target.Position, radius = 2 })
+			return true
+		end
+		reason = why or "Fixture.NoTarget"
+	end
+	ctx.notify(cast.player, Text.get(reason :: string), "info")
+	return false, reason
+end
+
 local MODES: { [string]: (Context.Ctx, Context.Cast) -> (boolean, string?) } = {
 	Knock = knock,
 	Telekinesis = telekinesis,
@@ -245,6 +273,7 @@ local MODES: { [string]: (Context.Ctx, Context.Cast) -> (boolean, string?) } = {
 	Crossing = crossing,
 	Illuminate = illuminate,
 	Decoy = decoy,
+	Fixture = fixture,
 }
 
 function Utility.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)

@@ -317,6 +317,24 @@ local spells: { Types.SpellDef } = {
 		perTargetCap = 50,
 		consumeMark = { status = "Radiance", bonus = 6 },
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.RuneRead): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "ReadRune",
+		displayName = "Read Rune",
+		kind = "Utility",
+		element = "Light",
+		tier = 1,
+		source = "Buy",
+		manaCost = 6,
+		cooldown = 4,
+		description = "Read a marked rune inscription within 12 studs and record it in your lore.",
+		color = Color3.fromRGB(255, 240, 170),
+		mode = "Fixture",
+		fixture = "RuneRead",
+		range = 12,
+	},
 }
 
 return spells

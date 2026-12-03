@@ -333,6 +333,24 @@ local spells: { Types.SpellDef } = {
 		damage = 40,
 		impactRing = { inner = 6, outer = 10, damage = 18 },
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Illuminate): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "KindleLantern",
+		displayName = "Kindle Lantern",
+		kind = "Utility",
+		element = "Fire",
+		tier = 1,
+		source = "Buy",
+		manaCost = 5,
+		cooldown = 4,
+		description = "Light a marked public lantern within 12 studs for 30s. Shared light for everyone; reveals no one.",
+		color = Color3.fromRGB(255, 190, 90),
+		mode = "Fixture",
+		fixture = "Illuminate",
+		range = 12,
+	},
 }
 
 return spells

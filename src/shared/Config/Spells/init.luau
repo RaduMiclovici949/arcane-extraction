@@ -17,7 +17,9 @@
 --   Dash/Teleport : moves the caster; server checks distance + line of sight
 --   Self       : statuses on the caster (or an ally you aim at, allyTarget)
 --   Summon     : temporary server-owned decoy / owl / trap
---   Utility    : Knock, Telekinesis, Dispel
+--   Utility    : Knock, Telekinesis, Dispel, 0.47A Crossing / Illuminate / Decoy,
+--                and mode "Fixture": noncombat utility on tagged world fixtures
+--                (`fixture` = Config/Fixtures.Kinds key, FixtureService)
 --   SingleUse  : burns the equipped tome when it triggers
 --   Police     : only in the police-issued loadout (Config/Roles)
 -- "Payload" fields (damage, statuses, knockback...) apply to every target hit.
@@ -34,6 +36,7 @@ export type Strike = Types.Strike
 export type Wake = Types.Wake
 
 local Statuses = require(script.Parent.Statuses)
+local Fixtures = require(script.Parent.Fixtures)
 local SpellPatterns = require(script.Parent.Parent.Util.SpellPatterns)
 
 local REQUIRED: { [string]: { string } } = {
@@ -66,6 +69,11 @@ do
 		assert(required, `Unknown spell kind {def.kind} on {def.id}`)
 		for _, field in required do
 			assert((def :: any)[field] ~= nil, `Spell {def.id} ({def.kind}) needs {field}`)
+		end
+		if def.mode == "Fixture" then
+			assert(def.kind == "Utility", `Spell {def.id}: Fixture mode is a Utility spell`)
+			assert(def.fixture and Fixtures.Kinds[def.fixture], `Spell {def.id}: unknown fixture {def.fixture}`)
+			assert(def.range, `Spell {def.id} (Fixture) needs range`)
 		end
 		if def.pattern then
 			local problem = SpellPatterns.validate(def.pattern :: any)

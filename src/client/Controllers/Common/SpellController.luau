@@ -22,6 +22,7 @@ local Spells = require(Shared.Config.Spells)
 local Loadout = require(Shared.Util.Loadout)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local BroomCast = require(Shared.Util.BroomCast)
+local FixtureRules = require(Shared.Util.FixtureRules)
 local Projectile = require(Shared.Util.Projectile)
 
 local LocalPlayer = Players.LocalPlayer
@@ -161,16 +162,21 @@ end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
-	-- 0.46: with CrimePolicy a Ghost may cast (legal hunting; crimes ask first)
-	if LocalPlayer:GetAttribute("RunState") == "Ghost" and not FeatureFlags.isEnabled("CrimePolicy") then
-		return false
-	end
 	if statusBlocksCasting() or LocalPlayer:GetAttribute("ChannelSpell") ~= nil then
 		return false
 	end
 	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
 	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil
 	if not spell then
+		return false
+	end
+	-- 0.46: with CrimePolicy a Ghost may cast (legal hunting; crimes ask first);
+	-- 0.47A noncombat fixture spells are always legal for a Ghost
+	if
+		LocalPlayer:GetAttribute("RunState") == "Ghost"
+		and not FeatureFlags.isEnabled("CrimePolicy")
+		and not FixtureRules.isFixtureSpell(spell)
+	then
 		return false
 	end
 	if LocalPlayer:GetAttribute("Flying") == true and not BroomCast.allowed(spell) then

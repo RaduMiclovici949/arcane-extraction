@@ -287,6 +287,24 @@ local spells: { Types.SpellDef } = {
 		lanes = { count = 4, width = 3, length = 20, spacing = 5 },
 		firstContactRoot = 0.8,
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Restore): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "MendFixture",
+		displayName = "Mend Fixture",
+		kind = "Utility",
+		element = "Earth",
+		tier = 1,
+		source = "Buy",
+		manaCost = 15,
+		cooldown = 10,
+		description = "Do one repair step on a marked broken public fixture within 12 studs (bridges, posts). Never heals or mends armor.",
+		color = Color3.fromRGB(150, 200, 110),
+		mode = "Fixture",
+		fixture = "Restore",
+		range = 12,
+	},
 }
 
 return spells

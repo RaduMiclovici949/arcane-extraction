@@ -136,6 +136,7 @@ export type SpellDef = {
 	structureHp: number?, -- Wall: spells break it after this much damage
 	twin: number?, -- Wall: two segments with this gap (studs) between
 	crossing: string?, -- Utility "Crossing": which tagged crossing anchors it can bridge (Ice / Root)
+	fixture: string?, -- Utility "Fixture": which MagicFixture kind it works on (Config/Fixtures.Kinds)
 }
 
 -- 0.47A lingering patch: damage / statuses per second to enemies inside.

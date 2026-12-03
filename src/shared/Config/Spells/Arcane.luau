@@ -212,6 +212,24 @@ local spells: { Types.SpellDef } = {
 			{ at = 1.6, shape = "Ring", inner = 6, radius = 9 },
 		},
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Levitate): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "LiftFixture",
+		displayName = "Lift Fixture",
+		kind = "Utility",
+		element = "Arcane",
+		tier = 1,
+		source = "Buy",
+		manaCost = 12,
+		cooldown = 8,
+		description = "Lift a marked, unoccupied puzzle object to its next socket within 12 studs. Never moves players.",
+		color = Color3.fromRGB(190, 140, 255),
+		mode = "Fixture",
+		fixture = "Levitate",
+		range = 12,
+	},
 }
 
 return spells

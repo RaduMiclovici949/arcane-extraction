@@ -33,6 +33,32 @@ export type PropSpec = {
 	material: Enum.Material?,
 	landmark: string?,
 }
+-- 0.47A GDE-G02 noncombat utility fixtures (Config/Fixtures, FixtureService).
+-- Every fixture is a public greybox part with a floating sign; MapBuilderService
+-- tags it MagicFixture. Kind-specific fields:
+--   Detect    clue      Config/Strings key the glyph shows
+--   RuneRead  rune      Config/Runes id
+--   Restore   steps     repair casts; span = the deck that appears when mended
+--                       (broken stubs stand at both ends of its long side until then)
+--   Levitate  sockets   in order (the object starts on the first); solution = socket
+--                       name that solves it; cache = public container hidden until solved
+--   Ground    steps     control casts; span = the barrier while charged; walls = the
+--                       alcove around cache (a public container behind the barrier)
+export type FixtureBox = { at: Vector3, size: Vector3 }
+export type FixtureSpec = {
+	kind: string,
+	name: string,
+	at: Vector3, -- ground position (underground: floor height in y)
+	access: string?, -- "public" (default) | "private"
+	clue: string?,
+	rune: string?,
+	steps: number?,
+	sockets: { { name: string, at: Vector3 } }?,
+	solution: string?,
+	cache: ContainerSpec?,
+	span: FixtureBox?,
+	walls: { FixtureBox }?,
+}
 export type BuildingSpec = {
 	name: string,
 	type: string,
@@ -891,6 +917,63 @@ return table.freeze({
 			landmark = "Harbor Crane",
 		},
 	} :: { PropSpec },
+
+	-- 0.47A GDE-G02 utility fixtures. Every position [DEFAULT] (0.47 autonomous design).
+	fixtures = {
+		-- Kindle Lantern: four lanterns light the swamp path to the Witch's Hut
+		{ kind = "Illuminate", name = "SwampLantern1", at = V(18, 0, 236) },
+		{ kind = "Illuminate", name = "SwampLantern2", at = V(33, 0, 278) },
+		{ kind = "Illuminate", name = "SwampLantern3", at = V(48, 0, 320) },
+		{ kind = "Illuminate", name = "SwampLantern4", at = V(57, 0, 345) },
+		-- Lift Fixture: the millers' weight south of the Old Mill. Lifted onto the
+		-- socket nearest the river (East), the smugglers' cache surfaces.
+		{
+			kind = "Levitate",
+			name = "MillWeight",
+			at = V(158, 0, 96), -- starts on the first socket
+			sockets = {
+				{ name = "West", at = V(158, 0, 96) },
+				{ name = "Middle", at = V(165, 0, 96) },
+				{ name = "East", at = V(172, 0, 96) },
+			},
+			solution = "East",
+			cache = { type = "SmugglersLockbox", at = V(165, 0, 103) },
+		},
+		-- Detect Resonance: survey stones whose clues point at the puzzle and the swamp cache
+		{ kind = "Detect", name = "MillSurveyStone", at = V(156, 0, 86), clue = "Fixture.Clue.MillWeight" },
+		{ kind = "Detect", name = "SwampSurveyStone", at = V(40, 0, 341), clue = "Fixture.Clue.SwampCache" },
+		-- Mend Fixture: a broken footbridge over the river by the mill (east-bank shortcut)
+		{
+			kind = "Restore",
+			name = "MillFootbridge",
+			at = V(203, 0, 46),
+			steps = 3,
+			span = { at = V(228, 0.5, 40), size = V(52, 1, 6) },
+		},
+		-- Read Rune: six inscriptions (chapel, crypt, Old Oak shrine, mill, mine road, swamp)
+		{ kind = "RuneRead", name = "ChapelRune", at = V(132, 0, -116), rune = "StarStone" },
+		{ kind = "RuneRead", name = "CryptRune", at = V(128.5, -18, -136), rune = "CryptCandle" },
+		{ kind = "RuneRead", name = "OakRune", at = V(-200, 0, 220), rune = "OakOath" },
+		{ kind = "RuneRead", name = "MillRune", at = V(152, 0, 78), rune = "MillTunnel" },
+		{ kind = "RuneRead", name = "MineRune", at = V(154, 0, -390), rune = "DeepSeam" },
+		{ kind = "RuneRead", name = "SwampRune", at = V(46, 0, 382), rune = "SwampWard" },
+		-- Ground Conduit: Marta's storm post behind the Witch's Hut; while charged a
+		-- crackling barrier closes the alcove with her spare shelf
+		{
+			kind = "Ground",
+			name = "WitchConductor",
+			at = V(66, 0, 403),
+			steps = 2,
+			span = { at = V(73, 4, 401), size = V(5, 8, 1) },
+			walls = {
+				{ at = V(70, 4, 404), size = V(1, 8, 7) },
+				{ at = V(76, 4, 404), size = V(1, 8, 7) },
+				{ at = V(73, 4, 407), size = V(7, 8, 1) },
+				{ at = V(73, 8.5, 404), size = V(7, 1, 7) },
+			},
+			cache = { type = "WitchShelf", at = V(73, 0, 405) },
+		},
+	} :: { FixtureSpec },
 
 	-- Townsfolk walk between these (TownsfolkService)
 	waypoints = {
