@@ -1165,8 +1165,9 @@
    "provisional": true,
    "quote": "Rare higher-tier finds possible.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "0.46 F-01 regional tier shift lets higher regions roll higher-tier gear; a separate ~0.5% one-tier-higher draw on lower maps is not modelled (LootRoll uses fixed tier weights)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.5% of gear-pool draws reach one tier higher, T4 cap (LootRoll.gearCap/TierUpChance); in-run equip refuses gear above the region tier (Util/RunEquip), so it is carried and extracted. tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M3.7",
@@ -2305,8 +2306,9 @@
    "provisional": false,
    "quote": "Physical recognizable valuables",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "valuables are item cards + loot reveal effects; physical world props exist only for ground drops (ReservedDrops) and art is 0.5 (ENV)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped chalice shown as a Neon, lit object with its name. Dropped items are physical objects with rarity color, glow and floating name (CorpseService:Drop); finds show rarity cards and effects (LootRevealController). Authored per-item art is out of scope (ENV, 0.5).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.13",
@@ -2560,8 +2562,9 @@
    "provisional": false,
    "quote": "Drop anywhere, other players collect.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "there is no player 'drop item' action (items drop only on death or as reserved overflow)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped a chalice, glowing named ground object appeared, picking it up returned it to the bag. RequestDropItem(uid) puts a non-bound bag item on the ground (CorpseService:Drop, \"drop\" bag in the Remains ledger); anyone in the run picks it up, a Watch officer confiscates; bag Drop button. tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.4",
@@ -2643,8 +2646,9 @@
    "provisional": false,
    "quote": "Mythical/Divine global announcements without location",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "server-local Legendary+ announcement without location (LootService.announceLegendaries); universe-wide after extraction needs MessagingService / published universe (B1)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Local: one collapsed line per search for Legendary+ (Util/Announce, LootService). Universe-wide: Mythical/Divine only after a settled extraction, one per run, 300 s per-user cooldown, published via MessagingService (AnnounceService settle step). Cross-server delivery needs a published universe (B1). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.10",
@@ -2768,8 +2772,9 @@
    "provisional": false,
    "quote": "quick re-equip owned items or buy missing with confirmation.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "preset re-equip uses owned items and lists the missing ones (Completion03); buying missing items with a quote is not offered"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Preset re-equip uses owned items; missing pieces are bought only after a versioned quote and confirmation (0.46 FD42.30.b: StorageService Quote/Buy, ShopService:QuoteMissing/BuyMissing, Util/PresetQuote).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.19",
@@ -3400,8 +3405,9 @@
    "provisional": false,
    "quote": "Grimoire Unknown/Discovered/Catalogued",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "Grimoire records discovered items/enemies (ProgressExtras grimoire map); the Unknown/Discovered/Catalogued three stages are not distinguished"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch5.md): owned starting items Discovered in the Tavern; after extracting at North Gate items, worn gear and region H became Catalogued. Grimoire entries Unknown (no key) -> Discovered (false: pickup/ownership, enemy damaged, run started, quest accepted, spell cast, event active) -> Catalogued (true: extraction, kill, completion, mastery rank 2), never downgraded (GrimoireRules, GrimoireService, ProgressionService owner). tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.8",
@@ -3414,8 +3420,9 @@
    "provisional": true,
    "quote": "chapter rewards 25/50/75/100%",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no Grimoire chapter rewards at 25/50/75/100%"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Chapter milestones 25/50/75/100%: 250 gold x tier, emblem, cosmetic, title + trophy; each paid once via ReceiptService:Claim (grimoire:<ch>:<pct>:v<version>) plus a permanent Grimoire_<ch>_<pct> unlock; bigger denominators never re-pay or revoke. tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.9",
@@ -4400,8 +4407,9 @@
    "provisional": true,
    "quote": "Eligible looted gear equip outside combat after candidate 10s since dealing/receiving hostile damage or active cast/downed",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "gear changes are refused during runs entirely ('Gear is locked during a run', InventoryService); the approved in-run out-of-combat equip is not offered"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "RequestEquip in a run swaps a bag item into the slot (InventoryService:EquipFromBag) only when RunEquipService allows: 10 s after hostile damage taken/dealt or an accepted cast, never downed/extracting/run ending/Watch, tier <= region tier; bag overflow undone exactly; bag Equip button (RunHudController). No in-run trade/inspection states exist. tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.A.12",
@@ -4910,8 +4918,9 @@
    "provisional": true,
    "quote": "Ground loot exists 300s candidate, corpse bag 300s",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "reserved ground drops persist until collected or the run ends (QA46-01); no generic 300 s ground-loot / corpse-bag lifetime (no player drops exist)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Ground bags (remains and drops) last 300 s, are never swept while a prompt hold is active (busy set), and every removal is logged with its reason (emptied/confiscated/expired, Remains log, CorpseService:Log). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.C.3",
@@ -5148,8 +5157,9 @@
    "provisional": true,
    "quote": "disclosed penalty at reveal/pickup, no silent curse.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "cursed valuables exist with a curse effect (InventoryService curse, healer cleanse); per-item disclosed penalties listed in GC D.13 are not all modelled"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Cursed valuables carry a disclosed `curse` (doll +20% noise, skull 35-stud pulse every 15 s, idol -10% speed via CurseWeight status, phylactery -20% mana regen, new Hollow Heart lures creatures every 10 s); text on the reveal card, at pickup (CurseService notice) and in item info; cleansing removes it (CurseRules). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.D.14",
@@ -5504,8 +5514,9 @@
    "provisional": true,
    "quote": "Grimoire chapters Arcana, Artifacts, Bestiary, Armory, Atlas, Chronicles, Feats, Spell Mastery, Event Records; Angler's Journal removed.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "journal shows Grimoire, Atlas, achievements, mastery, history; chapters Bestiary/Chronicles/Feats/Event Records are not separate"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio: nine chapters with entry counts. Nine chapters (Arcana, Artifacts, Bestiary, Armory, Atlas, Chronicles, Feats, Spell Mastery, Event Records), no Angler's Journal; entries derived from config with versioned pinned sizes; ConfigCheck validates (Config/Grimoire). tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CC.9",
@@ -5878,8 +5889,9 @@
    "provisional": true,
    "quote": "Independent container refresh starts on depletion (incl abandoned generation expiry), proposed 180s legal, 300s residential, 600s secure",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "containers refill when their building resets (BreakInService scheduleReset); not three per-source timers 180/300/600 s"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "A depleted container refreshes on its own timer (180 s outside buildings / 300 s homes / 600 s secure buildings: LootRoll.refreshSeconds, Config/LootTables.RefreshSeconds); building resets no longer refill (LootService scheduleRefresh, RefreshAt attribute). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.9",
@@ -7642,8 +7654,9 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "item inspection does not show Grimoire status"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio: inspection line shows chapter, % and state. Stash item inspection shows the Grimoire chapter, chapter %, entry state and next step (GrimoireDetails.itemLine, StashWindow). tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.28.d",
@@ -7715,8 +7728,9 @@
    "provisional": false,
    "quote": "Optional refill with price confirmation",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no consumable refill before deployment"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Preset Save records the packed consumable kit; \"Refill consumables\" quotes (owned copies packed first, the rest priced from the Tavern list) and Confirm buys exactly that quote version then packs (StorageRules.planRefill, StorageService RefillQuote/Refill, MenuSections046). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.32.a",
@@ -8094,8 +8108,9 @@
    "provisional": false,
    "quote": "Detailed information, history, completion and acquisition hints",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "journal lists discovered Grimoire titles only; no details, history or hints"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio: Swamp Witch page with info, hints, history. Entry pages: details, state, history dates where the save keeps them (quests, feats, Atlas), completion and acquisition hints (GrimoireDetails, Menu Grimoire tab, RequestGrimoire/GrimoireSnapshot). tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.45",
@@ -10558,8 +10573,9 @@
    "provisional": false,
    "quote": "Grimoire entries capture item origin/tier, recipe and acquisition hints, enemy habitat/tell/observed counter, spell school and mastery",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "Grimoire records discovery; origin/recipes/hints/enemy tells are not recorded"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Grimoire records item origin/tier/rarity, recipes and quest uses, where to find (containers, recipes, shops, quests, drops, research), enemy habitat/tell/counter, spell school/tier/mastery, lineage, events, lore and chapter progress. First-discovery dates for items/enemies/regions/spells/events are not stored (no save change in 0.46). tests/Grimoire046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.50",
@@ -11057,8 +11073,9 @@
    "provisional": false,
    "quote": "Named and last-used presets",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "presets exist (3 free); not named; last-used not remembered"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Presets take a name from a fixed list (Config/Expedition.PresetNames, no free text) and remember when they were last used; \"Re-equip last preset\" in the run result and Storage menu (StorageService Name/ApplyLast). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.18",

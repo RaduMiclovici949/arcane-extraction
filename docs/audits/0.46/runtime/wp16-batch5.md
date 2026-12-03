@@ -17,3 +17,15 @@ Not run in Studio, covered by `tests/Loot046.spec` only:
 - Curse penalties (GC.D.13): no cursed item in the Studio bag.
 - Consumable refill and preset names (FD42.31, QOL.17).
 - Cross-server announcements (M7.9): need a published universe (B1).
+
+## Grimoire (merged wp16/grimoire e9f6a9b)
+| Step | Result |
+|---|---|
+| Tavern: RequestGrimoire -> GrimoireSnapshot | Starting items (robe, Frost Bolt, Fireball, pouch) are Discovered (`false`), with 0 catalogued |
+| Chapters (client Config/Grimoire) | Arcana 87, Artifacts 228 (version 2 after the Hollow Heart), Bestiary 23, Armory 47, Atlas 6, Chronicles 12, Feats 23, Spell Mastery 60, Event Records 3 |
+| Item inspection line | "Grimoire (Armory, 0%): Discovered. Extract with it to catalogue it (counts toward chapter rewards)." |
+| Entry page Enemy:SwampWitch | Title, chapter Bestiary, state Unknown, 4 info lines, 2 hints, 2 history lines |
+| Map: extract at North Gate (8 s channel) | "3 new item(s) in your Grimoire!" Afterwards robe, pouch, scrolls, spells, chalice and Place:H are Catalogued (`true`); Feats with started stats are Discovered |
+| Console | "Ready (92 services)", no errors |
+
+The chapter milestone rewards (M9.8) were not reached in Studio: a new profile has 0-2% per chapter. They are covered by Grimoire046.

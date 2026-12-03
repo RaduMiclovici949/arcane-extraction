@@ -626,5 +626,73 @@
  "QOL.3": [
   "VERIFIED_STATIC",
   "Items not in the first snapshot of the session are marked NEW until inspected (StashWindow)."
+ ],
+ "FB.8": [
+  "VERIFIED_AUTOMATED",
+  "A depleted container refreshes on its own timer (180 s outside buildings / 300 s homes / 600 s secure buildings: LootRoll.refreshSeconds, Config/LootTables.RefreshSeconds); building resets no longer refill (LootService scheduleRefresh, RefreshAt attribute). tests/Loot046.spec."
+ ],
+ "M3.6": [
+  "VERIFIED_AUTOMATED",
+  "0.5% of gear-pool draws reach one tier higher, T4 cap (LootRoll.gearCap/TierUpChance); in-run equip refuses gear above the region tier (Util/RunEquip), so it is carried and extracted. tests/Loot046.spec."
+ ],
+ "GC.A.11": [
+  "VERIFIED_AUTOMATED",
+  "RequestEquip in a run swaps a bag item into the slot (InventoryService:EquipFromBag) only when RunEquipService allows: 10 s after hostile damage taken/dealt or an accepted cast, never downed/extracting/run ending/Watch, tier <= region tier; bag overflow undone exactly; bag Equip button (RunHudController). No in-run trade/inspection states exist. tests/Loot046.spec."
+ ],
+ "M7.3": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped a chalice, glowing named ground object appeared, picking it up returned it to the bag. RequestDropItem(uid) puts a non-bound bag item on the ground (CorpseService:Drop, \"drop\" bag in the Remains ledger); anyone in the run picks it up, a Watch officer confiscates; bag Drop button. tests/Loot046.spec."
+ ],
+ "GC.C.2": [
+  "VERIFIED_AUTOMATED",
+  "Ground bags (remains and drops) last 300 s, are never swept while a prompt hold is active (busy set), and every removal is logged with its reason (emptied/confiscated/expired, Remains log, CorpseService:Log). tests/Loot046.spec."
+ ],
+ "GC.D.13": [
+  "VERIFIED_AUTOMATED",
+  "Cursed valuables carry a disclosed `curse` (doll +20% noise, skull 35-stud pulse every 15 s, idol -10% speed via CurseWeight status, phylactery -20% mana regen, new Hollow Heart lures creatures every 10 s); text on the reveal card, at pickup (CurseService notice) and in item info; cleansing removes it (CurseRules). tests/Loot046.spec."
+ ],
+ "FD42.31": [
+  "VERIFIED_AUTOMATED",
+  "Preset Save records the packed consumable kit; \"Refill consumables\" quotes (owned copies packed first, the rest priced from the Tavern list) and Confirm buys exactly that quote version then packs (StorageRules.planRefill, StorageService RefillQuote/Refill, MenuSections046). tests/Loot046.spec."
+ ],
+ "QOL.17": [
+  "VERIFIED_AUTOMATED",
+  "Presets take a name from a fixed list (Config/Expedition.PresetNames, no free text) and remember when they were last used; \"Re-equip last preset\" in the run result and Storage menu (StorageService Name/ApplyLast). tests/Loot046.spec."
+ ],
+ "M7.18": [
+  "VERIFIED_AUTOMATED",
+  "Preset re-equip uses owned items; missing pieces are bought only after a versioned quote and confirmation (0.46 FD42.30.b: StorageService Quote/Buy, ShopService:QuoteMissing/BuyMissing, Util/PresetQuote)."
+ ],
+ "M7.9": [
+  "VERIFIED_AUTOMATED",
+  "Local: one collapsed line per search for Legendary+ (Util/Announce, LootService). Universe-wide: Mythical/Divine only after a settled extraction, one per run, 300 s per-user cooldown, published via MessagingService (AnnounceService settle step). Cross-server delivery needs a published universe (B1). tests/Loot046.spec."
+ ],
+ "M6.12": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped chalice shown as a Neon, lit object with its name. Dropped items are physical objects with rarity color, glow and floating name (CorpseService:Drop); finds show rarity cards and effects (LootRevealController). Authored per-item art is out of scope (ENV, 0.5)."
+ ],
+ "M9.7": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): owned starting items Discovered in the Tavern; after extracting at North Gate items, worn gear and region H became Catalogued. Grimoire entries Unknown (no key) -> Discovered (false: pickup/ownership, enemy damaged, run started, quest accepted, spell cast, event active) -> Catalogued (true: extraction, kill, completion, mastery rank 2), never downgraded (GrimoireRules, GrimoireService, ProgressionService owner). tests/Grimoire046.spec."
+ ],
+ "M9.8": [
+  "VERIFIED_AUTOMATED",
+  "Chapter milestones 25/50/75/100%: 250 gold x tier, emblem, cosmetic, title + trophy; each paid once via ReceiptService:Claim (grimoire:<ch>:<pct>:v<version>) plus a permanent Grimoire_<ch>_<pct> unlock; bigger denominators never re-pay or revoke. tests/Grimoire046.spec."
+ ],
+ "CC.8": [
+  "VERIFIED_RUNTIME",
+  "Studio: nine chapters with entry counts. Nine chapters (Arcana, Artifacts, Bestiary, Armory, Atlas, Chronicles, Feats, Spell Mastery, Event Records), no Angler's Journal; entries derived from config with versioned pinned sizes; ConfigCheck validates (Config/Grimoire). tests/Grimoire046.spec."
+ ],
+ "FD42.44": [
+  "VERIFIED_RUNTIME",
+  "Studio: Swamp Witch page with info, hints, history. Entry pages: details, state, history dates where the save keeps them (quests, feats, Atlas), completion and acquisition hints (GrimoireDetails, Menu Grimoire tab, RequestGrimoire/GrimoireSnapshot). tests/Grimoire046.spec."
+ ],
+ "WS.49": [
+  "VERIFIED_AUTOMATED",
+  "Grimoire records item origin/tier/rarity, recipes and quest uses, where to find (containers, recipes, shops, quests, drops, research), enemy habitat/tell/counter, spell school/tier/mastery, lineage, events, lore and chapter progress. First-discovery dates for items/enemies/regions/spells/events are not stored (no save change in 0.46). tests/Grimoire046.spec."
+ ],
+ "FD42.28.c": [
+  "VERIFIED_RUNTIME",
+  "Studio: inspection line shows chapter, % and state. Stash item inspection shows the Grimoire chapter, chapter %, entry state and next step (GrimoireDetails.itemLine, StashWindow). tests/Grimoire046.spec."
  ]
 }

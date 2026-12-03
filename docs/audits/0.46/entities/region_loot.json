@@ -85,7 +85,7 @@
       "Common": 31,
       "Divine": 4,
       "Epic": 19,
-      "Legendary": 12,
+      "Legendary": 13,
       "Mythical": 4,
       "Rare": 24,
       "Uncommon": 39
@@ -94,7 +94,7 @@
       38,
       43,
       32,
-      20
+      21
     ]
   },
   {
@@ -129,7 +129,7 @@
       "Common": 26,
       "Divine": 4,
       "Epic": 14,
-      "Legendary": 12,
+      "Legendary": 13,
       "Mythical": 4,
       "Rare": 18,
       "Uncommon": 31
@@ -138,7 +138,7 @@
       38,
       9,
       32,
-      30
+      31
     ]
   },
   {
@@ -173,7 +173,7 @@
       "Common": 22,
       "Divine": 3,
       "Epic": 7,
-      "Legendary": 9,
+      "Legendary": 10,
       "Mythical": 3,
       "Rare": 10,
       "Uncommon": 23
@@ -182,7 +182,7 @@
       38,
       9,
       0,
-      30
+      31
     ]
   }
 ]

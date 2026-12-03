@@ -7147,6 +7147,26 @@
       "M",
       "S"
     ],
+    "id": "Val_HollowHeart",
+    "kind": "Valuable",
+    "rarity": "Legendary",
+    "sources": [
+      "container:Sarcophagus"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Cursed",
+    "tier": 4,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
+      "A",
+      "M",
+      "S"
+    ],
     "id": "Val_HollowKingsCrown",
     "kind": "Valuable",
     "rarity": "Rare",
