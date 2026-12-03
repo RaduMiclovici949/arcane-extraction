@@ -111,6 +111,7 @@ Never rename or delete a saved field without a migration step that moves the dat
 ## 10. Checklist for every change
 
 - [ ] New numbers live in config, marked `[DEFAULT]` if not decided by Radu.
+- [ ] New player-facing text (Notify messages, labels, buttons, titles) is a key in `Config/Strings` read with `Text.get` / `Text.format` (`{name}` placeholders), never an inline literal (MON.11, `tests/Strings046.spec`).
 - [ ] Each new saved field has exactly one owner, written down in the DataService header and ARCHITECTURE §4.
 - [ ] Every new remote is in `Net.luau` and its handler follows §3 (types → rate limit → state → rules → act).
 - [ ] No item is copied; every move removes from the source.

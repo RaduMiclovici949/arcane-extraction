@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Destructibles = require(Shared.Config.Destructibles)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -150,7 +151,7 @@ local function onBroken(entry: Entry, source: Player?)
 			shatter(entry)
 		else
 			entry.humanoid.Health = entry.humanoid.MaxHealth
-			Notify:FireClient(source, "It holds: you can't break in here right now.", "info")
+			Notify:FireClient(source, Text.get("Destructible.ItHoldsYouCant"), "info")
 		end
 	end)
 end

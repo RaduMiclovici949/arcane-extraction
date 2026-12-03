@@ -17,6 +17,7 @@ local TeleportService = game:GetService("TeleportService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -205,7 +206,7 @@ local function onRequestTravel(player: Player, destination: unknown)
 	if not started then
 		Notify:FireClient(
 			player,
-			`Teleporting needs the published game. To test the {destination} in Studio, set the Workspace attribute PlaceKind = "{destination}" and press Play.`,
+			Text.format("Travel.TeleportingNeedsThePublished", { destination = destination }),
 			"info"
 		)
 	end

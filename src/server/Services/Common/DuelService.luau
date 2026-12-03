@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -77,8 +78,11 @@ local function endMatch(live: Live, reason: string, winner: number?)
 	end
 	live.token = 0
 	local text = if winner
-		then `{names(live, winner)} win{if #live.match.sides[winner] == 1 then "s" else ""} the duel.`
-		else `Duel over: {reason}.`
+		then Text.format(
+			"Duel.WinTheDuel",
+			{ names = names(live, winner), value = if #live.match.sides[winner] == 1 then "s" else "" }
+		)
+		else Text.format("Duel.DuelOver", { reason = reason })
 	for _, player in live.players do
 		if liveOf[player] == live then
 			liveOf[player] = nil
@@ -123,7 +127,11 @@ local function begin(sideA: { Player }, sideB: { Player })
 	end
 	local label = `{#sideA}v{#sideB}`
 	for _, p in players do
-		Notify:FireClient(p, `{label} duel: {names(live, 1)} vs {names(live, 2)}. Begin!`, "good")
+		Notify:FireClient(
+			p,
+			Text.format("Duel.DuelVsBegin", { label = label, names = names(live, 1), names2 = names(live, 2) }),
+			"good"
+		)
 	end
 	local token = live.token
 	task.delay(DuelService.MaxSeconds, function()
@@ -174,13 +182,17 @@ local function onDuel(player: Player, userId: unknown)
 	end
 	local a, b = rootOf(player), rootOf(target)
 	if not a or not b or (a.Position - b.Position).Magnitude > DuelService.ChallengeRange then
-		Notify:FireClient(player, "Stand closer to challenge.", "bad")
+		Notify:FireClient(player, Text.get("Duel.StandCloserToChallenge"), "bad")
 		return
 	end
 	-- 0.46 FD42.55.d / QOL.59: duel privacy and blocks (an answer to a
 	-- challenge you received is always allowed)
 	if challenges[target] ~= player and SocialService and not SocialService:Allows(player, target, "Duels") then
-		Notify:FireClient(player, `{target.DisplayName} isn't taking duel challenges from you.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Duel.IsntTakingDuelChallenges", { DisplayName = target.DisplayName }),
+			"bad"
+		)
 		return
 	end
 	if challenges[target] == player then
@@ -191,8 +203,8 @@ local function onDuel(player: Player, userId: unknown)
 		begin({ player }, { target })
 	else
 		challenges[player] = target
-		Notify:FireClient(target, `{player.DisplayName} challenges you to a duel. Challenge back to accept.`, "info")
-		Notify:FireClient(player, "Challenge sent.", "info")
+		Notify:FireClient(target, Text.format("Duel.ChallengesYouToA", { DisplayName = player.DisplayName }), "info")
+		Notify:FireClient(player, Text.get("Duel.ChallengeSent"), "info")
 	end
 end
 
@@ -232,12 +244,16 @@ local function onTeamDuel(player: Player, userId: unknown)
 	end
 	local mine, why = squadOf(player)
 	if not mine then
-		Notify:FireClient(player, `Can't team duel: {why}.`, "bad")
+		Notify:FireClient(player, Text.format("Duel.CantTeamDuel", { why = why }), "bad")
 		return
 	end
 	local theirs, theirWhy = squadOf(target)
 	if not theirs then
-		Notify:FireClient(player, `Can't team duel: {target.DisplayName}'s side: {theirWhy}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Duel.CantTeamDuelS", { DisplayName = target.DisplayName, theirWhy = theirWhy }),
+			"bad"
+		)
 		return
 	end
 	local idsA, idsB = {}, {}
@@ -249,19 +265,23 @@ local function onTeamDuel(player: Player, userId: unknown)
 	end
 	local ok, invalid = TeamDuel.valid(idsA, idsB, SquadPlay.TeamDuelSizes)
 	if not ok then
-		Notify:FireClient(player, `Can't team duel: {invalid}.`, "bad")
+		Notify:FireClient(player, Text.format("Duel.CantTeamDuel2", { invalid = invalid }), "bad")
 		return
 	end
 	local a, b = rootOf(player), rootOf(target)
 	if not a or not b or (a.Position - b.Position).Magnitude > DuelService.ChallengeRange then
-		Notify:FireClient(player, "Stand closer to challenge.", "bad")
+		Notify:FireClient(player, Text.get("Duel.StandCloserToChallenge"), "bad")
 		return
 	end
 	-- privacy and blocks for every pair (an answer is always allowed)
 	if teamChallenges[target] ~= player and SocialService then
 		for _, opponent in theirs do
 			if not SocialService:Allows(player, opponent, "Duels") then
-				Notify:FireClient(player, `{opponent.DisplayName} isn't taking duel challenges from you.`, "bad")
+				Notify:FireClient(
+					player,
+					Text.format("Duel.IsntTakingDuelChallenges", { DisplayName = opponent.DisplayName }),
+					"bad"
+				)
 				return
 			end
 		end
@@ -274,11 +294,14 @@ local function onTeamDuel(player: Player, userId: unknown)
 		for _, p in theirs do
 			Notify:FireClient(
 				p,
-				`{player.DisplayName}'s squad challenges yours to a {#mine}v{#theirs} duel. Your leader challenges back to accept.`,
+				Text.format(
+					"Duel.SSquadChallengesYours",
+					{ DisplayName = player.DisplayName, mineCount = #mine, theirsCount = #theirs }
+				),
 				"info"
 			)
 		end
-		Notify:FireClient(player, "Team challenge sent.", "info")
+		Notify:FireClient(player, Text.get("Duel.TeamChallengeSent"), "info")
 	end
 end
 
@@ -305,7 +328,7 @@ function DuelService:Start()
 			else
 				player:SetAttribute("DuelOut", true)
 				for _, p in live.players do
-					Notify:FireClient(p, `{player.DisplayName} is out of the duel.`, "info")
+					Notify:FireClient(p, Text.format("Duel.IsOutOfThe", { DisplayName = player.DisplayName }), "info")
 				end
 			end
 			return 1

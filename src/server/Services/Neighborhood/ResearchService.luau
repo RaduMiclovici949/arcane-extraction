@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Research = require(Shared.Config.Research)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Relocation = require(Shared.Util.Relocation)
 local JobRules = require(Shared.Util.JobRules)
@@ -76,11 +77,18 @@ local function checkPlayer(player: Player)
 			InventoryService:Refresh(player) -- new spell slot is usable right away
 			Notify:FireClient(
 				player,
-				`Research complete: {finished.displayName}! You now have {finished.unlocksSpellSlots} spell slots.`,
+				Text.format(
+					"Research.ResearchCompleteYouNow",
+					{ displayName = finished.displayName, unlocksSpellSlots = finished.unlocksSpellSlots }
+				),
 				"good"
 			)
 		else
-			Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
+			Notify:FireClient(
+				player,
+				Text.format("Research.ResearchCompleteItsNow", { displayName = finished.displayName }),
+				"good"
+			)
 		end
 	end
 	if #list > 0 then
@@ -140,11 +148,15 @@ local function onRequestStart(player: Player, researchId: unknown)
 
 	-- state -> rules
 	if not BuildingService:HasKind(player, "Research") then
-		Notify:FireClient(player, "Build an Arcane Library first.", "bad")
+		Notify:FireClient(player, Text.get("Research.BuildAnArcaneLibrary"), "bad")
 		return
 	end
 	if Relocation.facilityTier(data) < def.minHouseTier then
-		Notify:FireClient(player, `Needs facility tier {def.minHouseTier} (house or neighborhood).`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Research.NeedsFacilityTierHouse", { minHouseTier = def.minHouseTier }),
+			"bad"
+		)
 		return
 	end
 	local blocked = JobRules.researchBlocked(data.Research, def.id, ResearchService:Queues(player))
@@ -157,7 +169,10 @@ local function onRequestStart(player: Player, researchId: unknown)
 			local template = Items[req.templateId]
 			Notify:FireClient(
 				player,
-				`Needs {req.count}x {if template then template.displayName else req.templateId} in your stash.`,
+				Text.format(
+					"Research.NeedsXInYour",
+					{ count = req.count, displayName = if template then template.displayName else req.templateId }
+				),
 				"bad"
 			)
 			return
@@ -172,7 +187,9 @@ local function onRequestStart(player: Player, researchId: unknown)
 	if not ok then
 		Notify:FireClient(
 			player,
-			if failure == "not enough gold" then `Not enough gold ({def.gold} needed).` else "Missing research items.",
+			if failure == "not enough gold"
+				then Text.format("Research.NotEnoughGoldNeeded", { gold = def.gold })
+				else Text.get("Research.MissingResearchItems"),
 			"bad"
 		)
 		return
@@ -186,10 +203,10 @@ local function onRequestStart(player: Player, researchId: unknown)
 		local queue = data.Research.Queue or {}
 		data.Research.Queue = queue
 		table.insert(queue, { Id = def.id, Seconds = seconds })
-		Notify:FireClient(player, `Queued {def.displayName}. It starts when the current research ends.`, "good")
+		Notify:FireClient(player, Text.format("Research.QueuedItStartsWhen", { displayName = def.displayName }), "good")
 	else
 		data.Research.Active = { Id = def.id, EndsAt = Clock.now() + seconds }
-		Notify:FireClient(player, `Researching {def.displayName}...`, "good")
+		Notify:FireClient(player, Text.format("Research.Researching", { displayName = def.displayName }), "good")
 	end
 	HouseService:PushSnapshot(player)
 end

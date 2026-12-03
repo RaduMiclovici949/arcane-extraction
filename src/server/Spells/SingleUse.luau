@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Spells = require(ReplicatedStorage.Shared.Config.Spells)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Context = require(script.Parent.Context)
 
 local SingleUse = {}
@@ -33,7 +34,7 @@ local function recall(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			end
 		end,
 	})
-	ctx.notify(cast.player, "Recalling... don't get hit!", "info")
+	ctx.notify(cast.player, Text.get("SingleUse.RecallingDontGetHit"), "info")
 	return true
 end
 
@@ -57,7 +58,7 @@ function SingleUse.start(ctx: Context.Ctx)
 		if root then
 			ctx.fx("PhoenixRebirth", "Burst", { position = root.Position, radius = 6 })
 		end
-		ctx.notify(player, "Phoenix Rebirth saved you! The tome is used up.", "good")
+		ctx.notify(player, Text.get("SingleUse.PhoenixRebirthSavedYou"), "good")
 		return Spells.PhoenixRebirth.reviveHealth or 25
 	end)
 end

@@ -10,6 +10,7 @@ local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -100,11 +101,11 @@ function MovementController:Start()
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 	RunService.RenderStepped:Connect(function()
 		if Ui.updateTimedBar(windUp, LocalPlayer, "WindUpEndsAt", "WindUpDuration") then
-			windUp.text.Text = "Winding up..."
+			windUp.text.Text = Text.get("Ui.Movement.WindingUp")
 		end
 		local readyAt = LocalPlayer:GetAttribute("DodgeReadyAt")
 		local wait = if typeof(readyAt) == "number" then readyAt - workspace:GetServerTimeNow() else 0
-		dodge.Text = if wait > 0 then string.format("Dodge %.1fs", wait) else ""
+		dodge.Text = if wait > 0 then string.format(Text.get("Ui.Movement.Dodge1fs"), wait) else ""
 	end)
 end
 

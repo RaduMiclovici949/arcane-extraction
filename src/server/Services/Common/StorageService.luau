@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
+local Text = require(Shared.Util.Text)
 local Products = require(Shared.Config.Products)
 local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Items = require(Shared.Config.Items)
@@ -84,7 +85,7 @@ local function onPouch(player: Player, uid: unknown, put: unknown)
 	local pouch = data.Storage.Pouch
 	if put then
 		if not data.Run then
-			return bad(player, "Fill your pouch during an expedition.")
+			return bad(player, Text.get("Storage.FillYourPouchDuring"))
 		end
 		local item = InventoryService:FindInBag(player, uid)
 		if not item then
@@ -92,10 +93,10 @@ local function onPouch(player: Player, uid: unknown, put: unknown)
 		end
 		local ok, reason = StorageRules.canPouch(item)
 		if not ok then
-			return bad(player, reason or "Can't pouch that.")
+			return bad(player, reason or Text.get("Storage.CantPouchThat"))
 		end
 		if #pouch >= pouchSlots(data) then
-			return bad(player, "Your pouch is full.")
+			return bad(player, Text.get("Storage.YourPouchIsFull"))
 		end
 		local taken = InventoryService:TakeFromBag(player, uid)
 		if taken then
@@ -111,7 +112,7 @@ local function onPouch(player: Player, uid: unknown, put: unknown)
 			then InventoryService:AddToBag(player, item)
 			else InventoryService:AddToStash(player, item)
 		if not placed then
-			return bad(player, "No room for it.")
+			return bad(player, Text.get("Storage.NoRoomForIt"))
 		end
 		table.remove(pouch, index)
 	end
@@ -139,10 +140,10 @@ local function onEternal(player: Player, uid: unknown, put: unknown)
 		end
 		local ok, reason = StorageRules.canEternal(stashItem)
 		if not ok then
-			return bad(player, reason or "Can't vault that.")
+			return bad(player, reason or Text.get("Storage.CantVaultThat"))
 		end
 		if #eternal >= Expedition.EternalVaultSlots then
-			return bad(player, "The Eternal Vault is full.")
+			return bad(player, Text.get("Storage.TheEternalVaultIs"))
 		end
 		local taken = InventoryService:TakeFromStash(player, uid)
 		if taken then
@@ -154,7 +155,7 @@ local function onEternal(player: Player, uid: unknown, put: unknown)
 			return
 		end
 		if not InventoryService:AddToStash(player, eternal[index]) then
-			return bad(player, "Your stash is full.")
+			return bad(player, Text.get("Storage.YourStashIsFull"))
 		end
 		table.remove(eternal, index)
 	end
@@ -178,7 +179,7 @@ local function onQuickSlot(player: Player, index: unknown, uid: unknown)
 	if uid ~= "" then
 		local item = InventoryService:FindInBag(player, uid)
 		if not item or not Items[item.id] or Items[item.id].kind ~= "Consumable" then
-			return bad(player, "Only consumables in your bag go in quick slots.")
+			return bad(player, Text.get("Storage.OnlyConsumablesInYour"))
 		end
 	end
 	data.Storage.Quick[index] = uid
@@ -224,7 +225,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			end
 		end
 		if not best or bestAt < 0 then
-			return bad(player, "No preset used yet.")
+			return bad(player, Text.get("Storage.NoPresetUsedYet"))
 		end
 		index = best :: number
 		action = "Apply"
@@ -235,7 +236,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		-- the quote's version), then pack them. Nothing changes on a quote.
 		local preset = data.Storage.Presets[tostring(index)]
 		if not preset or type(preset.Consumables) ~= "table" or next(preset.Consumables) == nil then
-			return bad(player, "Save the preset with consumables in your bag first.")
+			return bad(player, Text.get("Storage.SaveThePresetWith"))
 		end
 		if not ShopService then
 			return
@@ -247,14 +248,14 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			return
 		end
 		if typeof(version) ~= "string" or #(version :: string) > 2000 or not quote or quote.version ~= version then
-			bad(player, "Prices or stock changed. Check the new quote.")
+			bad(player, Text.get("Storage.PricesOrStockChanged"))
 			Net.get("PresetQuote"):FireClient(player, { index = index, quote = quote, refill = true })
 			return
 		end
 		if #quote.lines > 0 then
 			local ok, problem = ShopService:BuyMissing(player, buy, version :: string)
 			if not ok then
-				bad(player, problem or "Purchase failed.")
+				bad(player, problem or Text.get("Storage.PurchaseFailed"))
 				return
 			end
 		end
@@ -267,25 +268,28 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		end
 		Notify:FireClient(
 			player,
-			`Refilled: packed {packed} consumable(s){if #quote.lines > 0 then ` ({quote.total} gold)` else ""}.`,
+			Text.format(
+				"Storage.RefilledPackedConsumableS",
+				{ packed = packed, value = if #quote.lines > 0 then ` ({quote.total} gold)` else "" }
+			),
 			"good"
 		)
 	elseif action == "Name" then
 		-- QOL.17: a name from the fixed list (no free text)
 		local preset = data.Storage.Presets[tostring(index)]
 		if not preset then
-			return bad(player, "Save the preset first.")
+			return bad(player, Text.get("Storage.SaveThePresetFirst"))
 		end
 		if typeof(version) ~= "string" or not table.find(Expedition.PresetNames, version :: string) then
 			return
 		end
 		preset.Name = version
-		Notify:FireClient(player, `Preset {index} is now "{version}".`, "good")
+		Notify:FireClient(player, Text.format("Storage.PresetIsNow", { index = index, version = version }), "good")
 	elseif action == "Quote" or action == "Buy" then
 		-- 0.46 FD42.30.b: buy what the preset is missing, at the quoted prices
 		local preset = data.Storage.Presets[tostring(index)]
 		if not preset or not ShopService then
-			return bad(player, "That preset is empty.")
+			return bad(player, Text.get("Storage.ThatPresetIsEmpty"))
 		end
 		local _, missing = StorageRules.planPreset(data.Stash, preset, data.Equipped)
 		if action == "Quote" then
@@ -300,11 +304,11 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		end
 		local ok, problem = ShopService:BuyMissing(player, missing, version :: string)
 		if not ok then
-			bad(player, problem or "Purchase failed.")
+			bad(player, problem or Text.get("Storage.PurchaseFailed"))
 			Net.get("PresetQuote"):FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing) })
 			return
 		end
-		Notify:FireClient(player, "Bought the missing pieces. Applying the preset.", "good")
+		Notify:FireClient(player, Text.get("Storage.BoughtTheMissingPieces"), "good")
 		local plan = StorageRules.planPreset(data.Stash, preset, data.Equipped)
 		for _, step in plan do
 			InventoryService:Equip(player, step.uid, step.kind, step.index)
@@ -335,11 +339,11 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			preset[kind] = if equipped[kind] then equipped[kind].id else ""
 		end
 		data.Storage.Presets[tostring(index)] = preset
-		Notify:FireClient(player, `Preset {index} saved.`, "good")
+		Notify:FireClient(player, Text.format("Storage.PresetSaved", { index = index }), "good")
 	else
 		local preset = data.Storage.Presets[tostring(index)]
 		if not preset then
-			return bad(player, "That preset is empty.")
+			return bad(player, Text.get("Storage.ThatPresetIsEmpty"))
 		end
 		local plan, missing = StorageRules.planPreset(data.Stash, preset, data.Equipped)
 		for _, step in plan do
@@ -347,9 +351,13 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		end
 		preset.LastUsed = os.time() -- QOL.17 remembered
 		if #missing > 0 then
-			Notify:FireClient(player, `Preset applied. Missing: {table.concat(missing, ", ")}.`, "info")
+			Notify:FireClient(
+				player,
+				Text.format("Storage.PresetAppliedMissing", { concat = table.concat(missing, ", ") }),
+				"info"
+			)
 		else
-			Notify:FireClient(player, `Preset {index} equipped.`, "good")
+			Notify:FireClient(player, Text.format("Storage.PresetEquipped", { index = index }), "good")
 		end
 	end
 	send(player, data)

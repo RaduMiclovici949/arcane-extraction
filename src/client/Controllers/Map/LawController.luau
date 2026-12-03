@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -71,7 +72,8 @@ local function markZone(part: Instance)
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromRGB(255, 120, 120)
 	label.TextStrokeTransparency = 0.3
-	label.Text = `RESTRICTED{if typeof(name) == "string" then ": " .. name else ""} - entering is a crime`
+	label.Text =
+		Text.format("Ui.Law.RESTRICTEDEnteringIsA", { value = if typeof(name) == "string" then ": " .. name else "" })
 	label.Parent = sign
 	sign.Parent = part
 end
@@ -99,11 +101,11 @@ function LawController:Start()
 		offerFrom = nil
 		card.Visible = false
 	end
-	local accept = Ui.button(card, "Take it (corrupt)", UDim2.fromOffset(124, 30), function()
+	local accept = Ui.button(card, Text.get("Ui.Law.TakeItCorrupt"), UDim2.fromOffset(124, 30), function()
 		answer(true)
 	end, Color3.fromRGB(150, 60, 60))
 	accept.Position = UDim2.fromOffset(10, 56)
-	local refuse = Ui.button(card, "Refuse", UDim2.fromOffset(124, 30), function()
+	local refuse = Ui.button(card, Text.get("Ui.Law.Refuse"), UDim2.fromOffset(124, 30), function()
 		answer(false)
 	end)
 	refuse.Position = UDim2.fromOffset(146, 56)
@@ -113,7 +115,7 @@ function LawController:Start()
 				return
 			end
 			offerFrom = fromUserId
-			cardText.Text = `{fromName} offers you {amount} gold to look away.`
+			cardText.Text = Text.format("Ui.Law.OffersYouGoldTo", { fromName = fromName, amount = amount })
 			card.Visible = true
 			task.delay(if typeof(seconds) == "number" then seconds else 15, function()
 				if offerFrom == fromUserId then
@@ -126,7 +128,7 @@ function LawController:Start()
 	-- bounty board
 	local board = Ui.panel(gui, UDim2.fromOffset(260, 220), UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5))
 	board.Visible = false
-	Ui.label(board, "Bounty board (by district)", UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 14)
+	Ui.label(board, Text.get("Ui.Law.BountyBoardByDistrict"), UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 14)
 	local rows = Ui.list(board, UDim2.new(1, -20, 1, -40), UDim2.fromOffset(10, 34))
 	Net.get("BountyBoard").OnClientEvent:Connect(function(list: any)
 		if type(list) ~= "table" then
@@ -134,12 +136,12 @@ function LawController:Start()
 		end
 		Ui.clearRows(rows)
 		if #list == 0 then
-			Ui.label(rows, "No fresh sightings.", UDim2.new(1, -8, 0, 20), nil, 12)
+			Ui.label(rows, Text.get("Ui.Law.NoFreshSightings"), UDim2.new(1, -8, 0, 20), nil, 12)
 		end
 		for index, row in list do
 			local label = Ui.label(
 				rows,
-				`{row.district}: {row.count} wanted (level {row.level})`,
+				Text.format("Ui.Law.WantedLevel", { district = row.district, count = row.count, level = row.level }),
 				UDim2.new(1, -8, 0, 20),
 				nil,
 				12
@@ -195,7 +197,7 @@ function LawController:Start()
 	RunService.Heartbeat:Connect(function()
 		Ui.updateTimedBar(surrenderBar, LocalPlayer, "SurrenderEndsAt", "SurrenderDuration")
 		if surrenderBar.frame.Visible then
-			surrenderBar.text.Text = "Surrendering - hands up"
+			surrenderBar.text.Text = Text.get("Ui.Law.SurrenderingHandsUp")
 		end
 		local onDuty = LocalPlayer:GetAttribute("RunState") == "Police"
 		for _, other in Players:GetPlayers() do
@@ -232,7 +234,10 @@ function LawController:Start()
 				local label = (m:FindFirstChildOfClass("BillboardGui") :: BillboardGui):FindFirstChild(
 						"Text"
 					) :: TextLabel
-				label.Text = `Last seen ({if typeof(district) == "string" then district else "?"})`
+				label.Text = Text.format(
+					"Ui.Law.LastSeen",
+					{ district = if typeof(district) == "string" then district else "?" }
+				)
 			elseif marker then
 				marker:Destroy()
 				markers[other] = nil

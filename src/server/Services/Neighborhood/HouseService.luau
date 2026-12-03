@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Houses = require(Shared.Config.Houses)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Lore = require(Shared.Config.Lore)
 local Furniture = require(Shared.Config.Furniture)
@@ -334,18 +335,20 @@ local function onRequestUpgrade(player: Player)
 	local nextTier = data.House.Tier + 1
 	local def = Houses.Tiers[nextTier]
 	if not def then
-		Notify:FireClient(player, "Your house is already the highest tier.", "info")
+		Notify:FireClient(player, Text.get("House.YourHouseIsAlready"), "info")
 		return
 	end
 	if not DataService:TrySpendGold(player, def.price) then
-		Notify:FireClient(player, `Not enough gold ({def.price} needed).`, "bad")
+		Notify:FireClient(player, Text.format("House.NotEnoughGoldNeeded", { price = def.price }), "bad")
 		return
 	end
 	data.House.Tier = nextTier
 	DecorService:Revalidate(player) -- the bigger house may cover garden furniture
 	Notify:FireClient(
 		player,
-		if nextTier == 1 then `You bought a {def.displayName}!` else `Upgraded to a {def.displayName}!`,
+		if nextTier == 1
+			then Text.format("House.YouBoughtA", { displayName = def.displayName })
+			else Text.format("House.UpgradedToA", { displayName = def.displayName }),
 		"good"
 	)
 	HouseService:PushSnapshot(player)

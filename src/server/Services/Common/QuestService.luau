@@ -20,6 +20,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Config.Quests)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -242,7 +243,11 @@ local function complete(player: Player, data: any, questId: string)
 		end
 	end
 	ProgressionService:AddXP(player, reward.xp, "Quest")
-	Notify:FireClient(player, `Quest complete: {def.displayName}! {table.concat(parts, ", ")}`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Quest.QuestComplete", { displayName = def.displayName, concat = table.concat(parts, ", ") }),
+		"good"
+	)
 	sendSnapshot(player)
 end
 
@@ -351,15 +356,19 @@ local function onAccept(player: Player, questId: unknown)
 		return
 	end
 	if activeCount(data) >= Quests.MaxActive then
-		Notify:FireClient(player, `You can only have {Quests.MaxActive} quests at once.`, "bad")
+		Notify:FireClient(player, Text.format("Quest.YouCanOnlyHave", { MaxActive = Quests.MaxActive }), "bad")
 		return
 	end
 	if not nearGiver(player, def.giver) then
-		Notify:FireClient(player, `Talk to {Quests.Givers[def.giver].displayName} to take this quest.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.TalkToToTake", { value = Quests.Givers[def.giver].displayName }),
+			"bad"
+		)
 		return
 	end
 	table.insert(data.Quests.Active, { Id = questId, Progress = 0 })
-	Notify:FireClient(player, `New quest: {def.displayName}`, "good")
+	Notify:FireClient(player, Text.format("Quest.NewQuest", { displayName = def.displayName }), "good")
 	sendSnapshot(player)
 end
 
@@ -405,8 +414,8 @@ local function onTurnIn(player: Player, questId: unknown)
 			Notify:FireClient(
 				player,
 				if quest.category == "tutorial"
-					then `Tutorial reward (one time): {quest.title} complete. {what}`
-					else `Quest complete: {quest.title}! {what}`,
+					then Text.format("Quest.TutorialRewardOneTime", { title = quest.title, what = what })
+					else Text.format("Quest.QuestComplete2", { title = quest.title, what = what }),
 				"good"
 			)
 			sendSnapshot(player)
@@ -418,16 +427,24 @@ local function onTurnIn(player: Player, questId: unknown)
 		return
 	end
 	if data.Run then
-		Notify:FireClient(player, "Hand it in from your stash, outside a run.", "bad")
+		Notify:FireClient(player, Text.get("Quest.HandItInFrom"), "bad")
 		return
 	end
 	if not nearGiver(player, def.giver) then
-		Notify:FireClient(player, `Bring it to {Quests.Givers[def.giver].displayName}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.BringItTo", { value = Quests.Givers[def.giver].displayName }),
+			"bad"
+		)
 		return
 	end
 	local item = def.task.item :: string
 	if not InventoryService:TakeFromStashByTemplate(player, { { templateId = item, count = target(def) } }) then
-		Notify:FireClient(player, `You need {target(def)} {Items[item].displayName} in your stash.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.YouNeedInYour", { target = target(def), value = Items[item].displayName }),
+			"bad"
+		)
 		return
 	end
 	complete(player, data, questId)
@@ -494,7 +511,11 @@ local function onFound(player: Player, found: { any }, part: BasePart)
 		if quest and quest.kind == "ExtractItem" and quest.lootIn == containerType and not run.given[def.id] then
 			if InventoryService:CreateIntoBag(player, quest.item) then
 				run.given[def.id] = true
-				Notify:FireClient(player, `You found the {Items[quest.item :: string].displayName}!`, "good")
+				Notify:FireClient(
+					player,
+					Text.format("Quest.YouFoundThe", { value = Items[quest.item :: string].displayName }),
+					"good"
+				)
 			elseif
 				ReservedDropService
 				and ReservedDropService:Drop(player, quest.item :: string, nil, part.Position, "quest:" .. def.id)
@@ -563,7 +584,10 @@ local function tourTick()
 							entry.Progress = math.min(target(def), visited)
 							Notify:FireClient(
 								player,
-								`Landmark: {sight:GetAttribute("LandmarkName") or sight.Name}`,
+								Text.format(
+									"Quest.Landmark",
+									{ value = sight:GetAttribute("LandmarkName") or sight.Name }
+								),
 								"info"
 							)
 							sendSnapshot(player)
@@ -744,7 +768,11 @@ function QuestService:RecordAuthored(player: Player, id: string, proof: Authored
 			local shared = CoopCredit.share(proof, mate)
 			if matePlayer and mateData and shared and authored.record(mateData, id, shared) then
 				sendSnapshot(matePlayer)
-				Notify:FireClient(matePlayer, `Squad credit: {def.title} ({player.DisplayName}).`, "good")
+				Notify:FireClient(
+					matePlayer,
+					Text.format("Quest.SquadCredit", { title = def.title, DisplayName = player.DisplayName }),
+					"good"
+				)
 			end
 		end
 	end
@@ -943,7 +971,11 @@ function QuestService:Start()
 							complete(player, data, def.id)
 						end
 					end)
-					Notify:FireClient(player, `Survive {def.task.seconds or 60} seconds!`, "info")
+					Notify:FireClient(
+						player,
+						Text.format("Quest.SurviveSeconds", { value = def.task.seconds or 60 }),
+						"info"
+					)
 				end
 			end
 		end)

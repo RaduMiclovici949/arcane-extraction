@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Businesses = require(Shared.Config.Businesses)
+local Text = require(Shared.Util.Text)
 local BusinessRules = require(Shared.Util.BusinessRules)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
 local Relocation = require(Shared.Util.Relocation)
@@ -105,14 +106,14 @@ local function onRequestBusiness(player: Player, businessId: unknown)
 		return
 	end
 	if DataService:GetGold(player) < preview.cost then
-		Notify:FireClient(player, `Not enough gold ({preview.cost} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Business.NotEnoughGoldNeeded", { cost = preview.cost }), "bad")
 		return
 	end
 	-- Bank the till at the old rate first, so the new rate counts from now
 	local hadAny = next(data.Businesses.Owned) ~= nil
 	local collected = if hadAny then BusinessService:Collect(player) else 0
 	if not DataService:TrySpendGold(player, preview.cost) then
-		Notify:FireClient(player, `Not enough gold ({preview.cost} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Business.NotEnoughGoldNeeded", { cost = preview.cost }), "bad")
 		return
 	end
 	if not hadAny then
@@ -122,9 +123,13 @@ local function onRequestBusiness(player: Player, businessId: unknown)
 	local capped = if preview.rawAfter > preview.cap then ` (capped at {preview.cap}/h here)` else ""
 	Notify:FireClient(
 		player,
-		`{def.displayName} {if preview.action == "Buy" then "opened" else `upgraded to tier {preview.tier}`}! `
-			.. `Income {preview.rateAfter} gold/hour{capped}.`
-			.. (if collected > 0 then ` (+{collected} gold collected)` else ""),
+		Text.format("Business.IncomeGoldHour", {
+			displayName = def.displayName,
+			value = if preview.action == "Buy" then "opened" else `upgraded to tier {preview.tier}`,
+			rateAfter = preview.rateAfter,
+			capped = capped,
+			value2 = if collected > 0 then ` (+{collected} gold collected)` else "",
+		}),
 		"good"
 	)
 	if preview.action == "Buy" and EstateService then

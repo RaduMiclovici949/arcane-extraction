@@ -6458,8 +6458,9 @@
    "provisional": false,
    "quote": "English first, language strings centralized",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "0.3+ text lives in Config/Strings via Util/Text; older controllers still hold literal strings -> WP16 (new 0.46 text via Strings)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: every server Notify message (incl. ctx.notify in spell handlers and notify wrappers) and every client controller / Util window label, button, title and placeholder literal moved to Config/Strings (namespaced keys <Service>.* and Ui.<Controller>.*), read through Util/Text (get / format with {name} placeholders); English wording unchanged. Remaining inline text is data (Config display names) or reason strings returned by rule helpers. tests/Strings046.spec (keys exist, unique, placeholders well formed, source scan ratchet).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CU.F01",

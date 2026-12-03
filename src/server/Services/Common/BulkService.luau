@@ -21,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Quests = require(Shared.Config.Quests)
+local Text = require(Shared.Util.Text)
 local BulkQuote = require(Shared.Util.BulkQuote)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -151,7 +152,7 @@ local function move(player: Player, q: BulkQuote.Quote): boolean
 	end
 	from.changed()
 	to.changed()
-	Notify:FireClient(player, `Moved {#moving} item(s) to {to.label}.`, "good")
+	Notify:FireClient(player, Text.format("Bulk.MovedItemSTo", { movingCount = #moving, label = to.label }), "good")
 	return true
 end
 
@@ -178,7 +179,7 @@ local function send(player: Player, action: string, q: BulkQuote.Quote?)
 	if q then
 		QuoteRemote:FireClient(player, q)
 	else
-		Notify:FireClient(player, `{action} isn't available here.`, "bad")
+		Notify:FireClient(player, Text.format("Bulk.IsntAvailableHere", { action = action }), "bad")
 	end
 end
 
@@ -233,7 +234,7 @@ local function onCommit(
 		stale = q
 	end
 	if stale then
-		Notify:FireClient(player, "Something changed (stock, room or prices). Review the new quote.", "info")
+		Notify:FireClient(player, Text.get("Bulk.SomethingChangedStockRoom"), "info")
 	end
 	send(player, action :: string, stale)
 end

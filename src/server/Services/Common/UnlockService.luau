@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Lore = require(Shared.Config.Lore)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
@@ -204,7 +205,11 @@ local function collectFromStash(player: Player)
 			if InventoryService:TakeFromStash(player, item.uid) then
 				local isNew = UnlockService:Grant(player, template.unlockId, `Unlocked: {template.displayName}`)
 				if not isNew then
-					Notify:FireClient(player, `You already had {template.displayName}.`, "info")
+					Notify:FireClient(
+						player,
+						Text.format("Unlock.YouAlreadyHad", { displayName = template.displayName }),
+						"info"
+					)
 				end
 			end
 		end
@@ -239,7 +244,7 @@ local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId:
 		(slot == "Trail" or slot == "BroomSkin")
 		and (not BuildingService or BuildingService:GetLevel(player, "BroomShed") <= 0)
 	then
-		Notify:FireClient(player, "Change broom skins and trails at your Broom Shed.", "bad")
+		Notify:FireClient(player, Text.get("Unlock.ChangeBroomSkinsAnd"), "bad")
 		return
 	end
 	data.Cosmetics[slot :: string] = cosmeticId

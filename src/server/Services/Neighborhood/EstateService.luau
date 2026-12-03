@@ -21,6 +21,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Shared = ReplicatedStorage.Shared
 local Community = require(Shared.Config.Community)
+local Text = require(Shared.Util.Text)
 local Houses = require(Shared.Config.Houses)
 local EstateRules = require(Shared.Util.EstateRules)
 local Relocation = require(Shared.Util.Relocation)
@@ -135,7 +136,7 @@ local function onShowcase(player: Player, on: unknown)
 		return
 	end
 	if on and data.House.Tier <= 0 then
-		Notify:FireClient(player, "Buy a house before showcasing it.", "bad")
+		Notify:FireClient(player, Text.get("Estate.BuyAHouseBefore"), "bad")
 		return
 	end
 	data.Estate.Showcase = on :: boolean
@@ -146,7 +147,7 @@ local function onShowcase(player: Player, on: unknown)
 	end
 	Notify:FireClient(
 		player,
-		if on then "Your estate is in the showcase and the property directory." else "Your estate left the showcase.",
+		if on then Text.get("Estate.YourEstateIsIn") else Text.get("Estate.YourEstateLeftThe"),
 		"info"
 	)
 	HouseService:PushSnapshot(player)
@@ -165,7 +166,7 @@ local function onRecommend(player: Player, ownerId: unknown)
 	local mine = estateOf(player)
 	local theirs = owner and estateOf(owner)
 	if not owner or not mine or not theirs then
-		Notify:FireClient(player, "That estate's owner isn't in this neighborhood server.", "bad")
+		Notify:FireClient(player, Text.get("Estate.ThatEstatesOwnerIsnt"), "bad")
 		return
 	end
 	local day = EstateRules.day(Clock.now())
@@ -181,8 +182,8 @@ local function onRecommend(player: Player, ownerId: unknown)
 	mine.Recommended[tostring(owner.UserId)] = day
 	theirs.Recommends += 1
 	EstateService:Post("Recommended", { owner.DisplayName, theirs.Recommends })
-	Notify:FireClient(player, `You recommended {owner.DisplayName}'s estate.`, "good")
-	Notify:FireClient(owner, "A visitor recommended your estate!", "good")
+	Notify:FireClient(player, Text.format("Estate.YouRecommendedSEstate", { DisplayName = owner.DisplayName }), "good")
+	Notify:FireClient(owner, Text.get("Estate.AVisitorRecommendedYour"), "good")
 	publish(owner)
 	HouseService:PushSnapshot(owner)
 end
@@ -283,11 +284,15 @@ local function onVisitorControl(player: Player, action: unknown)
 			local destination = squarePosition()
 			MovementGuard.teleported(visitor, destination)
 			root.CFrame = CFrame.new(destination)
-			Notify:FireClient(visitor, `{player.DisplayName} closed their estate to visitors for now.`, "info")
+			Notify:FireClient(
+				visitor,
+				Text.format("Estate.ClosedTheirEstateTo", { DisplayName = player.DisplayName }),
+				"info"
+			)
 			sent += 1
 		end
 	end
-	Notify:FireClient(player, `{sent} visitor(s) sent back to the square.`, "info")
+	Notify:FireClient(player, Text.format("Estate.VisitorSSentBack", { sent = sent }), "info")
 end
 
 local function sendCommunity(player: Player)
@@ -346,7 +351,7 @@ local function onCommunity(player: Player, action: unknown)
 			if progress == act.goal then
 				EstateService:Post("Goal", { act.displayName })
 			end
-			Notify:FireClient(player, `Thank you! +{act.gold} gold.`, "good")
+			Notify:FireClient(player, Text.format("Estate.ThankYouGold", { gold = act.gold }), "good")
 			HouseService:PushSnapshot(player)
 		end
 	end

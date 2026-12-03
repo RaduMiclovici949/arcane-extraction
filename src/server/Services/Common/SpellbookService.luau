@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -86,7 +87,7 @@ local function onRequestReplacement(player: Player, spellId: unknown)
 		end
 	end
 	if not offer or not Items[offer.templateId] then
-		Notify:FireClient(player, "No replacement for that spell: learn it first, and you can't hold a copy.", "bad")
+		Notify:FireClient(player, Text.get("Spellbook.NoReplacementForThat"), "bad")
 		return
 	end
 	local ok, failure = InventoryService:Transact(player, {
@@ -98,14 +99,21 @@ local function onRequestReplacement(player: Player, spellId: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "stash full"
-				then "Your stash is full."
-				elseif failure == "not enough gold" then `Not enough gold ({offer.price} needed).`
-				else "Purchase failed. Nothing was charged.",
+				then Text.get("Spellbook.YourStashIsFull")
+				elseif failure == "not enough gold" then Text.format(
+					"Spellbook.NotEnoughGoldNeeded",
+					{ price = offer.price }
+				)
+				else Text.get("Spellbook.PurchaseFailedNothingWas"),
 			"bad"
 		)
 		return
 	end
-	Notify:FireClient(player, `Replacement tome: {offer.name} for {offer.price} gold. It's in your stash.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Spellbook.ReplacementTomeForGold", { name = offer.name, price = offer.price }),
+		"good"
+	)
 	send(player)
 end
 

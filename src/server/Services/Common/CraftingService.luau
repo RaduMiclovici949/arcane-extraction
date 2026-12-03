@@ -31,6 +31,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Crafting = require(Shared.Config.Crafting)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Salvage = require(Shared.Util.Salvage)
@@ -164,7 +165,14 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	local have = InventoryService:GetMaterials(player)
 	for material, count in recipe.materials do
 		if (have[material] or 0) < count then
-			Notify:FireClient(player, `Needs {count} {material} (you have {have[material] or 0}).`, "bad")
+			Notify:FireClient(
+				player,
+				Text.format(
+					"Crafting.NeedsYouHave",
+					{ count = count, material = material, value = have[material] or 0 }
+				),
+				"bad"
+			)
 			return
 		end
 	end
@@ -174,7 +182,10 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 			local template = Items[templateId]
 			Notify:FireClient(
 				player,
-				`Needs {count}x {if template then template.displayName else templateId} in your stash.`,
+				Text.format(
+					"Crafting.NeedsXInYour",
+					{ count = count, displayName = if template then template.displayName else templateId }
+				),
 				"bad"
 			)
 			return
@@ -182,13 +193,15 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		table.insert(valuables, { templateId = templateId, count = count })
 	end
 	if (recipe.gold or 0) > DataService:GetGold(player) then
-		Notify:FireClient(player, `Needs {recipe.gold} gold.`, "bad")
+		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = recipe.gold }), "bad")
 		return
 	end
 	-- M8.22: advanced recipes become a timed job (paid now, claimed later)
 	if JobRules.isTimed(recipe) then
 		local crafting = jobsOf(player)
-		local busy = if crafting then JobRules.facilityBusy(crafting.Jobs, recipe.where) else "Not loaded."
+		local busy = if crafting
+			then JobRules.facilityBusy(crafting.Jobs, recipe.where)
+			else Text.get("Crafting.NotLoaded")
 		if busy then
 			Notify:FireClient(player, busy, "bad")
 			return
@@ -200,14 +213,17 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 			takeFromStash = if #valuables > 0 then valuables else nil,
 		})
 		if not paid then
-			Notify:FireClient(player, "Couldn't start that craft. Nothing was used.", "bad")
+			Notify:FireClient(player, Text.get("Crafting.CouldntStartThatCraft"), "bad")
 			return
 		end
 		local seconds = JobRules.craftSeconds(recipe)
 		crafting.Jobs[recipe.where] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
 		Notify:FireClient(
 			player,
-			`Crafting {output.displayName}: ready in {math.ceil(seconds / 60)} min (keeps going while you're away).`,
+			Text.format(
+				"Crafting.CraftingReadyInMin",
+				{ displayName = output.displayName, value = math.ceil(seconds / 60) }
+			),
 			"good"
 		)
 		CraftingService:PushJobs(player)
@@ -227,15 +243,18 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "stash full"
-				then "Your stash is full."
-				else "Couldn't craft that right now. Nothing was used.",
+				then Text.get("Crafting.YourStashIsFull")
+				else Text.get("Crafting.CouldntCraftThatRight"),
 			"bad"
 		)
 		return
 	end
 	Notify:FireClient(
 		player,
-		`Crafted {if recipe.count > 1 then `{recipe.count}x ` else ""}{output.displayName}!`,
+		Text.format(
+			"Crafting.Crafted",
+			{ value = if recipe.count > 1 then `{recipe.count}x ` else "", displayName = output.displayName }
+		),
 		"good"
 	)
 	RaidService:CountStat(player, "Crafts") -- M9.9
@@ -257,7 +276,7 @@ local function onRequestClaim(player: Player, facility: unknown)
 		return
 	end
 	if not JobRules.claimable(job, Clock.now()) then
-		Notify:FireClient(player, "That job isn't finished yet.", "info")
+		Notify:FireClient(player, Text.get("Crafting.ThatJobIsntFinished"), "info")
 		return
 	end
 	if not recipe or not Items[recipe.output] then
@@ -270,12 +289,16 @@ local function onRequestClaim(player: Player, facility: unknown)
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
 	})
 	if not ok then
-		Notify:FireClient(player, "Your stash is full. The job waits for you.", "bad")
+		Notify:FireClient(player, Text.get("Crafting.YourStashIsFull2"), "bad")
 		return
 	end
 	crafting.Jobs[facility :: string] = nil
 	local output = Items[recipe.output]
-	Notify:FireClient(player, `Claimed {JobRules.recipeLabel(job.Recipe)}!`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Crafting.Claimed", { recipeLabel = JobRules.recipeLabel(job.Recipe) }),
+		"good"
+	)
 	RaidService:CountStat(player, "Crafts")
 	collectUnlocks(player, output)
 	CraftingService:PushJobs(player)
@@ -296,7 +319,11 @@ local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
 	local index = table.find(crafting.Tracked, recipeId)
 	if on and not index then
 		if #crafting.Tracked >= Crafting.MaxTracked then
-			Notify:FireClient(player, `You can track {Crafting.MaxTracked} recipes at once.`, "bad")
+			Notify:FireClient(
+				player,
+				Text.format("Crafting.YouCanTrackRecipes", { MaxTracked = Crafting.MaxTracked }),
+				"bad"
+			)
 			return
 		end
 		table.insert(crafting.Tracked, recipeId)
@@ -317,7 +344,7 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		or not BuildingService
 		or BuildingService:GetLevel(player, "EnchantingTable") <= 0
 	then
-		Notify:FireClient(player, "Enchant at your Enchanting Table.", "bad")
+		Notify:FireClient(player, Text.get("Crafting.EnchantAtYourEnchanting"), "bad")
 		return
 	end
 	local item: any = nil
@@ -339,14 +366,14 @@ local function onRequestEnchant(player: Player, uid: unknown)
 	end
 	table.sort(options)
 	if #options == 0 then
-		Notify:FireClient(player, "No other traits for that item.", "info")
+		Notify:FireClient(player, Text.get("Crafting.NoOtherTraitsFor"), "info")
 		return
 	end
 	local cost = Crafting.Enchant
 	local materials = { Essence = cost.essence, Gem = cost.gem }
 	local gold = cost.goldPerTier * template.tier
 	if DataService:GetGold(player) < gold then
-		Notify:FireClient(player, `Needs {gold} gold.`, "bad")
+		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = gold }), "bad")
 		return
 	end
 	local ok = InventoryService:Transact(player, {
@@ -355,14 +382,22 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		takeMaterials = materials,
 	})
 	if not ok then
-		Notify:FireClient(player, `Needs {cost.essence} Essence and {cost.gem} Gem.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Crafting.NeedsEssenceAndGem", { essence = cost.essence, gem = cost.gem }),
+			"bad"
+		)
 		return
 	end
 	local newTrait = options[math.random(1, #options)]
 	InventoryService:SetTrait(player, uid :: string, newTrait)
 	Notify:FireClient(
 		player,
-		`{template.displayName} is now {Traits[newTrait].displayName}: {Traits[newTrait].description}`,
+		Text.format("Crafting.IsNow", {
+			displayName = template.displayName,
+			value = Traits[newTrait].displayName,
+			value2 = Traits[newTrait].description,
+		}),
 		"good"
 	)
 end
@@ -377,7 +412,7 @@ local function onRequestSalvage(player: Player, uid: unknown)
 	local kind = PlaceInfo.kind()
 	local workshop = stationLevel(player, "Workshop")
 	if kind ~= "Tavern" and workshop <= 0 then
-		Notify:FireClient(player, "Salvage at the Tavern workbench or your Wand Workshop.", "bad")
+		Notify:FireClient(player, Text.get("Crafting.SalvageAtTheTavern"), "bad")
 		return
 	end
 	local item: any = nil
@@ -387,7 +422,7 @@ local function onRequestSalvage(player: Player, uid: unknown)
 		end
 	end
 	if item and ItemRules.isLocked(item) then
-		Notify:FireClient(player, "That item is locked. Unlock it in your stash first.", "bad")
+		Notify:FireClient(player, Text.get("Crafting.ThatItemIsLocked"), "bad")
 		return
 	end
 	local yield = item and Salvage.yield(item, if workshop > 0 then Crafting.workshopBonus else 0)
@@ -411,7 +446,7 @@ local function onRequestSalvage(player: Player, uid: unknown)
 		table.insert(parts, `{count} {material}`)
 	end
 	table.sort(parts)
-	Notify:FireClient(player, `Salvaged into {table.concat(parts, ", ")}.`, "good")
+	Notify:FireClient(player, Text.format("Crafting.SalvagedInto", { concat = table.concat(parts, ", ") }), "good")
 end
 
 -- 0.46 FD42.27.b / QOL.8: bulk salvage quote (exact materials) and commit
@@ -493,7 +528,11 @@ function CraftingService:SalvageSelected(
 		table.insert(parts, `{count} {material}`)
 	end
 	table.sort(parts)
-	Notify:FireClient(player, `Salvaged {#take} item(s) into {table.concat(parts, ", ")}.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Crafting.SalvagedItemSInto", { takeCount = #take, concat = table.concat(parts, ", ") }),
+		"good"
+	)
 	return true, nil
 end
 

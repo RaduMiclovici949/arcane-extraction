@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Enhancement = require(Shared.Util.Enhancement)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -51,37 +52,49 @@ local function onEnhance(player: Player, uid: unknown)
 	end
 	local template = item and Items[item.id]
 	if not item or not template or not Enhancement.Kinds[template.kind] then
-		Notify:FireClient(player, "Only wands, armor and trinkets in your stash can be enhanced.", "bad")
+		Notify:FireClient(player, Text.get("Enhancement.OnlyWandsArmorAnd"), "bad")
 		return
 	end
 	if item.bound then
-		Notify:FireClient(player, "Free-kit items can't be enhanced.", "bad")
+		Notify:FireClient(player, Text.get("Enhancement.FreeKitItemsCant"), "bad")
 		return
 	end
 	local level = item.e or 0
 	if level >= Enhancement.MaxLevel then
-		Notify:FireClient(player, "Already at +5.", "info")
+		Notify:FireClient(player, Text.get("Enhancement.AlreadyAt5"), "info")
 		return
 	end
 	local gold, essence = EnhancementService.cost(level + 1)
 	if not InventoryService:TakeMaterials(player, { Essence = essence }) then
-		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.NeedsEssenceAndGold", { essence = essence, gold = gold }),
+			"bad"
+		)
 		return
 	end
 	if not DataService:TrySpendGold(player, gold) then
 		InventoryService:AddMaterials(player, { Essence = essence }) -- give the inputs back
-		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.NeedsEssenceAndGold", { essence = essence, gold = gold }),
+			"bad"
+		)
 		return
 	end
 	local state, ok =
 		Enhancement.attempt({ level = level, fails = item.ef or 0 }, EnhancementService.Random:NextNumber())
 	InventoryService:SetEnhancement(player, uid, state.level, state.fails)
 	if ok then
-		Notify:FireClient(player, `{template.displayName} is now +{state.level}!`, "good")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.IsNow", { displayName = template.displayName, level = state.level }),
+			"good"
+		)
 	else
 		Notify:FireClient(
 			player,
-			`The enhancement failed (the item is unharmed). Attempt {state.fails + 1} next.`,
+			Text.format("Enhancement.TheEnhancementFailedThe", { value = state.fails + 1 }),
 			"bad"
 		)
 	end

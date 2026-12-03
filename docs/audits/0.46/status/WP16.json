@@ -846,5 +846,9 @@
  "FD42.20": [
   "VERIFIED_AUTOMATED",
   "Rule (0.46 autonomous design): every story recover quest after the Prologue (MAIN.008/016/023/032, plus deliver MAIN.011) offers a legal and an ordinary-crime alternative branch converging on one proof. Prologue quests stay legal-only (new-player safety). Deliveries to public institutions (Watch Basin, registrar, docket, open shelf) are civic hand-ins without a crime path. Enforced by tests/Progression046.spec; branch runtime is from 0.45 IC.12."
+ ],
+ "MON.11": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: every server Notify message (incl. ctx.notify in spell handlers and notify wrappers) and every client controller / Util window label, button, title and placeholder literal moved to Config/Strings (namespaced keys <Service>.* and Ui.<Controller>.*), read through Util/Text (get / format with {name} placeholders); English wording unchanged. Remaining inline text is data (Config display names) or reason strings returned by rule helpers. tests/Strings046.spec (keys exist, unique, placeholders well formed, source scan ratchet)."
  ]
 }

@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Furniture = require(Shared.Config.Furniture)
+local Text = require(Shared.Util.Text)
 local Placement = require(Shared.Util.Placement)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -172,8 +173,13 @@ function PlacementMode.start(gui: ScreenGui, options: Options): string?
 		local lift = plot.Size.Y / 2 + (if zone == "Interior" then 0.4 else 0) + def.size.Y / 2
 		ghost.CFrame = plot.CFrame * CFrame.new(x, lift, z) * CFrame.Angles(0, math.rad(r), 0)
 		ghost.Color = if why then Color3.fromRGB(255, 80, 80) else Color3.fromRGB(90, 230, 120)
-		status.Text = `{if options.moveIndex then "Moving" else "Placing"} {def.displayName} ({zone}, {r} deg). `
-			.. (if why then `Can't place: {why}.` else "Click or press Place.")
+		status.Text = Text.format("Ui.PlacementMode.Deg", {
+			value = if options.moveIndex then "Moving" else "Placing",
+			displayName = def.displayName,
+			zone = zone,
+			r = r,
+			value2 = if why then `Can't place: {why}.` else "Click or press Place.",
+		})
 	end
 
 	table.insert(connections, RunService.RenderStepped:Connect(update))

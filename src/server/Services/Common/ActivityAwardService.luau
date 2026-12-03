@@ -20,6 +20,7 @@ local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
@@ -168,9 +169,9 @@ local function apply(player: Player, data: any, guid: string, result: any)
 	if outcome == "committed" then
 		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
 		if item and table.find(toBag, item) then
-			Notify:FireClient(player, `{name} is in your bag. Extract to keep it.`, "good")
+			Notify:FireClient(player, Text.format("ActivityAward.IsInYourBag", { name = name }), "good")
 		elseif result.item and not item then
-			Notify:FireClient(player, `{name} was lost: its expedition ended before the reward settled.`, "info")
+			Notify:FireClient(player, Text.format("ActivityAward.WasLostItsExpedition", { name = name }), "info")
 		end
 		-- (a reward laid on the ground was announced by ReservedDropService)
 		if jackpot then
@@ -180,8 +181,8 @@ local function apply(player: Player, data: any, guid: string, result: any)
 			Notify:FireClient(
 				player,
 				if high
-					then `Jackpot! {bonusName} ({def.rarity}).`
-					else `Bonus reward: {bonusName}. Extract to keep it.`,
+					then Text.format("ActivityAward.Jackpot", { bonusName = bonusName, rarity = def.rarity })
+					else Text.format("ActivityAward.BonusRewardExtractTo", { bonusName = bonusName }),
 				"good"
 			)
 		end
@@ -194,7 +195,7 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		if not bagFullNoticed[`{player.UserId}:{guid}`] then
 			bagFullNoticed[`{player.UserId}:{guid}`] = true
 			local name = Items[grants[1]] and Items[grants[1]].displayName or "reward"
-			Notify:FireClient(player, `Bag full: make room to collect {name}.`, "info")
+			Notify:FireClient(player, Text.format("ActivityAward.BagFullMakeRoom", { name = name }), "info")
 		end
 	end
 	if outcome == "duplicate" then

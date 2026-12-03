@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local Expedition = require(Shared.Config.Expedition)
 local DeployPreview = require(Shared.Util.DeployPreview)
 local Regions = require(Shared.Config.Regions)
@@ -51,12 +52,15 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			label.LayoutOrder = order
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 		end
-		line(`Deploy to {Maps.ById[mapId].displayName}?`, Ui.Colors.Gold)
+		line(Text.format("Ui.MapBoardWindow.DeployTo", { value = Maps.ById[mapId].displayName }), Ui.Colors.Gold)
 		for _, warning in preview.warnings do
 			line(`! {warning}`, Ui.Colors.Bad)
 		end
 		if preview.covered > 0 then
-			line(`Restoration Sigil armed: restores up to {preview.covered} gold of it on death`, Ui.Colors.Good)
+			line(
+				Text.format("Ui.MapBoardWindow.RestorationSigilArmedRestores", { covered = preview.covered }),
+				Ui.Colors.Good
+			)
 		end
 		for _, row in preview.rows do
 			line(
@@ -65,7 +69,7 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			)
 		end
 		if #preview.rows == 0 then
-			line("You bring nothing: claim the free starter kit at the quartermaster.", Ui.Colors.Muted)
+			line(Text.get("Ui.MapBoardWindow.YouBringNothingClaim"), Ui.Colors.Muted)
 		end
 		previewPanel.Visible = true
 		for _, child in previewPanel:GetChildren() do
@@ -75,7 +79,7 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 		end
 		local deploy = Ui.button(
 			previewPanel,
-			if refusal then "Locked" else "Deploy",
+			if refusal then Text.get("Ui.MapBoardWindow.Locked") else Text.get("Ui.MapBoardWindow.Deploy"),
 			UDim2.fromOffset(120, 36),
 			function()
 				if not refusal then
@@ -87,7 +91,7 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 		)
 		deploy.Name = "Deploy"
 		deploy.Position = UDim2.new(1, -136, 1, -46)
-		local cancel = Ui.button(previewPanel, "Back", UDim2.fromOffset(100, 36), function()
+		local cancel = Ui.button(previewPanel, Text.get("Ui.MapBoardWindow.Back"), UDim2.fromOffset(100, 36), function()
 			previewPanel.Visible = false
 		end)
 		cancel.Position = UDim2.new(0, 8, 1, -46)
@@ -95,7 +99,7 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 	return function(snapshot)
 		Ui.clearRows(list)
 		local gearScore = snapshot.gearScore
-		scoreLabel.Text = `Your gear score: {gearScore}  (free bound gear counts 0)`
+		scoreLabel.Text = Text.format("Ui.MapBoardWindow.YourGearScoreFree", { gearScore = gearScore })
 		local lastMap = Players.LocalPlayer:GetAttribute("LastMapId")
 		local ordered = table.clone(Maps.Order)
 		local lastIndex = if typeof(lastMap) == "string" then table.find(ordered, lastMap) else nil
@@ -123,7 +127,9 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			row.LayoutOrder = i
 			Ui.label(
 				row,
-				if mapId == lastMap then `{map.displayName} (last played)` else map.displayName,
+				if mapId == lastMap
+					then Text.format("Ui.MapBoardWindow.LastPlayed", { displayName = map.displayName })
+					else map.displayName,
 				UDim2.new(1, -170, 0, 24),
 				UDim2.fromOffset(10, 6),
 				15
@@ -131,24 +137,36 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 				Enum.Font.GothamBold
 			Ui.label(
 				row,
-				`{requirement} · up to {map.maxPlayers} players`,
+				Text.format("Ui.MapBoardWindow.UpToPlayers", { requirement = requirement, maxPlayers = map.maxPlayers }),
 				UDim2.new(1, -170, 0, 30),
 				UDim2.fromOffset(10, 30),
 				12,
 				Ui.Colors.Muted
 			)
-			local join = Ui.button(row, if allowed then "Join" else "Locked", UDim2.fromOffset(70, 40), function()
-				-- the preview explains a lock too (QOL.24)
-				showPreview(snapshot, mapId, if allowed then nil else `Locked: needs {requirement}`)
-			end, if allowed then Color3.fromRGB(40, 120, 60) else nil)
+			local join = Ui.button(
+				row,
+				if allowed then Text.get("Ui.MapBoardWindow.Join") else Text.get("Ui.MapBoardWindow.Locked"),
+				UDim2.fromOffset(70, 40),
+				function()
+					-- the preview explains a lock too (QOL.24)
+					showPreview(snapshot, mapId, if allowed then nil else `Locked: needs {requirement}`)
+				end,
+				if allowed then Color3.fromRGB(40, 120, 60) else nil
+			)
 			join.AnchorPoint = Vector2.new(1, 0.5)
 			join.Position = UDim2.new(1, -10, 0.5, 0)
 			-- Police use an issued loadout: any map, solo, nothing to lose
-			local police = Ui.button(row, if isOpen then "Police" else "Closed", UDim2.fromOffset(70, 40), function()
-				if isOpen then
-					RequestJoinMap:FireServer(mapId, "Police")
-				end
-			end, Color3.fromRGB(50, 80, 160))
+			local police = Ui.button(
+				row,
+				if isOpen then Text.get("Ui.MapBoardWindow.Police") else Text.get("Ui.MapBoardWindow.Closed"),
+				UDim2.fromOffset(70, 40),
+				function()
+					if isOpen then
+						RequestJoinMap:FireServer(mapId, "Police")
+					end
+				end,
+				Color3.fromRGB(50, 80, 160)
+			)
 			police.AnchorPoint = Vector2.new(1, 0.5)
 			police.Position = UDim2.new(1, -86, 0.5, 0)
 		end

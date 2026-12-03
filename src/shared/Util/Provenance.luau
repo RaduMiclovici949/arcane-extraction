@@ -10,6 +10,7 @@
 
 local Items = require(script.Parent.Parent.Config.Items)
 local ItemRules = require(script.Parent.ItemRules)
+local Text = require(script.Parent.Text)
 
 local Provenance = {}
 
@@ -58,19 +59,32 @@ function Provenance.observe(item: any, holder: string, now: number): boolean
 	return true
 end
 
--- Display lines for the inspection panel.
+-- Display lines for the inspection panel (text in Config/Strings).
 function Provenance.lines(item: any): { string }
 	local pv = type(item) == "table" and item.pv
 	if type(pv) ~= "table" then
 		return {}
 	end
 	local out = {
-		`Certificate #{pv.n or "?"}: found by {pv.o or "?"} in {pv.p or "?"}, {os.date("!%d %b %Y", pv.at or 0)}`,
+		Text.format("Provenance.Found", {
+			number = pv.n or "?",
+			finder = pv.o or "?",
+			place = pv.p or "?",
+			date = os.date("!%d %b %Y", pv.at or 0),
+		}),
 	}
 	for _, entry in (if type(pv.h) == "table" then pv.h else {}) :: { any } do
-		table.insert(out, `  then held by {entry.n} from {os.date("!%d %b %Y", entry.at or 0)}`)
+		table.insert(
+			out,
+			Text.format("Provenance.Held", { holder = entry.n, date = os.date("!%d %b %Y", entry.at or 0) })
+		)
 	end
 	return out
+end
+
+-- The lines as one block appended under the inspection text.
+function Provenance.block(lines: { string }): string
+	return "\n" .. table.concat(lines, "\n")
 end
 
 return Provenance

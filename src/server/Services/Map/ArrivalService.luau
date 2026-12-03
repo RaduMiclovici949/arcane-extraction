@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Arrival = require(Shared.Config.Arrival)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -122,7 +123,7 @@ local function onCharacter(player: Player, character: Model)
 			field.Parent = character
 			shield = field
 			root.Anchored = true
-			Notify:FireClient(player, "Waiting for a safe place to arrive...", "info")
+			Notify:FireClient(player, Text.get("Arrival.WaitingForASafe"), "info")
 		end
 		task.wait(Arrival.RetrySeconds)
 	end

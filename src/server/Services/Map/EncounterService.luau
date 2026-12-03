@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Encounters = require(Shared.Config.Encounters)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
@@ -126,7 +127,14 @@ local function settle(entry: Running)
 				end
 			end)
 			if outcome == "committed" then
-				Notify:FireClient(player, `{entry.def.displayName} defeated: +{entry.def.rewardGold} gold.`, "good")
+				Notify:FireClient(
+					player,
+					Text.format(
+						"Encounter.DefeatedGold",
+						{ displayName = entry.def.displayName, rewardGold = entry.def.rewardGold }
+					),
+					"good"
+				)
 			end
 		end
 	end
@@ -207,7 +215,7 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 			end
 		end)
 	end)
-	notifyAll(`{def.displayName} has awakened: {def.phases[1]}.`, "info")
+	notifyAll(Text.format("Encounter.HasAwakened", { displayName = def.displayName, value = def.phases[1] }), "info")
 	return model
 end
 
@@ -332,7 +340,7 @@ local function checkWipes()
 				entry.phase = 1
 				entry.quietSince = nil
 				entry.model:SetAttribute("EncounterPhase", 1)
-				notifyAll(`{entry.def.displayName} recovers. Try again.`, "info")
+				notifyAll(Text.format("Encounter.RecoversTryAgain", { displayName = entry.def.displayName }), "info")
 			end
 		end
 	end
@@ -395,7 +403,10 @@ function EncounterService:Start()
 							local wait = respawn - (Clock.now() - (last :: number))
 							Notify:FireClient(
 								player,
-								`{def.displayName} was defeated recently. It returns in {math.ceil(wait / 60)} min.`,
+								Text.format(
+									"Encounter.WasDefeatedRecentlyIt",
+									{ displayName = def.displayName, value = math.ceil(wait / 60) }
+								),
 								"info"
 							)
 							return

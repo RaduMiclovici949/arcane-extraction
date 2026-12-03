@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local CrimePolicy = require(script.Parent.Parent.Parent.Util.CrimePolicy)
 
@@ -204,7 +205,7 @@ function StateService:MakeRed(player: Player, reason: string)
 	end
 	setState(player, "Red")
 	RaidService:MarkRed(player)
-	Notify:FireClient(player, `You are RED ({reason}). You can now be attacked!`, "bad")
+	Notify:FireClient(player, Text.format("State.YouAreREDYou", { reason = reason }), "bad")
 	for _, callback in redCallbacks do
 		task.spawn(callback, player, reason)
 	end
@@ -220,7 +221,7 @@ function StateService:Corrupt(player: Player)
 	end
 	setState(player, "Red")
 	player:SetAttribute("Corrupt", true)
-	Notify:FireClient(player, "You took a bribe. You are RED and lost your Watch authority.", "bad")
+	Notify:FireClient(player, Text.get("State.YouTookABribe"), "bad")
 	for _, callback in redCallbacks do
 		task.spawn(callback, player, "corruption")
 	end
@@ -256,7 +257,7 @@ function StateService:Start()
 		end
 		-- Wizards arrive as ghosts and stay ghosts until a crime (F01).
 		setState(player, "Ghost")
-		Notify:FireClient(player, "You are a GHOST: scout freely. Break in or sell to turn Red.", "info")
+		Notify:FireClient(player, Text.get("State.YouAreAGHOST"), "info")
 	end)
 	RaidService:OnRunEnded(function(player)
 		setState(player, nil)

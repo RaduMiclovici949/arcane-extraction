@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Shops = require(Shared.Config.Shops)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Expedition = require(Shared.Config.Expedition)
@@ -147,21 +148,21 @@ local function onBuy(player: Player, quoted: unknown)
 	local sigils = data.Sigils
 	sigils.Bought = sigils.Bought or {}
 	if SigilRules.goldPending(sigils.Bought) > 0 then
-		Notify:FireClient(player, "Use your gold-bought Sigil before buying another.", "bad")
+		Notify:FireClient(player, Text.get("Sigil.UseYourGoldBought"), "bad")
 		return
 	end
 	local _, cover, price = quote(data)
 	if price <= 0 then
-		Notify:FireClient(player, "Nothing you would bring is worth covering.", "bad")
+		Notify:FireClient(player, Text.get("Sigil.NothingYouWouldBring"), "bad")
 		return
 	end
 	if price ~= quoted then
-		Notify:FireClient(player, "Your loadout changed. Here is the new price.", "info")
+		Notify:FireClient(player, Text.get("Sigil.YourLoadoutChangedHere"), "info")
 		sendState(player)
 		return
 	end
 	if not DataService:TrySpendGold(player, price) then
-		Notify:FireClient(player, `A Sigil for this loadout costs {price} gold.`, "bad")
+		Notify:FireClient(player, Text.format("Sigil.ASigilForThis", { price = price }), "bad")
 		return
 	end
 	sigils.Credits += 1
@@ -169,7 +170,7 @@ local function onBuy(player: Player, quoted: unknown)
 	sigils.Armed = true
 	replicate(player, sigils)
 	sendState(player)
-	Notify:FireClient(player, `Restoration Sigil bought and armed: covers {cover} gold of gear.`, "good")
+	Notify:FireClient(player, Text.format("Sigil.RestorationSigilBoughtAnd", { cover = cover }), "good")
 end
 
 local function owns(data: any, uid: string): boolean
@@ -209,7 +210,7 @@ local function onArm(player: Player, arm: unknown)
 		return
 	end
 	if arm and data.Sigils.Credits <= 0 then
-		Notify:FireClient(player, "You have no Restoration Sigils.", "bad")
+		Notify:FireClient(player, Text.get("Sigil.YouHaveNoRestoration"), "bad")
 		return
 	end
 	data.Sigils.Armed = arm
@@ -301,7 +302,7 @@ function SigilService:Settle(player: Player, data: any, summary: any)
 	sigils.Items = {}
 	replicate(player, sigils)
 	if restored > 0 then
-		Notify:FireClient(player, `Your Restoration Sigil restored {restored} item(s).`, "good")
+		Notify:FireClient(player, Text.format("Sigil.YourRestorationSigilRestored", { restored = restored }), "good")
 	end
 end
 

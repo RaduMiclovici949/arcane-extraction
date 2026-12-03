@@ -24,6 +24,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -75,7 +76,7 @@ local function startPicking(player: Player, building: Model, door: BasePart)
 		return
 	end
 	if not InventoryService:CarriesWhere(player, isLockpick) then
-		Notify:FireClient(player, "You need a Lockpick (shop or loot).", "bad")
+		Notify:FireClient(player, Text.get("Entry.YouNeedALockpick"), "bad")
 		return
 	end
 	local target = Random.new():NextNumber(0.15, 0.85 - SWEET_SPOT)
@@ -126,7 +127,7 @@ local function onPress(player: Player)
 	if entry.misses >= MAX_MISSES then
 		clearPicking(player)
 		InventoryService:TakeFromBagWhere(player, isLockpick)
-		Notify:FireClient(player, "Your lockpick broke!", "bad")
+		Notify:FireClient(player, Text.get("Entry.YourLockpickBroke"), "bad")
 	end
 end
 
@@ -135,7 +136,7 @@ local function onBreach(player: Player, building: Model, door: BasePart)
 		return
 	end
 	if not InventoryService:TakeFromBagWhere(player, isBreachCharge) then
-		Notify:FireClient(player, "You need a Breach Charge.", "bad")
+		Notify:FireClient(player, Text.get("Entry.YouNeedABreach"), "bad")
 		return
 	end
 	if BreakInService:OpenBy(player, building, "blasted open") and AIService then
@@ -155,7 +156,7 @@ local function onKey(player: Player, building: Model)
 		return template.kind == "Key" and template.opens == buildingType
 	end)
 	if not key then
-		Notify:FireClient(player, "You don't have the key for this.", "bad")
+		Notify:FireClient(player, Text.get("Entry.YouDontHaveThe"), "bad")
 		return
 	end
 	BreakInService:OpenBy(player, building, "unlocked")

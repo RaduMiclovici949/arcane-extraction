@@ -9,6 +9,7 @@
 -- Remote: RequestCrimeConsent(category) (in a run).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage.Shared.Net)
 local CrimeConsent = require(script.Parent.Parent.Parent.Util.CrimeConsent)
@@ -62,7 +63,7 @@ local function onConsent(player: Player, category: unknown)
 	end
 	local data = DataService:GetData(player)
 	if data and CrimeConsent.confirm(data, category :: string, Clock.now()) then
-		Notify:FireClient(player, "Understood. Do it again to commit the crime (you turn Red).", "info")
+		Notify:FireClient(player, Text.get("CrimeConsent.UnderstoodDoItAgain"), "info")
 	end
 end
 

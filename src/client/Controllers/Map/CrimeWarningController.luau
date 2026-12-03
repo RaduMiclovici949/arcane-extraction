@@ -6,6 +6,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -27,7 +28,7 @@ function CrimeWarningController:Start()
 	body.TextXAlignment = Enum.TextXAlignment.Left
 	body.TextYAlignment = Enum.TextYAlignment.Top
 	local pending: string? = nil
-	local confirm = Ui.button(panel, "Do it (turn Red)", UDim2.fromOffset(180, 40), function()
+	local confirm = Ui.button(panel, Text.get("Ui.CrimeWarning.DoItTurnRed"), UDim2.fromOffset(180, 40), function()
 		if pending then
 			Net.get("RequestCrimeConsent"):FireServer(pending)
 		end
@@ -36,7 +37,7 @@ function CrimeWarningController:Start()
 	end, Color3.fromRGB(150, 50, 50))
 	confirm.Position = UDim2.new(0, 12, 1, -52)
 	confirm.Name = "Confirm"
-	local cancel = Ui.button(panel, "Stay a Ghost", UDim2.fromOffset(180, 40), function()
+	local cancel = Ui.button(panel, Text.get("Ui.CrimeWarning.StayAGhost"), UDim2.fromOffset(180, 40), function()
 		pending = nil
 		panel.Visible = false
 	end)

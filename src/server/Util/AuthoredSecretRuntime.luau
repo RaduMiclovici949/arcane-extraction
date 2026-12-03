@@ -3,6 +3,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Tags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Puzzles = require(script.Parent.SecretPuzzles)
 local Prompts = require(script.Parent.Prompts)
@@ -100,7 +101,7 @@ local function use(player: Player, row: any, control: number, services: any)
 				{ step = 1, revealed = if type(prior) == "table" and prior.revealed == true then true else nil }
 		end
 		player:SetAttribute(phaseKey, 1)
-		services.Notify:FireClient(player, "The discovery could not be saved. Revisit the clue.", "bad")
+		services.Notify:FireClient(player, Text.get("AuthoredSecretRuntime.TheDiscoveryCouldNot"), "bad")
 		return
 	end
 	if finished then

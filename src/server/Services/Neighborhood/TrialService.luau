@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Trials = require(Shared.Config.Trials)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -80,7 +81,7 @@ local function stop(player: Player, result: string?, time: number?)
 		bests[entry.run.kind] = TrialRules.best(bests[entry.run.kind], math.floor(time * 100) / 100)
 		Notify:FireClient(player, `{entry.run.kind}: {string.format("%.2f", time)} s.`, "good")
 	elseif result == "failed" then
-		Notify:FireClient(player, "Out of time. Try again!", "info")
+		Notify:FireClient(player, Text.get("Trial.OutOfTimeTry"), "info")
 	end
 	send(player, result, time)
 end
@@ -152,12 +153,12 @@ local function onRequest(player: Player, kind: unknown)
 		return
 	end
 	if BuildingService:GetLevel(player, "PracticeYard") <= 0 then
-		Notify:FireClient(player, "Build a Practice Yard first.", "bad")
+		Notify:FireClient(player, Text.get("Trial.BuildAPracticeYard"), "bad")
 		return
 	end
 	local stand = standNear(player)
 	if not stand then
-		Notify:FireClient(player, "Stand by a training dummy to start a trial.", "bad")
+		Notify:FireClient(player, Text.get("Trial.StandByATraining"), "bad")
 		return
 	end
 	stop(player)
@@ -172,7 +173,7 @@ local function onRequest(player: Player, kind: unknown)
 			folder = folder,
 			rings = rings,
 		}
-		Notify:FireClient(player, "Course: fly or run through the glowing rings in order.", "info")
+		Notify:FireClient(player, Text.get("Trial.CourseFlyOrRun"), "info")
 	else
 		local targets = buildTargets(player, stand, folder)
 		active[player] = {
@@ -180,7 +181,7 @@ local function onRequest(player: Player, kind: unknown)
 			folder = folder,
 			targets = targets,
 		}
-		Notify:FireClient(player, "Spell trial: hit every target with your spells.", "info")
+		Notify:FireClient(player, Text.get("Trial.SpellTrialHitEvery"), "info")
 	end
 	send(player)
 end

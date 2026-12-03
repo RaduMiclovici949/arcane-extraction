@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local ItemUi = require(script.Parent.Parent.Parent.Util.ItemUi)
@@ -75,11 +76,11 @@ function BulkController:Start()
 	local render: () -> ()
 	local function clearQuote()
 		current = nil
-		preview.Text = "Tick items, then ask for a quote. Nothing changes until you confirm."
+		preview.Text = Text.get("Ui.Bulk.TickItemsThenAsk")
 	end
 
 	local sourceButton: TextButton
-	sourceButton = Ui.button(panel, "Source", UDim2.fromOffset(140, 28), function()
+	sourceButton = Ui.button(panel, Text.get("Ui.Bulk.Source"), UDim2.fromOffset(140, 28), function()
 		if mode == "Storage" and #containers > 0 then
 			sourceIndex = sourceIndex % #containers + 1
 			if targetIndex == sourceIndex then
@@ -91,7 +92,7 @@ function BulkController:Start()
 		end
 	end)
 	sourceButton.Position = UDim2.fromOffset(10, 40)
-	local allButton = Ui.button(panel, "All", UDim2.fromOffset(60, 28), function()
+	local allButton = Ui.button(panel, Text.get("Ui.Bulk.All"), UDim2.fromOffset(60, 28), function()
 		for _, item in (source() or { items = {} }).items do
 			selected[item.uid] = true
 		end
@@ -99,7 +100,7 @@ function BulkController:Start()
 		render()
 	end)
 	allButton.Position = UDim2.fromOffset(156, 40)
-	local noneButton = Ui.button(panel, "None", UDim2.fromOffset(60, 28), function()
+	local noneButton = Ui.button(panel, Text.get("Ui.Bulk.None"), UDim2.fromOffset(60, 28), function()
 		selected = {}
 		clearQuote()
 		render()
@@ -109,7 +110,7 @@ function BulkController:Start()
 	local function ask(action: string)
 		local uids = chosen()
 		if #uids == 0 then
-			preview.Text = "Select at least one item."
+			preview.Text = Text.get("Ui.Bulk.SelectAtLeastOne")
 			return
 		end
 		pendingAction = action
@@ -118,7 +119,7 @@ function BulkController:Start()
 			:FireServer(action, uids, from and from.id or nil, if action == "Move" and to then to.id else nil)
 	end
 	local targetButton: TextButton
-	targetButton = Ui.button(panel, "Target", UDim2.fromOffset(150, 28), function()
+	targetButton = Ui.button(panel, Text.get("Ui.Bulk.Target"), UDim2.fromOffset(150, 28), function()
 		if #containers > 1 then
 			repeat
 				targetIndex = targetIndex % #containers + 1
@@ -128,19 +129,19 @@ function BulkController:Start()
 		end
 	end)
 	targetButton.Position = UDim2.fromOffset(320, 340)
-	local moveButton = Ui.button(panel, "Quote move", UDim2.fromOffset(110, 28), function()
+	local moveButton = Ui.button(panel, Text.get("Ui.Bulk.QuoteMove"), UDim2.fromOffset(110, 28), function()
 		ask("Move")
 	end)
 	moveButton.Position = UDim2.fromOffset(440, 340)
-	local salvageButton = Ui.button(panel, "Quote salvage", UDim2.fromOffset(150, 28), function()
+	local salvageButton = Ui.button(panel, Text.get("Ui.Bulk.QuoteSalvage"), UDim2.fromOffset(150, 28), function()
 		ask("Salvage")
 	end)
 	salvageButton.Position = UDim2.fromOffset(320, 306)
-	local sellButton = Ui.button(panel, "Quote sale", UDim2.fromOffset(150, 28), function()
+	local sellButton = Ui.button(panel, Text.get("Ui.Bulk.QuoteSale"), UDim2.fromOffset(150, 28), function()
 		ask("Sell")
 	end)
 	sellButton.Position = UDim2.fromOffset(320, 340)
-	local confirmButton = Ui.button(panel, "Confirm", UDim2.fromOffset(110, 30), function()
+	local confirmButton = Ui.button(panel, Text.get("Ui.Bulk.Confirm"), UDim2.fromOffset(110, 30), function()
 		if current and not current.blocked then
 			local uids = {}
 			for _, line in current.lines do
@@ -151,13 +152,13 @@ function BulkController:Start()
 		end
 	end, Ui.Colors.Good)
 	confirmButton.Position = UDim2.fromOffset(320, 384)
-	local cancelButton = Ui.button(panel, "Cancel", UDim2.fromOffset(110, 30), function()
+	local cancelButton = Ui.button(panel, Text.get("Ui.Bulk.Cancel"), UDim2.fromOffset(110, 30), function()
 		-- QOL.11: cancelling sends nothing, so nothing changes
 		clearQuote()
 		render()
 	end)
 	cancelButton.Position = UDim2.fromOffset(440, 384)
-	local close = Ui.button(panel, "Close", UDim2.fromOffset(90, 28), function()
+	local close = Ui.button(panel, Text.get("Ui.Bulk.Close"), UDim2.fromOffset(90, 28), function()
 		panel.Visible = false
 		clearQuote()
 	end)
@@ -167,11 +168,15 @@ function BulkController:Start()
 		Ui.clearRows(list)
 		local from = source()
 		local storage = mode == "Storage"
-		title.Text = if storage then "All storage" else "Sell to merchant"
-		sourceButton.Text = if from then `{from.label} {#from.items}/{from.capacity or "-"}` else "Nothing"
+		title.Text = if storage then Text.get("Ui.Bulk.AllStorage") else Text.get("Ui.Bulk.SellToMerchant")
+		sourceButton.Text = if from
+			then `{from.label} {#from.items}/{from.capacity or "-"}`
+			else Text.get("Ui.Bulk.Nothing")
 		local to = target()
 		targetButton.Visible = storage and #containers > 1
-		targetButton.Text = if to then `To: {to.label} {#to.items}/{to.capacity}` else "No target"
+		targetButton.Text = if to
+			then Text.format("Ui.Bulk.To", { label = to.label, itemsCount = #to.items, capacity = to.capacity })
+			else Text.get("Ui.Bulk.NoTarget")
 		moveButton.Visible = storage and #containers > 1
 		salvageButton.Visible = storage and from ~= nil and from.id == "Stash"
 		sellButton.Visible = not storage

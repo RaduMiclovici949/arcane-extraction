@@ -24,6 +24,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Progression = require(Shared.Config.Progression)
+local Text = require(Shared.Util.Text)
 local IdentityConfig = require(Shared.Config.Identity)
 local Factions = require(Shared.Config.Factions)
 local Items = require(Shared.Config.Items)
@@ -139,7 +140,7 @@ function ProgressionService:GrantShards(player: Player, key: string, amount: num
 		PurchaseService.AddEarnedShards(d, amount)
 	end)
 	if outcome == "committed" then
-		Notify:FireClient(player, `+{amount} Aether Shards ({why}).`, "good")
+		Notify:FireClient(player, Text.format("Progression.AetherShards", { amount = amount, why = why }), "good")
 		return true
 	end
 	return false
@@ -163,7 +164,11 @@ local function reward(player: Player, level: number)
 			end
 		end
 	end
-	Notify:FireClient(player, `Level {level}! Rewards: {table.concat(parts, ", ")}`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Progression.LevelRewards", { level = level, concat = table.concat(parts, ", ") }),
+		"good"
+	)
 	local shards = Progression.ShardLevels[level]
 	if shards then
 		ProgressionService:GrantShards(player, `L{level}`, shards, `first time reaching level {level}`)
@@ -265,7 +270,7 @@ local function onExtracted(player: Player, summary: any)
 	local bonus = ActionXp.extractionBonus(summary.outcome, tier, earned)
 	ProgressionService:AddXP(player, bonus + firsts * XP.firstExtract, "Extraction")
 	if firsts > 0 then
-		Notify:FireClient(player, `{firsts} new item(s) in your Grimoire!`, "good")
+		Notify:FireClient(player, Text.format("Progression.NewItemSIn", { firsts = firsts }), "good")
 	end
 end
 

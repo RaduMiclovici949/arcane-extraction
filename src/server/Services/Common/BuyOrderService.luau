@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -103,7 +104,11 @@ local function hub(player: Player): any?
 	end
 	local save = DataService:GetData(player)
 	if not save or save.Run or not EconomyRules.canTrade(save.Level or 1, true) then
-		Notify:FireClient(player, `The market opens at wizard level {EconomyRules.MarketMinLevel}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("BuyOrder.TheMarketOpensAt", { MarketMinLevel = EconomyRules.MarketMinLevel }),
+			"bad"
+		)
 		return nil
 	end
 	return save
@@ -129,7 +134,7 @@ local function onPlace(player: Player, templateId: unknown, rarity: unknown, pri
 	end
 	-- only things that can be traded between players at all
 	if ItemRules.tradeBlockReason({ id = templateId :: string, uid = "" }) then
-		Notify:FireClient(player, "That item can't be bought from other players.", "bad")
+		Notify:FireClient(player, Text.get("BuyOrder.ThatItemCantBe"), "bad")
 		return
 	end
 	local _, tax = EconomyRules.marketCosts(price :: number)
@@ -147,7 +152,7 @@ local function onPlace(player: Player, templateId: unknown, rarity: unknown, pri
 		now
 	)
 	if not record then
-		Notify:FireClient(player, `Can't place the order: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("BuyOrder.CantPlaceTheOrder", { reason = reason }), "bad")
 		return
 	end
 	MarketIndex.add(store, {
@@ -163,7 +168,10 @@ local function onPlace(player: Player, templateId: unknown, rarity: unknown, pri
 	Analytics.economy(player, "Sink", price :: number, "BuyOrderFunds", templateId :: string)
 	Notify:FireClient(
 		player,
-		`Order placed: {template.displayName} for {price} gold ({OrderLedger.Hours} h). The gold is held until it fills.`,
+		Text.format(
+			"BuyOrder.OrderPlacedForGold",
+			{ displayName = template.displayName, price = price, Hours = OrderLedger.Hours }
+		),
 		"good"
 	)
 	sendBook(player, templateId :: string)
@@ -180,9 +188,9 @@ local function onCancel(player: Player, id: unknown)
 	end
 	if OrderLedger.cancel(store, save, player.UserId, id :: string, os.time()) then
 		MarketIndex.remove(store, indexKey(record.templateId), id :: string)
-		Notify:FireClient(player, `Order cancelled; {record.price} gold is back.`, "info")
+		Notify:FireClient(player, Text.format("BuyOrder.OrderCancelledGoldIs", { price = record.price }), "info")
 	else
-		Notify:FireClient(player, "That order already filled or expired.", "info")
+		Notify:FireClient(player, Text.get("BuyOrder.ThatOrderAlreadyFilled"), "info")
 	end
 	sendBook(player, record.templateId)
 end
@@ -233,14 +241,18 @@ local function onFill(player: Player, uid: unknown, minPrice: unknown)
 			DataService:SaveNow(player)
 			InventoryService:Refresh(player)
 			Analytics.economy(player, "Source", record.price - record.fee, "BuyOrderSale", item.id)
-			Notify:FireClient(player, `Sold to a buy order for {record.price} gold (tax {record.fee}).`, "good")
+			Notify:FireClient(
+				player,
+				Text.format("BuyOrder.SoldToABuy", { price = record.price, fee = record.fee }),
+				"good"
+			)
 			-- the buyer receives it now if they are here, else on their next load
 			local buyer = Players:GetPlayerByUserId(record.buyer)
 			local buyerSave = buyer and DataService:GetData(buyer)
 			if buyer and buyerSave then
 				syncAll(buyer, buyerSave)
 				InventoryService:Refresh(buyer)
-				Notify:FireClient(buyer, "Your buy order filled. The item is in your stash.", "good")
+				Notify:FireClient(buyer, Text.get("BuyOrder.YourBuyOrderFilled"), "good")
 			end
 			return
 		end
@@ -248,7 +260,7 @@ local function onFill(player: Player, uid: unknown, minPrice: unknown)
 			break -- the item moved (another order took it)
 		end
 	end
-	Notify:FireClient(player, "No open order pays that much for this item right now.", "info")
+	Notify:FireClient(player, Text.get("BuyOrder.NoOpenOrderPays"), "info")
 end
 
 local function onOrders(player: Player, templateId: unknown)

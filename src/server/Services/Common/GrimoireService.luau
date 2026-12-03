@@ -27,6 +27,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Grimoire = require(Shared.Config.Grimoire)
+local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -149,7 +150,11 @@ local function payMilestones(player: Player, data: any)
 			if outcome == "committed" then
 				Notify:FireClient(
 					player,
-					`Grimoire: {chapter.displayName} {milestone.pct}% catalogued! {rewardText(chapter, milestone, gold)}.`,
+					Text.format("Grimoire.GrimoireCatalogued", {
+						displayName = chapter.displayName,
+						pct = milestone.pct,
+						rewardText = rewardText(chapter, milestone, gold),
+					}),
 					"good"
 				)
 			end

@@ -27,6 +27,7 @@ local UserInputService = game:GetService("UserInputService")
 local AimAssist = require(script.Parent.Parent.Parent.Util.AimAssist)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local PlayerConfig = require(ReplicatedStorage:WaitForChild("Shared").Config.Player)
 
@@ -283,12 +284,12 @@ local function buildTouch()
 	end
 	local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 	local gui = Ui.screen("TouchControls", 4)
-	touchButton(gui, "Cast", "Cast", function()
+	touchButton(gui, "Cast", Text.get("Ui.Input.Cast"), function()
 		castState(Enum.UserInputState.Begin)
 	end, function()
 		castState(Enum.UserInputState.End)
 	end)
-	touchButton(gui, "Swap", "Swap", function()
+	touchButton(gui, "Swap", Text.get("Ui.Input.Swap"), function()
 		selectSlot(selectedSlot + 1)
 	end)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
@@ -305,8 +306,8 @@ function InputController:EditTouchLayout()
 		-- a keyboard player can still prepare a layout: show the buttons
 		local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 		local gui = Ui.screen("TouchControls", 4)
-		touchButton(gui, "Cast", "Cast", function() end)
-		touchButton(gui, "Swap", "Swap", function() end)
+		touchButton(gui, "Cast", Text.get("Ui.Input.Cast"), function() end)
+		touchButton(gui, "Swap", Text.get("Ui.Input.Swap"), function() end)
 		gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 		touchGui = gui
 	end
@@ -318,7 +319,8 @@ function InputController:EditTouchLayout()
 	placeTouch(draft)
 	local bar = Ui.panel(gui, UDim2.fromOffset(360, 84), UDim2.new(0.5, 0, 0, 60), Vector2.new(0.5, 0))
 	bar.Name = "TouchLayoutEditor"
-	local note = Ui.label(bar, "Drag the buttons. Size:", UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 4), 14)
+	local note =
+		Ui.label(bar, Text.get("Ui.Input.DragTheButtonsSize"), UDim2.new(1, -16, 0, 22), UDim2.fromOffset(8, 4), 14)
 	note.TextXAlignment = Enum.TextXAlignment.Left
 	local connections: { RBXScriptConnection } = {}
 	local selected = "Cast"
@@ -378,7 +380,7 @@ function InputController:EditTouchLayout()
 					return
 				end
 				selected = name
-				note.Text = `Drag the buttons. Size of {name}:`
+				note.Text = Text.format("Ui.Input.DragTheButtonsSize2", { name = name })
 				local moving = UserInputService.InputChanged:Connect(function(change: InputObject)
 					if
 						change.UserInputType == Enum.UserInputType.Touch

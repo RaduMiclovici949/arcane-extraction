@@ -5,6 +5,7 @@
 -- members ("SquadMembers" attribute set by the server) can be watched,
 -- never strangers. Display only.
 
+local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 local Players = game:GetService("Players")
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -34,7 +35,7 @@ end
 function SpectateController:Start()
 	local gui = Ui.screen("Spectate", 5)
 	local index = 1
-	local button = Ui.button(gui, "Watch next squad mate", UDim2.fromOffset(200, 30), function() end)
+	local button = Ui.button(gui, Text.get("Ui.Spectate.WatchNextSquadMate"), UDim2.fromOffset(200, 30), function() end)
 	button.Position = UDim2.new(0.5, -100, 1, -80)
 	button.Visible = false
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")

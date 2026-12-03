@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local SquadPlay = require(Shared.Config.SquadPlay)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -54,7 +55,7 @@ local function onRequest(player: Player, kind: unknown)
 	end
 	local recipients = LootRequestService:Recipients(player)
 	if #recipients == 0 then
-		Notify:FireClient(player, "No teammate here can see loot requests.", "bad")
+		Notify:FireClient(player, Text.get("LootRequest.NoTeammateHereCan"), "bad")
 		return
 	end
 	for _, mate in recipients do
@@ -62,7 +63,11 @@ local function onRequest(player: Player, kind: unknown)
 	end
 	Notify:FireClient(
 		player,
-		`Asked {#recipients} teammate{if #recipients == 1 then "" else "s"} for {SquadPlay.LootRequest.Kinds[kind :: string]}.`,
+		Text.format("LootRequest.AskedTeammateFor", {
+			recipientsCount = #recipients,
+			value = if #recipients == 1 then "" else "s",
+			value2 = SquadPlay.LootRequest.Kinds[kind :: string],
+		}),
 		"info"
 	)
 end

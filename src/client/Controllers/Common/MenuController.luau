@@ -31,6 +31,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Expedition = require(Shared.Config.Expedition)
 local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
@@ -73,7 +74,7 @@ end
 
 function MenuController:Start()
 	local gui = Ui.screen("Menu", 9)
-	local toggle = Ui.button(gui, "Menu", UDim2.fromOffset(70, 30), function() end)
+	local toggle = Ui.button(gui, Text.get("Ui.Menu.Menu"), UDim2.fromOffset(70, 30), function() end)
 	toggle.Position = UDim2.new(0, 10, 1, -40)
 	local panel = Ui.panel(gui, UDim2.new(1, -20, 1, -20), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	local panelLimit = Instance.new("UISizeConstraint")
@@ -142,34 +143,41 @@ function MenuController:Start()
 		end
 		for _, category in categories do
 			if category == "Daily" or category == "Weekly" then
-				row(`{category} board`, "Reroll", function()
+				row(Text.format("Ui.Menu.Board", { category = category }), Text.get("Ui.Menu.Reroll"), function()
 					Net.get("RequestContractReroll"):FireServer(category)
 				end)
 			else
-				row(category .. " contracts")
+				row(Text.format("Ui.Menu.Contracts", { category = category }))
 			end
 			for _, offer in (s.fieldBoards and s.fieldBoards[category]) or {} do
 				local template = Contracts.ById[offer.id]
 				local label = if template and template.mapId
-					then offer.title .. " · " .. template.count .. " extractions"
+					then Text.format("Ui.Menu.Extractions", { title = offer.title, count = template.count })
 					else offer.title
 				label ..= ` · {difficulty(offer.tier or (template and template.tier))}`
-				row(label, "Accept", function()
+				row(label, Text.get("Ui.Menu.Accept"), function()
 					Net.get("RequestContractAccept"):FireServer(offer.key)
 				end)
 			end
 			for _, id in (s.boards and s.boards[category]) or {} do
 				local t = Contracts.ById[id]
-				row(`  {id} · {difficulty(t and t.tier)}  (+{t and t.reward.gold or 0} gold)`, "Accept", function()
-					Net.get("RequestContractAccept"):FireServer(id)
-				end)
+				row(
+					Text.format(
+						"Ui.Menu.Gold",
+						{ id = id, difficulty = difficulty(t and t.tier), value = t and t.reward.gold or 0 }
+					),
+					Text.get("Ui.Menu.Accept"),
+					function()
+						Net.get("RequestContractAccept"):FireServer(id)
+					end
+				)
 			end
 		end
-		row(`Active ({#s.active}/{s.max})`)
+		row(Text.format("Ui.Menu.Active", { activeCount = #s.active, max = s.max }))
 		for _, active in s.active do
 			local t = Contracts.ById[active.Template]
 			if active.Authored then
-				row(active.Title .. " · Track in Quests")
+				row(Text.format("Ui.Menu.TrackInQuests", { Title = active.Title }))
 			else
 				row(`  {active.Title or active.Template}: {active.Progress}/{t and t.count or "?"}`)
 			end
@@ -177,22 +185,22 @@ function MenuController:Start()
 	end
 	sections.Storage = function()
 		local s = snapshots.StorageSnapshot
-		row(`Soulbound Pouch ({#s.pouch}/{s.pouchSlots})`)
+		row(Text.format("Ui.Menu.SoulboundPouch", { pouchCount = #s.pouch, pouchSlots = s.pouchSlots }))
 		for _, item in s.pouch do
-			row(`  {itemName(item)}`, "Take out", function()
+			row(`  {itemName(item)}`, Text.get("Ui.Menu.TakeOut"), function()
 				Net.get("RequestPouch"):FireServer(item.uid, false)
 			end)
 		end
-		row(`Eternal Vault ({#s.eternal}/{s.eternalSlots})`)
+		row(Text.format("Ui.Menu.EternalVault", { eternalCount = #s.eternal, eternalSlots = s.eternalSlots }))
 		for _, item in s.eternal do
-			row(`  {itemName(item)}`, "To stash", function()
+			row(`  {itemName(item)}`, Text.get("Ui.Menu.ToStash"), function()
 				Net.get("RequestEternal"):FireServer(item.uid, false)
 			end)
 		end
 		local inventory = snapshots.InventorySnapshot
 		for _, item in inventory and inventory.stash or {} do
 			if not item.bound then
-				row(`  stash: {itemName(item)}`, "To vault", function()
+				row(Text.format("Ui.Menu.Stash", { itemName = itemName(item) }), Text.get("Ui.Menu.ToVault"), function()
 					Net.get("RequestEternal"):FireServer(item.uid, true)
 				end)
 			end
@@ -204,27 +212,29 @@ function MenuController:Start()
 			end
 		end
 		if lastIndex then
-			row("Last used preset", "Re-equip", function()
+			row(Text.get("Ui.Menu.LastUsedPreset"), Text.get("Ui.Menu.ReEquip"), function()
 				Net.get("RequestPreset"):FireServer(1, "ApplyLast")
 			end)
 		end
 		for index = 1, s.presetSlots or 3 do
 			local preset = (s.presets or {})[tostring(index)]
-			local label = `Preset {index}`
-				.. (if preset and preset.Name then `: {preset.Name}` else "")
-				.. (if index == lastIndex then " (last used)" else "")
-			row(label, "Save", function()
+			local label = Text.format("Ui.Menu.Preset", {
+				index = index,
+				value = if preset and preset.Name then `: {preset.Name}` else "",
+				value2 = if index == lastIndex then " (last used)" else "",
+			})
+			row(label, Text.get("Ui.Menu.Save"), function()
 				Net.get("RequestPreset"):FireServer(index, "Save")
 			end)
 			if preset then
 				-- QOL.17: cycle through the fixed name list
 				local names = Expedition.PresetNames
 				local at = table.find(names, preset.Name or "") or 0
-				row("", "Name", function()
+				row("", Text.get("Ui.Menu.Name"), function()
 					Net.get("RequestPreset"):FireServer(index, "Name", names[at % #names + 1])
 				end)
 			end
-			row("", "Apply", function()
+			row("", Text.get("Ui.Menu.Apply"), function()
 				Net.get("RequestPreset"):FireServer(index, "Apply")
 			end)
 			MenuSections046.presetQuote(row, snapshots, index)
@@ -232,60 +242,79 @@ function MenuController:Start()
 	end
 	sections.Enhance = function()
 		local inventory = snapshots.InventorySnapshot
-		row("Enhance at the Tavern workbench (+1..+5)")
+		row(Text.get("Ui.Menu.EnhanceAtTheTavern"))
 		for _, item in inventory and inventory.stash or {} do
 			local template = Items[item.id]
 			local kind = template and template.kind
 			if (kind == "Wand" or kind == "Armor" or kind == "Trinket") and not item.bound then
 				local nextLevel = (item.e or 0) + 1
-				row(itemName(item), if nextLevel <= 5 then `To +{nextLevel}` else "Max", function()
-					Net.get("RequestEnhance"):FireServer(item.uid)
-				end)
+				row(
+					itemName(item),
+					if nextLevel <= 5
+						then Text.format("Ui.Menu.To", { nextLevel = nextLevel })
+						else Text.get("Ui.Menu.Max"),
+					function()
+						Net.get("RequestEnhance"):FireServer(item.uid)
+					end
+				)
 			end
 		end
 	end
 	sections.Ascension = function()
 		local s = snapshots.AscensionPreview
-		row("Ascension (preview first; confirming is permanent)", "Preview", function()
+		row(Text.get("Ui.Menu.AscensionPreviewFirstConfirming"), Text.get("Ui.Menu.Preview"), function()
 			Net.get("RequestAscension"):FireServer("Preview")
 		end)
 		if s then
 			for key, value in s.preview.lose do
-				row(`  lose: {key} {value}`)
+				row(Text.format("Ui.Menu.Lose", { key = key, value = value }))
 			end
-			row(`  keep: {table.concat(s.preview.keep, ", ")}`)
+			row(Text.format("Ui.Menu.Keep", { concat = table.concat(s.preview.keep, ", ") }))
 			if s.preview.blocked then
-				row(`  blocked: {s.preview.blocked}`)
+				row(Text.format("Ui.Menu.Blocked", { blocked = s.preview.blocked }))
 			else
-				row(`  next rank: {s.preview.nextRank}`, "Confirm", function()
-					Net.get("RequestAscension"):FireServer("Confirm", s.token)
-				end)
+				row(
+					Text.format("Ui.Menu.NextRank", { nextRank = s.preview.nextRank }),
+					Text.get("Ui.Menu.Confirm"),
+					function()
+						Net.get("RequestAscension"):FireServer("Confirm", s.token)
+					end
+				)
 			end
 		end
 	end
 	sections.Journal = function()
 		local s = snapshots.HistorySnapshot
-		row("Daily reward", "Claim", function()
+		row(Text.get("Ui.Menu.DailyReward"), Text.get("Ui.Menu.Claim"), function()
 			Net.get("RequestLoginReward"):FireServer()
 		end)
-		row("Refresh journal", "Refresh", function()
+		row(Text.get("Ui.Menu.RefreshJournal"), Text.get("Ui.Menu.Refresh"), function()
 			Net.get("RequestHistory"):FireServer()
 		end)
 		-- 0.46 M9.20: categories x Lifetime / Weekly / Seasonal
-		row(`Leaderboards ({leaderboardPeriod})`, "Period", function()
-			local index = table.find(LeaderboardConfig.Periods, leaderboardPeriod) or 1
-			leaderboardPeriod = LeaderboardConfig.Periods[index % #LeaderboardConfig.Periods + 1]
-			render()
-		end)
+		row(
+			Text.format("Ui.Menu.Leaderboards", { leaderboardPeriod = leaderboardPeriod }),
+			Text.get("Ui.Menu.Period"),
+			function()
+				local index = table.find(LeaderboardConfig.Periods, leaderboardPeriod) or 1
+				leaderboardPeriod = LeaderboardConfig.Periods[index % #LeaderboardConfig.Periods + 1]
+				render()
+			end
+		)
 		for _, category in LeaderboardConfig.Categories do
-			row(`  {category}`, "Show", function()
+			row(`  {category}`, Text.get("Ui.Menu.Show"), function()
 				Net.get("RequestLeaderboard"):FireServer(category, leaderboardPeriod)
 			end)
 		end
 		local board = snapshots.LeaderboardSnapshot
 		if board then
 			if #board.top == 0 then
-				row(`  {board.category} ({board.period or "Lifetime"}): no entries yet`)
+				row(
+					Text.format(
+						"Ui.Menu.NoEntriesYet",
+						{ category = board.category, value = board.period or "Lifetime" }
+					)
+				)
 			end
 			for rank, entry in board.top do
 				local who = Players:GetPlayerByUserId(entry.userId)
@@ -298,7 +327,7 @@ function MenuController:Start()
 		end
 		local goal = LocalPlayer:GetAttribute("NextGoal")
 		if typeof(goal) == "string" and goal ~= "" then
-			row(`Suggested next goal: {goal}`)
+			row(Text.format("Ui.Menu.SuggestedNextGoal", { goal = goal }))
 		end
 		if s and #s.history > 0 then
 			local extracted, died, arrested, gold = 0, 0, 0, 0
@@ -313,38 +342,45 @@ function MenuController:Start()
 				end
 			end
 			row(
-				`Recent expeditions: {#s.history} ({extracted} extracted, {died} died, {arrested} arrested), {gold} gold banked`
+				Text.format(
+					"Ui.Menu.RecentExpeditionsExtractedDied",
+					{ historyCount = #s.history, extracted = extracted, died = died, arrested = arrested, gold = gold }
+				)
 			)
 		end
 		local book = snapshots.SpellbookSnapshot
 		if book then
-			row(`Spellbook: {#book.learned} spells learned (knowledge is never lost)`)
+			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
 			for _, offer in book.offers do
-				row(`  Replacement tome: {offer.name} ({offer.price} gold)`, "Buy", function()
-					Net.get("RequestReplacementTome"):FireServer(offer.spellId)
-				end)
+				row(
+					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),
+					Text.get("Ui.Menu.Buy"),
+					function()
+						Net.get("RequestReplacementTome"):FireServer(offer.spellId)
+					end
+				)
 			end
 		end
-		row("Quest journal (finished quests)", "Open", function()
+		row(Text.get("Ui.Menu.QuestJournalFinishedQuests"), Text.get("Ui.Menu.Open"), function()
 			Net.get("RequestQuestJournal"):FireServer()
 		end)
 		local scene = snapshots.QuestScene
 		if scene then
-			row(`Scene: {scene.title}`)
+			row(Text.format("Ui.Menu.Scene", { title = scene.title }))
 			for _, line in scene.lines do
 				row(`  {line}`)
 			end
 		end
 		local journal = snapshots.QuestJournal
 		if journal then
-			row(`Finished quests: {#journal.entries}`)
+			row(Text.format("Ui.Menu.FinishedQuests", { entriesCount = #journal.entries }))
 			for _, entry in journal.entries do
 				local label = `  {entry.title} ({entry.section or entry.category})`
 				if #entry.prerequisites > 0 then
 					label ..= ` · after {table.concat(entry.prerequisites, ", ")}`
 				end
 				if entry.replayable then
-					row(label, "Replay", function()
+					row(label, Text.get("Ui.Menu.Replay"), function()
 						Net.get("RequestQuestReplay"):FireServer(entry.id)
 					end)
 				else
@@ -359,34 +395,42 @@ function MenuController:Start()
 		for kind, value in s.reputation do
 			table.insert(rep, `{kind} {value}`)
 		end
-		row(`Reputation: {table.concat(rep, ", ")}`)
-		row("Grimoire, Atlas and your expedition history have their own tabs.")
+		row(Text.format("Ui.Menu.Reputation", { concat = table.concat(rep, ", ") }))
+		row(Text.get("Ui.Menu.GrimoireAtlasAndYour"))
 	end
 	sections.Home = function()
 		local s = snapshots.PropertySnapshot
 		-- 0.46 CAT.nb.2: Public -> Friends -> Private (previews at the Property Row)
-		row(`{s.property} in {s.neighborhood} - visits: {s.visits}`, "Change", function()
-			local modes = EstateRules.VisitModes
-			local index = table.find(modes, s.visits) or 0
-			Net.get("RequestVisitPrivacy"):FireServer(modes[index % #modes + 1])
-		end)
-		row(`Chests {#s.chests}/{s.spots}`)
+		row(
+			Text.format("Ui.Menu.InVisits", { property = s.property, neighborhood = s.neighborhood, visits = s.visits }),
+			Text.get("Ui.Menu.Change"),
+			function()
+				local modes = EstateRules.VisitModes
+				local index = table.find(modes, s.visits) or 0
+				Net.get("RequestVisitPrivacy"):FireServer(modes[index % #modes + 1])
+			end
+		)
+		row(Text.format("Ui.Menu.Chests", { chestsCount = #s.chests, spots = s.spots }))
 		if #s.chests < s.spots then
 			for index, size in Housing.ChestSizes do
-				row(`{size} slots · {Housing.ChestPrices[index]} gold`, "Buy", function()
-					Net.get("RequestBuyChest"):FireServer(index)
-				end)
+				row(
+					Text.format("Ui.Menu.SlotsGold", { size = size, value = Housing.ChestPrices[index] }),
+					Text.get("Ui.Menu.Buy"),
+					function()
+						Net.get("RequestBuyChest"):FireServer(index)
+					end
+				)
 			end
 		end
 		if not s.chests[selectedChest] then
 			selectedChest = 1
 		end
 		for index, chest in s.chests do
-			local label = `Chest {index} ({#chest.Items}/{chest.Size})`
+			local label = Text.format("Ui.Menu.Chest", { index = index, ItemsCount = #chest.Items, Size = chest.Size })
 			if index == selectedChest then
-				row(label .. " — Open")
+				row(Text.format("Ui.Menu.Open2", { label = label }))
 			else
-				row(label, "Open", function()
+				row(label, Text.get("Ui.Menu.Open"), function()
 					selectedChest = index
 					render()
 				end)
@@ -396,24 +440,32 @@ function MenuController:Start()
 		local chest = s.chests[chestIndex]
 		if chest then
 			for _, item in chest.Items do
-				row(itemName(item), "To stash", function()
+				row(itemName(item), Text.get("Ui.Menu.ToStash"), function()
 					Net.get("RequestChest"):FireServer(chestIndex, item.uid, false)
 				end)
 			end
 			local inventory = snapshots.InventorySnapshot
 			if #chest.Items < chest.Size then
 				for _, item in inventory and inventory.stash or {} do
-					row(`Stash: {itemName(item)}`, "To chest", function()
-						Net.get("RequestChest"):FireServer(chestIndex, item.uid, true)
-					end)
+					row(
+						Text.format("Ui.Menu.Stash2", { itemName = itemName(item) }),
+						Text.get("Ui.Menu.ToChest"),
+						function()
+							Net.get("RequestChest"):FireServer(chestIndex, item.uid, true)
+						end
+					)
 				end
 			end
 		end
 		for _, other in Players:GetPlayers() do
 			if other ~= LocalPlayer then
-				row(`Visit {other.DisplayName}`, "Visit", function()
-					Net.get("RequestVisit"):FireServer(other.UserId)
-				end)
+				row(
+					Text.format("Ui.Menu.Visit", { DisplayName = other.DisplayName }),
+					Text.get("Ui.Menu.Visit2"),
+					function()
+						Net.get("RequestVisit"):FireServer(other.UserId)
+					end
+				)
 			end
 		end
 	end
@@ -452,10 +504,10 @@ function MenuController:Start()
 		return `{math.floor(seconds / 86400)} d ago`
 	end
 	sections.Market = function()
-		local search = marketInput("Item name", marketSearch, function(value)
+		local search = marketInput(Text.get("Ui.Menu.ItemName"), marketSearch, function(value)
 			marketSearch = value
 		end)
-		row("Find a listing by item", "Find", function()
+		row(Text.get("Ui.Menu.FindAListingBy"), Text.get("Ui.Menu.Find"), function()
 			marketSearch = search.Text
 			render()
 		end)
@@ -470,7 +522,7 @@ function MenuController:Start()
 			table.sort(candidates)
 			for index = 1, math.min(8, #candidates) do
 				local id = candidates[index]
-				row(Items[id].displayName, "Listings", function()
+				row(Items[id].displayName, Text.get("Ui.Menu.Listings"), function()
 					if marketTemplate ~= id then
 						snapshots.MarketResults = nil
 					end
@@ -480,52 +532,63 @@ function MenuController:Start()
 				end)
 			end
 			if #candidates == 0 then
-				row("No matching items")
+				row(Text.get("Ui.Menu.NoMatchingItems"))
 			elseif #candidates > 8 then
-				row("Narrow the search to see more relevant items.")
+				row(Text.get("Ui.Menu.NarrowTheSearchTo"))
 			end
 		end
 		local templateId = marketTemplate
 		if templateId then
-			row(Items[templateId].displayName, "Refresh", function()
+			row(Items[templateId].displayName, Text.get("Ui.Menu.Refresh"), function()
 				Net.get("RequestMarketSearch"):FireServer(templateId)
 			end)
 			local count = 0
 			for _, entry in snapshots.MarketResults or {} do
 				if entry.templateId == templateId and entry.expiresAt > workspace:GetServerTimeNow() then
 					count += 1
-					local label = `{entry.rarity or "Listing"} · {entry.price} gold`
+					local label =
+						Text.format("Ui.Menu.Gold2", { value = entry.rarity or "Listing", price = entry.price })
 					if entry.seller == LocalPlayer.UserId then
-						row(label .. " (yours)")
+						row(Text.format("Ui.Menu.Yours", { label = label }))
 					else
-						row(label, "Buy", function()
+						row(label, Text.get("Ui.Menu.Buy"), function()
 							Net.get("RequestMarketBuy"):FireServer(entry.tradeId, templateId)
 						end)
 					end
 				end
 			end
 			if count == 0 and snapshots.MarketResults then
-				row("No active listings")
+				row(Text.get("Ui.Menu.NoActiveListings"))
 			end
 			-- 0.45: what this item actually sold for (anonymous market sales)
 			local history = snapshots.MarketHistory
 			if history and history.templateId == templateId and history.summary then
 				local summary = history.summary
 				if summary.sales > 0 then
-					row(`Recent sales: {summary.sales} · {summary.low}-{summary.high} gold (typical {summary.median})`)
+					row(
+						Text.format(
+							"Ui.Menu.RecentSalesGoldTypical",
+							{ sales = summary.sales, low = summary.low, high = summary.high, median = summary.median }
+						)
+					)
 					for index = 1, math.min(5, #history.sales) do
 						local sale = history.sales[index]
-						row(`  sold for {sale.price} gold{rarityTag(sale.rarity)} · {ago(sale.at)}`)
+						row(
+							Text.format(
+								"Ui.Menu.SoldForGold",
+								{ price = sale.price, rarityTag = rarityTag(sale.rarity), ago = ago(sale.at) }
+							)
+						)
 					end
 				else
-					row("No recent market sales of this item")
+					row(Text.get("Ui.Menu.NoRecentMarketSales"))
 				end
 			end
 		end
-		row("Prices are set by players. A 1% listing fee and a 5% sale tax are kept by the market.")
+		row(Text.get("Ui.Menu.PricesAreSetBy"))
 		local mine = snapshots.MarketHistory and snapshots.MarketHistory.mine
 		if mine and #mine > 0 then
-			row("Your recent trades")
+			row(Text.get("Ui.Menu.YourRecentTrades"))
 			for index = 1, math.min(8, #mine) do
 				local trade = mine[index]
 				local name = if Items[trade.templateId] then Items[trade.templateId].displayName else trade.templateId
@@ -538,23 +601,23 @@ function MenuController:Start()
 		local minimum = LocalPlayer:GetAttribute("MarketListingLevel")
 		if PlaceInfo.kind() == "Tavern" and inventory and not inventory.inRun and typeof(minimum) == "number" then
 			if typeof(level) ~= "number" or level < minimum then
-				row(`Listing unlocks at level {minimum}`)
+				row(Text.format("Ui.Menu.ListingUnlocksAtLevel", { minimum = minimum }))
 				return
 			end
-			local priceBox = marketInput("Listing price in gold", marketPrice, function(value)
+			local priceBox = marketInput(Text.get("Ui.Menu.ListingPriceInGold"), marketPrice, function(value)
 				marketPrice = value
 			end)
 			for _, item in inventory.stash do
 				-- same rule the server enforces (F02): ordinary loot sells to map merchants
 				if ItemRules.tradeBlockReason(item) == nil then
-					row(itemName(item), "List", function()
+					row(itemName(item), Text.get("Ui.Menu.List"), function()
 						local price = tonumber(priceBox.Text)
 						if price and price > 0 and price % 1 == 0 then
 							marketPrice = priceBox.Text
 							Net.get("RequestMarketList"):FireServer(item.uid, price)
 						else
 							priceBox.Text = ""
-							priceBox.PlaceholderText = "Enter a positive whole number"
+							priceBox.PlaceholderText = Text.get("Ui.Menu.EnterAPositiveWhole")
 						end
 					end)
 				end
@@ -562,19 +625,26 @@ function MenuController:Start()
 		end
 	end
 	sections.Shop = function()
-		row("MOCK shop (Studio only): no real money, nothing live")
+		row(Text.get("Ui.Menu.MOCKShopStudioOnly"))
 		local Products = require(Shared.Config.Products)
 		local Lineages = require(Shared.Config.Lineages)
 		for _, product in Products.List do
-			row(`{product.sku} ({product.kind}) - {product.displayPrice} (mock)`, "Mock buy", function()
-				Net.get("RequestMockPurchase"):FireServer(product.sku)
-			end)
+			row(
+				Text.format(
+					"Ui.Menu.Mock",
+					{ sku = product.sku, kind = product.kind, displayPrice = product.displayPrice }
+				),
+				Text.get("Ui.Menu.MockBuy"),
+				function()
+					Net.get("RequestMockPurchase"):FireServer(product.sku)
+				end
+			)
 			if product.kind == "Random" then
 				local seen = {}
 				for _, lineage in Lineages.List do
 					if not seen[lineage.rarity] then
 						seen[lineage.rarity] = true
-						row(`    odds {lineage.rarity}: {lineage.premiumOdds}%`)
+						row(Text.format("Ui.Menu.Odds", { rarity = lineage.rarity, premiumOdds = lineage.premiumOdds }))
 					end
 				end
 			end
@@ -587,7 +657,7 @@ function MenuController:Start()
 		frame.Size = UDim2.new(1, -8, 0, 28)
 		frame.Parent = list
 		local box = Instance.new("TextBox")
-		box.PlaceholderText = "Search name, job, place or service"
+		box.PlaceholderText = Text.get("Ui.Menu.SearchNameJobPlace")
 		box.Text = directorySearch
 		box.ClearTextOnFocus = false
 		box.Font = Enum.Font.Gotham
@@ -596,7 +666,7 @@ function MenuController:Start()
 		box.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
 		box.Size = UDim2.new(1, -110, 1, -2)
 		box.Parent = frame
-		local find = Ui.button(frame, "Search", UDim2.fromOffset(100, 26), function()
+		local find = Ui.button(frame, Text.get("Ui.Menu.Search"), UDim2.fromOffset(100, 26), function()
 			directorySearch = box.Text
 			render()
 		end)
@@ -608,7 +678,7 @@ function MenuController:Start()
 			end
 		end)
 		local found = DirectoryView.filter(s.rows, directorySearch)
-		row(`{#found} of {#s.rows} people`)
+		row(Text.format("Ui.Menu.OfPeople", { foundCount = #found, rowsCount = #s.rows }))
 		for index = 1, math.min(60, #found) do
 			local person = found[index]
 			row(`{person.name}, {person.role} · {person.site} · {person.hours}`)
@@ -620,13 +690,18 @@ function MenuController:Start()
 		local properties = snapshots.PropertyDirectory
 		if properties then
 			local estates = EstateRules.filterDirectory(properties.rows, directorySearch)
-			row(`{#estates} showcased estate(s)`)
+			row(Text.format("Ui.Menu.ShowcasedEstateS", { estatesCount = #estates }))
 			for index = 1, math.min(40, #estates) do
 				local estate = estates[index]
-				row(
-					`{estate.name} · {estate.neighborhood} {estate.house} · {estate.exterior}/{estate.interior} · `
-						.. `{estate.recommends} rec. · visits {estate.visits}`
-				)
+				row(Text.format("Ui.Menu.RecVisits", {
+					name = estate.name,
+					neighborhood = estate.neighborhood,
+					house = estate.house,
+					exterior = estate.exterior,
+					interior = estate.interior,
+					recommends = estate.recommends,
+					visits = estate.visits,
+				}))
 			end
 		end
 	end
@@ -660,9 +735,13 @@ function MenuController:Start()
 	sections.Settings = function()
 		MenuTabs.settings(ctx())
 		local filling = LocalPlayer:GetAttribute("AutoFill") == true
-		row(`Squad auto-fill: {if filling then "searching" else "off"}`, "Toggle", function()
-			Net.get("RequestAutoFill"):FireServer(not filling)
-		end)
+		row(
+			Text.format("Ui.Menu.SquadAutoFill", { value = if filling then "searching" else "off" }),
+			Text.get("Ui.Menu.Toggle"),
+			function()
+				Net.get("RequestAutoFill"):FireServer(not filling)
+			end
+		)
 	end
 
 	-- 0.46 WP16: market extras, shop history/season, Social tab (Util/MenuSections046)

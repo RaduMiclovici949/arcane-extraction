@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Projectile = require(Shared.Util.Projectile)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -111,7 +112,11 @@ local function apply(player: Player, uid: string)
 	else
 		CombatService:RestorePlates(player, def.amount)
 	end
-	Notify:FireClient(player, `Used {(template :: Items.ItemTemplate).displayName}.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Consumable.Used", { value = (template :: Items.ItemTemplate).displayName }),
+		"good"
+	)
 end
 
 local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
@@ -148,7 +153,7 @@ local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
 		if ok then
 			InventoryService:TakeFromBag(player, uid :: string)
 		else
-			Notify:FireClient(player, `Can't cast that now ({why or "?"}).`, "info")
+			Notify:FireClient(player, Text.format("Consumable.CantCastThatNow", { value = why or "?" }), "info")
 		end
 		return
 	end
@@ -181,14 +186,14 @@ function ConsumableService:Start()
 		-- 0.46 M5.8: only a heavy hit interrupts using a scroll
 		if player and casting[player] and CombatRules.interrupts(fact.effective, humanoid.MaxHealth, fact) then
 			clear(player)
-			Notify:FireClient(player, "Interrupted: you took damage.", "bad")
+			Notify:FireClient(player, Text.get("Consumable.InterruptedYouTookDamage"), "bad")
 		end
 	end)
 	local function interrupted(humanoid: Humanoid)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player and casting[player] then
 			clear(player)
-			Notify:FireClient(player, "Interrupted by a spell.", "bad")
+			Notify:FireClient(player, Text.get("Consumable.InterruptedByASpell"), "bad")
 		end
 	end
 	StatusService:OnInterrupted(interrupted)

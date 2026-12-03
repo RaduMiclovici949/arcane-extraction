@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Cosmetics = require(Shared.Config.Cosmetics)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -60,7 +61,7 @@ function WardrobeWindow.build(stations: any, stationType: string, title: string,
 		if order == #slots then
 			Ui.label(
 				list,
-				"Find cosmetics as rare loot, or earn them with levels.",
+				Text.get("Ui.WardrobeWindow.FindCosmeticsAsRare"),
 				UDim2.new(1, -8, 0, 24),
 				nil,
 				12,

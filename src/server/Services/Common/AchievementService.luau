@@ -15,6 +15,7 @@ local CollectionService = game:GetService("CollectionService")
 
 local Shared = ReplicatedStorage.Shared
 local Achievements = require(Shared.Config.Achievements)
+local Text = require(Shared.Util.Text)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -84,7 +85,7 @@ function AchievementService:Discover(player: Player, secretId: string): boolean
 		return false
 	end
 	data.Progress.Atlas[secretId] = os.time()
-	Notify:FireClient(player, `Atlas: {title} discovered.`, "good")
+	Notify:FireClient(player, Text.format("Achievement.AtlasDiscovered", { title = title }), "good")
 	for _, callback in discoveredCallbacks do
 		task.spawn(callback, player, secretId)
 	end
@@ -104,7 +105,11 @@ function AchievementService:Evaluate(player: Player, data: any)
 		if achievement.furniture then -- 0.46 FDL.R7.41: furniture from achievements
 			UnlockService:Grant(player, `Furniture_{achievement.furniture}`)
 		end
-		Notify:FireClient(player, `Achievement: {achievement.displayName}!`, "good")
+		Notify:FireClient(
+			player,
+			Text.format("Achievement.Achievement", { displayName = achievement.displayName }),
+			"good"
+		)
 	end
 end
 

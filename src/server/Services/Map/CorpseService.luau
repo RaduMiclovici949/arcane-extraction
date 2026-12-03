@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Watch = require(Shared.Config.Watch)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local ItemRules = require(Shared.Util.ItemRules)
 local Items = require(Shared.Config.Items)
@@ -86,12 +87,12 @@ local function onSearch(bagId: string, player: Player)
 		local count = Remains.confiscate(ledger, bagId, os.time())
 		removePart(bagId)
 		if count > 0 then
-			Notify:FireClient(player, `Confiscated {count} item(s) for the Watch evidence locker.`, "info")
+			Notify:FireClient(player, Text.format("Corpse.ConfiscatedItemSFor", { count = count }), "info")
 		end
 		return
 	end
 	if bag and bag.kind ~= "drop" and not StateService:CanLoot(player) then
-		Notify:FireClient(player, "Only Red wizards loot remains.", "info")
+		Notify:FireClient(player, Text.get("Corpse.OnlyRedWizardsLoot"), "info")
 		return
 	end
 	local taken = Remains.take(ledger, bagId, os.time(), function(item)
@@ -101,7 +102,7 @@ local function onSearch(bagId: string, player: Player)
 		removePart(bagId)
 	end
 	if #taken == 0 then
-		Notify:FireClient(player, "Your bag is full.", "info")
+		Notify:FireClient(player, Text.get("Corpse.YourBagIsFull"), "info")
 		return
 	end
 	local found = {}
@@ -248,7 +249,7 @@ function CorpseService:Start()
 		local why = CorpseService:Drop(player, uid :: string)
 		Notify:FireClient(
 			player,
-			if why then `Can't drop: {why}.` else "Dropped. Anyone can pick it up.",
+			if why then Text.format("Corpse.CantDrop", { why = why }) else Text.get("Corpse.DroppedAnyoneCanPick"),
 			if why then "bad" else "info"
 		)
 	end)

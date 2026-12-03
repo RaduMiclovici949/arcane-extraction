@@ -23,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local Factions = require(Shared.Config.Factions)
@@ -138,14 +139,18 @@ local function onOffer(player: Player, buyerId: unknown, uid: unknown, price: un
 	end
 	-- 0.46 FD42.55.b / QOL.59: the buyer's trade-request privacy and blocks
 	if SocialService and not SocialService:Allows(player, buyer, "Trades") then
-		Notify:FireClient(player, `{buyer.DisplayName} isn't taking trade requests from you.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Trade.IsntTakingTradeRequests", { DisplayName = buyer.DisplayName }),
+			"bad"
+		)
 		return
 	end
 	local _, tax = EconomyRules.marketCosts(price :: number)
 	local tradeId = HttpService:GenerateGUID(false)
 	local record, reason = TradeLedger.list(store, save, player.UserId, tradeId, uid :: string, price :: number, tax)
 	if not record then
-		Notify:FireClient(player, `Can't offer: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Trade.CantOffer", { reason = reason }), "bad")
 		return
 	end
 	track(save, tradeId, true)
@@ -154,7 +159,7 @@ local function onOffer(player: Player, buyerId: unknown, uid: unknown, price: un
 		buyer,
 		{ tradeId = tradeId, from = player.DisplayName, item = record.item, price = record.price }
 	)
-	Notify:FireClient(player, "Offer sent.", "info")
+	Notify:FireClient(player, Text.get("Trade.OfferSent"), "info")
 end
 
 local function onAccept(player: Player, tradeId: unknown)
@@ -169,7 +174,7 @@ local function onAccept(player: Player, tradeId: unknown)
 	local ok, reason = TradeLedger.accept(store, save, player.UserId, tradeId :: string)
 	if not ok then
 		track(save, tradeId :: string, false)
-		Notify:FireClient(player, `Trade failed: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Trade.TradeFailed", { reason = reason }), "bad")
 		return
 	end
 	DataService:SaveNow(player)
@@ -203,12 +208,12 @@ local function onAccept(player: Player, tradeId: unknown)
 			end
 			syncAll(other, otherSave)
 			DataService:SaveNow(other)
-			Notify:FireClient(other, "Your item sold.", "good")
+			Notify:FireClient(other, Text.get("Trade.YourItemSold"), "good")
 		end
 	end
 	syncAll(player, save)
 	InventoryService:Refresh(player)
-	Notify:FireClient(player, "Trade complete.", "good")
+	Notify:FireClient(player, Text.get("Trade.TradeComplete"), "good")
 end
 
 local function onCancel(player: Player, tradeId: unknown)
@@ -218,7 +223,7 @@ local function onCancel(player: Player, tradeId: unknown)
 	local save = DataService:GetData(player)
 	if save and TradeLedger.cancel(store, save, player.UserId, tradeId :: string) then
 		track(save, tradeId :: string, false)
-		Notify:FireClient(player, "Offer cancelled; the item is back in your stash.", "info")
+		Notify:FireClient(player, Text.get("Trade.OfferCancelledTheItem"), "info")
 	end
 end
 
@@ -233,7 +238,11 @@ local function onMarketList(player: Player, uid: unknown, price: unknown)
 	end
 	local save = DataService:GetData(player)
 	if not save or save.Run or not EconomyRules.canTrade(save.Level or 1, true) then
-		Notify:FireClient(player, `The market opens at wizard level {EconomyRules.MarketMinLevel}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Trade.TheMarketOpensAt", { MarketMinLevel = EconomyRules.MarketMinLevel }),
+			"bad"
+		)
 		return
 	end
 	local open = 0
@@ -246,12 +255,12 @@ local function onMarketList(player: Player, uid: unknown, price: unknown)
 	local paid = save.Entitlements and save.Entitlements.Owned.MarketSlot or 0
 	local slots = TradeRules.listingSlots(save.Level or 1, paid)
 	if open >= slots then
-		Notify:FireClient(player, `At most {slots} listings at once (more at levels 20, 40, 60 and 80).`, "bad")
+		Notify:FireClient(player, Text.format("Trade.AtMostListingsAt", { slots = slots }), "bad")
 		return
 	end
 	local fee, tax = EconomyRules.marketCosts(price :: number)
 	if not DataService:TrySpendGold(player, fee) then
-		Notify:FireClient(player, `Listing costs {fee} gold.`, "bad")
+		Notify:FireClient(player, Text.format("Trade.ListingCostsGold", { fee = fee }), "bad")
 		return
 	end
 	local tradeId = HttpService:GenerateGUID(false)
@@ -261,7 +270,7 @@ local function onMarketList(player: Player, uid: unknown, price: unknown)
 	TradeLedger.expiresAt = nil
 	if not record then
 		DataService:AddGold(player, fee) -- give the fee back: nothing was listed
-		Notify:FireClient(player, `Can't list: {reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Trade.CantList", { reason = reason }), "bad")
 		return
 	end
 	track(save, tradeId, true)
@@ -275,7 +284,7 @@ local function onMarketList(player: Player, uid: unknown, price: unknown)
 	})
 	DataService:SaveNow(player)
 	InventoryService:Refresh(player)
-	Notify:FireClient(player, "Listed on the market for 24 hours.", "good")
+	Notify:FireClient(player, Text.get("Trade.ListedOnTheMarket"), "good")
 end
 
 local function onMarketSearch(player: Player, templateId: unknown, rarity: unknown)

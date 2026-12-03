@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Season = require(Shared.Config.Season)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -122,16 +123,16 @@ local function onClaim(player: Player, level: unknown, track: unknown)
 		return
 	end
 	if not Season.claimable(os.time()) then
-		Notify:FireClient(player, "This season's rewards can no longer be claimed.", "bad")
+		Notify:FireClient(player, Text.get("Season.ThisSeasonsRewardsCan"), "bad")
 		return
 	end
 	local xp = PurchaseService:GetBalance(player, XP_KEY)
 	if Season.level(xp) < level then
-		Notify:FireClient(player, `Reach season level {level} first.`, "bad")
+		Notify:FireClient(player, Text.format("Season.ReachSeasonLevelFirst", { level = level }), "bad")
 		return
 	end
 	if track == "Premium" and not PurchaseService:PassActive(player, "ArcaneChronicle") then
-		Notify:FireClient(player, "The premium track needs the Arcane Chronicle.", "bad")
+		Notify:FireClient(player, Text.get("Season.ThePremiumTrackNeeds"), "bad")
 		return
 	end
 	local reward = (if track == "Free" then Season.Free else Season.Premium)[level :: number]
@@ -142,7 +143,11 @@ local function onClaim(player: Player, level: unknown, track: unknown)
 		grant(player, reward)
 	end)
 	if outcome == "committed" then
-		Notify:FireClient(player, `Season reward claimed (level {level}, {track}).`, "good")
+		Notify:FireClient(
+			player,
+			Text.format("Season.SeasonRewardClaimedLevel", { level = level, track = track }),
+			"good"
+		)
 	end
 	snapshot(player)
 end

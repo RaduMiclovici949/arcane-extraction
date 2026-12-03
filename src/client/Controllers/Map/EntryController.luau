@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -85,13 +86,8 @@ function EntryController:Start()
 	local gui = Ui.screen("Lockpick", 8)
 	local panel = Ui.panel(gui, UDim2.fromOffset(360, 96), UDim2.fromScale(0.5, 0.62), Vector2.new(0.5, 0.5))
 	panel.Visible = false
-	local title = Ui.label(
-		panel,
-		"Pick the lock: press SPACE in the gold zone",
-		UDim2.new(1, -20, 0, 20),
-		UDim2.fromOffset(10, 6),
-		13
-	)
+	local title =
+		Ui.label(panel, Text.get("Ui.Entry.PickTheLockPress"), UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 6), 13)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	local bar = Instance.new("Frame")
 	bar.Size = UDim2.new(1, -20, 0, 18)
@@ -110,11 +106,11 @@ function EntryController:Start()
 	cursor.BorderSizePixel = 0
 	cursor.Parent = bar
 	local misses = Ui.label(panel, "", UDim2.fromOffset(140, 20), UDim2.fromOffset(10, 62), 12, Ui.Colors.Muted)
-	local pick = Ui.button(panel, "Pick", UDim2.fromOffset(80, 26), function()
+	local pick = Ui.button(panel, Text.get("Ui.Entry.Pick"), UDim2.fromOffset(80, 26), function()
 		RequestLockpickPress:FireServer()
 	end, Color3.fromRGB(60, 110, 70))
 	pick.Position = UDim2.new(1, -180, 0, 60)
-	local cancel = Ui.button(panel, "Cancel", UDim2.fromOffset(80, 26), function()
+	local cancel = Ui.button(panel, Text.get("Ui.Entry.Cancel"), UDim2.fromOffset(80, 26), function()
 		RequestLockpickCancel:FireServer()
 	end)
 	cancel.Position = UDim2.new(1, -92, 0, 60)
@@ -143,7 +139,7 @@ function EntryController:Start()
 		zone.Size = UDim2.fromScale(width, 1)
 		local t = ((workspace:GetServerTimeNow() - (start :: number)) / period) % 2
 		cursor.Position = UDim2.fromScale(if t <= 1 then t else 2 - t, 0.5)
-		misses.Text = `Misses: {LocalPlayer:GetAttribute("LockpickMisses") or 0} / 3`
+		misses.Text = Text.format("Ui.Entry.Misses3", { value = LocalPlayer:GetAttribute("LockpickMisses") or 0 })
 	end)
 end
 
