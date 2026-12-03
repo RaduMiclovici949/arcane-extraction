@@ -14,7 +14,7 @@ CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
 5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
 
 ## Done
-WP00-WP11. Save is v22 (Spellbook v21, Conduct v22).
+WP00-WP12. Save is v22 (Spellbook v21, Conduct v22).
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -50,11 +50,20 @@ station) + Property Row (property directory, visiting controls, construction pre
 level unlocks + shared cap (M8.28/FB.24/25); timed crafting (M8.22); research queues (M8.27);
 furniture preview/rotate/move/undo (FD42.56); furniture from crafting/loot; themes (M8.6).
 
+WP12: INCORRECT rules to correct: level gold 10xL cap 500 + milestones (FB.30), rested XP
+72 h / +25% / 60 min (M9.18), history 50 + records (M9.21), spell mastery 6 ranks XP (M5.B5),
+Path mastery 100+20L from action XP (M5.B4), limited spells while flying (M5.6). Missing:
+extra Paths 1000 g (M5.B1/FB.13), saved identities / Essence Archive + switch (A19/M5.B2),
+earned tickets + shard redemption (A07/A09), shard grants (M6.2), Ascension rank rewards
+(FB.32) + XP growth per cycle (M9.3) + ranks I-X enabled (FD42.52.b), achievements/titles
+categories (M9.9/CC.10), faction standings (M9.10/CC.6), per-event action XP (FB.27).
+
 ## Studio runtime pending (Studio closed 2026-12-03 during WP09; needs the founder to reopen + Rojo Connect)
 WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-in as
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP12 statuses done (no code).
 - 2026-12-03 WP11 statuses done (no code).
 - 2026-12-03 WP10 statuses done (no code changes).
 - 2026-12-03 WP09 done (crime confirmation, legal hunting, individual crime, Watch admission, FB.17 bounty).

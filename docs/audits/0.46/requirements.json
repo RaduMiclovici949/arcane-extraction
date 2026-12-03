@@ -17,7 +17,8 @@
    "provisional": true,
    "quote": "Brooms are unlocked equipment that survives ordinary death.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "brooms are permanent unlocks (Config/Brooms, BroomService owned list), never in loot tables or death loss (Config spec)"
   },
   {
    "id": "A02",
@@ -30,7 +31,8 @@
    "provisional": true,
    "quote": "Gold-funded broom unlocks reset on Ascension; permanent paid unlocks survive.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'ascending resets gold-funded brooms ...'"
   },
   {
    "id": "A03",
@@ -56,7 +58,8 @@
    "provisional": true,
    "quote": "Armor enhancement adds a separate +1 HP buffer per armor plate per rank; base plates remain 25 HP each.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'an enhanced armor adds 1 HP per plate per level (A04)'"
   },
   {
    "id": "A05",
@@ -69,7 +72,8 @@
    "provisional": true,
    "quote": "Trinket enhancement scales eligible numeric secondary traits by +2% relative per rank.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'an enhanced trinket scales its numeric traits 2% per level'"
   },
   {
    "id": "A06",
@@ -96,7 +100,8 @@
    "provisional": true,
    "quote": "Free gameplay race rolls consume earned-only tickets and draw Common through Legendary.",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no earned lineage roll tickets (weekly contracts / milestones) -> WP16"
   },
   {
    "id": "A08",
@@ -123,7 +128,8 @@
    "provisional": true,
    "quote": "Earned Aether Shards may redeem guaranteed premium lineages, including Mythical/Divine.",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "earned Aether Shards can't redeem a guaranteed lineage -> WP16"
   },
   {
    "id": "A10",
@@ -285,7 +291,8 @@
    "provisional": true,
    "quote": "Ascension grants +1 percentage point maximum HP and MP and +2% additive wizard XP per rank, up to 10 ranks.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'bonuses per rank (A18): +1 pp HP/MP and +2% XP, capped at rank 10'"
   },
   {
    "id": "A19",
@@ -298,7 +305,8 @@
    "provisional": true,
    "quote": "Identity archive starts with two slots per category and can expand to 12 per category.",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no Essence Archive (saved identities); ArchiveSlot is only a mock product -> WP16"
   },
   {
    "id": "A20",
@@ -436,7 +444,8 @@
    "provisional": false,
    "quote": "Aether Shards purchased and earned survive Ascension",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Util/Ascension keeps Entitlements (AetherShards) in its keep list"
   },
   {
    "id": "D.R14.5",
@@ -582,7 +591,8 @@
    "provisional": false,
    "quote": "All 49 races designed, representative subset first",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 '49 lineages (7 families x 7 rarities), 12 Paths, 7 starting Commons'"
   },
   {
    "id": "D.R14.18",
@@ -635,7 +645,8 @@
    "provisional": false,
    "quote": "starting lineage is RANDOM Common, uniformly among 7 (not player choice), once per profile persisted before reveal",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 'no reroll on reconnect: an existing lineage is kept and not re-saved'"
   },
   {
    "id": "D.CT.1",
@@ -713,7 +724,8 @@
    "provisional": false,
    "quote": "Meaningful permanent progress even after unsuccessful expeditions.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "ProgressionService awards activity XP and IdentityService path mastery on every settled outcome; discoveries saved at once (AchievementService:Discover)"
   },
   {
    "id": "D.R06",
@@ -782,7 +794,8 @@
    "provisional": false,
    "quote": "Validate Ascension incentives before expanding all ten ranks.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'only rank I is enabled' (Ascension.EnabledRanks staged); all ten defined"
   },
   {
    "id": "D.R12",
@@ -848,7 +861,8 @@
    "provisional": false,
    "quote": "Tutorial recommends, player confirms or overrides once free.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 'the Path choice is free once; invalid, repeated or pre-reveal choices are ignored'"
   },
   {
    "id": "D.J03",
@@ -903,7 +917,8 @@
    "provisional": false,
    "quote": "Versioned recoverable transaction, preview loss/preservation, explicit confirmation.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'the preview is exact; the dry run resets only the reset groups'"
   },
   {
    "id": "D.J10",
@@ -916,7 +931,8 @@
    "provisional": false,
    "quote": "Meaningful activity XP across legal paths, anti-farming limits.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "legal hunting (0.46 WP09), quests, events and contracts award XP; per-key receipts stop farming (Foundation03)"
   },
   {
    "id": "D.J11",
@@ -1365,7 +1381,8 @@
    "provisional": false,
    "quote": "Current wanted resets after extraction, lifetime criminal reputation persists.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Wanted is per run (attributes cleared at settlement); Reputation.Criminal is lifetime (ProgressRules.reputation)"
   },
   {
    "id": "M4.8",
@@ -1572,7 +1589,8 @@
    "provisional": false,
    "quote": "Limited broom spells.",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "no spell can be cast while flying ([DEFAULT] SpellService 'Flying'); the rule allows a limited set -> WP16"
   },
   {
    "id": "M5.7",
@@ -1875,7 +1893,8 @@
    "provisional": true,
    "quote": "One active specialization, additional identities unlocked via gold/Robux/eligible rolls; no free prestige change",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "only the first free Path exists; no extra Path unlocks for 1000 gold -> WP16"
   },
   {
    "id": "M5.B2",
@@ -1888,7 +1907,8 @@
    "provisional": true,
    "quote": "Switch in safe hubs, small fixed Robux fee.",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no switching between saved lineages/Paths in a hub -> WP16 with A19"
   },
   {
    "id": "M5.B3",
@@ -1901,7 +1921,8 @@
    "provisional": false,
    "quote": "Race stats fixed",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "lineage stats fixed by Config/Lineages; no lineage mastery exists"
   },
   {
    "id": "M5.B4",
@@ -1914,7 +1935,8 @@
    "provisional": true,
    "quote": "class mastery max 50, modest affinity improvements/passives and cosmetics.",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "Path mastery is 1 + XP/100 from settled runs (Paths.XPPerLevel); the rule is next = 100 + 20 x level from matching-school action XP (cap 2000/h) -> WP16"
   },
   {
    "id": "M5.B5",
@@ -1927,7 +1949,8 @@
    "provisional": true,
    "quote": "Spell mastery is 6 ranks, useful gameplay only, cosmetic reward track",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "spell mastery has 4 ranks by cast count (10/50/200/500); the rule is 6 ranks Initiate-Grandmaster at 0/250/1000/3000/7500/15000 XP from meaningful casts -> WP16"
   },
   {
    "id": "M5.E1",
@@ -1996,7 +2019,8 @@
    "provisional": false,
    "quote": "Enhancement within tier up to +5, increasing failure risk, materials lost only, gear unchanged, guaranteed success after defined failures",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 'a failure keeps the level and counts; the guaranteed attempt always succeeds'"
   },
   {
    "id": "M5.E6",
@@ -2606,7 +2630,8 @@
    "provisional": false,
    "quote": "Gold-funded expansions reset, paid capacity persists.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Ascension reset groups (Progression03 dry run)"
   },
   {
    "id": "M7.15",
@@ -2744,7 +2769,8 @@
    "provisional": false,
    "quote": "contents survive Ascension, accessible after normal post-prestige tier progression",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Eternal Vault in Ascension keep list (Util/Ascension)"
   },
   {
    "id": "M7.25",
@@ -2994,7 +3020,8 @@
    "provisional": false,
    "quote": "Gold-funded houses reset on Ascension, Robux houses preserved.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "gold houses reset (Progression03 dry run; FD46-01 Ascension sends the plot back)"
   },
   {
    "id": "M8.16",
@@ -3203,7 +3230,8 @@
    "provisional": false,
    "quote": "Wizard levels 1–100, unlocks/gold/milestones, no automatic stat increases from ordinary levels.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "levels 1-100, no stat gain (Logic 'stops at 100 and level gold is capped')"
   },
   {
    "id": "M9.2",
@@ -3216,7 +3244,8 @@
    "provisional": false,
    "quote": "Ascension optional at 100, max 10, reset level 1",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'blocked below level 100 ...'; reset to level 1 (dry run)"
   },
   {
    "id": "M9.3",
@@ -3229,7 +3258,8 @@
    "provisional": true,
    "quote": "moderate XP increase per cycle",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "the XP curve doesn't grow per Ascension cycle -> WP16"
   },
   {
    "id": "M9.4",
@@ -3242,7 +3272,8 @@
    "provisional": false,
    "quote": "Ascension preserve: learned spells, all spell/path mastery, saved races/classes, permanent cosmetics, Grimoire/achievements",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 dry run keep groups (spells, mastery, identity, cosmetics, Grimoire)"
   },
   {
    "id": "M9.5",
@@ -3255,7 +3286,8 @@
    "provisional": false,
    "quote": "Reset: level/gold/ordinary equipment/ordinary stash and chests contents, gold houses/facilities/businesses, neighborhood and level-based map access.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 dry run reset groups"
   },
   {
    "id": "M9.6",
@@ -3268,7 +3300,8 @@
    "provisional": false,
    "quote": "Only equipment in eligible permanent storage preserves enhancements",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "only the Eternal Vault survives with enhancements (Util/Ascension)"
   },
   {
    "id": "M9.7",
@@ -3309,7 +3342,8 @@
    "provisional": false,
    "quote": "Permanent achievements, one visible title and badges.",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "5 achievements (extractions, arrests, Grimoire ...); no exploration, wealth, crime, crafting, social categories -> WP16"
   },
   {
    "id": "M9.10",
@@ -3322,7 +3356,8 @@
    "provisional": true,
    "quote": "Separate merchant/faction/Watch/criminal reputations.",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Watch / Criminal / Merchant reputation counts exist; no faction thresholds 0/100/... with named standings -> WP16"
   },
   {
    "id": "M9.11",
@@ -3418,7 +3453,8 @@
    "provisional": true,
    "quote": "Seven-day login reward cycle pauses rather than resets on missed days",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'login reward once per day; the cycle never resets on a missed day'"
   },
   {
    "id": "M9.18",
@@ -3431,7 +3467,8 @@
    "provisional": true,
    "quote": "rested XP only after extended inactivity.",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "rested XP fills 50/h to 1000 and doubles earned XP; the rule is one grant after 72 h away: +25% for 60 active minutes -> WP16"
   },
   {
    "id": "M9.19",
@@ -3444,7 +3481,8 @@
    "provisional": false,
    "quote": "Personalized goals",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "OnboardingService next-goal banner (0.3, Studio)"
   },
   {
    "id": "M9.20",
@@ -3470,7 +3508,8 @@
    "provisional": true,
    "quote": "Expedition history/personal records.",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "expedition history keeps 20 runs (HistoryLimit); the rule is 50 plus personal records and lifetime totals -> WP16"
   },
   {
    "id": "M10.1",
@@ -5201,7 +5240,8 @@
    "provisional": false,
    "quote": "Affinity focus is not spell exclusivity.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "12 Paths (Identity03)"
   },
   {
    "id": "CC.2",
@@ -5214,7 +5254,8 @@
    "provisional": false,
    "quote": "Rarity and identity names approved.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "49 lineages (Identity03)"
   },
   {
    "id": "CC.3",
@@ -5268,7 +5309,8 @@
    "provisional": false,
    "quote": "Approved names: Arcane Watch (law), The Hollow Hand (criminal organization), The Veiled Exchange (black market), Grand Exchange (player market).",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Watch, Hollow Hand (Criminal), Veiled Exchange and Grand Exchange exist as places/reputations; no faction screen -> WP16 with M9.10"
   },
   {
    "id": "CC.7",
@@ -5322,7 +5364,8 @@
    "provisional": true,
    "quote": "Fishing titles removed.",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "titles from achievements exist (Seasoned, Lawbringer, Collector ...); First Escape, The Unseen, Master Thief, Treasure Hunter, Against ... are missing -> WP16"
   },
   {
    "id": "CC.11",
@@ -5428,7 +5471,8 @@
    "provisional": false,
    "quote": "Loss only eligible inputs, level unchanged, counter belongs to instance",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 enhancement failure keeps the item; pity on the instance"
   },
   {
    "id": "QA.Q54",
@@ -5494,7 +5538,8 @@
    "provisional": false,
    "quote": "Choose appearance; initial lineage acquisition; tutorial determines Path",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "first join reveals the random Common lineage (IdentityController reveal; 0.3 Studio)"
   },
   {
    "id": "RB.3",
@@ -5727,7 +5772,8 @@
    "provisional": true,
    "quote": "Direct known Path unlock gold 1000/one of 12, free starter",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "see M5.B1 -> WP16"
   },
   {
    "id": "FB.14",
@@ -5754,7 +5800,8 @@
    "provisional": true,
    "quote": "Unused paid sigil credits preserved through Ascension, gold-funded credits reset (candidate).",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Ascension resets gold-funded Sigil credits, keeps paid (Util/Ascension groups)"
   },
   {
    "id": "FB.16",
@@ -5865,7 +5912,8 @@
    "provisional": true,
    "quote": "Enhancement candidate fees for next rank n=1..5: ceil(reference item replacement value × .05 × n)",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Identity03 enhancement cost table"
   },
   {
    "id": "FB.24",
@@ -5906,7 +5954,8 @@
    "provisional": true,
    "quote": "Keep curve XP next =150+50×current level, cap 100.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Logic 'matches the spec curve (200 XP for 1->2, ~3,600 to 10, ~262,000 to 100)'"
   },
   {
    "id": "FB.27",
@@ -5919,7 +5968,8 @@
    "provisional": true,
    "quote": "No XP from PVP farming, passive claim, transfers, buying, training targets.",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "XP per settled run + per quest; per-event action XP (delivery 80, landmark 40, container 10 ...) is not awarded -> WP16"
   },
   {
    "id": "FB.28",
@@ -5959,7 +6009,8 @@
    "provisional": true,
    "quote": "Level rewards candidate 10g×new level capped 500g, milestone bonus 100/250/500/1000g at 10/35/60/100",
    "wp": "WP12",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "level-up gold is 50 x level capped 2000; the rule is 10 x level capped 500 plus 100/250/500/1000 milestones at L10/35/60/100 -> WP16"
   },
   {
    "id": "FB.31",
@@ -5985,7 +6036,8 @@
    "provisional": true,
    "quote": "+1 Essence Archive slot at ranks 2/4/6/8/10 (cap 7 earned+starter, paid cap total 12), 10 Aether Shards and title/cosmetic per rank.",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "Ascension rank rewards (archive slots, 10 shards, titles) are not granted -> WP16"
   },
   {
    "id": "FB.33",
@@ -5998,7 +6050,8 @@
    "provisional": false,
    "quote": "no active raid, trade, market listings, claims, or pending purchase/settlement at confirmation.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'blocked ... in a run, with pending settlements or listings'"
   },
   {
    "id": "FB.34",
@@ -6011,7 +6064,8 @@
    "provisional": false,
    "quote": "Active race/path preserved, no free switch.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Identity is in the Ascension keep list"
   },
   {
    "id": "FB.35",
@@ -6094,7 +6148,8 @@
    "provisional": true,
    "quote": "uniform 1/12 if all eligible; if owned excluded recalc exact displayed odds",
    "wp": "WP12",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no random Path unlock (mock) -> WP16 with M5.B1"
   },
   {
    "id": "MON.5",
@@ -6121,7 +6176,8 @@
    "provisional": true,
    "quote": "Broom Twig/Oak/Silverbirch/Comet",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Twig free, Oak / Silverbirch / Comet gold unlocks (Config/Brooms); Robux alternative mock-only"
   },
   {
    "id": "MON.7",
@@ -6203,7 +6259,8 @@
    "provisional": false,
    "quote": "Durable first eligible successful post-Ascension extraction proof, independent of quest activation, bounded history or later resets.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'F01: first eligible extraction after reaching a rank, once'"
   },
   {
    "id": "CU.F02",
@@ -7911,7 +7968,8 @@
    "provisional": false,
    "quote": "Complete the Level 100 and Ascension X gameplay path",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "levels 1-100 reachable from repeatable XP sources (Logic curve; quests/contracts/runs)"
   },
   {
    "id": "FD42.52.b",
@@ -7924,7 +7982,8 @@
    "provisional": false,
    "quote": "Complete the Level 100 and Ascension X gameplay path",
    "wp": "WP12",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "only Ascension rank I is enabled (EnabledRanks = 1) and the Ascension flag is off by default -> WP16: enable I-X in the Gameplay profile"
   },
   {
    "id": "FD42.53",
@@ -8285,7 +8344,8 @@
    "provisional": false,
    "quote": "Capture immutable proof at the first eligible settlement. Use a separate once-only Tavern claim.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as CU.F01"
   },
   {
    "id": "F02",
@@ -8380,7 +8440,8 @@
    "provisional": false,
    "quote": "first_qualifying_committed_settlement",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as CU.F01 (character scoped, first committed settlement)"
   },
   {
    "id": "FR.F04",
@@ -8942,7 +9003,8 @@
    "provisional": false,
    "quote": "rank at admission of at least I linked to a verified reset in that character's Ascension lineage",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same test (eligible admission in H/S/M/A)"
   },
   {
    "id": "IC.F01.3",
@@ -8955,7 +9017,8 @@
    "provisional": false,
    "quote": "Reject a run admitted before Ascension that settles after the reset.",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'pre-reset admissions don't count'"
   },
   {
    "id": "IC.F01.4",
@@ -10222,7 +10285,8 @@
    "provisional": false,
    "quote": "Ascension validates Level 100 and readiness, shows confirmed preserved/reset state, commits an idempotent profile transaction",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 preview + readiness"
   },
   {
    "id": "WS.52",
@@ -10235,7 +10299,8 @@
    "provisional": false,
    "quote": "tests rank I through X with paid rights, unspent Shards and accepted vault behavior preserved",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 dry run keeps paid rights, unspent shards and vault"
   },
   {
    "id": "WS.53",
@@ -11319,7 +11384,8 @@
    "provisional": false,
    "quote": "once-only irreversible confirmation",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Confirm needs the preview token (AscensionService onRequest)"
   },
   {
    "id": "WPK.3",
@@ -12812,7 +12878,8 @@
    "provisional": false,
    "quote": "Hollow Hand reputation",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "AuthoredFieldQuests reputation mapping (merchant/Watch/Hollow Hand)"
   },
   {
    "id": "CAT.q.14",
@@ -12825,7 +12892,8 @@
    "provisional": true,
    "quote": "pending accepted progression/economy config and balance review",
    "wp": "WP12",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "non-faction quests award wizard XP from the catalog rewards"
   },
   {
    "id": "CAT.q.15",
