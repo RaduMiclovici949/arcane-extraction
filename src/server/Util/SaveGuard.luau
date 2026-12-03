@@ -245,6 +245,7 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Crafting.Tracked", check = arrayOf(isString) },
 	{ path = "Businesses.Owned", check = mapOf(isFinite) },
 	{ path = "Estate.Recommended", check = mapOf(isFinite) },
+	{ path = "Recovery.Inbox", check = arrayOf(record({ uid = "string", id = "string", tier = "number?" })) }, -- FB.14
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

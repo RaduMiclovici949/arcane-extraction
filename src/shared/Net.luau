@@ -149,7 +149,7 @@ local REMOTE_NAMES = {
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
-	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max, authored?, itemQuests = { [itemId] = { { title, state } } } (0.46 FD42.28.b) })
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
 	"GrimoireSnapshot", -- ({ entries = { [key]: false|true }, dates, paid = { [chapter]: { pct } }, mastery, lineage, level })  0.46 M9.7/M9.8
 	"LeaderboardSnapshot", -- ({ category, period, top = { { userId, value } } })
@@ -205,6 +205,8 @@ local REMOTE_NAMES = {
 	"RequestDodge", -- (direction: Vector3)  M5.5 dodge roll, server-checked cooldown + i-frames
 	"RequestWandStrike", -- (aim: Vector3)  M5.15 weak melee when out of mana (WandStrikeService)
 	"RequestStatSheet", -- ()  IP.3 (StatSheetService)
+	"RequestRecoveryClaim", -- (uid: string | "all")  0.46 FB.14: recovered items -> stash while there is room
+	"RequestVaultExpand", -- (cost: number)  M7.13 +10 Personal Vault slots for gold; cost = the price shown (snapshot vaultExpand)
 	"RequestDropItem", -- (uid: string)  M7.3 drop a bag item on the ground (CorpseService, Map)
 	"StatSheet", -- (sheet: Shared/Util/StatSheet.Sheet)  IP.3
 	"RequestBribeOffer", -- (officerUserId: number)  A16: offer Watch.BribeShare of your carried coins (CorruptionService)

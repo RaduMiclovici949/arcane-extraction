@@ -12,6 +12,7 @@
 -- recorded in your Atlas (HistorySnapshot). Nothing hidden is revealed.
 -- HUD settings "Minimap" / "Compass" hide them.
 
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -132,6 +133,13 @@ function MapController:Start()
 	end)
 	mapButton.Position = UDim2.fromOffset(4, 4)
 	mapButton.ZIndex = 4
+	-- touch: a Map button on the action bar (TouchActions)
+	TouchActions.bind("TouchMap", "Map", 25, function(_, state)
+		if state == Enum.UserInputState.Begin then
+			MapController:ToggleMap()
+		end
+		return Enum.ContextActionResult.Pass
+	end)
 	-- Compass
 	local compass = Ui.panel(gui, UDim2.fromOffset(360, 26), UDim2.new(0.5, 0, 0, 8), Vector2.new(0.5, 0))
 	compass.Name = "Compass"
@@ -281,7 +289,8 @@ function MapController:Start()
 			return
 		end
 		elapsed = 0
-		mini.Visible = SettingsController:Get("Hud_Minimap") ~= false
+		-- touch: the minimap would cover Cast; the bar's Map button opens the full map
+		mini.Visible = SettingsController:Get("Hud_Minimap") ~= false and not TouchActions.enabled()
 		compass.Visible = SettingsController:Get("Hud_Compass") ~= false
 		local character = LocalPlayer.Character
 		local camera = workspace.CurrentCamera

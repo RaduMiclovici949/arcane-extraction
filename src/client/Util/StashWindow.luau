@@ -14,6 +14,12 @@
 -- 0.46 WP11 QOL.13: inspection shows the recipes that make and use the item
 -- and, for tracked recipes that need it, how many of each ingredient you
 -- have (Shared/Util/RecipeIndex; tracked list from CraftJobs).
+-- 0.46 WP16 batch 6: authored quests that use the item (FD42.28.b,
+-- QuestItemState), stash value + gear score totals and hover tooltips
+-- (M7.19), a right-click / long-press context menu with every action plus
+-- "Pack all copies" (FD42.35.c, stack operation), mouse drag-and-drop
+-- between stash, equipped and the bag for the next run (FD42.35.a), and
+-- "Expand vault" at the price shown (M7.13, RequestVaultExpand).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +34,9 @@ local Quests = require(Shared.Config.Quests)
 local Net = require(Shared.Net)
 local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local GrimoireState = require(script.Parent.GrimoireState)
+local QuestItemState = require(script.Parent.QuestItemState)
+local GearScore = require(Shared.Util.GearScore)
+local UserInputService = game:GetService("UserInputService")
 local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -57,6 +66,10 @@ function StashWindow.build(stations: any, inventory: any)
 	local sortIndex = 1
 	local latest: any = nil
 	local renderStash: (any) -> ()
+	local interact: (Frame, any, { ItemUi.Action }, string) -> ()
+	local expandButton: TextButton
+	local recoveryButton: TextButton
+	local dropTargets: { [string]: GuiObject } = {}
 	local sortButton: TextButton
 	sortButton = Ui.button(body, sortLabels[1], UDim2.fromOffset(114, 28), function()
 		sortIndex = sortIndex % #sortModes + 1
@@ -128,6 +141,10 @@ function StashWindow.build(stations: any, inventory: any)
 		if #quests > 0 then
 			table.insert(parts, "Quests: " .. table.concat(quests, ", "))
 		end
+		local authoredLine = QuestItemState.line(id) -- FD42.28.b
+		if authoredLine then
+			table.insert(parts, authoredLine)
+		end
 		return table.concat(parts, ". ")
 	end
 	local function showDetail(item: any?)
@@ -188,10 +205,150 @@ function StashWindow.build(stations: any, inventory: any)
 	local equippedList = Ui.list(body, UDim2.fromOffset(272, 150), UDim2.fromOffset(344, 28))
 	local packedHeader = ItemUi.header(body, "Bag for next run", 344, 186, 272)
 	local packedList = Ui.list(body, UDim2.new(0, 272, 1, -214), UDim2.fromOffset(344, 214))
+	dropTargets.stash = stashList
+	dropTargets.equipped = equippedList
+	dropTargets.packed = packedList
+
+	-- FD42.35.c: context menu (right click; long press on touch) with every action
+	local menu = Instance.new("Frame")
+	menu.BackgroundColor3 = Ui.Colors.Panel
+	menu.BorderSizePixel = 0
+	menu.Visible = false
+	menu.ZIndex = 20
+	menu.Size = UDim2.fromOffset(150, 10)
+	menu.Parent = body
+	local function openMenu(actions: { ItemUi.Action }, at: Vector2)
+		for _, child in menu:GetChildren() do
+			child:Destroy()
+		end
+		for index, action in actions do
+			local button = Ui.button(menu, action.text, UDim2.fromOffset(142, 26), function()
+				menu.Visible = false
+				action.onClick()
+			end)
+			button.Position = UDim2.fromOffset(4, 4 + (index - 1) * 30)
+			button.ZIndex = 21
+		end
+		local close = Ui.button(menu, "Close", UDim2.fromOffset(142, 26), function()
+			menu.Visible = false
+		end)
+		close.Position = UDim2.fromOffset(4, 4 + #actions * 30)
+		close.ZIndex = 21
+		menu.Size = UDim2.fromOffset(150, 8 + (#actions + 1) * 30)
+		local origin = body.AbsolutePosition
+		menu.Position = UDim2.fromOffset(at.X - origin.X, at.Y - origin.Y)
+		menu.Visible = true
+	end
+
+	-- FD42.35.a: drag a row (mouse) onto Equipped / Bag for next run / Stash
+	local dragGhost = Ui.label(body, "", UDim2.fromOffset(180, 24), UDim2.new(), 13)
+	dragGhost.BackgroundTransparency = 0.2
+	dragGhost.BackgroundColor3 = Ui.Colors.PanelLight
+	dragGhost.Visible = false
+	dragGhost.ZIndex = 30
+	local drag: { item: any, source: string, start: Vector2, moved: boolean }? = nil
+	local function inside(gui: GuiObject, point: Vector2): boolean
+		local a, size = gui.AbsolutePosition, gui.AbsoluteSize
+		return point.X >= a.X and point.Y >= a.Y and point.X <= a.X + size.X and point.Y <= a.Y + size.Y
+	end
+	local function dropOn(item: any, source: string, point: Vector2)
+		local template = Items[item.id]
+		if source == "stash" and dropTargets.equipped and inside(dropTargets.equipped, point) then
+			if template and template.kind == "Spell" then
+				inventory:Equip(item.uid, "Spell", 1)
+			elseif template and table.find({ "Armor", "Bag", "Wand", "Trinket" }, template.kind) then
+				inventory:Equip(item.uid, template.kind, 1)
+			end
+		elseif source == "stash" and dropTargets.packed and inside(dropTargets.packed, point) then
+			inventory:Pack(item.uid)
+		elseif source == "packed" and dropTargets.stash and inside(dropTargets.stash, point) then
+			inventory:Unpack(item.uid)
+		end
+	end
+	UserInputService.InputChanged:Connect(function(input)
+		local current = drag
+		if current and input.UserInputType == Enum.UserInputType.MouseMovement then
+			local point = Vector2.new(input.Position.X, input.Position.Y)
+			if not current.moved and (point - current.start).Magnitude > 8 then
+				current.moved = true
+				dragGhost.Text = ItemUi.name(current.item)
+				dragGhost.Visible = true
+			end
+			if current.moved then
+				local origin = body.AbsolutePosition
+				dragGhost.Position = UDim2.fromOffset(point.X - origin.X + 8, point.Y - origin.Y + 8)
+			end
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		local current = drag
+		if current and input.UserInputType == Enum.UserInputType.MouseButton1 then
+			drag = nil
+			dragGhost.Visible = false
+			if current.moved then
+				dropOn(current.item, current.source, Vector2.new(input.Position.X, input.Position.Y))
+			end
+		end
+	end)
+
+	-- Hover tooltip, context menu and drag start for one row (M7.19 tooltips).
+	interact = function(row: Frame, item: any, actions: { ItemUi.Action }, source: string)
+		row.Active = true
+		row.MouseEnter:Connect(function()
+			if source == "stash" then
+				showDetail(item)
+			end
+		end)
+		row.MouseLeave:Connect(function()
+			if source == "stash" and latest then
+				local selected = nil
+				for _, it in latest.stash do
+					if it.uid == selectedUid then
+						selected = it
+					end
+				end
+				showDetail(selected)
+			end
+		end)
+		local pressedAt = 0
+		row.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton2 then
+				openMenu(actions, Vector2.new(input.Position.X, input.Position.Y))
+			elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+				drag = {
+					item = item,
+					source = source,
+					start = Vector2.new(input.Position.X, input.Position.Y),
+					moved = false,
+				}
+			elseif input.UserInputType == Enum.UserInputType.Touch then
+				pressedAt = os.clock()
+			end
+		end)
+		row.InputEnded:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.Touch and os.clock() - pressedAt >= 0.5 then
+				openMenu(actions, Vector2.new(input.Position.X, input.Position.Y)) -- long press
+			end
+		end)
+	end
 
 	renderStash = function(snapshot: any)
 		Ui.clearRows(stashList)
-		stashHeader.Text = `Stash  {#snapshot.stash}/{snapshot.stashSlots}`
+		-- M7.19: capacity, total sell value and current gear score
+		local worth = 0
+		for _, item in snapshot.stash do
+			worth += ItemRules.sellPrice(item) or 0
+		end
+		stashHeader.Text =
+			`Stash {#snapshot.stash}/{snapshot.stashSlots} · {worth}g · GS {snapshot.gearScore or GearScore.compute(
+				snapshot.equipped
+			)}`
+		-- FB.14: items owed to you that didn't fit wait in Recovery
+		local owed = if type(snapshot.recovery) == "table" then #snapshot.recovery else 0
+		recoveryButton.Visible = owed > 0 and not snapshot.inRun
+		recoveryButton.Text = `Claim recovered ({owed})`
+		expandButton.Visible = snapshot.vaultExpand ~= nil and not snapshot.inRun
+		expandButton.Text = if snapshot.vaultExpand then `+10 slots: {snapshot.vaultExpand}g` else ""
 		local rows: { QolViews.Item } = {}
 		local byUid: { [string]: any } = {}
 		for _, item in snapshot.stash do
@@ -268,7 +425,27 @@ function StashWindow.build(stations: any, inventory: any)
 			local prefix = (if isNew then "NEW " else "")
 				.. (if item.fav then "* " else "")
 				.. (if item.lk then "[L] " else "")
-			ItemUi.row(stashList, i, prefix .. entry.name, ItemUi.colorOf(item), actions)
+			if template and template.kind == "Consumable" then
+				-- stack operation: pack every copy of this consumable that fits
+				table.insert(actions, {
+					text = "Pack all",
+					onClick = function()
+						for _, other in snapshot.stash do
+							if other.id == item.id and not other.lk then
+								inventory:Pack(other.uid)
+							end
+						end
+					end,
+				})
+			end
+			local shown: { ItemUi.Action } = {}
+			for index, action in actions do
+				if index <= 4 then
+					table.insert(shown, action)
+				end
+			end
+			local row = ItemUi.row(stashList, i, prefix .. entry.name, ItemUi.colorOf(item), shown)
+			interact(row, item, actions, "stash")
 		end
 	end
 
@@ -286,6 +463,19 @@ function StashWindow.build(stations: any, inventory: any)
 		Net.get("RequestUndoEquip"):FireServer()
 	end)
 	undoButton.Position = UDim2.new(0, 116, 1, -30)
+	-- M7.13: +10 vault slots for gold; the price shown is sent back and checked
+	expandButton = Ui.button(body, "", UDim2.fromOffset(100, 26), function()
+		if latest and latest.vaultExpand then
+			Net.get("RequestVaultExpand"):FireServer(latest.vaultExpand)
+		end
+	end)
+	expandButton.Position = UDim2.new(0, 232, 1, -30)
+	expandButton.Visible = false
+	recoveryButton = Ui.button(body, "", UDim2.fromOffset(140, 26), function()
+		Net.get("RequestRecoveryClaim"):FireServer("all")
+	end)
+	recoveryButton.Position = UDim2.new(0, 338, 1, -30)
+	recoveryButton.Visible = false
 	-- M5.E4: compare popup, confirm before replacing
 	local compare = Instance.new("Frame")
 	compare.BackgroundColor3 = Ui.Colors.Panel
@@ -389,14 +579,15 @@ function StashWindow.build(stations: any, inventory: any)
 		Ui.clearRows(packedList)
 		packedHeader.Text = `Bag for next run  {ItemRules.slotsUsed(snapshot.packed)}/{snapshot.bagSlots}`
 		for i, item in snapshot.packed do
-			ItemUi.row(packedList, i, ItemUi.name(item), ItemUi.colorOf(item), {
+			local unpack: { ItemUi.Action } = {
 				{
 					text = "Unpack",
 					onClick = function()
 						inventory:Unpack(item.uid)
 					end,
 				},
-			})
+			}
+			interact(ItemUi.row(packedList, i, ItemUi.name(item), ItemUi.colorOf(item), unpack), item, unpack, "packed")
 		end
 		if #snapshot.packed == 0 then
 			Ui.label(

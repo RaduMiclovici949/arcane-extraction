@@ -158,7 +158,7 @@ local function reward(player: Player, level: number)
 		for _, templateId in (extra.items or {}) :: { string } do
 			local item = InventoryService:CreateItem(templateId)
 			if item then
-				InventoryService:AddToStash(player, item, true) -- a reward always fits
+				InventoryService:Deliver(player, item, "Level reward") -- FB.14: a reward always arrives
 				table.insert(parts, Items[templateId].displayName)
 			end
 		end

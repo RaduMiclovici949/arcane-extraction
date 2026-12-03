@@ -109,7 +109,7 @@ local function deliver(player: Player, d: any, product: any, args: any?)
 				error(`kit item {templateId} missing`)
 			end
 			item.paid = true -- M12.4: bought with Robux (no gifting); lost on death normally
-			InventoryService:AddToStash(player, item, true)
+			InventoryService:Deliver(player, item, "Purchase") -- FB.14
 		end
 	elseif product.grants == "ResearchInstant" then
 		if not ResearchService or not ResearchService:FinishNow(player) then

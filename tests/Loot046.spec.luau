@@ -189,4 +189,38 @@ return function(Runtime: any, Test: any)
 			expect(Announce.universe("Extracted", "Ana", finds, Rarity.Order, 1300, 1000) ~= nil).toBe(true)
 		end)
 	end)
+
+	describe("0.46 WP16 | multi-stage treasure maps (M10.17)", function()
+		local TreasureHunt = Runtime.require("ServerScriptService/Server/Util/TreasureHunt")
+		local Vector3 = Runtime.Vector3
+		it("clues point the right way with a rough distance", function()
+			local origin = Vector3.new(0, 0, 0)
+			expect(TreasureHunt.direction(origin, Vector3.new(0, 0, -100))).toBe("north")
+			expect(TreasureHunt.direction(origin, Vector3.new(100, 0, 0))).toBe("east")
+			expect(TreasureHunt.direction(origin, Vector3.new(-70, 0, 70))).toBe("south-west")
+			local text = TreasureHunt.clue(origin, Vector3.new(0, 0, -96), true)
+			expect(string.find(text, "buried stash", 1, true) ~= nil).toBe(true)
+			expect(string.find(text, "about 100 studs", 1, true) ~= nil).toBe(true)
+		end)
+		it("each stage is a valid ground spot within the step range, or none", function()
+			local rolls = { 0.25, 0.5 }
+			local i = 0
+			local function random(): number
+				i += 1
+				return rolls[(i - 1) % #rolls + 1]
+			end
+			local site = TreasureHunt.nextSite(random, Vector3.new(0, 0, 0), function(v: Vector3)
+				return v
+			end) :: Vector3
+			local d = Vector3.new(site.X, 0, site.Z).Magnitude
+			expect(d >= TreasureHunt.MinStep and d <= TreasureHunt.MaxStep).toBe(true)
+			expect(TreasureHunt.nextSite(random, Vector3.new(0, 0, 0), function()
+				return nil
+			end, 5)).toBeNil()
+		end)
+		it("only the finder's claim consumes the map", function()
+			expect(TreasureHunt.consumesToken(1, 1)).toBe(true)
+			expect(TreasureHunt.consumesToken(1, 2)).toBe(false)
+		end)
+	end)
 end

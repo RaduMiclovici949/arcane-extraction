@@ -379,6 +379,8 @@ return function(Runtime: any, Test: any)
 			save.Stats = before.Stats
 			-- v24 only adds inside tables cleared here (Sigils, Trades, Social)
 			save.Settings, save.Recovery, save.Social = nil, nil, nil
+			-- v27 adds four cosmetic slots inside Cosmetics (M12.9)
+			save.Cosmetics = before.Cosmetics
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

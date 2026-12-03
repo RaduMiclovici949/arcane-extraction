@@ -106,6 +106,18 @@ local function updateGlows(radius: number?)
 			glows[container] = nil
 		end
 	end
+	-- 0.46 M10.17: your treasure-map clue marks glow for you only
+	for _, clue in CollectionService:GetTagged("TreasureClue") do
+		if clue:GetAttribute("OwnerUserId") == LocalPlayer.UserId and not glows[clue] then
+			local new = Instance.new("Highlight")
+			new.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			new.FillColor = Color3.fromRGB(255, 220, 120)
+			new.FillTransparency = 0.5
+			new.Adornee = clue
+			new.Parent = clue
+			glows[clue] = new
+		end
+	end
 end
 
 -- Marks: a floating marker above every humanoid we marked

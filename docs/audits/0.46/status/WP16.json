@@ -132,8 +132,8 @@
   "0.46 MOCK: ForgeRank = EnhancementService:GuaranteedStep (normal gold/material cost, +1, failure counter reset); Precheck refuses ineligible items"
  ],
  "M12.9": [
-  "PARTIAL",
-  "0.46 MOCK: cosmetic SKUs (aura, trail, broom skin, hat, dye) grant stat-free cosmetics once; wand skins and cast/impact/extraction effects need new cosmetic slots (not built)"
+  "VERIFIED_AUTOMATED",
+  "Save v27 adds four cosmetic slots (WandSkin, CastEffect, ImpactEffect, ExtractEffect), each with droppable and paid (mock-product) options; none carries stats. Effects (CosmeticFxController) sit on top of the spell visuals: a small flash at the cast, a ring at the impact and rings while channelling. They never change element colours, size or timing. The wand is shown in the hand (UnlockService). Tavern Wardrobe lists all slots. tests/Inventory046.spec, SaveData.spec v27 shape."
  ],
  "M12.10": [
   "VERIFIED_AUTOMATED",
@@ -396,8 +396,8 @@
   "Batch 3: PathRandom (random=true) is uniform over unowned Paths (odds 1/#unowned shown in the Identity tab), refused unless policy.paidRandomItemsAllowed; mock only. Rules: tests/Progression046.spec."
  ],
  "FB.32": [
-  "PARTIAL",
-  "Batch 3: per rank +1 archive slot at 2/4/6/8/10 (IdentityRules.archiveCapacity), 10 Aether Shards (existing), title Cosmetic_TitleAscendant<rank> and a lineage ticket. Missing: unique per-rank challenges/contracts. Rules: tests/Progression046.spec."
+  "VERIFIED_AUTOMATED",
+  "Ten unique Ascension trials A.Trial1-10 (Career board, offered from their rank on via AuthoredContractBoard.rankAllows, once per character, each pays its own Trial-Proven title) on top of the per-rank archive slots, shards, Ascendant title and lineage ticket. tests/Progression046.spec."
  ],
  "M9.3": [
   "VERIFIED_AUTOMATED",
@@ -694,5 +694,129 @@
  "FD42.28.c": [
   "VERIFIED_RUNTIME",
   "Studio: inspection line shows chapter, % and state. Stash item inspection shows the Grimoire chapter, chapter %, entry state and next step (GrimoireDetails.itemLine, StashWindow). tests/Grimoire046.spec."
+ ],
+ "M8.6": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): StarlitStudy interior theme worn after level unlock. Config/HouseThemes (free / gold / level / mock Robux), DecorService RequestSetTheme/RequestBuyDecor, EstateController Decor & Themes station. tests/Housing046.spec."
+ ],
+ "M8.7": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): out-of-area and overlapping placements refused with reasons, valid Garden placement accepted. Util/Placement (snap, 90-degree rotation, bounded, zones, collision, per-piece and per-tier limits). tests/Housing046.spec."
+ ],
+ "FD42.56.a": [
+  "VERIFIED_AUTOMATED",
+  "Client ghost preview with grid snapping, green/red with the reason (Util/PlacementMode), server re-validates. tests/Housing046.spec."
+ ],
+ "FD42.56.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): move with rotation 90 accepted (R key / Rotate button in PlacementMode). tests/Housing046.spec."
+ ],
+ "FD42.56.c": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestMoveDecor moved the planter X -12 -> -10. tests/Housing046.spec."
+ ],
+ "FD42.56.e": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestUndoDecor reverted the move (10-step session undo). tests/Housing046.spec."
+ ],
+ "FDL.R7.41": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Planter bought for gold. Sources: gold, mock Robux Decor product, crafted blueprints, blueprint loot, achievements (Bossbane, Cartographer); every source links to real config. tests/Housing046.spec."
+ ],
+ "M8.22": [
+  "VERIFIED_AUTOMATED",
+  "Basic/Tavern crafting instant; advanced T2/3/4 = 60/300/900 s jobs paid at start, finish offline, one per facility, RequestCraftClaim, CraftJobs, CraftingWindow timer + Claim. tests/Housing046.spec."
+ ],
+ "M8.27": [
+  "VERIFIED_AUTOMATED",
+  "One active research, up to 3 queues (free, level 25, mock ResearchQueue entitlement), queued jobs paid at queue time and chained offline (Library Queue). tests/Housing046.spec."
+ ],
+ "FD42.58": [
+  "VERIFIED_AUTOMATED",
+  "Community Hall \"Crafting & Research\" station lists every craft and research job with timers and Claim. tests/Housing046.spec."
+ ],
+ "M8.28": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Garden opened, 8 gold/hour, cap 30/h shown. Six businesses (Config/Businesses), 8 h till, Builder collect-all. tests/Housing046.spec."
+ ],
+ "FB.24": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): level 25 profile bought the L5 Herb Garden; unlocks L5/10/20/35/50/60, tiers cost x1/x2/x4, rate x1/x1.5/x2, neighborhood income cap 30/75/150/300 per hour. tests/Housing046.spec."
+ ],
+ "FB.25": [
+  "VERIFIED_AUTOMATED",
+  "v26 migration turns an owned Alchemy Lab into a Potion Distillery at the same tier, free; the lab is retired. tests/Housing046.spec."
+ ],
+ "M8.14": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): opt-in showcase joined; recommendations once a day after walking to a showcased lot, no user text (EstateRules, Util/ShowcaseStore). tests/Housing046.spec."
+ ],
+ "CAT.nb.4": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): estate listed in the public showcase / directory. tests/Housing046.spec."
+ ],
+ "WS.18": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): community activity and showcase present in the Neighborhood (CommunitySnapshot). tests/Housing046.spec."
+ ],
+ "FD42.40.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestPropertyDirectory returned the showcased estate; searchable in Property Row and the Tavern menu Directory tab. tests/Housing046.spec."
+ ],
+ "QOL.62": [
+  "VERIFIED_AUTOMATED",
+  "Visit modes Public/Friends/Private with a permission preview before visiting (RequestVisitPreview/VisitPreview). Teleport visits stay behind the Property flag. tests/Housing046.spec."
+ ],
+ "CAT.nb.2": [
+  "VERIFIED_AUTOMATED",
+  "Owners see per-mode permissions and visitors on their lot and can send them back to the square (RequestVisitorControl). tests/Housing046.spec."
+ ],
+ "CAT.nb.1": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Community Hall noticeboard returned 3 fixed-template notices. tests/Housing046.spec."
+ ],
+ "CAT.nb.3": [
+  "VERIFIED_AUTOMATED",
+  "Builder construction preview: cost, slots, effect, refund and a ghost on the lot before confirming. tests/Housing046.spec."
+ ],
+ "CAT.nb.5": [
+  "VERIFIED_AUTOMATED",
+  "One regional facility per neighborhood (Drying Rack H, Gasket Bench S, Cold Binding M, Brass Bench A), 2 recipes each. tests/Housing046.spec."
+ ],
+ "QOL.13": [
+  "VERIFIED_AUTOMATED",
+  "Inspection lists recipes making/using the item and have/need for up to 5 tracked recipes (RecipeIndex, RequestTrackRecipe). tests/Housing046.spec."
+ ],
+ "M7.13": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): 250 gold -> +10 slots (50 -> 60), next 350, stale price refused. Personal Vault 50 -> 300: gold expansions +10 for 250 + 100 per earlier one (RequestVaultExpand at the shown price, InventoryService:ExpandVault), housing bonus, mock Robux +10 each; total capped (Util/VaultRules). tests/Inventory046.spec."
+ ],
+ "M7.19": [
+  "VERIFIED_AUTOMATED",
+  "Storage UI: search, kind/favorite filters, sorting, compare popup, hover tooltips, capacity + total value + gear score in the header, All storage transfers, \"Pack all\" stack operation (StashWindow, BulkController)."
+ ],
+ "FD42.35.a": [
+  "VERIFIED_STATIC",
+  "Mouse drag-and-drop: stash row -> Equipped (equip) / Bag for next run (pack), packed row -> Stash (unpack), drag ghost follows the cursor (StashWindow)."
+ ],
+ "FD42.35.c": [
+  "VERIFIED_STATIC",
+  "Context menu on right click (long press on touch) with every action of the item (StashWindow openMenu)."
+ ],
+ "FD42.28.b": [
+  "VERIFIED_RUNTIME",
+  "Studio: QuestSnapshot indexes 16 catalog items; H.I2 line \"Reward of: Dry Rations, ...\". Inspection lists legacy quests and authored catalog quests that use the item with state active/done (QuestService.itemQuests index -> QuestSnapshot.itemQuests -> QuestItemState)."
+ ],
+ "M10.17": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): 3 clue sites at randomized valid ground spots, each read by the finder only, then one shared physical stash (Container). Util/TreasureHunt (direction/distance clues, 60-200 stud steps), TreasureMapService; the map is consumed on the finder’s successful claim (LootService:OnFound). tests/Loot046.spec."
+ ],
+ "FB.14": [
+  "VERIFIED_AUTOMATED",
+  "Recovery inbox (the v23 Recovery.Inbox record, now owned by InventoryService and wired): sigil restorations, level/season rewards and mock purchases that do not fit the stash go to the inbox (InventoryService:Deliver) and never overflow the stash. RequestRecoveryClaim(\"all\"|uid) moves them into the stash when there is room; StashWindow shows \"Claim recovered (N)\". The inbox is an ItemLedger location, SaveGuard validates it, and Ascension resets it with the stash. tests/Inventory046.spec, Expedition03.spec."
+ ],
+ "QA.Q54": [
+  "VERIFIED_RUNTIME",
+  "Studio Device Simulator (iPhone 17 Pro, touch, runtime/wp16-housing.md): touch Cast/Swap plus a touch bar with every context action (Dodge, Sprint, Strike, Crouch, Heal/Mend with counts, Broom, Map, Stats, Bounties; Surrender/Bribe while Red). Fixed during the run: Dodge/Surrender/Bribe/Stat sheet had no touch button (Roblox CAS button limit), and the minimap/consumables covered Cast. Overlap scan clean. Taps were not driven by MCP under emulation."
  ]
 }

@@ -58,7 +58,9 @@ export type Product = {
 local list: { Product } = {
 	{ sku = "SpellSlot5", kind = "Entitlement", grants = "ExtraSpellSlot", cap = 2, displayPrice = 399, power = true },
 	{ sku = "SpellSlot6", kind = "Entitlement", grants = "ExtraSpellSlot", cap = 2, displayPrice = 599, power = true },
-	{ sku = "VaultExpansion", kind = "Entitlement", grants = "VaultSlots25", cap = 10, displayPrice = 149 },
+	-- 0.46 M7.13: +10 slots each (the entitlement id keeps its 0.3 name), up to
+	-- the 300-slot vault maximum (VaultRules caps the total)
+	{ sku = "VaultExpansion", kind = "Entitlement", grants = "VaultSlots25", cap = 25, displayPrice = 149 },
 	{ sku = "PouchSlot", kind = "Entitlement", grants = "PouchSlot", cap = 3, displayPrice = 199 },
 	{ sku = "ArchiveSlot", kind = "Entitlement", grants = "ArchiveSlot", cap = 10, displayPrice = 99 },
 	-- 0.46 A06: retired (it sold +5 % HP four times); replaced by the approved
@@ -140,6 +142,10 @@ local list: { Product } = {
 	{ sku = "CosmeticMoonlitBroom", kind = "Cosmetic", grants = "Cosmetic_MoonlitBroom", displayPrice = 199 },
 	{ sku = "CosmeticCrystalHat", kind = "Cosmetic", grants = "Cosmetic_CrystalHat", displayPrice = 99 },
 	{ sku = "CosmeticAuroraDye", kind = "Cosmetic", grants = "Cosmetic_AuroraDye", displayPrice = 79 },
+	{ sku = "CosmeticStarlightWand", kind = "Cosmetic", grants = "Cosmetic_StarlightWand", displayPrice = 129 },
+	{ sku = "CosmeticStarlightCast", kind = "Cosmetic", grants = "Cosmetic_StarlightCast", displayPrice = 79 },
+	{ sku = "CosmeticStarlightImpact", kind = "Cosmetic", grants = "Cosmetic_StarlightImpact", displayPrice = 79 },
+	{ sku = "CosmeticStarlightExit", kind = "Cosmetic", grants = "Cosmetic_StarlightExit", displayPrice = 99 },
 	-- 0.46 M12.10: founder bundle; contents shown, no power, not sold before beta
 	{
 		sku = "FounderBundle",

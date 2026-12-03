@@ -1,5 +1,38 @@
 [
   {
+    "id": "AnchorWardStone",
+    "materials": {
+      "Essence": 4,
+      "Gem": 4,
+      "Metal": 10
+    },
+    "output": "Trinket_WardStone",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "BrassBench"
+  },
+  {
+    "id": "BookcaseBlueprint",
+    "materials": {
+      "Metal": 2,
+      "Wood": 14
+    },
+    "output": "Blueprint_Bookcase",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "Workshop"
+  },
+  {
+    "id": "BrassLockpicks",
+    "materials": {
+      "Metal": 4
+    },
+    "output": "Tool_Lockpick",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "BrassBench"
+  },
+  {
     "id": "BreachCharge",
     "materials": {
       "Essence": 1,
@@ -20,6 +53,30 @@
     "outputExists": true,
     "unobtainableInputs": {},
     "where": "Workshop"
+  },
+  {
+    "id": "ColdBoundDraughts",
+    "materials": {
+      "Essence": 3,
+      "Glass": 2
+    },
+    "output": "Draught_Mana",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "ColdBinding"
+  },
+  {
+    "id": "DriedHerbScrolls",
+    "materials": {
+      "Cloth": 1
+    },
+    "output": "Scroll_MinorHeal",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "valuables": {
+      "Val_HerbBundle": 2
+    },
+    "where": "DryingRack"
   },
   {
     "id": "EmberStaff",
@@ -46,6 +103,18 @@
     "where": "Workshop"
   },
   {
+    "id": "FrostLanternBlueprint",
+    "materials": {
+      "Essence": 2,
+      "Gem": 2,
+      "Glass": 4
+    },
+    "output": "Blueprint_FrostLantern",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "ColdBinding"
+  },
+  {
     "id": "FrostbiteWand",
     "materials": {
       "Essence": 6,
@@ -68,6 +137,17 @@
     "outputExists": true,
     "unobtainableInputs": {},
     "where": "Workshop"
+  },
+  {
+    "id": "GasketCharges",
+    "materials": {
+      "Essence": 1,
+      "Metal": 3
+    },
+    "output": "Tool_BreachCharge",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "GasketBench"
   },
   {
     "id": "HealersBranch",
@@ -152,6 +232,16 @@
     "where": "Tavern"
   },
   {
+    "id": "OakTableBlueprint",
+    "materials": {
+      "Wood": 10
+    },
+    "output": "Blueprint_OakTable",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "Workshop"
+  },
+  {
     "id": "PaddedVest",
     "materials": {
       "Cloth": 10,
@@ -161,6 +251,17 @@
     "outputExists": true,
     "unobtainableInputs": {},
     "where": "Workshop"
+  },
+  {
+    "id": "PlanterBlueprint",
+    "materials": {
+      "Glass": 2,
+      "Wood": 4
+    },
+    "output": "Blueprint_Planter",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "Cauldron"
   },
   {
     "id": "QuickFingersRing",
@@ -197,6 +298,17 @@
     "outputExists": true,
     "unobtainableInputs": {},
     "where": "Workshop"
+  },
+  {
+    "id": "SealedMendPlate",
+    "materials": {
+      "Cloth": 2,
+      "Metal": 3
+    },
+    "output": "Scroll_MendPlate",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "GasketBench"
   },
   {
     "id": "StarforgedMeteor",
@@ -251,6 +363,17 @@
     "unobtainableInputs": {},
     "where": "Workshop",
     "workshopLevel": 2
+  },
+  {
+    "id": "TapestryBlueprint",
+    "materials": {
+      "Cloth": 10,
+      "Essence": 2
+    },
+    "output": "Blueprint_Tapestry",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "where": "DryingRack"
   },
   {
     "id": "ThiefsLeathers",

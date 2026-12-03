@@ -46,6 +46,7 @@ local GearScore = require(Shared.Util.GearScore)
 local ItemRules = require(Shared.Util.ItemRules)
 local SpellSlots = require(Shared.Util.SpellSlots)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
+local VaultRules = require(Shared.Util.VaultRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
@@ -126,10 +127,13 @@ local function paidCount(data: any, id: string): number
 end
 
 local function stashSlotsFor(data: any): number
-	-- 0.3: paid vault expansions (+25 each, PurchaseService mock entitlements)
-	return data.StashSlots
-		+ HouseBonuses.stashSlots(data.House and data.House.Buildings)
-		+ 25 * paidCount(data, "VaultSlots25")
+	-- 0.46 M7.13 (VaultRules): saved StashSlots (incl. gold expansions) +
+	-- housing + mock Robux expansions (+10 each), capped at 300
+	return VaultRules.capacity(
+		data.StashSlots,
+		HouseBonuses.stashSlots(data.House and data.House.Buildings),
+		paidCount(data, "VaultSlots25")
+	)
 end
 
 -- Spell slots this player has unlocked (base + Third/Fourth Circle research).
@@ -182,7 +186,15 @@ local function snapshot(data: any)
 		inRun = data.Run ~= nil,
 		claimsReadyAt = claimReadyTimes(data),
 		spellSlots = spellSlotsFor(data),
+		vaultExpand = if VaultRules.canExpand(
+				data.StashSlots,
+				HouseBonuses.stashSlots(data.House and data.House.Buildings),
+				paidCount(data, "VaultSlots25")
+			)
+			then VaultRules.nextCost(data.StashSlots)
+			else nil,
 		materials = data.Materials,
+		recovery = if data.Recovery then data.Recovery.Inbox else {}, -- FB.14
 	}
 end
 
@@ -437,6 +449,94 @@ function InventoryService:EquipFromBag(player: Player, uid: string, kind: EquipK
 	end
 	notifyChanged(player, true)
 	return nil
+end
+
+-- 0.46 M7.13: buy +10 Personal Vault slots for gold, outside a run. `cost`
+-- is the price the player saw (snapshot vaultExpand); a different current
+-- price refuses. Returns why not (nil = expanded).
+function InventoryService:ExpandVault(player: Player, cost: number): string?
+	local data = getData(player)
+	if not data or data.Run then
+		return "not during a run"
+	end
+	local house = HouseBonuses.stashSlots(data.House and data.House.Buildings)
+	local paid = paidCount(data, "VaultSlots25")
+	if not VaultRules.canExpand(data.StashSlots, house, paid) then
+		return "your vault is at its maximum size"
+	end
+	local price = VaultRules.nextCost(data.StashSlots)
+	if price ~= cost then
+		notifyChanged(player, false)
+		return "the price changed; check it again"
+	end
+	local ok, failure = InventoryService:Transact(player, { reason = "VaultExpand", spendGold = price })
+	if not ok then
+		return if failure == "not enough gold" then `you need {price} gold` else "it failed; nothing was charged"
+	end
+	data.StashSlots += VaultRules.GoldStep
+	notifyChanged(player, false)
+	return nil
+end
+
+-- 0.46 FB.14: gives an item the player is owed. It goes to the stash when
+-- there is room, otherwise to the protected recovery inbox (never lost,
+-- never overflowing the stash). Returns where it went.
+function InventoryService:Deliver(player: Player, item: ItemInstance, source: string): "Stash" | "Recovery" | "Failed"
+	local data = getData(player)
+	if not data then
+		return "Failed"
+	end
+	if #data.Stash < stashSlotsFor(data) then
+		table.insert(data.Stash, item)
+		notifyChanged(player, false)
+		return "Stash"
+	end
+	data.Recovery = data.Recovery or { Inbox = {} }
+	local held = table.clone(item) :: any
+	held.rs = string.sub(source, 1, 40)
+	table.insert(data.Recovery.Inbox, held)
+	Notify:FireClient(player, `Your stash is full: {source} item kept in Recovery. Claim it from the stash.`, "info")
+	notifyChanged(player, false)
+	return "Recovery"
+end
+
+-- FB.14: claims recovered items into the stash while there is room
+-- (uid = one item, "all" = as many as fit, oldest first). Returns how many
+-- moved and why the rest didn't.
+function InventoryService:ClaimRecovery(player: Player, uid: string): (number, string?)
+	local data = getData(player)
+	local inbox = data and data.Recovery and data.Recovery.Inbox
+	if not data or not inbox then
+		return 0, "nothing to claim"
+	end
+	if data.Run then
+		return 0, "not during a run"
+	end
+	local moved = 0
+	local index = 1
+	while index <= #inbox do
+		local item = inbox[index]
+		if uid == "all" or item.uid == uid then
+			if #data.Stash >= stashSlotsFor(data) then
+				break
+			end
+			table.remove(inbox, index)
+			local clean = table.clone(item) :: any
+			clean.rs = nil
+			table.insert(data.Stash, clean)
+			moved += 1
+			if uid ~= "all" then
+				break
+			end
+		else
+			index += 1
+		end
+	end
+	if moved > 0 then
+		notifyChanged(player, false)
+	end
+	local left = #inbox
+	return moved, if left > 0 and moved == 0 then "your stash is full" else nil
 end
 
 -- QOL.18: the last equipment change per player, undoable for UNDO_SECONDS
@@ -1625,6 +1725,31 @@ function InventoryService:Start()
 	Net.get("RequestItemMark").OnServerEvent:Connect(onRequestItemMark)
 	Net.get("RequestUndoEquip").OnServerEvent:Connect(onUndoEquip)
 	Net.get("RequestEquipPreview").OnServerEvent:Connect(onEquipPreview)
+	-- M7.13: types -> range -> rate limit -> state/rules (ExpandVault)
+	Net.get("RequestVaultExpand").OnServerEvent:Connect(function(player: Player, cost: unknown)
+		if typeof(cost) ~= "number" or cost ~= cost or cost < 0 or cost > 1e7 or not passesRateLimit(player) then
+			return
+		end
+		local why = InventoryService:ExpandVault(player, cost :: number)
+		Notify:FireClient(
+			player,
+			if why then `Can't expand the vault: {why}.` else "Personal Vault expanded by 10 slots.",
+			if why then "bad" else "good"
+		)
+	end)
+
+	-- FB.14: types -> range -> rate limit -> state/rules (ClaimRecovery)
+	Net.get("RequestRecoveryClaim").OnServerEvent:Connect(function(player: Player, uid: unknown)
+		if typeof(uid) ~= "string" or #(uid :: string) > 64 or not passesRateLimit(player) then
+			return
+		end
+		local moved, why = InventoryService:ClaimRecovery(player, uid :: string)
+		Notify:FireClient(
+			player,
+			if moved > 0 then `Claimed {moved} recovered item(s).` else `Nothing claimed: {why or "nothing to claim"}.`,
+			if moved > 0 then "good" else "bad"
+		)
+	end)
 
 	Players.PlayerRemoving:Connect(function(player)
 		lastChange[player] = nil

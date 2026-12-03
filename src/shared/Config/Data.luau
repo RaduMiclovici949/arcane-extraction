@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 26, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 27, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -162,8 +162,10 @@ return table.freeze({
 		Law = table.freeze({ BountyPairs = {}, WatchXP = 0 }),
 		-- owner: SettingsService (v23, 0.46 FD42.42). Prefs[key] = value (Util/SettingsRules).
 		Settings = table.freeze({ Prefs = {} }),
-		-- owner: SigilService (v23, 0.46 FB.14). Restored items waiting to be claimed (an
-		-- audited item location; claim moves them to the stash).
+		-- owner: InventoryService (v23, 0.46 FB.14). Inbox = items owed to the player (sigil
+		-- restorations, rewards, mock purchases) that didn't fit the stash: an audited item
+		-- location, protected, never expires; RequestRecoveryClaim moves them into the stash
+		-- when there is room. Items carry `rs` = where they came from.
 		Recovery = table.freeze({ Inbox = {} }),
 		-- owner: SocialService (v23, 0.46 QOL.50). Recent[userId] = { Name, At } squad mates.
 		-- Privacy (v24, 0.46 FD42.55): who may send squad invites, trade requests, duel
@@ -215,7 +217,18 @@ return table.freeze({
 		-- owner: InventoryService (v4). Crafting materials (Config/Crafting), stash only
 		Materials = table.freeze({ Cloth = 0, Metal = 0, Glass = 0, Wood = 0, Gem = 0, Bone = 0, Essence = 0 }),
 		-- owner: UnlockService (v3). Worn cosmetic per slot (Config/Cosmetics id, "" = none)
-		Cosmetics = table.freeze({ Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }),
+		Cosmetics = table.freeze({
+			Hat = "",
+			Dye = "",
+			Trail = "",
+			BroomSkin = "",
+			Aura = "",
+			Title = "",
+			WandSkin = "", -- v27, 0.46 M12.9
+			CastEffect = "",
+			ImpactEffect = "",
+			ExtractEffect = "",
+		}),
 		Stats = table.freeze({ -- owner: RaidService (:CountStat); v25 adds the achievement counters (M9.9)
 			Raids = 0,
 			Extractions = 0,

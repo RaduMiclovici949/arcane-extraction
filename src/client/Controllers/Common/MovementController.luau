@@ -6,7 +6,7 @@
 --   Shows the wind-up bar ("WindUpEndsAt"/"WindUpDuration") of powerful
 --   spells (M5.3) and the dodge cooldown.
 
-local ContextActionService = game:GetService("ContextActionService")
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,7 +39,7 @@ local function aimPoint(): Vector3?
 end
 
 function MovementController:Start()
-	ContextActionService:BindAction("Sprint", function(_, state)
+	TouchActions.bind("Sprint", "Sprint", 1, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			crouching = false
 			RequestMoveMode:FireServer("Sprint")
@@ -47,19 +47,17 @@ function MovementController:Start()
 			RequestMoveMode:FireServer(if crouching then "Crouch" else "Walk")
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
-	ContextActionService:SetTitle("Sprint", "Sprint")
+	end, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
 
-	ContextActionService:BindAction("Crouch", function(_, state)
+	TouchActions.bind("Crouch", "Crouch", 3, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			crouching = not crouching
 			RequestMoveMode:FireServer(if crouching then "Crouch" else "Walk")
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.C, Enum.KeyCode.ButtonB)
-	ContextActionService:SetTitle("Crouch", "Crouch")
+	end, Enum.KeyCode.C, Enum.KeyCode.ButtonB)
 
-	ContextActionService:BindAction("Dodge", function(_, state)
+	TouchActions.bind("Dodge", "Dodge", 0, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			local character = LocalPlayer.Character
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -73,10 +71,9 @@ function MovementController:Start()
 			end
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.X, Enum.KeyCode.ButtonX)
-	ContextActionService:SetTitle("Dodge", "Dodge")
+	end, Enum.KeyCode.X, Enum.KeyCode.ButtonX)
 
-	ContextActionService:BindAction("WandStrike", function(_, state)
+	TouchActions.bind("WandStrike", "Strike", 2, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			local aim = aimPoint()
 			if aim then
@@ -84,8 +81,7 @@ function MovementController:Start()
 			end
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.B)
-	ContextActionService:SetTitle("WandStrike", "Strike")
+	end, Enum.KeyCode.B)
 
 	LocalPlayer.CharacterAdded:Connect(function()
 		crouching = false

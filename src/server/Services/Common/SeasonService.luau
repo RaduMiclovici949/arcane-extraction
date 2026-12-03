@@ -107,7 +107,7 @@ local function grant(player: Player, reward: any)
 		if not item or not Items[templateId] then
 			error(`season item {templateId} missing`)
 		end
-		InventoryService:AddToStash(player, item, true)
+		InventoryService:Deliver(player, item, "Season reward") -- FB.14
 	end
 	if reward.cosmetic then
 		UnlockService:Grant(player, `Cosmetic_{reward.cosmetic}`, nil)

@@ -104,8 +104,10 @@ local chapters: { Chapter } = {
 		id = "Artifacts",
 		displayName = "Artifacts",
 		blurb = "Valuables, relics, keys, tools, lore pages and blueprints.",
-		version = 2, -- v2: + Hollow Heart (0.46 GC.D.13)
-		size = 228,
+		-- v2: + Hollow Heart (0.46 GC.D.13); v3: + 6 housing furniture blueprints/unlocks (0.46 WP11);
+		-- v4: + 5 droppable wand-skin / effect cosmetics (0.46 M12.9)
+		version = 4,
+		size = 239,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},

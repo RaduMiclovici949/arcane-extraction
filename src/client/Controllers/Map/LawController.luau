@@ -8,8 +8,8 @@
 --   (GC.B.2). On duty, the Watch sees each fresh "last seen" spot (coarse,
 --   fades with the evidence) - M4.6.
 
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local CollectionService = game:GetService("CollectionService")
-local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -151,14 +151,13 @@ function LawController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
-	ContextActionService:BindAction("Surrender", function(_, state)
+	TouchActions.bind("Surrender", "Surrender", 30, function(_, state)
 		if state == Enum.UserInputState.Begin and LocalPlayer:GetAttribute("RunState") == "Red" then
 			Net.get("RequestSurrender"):FireServer()
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.H)
-	ContextActionService:SetTitle("Surrender", "Surrender")
-	ContextActionService:BindAction("Bribe", function(_, state)
+	end, Enum.KeyCode.H)
+	TouchActions.bind("Bribe", "Bribe", 31, function(_, state)
 		if state == Enum.UserInputState.Begin and LocalPlayer:GetAttribute("RunState") == "Red" then
 			local officer = nearestOfficer()
 			if officer then
@@ -166,9 +165,8 @@ function LawController:Start()
 			end
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.Y)
-	ContextActionService:SetTitle("Bribe", "Bribe")
-	ContextActionService:BindAction("BountyBoard", function(_, state)
+	end, Enum.KeyCode.Y)
+	TouchActions.bind("BountyBoard", "Bounties", 32, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			if board.Visible then
 				board.Visible = false
@@ -177,8 +175,15 @@ function LawController:Start()
 			end
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.J)
-	ContextActionService:SetTitle("BountyBoard", "Bounties")
+	end, Enum.KeyCode.J)
+	-- touch: Surrender / Bribe buttons only while Red
+	local function lawButtons()
+		local red = LocalPlayer:GetAttribute("RunState") == "Red"
+		TouchActions.setVisible("Surrender", red)
+		TouchActions.setVisible("Bribe", red)
+	end
+	LocalPlayer:GetAttributeChangedSignal("RunState"):Connect(lawButtons)
+	lawButtons()
 
 	for _, part in CollectionService:GetTagged(MapTags.HostileZone) do
 		markZone(part)

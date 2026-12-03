@@ -4,8 +4,22 @@
 -- into unlocks when you get home), or given by levels / collections.
 -- UnlockService owns what you've unlocked and what you wear.
 --   slot : Hat | Dye (robe color) | Trail (broom trail) | BroomSkin | Aura | Title
+--   0.46 M12.9: WandSkin (wand in your hand) | CastEffect (small flash where
+--   you cast) | ImpactEffect (small ring where your spell hits) | ExtractEffect
+--   (ring while you channel a Waygate). Effect slots never change a spell's
+--   element colours, size or timing (readability) and never give stats.
 
-export type Slot = "Hat" | "Dye" | "Trail" | "BroomSkin" | "Aura" | "Title"
+export type Slot =
+	"Hat"
+	| "Dye"
+	| "Trail"
+	| "BroomSkin"
+	| "Aura"
+	| "Title"
+	| "WandSkin"
+	| "CastEffect"
+	| "ImpactEffect"
+	| "ExtractEffect"
 export type CosmeticDef = {
 	displayName: string,
 	slot: Slot,
@@ -84,6 +98,16 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleAscendant8 = { displayName = "Ascendant VIII", slot = "Title" },
 	TitleAscendant9 = { displayName = "Ascendant IX", slot = "Title" },
 	TitleAscendant10 = { displayName = "Ascendant X", slot = "Title" },
+	TitleTrial1 = { displayName = "Trial-Proven I", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial2 = { displayName = "Trial-Proven II", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial3 = { displayName = "Trial-Proven III", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial4 = { displayName = "Trial-Proven IV", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial5 = { displayName = "Trial-Proven V", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial6 = { displayName = "Trial-Proven VI", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial7 = { displayName = "Trial-Proven VII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial8 = { displayName = "Trial-Proven VIII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial9 = { displayName = "Trial-Proven IX", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial10 = { displayName = "Trial-Proven X", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
 	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
 	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },
@@ -133,6 +157,56 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleGrimoireFeats = { displayName = "Paragon", slot = "Title" },
 	TitleGrimoireSpellMastery = { displayName = "Spellwright", slot = "Title" },
 	TitleGrimoireEventRecords = { displayName = "Witness of Wonders", slot = "Title" },
+	-- 0.46 M12.9 wand skins and effect slots. [DEFAULT] (0.46 autonomous design)
+	OakWand = {
+		displayName = "Gnarled Oak Wand",
+		slot = "WandSkin",
+		color = Color3.fromRGB(120, 85, 50),
+		droppable = true,
+	},
+	BoneWand = { displayName = "Bone Wand", slot = "WandSkin", color = Color3.fromRGB(225, 215, 190), droppable = true },
+	StarlightWand = {
+		displayName = "Starlight Wand",
+		slot = "WandSkin",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	EmberSpark = {
+		displayName = "Ember Spark",
+		slot = "CastEffect",
+		color = Color3.fromRGB(255, 140, 60),
+		droppable = true,
+	},
+	StarlightCast = {
+		displayName = "Starlight Flash",
+		slot = "CastEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	PetalBurst = {
+		displayName = "Petal Burst",
+		slot = "ImpactEffect",
+		color = Color3.fromRGB(255, 160, 200),
+		droppable = true,
+	},
+	StarlightImpact = {
+		displayName = "Starlight Ring",
+		slot = "ImpactEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	MoonbeamExit = {
+		displayName = "Moonbeam Exit",
+		slot = "ExtractEffect",
+		color = Color3.fromRGB(170, 190, 255),
+		droppable = true,
+	},
+	StarlightExit = {
+		displayName = "Starlight Exit",
+		slot = "ExtractEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
 }
 
 for _, def in Cosmetics do

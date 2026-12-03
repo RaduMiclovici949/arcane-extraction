@@ -211,6 +211,12 @@ local ADDED: { { string } } = {
 		"House.Theme.Interior",
 		"Research.Queue",
 	}, -- v26 (0.46 WP11 housing: themes, decor, research queue, timed crafting, businesses, estate)
+	{
+		"Cosmetics.CastEffect",
+		"Cosmetics.ExtractEffect",
+		"Cosmetics.ImpactEffect",
+		"Cosmetics.WandSkin",
+	}, -- v27 (0.46 M12.9 cosmetic slots)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

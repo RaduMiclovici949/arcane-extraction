@@ -278,6 +278,16 @@ local function v26(): { [string]: any }
 	return save
 end
 
+-- v27 (0.46 M12.9): four cosmetic slots
+local function v27(): { [string]: any }
+	local save = v26()
+	save.DataVersion = 27
+	for _, slot in { "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" } do
+		save.Cosmetics[slot] = ""
+	end
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -306,6 +316,7 @@ Saves.ByVersion = {
 	v24,
 	v25,
 	v26,
+	v27,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

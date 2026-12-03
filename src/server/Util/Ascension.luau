@@ -28,6 +28,7 @@ Ascension.Reset = table.freeze({
 	"Gold",
 	"Stash",
 	"Packed",
+	"Recovery",
 	"Equipped",
 	"Level",
 	"XP",
@@ -93,6 +94,7 @@ function Ascension.preview(data: any): { lose: { [string]: any }, keep: { string
 			Gold = data.Gold or 0,
 			StashItems = stashCount,
 			PackedItems = #(data.Packed or {}),
+			RecoveryItems = if type(data.Recovery) == "table" then #(data.Recovery.Inbox or {}) else 0,
 			EquippedItems = equipped,
 			Level = data.Level or 1,
 			HouseTier = data.House and data.House.Tier or 0,
@@ -109,6 +111,7 @@ function Ascension.apply(data: any, now: number)
 	data.Gold = 0
 	data.Stash = {}
 	data.Packed = {}
+	data.Recovery = { Inbox = {} }
 	for key, slot in data.Equipped do
 		if key == "Spells" then
 			for i in slot do

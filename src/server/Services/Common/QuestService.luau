@@ -109,6 +109,77 @@ local function offerable(def: Quests.QuestDef, data: any): boolean
 	return not def.remediation or (type(data.Law) == "table" and data.Law.SuspendedUntilQuest == true)
 end
 
+-- 0.46 FD42.28.b: item template id -> authored (catalog) quests that need it
+-- (objective, steps, branches) or give it (reward); static, built once.
+type ItemQuest = { id: string, role: string }
+local itemQuestIndex: { [string]: { ItemQuest } }? = nil
+local function collectItems(value: any, found: { [string]: boolean }, depth: number)
+	if depth > 8 then
+		return
+	end
+	if type(value) == "string" then
+		if Items[value] then
+			found[value] = true
+		end
+	elseif type(value) == "table" then
+		for _, child in value do
+			collectItems(child, found, depth + 1)
+		end
+	end
+end
+function QuestService.itemQuests(): { [string]: { ItemQuest } }
+	if itemQuestIndex then
+		return itemQuestIndex
+	end
+	local index: { [string]: { ItemQuest } } = {}
+	for id, def in Catalog.Quests do
+		local needs: { [string]: boolean } = {}
+		collectItems(def.objective, needs, 0)
+		collectItems(def.steps, needs, 0)
+		collectItems(def.branches, needs, 0)
+		local gives: { [string]: boolean } = {}
+		collectItems(def.reward, gives, 0)
+		for itemId in needs do
+			index[itemId] = index[itemId] or {}
+			table.insert(index[itemId], { id = id, role = "needs" })
+		end
+		for itemId in gives do
+			if not needs[itemId] then
+				index[itemId] = index[itemId] or {}
+				table.insert(index[itemId], { id = id, role = "reward" })
+			end
+		end
+	end
+	for _, rows in index do
+		table.sort(rows, function(a, b)
+			return a.id < b.id
+		end)
+	end
+	itemQuestIndex = index
+	return index
+end
+
+-- Per item: the authored quests that use it, with this player's state.
+local function itemRelevance(data: any): { [string]: { { title: string, state: string, role: string } } }
+	local result: { [string]: { { title: string, state: string, role: string } } } = {}
+	local authoredState = data.Quests.Authored or {}
+	local doneState = data.Quests.Done or {}
+	for itemId, entries in QuestService.itemQuests() do
+		local rows = {}
+		for _, entry in entries do
+			local id = entry.id
+			local def = Catalog.Quests[id]
+			table.insert(rows, {
+				title = if def and type(def.title) == "string" then def.title else id,
+				state = if authoredState[id] then "active" elseif doneState[id] then "done" else "open",
+				role = entry.role,
+			})
+		end
+		result[itemId] = rows
+	end
+	return result
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -138,6 +209,7 @@ local function sendSnapshot(player: Player)
 		available = available,
 		max = Quests.MaxActive,
 		authored = if authored then authored.list(player, data) else nil,
+		itemQuests = itemRelevance(data), -- FD42.28.b
 	})
 end
 

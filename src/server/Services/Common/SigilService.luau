@@ -178,9 +178,11 @@ local function owns(data: any, uid: string): boolean
 			return true
 		end
 	end
-	for _, item in data.Packed or {} do
-		if item.uid == uid then
-			return true
+	for _, list in { data.Packed or {}, data.Recovery and data.Recovery.Inbox or {} } do
+		for _, item in list do
+			if item.uid == uid then
+				return true
+			end
 		end
 	end
 	for key, slot in data.Equipped do
@@ -290,7 +292,7 @@ function SigilService:Settle(player: Player, data: any, summary: any)
 	if summary.outcome == "Died" then
 		for _, item in SigilRules.restorable(sigils.Items, summary.items or {}, coverage, valueOf) do
 			if not owns(data, item.uid) then
-				InventoryService:AddToStash(player, deepCopy(item), true)
+				InventoryService:Deliver(player, deepCopy(item), "Restoration Sigil") -- FB.14
 				restored += 1
 			end
 		end

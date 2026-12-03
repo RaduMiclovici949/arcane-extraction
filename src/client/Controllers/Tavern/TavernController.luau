@@ -168,7 +168,12 @@ function TavernController:Start()
 	addBroomRows(shopList)
 	local refreshClaims = buildQuartermaster(stations)
 	local refreshMaps = MapBoardWindow.build(stations, "MapBoard", "Maps")
-	WardrobeWindow.build(stations, "Wardrobe", "Wardrobe", { "Hat", "Dye", "Title", "Aura" })
+	WardrobeWindow.build(
+		stations,
+		"Wardrobe",
+		"Wardrobe",
+		{ "Hat", "Dye", "Title", "Aura", "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" }
+	)
 	buildLoreBook(stations)
 	CraftingWindow.build(stations, InventoryController, {
 		stationType = "Workbench",

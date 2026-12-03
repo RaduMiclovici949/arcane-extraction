@@ -186,4 +186,81 @@ return function(Runtime: any, Test: any)
 			expect(next(BulkService.questItems({ Quests = { Active = {}, Done = {} } }))).toBeNil()
 		end)
 	end)
+
+	describe("0.46 WP16 | Personal Vault expansions (M7.13)", function()
+		local VaultRules = Runtime.require("ReplicatedStorage/Shared/Util/VaultRules")
+		it("+10 for 250 gold, +100 per earlier gold expansion", function()
+			expect(VaultRules.nextCost(50)).toBe(250)
+			expect(VaultRules.nextCost(60)).toBe(350)
+			expect(VaultRules.nextCost(80)).toBe(550)
+			expect(VaultRules.goldExpansions(80)).toBe(3)
+		end)
+		it("housing and mock Robux add to it; the total never passes 300", function()
+			expect(VaultRules.capacity(50, 20, 1)).toBe(80)
+			expect(VaultRules.capacity(250, 40, 5)).toBe(300)
+			expect(VaultRules.canExpand(280, 0, 0)).toBe(true)
+			expect(VaultRules.canExpand(290, 5, 0)).toBe(false)
+		end)
+	end)
+
+	describe("0.46 WP16 | recovery inbox (FB.14) and cosmetic slots (M12.9, save v27)", function()
+		local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+		local SaveGuard = Runtime.require("ServerScriptService/Server/Util/SaveGuard")
+		local Ascension = Runtime.require("ServerScriptService/Server/Util/Ascension")
+		it("v26 -> v27 adds the four cosmetic slots empty and keeps a worn one", function()
+			local data: any = { DataVersion = 26, Cosmetics = { Hat = "PointyHat", WandSkin = "OakWand" } }
+			SaveMigrations.Steps[26](data)
+			expect(data.Cosmetics.Hat).toBe("PointyHat")
+			expect(data.Cosmetics.WandSkin).toBe("OakWand")
+			expect(data.Cosmetics.CastEffect).toBe("")
+			expect(data.Cosmetics.ExtractEffect).toBe("")
+		end)
+		it("effect cosmetics give no stats and paid ones are mock products", function()
+			local Cosmetics = Runtime.require("ReplicatedStorage/Shared/Config/Cosmetics")
+			local Products = Runtime.require("ReplicatedStorage/Shared/Config/Products")
+			local skus: { [string]: boolean } = {}
+			for _, product in Products.List do
+				if product.grants then
+					skus[product.grants] = true
+				end
+			end
+			for _, slot in { "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" } do
+				local free, paid = 0, 0
+				for id, def in Cosmetics do
+					if def.slot == slot then
+						expect((def :: any).stats).toBeNil()
+						if def.paid then
+							paid += 1
+							expect(skus["Cosmetic_" .. id]).toBe(true)
+						else
+							free += 1
+						end
+					end
+				end
+				expect(free >= 1 and paid >= 1).toBe(true)
+			end
+		end)
+		it("recovered items are owned item locations (ledger) and a bad entry refuses the save", function()
+			local data: any =
+				{ Stash = {}, Recovery = { Inbox = { item("r", "Val_SilverChalice", { rs = "Purchase" }) } } }
+			local found = false
+			for _, at in ItemLedger.locations(data) do
+				if at.place == "Recovery.Inbox" and at.item.uid == "r" then
+					found = true
+				end
+			end
+			expect(found).toBe(true)
+			local rule
+			for _, r in SaveGuard.RECORDS do
+				if r.path == "Recovery.Inbox" then
+					rule = r
+				end
+			end
+			expect(rule.check(data.Recovery.Inbox)).toBeNil()
+			expect(rule.check({ { uid = 5 } }) ~= nil).toBe(true)
+		end)
+		it("Ascension resets the inbox with the stash", function()
+			expect(table.find(Ascension.Reset, "Recovery") ~= nil).toBe(true)
+		end)
+	end)
 end

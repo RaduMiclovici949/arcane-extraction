@@ -3,7 +3,7 @@
 -- button) asks the server (RequestStatSheet); the server's snapshot is shown
 -- with the same Shared/Util/StatSheet formatting the server uses.
 
-local ContextActionService = game:GetService("ContextActionService")
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -41,7 +41,7 @@ function StatSheetController:Start()
 		end
 		panel.Visible = true
 	end)
-	ContextActionService:BindAction("StatSheet", function(_, state)
+	TouchActions.bind("StatSheet", "Stats", 40, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			if panel.Visible then
 				panel.Visible = false
@@ -50,8 +50,7 @@ function StatSheetController:Start()
 			end
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.K)
-	ContextActionService:SetTitle("StatSheet", "Stats")
+	end, Enum.KeyCode.K)
 end
 
 return StatSheetController

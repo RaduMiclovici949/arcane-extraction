@@ -2702,8 +2702,9 @@
    "provisional": true,
    "quote": "Personal Vault 50 starting, max 300; expansions gold/housing/Robux.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "Personal Vault 50 slots, max 300 (Config/Expedition, Expedition03); gold / housing / Robux expansions not implemented"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): 250 gold -> +10 slots (50 -> 60), next 350, stale price refused. Personal Vault 50 -> 300: gold expansions +10 for 250 + 100 per earlier one (RequestVaultExpand at the shown price, InventoryService:ExpandVault), housing bonus, mock Robux +10 each; total capped (Util/VaultRules). tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.14",
@@ -2787,8 +2788,9 @@
    "provisional": false,
    "quote": "Search, filters, sorting, comparison, tooltips, capacity/value/gear score displays, transfer and stack operations.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "stash kind/favorite filters, sorting, info strip, capacity (0.46 WP06); no search box, comparison or value/gear-score totals -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Storage UI: search, kind/favorite filters, sorting, compare popup, hover tooltips, capacity + total value + gear score in the header, All storage transfers, \"Pack all\" stack operation (StashWindow, BulkController).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.20",
@@ -2983,8 +2985,9 @@
    "provisional": false,
    "quote": "House architectural design fixed, themes/decor customization",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "fixed house architecture with furniture spots and cosmetic unlocks; purchasable interior/exterior themes are not offered -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): StarlitStudy interior theme worn after level unlock. Config/HouseThemes (free / gold / level / mock Robux), DecorService RequestSetTheme/RequestBuyDecor, EstateController Decor & Themes station. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.7",
@@ -2997,8 +3000,9 @@
    "provisional": false,
    "quote": "free furniture placement within designated areas.",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "furniture goes on predefined spots (RequestPlaceFurniture spot validated server-side); free placement inside designated areas with collision checks is not built -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): out-of-area and overlapping placements refused with reasons, valid Garden placement accepted. Util/Placement (snap, 90-degree rotation, bounded, zones, collision, per-piece and per-tier limits). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.8",
@@ -3096,8 +3100,9 @@
    "provisional": false,
    "quote": "optional estate showcase and recommendations.",
    "wp": "WP11",
-   "status": "MISSING",
-   "evidence": "no opt-in estate showcase / recommendations -> WP16 (Property Row showcase)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): opt-in showcase joined; recommendations once a day after walking to a showcased lot, no user text (EstateRules, Util/ShowcaseStore). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.15",
@@ -3208,8 +3213,9 @@
    "provisional": true,
    "quote": "Basic craft instant, advanced timers",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "all crafting is instant; timed T2/T3/T4 crafting (1/5/15 min, offline) is not built -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Basic/Tavern crafting instant; advanced T2/3/4 = 60/300/900 s jobs paid at start, finish offline, one per facility, RequestCraftClaim, CraftJobs, CraftingWindow timer + Claim. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.23",
@@ -3278,8 +3284,9 @@
    "provisional": true,
    "quote": "one active research plus unlockable slots.",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "one active research job (data.Research.Active); extra queues are not built -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "One active research, up to 3 queues (free, level 25, mock ResearchQueue entitlement), queued jobs paid at queue time and chained offline (Library Queue). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.28",
@@ -3292,8 +3299,9 @@
    "provisional": true,
    "quote": "Multiple passive businesses replace sole alchemy lab income. Herb garden earns gold directly.",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "Alchemy Lab (gold) and Herb Garden (scrolls) only; Moonlight Bakery, Potion Distillery, Enchanted Loom and the other approved businesses are missing -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Garden opened, 8 gold/hour, cap 30/h shown. Six businesses (Config/Businesses), 8 h till, Builder collect-all. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.29",
@@ -3851,8 +3859,9 @@
    "provisional": false,
    "quote": "multi-stage treasure maps clues/random locations",
    "wp": "WP08",
-   "status": "PARTIAL",
-   "evidence": "TreasureMapService: a found map hides one physical stash (anyone can dig it up, gone after one search); single-stage, not multi-stage clues with randomized valid sites"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): 3 clue sites at randomized valid ground spots, each read by the finder only, then one shared physical stash (Container). Util/TreasureHunt (direction/distance clues, 60-200 stud steps), TreasureMapService; the map is consumed on the finder’s successful claim (LootService:OnFound). tests/Loot046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.18",
@@ -4138,8 +4147,8 @@
    "provisional": false,
    "quote": "cosmetic clothing/auras/wands/brooms/trails/cast/impact/extraction variants preserving readability.",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "0.46 MOCK: cosmetic SKUs (aura, trail, broom skin, hat, dye) grant stat-free cosmetics once; wand skins and cast/impact/extraction effects need new cosmetic slots (not built)",
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Save v27 adds four cosmetic slots (WandSkin, CastEffect, ImpactEffect, ExtractEffect), each with droppable and paid (mock-product) options; none carries stats. Effects (CosmeticFxController) sit on top of the spell visuals: a small flash at the cast, a ring at the impact and rings while channelling. They never change element colours, size or timing. The wand is shown in the hand (UnlockService). Tavern Wardrobe lists all slots. tests/Inventory046.spec, SaveData.spec v27 shape.",
    "resolvedIn": "WP16"
   },
   {
@@ -5666,8 +5675,9 @@
    "provisional": false,
    "quote": "Functional touch input, responsive UI, no forced desktop",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "mobile Cast (hold) + Swap buttons and ProximityPrompt touch; not tested on a device emulator in 0.46 -> WP16 device simulator run"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio Device Simulator (iPhone 17 Pro, touch, runtime/wp16-housing.md): touch Cast/Swap plus a touch bar with every context action (Dodge, Sprint, Strike, Crouch, Heal/Mend with counts, Broom, Map, Stats, Bounties; Surrender/Bribe while Red). Fixed during the run: Dodge/Surrender/Bribe/Stat sheet had no touch button (Roblox CAS button limit), and the minimap/consumables covered Cast. Overlap scan clean. Taps were not driven by MCP under emulation.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QA.T1",
@@ -5975,8 +5985,9 @@
    "provisional": false,
    "quote": "If restore cannot fit, use protected recovery inbox",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "restored items always go to the stash, overflowing it if needed (protected, read-only for growth); not a separate recovery inbox -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Recovery inbox (the v23 Recovery.Inbox record, now owned by InventoryService and wired): sigil restorations, level/season rewards and mock purchases that do not fit the stash go to the inbox (InventoryService:Deliver) and never overflow the stash. RequestRecoveryClaim(\"all\"|uid) moves them into the stash when there is room; StashWindow shows \"Claim recovered (N)\". The inbox is an ItemLedger location, SaveGuard validates it, and Ascension resets it with the stash. tests/Inventory046.spec, Expedition03.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.15",
@@ -6116,8 +6127,9 @@
    "provisional": true,
    "quote": "Unlock respective levels 5/10/20/35/50/60. Tiers up to 3",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "business tiers exist for the Alchemy Lab (3 levels); unlocks at L5/10/20/35/50/60 and the shared income cap across businesses are not built -> WP16 with M8.28"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): level 25 profile bought the L5 Herb Garden; unlocks L5/10/20/35/50/60, tiers cost x1/x2/x4, rate x1/x1.5/x2, neighborhood income cap 30/75/150/300 per hour. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.25",
@@ -6130,8 +6142,9 @@
    "provisional": false,
    "quote": "Keep Alchemy Lab legacy ownership and migrate to equivalent Potion Distillery business at no additional cost",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "the Alchemy Lab is the Potion Distillery equivalent but keeps its old name; no explicit migration -> WP16 with M8.28"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "v26 migration turns an owned Alchemy Lab into a Potion Distillery at the same tier, free; the lab is retired. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.26",
@@ -6231,8 +6244,8 @@
    "provisional": true,
    "quote": "+1 Essence Archive slot at ranks 2/4/6/8/10 (cap 7 earned+starter, paid cap total 12), 10 Aether Shards and title/cosmetic per rank.",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "Batch 3: per rank +1 archive slot at 2/4/6/8/10 (IdentityRules.archiveCapacity), 10 Aether Shards (existing), title Cosmetic_TitleAscendant<rank> and a lineage ticket. Missing: unique per-rank challenges/contracts. Rules: tests/Progression046.spec.",
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Ten unique Ascension trials A.Trial1-10 (Career board, offered from their rank on via AuthoredContractBoard.rankAllows, once per character, each pays its own Trial-Proven title) on top of the per-rank archive slots, shards, Ascendant title and lineage ticket. tests/Progression046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -6856,8 +6869,9 @@
    "provisional": false,
    "quote": "Furniture gold/Robux/crafting/loot/achievements.",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "furniture from gold (shop) and achievements/unlocks; crafting and loot sources are not wired -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Planter bought for gold. Sources: gold, mock Robux Decor product, crafted blueprints, blueprint loot, achievements (Bossbane, Cartographer); every source links to real config. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FDL.R9.7",
@@ -7640,8 +7654,9 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "0.46: Info shows legacy quests that ask for the item; authored (catalog) quest relevance is server-only and not shown"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio: QuestSnapshot indexes 16 catalog items; H.I2 line \"Reward of: Dry Rations, ...\". Inspection lists legacy quests and authored catalog quests that use the item with state active/done (QuestService.itemQuests index -> QuestSnapshot.itemQuests -> QuestItemState).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.28.c",
@@ -7816,8 +7831,9 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no drag-and-drop (buttons only)"
+   "status": "VERIFIED_STATIC",
+   "evidence": "Mouse drag-and-drop: stash row -> Equipped (equip) / Bag for next run (pack), packed row -> Stash (unpack), drag ghost follows the cursor (StashWindow).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.35.b",
@@ -7845,8 +7861,9 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "per-row action buttons + 0.46 Info strip; no contextual menu"
+   "status": "VERIFIED_STATIC",
+   "evidence": "Context menu on right click (long press on touch) with every action of the item (StashWindow openMenu).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.35.d",
@@ -8004,8 +8021,9 @@
    "provisional": false,
    "quote": "Searchable NPC and property directories",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "Property Row has a 'searchable directory' sign (Facilities attribute) but no working directory -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): RequestPropertyDirectory returned the showcased estate; searchable in Property Row and the Tavern menu Directory tab. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.41",
@@ -8367,8 +8385,9 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": "MISSING",
-   "evidence": "no placement preview -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Client ghost preview with grid snapping, green/red with the reason (Util/PlacementMode), server re-validates. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.56.b",
@@ -8381,8 +8400,9 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": "MISSING",
-   "evidence": "no rotation -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): move with rotation 90 accepted (R key / Rotate button in PlacementMode). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.56.c",
@@ -8395,8 +8415,9 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "moving = clear the spot and place elsewhere (two actions) -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): RequestMoveDecor moved the planter X -12 -> -10. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.56.d",
@@ -8423,8 +8444,9 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": "MISSING",
-   "evidence": "no undo -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): RequestUndoDecor reverted the move (10-step session undo). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.57",
@@ -8451,8 +8473,9 @@
    "provisional": false,
    "quote": "Unified overview of active crafting and research",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "Community Hall lists a 'crafting/research overview' but none exists -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Community Hall \"Crafting & Research\" station lists every craft and research job with timers and Claim. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.59",
@@ -10054,8 +10077,9 @@
    "provisional": false,
    "quote": "community activity and showcase",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "Community Hall / showcase exist as signed buildings only -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): community activity and showcase present in the Neighborhood (CommunitySnapshot). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.19",
@@ -11015,8 +11039,9 @@
    "provisional": false,
    "quote": "Show recipes and tracked ingredient status",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "0.46 stash Info shows recipes that use the item; tracked ingredients don't exist -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Inspection lists recipes making/using the item and have/need for up to 5 tracked recipes (RecipeIndex, RequestTrackRecipe). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.14",
@@ -11694,8 +11719,9 @@
    "provisional": false,
    "quote": "visits and permission previews",
    "wp": "WP11",
-   "status": "PARTIAL",
-   "evidence": "visit permissions are enforced; no permission preview before visiting/granting -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Visit modes Public/Friends/Private with a permission preview before visiting (RequestVisitPreview/VisitPreview). Teleport visits stay behind the Property flag. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.63",
@@ -13802,8 +13828,9 @@
    "provisional": false,
    "quote": "noticeboard",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "noticeboard listed as a Community Hall facility; not interactive -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): Community Hall noticeboard returned 3 fixed-template notices. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.nb.2",
@@ -13816,8 +13843,9 @@
    "provisional": false,
    "quote": "visiting controls",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "visiting controls listed at Property Row; the setting exists only in the menu -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Owners see per-mode permissions and visitors on their lot and can send them back to the square (RequestVisitorControl). tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.nb.3",
@@ -13830,8 +13858,9 @@
    "provisional": false,
    "quote": "construction preview",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "construction preview listed; not built -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Builder construction preview: cost, slots, effect, refund and a ghost on the lot before confirming. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.nb.4",
@@ -13844,8 +13873,9 @@
    "provisional": false,
    "quote": "public showcase",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "public showcase listed; not built -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-housing.md): estate listed in the public showcase / directory. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.nb.5",
@@ -13858,8 +13888,9 @@
    "provisional": false,
    "quote": "Willow drying rack",
    "wp": "WP11",
-   "status": "DISCONNECTED",
-   "evidence": "regional facilities (drying rack etc.) listed as text only -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "One regional facility per neighborhood (Drying Rack H, Gasket Bench S, Cold Binding M, Brass Bench A), 2 recipes each. tests/Housing046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QA46-01",

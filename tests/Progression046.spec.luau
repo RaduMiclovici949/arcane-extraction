@@ -252,4 +252,35 @@ return function(Runtime: any, Test: any)
 			expect(save.Stats.Crafts).toBe(7)
 		end)
 	end)
+
+	describe("0.46 WP16 | Ascension rank trials (FB.32)", function()
+		local Contracts = Runtime.require("ReplicatedStorage/Shared/Config/Contracts")
+		local Cosmetics = Runtime.require("ReplicatedStorage/Shared/Config/Cosmetics")
+		local FieldBoard = Runtime.require("ServerScriptService/Server/Util/AuthoredContractBoard")
+		it("one unique trial per rank 1-10, each paying its own title", function()
+			local titles: { [string]: boolean } = {}
+			for rank = 1, 10 do
+				local t = Contracts.ById["A.Trial" .. rank]
+				expect(t ~= nil).toBe(true)
+				expect(t.minAscension).toBe(rank)
+				expect(t.category).toBe("Career")
+				local cosmetic = string.gsub(t.unlock, "^Cosmetic_", "")
+				expect(Cosmetics[cosmetic] ~= nil).toBe(true)
+				expect(titles[t.unlock]).toBeNil()
+				titles[t.unlock] = true
+			end
+		end)
+		it("a trial is offered from its rank on and never after it was done", function()
+			local trial3 = Contracts.ById["A.Trial3"]
+			expect(FieldBoard.rankAllows({ Ascension = { Rank = 2 } }, trial3)).toBe(false)
+			expect(FieldBoard.rankAllows({ Ascension = { Rank = 3 } }, trial3)).toBe(true)
+			expect(FieldBoard.rankAllows({}, trial3)).toBe(false)
+			expect(FieldBoard.rankAllows({}, Contracts.ById["C.H"])).toBe(true)
+			-- done trials leave the board (CareerDone, Hollowmere career is always on)
+			local data = { Level = 100, Contracts = { Active = {}, CareerDone = { ["C.H"] = true } } }
+			for _, offer in FieldBoard.board(nil :: any, data, "Career", 0, nil).offers do
+				expect(offer.id ~= "C.H").toBe(true)
+			end
+		end)
+	end)
 end

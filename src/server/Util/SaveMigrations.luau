@@ -316,6 +316,17 @@ local Steps: { Step } = {
 			data.Businesses = businesses
 		end
 	end,
+	-- v26 -> v27 (0.46 M12.9): four cosmetic slots (WandSkin, CastEffect, ImpactEffect,
+	-- ExtractEffect), empty. Write-if-absent. (FB.14 uses the v23 Recovery.Inbox.)
+	function(data)
+		if type(data.Cosmetics) == "table" then
+			for _, slot in { "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" } do
+				if type(data.Cosmetics[slot]) ~= "string" then
+					data.Cosmetics[slot] = ""
+				end
+			end
+		end
+	end,
 }
 
 local SaveMigrations = {}

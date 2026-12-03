@@ -7,7 +7,7 @@
 -- Steering follows the camera so it works with a thumbstick: move forward
 -- and you fly where the camera looks. Space climbs, LeftControl drops.
 
-local ContextActionService = game:GetService("ContextActionService")
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -146,13 +146,12 @@ function BroomController:Start()
 		end
 	end)
 
-	ContextActionService:BindAction("ToggleBroom", function(_, state)
+	TouchActions.bind("ToggleBroom", "Broom", 20, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			RequestBroom:FireServer(not LocalPlayer:GetAttribute("Flying"))
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.V)
-	ContextActionService:SetTitle("ToggleBroom", "Broom")
+	end, Enum.KeyCode.V)
 
 	LocalPlayer:GetAttributeChangedSignal("Flying"):Connect(function()
 		if LocalPlayer:GetAttribute("Flying") then

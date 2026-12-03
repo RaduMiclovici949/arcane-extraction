@@ -36,7 +36,18 @@ local BuildingService: any -- Neighborhood only
 local Notify = Net.get("Notify")
 local canEquip = RateLimit.new(0.3)
 
-local SLOTS = { "Hat", "Dye", "Trail", "BroomSkin", "Aura", "Title" }
+local SLOTS = {
+	"Hat",
+	"Dye",
+	"Trail",
+	"BroomSkin",
+	"Aura",
+	"Title",
+	"WandSkin",
+	"CastEffect",
+	"ImpactEffect",
+	"ExtractEffect",
+}
 
 local function replicate(player: Player, data: any)
 	local pages: { string } = {}
@@ -91,6 +102,30 @@ local function applyLook(player: Player)
 		part.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.7, 0)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = head
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = character
+	end
+	-- M12.9: a wand in the right hand while a wand skin is worn (look only)
+	local oldWand = character:FindFirstChild("CosmeticWand")
+	if oldWand then
+		oldWand:Destroy()
+	end
+	local wand = Cosmetics[data.Cosmetics.WandSkin or ""]
+	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
+	if wand and hand then
+		local part = Instance.new("Part")
+		part.Name = "CosmeticWand"
+		part.Size = Vector3.new(0.18, 0.18, 1.6)
+		part.Color = wand.color or Color3.new(0.5, 0.35, 0.2)
+		part.Material = if wand.paid then Enum.Material.Neon else Enum.Material.Wood
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Massless = true
+		part.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.6)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = hand
 		weld.Part1 = part
 		weld.Parent = part
 		part.Parent = character

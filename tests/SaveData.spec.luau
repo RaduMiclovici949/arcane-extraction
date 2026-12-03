@@ -457,6 +457,10 @@ SHAPES[26] = SHAPES[25]
 	.. "\nHouse.Theme.Exterior:string"
 	.. "\nHouse.Theme.Interior:string"
 	.. "\nResearch.Queue:table"
+-- v27 (0.46 M12.9): four cosmetic slots
+SHAPES[27] = SHAPES[26]
+	.. "\nCosmetics.CastEffect:string\nCosmetics.ExtractEffect:string"
+	.. "\nCosmetics.ImpactEffect:string\nCosmetics.WandSkin:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

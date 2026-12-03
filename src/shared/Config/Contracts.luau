@@ -15,6 +15,7 @@ export type Template = {
 	title: string?,
 	mapId: string?,
 	unlock: string?,
+	minAscension: number?, -- 0.46 FB.32: offered from this Ascension rank
 	kind: "ExtractItems" | "ExtractRuns" | "Kills",
 	count: number,
 	tier: number,
@@ -110,6 +111,34 @@ for tier, region in require(script.Parent.Regions).List do
 		mapId = mapId,
 		reward = { gold = 0, xp = 0 },
 		unlock = "Cosmetic_TitleCareer" .. region.id,
+	})
+end
+
+-- 0.46 FB.32: one unique trial per Ascension rank (Career board, permanent,
+-- once per character; pays the rank's "Trial" title). Region and goal grow
+-- with the rank. [DEFAULT] (0.46 autonomous design)
+local TRIAL_KINDS = { "ExtractRuns", "Kills", "ExtractItems" }
+local TRIAL_NUMERALS = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" }
+local regionsByTier = {}
+for _, region in require(script.Parent.Regions).List do
+	regionsByTier[region.tier] = region
+end
+for rank = 1, 10 do
+	local tier = if rank <= 2 then 2 elseif rank <= 5 then 3 else 4
+	local region = regionsByTier[tier]
+	local kind = TRIAL_KINDS[(rank - 1) % 3 + 1]
+	local count = if kind == "ExtractRuns" then 4 + rank elseif kind == "Kills" then 20 + 5 * rank else 12 + 3 * rank
+	table.insert(list, {
+		id = "A.Trial" .. rank,
+		title = `Ascension trial {TRIAL_NUMERALS[rank]}: {region.displayName}`,
+		category = "Career",
+		kind = kind :: any,
+		count = count,
+		tier = tier,
+		mapId = region.mapId,
+		minAscension = rank,
+		reward = { gold = 0, xp = 0 },
+		unlock = "Cosmetic_TitleTrial" .. rank,
 	})
 end
 

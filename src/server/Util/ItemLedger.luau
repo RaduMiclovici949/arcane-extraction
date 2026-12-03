@@ -66,6 +66,9 @@ function ItemLedger.locations(data: any): { Location }
 	end
 	list("Stash", data.Stash)
 	list("Packed", data.Packed)
+	if type(data.Recovery) == "table" then
+		list("Recovery.Inbox", data.Recovery.Inbox) -- 0.46 FB.14 recovery inbox
+	end
 	local equipped = data.Equipped
 	if type(equipped) == "table" then
 		list("Equipped.Spells", equipped.Spells)
