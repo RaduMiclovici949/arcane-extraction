@@ -28,6 +28,7 @@ export type Tx = {
 	takeMaterials: { [string]: number }?,
 	takeFromStash: { Requirement }?, -- unbound items by template
 	takeUid: string?, -- one specific stash item (salvage)
+	takeUids: { string }?, -- 0.46 QOL.8: several specific stash items (bulk salvage), all or nothing
 	grantToStash: { Grant }?,
 	grantMaterials: { [string]: number }?,
 	force: boolean?, -- grants may exceed the stash size (rewards), like extraction
@@ -197,13 +198,25 @@ function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [s
 		end
 		indices = planned
 	end
+	local wanted: { any } = {}
 	if tx.takeUid ~= nil then
-		if type(tx.takeUid) ~= "string" then
+		table.insert(wanted, tx.takeUid)
+	end
+	if tx.takeUids ~= nil then
+		if type(tx.takeUids) ~= "table" or #tx.takeUids > 500 then
+			return nil, "invalid uid list"
+		end
+		for _, uid in tx.takeUids do
+			table.insert(wanted, uid)
+		end
+	end
+	for _, uid in wanted do
+		if type(uid) ~= "string" then
 			return nil, "invalid uid"
 		end
 		local at: number? = nil
 		for index, item in data.Stash do
-			if item.uid == tx.takeUid then
+			if item.uid == uid then
 				at = index
 				break
 			end
@@ -215,10 +228,10 @@ function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [s
 			return nil, "item used twice"
 		end
 		table.insert(indices, at)
-		table.sort(indices, function(a, b)
-			return a > b
-		end)
 	end
+	table.sort(indices, function(a, b)
+		return a > b
+	end)
 	if tx.takeMaterials then
 		if not validMaterialTable(tx.takeMaterials) then
 			return nil, "invalid materials"

@@ -144,6 +144,33 @@ local function onVisit(player: Player, ownerId: unknown)
 	Notify:FireClient(player, `Visiting {owner.DisplayName}'s home.`, "info")
 end
 
+-- 0.46 bulk transfer / View All Storage (BulkService): the owner's chests.
+function PropertyService:Containers(player: Player): { any }
+	local data = DataService:GetData(player)
+	local list = {}
+	if not data or not data.Property or data.Run or not enabled() then
+		return list
+	end
+	if not EconomyRules.propertyAllows("Owner", "Deposit") then
+		return list
+	end
+	for index, chest in data.Property.Chests do
+		table.insert(list, {
+			id = `Chest:{index}`,
+			label = `Chest {index}`,
+			items = chest.Items,
+			capacity = chest.Size,
+			accepts = function(_item: any): (boolean, string?)
+				return true, nil
+			end,
+			changed = function()
+				send(player, data.Property)
+			end,
+		})
+	end
+	return list
+end
+
 function PropertyService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService

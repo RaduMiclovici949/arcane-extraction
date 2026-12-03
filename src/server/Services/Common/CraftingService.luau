@@ -25,6 +25,7 @@ local Salvage = require(Shared.Util.Salvage)
 local ItemRules = require(Shared.Util.ItemRules)
 local Traits = require(Shared.Config.Traits)
 local Net = require(Shared.Net)
+local BulkQuote = require(Shared.Util.BulkQuote)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local CraftingService = {}
@@ -270,6 +271,89 @@ local function onRequestSalvage(player: Player, uid: unknown)
 	end
 	table.sort(parts)
 	Notify:FireClient(player, `Salvaged into {table.concat(parts, ", ")}.`, "good")
+end
+
+-- 0.46 FD42.27.b / QOL.8: bulk salvage quote (exact materials) and commit
+-- (one InventoryService transaction, so it's all or nothing).
+local function salvageAllowed(player: Player): (boolean, number)
+	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
+		return false, 0
+	end
+	local workshop = stationLevel(player, "Workshop")
+	return PlaceInfo.kind() == "Tavern" or workshop > 0, workshop
+end
+
+function CraftingService:QuoteSalvage(
+	player: Player,
+	uids: { string },
+	questItems: { [string]: boolean }?
+): BulkQuote.Quote?
+	local ok, workshop = salvageAllowed(player)
+	if not ok then
+		return nil
+	end
+	local bonus = if workshop > 0 then Crafting.workshopBonus else 0
+	local materials: { [string]: number } = {}
+	local options: BulkQuote.Options = {
+		value = function(item: any): number?
+			local yield = Salvage.yield(item, bonus)
+			if not yield then
+				return nil
+			end
+			local n = 0
+			for _, count in yield do
+				n += count
+			end
+			return n
+		end,
+		reason = "can't be salvaged",
+		questItems = questItems,
+	}
+	local stash = InventoryService:GetStash(player)
+	local first = BulkQuote.build("Salvage", stash, uids, options)
+	for _, line in first.lines do
+		for _, item in stash do
+			if item.uid == line.uid then
+				for material, count in pairs((Salvage.yield(item, bonus) or {}) :: { [string]: number }) do
+					if count > 0 then
+						materials[material] = (materials[material] or 0) + count
+					end
+				end
+			end
+		end
+	end
+	return BulkQuote.build("Salvage", stash, uids, options, { materials = materials })
+end
+
+function CraftingService:SalvageSelected(
+	player: Player,
+	uids: { string },
+	version: string,
+	questItems: { [string]: boolean }?
+): (boolean, BulkQuote.Quote?)
+	local quote = CraftingService:QuoteSalvage(player, uids, questItems)
+	if not quote or quote.version ~= version or quote.blocked then
+		return false, quote
+	end
+	local take: { string } = {}
+	for _, line in quote.lines do
+		table.insert(take, line.uid)
+	end
+	local ok = InventoryService:Transact(player, {
+		reason = "BulkSalvage",
+		takeUids = take,
+		grantMaterials = quote.extra.materials,
+	})
+	if not ok then
+		return false, nil
+	end
+	local parts: { string } = {}
+	for material, count in pairs(quote.extra.materials :: { [string]: number }) do
+		table.insert(parts, `{count} {material}`)
+	end
+	table.sort(parts)
+	Notify:FireClient(player, `Salvaged {#take} item(s) into {table.concat(parts, ", ")}.`, "good")
+	return true, nil
 end
 
 function CraftingService:Init(registry)

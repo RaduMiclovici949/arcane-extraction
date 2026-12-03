@@ -186,6 +186,27 @@ function GearService:WandMultiplier(player: Player): number
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).
+-- 0.46 M5.E4 / QOL.15: what the stats WOULD be with `equipped` (same
+-- pipeline and caps as the real ones), plus max health / mana and the wand
+-- multiplier. Pure on the player's current identity / ascension / entitlements.
+function GearService:PreviewWith(player: Player, equipped: any): { [string]: any }
+	local combined: { [string]: any } = if RaidService:IsPolice(player) then {} else combine(player, equipped)
+	local wand = equipped and equipped.Wand
+	local wandMultiplier = 1
+	if wand and FeatureFlags.isEnabled("CombatModel") then
+		wandMultiplier =
+			Enhancement.wandMultiplier(StatCaps.WandMultiplier[math.clamp(wand.tier or 1, 1, 4)], wand.e or 0)
+	end
+	return {
+		stats = combined,
+		maxHealth = math.floor(
+			PlayerConfig.MaxHealth * (1 + (combined.maxHealthPct or 0)) + GearBonuses.armorBuffer(equipped) + 0.5
+		),
+		maxManaPct = combined.maxManaPct or 0,
+		wandMultiplier = wandMultiplier,
+	}
+end
+
 function GearService:GetAll(player: Player): { [string]: any }
 	return table.clone(stats[player] or {})
 end

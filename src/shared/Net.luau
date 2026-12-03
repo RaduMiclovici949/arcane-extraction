@@ -184,6 +184,17 @@ local REMOTE_NAMES = {
 	"BribeOffer", -- (fromUserId, fromName, amount, seconds)  A16 shown to the officer
 	"RequestBountyBoard", -- ()  GC.B.18 (BountyBoardService)
 	"BountyBoard", -- ({ { district, count, level } })  GC.B.18 districts only, never names
+	-- 0.46 WP16 inventory (BulkService / InventoryService)
+	"RequestBulkQuote", -- (action: "Sell" | "Salvage" | "Move", uids: { string }, from?, to?)  quote only, changes nothing
+	"RequestBulkCommit", -- (action, uids, version: string, from?, to?)  refused + re-quoted when anything changed
+	"RequestStorageOverview", -- ()  M8.9 View All Storage
+	"RequestUndoEquip", -- ()  QOL.18 the last equipment change, within 60 s
+	"RequestEquipPreview", -- (uid: string, kind: string, index: number?)  M5.E4 stats after equipping
+	"BulkQuote", -- ({ action, lines, protected, missing, total, version, blocked?, extra })
+	"BulkDone", -- (action: string)
+	"BulkOpen", -- (action: string)  a merchant's "Choose items" prompt opened a sale session
+	"StorageOverview", -- ({ containers = { { id, label, capacity, items } } })
+	"EquipPreview", -- ({ uid, kind, index?, replaces?, before, after, gearScore, plates })
 }
 
 local FOLDER_NAME = "Remotes"

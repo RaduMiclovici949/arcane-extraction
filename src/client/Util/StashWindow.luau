@@ -5,6 +5,11 @@
 -- (RequestItemMark; a locked item can't be sold, salvaged or traded,
 -- FD42.26.d/e) and an inspection strip: recipes that use the item, quests
 -- that ask for it (FD42.28.a/b), marks and sell value.
+-- 0.46 WP16 inventory: sort by type / newest too (QOL.1, stable ties),
+-- items new this session marked "NEW" (QOL.3), "All storage" (bulk move /
+-- salvage, View All Storage: BulkController), "Undo" for the last
+-- equipment change (QOL.18) and "Compare" = the server's stats after
+-- equipping, confirmed before replacing (M5.E4, FD42.29, QOL.15).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -19,6 +24,7 @@ local Net = require(Shared.Net)
 local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
+local BulkController = require(script.Parent.Parent.Controllers.Common.BulkController)
 
 local StashWindow = {}
 
@@ -36,8 +42,11 @@ function StashWindow.build(stations: any, inventory: any)
 	search.TextSize = 14
 	search.ClearTextOnFocus = false
 	search.Parent = body
-	local sortModes: { "name" | "tier" | "rarityRank" | "value" } = { "name", "tier", "rarityRank", "value" }
-	local sortLabels = { "Name", "Tier", "Rarity", "Sell value" }
+	local sortModes: { string } = { "name", "tier", "rarityRank", "value", "kind", "acquiredAt" }
+	local sortLabels = { "Name", "Tier", "Rarity", "Sell value", "Type", "Newest" }
+	local ascending = { name = true, kind = true }
+	-- QOL.3: uids seen in the first snapshot of this session are "old"
+	local known: { [string]: boolean }? = nil
 	local sortIndex = 1
 	local latest: any = nil
 	local renderStash: (any) -> ()
@@ -181,14 +190,15 @@ function StashWindow.build(stations: any, inventory: any)
 				value = ItemRules.sellPrice(item) or 0,
 				favorite = item.fav == true,
 				locked = item.lk == true,
+				acquiredAt = #rows + 1, -- stash order: newest items are appended
 			}
 			table.insert(rows, view)
 		end
 		local filter = filters[filterIndex]
 		local visible = QolViews.inventory(rows, {
 			query = search.Text,
-			sort = sortModes[sortIndex],
-			descending = sortIndex > 1,
+			sort = sortModes[sortIndex] :: any,
+			descending = not ascending[sortModes[sortIndex]],
 			kind = filter.kind,
 			favoritesOnly = filter.favorites,
 		})
@@ -224,10 +234,24 @@ function StashWindow.build(stations: any, inventory: any)
 				text = "Info",
 				onClick = function()
 					selectedUid = item.uid
+					if known then
+						known[item.uid] = true -- seen: no longer NEW
+					end
 					showDetail(item)
 				end,
 			})
-			local prefix = (if item.fav then "* " else "") .. (if item.lk then "[L] " else "")
+			if template and table.find({ "Armor", "Wand", "Trinket", "Bag" }, template.kind) then
+				table.insert(actions, 2, {
+					text = "Compare",
+					onClick = function()
+						Net.get("RequestEquipPreview"):FireServer(item.uid, template.kind, 1)
+					end,
+				})
+			end
+			local isNew = known ~= nil and not known[item.uid]
+			local prefix = (if isNew then "NEW " else "")
+				.. (if item.fav then "* " else "")
+				.. (if item.lk then "[L] " else "")
 			ItemUi.row(stashList, i, prefix .. entry.name, ItemUi.colorOf(item), actions)
 		end
 	end
@@ -237,7 +261,80 @@ function StashWindow.build(stations: any, inventory: any)
 			renderStash(latest)
 		end
 	end)
+	-- tools row: All storage (bulk / View All Storage) and Undo
+	local storageButton = Ui.button(body, "All storage", UDim2.fromOffset(110, 26), function()
+		BulkController:Open("Storage")
+	end)
+	storageButton.Position = UDim2.new(0, 0, 1, -30)
+	local undoButton = Ui.button(body, "Undo equip", UDim2.fromOffset(110, 26), function()
+		Net.get("RequestUndoEquip"):FireServer()
+	end)
+	undoButton.Position = UDim2.new(0, 116, 1, -30)
+	-- M5.E4: compare popup, confirm before replacing
+	local compare = Instance.new("Frame")
+	compare.BackgroundColor3 = Ui.Colors.Panel
+	compare.BorderSizePixel = 0
+	compare.Size = UDim2.fromOffset(300, 260)
+	compare.Position = UDim2.fromOffset(330, 80)
+	compare.Visible = false
+	compare.ZIndex = 5
+	compare.Parent = body
+	local compareText = Ui.label(compare, "", UDim2.new(1, -16, 1, -50), UDim2.fromOffset(8, 6), 13)
+	compareText.TextWrapped = true
+	compareText.TextXAlignment = Enum.TextXAlignment.Left
+	compareText.TextYAlignment = Enum.TextYAlignment.Top
+	compareText.ZIndex = 6
+	local pending: any = nil
+	local equipButton = Ui.button(compare, "Equip", UDim2.fromOffset(130, 30), function()
+		if pending then
+			inventory:Equip(pending.uid, pending.kind, pending.index or 1)
+		end
+		compare.Visible = false
+	end, Ui.Colors.Good)
+	equipButton.Position = UDim2.new(0, 8, 1, -38)
+	equipButton.ZIndex = 6
+	local keepButton = Ui.button(compare, "Keep current", UDim2.fromOffset(130, 30), function()
+		compare.Visible = false
+	end)
+	keepButton.Position = UDim2.new(1, -138, 1, -38)
+	keepButton.ZIndex = 6
+	Net.get("EquipPreview").OnClientEvent:Connect(function(preview: any)
+		pending = preview
+		local lines = {
+			`Gear score {preview.gearScore[1]} -> {preview.gearScore[2]}`,
+			`Max health {preview.before.maxHealth} -> {preview.after.maxHealth}`,
+			`Armor plates {preview.plates[1]} -> {preview.plates[2]}`,
+			`Wand power x{preview.before.wandMultiplier} -> x{preview.after.wandMultiplier}`,
+		}
+		local keys: { string } = {}
+		local seen: { [string]: boolean } = {}
+		for key in preview.before.stats do
+			seen[key] = true
+			table.insert(keys, key)
+		end
+		for key in preview.after.stats do
+			if not seen[key] then
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys)
+		for _, key in keys do
+			local a, b = preview.before.stats[key], preview.after.stats[key]
+			if a ~= b then
+				table.insert(lines, `{key}: {tostring(a or 0)} -> {tostring(b or 0)}`)
+			end
+		end
+		compareText.Text = table.concat(lines, "\n")
+		compare.Visible = true
+	end)
+
 	inventory:OnChanged(function(snapshot: any)
+		if known == nil then
+			known = {}
+			for _, item in snapshot.stash do
+				(known :: any)[item.uid] = true
+			end
+		end
 		latest = snapshot
 		renderStash(snapshot)
 		Ui.clearRows(equippedList)

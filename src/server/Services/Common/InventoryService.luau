@@ -74,6 +74,7 @@ local SINGLE_SLOTS = { "Armor", "Bag", "Wand", "Trinket" }
 
 local InventoryService = {}
 
+local GearService: any -- 0.46 equip preview (stats after equipping)
 local DataService
 local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
@@ -369,16 +370,92 @@ local function equipFromStash(data: any, uid: string, kind: EquipKind, index: nu
 	return true
 end
 
+-- QOL.18: the last equipment change per player, undoable for UNDO_SECONDS
+-- while the previous item is still in the stash (or the slot was empty).
+local UNDO_SECONDS = 60
+local lastChange: { [Player]: { kind: EquipKind, index: number?, previous: string?, at: number } } = {}
+
+local function slotItem(data: any, kind: EquipKind, index: number?): any
+	if kind == "Spell" then
+		return data.Equipped.Spells[index or 1]
+	end
+	return data.Equipped[kind]
+end
+
 function InventoryService:Equip(player: Player, uid: string, kind: EquipKind, index: number?): boolean
 	local data = getData(player)
 	if not data or data.Run then
 		return false -- gear is locked while a run is active
 	end
+	normalize(data)
+	local previous = slotItem(data, kind, index)
 	if not equipFromStash(data, uid, kind, index) then
 		return false
 	end
+	lastChange[player] = { kind = kind, index = index, previous = previous and previous.uid or nil, at = os.clock() }
 	notifyChanged(player, true)
 	return true
+end
+
+-- Puts back what the last equipment change replaced. Returns why not (nil = done).
+function InventoryService:UndoEquip(player: Player): string?
+	local change = lastChange[player]
+	local data = getData(player)
+	if not change or os.clock() - change.at > UNDO_SECONDS then
+		return "nothing to undo"
+	end
+	if not data or data.Run then
+		return "gear is locked during a run"
+	end
+	lastChange[player] = nil
+	if change.previous then
+		if not findInStash(data, change.previous) then
+			return "the previous item is no longer in your stash"
+		end
+		if not equipFromStash(data, change.previous, change.kind, change.index) then
+			return "can't equip the previous item"
+		end
+		notifyChanged(player, true)
+		return nil
+	end
+	return if InventoryService:Unequip(player, change.kind, change.index) then nil else "your stash is full"
+end
+
+-- M5.E4 / FD42.29 / QOL.15: the real stats after equipping `uid` (GearService
+-- pipeline incl. caps, wand tier multiplier, plates, gear score) next to the
+-- current ones. Changes nothing.
+function InventoryService:PreviewEquip(player: Player, uid: string, kind: EquipKind, index: number?): any?
+	local data = getData(player)
+	if not data or not GearService then
+		return nil
+	end
+	normalize(data)
+	local _, item = findInStash(data, uid)
+	local template = item and Items[item.id]
+	if not item or not template or template.kind ~= kind then
+		return nil
+	end
+	local after = table.clone(data.Equipped)
+	if kind == "Spell" then
+		after.Spells = table.clone(data.Equipped.Spells)
+		after.Spells[index or 1] = item
+	else
+		after[kind] = item
+	end
+	local function platesOf(equipped: any): number
+		local armor = equipped.Armor
+		local armorTemplate = armor and Items[armor.id]
+		return if armorTemplate and armorTemplate.plates then armorTemplate.plates else 0
+	end
+	local replaced = slotItem(data, kind, index)
+	return {
+		uid = uid,
+		replaces = replaced and replaced.uid or nil,
+		before = GearService:PreviewWith(player, data.Equipped),
+		after = GearService:PreviewWith(player, after),
+		gearScore = { GearScore.compute(data.Equipped), GearScore.compute(after) },
+		plates = { platesOf(data.Equipped), platesOf(after) },
+	}
 end
 
 -- Moves an equipped item back to the stash. Fails if the stash is full.
@@ -826,6 +903,52 @@ function InventoryService:TakeFromBag(player: Player, uid: string): ItemInstance
 	return nil
 end
 
+-- The carried items with these uids (bulk sale, 0.46 FD42.27.a), in one step.
+function InventoryService:TakeFromBagUids(player: Player, uids: { string }): { ItemInstance }
+	local data = getData(player)
+	if not data or not data.Run then
+		return {}
+	end
+	local wanted: { [string]: boolean } = {}
+	for _, uid in uids do
+		wanted[uid] = true
+	end
+	local taken: { ItemInstance } = {}
+	local kept: { ItemInstance } = {}
+	for _, item in data.Run.Carried do
+		if wanted[item.uid] then
+			table.insert(taken, item)
+		else
+			table.insert(kept, item)
+		end
+	end
+	if #taken > 0 then
+		data.Run.Carried = kept
+		notifyChanged(player, false)
+	end
+	return taken
+end
+
+-- 0.46 bulk transfer (BulkService): the stash as a container. Outside runs only.
+function InventoryService:Container(player: Player): any?
+	local data = getData(player)
+	if not data or data.Run then
+		return nil
+	end
+	return {
+		id = "Stash",
+		label = "Stash",
+		items = data.Stash,
+		capacity = stashSlotsFor(data),
+		accepts = function(_item: any): (boolean, string?)
+			return true, nil
+		end,
+		changed = function()
+			notifyChanged(player, false)
+		end,
+	}
+end
+
 -- Removes every carried item a merchant buys (ItemRules.sellPrice: valuables
 -- and unbound spell tomes; bound items never) and returns them.
 function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
@@ -1126,6 +1249,39 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 	InventoryService:Equip(player, uid :: string, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
 end
 
+-- QOL.18 / M5.E4 remotes
+local function onUndoEquip(player: Player)
+	if not passesRateLimit(player) then
+		return
+	end
+	local why = InventoryService:UndoEquip(player)
+	Notify:FireClient(
+		player,
+		if why then `Can't undo: {why}.` else "Equipment change undone.",
+		if why then "bad" else "good"
+	)
+end
+
+local function onEquipPreview(player: Player, uid: unknown, kind: unknown, index: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
+		return
+	end
+	if not isValidKind(kind) or not isValidIndex(kind :: string, index) or not passesRateLimit(player) then
+		return
+	end
+	local preview = InventoryService:PreviewEquip(
+		player,
+		uid :: string,
+		kind :: EquipKind,
+		if kind == "Spell" then index :: number else nil
+	)
+	if preview then
+		preview.kind = kind
+		preview.index = if kind == "Spell" then index else nil
+		Net.get("EquipPreview"):FireClient(player, preview)
+	end
+end
+
 local function onRequestItemMark(player: Player, uid: unknown, mark: unknown, on: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 or typeof(mark) ~= "string" or typeof(on) ~= "boolean" then
 		return
@@ -1354,6 +1510,7 @@ local function auditOnLoad(player: Player, data: any)
 end
 
 function InventoryService:Init(registry)
+	GearService = registry.GearService
 	questService = registry.QuestService
 	DataService = registry.DataService
 end
@@ -1377,8 +1534,11 @@ function InventoryService:Start()
 	RequestUnpack.OnServerEvent:Connect(onPackRequest(false))
 	RequestClaim.OnServerEvent:Connect(onRequestClaim)
 	Net.get("RequestItemMark").OnServerEvent:Connect(onRequestItemMark)
+	Net.get("RequestUndoEquip").OnServerEvent:Connect(onUndoEquip)
+	Net.get("RequestEquipPreview").OnServerEvent:Connect(onEquipPreview)
 
 	Players.PlayerRemoving:Connect(function(player)
+		lastChange[player] = nil
 		loadedPlayers[player] = nil
 		journals[player] = nil
 		appliedKeys[player] = nil

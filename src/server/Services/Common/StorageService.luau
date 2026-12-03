@@ -291,6 +291,27 @@ function StorageService:Settle(_player: Player, data: any, summary: any)
 	storage.PouchBefore = {}
 end
 
+-- 0.46 bulk transfer (BulkService): the Eternal Vault as a container.
+-- Outside runs only, Eternal Vault rules apply (StorageRules.canEternal).
+function StorageService:Container(player: Player): any?
+	local data = DataService:GetData(player)
+	if not data or not data.Storage or data.Run or not enabled() then
+		return nil
+	end
+	return {
+		id = "Eternal",
+		label = "Eternal Vault",
+		items = data.Storage.Eternal,
+		capacity = Expedition.EternalVaultSlots,
+		accepts = function(item: any): (boolean, string?)
+			return StorageRules.canEternal(item)
+		end,
+		changed = function()
+			send(player, data)
+		end,
+	}
+end
+
 function StorageService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
