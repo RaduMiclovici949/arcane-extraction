@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
-local Rarity = require(Shared.Config.Rarity)
+local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -90,7 +90,7 @@ local function updateGlows(radius: number?)
 			)
 		local glow = glows[container]
 		if glow and monocle and typeof(rarity) == "string" then
-			glow.FillColor = Rarity.Colors[rarity] or glow.FillColor
+			glow.FillColor = Ui.rarityColor(rarity, glow.FillColor)
 		end
 		if near and not glow then
 			local new = Instance.new("Highlight")

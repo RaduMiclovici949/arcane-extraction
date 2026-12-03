@@ -12,6 +12,7 @@ export type Binding = {
 	grant: (Player, any, any) -> (),
 }
 local WorldClock = require(game:GetService("ReplicatedStorage").Shared.Util.WorldClock)
+local QuestJournal = require(script.Parent.QuestJournal)
 local Runtime = {}
 
 local function prerequisiteTitles(def: any): { string }
@@ -70,9 +71,13 @@ function Runtime.new(receipts: any)
 						end
 					end
 				end
+				local giverName, where = QuestJournal.giverOf(def)
 				table.insert(list, {
 					id = id,
 					title = def.title,
+					category = def.category,
+					giver = giverName, -- 0.46 QOL.36: where to start it
+					where = where,
 					detail = def.playerText,
 					remaining = remaining,
 					nextLabel = nextLabel,

@@ -7,7 +7,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local Traits = require(Shared.Config.Traits)
-local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
 local Ui = require(script.Parent.Ui)
 
@@ -19,7 +18,7 @@ export type Action = { text: string, onClick: () -> () }
 
 -- Rarity color of an item (Config/Rarity).
 function ItemUi.colorOf(item: any): Color3
-	return Rarity.Colors[ItemRules.rarityOf(item)] or Color3.new(1, 1, 1)
+	return Ui.rarityColor(ItemRules.rarityOf(item))
 end
 
 function ItemUi.name(item: any): string

@@ -39,6 +39,26 @@ function QuestJournal.replayable(def: any): boolean
 	return type(def.replay) == "string" and string.find(def.replay, QuestJournal.REPLAY_FLAG, 1, true) ~= nil
 end
 
+-- Who gives a quest and where they work (0.46 WP16, QOL.36 journal
+-- "Available" tab): the giver's name and "district (region)" or the hub.
+local sites: { [string]: string } = { TAVERN = "The Tavern" }
+for _, region in Catalog.Regions do
+	for _, district in region.districts do
+		sites[district.id] = `{district.name} ({region.name})`
+	end
+end
+for id, hood in Catalog.Neighborhoods do
+	sites[id] = `{hood.name} (neighborhood)`
+end
+
+function QuestJournal.giverOf(def: any): (string, string)
+	local npc = Catalog.Npcs[def.giver]
+	if not npc then
+		return "Unknown", "Unknown"
+	end
+	return npc.name, sites[npc.work] or npc.work or "Unknown"
+end
+
 -- Finished authored quests, most recent first. `done` is Quests.Done.
 function QuestJournal.entries(done: { [string]: any }): { Entry }
 	local out: { Entry } = {}

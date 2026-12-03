@@ -1,0 +1,212 @@
+--!strict
+-- Saved player settings (0.46 WP16; FD42.42, FD42.43, IP.5, FDL.R12.8,
+-- FDL.R12.55, QOL.42/45/47/48). The whitelist schema for
+-- data.Settings.Prefs (owner: SettingsService, rules: Util/SettingsRules).
+-- A key not listed here can't be saved. Values are [DEFAULT] choices.
+--
+-- kind:
+--   bool   true / false
+--   number min..max on `step`
+--   enum   one of `options`
+--   key    a KeyCode name from Settings.Keys (or "None"); two actions can't
+--          share a key
+
+export type Pref = {
+	kind: "bool" | "number" | "enum" | "key",
+	default: any,
+	label: string,
+	group: string,
+	min: number?,
+	max: number?,
+	step: number?,
+	options: { string }?,
+}
+
+local Settings = {}
+
+-- Keys an action can be bound to. Movement (WASD, Space), the interact key
+-- (E) and Roblox's own keys (Escape, Slash, Tab for the player list) are
+-- never offered.
+Settings.Keys = table.freeze({
+	"None",
+	"Q",
+	"R",
+	"T",
+	"Y",
+	"U",
+	"I",
+	"O",
+	"P",
+	"F",
+	"G",
+	"H",
+	"J",
+	"K",
+	"L",
+	"Z",
+	"X",
+	"C",
+	"V",
+	"B",
+	"N",
+	"M",
+	"One",
+	"Two",
+	"Three",
+	"Four",
+	"Five",
+	"Six",
+	"Seven",
+	"Eight",
+	"Nine",
+	"Zero",
+	"LeftShift",
+	"LeftControl",
+	"LeftAlt",
+	"CapsLock",
+})
+
+Settings.Groups = table.freeze({ "Accessibility", "Controls", "Camera", "HUD", "Notifications", "Touch", "Gameplay" })
+
+local prefs: { [string]: Pref } = {
+	-- Accessibility
+	ReducedMotion = { kind = "bool", default = false, label = "Reduced motion", group = "Accessibility" },
+	TextScale = {
+		kind = "number",
+		default = 1,
+		min = 0.8,
+		max = 1.4,
+		step = 0.1,
+		label = "Text and UI scale",
+		group = "Accessibility",
+	},
+	Colorblind = {
+		kind = "enum",
+		default = "Off",
+		options = { "Off", "Deuteranopia", "Protanopia", "Tritanopia" },
+		label = "Colorblind colors",
+		group = "Accessibility",
+	},
+	Captions = { kind = "bool", default = false, label = "Sound captions", group = "Accessibility" },
+	-- Controls (keyboard; gamepad bindings are fixed, see InputController)
+	AimAssist = { kind = "bool", default = true, label = "Touch aim assist", group = "Controls" },
+	Key_Cast = { kind = "key", default = "None", label = "Cast (extra key)", group = "Controls" },
+	Key_Swap = { kind = "key", default = "Q", label = "Swap spell", group = "Controls" },
+	Key_Slot1 = { kind = "key", default = "One", label = "Spell slot 1", group = "Controls" },
+	Key_Slot2 = { kind = "key", default = "Two", label = "Spell slot 2", group = "Controls" },
+	Key_Slot3 = { kind = "key", default = "Three", label = "Spell slot 3", group = "Controls" },
+	Key_Slot4 = { kind = "key", default = "Four", label = "Spell slot 4", group = "Controls" },
+	Key_Menu = { kind = "key", default = "N", label = "Open menu", group = "Controls" },
+	Key_Map = { kind = "key", default = "M", label = "Open map", group = "Controls" },
+	-- Camera (FDL R12.8: third person, optional over-the-shoulder offset)
+	CameraDistance = {
+		kind = "number",
+		default = 14,
+		min = 6,
+		max = 30,
+		step = 1,
+		label = "Camera distance",
+		group = "Camera",
+	},
+	ShoulderOffset = {
+		kind = "number",
+		default = 0,
+		min = -3,
+		max = 3,
+		step = 0.5,
+		label = "Over-the-shoulder offset",
+		group = "Camera",
+	},
+	-- HUD elements (FD42.42.b)
+	Hud_Hotbar = { kind = "bool", default = true, label = "Spell hotbar", group = "HUD" },
+	Hud_Vitals = { kind = "bool", default = true, label = "Health and mana", group = "HUD" },
+	Hud_Quests = { kind = "bool", default = true, label = "Quest tracker", group = "HUD" },
+	Hud_Minimap = { kind = "bool", default = true, label = "Minimap", group = "HUD" },
+	Hud_Compass = { kind = "bool", default = true, label = "Compass", group = "HUD" },
+	Hud_DamageNumbers = { kind = "bool", default = true, label = "Damage numbers", group = "HUD" },
+	-- Notification categories (FD42.42.c, QOL.42)
+	Notify_Rewards = { kind = "bool", default = true, label = "Rewards and progress", group = "Notifications" },
+	Notify_Warnings = { kind = "bool", default = true, label = "Warnings and refusals", group = "Notifications" },
+	Notify_Info = { kind = "bool", default = true, label = "General information", group = "Notifications" },
+	Notify_Server = { kind = "bool", default = true, label = "Server-wide finds", group = "Notifications" },
+	-- Touch layout (FD42.43.b): button centres as screen fractions, size in px
+	TouchCastX = {
+		kind = "number",
+		default = 0.86,
+		min = 0.05,
+		max = 0.95,
+		step = 0.01,
+		label = "Cast X",
+		group = "Touch",
+	},
+	TouchCastY = {
+		kind = "number",
+		default = 0.7,
+		min = 0.1,
+		max = 0.95,
+		step = 0.01,
+		label = "Cast Y",
+		group = "Touch",
+	},
+	TouchCastSize = {
+		kind = "number",
+		default = 90,
+		min = 50,
+		max = 140,
+		step = 5,
+		label = "Cast size",
+		group = "Touch",
+	},
+	TouchSwapX = {
+		kind = "number",
+		default = 0.74,
+		min = 0.05,
+		max = 0.95,
+		step = 0.01,
+		label = "Swap X",
+		group = "Touch",
+	},
+	TouchSwapY = {
+		kind = "number",
+		default = 0.8,
+		min = 0.1,
+		max = 0.95,
+		step = 0.01,
+		label = "Swap Y",
+		group = "Touch",
+	},
+	TouchSwapSize = {
+		kind = "number",
+		default = 70,
+		min = 50,
+		max = 140,
+		step = 5,
+		label = "Swap size",
+		group = "Touch",
+	},
+	-- Gameplay
+	QuestWaypoints = { kind = "bool", default = false, label = "Quest waypoints", group = "Gameplay" },
+}
+for _, pref in prefs do
+	if pref.options then
+		table.freeze(pref.options)
+	end
+	table.freeze(pref)
+end
+Settings.Prefs = table.freeze(prefs)
+
+-- Structured prefs (own remotes, own rules in Util/SettingsRules)
+Settings.MaxPins = 3 -- tracked quests (FD42.21.b)
+Settings.MaxMarkers = 5 -- personal map markers per map (FD42.39.a)
+Settings.MarkerRange = 5000 -- |x|, |z| limit in studs
+Settings.MaxIdLength = 40
+
+-- Server Notify kind -> notification category pref (QOL.42)
+Settings.NotifyCategory = table.freeze({
+	good = "Notify_Rewards",
+	bad = "Notify_Warnings",
+	info = "Notify_Info",
+	legendary = "Notify_Server",
+})
+
+return table.freeze(Settings)
