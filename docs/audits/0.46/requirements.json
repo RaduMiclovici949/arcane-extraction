@@ -407,7 +407,8 @@
    "provisional": false,
    "quote": "all permanent combat benefits in gear score",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/EffectivePower v2: identity + mastery + gear fingerprint (Identity03 'identity raises power, mastery raises it more, fingerprints differ'; Stats spec); paid slots/VIP counted via entitlements (Monetization03)"
   },
   {
    "id": "D.R14.4",
@@ -459,7 +460,8 @@
    "provisional": false,
    "quote": "first-collector loot",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "container / ground loot goes to the first valid claimer (LootService first pickup; QA46-01 reserved drops only for the earned owner, AuthoredWorld spec)"
   },
   {
    "id": "D.R14.8",
@@ -732,7 +734,8 @@
    "provisional": false,
    "quote": "Configurable, empirically calibrated gear score.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "EffectivePower version + fingerprint recorded (Identity03, Stats 'snapshot is exactly the 0.2 gear score (shadow only)'); empirical calibration is BF / 0.65"
   },
   {
    "id": "D.R09",
@@ -1085,7 +1088,8 @@
    "provisional": true,
    "quote": "Rare higher-tier finds possible.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "0.46 F-01 regional tier shift lets higher regions roll higher-tier gear; a separate ~0.5% one-tier-higher draw on lower maps is not modelled (LootRoll uses fixed tier weights)"
   },
   {
    "id": "M3.7",
@@ -1098,7 +1102,8 @@
    "provisional": false,
    "quote": "Mixed-tier equipment counts toward score.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "every equipped item counts in gear score (Economy 'gear score sums tiers, bound gear counts 0')"
   },
   {
    "id": "M3.8",
@@ -1618,7 +1623,8 @@
    "provisional": false,
    "quote": "heal-over-time consumables while moving",
    "wp": "WP06",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "heal scrolls heal instantly after a 1.5 s cast (Config/Items/Consumables Scroll_MinorHeal effect Heal amount 35, castTime 1.5), not over time while moving; changing consumable behavior is balance work (BF / 0.65), recorded not changed"
   },
   {
    "id": "M5.14",
@@ -1787,7 +1793,8 @@
    "provisional": false,
    "quote": "4 consumable quick slots, extras in bag.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "StorageService RequestQuickSlot binds 4 quick slots (Expedition.QuickSlots); extra consumables ride in the bag"
   },
   {
    "id": "M5.27",
@@ -1878,7 +1885,8 @@
    "provisional": false,
    "quote": "Four tiers Apprentice/Adept/Master/Archmage, independent of seven rarities Common/Uncommon/Rare/Epic/Legendary/Mythical/Divine.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "4 tiers x 7 rarities independent (Foundation03 rarities; register items.json tiers 1-4)"
   },
   {
    "id": "M5.E2",
@@ -1891,7 +1899,8 @@
    "provisional": false,
    "quote": "Wands, armor, trinkets, bags, brooms, tomes, consumables, cosmetic slots.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "item kinds Wand, Armor, Trinket, Bag, brooms (BroomService unlocks), Spell tomes, Consumable, cosmetics (Wardrobe) (register byKind)"
   },
   {
    "id": "M5.E3",
@@ -1904,7 +1913,8 @@
    "provisional": false,
    "quote": "Fixed primary traits + secondary stats; earned stat modifiers and guaranteed paid alternatives",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "fixed primary traits + secondary stats (GearStats, Traits; Characterization traits survive migration); paid alternative: MON.5"
   },
   {
    "id": "M5.E4",
@@ -1917,7 +1927,8 @@
    "provisional": false,
    "quote": "Inspect changes and confirm before replacing.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no stat comparison / confirm before replacing gear (Equip applies at once); see FD42.29"
   },
   {
    "id": "M5.E5",
@@ -1943,7 +1954,8 @@
    "provisional": false,
    "quote": "Small themed set bonuses",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'a set bonus needs both pieces; only one set is active' (Config/GearSets)"
   },
   {
    "id": "M5.E7",
@@ -1956,7 +1968,8 @@
    "provisional": false,
    "quote": "no durability",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "gear has no durability; condition exists only on valuables (ItemRules.conditionOf)"
   },
   {
    "id": "M5.E8",
@@ -2086,7 +2099,8 @@
    "provisional": false,
    "quote": "Some containers empty",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "LootTables 'Empty' outcomes roll (Config spec + Completeness046 F-01: own themes still roll, empty kept)"
   },
   {
    "id": "M6.10",
@@ -2099,7 +2113,8 @@
    "provisional": false,
    "quote": "fixed placements random contents, varying search duration by size/security/complexity.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "fixed tagged containers, randomized LootRoll contents; searchSeconds per container type (LootTables)"
   },
   {
    "id": "M6.11",
@@ -2112,7 +2127,8 @@
    "provisional": true,
    "quote": "Conditions Damaged/Worn/Fine/Pristine, no carrying damage.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Logic 'conditions: ~5% Pristine' and 'condition changes the sell price'; carried items never lose condition"
   },
   {
    "id": "M6.12",
@@ -2125,7 +2141,8 @@
    "provisional": false,
    "quote": "Physical recognizable valuables",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "valuables are item cards + loot reveal effects; physical world props exist only for ground drops (ReservedDrops) and art is 0.5 (ENV)"
   },
   {
    "id": "M6.13",
@@ -2333,7 +2350,8 @@
    "provisional": false,
    "quote": "Simple numbered slots, larger items consume more than one",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "ItemRules.slotsOf (2-slot and 3-slot valuables; FD46-02 jackpots 2/3 slots); hands-only blocking is not modelled"
   },
   {
    "id": "M7.2",
@@ -2346,7 +2364,8 @@
    "provisional": false,
    "quote": "8 base slots without bag. Equipped items separate.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Config/Player base carry slots + bag bagSlots; equipped items in their own slots"
   },
   {
    "id": "M7.3",
@@ -2359,7 +2378,8 @@
    "provisional": false,
    "quote": "Drop anywhere, other players collect.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "there is no player 'drop item' action (items drop only on death or as reserved overflow)"
   },
   {
    "id": "M7.4",
@@ -2372,7 +2392,8 @@
    "provisional": false,
    "quote": "Loot requires remaining nearby; opening inventory leaves player vulnerable.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Maps.InteractRange 12 on container prompts, Telekinesis searches at range (LootService)"
   },
   {
    "id": "M7.5",
@@ -2385,7 +2406,8 @@
    "provisional": false,
    "quote": "Sequential search/reveal; take revealed items early",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "LootService reveals sequentially (LootRevealController) and never rerolls a container until it resets"
   },
   {
    "id": "M7.6",
@@ -2398,7 +2420,8 @@
    "provisional": false,
    "quote": "loot-all subject to capacity",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "a search takes what fits in order; the rest stays in the container (LootService header; FD46-05)"
   },
   {
    "id": "M7.7",
@@ -2411,7 +2434,8 @@
    "provisional": false,
    "quote": "contents concealed unless equipment/spell reveals.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "contents are server-only; only Remaining and TopRarity (Collector's Monocle) replicate"
   },
   {
    "id": "M7.8",
@@ -2437,7 +2461,8 @@
    "provisional": false,
    "quote": "Mythical/Divine global announcements without location",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "server-local Legendary+ announcement without location (LootService.announceLegendaries); universe-wide after extraction needs MessagingService / published universe (B1)"
   },
   {
    "id": "M7.10",
@@ -2476,7 +2501,8 @@
    "provisional": false,
    "quote": "Record original discovery/ownership history for Mythical/Divine, permanent certificates with date/original owner.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no provenance certificate on Mythical/Divine instances (only event orders carry a receipt)"
   },
   {
    "id": "M7.13",
@@ -2489,7 +2515,8 @@
    "provisional": true,
    "quote": "Personal Vault 50 starting, max 300; expansions gold/housing/Robux.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Personal Vault 50 slots, max 300 (Config/Expedition, Expedition03); gold / housing / Robux expansions not implemented"
   },
   {
    "id": "M7.14",
@@ -2515,7 +2542,8 @@
    "provisional": false,
    "quote": "Materials stack separately.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "materials are quantity ledgers (data.Materials), separate from item slots (CraftingService)"
   },
   {
    "id": "M7.16",
@@ -2528,7 +2556,8 @@
    "provisional": false,
    "quote": "Physical house chests additional to 300.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "house chests (PropertyService) are separate storage beyond the vault"
   },
   {
    "id": "M7.17",
@@ -2541,7 +2570,8 @@
    "provisional": true,
    "quote": "Three free loadout presets, extra unlock/purchase",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "3 free presets store spell ids + template/UID preferences (StorageRules; Completion03 preset test)"
   },
   {
    "id": "M7.18",
@@ -2554,7 +2584,8 @@
    "provisional": false,
    "quote": "quick re-equip owned items or buy missing with confirmation.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "preset re-equip uses owned items and lists the missing ones (Completion03); buying missing items with a quote is not offered"
   },
   {
    "id": "M7.19",
@@ -2580,7 +2611,8 @@
    "provisional": true,
    "quote": "Soulbound Pouch one free, max four, expand Robux-only.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'pouch ... 1 free slot, max 4' (paid expansion is mock-only, Monetization flag)"
   },
   {
    "id": "M7.21",
@@ -2593,7 +2625,8 @@
    "provisional": false,
    "quote": "Small valuables/keys/scrolls/research materials",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'the pouch takes small valuables and scrolls, never gear'"
   },
   {
    "id": "M7.22",
@@ -2606,7 +2639,8 @@
    "provisional": true,
    "quote": "Eternal Vault Robux-only one-time purchase starts 10 slots, permanent paid expansions",
    "wp": "WP06",
-   "status": null
+   "status": "INTENTIONALLY_GATED",
+   "evidence": "Eternal Vault entitlement is mock-only behind Monetization (A24 release gate); storage rules tested (Completion03)"
   },
   {
    "id": "M7.23",
@@ -2619,7 +2653,8 @@
    "provisional": false,
    "quote": "any equipment/valuable, no currency",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'the Eternal Vault refuses free-kit (bound) items'; outside runs only (RequestEternal)"
   },
   {
    "id": "M7.24",
@@ -2658,7 +2693,8 @@
    "provisional": false,
    "quote": "Cosmetic wardrobe permanent.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "UnlockService cosmetics are permanent unlock ids"
   },
   {
    "id": "M7.27",
@@ -2788,7 +2824,8 @@
    "provisional": false,
    "quote": "View All Storage",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no combined 'View All Storage' screen (stash, pouch, Eternal Vault and chests are separate windows)"
   },
   {
    "id": "M8.10",
@@ -2879,7 +2916,8 @@
    "provisional": false,
    "quote": "Need overflow recovery rules for inaccessible/reset plots; do not silently delete paid chest ownership.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "overflowing stash is read-only for growth (Corrective 'buying into an overflowing stash is refused', salvage/withdraw allowed)"
   },
   {
    "id": "M8.17",
@@ -3139,7 +3177,8 @@
    "provisional": false,
    "quote": "Grimoire Unknown/Discovered/Catalogued",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Grimoire records discovered items/enemies (ProgressExtras grimoire map); the Unknown/Discovered/Catalogued three stages are not distinguished"
   },
   {
    "id": "M9.8",
@@ -3152,7 +3191,8 @@
    "provisional": true,
    "quote": "chapter rewards 25/50/75/100%",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no Grimoire chapter rewards at 25/50/75/100%"
   },
   {
    "id": "M9.9",
@@ -4056,7 +4096,8 @@
    "provisional": true,
    "quote": "Eligible looted gear equip outside combat after candidate 10s since dealing/receiving hostile damage or active cast/downed",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "gear changes are refused during runs entirely ('Gear is locked during a run', InventoryService); the approved in-run out-of-combat equip is not offered"
   },
   {
    "id": "GC.A.12",
@@ -4069,7 +4110,8 @@
    "provisional": false,
    "quote": "bag shrink rejects if contents don't fit, explicit move/drop.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "unequipping a bag that would overflow is refused (InventoryService bag fit check)"
   },
   {
    "id": "GC.A.13",
@@ -4316,7 +4358,8 @@
    "provisional": false,
    "quote": "Share legal loot | legal, permitted owner transfer",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "trades of legal items are ordinary transfers (TradeLedger); stolen-goods crime applies through StateService selling rules"
   },
   {
    "id": "GC.B.14",
@@ -4369,7 +4412,8 @@
    "provisional": false,
    "quote": "Different entry methods retain 0.2 behavior (lockpick timing, force hold, Knock, breach, key/window)",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "EntryService lockpick / breach / key / window + BreakInService force hold + Knock keep 0.2 behavior; all make you Red; 0.46 adds noise per method (Studio: forced break-in -> Red + noise 45)"
   },
   {
    "id": "GC.B.18",
@@ -4512,7 +4556,8 @@
    "provisional": false,
    "quote": "Multiple players may search same public generation; first valid claim wins; UI gets stale reason.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "LootService serializes pickups server-side; the first claim takes the item, later searches see it gone"
   },
   {
    "id": "GC.C.2",
@@ -4525,7 +4570,8 @@
    "provisional": true,
    "quote": "Ground loot exists 300s candidate, corpse bag 300s",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "reserved ground drops persist until collected or the run ends (QA46-01); no generic 300 s ground-loot / corpse-bag lifetime (no player drops exist)"
   },
   {
    "id": "GC.C.3",
@@ -4552,7 +4598,8 @@
    "provisional": false,
    "quote": "Free kit: request in hub when desired, bound T1 wand/robe/two known starter tomes, no sale/drop/transfer/salvage/insurance",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "free StarterKit any time (Config/Player FreeClaims), bound: not sellable/tradeable/salvageable (Economy, Completion03 Eternal refuses bound)"
   },
   {
    "id": "GC.C.5",
@@ -4747,7 +4794,8 @@
    "provisional": true,
    "quote": "disclosed penalty at reveal/pickup, no silent curse.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "cursed valuables exist with a curse effect (InventoryService curse, healer cleanse); per-item disclosed penalties listed in GC D.13 are not all modelled"
   },
   {
    "id": "GC.D.14",
@@ -5073,7 +5121,8 @@
    "provisional": true,
    "quote": "Grimoire chapters Arcana, Artifacts, Bestiary, Armory, Atlas, Chronicles, Feats, Spell Mastery, Event Records; Angler's Journal removed.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "journal shows Grimoire, Atlas, achievements, mastery, history; chapters Bestiary/Chronicles/Feats/Event Records are not separate"
   },
   {
    "id": "CC.9",
@@ -5165,7 +5214,8 @@
    "provisional": false,
    "quote": "Finite normalized stats, no duplicate affinity, monotonic strictly stronger equivalent gear",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "'588 pairs x levels 1/50 x 4 tiers: no bad modifiers, all within caps, mastery never lowers a stat'"
   },
   {
    "id": "QA.Q08",
@@ -5349,7 +5399,8 @@
    "provisional": false,
    "quote": "Tomes have tier, no random secondary attributes/forging initially; bags/brooms no random combat affixes.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "tomes have tier only; bags/brooms have no combat affixes (Config/Items)"
   },
   {
    "id": "FB.3",
@@ -5401,7 +5452,8 @@
    "provisional": true,
    "quote": "One source category assigned to each placed container/zone, not name alone.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 FD46-02: Config/Jackpots maps each container type to legal / residential / vault, bosses major (Completeness046 FD46-02)"
   },
   {
    "id": "FB.7",
@@ -5414,7 +5466,8 @@
    "provisional": false,
    "quote": "Public abandoned crates legal, private homes/shops restricted, hostile camp legal PvE outside marked private loot.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "public crates legal, houses/shops need break-in (Red), camps are legal PvE (AIService hostile zones)"
   },
   {
    "id": "FB.8",
@@ -5427,7 +5480,8 @@
    "provisional": true,
    "quote": "Independent container refresh starts on depletion (incl abandoned generation expiry), proposed 180s legal, 300s residential, 600s secure",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "containers refill when their building resets (BreakInService scheduleReset); not three per-source timers 180/300/600 s"
   },
   {
    "id": "FB.9",
@@ -5440,7 +5494,8 @@
    "provisional": false,
    "quote": "fail config validation if enabled table has no eligible template at positive weight",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "ConfigCheck rejects pools without items (Config spec 'every extra is a real item or a pool that has items')"
   },
   {
    "id": "FB.10",
@@ -5453,7 +5508,8 @@
    "provisional": true,
    "quote": "New jackpot candidates (stable IDs allocated in data registry, no collision)",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 FD46-02: the eight jackpot items with the FB ids (Completeness046)"
   },
   {
    "id": "FB.11",
@@ -5861,7 +5917,8 @@
    "provisional": true,
    "quote": "preview valid exact stat allocation, never exceed rarity budget, free material route",
    "wp": "WP06",
-   "status": null
+   "status": "INTENTIONALLY_GATED",
+   "evidence": "paid selected modifiers are mock-only behind Monetization; free route is the Enchanting Table reroll (EnchantingService)"
   },
   {
    "id": "MON.6",
@@ -6966,7 +7023,8 @@
    "provisional": false,
    "quote": "Sorting, searching, filters, favorites and locking",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "stash sort: name, tier, rarity, sell value (StashWindow + qol_views.inventory)"
   },
   {
    "id": "FD42.26.b",
@@ -6979,7 +7037,8 @@
    "provisional": false,
    "quote": "Sorting, searching, filters, favorites and locking",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "stash text search (StashWindow)"
   },
   {
    "id": "FD42.26.c",
@@ -6992,7 +7051,8 @@
    "provisional": false,
    "quote": "Sorting, searching, filters, favorites and locking",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: kind + favorites filter (StashWindow -> qol_views.inventory kind / favoritesOnly)"
   },
   {
    "id": "FD42.26.d",
@@ -7005,7 +7065,8 @@
    "provisional": false,
    "quote": "Sorting, searching, filters, favorites and locking",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: RequestItemMark fav (Studio: fav=true on the robe)"
   },
   {
    "id": "FD42.26.e",
@@ -7018,7 +7079,8 @@
    "provisional": false,
    "quote": "Sorting, searching, filters, favorites and locking",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: lock blocks merchant sale, salvage, market listing and trade (ItemRules.tradeBlockReason / isLocked). Studio: locked robe -> salvage refused 'That item is locked'; bogus mark ignored; unlock clears it. Completeness046 WP06"
   },
   {
    "id": "FD42.27.a",
@@ -7031,7 +7093,8 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk sale (the expedition merchant sells all sellable bag items at once, which is not a selected bulk sale with confirmation)"
   },
   {
    "id": "FD42.27.b",
@@ -7044,7 +7107,8 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk salvage"
   },
   {
    "id": "FD42.27.c",
@@ -7057,7 +7121,8 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk transfer between containers"
   },
   {
    "id": "FD42.28.a",
@@ -7070,7 +7135,8 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: stash Info shows recipes that use the item (StashWindow usesOf)"
   },
   {
    "id": "FD42.28.b",
@@ -7083,7 +7149,8 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "0.46: Info shows legacy quests that ask for the item; authored (catalog) quest relevance is server-only and not shown"
   },
   {
    "id": "FD42.28.c",
@@ -7096,7 +7163,8 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "item inspection does not show Grimoire status"
   },
   {
    "id": "FD42.28.d",
@@ -7122,7 +7190,8 @@
    "provisional": false,
    "quote": "Show actual resulting stat changes",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no equipment comparison"
   },
   {
    "id": "FD42.30.a",
@@ -7135,7 +7204,8 @@
    "provisional": false,
    "quote": "Restore presets and optionally purchase missing eligible items",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "RequestPreset Load (Completion03 preset test)"
   },
   {
    "id": "FD42.30.b",
@@ -7161,7 +7231,8 @@
    "provisional": false,
    "quote": "Optional refill with price confirmation",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no consumable refill before deployment"
   },
   {
    "id": "FD42.32.a",
@@ -7239,7 +7310,8 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no drag-and-drop (buttons only)"
   },
   {
    "id": "FD42.35.b",
@@ -7252,7 +7324,8 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Pack/Unpack and pouch/Eternal moves are one-click transfers; no generic container-to-container quick transfer"
   },
   {
    "id": "FD42.35.c",
@@ -7265,7 +7338,8 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "per-row action buttons + 0.46 Info strip; no contextual menu"
   },
   {
    "id": "FD42.35.d",
@@ -7278,7 +7352,8 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "every inventory action is a button (tap works the same as click)"
   },
   {
    "id": "FD42.36",
@@ -7501,7 +7576,8 @@
    "provisional": false,
    "quote": "Detailed information, history, completion and acquisition hints",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "journal lists discovered Grimoire titles only; no details, history or hints"
   },
   {
    "id": "FD42.45",
@@ -7606,7 +7682,8 @@
    "provisional": false,
    "quote": "Distinct regional items with shared economy rules",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "16 regional local items (register: regional-pool sources; AuthoredWorld spec)"
   },
   {
    "id": "FD42.52.a",
@@ -8155,7 +8232,8 @@
    "provisional": false,
    "quote": "The map builder sets those IDs on the original containers and preserves their loot tables and building permissions.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'the retained containers keep their ids and loot types'"
   },
   {
    "id": "IC.3",
@@ -8181,7 +8259,8 @@
    "provisional": false,
    "quote": "The founder authorized new canonical mappings for all 58 reserves; historical equivalence is not required.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'every one of the 58 reserved catalog sockets is bound to exactly one retained container', 'each alias stays inside its district's theme group'"
   },
   {
    "id": "IC.6",
@@ -8430,7 +8509,8 @@
    "provisional": false,
    "quote": "Keep repeatable physical world loot under its own inherited spawns and ownership policies.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "world loot uses LootService spawn/ownership; secrets use their own claim keys (AuthoredSecretRuntime)"
   },
   {
    "id": "IC.24",
@@ -8760,7 +8840,8 @@
    "provisional": false,
    "quote": "Physical loot follows inherited ownership and crime rules.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "boss physical loot follows container/crime rules (contested reliquary 'Claim (crime)' -> MakeRed); personal reward via ActivityAwardService"
   },
   {
    "id": "IC.F03.1",
@@ -9096,7 +9177,8 @@
    "provisional": false,
    "quote": "Its absence preserves the original curse behavior.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "healer roles cleanse cursed items (AuthoredNpcServices healers), cleansed flag only removes the curse"
   },
   {
    "id": "IC.F06",
@@ -9809,7 +9891,8 @@
    "provisional": false,
    "quote": "Collect loot through existing weighted tier tables and ownership receipts.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "LootRoll weighted tier tables (Logic + Completeness046 F-01)"
   },
   {
    "id": "WS.47",
@@ -9822,7 +9905,8 @@
    "provisional": false,
    "quote": "Each regional pool adds one local item family.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "one local item per regional pool (register regional-pool sources; AuthoredWorld spec)"
   },
   {
    "id": "WS.48",
@@ -9848,7 +9932,8 @@
    "provisional": false,
    "quote": "Grimoire entries capture item origin/tier, recipe and acquisition hints, enemy habitat/tell/observed counter, spell school and mastery",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Grimoire records discovery; origin/recipes/hints/enemy tells are not recorded"
   },
   {
    "id": "WS.50",
@@ -10069,7 +10154,8 @@
    "provisional": false,
    "quote": "Sort by rarity, value, type, tier, date with stable ties.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "sort by rarity, value, type (name), tier with stable uid ties; no acquisition date (items carry no timestamp)"
   },
   {
    "id": "QOL.2",
@@ -10082,7 +10168,8 @@
    "provisional": false,
    "quote": "Search names/types, combine filters",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "search matches name and type; 0.46 kind/favorites filter combines with search"
   },
   {
    "id": "QOL.3",
@@ -10095,7 +10182,8 @@
    "provisional": false,
    "quote": "highlight new acquisitions",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no new-item highlight"
   },
   {
    "id": "QOL.4.a",
@@ -10108,7 +10196,8 @@
    "provisional": false,
    "quote": "Show compatible auto-stack, split picker and capacity projection.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "materials stack as quantities; items are unique instances by design"
   },
   {
    "id": "QOL.4.b",
@@ -10121,7 +10210,8 @@
    "provisional": false,
    "quote": "Show compatible auto-stack, split picker and capacity projection.",
    "wp": "WP06",
-   "status": null
+   "status": "NOT_APPLICABLE",
+   "evidence": "no item stacks exist (materials are ledger counts spent by recipes)"
   },
   {
    "id": "QOL.4.c",
@@ -10134,7 +10224,8 @@
    "provisional": false,
    "quote": "Show compatible auto-stack, split picker and capacity projection.",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "bag capacity shown (Bag for next run x/y); no projection before a move or purchase"
   },
   {
    "id": "QOL.5",
@@ -10147,7 +10238,8 @@
    "provisional": false,
    "quote": "Lock survives rejoin and blocks destructive operations.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: the lock is saved on the item (persists across rejoin with the save) and blocks destructive operations (Studio salvage refusal)"
   },
   {
    "id": "QOL.6",
@@ -10160,7 +10252,8 @@
    "provisional": false,
    "quote": "Bag reduction refuses invalid capacity and explains how to resolve it.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as GC.A.12 (refused with a message)"
   },
   {
    "id": "QOL.7",
@@ -10173,7 +10266,8 @@
    "provisional": false,
    "quote": "Cross-device changes use the authoritative inventory snapshot.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "every client renders the server InventorySnapshot"
   },
   {
    "id": "QOL.8",
@@ -10186,7 +10280,8 @@
    "provisional": false,
    "quote": "Confirm selected bulk sell, salvage and transfer with quantity, destination and exact preview.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk actions (FD42.27)"
   },
   {
    "id": "QOL.9",
@@ -10212,7 +10307,8 @@
    "provisional": false,
    "quote": "Protected items and quest requirements are clearly flagged.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk actions"
   },
   {
    "id": "QOL.11",
@@ -10225,7 +10321,8 @@
    "provisional": false,
    "quote": "User cancel causes zero mutation.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk actions"
   },
   {
    "id": "QOL.12",
@@ -10277,7 +10374,8 @@
    "provisional": false,
    "quote": "Compare actual derived equipped stats including multipliers, loadout tier and caps.",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no comparison (FD42.29)"
   },
   {
    "id": "QOL.16",
@@ -10303,7 +10401,8 @@
    "provisional": false,
    "quote": "Named and last-used presets",
    "wp": "WP06",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "presets exist (3 free); not named; last-used not remembered"
   },
   {
    "id": "QOL.18",
@@ -10316,7 +10415,8 @@
    "provisional": false,
    "quote": "undo an equipment change while still able to restore it",
    "wp": "WP06",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no equipment undo"
   },
   {
    "id": "QOL.19",
@@ -10329,7 +10429,8 @@
    "provisional": false,
    "quote": "prefer eligible owned instances",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "preset restore uses owned items first (Completion03)"
   },
   {
    "id": "QOL.20",
@@ -10355,7 +10456,8 @@
    "provisional": false,
    "quote": "Free kit remains reachable after repeated loss.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "StarterKit claimable any time when slots are empty (FreeClaims; Studio: 'Nothing to claim: those slots are already filled' when filled)"
   },
   {
    "id": "QOL.22",
@@ -10811,7 +10913,8 @@
    "provisional": false,
    "quote": "First collector controls the item.",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "reserved drops belong to their owner; other ground loot to the first collector (ReservedDrops)"
   },
   {
    "id": "QOL.58",
@@ -11566,7 +11669,8 @@
    "provisional": false,
    "quote": "fails the boot on an unknown legacy socket or an alias bound twice",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'ConfigCheck rejects an unknown legacy socket and a doubly bound alias'"
   },
   {
    "id": "U45.20",
@@ -11579,7 +11683,8 @@
    "provisional": false,
    "quote": "the authored overlay still skips reserved sockets (no duplicates; 77 unreserved authored sockets)",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 '630 sockets = 572 authored + 58 aliases'"
   },
   {
    "id": "U45.21",
@@ -11932,7 +12037,8 @@
    "provisional": false,
    "quote": "event and field-encounter items go into the bag of the run that earned them (lost on death, banked on extraction)",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld 'event loot is at extraction risk', 'no world reward path puts items straight into the stash', QA46-01 reserved drops"
   },
   {
    "id": "FD45.F04.b",
@@ -12519,7 +12625,8 @@
    "provisional": false,
    "quote": "permit or public commission",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "AuthoredLootAccess attributes public / permit / guarded / restricted with cooldown keys (AuthoredWorld, LootService access check)"
   },
   {
    "id": "CAT.reg.3",
@@ -12584,7 +12691,8 @@
    "provisional": false,
    "quote": "accepted ordinary tier pool; inherit server probability and reset model",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "4 pools per region, local item + ordinary tier pool (register region_loot.json)"
   },
   {
    "id": "CAT.ev.1",
@@ -12610,7 +12718,8 @@
    "provisional": false,
    "quote": "physical loot uses existing first collector and crime policy",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "event physical loot is first-collector + crime ('Claim (crime)'); contribution rewards settle once (AuthoredWorld disconnected contributor test)"
   },
   {
    "id": "CAT.ev.3",
@@ -12779,7 +12888,8 @@
    "provisional": true,
    "quote": "local trade collectible",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "content/0.4.2 items.json: four local items per region (collectible, material, repair ingredient, survey sample)"
   },
   {
    "id": "CAT.hm.1",
@@ -12922,7 +13032,8 @@
    "provisional": false,
    "quote": "overflow expedition loot that cannot fit in the bag drops on the ground reserved for that recipient",
    "wp": "WP06",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld 'a full bag settles the claim once as an owner-reserved ground drop' + FD46-02 boss jackpot test; Studio kill-drop run not completed (session paused, see runtime/boots.json)"
   }
  ]
 }

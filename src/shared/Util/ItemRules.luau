@@ -10,6 +10,15 @@ local ItemRules = {}
 
 type ItemLike = { id: string, bound: boolean?, c: string? } -- c = condition code (valuables)
 
+-- 0.46 (FD42.26.d/e, QOL.5): player marks saved on the item instance.
+-- `lk` = locked: no sale, salvage, market listing or trade until unlocked.
+-- `fav` = favorite (display only). Death and arrest rules are unchanged.
+ItemRules.Marks = table.freeze({ fav = true, lk = true })
+
+function ItemRules.isLocked(item: any): boolean
+	return item.lk == true
+end
+
 -- Bag slots an item takes (big valuables take 2, everything else 1).
 function ItemRules.slotsOf(item: ItemLike): number
 	local template = Items[item.id]
@@ -61,6 +70,9 @@ function ItemRules.tradeBlockReason(item: ItemLike): string?
 	end
 	if item.bound then
 		return "free-kit items can't be traded"
+	end
+	if (item :: any).lk then
+		return "locked items can't be traded (unlock it first)"
 	end
 	-- the TEMPLATE's rarity: an instance field can't upgrade a valuable
 	if template.kind == "Valuable" and not ItemRules.TradableValuableRarities[ItemRules.rarityOf(template :: any)] then

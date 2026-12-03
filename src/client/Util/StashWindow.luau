@@ -1,6 +1,10 @@
 --!strict
 -- The stash window (stash, equipped gear, bag for the next run), shared by
 -- every lobby that has a "Stash" station. Display + intent only.
+-- 0.46: filter by kind / favorites (FD42.26.c), favorite and lock marks
+-- (RequestItemMark; a locked item can't be sold, salvaged or traded,
+-- FD42.26.d/e) and an inspection strip: recipes that use the item, quests
+-- that ask for it (FD42.28.a/b), marks and sell value.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -9,6 +13,9 @@ local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local ItemRules = require(Shared.Util.ItemRules)
 local Rarity = require(Shared.Config.Rarity)
+local Crafting = require(Shared.Config.Crafting)
+local Quests = require(Shared.Config.Quests)
+local Net = require(Shared.Net)
 local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -43,7 +50,115 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 	end)
 	sortButton.Position = UDim2.fromOffset(208, 30)
-	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -64), UDim2.fromOffset(0, 64))
+	local filters: { { label: string, kind: string?, favorites: boolean? } } = {
+		{ label = "All" },
+		{ label = "Favorites", favorites = true },
+		{ label = "Wands", kind = "Wand" },
+		{ label = "Armor", kind = "Armor" },
+		{ label = "Trinkets", kind = "Trinket" },
+		{ label = "Bags", kind = "Bag" },
+		{ label = "Tomes", kind = "Spell" },
+		{ label = "Valuables", kind = "Valuable" },
+		{ label = "Consumables", kind = "Consumable" },
+	}
+	local filterIndex = 1
+	local filterButton: TextButton
+	filterButton = Ui.button(body, "All", UDim2.fromOffset(80, 28), function()
+		filterIndex = filterIndex % #filters + 1
+		filterButton.Text = filters[filterIndex].label
+		if latest then
+			renderStash(latest)
+		end
+	end)
+	filterButton.Position = UDim2.fromOffset(250, 0)
+	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -140), UDim2.fromOffset(0, 64))
+	-- inspection strip under the stash list
+	local selectedUid: string? = nil
+	local detail = Instance.new("Frame")
+	detail.BackgroundColor3 = Ui.Colors.PanelLight
+	detail.BorderSizePixel = 0
+	detail.Size = UDim2.fromOffset(330, 70)
+	detail.Position = UDim2.new(0, 0, 1, -72)
+	detail.Parent = body
+	local detailLabel =
+		Ui.label(detail, "Select an item (Info) to inspect it.", UDim2.new(1, -96, 1, -4), UDim2.fromOffset(6, 2), 11)
+	detailLabel.TextWrapped = true
+	detailLabel.TextXAlignment = Enum.TextXAlignment.Left
+	detailLabel.TextYAlignment = Enum.TextYAlignment.Top
+	local favButton = Ui.button(detail, "Favorite", UDim2.fromOffset(84, 28), function() end)
+	favButton.Position = UDim2.new(1, -88, 0, 4)
+	local lockButton = Ui.button(detail, "Lock", UDim2.fromOffset(84, 28), function() end)
+	lockButton.Position = UDim2.new(1, -88, 0, 38)
+	local function usesOf(id: string): string
+		local recipes: { string } = {}
+		for recipeId, recipe in Crafting.Recipes do
+			if recipe.valuables and recipe.valuables[id] then
+				table.insert(recipes, recipeId)
+			end
+		end
+		table.sort(recipes)
+		local quests: { string } = {}
+		for _, quest in Quests.List do
+			if quest.task.item == id then
+				table.insert(quests, quest.displayName)
+			end
+		end
+		local parts: { string } = {}
+		if #recipes > 0 then
+			table.insert(parts, "Recipes: " .. table.concat(recipes, ", "))
+		end
+		if #quests > 0 then
+			table.insert(parts, "Quests: " .. table.concat(quests, ", "))
+		end
+		return if #parts > 0 then table.concat(parts, ". ") else "Not used by recipes or quests."
+	end
+	local function showDetail(item: any?)
+		favButton.Visible = item ~= nil
+		lockButton.Visible = item ~= nil
+		if not item then
+			detailLabel.Text = "Select an item (Info) to inspect it."
+			return
+		end
+		local template = Items[item.id]
+		local marks = (if item.fav then "Favorite. " else "") .. (if item.lk then "Locked. " else "")
+		detailLabel.Text =
+			`{ItemUi.name(item)} · {template and template.kind or "?"} · tier {item.tier or 1} · {ItemRules.rarityOf(
+				item
+			)} · sells {ItemRules.sellPrice(item) or 0}g. {marks}{usesOf(item.id)}`
+		favButton.Text = if item.fav then "Unfavorite" else "Favorite"
+		lockButton.Text = if item.lk then "Unlock" else "Lock"
+	end
+	favButton.Activated:Connect(function()
+		local item = latest
+			and selectedUid
+			and (function()
+				for _, it in latest.stash do
+					if it.uid == selectedUid then
+						return it
+					end
+				end
+				return nil
+			end)()
+		if item then
+			Net.get("RequestItemMark"):FireServer(item.uid, "fav", not item.fav)
+		end
+	end)
+	lockButton.Activated:Connect(function()
+		local item = latest
+			and selectedUid
+			and (function()
+				for _, it in latest.stash do
+					if it.uid == selectedUid then
+						return it
+					end
+				end
+				return nil
+			end)()
+		if item then
+			Net.get("RequestItemMark"):FireServer(item.uid, "lk", not item.lk)
+		end
+	end)
+	showDetail(nil)
 	ItemUi.header(body, "Equipped", 344, 0, 272)
 	local equippedList = Ui.list(body, UDim2.fromOffset(272, 150), UDim2.fromOffset(344, 28))
 	local packedHeader = ItemUi.header(body, "Bag for next run", 344, 186, 272)
@@ -64,14 +179,20 @@ function StashWindow.build(stations: any, inventory: any)
 				rarityRank = table.find(Rarity.Order, ItemRules.rarityOf(item) :: Rarity.RarityId) or 0,
 				tier = item.tier,
 				value = ItemRules.sellPrice(item) or 0,
+				favorite = item.fav == true,
+				locked = item.lk == true,
 			}
 			table.insert(rows, view)
 		end
+		local filter = filters[filterIndex]
 		local visible = QolViews.inventory(rows, {
 			query = search.Text,
 			sort = sortModes[sortIndex],
 			descending = sortIndex > 1,
+			kind = filter.kind,
+			favoritesOnly = filter.favorites,
 		})
+		showDetail(if selectedUid then byUid[selectedUid] else nil)
 		for i, entry in visible do
 			local item = byUid[entry.uid]
 			local template = Items[item.id]
@@ -99,7 +220,15 @@ function StashWindow.build(stations: any, inventory: any)
 					inventory:Pack(item.uid)
 				end,
 			})
-			ItemUi.row(stashList, i, entry.name, ItemUi.colorOf(item), actions)
+			table.insert(actions, 1, {
+				text = "Info",
+				onClick = function()
+					selectedUid = item.uid
+					showDetail(item)
+				end,
+			})
+			local prefix = (if item.fav then "* " else "") .. (if item.lk then "[L] " else "")
+			ItemUi.row(stashList, i, prefix .. entry.name, ItemUi.colorOf(item), actions)
 		end
 	end
 

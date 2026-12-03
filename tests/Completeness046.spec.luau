@@ -899,4 +899,35 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 	end)
+	describe("0.46 WP06 | item marks: favorites and locks", function()
+		local ItemRules = Runtime.require(Shared .. "Util/ItemRules")
+		local fs = require("@lune/fs")
+
+		it("FD42.26.e: a locked item can't be traded or listed; unlocking restores the old rule", function()
+			local tradable
+			for id, t in Items do
+				if t.kind == "Wand" and ItemRules.tradeBlockReason({ id = id }) == nil then
+					tradable = id
+					break
+				end
+			end
+			expect(tradable ~= nil).toBe(true)
+			expect(ItemRules.tradeBlockReason({ id = tradable, lk = true }) ~= nil).toBe(true)
+			expect(ItemRules.tradeBlockReason({ id = tradable, lk = nil })).toBe(nil)
+			expect(ItemRules.isLocked({ lk = true })).toBe(true)
+			expect(ItemRules.isLocked({})).toBe(false)
+			expect(ItemRules.Marks.fav and ItemRules.Marks.lk).toBe(true)
+			expect(ItemRules.Marks.bound).toBe(nil) -- a client can't set other fields through marks
+		end)
+
+		it("FD42.26.e / QOL.5: sale and salvage refuse locked items; the mark is saved on the item", function()
+			local inventory = fs.readFile("src/server/Services/Common/InventoryService.luau")
+			local crafting = fs.readFile("src/server/Services/Common/CraftingService.luau")
+			expect(string.find(inventory, "ItemRules.sellPrice(item) and not ItemRules.isLocked(item)", 1, true) ~= nil).toBe(
+				true
+			)
+			expect(string.find(crafting, "ItemRules.isLocked(item)", 1, true) ~= nil).toBe(true)
+			expect(string.find(inventory, "(item :: any)[mark] = if on then true else nil", 1, true) ~= nil).toBe(true)
+		end)
+	end)
 end

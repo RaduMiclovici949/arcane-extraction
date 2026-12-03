@@ -450,6 +450,22 @@ end
 
 -- Gives a stash item its own trait (Enchanting Table). Returns false if the
 -- item isn't in the stash.
+-- 0.46: favorite / lock a stash item (ItemRules.Marks). The mark is saved on
+-- the item itself, so it follows the item through bag, stash and storage.
+function InventoryService:SetMark(player: Player, uid: string, mark: string, on: boolean): boolean
+	local data = getData(player)
+	if not data or not ItemRules.Marks[mark] then
+		return false
+	end
+	local _, item = findInStash(data, uid)
+	if not item then
+		return false
+	end
+	(item :: any)[mark] = if on then true else nil
+	notifyChanged(player, false)
+	return true
+end
+
 function InventoryService:SetTrait(player: Player, uid: string, traitId: string): boolean
 	local data = getData(player)
 	if not data then
@@ -810,7 +826,7 @@ function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local sold: { ItemInstance } = {}
 	local kept: { ItemInstance } = {}
 	for _, item in data.Run.Carried do
-		if ItemRules.sellPrice(item) then
+		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) then
 			table.insert(sold, item)
 		else
 			table.insert(kept, item)
@@ -1089,6 +1105,16 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 	InventoryService:Equip(player, uid :: string, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
 end
 
+local function onRequestItemMark(player: Player, uid: unknown, mark: unknown, on: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 or typeof(mark) ~= "string" or typeof(on) ~= "boolean" then
+		return
+	end
+	if not ItemRules.Marks[mark :: string] or not passesRateLimit(player) then
+		return
+	end
+	InventoryService:SetMark(player, uid :: string, mark :: string, on :: boolean)
+end
+
 local function onRequestUnequip(player: Player, kind: unknown, index: unknown)
 	if not isValidKind(kind) or not isValidIndex(kind :: string, index) then
 		return
@@ -1325,6 +1351,7 @@ function InventoryService:Start()
 	RequestPack.OnServerEvent:Connect(onPackRequest(true))
 	RequestUnpack.OnServerEvent:Connect(onPackRequest(false))
 	RequestClaim.OnServerEvent:Connect(onRequestClaim)
+	Net.get("RequestItemMark").OnServerEvent:Connect(onRequestItemMark)
 
 	Players.PlayerRemoving:Connect(function(player)
 		loadedPlayers[player] = nil

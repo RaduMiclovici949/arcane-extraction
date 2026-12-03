@@ -41,6 +41,7 @@ local REMOTE_NAMES = {
 	"RequestTravel", -- (destination: "Tavern"|"Neighborhood")  from the Tavern or Neighborhood, not during a run
 	"RequestHouseUpgrade", -- ()  Neighborhood; buy the house (tier 0 -> 1) or upgrade to the next tier
 	"RequestRelocationOffer", -- ()  0.46 FD46-01, Neighborhood: the House Office asks for the move options
+	"RequestItemMark", -- (uid: string, mark: "fav" | "lk", on: boolean)  0.46: favorite / lock a stash item
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)

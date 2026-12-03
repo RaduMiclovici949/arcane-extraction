@@ -243,6 +243,10 @@ local function onRequestSalvage(player: Player, uid: unknown)
 			item = stashItem
 		end
 	end
+	if item and ItemRules.isLocked(item) then
+		Notify:FireClient(player, "That item is locked. Unlock it in your stash first.", "bad")
+		return
+	end
 	local yield = item and Salvage.yield(item, if workshop > 0 then Crafting.workshopBonus else 0)
 	if not item or not yield then
 		return
