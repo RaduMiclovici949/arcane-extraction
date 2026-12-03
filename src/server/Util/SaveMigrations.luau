@@ -10,6 +10,7 @@
 -- this, and records each version's shape.
 
 local HousingMigration = require(script.Parent.HousingMigration)
+local Spellbook = require(script.Parent.Spellbook)
 
 export type Step = (data: any) -> ()
 
@@ -156,6 +157,11 @@ local Steps: { Step } = {
 			data.Law.BountyPairs = {}
 		end
 		carryRiverDelivery(data)
+	end,
+	-- v20 -> v21 (0.46, A10): spell knowledge. Every tome held outside a run
+	-- (stash, bag for next run, equipped) is learned, stamped 0. Write-if-absent.
+	function(data)
+		Spellbook.seed(data, 0)
 	end,
 }
 

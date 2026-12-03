@@ -40,6 +40,7 @@ local Attacks = require(Enemies.Attacks)
 local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
 local Noise = require(script.Parent.Parent.Parent.Util.Noise)
+local EnemyRespawn = require(script.Parent.Parent.Parent.Util.EnemyRespawn)
 
 export type SpawnOptions = {
 	building: Model?, -- despawns/respawns with this building
@@ -301,38 +302,80 @@ local function runSpawnPoint(part: Instance)
 		return
 	end
 	local count = tonumber(part:GetAttribute("Count")) or 1
-	local respawn = tonumber(part:GetAttribute("RespawnSeconds")) or 300
+	-- 0.46 (GC D.4): each slot respawns on its own after 120 s (600 s elite)
+	-- once no player is within 60 studs; RespawnSeconds still overrides.
+	local elite = part:GetAttribute("AuthoredMechanic") == "elite"
+	local respawn = EnemyRespawn.delay(elite, tonumber(part:GetAttribute("RespawnSeconds")))
+	local function nearestPlayer(): number
+		local best = math.huge
+		for _, player in Players:GetPlayers() do
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root then
+				best = math.min(best, (root.Position - part.Position).Magnitude)
+			end
+		end
+		return best
+	end
+	local function spawnSlot(i: number): Model?
+		local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
+		local model = AIService:Spawn(typeName, part.Position + offset)
+		if not model then
+			return nil
+		end
+		local authoredId = part:GetAttribute("AuthoredEnemyId")
+		local authoredName = part:GetAttribute("AuthoredEnemyName")
+		if typeof(authoredId) == "string" then
+			model:SetAttribute("AuthoredEnemyId", authoredId)
+		end
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if typeof(authoredName) == "string" and humanoid then
+			humanoid.DisplayName = authoredName
+		end
+		-- 0.46 (CAT.en.2): the catalog tell and counter, readable over the enemy
+		local tell, counter = part:GetAttribute("AuthoredTelegraph"), part:GetAttribute("AuthoredCounter")
+		local head = model:FindFirstChild("Head") or model.PrimaryPart
+		if typeof(tell) == "string" and typeof(counter) == "string" and head then
+			model:SetAttribute("Telegraph", tell)
+			model:SetAttribute("Counter", counter)
+			local board = Instance.new("BillboardGui")
+			board.Name = "Tell"
+			board.Size = UDim2.fromOffset(220, 36)
+			board.StudsOffset = Vector3.new(0, 3.5, 0)
+			board.MaxDistance = 45
+			board.Adornee = head :: BasePart
+			local text = Instance.new("TextLabel")
+			text.Size = UDim2.fromScale(1, 1)
+			text.BackgroundTransparency = 1
+			text.TextScaled = true
+			text.TextColor3 = Color3.fromRGB(255, 225, 150)
+			text.TextStrokeTransparency = 0.4
+			text.Text = `Tell: {tell}. Counter: {counter}.`
+			text.Parent = board
+			board.Parent = model
+		end
+		return model
+	end
 	task.spawn(function()
+		local slots: { Model? } = {}
+		local diedAt: { number } = {}
+		for i = 1, count do
+			slots[i] = spawnSlot(i)
+		end
 		while part.Parent do
-			local alive: { Model } = {}
+			task.wait(2)
+			local now = os.clock()
 			for i = 1, count do
-				local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
-				local model = AIService:Spawn(typeName, part.Position + offset)
-				if model then
-					local authoredId = part:GetAttribute("AuthoredEnemyId")
-					local authoredName = part:GetAttribute("AuthoredEnemyName")
-					if typeof(authoredId) == "string" then
-						model:SetAttribute("AuthoredEnemyId", authoredId)
-					end
-					if typeof(authoredName) == "string" then
-						local humanoid = model:FindFirstChildOfClass("Humanoid")
-						if humanoid then
-							humanoid.DisplayName = authoredName
-						end
-					end
-					table.insert(alive, model)
+				local model = slots[i]
+				local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+				if model and (not model.Parent or not humanoid or humanoid.Health <= 0) then
+					slots[i] = nil
+					diedAt[i] = now
+				end
+				if slots[i] == nil and EnemyRespawn.ready(diedAt[i] or now, now, respawn, nearestPlayer()) then
+					slots[i] = spawnSlot(i)
+					diedAt[i] = now
 				end
 			end
-			repeat
-				task.wait(2)
-				for i = #alive, 1, -1 do
-					local humanoid = alive[i]:FindFirstChildOfClass("Humanoid")
-					if not alive[i].Parent or not humanoid or humanoid.Health <= 0 then
-						table.remove(alive, i)
-					end
-				end
-			until #alive == 0 or not part.Parent
-			task.wait(respawn)
 		end
 	end)
 end

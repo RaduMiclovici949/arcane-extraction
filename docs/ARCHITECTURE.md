@@ -115,7 +115,7 @@ Shared/Config/
 
 ```lua
 {
-  DataVersion = 8,                  -- (0.25 example; current: Config/Data, v20) bump + Util/SaveMigrations step on every change (CODING.md §9)
+  DataVersion = 8,                  -- (0.25 example; current: Config/Data, v21: 0.46 adds Spellbook.Learned, owner SpellbookService) bump + Util/SaveMigrations step on every change (CODING.md §9)
   Gold = 0,                         -- banked gold (DataService)
   Stash = { ItemInstance },         -- InventoryService
   StashSlots = 30,

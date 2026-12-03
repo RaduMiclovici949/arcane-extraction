@@ -930,4 +930,139 @@ return function(Runtime: any, Test: any)
 			expect(string.find(inventory, "(item :: any)[mark] = if on then true else nil", 1, true) ~= nil).toBe(true)
 		end)
 	end)
+	describe("0.46 WP07 | spell knowledge and replacement tomes (A10, M5.23, FB.22)", function()
+		local Spellbook = Runtime.require("ServerScriptService/Server/Util/Spellbook")
+		local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+		local Spells = Runtime.require(Shared .. "Config/Spells")
+		local Saves = require("./fixtures/Saves")
+
+		local function firstOf(source: string, tier: number): string
+			local ids = {}
+			for id, spell in Spells do
+				if spell.source == source and spell.tier == tier then
+					table.insert(ids, id)
+				end
+			end
+			table.sort(ids)
+			return ids[1]
+		end
+
+		it("A10: fixed tier prices 25/75/200/600, never free; rare (Loot) and issued spells have none", function()
+			expect(table.concat(Spellbook.ReplacementPrice, ",")).toBe("25,75,200,600")
+			for id, spell in Spells do
+				local price = Spellbook.price(id)
+				if spell.source == "Buy" or spell.source == "Research" then
+					expect(price).toBe(Spellbook.ReplacementPrice[spell.tier])
+					expect(price > 0).toBe(true)
+				else
+					expect(price).toBe(nil)
+				end
+			end
+		end)
+
+		it("offers only learned ordinary spells with no copy held anywhere", function()
+			local buy = firstOf("Buy", 1)
+			local loot = firstOf("Loot", 2)
+			local data: any =
+				{ Stash = {}, Packed = {}, Equipped = { Spells = { false, false } }, Research = { Done = {} } }
+			expect(#Spellbook.offers(data)).toBe(0) -- nothing learned
+			Spellbook.learn(data, buy, 100)
+			Spellbook.learn(data, loot, 100)
+			local offers = Spellbook.offers(data)
+			expect(#offers).toBe(1)
+			expect(offers[1].spellId).toBe(buy)
+			expect(offers[1].templateId).toBe("Spell_" .. buy)
+			-- holding a copy anywhere (here: the market escrow) removes the offer
+			data.Trades = { Escrow = { { uid = "u1", id = "Spell_" .. buy, tier = 1 } } }
+			expect(#Spellbook.offers(data)).toBe(0)
+		end)
+
+		it("research teaches the spell; knowledge survives losing every tome (death)", function()
+			local researched = firstOf("Research", 2)
+			local data: any = {
+				Stash = {},
+				Packed = {},
+				Equipped = { Spells = { { uid = "a", id = "Spell_" .. researched, tier = 2 } } },
+				Research = { Done = { researched } },
+			}
+			expect(Spellbook.isLearned(data, researched)).toBe(true)
+			data.Equipped.Spells = { false } -- tome lost on death
+			expect(Spellbook.isLearned(data, researched)).toBe(true)
+			expect(Spellbook.offers(data)[1].price).toBe(75)
+		end)
+
+		it("learning keeps the first time; unknown spells are refused", function()
+			local data: any = {}
+			expect(Spellbook.learn(data, "FrostBolt", 5)).toBe(true)
+			expect(Spellbook.learn(data, "FrostBolt", 9)).toBe(false)
+			expect(data.Spellbook.Learned.FrostBolt).toBe(5)
+			expect(Spellbook.learn(data, "NotASpell", 5)).toBe(false)
+		end)
+
+		it("v21 migration: tomes held outside a run are learned (0); run-bag tomes are not; twice = once", function()
+			local save = Saves.ByVersion[20]()
+			table.insert(save.Stash, { uid = "mig-1", id = "Spell_FrostBolt", tier = 1 })
+			save.Run = { MapId = "Map1", Carried = { { uid = "mig-2", id = "Spell_" .. firstOf("Buy", 2), tier = 2 } } }
+			SaveMigrations.run(save)
+			expect(save.DataVersion).toBe(21)
+			expect(save.Spellbook.Learned.FrostBolt).toBe(0)
+			expect(save.Spellbook.Learned[firstOf("Buy", 2)]).toBe(nil)
+			save.Spellbook.Learned.FrostBolt = 77
+			save.DataVersion = 20
+			SaveMigrations.run(save)
+			expect(save.Spellbook.Learned.FrostBolt).toBe(77)
+		end)
+
+		it(
+			"the service learns only through hub equip, extraction settlement or research; purchases are transactional",
+			function()
+				local fs = require("@lune/fs")
+				local src = fs.readFile("src/server/Services/Common/SpellbookService.luau")
+				expect(string.find(src, 'summary.outcome ~= "Extracted"', 1, true) ~= nil).toBe(true)
+				expect(string.find(src, "data.Run or not inHub()", 1, true) ~= nil).toBe(true)
+				expect(string.find(src, "InventoryService:Transact", 1, true) ~= nil).toBe(true)
+				expect(string.find(src, "LootFound", 1, true)).toBe(nil) -- never from a loot preview
+			end
+		)
+	end)
+	describe("0.46 WP07 | enemies: respawn rule and readable tells", function()
+		local EnemyRespawn = Runtime.require("ServerScriptService/Server/Util/EnemyRespawn")
+		local Catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+
+		it("GC.D.4: 120 s normal, 600 s elite, never with a player within 60 studs", function()
+			expect(EnemyRespawn.delay(false)).toBe(120)
+			expect(EnemyRespawn.delay(true)).toBe(600)
+			expect(EnemyRespawn.delay(false, 45)).toBe(45) -- a spawn part's override
+			expect(EnemyRespawn.delay(false, 0 / 0)).toBe(120)
+			expect(EnemyRespawn.ready(0, 119, 120, math.huge)).toBe(false)
+			expect(EnemyRespawn.ready(0, 120, 120, math.huge)).toBe(true)
+			expect(EnemyRespawn.ready(0, 500, 120, 60)).toBe(false)
+			expect(EnemyRespawn.ready(0, 500, 120, 61)).toBe(true)
+		end)
+
+		it(
+			"CAT.en.2 / INDEX.4: 32 enemies, 8 roles x 4 regions, each with a tell and a counter shown in game",
+			function()
+				local byRole: { [string]: number } = {}
+				local n = 0
+				for _, enemy in Catalog.Enemies do
+					n += 1
+					byRole[enemy.mechanic] = (byRole[enemy.mechanic] or 0) + 1
+					expect(type(enemy.telegraph) == "string" and #enemy.telegraph > 0).toBe(true)
+					expect(type(enemy.counter) == "string" and #enemy.counter > 0).toBe(true)
+				end
+				expect(n).toBe(32)
+				for _, role in { "ambush", "patrol", "pressure", "caster", "armor", "control", "flee", "elite" } do
+					expect(byRole[role]).toBe(4)
+				end
+				local fs = require("@lune/fs")
+				local world = fs.readFile("src/server/Util/AuthoredWorld.luau")
+				local ai = fs.readFile("src/server/Services/Map/AIService.luau")
+				expect(string.find(world, 'SetAttribute("AuthoredTelegraph", enemy.telegraph)', 1, true) ~= nil).toBe(
+					true
+				)
+				expect(string.find(ai, "Tell: {tell}. Counter: {counter}.", 1, true) ~= nil).toBe(true)
+			end
+		)
+	end)
 end

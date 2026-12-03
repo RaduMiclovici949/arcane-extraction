@@ -141,6 +141,7 @@ local ADDED: { { string } } = {
 	}, -- v18 (0.3 completion)
 	{}, -- v19: quest history alias, no new fields
 	{ "Law", "Law.BountyPairs", "SettledRuns" }, -- v20 (0.45 security, v19 before integration)
+	{ "Spellbook", "Spellbook.Learned" }, -- v21 (0.46 A10 spell knowledge)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -170,6 +171,7 @@ local DATA_HOLDERS = {
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
 	["Law.BountyPairs"] = true,
+	["Spellbook.Learned"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

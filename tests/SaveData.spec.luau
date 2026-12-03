@@ -385,6 +385,8 @@ SHAPES[19] = SHAPES[18]
 -- v20 (0.45 security; v19 on the pre-integration security branch f83f787):
 -- + SettledRuns (AE-SEC-001), Law.BountyPairs (AE-SEC-004)
 SHAPES[20] = SHAPES[19] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:table"
+-- v21 (0.46): + Spellbook.Learned (A10 spell knowledge, Util/Spellbook)
+SHAPES[21] = SHAPES[20] .. "\nSpellbook:table\nSpellbook.Learned:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

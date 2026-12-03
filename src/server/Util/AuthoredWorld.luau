@@ -293,6 +293,9 @@ function World.region(regionId: string): Layout
 			spawn:SetAttribute("AuthoredEnemyId", id)
 			spawn:SetAttribute("AuthoredEnemyName", enemy.name)
 			spawn:SetAttribute("AuthoredLootPool", enemy.dropPool)
+			spawn:SetAttribute("AuthoredMechanic", enemy.mechanic)
+			spawn:SetAttribute("AuthoredTelegraph", enemy.telegraph)
+			spawn:SetAttribute("AuthoredCounter", enemy.counter)
 			CollectionService:AddTag(spawn, Tags.EnemySpawn)
 		end
 	end

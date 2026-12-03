@@ -44,6 +44,8 @@ local REMOTE_NAMES = {
 	"RequestItemMark", -- (uid: string, mark: "fav" | "lk", on: boolean)  0.46: favorite / lock a stash item
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
+	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
+	"RequestReplacementTome", -- (spellId: string)  0.46 (A10): fixed-price replacement of a learned ordinary spell
 	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
 	"RequestRelocate", -- (neighborhoodId: string)  0.46 FD46-01: confirmed move of the whole plot up a tier
 	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
@@ -115,6 +117,7 @@ local REMOTE_NAMES = {
 	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
 	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
+	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)

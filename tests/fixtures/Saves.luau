@@ -204,6 +204,14 @@ local function v20(): { [string]: any }
 	return save
 end
 
+-- v21 (0.46): spell knowledge (Util/Spellbook)
+local function v21(): { [string]: any }
+	local save = v20()
+	save.DataVersion = 21
+	save.Spellbook = { Learned = { FrostBolt = 0 } }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -226,6 +234,7 @@ Saves.ByVersion = {
 	v18,
 	v19,
 	v20,
+	v21,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

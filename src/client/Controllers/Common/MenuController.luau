@@ -254,6 +254,15 @@ function MenuController:Start()
 				`Recent expeditions: {#s.history} ({extracted} extracted, {died} died, {arrested} arrested), {gold} gold banked`
 			)
 		end
+		local book = snapshots.SpellbookSnapshot
+		if book then
+			row(`Spellbook: {#book.learned} spells learned (knowledge is never lost)`)
+			for _, offer in book.offers do
+				row(`  Replacement tome: {offer.name} ({offer.price} gold)`, "Buy", function()
+					Net.get("RequestReplacementTome"):FireServer(offer.spellId)
+				end)
+			end
+		end
 		row("Quest journal (finished quests)", "Open", function()
 			Net.get("RequestQuestJournal"):FireServer()
 		end)
@@ -651,6 +660,7 @@ function MenuController:Start()
 			"DirectorySnapshot",
 			"QuestJournal",
 			"QuestScene",
+			"SpellbookSnapshot",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
@@ -711,6 +721,9 @@ function MenuController:Start()
 			local kind = PlaceInfo.kind()
 			if snapshots.DirectorySnapshot == nil and (kind == "Tavern" or kind == "Neighborhood") then
 				Net.get("RequestDirectory"):FireServer()
+			end
+			if kind ~= "Map" then
+				Net.get("RequestSpellbook"):FireServer() -- learned spells + replacement tomes (A10)
 			end
 			render()
 		end

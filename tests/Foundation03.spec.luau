@@ -371,7 +371,7 @@ return function(Runtime: any, Test: any)
 			save.Expedition, save.Sigils, save.StashSlots = nil, nil, before.StashSlots
 			save.Contracts, save.Ascension, save.Onboarding, save.Entitlements, save.Storage = nil, nil, nil, nil, nil
 			save.Progress, save.Trades, save.Extras, save.Property = nil, nil, nil, nil
-			save.SettledRuns, save.Law = nil, nil
+			save.SettledRuns, save.Law, save.Spellbook = nil, nil, nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()
