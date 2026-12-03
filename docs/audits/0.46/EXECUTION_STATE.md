@@ -93,6 +93,8 @@ WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-i
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP16 batch 2 (save v24; gold Sigils + SigilShrine; shop rotation; shards; two-sided trades, gifts, buy orders, price context, saved searches; privacy, recent/nearby players, block checks; mock kits/boosts/gold packs/cosmetics/club/season/spend limit + history; preset buy-missing; analytics): gaps 196 -> 165, 572 tests, commit 0f48d15.
+- 2026-12-03 WP16 UI fork merged (settings, remaps, HUD toggles, captions, camera, touch layout, minimap/compass/markers, damage numbers, death recap, XP split, deploy preview, unstuck, quest pins, Quests/Grimoire/Atlas/Chronicle tabs, event contribution). Studio: Sigil shrine, rotation, buy-missing, boosts/spend limit, text scale (bug fixed), minimap/compass, damage numbers, death recap, unstuck runtime-verified (runtime/wp16-batch2.md). Gaps 165 -> 126, 600 tests.
 - 2026-12-03 WP16 batch 1 (XP rules, mastery, rested, records, world clock/weather, squad 3, broom spells, cleanse, vitality mock, Veiled Exchange): gaps 212 -> 196. Studio: Veiled Exchange buy + container action XP runtime-verified.
 - 2026-12-03 WP15 + WP03 statuses done (no code). Next: WP16 implementation.
 - 2026-12-03 WP14 statuses done (no code).

@@ -38,6 +38,7 @@ export type DamageInfo = {
 	unpreventable: boolean?, -- skips death prevention (police arrest)
 	ignoreShield: boolean?, -- skips the first active shield (Void Scepter)
 	provoked: boolean?, -- 0.46: a hunted creature hitting back at the Ghost who attacked it
+	cause: string?, -- 0.46 WP16: what dealt it, for the death recap ("Bandit", "a fall"); never trusted for rules
 }
 
 -- Returns the health to leave the humanoid at instead of dying, or nil.

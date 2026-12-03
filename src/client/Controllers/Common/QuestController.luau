@@ -8,6 +8,10 @@
 -- waypoints" setting (LocalPlayer attribute QuestWaypoints, menu Settings)
 -- the first tracked quest's next authored anchor gets an on-screen marker
 -- (FD42.38).
+-- 0.46 WP16 (FD42.21.b): active quests can be pinned (saved, up to 3,
+-- SettingsService); with pins the tracker shows only the pinned quests and
+-- the waypoint follows the first pinned one. The "Quest tracker" HUD
+-- setting hides the tracker.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -24,6 +28,7 @@ local Stations = require(Util.Stations)
 local LocalPlayer = Players.LocalPlayer
 
 local QuestController = {}
+local SettingsController: any
 
 local function rewardText(def: Quests.QuestDef): string
 	local parts: { string } = {}
@@ -35,6 +40,14 @@ local function rewardText(def: Quests.QuestDef): string
 		table.insert(parts, `{#def.reward.items} item(s)`)
 	end
 	return table.concat(parts, " + ")
+end
+
+function QuestController:Init(registry)
+	SettingsController = registry.SettingsController
+end
+
+local function pinned(id: string): boolean
+	return table.find(SettingsController:Pins(), id) ~= nil
 end
 
 function QuestController:Start()
@@ -70,8 +83,9 @@ function QuestController:Start()
 		local target: BasePart? = nil
 		local label = ""
 		if snapshot and LocalPlayer:GetAttribute("QuestWaypoints") == true then
+			local anyPinned = #SettingsController:Pins() > 0
 			for _, entry in snapshot.authored or {} do
-				if entry.active and entry.nextAnchor then
+				if entry.active and entry.nextAnchor and (not anyPinned or pinned(entry.id)) then
 					target = anchorPart(entry.nextAnchor)
 					if target then
 						label = `{entry.title}: {entry.nextLabel or "objective"}`
@@ -101,9 +115,10 @@ function QuestController:Start()
 			return
 		end
 		local lines: { string } = {}
+		local anyPinned = #SettingsController:Pins() > 0
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
-			if def then
+			if def and (not anyPinned or pinned(entry.id)) then
 				table.insert(lines, `• {def.displayName}: {entry.progress}/{entry.count}`)
 			end
 		end
@@ -113,6 +128,9 @@ function QuestController:Start()
 			if entry.active then
 				activeTotal += 1
 				remaining[entry.id] = entry.remaining
+				if anyPinned and not pinned(entry.id) then
+					continue
+				end
 				table.insert(
 					lines,
 					`{entry.title} ({entry.progress}/{entry.required}) · {entry.nextLabel or "Return to the giver"}`
@@ -122,7 +140,10 @@ function QuestController:Start()
 		for _, prompt in CollectionService:GetTagged("AuthoredQuestPrompt") do
 			showObjective(prompt)
 		end
-		tracker.Text = if #lines > 0 then "QUESTS\n" .. table.concat(lines, "\n") else ""
+		tracker.Text = if #lines > 0
+			then (if anyPinned then "PINNED QUESTS\n" else "QUESTS\n") .. table.concat(lines, "\n")
+			else ""
+		tracker.Visible = SettingsController:Get("Hud_Quests") ~= false
 		updateWaypoint()
 
 		if not frame.Visible then
@@ -146,6 +167,12 @@ function QuestController:Start()
 						text = "Abandon",
 						onClick = function()
 							Net.get("RequestQuestAbandon"):FireServer(def.id)
+						end,
+					},
+					{
+						text = if pinned(def.id) then "Unpin" else "Pin",
+						onClick = function()
+							SettingsController:SetPin(def.id, not pinned(def.id))
 						end,
 					},
 				}
@@ -181,6 +208,12 @@ function QuestController:Start()
 					text = "Abandon",
 					onClick = function()
 						Net.get("RequestQuestAbandon"):FireServer(id)
+					end,
+				})
+				table.insert(actions, {
+					text = if pinned(id) then "Unpin" else "Pin",
+					onClick = function()
+						SettingsController:SetPin(id, not pinned(id))
 					end,
 				})
 				if entry.progress == entry.required then
@@ -250,6 +283,12 @@ function QuestController:Start()
 	Net.get("QuestSnapshot").OnClientEvent:Connect(function(newSnapshot: any)
 		snapshot = newSnapshot
 		refresh()
+	end)
+	SettingsController:Watch(function()
+		refresh()
+	end)
+	Net.get("SettingsSnapshot").OnClientEvent:Connect(function()
+		task.defer(refresh) -- pins changed (SettingsController updated first)
 	end)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if frame.Visible then

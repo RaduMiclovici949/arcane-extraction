@@ -26,9 +26,12 @@ local SLOT_GAP = Ui.Hotbar.gap
 local SELECTED_STROKE = Color3.fromRGB(255, 255, 255)
 local IDLE_STROKE = Color3.fromRGB(60, 60, 80)
 
+local SettingsController: any
+
 function HudController:Init(registry)
 	InputController = registry.InputController
 	SpellController = registry.SpellController
+	SettingsController = registry.SettingsController
 end
 
 -- Wizard level and XP to the next level (ProgressionService attributes)
@@ -273,9 +276,7 @@ local function refreshHotbar(slots: { SlotUi })
 end
 
 function HudController:Start()
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "Hud"
-	gui.ResetOnSpawn = false
+	local gui = Ui.screen("Hud", 0) -- 0.46: saved UI scale + safe insets
 
 	makeManaBar(gui)
 	makeLevel(gui)
@@ -289,6 +290,19 @@ function HudController:Start()
 		refreshHotbar(slots)
 	end)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	-- 0.46 WP16 (FD42.42.b): HUD element toggles from saved settings
+	SettingsController:Watch(function(prefs)
+		local hotbar = gui:FindFirstChild("Hotbar") :: GuiObject?
+		if hotbar then
+			hotbar.Visible = prefs.Hud_Hotbar ~= false
+		end
+		for _, name in { "HealthBar", "ManaBar" } do
+			local bar = gui:FindFirstChild(name) :: GuiObject?
+			if bar then
+				bar.Visible = prefs.Hud_Vitals ~= false
+			end
+		end
+	end)
 
 	local function highlight(selected: number)
 		for i, slot in slots do

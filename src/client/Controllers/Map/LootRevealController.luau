@@ -19,6 +19,7 @@ local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Captions = require(script.Parent.Parent.Parent.Util.Captions)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -38,6 +39,7 @@ local function play(rarity: string)
 	sound.PlaybackSpeed = reveal.pitch
 	sound.Parent = SoundService
 	sound:Play()
+	Captions.cue(`[{rarity} find chime]`)
 	sound.Ended:Once(function()
 		sound:Destroy()
 	end)
@@ -99,7 +101,7 @@ local function startSearch(prompt: ProximityPrompt)
 	board.Parent = gui
 	ring = board
 	local topRarity = adornee:GetAttribute("TopRarity")
-	local color = Rarity.Colors[if typeof(topRarity) == "string" then topRarity else "Common"]
+	local color = Ui.rarityColor(if typeof(topRarity) == "string" then topRarity else "Common")
 		or Color3.fromRGB(255, 230, 150)
 	local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -177,7 +179,7 @@ end
 
 local function card(found: any, order: number)
 	local template = Items[found.id]
-	local color = Rarity.Colors[found.rarity] or Rarity.Colors.Common
+	local color = Ui.rarityColor(found.rarity)
 	local frame = Ui.panel(cards, UDim2.fromOffset(150, 96), UDim2.new())
 	frame.LayoutOrder = order
 	local stroke = Instance.new("UIStroke")

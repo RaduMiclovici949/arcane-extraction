@@ -156,6 +156,14 @@ local REMOTE_NAMES = {
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)
+
+	-- 0.46 WP16 UI fork
+	"RequestSetPref", -- (key: string, value)  saved setting (Config/Settings whitelist; SettingsService)
+	"RequestQuestPin", -- (questId: string, on: boolean)  pin a tracked quest (FD42.21.b)
+	"RequestMapMarker", -- ("Add", x, z) | ("Remove", index)  personal map marker on this map (FD42.39.a)
+	"RequestUnstuck", -- ()  map run: 10 s channel to the nearest safe point (FD42.41)
+	"SettingsSnapshot", -- ({ prefs, pins, markers, mapId })  resolved saved settings
+	"DamageFact", -- (position: Vector3, amount: number, kind: "dealt"|"taken")  damage numbers (M5.17)
 }
 
 local FOLDER_NAME = "Remotes"

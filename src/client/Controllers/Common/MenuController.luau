@@ -16,14 +16,15 @@
 --                replay (QuestJournal / QuestScene; read-only, no rewards)
 --   Directory  : DirectorySnapshot (Tavern / Neighborhood) -> search the
 --                NPC directory (Shared/Util/DirectoryView), 0.46
---   Settings   : reduced motion (LocalPlayer attribute "ReducedMotion",
---                read by LootRevealController)
+--   Settings   : 0.46 WP16 saved settings (Util/MenuTabs.settings;
+--                SettingsController / SettingsService)
+--   Quests, Grimoire, Atlas, Chronicle : 0.46 WP16 tabs (Util/MenuTabs)
+-- Toggle() opens / closes the menu (Menu button, Key_Menu, gamepad Y).
 -- The 0.4 offline selectors (Codex qol_views: filter / sort of authorized
 -- snapshots) plug into these lists at integration.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
@@ -36,12 +37,27 @@ local DirectoryView = require(Shared.Util.DirectoryView)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046)
+local MenuTabs = require(script.Parent.Parent.Parent.Util.MenuTabs)
 
 local LocalPlayer = Players.LocalPlayer
 
 local MenuController = {}
 
 local snapshots: { [string]: any } = {}
+local SettingsController: any
+local InputController: any
+local toggleMenu: (() -> ())? = nil
+
+function MenuController:Init(registry)
+	SettingsController = registry.SettingsController
+	InputController = registry.InputController
+end
+
+function MenuController:Toggle()
+	if toggleMenu then
+		toggleMenu()
+	end
+end
 
 local function itemName(item: any): string
 	local template = Items[item.id]
@@ -300,40 +316,7 @@ function MenuController:Start()
 			table.insert(rep, `{kind} {value}`)
 		end
 		row(`Reputation: {table.concat(rep, ", ")}`)
-		local grimoire: { string } = {}
-		for id, discovered in s.grimoire or {} do
-			if discovered then
-				local item = Items[id]
-				table.insert(
-					grimoire,
-					if s.grimoireTitles then s.grimoireTitles[id] or id else if item then item.displayName else id
-				)
-			end
-		end
-		table.sort(grimoire)
-		row(`Grimoire: {#grimoire} items discovered`)
-		for _, name in grimoire do
-			row(`  {name}`)
-		end
-		local atlas: { string } = {}
-		for id, discovered in s.atlas or {} do
-			if discovered then
-				table.insert(atlas, if s.atlasTitles then s.atlasTitles[id] or id else id)
-			end
-		end
-		table.sort(atlas)
-		for _, name in atlas do
-			row(`  Atlas: {name}`)
-		end
-		for id in s.achievements or {} do
-			row(`  Achievement: {id}`)
-		end
-		for spellId, casts in s.mastery or {} do
-			row(`  Mastery {spellId}: {casts} casts`)
-		end
-		for _, entry in s.history do
-			row(`  {entry.Outcome} on {entry.MapId}: {entry.Items} items, {entry.Gold} gold`)
-		end
+		row("Grimoire, Atlas and your expedition history have their own tabs.")
 	end
 	sections.Home = function()
 		local s = snapshots.PropertySnapshot
@@ -587,23 +570,35 @@ function MenuController:Start()
 			end
 		end
 	end
+	local tabState: { [string]: any } = {}
+	local function ctx(): MenuTabs.Ctx
+		return {
+			list = list,
+			row = row,
+			snapshots = snapshots,
+			render = render,
+			settings = SettingsController,
+			input = InputController,
+			state = tabState,
+			close = function()
+				panel.Visible = false
+			end,
+		}
+	end
+	sections.Quests = function()
+		MenuTabs.quests(ctx())
+	end
+	sections.Grimoire = function()
+		MenuTabs.grimoire(ctx())
+	end
+	sections.Atlas = function()
+		MenuTabs.atlas(ctx())
+	end
+	sections.Chronicle = function()
+		MenuTabs.chronicle(ctx())
+	end
 	sections.Settings = function()
-		local reduced = LocalPlayer:GetAttribute("ReducedMotion") == true
-		row(`Reduced motion: {if reduced then "on" else "off"}`, "Toggle", function()
-			LocalPlayer:SetAttribute("ReducedMotion", not reduced)
-			render()
-		end)
-		row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
-		local assist = LocalPlayer:GetAttribute("AimAssist") ~= false
-		row(`Touch aim assist: {if assist then "on" else "off"}`, "Toggle", function()
-			LocalPlayer:SetAttribute("AimAssist", not assist)
-			render()
-		end)
-		local waypoints = LocalPlayer:GetAttribute("QuestWaypoints") == true
-		row(`Quest waypoints: {if waypoints then "on" else "off"}`, "Toggle", function()
-			LocalPlayer:SetAttribute("QuestWaypoints", not waypoints)
-			render()
-		end)
+		MenuTabs.settings(ctx())
 		local filling = LocalPlayer:GetAttribute("AutoFill") == true
 		row(`Squad auto-fill: {if filling then "searching" else "off"}`, "Toggle", function()
 			Net.get("RequestAutoFill"):FireServer(not filling)
@@ -632,6 +627,10 @@ function MenuController:Start()
 	})
 	local order = {
 		"Journal",
+		"Quests",
+		"Grimoire",
+		"Atlas",
+		"Chronicle",
 		"Contracts",
 		"Storage",
 		"Home",
@@ -652,6 +651,10 @@ function MenuController:Start()
 		Home = "PropertySnapshot",
 		Market = "MarketReady",
 		Directory = "DirectorySnapshot",
+		Quests = "QuestSnapshot",
+		Grimoire = "HistorySnapshot",
+		Atlas = "HistorySnapshot",
+		Chronicle = "HistorySnapshot",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -694,6 +697,7 @@ function MenuController:Start()
 			"QuestJournal",
 			"QuestScene",
 			"SpellbookSnapshot",
+			"QuestSnapshot",
 			table.unpack(MenuSections046.Remotes),
 		}
 	do
@@ -749,9 +753,13 @@ function MenuController:Start()
 	end
 	stations:start()
 
-	toggle.MouseButton1Click:Connect(function()
+	toggleMenu = function()
 		panel.Visible = not panel.Visible
 		if panel.Visible then
+			Net.get("RequestQuestSnapshot"):FireServer()
+			if snapshots.RestedReady then
+				Net.get("RequestHistory"):FireServer()
+			end
 			local kind = PlaceInfo.kind()
 			if snapshots.DirectorySnapshot == nil and (kind == "Tavern" or kind == "Neighborhood") then
 				Net.get("RequestDirectory"):FireServer()
@@ -761,7 +769,8 @@ function MenuController:Start()
 			end
 			render()
 		end
-	end)
+	end
+	toggle.MouseButton1Click:Connect(toggleMenu :: () -> ())
 end
 
 return MenuController

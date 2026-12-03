@@ -4,7 +4,7 @@
 
 local Ui = {}
 
-Ui.Colors = table.freeze({
+local BASE_COLORS = table.freeze({
 	Panel = Color3.fromRGB(20, 20, 35),
 	PanelLight = Color3.fromRGB(35, 35, 55),
 	Text = Color3.fromRGB(240, 240, 250),
@@ -16,6 +16,9 @@ Ui.Colors = table.freeze({
 	Ghost = Color3.fromRGB(200, 220, 255),
 	Red = Color3.fromRGB(255, 60, 60),
 })
+-- Mutable so the colorblind setting (Ui.setPalette) changes Ghost / Red /
+-- Good / Bad for everything built or recolored afterwards.
+Ui.Colors = table.clone(BASE_COLORS)
 
 -- Spell hotbar layout (HudController), shared so other HUD pieces sit next
 -- to it instead of under it.
@@ -34,14 +37,67 @@ Ui.TierColors = table.freeze({
 	Color3.fromRGB(200, 100, 255),
 })
 
+-- 0.46 WP16: every screen gets the saved UI / text scale (QOL.47.a) and
+-- stays inside the device safe area (notches, rounded corners; QOL.47.b).
+local scale = 1
+-- Strong table: Instance keys in a weak table can be collected while the
+-- ScreenGui still exists (Luau drops the userdata wrapper), which silently
+-- stopped some screens from scaling. Entries leave when the gui is destroyed.
+local scaled: { [ScreenGui]: UIScale } = {}
+
 function Ui.screen(name: string, displayOrder: number?): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = name
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = false
+	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.DisplayOrder = displayOrder or 0
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local uiScale = Instance.new("UIScale")
+	uiScale.Name = "SettingsScale"
+	uiScale.Scale = scale
+	uiScale.Parent = gui
+	scaled[gui] = uiScale
+	gui.Destroying:Connect(function()
+		scaled[gui] = nil
+	end)
 	return gui
+end
+
+-- Saved text / UI scale (Config/Settings TextScale), applied to every screen.
+function Ui.setScale(value: number)
+	scale = math.clamp(value, 0.5, 2)
+	for _, uiScale in scaled do
+		uiScale.Scale = scale
+	end
+end
+
+function Ui.getScale(): number
+	return scale
+end
+
+-- Colorblind palette (Shared/Util/SettingsRules.palette); nil = normal colors.
+local rarityOverride: { [string]: Color3 }? = nil
+function Ui.setPalette(
+	palette: { Ghost: Color3, Red: Color3, Good: Color3, Bad: Color3, Rarity: { [string]: Color3 } }?
+)
+	for key, value in BASE_COLORS do
+		Ui.Colors[key] = value
+	end
+	if palette then
+		Ui.Colors.Ghost = palette.Ghost
+		Ui.Colors.Red = palette.Red
+		Ui.Colors.Good = palette.Good
+		Ui.Colors.Bad = palette.Bad
+	end
+	rarityOverride = if palette then palette.Rarity else nil
+end
+
+-- A rarity's display color under the current palette.
+function Ui.rarityColor(rarity: string?, fallback: Color3?): Color3
+	local Rarity = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared").Config.Rarity) :: any
+	local id = rarity or "Common"
+	return (rarityOverride and rarityOverride[id]) or Rarity.Colors[id] or fallback or Color3.new(1, 1, 1)
 end
 
 function Ui.panel(parent: Instance, size: UDim2, position: UDim2, anchor: Vector2?): Frame

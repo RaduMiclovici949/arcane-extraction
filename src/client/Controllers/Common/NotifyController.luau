@@ -1,5 +1,9 @@
 --!strict
 -- Shows short toast messages from the server's Notify remote (top of screen).
+-- 0.46 WP16 (QOL.42, FD42.42.c): a toast's kind maps to a notification
+-- category (Config/Settings.NotifyCategory); a category switched off in
+-- Settings isn't shown. The crime confirmation dialog is separate and
+-- always shows.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +17,7 @@ local MAX_TOASTS = 4
 local LIFETIME = 4.5
 
 local list: Frame
+local SettingsController: any
 
 local function colorFor(kind: string): Color3
 	if kind == "good" then
@@ -26,6 +31,9 @@ local function colorFor(kind: string): Color3
 end
 
 function NotifyController:Show(text: string, kind: string?)
+	if SettingsController and not SettingsController:NotifyAllowed(kind) then
+		return
+	end
 	local toast = Ui.panel(list, UDim2.fromScale(1, 0), UDim2.new())
 	toast.AutomaticSize = Enum.AutomaticSize.Y
 	toast.LayoutOrder = math.floor(os.clock() * 1000)
@@ -60,6 +68,10 @@ function NotifyController:Show(text: string, kind: string?)
 	task.delay(LIFETIME, function()
 		toast:Destroy()
 	end)
+end
+
+function NotifyController:Init(registry)
+	SettingsController = registry.SettingsController
 end
 
 function NotifyController:Start()

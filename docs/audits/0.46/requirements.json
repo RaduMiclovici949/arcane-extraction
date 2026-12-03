@@ -728,8 +728,8 @@
    "provisional": true,
    "quote": "Rapid re-equipping and redeployment; proposed usability goal under 60 seconds.",
    "wp": "WP13",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "free kit any time, presets, one-click map board, and 0.46 buy-missing (FD42.30.b)",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "free kit, presets, map board, buy-missing (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))",
    "resolvedIn": "WP16"
   },
   {
@@ -982,8 +982,9 @@
    "provisional": false,
    "quote": "Explain loss, insurance and eligibility before purchase/deployment.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "the Tavern map board shows the Sigil state and death rules text; no per-item eligibility/insurance preview before deployment -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "pre-deploy preview: ineligible items, value at stake, Sigil cover = SigilRules.restorable (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M1.1",
@@ -1131,8 +1132,9 @@
    "provisional": false,
    "quote": "Basic minimap with terrain/landmarks; secrets discovered and recorded in Atlas.",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no minimap; the Atlas lists discovered sites only -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "minimap with player arrow and Waygate dot rendered in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 map math",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M3.5",
@@ -1790,8 +1792,9 @@
    "provisional": false,
    "quote": "Damage numbers/armor indicators/limited enemy HP",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "health bars, shield and armor plates on the HUD and enemy plates; no damage numbers -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "DamageFact to attacker (dealt 23) and victim (taken 12/12/12/9) in a Map1 fight (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.18",
@@ -2212,8 +2215,8 @@
    "provisional": false,
    "quote": "Most stock rotates.",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46: Util/ShopRotation 4 h windows, ~60% of non-essential stock, essentials + tier-1 tomes always in stock; ShopService refuses out-of-window buys, ShopWindow shows the same list and a restock countdown (Economy046 'shop rotation')",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "27/32 Tavern offers in stock; an out-of-window offer refused with no charge, an in-stock one sold (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046",
    "resolvedIn": "WP16"
   },
   {
@@ -2325,8 +2328,8 @@
    "provisional": true,
    "quote": "purchasable gold/Robux, gold price 30% insured loadout value",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46: SigilShrine station in the Tavern (SigilController) buys one credit for ceil(30% of the covered appraisal) gold; appraisal = max(replacement, valuation) of non-bound brought items, capped 6000; price must equal the shown quote (Economy046 'gold Restoration Sigils')",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "SigilShrine in the authored Tavern; quote 225 -> 68 gold, stale price re-quoted, buy -> 1 armed credit, second gold credit refused (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046",
    "resolvedIn": "WP16"
   },
   {
@@ -4040,8 +4043,8 @@
    "provisional": true,
    "quote": "temporary capped Wizard XP/modest Spell Mastery boosts",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46 MOCK: BoostXP / BoostMastery 60 active minutes, no stacking, inside the bonus cap; ProgressionService and ProgressExtrasService apply MonetizationRules.extras (Economy046 'M12.5')",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "mock BoostXP granted once, second refused while running (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046 caps",
    "resolvedIn": "WP16"
   },
   {
@@ -4157,8 +4160,8 @@
    "provisional": false,
    "quote": "Clear purchase history/available spending controls.",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46 MOCK: Shop tab shows purchase history, 30-day spend and a spending limit (RequestSetSpendLimit); Precheck refuses purchases over it (Economy046 'M12.13')",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "history row, 30-day spend 49, limit 500 refuses KitT4 (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046",
    "resolvedIn": "WP16"
   },
   {
@@ -4199,8 +4202,9 @@
    "provisional": false,
    "quote": "Main menu functional state machine in 0.3",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "MenuController tab state machine (Journal, Contracts, Storage, Home, Market, Enhance, Ascension, Shop, Directory, Settings); no Grimoire/Atlas/Chronicle tabs in the menu -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "menu tabs Quests, Grimoire, Atlas, Chronicle (Util/MenuTabs) + Social",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M13.3",
@@ -4925,8 +4929,9 @@
    "provisional": false,
    "quote": "Show clear loss, cause, recovery options; no forced purchase. First death recovery prompt free kit + legal jobs/arena",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "RunResultController shows what was lost / banked; no cause of death or recovery options (free kit / preset) on the screen -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Red death shows 'Killed by Bandit Archer', lost items and the free kit / preset recovery line (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.D.1",
@@ -5693,8 +5698,9 @@
    "provisional": false,
    "quote": "XP/actions vs extraction bonus, item cards, discovery, value and goals",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "results list gold, items and XP; action XP vs extraction bonus and discoveries are not separated -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "RunEnded carries xp.action / extraction / discoveries and the screen shows the split (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046",
+   "resolvedIn": "WP16"
   },
   {
    "id": "RB.5",
@@ -6621,8 +6627,9 @@
    "provisional": false,
    "quote": "camera distance and input controls, touch aim assist, mobile layout, accessibility settings",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "Settings: reduced motion, touch aim assist, quest waypoints; no camera distance or mobile layout option -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "camera distance + over-the-shoulder offset settings (CameraController)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "IP.6",
@@ -6807,8 +6814,9 @@
    "provisional": false,
    "quote": "Major landmarks visible, secrets discovered.",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "landmark signs in the world; no map view -> WP16 (minimap)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as FD42.37.b (secrets stay hidden until discovered)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FDL.R12.8",
@@ -6821,8 +6829,9 @@
    "provisional": false,
    "quote": "Adjustable-distance over-the-shoulder camera.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "default Roblox third-person camera with zoom; no over-the-shoulder offset or distance setting -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as IP.5",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FDL.R12.19",
@@ -6849,8 +6858,9 @@
    "provisional": false,
    "quote": "Colorblind, reduced motion/effects, scalable UI, audio accessibility.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "reduced motion only; no colorblind mode, UI scale or audio captions -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "colorblind palettes + reduced motion + captions + text scale (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FDL.R12.48",
@@ -7331,8 +7341,9 @@
    "provisional": false,
    "quote": "Journal, pinned objectives, progress and optional hints",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "the tracker shows active quests and the first tracked quest's anchor; no pin/unpin choice -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "RequestQuestPin -> SettingsSnapshot pins=RiverDelivery (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); up to 3 pins (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.21.c",
@@ -7640,8 +7651,8 @@
    "provisional": false,
    "quote": "Restore presets and optionally purchase missing eligible items",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46: preset 'Buy missing' quotes Tavern prices for missing pieces (Util/PresetQuote), Buy charges exactly the quote version seen in one Transact, then applies the preset (Economy046 'preset buy-missing')",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "preset missing Oak Wand -> quote 200; stale version refused (no charge); real version charged 200 and re-equipped the wand (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046",
    "resolvedIn": "WP16"
   },
   {
@@ -7669,8 +7680,9 @@
    "provisional": false,
    "quote": "Equipment eligibility, risk and missing-item warnings",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "the bracket refusal names the gear score; no per-item eligibility warning -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as D.J12",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.32.b",
@@ -7683,8 +7695,9 @@
    "provisional": false,
    "quote": "Equipment eligibility, risk and missing-item warnings",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no value-at-stake warning -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as D.J12",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.32.c",
@@ -7697,8 +7710,9 @@
    "provisional": false,
    "quote": "Equipment eligibility, risk and missing-item warnings",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no missing-items warning -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "warns about empty spell slots, no wand/armor, no consumables (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.33",
@@ -7809,8 +7823,9 @@
    "provisional": false,
    "quote": "Minimap, discovered landmarks, compass and known Waygates",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no minimap -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "same as M3.4",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.37.b",
@@ -7823,8 +7838,9 @@
    "provisional": false,
    "quote": "Minimap, discovered landmarks, compass and known Waygates",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no map view of discovered landmarks -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "landmarks appear within 60 studs, Atlas sites once recorded (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.37.c",
@@ -7837,8 +7853,9 @@
    "provisional": false,
    "quote": "Minimap, discovered landmarks, compass and known Waygates",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no compass -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "compass with N/E/W ticks and Waygate marker in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.37.d",
@@ -7851,8 +7868,9 @@
    "provisional": false,
    "quote": "Minimap, discovered landmarks, compass and known Waygates",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no map view of known Waygates -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Waygates always shown on map/minimap (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.38",
@@ -7879,8 +7897,9 @@
    "provisional": false,
    "quote": "Personal and squad map markers",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no personal map markers -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "up to 5 personal markers per map, server-validated and saved (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.39.b",
@@ -7935,8 +7954,9 @@
    "provisional": false,
    "quote": "Validated recovery that cannot bypass combat or extraction",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no unstuck action -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "RequestUnstuck: 10 s still channel then moved to a safe anchor (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); refusals + cooldown in Ui046",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.42.a",
@@ -7949,8 +7969,9 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no control remapping -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 SettingsService + Config/Settings: key remaps from a whitelist, no duplicate binding (Ui046 'saved settings')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.42.b",
@@ -7963,8 +7984,9 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no HUD toggles; settings are session attributes, not saved -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "HUD toggles (hotbar, vitals, quest tracker, minimap, compass, damage numbers) saved in Settings.Prefs (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.42.c",
@@ -7977,8 +7999,9 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no notification preferences -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "notification category filter in NotifyController (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.43.a",
@@ -7991,8 +8014,9 @@
    "provisional": false,
    "quote": "Dedicated layouts and customizable touch controls",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "touch layout adds Cast/Swap; no dedicated mobile layout for menus -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "own touch Cast/Swap buttons positioned from saved settings (InputController)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.43.b",
@@ -8005,8 +8029,9 @@
    "provisional": false,
    "quote": "Dedicated layouts and customizable touch controls",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "touch button position/size can't be changed -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "touch layout editor: drag / resize Cast and Swap, saved (SettingsController); device simulator run still pending",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.44",
@@ -9401,8 +9426,9 @@
    "provisional": false,
    "quote": "Display the qualifying actions and the player's progress during the window.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "the announcement names the objective; own contribution progress isn't shown -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "world-event contribution share + EventBanner (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "IC.F03.5",
@@ -11039,8 +11065,9 @@
    "provisional": false,
    "quote": "remembered eligible queue",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "the last map is saved for the reentry cooldown (Admission lastMapId) but the board doesn't preselect it -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "map board lists the last map first (Expedition LastMapId attribute)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.23",
@@ -11053,8 +11080,9 @@
    "provisional": false,
    "quote": "clear risk/value estimate",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "see FD42.32.b -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as FD42.32.b",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.24",
@@ -11067,8 +11095,9 @@
    "provisional": false,
    "quote": "Show absent or incompatible gear, spells and insufficiency before spending.",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "gear score / level refusals are shown; missing spells/consumables not -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as D.J12",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.25",
@@ -11165,8 +11194,9 @@
    "provisional": false,
    "quote": "Offer a server-validated safe recovery anchor within the same route segment and destination permissions.",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "see FD42.41 -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "same as FD42.41",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.34",
@@ -11179,8 +11209,9 @@
    "provisional": false,
    "quote": "Reject during combat, contested interactions, extraction, travel, carrying restricted objects or when movement would change encounter/loot eligibility.",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "see FD42.41 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "unstuck refused in combat, extraction, travel, carrying restricted objects (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.35",
@@ -11193,8 +11224,9 @@
    "provisional": false,
    "quote": "Use cooldown and durable travel rules.",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "see FD42.41 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "unstuck cooldown (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.36",
@@ -11207,8 +11239,9 @@
    "provisional": false,
    "quote": "Active/available/completed partitions",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "journal shows active and finished quests; available quests only at givers -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Quests tab lists available quests with giver and place (QuestJournal.giverOf; Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.37",
@@ -11235,8 +11268,9 @@
    "provisional": false,
    "quote": "Continue, character, spellbook, Grimoire, Atlas, journal, commission board, market saved searches/history, property, research and settings.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "see M13.2 -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as M13.2",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.40",
@@ -11278,8 +11312,9 @@
    "provisional": false,
    "quote": "Filtered notices remain accessible where essential.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "NotifyController toasts by kind (good/bad/info) that expire; no categories filter -> WP16 with FD42.42.c"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as FD42.42.c",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.43",
@@ -11320,8 +11355,9 @@
    "provisional": false,
    "quote": "captions for sound prompts",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no captions for sound cues -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "CaptionController captions the loot-reveal sound cues (the only client sounds)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.46",
@@ -11348,8 +11384,9 @@
    "provisional": false,
    "quote": "text scale and safe inset behavior",
    "wp": "WP13",
-   "status": "MISSING",
-   "evidence": "no text scale -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "TextScale pref applies a UIScale to all 15 Tavern screens (1.25 snapped to 1.2; 99 refused); weak-table bug found and fixed in Util/Ui (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md); Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.47.b",
@@ -11362,8 +11399,9 @@
    "provisional": false,
    "quote": "text scale and safe inset behavior",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "ScreenGuis use default insets (IgnoreGuiInset false); no explicit ScreenInsets.DeviceSafeInsets -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "16 ScreenGuis use DeviceSafeInsets (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 'no raw ScreenGui'",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.48",
@@ -11376,8 +11414,9 @@
    "provisional": false,
    "quote": "Verify phone, tablet, mouse/keyboard, controller where supported.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "touch and mouse/keyboard; no controller bindings -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "gamepad bindings: R2 cast, R1/L1 swap, D-pad slots, Y menu, L3 map (Ui046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.49",

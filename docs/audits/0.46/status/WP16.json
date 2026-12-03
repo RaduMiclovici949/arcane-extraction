@@ -76,12 +76,12 @@
   "0.46: the authored Black Market trader opens the same stock only after HAND.001; never reveals the Nameless Merchant; no sale outside the window"
  ],
  "M6.S1": [
-  "VERIFIED_AUTOMATED",
-  "0.46: SigilShrine station in the Tavern (SigilController) buys one credit for ceil(30% of the covered appraisal) gold; appraisal = max(replacement, valuation) of non-bound brought items, capped 6000; price must equal the shown quote (Economy046 'gold Restoration Sigils')"
+  "VERIFIED_RUNTIME",
+  "SigilShrine in the authored Tavern; quote 225 -> 68 gold, stale price re-quoted, buy -> 1 armed credit, second gold credit refused (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
  ],
  "M6.7": [
-  "VERIFIED_AUTOMATED",
-  "0.46: Util/ShopRotation 4 h windows, ~60% of non-essential stock, essentials + tier-1 tomes always in stock; ShopService refuses out-of-window buys, ShopWindow shows the same list and a restock countdown (Economy046 'shop rotation')"
+  "VERIFIED_RUNTIME",
+  "27/32 Tavern offers in stock; an out-of-window offer refused with no charge, an in-stock one sold (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
  ],
  "M6.2": [
   "VERIFIED_STATIC",
@@ -120,8 +120,8 @@
   "0.46 MOCK: KitT1-T4 deliver real items marked paid (scored, never tradeable) via PurchaseService deliver inside the receipt claim (Economy046 'kits list real items')"
  ],
  "M12.5": [
-  "VERIFIED_AUTOMATED",
-  "0.46 MOCK: BoostXP / BoostMastery 60 active minutes, no stacking, inside the bonus cap; ProgressionService and ProgressExtrasService apply MonetizationRules.extras (Economy046 'M12.5')"
+  "VERIFIED_RUNTIME",
+  "mock BoostXP granted once, second refused while running (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046 caps"
  ],
  "M12.6": [
   "VERIFIED_STATIC",
@@ -140,8 +140,8 @@
   "0.46: FounderBundle defined (hat, dye, trail, title) and not sold (available=false; Economy046)"
  ],
  "M12.13": [
-  "VERIFIED_AUTOMATED",
-  "0.46 MOCK: Shop tab shows purchase history, 30-day spend and a spending limit (RequestSetSpendLimit); Precheck refuses purchases over it (Economy046 'M12.13')"
+  "VERIFIED_RUNTIME",
+  "history row, 30-day spend 49, limit 500 refuses KitT4 (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
  ],
  "A22": [
   "VERIFIED_AUTOMATED",
@@ -168,12 +168,12 @@
   "0.46: saved market searches (Trades.Searches, max 10, v24) via RequestSaveSearch; listed in the Market tab"
  ],
  "FD42.30.b": [
-  "VERIFIED_AUTOMATED",
-  "0.46: preset 'Buy missing' quotes Tavern prices for missing pieces (Util/PresetQuote), Buy charges exactly the quote version seen in one Transact, then applies the preset (Economy046 'preset buy-missing')"
+  "VERIFIED_RUNTIME",
+  "preset missing Oak Wand -> quote 200; stale version refused (no charge); real version charged 200 and re-equipped the wand (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
  ],
  "D.R04": [
-  "VERIFIED_AUTOMATED",
-  "free kit any time, presets, one-click map board, and 0.46 buy-missing (FD42.30.b)"
+  "VERIFIED_RUNTIME",
+  "free kit, presets, map board, buy-missing (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))"
  ],
  "FD42.55.a": [
   "VERIFIED_STATIC",
@@ -210,5 +210,161 @@
  "FB.15": [
   "VERIFIED_AUTOMATED",
   "Ascension removes gold-bought Sigil credits and keeps paid/earned ones (Economy046 'FB.15')"
+ ],
+ "FD42.42.a": [
+  "VERIFIED_AUTOMATED",
+  "0.46 SettingsService + Config/Settings: key remaps from a whitelist, no duplicate binding (Ui046 'saved settings')"
+ ],
+ "FD42.42.b": [
+  "VERIFIED_AUTOMATED",
+  "HUD toggles (hotbar, vitals, quest tracker, minimap, compass, damage numbers) saved in Settings.Prefs (Ui046)"
+ ],
+ "FD42.42.c": [
+  "VERIFIED_AUTOMATED",
+  "notification category filter in NotifyController (Ui046)"
+ ],
+ "QOL.42": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.42.c"
+ ],
+ "QOL.47.a": [
+  "VERIFIED_RUNTIME",
+  "TextScale pref applies a UIScale to all 15 Tavern screens (1.25 snapped to 1.2; 99 refused); weak-table bug found and fixed in Util/Ui (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md); Ui046)"
+ ],
+ "QOL.47.b": [
+  "VERIFIED_RUNTIME",
+  "16 ScreenGuis use DeviceSafeInsets (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 'no raw ScreenGui'"
+ ],
+ "FDL.R12.55": [
+  "VERIFIED_AUTOMATED",
+  "colorblind palettes + reduced motion + captions + text scale (Ui046)"
+ ],
+ "FD42.43.a": [
+  "VERIFIED_STATIC",
+  "own touch Cast/Swap buttons positioned from saved settings (InputController)"
+ ],
+ "FD42.43.b": [
+  "VERIFIED_STATIC",
+  "touch layout editor: drag / resize Cast and Swap, saved (SettingsController); device simulator run still pending"
+ ],
+ "IP.5": [
+  "VERIFIED_STATIC",
+  "camera distance + over-the-shoulder offset settings (CameraController)"
+ ],
+ "FDL.R12.8": [
+  "VERIFIED_STATIC",
+  "same as IP.5"
+ ],
+ "QOL.45": [
+  "VERIFIED_STATIC",
+  "CaptionController captions the loot-reveal sound cues (the only client sounds)"
+ ],
+ "QOL.48": [
+  "VERIFIED_AUTOMATED",
+  "gamepad bindings: R2 cast, R1/L1 swap, D-pad slots, Y menu, L3 map (Ui046)"
+ ],
+ "M13.2": [
+  "VERIFIED_STATIC",
+  "menu tabs Quests, Grimoire, Atlas, Chronicle (Util/MenuTabs) + Social"
+ ],
+ "QOL.39": [
+  "VERIFIED_STATIC",
+  "same as M13.2"
+ ],
+ "FD42.21.b": [
+  "VERIFIED_RUNTIME",
+  "RequestQuestPin -> SettingsSnapshot pins=RiverDelivery (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); up to 3 pins (Ui046)"
+ ],
+ "QOL.36": [
+  "VERIFIED_AUTOMATED",
+  "Quests tab lists available quests with giver and place (QuestJournal.giverOf; Ui046)"
+ ],
+ "M3.4": [
+  "VERIFIED_RUNTIME",
+  "minimap with player arrow and Waygate dot rendered in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 map math"
+ ],
+ "FD42.37.a": [
+  "VERIFIED_RUNTIME",
+  "same as M3.4"
+ ],
+ "FD42.37.b": [
+  "VERIFIED_AUTOMATED",
+  "landmarks appear within 60 studs, Atlas sites once recorded (Ui046)"
+ ],
+ "FD42.37.c": [
+  "VERIFIED_RUNTIME",
+  "compass with N/E/W ticks and Waygate marker in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))"
+ ],
+ "FD42.37.d": [
+  "VERIFIED_AUTOMATED",
+  "Waygates always shown on map/minimap (Ui046)"
+ ],
+ "FDL.R9.7": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.37.b (secrets stay hidden until discovered)"
+ ],
+ "FD42.39.a": [
+  "VERIFIED_AUTOMATED",
+  "up to 5 personal markers per map, server-validated and saved (Ui046)"
+ ],
+ "M5.17": [
+  "VERIFIED_RUNTIME",
+  "DamageFact to attacker (dealt 23) and victim (taken 12/12/12/9) in a Map1 fight (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "GC.C.6": [
+  "VERIFIED_RUNTIME",
+  "Red death shows 'Killed by Bandit Archer', lost items and the free kit / preset recovery line (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "RB.4": [
+  "VERIFIED_RUNTIME",
+  "RunEnded carries xp.action / extraction / discoveries and the screen shows the split (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "D.J12": [
+  "VERIFIED_AUTOMATED",
+  "pre-deploy preview: ineligible items, value at stake, Sigil cover = SigilRules.restorable (Ui046)"
+ ],
+ "FD42.32.a": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "FD42.32.b": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "FD42.32.c": [
+  "VERIFIED_AUTOMATED",
+  "warns about empty spell slots, no wand/armor, no consumables (Ui046)"
+ ],
+ "QOL.23": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.32.b"
+ ],
+ "QOL.24": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "QOL.22": [
+  "VERIFIED_STATIC",
+  "map board lists the last map first (Expedition LastMapId attribute)"
+ ],
+ "FD42.41": [
+  "VERIFIED_RUNTIME",
+  "RequestUnstuck: 10 s still channel then moved to a safe anchor (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); refusals + cooldown in Ui046"
+ ],
+ "QOL.33": [
+  "VERIFIED_RUNTIME",
+  "same as FD42.41"
+ ],
+ "QOL.34": [
+  "VERIFIED_AUTOMATED",
+  "unstuck refused in combat, extraction, travel, carrying restricted objects (Ui046)"
+ ],
+ "QOL.35": [
+  "VERIFIED_AUTOMATED",
+  "unstuck cooldown (Ui046)"
+ ],
+ "IC.F03.4": [
+  "VERIFIED_AUTOMATED",
+  "world-event contribution share + EventBanner (Ui046)"
  ]
 }

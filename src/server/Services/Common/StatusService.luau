@@ -408,6 +408,7 @@ local function tick()
 						source = entry.source,
 						element = entry.element,
 						isTick = true,
+						cause = string.lower(id),
 					})
 				end
 				if entry.def.hps == "magnitude" then

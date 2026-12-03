@@ -49,6 +49,7 @@ local Notify = Net.get("Notify")
 
 local seed = math.random(1, 2 ^ 30)
 local active: { [string]: { def: any, ledger: Contribution.Ledger, parts: { BasePart } } } = {}
+local huntGoals: { [Contribution.Ledger]: number } = {} -- 0.46: hunt event goal (raiders spawned)
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -63,6 +64,25 @@ local function groundNear(center: Vector3, radius: number, rng: Random): Vector3
 	local origin = center + Vector3.new(math.cos(angle) * distance, 200, math.sin(angle) * distance)
 	local result = workspace:Raycast(origin, Vector3.new(0, -400, 0))
 	return if result then result.Position + Vector3.new(0, 3, 0) else nil
+end
+
+-- 0.46 WP16 (IC.F03.4): replicate event progress for the event banner
+-- (EventBannerController): workspace ActiveEventGoal / ActiveEventTotal and
+-- each player's own EventContribution. nil ledger = clear.
+local function publishProgress(ledger: Contribution.Ledger?, goal: number?)
+	workspace:SetAttribute("ActiveEventGoal", if ledger then goal else nil)
+	for _, player in Players:GetPlayers() do
+		if ledger then
+			local mine, total = Contribution.share(ledger, player.UserId)
+			player:SetAttribute("EventContribution", mine)
+			workspace:SetAttribute("ActiveEventTotal", total)
+		else
+			player:SetAttribute("EventContribution", nil)
+		end
+	end
+	if not ledger then
+		workspace:SetAttribute("ActiveEventTotal", nil)
+	end
 end
 
 local function finish(instanceId: string)
@@ -91,6 +111,8 @@ local function finish(instanceId: string)
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", nil)
+	huntGoals[entry.ledger] = nil
+	publishProgress(nil, nil)
 	notifyAll(`{entry.def.displayName} has ended.`, "info")
 end
 
@@ -122,12 +144,14 @@ local function startGather(instanceId: string, def: any, endsAt: number, center:
 				end
 				if Contribution.record(ledger, player.UserId) then
 					wisp:Destroy() -- first valid gather wins
+					publishProgress(ledger, def.gather.count)
 				end
 			end)
 			table.insert(entry.parts, wisp)
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", def.id)
+	publishProgress(ledger, def.gather.count)
 	notifyAll(`{def.displayName} has begun somewhere in the village.`, "info")
 	task.delay(math.max(1, endsAt - os.time()), finish, instanceId)
 end
@@ -152,6 +176,8 @@ local function startHunt(instanceId: string, def: any, endsAt: number, center: V
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", def.id)
+	huntGoals[ledger] = #spawned
+	publishProgress(ledger, #spawned)
 	notifyAll(`{def.displayName}! Raiders are in the village.`, "info")
 	task.delay(math.max(1, endsAt - os.time()), function()
 		for _, model in spawned do
@@ -268,7 +294,9 @@ function WorldService:Start()
 		local ledger = huntTargets[humanoid]
 		if ledger and killer and RaidService:IsInRun(killer) then
 			huntTargets[humanoid] = nil
-			Contribution.record(ledger, killer.UserId)
+			if Contribution.record(ledger, killer.UserId) then
+				publishProgress(ledger, huntGoals[ledger])
+			end
 		end
 	end)
 	if RunService:IsStudio() then
