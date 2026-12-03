@@ -276,6 +276,46 @@ local Steps: { Step } = {
 			end
 		end
 	end,
+	-- v25 -> v26 (0.46 WP11 housing): house themes + free-placed decor (M8.6 / M8.7),
+	-- research queue (M8.27), timed crafting jobs + tracked recipes (M8.22 / QOL.13),
+	-- passive businesses (M8.28) and the estate record (M8.14 / WS.18). Write-if-absent.
+	-- FB.25: an Alchemy Lab becomes the Potion Distillery business at the same tier
+	-- (free; its till keeps its LastCollected) and leaves the building list.
+	function(data)
+		if type(data.House) == "table" then
+			if type(data.House.Theme) ~= "table" then
+				data.House.Theme = { Interior = "", Exterior = "" }
+			end
+			if type(data.House.Decor) ~= "table" then
+				data.House.Decor = {}
+			end
+		end
+		if type(data.Research) == "table" and type(data.Research.Queue) ~= "table" then
+			data.Research.Queue = {}
+		end
+		if type(data.Crafting) ~= "table" then
+			data.Crafting = { Jobs = {}, Tracked = {} }
+		end
+		if type(data.Estate) ~= "table" then
+			data.Estate = { Showcase = false, Recommends = 0, Recommended = {}, Community = { Day = 0, Count = 0 } }
+		end
+		if type(data.Businesses) ~= "table" then
+			local businesses = { Owned = {}, LastCollected = 0 }
+			local buildings = type(data.House) == "table" and data.House.Buildings
+			if type(buildings) == "table" then
+				for index = #buildings, 1, -1 do
+					local building = buildings[index]
+					if type(building) == "table" and building.Type == "AlchemyLab" then
+						local level = math.clamp(math.floor(tonumber(building.Level) or 1), 1, 3)
+						businesses.Owned.PotionDistillery = math.max(businesses.Owned.PotionDistillery or 0, level)
+						businesses.LastCollected = tonumber(building.LastCollected) or 0
+						table.remove(buildings, index)
+					end
+				end
+			end
+			data.Businesses = businesses
+		end
+	end,
 }
 
 local SaveMigrations = {}

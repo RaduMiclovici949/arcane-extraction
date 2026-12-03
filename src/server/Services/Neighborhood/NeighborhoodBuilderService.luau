@@ -15,6 +15,7 @@ local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
+local Crafting = require(ReplicatedStorage.Shared.Config.Crafting)
 
 local NeighborhoodBuilderService = {}
 
@@ -145,6 +146,26 @@ local function build()
 
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		AuthoredWorld.neighborhood(root, PlaceInfo.neighborhoodId() or "H.HOME")
+	else
+		-- 0.46 WP11: Property Row + Community Hall stations on the placeholder square
+		-- (the authored hub builds them inside its Property Row and Community Hall)
+		local site = PlaceInfo.neighborhoodId() or "H.HOME"
+		station(root, "PropertyRow", "PROPERTY DESK", Vector3.new(-24, 0, 44), Color3.fromRGB(120, 100, 160))
+		station(root, "Decor", "DECOR & THEMES", Vector3.new(-12, 0, 52), Color3.fromRGB(170, 110, 140))
+		station(root, "Noticeboard", "NOTICEBOARD", Vector3.new(24, 0, 44), Color3.fromRGB(140, 110, 70))
+		station(root, "Businesses", "BUSINESS DESK", Vector3.new(12, 0, 52), Color3.fromRGB(170, 140, 60))
+		station(root, "Jobs", "CRAFTING & RESEARCH", Vector3.new(0, 0, 56), Color3.fromRGB(90, 120, 170))
+		for facility, facilitySite in Crafting.RegionalFacilities do
+			if facilitySite == site then
+				station(
+					root,
+					facility,
+					string.upper(Crafting.FacilityNames[facility]),
+					Vector3.new(34, 0, 32),
+					Color3.fromRGB(110, 150, 140)
+				)
+			end
+		end
 	end
 	root.Parent = workspace
 end

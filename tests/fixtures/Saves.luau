@@ -263,6 +263,21 @@ local function v25(): { [string]: any }
 	return save
 end
 
+-- v26 (0.46): WP11 housing: themes, decor, research queue, timed crafting, businesses, estate
+local function v26(): { [string]: any }
+	local save = v25()
+	save.DataVersion = 26
+	save.House.Theme = { Interior = "", Exterior = "" }
+	save.House.Decor = {}
+	-- FB.25: the v25 Alchemy Lab (level 2) is now the Potion Distillery (tier 2)
+	save.House.Buildings = {}
+	save.Businesses = { Owned = { PotionDistillery = 2 }, LastCollected = 1790000000 }
+	save.Research.Queue = {}
+	save.Crafting = { Jobs = {}, Tracked = {} }
+	save.Estate = { Showcase = false, Recommends = 0, Recommended = {}, Community = { Day = 0, Count = 0 } }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -290,6 +305,7 @@ Saves.ByVersion = {
 	v23,
 	v24,
 	v25,
+	v26,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

@@ -191,6 +191,26 @@ local ADDED: { { string } } = {
 		"Extras.Reputation.Veiled",
 		"Extras.Reputation.Exchange",
 	}, -- v25 (0.46 WP16 achievement counters, Veiled/Exchange reputation, wearable titles)
+	{
+		"Businesses",
+		"Businesses.LastCollected",
+		"Businesses.Owned",
+		"Crafting",
+		"Crafting.Jobs",
+		"Crafting.Tracked",
+		"Estate",
+		"Estate.Community",
+		"Estate.Community.Count",
+		"Estate.Community.Day",
+		"Estate.Recommended",
+		"Estate.Recommends",
+		"Estate.Showcase",
+		"House.Decor",
+		"House.Theme",
+		"House.Theme.Exterior",
+		"House.Theme.Interior",
+		"Research.Queue",
+	}, -- v26 (0.46 WP11 housing: themes, decor, research queue, timed crafting, businesses, estate)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -222,6 +242,9 @@ local DATA_HOLDERS = {
 	["Law.BountyPairs"] = true,
 	["Spellbook.Learned"] = true,
 	["Conduct.Confirmed"] = true,
+	["Businesses.Owned"] = true,
+	["Crafting.Jobs"] = true,
+	["Estate.Recommended"] = true,
 	["Sigils.Bought"] = true,
 	["Trades.Orders"] = true,
 	["Trades.Searches"] = true,
@@ -403,6 +426,14 @@ return function(Runtime: any, Test: any)
 				for i = #lost, 1, -1 do
 					if string.sub(lost[i], 1, 11) == "StashSlots " then
 						expect(migrated.StashSlots).toBeAtLeast(original.StashSlots)
+						table.remove(lost, i)
+					end
+				end
+				-- Intended (0.46 FB.25, v26): the Alchemy Lab leaves the building list and
+				-- becomes the Potion Distillery business at the same tier, for free.
+				for i = #lost, 1, -1 do
+					if string.sub(lost[i], 1, 16) == "House.Buildings." then
+						expect(migrated.Businesses.Owned.PotionDistillery ~= nil).toBe(true)
 						table.remove(lost, i)
 					end
 				end

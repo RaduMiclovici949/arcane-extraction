@@ -176,6 +176,12 @@ local function collectFromStash(player: Player)
 	end
 end
 
+-- 0.46 WP11: unlock items made at home (crafted furniture blueprints) are
+-- recorded at once, not at the next load / run end.
+function UnlockService:CollectFromStash(player: Player)
+	collectFromStash(player)
+end
+
 local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId: unknown)
 	if typeof(slot) ~= "string" or not table.find(SLOTS, slot) or typeof(cosmeticId) ~= "string" then
 		return

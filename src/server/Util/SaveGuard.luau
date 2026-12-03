@@ -53,6 +53,9 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Property = 18,
 	SettledRuns = 20,
 	Law = 20,
+	Crafting = 26,
+	Businesses = 26,
+	Estate = 26,
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
@@ -232,6 +235,16 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Trades.Searches", check = arrayOf(record({ Query = "string", Rarity = "string?" })) }, -- v24
 	{ path = "Sigils.Bought", check = arrayOf(record({ Cover = "number", Gold = "boolean" })) }, -- v24
 	{ path = "Extras.History", check = arrayOf(record({})) },
+	-- v26 (0.46 WP11 housing)
+	{
+		path = "House.Decor",
+		check = arrayOf(record({ Id = "string", Zone = "string", X = "number", Z = "number", R = "number" })),
+	},
+	{ path = "Research.Queue", check = arrayOf(record({ Id = "string", Seconds = "number" })) },
+	{ path = "Crafting.Jobs", check = mapOf(record({ Recipe = "string", EndsAt = "number" })) },
+	{ path = "Crafting.Tracked", check = arrayOf(isString) },
+	{ path = "Businesses.Owned", check = mapOf(isFinite) },
+	{ path = "Estate.Recommended", check = mapOf(isFinite) },
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

@@ -82,7 +82,11 @@ Rule: **each piece of data has exactly one owner.** Others call the owner's func
 |---|---|
 | **HouseService** | `House.Tier`, plot assignment (per session), plot visuals, and the `HomeSnapshot` (asks BuildingService/ResearchService to `Describe()` their parts). |
 | **BuildingService** | `House.Buildings`: build, upgrade, collect passive gold (incl. offline, capped). |
-| **ResearchService** | `Research`: start (gold + stash valuables, all-or-nothing), finish in real time, unlocks home shop offers. |
+| **ResearchService** | `Research`: start (gold + stash valuables, all-or-nothing), finish in real time, unlocks home shop offers. 0.46: `Research.Queue` (up to 3 queues, `Util/JobRules`). |
+| **DecorService** (0.46) | `House.Theme`, `House.Decor`: themes, free furniture placement (`Util/Placement`, server-validated), session undo, gold decor buys. |
+| **BusinessService** (0.46) | `Businesses`: passive businesses, tiers, income cap per neighborhood (`Util/BusinessRules`); collected with the Builder's collect-all. |
+| **EstateService** (0.46) | `Estate`: showcase opt-in (`Util/ShowcaseStore`, MemoryStore; in-memory in Studio), recommendations, visit previews + visitor eject, Community Hall noticeboard + activity (`Util/EstateRules`). |
+| (CraftingService) | Common; 0.46 also owns `Crafting` (timed jobs per facility, tracked recipes) and runs the Community Hall regional facilities. |
 | **NeighborhoodBuilderService** | Placeholder street with lots (`HomePlot` tag) and stations, only when no `Station`-tagged parts exist. |
 | (ShopService) | Lives in Common; serves the Home list here, gated by house tier and research. |
 
@@ -134,7 +138,11 @@ Shared/Config/
     Carried = { ItemInstance }, CarriedGold = number,
   },
   House = { Tier = 0, Buildings = { { Type, Level, LastCollected } }, Furniture = { Seat, Wall, Light, Floor } },  -- Tier 0 = no house. Tier: HouseService, Buildings: BuildingService
-  Research = { Done = { string }, Active = nil | { Id, EndsAt } },      -- ResearchService (Done gates home shop offers)
+  Research = { Done = { string }, Active = nil | { Id, EndsAt }, Queue = { { Id, Seconds } } },  -- ResearchService (Done gates home shop offers; Queue v26)
+  -- v26 (0.46 WP11): House.Theme = { Interior, Exterior } + House.Decor = { { Id, Zone, X, Z, R } } (DecorService)
+  Crafting = { Jobs = { [facility] = { Recipe, EndsAt } }, Tracked = { recipeId } },  -- CraftingService (v26)
+  Businesses = { Owned = { [businessId] = tier }, LastCollected = number },  -- BusinessService (v26)
+  Estate = { Showcase, Recommends, Recommended = { [ownerUserId] = day }, Community = { Day, Count } },  -- EstateService (v26)
   Prestige = 0,
   Purchases = { [receiptId] = true },  -- PurchaseService, for idempotent ProcessReceipt
   Contracts = { Day = number, Active = { ... }, Streak = number },

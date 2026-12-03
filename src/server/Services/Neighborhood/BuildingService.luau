@@ -2,8 +2,10 @@
 -- Owns House.Buildings (DESIGN §8, UPDATE_0.2 WP5): building, upgrading,
 -- demolishing (refunds Buildings.DemolishRefund of what was paid), and
 -- collecting what buildings make while you're away:
---   Production (Alchemy Lab): gold, capped at 8h (16h with a Treasury)
---   Garden (Herb Garden): scrolls into the stash, each kind capped at `holds`
+--   Production (Alchemy Lab, retired in 0.46: FB.25 moved it to the Potion
+--   Distillery business, BusinessService): gold, capped at 8h (16h with a Treasury)
+--   Garden (Healing Herb Bed): scrolls into the stash, each kind capped at `holds`
+-- RequestCollect is the collect-all: buildings and the businesses' till.
 -- Building effects that other owners use are pure functions over the saved
 -- list (Util/HouseBonuses: stash slots, production cap) or GetLevel().
 --
@@ -45,6 +47,7 @@ local BuildingService = {}
 local DataService: any
 local HouseService: any
 local InventoryService: any
+local BusinessService: any
 
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.4)
@@ -258,8 +261,8 @@ local function onRequestDemolish(player: Player, slot: unknown)
 	if not data or not building or not def then
 		return
 	end
-	if def.kind == "Research" and data.Research.Active then
-		Notify:FireClient(player, "Finish the running research first.", "bad")
+	if def.kind == "Research" and (data.Research.Active or #(data.Research.Queue or {}) > 0) then
+		Notify:FireClient(player, "Finish the running and queued research first.", "bad")
 		return
 	end
 	collectAll(player, data)
@@ -282,6 +285,8 @@ local function onRequestCollect(player: Player)
 		return
 	end
 	local total, items = collectAll(player, data)
+	-- 0.46 FD42.57 / M8.28: collect-all includes the businesses' till
+	total += BusinessService:Collect(player)
 	local parts: { string } = {}
 	if total > 0 then
 		table.insert(parts, `{total} gold`)
@@ -301,6 +306,7 @@ function BuildingService:Init(registry)
 	DataService = registry.DataService
 	HouseService = registry.HouseService
 	InventoryService = registry.InventoryService
+	BusinessService = registry.BusinessService
 end
 
 function BuildingService:Start()

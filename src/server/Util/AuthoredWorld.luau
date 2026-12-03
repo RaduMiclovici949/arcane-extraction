@@ -7,6 +7,7 @@ local Tags = require(Shared.Util.MapTags)
 local Build = require(script.Parent.Build)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
+local Crafting = require(Shared.Config.Crafting)
 local World = {}
 local encounterSites: { [string]: any } = {}
 local securedProofs: { [string]: string } = {
@@ -341,6 +342,33 @@ function World.region(regionId: string): Layout
 	return { root = root, gates = gates, spawns = spawns }
 end
 
+-- 0.46 WP11: the working stations behind each hub's listed services
+-- (Property Row: directory / showcase / visiting controls, construction
+-- preview, decor; Community Hall: noticeboard + activity, business desk with
+-- collect-all, jobs overview, the regional facility, CAT.nb.1-5, FD42.58).
+local function serviceStations(id: string, name: string): { { string } }
+	if name == "Property Row" then
+		return {
+			{ "PropertyRow", "PROPERTY DESK" },
+			{ "Builder", "CONSTRUCTION PREVIEW" },
+			{ "Decor", "DECOR & THEMES" },
+		}
+	elseif name == "Community Hall" then
+		local list = {
+			{ "Noticeboard", "NOTICEBOARD" },
+			{ "Businesses", "BUSINESS DESK" },
+			{ "Jobs", "CRAFTING & RESEARCH" },
+		}
+		for facility, site in Crafting.RegionalFacilities do
+			if site == id then
+				table.insert(list, { facility, string.upper(Crafting.FacilityNames[facility]) })
+			end
+		end
+		return list
+	end
+	return {}
+end
+
 function World.neighborhood(parent: Instance, id: string)
 	local hub = assert(Catalog.Neighborhoods[id], "Unknown neighborhood")
 	parent.Name = hub.name
@@ -364,6 +392,18 @@ function World.neighborhood(parent: Instance, id: string)
 		building:SetAttribute("ServiceArea", name)
 		label(building, "Service entrance", at + Vector3.new(0, 0, 8), name)
 		building:SetAttribute("Facilities", table.concat(services, ", "))
+		for index, station in serviceStations(id, name) do
+			local booth = makePart(
+				building,
+				station[1],
+				at + Vector3.new(-12 + index * 5, 1.5, 32),
+				Vector3.new(4, 3, 3),
+				Color3.fromRGB(150, 120, 80)
+			)
+			booth:SetAttribute("Station", station[1])
+			Build.sign(booth, station[2], Color3.new(1, 1, 1))
+			CollectionService:AddTag(booth, Tags.Station)
+		end
 	end
 	local sign = label(parent, "Neighborhood sign", positions.Arrival + Vector3.new(6, 0, 0), hub.name)
 	sign:SetAttribute("AtlasId", id)

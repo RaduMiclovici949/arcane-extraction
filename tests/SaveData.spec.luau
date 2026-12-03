@@ -437,6 +437,26 @@ SHAPES[25] = SHAPES[24]
 	.. "\nStats.Kills:number"
 	.. "\nStats.Trades:number"
 	.. "\nStats.TreasureMaps:number"
+-- v26 (0.46): WP11 housing: themes, decor, research queue, timed crafting, businesses, estate
+SHAPES[26] = SHAPES[25]
+	.. "\nBusinesses:table"
+	.. "\nBusinesses.LastCollected:number"
+	.. "\nBusinesses.Owned:table"
+	.. "\nCrafting:table"
+	.. "\nCrafting.Jobs:table"
+	.. "\nCrafting.Tracked:table"
+	.. "\nEstate:table"
+	.. "\nEstate.Community:table"
+	.. "\nEstate.Community.Count:number"
+	.. "\nEstate.Community.Day:number"
+	.. "\nEstate.Recommended:table"
+	.. "\nEstate.Recommends:number"
+	.. "\nEstate.Showcase:boolean"
+	.. "\nHouse.Decor:table"
+	.. "\nHouse.Theme:table"
+	.. "\nHouse.Theme.Exterior:string"
+	.. "\nHouse.Theme.Interior:string"
+	.. "\nResearch.Queue:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

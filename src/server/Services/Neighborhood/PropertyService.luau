@@ -5,8 +5,10 @@
 -- visit privacy. Neighborhood only. Inert while the Property flag is off.
 --   RequestBuyChest(sizeIndex)      Config/Housing.ChestSizes/ChestPrices, up to the property's spots
 --   RequestChest(chestIndex, uid, put)  owner only: stash <-> chest
---   RequestVisitPrivacy("Public"|"Private")
---   RequestVisit(ownerUserId)       teleport to a Public owner's plot in this server
+--   RequestVisitPrivacy("Public"|"Friends"|"Private")   0.46 WP11: + Friends (CAT.nb.2)
+--   RequestVisit(ownerUserId)       teleport to an owner's plot in this server when their
+--                                   mode lets you in (Util/EstateRules.visitPreview: the
+--                                   same rule the Property Row preview shows, QOL.62)
 --   -> PropertySnapshot({ property, neighborhood, chests, spots, visits })
 -- Visitors can look but never store or take (EconomyRules.propertyAllows).
 
@@ -16,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Housing = require(Shared.Config.Housing)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local EstateRules = require(Shared.Util.EstateRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local HousingMigration = require(Util.HousingMigration)
@@ -28,6 +31,7 @@ local PropertyService = {}
 local DataService: any
 local InventoryService: any
 local HouseService: any
+local EstateService: any
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("PropertySnapshot")
 local canRequest = RateLimit.new(0.3)
@@ -110,13 +114,14 @@ local function onChest(player: Player, chestIndex: unknown, uid: unknown, put: u
 end
 
 local function onPrivacy(player: Player, mode: unknown)
-	if (mode ~= "Public" and mode ~= "Private") or not canRequest(player) or not enabled() then
+	if not EstateRules.validMode(mode) or not canRequest(player) or not enabled() then
 		return
 	end
 	local data = DataService:GetData(player)
 	if data and data.Property then
 		data.Property.Visits = mode
 		send(player, data.Property)
+		EstateService.Publish(player) -- the directory shows the visit mode
 	end
 end
 
@@ -129,8 +134,10 @@ local function onVisit(player: Player, ownerId: unknown)
 	if not owner or owner == player or not data or not data.Property then
 		return
 	end
-	if data.Property.Visits ~= "Public" then
-		Notify:FireClient(player, "That home isn't open to visitors.", "bad")
+	local mode = if EstateRules.validMode(data.Property.Visits) then data.Property.Visits else "Private"
+	local preview = EstateRules.visitPreview(mode, EstateService.RelationOf(player, owner), true)
+	if not preview.canEnter then
+		Notify:FireClient(player, preview.reason or "That home isn't open to visitors.", "bad")
 		return
 	end
 	local plot = HouseService:GetPlot(owner)
@@ -142,6 +149,7 @@ local function onVisit(player: Player, ownerId: unknown)
 	MovementGuard.teleported(player, destination)
 	root.CFrame = CFrame.new(destination)
 	Notify:FireClient(player, `Visiting {owner.DisplayName}'s home.`, "info")
+	Notify:FireClient(owner, `{player.DisplayName} is visiting your estate.`, "info")
 end
 
 -- 0.46 bulk transfer / View All Storage (BulkService): the owner's chests.
@@ -175,6 +183,7 @@ function PropertyService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	HouseService = registry.HouseService
+	EstateService = registry.EstateService
 end
 
 function PropertyService:Start()

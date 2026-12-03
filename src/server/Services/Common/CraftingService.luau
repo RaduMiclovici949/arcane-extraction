@@ -14,6 +14,18 @@
 -- valuables, then gold (refunding earlier steps if a later one fails), then
 -- creates the items in the stash. RequestSalvage(uid) destroys one valuable
 -- from your stash for materials (Util/Salvage).
+--
+-- 0.46 WP11: owner of the save's `Crafting`.
+--   M8.22: an advanced recipe (Util/JobRules.isTimed: tier 2/3/4 at a home or
+--   Community Hall facility) is paid when it starts and becomes a timed job
+--   (Crafting.Jobs[facility] = { Recipe, EndsAt }, one per facility, running
+--   offline too). RequestCraftClaim(facility) puts the output into the stash
+--   once its time is up (a full stash keeps the job waiting).
+--   CAT.nb.5: Community Hall regional facilities (Config/Crafting
+--   RegionalFacilities) work only in their own neighborhood.
+--   QOL.13: RequestTrackRecipe(recipeId, on) tracks up to MaxTracked recipes.
+--   -> CraftJobs({ jobs = { [facility] = { recipe, endsAt } }, tracked, now })
+--   Crafted furniture blueprints are recorded as unlocks at once (FDL.R7.41).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -26,7 +38,9 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Traits = require(Shared.Config.Traits)
 local Net = require(Shared.Net)
 local BulkQuote = require(Shared.Util.BulkQuote)
+local JobRules = require(Shared.Util.JobRules)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 
 local CraftingService = {}
 local HttpService = game:GetService("HttpService")
@@ -59,10 +73,37 @@ CraftingService.OptionalDependencies = { "BuildingService" }
 local DataService: any
 local InventoryService: any
 local RaidService: any
+local UnlockService: any
 local BuildingService: any -- Neighborhood only
 
 local Notify = Net.get("Notify")
+local CraftJobs = Net.get("CraftJobs")
 local canRequest = RateLimit.new(0.3)
+
+local function jobsOf(player: Player): any
+	local data = DataService:GetData(player)
+	return data and data.Crafting
+end
+
+-- Sends the player's timed jobs and tracked recipes (CraftJobs).
+function CraftingService:PushJobs(player: Player)
+	local crafting = jobsOf(player)
+	if not crafting then
+		return
+	end
+	local jobs = {}
+	for facility, job in crafting.Jobs do
+		jobs[facility] = { recipe = job.Recipe, endsAt = job.EndsAt }
+	end
+	CraftJobs:FireClient(player, { jobs = jobs, tracked = table.clone(crafting.Tracked), now = Clock.now() })
+end
+
+-- Unlock items (furniture blueprints) go straight into the unlocks.
+local function collectUnlocks(player: Player, output: any)
+	if output and output.kind == "Unlock" and UnlockService then
+		UnlockService:CollectFromStash(player)
+	end
+end
 
 -- Level of a home crafting building (0 = not built / not at home).
 local function stationLevel(player: Player, where: string): number
@@ -78,6 +119,13 @@ local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
 	local kind = PlaceInfo.kind()
 	if recipe.where == "Tavern" then
 		return if kind == "Tavern" then nil else "Craft that at the Tavern workbench."
+	end
+	local site = Crafting.RegionalFacilities[recipe.where]
+	if site then -- CAT.nb.5: a Community Hall facility of one neighborhood
+		local here = if kind == "Neighborhood" then PlaceInfo.neighborhoodId() or "H.HOME" else nil
+		return if here == site
+			then nil
+			else `Use the {Crafting.FacilityNames[recipe.where]} at its neighborhood's Community Hall.`
 	end
 	local level = stationLevel(player, recipe.where)
 	if level <= 0 then
@@ -137,6 +185,34 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		Notify:FireClient(player, `Needs {recipe.gold} gold.`, "bad")
 		return
 	end
+	-- M8.22: advanced recipes become a timed job (paid now, claimed later)
+	if JobRules.isTimed(recipe) then
+		local crafting = jobsOf(player)
+		local busy = if crafting then JobRules.facilityBusy(crafting.Jobs, recipe.where) else "Not loaded."
+		if busy then
+			Notify:FireClient(player, busy, "bad")
+			return
+		end
+		local paid = InventoryService:Transact(player, {
+			reason = `CraftJob:{recipeId}`,
+			spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+			takeMaterials = if next(recipe.materials) then recipe.materials else nil,
+			takeFromStash = if #valuables > 0 then valuables else nil,
+		})
+		if not paid then
+			Notify:FireClient(player, "Couldn't start that craft. Nothing was used.", "bad")
+			return
+		end
+		local seconds = JobRules.craftSeconds(recipe)
+		crafting.Jobs[recipe.where] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
+		Notify:FireClient(
+			player,
+			`Crafting {output.displayName}: ready in {math.ceil(seconds / 60)} min (keeps going while you're away).`,
+			"good"
+		)
+		CraftingService:PushJobs(player)
+		return
+	end
 	-- Take materials + valuables + gold and grant the output in one
 	-- all-or-nothing step (0.25 WP3; 0.2 refunded valuables as NEW items,
 	-- which changed their UIDs and conditions).
@@ -163,6 +239,71 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		"good"
 	)
 	RaidService:CountStat(player, "Crafts") -- M9.9
+	collectUnlocks(player, output)
+end
+
+-- M8.22: claim a finished timed job into the stash (all or nothing).
+local function onRequestClaim(player: Player, facility: unknown)
+	if typeof(facility) ~= "string" or #(facility :: string) > 24 or not canRequest(player) then
+		return
+	end
+	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
+		return
+	end
+	local crafting = jobsOf(player)
+	local job = crafting and crafting.Jobs[facility :: string]
+	local recipe = job and Crafting.Recipes[job.Recipe]
+	if not crafting or not job then
+		return
+	end
+	if not JobRules.claimable(job, Clock.now()) then
+		Notify:FireClient(player, "That job isn't finished yet.", "info")
+		return
+	end
+	if not recipe or not Items[recipe.output] then
+		crafting.Jobs[facility :: string] = nil -- the recipe was removed: nothing left to make
+		CraftingService:PushJobs(player)
+		return
+	end
+	local ok = InventoryService:Transact(player, {
+		reason = `CraftClaim:{job.Recipe}`,
+		grantToStash = { { templateId = recipe.output, count = recipe.count } },
+	})
+	if not ok then
+		Notify:FireClient(player, "Your stash is full. The job waits for you.", "bad")
+		return
+	end
+	crafting.Jobs[facility :: string] = nil
+	local output = Items[recipe.output]
+	Notify:FireClient(player, `Claimed {JobRules.recipeLabel(job.Recipe)}!`, "good")
+	RaidService:CountStat(player, "Crafts")
+	collectUnlocks(player, output)
+	CraftingService:PushJobs(player)
+end
+
+-- QOL.13: track / untrack a recipe (its ingredients show on item inspection).
+local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
+	if typeof(recipeId) ~= "string" or #(recipeId :: string) > 40 or typeof(on) ~= "boolean" then
+		return
+	end
+	if not Crafting.Recipes[recipeId :: string] or not canRequest(player) then
+		return
+	end
+	local crafting = jobsOf(player)
+	if not crafting then
+		return
+	end
+	local index = table.find(crafting.Tracked, recipeId)
+	if on and not index then
+		if #crafting.Tracked >= Crafting.MaxTracked then
+			Notify:FireClient(player, `You can track {Crafting.MaxTracked} recipes at once.`, "bad")
+			return
+		end
+		table.insert(crafting.Tracked, recipeId)
+	elseif not on and index then
+		table.remove(crafting.Tracked, index)
+	end
+	CraftingService:PushJobs(player)
 end
 
 -- Enchanting Table: a new random trait of the same slot and tier for an
@@ -360,6 +501,7 @@ function CraftingService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
+	UnlockService = registry.UnlockService
 	BuildingService = registry.BuildingService
 end
 
@@ -369,6 +511,11 @@ function CraftingService:Start()
 		Net.get("RequestCraft").OnServerEvent:Connect(onRequestCraft)
 		Net.get("RequestSalvage").OnServerEvent:Connect(onRequestSalvage)
 		Net.get("RequestEnchant").OnServerEvent:Connect(onRequestEnchant)
+		Net.get("RequestCraftClaim").OnServerEvent:Connect(onRequestClaim)
+		Net.get("RequestTrackRecipe").OnServerEvent:Connect(onRequestTrack)
+		DataService:OnLoaded(function(player: Player)
+			CraftingService:PushJobs(player)
+		end)
 	end
 end
 

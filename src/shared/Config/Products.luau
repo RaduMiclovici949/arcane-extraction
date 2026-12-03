@@ -21,6 +21,8 @@
 --                 ForgeRank (M12.7, guaranteed +1 per purchase, normal costs)
 --   "Cosmetic"    a paid-only cosmetic unlock (M12.9, no stats)
 --   "Bundle"      founder bundle (M12.10): listed contents, not sold before beta
+--   "Decor"       0.46 WP11: a paid house theme / furniture unlock (Theme_<id> /
+--                 Furniture_<id>, no stats), owned once
 -- Power-relevant entitlements are capped (6 spell slots total, +20% HP/MP)
 -- and all count toward effective power.
 
@@ -36,6 +38,7 @@ export type Product = {
 		| "Boost"
 		| "Service"
 		| "Cosmetic"
+		| "Decor"
 		| "Bundle",
 	grants: string, -- entitlement / balance id
 	amount: number?,
@@ -147,6 +150,13 @@ local list: { Product } = {
 		available = false,
 	},
 	{ sku = "ArcaneChronicle", kind = "Pass", grants = "ArcaneChronicle", days = 30, displayPrice = 399 },
+	-- 0.46 WP11 (MOCK only): a third research queue (M8.27) and paid house decor
+	-- (themes M8.6, furniture FDL.R7.41; no stats, never in gear score).
+	{ sku = "ResearchQueue", kind = "Entitlement", grants = "ResearchQueue", cap = 1, displayPrice = 149 },
+	{ sku = "DecorMoonmarble", kind = "Decor", grants = "Theme_Moonmarble", displayPrice = 99 },
+	{ sku = "DecorCrystalspire", kind = "Decor", grants = "Theme_Crystalspire", displayPrice = 149 },
+	{ sku = "DecorCrystalLamp", kind = "Decor", grants = "Furniture_CrystalLamp", displayPrice = 49 },
+	{ sku = "DecorStoneFountain", kind = "Decor", grants = "Furniture_StoneFountain", displayPrice = 99 },
 }
 
 local bySku: { [string]: Product } = {}

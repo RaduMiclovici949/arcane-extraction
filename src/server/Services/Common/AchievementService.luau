@@ -101,6 +101,9 @@ function AchievementService:Evaluate(player: Player, data: any)
 		if achievement.title then
 			UnlockService:Grant(player, `Cosmetic_{achievement.title}`)
 		end
+		if achievement.furniture then -- 0.46 FDL.R7.41: furniture from achievements
+			UnlockService:Grant(player, `Furniture_{achievement.furniture}`)
+		end
 		Notify:FireClient(player, `Achievement: {achievement.displayName}!`, "good")
 	end
 end

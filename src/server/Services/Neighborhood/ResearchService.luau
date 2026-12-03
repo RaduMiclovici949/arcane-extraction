@@ -8,6 +8,10 @@
 -- are checked first; gold is spent, then the valuables are taken in one
 -- all-or-nothing step (gold is refunded if that somehow fails).
 -- One research at a time.
+-- 0.46 M8.27: research queues (Util/JobRules.researchQueues: 1 free, +1 at
+-- Config/Research.QueueLevel, +1 MOCK entitlement "ResearchQueue"). Starting
+-- research while one runs queues it (paid now, Research.Queue); it starts
+-- the moment the one before it ends, also offline (JobRules.advanceResearch).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,11 +20,13 @@ local Shared = ReplicatedStorage.Shared
 local Research = require(Shared.Config.Research)
 local Items = require(Shared.Config.Items)
 local Relocation = require(Shared.Util.Relocation)
+local JobRules = require(Shared.Util.JobRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 local MonetizationRules = require(Util.MonetizationRules)
+local Entitlements = require(Util.Entitlements)
 local Products = require(Shared.Config.Products)
 
 local ResearchService = {}
@@ -33,17 +39,30 @@ local HouseService
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.5)
 
--- Moves finished research to Done. Returns the finished def, if any.
-local function completeIfDone(data: any): Research.ResearchDef?
-	local active = data.Research.Active
-	if not active or Clock.now() < active.EndsAt then
-		return nil
+-- Moves finished research to Done and starts queued research. Returns the
+-- finished defs in order.
+local function completeIfDone(data: any): { Research.ResearchDef }
+	if type(data.Research.Queue) ~= "table" then
+		data.Research.Queue = {}
 	end
-	data.Research.Active = nil
-	if not table.find(data.Research.Done, active.Id) then
-		table.insert(data.Research.Done, active.Id)
+	local finished: { Research.ResearchDef } = {}
+	for _, id in JobRules.advanceResearch(data.Research, Clock.now()) do
+		local def = Research.ById[id]
+		if def then
+			table.insert(finished, def)
+		end
 	end
-	return Research.ById[active.Id]
+	return finished
+end
+
+-- Research queues this player has right now (M8.27).
+function ResearchService:Queues(player: Player): number
+	local data = DataService:GetData(player)
+	if not data then
+		return 1
+	end
+	local owned = if data.Entitlements then Entitlements.count(data.Entitlements, Research.QueueEntitlement) else 0
+	return JobRules.researchQueues(data.Level or 1, owned)
 end
 
 local function checkPlayer(player: Player)
@@ -51,8 +70,8 @@ local function checkPlayer(player: Player)
 	if not data then
 		return
 	end
-	local finished = completeIfDone(data)
-	if finished then
+	local list = completeIfDone(data)
+	for _, finished in list do
 		if finished.unlocksSpellSlots then
 			InventoryService:Refresh(player) -- new spell slot is usable right away
 			Notify:FireClient(
@@ -63,6 +82,8 @@ local function checkPlayer(player: Player)
 		else
 			Notify:FireClient(player, `Research complete: {finished.displayName}! It's now in the home shop.`, "good")
 		end
+	end
+	if #list > 0 then
 		HouseService:PushSnapshot(player)
 	end
 end
@@ -72,16 +93,35 @@ function ResearchService:IsDone(player: Player, researchId: string): boolean
 	return data ~= nil and table.find(data.Research.Done, researchId) ~= nil
 end
 
-function ResearchService:Describe(player: Player): { done: { string }, active: { id: string, endsAt: number }? }
+export type View = {
+	done: { string },
+	active: { id: string, endsAt: number }?,
+	queue: { { id: string, seconds: number } },
+	queues: number,
+}
+
+function ResearchService:Describe(player: Player): View
 	local data = DataService:GetData(player)
 	if not data then
-		return { done = {} }
+		return { done = {}, queue = {}, queues = 1 }
 	end
 	local active = data.Research.Active
+	local queue = {}
+	for _, queued in (data.Research.Queue or {}) :: { JobRules.QueuedResearch } do
+		table.insert(queue, { id = queued.Id, seconds = queued.Seconds })
+	end
 	return {
 		done = table.clone(data.Research.Done),
 		active = if active then { id = active.Id, endsAt = active.EndsAt } else nil,
+		queue = queue,
+		queues = ResearchService:Queues(player),
 	}
+end
+
+-- Research running or queued (the library can't be demolished then).
+function ResearchService:IsBusy(player: Player): boolean
+	local data = DataService:GetData(player)
+	return data ~= nil and JobRules.researchLined(data.Research) > 0
 end
 
 local function onRequestStart(player: Player, researchId: unknown)
@@ -107,12 +147,9 @@ local function onRequestStart(player: Player, researchId: unknown)
 		Notify:FireClient(player, `Needs facility tier {def.minHouseTier} (house or neighborhood).`, "bad")
 		return
 	end
-	if table.find(data.Research.Done, def.id) then
-		Notify:FireClient(player, "Already researched.", "info")
-		return
-	end
-	if data.Research.Active then
-		Notify:FireClient(player, "Your library is already researching something.", "bad")
+	local blocked = JobRules.researchBlocked(data.Research, def.id, ResearchService:Queues(player))
+	if blocked then
+		Notify:FireClient(player, blocked, "bad")
 		return
 	end
 	for _, req in def.valuables do
@@ -145,8 +182,15 @@ local function onRequestStart(player: Player, researchId: unknown)
 	if MonetizationRules.clubActive(data.Entitlements, os.time()) then
 		seconds = math.ceil(seconds / (1 + Products.ClubResearch))
 	end
-	data.Research.Active = { Id = def.id, EndsAt = Clock.now() + seconds }
-	Notify:FireClient(player, `Researching {def.displayName}...`, "good")
+	if data.Research.Active then
+		local queue = data.Research.Queue or {}
+		data.Research.Queue = queue
+		table.insert(queue, { Id = def.id, Seconds = seconds })
+		Notify:FireClient(player, `Queued {def.displayName}. It starts when the current research ends.`, "good")
+	else
+		data.Research.Active = { Id = def.id, EndsAt = Clock.now() + seconds }
+		Notify:FireClient(player, `Researching {def.displayName}...`, "good")
+	end
 	HouseService:PushSnapshot(player)
 end
 
