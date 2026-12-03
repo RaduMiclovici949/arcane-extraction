@@ -37,7 +37,6 @@ function StateService:SetTruce(id: string, center: Vector3?, radius: number, end
 end
 
 local RaidService
-local SquadService
 local StatusService
 local InventoryService: any
 local states: { [Player]: RunState? } = {}
@@ -128,9 +127,15 @@ function StateService:IsPolice(player: Player): boolean
 	return states[player] == "Police"
 end
 
--- Can this player cast spells / deal damage at all? (Red or Police)
+-- Can this player cast spells / deal damage at all? Red or Police; with
+-- CrimePolicy (0.3 legal PvE, built 0.46) a Ghost may cast too: hunting
+-- hostile creatures stays legal, anything else is a confirmed crime that
+-- turns the Ghost Red before it lands (CombatService + CrimeConsentService).
 function StateService:CanFight(player: Player): boolean
 	local state = states[player]
+	if state == "Ghost" then
+		return FeatureFlags.isEnabled("CrimePolicy")
+	end
 	return state == "Red" or state == "Police"
 end
 
@@ -143,6 +148,27 @@ end
 function StateService:CanBeHurt(player: Player): boolean
 	local state = states[player]
 	return state == "Red" or state == "Police"
+end
+
+-- 0.46 (M4.3): may a Ghost attack this wizard (once it turns Red)? The
+-- victim must be Red, not a squadmate, and no truce covers either of them.
+function StateService:GhostMayAttack(attacker: Player, victim: Player): boolean
+	if attacker == victim or states[attacker] ~= "Ghost" or states[victim] ~= "Red" then
+		return false
+	end
+	for _, zone in truces do
+		if
+			os.time() < zone.endsAt
+			and (
+				MovementGuard.withinRange(attacker, zone.center, zone.radius)
+				or MovementGuard.withinRange(victim, zone.center, zone.radius)
+			)
+		then
+			return false
+		end
+	end
+	local runA, runV = RaidService:GetRun(attacker), RaidService:GetRun(victim)
+	return not (runA ~= nil and runV ~= nil and runA.SquadId ~= nil and runA.SquadId == runV.SquadId)
 end
 
 -- Red vs Red, Police vs Red, Red vs Police. Never Police vs Police, never Ghosts.
@@ -182,11 +208,8 @@ function StateService:MakeRed(player: Player, reason: string)
 	for _, callback in redCallbacks do
 		task.spawn(callback, player, reason)
 	end
-	-- Squad rule (DESIGN §3): one member Red = the whole squad Red.
-	-- (MakeRed is a no-op for anyone already Red, so this can't loop.)
-	for _, mate in SquadService:GetSquadmatesHere(player) do
-		StateService:MakeRed(mate, `{player.DisplayName} went Red`)
-	end
+	-- 0.3 (DESIGN §0, D.R14.11): crime is individual. Squadmates stay Ghosts
+	-- unless they commit a crime themselves or knowingly assist (CrimePolicy).
 end
 
 function StateService:OnTurnedRed(callback: (Player, string) -> ())
@@ -199,7 +222,6 @@ end
 
 function StateService:Init(registry)
 	RaidService = registry.RaidService
-	SquadService = registry.SquadService
 	StatusService = registry.StatusService
 	InventoryService = registry.InventoryService
 	CollisionGroups.ensure()
@@ -220,13 +242,6 @@ function StateService:Start()
 		end
 		-- Wizards arrive as ghosts and stay ghosts until a crime (F01).
 		setState(player, "Ghost")
-		-- Squad rule also covers late arrivals: joining a squad that's already Red
-		for _, mate in SquadService:GetSquadmatesHere(player) do
-			if states[mate] == "Red" then
-				StateService:MakeRed(player, "your squad is Red")
-				return
-			end
-		end
 		Notify:FireClient(player, "You are a GHOST: scout freely. Break in or sell to turn Red.", "info")
 	end)
 	RaidService:OnRunEnded(function(player)

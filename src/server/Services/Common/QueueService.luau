@@ -22,6 +22,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local StableIds = require(Shared.Util.StableIds)
 local Admission = require(script.Parent.Parent.Parent.Util.Admission)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local LawRules = require(script.Parent.Parent.Parent.Util.LawRules)
 
 local QueueService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
@@ -82,6 +83,25 @@ local function joinAsPolice(player: Player, map: Maps.MapDef)
 		return
 	end
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) or TravelService:IsTraveling(player) then
+		return
+	end
+	-- 0.3 A15 (wired in 0.46): wizard level 20 + the Watch qualification
+	-- (WATCH.001 issues data.Quests.WatchLicense); A16/GC B.20 suspension
+	local data = DataService:GetData(player)
+	local level = data and data.Level or 1
+	local licensed = data ~= nil and data.Quests ~= nil and data.Quests.WatchLicense ~= nil
+	if not LawRules.canQualify(level, licensed) then
+		Notify:FireClient(
+			player,
+			if level < LawRules.WatchMinLevel
+				then `The Arcane Watch takes wizards from level {LawRules.WatchMinLevel}.`
+				else "Qualify with the Watch first (the Watch qualification quest at the Tavern).",
+			"bad"
+		)
+		return
+	end
+	if data and data.Law and data.Law.SuspendedUntilQuest then
+		Notify:FireClient(player, "Your Watch qualification is suspended. Complete the remediation duty first.", "bad")
 		return
 	end
 	if not RaidService:StartRun(player, map.id, nil, "Police") then

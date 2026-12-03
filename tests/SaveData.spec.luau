@@ -387,6 +387,8 @@ SHAPES[19] = SHAPES[18]
 SHAPES[20] = SHAPES[19] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:table"
 -- v21 (0.46): + Spellbook.Learned (A10 spell knowledge, Util/Spellbook)
 SHAPES[21] = SHAPES[20] .. "\nSpellbook:table\nSpellbook.Learned:table"
+-- v22 (0.46): + Conduct.Confirmed (first-crime confirmation, Util/CrimeConsent)
+SHAPES[22] = SHAPES[21] .. "\nConduct:table\nConduct.Confirmed:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

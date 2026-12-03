@@ -49,6 +49,7 @@ export type Found = { id: string, c: string?, uid: string?, rarity: string, valu
 local LootService = {}
 
 local StateService: any
+local CrimeConsentService: any
 local StatusService: any
 local BreakInService: any
 local InventoryService: any
@@ -176,6 +177,20 @@ local function onSearch(state: ContainerState, player: Player)
 	if access == "permit or public commission" and not commission then
 		Notify:FireClient(player, "This container requires an authorized permit or commission.", "bad")
 		return
+	end
+	-- 0.46 (GC B.8): a Ghost at a private container in an open building
+	-- confirms theft once and turns Red before taking anything
+	local building0 = BreakInService:GetBuildingOf(state.part)
+	if
+		StateService:IsGhost(player)
+		and not (access == "public" or commission)
+		and building0
+		and BreakInService:IsOpen(building0)
+		and CrimeConsentService
+	then
+		if not CrimeConsentService:Commit(player, "theft", "took from a private container") then
+			return
+		end
 	end
 	if
 		not StateService:CanLoot(player) and not ((access == "public" or commission) and StateService:IsGhost(player))
@@ -312,6 +327,7 @@ function LootService:Init(registry)
 	DataService = registry.DataService
 	StatusService = registry.StatusService
 	StateService = registry.StateService
+	CrimeConsentService = registry.CrimeConsentService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService

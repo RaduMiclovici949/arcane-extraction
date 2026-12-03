@@ -115,6 +115,22 @@ function LawRules.bounty(
 	return wantedLevel * LawRules.BountyPerLevel
 end
 
+-- 0.3 FB.17 (built 0.46): the arrest bounty is 30% of what was confiscated
+-- (seized coins + the merchant value of seized items, which are destroyed),
+-- capped by region tier. Nothing seized = nothing paid, so a bounty can
+-- never mint gold the criminal didn't lose. LawRules.bounty still decides
+-- whether this pair may be paid at all (repeat pairs, non-wanted targets).
+LawRules.BountyShare = 0.3
+LawRules.BountyCaps = table.freeze({ 150, 400, 1000, 2500 })
+
+function LawRules.arrestBounty(confiscatedValue: number, tier: number): number
+	if confiscatedValue ~= confiscatedValue or confiscatedValue <= 0 then
+		return 0
+	end
+	local cap = LawRules.BountyCaps[math.clamp(math.floor(tier), 1, #LawRules.BountyCaps)]
+	return math.min(math.floor(confiscatedValue * LawRules.BountyShare), cap)
+end
+
 -- Keeps a bounty history bounded (0.45 AE-SEC-004): entries past the
 -- repeat window can't suppress anything and are dropped; then the oldest go
 -- until at most `max` remain. Returns how many were dropped.

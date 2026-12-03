@@ -46,9 +46,12 @@ export type SpawnOptions = {
 	building: Model?, -- despawns/respawns with this building
 	target: Player?, -- starts chasing this player
 	leash: number?, -- overrides leashRange (constables)
+	lawful: boolean?, -- 0.46: Watch constables (attacking them is a crime, not a hunt)
 }
 
 type Guard = {
+	legal: boolean?, -- 0.46: a wild creature anyone may hunt (no crime)
+	provokers: { [Player]: number }?, -- 0.46: Ghost hunters it fights back against (os.clock)
 	model: Model,
 	humanoid: Humanoid,
 	root: BasePart,
@@ -69,6 +72,7 @@ type Guard = {
 local AIService = {}
 
 local StateService: any
+local CrimeConsentService: any
 local StatusService: any
 local CombatService: any
 local BreakInService: any
@@ -112,7 +116,14 @@ local function canSee(guard: Guard, player: Player, root: BasePart): boolean
 	return workspace:Raycast(origin, root.Position - origin, params) == nil
 end
 
+local PROVOKED_SECONDS = 20
+
 local function isPrey(guard: Guard, player: Player): boolean
+	-- 0.46 (legal PvE): a creature fights back against a Ghost who hit it
+	local provoked = guard.provokers and guard.provokers[player]
+	if provoked and os.clock() - provoked <= PROVOKED_SECONDS and StateService:IsGhost(player) then
+		return true
+	end
 	if guard.def.biteAnyone then
 		return StateService:IsRed(player) or StateService:IsPolice(player)
 	end
@@ -120,7 +131,8 @@ local function isPrey(guard: Guard, player: Player): boolean
 end
 
 local function giveDrops(guard: Guard, killer: Player)
-	if guard.model:GetAttribute("EncounterId") or not StateService:CanLoot(killer) then
+	local hunter = guard.legal == true and StateService:IsGhost(killer) -- legal hunt drops (0.46)
+	if guard.model:GetAttribute("EncounterId") or (not StateService:CanLoot(killer) and not hunter) then
 		return
 	end
 	local id = guard.model:GetAttribute("AuthoredEnemyId")
@@ -186,6 +198,10 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		position
 	)
 	model:SetAttribute("EnemyType", typeName)
+	-- 0.46: building guards and Watch constables are crime targets; every
+	-- other enemy (camps, habitats, events, bosses, mimics) is a legal hunt
+	local legal = opts.building == nil and not opts.lawful
+	model:SetAttribute("LegalHunt", legal)
 	if def.slowImmune then
 		model:SetAttribute("SlowImmune", true)
 	end
@@ -207,6 +223,7 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		lastBlink = 0,
 		building = opts.building,
 		leash = opts.leash or def.leashRange,
+		legal = legal,
 	}
 	table.insert(guards, guard)
 	byHumanoid[humanoid] = guard
@@ -461,10 +478,12 @@ local function think(guard: Guard, now: number)
 		local root, humanoid = targetRoot(player)
 		if root and humanoid then
 			local damageScale = guard.model:GetAttribute("DamageScale")
+			local provokedAt = guard.provokers and guard.provokers[player]
 			local ctx = {
 				Combat = CombatService,
 				Status = StatusService,
 				scale = if typeof(damageScale) == "number" then math.clamp(damageScale, 1, 1.5) else 1,
+				provoked = provokedAt ~= nil and os.clock() - provokedAt <= PROVOKED_SECONDS,
 			}
 			local distance = (root.Position - position).Magnitude
 			local special = def.hex or def.entangle
@@ -542,7 +561,16 @@ local function checkHostileZones()
 		if root and StateService:IsGhost(player) then
 			for _, zone in zones do
 				if zone:IsA("BasePart") and insideZone(zone, root.Position) then
-					StateService:MakeRed(player, `entered {zone:GetAttribute("ZoneName") or "a hostile camp"}`)
+					-- 0.46 (GC B.1/B.2): marked boundary + one-time confirmation
+					if CrimeConsentService then
+						CrimeConsentService:Commit(
+							player,
+							"restricted",
+							`entered {zone:GetAttribute("ZoneName") or "a hostile camp"}`
+						)
+					else
+						StateService:MakeRed(player, `entered {zone:GetAttribute("ZoneName") or "a hostile camp"}`)
+					end
 					break
 				end
 			end
@@ -643,6 +671,7 @@ function AIService:Init(registry)
 	StateService = registry.StateService
 	StatusService = registry.StatusService
 	CombatService = registry.CombatService
+	CrimeConsentService = registry.CrimeConsentService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
 	ReservedDropService = registry.ReservedDropService
@@ -650,6 +679,19 @@ function AIService:Init(registry)
 end
 
 function AIService:Start()
+	-- 0.46 (legal PvE): remember the Ghost hunters a wild creature fights back against
+	CombatService:OnDamaged(function(humanoid: Humanoid, info: any)
+		local guard = byHumanoid[humanoid]
+		local source = info.source
+		if guard and guard.legal and source and StateService:IsGhost(source) then
+			local provokers: { [Player]: number } = guard.provokers or {}
+			provokers[source] = os.clock()
+			guard.provokers = provokers
+			if not guard.target then
+				guard.target = source
+			end
+		end
+	end)
 	CollectionService:GetInstanceAddedSignal(MapTags.Building):Connect(function(instance)
 		if instance:IsA("Model") then
 			spawnBuilding(instance)

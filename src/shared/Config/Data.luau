@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 21, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 22, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -113,6 +113,9 @@ return table.freeze({
 			History = {},
 			Mastery = {},
 		}),
+		-- owner: CrimeConsentService (v22, 0.46 GC B.1). Confirmed[category] = when the player
+		-- confirmed that kind of crime once (Util/CrimeConsent); later ones apply at once.
+		Conduct = table.freeze({ Confirmed = {} }),
 		-- owner: SpellbookService (v21, 0.46 A10). Learned[spellId] = when it was learned
 		-- (0 = before v21). Knowledge is permanent; only tomes are at risk (Util/Spellbook).
 		Spellbook = table.freeze({ Learned = {} }),

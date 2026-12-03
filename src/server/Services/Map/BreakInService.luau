@@ -32,6 +32,7 @@ type BuildingState = {
 local BreakInService = {}
 
 local StateService
+local CrimeConsentService: any
 local RaidService
 local AchievementService
 local buildings: { [Model]: BuildingState } = {}
@@ -69,6 +70,12 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 	end
 	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
 		return false -- police guard buildings, they don't break in
+	end
+	-- 0.46 (GC B.1): a Ghost confirms burglary once; Red before the door opens
+	if
+		CrimeConsentService and not CrimeConsentService:Commit(player, "burglary", `{how} a {state.def.displayName}`)
+	then
+		return false
 	end
 	setOpen(state, true)
 	StateService:MakeRed(player, `{how} a {state.def.displayName}`)
@@ -187,6 +194,7 @@ end
 
 function BreakInService:Init(registry)
 	StateService = registry.StateService
+	CrimeConsentService = registry.CrimeConsentService
 	RaidService = registry.RaidService
 	AchievementService = registry.AchievementService
 end

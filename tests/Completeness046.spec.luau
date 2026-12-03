@@ -1004,7 +1004,7 @@ return function(Runtime: any, Test: any)
 			table.insert(save.Stash, { uid = "mig-1", id = "Spell_FrostBolt", tier = 1 })
 			save.Run = { MapId = "Map1", Carried = { { uid = "mig-2", id = "Spell_" .. firstOf("Buy", 2), tier = 2 } } }
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(21)
+			expect(save.DataVersion).toBeAtLeast(21)
 			expect(save.Spellbook.Learned.FrostBolt).toBe(0)
 			expect(save.Spellbook.Learned[firstOf("Buy", 2)]).toBe(nil)
 			save.Spellbook.Learned.FrostBolt = 77
@@ -1124,6 +1124,91 @@ return function(Runtime: any, Test: any)
 				end
 			end
 			expect(variants).toBe(28)
+		end)
+	end)
+	describe("0.46 WP09 | crime confirmation, legal hunting, individual crime, Watch admission", function()
+		local CrimeConsent = Runtime.require("ServerScriptService/Server/Util/CrimeConsent")
+		local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+		local Saves = require("./fixtures/Saves")
+		local fs = require("@lune/fs")
+
+		it("GC.B.1: five crime kinds with a warning; confirmation is saved once and first time wins", function()
+			local n = 0
+			for _, def in CrimeConsent.Categories do
+				n += 1
+				expect(#def.title > 0 and string.find(def.text, "RED", 1, true) ~= nil).toBe(true)
+			end
+			expect(n).toBe(5)
+			local data: any = {}
+			expect(CrimeConsent.confirmed(data, "burglary")).toBe(false)
+			expect(CrimeConsent.confirm(data, "burglary", 10)).toBe(true)
+			expect(CrimeConsent.confirm(data, "burglary", 99)).toBe(true)
+			expect(data.Conduct.Confirmed.burglary).toBe(10)
+			expect(CrimeConsent.confirm(data, "murder", 1)).toBe(false)
+			expect(CrimeConsent.valid(42)).toBe(false)
+		end)
+
+		it("v22 migration adds an empty Conduct ledger and keeps an existing one", function()
+			local save = Saves.ByVersion[21]()
+			SaveMigrations.run(save)
+			expect(save.DataVersion).toBe(22)
+			expect(next(save.Conduct.Confirmed)).toBe(nil)
+			local kept = Saves.ByVersion[22]()
+			SaveMigrations.run(kept)
+			expect(kept.Conduct.Confirmed.burglary).toBe(1790002000)
+		end)
+
+		it("every Ghost crime path asks first and turns Red before the effect", function()
+			local combat = fs.readFile("src/server/Services/Common/CombatService.luau")
+			local breakIn = fs.readFile("src/server/Services/Map/BreakInService.luau")
+			local loot = fs.readFile("src/server/Services/Map/LootService.luau")
+			local ai = fs.readFile("src/server/Services/Map/AIService.luau")
+			expect(string.find(combat, "CrimeConsentService:Commit(", 1, true) ~= nil).toBe(true)
+			expect(string.find(breakIn, 'CrimeConsentService:Commit(player, "burglary"', 1, true) ~= nil).toBe(true)
+			-- the commit comes before the door opens
+			expect(
+				string.find(breakIn, 'CrimeConsentService:Commit(player, "burglary"', 1, true)
+					< string.find(breakIn, "setOpen(state, true)", 1, true)
+			).toBe(true)
+			expect(string.find(loot, 'CrimeConsentService:Commit(player, "theft"', 1, true) ~= nil).toBe(true)
+			expect(string.find(ai, '"restricted"', 1, true) ~= nil).toBe(true)
+		end)
+
+		it("GC.B.10 / D.R09: wild creatures are legal prey; building guards and constables are not", function()
+			local ai = fs.readFile("src/server/Services/Map/AIService.luau")
+			local constables = fs.readFile("src/server/Services/Map/ConstableService.luau")
+			expect(string.find(ai, "local legal = opts.building == nil and not opts.lawful", 1, true) ~= nil).toBe(true)
+			expect(string.find(constables, "lawful = true", 1, true) ~= nil).toBe(true)
+			-- hunted creatures fight back and drop loot for the Ghost hunter
+			expect(string.find(ai, "provokers[source] = os.clock()", 1, true) ~= nil).toBe(true)
+			expect(
+				string.find(ai, "local hunter = guard.legal == true and StateService:IsGhost(killer)", 1, true) ~= nil
+			).toBe(true)
+		end)
+
+		it("D.R14.11: crime is individual (no squad-wide Red)", function()
+			local state = fs.readFile("src/server/Services/Map/StateService.luau")
+			expect(string.find(state, "went Red`", 1, true)).toBe(nil)
+			expect(string.find(state, '"your squad is Red"', 1, true)).toBe(nil)
+		end)
+
+		it("FB.17: arrest bounty = 30% of seized value, capped by tier; nothing seized pays nothing", function()
+			local LawRules = Runtime.require("ServerScriptService/Server/Util/LawRules")
+			expect(LawRules.arrestBounty(1000, 1)).toBe(150)
+			expect(LawRules.arrestBounty(400, 1)).toBe(120)
+			expect(LawRules.arrestBounty(100000, 4)).toBe(2500)
+			expect(LawRules.arrestBounty(0, 2)).toBe(0)
+			expect(LawRules.arrestBounty(0 / 0, 2)).toBe(0)
+			expect(LawRules.arrestBounty(5000, 9)).toBe(1500) -- tier clamps to 4
+		end)
+
+		it("A15: joining the Watch needs level 20 and the Watch qualification", function()
+			local LawRules = Runtime.require("ServerScriptService/Server/Util/LawRules")
+			expect(LawRules.canQualify(19, true)).toBe(false)
+			expect(LawRules.canQualify(20, false)).toBe(false)
+			expect(LawRules.canQualify(20, true)).toBe(true)
+			local queue = fs.readFile("src/server/Services/Common/QueueService.luau")
+			expect(string.find(queue, "LawRules.canQualify(level, licensed)", 1, true) ~= nil).toBe(true)
 		end)
 	end)
 end

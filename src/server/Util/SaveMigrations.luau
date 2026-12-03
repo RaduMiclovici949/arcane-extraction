@@ -163,6 +163,14 @@ local Steps: { Step } = {
 	function(data)
 		Spellbook.seed(data, 0)
 	end,
+	-- v21 -> v22 (0.46, GC B.1): first-crime confirmations, none yet (write-if-absent)
+	function(data)
+		if type(data.Conduct) ~= "table" then
+			data.Conduct = { Confirmed = {} }
+		elseif type(data.Conduct.Confirmed) ~= "table" then
+			data.Conduct.Confirmed = {}
+		end
+	end,
 }
 
 local SaveMigrations = {}

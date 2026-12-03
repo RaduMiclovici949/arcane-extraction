@@ -90,7 +90,11 @@ function ConstableService:Alarm(position: Vector3, player: Player, reason: strin
 	end
 	local post = postNear(position)
 	for i = 1, count do
-		AIService:Spawn(constableType(), post + Vector3.new(i * 3, 0, 0), { target = player, leash = 400 })
+		AIService:Spawn(
+			constableType(),
+			post + Vector3.new(i * 3, 0, 0),
+			{ target = player, leash = 400, lawful = true }
+		)
 	end
 	Notify:FireClient(player, "Constables are coming for you!", "bad")
 end

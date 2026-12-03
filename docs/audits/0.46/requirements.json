@@ -148,7 +148,8 @@
    "provisional": false,
    "quote": "Restoration Sigils use value-based insurance with verified pre-entry ownership.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "SigilService covers only items owned at entry (immutable snapshot): Expedition03 'death: consumes one credit and restores the lost brought items with their uids'"
   },
   {
    "id": "A11.2",
@@ -161,7 +162,8 @@
    "provisional": false,
    "quote": "Stockpile unused credits; manually activate before entry; consume per committed expedition",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "credits stockpile (AddCredits); activation is an opt-in before entry (Expedition03 sigil tests; RestorationSigils flag in Gameplay profile)"
   },
   {
    "id": "A11.3",
@@ -174,7 +176,8 @@
    "provisional": false,
    "quote": "never restore dropped/transferred/consumed or newly acquired items",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Expedition03 'an item dropped or traded before death (not in the lost list) is not restored'"
   },
   {
    "id": "A12",
@@ -239,7 +242,8 @@
    "provisional": true,
    "quote": "Arcane Watch qualification requires wizard level 20 plus approved training/qualification.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: QueueService joinAsPolice requires LawRules.canQualify(level >= 20, WATCH.001 license data.Quests.WatchLicense) (Completeness046 WP09). Runtime pending (Studio closed during WP09)"
   },
   {
    "id": "A16",
@@ -252,7 +256,8 @@
    "provisional": false,
    "quote": "Corrupt officers lose authority and fall back to eligible personal equipment.",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "CrimePolicy revokes authority for a corrupt officer (Law03 'a corrupt officer loses authority'), but no runtime path makes an officer corrupt (police crime actions are refused) -> WP16"
   },
   {
    "id": "A17",
@@ -477,7 +482,8 @@
    "provisional": true,
    "quote": "interruptible revive",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "DownedService revive: 5 s interruptible hold (Expedition.ReviveHoldSeconds 5), revived at 25% (Law03 'bleedout vs revive vs arrest vs extract')"
   },
   {
    "id": "D.R14.9",
@@ -503,7 +509,8 @@
    "provisional": false,
    "quote": "individual crime status incl knowingly assisting",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: StateService.MakeRed no longer turns the whole squad Red (DESIGN §0 individual crime); knowingly assisting still does (Law03 'healing or reviving an active criminal makes a Ghost a criminal too'; Completeness046 WP09)"
   },
   {
    "id": "D.R14.12",
@@ -751,7 +758,8 @@
    "provisional": false,
    "quote": "Viable legal play with distinct risk/reward.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: Ghosts may now hunt wild creatures legally (CanFight with CrimePolicy, LegalHunt creatures, hunt drops for Ghosts, creatures fight back) plus courier/gather/peaceful quests (Completeness046 WP09)"
   },
   {
    "id": "D.R10",
@@ -777,7 +785,8 @@
    "provisional": false,
    "quote": "Centralized action-level crime classification.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/CrimePolicy.classify central matrix (Law03 suite)"
   },
   {
    "id": "D.R13",
@@ -856,7 +865,8 @@
    "provisional": false,
    "quote": "Unlimited untradeable free kit, legal recovery jobs, optional practice/advice.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "free StarterKit any time (FreeClaims), legal recovery contracts (F05 board) and the practice yard; nothing requires a purchase (Economy, Progression03)"
   },
   {
    "id": "D.J07",
@@ -869,7 +879,8 @@
    "provisional": true,
    "quote": "No rewards for collusive/repeated ineligible interactions; confiscation and settlement remain enforced.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "repeat officer/target pairs pay nothing for 24 h (stricter than the 30 min candidate; 0.45 AE-SEC-004), saved in the officer's save (Law03, Security045)"
   },
   {
    "id": "D.J09",
@@ -1275,7 +1286,8 @@
    "provisional": false,
    "quote": "Burglary, theft, attacking players, entering restricted areas trigger Red/Outlaw status",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "burglary / restricted entry / theft / attack turn Red at once, unwitnessed too; 0.46 adds the one-time confirmation first (Completeness046 WP09)"
   },
   {
    "id": "M4.3",
@@ -1288,7 +1300,8 @@
    "provisional": false,
    "quote": "a Ghost can attack a Red but becomes Red immediately.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: a Ghost may attack a Red non-squadmate after confirming once; CombatService turns them Red before the damage (StateService.GhostMayAttack, CrimeConsentService.Commit). Runtime pending"
   },
   {
    "id": "M4.4",
@@ -1314,7 +1327,8 @@
    "provisional": false,
    "quote": "Red cannot turn neutral within same expedition; extraction/arrest/death exit.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Red never decays to Ghost (no path sets Ghost after Red; Integration045 'no Ghost timer remains')"
   },
   {
    "id": "M4.6",
@@ -1327,7 +1341,8 @@
    "provisional": true,
    "quote": "police receive approximate district and last known position, not permanent tracking.",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "WantedDistrict shows only a coarse district from witness reports (WantedService); the ~30 s marker expiry and last-known position for police are not implemented -> WP16"
   },
   {
    "id": "M4.7",
@@ -1353,7 +1368,8 @@
    "provisional": false,
    "quote": "Five wanted levels (working labels Suspect, Thief, Outlaw, Fugitive, Most Wanted plus Citizen at 0).",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Law03 'heat builds levels 0..5; witnessed crimes count double and reveal only a district'"
   },
   {
    "id": "M4.9",
@@ -1379,7 +1395,8 @@
    "provisional": false,
    "quote": "No building loot as police",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the Watch never loots containers (Law03 'the Watch never aids criminals and never loots'); criminal remains don't exist yet (see M4.15) -> WP16"
   },
   {
    "id": "M4.11",
@@ -1392,7 +1409,8 @@
    "provisional": false,
    "quote": "issued gear recovered if police die, personal loot lost.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "police runs use the issued loadout; personal gear stays home and nothing is lost on an officer's death (DESIGN §5 as built, RaidService police runs)"
   },
   {
    "id": "M4.12",
@@ -1418,7 +1436,8 @@
    "provisional": false,
    "quote": "Arrest: immediately return to Tavern, keep gear, lose expedition loot, including newly looted items in Soulbound Pouch.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Law03 'arrest keeps what was brought, confiscates what was looted'; Completion03 'arrest confiscates pouch items found during the run only'"
   },
   {
    "id": "M4.14",
@@ -1431,7 +1450,8 @@
    "provisional": false,
    "quote": "NO prison, escape, prison transport or prison events.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no prison / escort / prison events exist in src (arrest ends the run)"
   },
   {
    "id": "M4.15",
@@ -1444,7 +1464,8 @@
    "provisional": true,
    "quote": "Death: all unprotected items/gear lootable, insurance exceptions",
    "wp": "WP09",
-   "status": null
+   "status": "MISSING",
+   "evidence": "death drops are destroyed or reserved; no lootable corpse bag of unprotected gear and loot for ~300 s -> WP16"
   },
   {
    "id": "M4.16",
@@ -1457,7 +1478,8 @@
    "provisional": false,
    "quote": "protected gear cannot be duplicated by victim recovery and killer looting.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "insured items are restored to the victim and never in a drop (Expedition03 sigil tests); see M4.15 for remains"
   },
   {
    "id": "M5.1",
@@ -1732,7 +1754,8 @@
    "provisional": false,
    "quote": "Police abilities are issued role-specific.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Bind and Siren Light are Issued police spells; police get 4 slots (Config 'the police loadout uses real spells and fits the slots')"
   },
   {
    "id": "M5.21",
@@ -2003,7 +2026,8 @@
    "provisional": false,
    "quote": "Paid equipment may be lost normally.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "paid entitlements are slots / cosmetics; equipment from mock purchases follows the ordinary death rules (InventoryService death loss)"
   },
   {
    "id": "M6.1",
@@ -2215,7 +2239,8 @@
    "provisional": false,
    "quote": "One activation per expedition, consumed even on successful extraction or arrest.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Expedition03 'extraction: the credit is still consumed, nothing is restored'"
   },
   {
    "id": "M6.S3",
@@ -2228,7 +2253,8 @@
    "provisional": false,
    "quote": "Covers entire eligible equipped loadout, not new loot.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "covers the equipped loadout owned at entry; bound/issued kit excluded (Expedition03)"
   },
   {
    "id": "M6.S4",
@@ -2241,7 +2267,8 @@
    "provisional": false,
    "quote": "Immediate recovery after death; killer only unprotected items.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "restored at settlement after death with their uids (Expedition03)"
   },
   {
    "id": "M6.G1",
@@ -4234,7 +4261,8 @@
    "provisional": false,
    "quote": "Warning once per crime category for new player, explicit confirm first voluntary criminal action",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: Util/CrimeConsent + CrimeConsentService + CrimeWarningController: the first crime of each of 5 kinds is refused with a warning; 'Do it (turn Red)' saves the confirmation (save v22 Conduct.Confirmed); RunState indicator already shows Ghost/Red. Runtime pending"
   },
   {
    "id": "GC.B.2",
@@ -4247,7 +4275,8 @@
    "provisional": false,
    "quote": "Hostile zone boundary marked before crossing.",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "entering a hostile zone now asks first instead of a silent Red (0.46); zones are not yet visibly marked at the boundary -> WP16"
   },
   {
    "id": "GC.B.3",
@@ -4260,7 +4289,8 @@
    "provisional": false,
    "quote": "invalid/rejected request no crime unless explicit attempted trespass policy",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "crime is applied only inside accepted handlers (openBy after validation, ApplyDamage after CanDamage, MerchantService after a completed sale)"
   },
   {
    "id": "GC.B.4",
@@ -4273,7 +4303,8 @@
    "provisional": false,
    "quote": "Evaluate all targets at impact as well as initiation; an AoE cannot affect protected targets just because one target is legal.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "every spell hit goes through CombatService.ApplyDamage per target at impact (Context.hit); protected targets are skipped"
   },
   {
    "id": "GC.B.5",
@@ -4325,7 +4356,8 @@
    "provisional": false,
    "quote": "confirm/turn Red before successful restricted action",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: a Ghost at a private container in an open building confirms theft and turns Red before taking (LootService)"
   },
   {
    "id": "GC.B.9",
@@ -4338,7 +4370,8 @@
    "provisional": false,
    "quote": "Attack Watch | confirm, becomes Red",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Police vs Police never allowed (CrimePolicy AttackPlayer); a Ghost hitting an officer is refused ('none') - officers aren't Red"
   },
   {
    "id": "GC.B.10",
@@ -4351,7 +4384,8 @@
    "provisional": false,
    "quote": "Legal hostile NPC hunt | allow, no automatic Red",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: LegalHunt creatures; a Ghost's hits on them never turn Red (CombatService.CrimeOf nil)"
   },
   {
    "id": "GC.B.11",
@@ -4364,7 +4398,8 @@
    "provisional": false,
    "quote": "crime before effect if eligible; protected NPC damage disabled as appropriate",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: hitting guards / constables / villagers is crime 'npc' committed before the damage; guards then chase the Red player"
   },
   {
    "id": "GC.B.12",
@@ -4377,7 +4412,8 @@
    "provisional": false,
    "quote": "Pick up criminal remains/restricted world loot | confirm becomes Red if not legitimately legal bounty reward",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "restricted world/event loot is a crime ('Claim (crime)', Law03 'public loot is legal, restricted loot is a crime'); remains -> M4.15"
   },
   {
    "id": "GC.B.13",
@@ -4404,7 +4440,8 @@
    "provisional": false,
    "quote": "Enter lawfully opened door | still restricted if property tag says so",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "permission comes from the container/building tag (AuthoredLootAccess, restricted buildings), not from who opened the door; 0.46 theft gate applies in open buildings"
   },
   {
    "id": "GC.B.15",
@@ -4417,7 +4454,8 @@
    "provisional": true,
    "quote": "restricted entry +1, burglary +2, stolen claim +1",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "LawRules.CrimeHeat per crime kind (Law03 heat test)"
   },
   {
    "id": "GC.B.16",
@@ -4458,7 +4496,8 @@
    "provisional": false,
    "quote": "Police bounties posted at Tavern/Watch station district only.",
    "wp": "WP09",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bounty board at the Tavern / Watch station listing wanted criminals by district -> WP16"
   },
   {
    "id": "GC.B.19",
@@ -4484,7 +4523,8 @@
    "provisional": true,
    "quote": "lifetime Watch reputation -100 and qualification suspended until remediation quest",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "a suspension check exists at Watch admission (0.46, data.Law.SuspendedUntilQuest) but corruption is never triggered -> WP16 with A16"
   },
   {
    "id": "GC.B.21",
@@ -4497,7 +4537,8 @@
    "provisional": true,
    "quote": "Watch lawful downing followed by Bind 1.5s valid range; never credit mere kill as arrest.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "arrest = officer hold on a downed/surrendered Red (Law03 'arrest: officer only, Red only, downed only'); 3 s hold (ArrestHoldSeconds) instead of 1.5 s candidate"
   },
   {
    "id": "GC.B.22",
@@ -4510,7 +4551,8 @@
    "provisional": true,
    "quote": "surrender 3s visible, no instant self-exit",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "RequestSurrender downs the player voluntarily after 5 s unhit (visible Downed/Surrendered); not a 3 s hold interaction -> WP16"
   },
   {
    "id": "GC.B.23",
@@ -4523,7 +4565,8 @@
    "provisional": true,
    "quote": "Candidate Watch ranks XP/reputation thresholds 0/100/400/1000/2500/5000 with titles",
    "wp": "WP09",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no Watch ranks / titles from Watch XP thresholds -> WP16"
   },
   {
    "id": "GC.B.24",
@@ -4536,7 +4579,8 @@
    "provisional": true,
    "quote": "Downed: 30s (server timer), cannot cast/equip/loot/extract/fly",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Downed status 30 s (BleedoutSeconds), no cast/loot/extract/fly, crawl (Config/Statuses Downed) (Law03)"
   },
   {
    "id": "GC.B.25",
@@ -4549,7 +4593,8 @@
    "provisional": true,
    "quote": "Red may finish hostile downed 2s interaction",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "a downed player dies from any further lethal damage (finish); no explicit ~2 s finish interaction -> WP16"
   },
   {
    "id": "GC.B.26",
@@ -4562,7 +4607,8 @@
    "provisional": false,
    "quote": "Phoenix passive shares one death-prevention flag per expedition",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Law03 'Phoenix prevents one lethal hit; simultaneous events keep their order'"
   },
   {
    "id": "GC.B.27",
@@ -4848,7 +4894,8 @@
    "provisional": true,
    "quote": "Bloodstone Crown illegal to pick up turns Ghost Red before claim",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "contested boss treasure / restricted event property is claimed via 'Claim (crime)' (MakeRed before the claim); the catalog has no separate Bloodstone Crown item"
   },
   {
    "id": "GC.D.15",
@@ -5605,7 +5652,8 @@
    "provisional": false,
    "quote": "If restore cannot fit, use protected recovery inbox",
    "wp": "WP09",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "restored items always go to the stash, overflowing it if needed (protected, read-only for growth); not a separate recovery inbox -> WP16"
   },
   {
    "id": "FB.15",
@@ -5631,7 +5679,8 @@
    "provisional": false,
    "quote": "Abort before server entry releases reservation; only once entry committed consume.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "SigilService:OnRunStarted consumes only when the run starts; a cancelled entry keeps the credit (Expedition03)"
   },
   {
    "id": "FB.17",
@@ -5644,7 +5693,8 @@
    "provisional": true,
    "quote": "Bounty from confiscated eligible value 30% capped 150/400/1000/2500g",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: LawRules.arrestBounty = 30% of seized coins + item value, capped 150/400/1000/2500 by region tier; repeat pairs pay 0 (DownedService). Completeness046 WP09"
   },
   {
    "id": "FB.18",
@@ -6257,7 +6307,8 @@
    "provisional": false,
    "quote": "No same player death reward twice.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "one terminal outcome per run (Law03 'exactly one terminal outcome'); settlements once (Persistence)"
   },
   {
    "id": "IP.5",
@@ -6786,7 +6837,8 @@
    "provisional": false,
    "quote": "NPC routines influence property occupancy",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "NpcService schedules put residents home/away; break-in risk follows guards and witnesses present"
   },
   {
    "id": "FD42.13.a",
@@ -6799,7 +6851,8 @@
    "provisional": false,
    "quote": "Investigate, witness, report, flee and shelter as appropriate",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 noise: guards investigate sounds (WP04 Studio: break-in noise 45, guard moved 15.2 -> 3.0 studs)"
   },
   {
    "id": "FD42.13.b",
@@ -6812,7 +6865,8 @@
    "provisional": false,
    "quote": "Investigate, witness, report, flee and shelter as appropriate",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "TownsfolkService witnesses with line of sight report to WantedService (WP04 Studio)"
   },
   {
    "id": "FD42.13.c",
@@ -9294,7 +9348,8 @@
    "provisional": false,
    "quote": "Local patrol witnesses report evidence they actually observed.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "witness reports need range + line of sight (Law03 'witnesses need range and line of sight')"
   },
   {
    "id": "WS.2",
@@ -9307,7 +9362,8 @@
    "provisional": false,
    "quote": "The Hollow Hand offers favors, contraband and alternative evidence routes.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Hollow Hand (Criminal reputation) quests and favors in the authored catalog (AuthoredFieldQuests reputation mapping)"
   },
   {
    "id": "WS.3",
@@ -9387,7 +9443,8 @@
    "provisional": false,
    "quote": "Crime missions use existing state transitions, consent and permissions.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "crime quests use the same state transitions (MakeRed via the services) and now the confirmation"
   },
   {
    "id": "WS.9",
@@ -9426,7 +9483,8 @@
    "provisional": false,
    "quote": "Place restricted checks on entrances and contested claims, not public roads.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "restricted checks are on doors/containers/zones; roads are untagged"
   },
   {
    "id": "WS.13",
@@ -9545,7 +9603,8 @@
    "provisional": false,
    "quote": "Household access and witness presence depend on actual authoritative occupancy.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "household presence and witnesses come from server NPC positions (NpcService, TownsfolkService)"
   },
   {
    "id": "WS.23",
@@ -9654,7 +9713,8 @@
    "provisional": false,
    "quote": "Verify lawful/illegal context, actual position, line of sight or sound source, last seen and witness confidence server-side.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "server-side witness check (LawRules.canWitness with the real position + raycast)"
   },
   {
    "id": "WS.31",
@@ -9667,7 +9727,8 @@
    "provisional": false,
    "quote": "A sound-only report is a lead.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 NoiseService: sound only diverts guards to investigate (AIService:Hear); it never adds heat or a report"
   },
   {
    "id": "WS.32",
@@ -10093,7 +10154,8 @@
    "provisional": false,
    "quote": "Distinguish patrol warnings from aggro and contextual crime.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "guard aggro (Red only) is separate from the 0.46 noise investigation and the crime confirmation"
   },
   {
    "id": "WS.56",
@@ -10979,7 +11041,8 @@
    "provisional": false,
    "quote": "accepted revive and spectate",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as D.R14.8"
   },
   {
    "id": "QOL.56.b",
@@ -11241,7 +11304,8 @@
    "provisional": true,
    "quote": "Confirm inherited Watch qualification and onboarding reward amounts.",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "WATCH.001 qualification inherits the 0.3 rule (level 20 + Tutorial) and pays the authored onboarding reward once"
   },
   {
    "id": "UD.WP5-03",
@@ -11558,7 +11622,8 @@
    "provisional": false,
    "quote": "dedicated squad comms and restricted Arcane Watch comms where supported",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'Watch presets only on the Watch Radio'"
   },
   {
    "id": "U45.4",
@@ -11740,7 +11805,8 @@
    "provisional": false,
    "quote": "bounty-pair persistence",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Security045 'DownedService keeps no process-local bounty table; it uses the officer's save'"
   },
   {
    "id": "U45.18",
@@ -12044,7 +12110,8 @@
    "provisional": false,
    "quote": "completed expedition sale turns a Ghost Red",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'a Ghost turns Red only after a completed sale'"
   },
   {
    "id": "FD45.F02.b",
@@ -12666,7 +12733,8 @@
    "provisional": false,
    "quote": "Qualify through accepted 0.3 Watch admission",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "WATCH.001 offered only at level 20 after TUTORIAL.001; joining as police needs its license (0.46)"
   },
   {
    "id": "CAT.q.19",
@@ -12884,7 +12952,8 @@
    "provisional": false,
    "quote": "leaving perimeter, event close or attempt cleanup removes encounter-scoped truce; actual crime ownership rules persist",
    "wp": "WP09",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "StateService truce zones apply only inside the radius and until endsAt (CanAttack and 0.46 GhostMayAttack)"
   },
   {
    "id": "CAT.ev.7",

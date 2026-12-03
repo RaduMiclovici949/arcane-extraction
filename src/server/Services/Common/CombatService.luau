@@ -37,6 +37,7 @@ export type DamageInfo = {
 	isTick: boolean?, -- damage over time (burn); doesn't knock off brooms etc.
 	unpreventable: boolean?, -- skips death prevention (police arrest)
 	ignoreShield: boolean?, -- skips the first active shield (Void Scepter)
+	provoked: boolean?, -- 0.46: a hunted creature hitting back at the Ghost who attacked it
 }
 
 -- Returns the health to leave the humanoid at instead of dying, or nil.
@@ -48,9 +49,10 @@ function CombatService:SetEncounterCheck(fn: (Player?, Humanoid) -> boolean)
 	encounterFilter = fn
 end
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
-CombatService.OptionalDependencies = { "StateService" }
+CombatService.OptionalDependencies = { "StateService", "CrimeConsentService" }
 
 local StateService -- Map only; nil elsewhere
+local CrimeConsentService: any -- Map only (0.46)
 local StatusService
 local InventoryService
 local RaidService
@@ -227,6 +229,15 @@ function CombatService:CanDamage(source: Player?, humanoid: Humanoid): boolean
 	if source and StateService and not StateService:CanFight(source) then
 		return false -- ghosts can't attack anything
 	end
+	if source and StateService and StateService:IsGhost(source) then
+		-- 0.46 (CrimePolicy): a Ghost hurts legal prey freely; anything else
+		-- only as a confirmed crime (ApplyDamage turns them Red first)
+		local category = CombatService:CrimeOf(source, humanoid)
+		if category == nil then
+			return true
+		end
+		return category ~= "none" and CrimeConsentService ~= nil and CrimeConsentService:IsConfirmed(source, category)
+	end
 	if victim then
 		if not StateService then
 			-- no PvP outside maps, except a consenting duel (0.3 DuelService)
@@ -242,11 +253,51 @@ end
 
 -- Applies damage if allowed. Returns how much was actually taken by plates
 -- and health together (0 if nothing happened), e.g. for Soul Leech.
+-- 0.46: what crime a Ghost's hit on this humanoid would be: nil = legal
+-- (wild creature), "attack" (a Red wizard), "npc" (guards, constables,
+-- villagers), "none" = not attackable at all (Ghosts, squadmates, truce).
+function CombatService:CrimeOf(source: Player, humanoid: Humanoid): string?
+	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if victim then
+		if not StateService or not StateService:IsRed(victim) or not StateService:GhostMayAttack(source, victim) then
+			return "none"
+		end
+		return "attack"
+	end
+	local model = humanoid.Parent
+	if model and model:GetAttribute("LegalHunt") == true then
+		return nil
+	end
+	return "npc"
+end
+
 function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 	if humanoid.Health <= 0 or info.amount ~= info.amount then
 		return 0
 	end
-	if not self:CanDamage(info.source, humanoid) then
+	local source = info.source
+	if source and StateService and CrimeConsentService and StateService:IsGhost(source) then
+		local category = self:CrimeOf(source, humanoid)
+		if category == "none" then
+			return 0
+		elseif
+			category
+			and not CrimeConsentService:Commit(
+				source,
+				category,
+				if category == "attack" then "attacked a wizard" else "attacked a townsperson"
+			)
+		then
+			return 0 -- unconfirmed: warned, nothing lands
+		end
+	end
+	local victimPlayer = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if not source and info.provoked and victimPlayer and StateService and StateService:IsGhost(victimPlayer) then
+		-- a hunted creature hits back at its Ghost hunter (legal PvE has risk)
+		if humanoid:GetAttribute("EncounterProtected") then
+			return 0
+		end
+	elseif not self:CanDamage(info.source, humanoid) then
 		return 0
 	end
 	if StatusService:IsInvulnerable(humanoid) then
@@ -413,6 +464,7 @@ end
 
 function CombatService:Init(registry)
 	StateService = registry.StateService
+	CrimeConsentService = registry.CrimeConsentService
 	StatusService = registry.StatusService
 	GearService = registry.GearService
 	InventoryService = registry.InventoryService

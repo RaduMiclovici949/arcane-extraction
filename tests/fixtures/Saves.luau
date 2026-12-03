@@ -212,6 +212,14 @@ local function v21(): { [string]: any }
 	return save
 end
 
+-- v22 (0.46): first-crime confirmations (Util/CrimeConsent)
+local function v22(): { [string]: any }
+	local save = v21()
+	save.DataVersion = 22
+	save.Conduct = { Confirmed = { burglary = 1790002000 } }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -235,6 +243,7 @@ Saves.ByVersion = {
 	v19,
 	v20,
 	v21,
+	v22,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

@@ -1,0 +1,43 @@
+# 0.46 execution state (for continuation after context resets)
+
+Founder instruction 2026-12-03: continue WP09 -> WP17 autonomously; in WP16
+resolve every in-scope MISSING / PARTIAL / INCORRECT / DISCONNECTED row
+(incl. earlier WPs) with real gameplay; only genuine approved deferrals and
+external gates stay open. Then final omission audit, status reconciliation,
+CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
+
+## Workflow per WP
+1. List open rows: `python -X utf8 -c` over `requirements.json` (`wp == "WPxx"`, `status is None`).
+2. Evidence: grep `tests/*.luau` `it("...")` names + code; fix gaps in `src/`.
+3. Tests in `tests/Completeness046.spec.luau` (describe "0.46 WPxx | ...").
+4. Statuses: `docs/audits/0.46/status/WPxx.json` -> `python -X utf8 tools/audit/apply_status.py`.
+5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
+
+## Done
+WP00-WP09. Save is v22 (Spellbook v21, Conduct v22).
+
+## WP titles
+09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
+crafting, research; 12 progression, lineages, paths, contracts, collections;
+13 UI + accessibility; 14 player journey; 15 hidden gap search; 16 remediation +
+coverage; 17 final self-review + acceptance.
+
+## WP16 backlog (from earlier WPs; resolve in WP16)
+WP06: bulk sell/salvage/transfer, equipment comparison, View All Storage, drop
+item, Grimoire stages + chapter rewards, new-item highlight, preset buy-missing,
+provenance certificate, consumable refill, equipment undo, one-tier-higher draw.
+WP07: sprint/crouch/dodge, CC diminishing returns, wand melee when out of mana,
+channel interrupt only by heavy hits, heal-over-time scrolls, armor repair channel,
+spell affinity, wind-up for powerful spells, group scaling of bosses (done M10.7).
+WP08: multi-stage treasure maps.
+WP09: corpse bag / lootable remains (M4.15, M4.10), corrupt officer path (A16, GC.B.20),
+police district marker expiry + last known position (M4.6), visible hostile-zone
+boundaries (GC.B.2), Tavern bounty board (GC.B.18), 3 s surrender hold (GC.B.22),
+Watch ranks (GC.B.23), 2 s finish interaction (GC.B.25), recovery inbox (FB.14).
+
+## Studio runtime pending (Studio closed 2026-12-03 during WP09; needs the founder to reopen + Rojo Connect)
+WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-in as
+Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
+
+## Progress log
+- 2026-12-03 WP09 done (crime confirmation, legal hunting, individual crime, Watch admission, FB.17 bounty).

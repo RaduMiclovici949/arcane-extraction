@@ -25,6 +25,10 @@ local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local ItemRules = require(Shared.Util.ItemRules)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Regions = require(Shared.Config.Regions)
+local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
 local CrimePolicy = require(Util.CrimePolicy)
 local LawRules = require(Util.LawRules)
@@ -143,9 +147,18 @@ local function arrest(target: Player, officer: Player)
 	end
 	local wantedLevel = if WantedService then WantedService:GetLevel(target) else 1
 	clear(target)
-	if RaidService:Arrest(target, `arrested by {officer.DisplayName}`) then
+	local summary = RaidService:Arrest(target, `arrested by {officer.DisplayName}`)
+	if summary then
 		RaidService:AddArrest(officer)
-		local bounty = payableBounty(officer, target, math.max(1, wantedLevel))
+		-- FB.17: 30% of the seized value (coins + items' merchant value), tier cap
+		local seized = summary.gold or 0
+		for _, item in summary.items do
+			seized += ItemRules.sellPrice(item :: any) or 0
+		end
+		local region = Regions.ById[StableIds.region(PlaceInfo.mapId() or "Map1") or "H"]
+		local bounty = if payableBounty(officer, target, math.max(1, wantedLevel)) > 0
+			then LawRules.arrestBounty(seized, if region then region.tier else 1)
+			else 0
 		if bounty > 0 then
 			RaidService:AddCarriedGold(officer, bounty)
 		end

@@ -1,0 +1,53 @@
+--!strict
+-- First-crime confirmation dialog (0.3 GC B.1, built in 0.46). Display +
+-- intent only: the server refused the action and sent CrimeWarning; Confirm
+-- sends RequestCrimeConsent so the next action of that kind turns the player
+-- Red and happens. Cancel changes nothing. Works the same on touch.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
+local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+
+local CrimeWarningController = {}
+
+function CrimeWarningController:Init(_registry) end
+
+function CrimeWarningController:Start()
+	local gui = Ui.screen("CrimeWarning", 40)
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local panel = Ui.panel(gui, UDim2.fromOffset(420, 190), UDim2.fromScale(0.5, 0.42), Vector2.new(0.5, 0.5))
+	panel.Visible = false
+	local title = Ui.label(panel, "", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 10), 20)
+	title.Font = Enum.Font.GothamBold
+	title.TextColor3 = Color3.fromRGB(255, 110, 100)
+	local body = Ui.label(panel, "", UDim2.new(1, -24, 0, 80), UDim2.fromOffset(12, 44), 14)
+	body.TextWrapped = true
+	body.TextXAlignment = Enum.TextXAlignment.Left
+	body.TextYAlignment = Enum.TextYAlignment.Top
+	local pending: string? = nil
+	local confirm = Ui.button(panel, "Do it (turn Red)", UDim2.fromOffset(180, 40), function()
+		if pending then
+			Net.get("RequestCrimeConsent"):FireServer(pending)
+		end
+		pending = nil
+		panel.Visible = false
+	end, Color3.fromRGB(150, 50, 50))
+	confirm.Position = UDim2.new(0, 12, 1, -52)
+	confirm.Name = "Confirm"
+	local cancel = Ui.button(panel, "Stay a Ghost", UDim2.fromOffset(180, 40), function()
+		pending = nil
+		panel.Visible = false
+	end)
+	cancel.Position = UDim2.new(1, -192, 1, -52)
+	cancel.Name = "Cancel"
+	Net.get("CrimeWarning").OnClientEvent:Connect(function(category: string, heading: string, text: string)
+		pending = category
+		title.Text = heading
+		body.Text = text
+		panel.Visible = true
+	end)
+end
+
+return CrimeWarningController
