@@ -22,6 +22,10 @@ further save fields need v24 (scratchpad bump.py helper: spec JSON -> all test t
 ## WP16 mechanics
 - Status overrides go in `status/WP16.json` (applied last, may touch any WP's row, sets resolvedIn).
 - Gap count (MISSING+PARTIAL+INCORRECT+DISCONNECTED): start 212.
+- Parallel fork (2026-12-03): branch `wp16/ui` in worktrees/wp16-ui (from bb5f56d) owns the WP13 settings/HUD/
+  map/minimap/run-result/journal/deploy-preview/unstuck items (+ WP03 FD42.37/39/41, FD42.32, QOL.22-24/33-35).
+  Merge it into integration/update-0.46 when it reports; then Studio-verify. Main lane: economy, progression,
+  law, social, housing, combat, world.
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -89,7 +93,7 @@ WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-i
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
-- 2026-12-03 WP16 batch 1 (XP rules, mastery, rested, records, world clock/weather, squad 3, broom spells, cleanse, vitality mock, Veiled Exchange): gaps 212 -> 196.
+- 2026-12-03 WP16 batch 1 (XP rules, mastery, rested, records, world clock/weather, squad 3, broom spells, cleanse, vitality mock, Veiled Exchange): gaps 212 -> 196. Studio: Veiled Exchange buy + container action XP runtime-verified.
 - 2026-12-03 WP15 + WP03 statuses done (no code). Next: WP16 implementation.
 - 2026-12-03 WP14 statuses done (no code).
 - 2026-12-03 WP13 statuses done (no code).

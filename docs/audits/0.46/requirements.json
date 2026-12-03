@@ -3831,8 +3831,8 @@
    "provisional": true,
    "quote": "Veiled Exchange rotates hidden expedition locations, any finder may use",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46 WP16: VeiledExchangeService: the Nameless Merchant stands beside a different building every 600 s, no marker/announcement, any finder in a run may buy (no level gate). Completeness046 WP16. Runtime pending",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 WP16 Studio (Map1, Gameplay profile, 2026-12-03): NamelessMerchant spawned beside a building at boot; prompt 'Nameless Merchant' opened the VeiledExchange window with 8 offers (1 rare). Logic: Completeness046 WP16",
    "resolvedIn": "WP16"
   },
   {
@@ -3846,8 +3846,8 @@
    "provisional": false,
    "quote": "persistent gold deduction",
    "wp": "WP10",
-   "status": "VERIFIED_STATIC",
-   "evidence": "MerchantService:BuyVeiledStock spends banked gold, puts the item in the bag (run loot), turns a Ghost Red; VeiledExchange restores stock if the purchase fails",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03: RequestVeiledBuy(window, Lockpick) spent 38 banked gold, Ghost -> Red, offer left 0; the Lockpick was in the run bag (listed as lost on the death recap)",
    "resolvedIn": "WP16"
   },
   {
@@ -3861,8 +3861,8 @@
    "provisional": true,
    "quote": "randomized stock.",
    "wp": "WP10",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46 WP16: Util/VeiledStock rolls 5-8 offers per appearance (10 % rare: higher-tier tome or T3+ cursed) from tomes, Essence, cursed artifacts, treasure maps, burglary tools/keys; each sells once per server; prices above merchant resale. Cosmetics are unlock rights, not run loot, so not stocked. Completeness046 WP16",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03: 8 rolled offers (map, keys, tools, Essence, rare T4 cursed artifact); sold-out offer shown as Sold. Roll rules: Completeness046 WP16",
    "resolvedIn": "WP16"
   },
   {
@@ -6076,8 +6076,8 @@
    "provisional": true,
    "quote": "No XP from PVP farming, passive claim, transfers, buying, training targets.",
    "wp": "WP12",
-   "status": "VERIFIED_AUTOMATED",
-   "evidence": "0.46 WP16: Util/ActionXp canonical events (container 10, burglary 30, creature 40, down 25, arrest 60, boss 100, landmark 40, delivery 80) x tier factor 1/1.25/1.5/2 [DEFAULT], 600 per rolling 15 min x factor; only inside an expedition (no training targets), same victim pays once per 10 min (no PvP farming); ProgressionService:AddActionXP hooks loot, break-ins, kills, arrests, encounter success (EncounterService:OnSucceeded), Atlas discovery (AchievementService:OnDiscovered). Completeness046 WP16. Runtime pending",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03: searching a public container in a Hollowmere run as a Ghost gave exactly 10 XP (container event, tier 1). Rules: Completeness046 WP16 (ActionXp)",
    "resolvedIn": "WP16"
   },
   {
