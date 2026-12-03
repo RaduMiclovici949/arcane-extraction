@@ -8,8 +8,11 @@
 -- items are equipped (InventoryService:Equip) and queue admission still
 -- checks the gear (Util/Admission), so a template never bypasses it.
 -- The bible item ids (GDE.Item.*, GDE.Utility.*, GDE.Equipment.*, H.I2...)
--- have no runtime items yet: each kit uses existing Config/Items gear of its
--- region's tier or lower, by role [DEFAULT] (0.47 autonomous design).
+-- are kept in `bibleItems`. Since 0.47 C01 each is a runtime item
+-- (Config/Items/Catalog047, still sourcePending: no live source to own it
+-- yet) or a recorded seam (Config/ItemSeams047). The equipped slots stay
+-- existing obtainable Config/Items gear of the region's tier or lower, by
+-- role [DEFAULT] (0.47 autonomous design), so "Buy missing" keeps working.
 --   Survey    = light armor + a sight / speed trinket + Swiftness draughts
 --   Gathering = the biggest bag of the tier + a luck / speed trinket
 --   Recovery  = sturdy armor + healing / plate scrolls

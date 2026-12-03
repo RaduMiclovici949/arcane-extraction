@@ -412,10 +412,17 @@ return function(Runtime: any, Test: any)
 			expect(bound).toBe(1) -- EV1:H, the Bramble Squall variant of Arcane Storm
 		end)
 
-		it("items are Chapter C candidates until C creates them; none collides with a runtime id", function()
+		-- 0.47 C01 created the items: each is a runtime template (still
+		-- sourcePending: its trigger is not live) or a recorded seam with an owner
+		it("items are Chapter C candidates: a C01 template or a recorded C01 seam", function()
+			local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
 			for _, source in Sources.Sources do
-				expect(Items[source.item]).toBeNil()
 				expect(string.sub(source.item, 1, 9)).toBe("GDE.Item.")
+				local template = Items[source.item]
+				expect(`{source.item} {template ~= nil or Seams[source.item] ~= nil}`).toBe(`{source.item} true`)
+				if template then
+					expect(template.sourcePending).toBe(true)
+				end
 			end
 		end)
 	end)

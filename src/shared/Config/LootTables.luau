@@ -24,7 +24,17 @@
 -- spell of ~27 per tier) so research remains the reliable route.
 
 -- `minTier` / `maxTier` bound a pool draw; both move up with the region tier.
-export type Extra = { id: string?, pool: string?, chance: number, minTier: number?, maxTier: number? }
+-- `items` (0.47 C01, district pools): one weighted pick among these exact
+-- items (region-specific: they do not move with the region tier).
+export type PoolItem = { id: string, weight: number }
+export type Extra = {
+	id: string?,
+	pool: string?,
+	items: { PoolItem }?,
+	chance: number,
+	minTier: number?,
+	maxTier: number?,
+}
 export type Container = {
 	displayName: string,
 	rolls: number,
@@ -473,13 +483,25 @@ local containers: { [string]: Container } = {
 -- kind. Every list has a theme with valuables at its region's tier, so the
 -- region tier shift reaches tiers 1-4 (tests/Loot047.spec). Themes are
 -- [DEFAULT] (0.47 autonomous design), read from each district's name.
+--
+-- 0.47 C01: each pool also binds its candidate items (Config/DistrictPoolItems,
+-- candidate weights) that have a runtime template and no condition: one
+-- extra pick with chance ITEM_CHANCE, weighted among them. The themed
+-- valuable roll above is unchanged. Unsupported candidates (Config/ItemSeams047)
+-- and the conditional Rare-pool anomaly entries (C03 / E) are not bound; a
+-- seam owner's new template joins its pools automatically.
 export type DistrictPool = {
 	district: string,
 	region: string,
 	kind: string, -- "Trade" | "Work" | "Rare"
 	themes: { string },
 	empty: number,
+	items: { PoolItem }, -- bound candidate items (may be empty)
+	itemChance: number,
 }
+local Items = require(script.Parent.Items)
+local DistrictPoolItems = require(script.Parent.DistrictPoolItems)
+local ITEM_CHANCE = 0.12 -- [DEFAULT] (0.47 autonomous design): <= the 15 % extras ceiling
 local districtThemes: { [string]: { string } } = {
 	["H.D01"] = { "Market", "Kitchen" }, -- Market Street
 	["H.D02"] = { "Study", "Living" }, -- Town Hall
@@ -535,12 +557,22 @@ for district, themes in districtThemes do
 		if not table.find(list, def.theme) then
 			table.insert(list, def.theme)
 		end
-		districtPools[`GDE.Pool.{district}.{kind}`] = table.freeze({
+		local id = `GDE.Pool.{district}.{kind}`
+		local bound: { PoolItem } = {}
+		local entries: { DistrictPoolItems.Entry } = DistrictPoolItems[id] or {}
+		for _, entry in entries do
+			if Items[entry.id] and not entry.condition then
+				table.insert(bound, table.freeze({ id = entry.id, weight = entry.weight }))
+			end
+		end
+		districtPools[id] = table.freeze({
 			district = district,
 			region = string.sub(district, 1, 1),
 			kind = kind,
 			themes = table.freeze(list),
 			empty = def.empty,
+			items = table.freeze(bound),
+			itemChance = ITEM_CHANCE,
 		})
 	end
 end

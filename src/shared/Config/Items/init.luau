@@ -126,6 +126,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Extras),
 	require(script.Fish),
 	require(script.Quest),
+	require(script.Catalog047), -- 0.47 C01 curated candidates (bible ids)
 	generated,
 }
 for _, part in parts do

@@ -195,7 +195,8 @@ end
 
 for id, item in Items do
 	local chapterId = ITEM_KINDS[item.kind]
-	if chapterId and not (item.theme and EXCLUDED_THEMES[item.theme]) then
+	-- 0.47 C01: catalogue items with no live source yet are not entries
+	if chapterId and not (item.theme and EXCLUDED_THEMES[item.theme]) and not item.sourcePending then
 		add(chapterId, id)
 	end
 end
