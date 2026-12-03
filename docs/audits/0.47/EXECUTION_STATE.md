@@ -8,7 +8,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 ## Chapter status
 | Ch | Status | Notes |
 |---|---|---|
-| A | LOCAL BENCHMARK DONE; independent review pending (founder/reviewer) | engine for 66 new spells (A-BENCH-1); School Starter + public study, save v28 (A-BENCH-2); FA-0.47-01 learning/custody (A-BENCH-3); evidence JSON `evidence/evidence_047.json` |
+| A | LOCAL BENCHMARK DONE; independent review pending (founder/reviewer) | engine for 66 new spells (A-BENCH-1); School Starter + public study, save v28 (A-BENCH-2); FA-0.47-01 learning/custody (A-BENCH-3); remaining seven spells (A-BENCH-4); evidence JSON `evidence/evidence_047.json` |
 | B | IN PROGRESS | B-1 done: `ResearchTome` sources (11 container types, tier bands via LootRoll `minTier`), full chain B-BENCH-1. Next: routes/modifiers, deep expeditions, treasure trails, loot pools/sockets |
 | C–H | not started | |
 
@@ -33,4 +33,3 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | Mastery behaviour branches | G | Progression mastery unlock + persistence |
 | SP04 school journeys end to end (T2–T4 sites) | B/D/H | region sites + final playthrough |
 | Utility_Magic_6 noncombat spells missing (Kindle Lantern, Lift Fixture, ...) | A | found by the evidence pass; build before A review |
-| Seven new spells not yet exercised in Studio (ShatterOrb, WhiteoutVeil, CelestialConductor, EyeOfTheTempest, EclipseBlade, MountainHeart applied, BarkWard) | A | A-BENCH-4 |
