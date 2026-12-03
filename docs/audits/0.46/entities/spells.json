@@ -415,7 +415,8 @@
     "tier": 4,
     "tomeSources": [
       "container-pool:Tome@Safe",
-      "container-pool:Tome@Sarcophagus"
+      "container-pool:Tome@Sarcophagus",
+      "recipe:StarforgedMeteor"
     ]
   },
   {

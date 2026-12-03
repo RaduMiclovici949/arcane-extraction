@@ -3488,7 +3488,8 @@
    "provisional": false,
    "quote": "NPC routines/patrol/dialogue/crime reactions.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "NpcService routines/routes (19 named NPCs live in Hollowmere, Activity attr), Talk dialogue by activity (Studio 0.46: H.N17 work -> rumor -> greeting), crime reaction: TownsfolkService witnesses + AmbientRoster.reaction, NPC shelter on Red nearby (NpcRoutine.decide)"
   },
   {
    "id": "M10.14",
@@ -3514,7 +3515,8 @@
    "provisional": true,
    "quote": "noise ranges and guards investigating last sound.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: Util/Noise (walk 8, sprint 20, force door 45, breach 80, spells 25/60/80), NoiseService (break-ins, casts, Red footsteps), AIService:Hear (guards investigate last heard position; walls halve reach); noiseReduction stat (was read by nothing) now shrinks radius. Studio: forced break-in -> NoiseRadius 45, guard 15.2 -> 3.0 studs from the door (guard also had sight); walking Red -> NoiseRadius 8. No crouch exists in the game (n/a). Tests: Completeness046 WP04 M10.15"
   },
   {
    "id": "M10.16",
@@ -4346,7 +4348,8 @@
    "provisional": true,
    "quote": "Witness event adds one per distinct incident (not each NPC seeing same frame) and report after 3s line-of-sight if safe",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "WantedService.witnessed needs LawRules.canWitness (range 80 + LOS raycast), last known district only; 0.46 fix: villager witnesses need LOS, watch 3 s, and only report if no wanted wizard stands within 8 studs (TownsfolkService). Not observed in Studio (no villager in sight during the break-in run)"
   },
   {
    "id": "GC.B.17",
@@ -5022,7 +5025,8 @@
    "provisional": false,
    "quote": "Arcane Watch qualification, ranks/contracts",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Core NPCs exist as 0.2/0.3 station keepers and 0.4.2 authored catalog NPCs in the Tavern (13 Tavern NPCs, entities/npcs.json); register: every NPC has a service, duty or quests"
   },
   {
    "id": "CC.6",
@@ -6036,7 +6040,8 @@
    "provisional": false,
    "quote": "NPC/route/anchor/provider IDs, schedule states, conditional dialogue and off-shift critical service proxies",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Schedule.at + NpcRoutine.decide (World03/Completion03 specs); conditional dialogue by activity (NpcDialogue, Completeness046 WP04); off-shift proxies: QuestService.nearAuthoredProvider falls back to the site intake desk"
   },
   {
    "id": "CU.I3",
@@ -6374,7 +6379,8 @@
    "provisional": false,
    "quote": "Text NPC dialogue with expressive voice-like sounds initially.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Talk prompts send text via Notify (Studio 0.46: named NPC and villager lines received on the client); no voice"
   },
   {
    "id": "FDL.R12.1",
@@ -6556,7 +6562,8 @@
    "provisional": false,
    "quote": "Approve proposed names and professions",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "entities/npcs.json: 101 catalog NPCs with names and professions; AuthoredNpcContent builds all; Studio boots show them per location (runtime/boots.json)"
   },
   {
    "id": "FD42.7",
@@ -6569,7 +6576,8 @@
    "provisional": false,
    "quote": "Persistent regional roster of generated names and personalities",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: Util/AmbientRoster uses the approved regional pools; deterministic per region+version (same people every server = persisted identity, nothing stored). Studio Hollowmere: 24 townsfolk named from the H pool (e.g. Ced Vale clerk/skeptical, Hett Bramble keeper/careful)"
   },
   {
    "id": "FD42.8",
@@ -6582,7 +6590,8 @@
    "provisional": false,
    "quote": "Work, travel, socialize, return home and rest",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "catalog schedules rest/travel/work/socialize/return; Schedule.at + NpcRoutine (World03 spec); NpcService walks routes (Studio: Activity attribute changes with world clock)"
   },
   {
    "id": "FD42.9",
@@ -6595,7 +6604,8 @@
    "provisional": false,
    "quote": "Reliable access to critical services regardless of schedule",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "QuestService.nearAuthoredProvider: NPC at work OR the site's intake desk (fallback anchor) serves offers/turn-ins; 45/45 sites have public + restricted intake providers (service_providers.json)"
   },
   {
    "id": "FD42.10",
@@ -6608,7 +6618,8 @@
    "provisional": false,
    "quote": "Contextual authored dialogue with personality and world information",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: NpcDialogue uses greeting, work, offDuty, rumor, danger and unlockedTopic/unlockedLine (the latter were unused); Studio: work -> rumor -> greeting lines"
   },
   {
    "id": "FD42.11.a",
@@ -6621,7 +6632,8 @@
    "provisional": false,
    "quote": "Conversations, rumors, reactions and short exchanges",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: villagers have a Talk prompt with a trait opener + topic line (route, shift, legal, history). Studio: 'Ced Vale (clerk): Don't quote me. The low road floods after rain...'"
   },
   {
    "id": "FD42.11.b",
@@ -6634,7 +6646,8 @@
    "provisional": false,
    "quote": "Conversations, rumors, reactions and short exchanges",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: villagers greet wizards within 10 studs (20 s cooldown), shout a trait reaction at Red wizards and at crimes in sight, bonk/flee when hit (TownsfolkService); bubbles not screenshot-verified"
   },
   {
    "id": "FD42.12",
@@ -6686,7 +6699,8 @@
    "provisional": false,
    "quote": "Investigate, witness, report, flee and shelter as appropriate",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "NpcRoutine.decide: danger -> bound shelter anchor else cower (Completion03 spec); NpcService DANGER_RADIUS 40 from a Red player"
   },
   {
    "id": "FD42.14",
@@ -6699,7 +6713,8 @@
    "provisional": false,
    "quote": "Reusable route networks with local pathfinding and recovery",
    "wp": "WP04",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "route networks: catalog routes walked waypoint by waypoint with Humanoid:MoveTo (engine pathing, no PathfindingService); 0.46 fix: stuck recovery (next authored point, then reset out of view; NpcRoutine.recovery, Completeness046 WP04). No path cache / repath backoff (W&S performance detail)"
   },
   {
    "id": "FD42.15",
@@ -7349,7 +7364,8 @@
    "provisional": false,
    "quote": "Searchable NPC and property directories",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: DirectoryService + Util/NpcDirectory + Shared/Util/DirectoryView + Menu 'Directory' tab (Tavern/Neighborhood). Studio Tavern: DirectorySnapshot 101 rows; 'investigator' -> Constable Iris Vale, Dusk Cemetery (Hollowmere), 06:30-10:40, 11:10-16:40; 'property office' -> 4. Tab rendering is static (panel opens only on a click)"
   },
   {
    "id": "FD42.40.b",
@@ -8376,7 +8392,8 @@
    "provisional": false,
    "quote": "Schedule rows carry clock time, activity and an anchor or route ID.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "catalog schedule rows {HH:MM, activity, anchor|route}; routes via boundary anchors (routeAnchors.boundary); Schedule/NpcRoutine specs; register checks anchors"
   },
   {
    "id": "IC.25",
@@ -8389,7 +8406,8 @@
    "provisional": false,
    "quote": "NPC presence can advance logically to the neighborhood residence without teleporting the visible expedition actor.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "NpcService.step despawns an NPC whose current anchor is not bound in this place and spawns it where bound (no cross-place teleport of a visible actor)"
   },
   {
    "id": "IC.26",
@@ -8402,7 +8420,8 @@
    "provisional": false,
    "quote": "Danger interrupts pause routine progress and recover through the validated local graph.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "danger pauses routine (NpcRoutine.decide shelter/cower); afterwards the schedule row resumes on the route graph; 0.46 stuck recovery (NpcRoutine.recovery spec)"
   },
   {
    "id": "IC.27",
@@ -8415,7 +8434,8 @@
    "provisional": false,
    "quote": "Intake providers act on behalf of absent NPCs with the same access and ownership policy.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "QuestService.nearAuthoredProvider: absent NPC -> fallback intake with the same quest checks; restricted intake requires HAND.001"
   },
   {
    "id": "IC.28",
@@ -9286,7 +9306,8 @@
    "provisional": false,
    "quote": "Use profession schedule profiles and individual start, break and close variations without reordering phases.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "each catalog schedule already includes the NPC's shiftVariationMinutes (office: start 5 -> work 08:05, start 10 -> 08:10) and times strictly increase (phases never reorder); Completeness046 WP04 WS.21"
   },
   {
    "id": "WS.22",
@@ -9312,7 +9333,8 @@
    "provisional": false,
    "quote": "Staff and proxies guarantee essential interactions.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as FD42.9: intake desks guarantee offer / reissue / turn-in when the NPC is off shift"
   },
   {
    "id": "WS.24",
@@ -9325,7 +9347,8 @@
    "provisional": false,
    "quote": "Named contacts preserve previously approved confidentiality.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "restricted (sealed) intake: ConfidentialIntake attribute + HAND.001 gate in nearAuthoredProvider; directory lists no confidential offers (NpcDirectory skips secret quests)"
   },
   {
    "id": "WS.25",
@@ -9364,7 +9387,8 @@
    "provisional": false,
    "quote": "Next-node failure attempts an alternate authored edge, then resets to a safe local anchor out of player view.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: NpcRoutine.recovery (alternate authored point after 3 stalled steps, reset to a safe local anchor after 6 when no player within 90 studs), NpcService; Completeness046 WP04"
   },
   {
    "id": "WS.28",
@@ -9390,7 +9414,8 @@
    "provisional": false,
    "quote": "Danger interrupt priority is shelter/flee, observe/report, investigate, ordinary routine.",
    "wp": "WP04",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "shelter/flee (NpcRoutine, villagers flee), observe/report (villager witnesses run to the Constable Post), investigate (guards via AIService:Hear, 0.46); named NPCs do not observe/report themselves"
   },
   {
    "id": "WS.30",
@@ -9429,7 +9454,8 @@
    "provisional": false,
    "quote": "Activity-driven dialogue precedence is blocking quest, danger, routine, unlocked rumor, greeting.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: NpcDialogue.lines precedence quest > danger > routine > rumor/unlocked topic > greeting (Completeness046 WP04; Studio sequence work -> rumor -> greeting)"
   },
   {
    "id": "WS.33",
@@ -9442,7 +9468,8 @@
    "provisional": false,
    "quote": "Avoid spoiler text until discovery.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completeness046 WP04: no catalog NPC line names a secret; unlocked topics (74, each a quest title) show only after that quest is done"
   },
   {
    "id": "WS.34",
@@ -9455,7 +9482,8 @@
    "provisional": false,
    "quote": "Seed per region/household/version; persist assigned identity, avoiding collisions with authored names.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: AmbientRoster seeded per region + version, households = surname families, never an authored name (A pool drops 'Via Moor'); Completeness046 WP04"
   },
   {
    "id": "WS.37",
@@ -11054,7 +11082,8 @@
    "provisional": false,
    "quote": "The WP4 resolver selects HH:MM rows and wraps midnight.",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Schedule.at wraps over midnight (World03 / Corrective2 specs)"
   },
   {
    "id": "CL.1",
@@ -12159,7 +12188,8 @@
    "provisional": false,
    "quote": "same requirements as original provider; hide confidential offers and turn-ins until eligible",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "fallback intake runs the same quest checks (nearAuthoredProvider then the same AuthoredQuestRuntime gates); restricted needs HAND.001"
   },
   {
    "id": "CAT.q.6",
@@ -12354,7 +12384,8 @@
    "provisional": false,
    "quote": "eligible discovery and faction permission",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "101/101 NPCs name a public and a restricted intake (catalog fallback); AuthoredWorld binds provider anchors as Quests stations"
   },
   {
    "id": "CAT.sp.1",
@@ -12367,7 +12398,8 @@
    "provisional": false,
    "quote": "server staffed desk or transaction/escrow endpoint",
    "wp": "WP04",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "45/45 sites have one public and one restricted provider (service_providers.json, 90 rows); AuthoredWorld places them"
   },
   {
    "id": "CAT.reg.1",

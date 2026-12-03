@@ -8,6 +8,11 @@
 -- Danger (a Red player within DangerRadius) sends them to their shelter
 -- anchor if bound. "Talk" prompt: their greeting line (Config/NpcSchedules
 -- dialogue). Attributes on the model: "NpcId", "Activity".
+-- 0.46: authored NPCs speak by the approved precedence (Util/NpcDialogue:
+-- the player's active quest from them, danger, routine, rumor and unlocked
+-- topic, greeting); an NPC that cannot make progress towards its next point
+-- tries the next route point (alternate edge), then resets to a safe local
+-- anchor while no player can see it (Util/NpcRoutine.recovery).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -23,6 +28,8 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local NpcRoutine = require(Util.NpcRoutine)
 local AuthoredNpcContent = require(Util.AuthoredNpcContent)
+local AuthoredCatalog = require(Util.AuthoredCatalog)
+local NpcDialogue = require(Util.NpcDialogue)
 local Prompts = require(Util.Prompts)
 local Services = require(Util.AuthoredNpcServices)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
@@ -42,7 +49,58 @@ type Npc = {
 	authored: AuthoredNpcContent.Record?,
 	route: string?,
 	waypoint: number,
+	stuck: number, -- steps without progress towards the destination
+	lastPosition: Vector3?,
 }
+
+-- Talk counter per player and NPC: talking again soon steps to the next line.
+local talks: { [Player]: { [string]: { n: number, at: number } } } = {}
+local TALK_MEMORY = 45
+
+-- Quests by giver, and the quest ids behind each unlocked topic title.
+local questsByGiver: { [string]: { string } } = {}
+local questIdsByTitle: { [string]: { string } } = {}
+for id, def in AuthoredCatalog.Quests do
+	questsByGiver[def.giver] = questsByGiver[def.giver] or {}
+	table.insert(questsByGiver[def.giver], id)
+	questIdsByTitle[def.title] = questIdsByTitle[def.title] or {}
+	table.insert(questIdsByTitle[def.title], id)
+end
+
+local function dialogueContext(player: Player, npcId: string, authored: AuthoredNpcContent.Record, activity: any)
+	local data = npcServices and npcServices.data and npcServices.data:GetData(player)
+	local quests = data and data.Quests
+	local context: NpcDialogue.Context = { activity = if typeof(activity) == "string" then activity else nil }
+	if not quests then
+		return context
+	end
+	local given: { string } = questsByGiver[npcId] or {}
+	for _, id in given do
+		if quests.Authored and quests.Authored[id] then
+			local def = AuthoredCatalog.Quests[id]
+			context.quest = { title = def.title, hint = def.hint or def.playerText }
+			break
+		end
+	end
+	local topic = authored.dialogue.unlockedTopic
+	local behind: { string } = if topic then questIdsByTitle[topic] or {} else {}
+	for _, id in behind do
+		if quests.Done and quests.Done[id] then
+			context.topicUnlocked = true
+		end
+	end
+	return context
+end
+
+local function playerSees(position: Vector3, range: number): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - position).Magnitude <= range then
+			return true
+		end
+	end
+	return false
+end
 local npcs: { [string]: Npc } = {}
 
 -- Bound anchors in this place: logical id -> position.
@@ -123,21 +181,29 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	Prompts.onTriggered(prompt, function(player: Player)
 		local line = if fixtureDialogue then fixtureDialogue.greeting else "..."
 		if authored then
-			local dialogue = authored.dialogue
-			local activity = model:GetAttribute("Activity")
-			if activity == "shelter" or activity == "cower" then
-				line = dialogue.danger or dialogue.greeting
-			elseif activity == "work" then
-				line = dialogue.work or dialogue.help or dialogue.greeting
-			elseif activity == "socialize" then
-				line = dialogue.rumor or dialogue.offDuty or dialogue.greeting
-			else
-				line = dialogue.offDuty or dialogue.greeting
-			end
+			local lines = NpcDialogue.lines(
+				authored.dialogue,
+				dialogueContext(player, id, authored, model:GetAttribute("Activity"))
+			)
+			local mine = talks[player] or {}
+			talks[player] = mine
+			local last = mine[id]
+			local now = os.clock()
+			local n = if last and now - last.at <= TALK_MEMORY then last.n + 1 else 1
+			mine[id] = { n = n, at = now }
+			line = NpcDialogue.pick(lines, n)
 		end
 		Notify:FireClient(player, `{displayName}: {line}`, "info")
 	end)
-	npcs[id] = { id = id, model = model, humanoid = humanoid, root = root, authored = authored, waypoint = 1 }
+	npcs[id] = {
+		id = id,
+		model = model,
+		humanoid = humanoid,
+		root = root,
+		authored = authored,
+		waypoint = 1,
+		stuck = 0,
+	}
 end
 
 local function step(bound: { [string]: Vector3 }, localRecords: { [string]: AuthoredNpcContent.Record })
@@ -186,6 +252,19 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 			end
 		end
 		npc.route = routeId
+		local recovery = NpcRoutine.recovery(npc.stuck, npc.lastPosition, npc.root.Position, destination)
+		npc.stuck = recovery.stuck
+		npc.lastPosition = npc.root.Position
+		if recovery.action == "alternate" and route and npc.waypoint < #route then
+			npc.waypoint += 1 -- the next authored point: another edge around the blockage
+			destination = bound[route[npc.waypoint]]
+		elseif recovery.action == "reset" and not playerSees(npc.root.Position, NpcRoutine.ResetHiddenRange) then
+			local safe = destination or (if authored then bound[authored.home] or bound[authored.workAnchor] else nil)
+			if safe then
+				npc.model:PivotTo(CFrame.new(safe + Vector3.new(0, 3, 0)))
+			end
+			npc.stuck = 0
+		end
 		npc.model:SetAttribute("Activity", decision.activity)
 		npc.humanoid:MoveTo(destination or npc.root.Position)
 	end
@@ -220,6 +299,9 @@ function NpcService:Start()
 			spawnNpc(id, start, nil)
 		end
 	end
+	Players.PlayerRemoving:Connect(function(player)
+		talks[player] = nil
+	end)
 	task.spawn(function()
 		while true do
 			step(bound, localRecords)

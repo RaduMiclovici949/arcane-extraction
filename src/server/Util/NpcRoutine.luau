@@ -50,4 +50,31 @@ function NpcRoutine.decide(
 	return { anchor = target, activity = row.activity, reason = "schedule" }
 end
 
+-- Blocked-route recovery (0.4.2 W&S: "Next-node failure attempts an
+-- alternate authored edge, then resets to a safe local anchor out of player
+-- view"). Called every step with how many steps in a row the NPC has not
+-- closed in on its destination. Thresholds are Claude 0.46 (steps of 2 s).
+NpcRoutine.AlternateAfter = 3
+NpcRoutine.ResetAfter = 6
+NpcRoutine.ResetHiddenRange = 90 -- studs: no player this close when it resets
+NpcRoutine.Progress = 1 -- studs per step that count as moving
+
+export type Recovery = { stuck: number, action: "none" | "alternate" | "reset" }
+
+function NpcRoutine.recovery(stuck: number, last: Vector3?, position: Vector3, destination: Vector3?): Recovery
+	if not destination or not last or (destination - position).Magnitude <= 4 then
+		return { stuck = 0, action = "none" }
+	end
+	if (position - last).Magnitude >= NpcRoutine.Progress then
+		return { stuck = 0, action = "none" }
+	end
+	local n = stuck + 1
+	if n >= NpcRoutine.ResetAfter then
+		return { stuck = n, action = "reset" }
+	elseif n == NpcRoutine.AlternateAfter then
+		return { stuck = n, action = "alternate" }
+	end
+	return { stuck = n, action = "none" }
+end
+
 return NpcRoutine

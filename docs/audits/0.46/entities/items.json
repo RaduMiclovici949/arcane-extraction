@@ -1384,8 +1384,10 @@
     "id": "Fish_AncientKoi",
     "kind": "Valuable",
     "rarity": "Legendary",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1398,8 +1400,10 @@
     "id": "Fish_GlowingSturgeon",
     "kind": "Valuable",
     "rarity": "Epic",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1412,8 +1416,11 @@
     "id": "Fish_GoldenCarp",
     "kind": "Valuable",
     "rarity": "Rare",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:Pond(retired:RetireFishing)",
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1426,8 +1433,11 @@
     "id": "Fish_Minnow",
     "kind": "Valuable",
     "rarity": "Common",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:Pond(retired:RetireFishing)",
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1440,8 +1450,11 @@
     "id": "Fish_Moonfish",
     "kind": "Valuable",
     "rarity": "Epic",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:Pond(retired:RetireFishing)",
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1454,8 +1467,11 @@
     "id": "Fish_Perch",
     "kind": "Valuable",
     "rarity": "Common",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:Pond(retired:RetireFishing)",
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1468,8 +1484,10 @@
     "id": "Fish_Pike",
     "kind": "Valuable",
     "rarity": "Uncommon",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1482,8 +1500,10 @@
     "id": "Fish_RiverEel",
     "kind": "Valuable",
     "rarity": "Uncommon",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -1496,8 +1516,11 @@
     "id": "Fish_Trout",
     "kind": "Valuable",
     "rarity": "Uncommon",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "fishing:Pond(retired:RetireFishing)",
+      "fishing:River(retired:RetireFishing)"
+    ],
+    "status": "RETIRED_SOURCE",
     "theme": "Fish",
     "tier": 1,
     "uses": [
@@ -2975,8 +2998,10 @@
     "id": "Quest_MayorsLedger",
     "kind": "Valuable",
     "rarity": "Rare",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "legacy-quest:MayorsLedger@MayorsDesk"
+    ],
+    "status": "HAS_SOURCE",
     "theme": "Quest",
     "tier": 1,
     "uses": [
@@ -2989,8 +3014,10 @@
     "id": "Quest_PracticeBundle",
     "kind": "Valuable",
     "rarity": "Common",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "quest-issued:TUTORIAL.002"
+    ],
+    "status": "HAS_SOURCE",
     "theme": "Quest",
     "tier": 1,
     "uses": [
@@ -4145,7 +4172,8 @@
     "rarity": "Epic",
     "sources": [
       "container-pool:Tome@Safe",
-      "container-pool:Tome@Sarcophagus"
+      "container-pool:Tome@Sarcophagus",
+      "recipe:StarforgedMeteor"
     ],
     "status": "HAS_SOURCE",
     "tier": 4,
@@ -5234,6 +5262,41 @@
   },
   {
     "containerRegions": [
+      "A",
+      "M",
+      "S"
+    ],
+    "id": "Val_AstralSovereignRelic",
+    "kind": "Valuable",
+    "rarity": "Mythical",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:Bookshelf",
+      "container:ForemansDesk",
+      "container:HouseChest",
+      "container:Lockbox",
+      "container:ManorStudy",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 4,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
       "H",
       "S"
     ],
@@ -5709,6 +5772,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -5916,6 +5980,7 @@
     "kind": "Valuable",
     "rarity": "Epic",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -5950,6 +6015,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -6173,6 +6239,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:Bookshelf",
@@ -6296,6 +6363,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:BarnCrate",
@@ -6350,6 +6418,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:Bookshelf",
@@ -6413,6 +6482,61 @@
   },
   {
     "containerRegions": [
+      "A",
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_FirstArchmageSeal",
+    "kind": "Valuable",
+    "rarity": "Divine",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:BanditChest",
+      "container:BarnCrate",
+      "container:BlacksmithRack",
+      "container:Bookshelf",
+      "container:ChapelReliquary",
+      "container:ChiefStrongbox",
+      "container:Cupboard",
+      "container:ForemansDesk",
+      "container:GrainSack",
+      "container:HarborDesk",
+      "container:HouseChest",
+      "container:InnRoom",
+      "container:JewelCase",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorGallery",
+      "container:ManorStudy",
+      "container:MarketCounter",
+      "container:MayorsDesk",
+      "container:OfferingBox",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SewerNook",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:Wardrobe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:GoldenGoblin(VaultSafe)",
+      "guard-drop:Mimic(BuriedTreasure)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 1,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
       "H",
       "M",
       "S"
@@ -6431,6 +6555,41 @@
     "status": "HAS_SOURCE",
     "theme": "Study",
     "tier": 3,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
+      "A",
+      "M",
+      "S"
+    ],
+    "id": "Val_FracturingCore",
+    "kind": "Valuable",
+    "rarity": "Divine",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:Bookshelf",
+      "container:ForemansDesk",
+      "container:HouseChest",
+      "container:Lockbox",
+      "container:ManorStudy",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 4,
     "uses": [
       "sell:expedition-merchant",
       "salvage"
@@ -6628,6 +6787,7 @@
     "kind": "Valuable",
     "rarity": "Epic",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:BarnCrate",
@@ -6682,6 +6842,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:Bookshelf",
@@ -6730,6 +6891,7 @@
     "kind": "Valuable",
     "rarity": "Epic",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -6786,6 +6948,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:BarnCrate",
@@ -6881,6 +7044,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -7267,6 +7431,43 @@
   },
   {
     "containerRegions": [
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_LunarDiadem",
+    "kind": "Valuable",
+    "rarity": "Divine",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:Bookshelf",
+      "container:ForemansDesk",
+      "container:HouseChest",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorStudy",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:GoldenGoblin(VaultSafe)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 3,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
       "H"
     ],
     "id": "Val_MantelClock",
@@ -7297,6 +7498,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:BanditChest",
       "container:BarnCrate",
@@ -7415,6 +7617,44 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:Bookshelf",
+      "container:ForemansDesk",
+      "container:HouseChest",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorStudy",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:GoldenGoblin(VaultSafe)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 3,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_MoonspireCodex",
+    "kind": "Valuable",
+    "rarity": "Mythical",
+    "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -7615,6 +7855,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -8214,6 +8455,56 @@
   },
   {
     "containerRegions": [
+      "A",
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_SilverportHeart",
+    "kind": "Valuable",
+    "rarity": "Mythical",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:BanditChest",
+      "container:Bookshelf",
+      "container:Cauldron",
+      "container:ChapelReliquary",
+      "container:ChiefStrongbox",
+      "container:ForemansDesk",
+      "container:HarborDesk",
+      "container:HouseChest",
+      "container:JewelCase",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorGallery",
+      "container:ManorStudy",
+      "container:MayorsDesk",
+      "container:OfferingBox",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SewerNook",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:GoldenGoblin(VaultSafe)",
+      "guard-drop:Mimic(BuriedTreasure)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 2,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
       "H",
       "S"
     ],
@@ -8368,10 +8659,68 @@
     "id": "Val_StarShard",
     "kind": "Valuable",
     "rarity": "Rare",
-    "sources": {},
-    "status": "MISSING_SOURCE",
+    "sources": [
+      "event-bonus:EV3"
+    ],
+    "status": "HAS_SOURCE",
     "theme": "Event",
     "tier": 2,
+    "uses": [
+      "recipe-input:StarforgedMeteor",
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
+      "A",
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_StarboundCompass",
+    "kind": "Valuable",
+    "rarity": "Mythical",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:BanditChest",
+      "container:BarnCrate",
+      "container:BlacksmithRack",
+      "container:Bookshelf",
+      "container:ChapelReliquary",
+      "container:ChiefStrongbox",
+      "container:Cupboard",
+      "container:ForemansDesk",
+      "container:GrainSack",
+      "container:HarborDesk",
+      "container:HouseChest",
+      "container:InnRoom",
+      "container:JewelCase",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorGallery",
+      "container:ManorStudy",
+      "container:MarketCounter",
+      "container:MayorsDesk",
+      "container:OfferingBox",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SewerNook",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:Wardrobe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:GoldenGoblin(VaultSafe)",
+      "guard-drop:Mimic(BuriedTreasure)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 1,
     "uses": [
       "sell:expedition-merchant",
       "salvage"
@@ -8387,6 +8736,7 @@
     "kind": "Valuable",
     "rarity": "Legendary",
     "sources": [
+      "boss-jackpot:major",
       "container:ApothecaryShelf",
       "container:Bookshelf",
       "container:ForemansDesk",
@@ -8490,6 +8840,56 @@
     "status": "HAS_SOURCE",
     "theme": "Treasure",
     "tier": 4,
+    "uses": [
+      "sell:expedition-merchant",
+      "salvage"
+    ]
+  },
+  {
+    "containerRegions": [
+      "A",
+      "H",
+      "M",
+      "S"
+    ],
+    "id": "Val_TidecallerCrown",
+    "kind": "Valuable",
+    "rarity": "Divine",
+    "sources": [
+      "boss-jackpot:major",
+      "container:ApothecaryShelf",
+      "container:BanditChest",
+      "container:Bookshelf",
+      "container:Cauldron",
+      "container:ChapelReliquary",
+      "container:ChiefStrongbox",
+      "container:ForemansDesk",
+      "container:HarborDesk",
+      "container:HouseChest",
+      "container:JewelCase",
+      "container:Lectern",
+      "container:Lockbox",
+      "container:ManorGallery",
+      "container:ManorStudy",
+      "container:MayorsDesk",
+      "container:OfferingBox",
+      "container:OreCart",
+      "container:Safe",
+      "container:Sarcophagus",
+      "container:SewerNook",
+      "container:SmugglersLockbox",
+      "container:StudyDesk",
+      "container:SupplyCrate",
+      "container:VaultSafe",
+      "container:WarehouseCrate",
+      "container:WitchShelf",
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:GoldenGoblin(VaultSafe)",
+      "guard-drop:Mimic(BuriedTreasure)"
+    ],
+    "status": "HAS_SOURCE",
+    "theme": "Jackpot",
+    "tier": 2,
     "uses": [
       "sell:expedition-merchant",
       "salvage"

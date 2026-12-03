@@ -39,6 +39,7 @@ local Body = require(Enemies.Body)
 local Attacks = require(Enemies.Attacks)
 local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
+local Noise = require(script.Parent.Parent.Parent.Util.Noise)
 
 export type SpawnOptions = {
 	building: Model?, -- despawns/respawns with this building
@@ -542,6 +543,37 @@ function AIService:Divert(model: Model, destination: Vector3, seconds: number)
 		guard.diversionEndsAt = os.clock() + seconds
 		guard.humanoid:MoveTo(destination)
 	end
+end
+
+-- A noise (Util/Noise) of `radius` at `position`: every idle guard that hears
+-- it (walls halve the reach) walks to the last heard position and looks
+-- around. Never a sighting: chasing still needs `acquire` (line of sight).
+-- Returns how many guards turned to investigate.
+function AIService:Hear(position: Vector3, radius: number, source: Instance?): number
+	local turned = 0
+	for _, guard in guards do
+		local root = guard.root
+		local distance = (root.Position - position).Magnitude
+		if
+			guard.target == nil
+			and not guard.def.flees
+			and guard.humanoid.Health > 0
+			and distance <= radius
+			and (position - guard.post).Magnitude <= guard.leash
+		then
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = if source then { guard.model, source } else { guard.model }
+			local hit = workspace:Raycast(root.Position, position - root.Position, params)
+			if Noise.heard(radius, distance, hit == nil) then
+				guard.diversion = position
+				guard.diversionEndsAt = os.clock() + Noise.InvestigateSeconds
+				guard.humanoid:MoveTo(position)
+				turned += 1
+			end
+		end
+	end
+	return turned
 end
 
 function AIService:GetGuardCount(): number

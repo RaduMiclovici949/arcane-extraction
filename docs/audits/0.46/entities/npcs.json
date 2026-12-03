@@ -1218,7 +1218,9 @@
     "quests": {},
     "region": "H",
     "role": "investigator",
-    "services": {},
+    "services": [
+      "duty:Investigation"
+    ],
     "site": "H.D08",
     "workMinutesPerDay": 580
   },
@@ -1243,7 +1245,9 @@
     "quests": {},
     "region": "H",
     "role": "gate guard",
-    "services": {},
+    "services": [
+      "duty:Gate"
+    ],
     "site": "H.D05",
     "workMinutesPerDay": 580
   },
@@ -2903,7 +2907,9 @@
     "quests": {},
     "region": "T",
     "role": "duel instructor",
-    "services": {},
+    "services": [
+      "duty:Sparring"
+    ],
     "site": "TAVERN",
     "workMinutesPerDay": 470
   }

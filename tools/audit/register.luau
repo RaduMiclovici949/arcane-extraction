@@ -41,6 +41,9 @@ local Regions = req("ReplicatedStorage/Shared/Config/Regions")
 local Rarity = req("ReplicatedStorage/Shared/Config/Rarity")
 local Hollowmere = req("ReplicatedStorage/Shared/Config/Layouts/Hollowmere")
 local ItemRules = req("ReplicatedStorage/Shared/Util/ItemRules")
+local LegacyQuests = req("ReplicatedStorage/Shared/Config/Quests")
+local Fishing = req("ReplicatedStorage/Shared/Config/Fishing")
+local Features = req("ReplicatedStorage/Shared/Config/Features")
 local engineEnv = Services.engine(Runtime, {
 	CollectionService = {
 		GetTagged = function()
@@ -214,12 +217,59 @@ end
 for id, secret in Catalog.Secrets do
 	add(sources, secret.reward, "secret:" .. id)
 end
+-- legacy (0.2) quests: an ExtractItem quest item is placed in its container
+-- while the quest is active (QuestService); TUTORIAL.002 hands out the
+-- practice bundle (QuestService, InventoryService:PackedPracticeBundle)
+for _, q in LegacyQuests.List or LegacyQuests do
+	if type(q) == "table" and q.task and q.task.kind == "ExtractItem" and q.task.item then
+		add(sources, q.task.item, `legacy-quest:{q.id}@{q.task.lootIn or "?"}`)
+	end
+end
+if
+	string.find(
+		readSource("src/server/Services/Common/QuestService.luau"),
+		'CreateItem("Quest_PracticeBundle"',
+		1,
+		true
+	)
+then
+	add(sources, "Quest_PracticeBundle", "quest-issued:TUTORIAL.002")
+end
+-- fishing (retired in 0.3 by RetireFishing; items stay valid in saves)
+for poolName, pool in Fishing.Pools do
+	for _, catch in pool do
+		add(sources, catch.item, `fishing:{poolName}(retired:RetireFishing)`)
+	end
+end
+local _ = Features
+-- 0.46 FD46-04: Starfall (EV3) settlement bonus; FD46-02: boss / event-boss
+-- jackpot draw (major source) for every Mythical / Divine collectible
+local eventsSrc = readSource("src/server/Util/AuthoredFieldEvents.luau")
+if string.find(eventsSrc, 'STAR_SHARD = "Val_StarShard"', 1, true) and string.find(eventsSrc, '"EV3"', 1, true) then
+	add(sources, "Val_StarShard", "event-bonus:EV3")
+end
+if string.find(readSource("src/server/Services/Map/EncounterService.luau"), "rollJackpot", 1, true) then
+	for id, t in Items do
+		if t.theme == "Jackpot" then
+			add(sources, id, "boss-jackpot:major")
+		end
+	end
+end
 for claimId, claim in PlayerConfig.FreeClaims do
 	for _, g in claim.items do
 		add(sources, g.templateId, "free-claim:" .. claimId)
 	end
 end
 
+-- every source of the item is a retired feature (kept valid in saves)
+local function retiredOnly(src: { string }): boolean
+	for _, s in src do
+		if not string.find(s, "(retired:", 1, true) then
+			return false
+		end
+	end
+	return #src > 0
+end
 local itemRows = {}
 local itemCounts = { total = 0, noSource = 0, noUse = 0, byKind = {} :: { [string]: number } }
 for _, id in sorted(Items) do
@@ -264,7 +314,7 @@ for _, id in sorted(Items) do
 		sources = src,
 		containerRegions = regions,
 		uses = use,
-		status = if #src == 0 then "MISSING_SOURCE" else "HAS_SOURCE",
+		status = if #src == 0 then "MISSING_SOURCE" elseif retiredOnly(src) then "RETIRED_SOURCE" else "HAS_SOURCE",
 	})
 end
 write("items", itemRows)
@@ -512,6 +562,9 @@ for _, id in sorted(Catalog.Npcs) do
 	if Roles.watch[npc.role] then
 		table.insert(services, "Watch standing")
 	end
+	if Roles.duties and Roles.duties[npc.role] then
+		table.insert(services, "duty:" .. Roles.duties[npc.role])
+	end
 	local workMinutes = 0
 	local schedule = npc.schedule
 	for i, row in schedule do
@@ -644,7 +697,10 @@ for _, event in Catalog.Events do
 			mechanic = v.mechanic,
 			reward = v.reward,
 			rewardItem = localItemByPool[v.reward],
-			authoredRuntimeBranch = handled,
+			-- a variant with an encounter starts through the generic arena branch
+			-- (AuthoredFieldEvents -> EncounterService:Start_ -> AuthoredArena)
+			arenaEncounter = v.encounter and v.encounter.id,
+			authoredRuntimeBranch = handled or (v.encounter ~= nil and Arena.defs[v.encounter.id] ~= nil),
 		})
 	end
 	local _ = legacy
@@ -763,6 +819,9 @@ local summary = {
 		total = itemCounts.total,
 		byKind = itemCounts.byKind,
 		withoutSource = itemCounts.noSource,
+		retiredSourceOnly = count(itemRows, function(r)
+			return r.status == "RETIRED_SOURCE"
+		end),
 		valuablesWithoutSource = count(itemRows, function(r)
 			return r.kind == "Valuable" and #r.sources == 0
 		end),
@@ -796,9 +855,12 @@ local summary = {
 		end),
 	},
 	questEncounters = #encounterRows,
-	events = { variants = #eventRows, withBranch = count(eventRows, function(r)
-		return r.authoredRuntimeBranch
-	end) },
+	events = {
+		variants = #eventRows,
+		withBranch = count(eventRows, function(r)
+			return r.authoredRuntimeBranch
+		end),
+	},
 	secrets = { total = #secretRows, withPuzzle = count(secretRows, function(r)
 		return r.puzzleRuntime
 	end) },

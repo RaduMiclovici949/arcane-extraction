@@ -10,6 +10,8 @@
 --                presets
 --   Enhance    : InventorySnapshot stash wands / armor / trinkets
 --   Ascension  : RequestAscension Preview -> AscensionPreview -> Confirm
+--   Directory  : DirectorySnapshot (Tavern / Neighborhood) -> search the
+--                NPC directory (Shared/Util/DirectoryView), 0.46
 --   Settings   : reduced motion (LocalPlayer attribute "ReducedMotion",
 --                read by LootRevealController)
 -- The 0.4 offline selectors (Codex qol_views: filter / sort of authorized
@@ -26,6 +28,7 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local DirectoryView = require(Shared.Util.DirectoryView)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 
@@ -72,6 +75,7 @@ function MenuController:Start()
 	local marketTemplate: string? = nil
 	local marketSearch = ""
 	local marketPrice = ""
+	local directorySearch = ""
 	local render: () -> ()
 
 	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
@@ -477,6 +481,43 @@ function MenuController:Start()
 			end
 		end
 	end
+	sections.Directory = function()
+		local s = snapshots.DirectorySnapshot
+		local frame = Instance.new("Frame")
+		frame.BackgroundTransparency = 1
+		frame.Size = UDim2.new(1, -8, 0, 28)
+		frame.Parent = list
+		local box = Instance.new("TextBox")
+		box.PlaceholderText = "Search name, job, place or service"
+		box.Text = directorySearch
+		box.ClearTextOnFocus = false
+		box.Font = Enum.Font.Gotham
+		box.TextSize = 14
+		box.TextColor3 = Color3.new(1, 1, 1)
+		box.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+		box.Size = UDim2.new(1, -110, 1, -2)
+		box.Parent = frame
+		local find = Ui.button(frame, "Search", UDim2.fromOffset(100, 26), function()
+			directorySearch = box.Text
+			render()
+		end)
+		find.Position = UDim2.new(1, -100, 0, 0)
+		box.FocusLost:Connect(function(enter)
+			if enter then
+				directorySearch = box.Text
+				render()
+			end
+		end)
+		local found = DirectoryView.filter(s.rows, directorySearch)
+		row(`{#found} of {#s.rows} people`)
+		for index = 1, math.min(60, #found) do
+			local person = found[index]
+			row(`{person.name}, {person.role} · {person.site} · {person.hours}`)
+			if #person.services > 0 then
+				row(`    {table.concat(person.services, ", ")}`)
+			end
+		end
+	end
 	sections.Settings = function()
 		local reduced = LocalPlayer:GetAttribute("ReducedMotion") == true
 		row(`Reduced motion: {if reduced then "on" else "off"}`, "Toggle", function()
@@ -495,7 +536,8 @@ function MenuController:Start()
 		end)
 	end
 
-	local order = { "Journal", "Contracts", "Storage", "Home", "Market", "Enhance", "Ascension", "Shop", "Settings" }
+	local order =
+		{ "Journal", "Contracts", "Storage", "Home", "Market", "Enhance", "Ascension", "Shop", "Directory", "Settings" }
 	local needs = {
 		Contracts = "ContractSnapshot",
 		Storage = "StorageSnapshot",
@@ -504,6 +546,7 @@ function MenuController:Start()
 		Shop = "MockShop",
 		Home = "PropertySnapshot",
 		Market = "MarketReady",
+		Directory = "DirectorySnapshot",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -542,6 +585,7 @@ function MenuController:Start()
 			"PropertySnapshot",
 			"MarketResults",
 			"MarketHistory",
+			"DirectorySnapshot",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
@@ -599,6 +643,10 @@ function MenuController:Start()
 	toggle.MouseButton1Click:Connect(function()
 		panel.Visible = not panel.Visible
 		if panel.Visible then
+			local kind = PlaceInfo.kind()
+			if snapshots.DirectorySnapshot == nil and (kind == "Tavern" or kind == "Neighborhood") then
+				Net.get("RequestDirectory"):FireServer()
+			end
 			render()
 		end
 	end)

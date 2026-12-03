@@ -199,6 +199,21 @@
     "where": "Workshop"
   },
   {
+    "id": "StarforgedMeteor",
+    "materials": {
+      "Essence": 12,
+      "Gem": 4
+    },
+    "output": "Spell_Meteor",
+    "outputExists": true,
+    "unobtainableInputs": {},
+    "valuables": {
+      "Val_StarShard": 5
+    },
+    "where": "Workshop",
+    "workshopLevel": 2
+  },
+  {
     "id": "StormBottleCharm",
     "materials": {
       "Essence": 10,

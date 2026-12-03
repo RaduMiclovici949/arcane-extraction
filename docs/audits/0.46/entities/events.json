@@ -48,7 +48,8 @@
     "variant": "Wharf Muster"
   },
   {
-    "authoredRuntimeBranch": false,
+    "arenaEncounter": "EB.EV11.A",
+    "authoredRuntimeBranch": true,
     "district": "A.D09",
     "event": "EV11",
     "id": "EV11.A",
@@ -60,7 +61,8 @@
     "variant": "Filament Warden"
   },
   {
-    "authoredRuntimeBranch": false,
+    "arenaEncounter": "EB.EV11.M",
+    "authoredRuntimeBranch": true,
     "district": "M.D08",
     "event": "EV11",
     "id": "EV11.M",
@@ -120,6 +122,7 @@
     "variant": "Canal Procession"
   },
   {
+    "arenaEncounter": "EB.EV14.H",
     "authoredRuntimeBranch": true,
     "district": "H.D08",
     "event": "EV14",
@@ -132,6 +135,7 @@
     "variant": "Crypt Muster"
   },
   {
+    "arenaEncounter": "EB.EV14.M",
     "authoredRuntimeBranch": true,
     "district": "M.D09",
     "event": "EV14",

@@ -576,4 +576,242 @@ return function(Runtime: any, Test: any)
 			expect(#list).toBe(0)
 		end)
 	end)
+	describe("0.46 WP04 | NPCs: noise, dialogue precedence, route recovery, ambient roster, directory", function()
+		local Noise = Runtime.require("ServerScriptService/Server/Util/Noise")
+		local NpcDialogue = Runtime.require("ServerScriptService/Server/Util/NpcDialogue")
+		local NpcRoutine = Runtime.require("ServerScriptService/Server/Util/NpcRoutine")
+		local AmbientRoster = Runtime.require("ServerScriptService/Server/Util/AmbientRoster")
+		local DirectoryView = Runtime.require(Shared .. "Util/DirectoryView")
+		local StatCaps = Runtime.require(Shared .. "Config/StatCaps")
+		local V = Runtime.Vector3
+
+		it("M10.15: approved noise radii; quiet entries are silent; stats and walls shrink the reach", function()
+			expect(Noise.Radius.walk).toBe(8)
+			expect(Noise.Radius.sprint).toBe(20)
+			expect(Noise.Radius.forceDoor).toBe(45)
+			expect(Noise.Radius.breach).toBe(80)
+			expect(Noise.Radius.spell).toBe(25)
+			expect(Noise.Radius.loudSpell).toBe(60)
+			expect(Noise.entryKind("broke into")).toBe("forceDoor")
+			expect(Noise.entryKind("blasted open")).toBe("breach")
+			for _, quiet in { "picked the lock of", "unlocked", "climbed into", "knocked open" } do
+				expect(Noise.entryKind(quiet)).toBe(nil)
+			end
+			expect(Noise.spellKind({ kind = "Projectile", tier = 1 })).toBe("spell")
+			expect(Noise.spellKind({ kind = "Area", tier = 2 })).toBe("loudSpell")
+			expect(Noise.spellKind({ kind = "Projectile", tier = 3 })).toBe("loudSpell")
+			expect(Noise.spellKind({ kind = "Zone", tier = 4 })).toBe("thunderousSpell")
+			expect(Noise.movementKind(1)).toBe(nil)
+			expect(Noise.movementKind(16)).toBe("walk")
+			expect(Noise.movementKind(30)).toBe("sprint")
+			expect(Noise.movementKind(0 / 0)).toBe(nil)
+			-- the cap is the StatCaps one (the stat existed before 0.46 with nothing reading it)
+			expect(Noise.MaxReduction).toBe(StatCaps.Caps.noiseReduction.max)
+			expect(Noise.radius("breach", 0.2)).toBe(64)
+			expect(Noise.radius("breach", 5)).toBe(80 * 0.55)
+			expect(Noise.radius("walk", 0 / 0)).toBe(8)
+			expect(Noise.heard(45, 40, true)).toBe(true)
+			expect(Noise.heard(45, 40, false)).toBe(false) -- through a wall: half the reach
+			expect(Noise.heard(45, 20, false)).toBe(true)
+			expect(Noise.heard(45, 0 / 0, true)).toBe(false)
+		end)
+
+		it("WS.32: dialogue precedence is quest, danger, routine, rumor (+ unlocked topic), greeting", function()
+			local d = {
+				greeting = "G",
+				work = "W",
+				offDuty = "O",
+				rumor = "R",
+				danger = "D",
+				unlockedTopic = "The Council Copy",
+				unlockedLine = "U",
+			}
+			local all = NpcDialogue.lines(d, {
+				activity = "shelter",
+				quest = { title = "Q", hint = "do it" },
+				topicUnlocked = true,
+			})
+			expect(all[1]).toBe('About "Q": do it')
+			expect(all[2]).toBe("D")
+			expect(all[3]).toBe("R")
+			expect(all[4]).toBe("The Council Copy: U")
+			expect(all[5]).toBe("G")
+			local working = NpcDialogue.lines(d, { activity = "work" })
+			expect(working[1]).toBe("W")
+			expect(table.find(working, "The Council Copy: U")).toBe(nil) -- not before discovery
+			expect(NpcDialogue.lines(d, { activity = "rest" })[1]).toBe("O")
+			expect(NpcDialogue.pick(working, 1)).toBe("W")
+			expect(NpcDialogue.pick(working, 2)).toBe("R")
+			expect(NpcDialogue.pick(working, #working + 1)).toBe("W")
+			expect(NpcDialogue.lines({}, {})[1]).toBe("...")
+		end)
+
+		it("WS.33: every unlocked topic is one of the catalog's quest titles; no line names a secret", function()
+			local fs = require("@lune/fs")
+			local serde = require("@lune/serde")
+			local npcs = serde.decode("json", fs.readFile("content/0.4.2/catalog/npcs.json"))
+			local quests = serde.decode("json", fs.readFile("content/0.4.2/catalog/quests.json"))
+			local secrets = serde.decode("json", fs.readFile("content/0.4.2/catalog/secrets.json"))
+			local titles = {}
+			for _, q in quests do
+				titles[q.title] = true
+			end
+			local topics, spoilers = 0, {}
+			for _, npc in npcs do
+				local topic = npc.dialogue.unlockedTopic
+				if topic then
+					topics += 1
+					expect(titles[topic]).toBe(true)
+				end
+				for key, line in npc.dialogue do
+					if type(line) == "string" and key ~= "unlockedTopic" and key ~= "unlockedLine" then
+						for _, secret in secrets do
+							if secret.name and string.find(string.lower(line), string.lower(secret.name), 1, true) then
+								table.insert(spoilers, npc.id .. "." .. key)
+							end
+						end
+					end
+				end
+			end
+			expect(topics).toBe(74)
+			expect(#spoilers).toBe(0)
+		end)
+
+		it("WS.21: per-NPC shift offsets are in the schedules and never reorder phases", function()
+			local fs = require("@lune/fs")
+			local serde = require("@lune/serde")
+			local npcs = serde.decode("json", fs.readFile("content/0.4.2/catalog/npcs.json"))
+			local byProfile = {}
+			for _, npc in npcs do
+				local last = -1
+				for _, row in npc.schedule do
+					local h, m = string.match(row[1], "^(%d+):(%d+)$")
+					local at = tonumber(h) :: number * 60 + tonumber(m) :: number
+					expect(at > last).toBe(true)
+					last = at
+				end
+				local work
+				for _, row in npc.schedule do
+					if row[2] == "work" then
+						work = row[1]
+						break
+					end
+				end
+				byProfile[npc.scheduleProfile] = byProfile[npc.scheduleProfile] or {}
+				byProfile[npc.scheduleProfile][npc.shiftVariationMinutes.start] = work
+			end
+			-- different start offsets in one profile give different work starts
+			local office = byProfile.office
+			expect(office[5] ~= office[10]).toBe(true)
+		end)
+
+		it("WS.27: a blocked NPC tries the next route point, then resets out of view", function()
+			local dest = V.new(100, 0, 0)
+			local at = V.new(0, 0, 0)
+			local r = NpcRoutine.recovery(0, at, at, dest)
+			expect(r.stuck).toBe(1)
+			expect(r.action).toBe("none")
+			r = NpcRoutine.recovery(NpcRoutine.AlternateAfter - 1, at, at, dest)
+			expect(r.action).toBe("alternate")
+			r = NpcRoutine.recovery(NpcRoutine.ResetAfter - 1, at, at, dest)
+			expect(r.action).toBe("reset")
+			expect(NpcRoutine.recovery(4, at, V.new(5, 0, 0), dest).stuck).toBe(0) -- moving
+			expect(NpcRoutine.recovery(4, at, at, V.new(2, 0, 0)).action).toBe("none") -- arrived
+			expect(NpcRoutine.recovery(4, nil, at, dest).stuck).toBe(0)
+		end)
+
+		it(
+			"WS.34 / FD42.7: ambient identities come from the approved pools, are stable and never authored names",
+			function()
+				local first = AmbientRoster.roster("H", {})
+				local again = AmbientRoster.roster("H", {})
+				expect(#first).toBe(16)
+				local seen = {}
+				for i, id in first do
+					expect(again[i].name).toBe(id.name) -- same region + version = same people
+					expect(seen[id.name]).toBe(nil)
+					seen[id.name] = true
+					expect(table.find(AmbientRoster.Professions, id.profession) ~= nil).toBe(true)
+					expect(table.find(AmbientRoster.Traits, id.trait) ~= nil).toBe(true)
+					expect(table.find(AmbientRoster.Offsets, id.offsetMinutes) ~= nil).toBe(true)
+					expect(id.household).toBe(string.match(id.name, " (%a+)$") .. " household")
+					expect(#AmbientRoster.chat(id, 1) > 0).toBe(true)
+					expect(#AmbientRoster.reaction(id) > 0).toBe(true)
+				end
+				expect(seen["Hett Reed"] or seen["Ced Crust"]).toBe(true)
+				-- an authored "Via Moor" (A.HOME.N1) is never an ambient name
+				local astral = AmbientRoster.roster("A", { ["Via Moor"] = true })
+				expect(#astral).toBe(15)
+				for _, id in astral do
+					expect(id.name ~= "Via Moor").toBe(true)
+				end
+				expect(AmbientRoster.roster("A", {}, 2)[1].name ~= nil).toBe(true)
+				expect(AmbientRoster.identity(first, 17).name).toBe(first[1].name .. " the Younger")
+			end
+		)
+
+		it("FD42.40.a: the directory search matches name, job, place, region and services", function()
+			local rows = {
+				{
+					id = "a",
+					name = "Iris Vale",
+					role = "investigator",
+					site = "Market Street (Hollowmere)",
+					region = "Hollowmere",
+					hours = "08:00-16:00",
+					services = { "investigation", "quests" },
+				},
+				{
+					id = "b",
+					name = "Via Moor",
+					role = "property clerk",
+					site = "Aetherhaven (neighborhood)",
+					region = "The Astral Dominion",
+					hours = "09:00-17:00",
+					services = { "property office" },
+				},
+			}
+			expect(#DirectoryView.filter(rows, "")).toBe(2)
+			expect(DirectoryView.filter(rows, "  IRIS ")[1].id).toBe("a")
+			expect(DirectoryView.filter(rows, "clerk")[1].id).toBe("b")
+			expect(DirectoryView.filter(rows, "aetherhaven")[1].id).toBe("b")
+			expect(DirectoryView.filter(rows, "property office")[1].id).toBe("b")
+			expect(#DirectoryView.filter(rows, "dragon")).toBe(0)
+		end)
+
+		it("FD42.40.a: every catalog NPC is listed with hours and only public services", function()
+			local Services = require("./lib/Services")
+			local engine = Services.engine(Runtime, {
+				CollectionService = {
+					GetTagged = function()
+						return {}
+					end,
+					GetInstanceAddedSignal = function()
+						return Services.signal()
+					end,
+					AddTag = function() end,
+				},
+			})
+			local npcServices = Services.load(Runtime, "ServerScriptService/Server/Util/AuthoredNpcServices", engine, {
+				Net = Services.net(),
+			})
+			local NpcDirectory = Services.load(Runtime, "ServerScriptService/Server/Util/NpcDirectory", engine, {
+				AuthoredNpcServices = npcServices,
+				Net = Services.net(),
+			})
+			local rows = NpcDirectory.rows()
+			expect(#rows).toBe(101)
+			for _, row in rows do
+				expect(#row.hours > 0).toBe(true)
+				expect(string.find(row.site, "%.D%d") == nil).toBe(true) -- a readable place, not an id
+			end
+			expect(NpcDirectory.hours({
+				{ "00:00", "rest" },
+				{ "09:00", "work" },
+				{ "12:00", "work" },
+				{ "17:00", "rest" },
+			})).toBe("09:00-17:00")
+			expect(NpcDirectory.hours({ { "00:00", "rest" } })).toBe("no fixed hours")
+		end)
+	end)
 end

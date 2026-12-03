@@ -10,7 +10,7 @@
   },
   "events": {
     "variants": 28,
-    "withBranch": 26
+    "withBranch": 28
   },
   "items": {
     "byKind": {
@@ -23,18 +23,19 @@
       "Tool": 2,
       "Trinket": 14,
       "Unlock": 36,
-      "Valuable": 187,
+      "Valuable": 195,
       "Wand": 12
     },
-    "total": 364,
-    "valuablesWithoutSource": 12,
-    "withoutSource": 12
+    "retiredSourceOnly": 9,
+    "total": 372,
+    "valuablesWithoutSource": 0,
+    "withoutSource": 0
   },
   "npcs": {
-    "neither": 3,
+    "neither": 0,
     "total": 101,
     "withQuests": 76,
-    "withService": 43
+    "withService": 46
   },
   "questEncounters": 5,
   "quests": {
@@ -65,7 +66,7 @@
     "Divine"
   ],
   "recipes": {
-    "total": 24,
+    "total": 25,
     "withUnobtainableInput": 0
   },
   "regionLoot": [
@@ -109,15 +110,17 @@
       "tier": 1,
       "valuablesByRarity": {
         "Common": 29,
+        "Divine": 3,
         "Epic": 12,
         "Legendary": 9,
+        "Mythical": 3,
         "Rare": 27,
         "Uncommon": 41
       },
       "valuablesByTier": [
-        59,
-        41,
-        18,
+        61,
+        43,
+        20,
         0
       ]
     },
@@ -151,16 +154,18 @@
       "tier": 2,
       "valuablesByRarity": {
         "Common": 31,
+        "Divine": 4,
         "Epic": 19,
         "Legendary": 12,
+        "Mythical": 4,
         "Rare": 24,
         "Uncommon": 39
       },
       "valuablesByTier": [
-        36,
-        41,
-        30,
-        18
+        38,
+        43,
+        32,
+        20
       ]
     },
     {
@@ -193,16 +198,18 @@
       "tier": 3,
       "valuablesByRarity": {
         "Common": 26,
+        "Divine": 4,
         "Epic": 14,
         "Legendary": 12,
+        "Mythical": 4,
         "Rare": 18,
         "Uncommon": 31
       },
       "valuablesByTier": [
-        36,
-        7,
-        30,
-        28
+        38,
+        9,
+        32,
+        30
       ]
     },
     {
@@ -235,16 +242,18 @@
       "tier": 4,
       "valuablesByRarity": {
         "Common": 22,
+        "Divine": 3,
         "Epic": 7,
         "Legendary": 9,
+        "Mythical": 3,
         "Rare": 10,
         "Uncommon": 23
       },
       "valuablesByTier": [
-        36,
-        7,
+        38,
+        9,
         0,
-        28
+        30
       ]
     }
   ],
