@@ -7,7 +7,7 @@
 --     protected  { uid, id, reason } skipped and why (locked, bound, quest item,
 --                not sellable / salvageable, not allowed in the destination)
 --     missing    selected uids no longer in the source (stale selection)
---     version    signature of everything the result depends on: committing
+--     version    signature of the lines and results (extra): committing
 --                with an older version is refused and a fresh quote is sent
 
 export type Item = { uid: string, id: string, tier: number?, bound: boolean?, lk: boolean?, c: string? }
@@ -114,12 +114,11 @@ function BulkQuote.build(
 		end
 	end
 	local info = extra or {}
-	local parts = { action, tostring(missing) }
+	-- the version covers only what the commit changes (the lines and the
+	-- results in `extra`), so confirming just the quoted lines matches it
+	local parts = { action }
 	for _, line in lines do
 		table.insert(parts, `{line.uid}={line.value}`)
-	end
-	for _, skipped in protected do
-		table.insert(parts, `{skipped.uid}!{skipped.reason}`)
 	end
 	local keys: { string } = {}
 	for key, _ in pairs(info) do

@@ -272,8 +272,9 @@
    "provisional": false,
    "quote": "Corrupt officers lose authority and fall back to eligible personal equipment.",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "CrimePolicy revokes authority for a corrupt officer (Law03 'a corrupt officer loses authority'), but no runtime path makes an officer corrupt (police crime actions are refused) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Bribe -> officer loses authority, turns Red, issued kit reclaimed (own gear back, no Bind). CorruptionService. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A17",
@@ -1417,8 +1418,9 @@
    "provisional": true,
    "quote": "police receive approximate district and last known position, not permanent tracking.",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "WantedDistrict shows only a coarse district from witness reports (WantedService); the ~30 s marker expiry and last-known position for police are not implemented -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Witness re-checks every 2 s; district + grid-snapped last-known spot expire 30 s after the last sighting. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M4.7",
@@ -1473,8 +1475,9 @@
    "provisional": false,
    "quote": "No building loot as police",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "the Watch never loots containers (Law03 'the Watch never aids criminals and never loots'); criminal remains don't exist yet (see M4.15) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Watch officers confiscate remains (never loot them for themselves); Red players take what fits. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M4.11",
@@ -1542,8 +1545,9 @@
    "provisional": true,
    "quote": "Death: all unprotected items/gear lootable, insurance exceptions",
    "wp": "WP09",
-   "status": "MISSING",
-   "evidence": "death drops are destroyed or reserved; no lootable corpse bag of unprotected gear and loot for ~300 s -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Red death leaves a 300 s remains bag; bound and Restoration-Sigil-covered items never go in it (no dupe with restore). CorpseService/Util/Remains. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M4.16",
@@ -1598,8 +1602,9 @@
    "provisional": false,
    "quote": "Basic instant casts; powerful spells wind up, slow or immobilize caster.",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "basic spells are instant; channels (Beam, Recall, Bind, Knock) and castTime scrolls exist, but no general wind-up / self-slow for powerful spells"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Tier 3-4 attack spells wind up (0.35/0.6 s) and slow the caster; mana/cooldown rechecked at release; Busy during wind-up. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.4",
@@ -1626,8 +1631,9 @@
    "provisional": true,
    "quote": "Sprint unlimited; crouch/jump/dodge, brief dodge invulnerability.",
    "wp": "WP07",
-   "status": "MISSING",
-   "evidence": "no sprint, crouch or dodge roll (Roblox default walk/jump only); 0.46 noise uses walk speed only. Movement-model work (combat feel) is recorded for the founder"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): RequestMoveMode Walk/Sprint/Crouch -> WalkSpeed 16/23/9; RequestDodge moved 9.6 studs, a second dodge inside the 3 s cooldown was refused (0 studs). MovementService, tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.6",
@@ -1669,8 +1675,9 @@
    "provisional": false,
    "quote": "Heavy hits/interrupt spells interrupt casts.",
    "wp": "WP07",
-   "status": "INCORRECT",
-   "evidence": "any damage interrupts a channel (SpellService OnInterrupted 'interrupted: you took damage'), not only heavy hits / interrupt spells; changing it is combat balance (recorded, not changed)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Only heavy hits (>=20 or 15% max HP) or interrupt statuses (Root/Frog/Silence) break casts, channels and scrolls; chip damage no longer breaks Recall/Bind. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.9",
@@ -1697,8 +1704,9 @@
    "provisional": false,
    "quote": "diminishing hard CC and brief immunity",
    "wp": "WP07",
-   "status": "MISSING",
-   "evidence": "no diminishing returns or immunity after repeated hard crowd control (StatusService applies each stun/root in full)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Hard CC diminishing returns 1x, 1/2x, 1/4x within 15 s, then 4 s immunity. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.11",
@@ -1725,8 +1733,9 @@
    "provisional": true,
    "quote": "Restore armor via interruptible channel",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "armor plates are restored only by Mend Plate scrolls (CombatService:RestorePlates) and refill on equip/load; no ~3 s interruptible repair channel, and damage is not stored on the instance"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Plate damage stored per armor instance (swap does not repair); Mend Plate is a 3 s interruptible use. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.13",
@@ -1739,8 +1748,9 @@
    "provisional": false,
    "quote": "heal-over-time consumables while moving",
    "wp": "WP06",
-   "status": "INCORRECT",
-   "evidence": "heal scrolls heal instantly after a 1.5 s cast (Config/Items/Consumables Scroll_MinorHeal effect Heal amount 35, castTime 1.5), not over time while moving; changing consumable behavior is balance work (BF / 0.65), recorded not changed"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Heal scrolls heal over 6 s and allow movement (was instant). tests/CombatLaw046.spec. Studio heal run not done (bag uid capture).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.14",
@@ -1767,8 +1777,9 @@
    "provisional": false,
    "quote": "Weak wand melee when out of mana.",
    "wp": "WP07",
-   "status": "MISSING",
-   "evidence": "no weak wand melee strike when out of mana"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "WandStrikeService: weak melee (8 with wand, 4 without) only below 10 mana; refused at full mana in Studio. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.16",
@@ -1781,8 +1792,9 @@
    "provisional": false,
    "quote": "Fall damage, hazards and selected destruction.",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "fall damage (FallDamageService) and event hazards exist; no destructible objects -> WP16 with M10.14"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Fall damage (existing) + destructible props and hazards (DestructibleService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.17",
@@ -1824,8 +1836,9 @@
    "provisional": false,
    "quote": "All ordinary spells usable by all classes and races; matching affinity improves effectiveness",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "every ordinary spell is usable by every Path and lineage (no class lock); lineage/Path affinity modifiers to spell effectiveness are not modelled"
+   "status": "VERIFIED_STATIC",
+   "evidence": "No spell is Path/lineage-locked; element affinity adds damage. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.20",
@@ -2065,8 +2078,9 @@
    "provisional": false,
    "quote": "Inspect changes and confirm before replacing.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no stat comparison / confirm before replacing gear (Equip applies at once); see FD42.29"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): Compare -> EquipPreview before/after (gear score, max health, plates 0->1, wand power, changed stats) with Equip / Keep current.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.E5",
@@ -3006,8 +3020,9 @@
    "provisional": false,
    "quote": "View All Storage",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no combined 'View All Storage' screen (stash, pouch, Eternal Vault and chests are separate windows)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): RequestStorageOverview listed Stash 0/50 and Eternal 0/10 (chests in the Neighborhood via PropertyService:Containers); BulkController \"All storage\".",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M8.10",
@@ -3569,8 +3584,9 @@
    "provisional": false,
    "quote": "lifetime/weekly/seasonal leaderboard categories wealth/discoveries/mastery/prestige/combat/police.",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "LeaderboardService has Extractions, Arrests and Level (Progression03.Leaderboards); no weekly/seasonal or wealth/discovery/mastery boards -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Lifetime/weekly/seasonal boards for wealth, discoveries, mastery, prestige, combat, police (OrderedDataStore live, memory in Studio), test accounts excluded (LeaderboardService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.21",
@@ -3643,8 +3659,9 @@
    "provisional": false,
    "quote": "Different nighttime enemies/selected rewards.",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no night-only enemies or night rewards as data -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Night spawn variants (Config/Night, Config/Guards) with an extra drop roll; legal hunts, never forced Red. tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.5",
@@ -3727,8 +3744,9 @@
    "provisional": false,
    "quote": "Permanent and rare event bosses, solo-capable and harder group encounters, location/tier difficulty",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "8 permanent bosses (2 per region) + EV11/EV14 event variants; solo-capable vs harder group scaling by party size is not modelled"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Boss max health x region tier (1/1.25/1.6/2) on top of party scaling. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.11",
@@ -3783,8 +3801,9 @@
    "provisional": false,
    "quote": "Destroy doors/windows/selected props",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "doors can be breached/opened (EntryService) and windows used; nothing is destroyed -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Crates/doors/windows destructible with server health; door/window smash = break-in (crime confirmation), restored on relock (DestructibleService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.15",
@@ -3926,8 +3945,9 @@
    "provisional": false,
    "quote": "Free Dueling Grounds 1v1/2v2/3v3, owned or simulated practice loadouts, no permanent rewards from testing",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "Dueling Grounds 1v1 with owned loadouts, no rewards (DuelService); 2v2/3v3 not built -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "2v2/3v3 team duels between equal squads (Util/TeamDuel, DuelService); knockout instead of death, nothing granted. tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M11.4",
@@ -4351,8 +4371,9 @@
    "provisional": true,
    "quote": "spawn at legal safe outskirts, at least 60 studs from active hostiles, not inside restricted buildings",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "players arrive at fixed outskirt SpawnLocations (layout spawns); no check that hostiles are 60 studs away -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Arrival moved to the safest spawn when hostiles <60 studs or inside restricted zones; shielded wait with 30 s fallback (Util/SafeSpawn, ArrivalService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.A.10",
@@ -4449,8 +4470,9 @@
    "provisional": true,
    "quote": "Candidate after 90s remaining within 25 studs of same Waygate or repeated stationary farm",
    "wp": "WP03",
-   "status": "MISSING",
-   "evidence": "no Waygate camping response -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Waygate camping (90 s within 25 studs, or stationary 90 s within 50) -> guards investigate + legal prompt, 120 s cooldown, constables only if already Red (WaygateWatchService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.A.17",
@@ -4505,8 +4527,9 @@
    "provisional": false,
    "quote": "Hostile zone boundary marked before crossing.",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "entering a hostile zone now asks first instead of a silent Red (0.46); zones are not yet visibly marked at the boundary -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Hostile zones get a red outline and RESTRICTED sign client-side (LawController). tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.3",
@@ -4729,8 +4752,9 @@
    "provisional": false,
    "quote": "Police bounties posted at Tavern/Watch station district only.",
    "wp": "WP09",
-   "status": "MISSING",
-   "evidence": "no bounty board at the Tavern / Watch station listing wanted criminals by district -> WP16"
+   "status": "PARTIAL",
+   "evidence": "In-map board lists districts only (count, highest level), never names (BountyBoardService). Missing: a Tavern/Watch-station board (cross-server data). tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.19",
@@ -4756,8 +4780,9 @@
    "provisional": true,
    "quote": "lifetime Watch reputation -100 and qualification suspended until remediation quest",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "a suspension check exists at Watch admission (0.46, data.Law.SuspendedUntilQuest) but corruption is never triggered -> WP16 with A16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Corruption: -100 lifetime Watch reputation, Law.SuspendedUntilQuest until the WatchRemediation quest (no gold). tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.21",
@@ -4784,8 +4809,9 @@
    "provisional": true,
    "quote": "surrender 3s visible, no instant self-exit",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "RequestSurrender downs the player voluntarily after 5 s unhit (visible Downed/Surrendered); not a 3 s hold interaction -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Surrender is a visible 3 s hold needing an on-duty officer within 40 studs; moving or being hit cancels. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.23",
@@ -4798,8 +4824,9 @@
    "provisional": true,
    "quote": "Candidate Watch ranks XP/reputation thresholds 0/100/400/1000/2500/5000 with titles",
    "wp": "WP09",
-   "status": "MISSING",
-   "evidence": "no Watch ranks / titles from Watch XP thresholds -> WP16"
+   "status": "PARTIAL",
+   "evidence": "Watch ranks from 0/100/400/1000/2500/5000 shown as an on-duty nameplate title (WatchRankService). Missing: issued-kit cosmetic rendering. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.24",
@@ -4826,8 +4853,9 @@
    "provisional": true,
    "quote": "Red may finish hostile downed 2s interaction",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "a downed player dies from any further lethal damage (finish); no explicit ~2 s finish interaction -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "2 s Finish prompt for Red players on a downed hostile (not a squadmate); other player damage can no longer finish. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.B.26",
@@ -5205,8 +5233,9 @@
    "provisional": false,
    "quote": "Target dummy, movement/broom course, spell trial.",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "practice yard target dummies (PracticeService); no movement/broom course or spell trial -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Practice Yard broom ring course (8 rings) and spell trial (6 targets), no rewards, session best time (TrialService). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.F.1",
@@ -6613,8 +6642,9 @@
    "provisional": false,
    "quote": "Apply centralized stat snapshot",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "GearService computes one server stat snapshot (Get) and Util/EffectivePower shares one formula; the client shows only replicated attributes, not the full snapshot"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Shared/Util/StatSheet + StatSheetService (server-built sheet, same formatting on client); used by the equip comparison. tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "IP.4",
@@ -7412,8 +7442,9 @@
    "provisional": false,
    "quote": "Shared credit for eligible cooperative objectives",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "quest credit is individual only; the 43 cooperative quests don't share credit with eligible present squad mates -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/CoopCredit + QuestService:RecordAuthored: present (150 studs), alive, accepted-before squadmates get credit, each rechecked with its own receipt. tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.24.a",
@@ -7538,8 +7569,9 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk sale (the expedition merchant sells all sellable bag items at once, which is not a selected bulk sale with confirmation)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Merchant \"Choose items\" opens a 2 min sale session; quote (gold incl. set bonus and Merchant's Coin via SaleRules, turns-Red warning) -> confirm sells exactly the quoted items. tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.27.b",
@@ -7552,8 +7584,9 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk salvage"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): bulk salvage of the whole stash quoted 1 item (3 Essence, 3 Metal) and skipped bound/locked/non-salvageable items; confirm salvaged in one transaction (ItemLedger takeUids). tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.27.c",
@@ -7566,8 +7599,9 @@
    "provisional": false,
    "quote": "Selected bulk sale, salvage and transfer with confirmation",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk transfer between containers"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): bulk move Stash -> Eternal Vault: 1 chalice moved, bound items and scrolls skipped with reasons; projection 1/10. tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.28.a",
@@ -7637,8 +7671,9 @@
    "provisional": false,
    "quote": "Show actual resulting stat changes",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no equipment comparison"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): comparison shows the actual resulting changes (GearService:PreviewWith).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.30.a",
@@ -7781,8 +7816,9 @@
    "provisional": false,
    "quote": "Drag-and-drop, quick transfer, contextual actions and mobile equivalents",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "Pack/Unpack and pouch/Eternal moves are one-click transfers; no generic container-to-container quick transfer"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): quick multi-item transfer between containers (stash <-> Eternal Vault / chests) via the All storage window.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.35.c",
@@ -8213,8 +8249,9 @@
    "provisional": false,
    "quote": "Approve all proposed squad and communication conveniences",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "squad channel, pings, spectate, auto-fill exist; loot requests, recent players, invite privacy are missing -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Squad conveniences: shared quest credit, loot requests, team duels, squad comms (0.45). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.54.a",
@@ -8227,8 +8264,9 @@
    "provisional": false,
    "quote": "Requests and voluntary sharing",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "no loot request -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "RequestLootRequest(kind) to squadmates only, privacy + blocks respected, 10 s cooldown (LootRequestService, Ask squad button). tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.54.b",
@@ -10281,8 +10319,9 @@
    "provisional": false,
    "quote": "Set cooperative eligibility at authoritative event time, recheck quest state and finalize each player atomically.",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "see FD42.23 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Eligibility evaluated at the authoritative event time, quest state rechecked per player. tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.42",
@@ -10757,8 +10796,9 @@
    "provisional": false,
    "quote": "Sort by rarity, value, type, tier, date with stable ties.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "sort by rarity, value, type (name), tier with stable uid ties; no acquisition date (items carry no timestamp)"
+   "status": "VERIFIED_STATIC",
+   "evidence": "Stash sorts by name, tier, rarity, value, type and newest (stash order) with uid tie-break (QolViews.inventory).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.2",
@@ -10785,8 +10825,9 @@
    "provisional": false,
    "quote": "highlight new acquisitions",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no new-item highlight"
+   "status": "VERIFIED_STATIC",
+   "evidence": "Items not in the first snapshot of the session are marked NEW until inspected (StashWindow).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.4.a",
@@ -10827,8 +10868,9 @@
    "provisional": false,
    "quote": "Show compatible auto-stack, split picker and capacity projection.",
    "wp": "WP06",
-   "status": "PARTIAL",
-   "evidence": "bag capacity shown (Bag for next run x/y); no projection before a move or purchase"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): move quote shows destination after/capacity (1/10); over capacity blocks. tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.5",
@@ -10883,8 +10925,9 @@
    "provisional": false,
    "quote": "Confirm selected bulk sell, salvage and transfer with quantity, destination and exact preview.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk actions (FD42.27)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): quotes show count, gold/materials, destination and room after, skipped items with reasons. tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.9",
@@ -10897,8 +10940,9 @@
    "provisional": false,
    "quote": "Quote/version is refreshed on changed stock, capacity or prices.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no bulk actions yet (WP06 backlog) -> WP16"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): a commit with an old version was refused and a fresh quote sent (\"Something changed... Review the new quote\"). Version = lines + results (prices, room, set bonus). tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.10",
@@ -10911,8 +10955,9 @@
    "provisional": false,
    "quote": "Protected items and quest requirements are clearly flagged.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk actions"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): locked chalice and bound robe/tome listed as protected; active-quest items protected (BulkService.questItems). tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.11",
@@ -10925,8 +10970,9 @@
    "provisional": false,
    "quote": "User cancel causes zero mutation.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no bulk actions"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Quotes never mutate; Cancel sends nothing (BulkController). tests/Inventory046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.12",
@@ -10982,8 +11028,9 @@
    "provisional": false,
    "quote": "Compare actual derived equipped stats including multipliers, loadout tier and caps.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no comparison (FD42.29)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): comparison uses the real combine pipeline with caps, wand tier multiplier and armor buffer, equal to the stats after equipping.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.16",
@@ -11024,8 +11071,9 @@
    "provisional": false,
    "quote": "undo an equipment change while still able to restore it",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no equipment undo"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-batch4.md): equip robe -> Undo returned the slot to empty; a second undo was refused (\"nothing to undo\"); 60 s window, previous item must still be in the stash.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.19",
@@ -13104,8 +13152,9 @@
    "provisional": false,
    "quote": "eligible present squad participants with accepted step",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "see FD42.23 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Cooperative quests credit only present, accepted squad members. tests/Social046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.q.5",
@@ -13553,8 +13602,9 @@
    "provisional": false,
    "quote": "Use the marked public recovery lane. Preserve an out-of-arena permanent gate.",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "arenas build a public lane part (AuthoredArena lane) and keep the region Waygates outside; no separate marked out-of-arena permanent gate per arena"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Every boss arena builds a signed recovery lane to an always-open gate outside its radius (Util/AuthoredArena). tests/CombatLaw046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.boss.2",

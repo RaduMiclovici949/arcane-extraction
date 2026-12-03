@@ -5308,7 +5308,8 @@
       "container:ChiefStrongbox",
       "container:SewerNook",
       "container:SmugglersLockbox",
-      "guard-drop:BanditChief(BanditChest)"
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Bandit",
@@ -5330,7 +5331,8 @@
       "container:ChiefStrongbox",
       "container:SewerNook",
       "container:SmugglersLockbox",
-      "guard-drop:BanditChief(BanditChest)"
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Bandit",
@@ -5707,7 +5709,8 @@
       "container:VaultSafe",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Treasure",
@@ -6096,7 +6099,9 @@
     "sources": [
       "container:BarnCrate",
       "container:GrainSack",
-      "container:SupplyCrate"
+      "container:SupplyCrate",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Farm",
@@ -6197,7 +6202,8 @@
       "container:VaultSafe",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Treasure",
@@ -6268,7 +6274,8 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6397,7 +6404,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6447,7 +6457,8 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6525,7 +6536,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6723,7 +6737,8 @@
       "container:VaultSafe",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Treasure",
@@ -6821,7 +6836,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6871,7 +6889,8 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -6982,7 +7001,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -7082,7 +7104,9 @@
     "sources": [
       "container:BarnCrate",
       "container:GrainSack",
-      "container:SupplyCrate"
+      "container:SupplyCrate",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Farm",
@@ -7190,7 +7214,9 @@
     "sources": [
       "container:BarnCrate",
       "container:GrainSack",
-      "container:SupplyCrate"
+      "container:SupplyCrate",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Farm",
@@ -7419,7 +7445,9 @@
     "sources": [
       "container:BarnCrate",
       "container:GrainSack",
-      "container:SupplyCrate"
+      "container:SupplyCrate",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Farm",
@@ -7532,7 +7560,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -7701,7 +7732,8 @@
       "container:VaultSafe",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Treasure",
@@ -8125,7 +8157,8 @@
       "container:VaultSafe",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Treasure",
@@ -8493,7 +8526,8 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -8716,7 +8750,10 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:NightBandit(BanditChest)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -8773,7 +8810,8 @@
       "container:ChiefStrongbox",
       "container:SewerNook",
       "container:SmugglersLockbox",
-      "guard-drop:BanditChief(BanditChest)"
+      "guard-drop:BanditChief(BanditChest)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Bandit",
@@ -8885,7 +8923,8 @@
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
       "guard-drop:GoldenGoblin(VaultSafe)",
-      "guard-drop:Mimic(BuriedTreasure)"
+      "guard-drop:Mimic(BuriedTreasure)",
+      "guard-drop:NightBandit(BanditChest)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Jackpot",
@@ -9232,7 +9271,9 @@
     "sources": [
       "container:BarnCrate",
       "container:GrainSack",
-      "container:SupplyCrate"
+      "container:SupplyCrate",
+      "guard-drop:MoonRat(SupplyCrate)",
+      "guard-drop:Nightstalker(SupplyCrate)"
     ],
     "status": "HAS_SOURCE",
     "theme": "Farm",

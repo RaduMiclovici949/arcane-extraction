@@ -71,6 +71,9 @@ return function(Runtime: any, Test: any)
 			expect(base.version ~= priced.version).toBe(true)
 			expect(base.version ~= more.version).toBe(true)
 			expect(room.version ~= roomLess.version).toBe(true)
+			-- confirming only the quoted lines (skipped / stale ones left out) matches
+			local mixed = BulkQuote.build("Sell", source, { "a", "gone" }, { value = price }, { gold = 10 })
+			expect(mixed.version).toBe(base.version)
 		end)
 		it("a quote changes nothing, so cancelling leaves the source as it was (QOL.11)", function()
 			local source = { item("a", "Val_SilverChalice"), item("b", "Val_SilverChalice") }
