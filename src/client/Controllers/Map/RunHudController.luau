@@ -3,6 +3,8 @@
 -- coins, bag contents, and the extraction channel progress bar.
 -- Reads server-owned Player attributes (RunState, CarriedGold,
 -- ExtractEndsAt, ExtractDuration) and the inventory snapshot.
+-- 0.46 WP16: an "Unstuck" button (RequestUnstuck, server UnstuckService
+-- decides; FD42.41) with its channel bar (UnstuckEndsAt / UnstuckDuration).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,8 +12,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemRules = require(Shared.Util.ItemRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local RequestUseConsumable = require(Shared.Net).get("RequestUseConsumable")
+local RequestUnstuck = require(Shared.Net).get("RequestUnstuck")
+local RequestEquip = require(Shared.Net).get("RequestEquip")
+local RequestDropItem = require(Shared.Net).get("RequestDropItem")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
@@ -63,7 +69,20 @@ function RunHudController:Start()
 		Vector2.new(0.5, 1),
 		Color3.fromRGB(80, 220, 255)
 	)
-	channelBar.text.Text = "Extracting..."
+	channelBar.text.Text = Text.get("Ui.RunHud.Extracting")
+	local unstuckBar = Ui.progressBar(
+		gui,
+		UDim2.fromOffset(300, 22),
+		UDim2.new(0.5, 0, 1, -164),
+		Vector2.new(0.5, 1),
+		Color3.fromRGB(200, 200, 120)
+	)
+	unstuckBar.text.Text = Text.get("Ui.RunHud.GettingUnstuckStandStill")
+	local unstuck = Ui.button(panel, Text.get("Ui.RunHud.Unstuck"), UDim2.fromOffset(70, 22), function()
+		RequestUnstuck:FireServer()
+	end)
+	unstuck.Name = "Unstuck"
+	unstuck.Position = UDim2.new(1, -78, 0, 10)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
@@ -74,7 +93,10 @@ function RunHudController:Start()
 		for _, item in carried do
 			value += ItemRules.sellPrice(item) or 0
 		end
-		bagLabel.Text = `Bag {ItemRules.slotsUsed(carried)}/{snapshot.bagSlots}  ·  worth {value}g`
+		bagLabel.Text = Text.format(
+			"Ui.RunHud.BagWorthG",
+			{ slotsUsed = ItemRules.slotsUsed(carried), bagSlots = snapshot.bagSlots, value = value }
+		)
 		for i, item in carried do
 			local template = Items[item.id]
 			local actions = {}
@@ -83,6 +105,34 @@ function RunHudController:Start()
 					text = "Use",
 					onClick = function()
 						RequestUseConsumable:FireServer(item.uid, centerAim())
+					end,
+				})
+			end
+			-- 0.46 GC.A.11: looted gear can be equipped out of combat (server decides)
+			local kind = template and template.kind
+			if kind == "Armor" or kind == "Wand" or kind == "Trinket" or kind == "Bag" or kind == "Spell" then
+				table.insert(actions, {
+					text = "Equip",
+					onClick = function()
+						local slot = 1
+						if kind == "Spell" then
+							local equipped = snapshot.equipped and snapshot.equipped.Spells or {}
+							for index = 1, snapshot.spellSlots or 2 do
+								if not equipped[index] then
+									slot = index
+									break
+								end
+							end
+						end
+						RequestEquip:FireServer(item.uid, kind, slot)
+					end,
+				})
+			end
+			if not item.bound then
+				table.insert(actions, {
+					text = "Drop",
+					onClick = function()
+						RequestDropItem:FireServer(item.uid) -- M7.3 (anyone can pick it up)
 					end,
 				})
 			end
@@ -137,24 +187,26 @@ function RunHudController:Start()
 				else ""
 		end
 		if state == "Ghost" then
-			stateLabel.Text = "GHOST"
+			stateLabel.Text = Text.get("Ui.RunHud.GHOST")
 			stateLabel.TextColor3 = Ui.Colors.Ghost
-			hintLabel.Text = "Safe until you commit a crime (break in, steal, attack) or sell to a merchant."
+			hintLabel.Text = Text.get("Ui.RunHud.SafeUntilYouCommit")
 		elseif state == "Red" then
-			stateLabel.Text = "RED"
+			stateLabel.Text = Text.get("Ui.RunHud.RED")
 			stateLabel.TextColor3 = Ui.Colors.Red
-			hintLabel.Text = "You can be attacked. Reach a channel to extract!"
+			hintLabel.Text = Text.get("Ui.RunHud.YouCanBeAttacked")
 		elseif state == "Police" then
-			stateLabel.Text = "POLICE"
+			stateLabel.Text = Text.get("Ui.RunHud.POLICE")
 			stateLabel.TextColor3 = Color3.fromRGB(110, 160, 255)
-			hintLabel.Text = "Take down Red players for bounties. Extract when you're done."
+			hintLabel.Text = Text.get("Ui.RunHud.TakeDownRedPlayers")
 		else
 			stateLabel.Text = "..."
 			stateLabel.TextColor3 = Ui.Colors.Muted
 			hintLabel.Text = ""
 		end
-		coinsLabel.Text = `Coins: {LocalPlayer:GetAttribute("CarriedGold") or 0} (carried)`
+		coinsLabel.Text =
+			Text.format("Ui.RunHud.CoinsCarried", { value = LocalPlayer:GetAttribute("CarriedGold") or 0 })
 		Ui.updateTimedBar(channelBar, LocalPlayer, "ExtractEndsAt", "ExtractDuration")
+		Ui.updateTimedBar(unstuckBar, LocalPlayer, "UnstuckEndsAt", "UnstuckDuration")
 	end)
 end
 

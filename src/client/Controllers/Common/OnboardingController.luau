@@ -3,7 +3,8 @@
 -- is 0.5). Display + intent only: shows the server's "NextGoal" attribute
 -- (text from Config/Strings via Util/Text) with a Skip button that sends
 -- RequestSkipTutorial. Gated on that attribute: it's only set while the
--- server's Onboarding flag is on.
+-- server's Onboarding flag is on. 0.46 WP16: hidden while the staged
+-- tutorial panel shows a step ("TutorialStep" attribute, TutorialController).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,7 +26,7 @@ function OnboardingController:Start()
 	panel.Visible = false
 	local label = Ui.label(panel, "", UDim2.new(1, -100, 1, -12), UDim2.fromOffset(10, 6), 15)
 	label.TextWrapped = true
-	local skip = Ui.button(panel, "Skip", UDim2.fromOffset(70, 26), function()
+	local skip = Ui.button(panel, Text.get("Ui.Onboarding.Skip"), UDim2.fromOffset(70, 26), function()
 		RequestSkipTutorial:FireServer()
 	end)
 	skip.Position = UDim2.new(1, -80, 0.5, -13)
@@ -34,7 +35,7 @@ function OnboardingController:Start()
 	local hideTimer = 0
 	local function refresh()
 		local goal = LocalPlayer:GetAttribute("NextGoal")
-		if typeof(goal) ~= "string" then
+		if typeof(goal) ~= "string" or typeof(LocalPlayer:GetAttribute("TutorialStep")) == "string" then
 			panel.Visible = false
 			return
 		end
@@ -52,6 +53,7 @@ function OnboardingController:Start()
 		end
 	end
 	LocalPlayer:GetAttributeChangedSignal("NextGoal"):Connect(refresh)
+	LocalPlayer:GetAttributeChangedSignal("TutorialStep"):Connect(refresh)
 	refresh()
 end
 

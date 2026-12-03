@@ -11,11 +11,23 @@
 -- Recipes: `where` = Tavern (the workbench), Workshop (Wand Workshop) or
 -- Cauldron (Cauldron Hut). `workshopLevel` = building level needed (Wand
 -- Workshop L2 unlocks tier-3 recipes). `valuables` are taken from the stash.
+--
+-- 0.46 WP11 (M8.22): basic crafting (output tier 1, and everything at the
+-- Tavern workbench) is instant. Advanced crafting (output tier 2/3/4 at a
+-- home or Community Hall facility) is a timed job: TimedSeconds[tier], paid
+-- when it starts, finishing in real time (also offline), claimed into the
+-- stash. One job per facility (Util/JobRules). `tier` overrides the output
+-- item's tier where the output is not gear (furniture blueprints).
+-- CAT.nb.5: each neighborhood's Community Hall has one regional facility
+-- (RegionalFacilities: facility -> neighborhood site id), usable by anyone
+-- in that neighborhood; its recipes have `where` = that facility.
 
+export type Where = "Tavern" | "Workshop" | "Cauldron" | "DryingRack" | "GasketBench" | "ColdBinding" | "BrassBench"
 export type Recipe = {
 	output: string, -- Config/Items id
 	count: number,
-	where: "Tavern" | "Workshop" | "Cauldron",
+	where: Where,
+	tier: number?, -- job tier override (default: the output item's tier)
 	workshopLevel: number?,
 	materials: { [string]: number },
 	valuables: { [string]: number }?,
@@ -50,7 +62,7 @@ local SalvageByTheme: { [string]: { string } } = {
 local function recipe(
 	output: string,
 	count: number,
-	where: "Tavern" | "Workshop" | "Cauldron",
+	where: Where,
 	materials: { [string]: number },
 	gold: number?,
 	workshopLevel: number?,
@@ -96,7 +108,38 @@ local Recipes: { [string]: Recipe } = {
 	ThiefsLeathers = recipe("Armor_ThiefsLeathers", 1, "Workshop", { Cloth = 16, Essence = 6, Gem = 2 }, 700),
 	StormguardRobe = recipe("Armor_StormguardRobe", 1, "Workshop", { Cloth = 24, Essence = 12, Gem = 6 }, 2500, 2),
 	WardensPlate = recipe("Armor_WardensPlate", 1, "Workshop", { Metal = 24, Essence = 12, Gem = 6 }, 2500, 2),
+
+	-- 0.46 FD46-04 (Claude): five Star Shards, Starfall's exclusive reward, forge
+	-- the Meteor tome: a deterministic route to a Loot-only tier-4 spell.
+	-- Provisional numbers (0.65 calibration).
+	StarforgedMeteor = recipe("Spell_Meteor", 1, "Workshop", { Essence = 12, Gem = 4 }, 1500, 2, { Val_StarShard = 5 }),
+
+	-- 0.46 WP11 FDL.R7.41: furniture blueprints from crafting [DEFAULT] (0.46 autonomous design)
+	BookcaseBlueprint = recipe("Blueprint_Bookcase", 1, "Workshop", { Wood = 14, Metal = 2 }, 200),
+	OakTableBlueprint = recipe("Blueprint_OakTable", 1, "Workshop", { Wood = 10 }, 150),
+	PlanterBlueprint = recipe("Blueprint_Planter", 1, "Cauldron", { Wood = 4, Glass = 2 }),
+
+	-- 0.46 WP11 CAT.nb.5: Community Hall regional facilities [DEFAULT] (0.46 autonomous design)
+	DriedHerbScrolls = recipe("Scroll_MinorHeal", 3, "DryingRack", { Cloth = 1 }, nil, nil, { Val_HerbBundle = 2 }),
+	TapestryBlueprint = recipe("Blueprint_Tapestry", 1, "DryingRack", { Cloth = 10, Essence = 2 }, 250),
+	GasketCharges = recipe("Tool_BreachCharge", 2, "GasketBench", { Metal = 3, Essence = 1 }),
+	SealedMendPlate = recipe("Scroll_MendPlate", 2, "GasketBench", { Metal = 3, Cloth = 2 }),
+	ColdBoundDraughts = recipe("Draught_Mana", 3, "ColdBinding", { Glass = 2, Essence = 3 }),
+	FrostLanternBlueprint = recipe(
+		"Blueprint_FrostLantern",
+		1,
+		"ColdBinding",
+		{ Glass = 4, Gem = 2, Essence = 2 },
+		300
+	),
+	BrassLockpicks = recipe("Tool_Lockpick", 5, "BrassBench", { Metal = 4 }),
+	AnchorWardStone = recipe("Trinket_WardStone", 1, "BrassBench", { Metal = 10, Gem = 4, Essence = 4 }, 500),
 }
+
+-- Blueprints are not gear: they craft as advanced (timed) tier-2 jobs
+for _, id in { "BookcaseBlueprint", "OakTableBlueprint", "TapestryBlueprint", "FrostLanternBlueprint" } do
+	Recipes[id].tier = 2
+end
 
 for id, def in Recipes do
 	for material in def.materials do
@@ -119,4 +162,24 @@ return table.freeze({
 	Recipes = table.freeze(Recipes),
 	-- Building types (Config/Buildings) that act as crafting stations at home
 	Stations = table.freeze({ Workshop = "WandWorkshop", Cauldron = "CauldronHut" }),
+	-- 0.46 M8.22: advanced job length by tier (approved T2/3/4 = 1/5/15 min)
+	TimedSeconds = table.freeze({ [2] = 60, [3] = 300, [4] = 900 }),
+	-- 0.46 CAT.nb.5: Community Hall facility -> the neighborhood site that has it
+	RegionalFacilities = table.freeze({
+		DryingRack = "H.HOME",
+		GasketBench = "S.HOME",
+		ColdBinding = "M.HOME",
+		BrassBench = "A.HOME",
+	} :: { [string]: string }),
+	-- Display names of every crafting place (jobs overview, windows)
+	FacilityNames = table.freeze({
+		Tavern = "Tavern workbench",
+		Workshop = "Wand Workshop",
+		Cauldron = "Cauldron Hut",
+		DryingRack = "Willow drying rack",
+		GasketBench = "Shared gasket bench",
+		ColdBinding = "Cold binding station",
+		BrassBench = "Anchor brass bench",
+	} :: { [string]: string }),
+	MaxTracked = 5, -- QOL.13: recipes you can track at once
 })

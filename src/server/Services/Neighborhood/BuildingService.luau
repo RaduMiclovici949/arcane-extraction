@@ -2,8 +2,10 @@
 -- Owns House.Buildings (DESIGN §8, UPDATE_0.2 WP5): building, upgrading,
 -- demolishing (refunds Buildings.DemolishRefund of what was paid), and
 -- collecting what buildings make while you're away:
---   Production (Alchemy Lab): gold, capped at 8h (16h with a Treasury)
---   Garden (Herb Garden): scrolls into the stash, each kind capped at `holds`
+--   Production (Alchemy Lab, retired in 0.46: FB.25 moved it to the Potion
+--   Distillery business, BusinessService): gold, capped at 8h (16h with a Treasury)
+--   Garden (Healing Herb Bed): scrolls into the stash, each kind capped at `holds`
+-- RequestCollect is the collect-all: buildings and the businesses' till.
 -- Building effects that other owners use are pure functions over the saved
 -- list (Util/HouseBonuses: stash slots, production cap) or GetLevel().
 --
@@ -15,9 +17,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Buildings = require(Shared.Config.Buildings)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Relocation = require(Shared.Util.Relocation)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -44,6 +48,7 @@ local BuildingService = {}
 local DataService: any
 local HouseService: any
 local InventoryService: any
+local BusinessService: any
 
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.4)
@@ -185,28 +190,32 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 		return
 	end
 	if data.House.Tier == 0 then
-		Notify:FireClient(player, "Buy a house first (House Office).", "bad")
+		Notify:FireClient(player, Text.get("Building.BuyAHouseFirst"), "bad")
 		return
 	end
-	if data.House.Tier < def.minHouseTier then
-		Notify:FireClient(player, `Needs a tier {def.minHouseTier} house.`, "bad")
+	if Relocation.facilityTier(data) < def.minHouseTier then
+		Notify:FireClient(
+			player,
+			Text.format("Building.NeedsFacilityTierHouse", { minHouseTier = def.minHouseTier }),
+			"bad"
+		)
 		return
 	end
 	if #data.House.Buildings >= HouseService:GetBuildingSlots(player) then
-		Notify:FireClient(player, "No free building slots. Upgrade your house for more.", "bad")
+		Notify:FireClient(player, Text.get("Building.NoFreeBuildingSlots"), "bad")
 		return
 	end
 	if BuildingService:GetLevel(player, def.id) > 0 then
-		Notify:FireClient(player, `You already have a {def.displayName}.`, "bad")
+		Notify:FireClient(player, Text.format("Building.YouAlreadyHaveA", { displayName = def.displayName }), "bad")
 		return
 	end
 	local cost = def.levels[1].cost
 	if not DataService:TrySpendGold(player, cost) then
-		Notify:FireClient(player, `Not enough gold ({cost} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Building.NotEnoughGoldNeeded", { cost = cost }), "bad")
 		return
 	end
 	table.insert(data.House.Buildings, { Type = def.id, Level = 1, LastCollected = Clock.now() })
-	Notify:FireClient(player, `Built your {def.displayName}!`, "good")
+	Notify:FireClient(player, Text.format("Building.BuiltYour", { displayName = def.displayName }), "good")
 	InventoryService:Refresh(player) -- stash size (Storage Cellar)
 	HouseService:PushSnapshot(player)
 end
@@ -223,24 +232,31 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 	end
 	local nextLevel = def.levels[building.Level + 1]
 	if not nextLevel then
-		Notify:FireClient(player, `Your {def.displayName} is already max level.`, "info")
+		Notify:FireClient(player, Text.format("Building.YourIsAlreadyMax", { displayName = def.displayName }), "info")
 		return
 	end
 	local needTier = def.minHouseTierPerLevel and def.minHouseTierPerLevel[building.Level + 1]
-	if needTier and data.House.Tier < needTier then
-		Notify:FireClient(player, `Level {building.Level + 1} needs a tier {needTier} house.`, "bad")
+	if needTier and Relocation.facilityTier(data) < needTier then
+		Notify:FireClient(
+			player,
+			Text.format("Building.LevelNeedsATier", { value = building.Level + 1, needTier = needTier }),
+			"bad"
+		)
 		return
 	end
 	if not DataService:TrySpendGold(player, nextLevel.cost) then
-		Notify:FireClient(player, `Not enough gold ({nextLevel.cost} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Building.NotEnoughGoldNeeded", { cost = nextLevel.cost }), "bad")
 		return
 	end
 	local collected = collectAll(player, data) -- old rate up to now
 	building.Level += 1
 	Notify:FireClient(
 		player,
-		`{def.displayName} upgraded to level {building.Level}!`
-			.. (if collected > 0 then ` (+{collected} gold collected)` else ""),
+		Text.format("Building.UpgradedToLevel", {
+			displayName = def.displayName,
+			Level = building.Level,
+			value = if collected > 0 then ` (+{collected} gold collected)` else "",
+		}),
 		"good"
 	)
 	InventoryService:Refresh(player)
@@ -257,8 +273,8 @@ local function onRequestDemolish(player: Player, slot: unknown)
 	if not data or not building or not def then
 		return
 	end
-	if def.kind == "Research" and data.Research.Active then
-		Notify:FireClient(player, "Finish the running research first.", "bad")
+	if def.kind == "Research" and (data.Research.Active or #(data.Research.Queue or {}) > 0) then
+		Notify:FireClient(player, Text.get("Building.FinishTheRunningAnd"), "bad")
 		return
 	end
 	collectAll(player, data)
@@ -267,7 +283,11 @@ local function onRequestDemolish(player: Player, slot: unknown)
 	if refund > 0 then
 		DataService:AddGold(player, refund)
 	end
-	Notify:FireClient(player, `Demolished your {def.displayName} (+{refund} gold back).`, "info")
+	Notify:FireClient(
+		player,
+		Text.format("Building.DemolishedYourGoldBack", { displayName = def.displayName, refund = refund }),
+		"info"
+	)
 	InventoryService:Refresh(player) -- stash size may have changed (Storage Cellar)
 	HouseService:PushSnapshot(player)
 end
@@ -281,6 +301,8 @@ local function onRequestCollect(player: Player)
 		return
 	end
 	local total, items = collectAll(player, data)
+	-- 0.46 FD42.57 / M8.28: collect-all includes the businesses' till
+	total += BusinessService:Collect(player)
 	local parts: { string } = {}
 	if total > 0 then
 		table.insert(parts, `{total} gold`)
@@ -290,7 +312,9 @@ local function onRequestCollect(player: Player)
 	end
 	Notify:FireClient(
 		player,
-		if #parts > 0 then `Collected {table.concat(parts, " and ")}!` else "Nothing to collect yet.",
+		if #parts > 0
+			then Text.format("Building.Collected", { concat = table.concat(parts, " and ") })
+			else Text.get("Building.NothingToCollectYet"),
 		if #parts > 0 then "good" else "info"
 	)
 	HouseService:PushSnapshot(player)
@@ -300,6 +324,7 @@ function BuildingService:Init(registry)
 	DataService = registry.DataService
 	HouseService = registry.HouseService
 	InventoryService = registry.InventoryService
+	BusinessService = registry.BusinessService
 end
 
 function BuildingService:Start()

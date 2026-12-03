@@ -3,6 +3,15 @@
 -- the Tavern quest board (every quest) or a quest giver's body (attribute
 -- Giver: only their quests). A small tracker shows active quests.
 -- Server: QuestService (QuestSnapshot).
+-- 0.46: hints are optional (a "Hint" button shows them, FD42.21.d); quests
+-- list their explicit prerequisites (QOL.37); with the opt-in "Quest
+-- waypoints" setting (LocalPlayer attribute QuestWaypoints, menu Settings)
+-- the first tracked quest's next authored anchor gets an on-screen marker
+-- (FD42.38).
+-- 0.46 WP16 (FD42.21.b): active quests can be pinned (saved, up to 3,
+-- SettingsService); with pins the tracker shows only the pinned quests and
+-- the waypoint follows the first pinned one. The "Quest tracker" HUD
+-- setting hides the tracker.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -10,6 +19,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Quests = require(Shared.Config.Quests)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
@@ -19,6 +29,7 @@ local Stations = require(Util.Stations)
 local LocalPlayer = Players.LocalPlayer
 
 local QuestController = {}
+local SettingsController: any
 
 local function rewardText(def: Quests.QuestDef): string
 	local parts: { string } = {}
@@ -30,6 +41,14 @@ local function rewardText(def: Quests.QuestDef): string
 		table.insert(parts, `{#def.reward.items} item(s)`)
 	end
 	return table.concat(parts, " + ")
+end
+
+function QuestController:Init(registry)
+	SettingsController = registry.SettingsController
+end
+
+local function pinned(id: string): boolean
+	return table.find(SettingsController:Pins(), id) ~= nil
 end
 
 function QuestController:Start()
@@ -45,6 +64,42 @@ function QuestController:Start()
 
 	local snapshot: any = nil
 	local remaining: { [string]: any } = {}
+	local shownHints: { [string]: boolean } = {}
+	local marker = Instance.new("BillboardGui")
+	marker.Name = "QuestWaypoint"
+	marker.Size = UDim2.fromOffset(180, 40)
+	marker.AlwaysOnTop = true
+	marker.StudsOffset = Vector3.new(0, 6, 0)
+	local markerLabel = Ui.label(marker, "", UDim2.fromScale(1, 1), UDim2.new(), 14, Ui.Colors.Gold)
+	markerLabel.TextStrokeTransparency = 0.3
+	local function anchorPart(anchorId: string): BasePart?
+		for _, part in CollectionService:GetTagged("Anchor") do
+			if part:IsA("BasePart") and part:GetAttribute("Anchor") == anchorId then
+				return part
+			end
+		end
+		return nil
+	end
+	local function updateWaypoint()
+		local target: BasePart? = nil
+		local label = ""
+		if snapshot and LocalPlayer:GetAttribute("QuestWaypoints") == true then
+			local anyPinned = #SettingsController:Pins() > 0
+			for _, entry in snapshot.authored or {} do
+				if entry.active and entry.nextAnchor and (not anyPinned or pinned(entry.id)) then
+					target = anchorPart(entry.nextAnchor)
+					if target then
+						label = `{entry.title}: {entry.nextLabel or "objective"}`
+						break
+					end
+				end
+			end
+		end
+		markerLabel.Text = Text.format("Ui.Quest.Quest", { label = label })
+		marker.Adornee = target :: any
+		marker.Parent = if target then gui else nil
+	end
+	LocalPlayer:GetAttributeChangedSignal("QuestWaypoints"):Connect(updateWaypoint)
 	local function showObjective(instance: Instance)
 		if instance:IsA("ProximityPrompt") then
 			local id, req = instance:GetAttribute("QuestId"), instance:GetAttribute("RequirementId")
@@ -61,9 +116,10 @@ function QuestController:Start()
 			return
 		end
 		local lines: { string } = {}
+		local anyPinned = #SettingsController:Pins() > 0
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
-			if def then
+			if def and (not anyPinned or pinned(entry.id)) then
 				table.insert(lines, `• {def.displayName}: {entry.progress}/{entry.count}`)
 			end
 		end
@@ -73,6 +129,9 @@ function QuestController:Start()
 			if entry.active then
 				activeTotal += 1
 				remaining[entry.id] = entry.remaining
+				if anyPinned and not pinned(entry.id) then
+					continue
+				end
 				table.insert(
 					lines,
 					`{entry.title} ({entry.progress}/{entry.required}) · {entry.nextLabel or "Return to the giver"}`
@@ -82,7 +141,14 @@ function QuestController:Start()
 		for _, prompt in CollectionService:GetTagged("AuthoredQuestPrompt") do
 			showObjective(prompt)
 		end
-		tracker.Text = if #lines > 0 then "QUESTS\n" .. table.concat(lines, "\n") else ""
+		tracker.Text = if #lines > 0
+			then (if anyPinned then Text.get("Ui.Quest.PINNEDQUESTS") else Text.get("Ui.Quest.QUESTS")) .. table.concat(
+				lines,
+				"\n"
+			)
+			else ""
+		tracker.Visible = SettingsController:Get("Hud_Quests") ~= false
+		updateWaypoint()
 
 		if not frame.Visible then
 			return
@@ -95,7 +161,7 @@ function QuestController:Start()
 			order += 1
 			Ui.label(list, text, UDim2.new(1, -8, 0, 22), nil, 14, Ui.Colors.Gold).LayoutOrder = order
 		end
-		header(`Active ({activeTotal}/{snapshot.max})`)
+		header(Text.format("Ui.Quest.Active", { activeTotal = activeTotal, max = snapshot.max }))
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
 			if def then
@@ -105,6 +171,12 @@ function QuestController:Start()
 						text = "Abandon",
 						onClick = function()
 							Net.get("RequestQuestAbandon"):FireServer(def.id)
+						end,
+					},
+					{
+						text = if pinned(def.id) then "Unpin" else "Pin",
+						onClick = function()
+							SettingsController:SetPin(def.id, not pinned(def.id))
 						end,
 					},
 				}
@@ -129,7 +201,7 @@ function QuestController:Start()
 		header(
 			if typeof(giver) == "string" and Quests.Givers[giver]
 				then Quests.Givers[giver].displayName
-				else "Quest board"
+				else Text.get("Ui.Quest.QuestBoard")
 		)
 		for _, entry in snapshot.authored or {} do
 			order += 1
@@ -140,6 +212,12 @@ function QuestController:Start()
 					text = "Abandon",
 					onClick = function()
 						Net.get("RequestQuestAbandon"):FireServer(id)
+					end,
+				})
+				table.insert(actions, {
+					text = if pinned(id) then "Unpin" else "Pin",
+					onClick = function()
+						SettingsController:SetPin(id, not pinned(id))
 					end,
 				})
 				if entry.progress == entry.required then
@@ -159,7 +237,19 @@ function QuestController:Start()
 				})
 			end
 			local text = if entry.active then `{entry.title} ({entry.progress}/{entry.required})` else entry.title
-			local hint = entry.hint or ""
+			if entry.prerequisites and #entry.prerequisites > 0 then
+				text ..= ` · after: {table.concat(entry.prerequisites, ", ")}`
+			end
+			local hint = if shownHints[id] then `Hint: {entry.hint or "none"}` else ""
+			if entry.hint and not shownHints[id] then
+				table.insert(actions, {
+					text = "Hint",
+					onClick = function()
+						shownHints[id] = true
+						refresh()
+					end,
+				})
+			end
 			if entry.eclipse then
 				local window = entry.eclipse
 				local untilTime = if window.open then window.endsAt else window.startsAt
@@ -198,6 +288,12 @@ function QuestController:Start()
 		snapshot = newSnapshot
 		refresh()
 	end)
+	SettingsController:Watch(function()
+		refresh()
+	end)
+	Net.get("SettingsSnapshot").OnClientEvent:Connect(function()
+		task.defer(refresh) -- pins changed (SettingsController updated first)
+	end)
 	frame:GetPropertyChangedSignal("Visible"):Connect(function()
 		if frame.Visible then
 			Net.get("RequestQuestSnapshot"):FireServer()
@@ -208,7 +304,7 @@ function QuestController:Start()
 	exitMarker.Name = "TutorialExitMarker"
 	exitMarker.Size = UDim2.fromOffset(150, 30)
 	exitMarker.AlwaysOnTop = true
-	Ui.label(exitMarker, "Known exit", UDim2.fromScale(1, 1), nil, 15, Ui.Colors.Gold)
+	Ui.label(exitMarker, Text.get("Ui.Quest.KnownExit"), UDim2.fromScale(1, 1), nil, 15, Ui.Colors.Gold)
 	local markerPart: Part? = nil
 	local function showExitMarker()
 		local at = LocalPlayer:GetAttribute("QuestExitMarker")

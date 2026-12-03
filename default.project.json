@@ -28,6 +28,9 @@
         }
       }
     },
+    "ReplicatedFirst": {
+      "First": { "$path": "src/first" }
+    },
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {

@@ -385,6 +385,82 @@ SHAPES[19] = SHAPES[18]
 -- v20 (0.45 security; v19 on the pre-integration security branch f83f787):
 -- + SettledRuns (AE-SEC-001), Law.BountyPairs (AE-SEC-004)
 SHAPES[20] = SHAPES[19] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:table"
+-- v21 (0.46): + Spellbook.Learned (A10 spell knowledge, Util/Spellbook)
+SHAPES[21] = SHAPES[20] .. "\nSpellbook:table\nSpellbook.Learned:table"
+-- v22 (0.46): + Conduct.Confirmed (first-crime confirmation, Util/CrimeConsent)
+SHAPES[22] = SHAPES[21] .. "\nConduct:table\nConduct.Confirmed:table"
+-- v23 (0.46): WP16 records, settings, recovery inbox, social, identity archive, Watch XP
+SHAPES[23] = SHAPES[22]
+	.. "\nExtras.Records:table"
+	.. "\nExtras.Records.BestValue:number"
+	.. "\nExtras.Records.MostItems:number"
+	.. "\nExtras.Records.Totals:table"
+	.. "\nExtras.Records.Totals.Arrested:number"
+	.. "\nExtras.Records.Totals.Died:number"
+	.. "\nExtras.Records.Totals.Extracted:number"
+	.. "\nExtras.Records.Totals.Gold:number"
+	.. "\nExtras.Records.Totals.Runs:number"
+	.. "\nIdentity.Archive:table"
+	.. "\nIdentity.Paths:table"
+	.. "\nIdentity.Tickets:number"
+	.. "\nLaw.WatchXP:number"
+	.. "\nRecovery:table"
+	.. "\nRecovery.Inbox:table"
+	.. "\nSettings:table"
+	.. "\nSettings.Prefs:table"
+	.. "\nSocial:table"
+	.. "\nSocial.Recent:table"
+-- v24 (0.46): WP16 gold Sigils, buy orders, gifts, saved searches, privacy
+SHAPES[24] = SHAPES[23]
+	.. "\nSigils.Bought:table"
+	.. "\nSocial.Privacy:table"
+	.. "\nSocial.Privacy.Duels:string"
+	.. "\nSocial.Privacy.Emotes:string"
+	.. "\nSocial.Privacy.Inspect:string"
+	.. "\nSocial.Privacy.Invites:string"
+	.. "\nSocial.Privacy.Trades:string"
+	.. "\nTrades.Gifts:table"
+	.. "\nTrades.Gifts.Count:number"
+	.. "\nTrades.Gifts.Day:number"
+	.. "\nTrades.Orders:table"
+	.. "\nTrades.Searches:table"
+-- v25 (0.46): WP16 achievement counters, Veiled/Exchange reputation, wearable titles
+SHAPES[25] = SHAPES[24]
+	.. "\nExtras.Reputation.Exchange:number"
+	.. "\nExtras.Reputation.Veiled:number"
+	.. "\nStats.Bosses:number"
+	.. "\nStats.Burglaries:number"
+	.. "\nStats.CleanExtractions:number"
+	.. "\nStats.CloseCalls:number"
+	.. "\nStats.Crafts:number"
+	.. "\nStats.GoldEarned:number"
+	.. "\nStats.Kills:number"
+	.. "\nStats.Trades:number"
+	.. "\nStats.TreasureMaps:number"
+-- v26 (0.46): WP11 housing: themes, decor, research queue, timed crafting, businesses, estate
+SHAPES[26] = SHAPES[25]
+	.. "\nBusinesses:table"
+	.. "\nBusinesses.LastCollected:number"
+	.. "\nBusinesses.Owned:table"
+	.. "\nCrafting:table"
+	.. "\nCrafting.Jobs:table"
+	.. "\nCrafting.Tracked:table"
+	.. "\nEstate:table"
+	.. "\nEstate.Community:table"
+	.. "\nEstate.Community.Count:number"
+	.. "\nEstate.Community.Day:number"
+	.. "\nEstate.Recommended:table"
+	.. "\nEstate.Recommends:number"
+	.. "\nEstate.Showcase:boolean"
+	.. "\nHouse.Decor:table"
+	.. "\nHouse.Theme:table"
+	.. "\nHouse.Theme.Exterior:string"
+	.. "\nHouse.Theme.Interior:string"
+	.. "\nResearch.Queue:table"
+-- v27 (0.46 M12.9): four cosmetic slots
+SHAPES[27] = SHAPES[26]
+	.. "\nCosmetics.CastEffect:string\nCosmetics.ExtractEffect:string"
+	.. "\nCosmetics.ImpactEffect:string\nCosmetics.WandSkin:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

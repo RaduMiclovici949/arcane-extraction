@@ -92,9 +92,14 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 			table.insert(list, { source = "ascension", stat = "maxHealthPct", value = bonus.maxHealthPct })
 			table.insert(list, { source = "ascension", stat = "maxManaPct", value = bonus.maxManaPct })
 		end
-		local vitality = data.Entitlements and data.Entitlements.Owned and data.Entitlements.Owned.MaxHealthPct5 or 0
-		if vitality > 0 then
-			table.insert(list, { source = "premium", stat = "maxHealthPct", value = 0.05 * vitality })
+		-- 0.46 A06: +5 HP / +5 MP upgrades (and the retired +5 % product)
+		local owned = data.Entitlements and data.Entitlements.Owned or {}
+		local health = (owned.MaxHealthPct5 or 0) + (owned.MaxHealth5 or 0)
+		if health > 0 then
+			table.insert(list, { source = "premium", stat = "maxHealthPct", value = 0.05 * health })
+		end
+		if (owned.MaxMana5 or 0) > 0 then
+			table.insert(list, { source = "premium", stat = "maxManaPct", value = 0.05 * owned.MaxMana5 })
 		end
 	end
 	local result, problems = Modifiers.combine(list, GearStats.Rules :: any, StatCaps.Caps)
@@ -181,6 +186,27 @@ function GearService:WandMultiplier(player: Player): number
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).
+-- 0.46 M5.E4 / QOL.15: what the stats WOULD be with `equipped` (same
+-- pipeline and caps as the real ones), plus max health / mana and the wand
+-- multiplier. Pure on the player's current identity / ascension / entitlements.
+function GearService:PreviewWith(player: Player, equipped: any): { [string]: any }
+	local combined: { [string]: any } = if RaidService:IsPolice(player) then {} else combine(player, equipped)
+	local wand = equipped and equipped.Wand
+	local wandMultiplier = 1
+	if wand and FeatureFlags.isEnabled("CombatModel") then
+		wandMultiplier =
+			Enhancement.wandMultiplier(StatCaps.WandMultiplier[math.clamp(wand.tier or 1, 1, 4)], wand.e or 0)
+	end
+	return {
+		stats = combined,
+		maxHealth = math.floor(
+			PlayerConfig.MaxHealth * (1 + (combined.maxHealthPct or 0)) + GearBonuses.armorBuffer(equipped) + 0.5
+		),
+		maxManaPct = combined.maxManaPct or 0,
+		wandMultiplier = wandMultiplier,
+	}
+end
+
 function GearService:GetAll(player: Player): { [string]: any }
 	return table.clone(stats[player] or {})
 end

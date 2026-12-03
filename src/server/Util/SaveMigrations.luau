@@ -10,6 +10,7 @@
 -- this, and records each version's shape.
 
 local HousingMigration = require(script.Parent.HousingMigration)
+local Spellbook = require(script.Parent.Spellbook)
 
 export type Step = (data: any) -> ()
 
@@ -156,6 +157,175 @@ local Steps: { Step } = {
 			data.Law.BountyPairs = {}
 		end
 		carryRiverDelivery(data)
+	end,
+	-- v20 -> v21 (0.46, A10): spell knowledge. Every tome held outside a run
+	-- (stash, bag for next run, equipped) is learned, stamped 0. Write-if-absent.
+	function(data)
+		Spellbook.seed(data, 0)
+	end,
+	-- v21 -> v22 (0.46, GC B.1): first-crime confirmations, none yet (write-if-absent)
+	function(data)
+		if type(data.Conduct) ~= "table" then
+			data.Conduct = { Confirmed = {} }
+		elseif type(data.Conduct.Confirmed) ~= "table" then
+			data.Conduct.Confirmed = {}
+		end
+	end,
+	-- v22 -> v23 (0.46 WP16): records + lifetime totals, saved settings, recovery inbox,
+	-- recent players, extra Paths / Essence Archive / tickets, Watch XP (write-if-absent).
+	-- Spell mastery becomes XP (old cast counts x 10 per use); the rested pool becomes
+	-- rested seconds, so an old XP pool restarts at 0.
+	function(data)
+		local function tab(parent: any, key: string): any
+			if type(parent[key]) ~= "table" then
+				parent[key] = {}
+			end
+			return parent[key]
+		end
+		local function num(parent: any, key: string)
+			if type(parent[key]) ~= "number" then
+				parent[key] = 0
+			end
+		end
+		local extras = tab(data, "Extras")
+		local records = tab(extras, "Records")
+		num(records, "BestValue")
+		num(records, "MostItems")
+		local totals = tab(records, "Totals")
+		for _, key in { "Runs", "Extracted", "Died", "Arrested", "Gold" } do
+			num(totals, key)
+		end
+		for spellId, casts in tab(extras, "Mastery") do
+			if type(casts) == "number" then
+				extras.Mastery[spellId] = casts * 10
+			end
+		end
+		if type(extras.Rested) == "table" then
+			extras.Rested.Pool = 0
+		end
+		tab(tab(data, "Settings"), "Prefs")
+		tab(tab(data, "Recovery"), "Inbox")
+		tab(tab(data, "Social"), "Recent")
+		local identity = data.Identity
+		if type(identity) == "table" then
+			tab(identity, "Paths")
+			tab(identity, "Archive")
+			num(identity, "Tickets")
+		end
+		num(tab(data, "Law"), "WatchXP")
+	end,
+	-- v23 -> v24 (0.46 WP16): gold-bought Sigil coverage, buy orders, gift counter,
+	-- saved market searches, social privacy (write-if-absent; defaults = everyone).
+	function(data)
+		local function tab(parent: any, key: string): any
+			if type(parent[key]) ~= "table" then
+				parent[key] = {}
+			end
+			return parent[key]
+		end
+		tab(tab(data, "Sigils"), "Bought")
+		local trades = tab(data, "Trades")
+		tab(trades, "Orders")
+		tab(trades, "Searches")
+		local gifts = tab(trades, "Gifts")
+		gifts.Day = if type(gifts.Day) == "number" then gifts.Day else 0
+		gifts.Count = if type(gifts.Count) == "number" then gifts.Count else 0
+		local privacy = tab(tab(data, "Social"), "Privacy")
+		for _, key in { "Invites", "Trades", "Duels", "Inspect", "Emotes" } do
+			if type(privacy[key]) ~= "string" then
+				privacy[key] = "Everyone"
+			end
+		end
+	end,
+	-- v24 -> v25 (0.46 WP16): achievement counters in Stats (M9.9), Veiled / Grand
+	-- Exchange reputation (M9.10), achievement titles become wearable cosmetics
+	-- (were "Title_<x>" unlocks no slot could show). Write-if-absent.
+	function(data)
+		if type(data.Stats) ~= "table" then
+			data.Stats = {}
+		end
+		for _, key in
+			{
+				"Kills",
+				"Bosses",
+				"Burglaries",
+				"TreasureMaps",
+				"Crafts",
+				"Trades",
+				"GoldEarned",
+				"CleanExtractions",
+				"CloseCalls",
+			}
+		do
+			if type(data.Stats[key]) ~= "number" then
+				data.Stats[key] = 0
+			end
+		end
+		if type(data.Extras) == "table" and type(data.Extras.Reputation) == "table" then
+			for _, key in { "Veiled", "Exchange" } do
+				if type(data.Extras.Reputation[key]) ~= "number" then
+					data.Extras.Reputation[key] = 0
+				end
+			end
+		end
+		if type(data.Unlocks) == "table" then
+			for _, title in { "Seasoned", "Lawbringer", "Collector" } do
+				if data.Unlocks[`Title_{title}`] ~= nil and data.Unlocks[`Cosmetic_Title{title}`] == nil then
+					data.Unlocks[`Cosmetic_Title{title}`] = data.Unlocks[`Title_{title}`]
+				end
+			end
+		end
+	end,
+	-- v25 -> v26 (0.46 WP11 housing): house themes + free-placed decor (M8.6 / M8.7),
+	-- research queue (M8.27), timed crafting jobs + tracked recipes (M8.22 / QOL.13),
+	-- passive businesses (M8.28) and the estate record (M8.14 / WS.18). Write-if-absent.
+	-- FB.25: an Alchemy Lab becomes the Potion Distillery business at the same tier
+	-- (free; its till keeps its LastCollected) and leaves the building list.
+	function(data)
+		if type(data.House) == "table" then
+			if type(data.House.Theme) ~= "table" then
+				data.House.Theme = { Interior = "", Exterior = "" }
+			end
+			if type(data.House.Decor) ~= "table" then
+				data.House.Decor = {}
+			end
+		end
+		if type(data.Research) == "table" and type(data.Research.Queue) ~= "table" then
+			data.Research.Queue = {}
+		end
+		if type(data.Crafting) ~= "table" then
+			data.Crafting = { Jobs = {}, Tracked = {} }
+		end
+		if type(data.Estate) ~= "table" then
+			data.Estate = { Showcase = false, Recommends = 0, Recommended = {}, Community = { Day = 0, Count = 0 } }
+		end
+		if type(data.Businesses) ~= "table" then
+			local businesses = { Owned = {}, LastCollected = 0 }
+			local buildings = type(data.House) == "table" and data.House.Buildings
+			if type(buildings) == "table" then
+				for index = #buildings, 1, -1 do
+					local building = buildings[index]
+					if type(building) == "table" and building.Type == "AlchemyLab" then
+						local level = math.clamp(math.floor(tonumber(building.Level) or 1), 1, 3)
+						businesses.Owned.PotionDistillery = math.max(businesses.Owned.PotionDistillery or 0, level)
+						businesses.LastCollected = tonumber(building.LastCollected) or 0
+						table.remove(buildings, index)
+					end
+				end
+			end
+			data.Businesses = businesses
+		end
+	end,
+	-- v26 -> v27 (0.46 M12.9): four cosmetic slots (WandSkin, CastEffect, ImpactEffect,
+	-- ExtractEffect), empty. Write-if-absent. (FB.14 uses the v23 Recovery.Inbox.)
+	function(data)
+		if type(data.Cosmetics) == "table" then
+			for _, slot in { "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" } do
+				if type(data.Cosmetics[slot]) ~= "string" then
+					data.Cosmetics[slot] = ""
+				end
+			end
+		end
 	end,
 }
 

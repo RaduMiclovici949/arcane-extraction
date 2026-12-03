@@ -3,8 +3,8 @@
 -- ids stable, they're in players' saves). goldValue = merchant price before
 -- condition (Config/Rarity). Field meanings: Config/Items/Types.
 --   theme : which containers they come from (Config/LootTables `themes`).
---           "Jackpot" can drop from any container of that tier (Epic and
---           Legendary rolls); "Cursed" and "Event" only where a container
+--           "Jackpot" can drop from any container of that tier (Epic,
+--           Legendary, and 0.46 Mythical / Divine rolls); "Cursed" and "Event" only where a container
 --           names them.
 --   research = also a research material · slots = 2 bag slots ·
 --   hands = carried in hands (no casting or flying) · cursed = glows for
@@ -897,6 +897,8 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Rare",
 		theme = "Bandit",
 	},
+	-- 0.46 FD46-04: only Starfall (EV3) gives it, one per eligible contributor;
+	-- five forge the Meteor tome (Config/Crafting StarforgedMeteor).
 	{
 		id = "Val_StarShard",
 		kind = "Valuable",
@@ -941,6 +943,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 350,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Noise", amount = 1.2, text = "Your noise carries 20% farther." },
 		theme = "Cursed",
 	},
 	-- Tier 3
@@ -1225,6 +1228,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 900,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Pulse", amount = 35, text = "Screams every 15 s: guards within 35 studs come to look." },
 		theme = "Cursed",
 	},
 	-- Tier 4
@@ -1480,6 +1484,7 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 2000,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "Slow", amount = 0.9, text = "You move 10% slower while carrying it." },
 		theme = "Cursed",
 	},
 	{
@@ -1490,7 +1495,104 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 2500,
 		rarity = "Epic",
 		cursed = true,
+		curse = { kind = "ManaRegen", amount = 0.8, text = "Your mana regenerates 20% slower." },
 		theme = "Cursed",
+	},
+	-- 0.46 GC.D.13: the Hollow Heart (Claude 0.46 autonomous design; value
+	-- [DEFAULT], calibration 0.65). Cursed: it draws creatures to its carrier.
+	{
+		id = "Val_HollowHeart",
+		kind = "Valuable",
+		displayName = "Hollow Heart",
+		tier = 4,
+		goldValue = 3200,
+		rarity = "Legendary",
+		cursed = true,
+		curse = { kind = "Lure", amount = 60, text = "Beats every 10 s: creatures within 60 studs are drawn to you." },
+		theme = "Cursed",
+	},
+	-- 0.46 FD46-02 (founder 2026-12-03): the eight jackpot collectibles of
+	-- FINAL_BALANCE §2 (ids, tiers, gold, slots as listed there; display names
+	-- Claude 0.46). Rates by source: Config/Jackpots. Calibration: 0.65.
+	{
+		id = "Val_StarboundCompass",
+		kind = "Valuable",
+		displayName = "Starbound Compass",
+		tier = 1,
+		goldValue = 350,
+		rarity = "Mythical",
+		theme = "Jackpot",
+		slots = 2,
+	},
+	{
+		id = "Val_FirstArchmageSeal",
+		kind = "Valuable",
+		displayName = "First Archmage's Seal",
+		tier = 1,
+		goldValue = 500,
+		rarity = "Divine",
+		theme = "Jackpot",
+		slots = 2,
+	},
+	{
+		id = "Val_SilverportHeart",
+		kind = "Valuable",
+		displayName = "Heart of Silverport",
+		tier = 2,
+		goldValue = 1000,
+		rarity = "Mythical",
+		theme = "Jackpot",
+		slots = 2,
+	},
+	{
+		id = "Val_TidecallerCrown",
+		kind = "Valuable",
+		displayName = "Tidecaller's Crown",
+		tier = 2,
+		goldValue = 1500,
+		rarity = "Divine",
+		theme = "Jackpot",
+		slots = 3,
+	},
+	{
+		id = "Val_MoonspireCodex",
+		kind = "Valuable",
+		displayName = "Moonspire Codex",
+		tier = 3,
+		goldValue = 3500,
+		rarity = "Mythical",
+		theme = "Jackpot",
+		slots = 2,
+	},
+	{
+		id = "Val_LunarDiadem",
+		kind = "Valuable",
+		displayName = "Lunar Diadem",
+		tier = 3,
+		goldValue = 5000,
+		rarity = "Divine",
+		theme = "Jackpot",
+		slots = 3,
+	},
+	{
+		id = "Val_AstralSovereignRelic",
+		kind = "Valuable",
+		displayName = "Astral Sovereign's Relic",
+		tier = 4,
+		goldValue = 14000,
+		rarity = "Mythical",
+		theme = "Jackpot",
+		slots = 2,
+	},
+	{
+		id = "Val_FracturingCore",
+		kind = "Valuable",
+		displayName = "Fracturing Core",
+		tier = 4,
+		goldValue = 20000,
+		rarity = "Divine",
+		theme = "Jackpot",
+		slots = 3,
 	},
 }
 

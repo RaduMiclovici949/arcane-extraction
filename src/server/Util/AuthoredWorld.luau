@@ -6,6 +6,8 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
 local Build = require(script.Parent.Build)
 local Catalog = require(script.Parent.AuthoredCatalog)
+local Regions = require(Shared.Config.Regions)
+local Crafting = require(Shared.Config.Crafting)
 local World = {}
 local encounterSites: { [string]: any } = {}
 local securedProofs: { [string]: string } = {
@@ -41,6 +43,46 @@ local enemyTypes: { [string]: string } = {
 }
 
 World.enemyTypes = table.freeze(enemyTypes)
+
+-- Existing container tables (Config/LootTables) used for authored sockets,
+-- by catalog access level. 0.46 (audit F-01/F-10): one type per access left
+-- whole themes (Inn, Market, Chapel, Crypt, Cursed, Treasure, Witch, Mine,
+-- Bandit) unreachable outside the legacy Hollowmere buildings. A socket takes
+-- the type at its position in the district (stable: same socket, same type).
+local containerTypes: { [string]: { string } } = {
+	public = { "SupplyCrate", "Cupboard", "Wardrobe", "MarketCounter", "InnRoom", "OfferingBox" },
+	["permit or public commission"] = {
+		"BarnCrate",
+		"WarehouseCrate",
+		"ApothecaryShelf",
+		"Bookshelf",
+		"OreCart",
+		"GrainSack",
+	},
+	guarded = { "HouseChest", "Lockbox", "Sarcophagus", "WitchShelf", "SmugglersLockbox", "ChapelReliquary" },
+	restricted = { "StudyDesk", "Safe", "VaultSafe", "ManorStudy", "ForemansDesk" },
+}
+for _, list in containerTypes do
+	table.freeze(list)
+end
+World.containerTypes = table.freeze(containerTypes)
+-- socket id -> container type for one region: each access level cycles
+-- through its list in catalog order across the whole region, so every type
+-- appears in every region (a district has only 1-6 sockets per access).
+function World.containerTypesFor(regionId: string): { [string]: string }
+	local result: { [string]: string } = {}
+	local seen: { [string]: number } = {}
+	for _, district in assert(Catalog.Regions[regionId], "Unknown authored region").districts do
+		for _, socket in district.containers do
+			local list = containerTypes[socket.access]
+			if list and not socket.reuseBaseline then
+				seen[socket.access] = (seen[socket.access] or 0) + 1
+				result[socket.id] = list[(seen[socket.access] - 1) % #list + 1]
+			end
+		end
+	end
+	return result
+end
 
 -- The retained Hollowmere layout has absolute positions of its own.
 local hollowmere: { [string]: Vector3 } = {
@@ -162,6 +204,7 @@ export type Layout = { root: Folder, gates: { Gate }, spawns: { Vector3 } }
 
 function World.region(regionId: string): Layout
 	local def = assert(Catalog.Regions[regionId], "Unknown authored region")
+	local socketTypes = World.containerTypesFor(regionId)
 	local overlay = regionId == "H"
 	local root = Instance.new("Folder")
 	root.Name = def.name .. " Districts"
@@ -216,15 +259,10 @@ function World.region(regionId: string): Layout
 				chest:SetAttribute("AuthoredLootPool", socket.pool)
 				chest:SetAttribute("AuthoredLootAccess", socket.access)
 				chest:SetAttribute("DistrictId", district.id)
-				local containerTypes: { [string]: string } = {
-					public = "SupplyCrate",
-					guarded = "HouseChest",
-					restricted = "StudyDesk",
-					["permit or public commission"] = "BarnCrate",
-				}
 				local cooldowns: { [string]: number } = { public = 300, standard = 420, guarded = 600 }
 				chest:SetAttribute("RefillSeconds", cooldowns[socket.cooldownKey])
-				chest:SetAttribute("ContainerType", containerTypes[socket.access])
+				chest:SetAttribute("ContainerType", socketTypes[socket.id])
+				chest:SetAttribute("RegionTier", Regions.ById[regionId].tier)
 				CollectionService:AddTag(chest, Tags.Container)
 			end
 		end
@@ -256,6 +294,9 @@ function World.region(regionId: string): Layout
 			spawn:SetAttribute("AuthoredEnemyId", id)
 			spawn:SetAttribute("AuthoredEnemyName", enemy.name)
 			spawn:SetAttribute("AuthoredLootPool", enemy.dropPool)
+			spawn:SetAttribute("AuthoredMechanic", enemy.mechanic)
+			spawn:SetAttribute("AuthoredTelegraph", enemy.telegraph)
+			spawn:SetAttribute("AuthoredCounter", enemy.counter)
 			CollectionService:AddTag(spawn, Tags.EnemySpawn)
 		end
 	end
@@ -301,6 +342,33 @@ function World.region(regionId: string): Layout
 	return { root = root, gates = gates, spawns = spawns }
 end
 
+-- 0.46 WP11: the working stations behind each hub's listed services
+-- (Property Row: directory / showcase / visiting controls, construction
+-- preview, decor; Community Hall: noticeboard + activity, business desk with
+-- collect-all, jobs overview, the regional facility, CAT.nb.1-5, FD42.58).
+local function serviceStations(id: string, name: string): { { string } }
+	if name == "Property Row" then
+		return {
+			{ "PropertyRow", "PROPERTY DESK" },
+			{ "Builder", "CONSTRUCTION PREVIEW" },
+			{ "Decor", "DECOR & THEMES" },
+		}
+	elseif name == "Community Hall" then
+		local list = {
+			{ "Noticeboard", "NOTICEBOARD" },
+			{ "Businesses", "BUSINESS DESK" },
+			{ "Jobs", "CRAFTING & RESEARCH" },
+		}
+		for facility, site in Crafting.RegionalFacilities do
+			if site == id then
+				table.insert(list, { facility, string.upper(Crafting.FacilityNames[facility]) })
+			end
+		end
+		return list
+	end
+	return {}
+end
+
 function World.neighborhood(parent: Instance, id: string)
 	local hub = assert(Catalog.Neighborhoods[id], "Unknown neighborhood")
 	parent.Name = hub.name
@@ -324,6 +392,18 @@ function World.neighborhood(parent: Instance, id: string)
 		building:SetAttribute("ServiceArea", name)
 		label(building, "Service entrance", at + Vector3.new(0, 0, 8), name)
 		building:SetAttribute("Facilities", table.concat(services, ", "))
+		for index, station in serviceStations(id, name) do
+			local booth = makePart(
+				building,
+				station[1],
+				at + Vector3.new(-12 + index * 5, 1.5, 32),
+				Vector3.new(4, 3, 3),
+				Color3.fromRGB(150, 120, 80)
+			)
+			booth:SetAttribute("Station", station[1])
+			Build.sign(booth, station[2], Color3.new(1, 1, 1))
+			CollectionService:AddTag(booth, Tags.Station)
+		end
 	end
 	local sign = label(parent, "Neighborhood sign", positions.Arrival + Vector3.new(6, 0, 0), hub.name)
 	sign:SetAttribute("AtlasId", id)

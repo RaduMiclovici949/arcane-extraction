@@ -5,8 +5,10 @@
 -- visit privacy. Neighborhood only. Inert while the Property flag is off.
 --   RequestBuyChest(sizeIndex)      Config/Housing.ChestSizes/ChestPrices, up to the property's spots
 --   RequestChest(chestIndex, uid, put)  owner only: stash <-> chest
---   RequestVisitPrivacy("Public"|"Private")
---   RequestVisit(ownerUserId)       teleport to a Public owner's plot in this server
+--   RequestVisitPrivacy("Public"|"Friends"|"Private")   0.46 WP11: + Friends (CAT.nb.2)
+--   RequestVisit(ownerUserId)       teleport to an owner's plot in this server when their
+--                                   mode lets you in (Util/EstateRules.visitPreview: the
+--                                   same rule the Property Row preview shows, QOL.62)
 --   -> PropertySnapshot({ property, neighborhood, chests, spots, visits })
 -- Visitors can look but never store or take (EconomyRules.propertyAllows).
 
@@ -15,7 +17,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Housing = require(Shared.Config.Housing)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local EstateRules = require(Shared.Util.EstateRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local HousingMigration = require(Util.HousingMigration)
@@ -28,6 +32,7 @@ local PropertyService = {}
 local DataService: any
 local InventoryService: any
 local HouseService: any
+local EstateService: any
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("PropertySnapshot")
 local canRequest = RateLimit.new(0.3)
@@ -61,12 +66,12 @@ local function onBuyChest(player: Player, sizeIndex: unknown)
 	end
 	local property = data.Property
 	if #property.Chests >= spots(property) then
-		Notify:FireClient(player, "No free chest spot in this property.", "bad")
+		Notify:FireClient(player, Text.get("Property.NoFreeChestSpot"), "bad")
 		return
 	end
 	local price = Housing.ChestPrices[sizeIndex :: number]
 	if not DataService:TrySpendGold(player, price) then
-		Notify:FireClient(player, `A {size}-slot chest costs {price} gold.`, "bad")
+		Notify:FireClient(player, Text.format("Property.ASlotChestCosts", { size = size, price = price }), "bad")
 		return
 	end
 	table.insert(property.Chests, { Size = size, Items = {} })
@@ -87,7 +92,7 @@ local function onChest(player: Player, chestIndex: unknown, uid: unknown, put: u
 	end
 	if put then
 		if #chest.Items >= chest.Size then
-			Notify:FireClient(player, "That chest is full.", "bad")
+			Notify:FireClient(player, Text.get("Property.ThatChestIsFull"), "bad")
 			return
 		end
 		local item = InventoryService:TakeFromStash(player, uid :: string)
@@ -100,7 +105,7 @@ local function onChest(player: Player, chestIndex: unknown, uid: unknown, put: u
 				if InventoryService:AddToStash(player, item) then
 					table.remove(chest.Items, index)
 				else
-					Notify:FireClient(player, "Your stash is full.", "bad")
+					Notify:FireClient(player, Text.get("Property.YourStashIsFull"), "bad")
 				end
 				break
 			end
@@ -110,13 +115,14 @@ local function onChest(player: Player, chestIndex: unknown, uid: unknown, put: u
 end
 
 local function onPrivacy(player: Player, mode: unknown)
-	if (mode ~= "Public" and mode ~= "Private") or not canRequest(player) or not enabled() then
+	if not EstateRules.validMode(mode) or not canRequest(player) or not enabled() then
 		return
 	end
 	local data = DataService:GetData(player)
 	if data and data.Property then
 		data.Property.Visits = mode
 		send(player, data.Property)
+		EstateService.Publish(player) -- the directory shows the visit mode
 	end
 end
 
@@ -129,8 +135,10 @@ local function onVisit(player: Player, ownerId: unknown)
 	if not owner or owner == player or not data or not data.Property then
 		return
 	end
-	if data.Property.Visits ~= "Public" then
-		Notify:FireClient(player, "That home isn't open to visitors.", "bad")
+	local mode = if EstateRules.validMode(data.Property.Visits) then data.Property.Visits else "Private"
+	local preview = EstateRules.visitPreview(mode, EstateService.RelationOf(player, owner), true)
+	if not preview.canEnter then
+		Notify:FireClient(player, preview.reason or Text.get("Property.ThatHomeIsntOpen"), "bad")
 		return
 	end
 	local plot = HouseService:GetPlot(owner)
@@ -141,13 +149,42 @@ local function onVisit(player: Player, ownerId: unknown)
 	local destination = plot.Position + Vector3.new(0, 4, 0)
 	MovementGuard.teleported(player, destination)
 	root.CFrame = CFrame.new(destination)
-	Notify:FireClient(player, `Visiting {owner.DisplayName}'s home.`, "info")
+	Notify:FireClient(player, Text.format("Property.VisitingSHome", { DisplayName = owner.DisplayName }), "info")
+	Notify:FireClient(owner, Text.format("Property.IsVisitingYourEstate", { DisplayName = player.DisplayName }), "info")
+end
+
+-- 0.46 bulk transfer / View All Storage (BulkService): the owner's chests.
+function PropertyService:Containers(player: Player): { any }
+	local data = DataService:GetData(player)
+	local list = {}
+	if not data or not data.Property or data.Run or not enabled() then
+		return list
+	end
+	if not EconomyRules.propertyAllows("Owner", "Deposit") then
+		return list
+	end
+	for index, chest in data.Property.Chests do
+		table.insert(list, {
+			id = `Chest:{index}`,
+			label = `Chest {index}`,
+			items = chest.Items,
+			capacity = chest.Size,
+			accepts = function(_item: any): (boolean, string?)
+				return true, nil
+			end,
+			changed = function()
+				send(player, data.Property)
+			end,
+		})
+	end
+	return list
 end
 
 function PropertyService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	HouseService = registry.HouseService
+	EstateService = registry.EstateService
 end
 
 function PropertyService:Start()

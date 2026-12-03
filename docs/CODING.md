@@ -111,6 +111,10 @@ Never rename or delete a saved field without a migration step that moves the dat
 ## 10. Checklist for every change
 
 - [ ] New numbers live in config, marked `[DEFAULT]` if not decided by Radu.
+- [ ] New player-facing text (Notify messages, labels, buttons, titles) is a key in `Config/Strings` read with `Text.get` / `Text.format` (`{name}` placeholders), never an inline literal (MON.11, `tests/Strings046.spec`).
+- [ ] A new touch action uses `Client/Util/TouchActions` (its own button in the touch bar), never a `ContextActionService` touch button: the Roblox touch-button limit silently drops buttons (0.46 D46-08).
+- [ ] A change that implements or alters an approved requirement updates its status in `docs/audits/0.46/status/WPxx.json` (then `tools/audit/apply_status.py`, `lune run tools/audit/register`, `tools/audit/report.py`). VERIFIED_RUNTIME needs a recorded Studio run in `docs/audits/0.46/runtime/`.
+- [ ] An invented value is marked `[DEFAULT] (<version> autonomous design)` and added to that update's design log.
 - [ ] Each new saved field has exactly one owner, written down in the DataService header and ARCHITECTURE §4.
 - [ ] Every new remote is in `Net.luau` and its handler follows §3 (types → rate limit → state → rules → act).
 - [ ] No item is copied; every move removes from the source.

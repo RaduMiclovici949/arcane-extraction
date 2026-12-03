@@ -1,9 +1,12 @@
 --!strict
 -- The Neighborhood (DESIGN §8): your house, buildings, research and the home
 -- shop. Registers what each station does (src/client/Util/Stations):
---   HouseOffice : buy / upgrade your house
---   Builder     : build, upgrade, collect gold
---   Library     : research (unlocks home shop items)
+--   HouseOffice : buy / upgrade your house; move the plot to a higher neighborhood (FD46-01)
+--   Builder     : build, upgrade, collect gold; 0.46 CAT.nb.3: building goes
+--                 through a construction preview (cost, slots, effect, refund
+--                 and a ghost on your lot) before the confirmed RequestBuild
+--   Library     : research (unlocks home shop items); 0.46 M8.27: research
+--                 queues (queue more while one runs)
 --   HomeShop    : shared ShopWindow, gated by house tier + research
 --   Stash       : shared StashWindow
 --   TravelTavern: portal back to the Tavern
@@ -15,8 +18,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Houses = require(Shared.Config.Houses)
+local Text = require(Shared.Util.Text)
 local Buildings = require(Shared.Config.Buildings)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local EstateRules = require(Shared.Util.EstateRules)
 local Research = require(Shared.Config.Research)
 local Items = require(Shared.Config.Items)
 local Shops = require(Shared.Config.Shops)
@@ -27,6 +32,7 @@ local ItemUi = require(Util.ItemUi)
 local Stations = require(Util.Stations)
 local StashWindow = require(Util.StashWindow)
 local ShopWindow = require(Util.ShopWindow)
+local PlacementMode = require(Util.PlacementMode)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -42,39 +48,223 @@ end
 
 local formatDuration = Ui.formatDuration
 
+local STATE_TEXT = {
+	current = "you live here",
+	lower = "lower tier",
+	level = "level",
+	gold = "gold",
+	open = "",
+}
+
 local function buildHouseOffice(stations: Stations.Manager): () -> ()
-	local body = stations:window("HouseOffice", "House Office", Vector2.new(420, 230))
-	local status = Ui.label(body, "", UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 0), 15)
-	local button = Ui.button(body, "", UDim2.fromOffset(240, 44), function()
+	local body = stations:window("HouseOffice", "House Office", Vector2.new(460, 470))
+	local status = Ui.label(body, "", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 0), 15)
+	local button = Ui.button(body, "", UDim2.fromOffset(240, 36), function()
 		Net.get("RequestHouseUpgrade"):FireServer()
 	end, Color3.fromRGB(60, 110, 70))
-	button.Position = UDim2.fromOffset(0, 80)
+	button.Position = UDim2.fromOffset(0, 48)
+
+	-- FD46-01: the property clerk moves the whole plot to a higher neighborhood
+	ItemUi.header(body, "Move your home (property clerk)", 0, 96, 420)
+	local list = Ui.list(body, UDim2.new(1, 0, 0, 150), UDim2.fromOffset(0, 122))
+	local previewLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 92), UDim2.fromOffset(0, 278), 13)
+	local confirm = Ui.button(body, "", UDim2.fromOffset(240, 36), function() end, Color3.fromRGB(70, 90, 150))
+	confirm.Position = UDim2.fromOffset(0, 374)
+	confirm.Visible = false
+	local offer: any = nil
+	local selected: string? = nil
+
+	local function refreshMoves()
+		Ui.clearRows(list)
+		previewLabel.Text = ""
+		confirm.Visible = false
+		if not offer then
+			return
+		end
+		for i, option in offer.options do
+			local note = if option.state == "level"
+				then `needs level {option.level}`
+				elseif option.state == "gold" then `{option.price} g (not enough gold)`
+				elseif option.state == "open" then `{option.price} g`
+				else STATE_TEXT[option.state]
+			local actions: { ItemUi.Action } = {}
+			if option.state ~= "current" and option.state ~= "lower" then
+				table.insert(actions, {
+					text = "Preview",
+					onClick = function()
+						selected = option.id
+						refreshMoves()
+					end,
+				})
+			end
+			ItemUi.row(list, i, `{option.id}  ·  tier {option.tier}  ·  {note}`, option.tier, actions, 70)
+		end
+		local preview = selected and offer.previews[selected]
+		if not preview then
+			previewLabel.Text = offer.blocked or Text.get("Ui.Home.PickANeighborhoodTo")
+			return
+		end
+		previewLabel.Text = Text.format("Ui.Home.ForGoldMovesWith", {
+			from = preview.from,
+			to = preview.to,
+			price = preview.price,
+			property = preview.property,
+			chests = preview.chests,
+			storedItems = preview.storedItems,
+			buildings = preview.buildings,
+			before = preview.facilityTier.before,
+			after = preview.facilityTier.after,
+		})
+		local option
+		for _, o in offer.options do
+			if o.id == selected then
+				option = o
+			end
+		end
+		confirm.Visible = option ~= nil and option.state == "open" and offer.blocked == nil
+		confirm.Text = Text.format("Ui.Home.ConfirmMoveToG", { to = preview.to, price = preview.price })
+	end
+
+	confirm.MouseButton1Click:Connect(function()
+		if selected then
+			Net.get("RequestRelocate"):FireServer(selected)
+			selected = nil
+		end
+	end)
+	Net.get("RelocationOffer").OnClientEvent:Connect(function(data)
+		offer = data
+		refreshMoves()
+	end)
+	local frame = body.Parent :: Frame
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if frame.Visible then
+			selected = nil
+			Net.get("RequestRelocationOffer"):FireServer()
+		end
+	end)
+
 	return function()
 		local tier = if home then home.houseTier else 0
 		local current = Houses.Tiers[tier]
 		local nextDef = Houses.Tiers[tier + 1]
+		local where = if home and home.neighborhood
+			then `{home.neighborhood} · facility tier {home.facilityTier or tier}`
+			else ""
 		status.Text = if current
-			then `Your house: {current.displayName} (tier {tier})\n{current.buildingSlots} building slots · home shop tier {tier}`
-			else "You don't own a house yet."
+			then Text.format(
+				"Ui.Home.YourHouseTierBuilding",
+				{ displayName = current.displayName, tier = tier, buildingSlots = current.buildingSlots, where = where }
+			)
+			else Text.format("Ui.Home.YouDontOwnA", { where = where })
 		button.Visible = nextDef ~= nil
 		if nextDef then
 			button.Text = if tier == 0
-				then `Buy a {nextDef.displayName} ({nextDef.price} g)`
-				else `Upgrade to {nextDef.displayName} ({nextDef.price} g)`
+				then Text.format("Ui.Home.BuyAG", { displayName = nextDef.displayName, price = nextDef.price })
+				else Text.format(
+					"Ui.Home.UpgradeToG",
+					{ displayName = nextDef.displayName, price = nextDef.price }
+				)
 		end
 	end
 end
 
 local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
-	local body = stations:window("Builder", "Builder", Vector2.new(560, 400))
+	local body = stations:window("Builder", "Builder", Vector2.new(580, 480))
 	local slotsLabel = ItemUi.header(body, "", 0, 0, 380)
-	local collect = Ui.button(body, "Collect", UDim2.fromOffset(150, 30), function()
+	local collect = Ui.button(body, Text.get("Ui.Home.Collect"), UDim2.fromOffset(150, 30), function()
 		Net.get("RequestCollect"):FireServer()
 	end, Color3.fromRGB(150, 120, 40))
 	collect.Position = UDim2.new(1, -150, 0, 0)
 	local list = Ui.list(body, UDim2.new(1, 0, 0, 170), UDim2.fromOffset(0, 36))
-	ItemUi.header(body, "Build", 0, 214, 300)
-	local buildList = Ui.list(body, UDim2.new(1, 0, 1, -242), UDim2.fromOffset(0, 242))
+	ItemUi.header(body, "Build (preview first)", 0, 214, 300)
+	local buildList = Ui.list(body, UDim2.new(1, 0, 0, 128), UDim2.fromOffset(0, 242))
+	-- CAT.nb.3 construction preview: facts + a ghost on your lot, then confirm
+	local previewLabel = Ui.label(body, "", UDim2.new(1, -190, 0, 56), UDim2.fromOffset(0, 374), 12)
+	previewLabel.TextYAlignment = Enum.TextYAlignment.Top
+	local confirm = Ui.button(body, "", UDim2.fromOffset(180, 34), function() end, Color3.fromRGB(60, 110, 70))
+	confirm.Position = UDim2.new(1, -180, 0, 380)
+	confirm.Visible = false
+	local previewId: string? = nil
+	local ghost: BasePart? = nil
+	local function clearGhost()
+		if ghost then
+			ghost:Destroy()
+			ghost = nil
+		end
+	end
+	local function clearPreview()
+		previewId = nil
+		confirm.Visible = false
+		previewLabel.Text = ""
+		clearGhost()
+	end
+	local function showGhost(slotIndex: number)
+		clearGhost()
+		local plot = PlacementMode.ownPlot()
+		if not plot then
+			return
+		end
+		local part = Instance.new("Part")
+		part.Name = "ConstructionPreview"
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Material = Enum.Material.ForceField
+		part.Color = Color3.fromRGB(120, 200, 255)
+		part.Size = Vector3.new(5, 4.5, 5)
+		part.CFrame = plot.CFrame
+			* CFrame.new(-plot.Size.X / 2 + 4 + (slotIndex - 1) * 7, plot.Size.Y / 2 + 2.25, plot.Size.Z / 2 - 7)
+		part.Parent = workspace
+		ghost = part
+	end
+	confirm.Activated:Connect(function()
+		if previewId then
+			Net.get("RequestBuild"):FireServer(previewId)
+		end
+		clearPreview()
+	end)
+	local frame = body.Parent :: Frame
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not frame.Visible then
+			clearPreview()
+		end
+	end)
+	local function showPreview(id: string)
+		if not home then
+			return
+		end
+		local built: { string } = {}
+		for _, view in home.buildings do
+			table.insert(built, view.type)
+		end
+		local def = Buildings.ById[id]
+		local preview = EstateRules.constructionPreview(
+			id,
+			home.houseTier,
+			home.facilityTier or home.houseTier,
+			built,
+			home.buildingSlots,
+			(LocalPlayer:GetAttribute("Gold") or 0) :: number,
+			def ~= nil and FeatureFlags.retired(def)
+		)
+		if not preview then
+			return
+		end
+		previewId = if preview.blocked then nil else id
+		previewLabel.Text = Text.format("Ui.Home.CostGUsesSlot", {
+			displayName = preview.displayName,
+			effect = preview.effect,
+			cost = preview.cost,
+			slotsUsed = preview.slotsUsed,
+			slots = preview.slots,
+			refund = preview.refund,
+			value = if preview.blocked then ` · can't build: {preview.blocked}` else "",
+		})
+		confirm.Visible = preview.blocked == nil
+		confirm.Text = Text.format("Ui.Home.ConfirmBuildG", { cost = preview.cost })
+		showGhost(#built + 1)
+	end
 
 	local pendingLabels: { { label: TextLabel, view: any } } = {}
 
@@ -85,7 +275,10 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 		if not home then
 			return
 		end
-		slotsLabel.Text = `Your buildings  {#home.buildings}/{home.buildingSlots} slots`
+		slotsLabel.Text = Text.format(
+			"Ui.Home.YourBuildingsSlots",
+			{ buildingsCount = #home.buildings, buildingSlots = home.buildingSlots }
+		)
 		for i, view in home.buildings do
 			local actions: { ItemUi.Action } = {
 				{
@@ -110,7 +303,7 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 		if #home.buildings == 0 then
 			Ui.label(
 				list,
-				if home.houseTier == 0 then "Buy a house at the House Office first." else "No buildings yet.",
+				if home.houseTier == 0 then Text.get("Ui.Home.BuyAHouseAt") else Text.get("Ui.Home.NoBuildingsYet"),
 				UDim2.new(1, -8, 0, 24),
 				nil,
 				13,
@@ -122,19 +315,21 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 			local locked = if def.disabled
 				then "coming later"
 				elseif FeatureFlags.retired(def) then "no longer available"
-				elseif home.houseTier < def.minHouseTier then `needs house tier {def.minHouseTier}`
+				elseif
+					(home.facilityTier or home.houseTier) < def.minHouseTier
+				then `needs facility tier {def.minHouseTier}`
 				else nil
 			local actions: { ItemUi.Action } = {}
 			if not locked then
 				table.insert(actions, {
-					text = `{level1.cost} g`,
+					text = `Preview {level1.cost}`,
 					onClick = function()
-						Net.get("RequestBuild"):FireServer(def.id)
+						showPreview(def.id)
 					end,
 				})
 			end
 			local text = `{def.displayName}  ·  {def.description}` .. (if locked then `  ·  {locked}` else "")
-			ItemUi.row(buildList, i, text, if locked then Ui.Colors.Muted else 1, actions, 72)
+			ItemUi.row(buildList, i, text, if locked then Ui.Colors.Muted else 1, actions, 104)
 		end
 	end
 
@@ -173,6 +368,10 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 		Ui.clearRows(list)
 		local done = if home then home.research.done else {}
 		local active = if home then home.research.active else nil
+		local queued: { string } = {}
+		for _, q in (if home then home.research.queue else nil) or {} do
+			table.insert(queued, q.id)
+		end
 		for i, def in Research.List do
 			local costs = { `{def.gold} g` }
 			for _, req in def.valuables do
@@ -185,11 +384,13 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 				text ..= "  ·  DONE"
 			elseif active and active.id == def.id then
 				text ..= "  ·  in progress"
-			elseif home and home.houseTier < def.minHouseTier then
-				text ..= `  ·  needs house tier {def.minHouseTier}`
+			elseif table.find(queued, def.id) then
+				text ..= "  ·  queued"
+			elseif home and (home.facilityTier or home.houseTier) < def.minHouseTier then
+				text ..= `  ·  needs facility tier {def.minHouseTier}`
 			else
 				table.insert(actions, {
-					text = "Research",
+					text = if active then "Queue" else "Research",
 					onClick = function()
 						Net.get("RequestStartResearch"):FireServer(def.id)
 					end,
@@ -203,9 +404,15 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 		if active then
 			local def = Research.ById[active.id]
 			local remaining = active.endsAt - (home.now + (os.clock() - receivedAt))
-			status.Text = `Researching {if def then def.displayName else active.id}: {formatDuration(remaining)} left`
+			local research = home.research
+			status.Text = Text.format("Ui.Home.ResearchingLeftQueues", {
+				displayName = if def then def.displayName else active.id,
+				formatDuration = formatDuration(remaining),
+				value = 1 + #(research.queue or {}),
+				value2 = research.queues or 1,
+			})
 		else
-			status.Text = "Nothing being researched. Research needs gold and valuables from your stash."
+			status.Text = Text.get("Ui.Home.NothingBeingResearchedResearch")
 		end
 	end
 	return refresh, tick
@@ -225,8 +432,8 @@ function HomeController:Start()
 		note = "Cheaper than the Tavern. A bigger house and finished research unlock more.",
 		offers = Shops.Home,
 		lockedReason = function(offer)
-			if not home or home.houseTier < (offer.houseTier or 0) then
-				return `needs house tier {offer.houseTier}`
+			if not home or (home.facilityTier or home.houseTier) < (offer.houseTier or 0) then
+				return `needs facility tier {offer.houseTier}`
 			end
 			if offer.research and not table.find(home.research.done, offer.research) then
 				return "needs research"

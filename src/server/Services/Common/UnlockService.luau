@@ -18,8 +18,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local Lore = require(Shared.Config.Lore)
 local Cosmetics = require(Shared.Config.Cosmetics)
+local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -35,7 +37,18 @@ local BuildingService: any -- Neighborhood only
 local Notify = Net.get("Notify")
 local canEquip = RateLimit.new(0.3)
 
-local SLOTS = { "Hat", "Dye", "Trail", "BroomSkin", "Aura", "Title" }
+local SLOTS = {
+	"Hat",
+	"Dye",
+	"Trail",
+	"BroomSkin",
+	"Aura",
+	"Title",
+	"WandSkin",
+	"CastEffect",
+	"ImpactEffect",
+	"ExtractEffect",
+}
 
 local function replicate(player: Player, data: any)
 	local pages: { string } = {}
@@ -46,8 +59,9 @@ local function replicate(player: Player, data: any)
 	end
 	player:SetAttribute("LorePages", table.concat(pages, ","))
 	local owned: { string } = {}
-	for id in Cosmetics do
-		if data.Unlocks[`Cosmetic_{id}`] then
+	local club = MonetizationRules.clubActive(data.Entitlements, os.time())
+	for id, def in Cosmetics do
+		if data.Unlocks[`Cosmetic_{id}`] or (def.club and club) then
 			table.insert(owned, id)
 		end
 	end
@@ -55,6 +69,11 @@ local function replicate(player: Player, data: any)
 	player:SetAttribute("OwnedCosmetics", table.concat(owned, ","))
 	for _, slot in SLOTS do
 		local worn = data.Cosmetics[slot]
+		local def = Cosmetics[worn]
+		if def and def.club and not club then
+			data.Cosmetics[slot] = "" -- A23: club cosmetics only while the club is active
+			worn = ""
+		end
 		player:SetAttribute(`Cosmetic{slot}`, if worn ~= "" then worn else nil)
 	end
 end
@@ -84,6 +103,30 @@ local function applyLook(player: Player)
 		part.CFrame = head.CFrame * CFrame.new(0, head.Size.Y / 2 + 0.7, 0)
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = head
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = character
+	end
+	-- M12.9: a wand in the right hand while a wand skin is worn (look only)
+	local oldWand = character:FindFirstChild("CosmeticWand")
+	if oldWand then
+		oldWand:Destroy()
+	end
+	local wand = Cosmetics[data.Cosmetics.WandSkin or ""]
+	local hand = (character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")) :: BasePart?
+	if wand and hand then
+		local part = Instance.new("Part")
+		part.Name = "CosmeticWand"
+		part.Size = Vector3.new(0.18, 0.18, 1.6)
+		part.Color = wand.color or Color3.new(0.5, 0.35, 0.2)
+		part.Material = if wand.paid then Enum.Material.Neon else Enum.Material.Wood
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Massless = true
+		part.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.6)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = hand
 		weld.Part1 = part
 		weld.Parent = part
 		part.Parent = character
@@ -162,11 +205,21 @@ local function collectFromStash(player: Player)
 			if InventoryService:TakeFromStash(player, item.uid) then
 				local isNew = UnlockService:Grant(player, template.unlockId, `Unlocked: {template.displayName}`)
 				if not isNew then
-					Notify:FireClient(player, `You already had {template.displayName}.`, "info")
+					Notify:FireClient(
+						player,
+						Text.format("Unlock.YouAlreadyHad", { displayName = template.displayName }),
+						"info"
+					)
 				end
 			end
 		end
 	end
+end
+
+-- 0.46 WP11: unlock items made at home (crafted furniture blueprints) are
+-- recorded at once, not at the next load / run end.
+function UnlockService:CollectFromStash(player: Player)
+	collectFromStash(player)
 end
 
 local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId: unknown)
@@ -182,7 +235,8 @@ local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId:
 	end
 	if cosmeticId ~= "" then
 		local def = Cosmetics[cosmeticId :: string]
-		if not def or def.slot ~= slot or not data.Unlocks[`Cosmetic_{cosmeticId}`] then
+		local club = def and def.club and MonetizationRules.clubActive(data.Entitlements, os.time())
+		if not def or def.slot ~= slot or not (data.Unlocks[`Cosmetic_{cosmeticId}`] or club) then
 			return
 		end
 	end
@@ -190,7 +244,7 @@ local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId:
 		(slot == "Trail" or slot == "BroomSkin")
 		and (not BuildingService or BuildingService:GetLevel(player, "BroomShed") <= 0)
 	then
-		Notify:FireClient(player, "Change broom skins and trails at your Broom Shed.", "bad")
+		Notify:FireClient(player, Text.get("Unlock.ChangeBroomSkinsAnd"), "bad")
 		return
 	end
 	data.Cosmetics[slot :: string] = cosmeticId

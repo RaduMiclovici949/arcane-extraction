@@ -24,8 +24,9 @@ export type ItemKind =
 export type ConsumableDef = {
 	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell",
 	amount: number,
-	castTime: number, -- seconds; taking damage interrupts it
+	castTime: number, -- seconds; a heavy hit (Config/CombatFeel.HeavyHit) interrupts it
 	duration: number?,
+	overTime: boolean?, -- 0.46 M5.13: Heal applies over CombatFeel.HealOverTimeSeconds (you can move)
 	spellId: string?,
 }
 
@@ -50,6 +51,11 @@ export type ItemTemplate = {
 	dropPool: string?, -- extra loot pool it belongs to (Config/LootTables `extras`)
 	consumable: ConsumableDef?, -- kind == "Consumable"
 	cursed: boolean?, -- kind == "Valuable": cursed artifact (DESIGN §12)
+	-- 0.46 GC.D.13: the disclosed penalty while carried (CurseService), shown
+	-- at reveal, at pickup and in item info. kind: Noise (radius x amount),
+	-- Pulse (noise of radius amount every 15 s), Slow (speed x amount),
+	-- ManaRegen (regen x amount), Lure (creatures within amount every 10 s)
+	curse: { kind: string, amount: number, text: string }?,
 	slots: number?, -- bag slots it takes (default 1; big valuables take 2)
 	research: boolean?, -- kind == "Valuable": also used as a research material (CONTENT_T1 §2)
 }

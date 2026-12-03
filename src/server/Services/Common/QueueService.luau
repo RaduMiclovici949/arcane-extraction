@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Regions = require(Shared.Config.Regions)
@@ -22,6 +23,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local StableIds = require(Shared.Util.StableIds)
 local Admission = require(script.Parent.Parent.Parent.Util.Admission)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local LawRules = require(script.Parent.Parent.Parent.Util.LawRules)
 
 local QueueService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
@@ -78,10 +80,29 @@ end
 -- Police (DESIGN §5): solo only [DEFAULT], issued loadout so no gear score check.
 local function joinAsPolice(player: Player, map: Maps.MapDef)
 	if SquadService:GetMembers(player) then
-		Notify:FireClient(player, "Police join alone. Leave your squad first.", "bad")
+		Notify:FireClient(player, Text.get("Queue.PoliceJoinAloneLeave"), "bad")
 		return
 	end
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) or TravelService:IsTraveling(player) then
+		return
+	end
+	-- 0.3 A15 (wired in 0.46): wizard level 20 + the Watch qualification
+	-- (WATCH.001 issues data.Quests.WatchLicense); A16/GC B.20 suspension
+	local data = DataService:GetData(player)
+	local level = data and data.Level or 1
+	local licensed = data ~= nil and data.Quests ~= nil and data.Quests.WatchLicense ~= nil
+	if not LawRules.canQualify(level, licensed) then
+		Notify:FireClient(
+			player,
+			if level < LawRules.WatchMinLevel
+				then Text.format("Queue.TheArcaneWatchTakes", { WatchMinLevel = LawRules.WatchMinLevel })
+				else Text.get("Queue.QualifyWithTheWatch"),
+			"bad"
+		)
+		return
+	end
+	if data and data.Law and data.Law.SuspendedUntilQuest then
+		Notify:FireClient(player, Text.get("Queue.YourWatchQualificationIs"), "bad")
 		return
 	end
 	if not RaidService:StartRun(player, map.id, nil, "Police") then
@@ -89,17 +110,13 @@ local function joinAsPolice(player: Player, map: Maps.MapDef)
 	end
 	local teleporting = TravelService:ToMap(player, map.id, function()
 		RaidService:CancelRun(player)
-		Notify:FireClient(player, "Couldn't reach the map. Please try again.", "bad")
+		Notify:FireClient(player, Text.get("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
-		Notify:FireClient(player, `Reporting for duty in {map.displayName}...`, "info")
+		Notify:FireClient(player, Text.format("Queue.ReportingForDutyIn", { displayName = map.displayName }), "info")
 	else
 		RaidService:CancelRun(player)
-		Notify:FireClient(
-			player,
-			'Teleporting needs the published game. To test police in Studio, set the Workspace attributes PlaceKind = "Map" and StudioRole = "Police".',
-			"info"
-		)
+		Notify:FireClient(player, Text.get("Queue.TeleportingNeedsThePublished"), "info")
 	end
 end
 
@@ -116,13 +133,13 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 		return
 	end
 	if not regionEnabled(map.id) then
-		Notify:FireClient(player, "That region isn't open yet.", "bad")
+		Notify:FireClient(player, Text.get("Queue.ThatRegionIsntOpen"), "bad")
 		return
 	end
 	-- From the Tavern map board, or your house's Teleport Circle (UPDATE_0.2 §5)
 	local kind = PlaceInfo.kind()
 	if kind == "Neighborhood" and (not BuildingService or BuildingService:GetLevel(player, "TeleportCircle") <= 0) then
-		Notify:FireClient(player, "Build a Teleport Circle to travel from home.", "bad")
+		Notify:FireClient(player, Text.get("Queue.BuildATeleportCircle"), "bad")
 		return
 	elseif kind ~= "Tavern" and kind ~= "Neighborhood" then
 		return
@@ -134,7 +151,7 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local members = SquadService:GetMembers(player) or { player }
 	if not SquadService:IsLeader(player) then
-		Notify:FireClient(player, "Only the squad leader can choose the map.", "bad")
+		Notify:FireClient(player, Text.get("Queue.OnlyTheSquadLeader"), "bad")
 		return
 	end
 	for _, member in members do
@@ -160,17 +177,13 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local teleporting = TravelService:ToMapTogether(started, map.id, function()
 		cancelAll()
-		notifyAll(started, "Couldn't reach the map. Please try again.", "bad")
+		notifyAll(started, Text.get("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
-		notifyAll(started, `Travelling to {map.displayName}...`, "info")
+		notifyAll(started, Text.format("Queue.TravellingTo", { displayName = map.displayName }), "info")
 	else
 		cancelAll()
-		notifyAll(
-			started,
-			'Teleporting needs the published game. To test a map in Studio, set the Workspace attribute PlaceKind = "Map" and press Play.',
-			"info"
-		)
+		notifyAll(started, Text.get("Queue.TeleportingNeedsThePublished2"), "info")
 	end
 end
 

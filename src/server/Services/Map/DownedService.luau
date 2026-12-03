@@ -15,6 +15,13 @@
 --     confiscated), arrest credit + bounty (LawRules: repeat pairs pay 0).
 -- RequestSurrender: a Red player who hasn't been hit for 5 s goes down
 -- voluntarily without bleeding out; released after SurrenderSeconds.
+-- 0.46 GC.B.22: surrendering is a visible Config/Watch.SurrenderHoldSeconds
+-- channel ("SurrenderEndsAt"/"SurrenderDuration") that needs an on-duty
+-- officer within SurrenderRange; moving, being hit or the officer leaving
+-- cancels it. No instant self-exit.
+-- 0.46 GC.B.25: "Finish" (hold Watch.FinishHoldSeconds): a Red wizard may
+-- finish a hostile downed player (WatchRules.canFinish). Other player damage
+-- can no longer finish a downed player; creatures and bleedout still can.
 -- One terminal outcome only: bleedout, finish, arrest and extraction all end
 -- the same run once (RaidService refuses a second ending).
 
@@ -23,16 +30,24 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local ItemRules = require(Shared.Util.ItemRules)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Regions = require(Shared.Config.Regions)
+local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
 local CrimePolicy = require(Util.CrimePolicy)
 local LawRules = require(Util.LawRules)
 local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
+local WatchRules = require(Util.WatchRules)
+local Watch = require(Shared.Config.Watch)
+local MovementGuard = require(Util.MovementGuard)
 
 local DownedService = {}
-DownedService.OptionalDependencies = { "WantedService" }
+DownedService.OptionalDependencies = { "WantedService", "SquadService" }
 
 local CombatService: any
 local StatusService: any
@@ -40,6 +55,9 @@ local StateService: any
 local RaidService: any
 local WantedService: any
 local DataService: any
+local SquadService: any
+type Surrendering = { token: number, from: Vector3, startedAt: number, hit: boolean }
+local surrendering: { [Player]: Surrendering } = {}
 
 local Notify = Net.get("Notify")
 local canSurrender = RateLimit.new(2)
@@ -98,7 +116,7 @@ local function revive(target: Player, reviver: Player)
 		targetDowned = true,
 	})
 	if not verdict.allowed then
-		Notify:FireClient(reviver, `Can't revive: {verdict.reason}.`, "bad")
+		Notify:FireClient(reviver, Text.format("Downed.CantRevive", { reason = verdict.reason }), "bad")
 		return
 	end
 	if verdict.crime then
@@ -109,7 +127,7 @@ local function revive(target: Player, reviver: Player)
 	if humanoid and humanoid.Health > 0 then
 		humanoid.Health = math.max(humanoid.Health, humanoid.MaxHealth * Expedition.ReviveHealthFraction)
 	end
-	Notify:FireClient(target, `{reviver.DisplayName} revived you.`, "good")
+	Notify:FireClient(target, Text.format("Downed.RevivedYou", { DisplayName = reviver.DisplayName }), "good")
 end
 
 -- Repeat-pair history lives in the officer's save (0.45 AE-SEC-004), so the
@@ -138,18 +156,31 @@ local function arrest(target: Player, officer: Player)
 		targetDowned = true,
 	})
 	if not verdict.allowed then
-		Notify:FireClient(officer, `Can't arrest: {verdict.reason}.`, "bad")
+		Notify:FireClient(officer, Text.format("Downed.CantArrest", { reason = verdict.reason }), "bad")
 		return
 	end
 	local wantedLevel = if WantedService then WantedService:GetLevel(target) else 1
 	clear(target)
-	if RaidService:Arrest(target, `arrested by {officer.DisplayName}`) then
+	local summary = RaidService:Arrest(target, `arrested by {officer.DisplayName}`)
+	if summary then
 		RaidService:AddArrest(officer)
-		local bounty = payableBounty(officer, target, math.max(1, wantedLevel))
+		-- FB.17: 30% of the seized value (coins + items' merchant value), tier cap
+		local seized = summary.gold or 0
+		for _, item in summary.items do
+			seized += ItemRules.sellPrice(item :: any) or 0
+		end
+		local region = Regions.ById[StableIds.region(PlaceInfo.mapId() or "Map1") or "H"]
+		local bounty = if payableBounty(officer, target, math.max(1, wantedLevel)) > 0
+			then LawRules.arrestBounty(seized, if region then region.tier else 1)
+			else 0
 		if bounty > 0 then
 			RaidService:AddCarriedGold(officer, bounty)
 		end
-		Notify:FireClient(officer, `Arrest made.{if bounty > 0 then ` Bounty +{bounty} gold.` else ""}`, "good")
+		Notify:FireClient(
+			officer,
+			Text.format("Downed.ArrestMade", { value = if bounty > 0 then ` Bounty +{bounty} gold.` else "" }),
+			"good"
+		)
 	end
 end
 
@@ -187,7 +218,28 @@ local function down(player: Player, surrendered: boolean)
 	Prompts.onTriggered(arrestP, function(officer: Player)
 		arrest(player, officer)
 	end)
-	entry.prompts = { reviveP, arrestP }
+	-- 0.46 GC.B.25: a Red wizard may finish a hostile downed player
+	local finishP = Prompts.create(root, {
+		actionText = "Finish",
+		objectText = player.DisplayName,
+		holdDuration = Watch.FinishHoldSeconds,
+		maxDistance = 8,
+	})
+	Prompts.onTriggered(finishP, function(finisher: Player)
+		local target = humanoidOf(player)
+		if not downed[player] or finisher == player or not target or not RaidService:IsInRun(finisher) then
+			return
+		end
+		local squad = SquadService ~= nil
+			and SquadService:GetSquadId(finisher) ~= nil
+			and SquadService:GetSquadId(finisher) == SquadService:GetSquadId(player)
+		if not WatchRules.canFinish(stateOf(finisher), stateOf(player), squad) then
+			Notify:FireClient(finisher, Text.get("Downed.OnlyARedWizard"), "bad")
+			return
+		end
+		CombatService:ApplyDamage(target, { amount = target.MaxHealth * 10, source = finisher, finish = true })
+	end)
+	entry.prompts = { reviveP, arrestP, finishP }
 	if surrendered then
 		reviveP.Enabled = false -- a surrender is a choice, not an injury
 	end
@@ -199,7 +251,7 @@ local function down(player: Player, surrendered: boolean)
 		end
 		if current.surrendered then
 			clear(player) -- nobody came: free to go (still Red)
-			Notify:FireClient(player, "No officer came. You're free to move.", "info")
+			Notify:FireClient(player, Text.get("Downed.NoOfficerCameYoure"), "info")
 		else
 			local h = humanoidOf(player)
 			clear(player)
@@ -210,22 +262,78 @@ local function down(player: Player, surrendered: boolean)
 	end)
 	Notify:FireClient(
 		player,
-		if surrendered then "You surrendered. The Watch can arrest you." else "You're down! Wait for a revive.",
+		if surrendered then Text.get("Downed.YouSurrenderedTheWatch") else Text.get("Downed.YoureDownWaitFor"),
 		"bad"
 	)
 end
 
+local function rootPosition(player: Player): Vector3?
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return root and root.Position
+end
+
+-- 0.46 GC.B.22: an on-duty officer (with authority) close enough to accept.
+local function officerNear(player: Player): boolean
+	local here = rootPosition(player)
+	if not here then
+		return false
+	end
+	for _, other in Players:GetPlayers() do
+		local there = other ~= player and StateService:IsPolice(other) and rootPosition(other)
+		if there and (there - here).Magnitude <= Watch.SurrenderRange then
+			return true
+		end
+	end
+	return false
+end
+
+local function stopSurrendering(player: Player)
+	surrendering[player] = nil
+	player:SetAttribute("SurrenderEndsAt", nil)
+	player:SetAttribute("SurrenderDuration", nil)
+end
+
 local function onSurrender(player: Player)
-	if not enabled() or not canSurrender(player) or downed[player] then
+	if not enabled() or not canSurrender(player) or downed[player] or surrendering[player] then
 		return
 	end
 	local quiet = os.clock() - CombatService:GetLastDamagedAt(player)
 	local verdict = CrimePolicy.classify("Surrender", { actorState = stateOf(player), secondsSinceDamage = quiet })
 	if not verdict.allowed then
-		Notify:FireClient(player, `Can't surrender: {verdict.reason}.`, "bad")
+		Notify:FireClient(player, Text.format("Downed.CantSurrender", { reason = verdict.reason }), "bad")
 		return
 	end
-	down(player, true)
+	local from = MovementGuard.verifiedPosition(player) or rootPosition(player)
+	if not from or not officerNear(player) then
+		Notify:FireClient(player, Text.get("Downed.CantSurrenderNoWatch"), "bad")
+		return
+	end
+	counter += 1
+	local entry: Surrendering = { token = counter, from = from, startedAt = os.clock(), hit = false }
+	surrendering[player] = entry
+	player:SetAttribute("SurrenderEndsAt", workspace:GetServerTimeNow() + Watch.SurrenderHoldSeconds)
+	player:SetAttribute("SurrenderDuration", Watch.SurrenderHoldSeconds)
+	Notify:FireClient(player, Text.get("Downed.SurrenderingStayStillWith"), "info")
+	task.delay(Watch.SurrenderHoldSeconds, function()
+		if surrendering[player] ~= entry then
+			return
+		end
+		stopSurrendering(player)
+		local now = rootPosition(player)
+		local moved = if now
+			then (Vector3.new(now.X, 0, now.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
+			else math.huge
+		if
+			not RaidService:IsInRun(player)
+			or not StateService:IsRed(player)
+			or downed[player]
+			or not WatchRules.surrenderHolds(os.clock() - entry.startedAt, moved, officerNear(player), entry.hit)
+		then
+			Notify:FireClient(player, Text.get("Downed.SurrenderCancelled"), "bad")
+			return
+		end
+		down(player, true)
+	end)
 end
 
 function DownedService:Init(registry)
@@ -235,15 +343,28 @@ function DownedService:Init(registry)
 	RaidService = registry.RaidService
 	WantedService = registry.WantedService
 	DataService = registry.DataService
+	SquadService = registry.SquadService
 end
 
 function DownedService:Start()
 	Net.get("RequestSurrender").OnServerEvent:Connect(onSurrender)
-	CombatService:AddDeathPreventer(function(humanoid: Humanoid): number?
+	CombatService:OnDamaged(function(humanoid: Humanoid)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		local entry = player and surrendering[player]
+		if player and entry then
+			entry.hit = true -- GC.B.22: being hit cancels a surrender
+			stopSurrendering(player)
+			Notify:FireClient(player, Text.get("Downed.SurrenderInterruptedYouWere"), "bad")
+		end
+	end)
+	CombatService:AddDeathPreventer(function(humanoid: Humanoid, info: any): number?
 		if not enabled() then
 			return nil
 		end
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if player and downed[player] and info and info.source and not info.finish then
+			return 1 -- GC.B.25: other players finish a downed wizard only through "Finish"
+		end
 		if not player or downed[player] or not RaidService:IsInRun(player) then
 			return nil -- already down: this hit finishes them
 		end
@@ -255,9 +376,11 @@ function DownedService:Start()
 	end)
 	RaidService:OnRunEnded(function(player: Player)
 		clear(player)
+		stopSurrendering(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		clear(player)
+		surrendering[player] = nil
 	end)
 	Players.PlayerAdded:Connect(function(player)
 		player.CharacterAdded:Connect(function()

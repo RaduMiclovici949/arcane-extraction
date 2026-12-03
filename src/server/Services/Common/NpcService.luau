@@ -8,6 +8,21 @@
 -- Danger (a Red player within DangerRadius) sends them to their shelter
 -- anchor if bound. "Talk" prompt: their greeting line (Config/NpcSchedules
 -- dialogue). Attributes on the model: "NpcId", "Activity".
+-- 0.46: authored NPCs speak by the approved precedence (Util/NpcDialogue:
+-- the player's active quest from them, danger, routine, rumor and unlocked
+-- topic, greeting); an NPC that cannot make progress towards its next point
+-- tries the next route point (alternate edge), then resets to a safe local
+-- anchor while no player can see it (Util/NpcRoutine.recovery).
+-- 0.46 WP16:
+--   * FD42.14: one reusable route network per place (Util/RouteNetwork:
+--     every authored route + every bound anchor); NPCs walk node to node
+--     with local pathfinding and blocked-leg recovery (Enemies/Navigator).
+--   * WS.28: only NPCs near players simulate (Util/NpcSimulation); dormant
+--     ones are placed where their schedule says, out of every player's view.
+--     Attributes "Simulated" (bool) and "Occupying" (anchor id).
+--   * WS.29: danger response by one priority resolver (Util/DangerResponse):
+--     shelter / flee > observe / report > investigate (NoiseService ->
+--     NpcService:Hear) > routine. Attribute "Response".
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -23,12 +38,18 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local NpcRoutine = require(Util.NpcRoutine)
 local AuthoredNpcContent = require(Util.AuthoredNpcContent)
+local AuthoredCatalog = require(Util.AuthoredCatalog)
+local NpcDialogue = require(Util.NpcDialogue)
 local Prompts = require(Util.Prompts)
 local Services = require(Util.AuthoredNpcServices)
+local RouteNetwork = require(Util.RouteNetwork)
+local NpcSimulation = require(Util.NpcSimulation)
+local DangerResponse = require(Util.DangerResponse)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
+local Navigator = require(script.Parent.Parent.Parent.Enemies.Navigator)
 
 local NpcService = {}
-NpcService.OptionalDependencies = { "MerchantService" }
+NpcService.OptionalDependencies = { "MerchantService", "VeiledExchangeService" }
 local npcServices: any
 
 local DANGER_RADIUS = 40
@@ -42,7 +63,68 @@ type Npc = {
 	authored: AuthoredNpcContent.Record?,
 	route: string?,
 	waypoint: number,
+	stuck: number, -- steps without progress towards the destination
+	lastPosition: Vector3?,
+	nav: Navigator.Nav,
+	mode: NpcSimulation.Mode,
+	heard: { position: Vector3, at: number }?,
+	netTarget: string?,
+	netPath: { string }?,
+	netIndex: number,
 }
+
+local network: RouteNetwork.Graph = RouteNetwork.new()
+local HEARD_SECONDS = 8 -- looks at a noise this long
+local FLEE_DISTANCE = 25
+
+-- Talk counter per player and NPC: talking again soon steps to the next line.
+local talks: { [Player]: { [string]: { n: number, at: number } } } = {}
+local TALK_MEMORY = 45
+
+-- Quests by giver, and the quest ids behind each unlocked topic title.
+local questsByGiver: { [string]: { string } } = {}
+local questIdsByTitle: { [string]: { string } } = {}
+for id, def in AuthoredCatalog.Quests do
+	questsByGiver[def.giver] = questsByGiver[def.giver] or {}
+	table.insert(questsByGiver[def.giver], id)
+	questIdsByTitle[def.title] = questIdsByTitle[def.title] or {}
+	table.insert(questIdsByTitle[def.title], id)
+end
+
+local function dialogueContext(player: Player, npcId: string, authored: AuthoredNpcContent.Record, activity: any)
+	local data = npcServices and npcServices.data and npcServices.data:GetData(player)
+	local quests = data and data.Quests
+	local context: NpcDialogue.Context = { activity = if typeof(activity) == "string" then activity else nil }
+	if not quests then
+		return context
+	end
+	local given: { string } = questsByGiver[npcId] or {}
+	for _, id in given do
+		if quests.Authored and quests.Authored[id] then
+			local def = AuthoredCatalog.Quests[id]
+			context.quest = { title = def.title, hint = def.hint or def.playerText }
+			break
+		end
+	end
+	local topic = authored.dialogue.unlockedTopic
+	local behind: { string } = if topic then questIdsByTitle[topic] or {} else {}
+	for _, id in behind do
+		if quests.Done and quests.Done[id] then
+			context.topicUnlocked = true
+		end
+	end
+	return context
+end
+
+local function playerSees(position: Vector3, range: number): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - position).Magnitude <= range then
+			return true
+		end
+	end
+	return false
+end
 local npcs: { [string]: Npc } = {}
 
 -- Bound anchors in this place: logical id -> position.
@@ -64,18 +146,50 @@ local function anchors(): { [string]: Vector3 }
 	return out
 end
 
-local function dangerNear(position: Vector3): boolean
+-- The nearest wanted wizard within DangerRadius, if any.
+local function threatNear(position: Vector3): Vector3?
+	local best: Vector3? = nil
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if
 			root
 			and player:GetAttribute("RunState") == "Red"
 			and (root.Position - position).Magnitude <= DANGER_RADIUS
+			and (best == nil or (root.Position - position).Magnitude < (best - position).Magnitude)
 		then
-			return true
+			best = root.Position
 		end
 	end
-	return false
+	return best
+end
+
+local function playerPositions(): { Vector3 }
+	local out: { Vector3 } = {}
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			table.insert(out, root.Position)
+		end
+	end
+	return out
+end
+
+-- FD42.14: the next network node towards anchor `goal` (nil = not connected).
+local function networkStep(npc: Npc, goal: string): Vector3?
+	if npc.netTarget ~= goal then
+		npc.netTarget = goal
+		local start = RouteNetwork.nearest(network, npc.root.Position, RouteNetwork.AttachRange)
+		npc.netPath = if start then RouteNetwork.path(network, start, goal) else nil
+		npc.netIndex = 1
+	end
+	local path = npc.netPath
+	if not path then
+		return nil
+	end
+	while npc.netIndex < #path and (npc.root.Position - network.nodes[path[npc.netIndex]]).Magnitude <= 4 do
+		npc.netIndex += 1
+	end
+	return network.nodes[path[npc.netIndex]]
 end
 
 local function startPosition(
@@ -123,21 +237,32 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	Prompts.onTriggered(prompt, function(player: Player)
 		local line = if fixtureDialogue then fixtureDialogue.greeting else "..."
 		if authored then
-			local dialogue = authored.dialogue
-			local activity = model:GetAttribute("Activity")
-			if activity == "shelter" or activity == "cower" then
-				line = dialogue.danger or dialogue.greeting
-			elseif activity == "work" then
-				line = dialogue.work or dialogue.help or dialogue.greeting
-			elseif activity == "socialize" then
-				line = dialogue.rumor or dialogue.offDuty or dialogue.greeting
-			else
-				line = dialogue.offDuty or dialogue.greeting
-			end
+			local lines = NpcDialogue.lines(
+				authored.dialogue,
+				dialogueContext(player, id, authored, model:GetAttribute("Activity"))
+			)
+			local mine = talks[player] or {}
+			talks[player] = mine
+			local last = mine[id]
+			local now = os.clock()
+			local n = if last and now - last.at <= TALK_MEMORY then last.n + 1 else 1
+			mine[id] = { n = n, at = now }
+			line = NpcDialogue.pick(lines, n)
 		end
 		Notify:FireClient(player, `{displayName}: {line}`, "info")
 	end)
-	npcs[id] = { id = id, model = model, humanoid = humanoid, root = root, authored = authored, waypoint = 1 }
+	npcs[id] = {
+		id = id,
+		model = model,
+		humanoid = humanoid,
+		root = root,
+		authored = authored,
+		waypoint = 1,
+		stuck = 0,
+		nav = Navigator.new(humanoid, root),
+		mode = "Active",
+		netIndex = 1,
+	}
 end
 
 local function step(bound: { [string]: Vector3 }, localRecords: { [string]: AuthoredNpcContent.Record })
@@ -157,16 +282,34 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 			npcs[id] = nil
 		end
 	end
+	local players = playerPositions()
+	local now = os.clock()
 	for _, npc in npcs do
 		local authored = npc.authored
 		local rows = if authored then authored.schedule else NpcSchedules.ByNpc[npc.id]
 		local shelter = if authored then authored.shelter else NpcSchedules.Shelters and NpcSchedules.Shelters[npc.id]
-		local danger = dangerNear(npc.root.Position)
+		-- WS.28: simulate only near players
+		npc.mode = NpcSimulation.mode(npc.root.Position, players, npc.mode)
+		npc.model:SetAttribute("Simulated", npc.mode == "Active")
+		-- WS.29: one priority resolver for the danger response
+		local threat = if npc.mode == "Active" then threatNear(npc.root.Position) else nil
+		local heard = npc.heard
+		if heard and now - heard.at > HEARD_SECONDS then
+			npc.heard = nil
+			heard = nil
+		end
+		local response = DangerResponse.resolve({
+			threat = threat ~= nil,
+			shelter = shelter ~= nil and boundSet[shelter] == true,
+			heard = heard ~= nil,
+		})
+		local danger = response.action == "Shelter" or response.action == "Flee"
 		local decision = NpcRoutine.decide(rows, hhmm, boundSet, danger, shelter)
 		local row = Schedule.at(rows, hhmm)
 		local routeId = if authored and row then row.anchor else nil
 		local route = if authored and routeId then authored.routes[routeId] else nil
 		local destination = if decision.anchor then bound[decision.anchor] else nil
+		local goal = decision.anchor -- the logical anchor walked to over the network
 		if npc.route ~= routeId then
 			npc.waypoint = 1
 		end
@@ -178,6 +321,7 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 				end
 			end
 			destination = nil
+			goal = nil
 			if route then
 				while npc.waypoint < #route and (npc.root.Position - bound[route[npc.waypoint]]).Magnitude <= 4 do
 					npc.waypoint += 1
@@ -186,14 +330,86 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 			end
 		end
 		npc.route = routeId
+		local occupying = if route and not danger then route[#route] else decision.anchor
+		npc.model:SetAttribute("Occupying", occupying)
 		npc.model:SetAttribute("Activity", decision.activity)
-		npc.humanoid:MoveTo(destination or npc.root.Position)
+		if npc.mode == "Dormant" then
+			-- WS.28: no walking or observing; the schedule advances logically
+			local scheduled = if occupying then bound[occupying] else nil
+			local snap = NpcSimulation.logicalStep(npc.root.Position, scheduled, players)
+			if snap then
+				Navigator.snap(npc.nav, snap)
+				if route then
+					npc.waypoint = #route
+				end
+			end
+			npc.stuck = 0
+			npc.lastPosition = nil
+			npc.model:SetAttribute("Response", "Routine")
+			continue
+		end
+		if response.action == "Flee" and threat then
+			local away = Vector3.new(npc.root.Position.X - threat.X, 0, npc.root.Position.Z - threat.Z)
+			destination = npc.root.Position
+				+ (if away.Magnitude > 0.01 then away.Unit else Vector3.xAxis) * FLEE_DISTANCE
+			goal = nil
+		elseif response.action == "Investigate" and heard then
+			destination = heard.position
+			goal = nil
+		end
+		if goal and destination then
+			destination = networkStep(npc, goal) or destination -- FD42.14: over the route network
+		else
+			npc.netTarget = nil
+			npc.netPath = nil
+		end
+		local recovery = NpcRoutine.recovery(npc.stuck, npc.lastPosition, npc.root.Position, destination)
+		npc.stuck = recovery.stuck
+		npc.lastPosition = npc.root.Position
+		if recovery.action == "alternate" then
+			local netPath = npc.netPath
+			if route and npc.waypoint < #route then
+				npc.waypoint += 1 -- the next authored point: another edge around the blockage
+				destination = bound[route[npc.waypoint]]
+			elseif netPath and npc.netIndex < #netPath then
+				npc.netIndex += 1 -- the next network node
+				destination = network.nodes[netPath[npc.netIndex]]
+			end
+		elseif recovery.action == "reset" and not playerSees(npc.root.Position, NpcRoutine.ResetHiddenRange) then
+			local safe = destination or (if authored then bound[authored.home] or bound[authored.workAnchor] else nil)
+			if safe then
+				Navigator.snap(npc.nav, safe)
+			end
+			npc.stuck = 0
+		end
+		npc.model:SetAttribute("Response", response.action)
+		if destination then
+			Navigator.go(npc.nav, destination)
+		elseif npc.nav.status ~= "idle" then
+			Navigator.stop(npc.nav)
+		end
+	end
+end
+
+-- WS.29: a noise near a simulated NPC makes it look (NoiseService).
+function NpcService:Hear(position: Vector3, radius: number)
+	local now = os.clock()
+	for _, npc in npcs do
+		if
+			npc.mode == "Active"
+			and (npc.root.Position - position).Magnitude <= radius
+			and (not npc.heard or now - npc.heard.at > HEARD_SECONDS)
+		then
+			npc.heard = { position = position, at = now }
+		end
 	end
 end
 
 function NpcService:Init(registry)
 	npcServices = {
 		merchant = registry.MerchantService,
+		veiled = registry.VeiledExchangeService,
+		duties = registry.NpcDutyService,
 		inventory = registry.InventoryService,
 		combat = registry.CombatService,
 		data = registry.DataService,
@@ -212,6 +428,17 @@ function NpcService:Start()
 			localRecords[id] = record
 		end
 	end
+	-- FD42.14: one network for every NPC here (authored routes + anchors)
+	local routes: { { string } } = {}
+	for _, record in localRecords do
+		for _, route in record.routes do
+			table.insert(routes, route)
+		end
+	end
+	network = RouteNetwork.fromRoutes(routes, bound)
+	for id, position in bound do
+		RouteNetwork.attach(network, id, position)
+	end
 	if next(localRecords) == nil then
 		for id, rows in NpcSchedules.ByNpc do
 			local first = rows[1] and bound[rows[1].anchor]
@@ -219,6 +446,9 @@ function NpcService:Start()
 			spawnNpc(id, start, nil)
 		end
 	end
+	Players.PlayerRemoving:Connect(function(player)
+		talks[player] = nil
+	end)
 	task.spawn(function()
 		while true do
 			step(bound, localRecords)

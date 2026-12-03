@@ -86,7 +86,7 @@ return function(Runtime: any, Test: any)
 	end)
 
 	-- shared harness: a fresh ActivityAwardService with fake data / bag / receipts
-	local function awardHarness(bagSize: number)
+	local function awardHarness(bagSize: number, reserved: any?)
 		local env, fakes = Services.engine(Runtime)
 		local queued = {}
 		env.task = {
@@ -137,6 +137,7 @@ return function(Runtime: any, Test: any)
 			end,
 		}
 		awards:Init({
+			ReservedDropService = reserved,
 			DataService = d,
 			InventoryService = {
 				CreateItem = function(_, id)
@@ -145,6 +146,10 @@ return function(Runtime: any, Test: any)
 				AddToStash = function()
 					h.stashed += 1 -- F04: event loot must never take this path
 					return true
+				end,
+				GetFreeBagSlots = function(_, p)
+					local run = h.data[p].Run
+					return if run then math.max(0, h.bagSize - #run.Carried) else 0
 				end,
 				CreateIntoBag = function(_, p, id)
 					local run = h.data[p].Run
@@ -231,6 +236,90 @@ return function(Runtime: any, Test: any)
 			h.loaded(full)
 			expect(#h.data[full].Run.Carried).toBe(1)
 			expect(h.data[full].Run.Carried[1].id).toBe("H.I1")
+			expect(h.stashed).toBe(0)
+		end
+	)
+
+	it("Regression | 0.46 QA46-01 a full bag settles the claim once as an owner-reserved ground drop", function()
+		local drops = {}
+		local canDrop = true
+		local reserved = {
+			CanDrop = function()
+				return canDrop
+			end,
+			Drop = function(_, p, templateId, _, _, source)
+				table.insert(drops, { owner = p, id = templateId, source = source })
+				return true
+			end,
+		}
+		local h = awardHarness(1, reserved)
+		local full = Services.player(1, h.fakes.Players)
+		local noBody = Services.player(2, h.fakes.Players)
+		h.data[full] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+		h.data[noBody] =
+			{ Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+		h.awards:Track(full, "ev3", 1, "H.EV1")
+		h.awards:Track(noBody, "ev3", 1, "H.EV1")
+		canDrop = false -- the second player has no body to drop at when it settles
+		h.awards:Close("ev3", 1, "H.EV1", "WorldEvent", { 1, 2 }, "H.I1", 0)
+		canDrop = true
+		h.queued[1]()
+		h.loaded(full)
+		h.loaded(full) -- a retry finds the receipt: no second drop
+		expect(#drops).toBe(1)
+		expect(drops[1].owner).toBe(full)
+		expect(drops[1].id).toBe("H.I1")
+		expect(drops[1].source).toBe("activity:ev3")
+		expect(h.data[full].seen["activity:ev3"]).toBe(true)
+		expect(h.data[full].Progress.PendingActivities.ev3).toBeNil()
+		expect(#h.data[full].Run.Carried).toBe(1) -- not forced into the bag
+		expect(h.stashed).toBe(0) -- never the stash
+		-- no drop possible at settle time -> fallback: still pending, retried
+		expect(h.data[noBody].Progress.PendingActivities.ev3 ~= nil).toBe(true)
+		h.loaded(noBody)
+		expect(#drops).toBe(2)
+		expect(drops[2].owner).toBe(noBody)
+		expect(h.data[noBody].Progress.PendingActivities.ev3).toBeNil()
+	end)
+
+	it(
+		"0.46 FD46-02 a boss jackpot goes to its own player: bag first, the rest reserved, no false 'lost' notice",
+		function()
+			local drops = {}
+			local reserved = {
+				CanDrop = function()
+					return true
+				end,
+				Drop = function(_, p, templateId)
+					table.insert(drops, { owner = p, id = templateId })
+					return true
+				end,
+			}
+			local h = awardHarness(2, reserved)
+			local lucky = Services.player(1, h.fakes.Players)
+			local other = Services.player(2, h.fakes.Players)
+			h.data[lucky] =
+				{ Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+			h.data[other] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
+			h.awards:Track(lucky, "boss1", 1, "S.B1")
+			h.awards:Track(other, "boss1", 1, "S.B1")
+			h.awards:Close("boss1", 1, "S.B1", "Encounter", { 1, 2 }, "S.I1", 0, { ["1"] = "Val_SilverportHeart" })
+			h.queued[1]()
+			h.loaded(lucky)
+			h.loaded(other)
+			h.loaded(lucky) -- retry: receipt already there, nothing twice
+			-- lucky: 1 free slot -> the boss item fits, the 2-slot jackpot is reserved on the ground
+			expect(#h.data[lucky].Run.Carried).toBe(2)
+			expect(h.data[lucky].Run.Carried[2].id).toBe("S.I1")
+			expect(#drops).toBe(1)
+			expect(drops[1].owner).toBe(lucky)
+			expect(drops[1].id).toBe("Val_SilverportHeart")
+			-- the other participant gets only the boss item
+			expect(#h.data[other].Run.Carried).toBe(1)
+			expect(h.data[other].Run.Carried[1].id).toBe("S.I1")
+			for _, text in h.notices do
+				expect(string.find(text, "was lost", 1, true)).toBeNil()
+			end
 			expect(h.stashed).toBe(0)
 		end
 	)

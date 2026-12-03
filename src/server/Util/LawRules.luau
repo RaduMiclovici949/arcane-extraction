@@ -35,7 +35,28 @@ LawRules.WatchCap = 4
 LawRules.RepeatPairHours = 24
 LawRules.BountyPerLevel = 50
 
-export type Wanted = { heat: number, district: string?, seenAt: number? }
+export type Wanted = { heat: number, district: string?, seenAt: number?, lastKnown: Vector3? }
+
+-- 0.46 M4.6: police see a district + coarse last-known spot only while the
+-- evidence is fresh (Config/Watch.MarkerSeconds); never a permanent marker.
+LawRules.MarkerSeconds = 30 -- [DEFAULT] mirrors Config/Watch.MarkerSeconds
+LawRules.LastKnownGrid = 40 -- studs: the last-known spot is snapped to this grid
+
+function LawRules.coarse(position: Vector3): Vector3
+	local grid = LawRules.LastKnownGrid
+	return Vector3.new(math.floor(position.X / grid + 0.5) * grid, 0, math.floor(position.Z / grid + 0.5) * grid)
+end
+
+-- Fresh evidence (a witness saw them) without adding heat.
+function LawRules.sighted(wanted: Wanted, district: string, now: number, position: Vector3?)
+	wanted.district = district
+	wanted.seenAt = now
+	wanted.lastKnown = if position then LawRules.coarse(position) else wanted.lastKnown
+end
+
+function LawRules.markerActive(wanted: Wanted, now: number): boolean
+	return wanted.district ~= nil and wanted.seenAt ~= nil and now - wanted.seenAt <= LawRules.MarkerSeconds
+end
 
 function LawRules.newWanted(): Wanted
 	return { heat = 0 }
@@ -113,6 +134,22 @@ function LawRules.bounty(
 	end
 	history[key] = now
 	return wantedLevel * LawRules.BountyPerLevel
+end
+
+-- 0.3 FB.17 (built 0.46): the arrest bounty is 30% of what was confiscated
+-- (seized coins + the merchant value of seized items, which are destroyed),
+-- capped by region tier. Nothing seized = nothing paid, so a bounty can
+-- never mint gold the criminal didn't lose. LawRules.bounty still decides
+-- whether this pair may be paid at all (repeat pairs, non-wanted targets).
+LawRules.BountyShare = 0.3
+LawRules.BountyCaps = table.freeze({ 150, 400, 1000, 2500 })
+
+function LawRules.arrestBounty(confiscatedValue: number, tier: number): number
+	if confiscatedValue ~= confiscatedValue or confiscatedValue <= 0 then
+		return 0
+	end
+	local cap = LawRules.BountyCaps[math.clamp(math.floor(tier), 1, #LawRules.BountyCaps)]
+	return math.min(math.floor(confiscatedValue * LawRules.BountyShare), cap)
 end
 
 -- Keeps a bounty history bounded (0.45 AE-SEC-004): entries past the

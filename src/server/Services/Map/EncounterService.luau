@@ -22,17 +22,21 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Encounters = require(Shared.Config.Encounters)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local EncounterRules = require(Util.EncounterRules)
+local CombatRules = require(Util.CombatRules)
 local Contribution = require(Util.Contribution)
 local Clock = require(Util.Clock)
 local Prompts = require(Util.Prompts)
 
 local Arena = require(Util.AuthoredArena)
 local Catalog = require(Util.AuthoredCatalog)
+local LootRoll = require(Util.LootRoll)
+local Regions = require(Shared.Config.Regions)
 local MovementGuard = require(Util.MovementGuard)
 local HttpService = game:GetService("HttpService")
 local EncounterService = {}
@@ -64,6 +68,10 @@ local running: { [Humanoid]: Running } = {}
 local counter = 0
 -- last successful kill per permanent boss on this server (D8 respawn time)
 local defeatedAt: { [string]: number } = {}
+local jackpotRng = Random.new()
+
+-- 0.46: OnSucceeded(fn(userIds)) after a successful encounter (action XP "boss").
+local succeededCallbacks: { (userIds: { number }) -> () } = {}
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -90,15 +98,23 @@ local function settle(entry: Running)
 		if entry.controller then
 			entry.controller.destroy()
 		end
-		Awards:Close(
-			entry.guid,
-			entry.instance.attempt,
-			entry.def.id,
-			"Encounter",
-			EncounterRules.succeed(entry.instance),
-			item,
-			0
-		)
+		local eligible = EncounterRules.succeed(entry.instance)
+		for _, callback in succeededCallbacks do
+			task.spawn(callback, eligible)
+		end
+		-- 0.46 FD46-02: one independent jackpot draw per eligible participant,
+		-- rolled once here and stored with the result (same on every retry)
+		local bonus: { [string]: string } = {}
+		if entry.def.major then
+			local region = Regions.ById[entry.def.region]
+			for _, userId in eligible do
+				local won = LootRoll.rollJackpot(jackpotRng, region and region.tier or 1)
+				if won then
+					bonus[tostring(userId)] = won
+				end
+			end
+		end
+		Awards:Close(entry.guid, entry.instance.attempt, entry.def.id, "Encounter", eligible, item, 0, bonus)
 		return
 	end
 	local key = EncounterRules.receiptKey(entry.instance)
@@ -111,10 +127,21 @@ local function settle(entry: Running)
 				end
 			end)
 			if outcome == "committed" then
-				Notify:FireClient(player, `{entry.def.displayName} defeated: +{entry.def.rewardGold} gold.`, "good")
+				Notify:FireClient(
+					player,
+					Text.format(
+						"Encounter.DefeatedGold",
+						{ displayName = entry.def.displayName, rewardGold = entry.def.rewardGold }
+					),
+					"good"
+				)
 			end
 		end
 	end
+end
+
+function EncounterService:OnSucceeded(callback: (userIds: { number }) -> ())
+	table.insert(succeededCallbacks, callback)
 end
 
 function EncounterService:Start_(encounterId: string, position: Vector3, event: any?): Model?
@@ -131,8 +158,14 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 		return nil
 	end
 	counter += 1
-	humanoid.MaxHealth *= def.healthScale
+	-- 0.46 M10.10: solo-capable base scaled by the region's tier (group
+	-- difficulty is added by rescale() as more players take part)
+	local regionId = string.match(def.id, "^(%a)%.")
+	local region = regionId and Regions.ById[regionId]
+	humanoid.MaxHealth *= def.healthScale * CombatRules.bossTierScale(region and region.tier)
 	humanoid.Health = humanoid.MaxHealth
+	model:SetAttribute("BaseMaxHealth", humanoid.MaxHealth)
+	model:SetAttribute("DamageScale", 1)
 	model:SetAttribute("EncounterId", def.id)
 	model:SetAttribute("EncounterPhase", 1)
 	local entry: Running = {
@@ -182,7 +215,7 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 			end
 		end)
 	end)
-	notifyAll(`{def.displayName} has awakened: {def.phases[1]}.`, "info")
+	notifyAll(Text.format("Encounter.HasAwakened", { displayName = def.displayName, value = def.phases[1] }), "info")
 	return model
 end
 
@@ -224,6 +257,25 @@ function EncounterService:StartAtArena(encounterId: string): Model?
 	return self:Start_(encounterId, position)
 end
 
+-- 0.46 (M10.7): raise health (same fraction) and damage as more players
+-- take part in the active attempt; a wipe goes back to the base.
+local function rescale(entry: Running)
+	local base = entry.model:GetAttribute("BaseMaxHealth")
+	if typeof(base) ~= "number" then
+		return
+	end
+	local hp, damage = EncounterRules.scale(EncounterRules.participants(entry.instance))
+	local humanoid = entry.humanoid
+	local target = base * hp
+	if math.abs(humanoid.MaxHealth - target) > 0.5 and humanoid.Health > 0 then
+		local fraction = humanoid.Health / math.max(1, humanoid.MaxHealth)
+		humanoid.MaxHealth = target
+		humanoid.Health = target * fraction
+	end
+	entry.model:SetAttribute("DamageScale", damage)
+	entry.model:SetAttribute("Participants", EncounterRules.participants(entry.instance))
+end
+
 local function onDamaged(humanoid: Humanoid, info: any)
 	local entry = running[humanoid]
 	if not entry or not info.source or (info.effective or 0) <= 0 then
@@ -242,6 +294,7 @@ local function onDamaged(humanoid: Humanoid, info: any)
 		Awards:Track(info.source, entry.guid, entry.instance.attempt, entry.def.id)
 	end
 	Contribution.record(entry.instance.ledger, info.source.UserId, info.effective)
+	rescale(entry)
 	if entry.controller or entry.def.quest then
 		return
 	end
@@ -275,6 +328,7 @@ local function checkWipes()
 			entry.quietSince = entry.quietSince or now
 			if now - (entry.quietSince :: number) >= entry.def.wipeSeconds then
 				EncounterRules.wipe(entry.instance)
+				rescale(entry)
 				if entry.controller then
 					if entry.event and entry.event.setGate then
 						entry.event.setGate(false)
@@ -286,7 +340,7 @@ local function checkWipes()
 				entry.phase = 1
 				entry.quietSince = nil
 				entry.model:SetAttribute("EncounterPhase", 1)
-				notifyAll(`{entry.def.displayName} recovers. Try again.`, "info")
+				notifyAll(Text.format("Encounter.RecoversTryAgain", { displayName = entry.def.displayName }), "info")
 			end
 		end
 	end
@@ -349,7 +403,10 @@ function EncounterService:Start()
 							local wait = respawn - (Clock.now() - (last :: number))
 							Notify:FireClient(
 								player,
-								`{def.displayName} was defeated recently. It returns in {math.ceil(wait / 60)} min.`,
+								Text.format(
+									"Encounter.WasDefeatedRecentlyIt",
+									{ displayName = def.displayName, value = math.ceil(wait / 60) }
+								),
 								"info"
 							)
 							return
@@ -380,6 +437,7 @@ function EncounterService:Start()
 					and MovementGuard.withinRange(recipient, entry.center, entry.def.arenaRadius)
 				then
 					Contribution.record(entry.instance.ledger, healer.UserId, amount)
+					rescale(entry)
 					Awards:Track(healer, entry.guid, entry.instance.attempt, entry.def.id)
 				end
 			end

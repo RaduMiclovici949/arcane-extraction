@@ -50,6 +50,12 @@ end
 
 FieldBoard.categories = table.freeze({ "Daily", "Weekly", "Grand", "Career" })
 
+-- FB.32: an Ascension trial is offered from its rank on.
+function FieldBoard.rankAllows(data: any, template: any): boolean
+	local rank = if type(data.Ascension) == "table" then data.Ascension.Rank or 0 else 0
+	return not template.minAscension or rank >= template.minAscension
+end
+
 local function eligible(data: any, mapId: string?): boolean
 	if not mapId then
 		return true
@@ -68,6 +74,9 @@ function FieldBoard.board(player: Player, data: any, category: string, now: numb
 				continue
 			end
 			if state.CareerDone and state.CareerDone[template.id] then
+				continue
+			end
+			if not FieldBoard.rankAllows(data, template) then
 				continue
 			end
 			local key = "Career." .. template.id

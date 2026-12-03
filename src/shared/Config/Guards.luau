@@ -23,6 +23,13 @@
 --   drops        : on death the killer gets `rolls` of container `from` (+ `item`)
 --   biteAnyone   : attacks whoever opened it, police included (Mimic)
 --   size         : body scale (Giant Rat 0.6, Golem 1.6)
+--   rank         : 0.46 WS.56 tactical rank 1-4 (Config/EnemyBehavior.Ranks:
+--                  Minion / Soldier / Veteran / Elite); default 1
+--   telegraph    : 0.46 WS.53 override of the attack's ground-marker windup
+--                  (Config/EnemyBehavior.Telegraph by attack kind)
+--   hazard       : 0.46 WS.56 zone it leaves (Config/EnemyBehavior.Hazards)
+--                  when `on` lands; needs the Hazard trait (rank 4)
+-- [DEFAULT] (0.46 autonomous design): rank, telegraph and hazard values.
 
 export type GuardDef = {
 	displayName: string,
@@ -49,9 +56,12 @@ export type GuardDef = {
 	biteAnyone: boolean?,
 	size: number?,
 	lifetime: number?, -- despawns after this many seconds (goblin, constables)
+	rank: number?,
+	telegraph: { windup: number?, radius: number? }?,
+	hazard: { kind: string, on: "Bomb" | "Melee" | "Ranged" | "Special" }?,
 }
 
-local function constable(name: string, health: number, damage: number, color: Color3): GuardDef
+local function constable(name: string, health: number, damage: number, color: Color3, rank: number): GuardDef
 	return {
 		displayName = name,
 		health = health, -- includes their 2 plates
@@ -65,6 +75,7 @@ local function constable(name: string, health: number, damage: number, color: Co
 		attack = "Ranged",
 		entangle = { cooldown = 8, duration = 1.5 },
 		lifetime = 90,
+		rank = rank,
 	}
 end
 
@@ -80,6 +91,7 @@ return table.freeze({
 		damage = 14,
 		attackCooldown = 1.2,
 		color = Color3.fromRGB(60, 80, 140),
+		rank = 2,
 	},
 	RestlessBones = { -- CONTENT_T1 §4: the Crypt
 		displayName = "Restless Bones",
@@ -91,6 +103,7 @@ return table.freeze({
 		damage = 10,
 		attackCooldown = 1,
 		color = Color3.fromRGB(215, 205, 180),
+		rank = 1,
 	},
 	VaultKeeper = {
 		displayName = "Vault Keeper",
@@ -102,6 +115,7 @@ return table.freeze({
 		damage = 20,
 		attackCooldown = 1.1,
 		color = Color3.fromRGB(120, 40, 40),
+		rank = 3,
 	},
 
 	-- Bandit camp (entering the camp turns you Red: HostileZone)
@@ -115,6 +129,7 @@ return table.freeze({
 		damage = 12,
 		attackCooldown = 1.1,
 		color = Color3.fromRGB(110, 70, 40),
+		rank = 2,
 	},
 	BanditArcher = {
 		displayName = "Bandit Archer",
@@ -127,6 +142,7 @@ return table.freeze({
 		attackCooldown = 1.8,
 		color = Color3.fromRGB(80, 100, 50),
 		attack = "Ranged",
+		rank = 3,
 	},
 	BanditBrute = {
 		displayName = "Bandit Brute",
@@ -140,6 +156,7 @@ return table.freeze({
 		color = Color3.fromRGB(90, 50, 40),
 		knockback = 60,
 		size = 1.3,
+		rank = 3,
 	},
 	BanditChief = {
 		displayName = "Bandit Chief",
@@ -154,6 +171,8 @@ return table.freeze({
 		bomb = { range = 30, radius = 8, damage = 25, cooldown = 5 },
 		size = 1.2,
 		drops = { from = "BanditChest", rolls = 1, item = "Key_BanditStrongbox" },
+		rank = 4,
+		hazard = { kind = "Embers", on = "Bomb" },
 	},
 
 	-- Lord's Manor
@@ -169,6 +188,7 @@ return table.freeze({
 		color = Color3.fromRGB(60, 45, 35),
 		barkRadius = 60,
 		size = 0.7,
+		rank = 2,
 	},
 	ManorGuard = {
 		displayName = "Manor Guard",
@@ -180,6 +200,7 @@ return table.freeze({
 		damage = 20,
 		attackCooldown = 1.1,
 		color = Color3.fromRGB(40, 60, 110),
+		rank = 3,
 	},
 	PatrolCaptain = {
 		displayName = "Patrol Captain",
@@ -193,6 +214,7 @@ return table.freeze({
 		color = Color3.fromRGB(30, 40, 90),
 		attack = "Ranged",
 		callsConstables = true,
+		rank = 4,
 	},
 
 	-- Witch's hut
@@ -210,6 +232,8 @@ return table.freeze({
 		hex = { cooldown = 15, duration = 1.5 },
 		blinkOnHit = 10,
 		summons = { type = "Toad", count = 5 },
+		rank = 4,
+		hazard = { kind = "Mire", on = "Special" },
 	},
 	Toad = {
 		displayName = "Swamp Toad",
@@ -222,6 +246,7 @@ return table.freeze({
 		attackCooldown = 1,
 		color = Color3.fromRGB(80, 140, 60),
 		size = 0.5,
+		rank = 1,
 	},
 
 	-- Old mine / sewers
@@ -237,6 +262,9 @@ return table.freeze({
 		color = Color3.fromRGB(110, 100, 90),
 		slowImmune = true,
 		size = 1.6,
+		rank = 4,
+		hazard = { kind = "Rubble", on = "Melee" },
+		telegraph = { windup = 0.7 }, -- slow, heavy slam
 	},
 	GiantRat = {
 		displayName = "Giant Rat",
@@ -249,13 +277,60 @@ return table.freeze({
 		attackCooldown = 0.8,
 		color = Color3.fromRGB(90, 80, 75),
 		size = 0.6,
+		rank = 1,
+	},
+
+	-- 0.46 M10.4 night variants (Config/Night.Variants): spawn at the same
+	-- EnemySpawn points only at night; legal creatures with better drops.
+	-- [DEFAULT] stats (0.46 autonomous design).
+	MoonRat = {
+		displayName = "Moon Rat",
+		health = 45,
+		walkSpeed = 20,
+		aggroRange = 40,
+		leashRange = 60,
+		attackRange = 4,
+		damage = 7,
+		attackCooldown = 0.8,
+		color = Color3.fromRGB(150, 160, 210),
+		size = 0.7,
+		drops = { from = "SupplyCrate", rolls = 1 },
+		rank = 1,
+	},
+	Nightstalker = {
+		displayName = "Nightstalker",
+		health = 90,
+		walkSpeed = 27,
+		aggroRange = 55,
+		leashRange = 90,
+		attackRange = 4.5,
+		damage = 11,
+		attackCooldown = 0.8,
+		color = Color3.fromRGB(35, 30, 60),
+		barkRadius = 60,
+		size = 0.8,
+		drops = { from = "SupplyCrate", rolls = 2 },
+		rank = 3,
+	},
+	NightBandit = {
+		displayName = "Night Raider",
+		health = 110,
+		walkSpeed = 16,
+		aggroRange = 50,
+		leashRange = 70,
+		attackRange = 5.5,
+		damage = 14,
+		attackCooldown = 1.1,
+		color = Color3.fromRGB(45, 35, 70),
+		drops = { from = "BanditChest", rolls = 1 },
+		rank = 2,
 	},
 
 	-- NPC police (ConstableService), by map tier
-	ConstableT1 = constable("Constable", 170, 15, Color3.fromRGB(70, 110, 200)),
-	ConstableT2 = constable("Sergeant", 220, 18, Color3.fromRGB(60, 90, 190)),
-	ConstableT3 = constable("Inspector", 280, 22, Color3.fromRGB(50, 70, 170)),
-	ConstableT4 = constable("Arcane Marshal", 350, 27, Color3.fromRGB(40, 50, 150)),
+	ConstableT1 = constable("Constable", 170, 15, Color3.fromRGB(70, 110, 200), 2),
+	ConstableT2 = constable("Sergeant", 220, 18, Color3.fromRGB(60, 90, 190), 3),
+	ConstableT3 = constable("Inspector", 280, 22, Color3.fromRGB(50, 70, 170), 4),
+	ConstableT4 = constable("Arcane Marshal", 350, 27, Color3.fromRGB(40, 50, 150), 4),
 
 	-- Anywhere
 	Mimic = {
@@ -270,6 +345,7 @@ return table.freeze({
 		color = Color3.fromRGB(150, 100, 40),
 		biteAnyone = true,
 		drops = { from = "BuriedTreasure", rolls = 1 },
+		rank = 2,
 	},
 	GoldenGoblin = {
 		displayName = "Golden Goblin",
@@ -286,5 +362,6 @@ return table.freeze({
 		size = 0.7,
 		lifetime = 60,
 		drops = { from = "VaultSafe", rolls = 1 },
+		rank = 1,
 	}, -- 3 Rare+ rolls
 } :: { [string]: GuardDef })

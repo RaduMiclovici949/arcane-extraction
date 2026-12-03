@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Brooms = require(Shared.Config.Brooms)
+local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
@@ -166,7 +167,7 @@ function BroomService:Summon(player: Player): boolean
 	if InventoryService:CarriesWhere(player, function(template)
 		return template.hands == true
 	end) then
-		Notify:FireClient(player, "You can't fly while carrying something that big.", "bad")
+		Notify:FireClient(player, Text.get("Broom.YouCantFlyWhile"), "bad")
 		return false
 	end
 	local def = self:GetBestBroom(player)
@@ -202,16 +203,16 @@ local function onRequestBuyBroom(player: Player, broomId: unknown)
 		return
 	end
 	if BroomService:Owns(player, def.id) then
-		Notify:FireClient(player, `You already own the {def.displayName}.`, "info")
+		Notify:FireClient(player, Text.format("Broom.YouAlreadyOwnThe", { displayName = def.displayName }), "info")
 		return
 	end
 	if not DataService:TrySpendGold(player, def.price) then
-		Notify:FireClient(player, `Not enough gold ({def.price} needed).`, "bad")
+		Notify:FireClient(player, Text.format("Broom.NotEnoughGoldNeeded", { price = def.price }), "bad")
 		return
 	end
 	table.insert(data.OwnedBrooms, def.id)
 	replicateOwned(player)
-	Notify:FireClient(player, `Bought the {def.displayName}! You'll always fly your fastest broom.`, "good")
+	Notify:FireClient(player, Text.format("Broom.BoughtTheYoullAlways", { displayName = def.displayName }), "good")
 end
 
 function BroomService:Init(registry)

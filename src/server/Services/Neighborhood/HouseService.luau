@@ -10,6 +10,13 @@
 -- Neighborhood UI shows. BuildingService and ResearchService call PushSnapshot
 -- after they change their own fields; they report their parts through
 -- Describe(), so each field still has exactly one writer.
+--
+-- 0.46 WP11 (M8.6): the house is a fixed, walk-in architecture per tier
+-- (floor, walls with a door, roof; Util/Placement.houseSize) dressed in the
+-- chosen Interior / Exterior themes (DecorService owns House.Theme and the
+-- placed furniture, drawn by DecorService:Draw). The plot part carries the
+-- attribute OwnerUserId so the owner's client can preview placements on it.
+-- The snapshot also carries decor, businesses and estate (their owners' Describe).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -17,10 +24,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Houses = require(Shared.Config.Houses)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Lore = require(Shared.Config.Lore)
 local Furniture = require(Shared.Config.Furniture)
 local MapTags = require(Shared.Util.MapTags)
+local Relocation = require(Shared.Util.Relocation)
+local Placement = require(Shared.Util.Placement)
+local EstateRules = require(Shared.Util.EstateRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -33,6 +44,9 @@ local DataService
 local BuildingService
 local ResearchService
 local UnlockService: any
+local DecorService: any
+local BusinessService: any
+local EstateService: any
 local plots: { [Player]: BasePart } = {}
 
 local HomeSnapshot = Net.get("HomeSnapshot")
@@ -106,24 +120,73 @@ local function refreshPlot(player: Player)
 		{ width = 200, height = 40 }
 	)
 
+	local data = DataService:GetData(player)
 	if tier > 0 then
-		local size = Vector3.new(14 + tier * 4, 8 + tier * 4, 12 + tier * 3)
-		local houseCFrame = plot.CFrame * CFrame.new(0, plot.Size.Y / 2 + size.Y / 2, -4)
+		-- Fixed architecture (M8.6): floor, four walls with a front door, roof
+		local size, centerZ = Placement.houseSize(tier)
+		local theme = data and data.House.Theme
+		local inside = EstateRules.themeOf(theme, "Interior")
+		local outside = EstateRules.themeOf(theme, "Exterior")
+		local function material(name: string, fallback: Enum.Material): Enum.Material
+			local ok, value = pcall(function()
+				return (Enum.Material :: any)[name]
+			end)
+			return if ok and value then value else fallback
+		end
+		local wallMaterial = material(outside.material, Enum.Material.Brick)
+		local base = plot.CFrame * CFrame.new(0, plot.Size.Y / 2, centerZ)
+		local floor = Build.part(
+			model,
+			"Floor",
+			Vector3.new(size.X, 0.4, size.Z),
+			base * CFrame.new(0, 0.2, 0),
+			inside.color,
+			material(inside.material, Enum.Material.WoodPlanks)
+		)
+		floor:SetAttribute("ThemeInterior", inside.id)
+		local wallY = size.Y / 2 + 0.4
+		local door = 5
+		local sideLength = (size.X - door) / 2
+		local walls: { { name: string, size: Vector3, at: CFrame } } = {
+			{ name = "BackWall", size = Vector3.new(size.X, size.Y, 1), at = CFrame.new(0, wallY, -size.Z / 2 + 0.5) },
+			{ name = "LeftWall", size = Vector3.new(1, size.Y, size.Z), at = CFrame.new(-size.X / 2 + 0.5, wallY, 0) },
+			{ name = "RightWall", size = Vector3.new(1, size.Y, size.Z), at = CFrame.new(size.X / 2 - 0.5, wallY, 0) },
+			{
+				name = "FrontLeft",
+				size = Vector3.new(sideLength, size.Y, 1),
+				at = CFrame.new(-(door + sideLength) / 2, wallY, size.Z / 2 - 0.5),
+			},
+			{
+				name = "FrontRight",
+				size = Vector3.new(sideLength, size.Y, 1),
+				at = CFrame.new((door + sideLength) / 2, wallY, size.Z / 2 - 0.5),
+			},
+			{
+				name = "Lintel",
+				size = Vector3.new(door, size.Y - 7, 1),
+				at = CFrame.new(0, 0.4 + 7 + (size.Y - 7) / 2, size.Z / 2 - 0.5),
+			},
+		}
+		for _, wall in walls do
+			local part = Build.part(model, wall.name, wall.size, base * wall.at, outside.color, wallMaterial)
+			part:SetAttribute("ThemeExterior", outside.id)
+		end
+		-- Interior trim along the floor edge (the interior theme's accent)
 		Build.part(
 			model,
-			"House",
-			size,
-			houseCFrame,
-			Color3.fromHSV(0.08 + tier * 0.12, 0.35, 0.85),
-			Enum.Material.Brick
+			"Trim",
+			Vector3.new(size.X - 2, 0.6, 0.3),
+			base * CFrame.new(0, 0.7, -size.Z / 2 + 1.15),
+			inside.accent,
+			Enum.Material.Wood
 		)
 		local roof = Instance.new("WedgePart")
 		roof.Name = "Roof"
 		roof.Anchored = true
 		roof.Size = Vector3.new(size.X + 2, 4 + tier, size.Z + 2)
-		roof.CFrame = houseCFrame * CFrame.new(0, size.Y / 2 + roof.Size.Y / 2, 0)
-		roof.Color = Color3.fromRGB(110, 45, 40)
-		roof.Material = Enum.Material.Slate
+		roof.CFrame = base * CFrame.new(0, size.Y + 0.4 + roof.Size.Y / 2, 0)
+		roof.Color = outside.accent
+		roof.Material = material("Slate", Enum.Material.Slate)
 		roof.Parent = model
 	end
 
@@ -142,7 +205,6 @@ local function refreshPlot(player: Player)
 		)
 	end
 
-	local data = DataService:GetData(player)
 	if data and tier > 0 then
 		-- Trophy wall: your 5 most valuable extracted items (UPDATE_0.2 §5)
 		local wall = Build.part(
@@ -185,15 +247,21 @@ local function refreshPlot(player: Player)
 			Color3.fromRGB(230, 200, 140),
 			{ width = 120, height = 30, maxDistance = 50 }
 		)
-		-- Furniture on its spots (blueprints, Config/Furniture)
+		-- Furniture on its legacy spots, along the inside of the back wall
 		for index, spot in Furniture.Spots do
 			local def = Furniture.ById[data.House.Furniture and data.House.Furniture[spot] or ""]
 			if def then
+				local area = Placement.spotRect(tier, index)
 				Build.part(
 					model,
 					def.displayName,
 					def.size,
-					plot.CFrame * CFrame.new(-8 + (index - 1) * 5.5, plot.Size.Y / 2 + def.size.Y / 2, 6),
+					plot.CFrame
+						* CFrame.new(
+							(area.minX + area.maxX) / 2,
+							plot.Size.Y / 2 + 0.4 + def.size.Y / 2,
+							(area.minZ + area.maxZ) / 2
+						),
 					def.color,
 					Enum.Material.Fabric
 				)
@@ -202,6 +270,7 @@ local function refreshPlot(player: Player)
 	end
 
 	model.Parent = plot
+	DecorService:Draw(player)
 end
 
 ---------------------------------------------------------------------------
@@ -216,11 +285,18 @@ function HouseService:PushSnapshot(player: Player)
 	end
 	HomeSnapshot:FireClient(player, {
 		houseTier = data.House.Tier,
+		facilityTier = Relocation.facilityTier(data),
+		neighborhood = Relocation.current(data).id,
 		buildingSlots = self:GetBuildingSlots(player),
 		buildings = BuildingService:Describe(player),
 		research = ResearchService:Describe(player),
 		furniture = data.House.Furniture,
 		ownedFurniture = UnlockService:List(player, "Furniture_"),
+		decor = DecorService:Describe(player),
+		businesses = BusinessService:Describe(player),
+		estate = EstateService:Describe(player),
+		level = data.Level or 1,
+		gold = DataService:GetGold(player),
 		now = Clock.now(),
 	})
 	refreshPlot(player)
@@ -259,17 +335,20 @@ local function onRequestUpgrade(player: Player)
 	local nextTier = data.House.Tier + 1
 	local def = Houses.Tiers[nextTier]
 	if not def then
-		Notify:FireClient(player, "Your house is already the highest tier.", "info")
+		Notify:FireClient(player, Text.get("House.YourHouseIsAlready"), "info")
 		return
 	end
 	if not DataService:TrySpendGold(player, def.price) then
-		Notify:FireClient(player, `Not enough gold ({def.price} needed).`, "bad")
+		Notify:FireClient(player, Text.format("House.NotEnoughGoldNeeded", { price = def.price }), "bad")
 		return
 	end
 	data.House.Tier = nextTier
+	DecorService:Revalidate(player) -- the bigger house may cover garden furniture
 	Notify:FireClient(
 		player,
-		if nextTier == 1 then `You bought a {def.displayName}!` else `Upgraded to a {def.displayName}!`,
+		if nextTier == 1
+			then Text.format("House.YouBoughtA", { displayName = def.displayName })
+			else Text.format("House.UpgradedToA", { displayName = def.displayName }),
 		"good"
 	)
 	HouseService:PushSnapshot(player)
@@ -280,6 +359,9 @@ function HouseService:Init(registry)
 	BuildingService = registry.BuildingService
 	ResearchService = registry.ResearchService
 	UnlockService = registry.UnlockService
+	DecorService = registry.DecorService
+	BusinessService = registry.BusinessService
+	EstateService = registry.EstateService
 end
 
 function HouseService:Start()
@@ -290,15 +372,21 @@ function HouseService:Start()
 		local plot = freePlot()
 		if plot then
 			plots[player] = plot
+			plot:SetAttribute("OwnerUserId", player.UserId)
 		end
 		HouseService:PushSnapshot(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		local plot = plots[player]
 		plots[player] = nil
-		local model = plot and plot:FindFirstChild(HOUSE_MODEL)
-		if model then
-			model:Destroy()
+		if plot then
+			plot:SetAttribute("OwnerUserId", nil)
+			for _, name in { HOUSE_MODEL, "DecorModel" } do
+				local model = plot:FindFirstChild(name)
+				if model then
+					model:Destroy()
+				end
+			end
 		end
 	end)
 end

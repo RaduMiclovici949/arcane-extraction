@@ -2,8 +2,10 @@
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Prompts = require(script.Parent.Prompts)
+local NpcDuties = require(script.Parent.NpcDuties)
 local Net = require(Shared.Net)
 local Notify = Net.get("Notify")
 local Services = {}
@@ -52,10 +54,15 @@ local healers: { [string]: boolean } = {
 	alchemist = true,
 	herbalist = true,
 }
-local veiledStock = {
-	{ id = "Tool_Lockpick", price = 38 },
-	{ id = "Scroll_MendPlate", price = 32 },
-	{ id = "Draught_Mana", price = 23 },
+-- Scheduled vendors (role -> stock kind) and Watch standing desks.
+local vendors: { [string]: string } = {
+	["traveling merchant"] = "stock",
+	["Black Market trader"] = "veiled stock",
+}
+local watch: { [string]: boolean } = {
+	["Watch commander"] = true,
+	["patrol lead"] = true,
+	["patrol supervisor"] = true,
 }
 local stock = {
 	{ id = "Scroll_MinorHeal", price = 24 },
@@ -114,23 +121,33 @@ function Services.bind(model: Model, role: string, registry: any)
 		action("Repair armor", "10 gold per plate", function(player)
 			local hp, max = registry.combat:GetPlates(player)
 			if hp >= max then
-				Notify:FireClient(player, "Your armor plates are intact.", "info")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.YourArmorPlatesAre"), "info")
 				return
 			end
 			if registry.data:TrySpendGold(player, 10) then
 				registry.combat:RestorePlates(player, 1)
 			else
-				Notify:FireClient(player, "You need 10 gold to repair a plate.", "bad")
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.YouNeed10Gold"), "bad")
 			end
 		end)
 	elseif healers[role] then
-		action("Cleanse cursed item", "25 gold", function(player)
-			local ok, reason = registry.inventory:CleanseAtService(player, 25)
+		action("Cleanse cursed item", "20% value + Essence", function(player)
+			local ok, reason = registry.inventory:CleanseAtService(player)
 			Notify:FireClient(player, reason, if ok then "good" else "info")
 		end)
-	elseif role == "traveling merchant" or role == "Black Market trader" then
-		local restricted = role == "Black Market trader"
-		local offers = if restricted then veiledStock else stock
+	elseif vendors[role] == "veiled stock" then
+		-- 0.46 IC.28: the restricted contact for the Veiled Exchange stock
+		-- (VeiledExchangeService); needs the Hollow Hand intake (HAND.001)
+		action("Ask", "Veiled contact", function(player)
+			local data = registry.data:GetData(player)
+			if not data.Quests.Done["HAND.001"] or not registry.veiled then
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.TheContactLooksStraight"), "info")
+				return
+			end
+			registry.veiled:Open(player, root)
+		end)
+	elseif vendors[role] then
+		local offers = stock
 		local function offer()
 			return offers[math.floor(os.time() / 1200) % #offers + 1]
 		end
@@ -139,70 +156,67 @@ function Services.bind(model: Model, role: string, registry: any)
 			return Items[item.id].displayName .. " · " .. item.price .. " gold"
 		end
 		local shown = offer()
-		local quoted: { [number]: any } = {}
-		local prompt = action(
-			if restricted then "Check / confirm stock" else "Buy current stock",
-			if restricted then "Veiled contact" else label(),
-			function(player)
-				local item = offer()
-				if restricted then
-					local data = registry.data:GetData(player)
-					if
-						not data.Quests.Done["HAND.001"]
-						or not registry.merchant
-						or not registry.raid:IsInRun(player)
-					then
-						return
-					end
-					if quoted[player.UserId] ~= item or shown ~= item then
-						quoted[player.UserId] = item
-						Notify:FireClient(player, label() .. ". Hold again to confirm.", "info")
-						return
-					end
-					quoted[player.UserId] = nil
-					registry.merchant:BuyVeiledStock(player, item.id, item.price)
-					return
-				end
-				if shown ~= item then
-					Notify:FireClient(player, "Stock changed. Check the new offer.", "info")
-					return
-				end
-				if registry.raid:IsInRun(player) then
-					return
-				end
-				local ok = registry.inventory:Transact(player, {
-					reason = "ScheduledStock:" .. item.id,
-					spendGold = item.price,
-					grantToStash = { { templateId = item.id } },
-				})
-				Notify:FireClient(
-					player,
-					if ok then "Purchase delivered to your stash." else "Check your gold and stash space.",
-					if ok then "good" else "bad"
-				)
+		local prompt = action("Buy current stock", label(), function(player)
+			local item = offer()
+			if shown ~= item then
+				Notify:FireClient(player, Text.get("AuthoredNpcServices.StockChangedCheckThe"), "info")
+				return
 			end
-		)
+			if registry.raid:IsInRun(player) then
+				return
+			end
+			local ok = registry.inventory:Transact(player, {
+				reason = "ScheduledStock:" .. item.id,
+				spendGold = item.price,
+				grantToStash = { { templateId = item.id } },
+			})
+			Notify:FireClient(
+				player,
+				if ok
+					then Text.get("AuthoredNpcServices.PurchaseDeliveredToYour")
+					else Text.get("AuthoredNpcServices.CheckYourGoldAnd"),
+				if ok then "good" else "bad"
+			)
+		end)
 		task.spawn(function()
 			while model.Parent do
 				shown = offer()
-				prompt.ObjectText = if restricted then "Ask the contact" else label()
+				prompt.ObjectText = label()
 				task.wait(2)
 			end
 		end)
-	elseif role == "Watch commander" or role == "patrol lead" or role == "patrol supervisor" then
+	elseif NpcDuties.Roles[role] and registry.duties then
+		-- 0.46 FD46-06: investigator, gate guard, duel instructor (NpcDutyService)
+		registry.duties:Bind(model, role, action)
+	elseif watch[role] then
 		action("Check Watch standing", "Arcane Watch", function(player)
 			local data = registry.data:GetData(player)
 			local qualified = data.Quests.WatchLicense ~= nil
 			local rep = data.Extras and data.Extras.Reputation.Watch or 0
 			Notify:FireClient(
 				player,
-				`Watch reputation {rep}. {if qualified
-					then "Qualified for Watch assignments."
-					else "See Brann after training at level 20."}`,
+				Text.format("AuthoredNpcServices.WatchReputation", {
+					rep = rep,
+					value = if qualified
+						then "Qualified for Watch assignments."
+						else "See Brann after training at level 20.",
+				}),
 				"info"
 			)
 		end)
 	end
 end
+
+-- Read-only view of the role -> service mapping above, for completeness
+-- checks (tests, tools/audit): which authored roles offer which service.
+Services.Roles = table.freeze({
+	stations = table.freeze(table.clone(stations)),
+	buyers = table.freeze(table.clone(buyers)),
+	smiths = table.freeze(table.clone(smiths)),
+	healers = table.freeze(table.clone(healers)),
+	vendors = table.freeze(table.clone(vendors)),
+	watch = table.freeze(table.clone(watch)),
+	duties = NpcDuties.Roles,
+})
 
 return table.freeze(Services)

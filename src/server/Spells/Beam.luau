@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Spells = require(Shared.Config.Spells)
+local Text = require(Shared.Util.Text)
 local ProjectileMath = require(Shared.Util.Projectile)
 local Context = require(script.Parent.Context)
 
@@ -81,7 +82,7 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 					spell.manaCost * ctx.Gear:Get(cast.player, "manaCost") * step
 				)
 			then
-				ctx.notify(cast.player, "Out of mana.", "info")
+				ctx.notify(cast.player, Text.get("Beam.OutOfMana"), "info")
 				return false
 			end
 			local aim = ctx.channelAim(cast.player) or cast.aim

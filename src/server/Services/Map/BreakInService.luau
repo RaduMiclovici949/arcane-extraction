@@ -32,11 +32,12 @@ type BuildingState = {
 local BreakInService = {}
 
 local StateService
+local CrimeConsentService: any
 local RaidService
 local AchievementService
 local buildings: { [Model]: BuildingState } = {}
 local resetCallbacks: { (Model) -> () } = {}
-local openedCallbacks: { (Player, Model) -> () } = {}
+local openedCallbacks: { (Player, Model, string) -> () } = {}
 
 local function setOpen(state: BuildingState, open: boolean)
 	state.open = open
@@ -70,10 +71,16 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 	if not RaidService:IsInRun(player) or StateService:IsPolice(player) then
 		return false -- police guard buildings, they don't break in
 	end
+	-- 0.46 (GC B.1): a Ghost confirms burglary once; Red before the door opens
+	if
+		CrimeConsentService and not CrimeConsentService:Commit(player, "burglary", `{how} a {state.def.displayName}`)
+	then
+		return false
+	end
 	setOpen(state, true)
 	StateService:MakeRed(player, `{how} a {state.def.displayName}`)
 	for _, callback in openedCallbacks do
-		task.spawn(callback, player, state.model)
+		task.spawn(callback, player, state.model, how)
 	end
 	scheduleReset(state)
 	return true
@@ -174,8 +181,9 @@ function BreakInService:BreachNear(player: Player, position: Vector3, radius: nu
 	return opened
 end
 
--- Fires when a player opens a building by any entry method (XP, quests).
-function BreakInService:OnOpened(callback: (Player, Model) -> ())
+-- Fires when a player opens a building by any entry method (XP, quests,
+-- noise). The third argument is how it opened ("broke into", "blasted open").
+function BreakInService:OnOpened(callback: (Player, Model, string) -> ())
 	table.insert(openedCallbacks, callback)
 end
 
@@ -186,6 +194,7 @@ end
 
 function BreakInService:Init(registry)
 	StateService = registry.StateService
+	CrimeConsentService = registry.CrimeConsentService
 	RaidService = registry.RaidService
 	AchievementService = registry.AchievementService
 end

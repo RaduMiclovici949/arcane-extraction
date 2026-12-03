@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local LootTables = require(Shared.Config.LootTables)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Rarity = require(Shared.Config.Rarity)
@@ -30,6 +31,7 @@ local Prophecy = require(Shared.Util.Prophecy)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
+local Announce = require(Util.Announce)
 local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
@@ -42,6 +44,7 @@ type ContainerState = {
 	fresh: boolean, -- nobody has searched since the last roll
 	prompt: ProximityPrompt,
 	mimic: boolean?, -- searching it wakes a Mimic (AIService)
+	refreshing: boolean?, -- 0.46 FB.8: a refresh timer is running
 }
 
 export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
@@ -49,6 +52,7 @@ export type Found = { id: string, c: string?, uid: string?, rarity: string, valu
 local LootService = {}
 
 local StateService: any
+local CrimeConsentService: any
 local StatusService: any
 local BreakInService: any
 local InventoryService: any
@@ -86,6 +90,17 @@ local function prophecyBonus(part: BasePart): number
 	return if buildingType == blessed then 1 else 0
 end
 
+-- 0.46 (F-01): containers roll their region's equipment tier. Authored
+-- sockets carry RegionTier; legacy containers use this map's region.
+local function regionTier(part: BasePart): number
+	local tier = part:GetAttribute("RegionTier")
+	if typeof(tier) == "number" then
+		return tier
+	end
+	local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
+	return if region then region.tier else 1
+end
+
 local function roll(state: ContainerState, luck: number): { string }
 	local pool = state.part:GetAttribute("AuthoredLootPool")
 	return LootRoll.roll(
@@ -93,7 +108,8 @@ local function roll(state: ContainerState, luck: number): { string }
 		rng,
 		luck,
 		prophecyBonus(state.part),
-		if typeof(pool) == "string" then pool else nil
+		if typeof(pool) == "string" then pool else nil,
+		regionTier(state.part)
 	)
 end
 
@@ -113,17 +129,39 @@ local function refill(state: ContainerState)
 	end
 end
 
+-- Starts the container's own refresh timer once it is empty (once per depletion).
+local function scheduleRefresh(state: ContainerState)
+	if state.refreshing or #state.contents > 0 or typeof(state.part:GetAttribute("RefillSeconds")) == "number" then
+		return
+	end
+	local building = BreakInService:GetBuildingOf(state.part)
+	local kind = building and building:GetAttribute("BuildingType")
+	local seconds = LootRoll.refreshSeconds(if typeof(kind) == "string" then kind else nil, building ~= nil)
+	state.refreshing = true
+	state.part:SetAttribute("RefreshAt", workspace:GetServerTimeNow() + seconds)
+	task.delay(seconds, function()
+		state.refreshing = false
+		state.part:SetAttribute("RefreshAt", nil)
+		if containers[state.part] == state and state.part:IsDescendantOf(workspace) then
+			refill(state)
+		end
+	end)
+end
+
 -- Server-wide flex (UPDATE_0.2 WP9): "Radu found a Legendary Fairy in a Jar!"
+-- 0.46 M7.9: one collapsed line per search (Util/Announce); the
+-- universe-wide message waits for a committed extraction (AnnounceService).
 local function announceLegendaries(player: Player, found: { Found })
+	local finds = {}
 	for _, item in found do
-		-- Legendary and above (0.3: Mythical, Divine). No location is shared.
-		if (table.find(Rarity.Order, item.rarity) or 1) >= (table.find(Rarity.Order, "Legendary") :: number) then
-			local template = Items[item.id]
-			local text =
-				`{player.DisplayName} found a {item.rarity} {if template then template.displayName else item.id}!`
-			for _, other in Players:GetPlayers() do
-				Notify:FireClient(other, text, "legendary")
-			end
+		local template = Items[item.id]
+		table.insert(finds, { name = if template then template.displayName else item.id, rarity = item.rarity })
+	end
+	-- Legendary and above (0.3: Mythical, Divine). No location is shared.
+	local text = Announce.line(player.DisplayName, Announce.select(finds, Rarity.Order, "Legendary"), "found")
+	if text then
+		for _, other in Players:GetPlayers() do
+			Notify:FireClient(other, text, "legendary")
 		end
 	end
 end
@@ -132,7 +170,7 @@ local function onSearch(state: ContainerState, player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and not StatusService:CanLoot(humanoid) then
-		Notify:FireClient(player, "You can't loot in this form.", "bad")
+		Notify:FireClient(player, Text.get("Loot.YouCantLootIn"), "bad")
 		return
 	end
 	local access = state.part:GetAttribute("AuthoredLootAccess")
@@ -162,8 +200,22 @@ local function onSearch(state: ContainerState, player: Player)
 		end
 	end
 	if access == "permit or public commission" and not commission then
-		Notify:FireClient(player, "This container requires an authorized permit or commission.", "bad")
+		Notify:FireClient(player, Text.get("Loot.ThisContainerRequiresAn"), "bad")
 		return
+	end
+	-- 0.46 (GC B.8): a Ghost at a private container in an open building
+	-- confirms theft once and turns Red before taking anything
+	local building0 = BreakInService:GetBuildingOf(state.part)
+	if
+		StateService:IsGhost(player)
+		and not (access == "public" or commission)
+		and building0
+		and BreakInService:IsOpen(building0)
+		and CrimeConsentService
+	then
+		if not CrimeConsentService:Commit(player, "theft", "took from a private container") then
+			return
+		end
 	end
 	if
 		not StateService:CanLoot(player) and not ((access == "public" or commission) and StateService:IsGhost(player))
@@ -171,8 +223,8 @@ local function onSearch(state: ContainerState, player: Player)
 		Notify:FireClient(
 			player,
 			if StateService:IsPolice(player)
-				then "Police don't loot."
-				else "Ghosts can't loot. Break into the building first.",
+				then Text.get("Loot.PoliceDontLoot")
+				else Text.get("Loot.GhostsCantLootBreak"),
 			"bad"
 		)
 		return
@@ -187,7 +239,7 @@ local function onSearch(state: ContainerState, player: Player)
 	if state.mimic and AIService then
 		state.mimic = false
 		AIService:Spawn("Mimic", state.part.Position + Vector3.new(0, 1, 0), { target = player })
-		Notify:FireClient(player, "It's a Mimic!", "bad")
+		Notify:FireClient(player, Text.get("Loot.ItsAMimic"), "bad")
 		return
 	end
 	-- Lucky Clover: the first lucky searcher rolls fresh contents with their luck
@@ -198,7 +250,8 @@ local function onSearch(state: ContainerState, player: Player)
 	state.fresh = false
 	if #state.contents == 0 then
 		updateDisplay(state)
-		Notify:FireClient(player, "Empty.", "info")
+		scheduleRefresh(state)
+		Notify:FireClient(player, Text.get("Loot.Empty"), "info")
 		return
 	end
 
@@ -237,6 +290,7 @@ local function onSearch(state: ContainerState, player: Player)
 	end
 	state.contents = leftover
 	updateDisplay(state)
+	scheduleRefresh(state)
 
 	if #found > 0 then
 		LootFound:FireClient(player, found)
@@ -246,7 +300,7 @@ local function onSearch(state: ContainerState, player: Player)
 		end
 	end
 	if #state.contents > 0 then
-		Notify:FireClient(player, "Your bag is full.", "bad")
+		Notify:FireClient(player, Text.get("Loot.YourBagIsFull"), "bad")
 	end
 end
 
@@ -300,6 +354,7 @@ function LootService:Init(registry)
 	DataService = registry.DataService
 	StatusService = registry.StatusService
 	StateService = registry.StateService
+	CrimeConsentService = registry.CrimeConsentService
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService
@@ -334,12 +389,12 @@ local function registerPermit(instance: Instance)
 		local run = data.Run
 		run.DistrictPermits = run.DistrictPermits or {}
 		if run.DistrictPermits[district] then
-			Notify:FireClient(player, "You already hold this district's permit.", "info")
+			Notify:FireClient(player, Text.get("Loot.YouAlreadyHoldThis"), "info")
 		elseif DataService:TrySpendGold(player, price) then
 			run.DistrictPermits[district] = true
-			Notify:FireClient(player, "Permit issued for this expedition.", "good")
+			Notify:FireClient(player, Text.get("Loot.PermitIssuedForThis"), "good")
 		else
-			Notify:FireClient(player, "You need " .. price .. " gold for this permit.", "bad")
+			Notify:FireClient(player, Text.format("Loot.YouNeedGoldFor", { price = price }), "bad")
 		end
 	end)
 end
@@ -356,13 +411,8 @@ function LootService:Start()
 		register(instance)
 	end
 
-	BreakInService:OnReset(function(building)
-		for part, state in containers do
-			if part:IsDescendantOf(building) then
-				refill(state)
-			end
-		end
-	end)
+	-- 0.46 FB.8: a building reset (relock) no longer refills its containers;
+	-- each refreshes on its own timer after it was emptied (scheduleRefresh).
 end
 
 return LootService

@@ -6,21 +6,23 @@ local Progression = require(script.Parent.Parent.Config.Progression)
 
 local Levels = {}
 
--- XP needed to go from `level` to level + 1 (0 at max level).
-function Levels.xpToNext(level: number): number
+-- XP needed to go from `level` to level + 1 (0 at max level). M9.3: each
+-- Ascension rank adds XpGrowthPerAscension (10 %) to every level.
+function Levels.xpToNext(level: number, rank: number?): number
 	if level >= Progression.MaxLevel then
 		return 0
 	end
-	return Progression.xpBase + Progression.xpPerLevel * level
+	local growth = 1 + Progression.XpGrowthPerAscension * math.max(0, rank or 0)
+	return math.floor((Progression.xpBase + Progression.xpPerLevel * level) * growth)
 end
 
 -- Adds XP. Returns the new level, the XP into it, and the levels reached
 -- on the way (for rewards).
-function Levels.add(level: number, xp: number, amount: number): (number, number, { number })
+function Levels.add(level: number, xp: number, amount: number, rank: number?): (number, number, { number })
 	local reached: { number } = {}
 	xp += math.max(0, amount)
-	while level < Progression.MaxLevel and xp >= Levels.xpToNext(level) do
-		xp -= Levels.xpToNext(level)
+	while level < Progression.MaxLevel and xp >= Levels.xpToNext(level, rank) do
+		xp -= Levels.xpToNext(level, rank)
 		level += 1
 		table.insert(reached, level)
 	end
@@ -32,7 +34,7 @@ end
 
 -- Gold for reaching `level`.
 function Levels.goldFor(level: number): number
-	return math.min(Progression.goldCap, Progression.goldPerLevel * level)
+	return math.min(Progression.goldCap, Progression.goldPerLevel * level) + (Progression.MilestoneGold[level] or 0)
 end
 
 -- Total XP from level 1 to `level`.

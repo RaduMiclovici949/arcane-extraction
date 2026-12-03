@@ -14,6 +14,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Roles = require(Shared.Config.Roles)
+local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 
@@ -69,6 +70,12 @@ local function carriedValue(run: any): number
 	return value
 end
 
+-- 0.46 A16: issued gear is reclaimed (a corrupt officer falls back to their
+-- own equipped gear: never a copy of the issued kit).
+function PoliceService:Reclaim(player: Player)
+	unequip(player)
+end
+
 -- Called by DeathService right before a Red player's death is applied.
 function PoliceService:GetPoliceCount(): number
 	return policeCount()
@@ -87,9 +94,17 @@ function PoliceService:OnRedPlayerKilled(victim: Player, victimHumanoid: Humanoi
 	end
 	if bounty > 0 then
 		DataService:AddGold(killer, bounty)
-		Notify:FireClient(killer, `Arrest! You took down {victim.DisplayName}: +{bounty} gold bounty.`, "good")
+		Notify:FireClient(
+			killer,
+			Text.format("Police.ArrestYouTookDown", { DisplayName = victim.DisplayName, bounty = bounty }),
+			"good"
+		)
 	else
-		Notify:FireClient(killer, `Arrest! {victim.DisplayName} carried nothing of value, so no bounty.`, "info")
+		Notify:FireClient(
+			killer,
+			Text.format("Police.ArrestCarriedNothingOf", { DisplayName = victim.DisplayName }),
+			"info"
+		)
 	end
 end
 
@@ -109,7 +124,7 @@ function PoliceService:Start()
 		-- StateService sets "Police" in its own OnRunStarted; count others only
 		local others = policeCount() - (if StateService:IsPolice(player) then 1 else 0)
 		if others >= capacity() then
-			Notify:FireClient(player, "This map already has enough police. Try again soon.", "bad")
+			Notify:FireClient(player, Text.get("Police.ThisMapAlreadyHas"), "bad")
 			-- Deferred so every OnRunStarted listener sees the start before the end.
 			-- Nothing carried; MapSessionService sends them home.
 			task.defer(function()
@@ -118,11 +133,7 @@ function PoliceService:Start()
 			return
 		end
 		equip(player)
-		Notify:FireClient(
-			player,
-			"You are POLICE: take down Red players for bounties. You can't loot, and you lose nothing if you fall.",
-			"info"
-		)
+		Notify:FireClient(player, Text.get("Police.YouArePOLICETake"), "info")
 	end)
 	RaidService:OnRunEnded(function(player)
 		unequip(player)

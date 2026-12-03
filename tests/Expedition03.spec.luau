@@ -151,11 +151,11 @@ return function(Runtime: any, Test: any)
 				},
 				RaidService = {},
 				InventoryService = {
-					AddToStash = function(_, _, item, force)
-						expect(force).toBe(true) -- restored items always land
+					Deliver = function(_, _, item, source)
+						expect(source).toBe("Restoration Sigil") -- restored items always land (FB.14)
 						table.insert(data.Stash, item)
 						table.insert(stashAdds, item.uid)
-						return true
+						return "Stash"
 					end,
 				},
 			})

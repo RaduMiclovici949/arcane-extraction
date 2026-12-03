@@ -275,17 +275,13 @@ return function(Runtime: any, Test: any)
 			Services.load(Runtime, "ServerScriptService/Server/Services/Common/IdentityService", env, {
 				Net = Services.net(),
 			})
-		it("level = 1 + XP / 100, clamped 1-50; bad input is level 1", function()
+		it("0.46 M5.B4: next level = 100 + 20 x level, clamped 1-50; bad input is level 1", function()
 			expect(IdentityService.levelOf(0)).toBe(1)
-			expect(IdentityService.levelOf(250)).toBe(3)
+			expect(IdentityService.levelOf(119)).toBe(1)
+			expect(IdentityService.levelOf(120)).toBe(2)
+			expect(IdentityService.levelOf(260)).toBe(3)
 			expect(IdentityService.levelOf(1e9)).toBe(50)
 			expect(IdentityService.levelOf(0 / 0)).toBe(1)
-		end)
-		it("activity XP whatever the outcome, bonus only for extracting, nothing for a safe return", function()
-			expect(IdentityService.runXP("Died")).toBe(10)
-			expect(IdentityService.runXP("Arrested")).toBe(10)
-			expect(IdentityService.runXP("Extracted")).toBe(30)
-			expect(IdentityService.runXP("Returned")).toBe(0)
 		end)
 	end)
 
@@ -316,9 +312,16 @@ return function(Runtime: any, Test: any)
 			local data = Saves.ByVersion[16]()
 			local card = SocialService.card({ UserId = 5, DisplayName = "Ada" } :: any, data, 3)
 			for key in card do
-				expect(
-					({ userId = true, name = true, level = true, lineage = true, path = true, gearScore = true } :: any)[key]
-				).toBe(true)
+				expect(({
+					userId = true,
+					name = true,
+					level = true,
+					lineage = true,
+					path = true,
+					gearScore = true,
+					title = true, -- 0.46 M9.9 worn title
+					badges = true, -- 0.46 M9.9 achievement ids
+				} :: any)[key]).toBe(true)
 			end
 			expect(card.gearScore).toBe(3)
 		end)
@@ -442,13 +445,15 @@ return function(Runtime: any, Test: any)
 		local ProgressRules = Runtime.require("ServerScriptService/Server/Util/ProgressRules")
 		local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
 		local ItemLedger = Runtime.require("ServerScriptService/Server/Util/ItemLedger")
-		it("rested XP fills while away (capped, never from a clock going back) and doubles earned XP", function()
-			expect(ProgressRules.restedAfter(0, 1000, 1000 + 3600 * 4)).toBe(200)
-			expect(ProgressRules.restedAfter(900, 1000, 1000 + 3600 * 100)).toBe(1000)
+		it("0.46 M9.18: rested = one hour at +25 % after 72 h away (never from a clock going back)", function()
+			expect(ProgressRules.restedAfter(0, 1000, 1000 + 3600 * 4)).toBe(0)
+			expect(ProgressRules.restedAfter(0, 1000, 1000 + 3600 * 72)).toBe(3600)
 			expect(ProgressRules.restedAfter(100, 5000, 1000)).toBe(100)
-			local total, left = ProgressRules.applyRested(30, 20)
-			expect(total).toBe(50)
-			expect(left).toBe(0)
+			expect(ProgressRules.restedTick(3600, 30)).toBe(3570)
+			expect(ProgressRules.restedTick(10, 30)).toBe(0)
+			expect(ProgressRules.bonusMultiplier(0, true)).toBe(1.25)
+			expect(ProgressRules.bonusMultiplier(10, true, 0.1)).toBe(1.55) -- 20 + 25 + 10 = 55 %
+			expect(ProgressRules.bonusMultiplier(10, true, 0.5)).toBe(1.55) -- capped
 		end)
 		it("login reward once per day; the cycle never resets on a missed day", function()
 			local gold, day, index = ProgressRules.login(0, 0, 86400 * 10)
@@ -459,15 +464,17 @@ return function(Runtime: any, Test: any)
 			expect(gold2).toBe(75)
 		end)
 		it("reputation and bounded history", function()
-			expect(ProgressRules.reputation({ outcome = "Extracted", gold = 10 }, true).Criminal).toBe(1)
-			expect(ProgressRules.reputation({ outcome = "Extracted", role = "Police" }, false).Watch).toBe(1)
+			-- 0.46 M9.10: gains scaled to the faction standings (Config/Factions.Gain)
+			expect(ProgressRules.reputation({ outcome = "Extracted", gold = 10 }, true).Criminal).toBe(10)
+			expect(ProgressRules.reputation({ outcome = "Extracted", role = "Police" }, false).Watch).toBe(10)
 			local history = {}
-			for i = 1, 30 do
+			for i = 1, 60 do
 				ProgressRules.pushHistory(history, { RunId = tostring(i) })
 			end
-			expect(#history).toBe(20)
-			expect(history[1].RunId).toBe("30")
-			expect(ProgressRules.masteryRank(55)).toBe(2)
+			expect(#history).toBe(50) -- 0.46 M9.21
+			expect(history[1].RunId).toBe("60")
+			expect(ProgressRules.masteryRank(0)).toBe(1) -- 0.46 M5.B5: Initiate
+			expect(ProgressRules.masteryRank(250)).toBe(2)
 		end)
 		it("v18 migrates every house tier to its property and keeps the House for rollback", function()
 			local save = Saves.ByVersion[17]()

@@ -9,21 +9,31 @@
 -- every minute); once that run has ended the item is forfeited, while the
 -- permanent parts (quest evidence) still settle once. No event is an approved
 -- peaceful activity today.
+--
+-- 0.46 QA46-01 (founder): a full bag no longer leaves the claim pending. The
+-- claim settles and the item is laid on the ground reserved for the player
+-- and that run (ReservedDropService, Map only): pick it up and extract to
+-- keep it. The pending retry remains only as the fallback when no drop can be
+-- made (no body to drop at, drop cap, not in a Map server).
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local RunService = game:GetService("RunService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Catalog = require(Util.AuthoredCatalog)
 local Evidence = require(Util.AuthoredQuestEvidence)
 local Awards = {}
+Awards.OptionalDependencies = { "ReservedDropService" }
 local dataService: any
 local receipts: any
 local inventory: any
 local questService: any
+local reserved: any -- ReservedDropService (Map only)
 local store: any
 local Notify = Net.get("Notify")
 local bagFullNoticed: { [string]: boolean } = {}
@@ -83,10 +93,34 @@ local function apply(player: Player, data: any, guid: string, result: any)
 	-- F04: physical loot only into the bag of the run that earned it
 	local sameRun = data.Run ~= nil and p.run ~= nil and data.Run.StartedAt == p.run
 	local item = if result.item and sameRun then result.item else nil
+	-- 0.46: this player's own bonus item, fixed at close (FD46-02 boss jackpot,
+	-- FD46-04 Starfall Star Shard)
+	local jackpot = if sameRun and result.bonus then result.bonus[tostring(player.UserId)] else nil
+	local grants: { string } = {}
+	for _, id in { item, jackpot } do
+		if id then
+			table.insert(grants, id)
+		end
+	end
+	-- QA46-01: what does not fit the bag becomes an owner-reserved ground drop,
+	-- if one can be made; otherwise the claim fails as "bag full" and stays pending
+	local toBag: { string }, toGround: { string } = {}, {}
+	local free = if #grants > 0 then inventory:GetFreeBagSlots(player) else 0
+	for _, id in grants do
+		local need = ItemRules.slotsOf({ id = id })
+		if free >= need then
+			free -= need
+			table.insert(toBag, id)
+		elseif reserved ~= nil and reserved:CanDrop(player) then
+			table.insert(toGround, id)
+		else
+			table.insert(toBag, id)
+		end
+	end
 	local outcome, problem = receipts:Claim(player, key, result.kind, function(save: any)
-		if item then
+		for _, id in toBag do
 			-- first, so a full bag fails the whole claim before anything changes
-			assert(inventory:CreateIntoBag(player, item), "bag full")
+			assert(inventory:CreateIntoBag(player, id), "bag full")
 		end
 		if result.gold > 0 then
 			assert(dataService:AddGold(player, result.gold))
@@ -127,24 +161,41 @@ local function apply(player: Player, data: any, guid: string, result: any)
 			end
 		end
 		save.Progress.PendingActivities[guid] = nil
+		-- last step: nothing after it can fail and roll the claim back
+		for _, id in toGround do
+			assert(reserved:Drop(player, id, nil, nil, key), "reserved drop failed")
+		end
 	end)
 	if outcome == "committed" then
 		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
-		if item then
-			Notify:FireClient(player, `{name} is in your bag. Extract to keep it.`, "good")
-		elseif result.item then
-			Notify:FireClient(player, `{name} was lost: its expedition ended before the reward settled.`, "info")
+		if item and table.find(toBag, item) then
+			Notify:FireClient(player, Text.format("ActivityAward.IsInYourBag", { name = name }), "good")
+		elseif result.item and not item then
+			Notify:FireClient(player, Text.format("ActivityAward.WasLostItsExpedition", { name = name }), "info")
+		end
+		-- (a reward laid on the ground was announced by ReservedDropService)
+		if jackpot then
+			local def = Items[jackpot]
+			local bonusName = def and def.displayName or jackpot
+			local high = def and (def.rarity == "Mythical" or def.rarity == "Divine")
+			Notify:FireClient(
+				player,
+				if high
+					then Text.format("ActivityAward.Jackpot", { bonusName = bonusName, rarity = def.rarity })
+					else Text.format("ActivityAward.BonusRewardExtractTo", { bonusName = bonusName }),
+				"good"
+			)
 		end
 		bagFullNoticed[`{player.UserId}:{guid}`] = nil
 		if questService then
 			questService:RefreshAuthored(player)
 		end
-	elseif item and problem and string.find(problem, "bag full", 1, true) then
+	elseif #grants > 0 and problem and string.find(problem, "bag full", 1, true) then
 		-- stays pending; recover() retries every minute while this run lasts
 		if not bagFullNoticed[`{player.UserId}:{guid}`] then
 			bagFullNoticed[`{player.UserId}:{guid}`] = true
-			local name = Items[item] and Items[item].displayName or "reward"
-			Notify:FireClient(player, `Bag full: make room to collect {name}.`, "info")
+			local name = Items[grants[1]] and Items[grants[1]].displayName or "reward"
+			Notify:FireClient(player, Text.format("ActivityAward.BagFullMakeRoom", { name = name }), "info")
 		end
 	end
 	if outcome == "duplicate" then
@@ -159,14 +210,23 @@ function Awards:Close(
 	kind: string,
 	ids: { number },
 	item: string?,
-	gold: number
+	gold: number,
+	bonus: { [string]: string }? -- 0.46 FD46-02: userId -> jackpot template (major sources)
 )
 	local users: { [string]: boolean } = {}
 	for _, id in ids do
 		users[tostring(id)] = true
 	end
-	local result =
-		{ attempt = attempt, activity = activity, kind = kind, users = users, item = item, gold = gold, at = os.time() }
+	local result = {
+		attempt = attempt,
+		activity = activity,
+		kind = kind,
+		users = users,
+		item = item,
+		gold = gold,
+		bonus = if bonus and next(bonus) then bonus else nil,
+		at = os.time(),
+	}
 	local function commit()
 		if store then
 			while true do
@@ -240,6 +300,7 @@ function Awards:Init(registry)
 	receipts = registry.ReceiptService
 	inventory = registry.InventoryService
 	questService = registry.QuestService
+	reserved = registry.ReservedDropService
 end
 function Awards:Start()
 	if not enabled() then

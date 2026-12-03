@@ -15,7 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
-local Rarity = require(Shared.Config.Rarity)
+local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -90,7 +90,7 @@ local function updateGlows(radius: number?)
 			)
 		local glow = glows[container]
 		if glow and monocle and typeof(rarity) == "string" then
-			glow.FillColor = Rarity.Colors[rarity] or glow.FillColor
+			glow.FillColor = Ui.rarityColor(rarity, glow.FillColor)
 		end
 		if near and not glow then
 			local new = Instance.new("Highlight")
@@ -104,6 +104,18 @@ local function updateGlows(radius: number?)
 		elseif not near and glow then
 			glow:Destroy()
 			glows[container] = nil
+		end
+	end
+	-- 0.46 M10.17: your treasure-map clue marks glow for you only
+	for _, clue in CollectionService:GetTagged("TreasureClue") do
+		if clue:GetAttribute("OwnerUserId") == LocalPlayer.UserId and not glows[clue] then
+			local new = Instance.new("Highlight")
+			new.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+			new.FillColor = Color3.fromRGB(255, 220, 120)
+			new.FillTransparency = 0.5
+			new.Adornee = clue
+			new.Parent = clue
+			glows[clue] = new
 		end
 	end
 end

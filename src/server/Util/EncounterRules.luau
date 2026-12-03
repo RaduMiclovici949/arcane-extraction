@@ -42,6 +42,28 @@ export type Instance = {
 	done: boolean,
 }
 
+-- 0.46 (M10.7): difficulty scales with PARTICIPATING players (credited in
+-- the active attempt, never presence): 1 -> x1, 2 -> x1.5 HP / x1.25
+-- damage, 3+ -> x2 HP / x1.5 damage (the approved limits).
+function EncounterRules.scale(participants: number): (number, number)
+	if participants ~= participants or participants <= 1 then
+		return 1, 1
+	elseif participants == 2 then
+		return 1.5, 1.25
+	end
+	return 2, 1.5
+end
+
+function EncounterRules.participants(instance: Instance): number
+	local n = 0
+	for _, count in instance.ledger.actions do
+		if count > 0 then
+			n += 1
+		end
+	end
+	return n
+end
+
 function EncounterRules.new(instanceId: string): Instance
 	return { id = instanceId, attempt = 1, ledger = Contribution.new(`{instanceId}#1`), done = false }
 end

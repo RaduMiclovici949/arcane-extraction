@@ -47,7 +47,10 @@ local function check(player: Player)
 		local rules = PlayerConfig.FallDamage
 		local safe = GearService:Get(player, "noFallDamage") or StatusService:Has(humanoid, "FeatherFall")
 		if height > rules.safeHeight and not safe then
-			CombatService:ApplyDamage(humanoid, { amount = (height - rules.safeHeight) * rules.perStud })
+			CombatService:ApplyDamage(
+				humanoid,
+				{ amount = (height - rules.safeHeight) * rules.perStud, cause = "a fall" }
+			)
 		end
 		fall.peak = y
 	end

@@ -11,11 +11,18 @@
 -- before the final save so it can't be dodged by quitting.
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Spells = require(ReplicatedStorage.Shared.Config.Spells)
+local DeathCause = require(script.Parent.Parent.Parent.Util.DeathCause)
 
 local DeathService = {}
 
 local RaidService
 local PoliceService
+local CombatService: any
+-- 0.46 WP16 (GC.C.6): the last hit each player took, for the death recap
+local lastHit: { [Player]: DeathCause.Hit } = {}
 
 local function onCharacter(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
@@ -26,7 +33,8 @@ local function onCharacter(player: Player, character: Model)
 		if RaidService:IsRed(player) then
 			-- Bounty first: it's based on what the victim still carries
 			PoliceService:OnRedPlayerKilled(player, humanoid)
-			RaidService:Die(player, "Killed") -- MapSessionService handles the trip home
+			-- MapSessionService handles the trip home; the reason is the recap cause
+			RaidService:Die(player, DeathCause.describe(lastHit[player], os.clock()))
 		end
 	end)
 end
@@ -34,9 +42,27 @@ end
 function DeathService:Init(registry)
 	RaidService = registry.RaidService
 	PoliceService = registry.PoliceService
+	CombatService = registry.CombatService
 end
 
 function DeathService:Start()
+	CombatService:OnDamaged(function(humanoid: Humanoid, info: any)
+		local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
+		if not victim then
+			return
+		end
+		local source = info.source
+		local spell = if type(info.spellId) == "string" then (Spells :: any)[info.spellId] else nil
+		lastHit[victim] = {
+			sourceName = if typeof(source) == "Instance" and source:IsA("Player") then source.DisplayName else nil,
+			spellName = if spell then spell.displayName else nil,
+			cause = info.cause,
+			at = os.clock(),
+		}
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		lastHit[player] = nil
+	end)
 	local function onPlayer(player: Player)
 		player.CharacterAdded:Connect(function(character)
 			onCharacter(player, character)

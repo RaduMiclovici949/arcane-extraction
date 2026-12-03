@@ -105,15 +105,27 @@ return function(Runtime: any, Test: any)
 			expect(Rarity.Weights.Divine).toBe(0)
 			expect(Rarity.Weights.Legendary).toBe(0.5)
 		end)
-		it("no container can roll a Mythical or Divine valuable yet", function()
+		-- superseded by founder FD46-02 (0.46): the eight jackpot collectibles now
+		-- roll at Config/Jackpots rates; the 0.25 weights of the other five
+		-- rarities stay as they were (Completeness046 pins the new rule)
+		it("Mythical and Divine valuables are only the eight FD46-02 Jackpot collectibles", function()
 			local Items = Runtime.require("ReplicatedStorage/Shared/Config/Items")
 			local ItemRules = Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")
+			local count = 0
 			for containerType in LootTables.Containers do
 				for _, id in LootRoll.possibleValuables(containerType) do
 					local rarity = ItemRules.rarityOf(Items[id])
-					expect(rarity ~= "Mythical" and rarity ~= "Divine").toBeTruthy()
+					if rarity == "Mythical" or rarity == "Divine" then
+						expect(Items[id].theme).toBe("Jackpot")
+					end
 				end
 			end
+			for _, template in Items do
+				if template.kind == "Valuable" and (template.rarity == "Mythical" or template.rarity == "Divine") then
+					count += 1
+				end
+			end
+			expect(count).toBe(8)
 		end)
 	end)
 
@@ -359,7 +371,16 @@ return function(Runtime: any, Test: any)
 			save.Expedition, save.Sigils, save.StashSlots = nil, nil, before.StashSlots
 			save.Contracts, save.Ascension, save.Onboarding, save.Entitlements, save.Storage = nil, nil, nil, nil, nil
 			save.Progress, save.Trades, save.Extras, save.Property = nil, nil, nil, nil
-			save.SettledRuns, save.Law = nil, nil
+			save.SettledRuns, save.Law, save.Spellbook, save.Conduct = nil, nil, nil, nil
+			-- v26 adds house themes / decor / research queue, migrates the Alchemy Lab (FB.25)
+			save.Crafting, save.Businesses, save.Estate = nil, nil, nil
+			save.House, save.Research = before.House, before.Research
+			-- v25 adds achievement counters inside Stats (Progression046 checks them)
+			save.Stats = before.Stats
+			-- v24 only adds inside tables cleared here (Sigils, Trades, Social)
+			save.Settings, save.Recovery, save.Social = nil, nil, nil
+			-- v27 adds four cosmetic slots inside Cosmetics (M12.9)
+			save.Cosmetics = before.Cosmetics
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

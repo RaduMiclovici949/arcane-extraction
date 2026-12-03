@@ -1,0 +1,439 @@
+--!strict
+-- Menu tabs added in 0.46 WP16 (MenuController draws them; display +
+-- intent only, every list is a server snapshot):
+--   Settings  : every saved setting by group (Config/Settings), key rebinding,
+--               touch layout editor (FD42.42/43, IP.5, FDL R12.8/55, QOL.42-48)
+--   Quests    : quests you can start now with their giver and where to find
+--               them (QOL.36) + active quests with Pin / Unpin (FD42.21.b)
+--   Grimoire  : the nine chapters (CC.8) with completion and milestone rewards
+--               (M9.8), every entry's state (M9.7) and its page (FD42.44,
+--               WS.49); GrimoireSnapshot (M13.2, QOL.39)
+--   Atlas     : discovered sites with dates
+--   Chronicle : personal records, lifetime totals, spell mastery ranks,
+--               achievements and the last 50 expeditions (M9.21)
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Settings = require(Shared.Config.Settings)
+local Text = require(Shared.Util.Text)
+local SettingsRules = require(Shared.Util.SettingsRules)
+local Cosmetics = require(Shared.Config.Cosmetics)
+local Grimoire = require(Shared.Config.Grimoire)
+local Lineages = require(Shared.Config.Lineages)
+local GrimoireRules = require(Shared.Util.GrimoireRules)
+local GrimoireDetails = require(Shared.Util.GrimoireDetails)
+local Quests = require(Shared.Config.Quests)
+local Secrets = require(Shared.Config.Secrets)
+local Progression03 = require(Shared.Config.Progression03)
+local Ui = require(script.Parent.Ui)
+
+local MenuTabs = {}
+
+export type Ctx = {
+	list: ScrollingFrame,
+	row: (text: string, buttonText: string?, onClick: (() -> ())?) -> (),
+	snapshots: { [string]: any },
+	render: () -> (),
+	settings: any,
+	input: any,
+	state: { [string]: any },
+	close: () -> (),
+}
+
+-- A row with several buttons (right-aligned).
+local function buttons(ctx: Ctx, text: string, actions: { { string | () -> () } })
+	local frame = Instance.new("Frame")
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, -8, 0, 26)
+	frame.Parent = ctx.list
+	local width = #actions * 54
+	local label = Ui.label(frame, text, UDim2.new(1, -width - 4, 1, 0), UDim2.new(), 13)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	for i, action in actions do
+		local button = Ui.button(frame, action[1] :: string, UDim2.fromOffset(50, 24), action[2] :: () -> ())
+		button.Position = UDim2.new(1, -width + (i - 1) * 54, 0, 1)
+	end
+end
+
+local function valueText(pref: Settings.Pref, value: any): string
+	if pref.kind == "bool" then
+		return if value then "on" else "off"
+	elseif pref.kind == "number" then
+		return tostring(value)
+	end
+	return tostring(value)
+end
+
+function MenuTabs.settings(ctx: Ctx)
+	local s = ctx.settings
+	local prefs = s:All()
+	local group = ctx.state.settingsGroup or "Accessibility"
+	local frame = Instance.new("Frame")
+	frame.BackgroundTransparency = 1
+	frame.Size = UDim2.new(1, -8, 0, 54)
+	frame.Parent = ctx.list
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.fromOffset(92, 24)
+	grid.CellPadding = UDim2.fromOffset(4, 4)
+	grid.Parent = frame
+	for _, name in Settings.Groups do
+		Ui.button(frame, name, UDim2.fromOffset(92, 24), function()
+			ctx.state.settingsGroup = name
+			ctx.render()
+		end, if name == group then Ui.Colors.Good else nil)
+	end
+	local names: { string } = {}
+	for key, pref in Settings.Prefs do
+		if pref.group == group then
+			table.insert(names, key)
+		end
+	end
+	table.sort(names, function(a, b)
+		return Settings.Prefs[a].label < Settings.Prefs[b].label
+	end)
+	for _, key in names do
+		local pref = Settings.Prefs[key]
+		local value = prefs[key]
+		local text = `{pref.label}: {valueText(pref, value)}`
+		if pref.kind == "bool" then
+			ctx.row(text, "Toggle", function()
+				s:Set(key, not value)
+				ctx.render()
+			end)
+		elseif pref.kind == "number" then
+			local step = pref.step or 1
+			buttons(ctx, text, {
+				{
+					"-",
+					function()
+						s:Set(key, math.max(pref.min :: number, value - step))
+						ctx.render()
+					end,
+				},
+				{
+					"+",
+					function()
+						s:Set(key, math.min(pref.max :: number, value + step))
+						ctx.render()
+					end,
+				},
+			})
+		elseif pref.kind == "enum" then
+			ctx.row(text, "Change", function()
+				local options = pref.options :: { string }
+				local at = table.find(options, value) or 1
+				s:Set(key, options[at % #options + 1])
+				ctx.render()
+			end)
+		elseif pref.kind == "key" then
+			local waiting = ctx.state.rebinding == key
+			buttons(ctx, if waiting then Text.format("Ui.MenuTabs.PressAKey", { label = pref.label }) else text, {
+				{
+					"Rebind",
+					function()
+						ctx.state.rebinding = key
+						ctx.render()
+						local connection
+						connection = UserInputService.InputBegan:Connect(function(input)
+							if input.UserInputType ~= Enum.UserInputType.Keyboard then
+								return
+							end
+							connection:Disconnect()
+							ctx.state.rebinding = nil
+							local name = input.KeyCode.Name
+							local ok = SettingsRules.validate(key, name, prefs)
+							if ok then
+								s:Set(key, name)
+								ctx.state.settingsNote = nil
+							else
+								ctx.state.settingsNote =
+									`{name} can't be used for {pref.label} (reserved or already bound).`
+							end
+							ctx.render()
+						end)
+					end,
+				},
+				{
+					"Clear",
+					function()
+						s:Set(key, "None")
+						ctx.render()
+					end,
+				},
+			})
+		end
+	end
+	if ctx.state.settingsNote then
+		ctx.row(ctx.state.settingsNote)
+	end
+	if group == "Touch" then
+		ctx.row("Move and resize the Cast / Swap buttons", "Edit layout", function()
+			ctx.close()
+			ctx.input:EditTouchLayout()
+		end)
+	end
+	if group == "Controls" then
+		ctx.row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
+		ctx.row("Gamepad: R2 cast · R1/L1 next/previous spell · D-pad slots 1-4 · Y menu · L3 map")
+	end
+	ctx.row("Reset this group to defaults", "Reset", function()
+		for _, key in names do
+			s:Set(key, Settings.Prefs[key].default)
+		end
+		ctx.render()
+	end)
+end
+
+function MenuTabs.quests(ctx: Ctx)
+	local s = ctx.settings
+	local snapshot = ctx.snapshots.QuestSnapshot
+	if not snapshot then
+		ctx.row("Loading quests...")
+		return
+	end
+	local pins = s:Pins()
+	ctx.row(`Pinned: {#pins}/{Settings.MaxPins} (the tracker shows pinned quests)`)
+	ctx.row("Active", nil, nil)
+	for _, entry in snapshot.active or {} do
+		local def = Quests.ById[entry.id]
+		if def then
+			local on = table.find(pins, def.id) ~= nil
+			ctx.row(`  {def.displayName} ({entry.progress}/{entry.count})`, if on then "Unpin" else "Pin", function()
+				s:SetPin(def.id, not on)
+			end)
+		end
+	end
+	for _, entry in snapshot.authored or {} do
+		if entry.active then
+			local on = table.find(pins, entry.id) ~= nil
+			ctx.row(`  {entry.title} ({entry.progress}/{entry.required})`, if on then "Unpin" else "Pin", function()
+				s:SetPin(entry.id, not on)
+			end)
+		end
+	end
+	ctx.row("Available to start")
+	local count = 0
+	for _, entry in snapshot.authored or {} do
+		if not entry.active then
+			count += 1
+			ctx.row(`  {entry.title} · {entry.category or "quest"} · {entry.giver or "?"}, {entry.where or "?"}`)
+		end
+	end
+	for _, questId in snapshot.available or {} do
+		local def = Quests.ById[questId]
+		if def then
+			count += 1
+			local giver = Quests.Givers[def.giver]
+			ctx.row(`  {def.displayName} · {if giver then giver.displayName else def.giver}`)
+		end
+	end
+	if count == 0 then
+		ctx.row("  Nothing new right now. Finish a quest or reach a new level.")
+	end
+end
+
+-- 0.46 M9.7 / M9.8 / CC.8 / FD42.44 / WS.49: the Grimoire. Chapters with
+-- their catalogued share and milestone rewards; a chapter lists every entry
+-- (Catalogued / Discovered / Unknown); an entry opens its page
+-- (Shared/Util/GrimoireDetails). All from GrimoireSnapshot + config.
+local MARK = { Catalogued = "[C]", Discovered = "[D]", Unknown = "[  ]" }
+
+local function milestoneText(chapter: Grimoire.Chapter, milestone: Grimoire.Milestone, level: number): string
+	local parts: { string } = {}
+	if milestone.gold then
+		table.insert(parts, `{GrimoireRules.goldFor(level)} gold`)
+	end
+	if milestone.emblem then
+		table.insert(parts, "chapter emblem")
+	end
+	if milestone.cosmetic then
+		table.insert(parts, Cosmetics[chapter.cosmetic].displayName)
+	end
+	if milestone.title then
+		table.insert(parts, `title "{Cosmetics[chapter.title].displayName}"`)
+	end
+	if milestone.trophy then
+		table.insert(parts, "trophy")
+	end
+	return table.concat(parts, " + ")
+end
+
+local function grimoireEntry(ctx: Ctx, s: any, key: string)
+	local page = GrimoireDetails.page(key, s.entries, { dates = s.dates, mastery = s.mastery })
+	ctx.row(`{page.title} · {page.state}`, "Back", function()
+		ctx.state.grimoireEntry = nil
+		ctx.render()
+	end)
+	if page.chapter ~= "" then
+		ctx.row(`Chapter: {page.chapter}`)
+	end
+	for _, line in page.info do
+		ctx.row(line)
+	end
+	if #page.hints > 0 then
+		ctx.row("How to find it")
+		for _, line in page.hints do
+			ctx.row(`  {line}`)
+		end
+	end
+	for _, line in page.history do
+		ctx.row(line)
+	end
+end
+
+local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
+	local entries = s.entries or {}
+	local progress = GrimoireRules.progress(entries, chapter)
+	ctx.row(
+		`{chapter.displayName}: {progress.catalogued}/{progress.total} catalogued ({progress.pct}%) · {progress.discovered} discovered`,
+		"Back",
+		function()
+			ctx.state.grimoireChapter = nil
+			ctx.render()
+		end
+	)
+	ctx.row(`  {chapter.blurb} (edition {chapter.version})`)
+	local paid = (s.paid and s.paid[chapter.id]) or {}
+	for _, milestone in Grimoire.Milestones do
+		local done = table.find(paid, milestone.pct) ~= nil
+		ctx.row(
+			`  {milestone.pct}%: {milestoneText(chapter, milestone, s.level or 1)} · {if done
+				then "earned"
+				else "locked"}`
+		)
+	end
+	local missingOnly = ctx.state.grimoireMissing == true
+	ctx.row(if missingOnly then "Showing entries not yet catalogued" else "Showing every entry", "Filter", function()
+		ctx.state.grimoireMissing = not missingOnly
+		ctx.render()
+	end)
+	local shown = 0
+	for _, key in chapter.entries do
+		local state = GrimoireRules.state(entries, key)
+		if not (missingOnly and state == "Catalogued") then
+			shown += 1
+			if shown > 150 then
+				ctx.row("  ... (filter to see the rest)")
+				break
+			end
+			ctx.row(`  {MARK[state]} {GrimoireDetails.title(key, state)}`, "View", function()
+				ctx.state.grimoireEntry = key
+				ctx.render()
+			end)
+		end
+	end
+end
+
+function MenuTabs.grimoire(ctx: Ctx)
+	local s = ctx.snapshots.GrimoireSnapshot
+	if not s then
+		ctx.row("Loading...")
+		return
+	end
+	if ctx.state.grimoireEntry then
+		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
+		return
+	end
+	local open = ctx.state.grimoireChapter and Grimoire.ById[ctx.state.grimoireChapter]
+	if open then
+		grimoireChapter(ctx, s, open)
+		return
+	end
+	local lineage = Lineages.ById[s.lineage or ""]
+	ctx.row(`Level {s.level or 1}{if lineage then ` · {lineage.displayName} lineage` else ""}`)
+	ctx.row("[C] catalogued (extracted, defeated, completed) · [D] discovered · [  ] unknown")
+	for _, chapter in Grimoire.Chapters do
+		local progress = GrimoireRules.progress(s.entries, chapter)
+		local paid = (s.paid and s.paid[chapter.id]) or {}
+		ctx.row(
+			`{chapter.displayName}: {progress.catalogued}/{progress.total} ({progress.pct}%) · rewards {#paid}/{#Grimoire.Milestones}`,
+			"Open",
+			function()
+				ctx.state.grimoireChapter = chapter.id
+				ctx.state.grimoireMissing = nil
+				ctx.render()
+			end
+		)
+	end
+end
+
+local function date(at: any): string
+	return if typeof(at) == "number" and at > 0 then os.date("%Y-%m-%d", at) :: string else ""
+end
+
+function MenuTabs.atlas(ctx: Ctx)
+	local s = ctx.snapshots.HistorySnapshot
+	if not s then
+		ctx.row("Loading...")
+		return
+	end
+	local entries: { { name: string, at: number } } = {}
+	for id, at in s.atlas or {} do
+		if at then
+			table.insert(entries, { name = (s.atlasTitles and s.atlasTitles[id]) or id, at = tonumber(at) or 0 })
+		end
+	end
+	table.sort(entries, function(a, b)
+		return a.at > b.at
+	end)
+	ctx.row(`Atlas: {#entries} sites recorded · {#Secrets.List} hidden secrets exist`)
+	for _, entry in entries do
+		ctx.row(`  {entry.name} · {date(entry.at)}`)
+	end
+	ctx.row("Open the map in an expedition (Map button / M) to see recorded sites.")
+end
+
+function MenuTabs.chronicle(ctx: Ctx)
+	local s = ctx.snapshots.HistorySnapshot
+	if not s then
+		ctx.row("Loading...")
+		return
+	end
+	local records = s.records
+	if typeof(records) == "table" then
+		local totals = records.Totals or {}
+		ctx.row(`Best haul: {records.BestValue or 0} gold · most items: {records.MostItems or 0}`)
+		ctx.row(
+			`Lifetime: {totals.Runs or 0} runs · {totals.Extracted or 0} extracted · {totals.Died or 0} died · {totals.Arrested or 0} arrested · {totals.Gold or 0} gold`
+		)
+	end
+	ctx.row("Spell mastery")
+	local masteries: { { id: string, xp: number } } = {}
+	for spellId, xp in s.mastery or {} do
+		table.insert(masteries, { id = spellId, xp = tonumber(xp) or 0 })
+	end
+	table.sort(masteries, function(a, b)
+		return a.xp > b.xp
+	end)
+	for _, entry in masteries do
+		local rank = 1
+		for i, need in Progression03.MasteryRanks do
+			if entry.xp >= need then
+				rank = i
+			end
+		end
+		local nextNeed = Progression03.MasteryRanks[rank + 1]
+		ctx.row(
+			`  {entry.id}: {Progression03.MasteryNames[rank]} · {entry.xp} XP{if nextNeed
+				then ` (next at {nextNeed})`
+				else ""}`
+		)
+	end
+	ctx.row("Achievements")
+	for id, at in s.achievements or {} do
+		ctx.row(`  {id} · {date(at)}`)
+	end
+	ctx.row(`Expeditions (last {#(s.history or {})})`)
+	for _, entry in s.history or {} do -- newest first
+		ctx.row(
+			`  {entry.Outcome} · {entry.MapId} · {entry.Items} items · {entry.Value or entry.Gold or 0} gold · {date(
+				entry.At
+			)}`
+		)
+	end
+end
+
+return MenuTabs

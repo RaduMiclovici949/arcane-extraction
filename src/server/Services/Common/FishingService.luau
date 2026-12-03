@@ -17,6 +17,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Fishing = require(Shared.Config.Fishing)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
@@ -85,7 +86,7 @@ local function cast(player: Player, spot: BasePart)
 		local session = sessions[player]
 		if session and session.biteAt == biteAt then
 			clear(player)
-			Notify:FireClient(player, "It got away...", "info")
+			Notify:FireClient(player, Text.get("Fishing.ItGotAway"), "info")
 		end
 	end)
 end
@@ -122,11 +123,11 @@ local function onReel(player: Player)
 		return
 	end
 	if now < session.biteAt - Fishing.latency then
-		Notify:FireClient(player, "Too early! The fish swam off.", "info")
+		Notify:FireClient(player, Text.get("Fishing.TooEarlyTheFish"), "info")
 		return
 	end
 	if now > session.biteAt + Fishing.reelWindow + Fishing.latency then
-		Notify:FireClient(player, "Too late! It got away.", "info")
+		Notify:FireClient(player, Text.get("Fishing.TooLateItGot"), "info")
 		return
 	end
 	local fishId = catchOf(session.pool)
@@ -138,16 +139,20 @@ local function onReel(player: Player)
 		InventoryService:AddToStash(player, item)
 	end
 	if not item then
-		Notify:FireClient(player, if session.pool == "Pond" then "Your stash is full." else "Your bag is full.", "bad")
+		Notify:FireClient(
+			player,
+			if session.pool == "Pond" then Text.get("Fishing.YourStashIsFull") else Text.get("Fishing.YourBagIsFull"),
+			"bad"
+		)
 		return
 	end
-	Notify:FireClient(player, `You caught a {fish.displayName}!`, "good")
+	Notify:FireClient(player, Text.format("Fishing.YouCaughtA", { displayName = fish.displayName }), "good")
 	for _, callback in caughtCallbacks do
 		task.spawn(callback, player, fishId)
 	end
 	-- Fish index (UnlockService): the whole index gives the Angler title
 	if UnlockService:Grant(player, fishId, nil) then
-		Notify:FireClient(player, `New fish for your index: {fish.displayName}!`, "good")
+		Notify:FireClient(player, Text.format("Fishing.NewFishForYour", { displayName = fish.displayName }), "good")
 		local all = true
 		for _, pool in Fishing.Pools :: { [string]: { Fishing.Catch } } do
 			for _, entry in pool do

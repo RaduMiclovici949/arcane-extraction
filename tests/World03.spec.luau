@@ -103,13 +103,16 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("Regression | world clock, weather and the eclipse window (F04)", function()
-		it("day starts at 06:00 and loops every DayLengthMinutes", function()
+		it("0.46 M10.1: a 20-minute day, 12 minutes of daylight and 8 of night", function()
 			expect(WorldClock.hhmm(0)).toBe("06:00")
 			local day = World.DayLengthMinutes * 60
-			expect(WorldClock.hhmm(day / 2)).toBe("18:00")
+			expect(day).toBe(1200)
+			expect(WorldClock.hhmm(6 * 60)).toBe("12:00")
+			expect(WorldClock.hhmm(12 * 60)).toBe("18:00")
+			expect(WorldClock.hhmm(16 * 60)).toBe("00:00")
 			expect(WorldClock.hhmm(day)).toBe("06:00")
-			expect(WorldClock.isNight(day * 0.75)).toBe(true) -- 00:00
-			expect(WorldClock.isNight(day * 0.25)).toBe(false) -- 12:00
+			expect(WorldClock.isNight(16 * 60)).toBe(true) -- 00:00
+			expect(WorldClock.isNight(6 * 60)).toBe(false) -- 12:00
 		end)
 		it("weather is deterministic, from the configured list, and only says when it changes", function()
 			local ids = {}

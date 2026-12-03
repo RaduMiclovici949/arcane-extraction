@@ -120,4 +120,42 @@ function StorageRules.planPreset(
 	return plan, missing
 end
 
+-- 0.46 FD42.31: consumable refill for a preset's kit (`wanted` =
+-- { [templateId] = count } recorded when the preset was saved). Returns the
+-- stash uids to pack (owned first) and the template ids still to buy (one
+-- entry per missing piece). Packed copies already count.
+function StorageRules.planRefill(
+	stash: { any },
+	packed: { any },
+	wanted: { [string]: number }
+): ({ string }, { string })
+	local have: { [string]: number } = {}
+	for _, item in packed do
+		have[item.id] = (have[item.id] or 0) + 1
+	end
+	local pack: { string } = {}
+	local buy: { string } = {}
+	local ids: { string } = {}
+	for templateId in wanted do
+		table.insert(ids, templateId)
+	end
+	table.sort(ids)
+	for _, templateId in ids do
+		local need = math.clamp(math.floor(tonumber(wanted[templateId]) or 0), 0, 20) - (have[templateId] or 0)
+		for _, item in stash do
+			if need <= 0 then
+				break
+			end
+			if item.id == templateId and not item.lk then
+				table.insert(pack, item.uid)
+				need -= 1
+			end
+		end
+		for _ = 1, math.max(0, need) do
+			table.insert(buy, templateId)
+		end
+	end
+	return pack, buy
+end
+
 return StorageRules

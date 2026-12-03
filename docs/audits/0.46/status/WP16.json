@@ -1,0 +1,866 @@
+{
+ "FB.27": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03: searching a public container in a Hollowmere run as a Ghost gave exactly 10 XP (container event, tier 1). Rules: Completeness046 WP16 (ActionXp)"
+ ],
+ "FB.28": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: extraction bonus = tier target 200/430/490/1125 x min(1, run action XP / target); 0 on death/arrest/return (ActionXp.extractionBonus, ProgressionService settle step). Completeness046 WP16"
+ ],
+ "FB.30": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: level gold 10 x level capped 500 + milestones 100/250/500/1000 at L10/35/60/100 (Config/Progression, Levels.goldFor); only crossed levels pay (Levels.add). Logic spec"
+ ],
+ "M9.18": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: one rested grant after 72 h away = 3600 played seconds at +25 % action XP (ProgressRules.restedAfter/restedTick, 30 s tick in ProgressExtrasService); all bonuses capped +55 % (bonusMultiplier). Completion03 regression rewritten; v23 resets the old XP pool"
+ ],
+ "M9.21": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: history 50 runs; Extras.Records best value / most items + lifetime totals (runs, extracted, died, arrested, gold) updated in the Extras settle step, sent in HistorySnapshot (save v23). Completeness046 WP16"
+ ],
+ "M5.B4": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: Path level next = 100 + 20 x level (max 50) from matching-school action XP only (element Paths: combat event with a matching cast in the last 30 s; Lifebinder heals, Spellwarden wards, Trickster burglary/containers, Wayfarer landmarks/deliveries, Battlemage combat), 2000 per rolling hour; milestone notice at 1/10/25/40/50 (IdentityService:AddPathXP). Settled-run Path XP removed"
+ ],
+ "M5.B5": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: spell mastery XP 10 per accepted cast inside an expedition (not training), caps 120 per spell / 400 shared per 15 min, ranks Initiate..Grandmaster at 0/250/1000/3000/7500/15000 (ProgressRules.masteryGain/masteryRank); v23 converts old cast counts x 10. Completeness046 WP16"
+ ],
+ "M5.6": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: Shared/Util/BroomCast: Self, Shield and Utility spells castable from a broom; SpellService rejects the rest ('Flying') in RequestCast and CastScroll; the client hotbar doesn't send them. Completeness046 WP16"
+ ],
+ "M10.1": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: 20-minute day, 06:00-18:00 in 12 min and 18:00-06:00 in 8 min (WorldClock.hour, Config/World); night from 18:00. World03 regression"
+ ],
+ "M10.2": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: Clear/Rain/Fog/Thunderstorm/Aurora weighted 50/20/15/10/5, 4-8 min, deterministic seed; WorldService applies Config/World WeatherLook (Atmosphere density/haze/tint, brightness) so weather changes visibility. Runtime look pending"
+ ],
+ "M10.3": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: rain and thunderstorms carry noise 20 % less far (Noise.WeatherFactor, NoiseService reads the Weather attribute); never damage"
+ ],
+ "M3.9": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: Config/Squads.MaxSize = 3 (A12); SquadService refuses a 4th"
+ ],
+ "GC.D.15": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: cleanse = ceil(20 % base sell value) gold + tier Essence (ItemRules.cleanseCost, InventoryService:CleanseAtService all-or-nothing); cleansed resale 80 % so cleanse-then-sell nets less than selling cursed. Completeness046 WP16"
+ ],
+ "A06": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16 (mock only): VitalityI retired (MON.1); VitalityHP / VitalityMP grant +5 HP / +5 MP, cap 2 each; one shared +20 % cap with Ascension per resource (GearService); Entitlements.vitalityPreview denies a redundant purchase (PurchaseService). Monetization03 regression"
+ ],
+ "M10.19": [
+  "VERIFIED_RUNTIME",
+  "0.46 WP16 Studio (Map1, Gameplay profile, 2026-12-03): NamelessMerchant spawned beside a building at boot; prompt 'Nameless Merchant' opened the VeiledExchange window with 8 offers (1 rare). Logic: Completeness046 WP16"
+ ],
+ "M10.20": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03: RequestVeiledBuy(window, Lockpick) spent 38 banked gold, Ghost -> Red, offer left 0; the Lockpick was in the run bag (listed as lost on the death recap)"
+ ],
+ "M10.21": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03: 8 rolled offers (map, keys, tools, Essence, rare T4 cursed artifact); sold-out offer shown as Sold. Roll rules: Completeness046 WP16"
+ ],
+ "CAT.q.17": [
+  "VERIFIED_AUTOMATED",
+  "0.46: purchases need the merchant/contact in reach and the current stock window (VeiledExchangeService onBuy)"
+ ],
+ "IC.28": [
+  "VERIFIED_AUTOMATED",
+  "0.46: the authored Black Market trader opens the same stock only after HAND.001; never reveals the Nameless Merchant; no sale outside the window"
+ ],
+ "M6.S1": [
+  "VERIFIED_RUNTIME",
+  "SigilShrine in the authored Tavern; quote 225 -> 68 gold, stale price re-quoted, buy -> 1 armed credit, second gold credit refused (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
+ ],
+ "M6.7": [
+  "VERIFIED_RUNTIME",
+  "27/32 Tavern offers in stock; an out-of-window offer refused with no charge, an in-stock one sold (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
+ ],
+ "M6.2": [
+  "VERIFIED_STATIC",
+  "0.46: ProgressionService:GrantShards once per key (ReceiptService 'shards:<key>'): 5/10/15 Aether Shards at L35/60/100, 10 per Ascension (AscensionService); Grimoire-complete 5 is configured, its grant joins the Grimoire chapter work"
+ ],
+ "M6.3": [
+  "VERIFIED_AUTOMATED",
+  "0.46 MOCK: GoldPack1000/5000, 10,000 paid gold per rolling 7 days across packs (Entitlements.fulfil + PurchaseService:Precheck; Economy046 'M6.3')"
+ ],
+ "M6.G2": [
+  "VERIFIED_AUTOMATED",
+  "0.46: TradeRules.listingSlots 3 + 1 at L20/40/60/80 + paid MarketSlot (mock, cap 3), max 10; TradeService uses it (Economy046)"
+ ],
+ "M6.G6": [
+  "VERIFIED_AUTOMATED",
+  "0.46: DirectTradeService two-sided item+gold window (Market flag, Tavern) on Util/SwapLedger: escrow both, save both, commit, settle; replay-safe (Economy046 'two-sided direct trade')"
+ ],
+ "GC.F.5": [
+  "VERIFIED_AUTOMATED",
+  "0.46: BuyOrderService + Util/OrderLedger: funds held first, oldest order at the price fills with the exact item, 72 h expiry refunds, cancel refunds once, max 5 open (Economy046 'buy orders')"
+ ],
+ "GC.F.7": [
+  "VERIFIED_AUTOMATED",
+  "0.46: TradeWindowController shows both offers with a revision number; any change clears both confirmations; Confirm carries the revision seen (Economy046; DirectTradeService)"
+ ],
+ "GC.F.8": [
+  "VERIFIED_AUTOMATED",
+  "0.46: RequestGift / GiftOffer accept flow on SwapLedger (one-sided); level 5+, 3 a day, value <= 500, never paid/bound (Economy046 'GC.F.8')"
+ ],
+ "GC.F.11": [
+  "VERIFIED_AUTOMATED",
+  "0.46: TradeRules.warnings (lopsided, empty, just-changed, stranger) shown in the trade window; collusion flag is telemetry only (Util/Analytics) (Economy046)"
+ ],
+ "M12.4": [
+  "VERIFIED_AUTOMATED",
+  "0.46 MOCK: KitT1-T4 deliver real items marked paid (scored, never tradeable) via PurchaseService deliver inside the receipt claim (Economy046 'kits list real items')"
+ ],
+ "M12.5": [
+  "VERIFIED_RUNTIME",
+  "mock BoostXP granted once, second refused while running (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046 caps"
+ ],
+ "M12.6": [
+  "VERIFIED_STATIC",
+  "0.46 MOCK: ResearchInstant finishes the running research (ResearchService:FinishNow) after PurchaseService:Precheck confirms one is running"
+ ],
+ "M12.7": [
+  "VERIFIED_STATIC",
+  "0.46 MOCK: ForgeRank = EnhancementService:GuaranteedStep (normal gold/material cost, +1, failure counter reset); Precheck refuses ineligible items"
+ ],
+ "M12.9": [
+  "VERIFIED_AUTOMATED",
+  "Save v27 adds four cosmetic slots (WandSkin, CastEffect, ImpactEffect, ExtractEffect), each with droppable and paid (mock-product) options; none carries stats. Effects (CosmeticFxController) sit on top of the spell visuals: a small flash at the cast, a ring at the impact and rings while channelling. They never change element colours, size or timing. The wand is shown in the hand (UnlockService). Tavern Wardrobe lists all slots. tests/Inventory046.spec, SaveData.spec v27 shape."
+ ],
+ "M12.10": [
+  "VERIFIED_AUTOMATED",
+  "0.46: FounderBundle defined (hat, dye, trail, title) and not sold (available=false; Economy046)"
+ ],
+ "M12.13": [
+  "VERIFIED_RUNTIME",
+  "history row, 30-day spend 49, limit 500 refuses KitT4 (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
+ ],
+ "A22": [
+  "VERIFIED_AUTOMATED",
+  "0.46: Config/Season + SeasonService: 30 levels x 100 season XP, free + premium tracks (premium = ArcaneChronicle mock pass), claims once each via ReceiptService until 7 days after the end; Shop tab panel (Economy046 'A22')"
+ ],
+ "A23": [
+  "VERIFIED_AUTOMATED",
+  "0.46 MOCK: Archmage Club +10% XP, +5% mastery, +10% research speed, +3 presets and club cosmetics only while active (Economy046 'A23'; UnlockService, StorageService, ResearchService)"
+ ],
+ "MON.8": [
+  "VERIFIED_STATIC",
+  "0.46: season XP from daily (+50) / weekly (+200) / grand (+100) contracts (ContractService:OnCompleted) and settled expeditions >= 5 min (+10, 60/day) (SeasonService)"
+ ],
+ "FD42.28.d": [
+  "VERIFIED_STATIC",
+  "0.46: RequestPriceContext -> shop price, merchant price, recent market sales and cheapest listing, shown in the Market tab"
+ ],
+ "QOL.14": [
+  "VERIFIED_STATIC",
+  "same as FD42.28.d"
+ ],
+ "QOL.40": [
+  "VERIFIED_STATIC",
+  "0.46: saved market searches (Trades.Searches, max 10, v24) via RequestSaveSearch; listed in the Market tab"
+ ],
+ "FD42.30.b": [
+  "VERIFIED_RUNTIME",
+  "preset missing Oak Wand -> quote 200; stale version refused (no charge); real version charged 200 and re-equipped the wand (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Economy046"
+ ],
+ "D.R04": [
+  "VERIFIED_RUNTIME",
+  "free kit, presets, map board, buy-missing (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))"
+ ],
+ "FD42.55.a": [
+  "VERIFIED_STATIC",
+  "0.46: Social tab privacy (Everyone/Friends/Nobody, saved in Social.Privacy v24); SquadService invites check SocialService:Allows"
+ ],
+ "FD42.55.b": [
+  "VERIFIED_STATIC",
+  "0.46: trade privacy checked for market offers and direct trades/gifts (SocialService:Allows 'Trades')"
+ ],
+ "FD42.55.d": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: the Emotes privacy now filters who receives EmoteShown (SocialService:Allows per viewer); duels / inspect already filtered. Per-viewer filter uses SocialService:Allows (privacy rules covered by Completion03/Economy046 tests); two-player Studio run not done."
+ ],
+ "QOL.50": [
+  "VERIFIED_STATIC",
+  "0.46: Social.Recent (20 players met in squads, duels, trades) shown in the Social tab"
+ ],
+ "QOL.51": [
+  "VERIFIED_STATIC",
+  "0.46: Social tab lists players in this server nearest first, marks friends, with Inspect / Invite / Trade / Duel / Gift"
+ ],
+ "D.R14.6": [
+  "VERIFIED_STATIC",
+  "QOL.50 + QOL.51"
+ ],
+ "QOL.59": [
+  "VERIFIED_STATIC",
+  "0.46: CommsService:Blocks checked both ways for invites, trades, duels, gifts and inspect (SocialService:Allows)"
+ ],
+ "D.R13": [
+  "VERIFIED_STATIC",
+  "0.46: Util/Analytics (pcall'd AnalyticsService) logs run outcomes (RaidService settle), gold sinks (InventoryService:Transact), trades, gifts, buy orders and collusion flags"
+ ],
+ "FB.15": [
+  "VERIFIED_AUTOMATED",
+  "Ascension removes gold-bought Sigil credits and keeps paid/earned ones (Economy046 'FB.15')"
+ ],
+ "FD42.42.a": [
+  "VERIFIED_AUTOMATED",
+  "0.46 SettingsService + Config/Settings: key remaps from a whitelist, no duplicate binding (Ui046 'saved settings')"
+ ],
+ "FD42.42.b": [
+  "VERIFIED_AUTOMATED",
+  "HUD toggles (hotbar, vitals, quest tracker, minimap, compass, damage numbers) saved in Settings.Prefs (Ui046)"
+ ],
+ "FD42.42.c": [
+  "VERIFIED_AUTOMATED",
+  "notification category filter in NotifyController (Ui046)"
+ ],
+ "QOL.42": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.42.c"
+ ],
+ "QOL.47.a": [
+  "VERIFIED_RUNTIME",
+  "TextScale pref applies a UIScale to all 15 Tavern screens (1.25 snapped to 1.2; 99 refused); weak-table bug found and fixed in Util/Ui (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md); Ui046)"
+ ],
+ "QOL.47.b": [
+  "VERIFIED_RUNTIME",
+  "16 ScreenGuis use DeviceSafeInsets (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 'no raw ScreenGui'"
+ ],
+ "FDL.R12.55": [
+  "VERIFIED_AUTOMATED",
+  "colorblind palettes + reduced motion + captions + text scale (Ui046)"
+ ],
+ "FD42.43.a": [
+  "VERIFIED_STATIC",
+  "own touch Cast/Swap buttons positioned from saved settings (InputController)"
+ ],
+ "FD42.43.b": [
+  "VERIFIED_STATIC",
+  "touch layout editor: drag / resize Cast and Swap, saved (SettingsController); device simulator run still pending"
+ ],
+ "IP.5": [
+  "VERIFIED_STATIC",
+  "camera distance + over-the-shoulder offset settings (CameraController)"
+ ],
+ "FDL.R12.8": [
+  "VERIFIED_STATIC",
+  "same as IP.5"
+ ],
+ "QOL.45": [
+  "VERIFIED_STATIC",
+  "CaptionController captions the loot-reveal sound cues (the only client sounds)"
+ ],
+ "QOL.48": [
+  "VERIFIED_AUTOMATED",
+  "gamepad bindings: R2 cast, R1/L1 swap, D-pad slots, Y menu, L3 map (Ui046)"
+ ],
+ "M13.2": [
+  "VERIFIED_STATIC",
+  "menu tabs Quests, Grimoire, Atlas, Chronicle (Util/MenuTabs) + Social"
+ ],
+ "QOL.39": [
+  "VERIFIED_STATIC",
+  "same as M13.2"
+ ],
+ "FD42.21.b": [
+  "VERIFIED_RUNTIME",
+  "RequestQuestPin -> SettingsSnapshot pins=RiverDelivery (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); up to 3 pins (Ui046)"
+ ],
+ "QOL.36": [
+  "VERIFIED_AUTOMATED",
+  "Quests tab lists available quests with giver and place (QuestJournal.giverOf; Ui046)"
+ ],
+ "M3.4": [
+  "VERIFIED_RUNTIME",
+  "minimap with player arrow and Waygate dot rendered in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046 map math"
+ ],
+ "FD42.37.a": [
+  "VERIFIED_RUNTIME",
+  "same as M3.4"
+ ],
+ "FD42.37.b": [
+  "VERIFIED_AUTOMATED",
+  "landmarks appear within 60 studs, Atlas sites once recorded (Ui046)"
+ ],
+ "FD42.37.c": [
+  "VERIFIED_RUNTIME",
+  "compass with N/E/W ticks and Waygate marker in a Map1 run (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md))"
+ ],
+ "FD42.37.d": [
+  "VERIFIED_AUTOMATED",
+  "Waygates always shown on map/minimap (Ui046)"
+ ],
+ "FDL.R9.7": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.37.b (secrets stay hidden until discovered)"
+ ],
+ "FD42.39.a": [
+  "VERIFIED_AUTOMATED",
+  "up to 5 personal markers per map, server-validated and saved (Ui046)"
+ ],
+ "M5.17": [
+  "VERIFIED_RUNTIME",
+  "DamageFact to attacker (dealt 23) and victim (taken 12/12/12/9) in a Map1 fight (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "GC.C.6": [
+  "VERIFIED_RUNTIME",
+  "Red death shows 'Killed by Bandit Archer', lost items and the free kit / preset recovery line (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "RB.4": [
+  "VERIFIED_RUNTIME",
+  "RunEnded carries xp.action / extraction / discoveries and the screen shows the split (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); Ui046"
+ ],
+ "D.J12": [
+  "VERIFIED_AUTOMATED",
+  "pre-deploy preview: ineligible items, value at stake, Sigil cover = SigilRules.restorable (Ui046)"
+ ],
+ "FD42.32.a": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "FD42.32.b": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "FD42.32.c": [
+  "VERIFIED_AUTOMATED",
+  "warns about empty spell slots, no wand/armor, no consumables (Ui046)"
+ ],
+ "QOL.23": [
+  "VERIFIED_AUTOMATED",
+  "same as FD42.32.b"
+ ],
+ "QOL.24": [
+  "VERIFIED_AUTOMATED",
+  "same as D.J12"
+ ],
+ "QOL.22": [
+  "VERIFIED_STATIC",
+  "map board lists the last map first (Expedition LastMapId attribute)"
+ ],
+ "FD42.41": [
+  "VERIFIED_RUNTIME",
+  "RequestUnstuck: 10 s still channel then moved to a safe anchor (Studio 2026-12-03 (docs/audits/0.46/runtime/wp16-batch2.md)); refusals + cooldown in Ui046"
+ ],
+ "QOL.33": [
+  "VERIFIED_RUNTIME",
+  "same as FD42.41"
+ ],
+ "QOL.34": [
+  "VERIFIED_AUTOMATED",
+  "unstuck refused in combat, extraction, travel, carrying restricted objects (Ui046)"
+ ],
+ "QOL.35": [
+  "VERIFIED_AUTOMATED",
+  "unstuck cooldown (Ui046)"
+ ],
+ "IC.F03.4": [
+  "VERIFIED_AUTOMATED",
+  "world-event contribution share + EventBanner (Ui046)"
+ ],
+ "A07": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): ticket from Ascension rank 1, ticket roll added Infernal to the archive, second roll refused (no tickets). Batch 3: earned-only tickets (weekly contracts <=2/week via ContractService:OnCompleted, levels 10/35/60/100, one per Ascension; receipts ticket:<key>), RequestLineageRoll(false) rolls gameplay odds 45/30/16/7/2, duplicate keeps the ticket, saved before shown. Rules: tests/Progression046.spec (IdentityRules.rollLineage)."
+ ],
+ "A09": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): 10 shards from Ascension; redeemed Ashborn for 5 shards (chosen lineage, deterministic). Batch 3: RequestRedeemLineage spends Aether Shards (PurchaseService:SpendShards) for a chosen lineage incl. Mythical/Divine at Config/Identity.ShardCost; shards never feed rolls (rolls use tickets / LineageRolls only), not transferable. Rules: tests/Progression046.spec."
+ ],
+ "A19": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): archive filled 2/2, third lineage became a pending claim, resolved by replacing slot 1 by choice. Batch 3: Essence Archive Identity.Archive, 2 + ArchiveSlot + 1 at ranks 2/4/6/8/10 (max 12); full -> one pending claim (RequestArchiveResolve replace/discard), nothing replaced silently; Paths are the second category (owned list, max 12 Paths). Rules: tests/Progression046.spec."
+ ],
+ "M5.B1": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): Cryomancer unlocked for 1000 gold; repeat unlock refused; mock Random Path row shows 1/10 odds. Batch 3: one active Path; further Paths for 1000 gold (RequestUnlockPath, one Transact), mock PathUnlock 199 (chosen) / PathRandom 49; owned Paths keep mastery; Ascension never changes Paths. Rules: tests/Progression046.spec."
+ ],
+ "M5.B2": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): Path switched for 250 gold; lineage switch refused at 0 gold, then done via mock IdentitySwitch (Granted). Batch 3: switch active lineage (archive slot) or Path only in Tavern/home (IdentityService:CanSwitch), mock IdentitySwitch 19 or 250 gold (RequestIdentitySwitch, autonomous design so it works with Monetization off); already-active is refused (nothing charged); Identity tab shows each option's stat line first. Rules: tests/Progression046.spec."
+ ],
+ "FB.13": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): unlock charged exactly 1000 gold (50000 -> 49000). Batch 3: Config/Identity.PathGoldCost 1000 charged in one InventoryService:Transact; the first Path stays free (RequestChoosePath). Rules: tests/Progression046.spec."
+ ],
+ "MON.4": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: PathRandom (random=true) is uniform over unowned Paths (odds 1/#unowned shown in the Identity tab), refused unless policy.paidRandomItemsAllowed; mock only. Rules: tests/Progression046.spec."
+ ],
+ "FB.32": [
+  "VERIFIED_AUTOMATED",
+  "Ten unique Ascension trials A.Trial1-10 (Career board, offered from their rank on via AuthoredContractBoard.rankAllows, once per character, each pays its own Trial-Proven title) on top of the per-rank archive slots, shards, Ascendant title and lineage ticket. tests/Progression046.spec."
+ ],
+ "M9.3": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Levels.xpToNext(level, rank) x (1 + 0.1 x rank) (Config/Progression.XpGrowthPerAscension), ProgressionService passes the rank. Rules: tests/Progression046.spec."
+ ],
+ "FD42.52.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): rank 1 Ascension end to end: preview token, reset, Level/Gold re-replicated, shards, ticket, title. Batch 3: Ascension.EnabledRanks 10, rank titles I-X, archive slots, tickets, XP growth; blocked by open listings/orders (FB.33); Gold/Level/inventory re-replicated after the reset. The founder-gated Ascension flag still controls real resets. Rules: tests/Progression046.spec."
+ ],
+ "M9.9": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): Red extraction settled -> First Escape earned -> TitleFirstEscape owned; Ascension title worn; inspect card shows title + badges. Batch 3: 24 achievements in 9 categories on RaidService Stats (CountStat: Kills, Bosses, Burglaries, TreasureMaps, Crafts, Trades, GoldEarned, CleanExtractions, CloseCalls) + Grimoire/Atlas/Ascension; evaluated at settlement, on stat change outside runs and on load; titles are wearable Cosmetic_ titles (was a DISCONNECTED Title_ unlock, migrated in v25); inspect card shows worn title + badges (SocialController). Rules: tests/Progression046.spec."
+ ],
+ "M9.10": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): Red extraction with profit: Rep_Criminal 0 -> 10, Rep_Merchant 0 -> 5 (Red extractions previously gave nothing). Batch 3: Config/Factions thresholds 0/100/400/1000/2500/5000, separate Watch/Criminal/Merchant/Veiled/Exchange reputation; gains: police extract, arrests made, Red extract (summary.wasRed, now carried in settlements), arrested -10, profit, Veiled purchase, completed trades. Rules: tests/Progression046.spec."
+ ],
+ "CC.6": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): five faction standings rendered on the Chronicle tab with live values. Batch 3: Arcane Watch, The Hollow Hand, The Veiled Exchange, Grand Exchange (+ Merchants' Guild) with standings on the Chronicle tab; the proposed extra factions are not adopted (autonomous design). Rules: tests/Progression046.spec."
+ ],
+ "CC.10": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): TitleFirstEscape and TitleAscendant1 owned and wearable (RequestEquipCosmetic). Batch 3: titles First Escape, The Unseen, Master Thief, Treasure Hunter, The Collector, Against All Odds, The Timeless, etc. as Title cosmetics; no fishing titles. Rules: tests/Progression046.spec."
+ ],
+ "M11.5": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch3.md): emote bar remote -> EmoteShown -> bubble over the head; inspect card popup data. Batch 3: SocialController emote bar (Wave/Cheer/Bow/Point) -> bubbles over heads via EmoteShown; inspect card popup. Showcases: trophy wall (HouseService)."
+ ],
+ "M5.3": [
+  "VERIFIED_AUTOMATED",
+  "Tier 3-4 attack spells wind up (0.35/0.6 s) and slow the caster; mana/cooldown rechecked at release; Busy during wind-up. tests/CombatLaw046.spec."
+ ],
+ "M5.8": [
+  "VERIFIED_AUTOMATED",
+  "Only heavy hits (>=20 or 15% max HP) or interrupt statuses (Root/Frog/Silence) break casts, channels and scrolls; chip damage no longer breaks Recall/Bind. tests/CombatLaw046.spec."
+ ],
+ "M5.10": [
+  "VERIFIED_AUTOMATED",
+  "Hard CC diminishing returns 1x, 1/2x, 1/4x within 15 s, then 4 s immunity. tests/CombatLaw046.spec."
+ ],
+ "M5.12": [
+  "VERIFIED_AUTOMATED",
+  "Plate damage stored per armor instance (swap does not repair); Mend Plate is a 3 s interruptible use. tests/CombatLaw046.spec."
+ ],
+ "M5.13": [
+  "VERIFIED_AUTOMATED",
+  "Heal scrolls heal over 6 s and allow movement (was instant). tests/CombatLaw046.spec. Studio heal run not done (bag uid capture)."
+ ],
+ "M5.5": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): RequestMoveMode Walk/Sprint/Crouch -> WalkSpeed 16/23/9; RequestDodge moved 9.6 studs, a second dodge inside the 3 s cooldown was refused (0 studs). MovementService, tests/CombatLaw046.spec."
+ ],
+ "M5.15": [
+  "VERIFIED_AUTOMATED",
+  "WandStrikeService: weak melee (8 with wand, 4 without) only below 10 mana; refused at full mana in Studio. tests/CombatLaw046.spec."
+ ],
+ "M5.19": [
+  "VERIFIED_STATIC",
+  "No spell is Path/lineage-locked; element affinity adds damage. tests/CombatLaw046.spec."
+ ],
+ "M10.10": [
+  "VERIFIED_AUTOMATED",
+  "Boss max health x region tier (1/1.25/1.6/2) on top of party scaling. tests/CombatLaw046.spec."
+ ],
+ "IP.3": [
+  "VERIFIED_AUTOMATED",
+  "Shared/Util/StatSheet + StatSheetService (server-built sheet, same formatting on client); used by the equip comparison. tests/CombatLaw046.spec."
+ ],
+ "CAT.boss.1": [
+  "VERIFIED_AUTOMATED",
+  "Every boss arena builds a signed recovery lane to an always-open gate outside its radius (Util/AuthoredArena). tests/CombatLaw046.spec."
+ ],
+ "A16": [
+  "VERIFIED_AUTOMATED",
+  "Bribe -> officer loses authority, turns Red, issued kit reclaimed (own gear back, no Bind). CorruptionService. tests/CombatLaw046.spec."
+ ],
+ "GC.B.20": [
+  "VERIFIED_AUTOMATED",
+  "Corruption: -100 lifetime Watch reputation, Law.SuspendedUntilQuest until the WatchRemediation quest (no gold). tests/CombatLaw046.spec."
+ ],
+ "M4.6": [
+  "VERIFIED_AUTOMATED",
+  "Witness re-checks every 2 s; district + grid-snapped last-known spot expire 30 s after the last sighting. tests/CombatLaw046.spec."
+ ],
+ "M4.15": [
+  "VERIFIED_AUTOMATED",
+  "Red death leaves a 300 s remains bag; bound and Restoration-Sigil-covered items never go in it (no dupe with restore). CorpseService/Util/Remains. tests/CombatLaw046.spec."
+ ],
+ "M4.10": [
+  "VERIFIED_AUTOMATED",
+  "Watch officers confiscate remains (never loot them for themselves); Red players take what fits. tests/CombatLaw046.spec."
+ ],
+ "GC.B.2": [
+  "VERIFIED_AUTOMATED",
+  "Hostile zones get a red outline and RESTRICTED sign client-side (LawController). tests/CombatLaw046.spec."
+ ],
+ "GC.B.18": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Red player produced the hub board row Hollowmere/SouthWest count 1 level 1 (no names or positions). HubBountyService: MemoryStore sorted map, 90 s expiry, field-by-field sanitising, Studio/failure fallback; Tavern station and Constable Post board. tests/NpcEnemy046.spec."
+ ],
+ "GC.B.22": [
+  "VERIFIED_AUTOMATED",
+  "Surrender is a visible 3 s hold needing an on-duty officer within 40 studs; moving or being hit cancels. tests/CombatLaw046.spec."
+ ],
+ "GC.B.25": [
+  "VERIFIED_AUTOMATED",
+  "2 s Finish prompt for Red players on a downed hostile (not a squadmate); other player damage can no longer finish. tests/CombatLaw046.spec."
+ ],
+ "GC.B.23": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Recruit officer wore the welded Armband (non-colliding, look only). Config/Watch.IssuedKit adds a piece per rank (badge, cap, sash, cape, epaulettes, cap band), WatchKitController. tests/NpcEnemy046.spec."
+ ],
+ "FD42.23": [
+  "VERIFIED_AUTOMATED",
+  "Util/CoopCredit + QuestService:RecordAuthored: present (150 studs), alive, accepted-before squadmates get credit, each rechecked with its own receipt. tests/Social046.spec."
+ ],
+ "WS.41": [
+  "VERIFIED_AUTOMATED",
+  "Eligibility evaluated at the authoritative event time, quest state rechecked per player. tests/Social046.spec."
+ ],
+ "CAT.q.4": [
+  "VERIFIED_AUTOMATED",
+  "Cooperative quests credit only present, accepted squad members. tests/Social046.spec."
+ ],
+ "FD42.54.a": [
+  "VERIFIED_AUTOMATED",
+  "RequestLootRequest(kind) to squadmates only, privacy + blocks respected, 10 s cooldown (LootRequestService, Ask squad button). tests/Social046.spec."
+ ],
+ "M11.3": [
+  "VERIFIED_AUTOMATED",
+  "2v2/3v3 team duels between equal squads (Util/TeamDuel, DuelService); knockout instead of death, nothing granted. tests/Social046.spec."
+ ],
+ "GC.E.4": [
+  "VERIFIED_AUTOMATED",
+  "Practice Yard broom ring course (8 rings) and spell trial (6 targets), no rewards, session best time (TrialService). tests/Social046.spec."
+ ],
+ "M9.20": [
+  "VERIFIED_AUTOMATED",
+  "Lifetime/weekly/seasonal boards for wealth, discoveries, mastery, prestige, combat, police (OrderedDataStore live, memory in Studio), test accounts excluded (LeaderboardService). tests/Social046.spec."
+ ],
+ "FD42.53": [
+  "VERIFIED_AUTOMATED",
+  "Squad conveniences: shared quest credit, loot requests, team duels, squad comms (0.45). tests/Social046.spec."
+ ],
+ "M10.4": [
+  "VERIFIED_AUTOMATED",
+  "Night spawn variants (Config/Night, Config/Guards) with an extra drop roll; legal hunts, never forced Red. tests/Social046.spec."
+ ],
+ "GC.A.16": [
+  "VERIFIED_AUTOMATED",
+  "Waygate camping (90 s within 25 studs, or stationary 90 s within 50) -> guards investigate + legal prompt, 120 s cooldown, constables only if already Red (WaygateWatchService). tests/Social046.spec."
+ ],
+ "GC.A.9": [
+  "VERIFIED_AUTOMATED",
+  "Arrival moved to the safest spawn when hostiles <60 studs or inside restricted zones; shielded wait with 30 s fallback (Util/SafeSpawn, ArrivalService). tests/Social046.spec."
+ ],
+ "M10.14": [
+  "VERIFIED_AUTOMATED",
+  "Crates/doors/windows destructible with server health; door/window smash = break-in (crime confirmation), restored on relock (DestructibleService). tests/Social046.spec."
+ ],
+ "M5.16": [
+  "VERIFIED_AUTOMATED",
+  "Fall damage (existing) + destructible props and hazards (DestructibleService). tests/Social046.spec."
+ ],
+ "FD42.27.a": [
+  "VERIFIED_AUTOMATED",
+  "Merchant \"Choose items\" opens a 2 min sale session; quote (gold incl. set bonus and Merchant's Coin via SaleRules, turns-Red warning) -> confirm sells exactly the quoted items. tests/Inventory046.spec."
+ ],
+ "FD42.27.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): bulk salvage of the whole stash quoted 1 item (3 Essence, 3 Metal) and skipped bound/locked/non-salvageable items; confirm salvaged in one transaction (ItemLedger takeUids). tests/Inventory046.spec."
+ ],
+ "FD42.27.c": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): bulk move Stash -> Eternal Vault: 1 chalice moved, bound items and scrolls skipped with reasons; projection 1/10. tests/Inventory046.spec."
+ ],
+ "QOL.8": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): quotes show count, gold/materials, destination and room after, skipped items with reasons. tests/Inventory046.spec."
+ ],
+ "QOL.9": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): a commit with an old version was refused and a fresh quote sent (\"Something changed... Review the new quote\"). Version = lines + results (prices, room, set bonus). tests/Inventory046.spec."
+ ],
+ "QOL.10": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): locked chalice and bound robe/tome listed as protected; active-quest items protected (BulkService.questItems). tests/Inventory046.spec."
+ ],
+ "QOL.11": [
+  "VERIFIED_AUTOMATED",
+  "Quotes never mutate; Cancel sends nothing (BulkController). tests/Inventory046.spec."
+ ],
+ "QOL.4.c": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): move quote shows destination after/capacity (1/10); over capacity blocks. tests/Inventory046.spec."
+ ],
+ "M8.9": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): RequestStorageOverview listed Stash 0/50 and Eternal 0/10 (chests in the Neighborhood via PropertyService:Containers); BulkController \"All storage\"."
+ ],
+ "FD42.35.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): quick multi-item transfer between containers (stash <-> Eternal Vault / chests) via the All storage window."
+ ],
+ "M5.E4": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): Compare -> EquipPreview before/after (gear score, max health, plates 0->1, wand power, changed stats) with Equip / Keep current."
+ ],
+ "FD42.29": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): comparison shows the actual resulting changes (GearService:PreviewWith)."
+ ],
+ "QOL.15": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): comparison uses the real combine pipeline with caps, wand tier multiplier and armor buffer, equal to the stats after equipping."
+ ],
+ "QOL.18": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch4.md): equip robe -> Undo returned the slot to empty; a second undo was refused (\"nothing to undo\"); 60 s window, previous item must still be in the stash."
+ ],
+ "QOL.1": [
+  "VERIFIED_STATIC",
+  "Stash sorts by name, tier, rarity, value, type and newest (stash order) with uid tie-break (QolViews.inventory)."
+ ],
+ "QOL.3": [
+  "VERIFIED_STATIC",
+  "Items not in the first snapshot of the session are marked NEW until inspected (StashWindow)."
+ ],
+ "FB.8": [
+  "VERIFIED_AUTOMATED",
+  "A depleted container refreshes on its own timer (180 s outside buildings / 300 s homes / 600 s secure buildings: LootRoll.refreshSeconds, Config/LootTables.RefreshSeconds); building resets no longer refill (LootService scheduleRefresh, RefreshAt attribute). tests/Loot046.spec."
+ ],
+ "M3.6": [
+  "VERIFIED_AUTOMATED",
+  "0.5% of gear-pool draws reach one tier higher, T4 cap (LootRoll.gearCap/TierUpChance); in-run equip refuses gear above the region tier (Util/RunEquip), so it is carried and extracted. tests/Loot046.spec."
+ ],
+ "GC.A.11": [
+  "VERIFIED_AUTOMATED",
+  "RequestEquip in a run swaps a bag item into the slot (InventoryService:EquipFromBag) only when RunEquipService allows: 10 s after hostile damage taken/dealt or an accepted cast, never downed/extracting/run ending/Watch, tier <= region tier; bag overflow undone exactly; bag Equip button (RunHudController). No in-run trade/inspection states exist. tests/Loot046.spec."
+ ],
+ "M7.3": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped a chalice, glowing named ground object appeared, picking it up returned it to the bag. RequestDropItem(uid) puts a non-bound bag item on the ground (CorpseService:Drop, \"drop\" bag in the Remains ledger); anyone in the run picks it up, a Watch officer confiscates; bag Drop button. tests/Loot046.spec."
+ ],
+ "GC.C.2": [
+  "VERIFIED_AUTOMATED",
+  "Ground bags (remains and drops) last 300 s, are never swept while a prompt hold is active (busy set), and every removal is logged with its reason (emptied/confiscated/expired, Remains log, CorpseService:Log). tests/Loot046.spec."
+ ],
+ "GC.D.13": [
+  "VERIFIED_AUTOMATED",
+  "Cursed valuables carry a disclosed `curse` (doll +20% noise, skull 35-stud pulse every 15 s, idol -10% speed via CurseWeight status, phylactery -20% mana regen, new Hollow Heart lures creatures every 10 s); text on the reveal card, at pickup (CurseService notice) and in item info; cleansing removes it (CurseRules). tests/Loot046.spec."
+ ],
+ "FD42.31": [
+  "VERIFIED_AUTOMATED",
+  "Preset Save records the packed consumable kit; \"Refill consumables\" quotes (owned copies packed first, the rest priced from the Tavern list) and Confirm buys exactly that quote version then packs (StorageRules.planRefill, StorageService RefillQuote/Refill, MenuSections046). tests/Loot046.spec."
+ ],
+ "QOL.17": [
+  "VERIFIED_AUTOMATED",
+  "Presets take a name from a fixed list (Config/Expedition.PresetNames, no free text) and remember when they were last used; \"Re-equip last preset\" in the run result and Storage menu (StorageService Name/ApplyLast). tests/Loot046.spec."
+ ],
+ "M7.18": [
+  "VERIFIED_AUTOMATED",
+  "Preset re-equip uses owned items; missing pieces are bought only after a versioned quote and confirmation (0.46 FD42.30.b: StorageService Quote/Buy, ShopService:QuoteMissing/BuyMissing, Util/PresetQuote)."
+ ],
+ "M7.9": [
+  "VERIFIED_AUTOMATED",
+  "Local: one collapsed line per search for Legendary+ (Util/Announce, LootService). Universe-wide: Mythical/Divine only after a settled extraction, one per run, 300 s per-user cooldown, published via MessagingService (AnnounceService settle step). Cross-server delivery needs a published universe (B1). tests/Loot046.spec."
+ ],
+ "M6.12": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): dropped chalice shown as a Neon, lit object with its name. Dropped items are physical objects with rarity color, glow and floating name (CorpseService:Drop); finds show rarity cards and effects (LootRevealController). Authored per-item art is out of scope (ENV, 0.5)."
+ ],
+ "M9.7": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-batch5.md): owned starting items Discovered in the Tavern; after extracting at North Gate items, worn gear and region H became Catalogued. Grimoire entries Unknown (no key) -> Discovered (false: pickup/ownership, enemy damaged, run started, quest accepted, spell cast, event active) -> Catalogued (true: extraction, kill, completion, mastery rank 2), never downgraded (GrimoireRules, GrimoireService, ProgressionService owner). tests/Grimoire046.spec."
+ ],
+ "M9.8": [
+  "VERIFIED_AUTOMATED",
+  "Chapter milestones 25/50/75/100%: 250 gold x tier, emblem, cosmetic, title + trophy; each paid once via ReceiptService:Claim (grimoire:<ch>:<pct>:v<version>) plus a permanent Grimoire_<ch>_<pct> unlock; bigger denominators never re-pay or revoke. tests/Grimoire046.spec."
+ ],
+ "CC.8": [
+  "VERIFIED_RUNTIME",
+  "Studio: nine chapters with entry counts. Nine chapters (Arcana, Artifacts, Bestiary, Armory, Atlas, Chronicles, Feats, Spell Mastery, Event Records), no Angler's Journal; entries derived from config with versioned pinned sizes; ConfigCheck validates (Config/Grimoire). tests/Grimoire046.spec."
+ ],
+ "FD42.44": [
+  "VERIFIED_RUNTIME",
+  "Studio: Swamp Witch page with info, hints, history. Entry pages: details, state, history dates where the save keeps them (quests, feats, Atlas), completion and acquisition hints (GrimoireDetails, Menu Grimoire tab, RequestGrimoire/GrimoireSnapshot). tests/Grimoire046.spec."
+ ],
+ "WS.49": [
+  "VERIFIED_AUTOMATED",
+  "Grimoire records item origin/tier/rarity, recipes and quest uses, where to find (containers, recipes, shops, quests, drops, research), enemy habitat/tell/counter, spell school/tier/mastery, lineage, events, lore and chapter progress. First-discovery dates for items/enemies/regions/spells/events are not stored (no save change in 0.46). tests/Grimoire046.spec."
+ ],
+ "FD42.28.c": [
+  "VERIFIED_RUNTIME",
+  "Studio: inspection line shows chapter, % and state. Stash item inspection shows the Grimoire chapter, chapter %, entry state and next step (GrimoireDetails.itemLine, StashWindow). tests/Grimoire046.spec."
+ ],
+ "M8.6": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): StarlitStudy interior theme worn after level unlock. Config/HouseThemes (free / gold / level / mock Robux), DecorService RequestSetTheme/RequestBuyDecor, EstateController Decor & Themes station. tests/Housing046.spec."
+ ],
+ "M8.7": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): out-of-area and overlapping placements refused with reasons, valid Garden placement accepted. Util/Placement (snap, 90-degree rotation, bounded, zones, collision, per-piece and per-tier limits). tests/Housing046.spec."
+ ],
+ "FD42.56.a": [
+  "VERIFIED_AUTOMATED",
+  "Client ghost preview with grid snapping, green/red with the reason (Util/PlacementMode), server re-validates. tests/Housing046.spec."
+ ],
+ "FD42.56.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): move with rotation 90 accepted (R key / Rotate button in PlacementMode). tests/Housing046.spec."
+ ],
+ "FD42.56.c": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestMoveDecor moved the planter X -12 -> -10. tests/Housing046.spec."
+ ],
+ "FD42.56.e": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestUndoDecor reverted the move (10-step session undo). tests/Housing046.spec."
+ ],
+ "FDL.R7.41": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Planter bought for gold. Sources: gold, mock Robux Decor product, crafted blueprints, blueprint loot, achievements (Bossbane, Cartographer); every source links to real config. tests/Housing046.spec."
+ ],
+ "M8.22": [
+  "VERIFIED_AUTOMATED",
+  "Basic/Tavern crafting instant; advanced T2/3/4 = 60/300/900 s jobs paid at start, finish offline, one per facility, RequestCraftClaim, CraftJobs, CraftingWindow timer + Claim. tests/Housing046.spec."
+ ],
+ "M8.27": [
+  "VERIFIED_AUTOMATED",
+  "One active research, up to 3 queues (free, level 25, mock ResearchQueue entitlement), queued jobs paid at queue time and chained offline (Library Queue). tests/Housing046.spec."
+ ],
+ "FD42.58": [
+  "VERIFIED_AUTOMATED",
+  "Community Hall \"Crafting & Research\" station lists every craft and research job with timers and Claim. tests/Housing046.spec."
+ ],
+ "M8.28": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Herb Garden opened, 8 gold/hour, cap 30/h shown. Six businesses (Config/Businesses), 8 h till, Builder collect-all. tests/Housing046.spec."
+ ],
+ "FB.24": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): level 25 profile bought the L5 Herb Garden; unlocks L5/10/20/35/50/60, tiers cost x1/x2/x4, rate x1/x1.5/x2, neighborhood income cap 30/75/150/300 per hour. tests/Housing046.spec."
+ ],
+ "FB.25": [
+  "VERIFIED_AUTOMATED",
+  "v26 migration turns an owned Alchemy Lab into a Potion Distillery at the same tier, free; the lab is retired. tests/Housing046.spec."
+ ],
+ "M8.14": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): opt-in showcase joined; recommendations once a day after walking to a showcased lot, no user text (EstateRules, Util/ShowcaseStore). tests/Housing046.spec."
+ ],
+ "CAT.nb.4": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): estate listed in the public showcase / directory. tests/Housing046.spec."
+ ],
+ "WS.18": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): community activity and showcase present in the Neighborhood (CommunitySnapshot). tests/Housing046.spec."
+ ],
+ "FD42.40.b": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): RequestPropertyDirectory returned the showcased estate; searchable in Property Row and the Tavern menu Directory tab. tests/Housing046.spec."
+ ],
+ "QOL.62": [
+  "VERIFIED_AUTOMATED",
+  "Visit modes Public/Friends/Private with a permission preview before visiting (RequestVisitPreview/VisitPreview). Teleport visits stay behind the Property flag. tests/Housing046.spec."
+ ],
+ "CAT.nb.2": [
+  "VERIFIED_AUTOMATED",
+  "Owners see per-mode permissions and visitors on their lot and can send them back to the square (RequestVisitorControl). tests/Housing046.spec."
+ ],
+ "CAT.nb.1": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): Community Hall noticeboard returned 3 fixed-template notices. tests/Housing046.spec."
+ ],
+ "CAT.nb.3": [
+  "VERIFIED_AUTOMATED",
+  "Builder construction preview: cost, slots, effect, refund and a ghost on the lot before confirming. tests/Housing046.spec."
+ ],
+ "CAT.nb.5": [
+  "VERIFIED_AUTOMATED",
+  "One regional facility per neighborhood (Drying Rack H, Gasket Bench S, Cold Binding M, Brass Bench A), 2 recipes each. tests/Housing046.spec."
+ ],
+ "QOL.13": [
+  "VERIFIED_AUTOMATED",
+  "Inspection lists recipes making/using the item and have/need for up to 5 tracked recipes (RecipeIndex, RequestTrackRecipe). tests/Housing046.spec."
+ ],
+ "M7.13": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): 250 gold -> +10 slots (50 -> 60), next 350, stale price refused. Personal Vault 50 -> 300: gold expansions +10 for 250 + 100 per earlier one (RequestVaultExpand at the shown price, InventoryService:ExpandVault), housing bonus, mock Robux +10 each; total capped (Util/VaultRules). tests/Inventory046.spec."
+ ],
+ "M7.19": [
+  "VERIFIED_AUTOMATED",
+  "Storage UI: search, kind/favorite filters, sorting, compare popup, hover tooltips, capacity + total value + gear score in the header, All storage transfers, \"Pack all\" stack operation (StashWindow, BulkController)."
+ ],
+ "FD42.35.a": [
+  "VERIFIED_STATIC",
+  "Mouse drag-and-drop: stash row -> Equipped (equip) / Bag for next run (pack), packed row -> Stash (unpack), drag ghost follows the cursor (StashWindow)."
+ ],
+ "FD42.35.c": [
+  "VERIFIED_STATIC",
+  "Context menu on right click (long press on touch) with every action of the item (StashWindow openMenu)."
+ ],
+ "FD42.28.b": [
+  "VERIFIED_RUNTIME",
+  "Studio: QuestSnapshot indexes 16 catalog items; H.I2 line \"Reward of: Dry Rations, ...\". Inspection lists legacy quests and authored catalog quests that use the item with state active/done (QuestService.itemQuests index -> QuestSnapshot.itemQuests -> QuestItemState)."
+ ],
+ "M10.17": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-housing.md): 3 clue sites at randomized valid ground spots, each read by the finder only, then one shared physical stash (Container). Util/TreasureHunt (direction/distance clues, 60-200 stud steps), TreasureMapService; the map is consumed on the finder’s successful claim (LootService:OnFound). tests/Loot046.spec."
+ ],
+ "FB.14": [
+  "VERIFIED_AUTOMATED",
+  "Recovery inbox (the v23 Recovery.Inbox record, now owned by InventoryService and wired): sigil restorations, level/season rewards and mock purchases that do not fit the stash go to the inbox (InventoryService:Deliver) and never overflow the stash. RequestRecoveryClaim(\"all\"|uid) moves them into the stash when there is room; StashWindow shows \"Claim recovered (N)\". The inbox is an ItemLedger location, SaveGuard validates it, and Ascension resets it with the stash. tests/Inventory046.spec, Expedition03.spec."
+ ],
+ "QA.Q54": [
+  "VERIFIED_RUNTIME",
+  "Studio Device Simulator (iPhone 17 Pro, touch, runtime/wp16-housing.md): touch Cast/Swap plus a touch bar with every context action (Dodge, Sprint, Strike, Crouch, Heal/Mend with counts, Broom, Map, Stats, Bounties; Surrender/Bribe while Red). Fixed during the run: Dodge/Surrender/Bribe/Stat sheet had no touch button (Roblox CAS button limit), and the minimap/consumables covered Cast. Overlap scan clean. Taps were not driven by MCP under emulation."
+ ],
+ "WS.53": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): Idle -> Chase -> Telegraph -> Attack -> Leash on a Bandit Soldier; 20 EnemyTelegraph ground markers on the client before hits. Shared state machine (Util/EnemyTactics, Config/EnemyBehavior), AIState attribute, EnemyIntentController badges (unique symbol, shape and word per state, colour-blind-safe). Leash bug fixed during the run. tests/NpcEnemy046.spec."
+ ],
+ "WS.56": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): 33 enemies ranked Minion/Soldier/Veteran/Elite. Rank adds tactics (call allies, flank, kite, combo, cover, retreat-heal, hazards); hazard zones Embers/Mire/Rubble compose into combos (Scorched, Pinned) from Config/EnemyBehavior. tests/NpcEnemy046.spec."
+ ],
+ "FD42.14": [
+  "VERIFIED_AUTOMATED",
+  "Util/RouteNetwork (route graph from authored routes, anchors attached, Dijkstra) + Enemies/Navigator (PathfindingService per leg, jump/retry/recompute, Blocked event, fallback) used by NpcService and TownsfolkService. tests/NpcEnemy046.spec."
+ ],
+ "WS.28": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): far NPCs Simulated=false, an NPC 20 studs away Simulated=true. Util/NpcSimulation: 160/200-stud hysteresis; dormant NPCs advance their schedule and snap only out of sight. tests/NpcEnemy046.spec."
+ ],
+ "WS.29": [
+  "VERIFIED_AUTOMATED",
+  "Util/DangerResponse priority shelter/flee > observe/report (report after 3 s) > investigate > routine, run every 0.5 s by TownsfolkService and NpcService; NoiseService feeds Hear; Response attribute (Studio: Routine when no danger). tests/NpcEnemy046.spec."
+ ],
+ "M7.12": [
+  "VERIFIED_AUTOMATED",
+  "Every Mythical/Divine instance carries a permanent certificate (Shared/Util/Provenance: number, original owner, discovery date, region). It is stamped when found (InventoryService:CreateIntoBag), or \"Before certificates\" for older items. A bounded history of the last 5 holders is recorded by one InventoryService hook over every item location, so trades, gifts, market sales and pickups are all covered. Shown in the stash inspection. No user ids are stored. tests/Inventory046.spec. Not Studio-driven (no Mythical/Divine drop on demand)."
+ ],
+ "FD42.20": [
+  "VERIFIED_AUTOMATED",
+  "Rule (0.46 autonomous design): every story recover quest after the Prologue (MAIN.008/016/023/032, plus deliver MAIN.011) offers a legal and an ordinary-crime alternative branch converging on one proof. Prologue quests stay legal-only (new-player safety). Deliveries to public institutions (Watch Basin, registrar, docket, open shelf) are civic hand-ins without a crime path. Enforced by tests/Progression046.spec; branch runtime is from 0.45 IC.12."
+ ],
+ "MON.11": [
+  "VERIFIED_AUTOMATED",
+  "0.46 WP16: every server Notify message (incl. ctx.notify in spell handlers and notify wrappers) and every client controller / Util window label, button, title and placeholder literal moved to Config/Strings (namespaced keys <Service>.* and Ui.<Controller>.*), read through Util/Text (get / format with {name} placeholders); English wording unchanged. Remaining inline text is data (Config display names) or reason strings returned by rule helpers. tests/Strings046.spec (keys exist, unique, placeholders well formed, source scan ratchet)."
+ ],
+ "RB.3": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-tutorial.md): all 14 stages driven through real remotes (Move, Cast, Sprint, Crouch, Dodge, Mana, Attack on the new Tavern training dummy, Armor, Expedition, Heal, Broom, legal Loot, Ghost-or-Red decision, Extract) plus Skip. TutorialService owns Onboarding.Tutorial; steps in Config/Tutorial, rules in Shared/Util/TutorialSteps, TutorialController panel with PC and touch lines. tests/Tutorial046.spec."
+ ],
+ "MON.10": [
+  "VERIFIED_AUTOMATED",
+  "Tutorial step estimates total 275 s (the test asserts 180-300 s); every step is timestamped; the snapshot carries firstExpeditionSeconds, durationSeconds and the timeline (seen in Studio: 13-step timeline). Store closed during the tutorial (PurchaseService:Precheck), Skip ends it for good (Studio-verified). tests/Tutorial046.spec. No real playtest timing exists yet."
+ ],
+ "IP.6": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-tutorial.md): the hub Expedition step highlights the map board; the map Loot step highlights the nearest public container; an explicit Ghost-or-Red choice, with crimes blocked until it is made (stayed a Ghost inside the bandit camp)."
+ ]
+}

@@ -4,13 +4,29 @@
 -- into unlocks when you get home), or given by levels / collections.
 -- UnlockService owns what you've unlocked and what you wear.
 --   slot : Hat | Dye (robe color) | Trail (broom trail) | BroomSkin | Aura | Title
+--   0.46 M12.9: WandSkin (wand in your hand) | CastEffect (small flash where
+--   you cast) | ImpactEffect (small ring where your spell hits) | ExtractEffect
+--   (ring while you channel a Waygate). Effect slots never change a spell's
+--   element colours, size or timing (readability) and never give stats.
 
-export type Slot = "Hat" | "Dye" | "Trail" | "BroomSkin" | "Aura" | "Title"
+export type Slot =
+	"Hat"
+	| "Dye"
+	| "Trail"
+	| "BroomSkin"
+	| "Aura"
+	| "Title"
+	| "WandSkin"
+	| "CastEffect"
+	| "ImpactEffect"
+	| "ExtractEffect"
 export type CosmeticDef = {
 	displayName: string,
 	slot: Slot,
 	color: Color3?, -- Dye / Trail / Aura / Hat tint
 	droppable: boolean?, -- can be found as loot (else rewards only)
+	paid: boolean?, -- 0.46 M12.9: a paid-only cosmetic (mock products), never power
+	club: boolean?, -- 0.46 A23: wearable only while the Archmage Club is active
 }
 
 local Cosmetics: { [string]: CosmeticDef } = {
@@ -54,6 +70,143 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleCareerM = { displayName = "Moonspire Surveyor", slot = "Title" },
 	TitleCareerA = { displayName = "Dominion Wayfinder", slot = "Title" },
 	TitleAngler = { displayName = "Angler", slot = "Title" }, -- full fish index (WP5)
+	-- 0.46 M9.9 / CC.10 achievement titles (Config/Achievements; were "Title_<x>"
+	-- unlocks the wardrobe couldn't wear, converted by the v25 migration)
+	TitleFirstEscape = { displayName = "First Escape", slot = "Title" },
+	TitleSeasoned = { displayName = "Seasoned", slot = "Title" },
+	TitleLawbringer = { displayName = "Lawbringer", slot = "Title" },
+	TitleCollector = { displayName = "The Collector", slot = "Title" },
+	TitleUnseen = { displayName = "The Unseen", slot = "Title" },
+	TitleMasterThief = { displayName = "Master Thief", slot = "Title" },
+	TitleTreasureHunter = { displayName = "Treasure Hunter", slot = "Title" },
+	TitleAgainstAllOdds = { displayName = "Against All Odds", slot = "Title" },
+	TitleTimeless = { displayName = "The Timeless", slot = "Title" },
+	TitleMonsterHunter = { displayName = "Monster Hunter", slot = "Title" },
+	TitlePathfinder = { displayName = "Pathfinder", slot = "Title" },
+	TitleMagnate = { displayName = "Magnate", slot = "Title" },
+	TitleArtificer = { displayName = "Artificer", slot = "Title" },
+	TitleTrader = { displayName = "Trusted Trader", slot = "Title" },
+	TitleBossSlayer = { displayName = "Bossbane", slot = "Title" },
+	-- 0.46 FB.32 Ascension rank titles (one per rank)
+	TitleAscendant1 = { displayName = "Ascendant I", slot = "Title" },
+	TitleAscendant2 = { displayName = "Ascendant II", slot = "Title" },
+	TitleAscendant3 = { displayName = "Ascendant III", slot = "Title" },
+	TitleAscendant4 = { displayName = "Ascendant IV", slot = "Title" },
+	TitleAscendant5 = { displayName = "Ascendant V", slot = "Title" },
+	TitleAscendant6 = { displayName = "Ascendant VI", slot = "Title" },
+	TitleAscendant7 = { displayName = "Ascendant VII", slot = "Title" },
+	TitleAscendant8 = { displayName = "Ascendant VIII", slot = "Title" },
+	TitleAscendant9 = { displayName = "Ascendant IX", slot = "Title" },
+	TitleAscendant10 = { displayName = "Ascendant X", slot = "Title" },
+	TitleTrial1 = { displayName = "Trial-Proven I", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial2 = { displayName = "Trial-Proven II", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial3 = { displayName = "Trial-Proven III", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial4 = { displayName = "Trial-Proven IV", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial5 = { displayName = "Trial-Proven V", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial6 = { displayName = "Trial-Proven VI", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial7 = { displayName = "Trial-Proven VII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial8 = { displayName = "Trial-Proven VIII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial9 = { displayName = "Trial-Proven IX", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	TitleTrial10 = { displayName = "Trial-Proven X", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
+	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
+	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },
+	MoonlitBroom = {
+		displayName = "Moonlit Broom",
+		slot = "BroomSkin",
+		color = Color3.fromRGB(200, 210, 255),
+		paid = true,
+	},
+	CrystalHat = { displayName = "Crystal Hat", slot = "Hat", color = Color3.fromRGB(170, 240, 255), paid = true },
+	AuroraDye = { displayName = "Aurora Dye", slot = "Dye", color = Color3.fromRGB(120, 230, 190), paid = true },
+	FounderHat = { displayName = "Founder's Hat", slot = "Hat", color = Color3.fromRGB(230, 190, 90), paid = true },
+	FounderDye = { displayName = "Founder's Robe", slot = "Dye", color = Color3.fromRGB(120, 60, 30), paid = true },
+	FounderTrail = {
+		displayName = "Founder's Trail",
+		slot = "Trail",
+		color = Color3.fromRGB(255, 200, 120),
+		paid = true,
+	},
+	TitleFounder = { displayName = "Founder", slot = "Title", paid = true },
+	ClubAura = { displayName = "Archmage Club Aura", slot = "Aura", color = Color3.fromRGB(150, 120, 255), club = true },
+	-- 0.46 A22 season rewards (Arcane Chronicle season 1)
+	ChronicleHat = { displayName = "Chronicler's Hood", slot = "Hat", color = Color3.fromRGB(90, 70, 140) },
+	ChronicleTrail = { displayName = "Ink Trail", slot = "Trail", color = Color3.fromRGB(40, 30, 70) },
+	TitleChronicler = { displayName = "Chronicler", slot = "Title" },
+	-- 0.46 M9.8 Grimoire chapter rewards (Config/Grimoire): a cosmetic at 75 %
+	-- and a title at 100 % of each chapter. [DEFAULT] (0.46 autonomous design)
+	GrimoireArcanaTrail = { displayName = "Arcanist's Trail", slot = "Trail", color = Color3.fromRGB(150, 110, 255) },
+	GrimoireArtifactsHat = { displayName = "Curator's Cap", slot = "Hat", color = Color3.fromRGB(150, 110, 60) },
+	GrimoireBestiaryDye = { displayName = "Hunter's Green", slot = "Dye", color = Color3.fromRGB(60, 90, 40) },
+	GrimoireArmoryAura = { displayName = "Forgelight Aura", slot = "Aura", color = Color3.fromRGB(255, 150, 70) },
+	GrimoireAtlasTrail = { displayName = "Wayfarer's Trail", slot = "Trail", color = Color3.fromRGB(120, 200, 160) },
+	GrimoireChroniclesDye = { displayName = "Storyteller's Robe", slot = "Dye", color = Color3.fromRGB(110, 40, 60) },
+	GrimoireFeatsAura = { displayName = "Laurel Aura", slot = "Aura", color = Color3.fromRGB(230, 220, 120) },
+	GrimoireSpellMasteryHat = { displayName = "Spellwright's Hat", slot = "Hat", color = Color3.fromRGB(50, 70, 160) },
+	GrimoireEventRecordsTrail = {
+		displayName = "Festival Trail",
+		slot = "Trail",
+		color = Color3.fromRGB(255, 130, 200),
+	},
+	TitleGrimoireArcana = { displayName = "Arcanist", slot = "Title" },
+	TitleGrimoireArtifacts = { displayName = "Curator", slot = "Title" },
+	TitleGrimoireBestiary = { displayName = "Beastwarden", slot = "Title" },
+	TitleGrimoireArmory = { displayName = "Armorer", slot = "Title" },
+	TitleGrimoireAtlas = { displayName = "Cartographer", slot = "Title" },
+	TitleGrimoireChronicles = { displayName = "Keeper of Tales", slot = "Title" },
+	TitleGrimoireFeats = { displayName = "Paragon", slot = "Title" },
+	TitleGrimoireSpellMastery = { displayName = "Spellwright", slot = "Title" },
+	TitleGrimoireEventRecords = { displayName = "Witness of Wonders", slot = "Title" },
+	-- 0.46 M12.9 wand skins and effect slots. [DEFAULT] (0.46 autonomous design)
+	OakWand = {
+		displayName = "Gnarled Oak Wand",
+		slot = "WandSkin",
+		color = Color3.fromRGB(120, 85, 50),
+		droppable = true,
+	},
+	BoneWand = { displayName = "Bone Wand", slot = "WandSkin", color = Color3.fromRGB(225, 215, 190), droppable = true },
+	StarlightWand = {
+		displayName = "Starlight Wand",
+		slot = "WandSkin",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	EmberSpark = {
+		displayName = "Ember Spark",
+		slot = "CastEffect",
+		color = Color3.fromRGB(255, 140, 60),
+		droppable = true,
+	},
+	StarlightCast = {
+		displayName = "Starlight Flash",
+		slot = "CastEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	PetalBurst = {
+		displayName = "Petal Burst",
+		slot = "ImpactEffect",
+		color = Color3.fromRGB(255, 160, 200),
+		droppable = true,
+	},
+	StarlightImpact = {
+		displayName = "Starlight Ring",
+		slot = "ImpactEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
+	MoonbeamExit = {
+		displayName = "Moonbeam Exit",
+		slot = "ExtractEffect",
+		color = Color3.fromRGB(170, 190, 255),
+		droppable = true,
+	},
+	StarlightExit = {
+		displayName = "Starlight Exit",
+		slot = "ExtractEffect",
+		color = Color3.fromRGB(200, 230, 255),
+		paid = true,
+	},
 }
 
 for _, def in Cosmetics do

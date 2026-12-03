@@ -141,6 +141,82 @@ local ADDED: { { string } } = {
 	}, -- v18 (0.3 completion)
 	{}, -- v19: quest history alias, no new fields
 	{ "Law", "Law.BountyPairs", "SettledRuns" }, -- v20 (0.45 security, v19 before integration)
+	{ "Spellbook", "Spellbook.Learned" }, -- v21 (0.46 A10 spell knowledge)
+	{ "Conduct", "Conduct.Confirmed" }, -- v22 (0.46 first-crime confirmation)
+	{
+		"Extras.Records",
+		"Extras.Records.BestValue",
+		"Extras.Records.MostItems",
+		"Extras.Records.Totals",
+		"Extras.Records.Totals.Arrested",
+		"Extras.Records.Totals.Died",
+		"Extras.Records.Totals.Extracted",
+		"Extras.Records.Totals.Gold",
+		"Extras.Records.Totals.Runs",
+		"Identity.Archive",
+		"Identity.Paths",
+		"Identity.Tickets",
+		"Law.WatchXP",
+		"Recovery",
+		"Recovery.Inbox",
+		"Settings",
+		"Settings.Prefs",
+		"Social",
+		"Social.Recent",
+	}, -- v23 (0.46 WP16 records, settings, recovery inbox, social, identity archive, Watch XP)
+	{
+		"Sigils.Bought",
+		"Social.Privacy",
+		"Social.Privacy.Duels",
+		"Social.Privacy.Emotes",
+		"Social.Privacy.Inspect",
+		"Social.Privacy.Invites",
+		"Social.Privacy.Trades",
+		"Trades.Gifts",
+		"Trades.Gifts.Count",
+		"Trades.Gifts.Day",
+		"Trades.Orders",
+		"Trades.Searches",
+	}, -- v24 (0.46 WP16 gold Sigils, buy orders, gifts, saved searches, privacy)
+	{
+		"Stats.Kills",
+		"Stats.Bosses",
+		"Stats.Burglaries",
+		"Stats.TreasureMaps",
+		"Stats.Crafts",
+		"Stats.Trades",
+		"Stats.GoldEarned",
+		"Stats.CleanExtractions",
+		"Stats.CloseCalls",
+		"Extras.Reputation.Veiled",
+		"Extras.Reputation.Exchange",
+	}, -- v25 (0.46 WP16 achievement counters, Veiled/Exchange reputation, wearable titles)
+	{
+		"Businesses",
+		"Businesses.LastCollected",
+		"Businesses.Owned",
+		"Crafting",
+		"Crafting.Jobs",
+		"Crafting.Tracked",
+		"Estate",
+		"Estate.Community",
+		"Estate.Community.Count",
+		"Estate.Community.Day",
+		"Estate.Recommended",
+		"Estate.Recommends",
+		"Estate.Showcase",
+		"House.Decor",
+		"House.Theme",
+		"House.Theme.Exterior",
+		"House.Theme.Interior",
+		"Research.Queue",
+	}, -- v26 (0.46 WP11 housing: themes, decor, research queue, timed crafting, businesses, estate)
+	{
+		"Cosmetics.CastEffect",
+		"Cosmetics.ExtractEffect",
+		"Cosmetics.ImpactEffect",
+		"Cosmetics.WandSkin",
+	}, -- v27 (0.46 M12.9 cosmetic slots)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -170,6 +246,19 @@ local DATA_HOLDERS = {
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
 	["Law.BountyPairs"] = true,
+	["Spellbook.Learned"] = true,
+	["Conduct.Confirmed"] = true,
+	["Businesses.Owned"] = true,
+	["Crafting.Jobs"] = true,
+	["Estate.Recommended"] = true,
+	["Sigils.Bought"] = true,
+	["Trades.Orders"] = true,
+	["Trades.Searches"] = true,
+	["Settings.Prefs"] = true,
+	["Recovery.Inbox"] = true,
+	["Social.Recent"] = true,
+	["Identity.Paths"] = true,
+	["Identity.Archive"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean
@@ -343,6 +432,14 @@ return function(Runtime: any, Test: any)
 				for i = #lost, 1, -1 do
 					if string.sub(lost[i], 1, 11) == "StashSlots " then
 						expect(migrated.StashSlots).toBeAtLeast(original.StashSlots)
+						table.remove(lost, i)
+					end
+				end
+				-- Intended (0.46 FB.25, v26): the Alchemy Lab leaves the building list and
+				-- becomes the Potion Distillery business at the same tier, for free.
+				for i = #lost, 1, -1 do
+					if string.sub(lost[i], 1, 16) == "House.Buildings." then
+						expect(migrated.Businesses.Owned.PotionDistillery ~= nil).toBe(true)
 						table.remove(lost, i)
 					end
 				end

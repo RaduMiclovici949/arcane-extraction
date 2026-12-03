@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Config.Products)
+local MonetizationRules = require(script.Parent.MonetizationRules)
 local Lineages = require(ReplicatedStorage.Shared.Config.Lineages)
 
 export type State = {
@@ -84,7 +85,7 @@ function Entitlements.fulfil(
 		return "Duplicate"
 	end
 	local product = Products.BySku[sku]
-	if not product or not policy.purchasesAllowed then
+	if not product or product.retired or product.available == false or not policy.purchasesAllowed then
 		log(state, receipt, sku, now, "Rejected")
 		return "Rejected"
 	end
@@ -104,6 +105,29 @@ function Entitlements.fulfil(
 	elseif product.kind == "Subscription" or product.kind == "Pass" then
 		local from = math.max(now, state.Subscriptions[product.grants] or 0)
 		state.Subscriptions[product.grants] = from + (product.days or 30) * 86400
+	elseif product.kind == "Gold" then
+		-- M6.3: at most 10,000 paid gold per rolling 7 days, all packs together
+		if not MonetizationRules.goldPackAllowed(state.History, now, sku) then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Balances.Gold = (state.Balances.Gold or 0) + (product.amount or 0)
+	elseif product.kind == "Boost" then
+		-- M12.5: one active boost of each kind, no stacking
+		if (state.Balances[product.grants] or 0) > 0 then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Balances[product.grants] = product.seconds or 3600
+	elseif product.kind == "Cosmetic" or product.kind == "Decor" then
+		if (state.Owned[product.grants] or 0) > 0 then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Owned[product.grants] = 1
+	elseif product.kind == "Kit" or product.kind == "Service" or product.kind == "Bundle" then
+		-- delivered by PurchaseService inside the same claim (items / research / forge)
+		state.Balances[`Deliver:{sku}`] = (state.Balances[`Deliver:{sku}`] or 0) + 1
 	elseif product.kind == "Random" then
 		if canDeliver == false then
 			table.insert(state.Pending, { Receipt = receipt, Sku = sku })
@@ -135,8 +159,29 @@ function Entitlements.spellSlots(state: State, ordinary: number): number
 end
 
 -- Paid max-health bonus, capped by the shared +20% persistent cap (A06).
+-- Each +5 HP upgrade is 5 % of the 100 base; the retired % product still counts.
 function Entitlements.paidMaxHealthPct(state: State): number
-	return math.min(0.20, 0.05 * Entitlements.count(state, "MaxHealthPct5"))
+	return math.min(0.20, 0.05 * (Entitlements.count(state, "MaxHealthPct5") + Entitlements.count(state, "MaxHealth5")))
+end
+
+function Entitlements.paidMaxManaPct(state: State): number
+	return math.min(0.20, 0.05 * Entitlements.count(state, "MaxMana5"))
+end
+
+-- 0.46 A06: every persistent source (Ascension +1 pp per rank, paid upgrades)
+-- shares one +20 % cap per resource. Returns the bonus now and after buying
+-- `sku`; equal values mean the purchase would be redundant (denied).
+function Entitlements.vitalityPreview(state: State, ascensionRank: number, sku: string): (number, number)
+	local product = Products.BySku[sku]
+	local resource = if product and product.grants == "MaxMana5" then "mana" else "health"
+	local function total(extra: number): number
+		local paid = if resource == "mana"
+			then 0.05 * (Entitlements.count(state, "MaxMana5") + extra)
+			else 0.05 * (Entitlements.count(state, "MaxHealthPct5") + Entitlements.count(state, "MaxHealth5") + extra)
+		return math.floor(math.min(0.20, 0.01 * math.max(0, ascensionRank) + paid) * 100 + 0.5) / 100
+	end
+	local room = if product and product.cap then (Entitlements.count(state, product.grants) < product.cap) else false
+	return total(0), if room then total(1) else total(0)
 end
 
 -- Exact odds for a paid random product (percent per rarity), shown before buying.

@@ -223,6 +223,7 @@ return function(Runtime: any, Test: any)
 						return { OnServerEvent = choose }
 					end
 					return {
+						OnServerEvent = Services.signal(), -- 0.46 identity remotes
 						FireClient = function(_, _, text)
 							table.insert(notes, text)
 						end,

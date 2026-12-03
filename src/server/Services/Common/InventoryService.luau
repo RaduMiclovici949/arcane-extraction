@@ -41,17 +41,22 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
 local ItemRules = require(Shared.Util.ItemRules)
 local SpellSlots = require(Shared.Util.SpellSlots)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
+local VaultRules = require(Shared.Util.VaultRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Provenance = require(Shared.Util.Provenance)
+local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 local ItemLedger = require(Util.ItemLedger)
+local Analytics = require(Util.Analytics)
 local GearRarity = require(ReplicatedStorage.Shared.Util.GearRarity)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local gearRng = Random.new()
@@ -73,9 +78,11 @@ local SINGLE_SLOTS = { "Armor", "Bag", "Wand", "Trinket" }
 
 local InventoryService = {}
 
+local GearService: any -- 0.46 equip preview (stats after equipping)
 local DataService
 local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
+local runItemsLostCallbacks: { (Player, { any }, any) -> () } = {} -- 0.46 M4.15
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
@@ -123,10 +130,13 @@ local function paidCount(data: any, id: string): number
 end
 
 local function stashSlotsFor(data: any): number
-	-- 0.3: paid vault expansions (+25 each, PurchaseService mock entitlements)
-	return data.StashSlots
-		+ HouseBonuses.stashSlots(data.House and data.House.Buildings)
-		+ 25 * paidCount(data, "VaultSlots25")
+	-- 0.46 M7.13 (VaultRules): saved StashSlots (incl. gold expansions) +
+	-- housing + mock Robux expansions (+10 each), capped at 300
+	return VaultRules.capacity(
+		data.StashSlots,
+		HouseBonuses.stashSlots(data.House and data.House.Buildings),
+		paidCount(data, "VaultSlots25")
+	)
 end
 
 -- Spell slots this player has unlocked (base + Third/Fourth Circle research).
@@ -179,8 +189,30 @@ local function snapshot(data: any)
 		inRun = data.Run ~= nil,
 		claimsReadyAt = claimReadyTimes(data),
 		spellSlots = spellSlotsFor(data),
+		vaultExpand = if VaultRules.canExpand(
+				data.StashSlots,
+				HouseBonuses.stashSlots(data.House and data.House.Buildings),
+				paidCount(data, "VaultSlots25")
+			)
+			then VaultRules.nextCost(data.StashSlots)
+			else nil,
 		materials = data.Materials,
+		recovery = if data.Recovery then data.Recovery.Inbox else {}, -- FB.14
 	}
+end
+
+-- 0.46 M7.12: Mythical / Divine items record a new holder whenever they
+-- reach another player (trade, gift, market, pickup); one hook covers all.
+local function observeProvenance(player: Player, data: any)
+	local now = os.time()
+	for _, at in ItemLedger.locations(data) do
+		local item = at.item
+		if type(item) == "table" and Provenance.applies(item) then
+			if not Provenance.stamp(item, player.Name, now, "Before certificates") then
+				Provenance.observe(item, player.Name, now)
+			end
+		end
+	end
 end
 
 local function notifyChanged(player: Player, equippedChanged: boolean)
@@ -188,6 +220,7 @@ local function notifyChanged(player: Player, equippedChanged: boolean)
 	if not data then
 		return
 	end
+	observeProvenance(player, data)
 	InventorySnapshot:FireClient(player, snapshot(data))
 	for _, callback in changedCallbacks do
 		task.spawn(callback, player)
@@ -367,16 +400,249 @@ local function equipFromStash(data: any, uid: string, kind: EquipKind, index: nu
 	return true
 end
 
+-- 0.46 GC.A.11: in a run, looted gear in the bag can be swapped into a slot
+-- when the gate (RunEquipService, Map) allows it; the replaced item goes into
+-- the bag. One non-yielding step; refused if the bag would overflow.
+local runEquipGate: ((Player, any) -> string?)? = nil
+
+function InventoryService:SetRunEquipGate(gate: (Player, any) -> string?)
+	runEquipGate = gate
+end
+
+-- Returns why not (nil = equipped).
+function InventoryService:EquipFromBag(player: Player, uid: string, kind: EquipKind, index: number?): string?
+	local data = getData(player)
+	if not data or not data.Run then
+		return "not in a run"
+	end
+	if not runEquipGate then
+		return "gear is locked during a run"
+	end
+	normalize(data)
+	local carried = data.Run.Carried
+	local at: number? = nil
+	for i, item in carried do
+		if item.uid == uid then
+			at = i
+			break
+		end
+	end
+	local item = at and carried[at]
+	local template = item and Items[item.id]
+	if not at or not item or not template or template.kind ~= kind then
+		return "that isn't in your bag"
+	end
+	local slot = index or 1
+	if kind == "Spell" and slot > spellSlotsFor(data) then
+		return "that spell slot is locked"
+	end
+	local why = runEquipGate(player, item)
+	if why then
+		return why
+	end
+	local previous: any
+	if kind == "Spell" then
+		previous = data.Equipped.Spells[slot]
+		data.Equipped.Spells[slot] = item
+	else
+		previous = data.Equipped[kind]
+		data.Equipped[kind] = item
+	end
+	table.remove(carried, at)
+	if previous then
+		table.insert(carried, at, previous)
+	end
+	if ItemRules.slotsUsed(carried) > bagSlotsFor(data) then
+		-- undo exactly (e.g. a smaller bag swapped in): never lose an item
+		if previous then
+			table.remove(carried, at)
+		end
+		table.insert(carried, at, item)
+		if kind == "Spell" then
+			data.Equipped.Spells[slot] = previous or false
+		else
+			data.Equipped[kind] = previous or false
+		end
+		return "your bag would overflow"
+	end
+	notifyChanged(player, true)
+	return nil
+end
+
+-- 0.46 M7.13: buy +10 Personal Vault slots for gold, outside a run. `cost`
+-- is the price the player saw (snapshot vaultExpand); a different current
+-- price refuses. Returns why not (nil = expanded).
+function InventoryService:ExpandVault(player: Player, cost: number): string?
+	local data = getData(player)
+	if not data or data.Run then
+		return "not during a run"
+	end
+	local house = HouseBonuses.stashSlots(data.House and data.House.Buildings)
+	local paid = paidCount(data, "VaultSlots25")
+	if not VaultRules.canExpand(data.StashSlots, house, paid) then
+		return "your vault is at its maximum size"
+	end
+	local price = VaultRules.nextCost(data.StashSlots)
+	if price ~= cost then
+		notifyChanged(player, false)
+		return "the price changed; check it again"
+	end
+	local ok, failure = InventoryService:Transact(player, { reason = "VaultExpand", spendGold = price })
+	if not ok then
+		return if failure == "not enough gold" then `you need {price} gold` else "it failed; nothing was charged"
+	end
+	data.StashSlots += VaultRules.GoldStep
+	notifyChanged(player, false)
+	return nil
+end
+
+-- 0.46 FB.14: gives an item the player is owed. It goes to the stash when
+-- there is room, otherwise to the protected recovery inbox (never lost,
+-- never overflowing the stash). Returns where it went.
+function InventoryService:Deliver(player: Player, item: ItemInstance, source: string): "Stash" | "Recovery" | "Failed"
+	local data = getData(player)
+	if not data then
+		return "Failed"
+	end
+	if #data.Stash < stashSlotsFor(data) then
+		table.insert(data.Stash, item)
+		notifyChanged(player, false)
+		return "Stash"
+	end
+	data.Recovery = data.Recovery or { Inbox = {} }
+	local held = table.clone(item) :: any
+	held.rs = string.sub(source, 1, 40)
+	table.insert(data.Recovery.Inbox, held)
+	Notify:FireClient(player, Text.format("Inventory.YourStashIsFull", { source = source }), "info")
+	notifyChanged(player, false)
+	return "Recovery"
+end
+
+-- FB.14: claims recovered items into the stash while there is room
+-- (uid = one item, "all" = as many as fit, oldest first). Returns how many
+-- moved and why the rest didn't.
+function InventoryService:ClaimRecovery(player: Player, uid: string): (number, string?)
+	local data = getData(player)
+	local inbox = data and data.Recovery and data.Recovery.Inbox
+	if not data or not inbox then
+		return 0, "nothing to claim"
+	end
+	if data.Run then
+		return 0, "not during a run"
+	end
+	local moved = 0
+	local index = 1
+	while index <= #inbox do
+		local item = inbox[index]
+		if uid == "all" or item.uid == uid then
+			if #data.Stash >= stashSlotsFor(data) then
+				break
+			end
+			table.remove(inbox, index)
+			local clean = table.clone(item) :: any
+			clean.rs = nil
+			table.insert(data.Stash, clean)
+			moved += 1
+			if uid ~= "all" then
+				break
+			end
+		else
+			index += 1
+		end
+	end
+	if moved > 0 then
+		notifyChanged(player, false)
+	end
+	local left = #inbox
+	return moved, if left > 0 and moved == 0 then "your stash is full" else nil
+end
+
+-- QOL.18: the last equipment change per player, undoable for UNDO_SECONDS
+-- while the previous item is still in the stash (or the slot was empty).
+local UNDO_SECONDS = 60
+local lastChange: { [Player]: { kind: EquipKind, index: number?, previous: string?, at: number } } = {}
+
+local function slotItem(data: any, kind: EquipKind, index: number?): any
+	if kind == "Spell" then
+		return data.Equipped.Spells[index or 1]
+	end
+	return data.Equipped[kind]
+end
+
 function InventoryService:Equip(player: Player, uid: string, kind: EquipKind, index: number?): boolean
 	local data = getData(player)
 	if not data or data.Run then
 		return false -- gear is locked while a run is active
 	end
+	normalize(data)
+	local previous = slotItem(data, kind, index)
 	if not equipFromStash(data, uid, kind, index) then
 		return false
 	end
+	lastChange[player] = { kind = kind, index = index, previous = previous and previous.uid or nil, at = os.clock() }
 	notifyChanged(player, true)
 	return true
+end
+
+-- Puts back what the last equipment change replaced. Returns why not (nil = done).
+function InventoryService:UndoEquip(player: Player): string?
+	local change = lastChange[player]
+	local data = getData(player)
+	if not change or os.clock() - change.at > UNDO_SECONDS then
+		return "nothing to undo"
+	end
+	if not data or data.Run then
+		return "gear is locked during a run"
+	end
+	lastChange[player] = nil
+	if change.previous then
+		if not findInStash(data, change.previous) then
+			return "the previous item is no longer in your stash"
+		end
+		if not equipFromStash(data, change.previous, change.kind, change.index) then
+			return "can't equip the previous item"
+		end
+		notifyChanged(player, true)
+		return nil
+	end
+	return if InventoryService:Unequip(player, change.kind, change.index) then nil else "your stash is full"
+end
+
+-- M5.E4 / FD42.29 / QOL.15: the real stats after equipping `uid` (GearService
+-- pipeline incl. caps, wand tier multiplier, plates, gear score) next to the
+-- current ones. Changes nothing.
+function InventoryService:PreviewEquip(player: Player, uid: string, kind: EquipKind, index: number?): any?
+	local data = getData(player)
+	if not data or not GearService then
+		return nil
+	end
+	normalize(data)
+	local _, item = findInStash(data, uid)
+	local template = item and Items[item.id]
+	if not item or not template or template.kind ~= kind then
+		return nil
+	end
+	local after = table.clone(data.Equipped)
+	if kind == "Spell" then
+		after.Spells = table.clone(data.Equipped.Spells)
+		after.Spells[index or 1] = item
+	else
+		after[kind] = item
+	end
+	local function platesOf(equipped: any): number
+		local armor = equipped.Armor
+		local armorTemplate = armor and Items[armor.id]
+		return if armorTemplate and armorTemplate.plates then armorTemplate.plates else 0
+	end
+	local replaced = slotItem(data, kind, index)
+	return {
+		uid = uid,
+		replaces = replaced and replaced.uid or nil,
+		before = GearService:PreviewWith(player, data.Equipped),
+		after = GearService:PreviewWith(player, after),
+		gearScore = { GearScore.compute(data.Equipped), GearScore.compute(after) },
+		plates = { platesOf(data.Equipped), platesOf(after) },
+	}
 end
 
 -- Moves an equipped item back to the stash. Fails if the stash is full.
@@ -450,6 +716,22 @@ end
 
 -- Gives a stash item its own trait (Enchanting Table). Returns false if the
 -- item isn't in the stash.
+-- 0.46: favorite / lock a stash item (ItemRules.Marks). The mark is saved on
+-- the item itself, so it follows the item through bag, stash and storage.
+function InventoryService:SetMark(player: Player, uid: string, mark: string, on: boolean): boolean
+	local data = getData(player)
+	if not data or not ItemRules.Marks[mark] then
+		return false
+	end
+	local _, item = findInStash(data, uid)
+	if not item then
+		return false
+	end
+	(item :: any)[mark] = if on then true else nil
+	notifyChanged(player, false)
+	return true
+end
+
 function InventoryService:SetTrait(player: Player, uid: string, traitId: string): boolean
 	local data = getData(player)
 	if not data then
@@ -629,6 +911,21 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 	if ItemRules.slotsOf({ id = templateId }) > free then
 		return nil
 	end
+	local item = self:CreateLoot(templateId, condition)
+	if not item then
+		return nil
+	end
+	-- M7.12: the certificate starts where and when it was found
+	local region = Regions.ByMapId[PlaceInfo.mapId() or ""]
+	Provenance.stamp(item, player.Name, os.time(), if region then region.displayName else "the wilds")
+	table.insert(data.Run.Carried, item)
+	notifyChanged(player, false)
+	return item
+end
+
+-- A new found-loot instance that is not in any profile yet (CreateIntoBag
+-- puts it in a bag; ReservedDropService keeps it on the ground, QA46-01).
+function InventoryService:CreateLoot(templateId: string, condition: string?): ItemInstance?
 	local item = self:CreateItem(templateId, false, condition)
 	-- 0.3: found equipment rolls a rarity + secondaries (GearRarity flag)
 	local template = Items[templateId]
@@ -641,11 +938,6 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 			mutable.s = secondaries
 		end
 	end
-	if not item then
-		return nil
-	end
-	table.insert(data.Run.Carried, item)
-	notifyChanged(player, false)
 	return item
 end
 
@@ -729,7 +1021,10 @@ function InventoryService:TakeFromBagWhere(player: Player, test: (template: any)
 end
 
 -- Cleansing changes the existing owned item and preserves its UID and value.
-function InventoryService:CleanseAtService(player: Player, price: number): (boolean, string)
+-- 0.46 GC D.15: cleanses the first cursed artifact carried (or in the stash
+-- outside a run) for ItemRules.cleanseCost: 20 % of its base sell value in
+-- gold + its tier in Essence. All or nothing.
+function InventoryService:CleanseAtService(player: Player): (boolean, string)
 	local data = getData(player)
 	if not data then
 		return false, "Profile is loading."
@@ -737,13 +1032,18 @@ function InventoryService:CleanseAtService(player: Player, price: number): (bool
 	local contents = if data.Run then data.Run.Carried else data.Stash
 	for _, item in contents do
 		local template = Items[item.id]
-		if template and template.cursed and not item.cleansed then
-			if not DataService:TrySpendGold(player, price) then
-				return false, "You need more gold to cleanse that item."
+		local gold, essence = ItemRules.cleanseCost(item)
+		if template and gold and essence then
+			if (data.Materials.Essence or 0) < essence then
+				return false, `Cleansing {template.displayName} needs {essence} Essence and {gold} gold.`
 			end
+			if not DataService:TrySpendGold(player, gold) then
+				return false, `Cleansing {template.displayName} needs {gold} gold and {essence} Essence.`
+			end
+			data.Materials.Essence -= essence
 			item.cleansed = true
 			notifyChanged(player, false)
-			return true, template.displayName .. " was cleansed."
+			return true, `{template.displayName} was cleansed ({gold} gold, {essence} Essence).`
 		end
 	end
 	return false, "No cursed item needs cleansing."
@@ -793,6 +1093,52 @@ function InventoryService:TakeFromBag(player: Player, uid: string): ItemInstance
 	return nil
 end
 
+-- The carried items with these uids (bulk sale, 0.46 FD42.27.a), in one step.
+function InventoryService:TakeFromBagUids(player: Player, uids: { string }): { ItemInstance }
+	local data = getData(player)
+	if not data or not data.Run then
+		return {}
+	end
+	local wanted: { [string]: boolean } = {}
+	for _, uid in uids do
+		wanted[uid] = true
+	end
+	local taken: { ItemInstance } = {}
+	local kept: { ItemInstance } = {}
+	for _, item in data.Run.Carried do
+		if wanted[item.uid] then
+			table.insert(taken, item)
+		else
+			table.insert(kept, item)
+		end
+	end
+	if #taken > 0 then
+		data.Run.Carried = kept
+		notifyChanged(player, false)
+	end
+	return taken
+end
+
+-- 0.46 bulk transfer (BulkService): the stash as a container. Outside runs only.
+function InventoryService:Container(player: Player): any?
+	local data = getData(player)
+	if not data or data.Run then
+		return nil
+	end
+	return {
+		id = "Stash",
+		label = "Stash",
+		items = data.Stash,
+		capacity = stashSlotsFor(data),
+		accepts = function(_item: any): (boolean, string?)
+			return true, nil
+		end,
+		changed = function()
+			notifyChanged(player, false)
+		end,
+	}
+end
+
 -- Removes every carried item a merchant buys (ItemRules.sellPrice: valuables
 -- and unbound spell tomes; bound items never) and returns them.
 function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
@@ -803,7 +1149,7 @@ function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local sold: { ItemInstance } = {}
 	local kept: { ItemInstance } = {}
 	for _, item in data.Run.Carried do
-		if ItemRules.sellPrice(item) then
+		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) then
 			table.insert(sold, item)
 		else
 			table.insert(kept, item)
@@ -881,7 +1227,18 @@ function InventoryService:LoseRunItems(player: Player): { ItemInstance }
 		end
 	end
 	notifyChanged(player, true)
+	-- 0.46 M4.15: same frame, before settlement (Sigils) runs: remains decide
+	-- what may lie on the ground. Listeners get the removed items; never data refs.
+	for _, callback in runItemsLostCallbacks do
+		callback(player, lost, data)
+	end
 	return lost
+end
+
+-- 0.46 M4.15: callback(player, lostItems, data) when a death takes run items.
+-- Runs synchronously; it must not yield or change the save.
+function InventoryService:OnRunItemsLost(callback: (Player, { any }, any) -> ())
+	table.insert(runItemsLostCallbacks, callback)
 end
 
 ---------------------------------------------------------------------------
@@ -1046,21 +1403,28 @@ local function onRequestClaim(player: Player, claimId: unknown)
 		return
 	end
 	if data.Run then
-		Notify:FireClient(player, "You can't claim gear during a run.", "bad")
+		Notify:FireClient(player, Text.get("Inventory.YouCantClaimGear"), "bad")
 		return
 	end
 	local wait = InventoryService:GetClaimCooldown(player, claimId :: string)
 	if wait > 0 then
-		Notify:FireClient(player, `{claim.displayName} can be claimed again in {formatWait(wait)}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format(
+				"Inventory.CanBeClaimedAgain",
+				{ displayName = claim.displayName, formatWait = formatWait(wait) }
+			),
+			"bad"
+		)
 		return
 	end
 	local given = grantClaim(data, claimId :: string)
 	if #given == 0 then
-		Notify:FireClient(player, `Nothing to claim: those slots are already filled.`, "info")
+		Notify:FireClient(player, Text.get("Inventory.NothingToClaimThose"), "info")
 		return
 	end
 	notifyChanged(player, true)
-	Notify:FireClient(player, `Claimed: {table.concat(given, ", ")}`, "good")
+	Notify:FireClient(player, Text.format("Inventory.Claimed", { concat = table.concat(given, ", ") }), "good")
 end
 
 local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index: unknown)
@@ -1076,10 +1440,63 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 	end
 	local data = getData(player)
 	if data and data.Run then
-		Notify:FireClient(player, "Gear is locked during a run.", "bad")
+		local why = InventoryService:EquipFromBag(
+			player,
+			uid :: string,
+			kind :: EquipKind,
+			if kind == "Spell" then index :: number else nil
+		)
+		if why then
+			Notify:FireClient(player, Text.format("Inventory.CantEquip", { why = why }), "bad")
+		else
+			Notify:FireClient(player, Text.get("Inventory.EquippedFromYourBag"), "good")
+		end
 		return
 	end
 	InventoryService:Equip(player, uid :: string, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
+end
+
+-- QOL.18 / M5.E4 remotes
+local function onUndoEquip(player: Player)
+	if not passesRateLimit(player) then
+		return
+	end
+	local why = InventoryService:UndoEquip(player)
+	Notify:FireClient(
+		player,
+		if why then Text.format("Inventory.CantUndo", { why = why }) else Text.get("Inventory.EquipmentChangeUndone"),
+		if why then "bad" else "good"
+	)
+end
+
+local function onEquipPreview(player: Player, uid: unknown, kind: unknown, index: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
+		return
+	end
+	if not isValidKind(kind) or not isValidIndex(kind :: string, index) or not passesRateLimit(player) then
+		return
+	end
+	local preview = InventoryService:PreviewEquip(
+		player,
+		uid :: string,
+		kind :: EquipKind,
+		if kind == "Spell" then index :: number else nil
+	)
+	if preview then
+		preview.kind = kind
+		preview.index = if kind == "Spell" then index else nil
+		Net.get("EquipPreview"):FireClient(player, preview)
+	end
+end
+
+local function onRequestItemMark(player: Player, uid: unknown, mark: unknown, on: unknown)
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 or typeof(mark) ~= "string" or typeof(on) ~= "boolean" then
+		return
+	end
+	if not ItemRules.Marks[mark :: string] or not passesRateLimit(player) then
+		return
+	end
+	InventoryService:SetMark(player, uid :: string, mark :: string, on :: boolean)
 end
 
 local function onRequestUnequip(player: Player, kind: unknown, index: unknown)
@@ -1091,7 +1508,7 @@ local function onRequestUnequip(player: Player, kind: unknown, index: unknown)
 	end
 	local data = getData(player)
 	if data and data.Run then
-		Notify:FireClient(player, "Gear is locked during a run.", "bad")
+		Notify:FireClient(player, Text.get("Inventory.GearIsLockedDuring"), "bad")
 		return
 	end
 	InventoryService:Unequip(player, kind :: EquipKind, if kind == "Spell" then index :: number else nil)
@@ -1107,12 +1524,12 @@ local function onPackRequest(pack: boolean)
 		end
 		local data = getData(player)
 		if data and data.Run then
-			Notify:FireClient(player, "You can't repack during a run.", "bad")
+			Notify:FireClient(player, Text.get("Inventory.YouCantRepackDuring"), "bad")
 			return
 		end
 		if pack then
 			if not InventoryService:Pack(player, uid :: string) then
-				Notify:FireClient(player, "Your bag is full.", "bad")
+				Notify:FireClient(player, Text.get("Inventory.YourBagIsFull"), "bad")
 			end
 		else
 			InventoryService:Unpack(player, uid :: string)
@@ -1192,6 +1609,10 @@ local function transactNow(self: any, player: Player, data: any, tx: ItemLedger.
 		`{tx.reason} gold={gold} removed={table.concat(removed, ",")} granted={table.concat(granted, ",")}`
 	)
 	notifyChanged(player, false)
+	if gold > 0 then
+		-- 0.46 D.R13: gold sink telemetry (shops, crafting, fees ...)
+		Analytics.economy(player, "Sink", gold, tx.reason)
+	end
 	return true, nil, { opId = opId, removed = applied.removed, granted = applied.granted }
 end
 
@@ -1232,6 +1653,7 @@ local JOURNALED = {
 	"MovePackedIntoBag",
 	"MoveBagToPacked",
 	"CreateIntoBag",
+	"AddToBag",
 	"AddMaterials",
 	"TakeMaterials",
 	"TakeFromBag",
@@ -1295,11 +1717,22 @@ local function auditOnLoad(player: Player, data: any)
 end
 
 function InventoryService:Init(registry)
+	GearService = registry.GearService
 	questService = registry.QuestService
 	DataService = registry.DataService
 end
 
 function InventoryService:Start()
+	-- Studio only: ServerStorage.DebugInventoryRefresh:Fire(player) re-sends
+	-- the snapshot so a test script can read bag uids (mock saves only).
+	if game:GetService("RunService"):IsStudio() then
+		local debug = Instance.new("BindableEvent")
+		debug.Name = "DebugInventoryRefresh"
+		debug.Event:Connect(function(player: Player)
+			InventoryService:Refresh(player)
+		end)
+		debug.Parent = game:GetService("ServerStorage")
+	end
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
 		auditOnLoad(player, data)
@@ -1317,8 +1750,41 @@ function InventoryService:Start()
 	RequestPack.OnServerEvent:Connect(onPackRequest(true))
 	RequestUnpack.OnServerEvent:Connect(onPackRequest(false))
 	RequestClaim.OnServerEvent:Connect(onRequestClaim)
+	Net.get("RequestItemMark").OnServerEvent:Connect(onRequestItemMark)
+	Net.get("RequestUndoEquip").OnServerEvent:Connect(onUndoEquip)
+	Net.get("RequestEquipPreview").OnServerEvent:Connect(onEquipPreview)
+	-- M7.13: types -> range -> rate limit -> state/rules (ExpandVault)
+	Net.get("RequestVaultExpand").OnServerEvent:Connect(function(player: Player, cost: unknown)
+		if typeof(cost) ~= "number" or cost ~= cost or cost < 0 or cost > 1e7 or not passesRateLimit(player) then
+			return
+		end
+		local why = InventoryService:ExpandVault(player, cost :: number)
+		Notify:FireClient(
+			player,
+			if why
+				then Text.format("Inventory.CantExpandTheVault", { why = why })
+				else Text.get("Inventory.PersonalVaultExpandedBy"),
+			if why then "bad" else "good"
+		)
+	end)
+
+	-- FB.14: types -> range -> rate limit -> state/rules (ClaimRecovery)
+	Net.get("RequestRecoveryClaim").OnServerEvent:Connect(function(player: Player, uid: unknown)
+		if typeof(uid) ~= "string" or #(uid :: string) > 64 or not passesRateLimit(player) then
+			return
+		end
+		local moved, why = InventoryService:ClaimRecovery(player, uid :: string)
+		Notify:FireClient(
+			player,
+			if moved > 0
+				then Text.format("Inventory.ClaimedRecoveredItemS", { moved = moved })
+				else Text.format("Inventory.NothingClaimed", { value = why or "nothing to claim" }),
+			if moved > 0 then "good" else "bad"
+		)
+	end)
 
 	Players.PlayerRemoving:Connect(function(player)
+		lastChange[player] = nil
 		loadedPlayers[player] = nil
 		journals[player] = nil
 		appliedKeys[player] = nil

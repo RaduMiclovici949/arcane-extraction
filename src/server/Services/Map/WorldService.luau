@@ -22,6 +22,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Events = require(Shared.Config.Events)
+local Text = require(Shared.Util.Text)
+local World = require(Shared.Config.World)
 local MapTags = require(Shared.Util.MapTags)
 local StableIds = require(Shared.Util.StableIds)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -48,6 +50,7 @@ local Notify = Net.get("Notify")
 
 local seed = math.random(1, 2 ^ 30)
 local active: { [string]: { def: any, ledger: Contribution.Ledger, parts: { BasePart } } } = {}
+local huntGoals: { [Contribution.Ledger]: number } = {} -- 0.46: hunt event goal (raiders spawned)
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -62,6 +65,25 @@ local function groundNear(center: Vector3, radius: number, rng: Random): Vector3
 	local origin = center + Vector3.new(math.cos(angle) * distance, 200, math.sin(angle) * distance)
 	local result = workspace:Raycast(origin, Vector3.new(0, -400, 0))
 	return if result then result.Position + Vector3.new(0, 3, 0) else nil
+end
+
+-- 0.46 WP16 (IC.F03.4): replicate event progress for the event banner
+-- (EventBannerController): workspace ActiveEventGoal / ActiveEventTotal and
+-- each player's own EventContribution. nil ledger = clear.
+local function publishProgress(ledger: Contribution.Ledger?, goal: number?)
+	workspace:SetAttribute("ActiveEventGoal", if ledger then goal else nil)
+	for _, player in Players:GetPlayers() do
+		if ledger then
+			local mine, total = Contribution.share(ledger, player.UserId)
+			player:SetAttribute("EventContribution", mine)
+			workspace:SetAttribute("ActiveEventTotal", total)
+		else
+			player:SetAttribute("EventContribution", nil)
+		end
+	end
+	if not ledger then
+		workspace:SetAttribute("ActiveEventTotal", nil)
+	end
 end
 
 local function finish(instanceId: string)
@@ -85,12 +107,18 @@ local function finish(instanceId: string)
 				end
 			end)
 			if outcome == "committed" then
-				Notify:FireClient(player, `{entry.def.displayName}: +{gold} gold for your help.`, "good")
+				Notify:FireClient(
+					player,
+					Text.format("World.GoldForYourHelp", { displayName = entry.def.displayName, gold = gold }),
+					"good"
+				)
 			end
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", nil)
-	notifyAll(`{entry.def.displayName} has ended.`, "info")
+	huntGoals[entry.ledger] = nil
+	publishProgress(nil, nil)
+	notifyAll(Text.format("World.HasEnded", { displayName = entry.def.displayName }), "info")
 end
 
 local function startGather(instanceId: string, def: any, endsAt: number, center: Vector3)
@@ -121,13 +149,15 @@ local function startGather(instanceId: string, def: any, endsAt: number, center:
 				end
 				if Contribution.record(ledger, player.UserId) then
 					wisp:Destroy() -- first valid gather wins
+					publishProgress(ledger, def.gather.count)
 				end
 			end)
 			table.insert(entry.parts, wisp)
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", def.id)
-	notifyAll(`{def.displayName} has begun somewhere in the village.`, "info")
+	publishProgress(ledger, def.gather.count)
+	notifyAll(Text.format("World.HasBegunSomewhereIn", { displayName = def.displayName }), "info")
 	task.delay(math.max(1, endsAt - os.time()), finish, instanceId)
 end
 
@@ -151,7 +181,9 @@ local function startHunt(instanceId: string, def: any, endsAt: number, center: V
 		end
 	end
 	workspace:SetAttribute("ActiveEvent", def.id)
-	notifyAll(`{def.displayName}! Raiders are in the village.`, "info")
+	huntGoals[ledger] = #spawned
+	publishProgress(ledger, #spawned)
+	notifyAll(Text.format("World.RaidersAreInThe", { displayName = def.displayName }), "info")
 	task.delay(math.max(1, endsAt - os.time()), function()
 		for _, model in spawned do
 			local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -223,7 +255,7 @@ local function start(instance: EventScheduler.Instance)
 				and string.sub(encounterId, -2) == "." .. region
 				and EncounterService:StartAtArena(encounterId)
 			then
-				notifyAll(`{def.displayName} has begun!`, "info")
+				notifyAll(Text.format("World.HasBegun", { displayName = def.displayName }), "info")
 				break
 			end
 		end
@@ -267,7 +299,9 @@ function WorldService:Start()
 		local ledger = huntTargets[humanoid]
 		if ledger and killer and RaidService:IsInRun(killer) then
 			huntTargets[humanoid] = nil
-			Contribution.record(ledger, killer.UserId)
+			if Contribution.record(ledger, killer.UserId) then
+				publishProgress(ledger, huntGoals[ledger])
+			end
 		end
 	end)
 	if RunService:IsStudio() then
@@ -302,13 +336,29 @@ function WorldService:Start()
 	end
 	local planEnd = os.time() + 12 * 3600
 	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, defs)
+	-- 0.46 M10.2: weather changes visibility (Config/World WeatherLook), never damage
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosphere.Parent = Lighting
+	local shownWeather: string? = nil
+	local function showWeather(id: string)
+		local look = (World.WeatherLook :: any)[id]
+		if look and shownWeather ~= id then
+			shownWeather = id
+			atmosphere.Density = look.density
+			atmosphere.Haze = look.haze
+			atmosphere.Color = look.tint
+			Lighting.Brightness = look.brightness
+		end
+	end
 	task.spawn(function()
 		local nextIndex = 1
 		while true do
 			local now = os.time()
 			Lighting.ClockTime = WorldClock.hour(now)
 			workspace:SetAttribute("WorldTime", WorldClock.hhmm(now))
-			workspace:SetAttribute("Weather", (WorldClock.weather(now, seed)))
+			local weather = WorldClock.weather(now, seed)
+			workspace:SetAttribute("Weather", weather)
+			showWeather(weather)
 			local eclipse = WorldClock.eclipse(now)
 			workspace:SetAttribute("EclipseOpen", eclipse.open)
 			workspace:SetAttribute("EclipseStartsAt", eclipse.startsAt)

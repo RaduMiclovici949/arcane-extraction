@@ -8,6 +8,7 @@ local Config = game:GetService("ReplicatedStorage").Shared.Config
 local LootTables = require(Config.LootTables)
 local Items = require(Config.Items)
 local Rarity = require(Config.Rarity)
+local Jackpots = require(Config.Jackpots)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
 
 local Catalog = require(script.Parent.AuthoredCatalog)
@@ -91,8 +92,16 @@ local function candidates(container: LootTables.Container, rarity: string, tier:
 	return result
 end
 
-local function rollValuable(container: LootTables.Container, rng: Random, rareLuck: number): string?
+local function rollValuable(
+	container: LootTables.Container,
+	rng: Random,
+	rareLuck: number,
+	source: Jackpots.Source
+): string?
 	local weights = table.clone(container.rarity or Rarity.Weights) :: { [string]: number }
+	-- 0.46 FD46-02: Mythical / Divine by the source's risk (not raised by luck)
+	weights.Mythical = Jackpots.Rates[source].Mythical
+	weights.Divine = Jackpots.Rates[source].Divine
 	if rareLuck > 0 then
 		weights.Epic = (weights.Epic or 0) * (1 + rareLuck)
 		weights.Legendary = (weights.Legendary or 0) * (1 + rareLuck)
@@ -118,6 +127,28 @@ local function rollValuable(container: LootTables.Container, rng: Random, rareLu
 	return nil
 end
 
+-- 0.46 FB.8: how long a depleted container takes to refresh, by where it
+-- stands: outside buildings (legal) / in a home / in a secure building.
+function LootRoll.refreshSeconds(buildingType: string?, inBuilding: boolean): number
+	if not inBuilding then
+		return LootTables.RefreshSeconds.Legal
+	end
+	return if buildingType and LootTables.SecureBuildings[buildingType]
+		then LootTables.RefreshSeconds.Secure
+		else LootTables.RefreshSeconds.Residential
+end
+
+-- [DEFAULT] (0.46 autonomous design, M3.6 "~0.5%")
+LootRoll.TierUpChance = 0.005
+
+-- M3.6: the tier cap of one gear draw (`roll` in [0, 1)).
+function LootRoll.gearCap(maxTier: number, roll: number): number
+	if maxTier < 4 and roll < LootRoll.TierUpChance then
+		return maxTier + 1
+	end
+	return maxTier
+end
+
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if rng:NextNumber() >= extra.chance then
 		return nil
@@ -125,9 +156,15 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.id then
 		return extra.id
 	end
+	-- 0.46 M3.6: a very rare gear draw reaches one tier higher (T4 cap); it can
+	-- be carried and extracted but not equipped in this region (GearRules).
+	local maxTier = extra.maxTier or 4
+	if extra.pool == "Gear" and maxTier < 4 then
+		maxTier = LootRoll.gearCap(maxTier, rng:NextNumber())
+	end
 	local list: { string } = {}
 	for _, template in (pools[extra.pool or ""] or {}) :: { Items.ItemTemplate } do
-		if template.tier <= (extra.maxTier or 4) then
+		if template.tier <= maxTier then
 			table.insert(list, template.id)
 		end
 	end
@@ -140,21 +177,76 @@ end
 -- Template ids this container gives (empty if the type is unknown).
 -- rareLuck: Lucky Clover bonus to Epic/Legendary weights (0 = none).
 -- bonusRolls: extra valuable rolls (Observatory prophecy).
+-- 0.46 (audit F-01): the four regions are the four equipment tiers (MASTER
+-- DESIGN §3, "one per equipment tier"; 0.4.2 "existing weighted tier
+-- tables"). A container in a tier-N region rolls its own tier weights moved
+-- up N-1 tiers (capped at 4), and its pool extras reach N-1 tiers higher.
+-- A weight moves only as far as the container's own themes have valuables
+-- (a kitchen cupboard has tier-1 kitchenware in any region; studies, crypts,
+-- treasure rooms scale): never down, never into a tier with nothing to roll.
+-- Tier 1 (Hollowmere) is unchanged. Weights stay [DEFAULT] (balance: 0.65).
+local function themesHaveTier(themes: { string }, tier: number): boolean
+	for _, theme in themes do
+		if valuables[theme] and valuables[theme][tier] then
+			return true
+		end
+	end
+	return false
+end
+
+local function forRegion(container: LootTables.Container, regionTier: number?): LootTables.Container
+	local shift = math.clamp(math.floor(regionTier or 1) - 1, 0, 3)
+	if shift == 0 then
+		return container
+	end
+	local tiers: { [number]: number } = {}
+	for tier, weight in container.tiers do
+		local moved = math.min(4, tier + shift)
+		while moved > tier and not themesHaveTier(container.themes, moved) do
+			moved -= 1
+		end
+		tiers[moved] = (tiers[moved] or 0) + weight
+	end
+	local extras: { LootTables.Extra } = {}
+	for _, extra in (container.extras or {}) :: { LootTables.Extra } do
+		table.insert(
+			extras,
+			if extra.pool
+				then { pool = extra.pool, chance = extra.chance, maxTier = math.min(4, (extra.maxTier or 4) + shift) }
+				else extra
+		)
+	end
+	return {
+		displayName = container.displayName,
+		rolls = container.rolls,
+		searchSeconds = container.searchSeconds,
+		themes = container.themes,
+		tiers = tiers,
+		empty = container.empty,
+		rarity = container.rarity,
+		extras = extras,
+	}
+end
+LootRoll.forRegion = forRegion
+
+-- regionTier: tier of the region the container is in (nil = 1, Hollowmere).
 function LootRoll.roll(
 	containerType: string,
 	rng: Random,
 	rareLuck: number?,
 	bonusRolls: number?,
-	regionalPool: string?
+	regionalPool: string?,
+	regionTier: number?
 ): { string }
-	local container = LootTables.Containers[containerType]
+	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
-	if not container then
+	if not base then
 		return result
 	end
+	local container = forRegion(base, regionTier)
 	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
-			local id = rollValuable(container, rng, rareLuck or 0)
+			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType))
 			if id then
 				table.insert(result, id)
 			end
@@ -176,6 +268,20 @@ function LootRoll.roll(
 	return result
 end
 
+-- 0.46 FD46-02: one independent major-source jackpot draw (bosses, event
+-- bosses) at an item tier: a Mythical or Divine collectible, or nil.
+function LootRoll.rollJackpot(rng: Random, tier: number): string?
+	local rate = (Jackpots.Rates :: any).major :: { Mythical: number, Divine: number }
+	local pick = rng:NextNumber() * 100
+	local rarity = if pick < rate.Divine then "Divine" elseif pick < rate.Divine + rate.Mythical then "Mythical" else nil
+	if not rarity then
+		return nil
+	end
+	local list = valuables.Jackpot and valuables.Jackpot[math.clamp(tier, 1, 4)]
+	local ids = list and list[rarity]
+	return if ids and #ids > 0 then ids[math.floor(rng:NextNumber() * #ids) + 1] else nil
+end
+
 -- Condition code ("D"/"W"/"F"/"P") for a found valuable. pristineBonus is
 -- added to Pristine's share (Rabbit's Foot: 0.03 = +3 percentage points).
 function LootRoll.rollCondition(rng: Random, pristineBonus: number?): string
@@ -191,10 +297,11 @@ function LootRoll.rollCondition(rng: Random, pristineBonus: number?): string
 end
 
 -- Valuables this container can roll at all (for tests and tools).
-function LootRoll.possibleValuables(containerType: string): { string }
-	local container = LootTables.Containers[containerType]
+function LootRoll.possibleValuables(containerType: string, regionTier: number?): { string }
+	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
-	if container then
+	if base then
+		local container = forRegion(base, regionTier)
 		for _, rarity in Rarity.Order do
 			for tier in container.tiers do
 				for _, id in candidates(container, rarity, tier) do

@@ -204,6 +204,90 @@ local function v20(): { [string]: any }
 	return save
 end
 
+-- v21 (0.46): spell knowledge (Util/Spellbook)
+local function v21(): { [string]: any }
+	local save = v20()
+	save.DataVersion = 21
+	save.Spellbook = { Learned = { FrostBolt = 0 } }
+	return save
+end
+
+-- v22 (0.46): first-crime confirmations (Util/CrimeConsent)
+local function v22(): { [string]: any }
+	local save = v21()
+	save.DataVersion = 22
+	save.Conduct = { Confirmed = { burglary = 1790002000 } }
+	return save
+end
+
+-- v23 (0.46): WP16 records, settings, recovery inbox, social, identity archive, Watch XP
+local function v23(): { [string]: any }
+	local save = v22()
+	save.DataVersion = 23
+	save.Extras.Records =
+		{ BestValue = 120, MostItems = 3, Totals = { Runs = 2, Extracted = 1, Died = 1, Arrested = 0, Gold = 120 } }
+	save.Settings = { Prefs = { TextScale = 1.2 } }
+	save.Recovery = { Inbox = {} }
+	save.Social = { Recent = {} }
+	save.Identity.Paths, save.Identity.Archive, save.Identity.Tickets = {}, {}, 0
+	save.Law.WatchXP = 0
+	return save
+end
+
+-- v24 (0.46): WP16 gold Sigils, buy orders, gifts, saved searches, privacy
+local function v24(): { [string]: any }
+	local save = v23()
+	save.DataVersion = 24
+	save.Sigils.Bought = {}
+	save.Trades.Orders, save.Trades.Searches = {}, {}
+	save.Trades.Gifts = { Day = 0, Count = 0 }
+	save.Social.Privacy =
+		{ Invites = "Everyone", Trades = "Everyone", Duels = "Everyone", Inspect = "Everyone", Emotes = "Everyone" }
+	return save
+end
+
+-- v25 (0.46): WP16 achievement counters, Veiled/Exchange reputation, wearable titles
+local function v25(): { [string]: any }
+	local save = v24()
+	save.DataVersion = 25
+	save.Stats.Kills = 0
+	save.Stats.Bosses = 0
+	save.Stats.Burglaries = 0
+	save.Stats.TreasureMaps = 0
+	save.Stats.Crafts = 0
+	save.Stats.Trades = 0
+	save.Stats.GoldEarned = 0
+	save.Stats.CleanExtractions = 0
+	save.Stats.CloseCalls = 0
+	save.Extras.Reputation.Veiled, save.Extras.Reputation.Exchange = 0, 0
+	return save
+end
+
+-- v26 (0.46): WP11 housing: themes, decor, research queue, timed crafting, businesses, estate
+local function v26(): { [string]: any }
+	local save = v25()
+	save.DataVersion = 26
+	save.House.Theme = { Interior = "", Exterior = "" }
+	save.House.Decor = {}
+	-- FB.25: the v25 Alchemy Lab (level 2) is now the Potion Distillery (tier 2)
+	save.House.Buildings = {}
+	save.Businesses = { Owned = { PotionDistillery = 2 }, LastCollected = 1790000000 }
+	save.Research.Queue = {}
+	save.Crafting = { Jobs = {}, Tracked = {} }
+	save.Estate = { Showcase = false, Recommends = 0, Recommended = {}, Community = { Day = 0, Count = 0 } }
+	return save
+end
+
+-- v27 (0.46 M12.9): four cosmetic slots
+local function v27(): { [string]: any }
+	local save = v26()
+	save.DataVersion = 27
+	for _, slot in { "WandSkin", "CastEffect", "ImpactEffect", "ExtractEffect" } do
+		save.Cosmetics[slot] = ""
+	end
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -226,6 +310,13 @@ Saves.ByVersion = {
 	v18,
 	v19,
 	v20,
+	v21,
+	v22,
+	v23,
+	v24,
+	v25,
+	v26,
+	v27,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

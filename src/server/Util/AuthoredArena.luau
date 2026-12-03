@@ -122,6 +122,7 @@ for id, profile in stages do
 		arenaRadius = 80,
 		wipeSeconds = 40,
 		rewardItem = boss and boss.reward or nil,
+		major = true, -- 0.46 FD46-02: bosses and event bosses are major jackpot sources
 		variant = eventVariant,
 		stages = profile.phases,
 	}
@@ -145,11 +146,57 @@ for id, quest in Catalog.QuestEncounters do
 end
 Arena.defs = defs
 
+-- 0.46 CAT.boss.1: every boss arena has a marked public recovery lane from
+-- the fight to an always-open gate just outside the arena radius (never
+-- inside it, never sealed). Returns the folder (destroyed with the arena).
+function Arena.fixtures(center: Vector3, radius: number, name: string): Folder
+	local folder = Instance.new("Folder")
+	folder.Name = name .. " recovery"
+	local outward = Vector3.new(1, 0, 0)
+	local gateAt = center + outward * (radius + 6)
+	local laneLength = radius + 6 - 12
+	local lane = Build.part(
+		folder,
+		"RecoveryLane",
+		Vector3.new(laneLength, 0.2, 6),
+		CFrame.new(center + outward * (12 + laneLength / 2) + Vector3.new(0, 0.15, 0)),
+		Color3.fromRGB(120, 200, 255),
+		Enum.Material.Neon
+	)
+	lane.CanCollide = false
+	lane.Transparency = 0.55
+	lane:SetAttribute("RecoveryLane", true)
+	Build.sign(lane, "Public recovery lane", Color3.fromRGB(170, 225, 255))
+	for _, side in { -1, 1 } do
+		Build.part(
+			folder,
+			"GatePillar",
+			Vector3.new(2, 12, 2),
+			CFrame.new(gateAt + Vector3.new(0, 6, side * 5)),
+			Color3.fromRGB(140, 140, 150),
+			Enum.Material.Slate
+		)
+	end
+	local arch = Build.part(
+		folder,
+		"PermanentGate",
+		Vector3.new(2, 2, 12),
+		CFrame.new(gateAt + Vector3.new(0, 13, 0)),
+		Color3.fromRGB(140, 140, 150),
+		Enum.Material.Slate
+	)
+	arch:SetAttribute("PermanentGate", true)
+	Build.sign(arch, "Arena exit - always open", Color3.fromRGB(255, 255, 255))
+	folder.Parent = workspace
+	return folder
+end
+
 function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: (boolean) -> ())
 	local generation = 0
 	local scenery = Instance.new("Folder")
 	scenery.Name = entry.def.displayName .. " arena"
 	scenery.Parent = workspace
+	local recovery = Arena.fixtures(entry.center, entry.def.arenaRadius, entry.def.displayName)
 	local function setup(phase: number)
 		generation += 1
 		local token = generation
@@ -247,7 +294,7 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 						if root and root:IsA("BasePart") and h then
 							local p = lane.CFrame:PointToObjectSpace(root.Position)
 							if math.abs(p.X) < 4 and math.abs(p.Z) < 18 and math.abs(p.Y) < 10 then
-								services.combat:ApplyDamage(h, { amount = 12 })
+								services.combat:ApplyDamage(h, { amount = 12, cause = "an arena hazard" })
 							end
 						end
 					end
@@ -379,6 +426,7 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 			generation += 1
 			signal(false)
 			scenery:Destroy()
+			recovery:Destroy()
 		end,
 	}
 	entry.controller = controller

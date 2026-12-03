@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
@@ -79,7 +80,11 @@ function ConstableService:Alarm(position: Vector3, player: Player, reason: strin
 		table.insert(alarms, { position = position, at = now, answered = {} })
 		for _, officer in Players:GetPlayers() do
 			if StateService:IsPolice(officer) then
-				Notify:FireClient(officer, `ALARM: {reason}! Thief: {player.DisplayName}`, "bad")
+				Notify:FireClient(
+					officer,
+					Text.format("Constable.ALARMThief", { reason = reason, DisplayName = player.DisplayName }),
+					"bad"
+				)
 			end
 		end
 		return
@@ -90,9 +95,13 @@ function ConstableService:Alarm(position: Vector3, player: Player, reason: strin
 	end
 	local post = postNear(position)
 	for i = 1, count do
-		AIService:Spawn(constableType(), post + Vector3.new(i * 3, 0, 0), { target = player, leash = 400 })
+		AIService:Spawn(
+			constableType(),
+			post + Vector3.new(i * 3, 0, 0),
+			{ target = player, leash = 400, lawful = true }
+		)
 	end
-	Notify:FireClient(player, "Constables are coming for you!", "bad")
+	Notify:FireClient(player, Text.get("Constable.ConstablesAreComingFor"), "bad")
 end
 
 -- Fires when a police officer reaches an alarm in time (quests).
@@ -126,7 +135,7 @@ function ConstableService:Start()
 							and (root.Position - alarm.position).Magnitude <= ANSWER_RADIUS
 						then
 							alarm.answered[officer] = true
-							Notify:FireClient(officer, "Alarm answered.", "good")
+							Notify:FireClient(officer, Text.get("Constable.AlarmAnswered"), "good")
 							for _, callback in answeredCallbacks do
 								task.spawn(callback, officer)
 							end

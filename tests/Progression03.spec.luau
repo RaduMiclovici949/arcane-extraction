@@ -170,7 +170,7 @@ return function(Runtime: any, Test: any)
 			data.Run = { Id = "r" }
 			expect(Ascension.blocked(data, 0) ~= nil).toBe(true)
 			data.Run = nil
-			data.Ascension.Rank = 1
+			data.Ascension.Rank = 10 -- 0.46 FD42.52.b: ranks I-X enabled
 			expect(Ascension.blocked(data, 0)).toBe("no further rank is enabled yet")
 		end)
 		it("the preview is exact; the dry run resets only the reset groups", function()

@@ -20,6 +20,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
 local Loadout = require(Shared.Util.Loadout)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local BroomCast = require(Shared.Util.BroomCast)
 local Projectile = require(Shared.Util.Projectile)
 
 local LocalPlayer = Players.LocalPlayer
@@ -159,8 +161,9 @@ end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
-	if LocalPlayer:GetAttribute("RunState") == "Ghost" or LocalPlayer:GetAttribute("Flying") == true then
-		return false -- ghosts and broom riders can't cast (server enforces this too)
+	-- 0.46: with CrimePolicy a Ghost may cast (legal hunting; crimes ask first)
+	if LocalPlayer:GetAttribute("RunState") == "Ghost" and not FeatureFlags.isEnabled("CrimePolicy") then
+		return false
 	end
 	if statusBlocksCasting() or LocalPlayer:GetAttribute("ChannelSpell") ~= nil then
 		return false
@@ -169,6 +172,9 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil
 	if not spell then
 		return false
+	end
+	if LocalPlayer:GetAttribute("Flying") == true and not BroomCast.allowed(spell) then
+		return false -- 0.46 M5.6: only shields, self spells and utility from a broom (server enforces)
 	end
 
 	local now = os.clock()

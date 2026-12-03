@@ -3,6 +3,7 @@
 --   Tavern       : Shops.Tavern, everything, expensive
 --   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
 --                  finished research (Config/Research)
+-- 0.46 M6.7: non-essential stock rotates every 4 h (Shared/Util/ShopRotation).
 --
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
 -- looks up the price, checks the gates and stash space BEFORE taking gold,
@@ -12,8 +13,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Shops = require(Shared.Config.Shops)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Relocation = require(Shared.Util.Relocation)
+local ShopRotation = require(Shared.Util.ShopRotation)
+local PresetQuote = require(Shared.Util.PresetQuote)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -39,8 +44,8 @@ end
 
 -- Why this player can't buy this offer right now (nil = allowed).
 local function gateReason(data: any, offer: Shops.Offer): string?
-	if offer.houseTier and data.House.Tier < offer.houseTier then
-		return `Needs a tier {offer.houseTier} house.`
+	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
+		return `Needs facility tier {offer.houseTier} (house or neighborhood).`
 	end
 	if offer.research and not table.find(data.Research.Done, offer.research) then
 		return "Research it in your Arcane Library first."
@@ -67,6 +72,11 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		return
 	end
 
+	-- 0.46 M6.7: rotating stock (essentials always in stock)
+	if not ShopRotation.available(offer.templateId, template.tier, os.time()) then
+		Notify:FireClient(player, Text.get("Shop.ThatsOutOfStock"), "bad")
+		return
+	end
 	local reason = gateReason(data, offer)
 	if reason then
 		Notify:FireClient(player, reason, "bad")
@@ -82,14 +92,64 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		Notify:FireClient(
 			player,
 			if failure == "stash full"
-				then "Your stash is full."
-				elseif failure == "not enough gold" then `Not enough gold ({offer.price} needed).`
-				else "Purchase failed. Nothing was charged.",
+				then Text.get("Shop.YourStashIsFull")
+				elseif failure == "not enough gold" then Text.format(
+					"Shop.NotEnoughGoldNeeded",
+					{ price = offer.price }
+				)
+				else Text.get("Shop.PurchaseFailedNothingWas"),
 			"bad"
 		)
 		return
 	end
-	Notify:FireClient(player, `Bought {template.displayName} for {offer.price} gold. It's in your stash.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Shop.BoughtForGoldIts", { displayName = template.displayName, price = offer.price }),
+		"good"
+	)
+end
+
+local function tierOf(templateId: string): number?
+	local template = Items[templateId]
+	return template and template.tier
+end
+
+-- 0.46 FD42.30.b: price the missing pieces of a preset (Tavern list, in
+-- stock now). Pure read; nil outside the Tavern.
+function ShopService:QuoteMissing(missing: { string }): PresetQuote.Quote?
+	if PlaceInfo.kind() ~= "Tavern" then
+		return nil
+	end
+	return PresetQuote.quote(missing, Shops.TavernById, tierOf, os.time())
+end
+
+-- Buys exactly the quote the player saw (same version) in one
+-- all-or-nothing transaction. Returns ok, problem.
+function ShopService:BuyMissing(player: Player, missing: { string }, version: string): (boolean, string?)
+	local quote = ShopService:QuoteMissing(missing)
+	if not quote or #quote.lines == 0 then
+		return false, "Nothing to buy here."
+	end
+	if quote.version ~= version then
+		return false, "Prices or stock changed. Check the new quote."
+	end
+	local grants = {}
+	for _, line in quote.lines do
+		table.insert(grants, { templateId = line.templateId })
+	end
+	local ok, failure = InventoryService:Transact(player, {
+		reason = "Shop:PresetMissing",
+		spendGold = quote.total,
+		grantToStash = grants,
+	})
+	if not ok then
+		return false,
+			if failure == "stash full"
+				then "Your stash is full."
+				elseif failure == "not enough gold" then `Not enough gold ({quote.total} needed).`
+				else "Purchase failed. Nothing was charged."
+	end
+	return true, nil
 end
 
 function ShopService:Init(registry)

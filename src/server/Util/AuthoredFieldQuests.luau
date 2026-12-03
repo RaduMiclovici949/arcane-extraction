@@ -4,6 +4,7 @@ local HttpService = game:GetService("HttpService")
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
+local Text = require(Shared.Util.Text)
 local ItemTemplates = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local Catalog = require(script.Parent.AuthoredCatalog)
@@ -64,12 +65,20 @@ local reputation: { [string]: string } = {
 	["Hollow Hand reputation"] = "Criminal",
 }
 -- Provisional rewards follow the existing quest gold and XP curve and scale once per issued quest.
+-- FINAL_BALANCE FB.29: completing the tutorial grants 200 XP once. The
+-- authored tutorial is 8 quests (TUTORIAL.001-008), each claimed once per
+-- character, so each pays an equal share (0.46 mapping; Lune-tested).
+Field.TUTORIAL_XP = 200
+Field.TUTORIAL_QUESTS = 8
+
 function Field.reward(def: any): any
 	local tier = ({ H = 1, S = 2, M = 3, A = 4 } :: { [string]: number })[def.region] or 1
 	local effort = #def.objective.requirements
 	return {
 		gold = tier * (30 + 15 * effort),
-		xp = tier * (25 + 10 * effort),
+		xp = if def.category == "tutorial"
+			then Field.TUTORIAL_XP // Field.TUTORIAL_QUESTS
+			else tier * (25 + 10 * effort),
 		reputation = reputation[def.reward.progress],
 		points = tier + effort,
 	}
@@ -290,7 +299,10 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			if def.id == "SIDE.079" then
 				services.Notify:FireClient(
 					player,
-					"Next eclipse in " .. tostring(math.max(0, math.ceil((eclipse.startsAt - now) / 60))) .. " minutes.",
+					Text.format(
+						"AuthoredFieldQuests.NextEclipseInMinutes",
+						{ value = tostring(math.max(0, math.ceil((eclipse.startsAt - now) / 60))) }
+					),
 					"info"
 				)
 			end
@@ -306,7 +318,11 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		local authorization = custody[branch.id]
 		if target.authorize then
 			custody[branch.id] = { uid = uid, origin = req.anchorId }
-			services.Notify:FireClient(player, "Authority recorded. " .. branch.method .. ".", "info")
+			services.Notify:FireClient(
+				player,
+				Text.format("AuthoredFieldQuests.AuthorityRecorded", { method = branch.method }),
+				"info"
+			)
 			return
 		end
 		if branch.path == "alternative" then
@@ -318,7 +334,7 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 				if not authorization then
 					services.Notify:FireClient(
 						player,
-						"Request the confidential deposition from Pip during his shift.",
+						Text.get("AuthoredFieldQuests.RequestTheConfidentialDeposition"),
 						"info"
 					)
 					return
@@ -326,11 +342,7 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			elseif branch.id == "cloister_copy" then
 				local fragments = custody.cloisterFragments
 				if not fragments or not fragments[1] or not fragments[2] then
-					services.Notify:FireClient(
-						player,
-						"Find both marked cloister fragments before verifying the reconstructed copy.",
-						"info"
-					)
+					services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.FindBothMarkedCloister"), "info")
 					return
 				end
 				authorization = { uid = uid }
@@ -361,12 +373,20 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		if part:GetAttribute("Ingredient") == input then
 			local key = req.id .. ".material"
 			custody[key] = custody[key] or { recipe = req.recipeBinding, label = input, uid = uid }
-			services.Notify:FireClient(player, "Collected " .. input .. ". Use the marked workbench.", "info")
+			services.Notify:FireClient(
+				player,
+				Text.format("AuthoredFieldQuests.CollectedUseTheMarked", { input = input }),
+				"info"
+			)
 			return
 		end
 		local output = services.CraftingService:FinishFieldRecipe(active, req, input)
 		if not output then
-			services.Notify:FireClient(player, "Fetch " .. input .. " for this job.", "info")
+			services.Notify:FireClient(
+				player,
+				Text.format("AuthoredFieldQuests.FetchForThisJob", { input = input }),
+				"info"
+			)
 			return
 		end
 		fields.recipeId, fields.jobId, fields.outputUid = output.recipe, output.job, output.uid
@@ -409,40 +429,28 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			return template.id == region .. ".I4" or template.id == region .. ".I1"
 		end)
 		if not sample then
-			services.Notify:FireClient(player, "Bring the matching regional sample in your expedition bag.", "info")
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.BringTheMatchingRegional"), "info")
 			return
 		end
 		custody[req.handoff.item] = { uid = sample.uid, origin = req.handoff.item, label = req.label }
-		services.Notify:FireClient(player, "Sample logged. Submit it to the commission clerk.", "good")
+		services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.SampleLoggedSubmitIt"), "good")
 		return
 	elseif def.id == "MERCHANT.001" and target.authorize then
 		if not custody.buyerOrder then
 			custody.buyerOrder = { receipt = uid, template = "bread" }
-			services.Notify:FireClient(
-				player,
-				"The buyer has signed for one bread parcel. Collect it from the baker.",
-				"info"
-			)
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.TheBuyerHasSigned"), "info")
 		end
 		return
 	elseif def.id == "MERCHANT.010" then
 		if not custody.buyerOrder then
 			custody.buyerOrder = { id = uid, revision = 1, item = "S.I1" }
-			services.Notify:FireClient(
-				player,
-				"The original order is for Tideglass. Review the buyer's new terms.",
-				"info"
-			)
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.TheOriginalOrderIs"), "info")
 			return
 		end
 		local order = custody.buyerOrder
 		if order.revision == 1 then
 			order.item, order.revision, order.approval = "S.I4", 2, uid
-			services.Notify:FireClient(
-				player,
-				"The buyer has approved Signal Salt instead. Bring one sample in your expedition bag and confirm to settle.",
-				"info"
-			)
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.TheBuyerHasApproved"), "info")
 			return
 		end
 		local sample = services.InventoryService:TakeFromBagWhere(player, function(template)
@@ -464,14 +472,12 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 			custody.comparison = { armor = armor.id, snapshot = uid }
 			services.Notify:FireClient(
 				player,
-				armor.displayName
-					.. " · "
-					.. tostring(armor.plates or 0)
-					.. " plates · movement "
-					.. string.format("%.1f", speed)
-					.. " vs "
-					.. PlayerConfig.BaseWalkSpeed
-					.. " unmodified. Interact again to confirm.",
+				Text.format("AuthoredFieldQuests.PlatesMovementVsUnmodified", {
+					displayName = armor.displayName,
+					value = tostring(armor.plates or 0),
+					format = string.format("%.1f", speed),
+					BaseWalkSpeed = PlayerConfig.BaseWalkSpeed,
+				}),
 				"info"
 			)
 			return
@@ -505,7 +511,7 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 	elseif req.source == "loadout.equip" then
 		local items = services.InventoryService:EquipTutorialKit(player)
 		if not items then
-			services.Notify:FireClient(player, "Make room for the free kit in your equipment slots.", "info")
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.MakeRoomForThe"), "info")
 			return
 		end
 		fields.presetId, fields.equippedUids, fields.eligible = "StarterKit", items, true
@@ -519,18 +525,22 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		fields.roleId = "Police"
 	elseif target.collect then
 		if def.id == "MERCHANT.001" and not custody.buyerOrder then
-			services.Notify:FireClient(player, "Get the buyer's signed bread order first.", "info")
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.GetTheBuyersSigned"), "info")
 			return
 		end
 		if not custody[req.handoff.item] then
 			custody[req.handoff.item] = { uid = uid, origin = part:GetAttribute("Anchor"), label = req.label }
-			services.Notify:FireClient(player, "Collected " .. req.label .. ". Take it to the recipient.", "good")
+			services.Notify:FireClient(
+				player,
+				Text.format("AuthoredFieldQuests.CollectedTakeItTo", { label = req.label }),
+				"good"
+			)
 		end
 		return
 	elseif req.source == "handoff.commit" then
 		local item = custody[req.handoff.item]
 		if not item or item.origin ~= req.handoff.item then
-			services.Notify:FireClient(player, "Collect the assigned parcel first.", "info")
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.CollectTheAssignedParcel"), "info")
 			return
 		end
 		fields.itemUid, fields.provenance =
@@ -555,7 +565,7 @@ local function record(player: Player, part: BasePart, target: Target, services: 
 		if not manifest then
 			if part:GetAttribute("ManifestSerial") then
 				custody[req.id] = { serial = part:GetAttribute("ManifestSerial"), uid = uid }
-				services.Notify:FireClient(player, "Cancelled manifest 17. Find its empty crate.", "info")
+				services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.CancelledManifest17Find"), "info")
 			end
 			return
 		end
@@ -708,7 +718,11 @@ function Field.start(services: any)
 					active.custody = active.custody or {}
 					active.custody.cloisterFragments = active.custody.cloisterFragments or {}
 					active.custody.cloisterFragments[i] = true
-					services.Notify:FireClient(player, fragment.Name .. " recorded.", "good")
+					services.Notify:FireClient(
+						player,
+						Text.format("AuthoredFieldQuests.Recorded", { Name = fragment.Name }),
+						"good"
+					)
 				end)
 			end
 		end
@@ -820,7 +834,7 @@ function Field.start(services: any)
 			end
 			active.custody = active.custody or {}
 			active.custody.pipDeposition = active.custody.pipDeposition or { uid = HttpService:GenerateGUID(false) }
-			services.Notify:FireClient(player, "Deposition authorized. Take it to the protected records desk.", "good")
+			services.Notify:FireClient(player, Text.get("AuthoredFieldQuests.DepositionAuthorizedTakeIt"), "good")
 		end)
 	end
 	CollectionService:GetInstanceAddedSignal(Tags.Npc):Connect(registerContact)

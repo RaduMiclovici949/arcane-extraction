@@ -22,11 +22,13 @@ local HttpService = game:GetService("HttpService")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local ExtractionProof = require(script.Parent.Parent.Parent.Util.AuthoredExtractionProof)
+local Analytics = require(script.Parent.Parent.Parent.Util.Analytics)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
@@ -48,6 +50,7 @@ export type RunSummary = {
 	legalSalvage: number?,
 	contractKills: number?,
 	settledAt: number?,
+	wasRed: boolean?, -- 0.46: the run turned Red at some point (Hollow Hand reputation)
 }
 
 local RaidService = {}
@@ -112,6 +115,7 @@ local function summaryOf(record: any): RunSummary
 		ascensionLineage = record.AscensionLineage,
 		brought = record.Brought,
 		contractKills = record.ContractKills,
+		wasRed = record.WasRed,
 		settledAt = record.At,
 		legalSalvage = record.LegalSalvage,
 	} :: any
@@ -231,6 +235,7 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		LegalSalvage = summary.legalSalvage,
 		ContractKills = summary.contractKills,
 		Brought = (summary :: any).brought,
+		WasRed = summary.wasRed,
 		Done = {},
 		At = os.time(),
 	}
@@ -238,6 +243,12 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		ExtractionProof.capture(data, record)
 	end
 	table.insert(data.Settlements, record)
+	-- 0.46 D.R13: run outcome telemetry (never affects the settlement)
+	Analytics.event(player, `Run{summary.outcome}`, summary.gold or 0, {
+		map = summary.mapId,
+		role = summary.role,
+		items = #(summary.items or {}),
+	})
 	runPending(player, data, record)
 	if notifyObservers then
 		fireEnded(player, summary)
@@ -306,9 +317,19 @@ local function endExtracted(player: Player, data: any): RunSummary
 		DataService:AddGold(player, gold)
 	end
 	data.Stats.Extractions += 1
+	-- 0.46 M9.9 achievement counters
+	data.Stats.GoldEarned = (data.Stats.GoldEarned or 0) + gold
+	if not run.IsRed and run.Role ~= "Police" then
+		data.Stats.CleanExtractions = (data.Stats.CleanExtractions or 0) + 1
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.MaxHealth > 0 and humanoid.Health <= 0.2 * humanoid.MaxHealth then
+		data.Stats.CloseCalls = (data.Stats.CloseCalls or 0) + 1
+	end
 	recordTrophies(data, items)
 	return {
 		outcome = "Extracted",
+		wasRed = run.IsRed == true,
 		legalSalvage = legal,
 		contractKills = run.ContractKills,
 		runId = run.Id,
@@ -491,6 +512,42 @@ function RaidService:MarkRed(player: Player)
 	DataService:SaveNow(player)
 end
 
+-- 0.46 A16: a corrupt officer loses Watch authority for the rest of the run
+-- and is a criminal from now on (leaving = death). Saved right away.
+function RaidService:RevokePolice(player: Player): boolean
+	local run: any = self:GetRun(player)
+	if not run or run.Role ~= "Police" then
+		return false
+	end
+	run.Role = nil
+	run.IsRed = true
+	DataService:SaveNow(player)
+	return true
+end
+
+-- 0.46 A16: moves carried coins between two runs (a bribe). All or nothing.
+function RaidService:MoveCarriedGold(from: Player, to: Player, amount: number): boolean
+	local a: any = self:GetRun(from)
+	local b: any = self:GetRun(to)
+	if
+		not a
+		or not b
+		or from == to
+		or typeof(amount) ~= "number"
+		or amount ~= amount
+		or amount <= 0
+		or amount % 1 ~= 0
+		or a.CarriedGold < amount
+	then
+		return false
+	end
+	a.CarriedGold -= amount
+	b.CarriedGold = math.min(DataConfig.MaxGold, b.CarriedGold + amount)
+	replicate(from, a)
+	replicate(to, b)
+	return true
+end
+
 function RaidService:AddCarriedGold(player: Player, amount: number): boolean
 	local run: any = self:GetRun(player)
 	if not run or typeof(amount) ~= "number" or amount ~= amount or amount <= 0 or amount % 1 ~= 0 then
@@ -562,6 +619,24 @@ function RaidService:SetAwayDeathCheck(check: (Player, string) -> boolean)
 end
 
 -- Fires after a run starts in this server (new run, or continuing one on arrival).
+-- 0.46 M9.9: Stats is RaidService's; other services count through here.
+local statCallbacks: { (Player, string) -> () } = {}
+
+function RaidService:CountStat(player: Player, key: string, amount: number?)
+	local data = DataService:GetData(player)
+	if not data or not data.Stats then
+		return
+	end
+	data.Stats[key] = (data.Stats[key] or 0) + (amount or 1)
+	for _, callback in statCallbacks do
+		task.spawn(callback, player, key)
+	end
+end
+
+function RaidService:OnStatChanged(callback: (Player, string) -> ())
+	table.insert(statCallbacks, callback)
+end
+
 function RaidService:OnRunStarted(callback: (Player) -> ())
 	table.insert(startedCallbacks, callback)
 end
@@ -631,7 +706,7 @@ local function resolveOnLoad(player: Player, data: any)
 			RaidService:StartRun(player, hereMapId, nil, RaidService:GetStudioRole())
 		else
 			-- Joined a map without queueing (e.g. followed a friend): back to the Tavern.
-			Notify:FireClient(player, "Join maps from the Tavern.", "bad")
+			Notify:FireClient(player, Text.get("Raid.JoinMapsFromThe"), "bad")
 			TravelService:ToTavern(player, nil)
 		end
 	end

@@ -14,11 +14,14 @@ local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local CurseRules = require(Shared.Util.CurseRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Captions = require(script.Parent.Parent.Parent.Util.Captions)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -38,6 +41,7 @@ local function play(rarity: string)
 	sound.PlaybackSpeed = reveal.pitch
 	sound.Parent = SoundService
 	sound:Play()
+	Captions.cue(`[{rarity} find chime]`)
 	sound.Ended:Once(function()
 		sound:Destroy()
 	end)
@@ -99,7 +103,7 @@ local function startSearch(prompt: ProximityPrompt)
 	board.Parent = gui
 	ring = board
 	local topRarity = adornee:GetAttribute("TopRarity")
-	local color = Rarity.Colors[if typeof(topRarity) == "string" then topRarity else "Common"]
+	local color = Ui.rarityColor(if typeof(topRarity) == "string" then topRarity else "Common")
 		or Color3.fromRGB(255, 230, 150)
 	local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -177,7 +181,7 @@ end
 
 local function card(found: any, order: number)
 	local template = Items[found.id]
-	local color = Rarity.Colors[found.rarity] or Rarity.Colors.Common
+	local color = Ui.rarityColor(found.rarity)
 	local frame = Ui.panel(cards, UDim2.fromOffset(150, 96), UDim2.new())
 	frame.LayoutOrder = order
 	local stroke = Instance.new("UIStroke")
@@ -207,6 +211,21 @@ local function card(found: any, order: number)
 		Ui.Colors.Gold
 	)
 	bottom.TextXAlignment = Enum.TextXAlignment.Center
+	-- 0.46 GC.D.13: a cursed find shows its penalty on the card (no silent curses)
+	local curse = CurseRules.text({ id = found.id }, Items)
+	if curse then
+		frame.Size = UDim2.fromOffset(150, 136)
+		local warning = Ui.label(
+			frame,
+			Text.format("Ui.LootReveal.CURSED", { curse = curse }),
+			UDim2.new(1, -12, 0, 40),
+			UDim2.fromOffset(6, 90),
+			11,
+			Ui.Colors.Bad
+		)
+		warning.TextWrapped = true
+		warning.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	-- pop in
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0.2

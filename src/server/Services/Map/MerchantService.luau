@@ -18,9 +18,10 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local ItemRules = require(Shared.Util.ItemRules)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
-local Sets = require(Shared.Config.Sets)
-local Rarity = require(Shared.Config.Rarity)
+local BulkQuote = require(Shared.Util.BulkQuote)
+local SaleRules = require(script.Parent.Parent.Parent.Util.SaleRules)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -35,63 +36,136 @@ local RaidService
 local InventoryService
 local QuestService: any
 local DataService: any
+local TutorialService: any
 local registered: { [Instance]: boolean } = {}
 
 local Notify = Net.get("Notify")
 
+local finishSale: (Player, { any }) -> boolean
+
+local function canSell(player: Player): boolean
+	if PlaceInfo.kind() ~= "Map" then
+		return false -- expedition maps only (F02)
+	end
+	if TutorialService and StateService:IsGhost(player) and TutorialService:CrimeLocked(player) then
+		return false -- 0.46 WP16: a sale turns a Ghost Red; the tutorial decision comes first
+	end
+	return RaidService:IsInRun(player) == true and StateService:IsPolice(player) ~= true
+end
+
 local function onSell(player: Player): boolean
-	if PlaceInfo.kind() ~= "Map" or not RaidService:IsInRun(player) or StateService:IsPolice(player) then
+	if not canSell(player) then
 		return false -- expedition maps only; police don't trade
 	end
 	local sold: { any } = InventoryService:TakeSellableFromBag(player)
+	return finishSale(player, sold)
+end
+
+-- Pays for items already taken out of the bag (one step, so nothing is sold twice).
+finishSale = function(player: Player, sold: { any }): boolean
 	if #sold == 0 then
-		Notify:FireClient(
-			player,
-			"Nothing to sell. Merchants buy valuables and spell tomes (free starting items can't be sold).",
-			"info"
-		)
+		Notify:FireClient(player, Text.get("Merchant.NothingToSellMerchants"), "info")
 		return false
 	end
 
-	local total = 0
-	for _, item in sold do
-		total += ItemRules.sellPrice(item) or 0
-	end
-	-- Collection sets (Config/Sets): every piece in this sale = bonus on them
-	local soldIds: { [string]: boolean } = {}
-	for _, item in sold do
-		soldIds[item.id] = true
-	end
-	local setNames: { string } = {}
-	for _, set in Sets do
-		local complete = true
-		for _, id in set.items do
-			complete = complete and soldIds[id] == true
-		end
-		if complete then
-			for _, id in set.items do
-				for _, item in sold do
-					if item.id == id then
-						total += math.floor((ItemRules.sellPrice(item) or 0) * Rarity.SetBonus)
-						break
-					end
-				end
-			end
-			table.insert(setNames, set.displayName)
-		end
-	end
+	-- Collection sets (Config/Sets) and Merchant's Coin (SaleRules)
+	local total, setNames = SaleRules.total(sold, GearService:Get(player, "sellPrice"))
 	if #setNames > 0 then
-		Notify:FireClient(player, `Set bonus: {table.concat(setNames, ", ")}!`, "good")
+		Notify:FireClient(player, Text.format("Merchant.SetBonus", { concat = table.concat(setNames, ", ") }), "good")
 	end
-	-- Items were removed from the bag in the same step as computing the price,
-	-- so they can't be sold twice.
-	total = math.floor(total * GearService:Get(player, "sellPrice")) -- Merchant's Coin
 	if total > 0 then
 		RaidService:AddCarriedGold(player, total)
 	end
 	StateService:MakeRed(player, "sold to a merchant")
-	Notify:FireClient(player, `Sold {#sold} item(s) for {total} coins. Extract to bank them!`, "good")
+	Notify:FireClient(player, Text.format("Merchant.SoldItemSFor", { soldCount = #sold, total = total }), "good")
 	return total > 0
+end
+
+-- 0.46 FD42.27.a / QOL.8: choose what to sell. A second prompt at each
+-- merchant ("Choose items") opens a sale session; quotes and the sale need
+-- that session (2 min) and the player still standing at that merchant.
+local sessions: { [Player]: { part: BasePart, at: number } } = {}
+local SESSION_SECONDS = 120
+
+local function openSession(player: Player, part: BasePart)
+	if not canSell(player) then
+		return
+	end
+	sessions[player] = { part = part, at = os.clock() }
+	Net.get("BulkOpen"):FireClient(player, "Sell")
+end
+
+local function inSession(player: Player): boolean
+	local session = sessions[player]
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return session ~= nil
+		and os.clock() - session.at <= SESSION_SECONDS
+		and session.part.Parent ~= nil
+		and root ~= nil
+		and (root.Position - session.part.Position).Magnitude <= Maps.InteractRange + 6
+end
+
+function MerchantService:QuoteSale(
+	player: Player,
+	uids: { string },
+	questItems: { [string]: boolean }?
+): BulkQuote.Quote?
+	if not canSell(player) or not inSession(player) then
+		return nil
+	end
+	local carried = InventoryService:GetCarried(player)
+	local first = BulkQuote.build("Sell", carried, uids, {
+		value = function(item: any)
+			return ItemRules.sellPrice(item)
+		end,
+		reason = "merchants don't buy it",
+		questItems = questItems,
+	})
+	local chosen = {}
+	for _, line in first.lines do
+		for _, item in carried do
+			if item.uid == line.uid then
+				table.insert(chosen, item)
+			end
+		end
+	end
+	local total, setNames = SaleRules.total(chosen, GearService:Get(player, "sellPrice"))
+	local quote = BulkQuote.build("Sell", carried, uids, {
+		value = function(item: any)
+			return ItemRules.sellPrice(item)
+		end,
+		reason = "merchants don't buy it",
+		questItems = questItems,
+	}, { gold = total, sets = table.concat(setNames, ", "), turnsRed = not RaidService:IsRed(player) })
+	return quote
+end
+
+-- Sells exactly the quoted items; refused (nil) when the quote changed.
+function MerchantService:SellSelected(
+	player: Player,
+	uids: { string },
+	version: string,
+	questItems: { [string]: boolean }?
+): BulkQuote.Quote?
+	local quote = MerchantService:QuoteSale(player, uids, questItems)
+	if not quote or quote.version ~= version or quote.blocked then
+		return quote
+	end
+	local wanted: { string } = {}
+	for _, line in quote.lines do
+		table.insert(wanted, line.uid)
+	end
+	local sold = InventoryService:TakeFromBagUids(player, wanted)
+	if #sold ~= #wanted then
+		-- can't happen without a yield in between; give back what was taken
+		for _, item in sold do
+			InventoryService:AddToBag(player, item)
+		end
+		return nil
+	end
+	finishSale(player, sold)
+	sessions[player] = nil
+	return nil
 end
 
 -- Called only by the live event broker after its personal clue and distance checks.
@@ -122,11 +196,14 @@ function MerchantService:BuyVeiledStock(player: Player, id: string, price: numbe
 	if StateService:IsPolice(player) or not RaidService:IsInRun(player) then
 		return false
 	end
+	if TutorialService and StateService:IsGhost(player) and TutorialService:CrimeLocked(player) then
+		return false -- 0.46 WP16: the Veiled Exchange turns a Ghost Red; tutorial decision first
+	end
 	if
 		InventoryService:GetFreeBagSlots(player) < ItemRules.slotsOf({ id = id })
 		or not DataService:TrySpendGold(player, price)
 	then
-		Notify:FireClient(player, "Check your gold and bag space.", "bad")
+		Notify:FireClient(player, Text.get("Merchant.CheckYourGoldAnd"), "bad")
 		return false
 	end
 	local item = InventoryService:CreateIntoBag(player, id)
@@ -135,7 +212,11 @@ function MerchantService:BuyVeiledStock(player: Player, id: string, price: numbe
 		return false
 	end
 	StateService:MakeRed(player, "traded at the Veiled Exchange")
-	Notify:FireClient(player, `Bought {Items[id].displayName} for {price} gold.`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Merchant.BoughtForGold", { value = Items[id].displayName, price = price }),
+		"good"
+	)
 	return true
 end
 
@@ -186,6 +267,17 @@ local function register(instance: Instance)
 		maxDistance = Maps.InteractRange,
 	})
 	Prompts.onTriggered(prompt, onSell)
+	local choose = Prompts.create(part, {
+		actionText = "Choose items",
+		objectText = "Merchant",
+		holdDuration = 0.3,
+		maxDistance = Maps.InteractRange,
+		keyCode = Enum.KeyCode.G,
+	})
+	choose.UIOffset = Vector2.new(0, 60)
+	Prompts.onTriggered(choose, function(player)
+		openSession(player, part :: BasePart)
+	end)
 end
 
 function MerchantService:Init(registry)
@@ -195,6 +287,7 @@ function MerchantService:Init(registry)
 	GearService = registry.GearService
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
+	TutorialService = registry.TutorialService
 end
 
 function MerchantService:Start()

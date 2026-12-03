@@ -7,11 +7,16 @@ local World = require(script.Parent.Parent.Config.World)
 
 local WorldClock = {}
 
--- In-game hour 0-24 (day starts at 06:00 at time 0).
+-- In-game hour 0-24 (time 0 = 06:00). 06:00-18:00 takes DayMinutes,
+-- 18:00-06:00 takes NightMinutes (M10.1).
 function WorldClock.hour(now: number): number
-	local day = World.DayLengthMinutes * 60
-	local fraction = (now % day) / day
-	return (6 + fraction * 24) % 24
+	local dayPart = World.DayMinutes * 60
+	local nightPart = World.NightMinutes * 60
+	local t = now % (dayPart + nightPart)
+	if t < dayPart then
+		return 6 + 12 * t / dayPart
+	end
+	return (18 + 12 * (t - dayPart) / nightPart) % 24
 end
 
 -- "HH:MM" of the in-game time.
@@ -24,7 +29,7 @@ end
 
 function WorldClock.isNight(now: number): boolean
 	local hour = WorldClock.hour(now)
-	return hour >= 20 or hour < 6
+	return hour >= 18 or hour < 6
 end
 
 -- Weather at `now`: periods of WeatherMinutes, each picked by weight from a

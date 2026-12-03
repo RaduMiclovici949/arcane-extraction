@@ -35,17 +35,27 @@ export type StatusDef = {
 	scale: number?,
 	element: string?,
 	stacking: ("Strongest" | "Refresh")?, -- default Refresh: newest replaces
+	hardCC: boolean?, -- 0.46 M5.10: diminishing returns + brief immunity (Config/CombatFeel.HardCC)
+	interrupts: boolean?, -- 0.46 M5.8: applying it interrupts casts and channels
 }
 
 local Statuses: { [string]: StatusDef } = {
 	-- Debuffs
 	Slow = { negative = true, speed = "magnitude", stacking = "Strongest" },
-	Root = { negative = true, speed = 0, noJump = true, noMoveSpells = true },
+	Root = { negative = true, speed = 0, noJump = true, noMoveSpells = true, hardCC = true, interrupts = true },
 	Burn = { negative = true, dps = "magnitude", healTaken = 0.5, element = "Fire" },
-	Frog = { negative = true, noCast = true, noLoot = true, speed = 0.6, scale = 0.45 },
+	Frog = {
+		negative = true,
+		noCast = true,
+		noLoot = true,
+		speed = 0.6,
+		scale = 0.45,
+		hardCC = true,
+		interrupts = true,
+	},
 	-- 0.3 completion: downed (DownedService). Crawl, no casting or looting.
 	Downed = { negative = true, noCast = true, noLoot = true, speed = 0.25, noJump = true, noMoveSpells = true },
-	Silence = { negative = true, noCast = true },
+	Silence = { negative = true, noCast = true, hardCC = true, interrupts = true },
 	Mark = { negative = true },
 	Frailty = { negative = true, damageTaken = "magnitude" },
 	Revealed = { negative = true },
@@ -60,6 +70,14 @@ local Statuses: { [string]: StatusDef } = {
 	Regen = { buff = true, hps = "magnitude" },
 	Reflect = { buff = true },
 	Haste = { buff = true, speed = "magnitude" },
+
+	-- 0.46 WP16 movement and casting (neither buff nor debuff: Dispel leaves them)
+	Sprint = { speed = "magnitude" }, -- M5.5 (MovementService)
+	Crouch = { speed = "magnitude" }, -- M5.5
+	Dodge = { invulnerable = true }, -- M5.5 brief i-frames while rolling
+	WindUp = { speed = "magnitude" }, -- M5.3 powerful spells slow their caster
+	Mending = { hps = "magnitude" }, -- M5.13 heal scroll over time (moving allowed)
+	CurseWeight = { speed = "magnitude" }, -- GC.D.13 carrying the Cursed Idol (CurseService)
 }
 
 for _, def in Statuses do

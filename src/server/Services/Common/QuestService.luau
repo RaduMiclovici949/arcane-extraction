@@ -20,6 +20,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Quests = require(Shared.Config.Quests)
+local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -34,15 +35,18 @@ local Field = require(Util.AuthoredFieldQuests)
 local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
 local Catalog = require(Util.AuthoredCatalog)
 local AuthoredQuestEvidence = require(Util.AuthoredQuestEvidence)
+local CoopCredit = require(Util.CoopCredit)
+local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local QuestService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
 QuestService.OptionalDependencies =
-	{ "BreakInService", "ConstableService", "LootService", "PoliceService", "StateService" }
+	{ "BreakInService", "ConstableService", "LootService", "PoliceService", "ReservedDropService", "StateService" }
 
 local DataService: any
 local InventoryService: any
+local ReservedDropService: any -- Map only (QA46-01)
 local ProgressionService: any
 local RaidService: any
 local CombatService: any
@@ -53,6 +57,7 @@ local BreakInService: any -- Map
 local PoliceService: any -- Map
 local ConstableService: any -- Map
 local ContractService: any
+local SquadService: any
 local fieldServices: any
 local trainingDummy: Model?
 local trainingKey = "TAVERN.goal.TUTORIAL.001.1"
@@ -97,6 +102,85 @@ local function activeEntry(data: any, questId: string): any?
 	return nil
 end
 
+-- 0.46 GC.B.20: the remediation duty exists only while suspended.
+local function offerable(def: Quests.QuestDef, data: any): boolean
+	if FeatureFlags.retired(def) then
+		return false
+	end
+	return not def.remediation or (type(data.Law) == "table" and data.Law.SuspendedUntilQuest == true)
+end
+
+-- 0.46 FD42.28.b: item template id -> authored (catalog) quests that need it
+-- (objective, steps, branches) or give it (reward); static, built once.
+type ItemQuest = { id: string, role: string }
+local itemQuestIndex: { [string]: { ItemQuest } }? = nil
+local function collectItems(value: any, found: { [string]: boolean }, depth: number)
+	if depth > 8 then
+		return
+	end
+	if type(value) == "string" then
+		if Items[value] then
+			found[value] = true
+		end
+	elseif type(value) == "table" then
+		for _, child in value do
+			collectItems(child, found, depth + 1)
+		end
+	end
+end
+function QuestService.itemQuests(): { [string]: { ItemQuest } }
+	if itemQuestIndex then
+		return itemQuestIndex
+	end
+	local index: { [string]: { ItemQuest } } = {}
+	for id, def in Catalog.Quests do
+		local needs: { [string]: boolean } = {}
+		collectItems(def.objective, needs, 0)
+		collectItems(def.steps, needs, 0)
+		collectItems(def.branches, needs, 0)
+		local gives: { [string]: boolean } = {}
+		collectItems(def.reward, gives, 0)
+		for itemId in needs do
+			index[itemId] = index[itemId] or {}
+			table.insert(index[itemId], { id = id, role = "needs" })
+		end
+		for itemId in gives do
+			if not needs[itemId] then
+				index[itemId] = index[itemId] or {}
+				table.insert(index[itemId], { id = id, role = "reward" })
+			end
+		end
+	end
+	for _, rows in index do
+		table.sort(rows, function(a, b)
+			return a.id < b.id
+		end)
+	end
+	itemQuestIndex = index
+	return index
+end
+
+-- Per item: the authored quests that use it, with this player's state.
+local function itemRelevance(data: any): { [string]: { { title: string, state: string, role: string } } }
+	local result: { [string]: { { title: string, state: string, role: string } } } = {}
+	local authoredState = data.Quests.Authored or {}
+	local doneState = data.Quests.Done or {}
+	for itemId, entries in QuestService.itemQuests() do
+		local rows = {}
+		for _, entry in entries do
+			local id = entry.id
+			local def = Catalog.Quests[id]
+			table.insert(rows, {
+				title = if def and type(def.title) == "string" then def.title else id,
+				state = if authoredState[id] then "active" elseif doneState[id] then "done" else "open",
+				role = entry.role,
+			})
+		end
+		result[itemId] = rows
+	end
+	return result
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -115,8 +199,8 @@ local function sendSnapshot(player: Player)
 		local done = data.Quests.Done[def.id]
 		if
 			not activeEntry(data, def.id)
-			and not FeatureFlags.retired(def)
-			and (not done or now - done >= Quests.CooldownHours * 3600)
+			and offerable(def, data)
+			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
 		then
 			table.insert(available, def.id)
 		end
@@ -126,6 +210,7 @@ local function sendSnapshot(player: Player)
 		available = available,
 		max = Quests.MaxActive,
 		authored = if authored then authored.list(player, data) else nil,
+		itemQuests = itemRelevance(data), -- FD42.28.b
 	})
 end
 
@@ -138,6 +223,9 @@ local function complete(player: Player, data: any, questId: string)
 		end
 	end
 	data.Quests.Done[questId] = os.time()
+	if def.remediation and type(data.Law) == "table" then
+		data.Law.SuspendedUntilQuest = nil -- 0.46 GC.B.20: Watch qualification restored
+	end
 	if def.task.kind == "ExtractItem" and def.task.item then
 		InventoryService:TakeFromStashByTemplate(player, { { templateId = def.task.item, count = 1 } })
 	end
@@ -155,7 +243,11 @@ local function complete(player: Player, data: any, questId: string)
 		end
 	end
 	ProgressionService:AddXP(player, reward.xp, "Quest")
-	Notify:FireClient(player, `Quest complete: {def.displayName}! {table.concat(parts, ", ")}`, "good")
+	Notify:FireClient(
+		player,
+		Text.format("Quest.QuestComplete", { displayName = def.displayName, concat = table.concat(parts, ", ") }),
+		"good"
+	)
 	sendSnapshot(player)
 end
 
@@ -253,23 +345,30 @@ local function onAccept(player: Player, questId: unknown)
 		end
 		return
 	end
-	if not def or not data or FeatureFlags.retired(def) then
+	if not def or not data or not offerable(def, data) then
 		return
 	end
 	local done = data.Quests.Done[questId]
-	if activeEntry(data, questId) or (done and os.time() - done < Quests.CooldownHours * 3600) then
+	if
+		activeEntry(data, questId)
+		or (done and not def.remediation and os.time() - done < Quests.CooldownHours * 3600)
+	then
 		return
 	end
 	if activeCount(data) >= Quests.MaxActive then
-		Notify:FireClient(player, `You can only have {Quests.MaxActive} quests at once.`, "bad")
+		Notify:FireClient(player, Text.format("Quest.YouCanOnlyHave", { MaxActive = Quests.MaxActive }), "bad")
 		return
 	end
 	if not nearGiver(player, def.giver) then
-		Notify:FireClient(player, `Talk to {Quests.Givers[def.giver].displayName} to take this quest.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.TalkToToTake", { value = Quests.Givers[def.giver].displayName }),
+			"bad"
+		)
 		return
 	end
 	table.insert(data.Quests.Active, { Id = questId, Progress = 0 })
-	Notify:FireClient(player, `New quest: {def.displayName}`, "good")
+	Notify:FireClient(player, Text.format("Quest.NewQuest", { displayName = def.displayName }), "good")
 	sendSnapshot(player)
 end
 
@@ -306,6 +405,19 @@ local function onTurnIn(player: Player, questId: unknown)
 	local data = DataService:GetData(player)
 	if authored and data and not def then
 		if authored.turnIn(player, data, questId) then
+			-- 0.46: a completion notice; tutorial rewards are labeled as such (FB.11)
+			local quest = Catalog.Quests[questId]
+			local amount = Field.reward(quest)
+			local what = if amount.reputation
+				then `+{amount.gold} gold, +{amount.points} {quest.reward.progress}`
+				else `+{amount.gold} gold, +{amount.xp} XP`
+			Notify:FireClient(
+				player,
+				if quest.category == "tutorial"
+					then Text.format("Quest.TutorialRewardOneTime", { title = quest.title, what = what })
+					else Text.format("Quest.QuestComplete2", { title = quest.title, what = what }),
+				"good"
+			)
 			sendSnapshot(player)
 			ContractService:Refresh(player)
 		end
@@ -315,16 +427,24 @@ local function onTurnIn(player: Player, questId: unknown)
 		return
 	end
 	if data.Run then
-		Notify:FireClient(player, "Hand it in from your stash, outside a run.", "bad")
+		Notify:FireClient(player, Text.get("Quest.HandItInFrom"), "bad")
 		return
 	end
 	if not nearGiver(player, def.giver) then
-		Notify:FireClient(player, `Bring it to {Quests.Givers[def.giver].displayName}.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.BringItTo", { value = Quests.Givers[def.giver].displayName }),
+			"bad"
+		)
 		return
 	end
 	local item = def.task.item :: string
 	if not InventoryService:TakeFromStashByTemplate(player, { { templateId = item, count = target(def) } }) then
-		Notify:FireClient(player, `You need {target(def)} {Items[item].displayName} in your stash.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Quest.YouNeedInYour", { target = target(def), value = Items[item].displayName }),
+			"bad"
+		)
 		return
 	end
 	complete(player, data, questId)
@@ -391,7 +511,17 @@ local function onFound(player: Player, found: { any }, part: BasePart)
 		if quest and quest.kind == "ExtractItem" and quest.lootIn == containerType and not run.given[def.id] then
 			if InventoryService:CreateIntoBag(player, quest.item) then
 				run.given[def.id] = true
-				Notify:FireClient(player, `You found the {Items[quest.item :: string].displayName}!`, "good")
+				Notify:FireClient(
+					player,
+					Text.format("Quest.YouFoundThe", { value = Items[quest.item :: string].displayName }),
+					"good"
+				)
+			elseif
+				ReservedDropService
+				and ReservedDropService:Drop(player, quest.item :: string, nil, part.Position, "quest:" .. def.id)
+			then
+				-- QA46-01: the quest item waits on the ground, reserved for this player
+				run.given[def.id] = true
 			end
 		elseif quest and quest.kind == "ExtractFrom" and quest.container == containerType then
 			for _, item in found do
@@ -454,7 +584,10 @@ local function tourTick()
 							entry.Progress = math.min(target(def), visited)
 							Notify:FireClient(
 								player,
-								`Landmark: {sight:GetAttribute("LandmarkName") or sight.Name}`,
+								Text.format(
+									"Quest.Landmark",
+									{ value = sight:GetAttribute("LandmarkName") or sight.Name }
+								),
 								"info"
 							)
 							sendSnapshot(player)
@@ -585,12 +718,64 @@ function QuestService:AuthoredInstanceId(player: Player, id: string): string?
 	return if authored and data then authored.instanceId(data, id) else nil
 end
 
+-- 0.46 FD42.23 / WS.41 / CAT.q.4: squadmates in this server who share
+-- cooperative credit (Util/CoopCredit), measured at the event time.
+local function coopMates(player: Player, id: string): { CoopCredit.Mate }
+	local mates: { CoopCredit.Mate } = {}
+	if not SquadService then
+		return mates
+	end
+	local others = SquadService:GetSquadmatesHere(player)
+	if #others == 0 then
+		for _, member in SquadService:GetMembers(player) or {} do
+			if member ~= player and member.Parent == Players then
+				table.insert(others, member)
+			end
+		end
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for _, mate in others do
+		local data = DataService:GetData(mate)
+		local active = data and data.Quests.Authored and data.Quests.Authored[id]
+		local mateRoot = mate.Character and mate.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humanoid = mate.Character and mate.Character:FindFirstChildOfClass("Humanoid")
+		table.insert(mates, {
+			userId = mate.UserId,
+			alive = humanoid ~= nil and humanoid.Health > 0 and mate:GetAttribute("Downed") ~= true,
+			distance = if root and mateRoot then (root.Position - mateRoot.Position).Magnitude else nil,
+			instance = if active
+				then { id = active.id, characterId = active.characterId, acceptedAt = active.acceptedAt }
+				else nil,
+		})
+	end
+	return mates
+end
+
 function QuestService:RecordAuthored(player: Player, id: string, proof: AuthoredQuestEvidence.Evidence): boolean
 	local data = DataService:GetData(player)
 	if not authored or not data or proof.characterId ~= player.UserId or not authored.record(data, id, proof) then
 		return false
 	end
 	sendSnapshot(player)
+	-- Cooperative quests: eligible present squadmates who accepted the same
+	-- quest are credited too, each against their own instance (rechecked by
+	-- authored.record: active, not expired, matching, no duplicate receipt).
+	local def = Catalog.Quests[id]
+	if CoopCredit.isCooperative(def) then
+		for _, mate in CoopCredit.eligible(player.UserId, proof.at, coopMates(player, id), SquadPlay.CoopRange) do
+			local matePlayer = Players:GetPlayerByUserId(mate.userId)
+			local mateData = matePlayer and DataService:GetData(matePlayer)
+			local shared = CoopCredit.share(proof, mate)
+			if matePlayer and mateData and shared and authored.record(mateData, id, shared) then
+				sendSnapshot(matePlayer)
+				Notify:FireClient(
+					matePlayer,
+					Text.format("Quest.SquadCredit", { title = def.title, DisplayName = player.DisplayName }),
+					"good"
+				)
+			end
+		end
+	end
 	return true
 end
 
@@ -620,8 +805,10 @@ function QuestService:Init(registry)
 		}
 	end
 	ContractService = registry.ContractService
+	SquadService = registry.SquadService
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
+	ReservedDropService = registry.ReservedDropService
 	ProgressionService = registry.ProgressionService
 	RaidService = registry.RaidService
 	CombatService = registry.CombatService
@@ -784,7 +971,11 @@ function QuestService:Start()
 							complete(player, data, def.id)
 						end
 					end)
-					Notify:FireClient(player, `Survive {def.task.seconds or 60} seconds!`, "info")
+					Notify:FireClient(
+						player,
+						Text.format("Quest.SurviveSeconds", { value = def.task.seconds or 60 }),
+						"info"
+					)
 				end
 			end
 		end)

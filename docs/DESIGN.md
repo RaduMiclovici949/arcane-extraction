@@ -11,6 +11,8 @@ Status labels:
 
 ## 0. Governing sources and corrections
 
+**Accepted baseline (2026-12-03):** Update 0.46 is founder-accepted (`v0.46`). Current game behavior, numbers and persistence are described in [`docs/BASELINE_0.46/`](BASELINE_0.46/README.md). Values marked `[DEFAULT] (0.46 autonomous design)` are founder-approved **provisional defaults**: a later founder decision or reconciled design bible replaces them. Future bibles (0.47+) are reconciled against that baseline before any implementation.
+
 ### Sources, in order of authority
 | Key | Source | Where |
 |---|---|---|
@@ -22,6 +24,7 @@ Status labels:
 | GC | 0.3 gameplay contracts (candidate detail) | same v1.1 zip → `specifications/GAMEPLAY_CONTRACTS.md` |
 | CE | Official version roadmap | same v1.1 zip → `CURRENT_EXECUTION_AND_COORDINATION.md` "Official roadmap" |
 | U3 | What 0.3 actually built and verified | `docs/UPDATE_0.3.md` (flags, status tables at its end) |
+| B46 | What 0.46 actually does (accepted baseline; provisional defaults marked) | `docs/BASELINE_0.46/`, `docs/UPDATE_0.46.md` |
 
 The v1.1 zip (SHA-256 `95defb8ed90282f42d9ddbad29a83942d41588a5e71a251cb5c55ab3fc96ca6d`, verified 2026-12-02) is the authoritative 0.3 source; it is in the founder's `Downloads` folder and listed in `docs/coordination/ARCHIVES.md`. The older **v1.0** zip (`edc97d93…`, also embedded in the 0.4.2 handoff) lacks `APPROVED_DEFAULTS_A01_A24.md` and is **obsolete**; don't cite it. Content for all four regions is the 0.4.2 catalog (`content/0.4.2/catalog/`, on `main` since 0.4). `docs/CONTENT_T1.md` covers T1 (Hollowmere) only. The 0.47 archives are **[FUTURE]**: use them only to check 0.45 scope boundaries and compatibility.
 
@@ -216,6 +219,28 @@ Armor, wands and trinkets carry a **trait** (`Config/Traits`); traits of the sam
 - **Arcane Library** (research): 3,000g, max one per house.
 - **Research** costs gold **and valuables from the stash**, runs one at a time in real time (also offline). Every Research-source spell has a recipe (`Config/Research`): Arcane Missile (500g + 2 Silver Chalices, 10 min, house tier 1), Thunderbolt (2,000g + 3 Ancient Tomes, 30 min, house tier 2), the Cottage list in CONTENT_T1 §3, the rest **[DEFAULT]** by UPDATE_0.2 §1.4's pattern (house tier = spell tier). Finished research unlocks that spell's tome in the home shop. Third / Fourth Circle unlock spell slots instead.
 - **Home shop:** about 30% cheaper than the Tavern; offers need your house tier (and research for unlocked spells).
+
+### 0.46 WP11 housing and neighborhood **[DEFAULT] (0.46 autonomous design), numbers in config**
+- **Fixed house, themes (M8.6):** the house shape is fixed per tier (a walk-in house on your lot); interior and exterior **themes** change only its look (`Config/HouseThemes`: free defaults, gold, level-earned, MOCK Robux).
+- **Furniture placement (M8.7, FD42.56):** owned furniture is placed freely in two designated areas, **Interior** (inside the house) and **Garden** (the lot around it). The client shows a snapped ghost (1-stud grid, 90° turns, green/red with the reason); the server re-checks zone, overlap with the house / fixed spots / other pieces, at most 4 copies of one piece and 8/14/20/28 pieces by house tier (`Util/Placement`). Move, store and **Undo** (last 10 actions this session). A house downgrade or re-plot stores pieces that no longer fit.
+- **Furniture sources (FDL.R7.41):** gold, MOCK Robux (`Decor` products, never real), crafted blueprints, blueprint loot, achievements (Bossbane: Wizard Statue; Cartographer: Star Map).
+- **Crafting (M8.22):** basic (tier 1, and all Tavern) recipes are instant; advanced tier 2/3/4 recipes are timed jobs of 1/5/15 min, paid at start, finishing offline, **one job per facility**, claimed into the stash.
+- **Research (M8.27):** one research runs at a time; up to 3 research **queues** (1 free, +1 at level 25, +1 MOCK `ResearchQueue` entitlement). Queued research is paid when queued and starts when the previous one ends (also offline).
+- **Jobs overview (FD42.58):** the Community Hall's Crafting & Research desk lists every crafting and research job with timers and claim states.
+- **Businesses (M8.28, FB.24, FB.25):** Herb Garden, Moonlight Bakery, Potion Distillery, Enchanted Loom, Crystal Refinery, Scroll Press unlock at levels 5/10/20/35/50/60; 3 tiers (cost x1/x2/x4, rate x1/x1.5/x2). Total business income is capped by the neighborhood tier at 30/75/150/300 gold/hour, shown before every purchase; the till holds 8 hours and is collected with the Builder's collect-all. The **Alchemy Lab is retired**: v26 turns an owned lab into the Potion Distillery at the same tier for free.
+- **Estates (M8.14, WS.18, CAT.nb.2/4, QOL.62, FD42.40.b):** owners may opt in to the **showcase**; showcased estates are listed in the searchable **property directory** (Tavern menu + Neighborhood Property Row) with fixed facts only (no player-typed text). Visitors may **recommend** a showcased estate they walked to, once a day. Visits are **Public / Friends / Private**; a permission preview shows what you may do before visiting (visitors never store, take or move anything) and owners see what each mode allows and who is on their lot, and can send visitors back to the square. Teleport-visits stay behind the `Property` flag.
+- **Community Hall (CAT.nb.1, CAT.nb.3, CAT.nb.5):** a noticeboard of fixed-template notices; each neighborhood's **community activity** (hand in materials for a little gold, 5 a day, a shared server goal); the construction **preview** (cost, slots, effect, refund, ghost on the lot) before building; one **regional facility** per neighborhood (Drying Rack H, Gasket Bench S, Cold Binding Station M, Anchor Brass Bench A) with its own recipes.
+- **Item inspection (QOL.13):** the stash shows which recipes make and use an item, and the have/need of every tracked recipe (up to 5 tracked).
+
+### 0.46 rules decided outside housing **[DEFAULT] (0.46 autonomous design) unless a source is named**
+Full list with sources: the autonomous-design log in `docs/UPDATE_0.46.md`.
+- **Crime consent (GC B.1/B.2):** the first crime of each kind in a run asks for confirmation (do it again to commit); hostile camps have marked boundaries. Wild creatures may be hunted legally by a Ghost.
+- **Story branches (FD42.20):** every story recover quest after the Prologue offers a legal and an ordinary-crime branch that converge on one proof (one reward); Prologue quests are legal-only; deliveries to public institutions are civic hand-ins.
+- **Provenance (M7.12):** Mythical / Divine items carry a permanent certificate (number, finder, date, region) and the last 5 holders.
+- **Treasure hunts:** a treasure map leads through 3 clue sites (60–200 studs apart, 15 min) to the stash; the map is used up when the stash is found.
+- **Vault:** +10 slots per expansion, 250 g + 100 g per earlier expansion, up to 300 slots. Rewards that do not fit go to the recovery inbox, never lost.
+- **Enemies:** Idle → Chase → Telegraph → Attack → Leash with a visible intent badge and ground telegraph before every heavy attack; ranks Minion / Soldier / Veteran / Elite add tactics.
+- **Mobile:** every action has its own touch button (two rows top right); nothing covers Cast.
 
 ## 9. Monetization: controlled pay-to-win
 > **§0 overrides:** purchasable power is allowed but capped and always scored. Rule 1 and the private-servers row are SUPERSEDED (M §12, D Round 14). Insurance is Restoration Sigils (A11). No live products before A24.

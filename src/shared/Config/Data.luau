@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 20, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 27, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -58,12 +58,19 @@ return table.freeze({
 			Buildings = {}, -- owner: BuildingService. Array of { Type, Level, LastCollected }
 			-- owner: HouseService (v5). Furniture on each spot (Config/Furniture id, "" = none)
 			Furniture = table.freeze({ Seat = "", Wall = "", Light = "", Floor = "" }),
+			-- owner: DecorService (v26, 0.46 M8.6). Chosen theme per slot (Config/HouseThemes id, "" = free one)
+			Theme = table.freeze({ Interior = "", Exterior = "" }),
+			-- owner: DecorService (v26, 0.46 M8.7). Freely placed furniture (Util/Placement):
+			-- { { Id = Config/Furniture id, Zone = "Interior"|"Garden", X, Z = plot studs, R = degrees } }
+			Decor = {},
 		}),
 		-- owner: RaidService (v5). Trophy wall: the most valuable items ever extracted, best first
 		-- ({ id, c, value }), at most 5
 		Trophies = {},
 		-- owner: ProgressionService (v6). Wizard level 1-100, XP into the current level,
-		-- and every item id you've ever extracted (first time = bonus XP)
+		-- and every item id you've ever extracted (first time = bonus XP).
+		-- 0.46 M9.7: Grimoire entries of every chapter (Config/Grimoire): false =
+		-- Discovered, true = Catalogued, never downgraded (no version change)
 		Level = 1,
 		XP = 0,
 		Grimoire = {},
@@ -82,18 +89,34 @@ return table.freeze({
 		-- owner: IdentityService (v10, 0.3 WP2). Lineage = Config/Lineages id ("" = not
 		-- rolled yet; rolled once, saved before shown). Path = Config/Paths id ("" = none);
 		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
-		Identity = table.freeze({ Lineage = "", Path = "", PathChosen = false, PathXP = 0 }),
+		-- v23 (0.46): Paths[pathId] = mastery XP of each other unlocked Path (M5.B1); Archive =
+		-- saved identities { Lineage, Path } (A19 Essence Archive); Tickets = earned lineage
+		-- roll tickets (A07).
+		Identity = table.freeze({
+			Lineage = "",
+			Path = "",
+			PathChosen = false,
+			PathXP = 0,
+			Paths = {},
+			Archive = {},
+			Tickets = 0,
+		}),
 		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
 		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).
 		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
 		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
 		-- next run; RunId + Items = the covered run and the items brought into it.
-		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {} }),
+		-- Bought (v24, 0.46 M6.S1) = credits bought with an explicit coverage, oldest first:
+		-- { { Cover = gold appraisal covered, Gold = true if paid with gold } }; other credits
+		-- cover Config/Expedition.SigilCoverage.
+		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {}, Bought = {} }),
 		-- owner: ContractService (v12, 0.3 WP7, F05). Boards per category, active instances.
 		Contracts = table.freeze({ Boards = {}, Active = {}, Next = 0 }),
 		-- owner: AscensionService (v12, 0.3 WP7). Rank 0-10, reset Lineage (F01), Proofs[rank].
 		Ascension = table.freeze({ Rank = 0, Lineage = 0, AscendedAt = 0, Proofs = {} }),
 		-- owner: OnboardingService (v13, 0.3 WP8). Done[step] = true; Skipped = for good.
+		-- 0.46 WP16: optional Onboarding.Tutorial (owner TutorialService, created
+		-- lazily for new players; Util/TutorialSteps.State, SaveGuard.RECORDS).
 		Onboarding = table.freeze({ Done = {}, Skipped = false }),
 		-- owner: PurchaseService (v14, 0.3 WP9, mock only). Paid rights, balances, subscriptions,
 		-- undeliverable receipts kept for later, bounded purchase history (Util/Entitlements).
@@ -104,18 +127,61 @@ return table.freeze({
 		Progress = table.freeze({ Achievements = {}, Atlas = {} }),
 		-- owner: TradeService (v17, 0.3 completion). Escrow = listed items (audited location);
 		-- Applied["<trade>:<step>"] = done; Open[tradeId] = still to finish (Util/TradeLedger).
-		Trades = table.freeze({ Escrow = {}, Applied = {}, Open = {} }),
+		-- v24 (0.46): Orders[orderId] = open buy order (funds escrowed in the record);
+		-- Gifts = gifts sent today (GC.F.8); Searches = saved market searches (QOL.40).
+		Trades = table.freeze({
+			Escrow = {},
+			Applied = {},
+			Open = {},
+			Orders = {},
+			Gifts = table.freeze({ Day = 0, Count = 0 }),
+			Searches = {},
+		}),
 		-- owner: ProgressExtrasService (v18). Rested pool, login cycle, reputation, history, spell mastery.
 		Extras = table.freeze({
 			Rested = table.freeze({ Pool = 0, LastSeen = 0 }),
 			Login = table.freeze({ LastDay = 0, Cycle = 0 }),
-			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0 }),
+			-- v25 (0.46 M9.10 / CC.6): Veiled Exchange + Grand Exchange factions (Config/Factions)
+			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0, Veiled = 0, Exchange = 0 }),
 			History = {},
-			Mastery = {},
+			Mastery = {}, -- v23: spellId -> mastery XP (M5.B5; was cast count)
+			-- v23 (0.46, M9.21): personal records + lifetime totals
+			Records = table.freeze({
+				BestValue = 0,
+				MostItems = 0,
+				Totals = table.freeze({ Runs = 0, Extracted = 0, Died = 0, Arrested = 0, Gold = 0 }),
+			}),
 		}),
+		-- owner: CrimeConsentService (v22, 0.46 GC B.1). Confirmed[category] = when the player
+		-- confirmed that kind of crime once (Util/CrimeConsent); later ones apply at once.
+		Conduct = table.freeze({ Confirmed = {} }),
+		-- owner: SpellbookService (v21, 0.46 A10). Learned[spellId] = when it was learned
+		-- (0 = before v21). Knowledge is permanent; only tomes are at risk (Util/Spellbook).
+		Spellbook = table.freeze({ Learned = {} }),
 		-- owner: DownedService (v20, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
 		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
-		Law = table.freeze({ BountyPairs = {} }),
+		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).
+		Law = table.freeze({ BountyPairs = {}, WatchXP = 0 }),
+		-- owner: SettingsService (v23, 0.46 FD42.42). Prefs[key] = value (Util/SettingsRules).
+		Settings = table.freeze({ Prefs = {} }),
+		-- owner: InventoryService (v23, 0.46 FB.14). Inbox = items owed to the player (sigil
+		-- restorations, rewards, mock purchases) that didn't fit the stash: an audited item
+		-- location, protected, never expires; RequestRecoveryClaim moves them into the stash
+		-- when there is room. Items carry `rs` = where they came from.
+		Recovery = table.freeze({ Inbox = {} }),
+		-- owner: SocialService (v23, 0.46 QOL.50). Recent[userId] = { Name, At } squad mates.
+		-- Privacy (v24, 0.46 FD42.55): who may send squad invites, trade requests, duel
+		-- challenges, inspect you or see your emotes: "Everyone" | "Friends" | "Nobody".
+		Social = table.freeze({
+			Recent = {},
+			Privacy = table.freeze({
+				Invites = "Everyone",
+				Trades = "Everyone",
+				Duels = "Everyone",
+				Inspect = "Everyone",
+				Emotes = "Everyone",
+			}),
+		}),
 		-- owner: PropertyService (v18). Migrated from House by Util/HousingMigration; Chests hold items.
 		Property = table.freeze({
 			Id = "TavernRoom",
@@ -126,8 +192,26 @@ return table.freeze({
 		}),
 		Storage = table.freeze({ Pouch = {}, Eternal = {}, Quick = { "", "", "", "" }, Presets = {}, PouchBefore = {} }),
 		-- owner: ResearchService. Done = finished research ids; Active = { Id, EndsAt } while running
+		-- Queue (v26, 0.46 M8.27) = paid research waiting to start: { { Id, Seconds } } (Util/JobRules)
 		Research = table.freeze({
 			Done = {},
+			Queue = {},
+		}),
+		-- owner: CraftingService (v26, 0.46 M8.22 / QOL.13). Jobs[facility] = { Recipe, EndsAt } (one
+		-- timed job per facility, paid at start); Tracked = recipe ids the player tracks.
+		Crafting = table.freeze({ Jobs = {}, Tracked = {} }),
+		-- owner: BusinessService (v26, 0.46 M8.28 / FB.24). Owned[businessId] = tier 1-3;
+		-- LastCollected = when the shared till was emptied (Util/BusinessRules). FB.25: a v25
+		-- Alchemy Lab became Owned.PotionDistillery at the same tier.
+		Businesses = table.freeze({ Owned = {}, LastCollected = 0 }),
+		-- owner: EstateService (v26, 0.46 M8.14 / WS.18). Showcase = opted in to the public showcase
+		-- and directory; Recommends = recommendations received; Recommended[ownerUserId] = day you
+		-- last recommended them; Community = today's community activity hand-ins.
+		Estate = table.freeze({
+			Showcase = false,
+			Recommends = 0,
+			Recommended = {},
+			Community = table.freeze({ Day = 0, Count = 0 }),
 		}),
 		-- owner: UnlockService (v3). Permanent unlocks: "Lore_<n>", "Cosmetic_<id>",
 		-- "Furniture_<id>" -> true. Never lost.
@@ -135,12 +219,32 @@ return table.freeze({
 		-- owner: InventoryService (v4). Crafting materials (Config/Crafting), stash only
 		Materials = table.freeze({ Cloth = 0, Metal = 0, Glass = 0, Wood = 0, Gem = 0, Bone = 0, Essence = 0 }),
 		-- owner: UnlockService (v3). Worn cosmetic per slot (Config/Cosmetics id, "" = none)
-		Cosmetics = table.freeze({ Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }),
-		Stats = table.freeze({ -- owner: RaidService (not built yet)
+		Cosmetics = table.freeze({
+			Hat = "",
+			Dye = "",
+			Trail = "",
+			BroomSkin = "",
+			Aura = "",
+			Title = "",
+			WandSkin = "", -- v27, 0.46 M12.9
+			CastEffect = "",
+			ImpactEffect = "",
+			ExtractEffect = "",
+		}),
+		Stats = table.freeze({ -- owner: RaidService (:CountStat); v25 adds the achievement counters (M9.9)
 			Raids = 0,
 			Extractions = 0,
 			Deaths = 0,
 			Arrests = 0,
+			Kills = 0,
+			Bosses = 0,
+			Burglaries = 0,
+			TreasureMaps = 0,
+			Crafts = 0,
+			Trades = 0,
+			GoldEarned = 0,
+			CleanExtractions = 0,
+			CloseCalls = 0,
 		}),
 	}),
 })

@@ -87,11 +87,6 @@ return table.freeze({
 	List = table.freeze(list),
 	ById = table.freeze(byId),
 	MaxLevel = 50,
-	-- Path mastery XP (0.3 completion; candidate curve pending telemetry):
-	-- level = 1 + floor(xp / XPPerLevel), max 50. Sources: settled runs only
-	-- (practice and idle time give nothing): activity XP whatever the
-	-- outcome, a bonus only for extracting.
-	XPPerLevel = 100,
-	RunXP = 10,
-	ExtractBonusXP = 20,
+	-- Path mastery (0.46 M5.B4): next level = 100 + 20 x level from
+	-- matching-school action XP, 2000 per rolling hour (server Util/ActionXp).
 })

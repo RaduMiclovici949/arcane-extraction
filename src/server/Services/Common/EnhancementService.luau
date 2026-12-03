@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Enhancement = require(Shared.Util.Enhancement)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -51,40 +52,103 @@ local function onEnhance(player: Player, uid: unknown)
 	end
 	local template = item and Items[item.id]
 	if not item or not template or not Enhancement.Kinds[template.kind] then
-		Notify:FireClient(player, "Only wands, armor and trinkets in your stash can be enhanced.", "bad")
+		Notify:FireClient(player, Text.get("Enhancement.OnlyWandsArmorAnd"), "bad")
 		return
 	end
 	if item.bound then
-		Notify:FireClient(player, "Free-kit items can't be enhanced.", "bad")
+		Notify:FireClient(player, Text.get("Enhancement.FreeKitItemsCant"), "bad")
 		return
 	end
 	local level = item.e or 0
 	if level >= Enhancement.MaxLevel then
-		Notify:FireClient(player, "Already at +5.", "info")
+		Notify:FireClient(player, Text.get("Enhancement.AlreadyAt5"), "info")
 		return
 	end
 	local gold, essence = EnhancementService.cost(level + 1)
 	if not InventoryService:TakeMaterials(player, { Essence = essence }) then
-		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.NeedsEssenceAndGold", { essence = essence, gold = gold }),
+			"bad"
+		)
 		return
 	end
 	if not DataService:TrySpendGold(player, gold) then
 		InventoryService:AddMaterials(player, { Essence = essence }) -- give the inputs back
-		Notify:FireClient(player, `Needs {essence} Essence and {gold} gold.`, "bad")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.NeedsEssenceAndGold", { essence = essence, gold = gold }),
+			"bad"
+		)
 		return
 	end
 	local state, ok =
 		Enhancement.attempt({ level = level, fails = item.ef or 0 }, EnhancementService.Random:NextNumber())
 	InventoryService:SetEnhancement(player, uid, state.level, state.fails)
 	if ok then
-		Notify:FireClient(player, `{template.displayName} is now +{state.level}!`, "good")
+		Notify:FireClient(
+			player,
+			Text.format("Enhancement.IsNow", { displayName = template.displayName, level = state.level }),
+			"good"
+		)
 	else
 		Notify:FireClient(
 			player,
-			`The enhancement failed (the item is unharmed). Attempt {state.fails + 1} next.`,
+			Text.format("Enhancement.TheEnhancementFailedThe", { value = state.fails + 1 }),
 			"bad"
 		)
 	end
+end
+
+-- 0.46 M12.7 (mock purchase): one guaranteed +1 for a stash item. The normal
+-- gold + Essence cost still applies; there is no random outcome. Doesn't
+-- yield: PurchaseService calls it inside the purchase claim.
+function EnhancementService:CanForge(player: Player, uid: string): (boolean, string?)
+	local data = DataService:GetData(player)
+	if not data or data.Run then
+		return false, "finish your expedition first"
+	end
+	for _, item in data.Stash do
+		if item.uid == uid then
+			local template = Items[item.id]
+			if not template or not Enhancement.Kinds[template.kind] or item.bound then
+				return false, "only your own wands, armor and trinkets"
+			end
+			local level = item.e or 0
+			if level >= Enhancement.MaxLevel then
+				return false, "already at +5"
+			end
+			local gold, essence = EnhancementService.cost(level + 1)
+			if data.Gold < gold or (data.Materials.Essence or 0) < essence then
+				return false, `needs {essence} Essence and {gold} gold (the normal cost)`
+			end
+			return true, nil
+		end
+	end
+	return false, "not in your stash"
+end
+
+function EnhancementService:GuaranteedStep(player: Player, uid: string): boolean
+	if not EnhancementService:CanForge(player, uid) then
+		return false
+	end
+	local data = DataService:GetData(player)
+	for _, item in data.Stash do
+		if item.uid == uid then
+			local level = item.e or 0
+			local gold, essence = EnhancementService.cost(level + 1)
+			if not InventoryService:TakeMaterials(player, { Essence = essence }) then
+				return false
+			end
+			if not DataService:TrySpendGold(player, gold) then
+				InventoryService:AddMaterials(player, { Essence = essence })
+				return false
+			end
+			InventoryService:SetEnhancement(player, uid, level + 1, 0)
+			return true
+		end
+	end
+	return false
 end
 
 function EnhancementService:Init(registry)

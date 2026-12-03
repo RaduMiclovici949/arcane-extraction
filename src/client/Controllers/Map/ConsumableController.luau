@@ -6,13 +6,14 @@
 -- the server says we're casting ("UsingEndsAt"/"UsingDuration"/"UsingName").
 -- The server checks the scroll is really in our bag and applies the effect.
 
-local ContextActionService = game:GetService("ContextActionService")
+local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -59,7 +60,8 @@ end
 function ConsumableController:Start()
 	local gui = Ui.screen("Consumables", 5)
 
-	-- Quick-use counters to the right of the hotbar (PC); touch gets CAS buttons
+	-- Quick-use counters to the right of the hotbar (PC); on touch the counts
+	-- are on the Heal / Mend bar buttons instead (the panel would cover Cast)
 	local panel = Ui.panel(
 		gui,
 		UDim2.fromOffset(150, 64),
@@ -70,6 +72,7 @@ function ConsumableController:Start()
 		Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 6), 14, Color3.fromRGB(255, 130, 130))
 	local mendLabel =
 		Ui.label(panel, "", UDim2.new(1, -16, 0, 26), UDim2.fromOffset(8, 32), 14, Color3.fromRGB(170, 200, 255))
+	panel.Visible = not TouchActions.enabled()
 
 	local castBar = Ui.progressBar(
 		gui,
@@ -83,30 +86,32 @@ function ConsumableController:Start()
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	local function refreshCounts()
-		healLabel.Text = `[F] Heal  x{#scrollsFor("Heal")}`
-		mendLabel.Text = `[G] Mend  x{#scrollsFor("Plate")}`
+		healLabel.Text = Text.format("Ui.Consumable.FHealX", { value = #scrollsFor("Heal") })
+		mendLabel.Text = Text.format("Ui.Consumable.GMendX", { value = #scrollsFor("Plate") })
+		TouchActions.setTitle("UseHeal", `Heal {#scrollsFor("Heal")}`)
+		TouchActions.setTitle("UseMend", `Mend {#scrollsFor("Plate")}`)
 	end
 	InventoryController:OnChanged(refreshCounts)
 	refreshCounts()
 
-	ContextActionService:BindAction("UseHeal", function(_, state)
+	TouchActions.bind("UseHeal", "Heal", 10, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			use("Heal")
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.F)
-	ContextActionService:SetTitle("UseHeal", "Heal")
-	ContextActionService:BindAction("UseMend", function(_, state)
+	end, Enum.KeyCode.F)
+	TouchActions.bind("UseMend", "Mend", 11, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			use("Plate")
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.G)
-	ContextActionService:SetTitle("UseMend", "Mend")
+	end, Enum.KeyCode.G)
+	refreshCounts() -- the touch buttons exist now
 
 	RunService.RenderStepped:Connect(function()
 		if Ui.updateTimedBar(castBar, LocalPlayer, "UsingEndsAt", "UsingDuration") then
-			castBar.text.Text = `Casting {LocalPlayer:GetAttribute("UsingName") or ""}...`
+			castBar.text.Text =
+				Text.format("Ui.Consumable.Casting", { value = LocalPlayer:GetAttribute("UsingName") or "" })
 		end
 	end)
 end

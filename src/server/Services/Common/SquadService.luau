@@ -18,6 +18,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Squads = require(Shared.Config.Squads)
+local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -28,6 +29,7 @@ type Squad = { id: string, members: { Player } } -- members[1] is the leader
 local SquadService = {}
 
 local RaidService
+local SocialService: any
 local squads: { [string]: Squad } = {}
 local squadOf: { [Player]: Squad } = {}
 local fillPool: { Player } = {} -- 0.3 auto-fill (see SetAutoFill)
@@ -141,21 +143,30 @@ local function onInvite(player: Player, targetUserId: unknown)
 	end
 	local squad = squadOf[player]
 	if squad and squad.members[1] ~= player then
-		Notify:FireClient(player, "Only the squad leader can invite.", "bad")
+		Notify:FireClient(player, Text.get("Squad.OnlyTheSquadLeader"), "bad")
 		return
 	end
 	if squad and #squad.members >= Squads.MaxSize then
-		Notify:FireClient(player, `Squads are limited to {Squads.MaxSize} players.`, "bad")
+		Notify:FireClient(player, Text.format("Squad.SquadsAreLimitedTo", { MaxSize = Squads.MaxSize }), "bad")
 		return
 	end
 	if squadOf[target] then
-		Notify:FireClient(player, `{target.DisplayName} is already in a squad.`, "bad")
+		Notify:FireClient(player, Text.format("Squad.IsAlreadyInA", { DisplayName = target.DisplayName }), "bad")
+		return
+	end
+	-- 0.46 FD42.55.a / QOL.59: the target's invite privacy and blocks
+	if SocialService and not SocialService:Allows(player, target, "Invites") then
+		Notify:FireClient(
+			player,
+			Text.format("Squad.IsntTakingSquadInvites", { DisplayName = target.DisplayName }),
+			"bad"
+		)
 		return
 	end
 	invites[target] = invites[target] or {}
 	invites[target][player.UserId] = os.clock() + Squads.InviteSeconds
 	SquadInvite:FireClient(target, player.UserId, player.DisplayName)
-	Notify:FireClient(player, `Invited {target.DisplayName}.`, "info")
+	Notify:FireClient(player, Text.format("Squad.Invited", { DisplayName = target.DisplayName }), "info")
 end
 
 local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
@@ -174,7 +185,11 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 	local inviter = Players:GetPlayerByUserId(fromUserId :: number)
 	if not accept or not inviter or os.clock() > expires then
 		if inviter and accept == false then
-			Notify:FireClient(inviter, `{player.DisplayName} declined your invite.`, "info")
+			Notify:FireClient(
+				inviter,
+				Text.format("Squad.DeclinedYourInvite", { DisplayName = player.DisplayName }),
+				"info"
+			)
 		end
 		return
 	end
@@ -184,7 +199,7 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 	local squad = squadOf[inviter]
 	if squad and squad.members[1] ~= inviter then
 		-- The inviter joined someone else's squad since inviting: the invite is void
-		Notify:FireClient(player, "That invite is no longer valid.", "bad")
+		Notify:FireClient(player, Text.get("Squad.ThatInviteIsNo"), "bad")
 		return
 	end
 	if not squad then
@@ -195,21 +210,21 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 	end
 	assert(squad, "squad exists here")
 	if #squad.members >= Squads.MaxSize then
-		Notify:FireClient(player, "That squad is full.", "bad")
+		Notify:FireClient(player, Text.get("Squad.ThatSquadIsFull"), "bad")
 		return
 	end
 	table.insert(squad.members, player)
 	squadOf[player] = squad
 	replicate(squad, squad.members)
 	for _, member in squad.members do
-		Notify:FireClient(member, `{player.DisplayName} joined the squad.`, "good")
+		Notify:FireClient(member, Text.format("Squad.JoinedTheSquad", { DisplayName = player.DisplayName }), "good")
 	end
 end
 
 local function onLeave(player: Player)
 	if squadOf[player] and canRespond(player) then
 		removeMember(player)
-		Notify:FireClient(player, "You left the squad.", "info")
+		Notify:FireClient(player, Text.get("Squad.YouLeftTheSquad"), "info")
 	end
 end
 
@@ -236,7 +251,7 @@ function SquadService:SetAutoFill(player: Player, on: boolean)
 		for _, member in group do
 			squadOf[member] = squad
 			member:SetAttribute("AutoFill", nil)
-			Notify:FireClient(member, "Squad found! Your leader picks the map.", "good")
+			Notify:FireClient(member, Text.get("Squad.SquadFoundYourLeader"), "good")
 		end
 		replicate(squad, group)
 	end
@@ -244,6 +259,7 @@ end
 
 function SquadService:Init(registry)
 	RaidService = registry.RaidService
+	SocialService = registry.SocialService
 end
 
 local function onAutoFill(player: Player, on: unknown)

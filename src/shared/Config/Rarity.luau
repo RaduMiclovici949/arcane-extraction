@@ -9,10 +9,10 @@
 -- Condition is rolled for each VALUABLE when it's found and stored on the
 -- item instance (`c`). Sell price = goldValue x condition multiplier.
 --
--- 0.3 WP1: seven rarities (MASTER_DESIGN). Mythical and Divine exist for
--- serialization, UI and validation; their default container weights are 0
--- until 0.3 loot calibration (FINAL_BALANCE: candidate rates, not final), so
--- 0.25 loot odds are unchanged. Rarity is a template property: instances
+-- 0.3 WP1: seven rarities (MASTER_DESIGN). The Mythical / Divine weights
+-- here stay 0: since 0.46 (FD46-02) a roll takes them from the source's
+-- risk in Config/Jackpots instead (FINAL_BALANCE §2), so the 0.25 odds of
+-- the other five rarities are unchanged. Rarity is a template property: instances
 -- never store it, so old saves need no migration.
 
 export type RarityId = "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythical" | "Divine"

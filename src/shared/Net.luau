@@ -40,6 +40,16 @@ local REMOTE_NAMES = {
 	"RequestBroom", -- (summon: boolean)  Map only; summon or dismiss your broom
 	"RequestTravel", -- (destination: "Tavern"|"Neighborhood")  from the Tavern or Neighborhood, not during a run
 	"RequestHouseUpgrade", -- ()  Neighborhood; buy the house (tier 0 -> 1) or upgrade to the next tier
+	"RequestRelocationOffer", -- ()  0.46 FD46-01, Neighborhood: the House Office asks for the move options
+	"RequestItemMark", -- (uid: string, mark: "fav" | "lk", on: boolean)  0.46: favorite / lock a stash item
+	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
+	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
+	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
+	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
+	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
+	"RequestReplacementTome", -- (spellId: string)  0.46 (A10): fixed-price replacement of a learned ordinary spell
+	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
+	"RequestRelocate", -- (neighborhoodId: string)  0.46 FD46-01: confirmed move of the whole plot up a tier
 	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
 	"RequestUpgradeBuilding", -- (slot: number)  Neighborhood; index into your House.Buildings
 	"RequestCollect", -- ()  Neighborhood; collect produced gold from all buildings
@@ -49,14 +59,43 @@ local REMOTE_NAMES = {
 	"RequestSquadLeave", -- ()  Tavern; leave your squad
 	"RequestChoosePath", -- (pathId: string)  0.3 WP2, Identities flag; the free first Path choice (Tavern)
 	"RequestArmSigil", -- (arm: boolean)  0.3 WP3, RestorationSigils flag; outside a run
+	"RequestSigilState", -- ()  0.46: Sigil credits, armed state and the gold quote for your loadout
+	"RequestBuySigil", -- (quotedPrice: number)  0.46 M6.S1: buy + arm a Sigil for gold (Tavern/Neighborhood)
+	"RequestSetPrivacy", -- (key: string, value: string)  0.46 FD42.55: Invites/Trades/Duels/Inspect/Emotes = Everyone|Friends|Nobody
+	"RequestRecentPlayers", -- ()  0.46 QOL.50: -> RecentPlayers
+	"RequestTradeOpen", -- (targetUserId: number)  0.46 GC.F.7 two-sided trade, Tavern, Market flag
+	"RequestTradeRespond", -- (fromUserId: number, accept: boolean)
+	"RequestTradeSet", -- (sessionId: string, uids: { string }, offerGold: number)  your side, checked against your own stash and gold; new revision
+	"RequestTradeConfirm", -- (sessionId: string, rev: number)  confirm exactly this revision
+	"RequestTradeClose", -- (sessionId: string)
+	"RequestGift", -- (targetUserId: number, uid: string)  0.46 GC.F.8
+	"RequestGiftRespond", -- (giftId: string, accept: boolean)
+	"RequestPriceContext", -- (kind: string, rarity: string?)  item kind to look up (index key only)  0.46 FD42.28.d -> PriceContext
+	"RequestSaveSearch", -- (query: string, rarity: string?, remove: boolean?)  0.46 QOL.40
+	"RequestBuyOrder", -- (kind: string, rarity: string?, price: number)  item kind wanted; a filler's real item is checked  0.46 GC.F.5, Tavern
+	"RequestCancelOrder", -- (orderId: string)
+	"RequestFillOrder", -- (uid: string, minPrice: number)  sell to the oldest order at >= minPrice
+	"RequestOrders", -- (kind: string?)  -> OrderBook
+	"RequestPurchaseHistory", -- ()  0.46 M12.13 (mock) -> PurchaseHistory
+	"RequestSetSpendLimit", -- (limit: number)  0.46 M12.13: 30-day candidate spending limit, 0 = none
+	"RequestSeason", -- ()  0.46 A22 -> SeasonSnapshot
+	"RequestSeasonClaim", -- (level: number, track: "Free" | "Premium")  0.46 A22
+	"RequestIdentity", -- ()  0.46 -> IdentitySnapshot
+	"RequestUnlockPath", -- (pathId: string)  0.46 M5.B1: a further Path for gold (hub)
+	"RequestLineageRoll", -- (paid: boolean)  0.46 A07: earned ticket or mock paid roll (hub)
+	"RequestRedeemLineage", -- (lineageId: string)  0.46 A09: Aether Shards for a chosen lineage (hub)
+	"RequestIdentitySwitch", -- (args: { lineage: number } | { path: string })  0.46 M5.B2, for gold (hub)
+	"RequestArchiveResolve", -- (index: number)  0.46 A19: pending lineage replaces slot index, 0 = discard
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
+	"RequestTutorial", -- (action: "Skip"|"Step"|"Decide", arg: string?)  0.46 WP16 staged tutorial (Onboarding flag): Step = "Got it" / client-seen step id, Decide = "Legal"|"Red"
+	"TutorialSnapshot", -- ({ active, step, index, done, total, skipped, ackIn?, crime?, firstExpeditionSeconds?, durationSeconds?, timeline })
 	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
-	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
+	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill", quoteVersion or name?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
 	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
@@ -64,6 +103,9 @@ local REMOTE_NAMES = {
 	"RequestEmote", -- (emoteId: string)  0.3, Social; Wave / Cheer / Bow / Point
 	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
 	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
+	"RequestTeamDuel", -- (userId: number)  0.46 M11.3, Duels; squad leader challenges another leader (2v2 / 3v3)
+	"RequestLootRequest", -- (kind: string)  0.46 FD42.54.a, Social; ask eligible teammates for a kind of loot
+	"RequestTrial", -- (kind: "Course" | "SpellTrial" | "Stop")  0.46 GC.E.4, Neighborhood Practice Yard
 	"RequestAscension", -- (action: "Preview"|"Confirm", token: string?)  0.3; Confirm needs the Ascension flag
 	"RequestTradeOffer", -- (buyerUserId: number, uid: string, price: number)  0.3, Market flag; Tavern
 	"RequestTradeAccept", -- (tradeId: string)  0.3, Market flag
@@ -75,11 +117,28 @@ local REMOTE_NAMES = {
 	"RequestAutoFill", -- (on: boolean)  0.3, AutoFill flag; Tavern, solo
 	"RequestMockPurchase", -- (sku: string)  0.3 STUDIO ONLY mock shop (never live; no real money)
 	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
-	"RequestLeaderboard", -- (category: string)  0.3, Leaderboards
+	"RequestGrimoire", -- ()  0.46 M9.7; -> GrimoireSnapshot (GrimoireService, rate limited)
+	"RequestLeaderboard", -- (category: string, period: string?)  0.3/0.46 M9.20, Lifetime | Weekly | Seasonal
 	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood
 	"RequestChest", -- (chestIndex: number, uid: string, put: boolean)  0.3, Property; owner only
-	"RequestVisitPrivacy", -- ("Public"|"Private")  0.3, Property
-	"RequestVisit", -- (ownerUserId: number)  0.3, Property; a Public home in this server
+	"RequestVisitPrivacy", -- ("Public"|"Friends"|"Private")  0.3, Property (Friends: 0.46 WP11)
+	"RequestVisit", -- (ownerUserId: number)  0.3, Property; a home in this server whose visit mode lets you in
+	-- 0.46 WP11 housing
+	"RequestCraftClaim", -- (facility: string)  M8.22: claim a finished timed craft job into the stash
+	"RequestTrackRecipe", -- (recipeId: string, on: boolean)  QOL.13: track a recipe's ingredients
+	"RequestSetTheme", -- (slot: "Interior"|"Exterior", themeId: string)  M8.6: wear an owned theme ("" = free one)
+	"RequestBuyDecor", -- (kind: "Theme"|"Furniture", id: string)  FDL.R7.41: buy a gold-priced theme / furniture
+	"RequestPlaceDecor", -- (furnitureId: string, zone: string, x: number, z: number, rotation: number)  M8.7 plot-local, snapped + validated
+	"RequestMoveDecor", -- (index: number, zone: string, x: number, z: number, rotation: number)  FD42.56.c
+	"RequestRemoveDecor", -- (index: number)  put a placed piece back in storage
+	"RequestUndoDecor", -- ()  FD42.56.e: undo your last placement action this session
+	"RequestBusiness", -- (businessId: string)  M8.28: buy or upgrade a business (Config/Businesses)
+	"RequestShowcase", -- (on: boolean)  M8.14: list your estate in the showcase / property directory
+	"RequestRecommend", -- (ownerUserId: number)  M8.14: recommend a showcased estate you visited (once a day)
+	"RequestVisitPreview", -- (ownerUserId: number)  QOL.62: what you may do there (owner: per mode + visitors)
+	"RequestVisitorControl", -- (action: "Eject")  CAT.nb.2: send visitors on your lot back to the square
+	"RequestCommunity", -- (action: "Board" | "HandIn")  CAT.nb.1 / WS.18: noticeboard, community activity
+	"RequestPropertyDirectory", -- ()  FD42.40.b: showcased estates (Tavern / Neighborhood)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
 
@@ -92,22 +151,85 @@ local REMOTE_NAMES = {
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
-	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
+	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max, authored?, itemQuests = { [itemId] = { { title, state } } } (0.46 FD42.28.b) })
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
-	"LeaderboardSnapshot", -- ({ category, top = { { userId, value } } })
+	"GrimoireSnapshot", -- ({ entries = { [key]: false|true }, dates, paid = { [chapter]: { pct } }, mastery, lineage, level })  0.46 M9.7/M9.8
+	"LeaderboardSnapshot", -- ({ category, period, top = { { userId, value } } })
+	"LootRequest", -- (fromUserId: number, fromName: string, kind: string)  0.46, to eligible teammates
+	"TrialState", -- ({ kind?, goal?, progress?, endsAt?, best, result?, time? })  0.46 GC.E.4
 	"PropertySnapshot", -- ({ property, neighborhood, chests, spots, visits })
+	"CraftJobs", -- ({ jobs = { [facility] = { recipe, endsAt } }, tracked = { recipeId }, now })  0.46 WP11
+	"VisitPreview", -- ({ ownerUserId, name, preview, modes?, visitors? })  0.46 QOL.62
+	"CommunitySnapshot", -- ({ neighborhood, notices, activity, progress, goal, handInsLeft, showcase })  0.46 CAT.nb.1
+	"PropertyDirectory", -- ({ rows = { EstateRules.DirectoryRow }, here = JobId })  0.46 FD42.40.b
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3, kind: string)  0.3, squad mates (0.45: or Watch Radio) only
 	"CommsMessage", -- (from: Player, key: string, channel: string)  0.45, a preset quick message on your channel
-	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })
+	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore, title?, badges })
+	"EmoteShown", -- (userId: number, emoteId: string)  0.46: to viewers whose Emotes privacy allows it
 	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })
 	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
-	"HomeSnapshot", -- (snapshot: { houseTier, buildings, research, now })  Neighborhood state, after every change
+	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, decor, businesses, estate, now })  Neighborhood state, after every change
+	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
+	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
+	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
+	"CrimeWarning", -- (category, title, text)  0.46: first crime of a kind; nothing happened yet
+	"VeiledStock", -- ({ window, closesAt, offers = { index, name, price, rare, left } })  0.46 Veiled Exchange
+	"SigilState", -- ({ enabled, credits, armed, nextCover, appraisal, cover, price, goldPending, gold })  0.46
+	"RecentPlayers", -- ({ { userId, name, at, how, here } })  0.46 QOL.50
+	"TradeRequest", -- (fromUserId, fromName)  0.46
+	"TradeSession", -- (view | { id, closed = true, reason })  0.46 both offers, rev, confirmations, warnings
+	"GiftOffer", -- ({ giftId, from, item, value })  0.46
+	"PriceContext", -- ({ templateId, shop?, merchant?, market?, listed?, cheapest? })  0.46
+	"OrderBook", -- ({ mine = { orders }, open = { orders for templateId } })  0.46
+	"PurchaseHistory", -- ({ rows, spent30, limit, paidGoldWeek, boostXP, boostMastery, club })  0.46 mock
+	"IdentitySnapshot", -- ({ lineage, path, paths, unowned, archive, capacity, tickets, paidRolls, shards, ... })  0.46
+	"PresetQuote", -- ({ index, quote = { lines, unavailable, total, version }? })  0.46 FD42.30.b buy-missing
+	"SeasonSnapshot", -- ({ id, endsAt, xp, level, premium, claimed, free, premiumRewards })  0.46 A22
+	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
+	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)
+
+	-- 0.46 WP16 UI fork
+	"RequestSetPref", -- (key: string, value)  saved setting (Config/Settings whitelist; SettingsService)
+	"RequestQuestPin", -- (questId: string, on: boolean)  pin a tracked quest (FD42.21.b)
+	"RequestMapMarker", -- ("Add", x, z) | ("Remove", index)  personal map marker on this map (FD42.39.a)
+	"RequestUnstuck", -- ()  map run: 10 s channel to the nearest safe point (FD42.41)
+	"SettingsSnapshot", -- ({ prefs, pins, markers, mapId })  resolved saved settings
+	"DamageFact", -- (position: Vector3, amount: number, kind: "dealt"|"taken")  damage numbers (M5.17)
+
+	-- 0.46 WP16 combat + law fork
+	"RequestMoveMode", -- (mode: "Walk"|"Sprint"|"Crouch")  M5.5 (MovementService)
+	"RequestDodge", -- (direction: Vector3)  M5.5 dodge roll, server-checked cooldown + i-frames
+	"RequestWandStrike", -- (aim: Vector3)  M5.15 weak melee when out of mana (WandStrikeService)
+	"RequestStatSheet", -- ()  IP.3 (StatSheetService)
+	"RequestRecoveryClaim", -- (uid: string | "all")  0.46 FB.14: recovered items -> stash while there is room
+	"RequestVaultExpand", -- (cost: number)  M7.13 +10 Personal Vault slots for gold; cost = the price shown (snapshot vaultExpand)
+	"RequestDropItem", -- (uid: string)  M7.3 drop a bag item on the ground (CorpseService, Map)
+	"StatSheet", -- (sheet: Shared/Util/StatSheet.Sheet)  IP.3
+	"RequestBribeOffer", -- (officerUserId: number)  A16: offer Watch.BribeShare of your carried coins (CorruptionService)
+	"RequestBribeRespond", -- (fromUserId: number, accept: boolean)  A16 officer's answer
+	"BribeOffer", -- (fromUserId, fromName, amount, seconds)  A16 shown to the officer
+	"RequestBountyBoard", -- ()  GC.B.18 (BountyBoardService)
+	"BountyBoard", -- ({ { district, count, level } })  GC.B.18 districts only, never names
+	"RequestHubBounties", -- ()  GC.B.18 hub board (HubBountyService)
+	"HubBounties", -- ({ { region, district, count, level } }, crossServer: boolean)  districts only, never names
+	"EnemyTelegraph", -- ({ kind, position, radius, duration, model?, hazard?, label? })  WS.53/56 attack markers, hazards, combos
+	-- 0.46 WP16 inventory (BulkService / InventoryService)
+	"RequestBulkQuote", -- (action: "Sell" | "Salvage" | "Move", uids: { string }, from?, to?)  quote only, changes nothing
+	"RequestBulkCommit", -- (action, uids, version: string, from?, to?)  refused + re-quoted when anything changed
+	"RequestStorageOverview", -- ()  M8.9 View All Storage
+	"RequestUndoEquip", -- ()  QOL.18 the last equipment change, within 60 s
+	"RequestEquipPreview", -- (uid: string, kind: string, index: number?)  M5.E4 stats after equipping
+	"BulkQuote", -- ({ action, lines, protected, missing, total, version, blocked?, extra })
+	"BulkDone", -- (action: string)
+	"BulkOpen", -- (action: string)  a merchant's "Choose items" prompt opened a sale session
+	"StorageOverview", -- ({ containers = { { id, label, capacity, items } } })
+	"EquipPreview", -- ({ uid, kind, index?, replaces?, before, after, gearScore, plates })
 }
 
 local FOLDER_NAME = "Remotes"

@@ -19,6 +19,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage.Shared
 local Comms = require(Shared.Config.Comms)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -97,9 +98,9 @@ function CommsController:Start()
 	local pingKind = Comms.PingKinds[1]
 	local squadVoice, watchVoice = true, true
 
-	local toggle = Ui.button(gui, "Comms", UDim2.fromOffset(90, 30), function() end)
+	local toggle = Ui.button(gui, Text.get("Ui.Comms.Comms"), UDim2.fromOffset(90, 30), function() end)
 	toggle.Position = UDim2.new(0, 12, 1, -170)
-	local pingButton = Ui.button(gui, "Ping", UDim2.fromOffset(90, 30), function()
+	local pingButton = Ui.button(gui, Text.get("Ui.Comms.Ping"), UDim2.fromOffset(90, 30), function()
 		Net.get("RequestPing"):FireServer(InputController:GetAimPoint(), pingKind)
 	end)
 	pingButton.Position = UDim2.new(0, 12, 1, -134)
@@ -132,7 +133,9 @@ function CommsController:Start()
 		Ui.clearRows(list)
 		local channel = LocalPlayer:GetAttribute("CommsChannel")
 		local onWatch = LocalPlayer:GetAttribute("CommsWatch") == true
-		title.Text = if typeof(channel) == "string" then `Channel: {channel}` else "No channel"
+		title.Text = if typeof(channel) == "string"
+			then Text.format("Ui.Comms.Channel", { channel = channel })
+			else Text.get("Ui.Comms.NoChannel")
 		local order = 0
 		local function add(text: string, onClick: () -> (), color: Color3?)
 			order += 1
@@ -147,15 +150,21 @@ function CommsController:Start()
 			end
 		end
 		for _, kind in Comms.PingKinds do
-			add(if kind == pingKind then `Ping type: {kind} ✓` else `Ping type: {kind}`, function()
-				pingKind = kind
-				render()
-			end, PING_COLORS[kind])
+			add(
+				if kind == pingKind
+					then Text.format("Ui.Comms.PingType", { kind = kind })
+					else Text.format("Ui.Comms.PingType2", { kind = kind }),
+				function()
+					pingKind = kind
+					render()
+				end,
+				PING_COLORS[kind]
+			)
 		end
 		if LocalPlayer:GetAttribute("CommsVoice") then
 			local isWatch = onWatch
 			local on = if isWatch then watchVoice else squadVoice
-			add(if on then "Channel voice: on" else "Channel voice: off", function()
+			add(if on then Text.get("Ui.Comms.ChannelVoiceOn") else Text.get("Ui.Comms.ChannelVoiceOff"), function()
 				if isWatch then
 					watchVoice = not watchVoice
 				else

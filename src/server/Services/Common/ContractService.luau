@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Contracts = require(Shared.Config.Contracts)
+local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -59,6 +60,8 @@ local function send(player: Player, state: any)
 end
 
 -- Pays a completed contract once. Runs inside the settlement step (no yield).
+local completedCallbacks: { (Player, string) -> () } = {}
+
 local function payout(player: Player, instance: any)
 	local template = Contracts.ById[instance.Template]
 	local result = ReceiptService:Claim(player, ContractBoard.receiptKey(instance), "Contract", function(save: any)
@@ -81,8 +84,17 @@ local function payout(player: Player, instance: any)
 	end)
 	assert(result ~= "rejected", "Contract reward settlement was rejected")
 	if result == "committed" then
-		Notify:FireClient(player, (template.title or template.id) .. " complete!", "good")
+		Notify:FireClient(player, Text.format("Contract.Complete", { value = template.title or template.id }), "good")
+		for _, callback in completedCallbacks do
+			task.spawn(callback, player, template.category)
+		end
 	end
+end
+
+-- 0.46: OnCompleted(fn(player, category)) after a contract reward committed
+-- (season XP, MON.8).
+function ContractService:OnCompleted(callback: (Player, string) -> ())
+	table.insert(completedCallbacks, callback)
 end
 
 function ContractService:Refresh(player: Player)
@@ -102,14 +114,14 @@ local function onAccept(player: Player, contractId: unknown)
 	end
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		if not FieldBoard.accept(player, data, contractId, os.time(), QuestService) then
-			Notify:FireClient(player, "This offer is no longer available.", "bad")
+			Notify:FireClient(player, Text.get("Contract.ThisOfferIsNo"), "bad")
 		end
 		send(player, data.Contracts)
 		return
 	end
 	local instance, reason = ContractBoard.accept(data.Contracts, player.UserId, contractId, os.time())
 	if not instance then
-		Notify:FireClient(player, reason or "Can't accept that.", "bad")
+		Notify:FireClient(player, reason or Text.get("Contract.CantAcceptThat"), "bad")
 	end
 	send(player, data.Contracts)
 end
@@ -143,7 +155,7 @@ local function onReroll(player: Player, category: unknown)
 	if board.Rerolls >= Contracts.FreeRerolls then
 		local cost = Contracts.RerollGoldPerTier
 		if not DataService:TrySpendGold(player, cost) then
-			Notify:FireClient(player, `A reroll costs {cost} gold.`, "bad")
+			Notify:FireClient(player, Text.format("Contract.ARerollCostsGold", { cost = cost }), "bad")
 			return
 		end
 	end
