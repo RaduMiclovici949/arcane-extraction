@@ -2,7 +2,8 @@
 { "<requirement id>": ["STATUS", "evidence"] }) to requirements.json.
 Fails on an unknown id or status, or a row owned by another WP.
 WP16.json (remediation) is applied last and may update any WP's row; such
-rows get "resolvedIn": "WP16" and keep their original "wp".
+rows get "resolvedIn": "WP16", keep their original "wp" and record the
+owning WP's verdict as "auditStatus".
 Run: python -X utf8 tools/audit/apply_status.py"""
 import json, glob, os, sys
 
@@ -21,6 +22,9 @@ for file in sorted(glob.glob(os.path.join(ROOT, "status", "WP*.json"))):
         if row is None or status not in VOCAB or (row["wp"] != wp and wp != "WP16"):
             bad.append(f"{wp}: {rid} {status} (row wp {row and row['wp']})")
             continue
+        if wp == "WP16":
+            # the owning WP's audit verdict (applied earlier in this run)
+            row["auditStatus"] = row.get("status")
         row["status"] = status
         row["evidence"] = evidence
         if wp == "WP16" and row["wp"] != "WP16":

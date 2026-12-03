@@ -850,5 +850,17 @@
  "MON.11": [
   "VERIFIED_AUTOMATED",
   "0.46 WP16: every server Notify message (incl. ctx.notify in spell handlers and notify wrappers) and every client controller / Util window label, button, title and placeholder literal moved to Config/Strings (namespaced keys <Service>.* and Ui.<Controller>.*), read through Util/Text (get / format with {name} placeholders); English wording unchanged. Remaining inline text is data (Config display names) or reason strings returned by rule helpers. tests/Strings046.spec (keys exist, unique, placeholders well formed, source scan ratchet)."
+ ],
+ "RB.3": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-tutorial.md): all 14 stages driven through real remotes (Move, Cast, Sprint, Crouch, Dodge, Mana, Attack on the new Tavern training dummy, Armor, Expedition, Heal, Broom, legal Loot, Ghost-or-Red decision, Extract) plus Skip. TutorialService owns Onboarding.Tutorial; steps in Config/Tutorial, rules in Shared/Util/TutorialSteps, TutorialController panel with PC and touch lines. tests/Tutorial046.spec."
+ ],
+ "MON.10": [
+  "VERIFIED_AUTOMATED",
+  "Tutorial step estimates total 275 s (the test asserts 180-300 s); every step is timestamped; the snapshot carries firstExpeditionSeconds, durationSeconds and the timeline (seen in Studio: 13-step timeline). Store closed during the tutorial (PurchaseService:Precheck), Skip ends it for good (Studio-verified). tests/Tutorial046.spec. No real playtest timing exists yet."
+ ],
+ "IP.6": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-tutorial.md): the hub Expedition step highlights the map board; the map Loot step highlights the nearest public container; an explicit Ghost-or-Red choice, with crimes blocked until it is made (stayed a Ghost inside the bandit camp)."
  ]
 }

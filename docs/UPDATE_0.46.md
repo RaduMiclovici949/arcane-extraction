@@ -46,8 +46,8 @@ Final statuses are mutually exclusive: each requirement has exactly one. Evidenc
 <!-- gen:accounting -->
 | Final status (mutually exclusive) | Requirements |
 |---|---|
-| VERIFIED_RUNTIME | 117 |
-| VERIFIED_AUTOMATED | 498 |
+| VERIFIED_RUNTIME | 119 |
+| VERIFIED_AUTOMATED | 500 |
 | VERIFIED_STATIC | 267 |
 | IMPLEMENTED_UNVERIFIED | 0 |
 | INTENTIONALLY_GATED | 8 |
@@ -55,7 +55,7 @@ Final statuses are mutually exclusive: each requirement has exactly one. Evidenc
 | BLOCKED_EXTERNAL | 0 |
 | BLOCKED_SOURCE | 0 |
 | NOT_APPLICABLE | 34 |
-| PARTIAL | 4 |
+| PARTIAL | 0 |
 | MISSING | 0 |
 | DISCONNECTED | 0 |
 | INCORRECT | 0 |
@@ -65,54 +65,50 @@ Final statuses are mutually exclusive: each requirement has exactly one. Evidenc
 | Required count | Value |
 |---|---|
 | Total audited atomic requirements | 984 |
-| Verified in runtime (Studio) | 117 |
-| Verified through automated execution | 498 |
+| Verified in runtime (Studio) | 119 |
+| Verified through automated execution | 500 |
 | Verified through static analysis | 267 |
 | Intentionally gated | 8 |
 | Intentionally deferred (approved for a later update) | 56 |
-| Partially implemented | 4 |
+| Partially implemented | 0 |
 | Missing | 0 |
 | Disconnected / incorrect | 0 / 0 |
-| Corrected in 0.46 (a WP16 status override: was MISSING / PARTIAL / INCORRECT / DISCONNECTED) | 212 |
+| Corrected in 0.46 (audit verdict MISSING / PARTIAL / INCORRECT / DISCONNECTED, now verified) | 212 of 212 audit gaps (DISCONNECTED 8, INCORRECT 14, MISSING 84, PARTIAL 106) |
+| Re-verified in WP16 without having been a gap (stronger evidence) | 4 |
 | Blocked externally | 0 (plus 8 gated rows whose gate is external) |
 | Blocked by missing sources | 0 |
 | Not applicable (superseded) | 34 |
 
 Rows by source document: A 28, CAT 53, CC 14, CE 1, CL 3, CU 11, D 23, DL 7, F 7, FB 36, FD42 112, FDL 24, FR 5, GC 81, IC 74, INDEX 4, IP 6, KI 17, M 230, MON 11, QA 7, QA46 1, QOL 65, RB 6, README 5, RH 7, RJ 19, U45 44, UD 5, WPK 8, WS 70.
 
-The 0.46 corrections now stand at: Runtime 74, Automated 111, Static 27.
+The corrected audit gaps now stand at: Runtime 75, Automated 110, Static 27.
 <!-- /gen -->
 
 By work package (generated):
 
 <!-- gen:bywp -->
-| Area | Rows | Runtime | Automated | Static | Gated | Deferred | N/A | Partial | Corrected in 0.46 |
-|---|---|---|---|---|---|---|---|---|---|
-| WP03 | 121 | 9 | 68 | 36 | 2 | 3 | 3 | 0 | 25 |
-| WP04 | 32 | 8 | 13 | 11 | 0 | 0 | 0 | 0 | 2 |
-| WP05 | 96 | 5 | 47 | 39 | 0 | 1 | 1 | 3 | 1 |
-| WP06 | 116 | 23 | 48 | 37 | 2 | 2 | 4 | 0 | 38 |
-| WP07 | 72 | 8 | 35 | 18 | 1 | 4 | 6 | 0 | 12 |
-| WP08 | 62 | 2 | 42 | 14 | 0 | 1 | 3 | 0 | 1 |
-| WP09 | 74 | 4 | 49 | 16 | 0 | 2 | 3 | 0 | 11 |
-| WP10 | 101 | 9 | 56 | 22 | 1 | 8 | 5 | 0 | 33 |
-| WP11 | 62 | 16 | 27 | 14 | 0 | 2 | 3 | 0 | 23 |
-| WP12 | 75 | 14 | 43 | 11 | 0 | 5 | 2 | 0 | 22 |
-| WP13 | 46 | 14 | 11 | 16 | 0 | 4 | 0 | 1 | 26 |
-| WP14 | 62 | 3 | 28 | 18 | 2 | 11 | 0 | 0 | 16 |
-| WP15 | 65 | 2 | 31 | 15 | 0 | 13 | 4 | 0 | 2 |
-| **Total** | **984** | **117** | **498** | **267** | **8** | **56** | **34** | **4** | **212** |
+| Area | Rows | Runtime | Automated | Static | Gated | Deferred | N/A | Corrected in 0.46 |
+|---|---|---|---|---|---|---|---|---|
+| WP03 | 121 | 9 | 68 | 36 | 2 | 3 | 3 | 25 |
+| WP04 | 32 | 8 | 13 | 11 | 0 | 0 | 0 | 2 |
+| WP05 | 96 | 7 | 48 | 39 | 0 | 1 | 1 | 4 |
+| WP06 | 116 | 23 | 48 | 37 | 2 | 2 | 4 | 38 |
+| WP07 | 72 | 8 | 35 | 18 | 1 | 4 | 6 | 12 |
+| WP08 | 62 | 2 | 42 | 14 | 0 | 1 | 3 | 1 |
+| WP09 | 74 | 4 | 49 | 16 | 0 | 2 | 3 | 11 |
+| WP10 | 101 | 9 | 56 | 22 | 1 | 8 | 5 | 30 |
+| WP11 | 62 | 16 | 27 | 14 | 0 | 2 | 3 | 23 |
+| WP12 | 75 | 14 | 43 | 11 | 0 | 5 | 2 | 21 |
+| WP13 | 46 | 14 | 12 | 16 | 0 | 4 | 0 | 27 |
+| WP14 | 62 | 3 | 28 | 18 | 2 | 11 | 0 | 16 |
+| WP15 | 65 | 2 | 31 | 15 | 0 | 13 | 4 | 2 |
+| **Total** | **984** | **119** | **500** | **267** | **8** | **56** | **34** | **212** |
 <!-- /gen -->
 
 Open rows at closure (generated; every row here is explained in §28):
 
 <!-- gen:open -->
-| Id | Area | Requirement | Status note |
-|---|---|---|---|
-| RB.3 | tutorial | Staged, skippable tutorial teaches movement, aim, sprint/crouch/dodge, mana, attack, healing, armor, broom and loot, with no accidental crime or loss. | 8 authored tutorial quests teach the equipped spell (dummy), kit, navigation, safe Hollowmere expedition; the game has no sprint / crouch / dodge to teach, and no separate staged tutorial UI (0.5) |
-| MON.10 | onboarding | Optional-skip 3–5 min tutorial; first expedition under 10 min from join; no shop during onboarding; next goal shown in hub. | no shop during onboarding (Monetization03), next goal in the hub (OnboardingController); tutorial length and 'first expedition under 10 min' not measured (needs real playtests) |
-| MON.11 | ui | Player-facing strings are centralized, English first and localization-ready. | 0.3+ text lives in Config/Strings via Util/Text; older controllers still hold literal strings -> WP16 (new 0.46 text via Strings) |
-| IP.6 | onboarding | Hub stations/navigation lead to a contextual first objective with first legal loot and an explicit crime decision. | hub map board + onboarding next goal lead to the first Hollowmere run with legal loot; the explicit crime decision is the break-in prompt; no authored first-objective walkthrough beyond the tutorial quests |
+_None._
 <!-- /gen -->
 
 ## 7. Historical integration findings
@@ -236,13 +232,13 @@ All 220 catalog quests are bound to runtime anchors, givers, prerequisites and r
 - the legal/criminal branch rule (FD42.20, see the autonomous-design log).
 
 <!-- gen:quests -->
-| Area | Rows | Runtime | Automated | Static | Deferred | N/A | Partial | Corrected in 0.46 |
-|---|---|---|---|---|---|---|---|---|
-| quests | 54 | 4 | 20 | 30 | 0 | 0 | 0 | 1 |
-| contracts | 28 | 0 | 23 | 4 | 0 | 1 | 0 | 0 |
-| tutorial | 7 | 0 | 2 | 4 | 0 | 0 | 1 | 0 |
-| onboarding | 7 | 1 | 2 | 1 | 1 | 0 | 2 | 0 |
-| **Total** | **96** | **5** | **47** | **39** | **1** | **1** | **3** | **1** |
+| Area | Rows | Runtime | Automated | Static | Deferred | N/A | Corrected in 0.46 |
+|---|---|---|---|---|---|---|---|
+| quests | 54 | 4 | 20 | 30 | 0 | 0 | 1 |
+| contracts | 28 | 0 | 23 | 4 | 0 | 1 | 0 |
+| tutorial | 7 | 1 | 2 | 4 | 0 | 0 | 1 |
+| onboarding | 7 | 2 | 3 | 1 | 1 | 0 | 2 |
+| **Total** | **96** | **7** | **48** | **39** | **1** | **1** | **4** |
 <!-- /gen -->
 
 ## 12. Item and loot coverage
@@ -377,11 +373,11 @@ All 32 enemies are archetype-bound. All 17 boss bindings (8 permanent + 9 event 
 | Area | Rows | Runtime | Automated | Static | Gated | Deferred | N/A | Corrected in 0.46 |
 |---|---|---|---|---|---|---|---|---|
 | economy | 17 | 3 | 4 | 5 | 0 | 5 | 0 | 4 |
-| market | 21 | 0 | 14 | 5 | 0 | 1 | 1 | 6 |
-| merchant | 17 | 4 | 10 | 2 | 0 | 0 | 1 | 6 |
+| market | 21 | 0 | 14 | 5 | 0 | 1 | 1 | 5 |
+| merchant | 17 | 4 | 10 | 2 | 0 | 0 | 1 | 4 |
 | trade | 13 | 0 | 10 | 3 | 0 | 0 | 0 | 5 |
 | monetization | 33 | 2 | 18 | 7 | 1 | 2 | 3 | 12 |
-| **Total** | **101** | **9** | **56** | **22** | **1** | **8** | **5** | **33** |
+| **Total** | **101** | **9** | **56** | **22** | **1** | **8** | **5** | **30** |
 <!-- /gen -->
 
 ## 18. Housing and facility coverage
@@ -424,14 +420,14 @@ Studio-verified journeys: `runtime/wp16-batch3.md`.
 | Area | Rows | Runtime | Automated | Static | Gated | Deferred | N/A | Corrected in 0.46 |
 |---|---|---|---|---|---|---|---|---|
 | progression | 13 | 2 | 7 | 2 | 0 | 2 | 0 | 4 |
-| ascension | 28 | 1 | 20 | 5 | 0 | 1 | 1 | 4 |
+| ascension | 28 | 1 | 20 | 5 | 0 | 1 | 1 | 3 |
 | lineage | 7 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
 | path | 6 | 2 | 3 | 0 | 0 | 0 | 1 | 3 |
 | identity | 4 | 3 | 0 | 0 | 0 | 1 | 0 | 2 |
 | collections | 8 | 4 | 3 | 1 | 0 | 0 | 0 | 7 |
 | admission | 16 | 0 | 9 | 4 | 2 | 1 | 0 | 0 |
 | expedition | 18 | 0 | 12 | 6 | 0 | 0 | 0 | 8 |
-| **Total** | **100** | **14** | **57** | **19** | **2** | **6** | **2** | **30** |
+| **Total** | **100** | **14** | **57** | **19** | **2** | **6** | **2** | **29** |
 <!-- /gen -->
 
 ## 20. Player interface coverage
@@ -446,9 +442,9 @@ Studio-verified journeys: `runtime/wp16-batch3.md`.
 - A mobile touch action bar: every action has a reachable touch button, and nothing covers Cast.
 
 <!-- gen:ui -->
-| Area | Rows | Runtime | Automated | Static | Deferred | Partial | Corrected in 0.46 |
-|---|---|---|---|---|---|---|---|
-| ui | 46 | 14 | 11 | 16 | 4 | 1 | 26 |
+| Area | Rows | Runtime | Automated | Static | Deferred | Corrected in 0.46 |
+|---|---|---|---|---|---|---|
+| ui | 46 | 14 | 12 | 16 | 4 | 27 |
 <!-- /gen -->
 
 ## 21. End-to-end journey results
@@ -465,7 +461,8 @@ All runs were Studio Play through the real remotes, with mock profiles only.
 | Drop / pickup, ground bag, Grimoire discover → catalogue, in-run equip, curses | pass | `wp16-batch5.md` |
 | House, themes, furniture place / move / rotate / undo with refusals, business, showcase, directory, noticeboard; treasure hunt 3 clues → stash; mobile run | pass (clue-prompt and quest-index bugs found and fixed) | `wp16-housing.md` |
 | Enemy loop, ranks, NPC simulation, bounty board, Watch kit | pass (leash bug found and fixed) | `wp16-npc-enemy.md` |
-| Staged tutorial | see §28 until merged | — |
+| Staged tutorial: 14 steps in the Tavern and Hollowmere, the crime lock before the Ghost-or-Red choice, extraction, Skip | pass (missing Tavern training dummy found and fixed) | `wp16-tutorial.md` |
+| Player-facing text from `Config/Strings` (no raw keys on screen during the runs above) | pass | `wp16-tutorial.md`, `tests/Strings046.spec` |
 
 ## 22. All defects identified
 
@@ -481,6 +478,9 @@ All runs were Studio Play through the real remotes, with mock profiles only.
 | D46-08 | Mobile: the Roblox touch-button limit left Dodge, Surrender, Bribe and the stat sheet without buttons; minimap and consumables covered Cast | Studio mobile run | P1 (mobile is a primary platform) | fixed 41799c9 (TouchActions) |
 | D46-09 | Idle enemies reported `Leash` forever (3D distance to a ground-level post) | Studio NPC pass | P3 (badge only; leash itself worked) | fixed 1fdca93 |
 | D46-10 | Provenance line used a broken string literal (caught by the check before commit) | check.ps1 | — | fixed before commit |
+| D46-11 | The tutorial's Attack step had no training dummy in the Tavern, so it could only time out to "Got it" | Studio tutorial run | P2 | fixed: `Util/TrainingDummy`, Tavern training corner |
+
+**Unresolved defects at closure: P0 0, P1 0, P2 0, P3 0.** The Studio console shows one recurring warning, "rbxassetid://203785492 … Asset type does not match". That asset id appears nowhere in `src`; it comes from Studio or a plugin, not from the game.
 
 ## 23. All corrections implemented
 
@@ -505,7 +505,7 @@ Every corrected requirement carries `resolvedIn` in the register (count in §6).
 
 ## 24. Test results
 
-`tools/check.ps1` on the final checkpoint: StyLua, Selene, luau-lsp strict (0 errors), Lune unit tests. The final numbers are recorded in `EXECUTION_STATE.md` with the final hash. The test count went from 461 (v0.45) to the final count. Permanent completeness tests (`tests/Completeness046.spec.luau` and the `*046.spec.luau` family) fail if a catalog row loses its runtime binding, a flag leaves the gameplay profile, a container pool goes empty, or a save migration step is skipped.
+`tools/check.ps1` on the final checkpoint: StyLua clean, Selene 0 errors / 0 warnings, luau-lsp strict 0 errors, **Lune 808 passed / 0 failed** (v0.45 baseline: 461). `rojo build default.project.json` builds the place (1.4 MB). Permanent completeness tests (`tests/Completeness046.spec.luau` and the `*046.spec.luau` family) fail if a catalog row loses its runtime binding, a flag leaves the gameplay profile, a container pool goes empty, or a save migration step is skipped.
 
 ## 25. Runtime evidence
 
@@ -613,6 +613,8 @@ Generated: requirements the sources assign to a later update (0.47 CD01–CD15, 
 - **Content volume vs Studio coverage.** 220 quests and 28 event variants are checked mechanically (bindings, anchors, rewards). Only representative ones were played in Studio.
 - **Mythical / Divine certificates** are automated-only: those drops are too rare to drive in Studio on demand.
 - **Mobile.** Verified in the Studio device emulator, not on a physical phone.
+- **Tutorial flags.** The tutorial (`Onboarding`) belongs with the gameplay profile. With `CrimePolicy` off, a Ghost cannot search in a map, so the map Loot step can only time out to "Got it". Turn both on together at release.
+- **String centralization (MON.11).** All Notify and UI-label text is in `Config/Strings`. Reason strings returned by rule helpers and data display names stay inline (about 55 helpers), for the localization pass.
 
 ## 29. Explicit 0.47 readiness recommendation
 

@@ -26,6 +26,7 @@ SHORT = {'VERIFIED_RUNTIME': 'Runtime', 'VERIFIED_AUTOMATED': 'Automated', 'VERI
          'IMPLEMENTED_UNVERIFIED': 'Unverified', 'INTENTIONALLY_GATED': 'Gated', 'DEFERRED_APPROVED': 'Deferred',
          'BLOCKED_EXTERNAL': 'Blocked ext.', 'BLOCKED_SOURCE': 'Blocked src.', 'NOT_APPLICABLE': 'N/A',
          'PARTIAL': 'Partial', 'MISSING': 'Missing', 'DISCONNECTED': 'Disconn.', 'INCORRECT': 'Incorrect'}
+GAP = {'PARTIAL', 'MISSING', 'DISCONNECTED', 'INCORRECT'}
 OPEN = {'PARTIAL', 'MISSING', 'DISCONNECTED', 'INCORRECT', 'IMPLEMENTED_UNVERIFIED', None}
 
 GROUPS = {
@@ -55,12 +56,12 @@ def status_table(rows_by_label):
     total = []
     for label, rows in rows_by_label.items():
         c = counts(rows)
-        fixed = sum(1 for r in rows if r.get('resolvedIn'))
+        fixed = sum(1 for r in rows if r.get('auditStatus') in GAP)
         out.append(f'| {label} | {len(rows)} | ' + ' | '.join(str(c[s]) for s in used) + f' | {fixed} |')
         total += rows
     if len(rows_by_label) > 1:
         c = counts(total)
-        fixed = sum(1 for r in total if r.get('resolvedIn'))
+        fixed = sum(1 for r in total if r.get('auditStatus') in GAP)
         out.append(f'| **Total** | **{len(total)}** | ' + ' | '.join(f'**{c[s]}**' for s in used) + f' | **{fixed}** |')
     return '\n'.join(out)
 
@@ -73,6 +74,8 @@ def group(name):
 def accounting():
     c = counts(reqs)
     fixed = [r for r in reqs if r.get('resolvedIn')]
+    gaps = [r for r in reqs if r.get('auditStatus') in GAP]
+    audit_gaps = collections.Counter(r.get('auditStatus') for r in gaps)
     ext = c['BLOCKED_EXTERNAL'] + c['INTENTIONALLY_GATED']
     lines = [
         '| Final status (mutually exclusive) | Requirements |', '|---|---|',
@@ -91,14 +94,15 @@ def accounting():
               f'| Partially implemented | {c["PARTIAL"]} |',
               f'| Missing | {c["MISSING"]} |',
               f'| Disconnected / incorrect | {c["DISCONNECTED"]} / {c["INCORRECT"]} |',
-              f'| Corrected in 0.46 (a WP16 status override: was MISSING / PARTIAL / INCORRECT / DISCONNECTED) | {len(fixed)} |',
+              f'| Corrected in 0.46 (audit verdict MISSING / PARTIAL / INCORRECT / DISCONNECTED, now verified) | {sum(1 for r in gaps if r["status"] not in GAP)} of {len(gaps)} audit gaps (' + ', '.join(f'{k} {v}' for k, v in sorted(audit_gaps.items())) + ') |',
+              f'| Re-verified in WP16 without having been a gap (stronger evidence) | {len(fixed) - len([r for r in fixed if r.get("auditStatus") in GAP])} |',
               f'| Blocked externally | {c["BLOCKED_EXTERNAL"]} (plus {c["INTENTIONALLY_GATED"]} gated rows whose gate is external) |',
               f'| Blocked by missing sources | {c["BLOCKED_SOURCE"]} |',
               f'| Not applicable (superseded) | {c["NOT_APPLICABLE"]} |']
     by_src = collections.Counter(r['src'] for r in reqs)
     lines += ['', 'Rows by source document: ' + ', '.join(f'{k} {v}' for k, v in sorted(by_src.items())) + '.']
-    fixed_c = counts(fixed)
-    lines += ['', 'The 0.46 corrections now stand at: ' + ', '.join(f'{SHORT[s]} {fixed_c[s]}' for s in ORDER if fixed_c[s]) + '.']
+    fixed_c = counts(gaps)
+    lines += ['', 'The corrected audit gaps now stand at: ' + ', '.join(f'{SHORT[s]} {fixed_c[s]}' for s in ORDER if fixed_c[s]) + '.']
     return '\n'.join(lines)
 
 

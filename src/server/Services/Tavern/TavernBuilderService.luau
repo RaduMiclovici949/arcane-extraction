@@ -9,6 +9,7 @@
 --   MapBoard      : map board     -> pick a map (gear score brackets)
 --   Bounties      : Watch bounty board -> wanted counts by region + district (GC.B.18)
 --   Shop          : the bar       -> buy gear with gold
+--   DummyStand    : training dummy (tag PracticeDummy, Util/TrainingDummy)
 --
 -- Layout (top-down, entrance at +Z): hall 96 x 72 centered on the origin,
 -- bar along the back wall, fireplace on the left, map board on the right.
@@ -20,6 +21,7 @@ local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
+local TrainingDummy = require(script.Parent.Parent.Parent.Util.TrainingDummy)
 
 local TavernBuilderService = {}
 
@@ -369,6 +371,17 @@ local function build()
 	portal.Transparency = 0.3
 	station(portal, "TravelNeighborhood", "TO YOUR HOUSE", Color3.fromRGB(150, 255, 190))
 
+	-- 0.46 RB.3: training corner (the tutorial's Attack step; also free practice)
+	local dummyStand = part(
+		root,
+		"DummyStand",
+		Vector3.new(3, 0.4, 3),
+		CFrame.new(-36, 1.2, 8),
+		Color3.fromRGB(110, 90, 60),
+		Enum.Material.Wood
+	)
+	CollectionService:AddTag(dummyStand, MapTags.PracticeDummy)
+
 	-- Tables and lanterns for atmosphere
 	for _, position in
 		{
@@ -398,6 +411,12 @@ function TavernBuilderService:Init(_registry)
 	if #CollectionService:GetTagged(MapTags.Station) == 0 then
 		build()
 	end
+end
+
+-- Dummies on every "PracticeDummy" stand (built or hand-placed): the
+-- tutorial's Attack step needs one in the hub (RB.3).
+function TavernBuilderService:Start()
+	TrainingDummy.spawnAll()
 end
 
 return TavernBuilderService

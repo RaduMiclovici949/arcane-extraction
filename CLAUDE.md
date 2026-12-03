@@ -84,6 +84,7 @@ Report `docs/UPDATE_0.46.md`. Save: v21 `Spellbook.Learned`, v22 `Conduct`, v23 
 - **Neighborhood services:** RelocationService (FD46-01, `Shared/Util/Relocation`), EstateService, DecorService (`Shared/Util/Placement`), BusinessService, TrialService.
 - **Shared rules:** `VaultRules` (vault expansions), `Provenance` (Mythical/Divine certificates, stamped by InventoryService), `CurseRules`, `BulkQuote`, `PresetQuote`, `ShopRotation`, `StatSheet`, `DeployPreview`, `SettingsRules`, `BusinessRules`, `EstateRules`, `JobRules`. InventoryService also owns `Recovery.Inbox` (`Deliver` = stash or recovery inbox).
 - **Client:** `Util/TouchActions` (every touch action gets a custom button; never use ContextActionService touch buttons), `Util/QuestItemState`, `Util/MenuTabs`, `Util/PlacementMode`, `Util/Captions`; controllers Settings, Camera, Caption, Movement, StatSheet, DamageNumber, Social, Bulk, CosmeticFx, BountyHub (Common); CrimeWarning, EnemyIntent, EventBanner, Law, Map, VeiledExchange, WatchKit (Map); Sigil, TradeWindow (Tavern); Estate, Trial (Neighborhood).
+- **Training dummies:** `Util/TrainingDummy` (Practice Yard stands and the Tavern training corner, tag `PracticeDummy`); the tutorial's Attack step uses the Tavern one.
 - **Studio hooks added:** `DebugInventoryRefresh`, `DebugTreasureMap`, `DebugMockPurchase` (all Studio-only).
 
 ## Update 0.3 record (historical; use as the implementation reference)
