@@ -438,6 +438,13 @@ local function roamingInfestation(def: Modifiers.Modifier, _active: ModifierRule
 		if typeof(authoredId) == "string" then
 			model:SetAttribute("AuthoredEnemyId", authoredId) -- kill drops follow the habitat's pool
 		end
+		-- the window ended: remove a living elite at once (not at its next roam)
+		table.insert(cleanups, function()
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			if model.Parent and humanoid and humanoid.Health > 0 then
+				model:Destroy()
+			end
+		end)
 		task.spawn(function()
 			while generation == token and model.Parent do
 				task.wait(cfg.RoamEvery)

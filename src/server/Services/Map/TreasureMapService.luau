@@ -280,6 +280,10 @@ local function solved(player: Player, hunt: Hunt)
 		TrailId = hunt.trail.id,
 		AuthoredLootPool = hunt.trail.regionalPool,
 		RegionTier = if region then region.tier else 1,
+		-- [DEFAULT] (0.47 autonomous design): a trail stash is buried in open
+		-- public ground, so digging it is legal salvage (a Ghost stays Ghost);
+		-- the 0.46 random hunt keeps its accepted rule
+		AuthoredLootAccess = "public",
 	})
 	Notify:FireClient(player, Text.get("TreasureTrail.StashRevealed"), "good")
 end

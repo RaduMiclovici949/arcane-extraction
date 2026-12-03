@@ -188,6 +188,20 @@ local function notifyAll(text: string, kind: string)
 	end
 end
 
+-- A route window closed under a channeling player: cancel and, for a
+-- profiled route (ExtractionRoutes), name the nearest permanent gate.
+local function closedCancel(player: Player, channel: BasePart)
+	cancel(player, "the channel closed")
+	local profile = routeOf(channel)
+	if profile then
+		Notify:FireClient(
+			player,
+			Text.format("Extraction.Route.Closed", { name = gateNames[profile.fallback] or profile.fallback }),
+			"info"
+		)
+	end
+end
+
 local function refresh(channel: BasePart)
 	local prompt = prompts[channel]
 	if not prompt then
@@ -284,7 +298,7 @@ local function runSchedule(channel: BasePart, name: string, every: number, openF
 		if channel:GetAttribute("Open") == false then
 			for player, entry in channeling do
 				if entry.channel == channel then
-					cancel(player, "the channel closed")
+					closedCancel(player, channel)
 				end
 			end
 		end
@@ -396,18 +410,7 @@ function ExtractionService:Start()
 					not entry.channel:IsDescendantOf(workspace)
 					or RouteRules.shouldCancel(routeOf(entry.channel), entry.channel:GetAttribute("Open") :: boolean?)
 				then
-					cancel(player, "the channel closed")
-					local profile = routeOf(entry.channel)
-					if profile then
-						Notify:FireClient(
-							player,
-							Text.format(
-								"Extraction.Route.Closed",
-								{ name = gateNames[profile.fallback] or profile.fallback }
-							),
-							"info"
-						)
-					end
+					closedCancel(player, entry.channel)
 				elseif not MovementGuard.withinRange(player, entry.channel.Position, Maps.ChannelRadius + 4) then
 					cancel(player, "you moved too far from the channel")
 				elseif now >= entry.endsAt then

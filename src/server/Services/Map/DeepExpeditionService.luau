@@ -162,7 +162,13 @@ local function startHazard(player: Player, state: Live)
 				local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 				if humanoid and MovementGuard.withinRange(player, center, tuning.radius) then
 					hitWindow = window
-					CombatService:ApplyDamage(humanoid, { amount = tuning.damage, cause = "a deep expedition hazard" })
+					-- the owner opted into this route: like a hunted creature hitting
+					-- back at its Ghost hunter, the risk also reaches a Ghost
+					-- (`provoked`); environment damage alone never hurts Ghosts
+					CombatService:ApplyDamage(
+						humanoid,
+						{ amount = tuning.damage, cause = "a deep expedition hazard", provoked = true }
+					)
 				end
 			end
 			task.wait(0.3)
@@ -498,6 +504,40 @@ function DeepExpeditionService:Start()
 		startedRun[player] = nil
 		stopHazard(player)
 	end)
+	-- [DEFAULT] (0.47 autonomous design): the route's risk is the owner's
+	-- life. A Ghost's death doesn't end the run (accepted rule), so the route
+	-- ends here on any death: uncashed credit is lost, the run goes on.
+	local function watchDeath(player: Player, character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+		if not humanoid then
+			return
+		end
+		humanoid.Died:Connect(function()
+			local state = states[player]
+			if not state or state.status == "Settled" or state.status == "Lost" then
+				return
+			end
+			DeepRoute.settle(state, "Died") -- status Lost: never pays
+			stopHazard(player)
+			if state.cleared > 0 then
+				Notify:FireClient(player, Text.format("DeepExpedition.Lost", { count = state.cleared }), "bad")
+			end
+			state.cleared = 0
+			snapshot(player)
+		end)
+	end
+	local function watchPlayer(player: Player)
+		player.CharacterAdded:Connect(function(character)
+			watchDeath(player, character)
+		end)
+		if player.Character then
+			task.spawn(watchDeath, player, player.Character)
+		end
+	end
+	Players.PlayerAdded:Connect(watchPlayer)
+	for _, player in Players:GetPlayers() do
+		watchPlayer(player)
+	end
 	if not enabled() then
 		return
 	end
