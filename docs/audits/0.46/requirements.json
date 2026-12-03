@@ -2688,8 +2688,9 @@
    "provisional": false,
    "quote": "Record original discovery/ownership history for Mythical/Divine, permanent certificates with date/original owner.",
    "wp": "WP06",
-   "status": "MISSING",
-   "evidence": "no provenance certificate on Mythical/Divine instances (only event orders carry a receipt)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Every Mythical/Divine instance carries a permanent certificate (Shared/Util/Provenance: number, original owner, discovery date, region). It is stamped when found (InventoryService:CreateIntoBag), or \"Before certificates\" for older items. A bounded history of the last 5 holders is recorded by one InventoryService hook over every item location, so trades, gifts, market sales and pickups are all covered. Shown in the stash inspection. No user ids are stored. tests/Inventory046.spec. Not Studio-driven (no Mythical/Divine drop on demand).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M7.13",
@@ -7384,8 +7385,9 @@
    "provisional": false,
    "quote": "Legal and criminal alternatives where appropriate",
    "wp": "WP05",
-   "status": "PARTIAL",
-   "evidence": "5 catalog quests carry legal/alternative branches (IC.12 one shared proof); most story quests have a single legal path, which satisfies 'where appropriate' only loosely"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Rule (0.46 autonomous design): every story recover quest after the Prologue (MAIN.008/016/023/032, plus deliver MAIN.011) offers a legal and an ordinary-crime alternative branch converging on one proof. Prologue quests stay legal-only (new-player safety). Deliveries to public institutions (Watch Basin, registrar, docket, open shelf) are civic hand-ins without a crime path. Enforced by tests/Progression046.spec; branch runtime is from 0.45 IC.12.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.21.a",

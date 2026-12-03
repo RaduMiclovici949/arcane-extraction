@@ -229,6 +229,16 @@ Armor, wands and trinkets carry a **trait** (`Config/Traits`); traits of the sam
 - **Community Hall (CAT.nb.1, CAT.nb.3, CAT.nb.5):** a noticeboard of fixed-template notices; each neighborhood's **community activity** (hand in materials for a little gold, 5 a day, a shared server goal); the construction **preview** (cost, slots, effect, refund, ghost on the lot) before building; one **regional facility** per neighborhood (Drying Rack H, Gasket Bench S, Cold Binding Station M, Anchor Brass Bench A) with its own recipes.
 - **Item inspection (QOL.13):** the stash shows which recipes make and use an item, and the have/need of every tracked recipe (up to 5 tracked).
 
+### 0.46 rules decided outside housing **[DEFAULT] (0.46 autonomous design) unless a source is named**
+Full list with sources: the autonomous-design log in `docs/UPDATE_0.46.md`.
+- **Crime consent (GC B.1/B.2):** the first crime of each kind in a run asks for confirmation (do it again to commit); hostile camps have marked boundaries. Wild creatures may be hunted legally by a Ghost.
+- **Story branches (FD42.20):** every story recover quest after the Prologue offers a legal and an ordinary-crime branch that converge on one proof (one reward); Prologue quests are legal-only; deliveries to public institutions are civic hand-ins.
+- **Provenance (M7.12):** Mythical / Divine items carry a permanent certificate (number, finder, date, region) and the last 5 holders.
+- **Treasure hunts:** a treasure map leads through 3 clue sites (60–200 studs apart, 15 min) to the stash; the map is used up when the stash is found.
+- **Vault:** +10 slots per expansion, 250 g + 100 g per earlier expansion, up to 300 slots. Rewards that do not fit go to the recovery inbox, never lost.
+- **Enemies:** Idle → Chase → Telegraph → Attack → Leash with a visible intent badge and ground telegraph before every heavy attack; ranks Minion / Soldier / Veteran / Elite add tactics.
+- **Mobile:** every action has its own touch button (two rows top right); nothing covers Cast.
+
 ## 9. Monetization: controlled pay-to-win
 > **§0 overrides:** purchasable power is allowed but capped and always scored. Rule 1 and the private-servers row are SUPERSEDED (M §12, D Round 14). Insurance is Restoration Sigils (A11). No live products before A24.
 

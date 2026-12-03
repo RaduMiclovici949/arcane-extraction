@@ -838,5 +838,13 @@
  "WS.29": [
   "VERIFIED_AUTOMATED",
   "Util/DangerResponse priority shelter/flee > observe/report (report after 3 s) > investigate > routine, run every 0.5 s by TownsfolkService and NpcService; NoiseService feeds Hear; Response attribute (Studio: Routine when no danger). tests/NpcEnemy046.spec."
+ ],
+ "M7.12": [
+  "VERIFIED_AUTOMATED",
+  "Every Mythical/Divine instance carries a permanent certificate (Shared/Util/Provenance: number, original owner, discovery date, region). It is stamped when found (InventoryService:CreateIntoBag), or \"Before certificates\" for older items. A bounded history of the last 5 holders is recorded by one InventoryService hook over every item location, so trades, gifts, market sales and pickups are all covered. Shown in the stash inspection. No user ids are stored. tests/Inventory046.spec. Not Studio-driven (no Mythical/Divine drop on demand)."
+ ],
+ "FD42.20": [
+  "VERIFIED_AUTOMATED",
+  "Rule (0.46 autonomous design): every story recover quest after the Prologue (MAIN.008/016/023/032, plus deliver MAIN.011) offers a legal and an ordinary-crime alternative branch converging on one proof. Prologue quests stay legal-only (new-player safety). Deliveries to public institutions (Watch Basin, registrar, docket, open shelf) are civic hand-ins without a crime path. Enforced by tests/Progression046.spec; branch runtime is from 0.45 IC.12."
  ]
 }

@@ -887,5 +887,23 @@ local summary = {
 	},
 	rarityOrder = Rarity.Order,
 }
+-- Feature flag matrix (final report section 8): release default vs the
+-- intended gameplay profile, with the gate that keeps a flag off.
+local Features = req("ReplicatedStorage/Shared/Config/Features")
+local flagRows = {}
+for name, flag in Features.Flags do
+	table.insert(flagRows, {
+		id = name,
+		since = flag.since,
+		default = flag.default,
+		gameplay = Features.Profiles.Gameplay[name],
+		gate = flag.gate,
+		offReason = Features.ProfileReasons.Gameplay[name],
+	})
+end
+table.sort(flagRows, function(a, b)
+	return a.id < b.id
+end)
+write("flags", flagRows)
 write("summary", summary)
 print(serde.encode("json", summary, true))

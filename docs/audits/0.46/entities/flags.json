@@ -1,0 +1,243 @@
+[
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "achievement tests + Studio run",
+    "id": "Achievements",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP3 admission tests + published travel test (B1)",
+    "id": "Admission",
+    "since": "0.3.2"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "founder approval of the reset policy + full dry run + interrupted-reset recovery test",
+    "id": "Ascension",
+    "since": "0.3.6"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "isolated Studio runtime bindings and B1 published travel",
+    "id": "AuthoredWorld",
+    "since": "0.4"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "Studio fill run (deferred multiplayer verification: 0.6)",
+    "id": "AutoFill",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "combat calibration: human 1v1/3v3 TTK in Studio + founder approval of the damage change",
+    "id": "CombatModel",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP7 contract tests + Studio accept/complete/claim run",
+    "id": "Contracts",
+    "since": "0.3.6"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP5 action matrix + 2-3 client Studio run",
+    "id": "CrimePolicy",
+    "since": "0.3.0"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "B1 published universe (real DataStore marker + reconnect)",
+    "id": "DisconnectBody",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "2-3 client Studio run (revive, finish, arrest, bleedout races) + B2",
+    "id": "Downed",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "2-client Studio duel run (consent, no death, no rewards)",
+    "id": "Duels",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "encounter tests + Studio boss run + bound arena anchors (crosswalk G0-02) + multi-client contribution run",
+    "id": "Encounters",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "enhancement tests + Studio enhance run + economy sign-off on costs",
+    "id": "Enhancement",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "storage tests + Studio move run + load-time ledger audit clean on migrated profiles",
+    "id": "ExtraStorage",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "rarity tests + Studio loot run + economy sign-off",
+    "id": "GearRarity",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "verify the three new gate routes and completed extraction in the isolated test universe",
+    "id": "HollowmereAdditionalGates",
+    "since": "0.4"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP2 identity tests + Studio roll/choose run + combat calibration sign-off",
+    "id": "Identities",
+    "since": "0.3.1"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "published test universe run (B1: real ordered stores)",
+    "id": "Leaderboards",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "NpcRoutine tests + Studio walk run on bound anchors + server budget check (WP3-01)",
+    "id": "LivingNpcs",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP4 scheduler/contribution tests + Studio event run + low-population check",
+    "id": "LivingWorld",
+    "since": "0.3.3"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "escrow on real DataStore profiles + crash-at-every-step test in the published test universe + security review",
+    "id": "Market",
+    "since": "0.3.5"
+  },
+  {
+    "default": false,
+    "gameplay": false,
+    "gate": "founder + beta policy/security/paid-power review; real receipts in the test universe",
+    "id": "Monetization",
+    "offReason": "real-money products are a release gate (A24); mock purchases are a separate Studio check",
+    "since": "0.3.8"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP8 tests + fresh PC and mobile Studio run + formative playtest",
+    "id": "Onboarding",
+    "since": "0.3.7"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "progression tests + Studio run",
+    "id": "ProgressExtras",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "property tests + Studio Neighborhood run + migrated-profile ledger audit",
+    "id": "Property",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP3 admission + published travel test + bound content",
+    "id": "RegionAstralDominion",
+    "since": "0.3.0"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP3 admission + published travel test + bound content",
+    "id": "RegionMoonspire",
+    "since": "0.3.0"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP3 admission + published travel test + bound content",
+    "id": "RegionSilverport",
+    "since": "0.3.0"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "WP3 sigil tests + multi-client death/extract race run (B2)",
+    "id": "RestorationSigils",
+    "since": "0.3.2"
+  },
+  {
+    "default": true,
+    "gameplay": true,
+    "gate": "founder decision (approved)",
+    "id": "RetireFishing",
+    "since": "0.3.0"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "2-3 client Studio run (squad-only pings, inspect privacy)",
+    "id": "Social",
+    "since": "0.3.9"
+  },
+  {
+    "default": false,
+    "gameplay": true,
+    "gate": "Studio channel run + 2-3 client membership test (multiplayer: 0.6)",
+    "id": "SquadComms",
+    "since": "0.45.0"
+  },
+  {
+    "default": false,
+    "gameplay": false,
+    "gate": "voice enabled in Game Settings + real eligibility test (0.6)",
+    "id": "Voice",
+    "offReason": "native voice eligibility needs real eligible accounts (0.6)",
+    "since": "0.3.10"
+  },
+  {
+    "default": false,
+    "gameplay": false,
+    "gate": "real voice-eligible accounts on the test universe: eligibility, blocks, age groups (0.6)",
+    "id": "VoiceChannels",
+    "offReason": "custom voice wiring needs real eligible accounts (0.6)",
+    "since": "0.45.0"
+  }
+]

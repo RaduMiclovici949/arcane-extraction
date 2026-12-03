@@ -35,6 +35,7 @@ local Net = require(Shared.Net)
 local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local GrimoireState = require(script.Parent.GrimoireState)
 local QuestItemState = require(script.Parent.QuestItemState)
+local Provenance = require(Shared.Util.Provenance)
 local GearScore = require(Shared.Util.GearScore)
 local UserInputService = game:GetService("UserInputService")
 local QolViews = require(script.Parent.Parent.QolViews)
@@ -167,6 +168,10 @@ function StashWindow.build(stations: any, inventory: any)
 				item.id,
 				GrimoireState.entries()
 			)}`
+		local certificate = Provenance.lines(item) -- M7.12
+		if #certificate > 0 then
+			detailLabel.Text ..= "\n" .. table.concat(certificate, "\n")
+		end
 		favButton.Text = if item.fav then "Unfavorite" else "Favorite"
 		lockButton.Text = if item.lk then "Unlock" else "Lock"
 	end

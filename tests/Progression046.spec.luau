@@ -283,4 +283,34 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 	end)
+
+	describe("0.46 FD42.20 | story quests offer legal and criminal paths where appropriate", function()
+		local Catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+		-- Rule (0.46 autonomous design, documented in UPDATE_0.46): every story
+		-- "recover" objective after the Prologue has a legal and an alternative
+		-- (ordinary crime rules) branch converging on one proof; Prologue quests stay
+		-- legal-only (new players, no accidental crime); deliveries to public
+		-- institutions are civic hand-ins without a crime path.
+		it("every post-Prologue story recover quest has both paths converging on one proof", function()
+			local checked = 0
+			for id, def in Catalog.Quests do
+				if string.sub(id, 1, 5) == "MAIN." and def.objective.kind == "recover" then
+					if def.storySection == "Prologue" then
+						expect(#(def.branches or {})).toBe(0)
+					else
+						checked += 1
+						local paths: { [string]: boolean } = {}
+						local proof: string? = nil
+						for _, branch in def.branches do
+							paths[branch.path] = true
+							proof = proof or branch.convergesTo
+							expect(branch.convergesTo).toBe(proof)
+						end
+						expect(`{id}:{paths.legal == true and paths.alternative == true}`).toBe(`{id}:true`)
+					end
+				end
+			end
+			expect(checked >= 4).toBe(true)
+		end)
+	end)
 end

@@ -48,6 +48,8 @@ local SpellSlots = require(Shared.Util.SpellSlots)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
 local VaultRules = require(Shared.Util.VaultRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Provenance = require(Shared.Util.Provenance)
+local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -198,11 +200,26 @@ local function snapshot(data: any)
 	}
 end
 
+-- 0.46 M7.12: Mythical / Divine items record a new holder whenever they
+-- reach another player (trade, gift, market, pickup); one hook covers all.
+local function observeProvenance(player: Player, data: any)
+	local now = os.time()
+	for _, at in ItemLedger.locations(data) do
+		local item = at.item
+		if type(item) == "table" and Provenance.applies(item) then
+			if not Provenance.stamp(item, player.Name, now, "Before certificates") then
+				Provenance.observe(item, player.Name, now)
+			end
+		end
+	end
+end
+
 local function notifyChanged(player: Player, equippedChanged: boolean)
 	local data = getData(player)
 	if not data then
 		return
 	end
+	observeProvenance(player, data)
 	InventorySnapshot:FireClient(player, snapshot(data))
 	for _, callback in changedCallbacks do
 		task.spawn(callback, player)
@@ -897,6 +914,9 @@ function InventoryService:CreateIntoBag(player: Player, templateId: string, cond
 	if not item then
 		return nil
 	end
+	-- M7.12: the certificate starts where and when it was found
+	local region = Regions.ByMapId[PlaceInfo.mapId() or ""]
+	Provenance.stamp(item, player.Name, os.time(), if region then region.displayName else "the wilds")
 	table.insert(data.Run.Carried, item)
 	notifyChanged(player, false)
 	return item

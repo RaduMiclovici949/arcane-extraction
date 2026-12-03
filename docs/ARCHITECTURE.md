@@ -143,6 +143,13 @@ Shared/Config/
   Crafting = { Jobs = { [facility] = { Recipe, EndsAt } }, Tracked = { recipeId } },  -- CraftingService (v26)
   Businesses = { Owned = { [businessId] = tier }, LastCollected = number },  -- BusinessService (v26)
   Estate = { Showcase, Recommends, Recommended = { [ownerUserId] = day }, Community = { Day, Count } },  -- EstateService (v26)
+  -- 0.46 other versions (Config/Data is the source of truth; one Util/SaveMigrations step each):
+  --   v22 Conduct (CrimeConsentService: confirmed crime kinds)
+  --   v23 Extras.Records, Settings.Prefs (SettingsService), Recovery.Inbox (InventoryService:Deliver /
+  --       ClaimRecovery), Social.Recent, Identity.Paths / Archive / Tickets, Law.WatchXP
+  --   v24 economy, social privacy and mock monetization fields   v25 progression (Ascension ranks, factions)
+  --   v27 Cosmetics slots WandSkin / CastEffect / ImpactEffect / ExtractEffect (UnlockService)
+  -- Mythical / Divine item instances carry `pv` (Shared/Util/Provenance): certificate, never removed.
   Prestige = 0,
   Purchases = { [receiptId] = true },  -- PurchaseService, for idempotent ProcessReceipt
   Contracts = { Day = number, Active = { ... }, Streak = number },
