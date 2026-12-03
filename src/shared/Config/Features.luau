@@ -269,6 +269,24 @@ local flags: { [string]: Flag } = {
 		gate = "WP5 action matrix + 2-3 client Studio run",
 		description = "Central crime classifier decides Ghost/Red for every action.",
 	},
+	-- 0.47 B01: optional multi-stage deep routes inside one region run
+	-- (DeepExpeditionService, Config/DeepExpeditions). Needs AuthoredWorld too
+	-- (stage sites are catalog anchors). Off = no deep route markers.
+	DeepExpeditions = {
+		default = false,
+		since = "0.47",
+		gate = "Deep047 tests + Studio deep route run (start, stages, death, extraction payout)",
+		description = "Optional deep expedition routes paid at settlement after extraction.",
+	},
+	-- 0.47 B05: treasure maps start an authored trail (server Config/TreasureTrails)
+	-- with puzzle clues instead of the random 3-site hunt. Needs AuthoredWorld.
+	-- Off = the 0.46 random hunt.
+	TreasureTrails = {
+		default = false,
+		since = "0.47",
+		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
+		description = "Authored treasure trails with landmark riddles and puzzle clues.",
+	},
 }
 
 for name, flag in flags do
@@ -317,6 +335,8 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"DisconnectBody",
 		"SquadComms",
 		"CrimePolicy",
+		"DeepExpeditions",
+		"TreasureTrails",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -338,7 +358,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 20,
+	Version = 21,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),
