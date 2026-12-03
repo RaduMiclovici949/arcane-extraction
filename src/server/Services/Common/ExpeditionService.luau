@@ -72,10 +72,14 @@ function ExpeditionService:Start()
 		record.LastMapId = summary.mapId
 		record.LastSettledAt = now
 		player:SetAttribute("Beginner", Admission.isBeginner(record.Completed))
+		player:SetAttribute("LastMapId", summary.mapId) -- 0.46 QOL.22: the board preselects it
 	end)
 	DataService:OnLoaded(function(player: Player, data: any)
 		if data.Expedition then
 			player:SetAttribute("Beginner", Admission.isBeginner(data.Expedition.Completed))
+			if data.Expedition.LastMapId ~= "" then
+				player:SetAttribute("LastMapId", data.Expedition.LastMapId)
+			end
 		end
 	end)
 end

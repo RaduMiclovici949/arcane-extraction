@@ -248,7 +248,7 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 						if root and root:IsA("BasePart") and h then
 							local p = lane.CFrame:PointToObjectSpace(root.Position)
 							if math.abs(p.X) < 4 and math.abs(p.Z) < 18 and math.abs(p.Y) < 10 then
-								services.combat:ApplyDamage(h, { amount = 12 })
+								services.combat:ApplyDamage(h, { amount = 12, cause = "an arena hazard" })
 							end
 						end
 					end

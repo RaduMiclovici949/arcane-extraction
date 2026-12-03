@@ -223,7 +223,7 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 							and (last[player] or 0) < os.time()
 						then
 							last[player] = os.time()
-							services.combat:ApplyDamage(h, { amount = 8 })
+							services.combat:ApplyDamage(h, { amount = 8, cause = "an event hazard" })
 						end
 					end
 				end

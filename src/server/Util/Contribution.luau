@@ -53,6 +53,15 @@ function Contribution.eligible(ledger: Ledger, requireSuccess: boolean?): { numb
 	return ids
 end
 
+-- 0.46 WP16 (IC.F03.4): this player's authorized actions and everyone's.
+function Contribution.share(ledger: Ledger, userId: number): (number, number)
+	local total = 0
+	for _, count in ledger.actions do
+		total += count
+	end
+	return ledger.actions[userId] or 0, total
+end
+
 function Contribution.receiptKey(ledger: Ledger): string
 	return `event:{ledger.instanceId}`
 end

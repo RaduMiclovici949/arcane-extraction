@@ -3,6 +3,8 @@
 -- coins, bag contents, and the extraction channel progress bar.
 -- Reads server-owned Player attributes (RunState, CarriedGold,
 -- ExtractEndsAt, ExtractDuration) and the inventory snapshot.
+-- 0.46 WP16: an "Unstuck" button (RequestUnstuck, server UnstuckService
+-- decides; FD42.41) with its channel bar (UnstuckEndsAt / UnstuckDuration).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,6 +14,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemRules = require(Shared.Util.ItemRules)
 local Items = require(Shared.Config.Items)
 local RequestUseConsumable = require(Shared.Net).get("RequestUseConsumable")
+local RequestUnstuck = require(Shared.Net).get("RequestUnstuck")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
@@ -64,6 +67,19 @@ function RunHudController:Start()
 		Color3.fromRGB(80, 220, 255)
 	)
 	channelBar.text.Text = "Extracting..."
+	local unstuckBar = Ui.progressBar(
+		gui,
+		UDim2.fromOffset(300, 22),
+		UDim2.new(0.5, 0, 1, -164),
+		Vector2.new(0.5, 1),
+		Color3.fromRGB(200, 200, 120)
+	)
+	unstuckBar.text.Text = "Getting unstuck... stand still"
+	local unstuck = Ui.button(panel, "Unstuck", UDim2.fromOffset(70, 22), function()
+		RequestUnstuck:FireServer()
+	end)
+	unstuck.Name = "Unstuck"
+	unstuck.Position = UDim2.new(1, -78, 0, 10)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
@@ -156,6 +172,7 @@ function RunHudController:Start()
 		end
 		coinsLabel.Text = `Coins: {LocalPlayer:GetAttribute("CarriedGold") or 0} (carried)`
 		Ui.updateTimedBar(channelBar, LocalPlayer, "ExtractEndsAt", "ExtractDuration")
+		Ui.updateTimedBar(unstuckBar, LocalPlayer, "UnstuckEndsAt", "UnstuckDuration")
 	end)
 end
 

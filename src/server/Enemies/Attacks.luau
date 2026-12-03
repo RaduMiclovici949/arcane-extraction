@@ -29,7 +29,10 @@ local function push(humanoid: Humanoid, velocity: Vector3)
 end
 
 local function hit(ctx: Ctx, def: Guards.GuardDef, humanoid: Humanoid, from: Vector3)
-	ctx.Combat:ApplyDamage(humanoid, { amount = def.damage * (ctx.scale or 1), provoked = ctx.provoked })
+	ctx.Combat:ApplyDamage(
+		humanoid,
+		{ amount = def.damage * (ctx.scale or 1), provoked = ctx.provoked, cause = def.displayName }
+	)
 	if def.knockback then
 		local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
@@ -65,7 +68,7 @@ function Attacks.bomb(ctx: Ctx, bomb: { radius: number, damage: number }, target
 			local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if humanoid and root and (root.Position - targetPosition).Magnitude <= radius then
-				ctx.Combat:ApplyDamage(humanoid, { amount = bomb.damage, element = "Fire" })
+				ctx.Combat:ApplyDamage(humanoid, { amount = bomb.damage, element = "Fire", cause = "a fire bomb" })
 			end
 		end
 	end)

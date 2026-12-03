@@ -2,12 +2,19 @@
 -- End-of-run screen: "EXTRACTED!" with what you banked, or "YOU DIED" with
 -- what you lost. The summary comes from the RunEnded remote (Studio) or from
 -- teleport data on arrival in the Tavern. Display only.
+-- 0.46 WP16: a death shows its cause (summary.reason, from the last hit:
+-- DeathService / Util/DeathCause) and recovery buttons (claim the free
+-- starter kit, re-equip a saved preset; both work in the Tavern, GC.C.6);
+-- every run shows its XP split (summary.xp from DebriefService: action XP,
+-- extraction bonus, Grimoire discoveries; RB.4).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TeleportService = game:GetService("TeleportService")
 
-local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared.Net)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local RunResultController = {}
@@ -25,7 +32,7 @@ local function show(summary: any)
 
 	local extracted = summary.outcome == "Extracted"
 	local died = summary.outcome == "Died"
-	local panel = Ui.panel(gui, UDim2.fromOffset(380, 320), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
+	local panel = Ui.panel(gui, UDim2.fromOffset(400, 400), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
 	panel.Name = "Result"
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 3
@@ -57,11 +64,30 @@ local function show(summary: any)
 
 	local heading = if died then "Lost:" else "Brought home:"
 	if typeof(summary.reason) == "string" and died then
-		heading = `{summary.reason}. Lost (claim a new starter kit in the Tavern):`
+		heading = `{summary.reason}. Lost:`
 	end
-	Ui.label(panel, heading, UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 82), 14, Ui.Colors.Muted)
+	local headingLabel =
+		Ui.label(panel, heading, UDim2.new(1, -20, 0, 20), UDim2.fromOffset(10, 82), 14, Ui.Colors.Muted)
+	headingLabel.Name = "Cause"
 
-	local list = Ui.list(panel, UDim2.new(1, -20, 1, -160), UDim2.fromOffset(10, 104))
+	-- XP split (RB.4)
+	local xp = summary.xp
+	local xpLine = ""
+	if typeof(xp) == "table" then
+		local parts = { `Action XP {tonumber(xp.action) or 0}` }
+		if (tonumber(xp.extraction) or 0) > 0 then
+			table.insert(parts, `extraction bonus {xp.extraction}`)
+		end
+		if (tonumber(xp.discoveries) or 0) > 0 then
+			table.insert(parts, `{xp.discoveries} Grimoire discoveries (+{xp.discoveryXp})`)
+		end
+		xpLine = table.concat(parts, " · ")
+	end
+	local xpLabel = Ui.label(panel, xpLine, UDim2.new(1, -20, 0, 18), UDim2.fromOffset(10, 102), 13, Ui.Colors.Info)
+	xpLabel.Name = "XpSplit"
+	xpLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+	local list = Ui.list(panel, UDim2.new(1, -20, 1, -220), UDim2.fromOffset(10, 124))
 	local items = if typeof(summary.items) == "table" then summary.items else {}
 	if #items == 0 then
 		Ui.label(
@@ -84,6 +110,34 @@ local function show(summary: any)
 			Ui.TierColors[tier] or Ui.Colors.Text
 		)
 		row.LayoutOrder = i
+	end
+
+	-- Recovery (GC.C.6): the free starter kit and saved presets live in the Tavern
+	if died or summary.outcome == "Arrested" then
+		local inTavern = PlaceInfo.kind() == "Tavern"
+		local note = Ui.label(
+			panel,
+			if inTavern
+				then "Get back in: claim the free kit or re-equip a saved preset."
+				else "Back in the Tavern: claim the free kit or re-equip a saved preset.",
+			UDim2.new(1, -20, 0, 18),
+			UDim2.new(0, 10, 1, -96),
+			12,
+			Ui.Colors.Muted
+		)
+		note.TextXAlignment = Enum.TextXAlignment.Center
+		if inTavern then
+			local kit = Ui.button(panel, "Claim starter kit", UDim2.fromOffset(150, 30), function()
+				Net.get("RequestClaim"):FireServer("StarterKit")
+			end, Color3.fromRGB(40, 120, 60))
+			kit.Name = "ClaimKit"
+			kit.Position = UDim2.new(0, 20, 1, -74)
+			local preset = Ui.button(panel, "Re-equip preset 1", UDim2.fromOffset(150, 30), function()
+				Net.get("RequestPreset"):FireServer(1, "Apply")
+			end)
+			preset.Name = "ApplyPreset"
+			preset.Position = UDim2.new(1, -170, 1, -74)
+		end
 	end
 
 	local close = Ui.button(panel, "Continue", UDim2.fromOffset(140, 36), function()
