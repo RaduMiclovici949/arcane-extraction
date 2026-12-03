@@ -92,11 +92,14 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				return false
 			end
 			total += dt
-			if spell.maxDuration and total >= spell.maxDuration then
+			-- 0.47A: a timed channel with its own damage ticks lands its last
+			-- (partial) tick when it runs out; inherited beams keep the 0.46 rule
+			local ending = spell.maxDuration ~= nil and total >= spell.maxDuration
+			if ending and not spell.tickInterval then
 				return false
 			end
 			elapsed += dt
-			if elapsed < TICK then
+			if elapsed < TICK and not ending then
 				return true
 			end
 			local step = elapsed
@@ -122,12 +125,16 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				cast.player:SetAttribute("ChannelAim", aim) -- clients draw the limited swing
 			end
 			sinceDamage += step
-			if sinceDamage + 1e-6 < interval then
+			if sinceDamage + 1e-6 < interval and not ending then
 				return true
 			end
 			local scale = sinceDamage
 			sinceDamage = 0
-			for _, humanoid in targetsOf(ctx, cast, spell, aim) do
+			local targets = targetsOf(ctx, cast, spell, aim)
+			if spell.heal and #targets == 0 and cast.humanoid.Health > 0 then
+				targets = { cast.humanoid } -- Restoring Thread: yourself when no squadmate is in line
+			end
+			for _, humanoid in targets do
 				if spell.heal then
 					local already = budget[humanoid] or 0
 					local amount = math.min(spell.heal * scale, (spell.perTargetCap or math.huge) - already)
@@ -150,7 +157,7 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 					end
 				end
 			end
-			return true
+			return not ending
 		end,
 	})
 	return true

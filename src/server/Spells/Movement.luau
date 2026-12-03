@@ -68,8 +68,9 @@ local function dash(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local wake = spell.wake
 	if wake then
 		local count = wake.count or 1
+		local shared = Effects.share()
 		for i = 1, count do
-			Effects.patch(ctx, cast.player, spell, from + direction * travel * ((i - 0.5) / count), wake)
+			Effects.patch(ctx, cast.player, spell, from + direction * travel * ((i - 0.5) / count), wake, shared)
 		end
 	end
 	return true

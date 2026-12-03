@@ -26,8 +26,26 @@ local PATCH_TICK = 1
 
 -- Spawns one patch at `position` (snapped to the ground when possible).
 -- Enemies inside take `wake.dps` and `wake.statuses` once per second, up to
--- `wake.cap` per target over the patch's life.
-function Effects.patch(ctx: Context.Ctx, caster: Player, spell: Spells.SpellDef, position: Vector3, wake: Spells.Wake)
+-- `wake.cap` per target over the patch's life. Patches from one cast (a
+-- Cinder Step trail) pass one `shared` state: the cap and the once-per-
+-- second rate count across all of them, so overlapping patches never stack.
+export type PatchShare = { dealt: { [Humanoid]: number }, last: { [Humanoid]: number } }
+
+function Effects.share(): PatchShare
+	return {
+		dealt = setmetatable({}, { __mode = "k" }) :: any,
+		last = setmetatable({}, { __mode = "k" }) :: any,
+	}
+end
+
+function Effects.patch(
+	ctx: Context.Ctx,
+	caster: Player,
+	spell: Spells.SpellDef,
+	position: Vector3,
+	wake: Spells.Wake,
+	shared: PatchShare?
+)
 	local ground = Context.groundBelow(position + Vector3.new(0, 2, 0), 12) or position
 	local disc = Context.visualPart(
 		`{spell.id}Patch`,
@@ -38,7 +56,8 @@ function Effects.patch(ctx: Context.Ctx, caster: Player, spell: Spells.SpellDef,
 	)
 	disc.Shape = Enum.PartType.Cylinder
 	ctx.fx(spell.id, "Marker", { position = ground, radius = wake.radius, duration = wake.duration })
-	local dealt: { [Humanoid]: number } = setmetatable({}, { __mode = "k" }) :: any
+	local share = shared or Effects.share()
+	local dealt = share.dealt
 	local lived, tick = 0, PATCH_TICK -- first tick right away
 	local connection: RBXScriptConnection
 	connection = RunService.Heartbeat:Connect(function(dt)
@@ -54,7 +73,12 @@ function Effects.patch(ctx: Context.Ctx, caster: Player, spell: Spells.SpellDef,
 		end
 		tick -= PATCH_TICK
 		for _, humanoid in Context.inRadius(ground, wake.radius + 1.5) do
-			if Context.canAffect(ctx, caster, humanoid) then
+			local now = os.clock()
+			if
+				Context.canAffect(ctx, caster, humanoid)
+				and now - (share.last[humanoid] or -math.huge) >= PATCH_TICK * 0.9
+			then
+				share.last[humanoid] = now
 				local already = dealt[humanoid] or 0
 				local amount = SpellPatterns.capped(wake.dps or 0, already, wake.cap)
 				if amount > 0 then

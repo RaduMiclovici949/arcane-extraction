@@ -118,23 +118,9 @@ local list: { ResearchDef } = {
 	spell("Cinderfall", "Cinderfall", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
 	spell("FurnaceBreath", "Furnace Breath", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
 	spell("SearingHalo", "Searing Halo", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
-	spell(
-		"InfernoCrown",
-		"Inferno Crown",
-		4,
-		12000,
-		7 * HOUR,
-		{ v("Val_EternalFlameLantern", 3) }
-	),
+	spell("InfernoCrown", "Inferno Crown", 4, 12000, 7 * HOUR, { v("Val_EternalFlameLantern", 3) }),
 	spell("PhoenixArc", "Phoenix Arc", 4, 12000, 7 * HOUR, { v("Val_EternalFlameLantern", 3) }),
-	spell(
-		"SolarRupture",
-		"Solar Rupture",
-		4,
-		12000,
-		7 * HOUR,
-		{ v("Val_EternalFlameLantern", 3) }
-	),
+	spell("SolarRupture", "Solar Rupture", 4, 12000, 7 * HOUR, { v("Val_EternalFlameLantern", 3) }),
 	spell("IceBridge", "Ice Bridge", 2, 1200, 40 * MIN, { v("Val_SilverChalice", 2) }),
 	spell("RimeDisk", "Rime Disk", 2, 1200, 40 * MIN, { v("Val_SilverChalice", 2) }),
 	spell("IcicleRain", "Icicle Rain", 3, 4000, 150 * MIN, { v("Val_FrostGiantsTooth", 2) }),
