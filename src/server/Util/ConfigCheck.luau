@@ -21,6 +21,7 @@ export type Sources = {
 	LootTables: any,
 	Quests: any,
 	Guards: any,
+	Night: any?, -- 0.46 M10.4
 	Shops: any,
 	Player: any,
 	Maps: any,
@@ -52,6 +53,7 @@ function ConfigCheck.sources(): Sources
 		LootTables = require(Config.LootTables),
 		Quests = require(Config.Quests),
 		Guards = require(Config.Guards),
+		Night = require(Config.Night),
 		Shops = require(Config.Shops),
 		Player = require(Config.Player),
 		Maps = require(Config.Maps),
@@ -437,6 +439,17 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if not finite(seconds) or seconds <= 0 then
 			bad(`Encounters: bad respawn time for {bossId}`)
+		end
+	end
+	-- 0.46 M10.4: night variants and the night bonus item must exist
+	if src.Night then
+		for base, night in src.Night.Variants do
+			if not src.Guards[base] or not src.Guards[night] then
+				bad(`Night: unknown enemy type {base} -> {night}`)
+			end
+		end
+		if src.Night.Bonus.item and not src.Items[src.Night.Bonus.item] then
+			bad(`Night: unknown bonus item {src.Night.Bonus.item}`)
 		end
 	end
 	-- Stats.* counters (RaidService) plus the computed Grimoire / Atlas / Ascension

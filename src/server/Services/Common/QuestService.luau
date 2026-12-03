@@ -34,6 +34,8 @@ local Field = require(Util.AuthoredFieldQuests)
 local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
 local Catalog = require(Util.AuthoredCatalog)
 local AuthoredQuestEvidence = require(Util.AuthoredQuestEvidence)
+local CoopCredit = require(Util.CoopCredit)
+local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local QuestService = {}
@@ -54,6 +56,7 @@ local BreakInService: any -- Map
 local PoliceService: any -- Map
 local ConstableService: any -- Map
 local ContractService: any
+local SquadService: any
 local fieldServices: any
 local trainingDummy: Model?
 local trainingKey = "TAVERN.goal.TUTORIAL.001.1"
@@ -619,12 +622,60 @@ function QuestService:AuthoredInstanceId(player: Player, id: string): string?
 	return if authored and data then authored.instanceId(data, id) else nil
 end
 
+-- 0.46 FD42.23 / WS.41 / CAT.q.4: squadmates in this server who share
+-- cooperative credit (Util/CoopCredit), measured at the event time.
+local function coopMates(player: Player, id: string): { CoopCredit.Mate }
+	local mates: { CoopCredit.Mate } = {}
+	if not SquadService then
+		return mates
+	end
+	local others = SquadService:GetSquadmatesHere(player)
+	if #others == 0 then
+		for _, member in SquadService:GetMembers(player) or {} do
+			if member ~= player and member.Parent == Players then
+				table.insert(others, member)
+			end
+		end
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for _, mate in others do
+		local data = DataService:GetData(mate)
+		local active = data and data.Quests.Authored and data.Quests.Authored[id]
+		local mateRoot = mate.Character and mate.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humanoid = mate.Character and mate.Character:FindFirstChildOfClass("Humanoid")
+		table.insert(mates, {
+			userId = mate.UserId,
+			alive = humanoid ~= nil and humanoid.Health > 0 and mate:GetAttribute("Downed") ~= true,
+			distance = if root and mateRoot then (root.Position - mateRoot.Position).Magnitude else nil,
+			instance = if active
+				then { id = active.id, characterId = active.characterId, acceptedAt = active.acceptedAt }
+				else nil,
+		})
+	end
+	return mates
+end
+
 function QuestService:RecordAuthored(player: Player, id: string, proof: AuthoredQuestEvidence.Evidence): boolean
 	local data = DataService:GetData(player)
 	if not authored or not data or proof.characterId ~= player.UserId or not authored.record(data, id, proof) then
 		return false
 	end
 	sendSnapshot(player)
+	-- Cooperative quests: eligible present squadmates who accepted the same
+	-- quest are credited too, each against their own instance (rechecked by
+	-- authored.record: active, not expired, matching, no duplicate receipt).
+	local def = Catalog.Quests[id]
+	if CoopCredit.isCooperative(def) then
+		for _, mate in CoopCredit.eligible(player.UserId, proof.at, coopMates(player, id), SquadPlay.CoopRange) do
+			local matePlayer = Players:GetPlayerByUserId(mate.userId)
+			local mateData = matePlayer and DataService:GetData(matePlayer)
+			local shared = CoopCredit.share(proof, mate)
+			if matePlayer and mateData and shared and authored.record(mateData, id, shared) then
+				sendSnapshot(matePlayer)
+				Notify:FireClient(matePlayer, `Squad credit: {def.title} ({player.DisplayName}).`, "good")
+			end
+		end
+	end
 	return true
 end
 
@@ -654,6 +705,7 @@ function QuestService:Init(registry)
 		}
 	end
 	ContractService = registry.ContractService
+	SquadService = registry.SquadService
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	ReservedDropService = registry.ReservedDropService

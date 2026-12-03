@@ -41,6 +41,19 @@ local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
 local Noise = require(script.Parent.Parent.Parent.Util.Noise)
 local EnemyRespawn = require(script.Parent.Parent.Parent.Util.EnemyRespawn)
+local Clock = require(script.Parent.Parent.Parent.Util.Clock)
+local Night = require(Shared.Config.Night)
+local WorldClock = require(Shared.Util.WorldClock)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+
+-- 0.46 M10.4: the type an EnemySpawn of `typeName` spawns now (Config/Night).
+local function spawnTypeFor(typeName: string): (string, boolean)
+	local night = Night.Variants[typeName]
+	if night and FeatureFlags.isEnabled("LivingWorld") and WorldClock.isNight(Clock.now()) then
+		return night, true
+	end
+	return typeName, false
+end
 
 export type SpawnOptions = {
 	building: Model?, -- despawns/respawns with this building
@@ -152,9 +165,15 @@ local function giveDrops(guard: Guard, killer: Player)
 		)
 	elseif drops then
 		local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
-		ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1, nil, if region then region.tier else 1)
+		-- 0.46 M10.4: night variants roll Night.Bonus extra and may add a night valuable
+		local nightKill = guard.model:GetAttribute("Night") == true
+		local extra = if nightKill then Night.Bonus.extraRolls else 0
+		ids = LootRoll.roll(drops.from, rng, 0, drops.rolls - 1 + extra, nil, if region then region.tier else 1)
 		if drops.item then
 			table.insert(ids, drops.item)
+		end
+		if nightKill and Night.Bonus.item and rng:NextNumber() < Night.Bonus.itemChance then
+			table.insert(ids, Night.Bonus.item)
 		end
 	else
 		return
@@ -335,9 +354,13 @@ local function runSpawnPoint(part: Instance)
 	end
 	local function spawnSlot(i: number): Model?
 		local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
-		local model = AIService:Spawn(typeName, part.Position + offset)
+		local spawnType, atNight = spawnTypeFor(typeName)
+		local model = AIService:Spawn(spawnType, part.Position + offset)
 		if not model then
 			return nil
+		end
+		if atNight then
+			model:SetAttribute("Night", true)
 		end
 		local authoredId = part:GetAttribute("AuthoredEnemyId")
 		local authoredName = part:GetAttribute("AuthoredEnemyName")

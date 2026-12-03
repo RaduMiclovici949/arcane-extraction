@@ -42,6 +42,9 @@ end
 local function witnessed(position: Vector3, ignore: Instance?): boolean
 	for _, tag in { MapTags.Npc, MapTags.Guard } do
 		for _, npc in CollectionService:GetTagged(tag) do
+			if npc:GetAttribute("Prop") then
+				continue -- 0.46 destructible props and trial targets see nothing
+			end
 			local npcRoot = if npc:IsA("Model") then npc.PrimaryPart or npc:FindFirstChild("HumanoidRootPart") else npc
 			if npcRoot and npcRoot:IsA("BasePart") then
 				local offset = position - npcRoot.Position
