@@ -772,6 +772,18 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 			end)
 		end
 	end
-	services.announce(variant.name .. " · " .. event.objective, "info")
+	-- 0.46 (M10.6): everyone hears the approximate district, never a position
+	services.announce(`{variant.name} near {FieldEvents.districtName(variant.district)} · {event.objective}`, "info")
+end
+
+function FieldEvents.districtName(districtId: string): string
+	for _, region in Catalog.Regions do
+		for _, district in region.districts or {} do
+			if district.id == districtId then
+				return `{district.name} ({region.name})`
+			end
+		end
+	end
+	return "the region"
 end
 return table.freeze(FieldEvents)

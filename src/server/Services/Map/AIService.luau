@@ -460,7 +460,12 @@ local function think(guard: Guard, now: number)
 	if player then
 		local root, humanoid = targetRoot(player)
 		if root and humanoid then
-			local ctx = { Combat = CombatService, Status = StatusService }
+			local damageScale = guard.model:GetAttribute("DamageScale")
+			local ctx = {
+				Combat = CombatService,
+				Status = StatusService,
+				scale = if typeof(damageScale) == "number" then math.clamp(damageScale, 1, 1.5) else 1,
+			}
 			local distance = (root.Position - position).Magnitude
 			local special = def.hex or def.entangle
 			if

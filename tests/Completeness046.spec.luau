@@ -1065,4 +1065,65 @@ return function(Runtime: any, Test: any)
 			end
 		)
 	end)
+	describe("0.46 WP08 | encounter difficulty scales with participants (M10.7)", function()
+		local EncounterRules = Runtime.require("ServerScriptService/Server/Util/EncounterRules")
+		local Contribution = Runtime.require("ServerScriptService/Server/Util/Contribution")
+
+		it("x1 solo, x1.5 HP / x1.25 damage for two, capped x2 / x1.5 at 3+", function()
+			local function both(n)
+				local hp, dmg = EncounterRules.scale(n)
+				return `{hp}/{dmg}`
+			end
+			expect(both(0)).toBe("1/1")
+			expect(both(1)).toBe("1/1")
+			expect(both(2)).toBe("1.5/1.25")
+			expect(both(3)).toBe("2/1.5")
+			expect(both(12)).toBe("2/1.5")
+			expect(both(0 / 0)).toBe("1/1")
+		end)
+
+		it("only credited players count (not presence); a wipe resets to the base", function()
+			local instance = EncounterRules.new("H.B1:job:scale")
+			expect(EncounterRules.participants(instance)).toBe(0)
+			Contribution.record(instance.ledger, 1, 50)
+			Contribution.record(instance.ledger, 2, 10)
+			Contribution.record(instance.ledger, 2, 10)
+			expect(EncounterRules.participants(instance)).toBe(2)
+			EncounterRules.wipe(instance)
+			expect(EncounterRules.participants(instance)).toBe(0)
+		end)
+
+		it("the service rescales on credit and wipe; enemy damage reads the clamped DamageScale", function()
+			local fs = require("@lune/fs")
+			local enc = fs.readFile("src/server/Services/Map/EncounterService.luau")
+			local ai = fs.readFile("src/server/Services/Map/AIService.luau")
+			local attacks = fs.readFile("src/server/Enemies/Attacks.luau")
+			local _, n = string.gsub(enc, "rescale%(entry%)", "")
+			expect(n >= 3).toBe(true)
+			expect(string.find(ai, "math.clamp(damageScale, 1, 1.5)", 1, true) ~= nil).toBe(true)
+			expect(string.find(attacks, "def.damage * (ctx.scale or 1)", 1, true) ~= nil).toBe(true)
+		end)
+	end)
+	describe("0.46 WP08 | event announcements name the district, never a position (M10.6)", function()
+		it("every event variant's district resolves to a readable name", function()
+			local Catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+			local fs = require("@lune/fs")
+			local src = fs.readFile("src/server/Util/AuthoredFieldEvents.luau")
+			expect(string.find(src, "near {FieldEvents.districtName(variant.district)}", 1, true) ~= nil).toBe(true)
+			local names: { [string]: string } = {}
+			for _, region in Catalog.Regions do
+				for _, district in region.districts do
+					names[district.id] = district.name
+				end
+			end
+			local variants = 0
+			for _, event in Catalog.Events do
+				for _, variant in event.variants do
+					variants += 1
+					expect(names[variant.district] ~= nil).toBe(true)
+				end
+			end
+			expect(variants).toBe(28)
+		end)
+	end)
 end

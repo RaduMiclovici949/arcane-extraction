@@ -3452,7 +3452,8 @@
    "provisional": true,
    "quote": "Minor events randomized every 8–15 min, major 25–45 min, per server, max one major active",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "World03 'minor gaps 8-15 min, major gaps 25-45 min ..., never two majors at once' (60 seeds); per-server seed, independent of real time"
   },
   {
    "id": "M10.6",
@@ -3465,7 +3466,8 @@
    "provisional": false,
    "quote": "approximate location announcements.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: authored event announcements say '<variant> near <district> (<region>) · <objective>' (AuthoredFieldEvents.districtName), never a position; no countdowns. Completeness046 WP08 (28 variants resolve). Not runtime-observed: no Studio hook starts an event and the first one is 8-15 min after boot"
   },
   {
    "id": "M10.7",
@@ -3478,7 +3480,8 @@
    "provisional": true,
    "quote": "Scale enemy/objective difficulty to population within limits",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: EncounterRules.scale by credited participants of the active attempt: 2 -> x1.5 HP / x1.25 damage, 3+ -> x2 / x1.5; health keeps its fraction; a wipe resets to base; enemy damage reads the clamped DamageScale (Completeness046 WP08). Multi-player runtime needs 0.6 multiplayer testing"
   },
   {
    "id": "M10.8",
@@ -3491,7 +3494,8 @@
    "provisional": false,
    "quote": "contested physical loot (boss exception: contribution rewards + contested bonus treasure)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "event crates first-collector ('Claim (crime)' restricted), boss personal reward + contested reliquary (AuthoredWorld, F04 tests, FD46-02 jackpots)"
   },
   {
    "id": "M10.9",
@@ -3504,7 +3508,8 @@
    "provisional": false,
    "quote": "Ghosts can join legal events; restricted combat/crime rules enforced.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "legal event actions are open to Ghosts; restricted fixtures use 'Claim (crime)' -> MakeRed (AuthoredFieldEvents)"
   },
   {
    "id": "M10.10",
@@ -3600,7 +3605,8 @@
    "provisional": false,
    "quote": "all puzzles solvable with any spell loadout (no mandatory spell)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "20 permanent secrets solved by ordered controls, carried tokens and dial settings, no spell input (AuthoredWorld 'requires the actual ordered controls, carried tokens and dial settings for every regional secret')"
   },
   {
    "id": "M10.17",
@@ -3613,7 +3619,8 @@
    "provisional": false,
    "quote": "multi-stage treasure maps clues/random locations",
    "wp": "WP08",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "TreasureMapService: a found map hides one physical stash (anyone can dig it up, gone after one search); single-stage, not multi-stage clues with randomized valid sites"
   },
   {
    "id": "M10.18",
@@ -3626,7 +3633,8 @@
    "provisional": false,
    "quote": "one-time discovery rewards plus repeatable physical loot where appropriate.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "one-time discovery (Grimoire + Atlas + claim key) per account (Completeness046 FD46-03); container loot in secret sites regenerates with its building"
   },
   {
    "id": "M10.19",
@@ -4728,7 +4736,8 @@
    "provisional": true,
    "quote": "minor duration 4–6m, major 8–12m; no overlapping conflicting zones",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Config/Events data definitions + EventScheduler; minor 4-6 min, major 8-12 min (World03 cadence test)"
   },
   {
    "id": "GC.D.7",
@@ -4741,7 +4750,8 @@
    "provisional": false,
    "quote": "Minor list: Arcane Storm (anomalies, avoid hazards), Merchant Caravan (limited stock, legal escort)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "minor events incl. Arcane Storm and Merchant Caravan escort (Integration045 F05 escort tests); World03 'the 14 approved events exist'"
   },
   {
    "id": "GC.D.8",
@@ -4754,7 +4764,8 @@
    "provisional": true,
    "quote": "Major list: Crimson Moon (undead outbreak), Treasury Transfer (guarded cargo, crime choice)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "majors incl. Crimson Moon, Treasury Transfer, Goblin Invasion, Relic Awakening, Arcane Rift, Royal Visit, Hollow King (World03, Completion03 'the Hollow King event runs a bound boss variant')"
   },
   {
    "id": "GC.D.9",
@@ -4767,7 +4778,8 @@
    "provisional": false,
    "quote": "Legal Ghost participation has personal lawful reward, restricted treasure remains criminal",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "legal participation earns the personal contribution reward; restricted treasure is a crime (AuthoredWorld contributor tests, 'Claim (crime)')"
   },
   {
    "id": "GC.D.10",
@@ -4780,7 +4792,8 @@
    "provisional": false,
    "quote": "Event cleanup cannot destroy claimed items or interrupt valid settlement.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld 'starts all regional event variants and closes their extraction signals'; settlement uses receipts and survives close (disconnected contributor test)"
   },
   {
    "id": "GC.D.11",
@@ -4793,7 +4806,8 @@
    "provisional": true,
    "quote": "Five initial multi-stage functional candidates (names illustrative)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Hollowmere's five catalog secrets (H.X1 The Bell Beneath Hollowmere ...) are multi-stage (3 steps) with recovery (AuthoredWorld secret test); names follow the 0.4.2 catalog (F-precedence over the 0.3 list)"
   },
   {
    "id": "GC.D.12",
@@ -4806,7 +4820,8 @@
    "provisional": false,
    "quote": "Secrets not exposed via map before legitimate discovery.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "secret sites carry no map marker; Atlas entries are added only on discovery (AchievementService:Discover)"
   },
   {
    "id": "GC.D.13",
@@ -6066,7 +6081,8 @@
    "provisional": false,
    "quote": "Ordinary event action/contribution receipts and once-only event-instance claim.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Contribution ledger: no presence/squad credit, closed set frozen, once per instance (Completion03 'idle presence never counts', AuthoredWorld contributor tests, Security045 event reward capacity)"
   },
   {
    "id": "CU.F04",
@@ -6079,7 +6095,8 @@
    "provisional": false,
    "quote": "Schedulable recurring eclipse (`A.eclipse`, Far Reliquary) with discoverable authoritative countdown after clue.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "World03 'eclipse windows recur with a stable id and a countdown before they open'; EclipseOpen/EclipseStartsAt attributes"
   },
   {
    "id": "CU.F05",
@@ -6106,7 +6123,8 @@
    "provisional": false,
    "quote": "Moonspire Snowline Echo (`EB.EV14.M`) is existing Hollow King event variant, not a 15th event",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "World03 'Hollow King is one event with regional variants (F06)'; EB.EV14.M shares the scheduler"
   },
   {
    "id": "CU.F07",
@@ -7041,7 +7059,8 @@
    "provisional": false,
    "quote": "Hidden discoveries, conversations and multi-stage puzzles",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "hidden quests open from secret discovery (claim eligibleSources incl. HIDDEN.001; U45.D11 rejected grant opens nothing)"
   },
   {
    "id": "FD42.26.a",
@@ -7635,7 +7654,8 @@
    "provisional": false,
    "quote": "At least five substantial secrets per region",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "20 secrets, 5 per region (catalog; AuthoredWorld secret test)"
   },
   {
    "id": "FD42.47",
@@ -7648,7 +7668,8 @@
    "provisional": false,
    "quote": "Solvable without premium purchases or specific paid identities",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "secret inputs are controls / tokens / dials only; no purchase or identity gate (AuthoredWorld)"
   },
   {
    "id": "FD42.48",
@@ -7661,7 +7682,8 @@
    "provisional": false,
    "quote": "Complete existing 14 event concepts with reusable variations",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "14 events, each with regional variants (World03, AuthoredWorld variants)"
   },
   {
    "id": "FD42.49",
@@ -8122,7 +8144,8 @@
    "provisional": false,
    "quote": "Twelve ordinary events have action-specific contribution and instance-level retry/reconnect contracts.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "event contribution receipts once per character and instance incl. retry/reconnect (AuthoredWorld contributor tests, Completeness046 EV3 settlement)"
   },
   {
    "id": "F04",
@@ -8162,7 +8185,8 @@
    "provisional": false,
    "quote": "Snowline Echo is the approved Moonspire variant of EV14.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as CU.F06"
   },
   {
    "id": "F07",
@@ -8518,7 +8542,8 @@
    "provisional": false,
    "quote": "Settle each secret artifact through its character-scoped claim key.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "secret claim key CLAIM.<secret>.<item>, character scope, shared by discovery and hidden quest (AuthoredSecretRuntime grant; Completeness046 FD46-03)"
   },
   {
    "id": "IC.22",
@@ -8531,7 +8556,8 @@
    "provisional": false,
    "quote": "Subsequent sources may still grant their separate discovery, quest progression and distinct item rewards.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "a second source with an already-claimed item still records Grimoire/Atlas/quest progress (grant skips only the item when ItemClaims is set)"
   },
   {
    "id": "IC.23",
@@ -8627,7 +8653,8 @@
    "provisional": false,
    "quote": "Incomplete attempt state is discarded on full reset.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "progress tied to instance + attempt; wiped attempts excluded (AuthoredWorld contributor test, Completion03 wipe)"
   },
   {
    "id": "IC.30",
@@ -8640,7 +8667,8 @@
    "provisional": false,
    "quote": "Final phase success authorizes a single personal event award via the same contribution ledger",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "one personal award per participant at final success; contested drops via reserved/first collector (AuthoredWorld, QA46-01)"
   },
   {
    "id": "IC.31",
@@ -8653,7 +8681,8 @@
    "provisional": false,
    "quote": "Existing durable awards survive resets and retries.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "granted receipts survive resets and retries (ReceiptLedger; Completion03 wipe keeps receipt key)"
   },
   {
    "id": "IC.32",
@@ -8894,7 +8923,8 @@
    "provisional": false,
    "quote": "Credit the authorized character that completed a listed action",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "credit only from fixture handlers of the active variant for the authorized player (AuthoredFieldEvents credit(player, ...))"
   },
   {
    "id": "IC.F03.2",
@@ -8907,7 +8937,8 @@
    "provisional": false,
    "quote": "Presence, squad membership, uncommitted attempts, unauthorized actions and actions after close confer no credit.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Contribution.record refuses after close; presence never records (Completion03 'idle presence never counts')"
   },
   {
    "id": "IC.F03.3",
@@ -8920,7 +8951,8 @@
    "provisional": false,
    "quote": "Deduplicate source receipts.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence 'accepts a committed fact only ... once'; ReceiptLedger dedups keys (Foundation03)"
   },
   {
    "id": "IC.F03.4",
@@ -8946,7 +8978,8 @@
    "provisional": false,
    "quote": "At close freeze the eligible set and settle once per character and event instance, including eligible disconnected players.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld 'settles a disconnected contributor on return and excludes a wiped attempt'"
   },
   {
    "id": "IC.F03.6",
@@ -8959,7 +8992,8 @@
    "provisional": false,
    "quote": "Reconnect during the same instance restores recorded progress. After close it restores pending or committed claim status.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same test: reconnect restores pending / committed claim"
   },
   {
    "id": "IC.F03.7",
@@ -8999,7 +9033,8 @@
    "provisional": false,
    "quote": "Persist discovery of the clue via A.N19 or authorized intake",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "eclipse clue discovery saved per character (Progress.Atlas / quest ItemClaims via A.N19 intake)"
   },
   {
    "id": "IC.F04.3",
@@ -9232,7 +9267,8 @@
    "provisional": false,
    "quote": "It shares the existing scheduler, truce and personal claim design.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as CU.F06"
   },
   {
    "id": "IC.F07",
@@ -9783,7 +9819,8 @@
    "provisional": false,
    "quote": "Reveal secret clues only as discovered, including via accessibility cues and captions.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "clues are revealed by puzzle steps (SecretPuzzles messages); captions are text notifications"
   },
   {
    "id": "WS.45",
@@ -9893,7 +9930,8 @@
    "provisional": false,
    "quote": "Eligible healing, legal escort or stabilization, Merchant Caravan",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "legal event actions (healing credit, escort, stabilization fixtures) never call MakeRed (AuthoredFieldEvents)"
   },
   {
    "id": "WS.P8",
@@ -10124,7 +10162,8 @@
    "provisional": true,
    "quote": "Use the 0.3 minor 8–15 and major 25–45 minute candidate intervals",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as M10.5"
   },
   {
    "id": "WS.61",
@@ -10137,7 +10176,8 @@
    "provisional": false,
    "quote": "Existing grid entry, permanent exits and test teleports stay functional when events end.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "event close restores extraction signals (AuthoredWorld test); Studio map runs after events keep Waygates working (0.45 per-location evidence)"
   },
   {
    "id": "WS.62",
@@ -10150,7 +10190,8 @@
    "provisional": false,
    "quote": "Cases outside an event cannot be completed on its disabled surfaces.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "event fixtures are created by FieldEvents.start and destroyed at close; quest evidence requires the active instance"
   },
   {
    "id": "WS.63",
@@ -10176,7 +10217,8 @@
    "provisional": false,
    "quote": "Verify legal and contested alternatives, single treasury authority and Hollow King local truce.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "legal and contested fixtures per event; Treasury Transfer single authority; Hollow King truce (AuthoredFieldEvents / Arena)"
   },
   {
    "id": "WS.65",
@@ -10189,7 +10231,8 @@
    "provisional": false,
    "quote": "The 14 definitions are shared scheduler data with authored region variants.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "14 events x 2 variants = 28 (Completeness046 WP08)"
   },
   {
    "id": "QOL.1",
@@ -10596,7 +10639,8 @@
    "provisional": false,
    "quote": "Secret markers stay hidden until discovery.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no secret marker before discovery (GC.D.12)"
   },
   {
    "id": "QOL.30",
@@ -11066,7 +11110,8 @@
    "provisional": false,
    "quote": "Validate no route or hazard leakage after close.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "close removes routes/hazards and restores signals (AuthoredWorld event close test)"
   },
   {
    "id": "WPK.2",
@@ -11209,7 +11254,8 @@
    "provisional": false,
    "quote": "Preserve the original chapel/crypt puzzle while adding H.X1.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Config/Secrets keeps the original 0.3 puzzles (Chapel Bell Cipher, The Miller's False Floor) alongside H.X1"
   },
   {
    "id": "UD.WP7-10",
@@ -11327,7 +11373,8 @@
    "provisional": false,
    "quote": "Keep secret entries server-side until the discovery service authorizes disclosure.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "secret steps/clues/rewards stay in server-only catalogs; the client receives Atlas ids only after discovery (HistorySnapshot)"
   },
   {
    "id": "CL.2",
@@ -11813,7 +11860,8 @@
    "provisional": false,
    "quote": "keeps only the previously saved reveal",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "a rejected grant resets puzzle state without 'revealed' (AuthoredSecretRuntime D11 branch)"
   },
   {
    "id": "U45.D13",
@@ -12103,7 +12151,8 @@
    "provisional": false,
    "quote": "an ended run forfeits the item while quest evidence still settles once",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld F04 tests: item forfeited when the earning run ended, quest evidence settles once"
   },
   {
    "id": "FD45.F04.c",
@@ -12116,7 +12165,8 @@
    "provisional": false,
    "quote": "Secret discoveries stay once-per-account Grimoire / Atlas awards (stash)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completeness046 FD46-03 'Ascension keeps the discovery receipt, the item claim and the atlas entry'; secret item to stash once per account"
   },
   {
    "id": "FD45.F04.d",
@@ -12156,7 +12206,8 @@
    "provisional": false,
    "quote": "(now the latest run; test added)",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld 'Regression | 0.45 F04 a player who died and contributed again gets the loot in the new run'"
   },
   {
    "id": "FD45.F04.g",
@@ -12182,7 +12233,8 @@
    "provisional": false,
    "quote": "gives one eligible participant control",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 F05 escort control tests (one holder)"
   },
   {
    "id": "FD45.F05.b",
@@ -12195,7 +12247,8 @@
    "provisional": false,
    "quote": "released at once on disconnect / leaving the run / leaving the 60-stud area / ineligibility, and after 12 s away",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'disconnect, leaving the run or the area release at once', 'inactivity past the threshold releases'"
   },
   {
    "id": "FD45.F05.c",
@@ -12208,7 +12261,8 @@
    "provisional": false,
    "quote": "a released cart holds position",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'holds position when released'"
   },
   {
    "id": "FD45.F05.d",
@@ -12221,7 +12275,8 @@
    "provisional": false,
    "quote": "passes to an eligible, ready player next to it",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'hand over to a ready player nearby', 'reassignment is deterministic and never picks an ineligible player'"
   },
   {
    "id": "KI.1",
@@ -12503,7 +12558,8 @@
    "provisional": false,
    "quote": "never expose undiscovered secret coordinates in UI",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "hidden quests open only from a recorded discovery; NPC topics never name secrets (Completeness046 WS.33)"
   },
   {
    "id": "CAT.q.11",
@@ -12758,7 +12814,8 @@
    "provisional": false,
    "quote": "Stop new starts; settle only authorized completed contributions; clean up hazards and routes. Resume public fallback route.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredWorld event close test + contributor settlement"
   },
   {
    "id": "CAT.ev.2",
@@ -12937,7 +12994,8 @@
    "provisional": false,
    "quote": "An incorrect sequence resets the bell without consuming wax.",
    "wp": "WP08",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "wrong input resets only the current control bank without consuming anything (SecretPuzzles); tokens are saved puzzle state, so nothing can be lost; public routes are never blocked"
   },
   {
    "id": "CAT.it.1",

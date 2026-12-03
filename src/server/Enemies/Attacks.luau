@@ -15,7 +15,7 @@ local Net = require(Shared.Net)
 local SpellFx = Net.get("SpellFx")
 local ApplyImpulse = Net.get("ApplyImpulse")
 
-export type Ctx = { Combat: any, Status: any }
+export type Ctx = { Combat: any, Status: any, scale: number? } -- scale: 0.46 encounter damage (M10.7)
 
 local Attacks = {}
 
@@ -28,7 +28,7 @@ local function push(humanoid: Humanoid, velocity: Vector3)
 end
 
 local function hit(ctx: Ctx, def: Guards.GuardDef, humanoid: Humanoid, from: Vector3)
-	ctx.Combat:ApplyDamage(humanoid, { amount = def.damage })
+	ctx.Combat:ApplyDamage(humanoid, { amount = def.damage * (ctx.scale or 1) })
 	if def.knockback then
 		local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then

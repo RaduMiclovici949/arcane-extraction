@@ -141,6 +141,8 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 	counter += 1
 	humanoid.MaxHealth *= def.healthScale
 	humanoid.Health = humanoid.MaxHealth
+	model:SetAttribute("BaseMaxHealth", humanoid.MaxHealth)
+	model:SetAttribute("DamageScale", 1)
 	model:SetAttribute("EncounterId", def.id)
 	model:SetAttribute("EncounterPhase", 1)
 	local entry: Running = {
@@ -232,6 +234,25 @@ function EncounterService:StartAtArena(encounterId: string): Model?
 	return self:Start_(encounterId, position)
 end
 
+-- 0.46 (M10.7): raise health (same fraction) and damage as more players
+-- take part in the active attempt; a wipe goes back to the base.
+local function rescale(entry: Running)
+	local base = entry.model:GetAttribute("BaseMaxHealth")
+	if typeof(base) ~= "number" then
+		return
+	end
+	local hp, damage = EncounterRules.scale(EncounterRules.participants(entry.instance))
+	local humanoid = entry.humanoid
+	local target = base * hp
+	if math.abs(humanoid.MaxHealth - target) > 0.5 and humanoid.Health > 0 then
+		local fraction = humanoid.Health / math.max(1, humanoid.MaxHealth)
+		humanoid.MaxHealth = target
+		humanoid.Health = target * fraction
+	end
+	entry.model:SetAttribute("DamageScale", damage)
+	entry.model:SetAttribute("Participants", EncounterRules.participants(entry.instance))
+end
+
 local function onDamaged(humanoid: Humanoid, info: any)
 	local entry = running[humanoid]
 	if not entry or not info.source or (info.effective or 0) <= 0 then
@@ -250,6 +271,7 @@ local function onDamaged(humanoid: Humanoid, info: any)
 		Awards:Track(info.source, entry.guid, entry.instance.attempt, entry.def.id)
 	end
 	Contribution.record(entry.instance.ledger, info.source.UserId, info.effective)
+	rescale(entry)
 	if entry.controller or entry.def.quest then
 		return
 	end
@@ -283,6 +305,7 @@ local function checkWipes()
 			entry.quietSince = entry.quietSince or now
 			if now - (entry.quietSince :: number) >= entry.def.wipeSeconds then
 				EncounterRules.wipe(entry.instance)
+				rescale(entry)
 				if entry.controller then
 					if entry.event and entry.event.setGate then
 						entry.event.setGate(false)
@@ -388,6 +411,7 @@ function EncounterService:Start()
 					and MovementGuard.withinRange(recipient, entry.center, entry.def.arenaRadius)
 				then
 					Contribution.record(entry.instance.ledger, healer.UserId, amount)
+					rescale(entry)
 					Awards:Track(healer, entry.guid, entry.instance.attempt, entry.def.id)
 				end
 			end
