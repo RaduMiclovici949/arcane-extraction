@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Research = require(Shared.Config.Research)
 local Items = require(Shared.Config.Items)
+local Relocation = require(Shared.Util.Relocation)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -100,8 +101,8 @@ local function onRequestStart(player: Player, researchId: unknown)
 		Notify:FireClient(player, "Build an Arcane Library first.", "bad")
 		return
 	end
-	if data.House.Tier < def.minHouseTier then
-		Notify:FireClient(player, `Needs a tier {def.minHouseTier} house.`, "bad")
+	if Relocation.facilityTier(data) < def.minHouseTier then
+		Notify:FireClient(player, `Needs facility tier {def.minHouseTier} (house or neighborhood).`, "bad")
 		return
 	end
 	if table.find(data.Research.Done, def.id) then

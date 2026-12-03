@@ -122,6 +122,7 @@ for id, profile in stages do
 		arenaRadius = 80,
 		wipeSeconds = 40,
 		rewardItem = boss and boss.reward or nil,
+		major = true, -- 0.46 FD46-02: bosses and event bosses are major jackpot sources
 		variant = eventVariant,
 		stages = profile.phases,
 	}

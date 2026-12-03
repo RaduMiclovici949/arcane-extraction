@@ -33,6 +33,8 @@ local Prompts = require(Util.Prompts)
 
 local Arena = require(Util.AuthoredArena)
 local Catalog = require(Util.AuthoredCatalog)
+local LootRoll = require(Util.LootRoll)
+local Regions = require(Shared.Config.Regions)
 local MovementGuard = require(Util.MovementGuard)
 local HttpService = game:GetService("HttpService")
 local EncounterService = {}
@@ -64,6 +66,7 @@ local running: { [Humanoid]: Running } = {}
 local counter = 0
 -- last successful kill per permanent boss on this server (D8 respawn time)
 local defeatedAt: { [string]: number } = {}
+local jackpotRng = Random.new()
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -90,15 +93,20 @@ local function settle(entry: Running)
 		if entry.controller then
 			entry.controller.destroy()
 		end
-		Awards:Close(
-			entry.guid,
-			entry.instance.attempt,
-			entry.def.id,
-			"Encounter",
-			EncounterRules.succeed(entry.instance),
-			item,
-			0
-		)
+		local eligible = EncounterRules.succeed(entry.instance)
+		-- 0.46 FD46-02: one independent jackpot draw per eligible participant,
+		-- rolled once here and stored with the result (same on every retry)
+		local bonus: { [string]: string } = {}
+		if entry.def.major then
+			local region = Regions.ById[entry.def.region]
+			for _, userId in eligible do
+				local won = LootRoll.rollJackpot(jackpotRng, region and region.tier or 1)
+				if won then
+					bonus[tostring(userId)] = won
+				end
+			end
+		end
+		Awards:Close(entry.guid, entry.instance.attempt, entry.def.id, "Encounter", eligible, item, 0, bonus)
 		return
 	end
 	local key = EncounterRules.receiptKey(entry.instance)

@@ -21,6 +21,7 @@ local Items = require(Shared.Config.Items)
 local Lore = require(Shared.Config.Lore)
 local Furniture = require(Shared.Config.Furniture)
 local MapTags = require(Shared.Util.MapTags)
+local Relocation = require(Shared.Util.Relocation)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -216,6 +217,8 @@ function HouseService:PushSnapshot(player: Player)
 	end
 	HomeSnapshot:FireClient(player, {
 		houseTier = data.House.Tier,
+		facilityTier = Relocation.facilityTier(data),
+		neighborhood = Relocation.current(data).id,
 		buildingSlots = self:GetBuildingSlots(player),
 		buildings = BuildingService:Describe(player),
 		research = ResearchService:Describe(player),

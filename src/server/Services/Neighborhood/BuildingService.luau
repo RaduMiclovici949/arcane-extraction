@@ -18,6 +18,7 @@ local Buildings = require(Shared.Config.Buildings)
 local Items = require(Shared.Config.Items)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Relocation = require(Shared.Util.Relocation)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -188,8 +189,8 @@ local function onRequestBuild(player: Player, buildingId: unknown)
 		Notify:FireClient(player, "Buy a house first (House Office).", "bad")
 		return
 	end
-	if data.House.Tier < def.minHouseTier then
-		Notify:FireClient(player, `Needs a tier {def.minHouseTier} house.`, "bad")
+	if Relocation.facilityTier(data) < def.minHouseTier then
+		Notify:FireClient(player, `Needs facility tier {def.minHouseTier} (house or neighborhood).`, "bad")
 		return
 	end
 	if #data.House.Buildings >= HouseService:GetBuildingSlots(player) then
@@ -227,7 +228,7 @@ local function onRequestUpgrade(player: Player, slot: unknown)
 		return
 	end
 	local needTier = def.minHouseTierPerLevel and def.minHouseTierPerLevel[building.Level + 1]
-	if needTier and data.House.Tier < needTier then
+	if needTier and Relocation.facilityTier(data) < needTier then
 		Notify:FireClient(player, `Level {building.Level + 1} needs a tier {needTier} house.`, "bad")
 		return
 	end

@@ -96,6 +96,11 @@ local Recipes: { [string]: Recipe } = {
 	ThiefsLeathers = recipe("Armor_ThiefsLeathers", 1, "Workshop", { Cloth = 16, Essence = 6, Gem = 2 }, 700),
 	StormguardRobe = recipe("Armor_StormguardRobe", 1, "Workshop", { Cloth = 24, Essence = 12, Gem = 6 }, 2500, 2),
 	WardensPlate = recipe("Armor_WardensPlate", 1, "Workshop", { Metal = 24, Essence = 12, Gem = 6 }, 2500, 2),
+
+	-- 0.46 FD46-04 (Claude): five Star Shards, Starfall's exclusive reward, forge
+	-- the Meteor tome: a deterministic route to a Loot-only tier-4 spell.
+	-- Provisional numbers (0.65 calibration).
+	StarforgedMeteor = recipe("Spell_Meteor", 1, "Workshop", { Essence = 12, Gem = 4 }, 1500, 2, { Val_StarShard = 5 }),
 }
 
 for id, def in Recipes do

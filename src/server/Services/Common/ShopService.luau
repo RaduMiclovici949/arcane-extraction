@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.Shared
 local Shops = require(Shared.Config.Shops)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Relocation = require(Shared.Util.Relocation)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -39,8 +40,8 @@ end
 
 -- Why this player can't buy this offer right now (nil = allowed).
 local function gateReason(data: any, offer: Shops.Offer): string?
-	if offer.houseTier and data.House.Tier < offer.houseTier then
-		return `Needs a tier {offer.houseTier} house.`
+	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
+		return `Needs facility tier {offer.houseTier} (house or neighborhood).`
 	end
 	if offer.research and not table.find(data.Research.Done, offer.research) then
 		return "Research it in your Arcane Library first."

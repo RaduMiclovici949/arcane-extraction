@@ -8,6 +8,7 @@ local Config = game:GetService("ReplicatedStorage").Shared.Config
 local LootTables = require(Config.LootTables)
 local Items = require(Config.Items)
 local Rarity = require(Config.Rarity)
+local Jackpots = require(Config.Jackpots)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
 
 local Catalog = require(script.Parent.AuthoredCatalog)
@@ -91,8 +92,16 @@ local function candidates(container: LootTables.Container, rarity: string, tier:
 	return result
 end
 
-local function rollValuable(container: LootTables.Container, rng: Random, rareLuck: number): string?
+local function rollValuable(
+	container: LootTables.Container,
+	rng: Random,
+	rareLuck: number,
+	source: Jackpots.Source
+): string?
 	local weights = table.clone(container.rarity or Rarity.Weights) :: { [string]: number }
+	-- 0.46 FD46-02: Mythical / Divine by the source's risk (not raised by luck)
+	weights.Mythical = Jackpots.Rates[source].Mythical
+	weights.Divine = Jackpots.Rates[source].Divine
 	if rareLuck > 0 then
 		weights.Epic = (weights.Epic or 0) * (1 + rareLuck)
 		weights.Legendary = (weights.Legendary or 0) * (1 + rareLuck)
@@ -209,7 +218,7 @@ function LootRoll.roll(
 	local container = forRegion(base, regionTier)
 	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
-			local id = rollValuable(container, rng, rareLuck or 0)
+			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType))
 			if id then
 				table.insert(result, id)
 			end
@@ -229,6 +238,20 @@ function LootRoll.roll(
 		table.insert(result, localId)
 	end
 	return result
+end
+
+-- 0.46 FD46-02: one independent major-source jackpot draw (bosses, event
+-- bosses) at an item tier: a Mythical or Divine collectible, or nil.
+function LootRoll.rollJackpot(rng: Random, tier: number): string?
+	local rate = (Jackpots.Rates :: any).major :: { Mythical: number, Divine: number }
+	local pick = rng:NextNumber() * 100
+	local rarity = if pick < rate.Divine then "Divine" elseif pick < rate.Divine + rate.Mythical then "Mythical" else nil
+	if not rarity then
+		return nil
+	end
+	local list = valuables.Jackpot and valuables.Jackpot[math.clamp(tier, 1, 4)]
+	local ids = list and list[rarity]
+	return if ids and #ids > 0 then ids[math.floor(rng:NextNumber() * #ids) + 1] else nil
 end
 
 -- Condition code ("D"/"W"/"F"/"P") for a found valuable. pristineBonus is

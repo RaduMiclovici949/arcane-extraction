@@ -282,6 +282,48 @@ return function(Runtime: any, Test: any)
 		expect(h.data[noBody].Progress.PendingActivities.ev3).toBeNil()
 	end)
 
+	it(
+		"0.46 FD46-02 a boss jackpot goes to its own player: bag first, the rest reserved, no false 'lost' notice",
+		function()
+			local drops = {}
+			local reserved = {
+				CanDrop = function()
+					return true
+				end,
+				Drop = function(_, p, templateId)
+					table.insert(drops, { owner = p, id = templateId })
+					return true
+				end,
+			}
+			local h = awardHarness(2, reserved)
+			local lucky = Services.player(1, h.fakes.Players)
+			local other = Services.player(2, h.fakes.Players)
+			h.data[lucky] =
+				{ Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = { { id = "x" } } } }
+			h.data[other] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
+			h.awards:Track(lucky, "boss1", 1, "S.B1")
+			h.awards:Track(other, "boss1", 1, "S.B1")
+			h.awards:Close("boss1", 1, "S.B1", "Encounter", { 1, 2 }, "S.I1", 0, { ["1"] = "Val_SilverportHeart" })
+			h.queued[1]()
+			h.loaded(lucky)
+			h.loaded(other)
+			h.loaded(lucky) -- retry: receipt already there, nothing twice
+			-- lucky: 1 free slot -> the boss item fits, the 2-slot jackpot is reserved on the ground
+			expect(#h.data[lucky].Run.Carried).toBe(2)
+			expect(h.data[lucky].Run.Carried[2].id).toBe("S.I1")
+			expect(#drops).toBe(1)
+			expect(drops[1].owner).toBe(lucky)
+			expect(drops[1].id).toBe("Val_SilverportHeart")
+			-- the other participant gets only the boss item
+			expect(#h.data[other].Run.Carried).toBe(1)
+			expect(h.data[other].Run.Carried[1].id).toBe("S.I1")
+			for _, text in h.notices do
+				expect(string.find(text, "was lost", 1, true)).toBeNil()
+			end
+			expect(h.stashed).toBe(0)
+		end
+	)
+
 	it("Regression | 0.45 F04 a player who died and contributed again gets the loot in the new run", function()
 		local h = awardHarness(5)
 		local p = Services.player(1, h.fakes.Players)

@@ -1,7 +1,7 @@
 --!strict
 -- The Neighborhood (DESIGN §8): your house, buildings, research and the home
 -- shop. Registers what each station does (src/client/Util/Stations):
---   HouseOffice : buy / upgrade your house
+--   HouseOffice : buy / upgrade your house; move the plot to a higher neighborhood (FD46-01)
 --   Builder     : build, upgrade, collect gold
 --   Library     : research (unlocks home shop items)
 --   HomeShop    : shared ShopWindow, gated by house tier + research
@@ -42,20 +42,104 @@ end
 
 local formatDuration = Ui.formatDuration
 
+local STATE_TEXT = {
+	current = "you live here",
+	lower = "lower tier",
+	level = "level",
+	gold = "gold",
+	open = "",
+}
+
 local function buildHouseOffice(stations: Stations.Manager): () -> ()
-	local body = stations:window("HouseOffice", "House Office", Vector2.new(420, 230))
-	local status = Ui.label(body, "", UDim2.new(1, 0, 0, 60), UDim2.fromOffset(0, 0), 15)
-	local button = Ui.button(body, "", UDim2.fromOffset(240, 44), function()
+	local body = stations:window("HouseOffice", "House Office", Vector2.new(460, 470))
+	local status = Ui.label(body, "", UDim2.new(1, 0, 0, 44), UDim2.fromOffset(0, 0), 15)
+	local button = Ui.button(body, "", UDim2.fromOffset(240, 36), function()
 		Net.get("RequestHouseUpgrade"):FireServer()
 	end, Color3.fromRGB(60, 110, 70))
-	button.Position = UDim2.fromOffset(0, 80)
+	button.Position = UDim2.fromOffset(0, 48)
+
+	-- FD46-01: the property clerk moves the whole plot to a higher neighborhood
+	ItemUi.header(body, "Move your home (property clerk)", 0, 96, 420)
+	local list = Ui.list(body, UDim2.new(1, 0, 0, 150), UDim2.fromOffset(0, 122))
+	local previewLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 92), UDim2.fromOffset(0, 278), 13)
+	local confirm = Ui.button(body, "", UDim2.fromOffset(240, 36), function() end, Color3.fromRGB(70, 90, 150))
+	confirm.Position = UDim2.fromOffset(0, 374)
+	confirm.Visible = false
+	local offer: any = nil
+	local selected: string? = nil
+
+	local function refreshMoves()
+		Ui.clearRows(list)
+		previewLabel.Text = ""
+		confirm.Visible = false
+		if not offer then
+			return
+		end
+		for i, option in offer.options do
+			local note = if option.state == "level"
+				then `needs level {option.level}`
+				elseif option.state == "gold" then `{option.price} g (not enough gold)`
+				elseif option.state == "open" then `{option.price} g`
+				else STATE_TEXT[option.state]
+			local actions: { ItemUi.Action } = {}
+			if option.state ~= "current" and option.state ~= "lower" then
+				table.insert(actions, {
+					text = "Preview",
+					onClick = function()
+						selected = option.id
+						refreshMoves()
+					end,
+				})
+			end
+			ItemUi.row(list, i, `{option.id}  ·  tier {option.tier}  ·  {note}`, option.tier, actions, 70)
+		end
+		local preview = selected and offer.previews[selected]
+		if not preview then
+			previewLabel.Text = offer.blocked or "Pick a neighborhood to see what the move does."
+			return
+		end
+		previewLabel.Text = `{preview.from} -> {preview.to} for {preview.price} gold.\n`
+			.. `Moves with you: your {preview.property}, {preview.chests} chest(s) holding {preview.storedItems} item(s), `
+			.. `{preview.buildings} building(s), furniture and visit setting.\n`
+			.. `Facility tier (research, buildings, home shop): {preview.facilityTier.before} -> {preview.facilityTier.after}.`
+		local option
+		for _, o in offer.options do
+			if o.id == selected then
+				option = o
+			end
+		end
+		confirm.Visible = option ~= nil and option.state == "open" and offer.blocked == nil
+		confirm.Text = `Confirm move to {preview.to} ({preview.price} g)`
+	end
+
+	confirm.MouseButton1Click:Connect(function()
+		if selected then
+			Net.get("RequestRelocate"):FireServer(selected)
+			selected = nil
+		end
+	end)
+	Net.get("RelocationOffer").OnClientEvent:Connect(function(data)
+		offer = data
+		refreshMoves()
+	end)
+	local frame = body.Parent :: Frame
+	frame:GetPropertyChangedSignal("Visible"):Connect(function()
+		if frame.Visible then
+			selected = nil
+			Net.get("RequestRelocationOffer"):FireServer()
+		end
+	end)
+
 	return function()
 		local tier = if home then home.houseTier else 0
 		local current = Houses.Tiers[tier]
 		local nextDef = Houses.Tiers[tier + 1]
+		local where = if home and home.neighborhood
+			then `{home.neighborhood} · facility tier {home.facilityTier or tier}`
+			else ""
 		status.Text = if current
-			then `Your house: {current.displayName} (tier {tier})\n{current.buildingSlots} building slots · home shop tier {tier}`
-			else "You don't own a house yet."
+			then `Your house: {current.displayName} (tier {tier}), {current.buildingSlots} building slots\n{where}`
+			else `You don't own a house yet.\n{where}`
 		button.Visible = nextDef ~= nil
 		if nextDef then
 			button.Text = if tier == 0
@@ -122,7 +206,9 @@ local function buildBuilder(stations: Stations.Manager): (() -> (), () -> ())
 			local locked = if def.disabled
 				then "coming later"
 				elseif FeatureFlags.retired(def) then "no longer available"
-				elseif home.houseTier < def.minHouseTier then `needs house tier {def.minHouseTier}`
+				elseif
+					(home.facilityTier or home.houseTier) < def.minHouseTier
+				then `needs facility tier {def.minHouseTier}`
 				else nil
 			local actions: { ItemUi.Action } = {}
 			if not locked then
@@ -185,8 +271,8 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 				text ..= "  ·  DONE"
 			elseif active and active.id == def.id then
 				text ..= "  ·  in progress"
-			elseif home and home.houseTier < def.minHouseTier then
-				text ..= `  ·  needs house tier {def.minHouseTier}`
+			elseif home and (home.facilityTier or home.houseTier) < def.minHouseTier then
+				text ..= `  ·  needs facility tier {def.minHouseTier}`
 			else
 				table.insert(actions, {
 					text = "Research",
@@ -225,8 +311,8 @@ function HomeController:Start()
 		note = "Cheaper than the Tavern. A bigger house and finished research unlock more.",
 		offers = Shops.Home,
 		lockedReason = function(offer)
-			if not home or home.houseTier < (offer.houseTier or 0) then
-				return `needs house tier {offer.houseTier}`
+			if not home or (home.facilityTier or home.houseTier) < (offer.houseTier or 0) then
+				return `needs facility tier {offer.houseTier}`
 			end
 			if offer.research and not table.find(home.research.done, offer.research) then
 				return "needs research"

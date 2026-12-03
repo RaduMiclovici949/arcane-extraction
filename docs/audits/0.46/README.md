@@ -30,15 +30,17 @@ Requirement rows start with `status: null` when in existing scope; the owning WP
 
 `Config/Features.Profiles.Gameplay`: every flag is placed `on` (approved gameplay) or `off` with a reason (Monetization: A24 release gate; Voice / VoiceChannels: real eligible accounts, 0.6). Studio only: Workspace attribute `FeatureProfile = "Gameplay"`; a `Feature_<Name>` attribute still overrides one flag. Release defaults (`default` per flag) are unchanged: nothing new runs outside Studio.
 
-## Founder decisions needed (consolidated; work continues meanwhile)
+## Founder decisions (asked 2026-12-02, answered 2026-12-03)
 
-| Id | Question | What the sources settle | Current behavior |
-|---|---|---|---|
-| FD46-01 | KI-045-08: how does a player move to neighborhood tiers 2–4 (trigger, price, confirmation)? | four tiers gate craft/research tier (M §8, FDL founder quote); unlock level gates 1/10/35/60 "same as map" (FB, provisional); whole plot transfers, transactional, old released after new (GC); Ascension resets neighborhood access (FDL R8.12) | everyone stays Willowbrook; research, buildings and the home shop still gate on the 0.25 house tier (F-12) |
-| FD46-02 | Mythical/Divine collectibles: add FB's eight jackpot candidates (`Val_StarboundCompass` … `Val_FracturingCore`) and the per-source rates now, or leave both for 0.65 calibration? | FB lists ids, tiers, gold values, slot sizes and a rate table, labeled "candidates"; A08/A09 premium lineages | rarities exist end to end; weights are 0 by design ("until loot calibration"); only lineages use Mythical/Divine |
-| FD46-03 | Secret claims: per character (catalog, integration contracts) or once per account (KI-045-06)? | conflict between sources | once per account |
-| FD46-04 | `Val_StarShard` (0.2 "meteor only, later"): bind to Starfall (EV3) samples or the central claim, or retire? | 0.2 plan only; EV3 samples give the regional local item | no source |
-| FD46-05 | Container loot that does not fit the bag: QA46-01 names rewards; should ordinary container contents also become reserved drops? | not settled: 0.2 rule (LootService) keeps leftovers in the container; 0.4.2 "physical loot uses existing first collector" | stays in the container, anyone can take it |
-| FD46-06 | NPCs with neither a service nor a quest: H.N18 investigator, H.N19 gate guard, T.N9 duel instructor. Should the duel instructor open the Dueling Grounds? | roles only | talk only |
+The founder answered all six and granted Claude delegated creative authority (global amendment, 2026-12-03). Designs Claude made under it are marked "Claude 0.46" in code and in the final report, never as founder-approved content.
+
+| Id | Founder answer | What 0.46 did |
+|---|---|---|
+| FD46-01 | relocation through a permanent property official, approved level gates, transactional transfer; Claude sets prices, eligibility, preview, confirmation | property clerk (House Office) moves the whole plot up; gates 1/10/35/60; provisional prices 6000 / 20000 / 55000 per tier entered; preview + confirm; one receipt per target per Ascension lineage; facility tier = max(house tier, neighborhood tier); Ascension returns to Willowbrook (FDL R8.12). `Util/Relocation`, `RelocationService` |
+| FD46-02 | implement the eight Mythical/Divine collectibles now, provisional rates | the eight FB items (ids, tiers, gold, slots as listed); rates per source risk from FB §2 (`Config/Jackpots`); bosses and event bosses give each eligible participant one major-source draw at settlement |
+| FD46-03 | once per account; Ascension must not reset it | already true (receipt + item claim + atlas are preserved); pinned by a test |
+| FD46-04 | Star Shard = exclusive Starfall reward with a purpose | one per eligible EV3 contributor at settlement; five forge the Meteor tome (Wand Workshop L2) |
+| FD46-05 | container leftovers stay in the container; reserved drops only for earned rewards | unchanged container rule confirmed; QA46-01 drops cover event, encounter, boss jackpot, enemy and quest-item rewards |
+| FD46-06 | give the investigator, gate guard and duel instructor real functions | see the final report |
 
 Further source conflicts (with no behavior change pending) are listed in the two notes files.

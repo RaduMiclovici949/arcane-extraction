@@ -23,7 +23,18 @@ Ascension.MaxRank = 10
 Ascension.EnabledRanks = 1 -- staged rollout: rank I only (isolated prototype)
 Ascension.MinLevel = 100
 
-Ascension.Reset = table.freeze({ "Gold", "Stash", "Packed", "Equipped", "Level", "XP", "HouseTier", "OwnedBrooms" })
+-- 0.46: "Neighborhood" = back to Willowbrook (FDL R8.12); the plot, chests and buildings move with it.
+Ascension.Reset = table.freeze({
+	"Gold",
+	"Stash",
+	"Packed",
+	"Equipped",
+	"Level",
+	"XP",
+	"HouseTier",
+	"OwnedBrooms",
+	"Neighborhood",
+})
 Ascension.Preserve = table.freeze({
 	"Identity",
 	"Grimoire",
@@ -85,6 +96,7 @@ function Ascension.preview(data: any): { lose: { [string]: any }, keep: { string
 			EquippedItems = equipped,
 			Level = data.Level or 1,
 			HouseTier = data.House and data.House.Tier or 0,
+			Neighborhood = data.Property and data.Property.Neighborhood or "Willowbrook",
 		},
 		keep = table.clone(Ascension.Preserve) :: { string },
 		nextRank = (data.Ascension and data.Ascension.Rank or 0) + 1,
@@ -111,6 +123,10 @@ function Ascension.apply(data: any, now: number)
 	data.OwnedBrooms = {} -- A02: gold-funded broom unlocks reset (paid ones would be entitlements)
 	if data.House then
 		data.House.Tier = 0
+	end
+	-- FDL R8.12 (0.46): neighborhood access resets; the whole plot returns to Willowbrook
+	if data.Property then
+		data.Property.Neighborhood = "Willowbrook"
 	end
 	-- A21: chest OWNERSHIP survives; ordinary stored contents reset
 	if data.Property and data.Property.Chests then

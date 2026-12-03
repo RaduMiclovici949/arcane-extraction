@@ -217,7 +217,7 @@ local flags: { [string]: Flag } = {
 		default = false,
 		since = "0.3.10",
 		gate = "property tests + Studio Neighborhood run + migrated-profile ledger audit",
-		description = "Property, physical chests and house visits.",
+		description = "Property, physical chests, house visits and neighborhood relocation (0.46 FD46-01).",
 	},
 	-- 0.3 completion: found equipment rolls rarity secondaries.
 	GearRarity = {

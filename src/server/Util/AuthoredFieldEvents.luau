@@ -11,6 +11,7 @@ local MovementGuard = require(script.Parent.MovementGuard)
 local EscortControl = require(script.Parent.EscortControl)
 local EventsConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Events)
 local FieldEvents = {}
+local STAR_SHARD = "Val_StarShard" -- 0.46 FD46-04: Starfall (EV3) exclusive
 local activities: { [string]: any } = {}
 local kills: { [Humanoid]: (Player) -> () } = {}
 function FieldEvents.killed(h: Humanoid, killer: Player?)
@@ -73,7 +74,17 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		activities[instance.id] = nil
 		if not variant.encounter then
 			Contribution.close(ledger, true)
-			services.awards:Close(guid, 1, event.id, "WorldEvent", Contribution.eligible(ledger, true), pool, 0)
+			local eligible = Contribution.eligible(ledger, true)
+			-- 0.46 FD46-04: a Star Shard for every eligible Starfall contributor (its only source)
+			local bonus: { [string]: string }? = nil
+			if event.id == "EV3" then
+				local shards: { [string]: string } = {}
+				for _, userId in eligible do
+					shards[tostring(userId)] = STAR_SHARD
+				end
+				bonus = shards
+			end
+			services.awards:Close(guid, 1, event.id, "WorldEvent", eligible, pool, 0, bonus)
 		end
 	end
 	task.delay(math.max(0, instance.endsAt - os.time()), close)

@@ -105,15 +105,27 @@ return function(Runtime: any, Test: any)
 			expect(Rarity.Weights.Divine).toBe(0)
 			expect(Rarity.Weights.Legendary).toBe(0.5)
 		end)
-		it("no container can roll a Mythical or Divine valuable yet", function()
+		-- superseded by founder FD46-02 (0.46): the eight jackpot collectibles now
+		-- roll at Config/Jackpots rates; the 0.25 weights of the other five
+		-- rarities stay as they were (Completeness046 pins the new rule)
+		it("Mythical and Divine valuables are only the eight FD46-02 Jackpot collectibles", function()
 			local Items = Runtime.require("ReplicatedStorage/Shared/Config/Items")
 			local ItemRules = Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")
+			local count = 0
 			for containerType in LootTables.Containers do
 				for _, id in LootRoll.possibleValuables(containerType) do
 					local rarity = ItemRules.rarityOf(Items[id])
-					expect(rarity ~= "Mythical" and rarity ~= "Divine").toBeTruthy()
+					if rarity == "Mythical" or rarity == "Divine" then
+						expect(Items[id].theme).toBe("Jackpot")
+					end
 				end
 			end
+			for _, template in Items do
+				if template.kind == "Valuable" and (template.rarity == "Mythical" or template.rarity == "Divine") then
+					count += 1
+				end
+			end
+			expect(count).toBe(8)
 		end)
 	end)
 
