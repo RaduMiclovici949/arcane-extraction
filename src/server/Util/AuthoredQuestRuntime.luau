@@ -14,6 +14,15 @@ export type Binding = {
 local WorldClock = require(game:GetService("ReplicatedStorage").Shared.Util.WorldClock)
 local Runtime = {}
 
+local function prerequisiteTitles(def: any): { string }
+	local out: { string } = {}
+	for _, id in def.prerequisites or {} do
+		local p = Catalog.Quests[id]
+		table.insert(out, if p then p.title else id)
+	end
+	return out
+end
+
 function Runtime.new(receipts: any)
 	local bindings: { [string]: Binding } = {}
 	local runtime = {}
@@ -50,10 +59,12 @@ function Runtime.new(receipts: any)
 				local def = Catalog.Quests[id]
 				local remaining: { [string]: string } = {}
 				local nextLabel = nil
+				local nextAnchor = nil
 				for _, requirement in def.objective.requirements do
 					if not active or not active.matched[requirement.id] then
 						remaining[requirement.id] = requirement.label
 						nextLabel = nextLabel or requirement.label
+						nextAnchor = nextAnchor or requirement.anchorId
 						if def.objective.aggregate == "ordered_all" then
 							break
 						end
@@ -65,6 +76,8 @@ function Runtime.new(receipts: any)
 					detail = def.playerText,
 					remaining = remaining,
 					nextLabel = nextLabel,
+					nextAnchor = nextAnchor, -- 0.46: opt-in waypoint (QuestController)
+					prerequisites = prerequisiteTitles(def), -- 0.46 QOL.37
 					hint = def.hint,
 					eclipse = if id == "SIDE.079" and data.Quests.EclipseClue
 						then WorldClock.eclipse(os.time())

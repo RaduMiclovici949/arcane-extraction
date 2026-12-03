@@ -3,6 +3,11 @@
 -- the Tavern quest board (every quest) or a quest giver's body (attribute
 -- Giver: only their quests). A small tracker shows active quests.
 -- Server: QuestService (QuestSnapshot).
+-- 0.46: hints are optional (a "Hint" button shows them, FD42.21.d); quests
+-- list their explicit prerequisites (QOL.37); with the opt-in "Quest
+-- waypoints" setting (LocalPlayer attribute QuestWaypoints, menu Settings)
+-- the first tracked quest's next authored anchor gets an on-screen marker
+-- (FD42.38).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -45,6 +50,41 @@ function QuestController:Start()
 
 	local snapshot: any = nil
 	local remaining: { [string]: any } = {}
+	local shownHints: { [string]: boolean } = {}
+	local marker = Instance.new("BillboardGui")
+	marker.Name = "QuestWaypoint"
+	marker.Size = UDim2.fromOffset(180, 40)
+	marker.AlwaysOnTop = true
+	marker.StudsOffset = Vector3.new(0, 6, 0)
+	local markerLabel = Ui.label(marker, "", UDim2.fromScale(1, 1), UDim2.new(), 14, Ui.Colors.Gold)
+	markerLabel.TextStrokeTransparency = 0.3
+	local function anchorPart(anchorId: string): BasePart?
+		for _, part in CollectionService:GetTagged("Anchor") do
+			if part:IsA("BasePart") and part:GetAttribute("Anchor") == anchorId then
+				return part
+			end
+		end
+		return nil
+	end
+	local function updateWaypoint()
+		local target: BasePart? = nil
+		local label = ""
+		if snapshot and LocalPlayer:GetAttribute("QuestWaypoints") == true then
+			for _, entry in snapshot.authored or {} do
+				if entry.active and entry.nextAnchor then
+					target = anchorPart(entry.nextAnchor)
+					if target then
+						label = `{entry.title}: {entry.nextLabel or "objective"}`
+						break
+					end
+				end
+			end
+		end
+		markerLabel.Text = "Quest: " .. label
+		marker.Adornee = target :: any
+		marker.Parent = if target then gui else nil
+	end
+	LocalPlayer:GetAttributeChangedSignal("QuestWaypoints"):Connect(updateWaypoint)
 	local function showObjective(instance: Instance)
 		if instance:IsA("ProximityPrompt") then
 			local id, req = instance:GetAttribute("QuestId"), instance:GetAttribute("RequirementId")
@@ -83,6 +123,7 @@ function QuestController:Start()
 			showObjective(prompt)
 		end
 		tracker.Text = if #lines > 0 then "QUESTS\n" .. table.concat(lines, "\n") else ""
+		updateWaypoint()
 
 		if not frame.Visible then
 			return
@@ -159,7 +200,19 @@ function QuestController:Start()
 				})
 			end
 			local text = if entry.active then `{entry.title} ({entry.progress}/{entry.required})` else entry.title
-			local hint = entry.hint or ""
+			if entry.prerequisites and #entry.prerequisites > 0 then
+				text ..= ` · after: {table.concat(entry.prerequisites, ", ")}`
+			end
+			local hint = if shownHints[id] then `Hint: {entry.hint or "none"}` else ""
+			if entry.hint and not shownHints[id] then
+				table.insert(actions, {
+					text = "Hint",
+					onClick = function()
+						shownHints[id] = true
+						refresh()
+					end,
+				})
+			end
 			if entry.eclipse then
 				local window = entry.eclipse
 				local untilTime = if window.open then window.endsAt else window.startsAt

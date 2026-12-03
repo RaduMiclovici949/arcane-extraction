@@ -42,6 +42,8 @@ local REMOTE_NAMES = {
 	"RequestHouseUpgrade", -- ()  Neighborhood; buy the house (tier 0 -> 1) or upgrade to the next tier
 	"RequestRelocationOffer", -- ()  0.46 FD46-01, Neighborhood: the House Office asks for the move options
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
+	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
+	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
 	"RequestRelocate", -- (neighborhoodId: string)  0.46 FD46-01: confirmed move of the whole plot up a tier
 	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
 	"RequestUpgradeBuilding", -- (slot: number)  Neighborhood; index into your House.Buildings
@@ -111,6 +113,8 @@ local REMOTE_NAMES = {
 	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, now })  Neighborhood state, after every change
 	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
+	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
+	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)
 }

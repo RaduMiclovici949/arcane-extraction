@@ -836,7 +836,8 @@
    "provisional": false,
    "quote": "Reveal systems contextually; do not gate first raid behind crafting/housing.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Onboarding03: goals advance by real facts in any order; the first expedition needs no crafting/housing (Tavern map board + free starter kit)"
   },
   {
    "id": "D.J04",
@@ -953,7 +954,8 @@
    "provisional": false,
    "quote": "Environmental storytelling, optional questlines, lore pages; overarching story spans four map tiers.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "220 optional authored quests (main is optional, FD42.17), Grimoire + atlas lore pages (HistorySnapshot), no login streak: contracts expire without penalty (Contracts.luau header)"
   },
   {
    "id": "M2.1",
@@ -3189,7 +3191,8 @@
    "provisional": false,
    "quote": "Daily/weekly/grand/permanent career contracts, max 5 active",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Daily / Weekly / Grand / Career categories, 5 active across all (Progression03 'at most 5 active across categories')"
   },
   {
    "id": "M9.12",
@@ -3202,7 +3205,8 @@
    "provisional": false,
    "quote": "tier difficulties",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "contracts carry tier 1-4 (Config/Contracts, AuthoredContractBoard); 0.46 fix: the board shows the approved names Apprentice / Adept / Master / Archmage (MenuController)"
   },
   {
    "id": "M9.13",
@@ -3215,7 +3219,8 @@
    "provisional": false,
    "quote": "unfinished rotating contracts expire without penalty",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 contract board: cycle change replaces unaccepted offers; accepted ones keep their own expiry; no streak exists"
   },
   {
    "id": "M9.14",
@@ -3241,7 +3246,8 @@
    "provisional": false,
    "quote": "Story optional spanning four maps",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "40 main quests across prologue, four regional chapters and epilogue (register quests.json: 220 bound); AuthoredQuestEvidence 'registers an authoritative runtime binding for every catalogue quest'"
   },
   {
    "id": "M9.16",
@@ -3254,7 +3260,8 @@
    "provisional": false,
    "quote": "hidden quests.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "12 hidden quests bound via discovery / puzzle sources (register); AuthoredWorld secret puzzle test"
   },
   {
    "id": "M9.17",
@@ -4531,7 +4538,8 @@
    "provisional": false,
    "quote": "No reroll on reconnect/reset; no paid prompts in tutorial.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "starter grant via NewPlayerClaims once + IdentityService free first Path; Identity03 'no reroll on reconnect'; Monetization03 'never prompt ... in the tutorial'"
   },
   {
    "id": "GC.C.4",
@@ -5078,7 +5086,8 @@
    "provisional": true,
    "quote": "Example contracts thievery five locked-building items, combat three chiefs, discover three secrets",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Config/Contracts templates: extraction, kills, chiefs, secrets, Pristine, arrests, crafting, squad extraction, casts, gold (kinds listed in the config)"
   },
   {
    "id": "CC.10",
@@ -5247,7 +5256,8 @@
    "provisional": false,
    "quote": "Progress, tip, lore, skip/continue",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: ReplicatedFirst LoadingScreen (src/first): progress bar, rotating tips, lore line, Skip, Continue when loaded, returning wizard welcomed by level. Studio (mirrored script, Rojo restart pending for the new tree): progress 1, 'Welcome back, level 12 wizard', tip + lore, Continue shown"
   },
   {
    "id": "RB.2",
@@ -5273,7 +5283,8 @@
    "provisional": false,
    "quote": "Learn movement, aim, sprint/crouch/dodge, mana, attack, healing, armor, broom and loot",
    "wp": "WP05",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "8 authored tutorial quests teach the equipped spell (dummy), kit, navigation, safe Hollowmere expedition; the game has no sprint / crouch / dodge to teach, and no separate staged tutorial UI (0.5)"
   },
   {
    "id": "RB.4",
@@ -5455,7 +5466,8 @@
    "provisional": false,
    "quote": "first-time tutorial guaranteed reward is labeled tutorial reward, not ordinary roll.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: tutorial completions are announced as 'Tutorial reward (one time)' (QuestService onTurnIn), never as a roll"
   },
   {
    "id": "FB.12",
@@ -5546,7 +5558,8 @@
    "provisional": true,
    "quote": "Use legal courier base payout per tier 40/100/220/400g plus completion XP",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "legal courier / gathering / hunting quests and contracts exist (side / merchant / contract categories); 0.46 investigator cases pay the FB courier base 40/100/220/400; entering/exiting pays nothing (ExpeditionService); amounts per quest use Field.reward (provisional, BF 0.65)"
   },
   {
    "id": "FB.19",
@@ -5689,7 +5702,8 @@
    "provisional": true,
    "quote": "Tutorial once 200XP",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: the 8 tutorial quests pay 200/8 = 25 XP each, once per character (claimScope character), total 200 (Completeness046 WP05 FB.29). Before: generic formula (~35-45 XP each)"
   },
   {
    "id": "FB.30",
@@ -5767,7 +5781,8 @@
    "provisional": true,
    "quote": "accept server record with version, expiry, progress, reward ID",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "accepted contract stores offer key, expiry, progress; claim via ReceiptService once (Progression03 'pays a completed contract exactly once', AuthoredQuestEvidence 'rejects stale offer ids'); amounts provisional (BF)"
   },
   {
    "id": "FB.36",
@@ -5780,7 +5795,8 @@
    "provisional": false,
    "quote": "Retain existing 11 nonfishing quest IDs, replace fishing quest with legal courier `RiverDelivery`, preserve historical completion",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "legacy quests kept; FishingForDinner retiredBy RetireFishing; RiverDelivery carry (SaveData / Security045 specs)"
   },
   {
    "id": "MON.1",
@@ -5910,7 +5926,8 @@
    "provisional": true,
    "quote": "3–5m tutorial optional skip, first raid target <10m from join",
    "wp": "WP05",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "no shop during onboarding (Monetization03), next goal in the hub (OnboardingController); tutorial length and 'first expedition under 10 min' not measured (needs real playtests)"
   },
   {
    "id": "MON.11",
@@ -5988,7 +6005,8 @@
    "provisional": true,
    "quote": "Three daily choices, five weekly contracts, five active across categories; one free reroll per category cycle of unaccepted offers",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03: 3 daily, 5 weekly, one free reroll per cycle then 50 x tier, only Daily/Weekly"
   },
   {
    "id": "CU.F06",
@@ -6054,7 +6072,8 @@
    "provisional": false,
    "quote": "Versioned objective predicate, target ID, activation/prereqs, source receipt, eligibility, ordered/distinct rules, once-only reward binding, replay policy",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence: versioned requirements, receipt evidence, prerequisites, ordered_all / all_distinct, once-only claim keys"
   },
   {
    "id": "CU.I4",
@@ -6158,7 +6177,8 @@
    "provisional": false,
    "quote": "contextual first objective, first legal loot + explicit crime decision",
    "wp": "WP05",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "hub map board + onboarding next goal lead to the first Hollowmere run with legal loot; the explicit crime decision is the break-in prompt; no authored first-objective walkthrough beyond the tutorial quests"
   },
   {
    "id": "FDL.R1.6",
@@ -6740,7 +6760,8 @@
    "provisional": false,
    "quote": "Prologue, four regional chapters and Ascension epilogue",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "catalog storySection: Prologue 4, Hollowmere 8, Silverport 8, Moonspire 8, Astral Dominion 8, Ascension Epilogue 4 (40 main)"
   },
   {
    "id": "FD42.17",
@@ -6753,7 +6774,8 @@
    "provisional": false,
    "quote": "Optional main story, independent ordinary progression",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "level, regions and Ascension never check story quests (Admission / Regions use level only); main quests are offered, never required"
   },
   {
    "id": "FD42.18.a",
@@ -6766,7 +6788,8 @@
    "provisional": false,
    "quote": "220 authored quests and reusable contract templates",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "register: 220 = 40 main, 80 side, 30 contract, 20 merchant, 15 watch, 15 hand, 12 hidden, 8 tutorial; all bound"
   },
   {
    "id": "FD42.18.b",
@@ -6779,7 +6802,8 @@
    "provisional": false,
    "quote": "220 authored quests and reusable contract templates",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "30 CONTRACT templates issued by AuthoredContractBoard (AuthoredQuestEvidence board tests)"
   },
   {
    "id": "FD42.19",
@@ -6792,7 +6816,8 @@
    "provisional": false,
    "quote": "Data-driven shared objective and reward framework",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestRuntime + AuthoredQuestEvidence: typed sources, receipt predicates, claim keys (AuthoredQuestEvidence spec)"
   },
   {
    "id": "FD42.20",
@@ -6805,7 +6830,8 @@
    "provisional": false,
    "quote": "Legal and criminal alternatives where appropriate",
    "wp": "WP05",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "5 catalog quests carry legal/alternative branches (IC.12 one shared proof); most story quests have a single legal path, which satisfies 'where appropriate' only loosely"
   },
   {
    "id": "FD42.21.a",
@@ -6844,7 +6870,8 @@
    "provisional": false,
    "quote": "Journal, pinned objectives, progress and optional hints",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "quest window + tracker show progress/required (Studio 0.46: MAIN.001 0/1 -> 1/1)"
   },
   {
    "id": "FD42.21.d",
@@ -6857,7 +6884,8 @@
    "provisional": false,
    "quote": "Journal, pinned objectives, progress and optional hints",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: hints hidden until the player presses 'Hint' (QuestController); before: always shown"
   },
   {
    "id": "FD42.22",
@@ -6870,7 +6898,8 @@
    "provisional": false,
    "quote": "Recoverable objectives without permanent progression blockers",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "catalog recovery: reissue untradeable token at giver after invalidation (QuestService TUTORIAL.002 bundle reissue; AuthoredFieldQuests reissue path); quest items are bound"
   },
   {
    "id": "FD42.23",
@@ -6896,7 +6925,8 @@
    "provisional": false,
    "quote": "Review completed stories; replay selected quests without duplicate unique rewards",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: QuestJournalService + Util/QuestJournal + Journal tab. Studio: after finishing MAIN.001 the journal listed 'The Spare Key' (replayable)"
   },
   {
    "id": "FD42.24.b",
@@ -6909,7 +6939,8 @@
    "provisional": false,
    "quote": "Review completed stories; replay selected quests without duplicate unique rewards",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: main-story scene replay returns text only. Studio: replay of MAIN.001 returned offer / task / turn-in lines; gold 50045 before and after (Completeness046 WP05 IC.13)"
   },
   {
    "id": "FD42.25",
@@ -7325,7 +7356,8 @@
    "provisional": false,
    "quote": "Optional waypoint assistance for ordinary objectives",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: opt-in Settings toggle 'Quest waypoints' marks the first tracked quest's next authored anchor (QuestController); snapshot carries nextAnchor (Studio: MAIN.001 nextAnchor TAVERN.goal.MAIN.001.1); marker not screenshot-verified"
   },
   {
    "id": "FD42.39.a",
@@ -7482,7 +7514,8 @@
    "provisional": false,
    "quote": "Approve all nine proposed peaceful activities using existing systems",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "see WS.P1-P9: legal quest sources (handoff, gather, designated hostiles, merchant, repair, relay) never call MakeRed"
   },
   {
    "id": "FD42.46",
@@ -7807,7 +7840,8 @@
    "provisional": false,
    "quote": "Optional summary of completed activities and suggested goals",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 fix: Journal shows a summary of recent expeditions (extracted/died/arrested, gold banked) and the suggested next goal; optional (inside the menu)"
   },
   {
    "id": "FD42.61",
@@ -8002,7 +8036,8 @@
    "provisional": false,
    "quote": "Three daily choices, five weekly contracts, one free reroll per category cycle and five active overall.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 contract board tests (3 daily, 5 weekly, reroll, 5 active)"
   },
   {
    "id": "F06",
@@ -8067,7 +8102,8 @@
    "provisional": false,
    "quote": "\"rerollOnlyUnaccepted\": true",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'only unaccepted offers change'; AuthoredQuestEvidence 'keeps Career progress permanent and rotates Grand'"
   },
   {
    "id": "FR.F07",
@@ -8158,7 +8194,8 @@
    "provisional": false,
    "quote": "Gate offers and completion on the activation record, explicit prerequisite IDs, the current server-authorized character, and the original access permissions.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence.available (activation, prerequisites, level, rank) + intake; 'offers only bound quests'"
   },
   {
    "id": "IC.7",
@@ -8171,7 +8208,8 @@
    "provisional": false,
    "quote": "consume each receipt at most once per quest instance. Where an objective requires separate actions, count distinct target IDs.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence 'accepts a committed fact only for the correct player, quest instance and target, once'"
   },
   {
    "id": "IC.8",
@@ -8184,7 +8222,8 @@
    "provisional": false,
    "quote": "For ordered predicates, require the earlier receipt.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Evidence.record ordered_all accepts a step only after the earlier steps (AuthoredQuestEvidence.luau:132)"
   },
   {
    "id": "IC.9",
@@ -8197,7 +8236,8 @@
    "provisional": false,
    "quote": "Placeholder or unmatched bindings refuse activation.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredFieldQuests binds only supported quests with bound anchors; AuthoredQuestEvidence 'offers only bound quests'"
   },
   {
    "id": "IC.10",
@@ -8210,7 +8250,8 @@
    "provisional": false,
    "quote": "Dynamic board offers freeze the selected event instance, site and eligible target IDs.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "issueOffer freezes offer key, targets, event and expiry (AuthoredQuestEvidence board tests)"
   },
   {
    "id": "IC.11",
@@ -8223,7 +8264,8 @@
    "provisional": false,
    "quote": "Cross-site navigation and authorized alternate intake must preserve the same evidence and ownership rules.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "nearAuthoredProvider: alternate intake runs the same runtime gates; turnIn uses the same evidence"
   },
   {
    "id": "IC.12",
@@ -8236,7 +8278,8 @@
    "provisional": false,
    "quote": "Alternatives require the specific branch authorization and target receipt and produce one shared proof.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "branch quests settle through one claimKey (ReceiptService) whichever branch proves it"
   },
   {
    "id": "IC.13",
@@ -8249,7 +8292,8 @@
    "provisional": false,
    "quote": "Ordinary quest replays carry no economy reward.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: replay grants nothing (Completeness046 WP05; Studio gold unchanged); completed ordinary quests are never re-offered (Evidence.available)"
   },
   {
    "id": "IC.14",
@@ -8262,7 +8306,8 @@
    "provisional": false,
    "quote": "Repeatable claims use the issued offer ID, subject to the inherited active-contract cap and validated economy settings.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "contract claim key contract:<issued offer id>; 5-active cap (AuthoredQuestEvidence, Progression03)"
   },
   {
    "id": "IC.15",
@@ -8275,7 +8320,8 @@
    "provisional": false,
    "quote": "MAIN.038 arms after MAIN.037 and Ascension I.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "MAIN.038 activation: MAIN.037 + minimumAscensionRank 1, giver T.N7 (Tavern); Evidence.available enforces both"
   },
   {
    "id": "IC.16",
@@ -8288,7 +8334,8 @@
    "provisional": false,
    "quote": "MAIN.039 requires MAIN.036, MAIN.038 and rank X.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "MAIN.039 activation: MAIN.036 + MAIN.038 + Ascension rank 10"
   },
   {
    "id": "IC.17",
@@ -8301,7 +8348,8 @@
    "provisional": false,
    "quote": "TUTORIAL.007 follows navigation and precedes TUTORIAL.006.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "TUTORIAL.006 activation requires TUTORIAL.007"
   },
   {
    "id": "IC.18",
@@ -8314,7 +8362,8 @@
    "provisional": false,
    "quote": "Arm TUTORIAL.006 in the Tavern before departure and verify a successful Hollowmere settlement that banks legal training salvage.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "TUTORIAL.006 auto-arms in the Tavern after TUTORIAL.007; settles from a Hollowmere settlement receipt that follows activation (AuthoredExtractionProof)"
   },
   {
    "id": "IC.19",
@@ -8327,7 +8376,8 @@
    "provisional": false,
    "quote": "TUTORIAL.001 pays a single character-scoped onboarding completion grant.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "TUTORIAL.001 claimKey TUTORIAL.001.completion, claimScope character (ReceiptService once); 25 XP share of FB.29 (Completeness046)"
   },
   {
    "id": "IC.20",
@@ -8340,7 +8390,8 @@
    "provisional": false,
    "quote": "The dummy and practice runtime pay zero XP, mastery and items.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "training dummy hits record quest evidence only; PracticeService / dummy hits grant no XP, mastery or items (QuestService trainingKey path)"
   },
   {
    "id": "IC.21",
@@ -8630,7 +8681,8 @@
    "provisional": false,
    "quote": "The authorized Tavern turn-in atomically completes MAIN.038 and commits its separate character-scoped reward.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "MAIN.038 Tavern turn-in through ReceiptService claim; retry returns the existing settlement (AuthoredQuestEvidence first qualifying extraction across retries)"
   },
   {
    "id": "IC.F02.1",
@@ -8864,7 +8916,8 @@
    "provisional": false,
    "quote": "Qualify dust by the active server window at gather commit, with the window ID in the receipt. Keep committed credit after close.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "SIDE.079 eclipse dust counted only in the open window (AuthoredFieldQuests window constraint + WorldClock.eclipse id); committed credit is kept"
   },
   {
    "id": "IC.F05.1",
@@ -8877,7 +8930,8 @@
    "provisional": false,
    "quote": "Issue three daily choices and five weekly contracts from the existing templates.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 3 daily + 5 weekly from templates"
   },
   {
    "id": "IC.F05.2",
@@ -8890,7 +8944,8 @@
    "provisional": false,
    "quote": "Retain grand and permanent career contracts and Apprentice–Archmage difficulty.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence Career/Grand test; tiers shown with approved names (0.46)"
   },
   {
    "id": "IC.F05.3",
@@ -8903,7 +8958,8 @@
    "provisional": false,
    "quote": "Enforce five active across all categories in every atomic acceptance, including concurrent accepts.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'at most 5 active'; accepts run inside one server frame through ContractService (no yield)"
   },
   {
    "id": "IC.F05.4",
@@ -8929,7 +8985,8 @@
    "provisional": false,
    "quote": "Expire unfinished rotating instances without penalty at the cycle boundary.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 cycle tests"
   },
   {
    "id": "IC.F05.6",
@@ -8942,7 +8999,8 @@
    "provisional": false,
    "quote": "Accept, settle and retry through the same issued IDs and inherited per-offer claim cap.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence 'rejects stale offer ids'; claim key per issued offer"
   },
   {
    "id": "IC.F05.7",
@@ -8955,7 +9013,8 @@
    "provisional": false,
    "quote": "Each daily or weekly category offers one free reroll per cycle of unaccepted inventory, preserving accepted instances, progress and the category size.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'one free reroll per category per cycle; only unaccepted offers change'"
   },
   {
    "id": "IC.F05.8",
@@ -8968,7 +9027,8 @@
    "provisional": false,
    "quote": "Persist the reroll decision, resulting offer version and charge status atomically. Reconnect restores that board state.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'stable across reconnects'"
   },
   {
    "id": "IC.F05.9",
@@ -8994,7 +9054,8 @@
    "provisional": false,
    "quote": "Keep the existing event, access and paid-order bindings on rotating templates.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "AuthoredContractBoard keeps template event/access bindings (CONTRACT.026/029 need LivingWorld events)"
   },
   {
    "id": "IC.S.1",
@@ -9007,7 +9068,8 @@
    "provisional": false,
    "quote": "Career progress and completion survive Ascension.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Ascension.Preserve keeps Contracts.CareerDone (Completion03 Ascension rules; Completeness046 FD46-03)"
   },
   {
    "id": "IC.S.2",
@@ -9020,7 +9082,8 @@
    "provisional": false,
    "quote": "Grand has an expiry and Career omits it.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredQuestEvidence Grand rotation / Career permanent"
   },
   {
    "id": "IC.S.3",
@@ -9124,7 +9187,8 @@
    "provisional": false,
    "quote": "Optional proof routes converge on verified evidence and one unique reward.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as IC.12"
   },
   {
    "id": "WS.6",
@@ -9137,7 +9201,8 @@
    "provisional": false,
    "quote": "Preserve lawful story completion",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "main quest sources are dialogue, handoff, extraction, discovery and legal encounters; none requires a crime state (AuthoredFieldQuests sources)"
   },
   {
    "id": "WS.7",
@@ -9293,7 +9358,8 @@
    "provisional": false,
    "quote": "No permanent quest gate depends on property purchase.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no quest activation needs property (catalog activation fields have no property gate); public intake desks at all 45 sites"
   },
   {
    "id": "WS.21",
@@ -9361,7 +9427,8 @@
    "provisional": false,
    "quote": "Critical quest starters, reissues and handoffs remain reachable when an NPC is sleeping, travelling, unavailable or retreating.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "nearAuthoredProvider falls back to the site intake when the NPC is not at work (sleeping, travelling, sheltering)"
   },
   {
    "id": "WS.26",
@@ -9496,7 +9563,8 @@
    "provisional": false,
    "quote": "Recipient, phase and ownership belong to the server.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "QuestService + AuthoredQuestRuntime decide recipient, phase and owner (characterId check in turnIn)"
   },
   {
    "id": "WS.38",
@@ -9509,7 +9577,8 @@
    "provisional": false,
    "quote": "A completed handoff, extraction or boss participation has a durable receipt.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "handoff / extraction / boss receipts (AuthoredQuestEvidence parcel + extraction tests; EncounterService participation)"
   },
   {
    "id": "WS.39",
@@ -9522,7 +9591,8 @@
    "provisional": false,
    "quote": "Recoverables are quest-bound, nontradeable and reissuable after invalidation when needed, with progress checkpoints.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "quest items bound + reissue after invalidation (TUTORIAL.002 bundle, token reissue path); checkpoints = matched requirements kept in the instance"
   },
   {
    "id": "WS.40",
@@ -9535,7 +9605,8 @@
    "provisional": false,
    "quote": "Neither ordinary story failure nor crime-route refusal permanently blocks the main story.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "failure keeps matched evidence; abandoning re-offers; no crime-only main step (see WS.6)"
   },
   {
    "id": "WS.41",
@@ -9561,7 +9632,8 @@
    "provisional": false,
    "quote": "persist server issued instance, rotation and character claim cap so reconnect, duplication or replay cannot alter it",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 reconnect-stable board; per-character claim cap via receipts"
   },
   {
    "id": "WS.43",
@@ -9574,7 +9646,8 @@
    "provisional": false,
    "quote": "Endgame unique rewards cannot be earned again through journal replay.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as IC.13 (replay has no reward path, Completeness046 source check)"
   },
   {
    "id": "WS.44",
@@ -9613,7 +9686,8 @@
    "provisional": false,
    "quote": "Signed delivery, Crust for the Late Shift",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "courier handoffs (handoff requirements, legal) never MakeRed"
   },
   {
    "id": "WS.P2",
@@ -9626,7 +9700,8 @@
    "provisional": false,
    "quote": "Legal gather node, Marta's Remedy",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "gathering quests (Marta, gather nodes) are legal pickups"
   },
   {
    "id": "WS.P3",
@@ -9652,7 +9727,8 @@
    "provisional": false,
    "quote": "Designated hostile, Rigger district or Scree Stalker",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "designated hostile creatures (AIService prey rules) can be fought by Ghosts without crime"
   },
   {
    "id": "WS.P5",
@@ -9665,7 +9741,8 @@
    "provisional": false,
    "quote": "Legal receipt and craft/deliver, The Honest Merchant",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "merchant commissions (MERCHANT.*) via legal receipts / crafting"
   },
   {
    "id": "WS.P6",
@@ -9678,7 +9755,8 @@
    "provisional": false,
    "quote": "Repair fixture, A Roof for June",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "restoration fixtures (repair interactions in AuthoredFieldQuests) are legal"
   },
   {
    "id": "WS.P7",
@@ -9717,7 +9795,8 @@
    "provisional": false,
    "quote": "Relay repair, The Return Circuit",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "relay repair interactions are legal fixtures"
   },
   {
    "id": "WS.46",
@@ -10458,7 +10537,8 @@
    "provisional": false,
    "quote": "explicit prerequisites",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "0.46 fix: quest snapshot carries prerequisite titles (Studio: MAIN.001 prereq list present, 0 items); QuestController shows 'after: ...'; journal lists them (Completeness046 WP05)"
   },
   {
    "id": "QOL.39",
@@ -11512,7 +11592,8 @@
    "provisional": false,
    "quote": "carried to `RiverDelivery` (write-if-absent)",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "SaveData / Security045 RiverDelivery carry tests"
   },
   {
    "id": "U45.D1",
@@ -11616,7 +11697,8 @@
    "provisional": true,
    "quote": "30-day Grand rotation stays provisional.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Contracts.luau: provisional 30-day Grand cycle"
   },
   {
    "id": "U45.23",
@@ -11889,7 +11971,8 @@
    "provisional": false,
    "quote": "quest turn-in (quest reward, kept)",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "authored quest grants go to the stash at turn-in (Field.grant AddToStash), not the bag (AuthoredWorld 'no world reward path puts items straight into the stash' covers world rewards; quest turn-ins happen outside runs)"
   },
   {
    "id": "FD45.F04.e",
@@ -12071,7 +12154,8 @@
    "provisional": false,
    "quote": "F05 contract rerolls apply to the Daily and Weekly boards only",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "reroll only Daily/Weekly (Progression03; menu shows Reroll only there)"
   },
   {
    "id": "DL.4",
@@ -12136,7 +12220,8 @@
    "provisional": false,
    "quote": "atomic completion and once-only grant; existing settlement receipt is returned on retry",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "turnIn under ReceiptService:Claim with the claimKey; retry is a duplicate (AuthoredQuestEvidence 'settles the approved grant once')"
   },
   {
    "id": "CAT.q.2",
@@ -12149,7 +12234,8 @@
    "provisional": false,
    "quote": "one completion per character per issued offer",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "contract:<offer id> claim key (AuthoredQuestEvidence)"
   },
   {
    "id": "CAT.q.3",
@@ -12162,7 +12248,8 @@
    "provisional": false,
    "quote": "No reroll on reconnect; completion issuance and reward once per receipt",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Progression03 'stable across reconnects'"
   },
   {
    "id": "CAT.q.4",
@@ -12202,7 +12289,8 @@
    "provisional": false,
    "quote": "Reissue an untradeable quest token at giver once prior token is invalidated; restart the unfinished step.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "token reissue at the giver after invalidation (catalog recovery text; QuestService reissue for TUTORIAL.002 bundle)"
   },
   {
    "id": "CAT.q.7",
@@ -12228,7 +12316,8 @@
    "provisional": false,
    "quote": "Authorized route steward restarts at last approved checkpoint after failure.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 F05 escort control (EscortControl, holds position when released); restart from checkpoint via the escort start route"
   },
   {
    "id": "CAT.q.9",
@@ -12241,7 +12330,8 @@
    "provisional": false,
    "quote": "Resume the active step at the authorized location or board.",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "active instances persist in Quests.Authored with matched evidence; resume at the next unmatched step"
   },
   {
    "id": "CAT.q.10",
@@ -12267,7 +12357,8 @@
    "provisional": false,
    "quote": "current offer version",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "AuthoredContractBoard offer key + window + site + cap (AuthoredQuestEvidence board tests)"
   },
   {
    "id": "CAT.q.12",
@@ -12280,7 +12371,8 @@
    "provisional": false,
    "quote": "Review journal; replay flagged scenes for zero economy rewards",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 fix: exactly the 40 main quests replay scenes, the rest are review only (Completeness046 WP05)"
   },
   {
    "id": "CAT.q.13",
@@ -12332,7 +12424,8 @@
    "provisional": false,
    "quote": "bound actor reaches bound endpoint after valid start and movement",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 escort control tests"
   },
   {
    "id": "CAT.q.17",
@@ -12371,7 +12464,8 @@
    "provisional": false,
    "quote": "Astral chapter complete and Level 100",
    "wp": "WP05",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "MAIN.037 (epilogue start) requires MAIN.036 (Astral chapter end) and wizard level 100 (activation.minimumWizardLevel)"
   },
   {
    "id": "CAT.npc.1",

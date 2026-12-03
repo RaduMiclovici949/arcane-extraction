@@ -814,4 +814,89 @@ return function(Runtime: any, Test: any)
 			expect(NpcDirectory.hours({ { "00:00", "rest" } })).toBe("no fixed hours")
 		end)
 	end)
+	describe("0.46 WP05 | quest journal: review, prerequisites, scene replay with no rewards", function()
+		local QuestJournal = Runtime.require("ServerScriptService/Server/Util/QuestJournal")
+		local Catalog = Runtime.require("ServerScriptService/Server/Util/AuthoredCatalog")
+
+		it("FD42.24.b / CAT.q.12: exactly the 40 main-story quests replay scenes; others are review only", function()
+			local replayable, main = 0, 0
+			for _, def in Catalog.Quests do
+				if QuestJournal.replayable(def) then
+					replayable += 1
+					expect(def.category).toBe("main")
+				end
+				if def.category == "main" then
+					main += 1
+				end
+			end
+			expect(replayable).toBe(40)
+			expect(main).toBe(40)
+		end)
+
+		it("FD42.24.a / QOL.37: finished quests are listed newest first with their prerequisites", function()
+			local done = { ["MAIN.001"] = 100, ["SIDE.011"] = 200, ["NOT.A.QUEST"] = 300 }
+			local entries = QuestJournal.entries(done)
+			expect(#entries).toBe(2)
+			expect(entries[1].id).toBe("SIDE.011")
+			expect(entries[1].replayable).toBe(false)
+			expect(entries[2].id).toBe("MAIN.001")
+			expect(entries[2].replayable).toBe(true)
+			for _, def in Catalog.Quests do
+				if #def.prerequisites > 0 then
+					local titles = QuestJournal.prerequisiteTitles(def)
+					expect(#titles).toBe(#def.prerequisites)
+					expect(titles[1]).toBe(Catalog.Quests[def.prerequisites[1]].title)
+					break
+				end
+			end
+		end)
+
+		it("FB.29: the 8 tutorial quests together grant exactly 200 XP (each claimed once)", function()
+			local Services = require("./lib/Services")
+			local engine = Services.engine(Runtime, {
+				CollectionService = {
+					GetTagged = function()
+						return {}
+					end,
+					GetInstanceAddedSignal = function()
+						return Services.signal()
+					end,
+					AddTag = function() end,
+				},
+			})
+			local Field = Services.load(Runtime, "ServerScriptService/Server/Util/AuthoredFieldQuests", engine, {
+				Net = Services.net(),
+			})
+			local total, count = 0, 0
+			for _, def in Catalog.Quests do
+				if def.category == "tutorial" then
+					count += 1
+					total += Field.reward(def).xp
+					expect(def.reward.claimScope).toBe("character")
+				end
+			end
+			expect(count).toBe(8)
+			expect(total).toBe(200)
+		end)
+
+		it("IC.13 / WS.43: a replay only returns text, needs the quest finished and changes nothing", function()
+			local done = { ["MAIN.001"] = 100, ["SIDE.011"] = 200 }
+			local before = table.clone(done)
+			local lines = QuestJournal.scene(done, "MAIN.001")
+			expect(lines ~= nil).toBe(true)
+			expect(table.find(lines :: { string }, Catalog.Quests["MAIN.001"].playerText) ~= nil).toBe(true)
+			expect(QuestJournal.scene(done, "SIDE.011")).toBe(nil) -- review only
+			expect(QuestJournal.scene(done, "MAIN.002")).toBe(nil) -- not finished
+			expect(QuestJournal.scene(done, "nope")).toBe(nil)
+			for k, v in done do
+				expect(before[k]).toBe(v)
+			end
+			local fs = require("@lune/fs")
+			local service = fs.readFile("src/server/Services/Common/QuestJournalService.luau")
+			-- the replay path has no way to pay: no gold, item, XP or receipt calls
+			for _, call in { "AddGold", "AddXP", "CreateItem", "Claim(", "AddCarriedGold" } do
+				expect(string.find(service, call, 1, true)).toBe(nil)
+			end
+		end)
+	end)
 end

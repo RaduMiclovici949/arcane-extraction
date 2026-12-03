@@ -307,6 +307,19 @@ local function onTurnIn(player: Player, questId: unknown)
 	local data = DataService:GetData(player)
 	if authored and data and not def then
 		if authored.turnIn(player, data, questId) then
+			-- 0.46: a completion notice; tutorial rewards are labeled as such (FB.11)
+			local quest = Catalog.Quests[questId]
+			local amount = Field.reward(quest)
+			local what = if amount.reputation
+				then `+{amount.gold} gold, +{amount.points} {quest.reward.progress}`
+				else `+{amount.gold} gold, +{amount.xp} XP`
+			Notify:FireClient(
+				player,
+				if quest.category == "tutorial"
+					then `Tutorial reward (one time): {quest.title} complete. {what}`
+					else `Quest complete: {quest.title}! {what}`,
+				"good"
+			)
 			sendSnapshot(player)
 			ContractService:Refresh(player)
 		end

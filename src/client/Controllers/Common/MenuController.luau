@@ -10,6 +10,10 @@
 --                presets
 --   Enhance    : InventorySnapshot stash wands / armor / trinkets
 --   Ascension  : RequestAscension Preview -> AscensionPreview -> Confirm
+--   Journal    : 0.46 adds a "since you were away" summary of recent
+--                expeditions + the next goal (FD42.60), and the quest
+--                journal: finished quests, prerequisites, main-story scene
+--                replay (QuestJournal / QuestScene; read-only, no rewards)
 --   Directory  : DirectorySnapshot (Tavern / Neighborhood) -> search the
 --                NPC directory (Shared/Util/DirectoryView), 0.46
 --   Settings   : reduced motion (LocalPlayer attribute "ReducedMotion",
@@ -99,6 +103,12 @@ function MenuController:Start()
 	end
 
 	local sections: { [string]: () -> () } = {}
+	-- Contract difficulty = the approved tier names (DESIGN: Apprentice,
+	-- Adept, Master, Archmage; 0.3 M9.12), shown on every offer (0.46).
+	local DIFFICULTY = { "Apprentice", "Adept", "Master", "Archmage" }
+	local function difficulty(tier: any): string
+		return DIFFICULTY[if typeof(tier) == "number" then math.clamp(tier, 1, 4) else 1]
+	end
 	sections.Contracts = function()
 		local s = snapshots.ContractSnapshot
 		local categories: { string } = { "Daily", "Weekly" }
@@ -119,13 +129,14 @@ function MenuController:Start()
 				local label = if template and template.mapId
 					then offer.title .. " · " .. template.count .. " extractions"
 					else offer.title
+				label ..= ` · {difficulty(offer.tier or (template and template.tier))}`
 				row(label, "Accept", function()
 					Net.get("RequestContractAccept"):FireServer(offer.key)
 				end)
 			end
 			for _, id in (s.boards and s.boards[category]) or {} do
 				local t = Contracts.ById[id]
-				row(`  {id}  (+{t and t.reward.gold or 0} gold)`, "Accept", function()
+				row(`  {id} · {difficulty(t and t.tier)}  (+{t and t.reward.gold or 0} gold)`, "Accept", function()
 					Net.get("RequestContractAccept"):FireServer(id)
 				end)
 			end
@@ -221,6 +232,53 @@ function MenuController:Start()
 		if board then
 			for rank, entry in board.top do
 				row(`  {board.category} #{rank}: user {entry.userId} - {entry.value}`)
+			end
+		end
+		local goal = LocalPlayer:GetAttribute("NextGoal")
+		if typeof(goal) == "string" and goal ~= "" then
+			row(`Suggested next goal: {goal}`)
+		end
+		if s and #s.history > 0 then
+			local extracted, died, arrested, gold = 0, 0, 0, 0
+			for _, entry in s.history do
+				if entry.Outcome == "Extracted" then
+					extracted += 1
+					gold += entry.Gold or 0
+				elseif entry.Outcome == "Arrested" then
+					arrested += 1
+				elseif entry.Outcome == "Died" then
+					died += 1
+				end
+			end
+			row(
+				`Recent expeditions: {#s.history} ({extracted} extracted, {died} died, {arrested} arrested), {gold} gold banked`
+			)
+		end
+		row("Quest journal (finished quests)", "Open", function()
+			Net.get("RequestQuestJournal"):FireServer()
+		end)
+		local scene = snapshots.QuestScene
+		if scene then
+			row(`Scene: {scene.title}`)
+			for _, line in scene.lines do
+				row(`  {line}`)
+			end
+		end
+		local journal = snapshots.QuestJournal
+		if journal then
+			row(`Finished quests: {#journal.entries}`)
+			for _, entry in journal.entries do
+				local label = `  {entry.title} ({entry.section or entry.category})`
+				if #entry.prerequisites > 0 then
+					label ..= ` · after {table.concat(entry.prerequisites, ", ")}`
+				end
+				if entry.replayable then
+					row(label, "Replay", function()
+						Net.get("RequestQuestReplay"):FireServer(entry.id)
+					end)
+				else
+					row(label .. " · " .. entry.text)
+				end
 			end
 		end
 		if not s then
@@ -530,6 +588,11 @@ function MenuController:Start()
 			LocalPlayer:SetAttribute("AimAssist", not assist)
 			render()
 		end)
+		local waypoints = LocalPlayer:GetAttribute("QuestWaypoints") == true
+		row(`Quest waypoints: {if waypoints then "on" else "off"}`, "Toggle", function()
+			LocalPlayer:SetAttribute("QuestWaypoints", not waypoints)
+			render()
+		end)
 		local filling = LocalPlayer:GetAttribute("AutoFill") == true
 		row(`Squad auto-fill: {if filling then "searching" else "off"}`, "Toggle", function()
 			Net.get("RequestAutoFill"):FireServer(not filling)
@@ -586,6 +649,8 @@ function MenuController:Start()
 			"MarketResults",
 			"MarketHistory",
 			"DirectorySnapshot",
+			"QuestJournal",
+			"QuestScene",
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)

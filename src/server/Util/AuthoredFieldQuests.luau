@@ -64,12 +64,20 @@ local reputation: { [string]: string } = {
 	["Hollow Hand reputation"] = "Criminal",
 }
 -- Provisional rewards follow the existing quest gold and XP curve and scale once per issued quest.
+-- FINAL_BALANCE FB.29: completing the tutorial grants 200 XP once. The
+-- authored tutorial is 8 quests (TUTORIAL.001-008), each claimed once per
+-- character, so each pays an equal share (0.46 mapping; Lune-tested).
+Field.TUTORIAL_XP = 200
+Field.TUTORIAL_QUESTS = 8
+
 function Field.reward(def: any): any
 	local tier = ({ H = 1, S = 2, M = 3, A = 4 } :: { [string]: number })[def.region] or 1
 	local effort = #def.objective.requirements
 	return {
 		gold = tier * (30 + 15 * effort),
-		xp = tier * (25 + 10 * effort),
+		xp = if def.category == "tutorial"
+			then Field.TUTORIAL_XP // Field.TUTORIAL_QUESTS
+			else tier * (25 + 10 * effort),
 		reputation = reputation[def.reward.progress],
 		points = tier + effort,
 	}
