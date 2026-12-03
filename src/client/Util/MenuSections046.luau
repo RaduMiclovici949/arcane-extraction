@@ -380,7 +380,7 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			frame.BackgroundTransparency = 1
 			frame.Size = UDim2.new(1, -8, 0, 26)
 			frame.Parent = ctx.list
-			local text = Ui.label(frame, label, UDim2.new(1, -370, 1, 0), UDim2.fromOffset(0, 0), 13)
+			local text = Ui.label(frame, label, UDim2.new(1, -444, 1, 0), UDim2.fromOffset(0, 0), 13)
 			text.TextXAlignment = Enum.TextXAlignment.Left
 			text.TextTruncate = Enum.TextTruncate.AtEnd
 			local buttons = {
@@ -388,6 +388,7 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 				{ "Invite", "RequestSquadInvite" },
 				{ "Trade", "RequestTradeOpen" },
 				{ "Duel", "RequestDuel" },
+				{ "Team duel", "RequestTeamDuel" }, -- 0.46 M11.3 (squad leaders)
 				{ "Gift", "" },
 			}
 			for i, spec in buttons do
@@ -399,7 +400,7 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 						Net.get(spec[2]):FireServer(userId)
 					end
 				end)
-				button.Position = UDim2.new(1, -370 + (i - 1) * 74, 0, 1)
+				button.Position = UDim2.new(1, -444 + (i - 1) * 74, 0, 1)
 			end
 		end
 		-- nearby players and friends in this server (QOL.51)

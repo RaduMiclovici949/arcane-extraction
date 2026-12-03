@@ -251,6 +251,49 @@ return table.freeze({
 		size = 0.6,
 	},
 
+	-- 0.46 M10.4 night variants (Config/Night.Variants): spawn at the same
+	-- EnemySpawn points only at night; legal creatures with better drops.
+	-- [DEFAULT] stats (0.46 autonomous design).
+	MoonRat = {
+		displayName = "Moon Rat",
+		health = 45,
+		walkSpeed = 20,
+		aggroRange = 40,
+		leashRange = 60,
+		attackRange = 4,
+		damage = 7,
+		attackCooldown = 0.8,
+		color = Color3.fromRGB(150, 160, 210),
+		size = 0.7,
+		drops = { from = "SupplyCrate", rolls = 1 },
+	},
+	Nightstalker = {
+		displayName = "Nightstalker",
+		health = 90,
+		walkSpeed = 27,
+		aggroRange = 55,
+		leashRange = 90,
+		attackRange = 4.5,
+		damage = 11,
+		attackCooldown = 0.8,
+		color = Color3.fromRGB(35, 30, 60),
+		barkRadius = 60,
+		size = 0.8,
+		drops = { from = "SupplyCrate", rolls = 2 },
+	},
+	NightBandit = {
+		displayName = "Night Raider",
+		health = 110,
+		walkSpeed = 16,
+		aggroRange = 50,
+		leashRange = 70,
+		attackRange = 5.5,
+		damage = 14,
+		attackCooldown = 1.1,
+		color = Color3.fromRGB(45, 35, 70),
+		drops = { from = "BanditChest", rolls = 1 },
+	},
+
 	-- NPC police (ConstableService), by map tier
 	ConstableT1 = constable("Constable", 170, 15, Color3.fromRGB(70, 110, 200)),
 	ConstableT2 = constable("Sergeant", 220, 18, Color3.fromRGB(60, 90, 190)),

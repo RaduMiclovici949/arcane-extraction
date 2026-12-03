@@ -24,5 +24,5 @@ return table.freeze({
 	MasterySharedCap = 400,
 	MasteryWindowSeconds = 900,
 	-- Leaderboard categories -> Stats field (practice / Studio never written).
-	Leaderboards = table.freeze({ Extractions = "Extractions", Arrests = "Arrests", Level = "Level" }),
+	-- Leaderboards moved to Config/Leaderboards (0.46 M9.20)
 })

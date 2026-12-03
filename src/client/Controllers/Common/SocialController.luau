@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Achievements = require(Shared.Config.Achievements)
 local Cosmetics = require(Shared.Config.Cosmetics)
+local SquadPlay = require(Shared.Config.SquadPlay)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -62,7 +63,7 @@ function SocialController:Start()
 	-- emote bar: one toggle button, four emotes
 	local bar = Instance.new("Frame")
 	bar.BackgroundTransparency = 1
-	bar.Size = UDim2.fromOffset(300, 32)
+	bar.Size = UDim2.fromOffset(360, 32)
 	bar.Position = UDim2.new(0, 90, 1, -40)
 	bar.Parent = gui
 	local open = false
@@ -83,6 +84,73 @@ function SocialController:Start()
 		table.insert(buttons, button)
 	end
 	Net.get("EmoteShown").OnClientEvent:Connect(bubble)
+
+	-- 0.46 FD42.54.a loot requests: ask teammates for a kind of loot; the
+	-- server delivers only to eligible teammates (squad, blocks, privacy)
+	local askOpen = false
+	local askButtons: { TextButton } = {}
+	local ask = Ui.button(bar, "Ask squad", UDim2.fromOffset(84, 30), function()
+		askOpen = not askOpen
+		for _, button in askButtons do
+			button.Visible = askOpen
+		end
+	end)
+	ask.Position = UDim2.fromOffset(266, 0)
+	local kinds: { string } = {}
+	for kind in SquadPlay.LootRequest.Kinds do
+		if type(kind) == "string" then
+			table.insert(kinds, kind)
+		end
+	end
+	table.sort(kinds)
+	for i, kind in kinds do
+		local button = Ui.button(gui, kind, UDim2.fromOffset(84, 26), function()
+			Net.get("RequestLootRequest"):FireServer(kind)
+			askOpen = false
+			for _, b in askButtons do
+				b.Visible = false
+			end
+		end)
+		button.Position = UDim2.new(0, 356, 1, -40 - i * 28)
+		button.Visible = false
+		table.insert(askButtons, button)
+	end
+	local function inSquad(): boolean
+		local members = LocalPlayer:GetAttribute("SquadMembers")
+		return (typeof(members) == "string" and members ~= "") or LocalPlayer:GetAttribute("InRun") == true
+	end
+	ask.Visible = inSquad()
+	LocalPlayer:GetAttributeChangedSignal("SquadMembers"):Connect(function()
+		ask.Visible = inSquad()
+	end)
+	LocalPlayer:GetAttributeChangedSignal("InRun"):Connect(function()
+		ask.Visible = inSquad()
+	end)
+	local requests = Ui.label(gui, "", UDim2.fromOffset(320, 60), UDim2.new(0, 90, 1, -110), 14)
+	requests.TextYAlignment = Enum.TextYAlignment.Bottom
+	local askLines: { { text: string, at: number } } = {}
+	Net.get("LootRequest").OnClientEvent:Connect(function(_userId: number, name: string, kind: string)
+		local what = SquadPlay.LootRequest.Kinds[kind] or kind
+		table.insert(askLines, { text = `{name} asks for {what}`, at = os.clock() })
+		while #askLines > 3 do
+			table.remove(askLines, 1)
+		end
+	end)
+	task.spawn(function()
+		while gui.Parent do
+			task.wait(0.5)
+			local shown = {}
+			for i = #askLines, 1, -1 do
+				if os.clock() - askLines[i].at > SquadPlay.LootRequest.ShowSeconds then
+					table.remove(askLines, i)
+				end
+			end
+			for _, line in askLines do
+				table.insert(shown, line.text)
+			end
+			requests.Text = table.concat(shown, "\n")
+		end
+	end)
 
 	-- inspect card
 	local card = Ui.panel(gui, UDim2.fromOffset(320, 260), UDim2.fromScale(0.5, 0.4), Vector2.new(0.5, 0.5))

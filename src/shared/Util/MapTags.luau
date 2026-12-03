@@ -21,6 +21,7 @@
 
 return table.freeze({
 	Building = "Building",
+	Destructible = "Destructible", -- 0.46: BasePart, attribute Kind (Config/Destructibles.Props) breakable by spells
 	Container = "Container",
 	Merchant = "Merchant",
 	Channel = "Channel",

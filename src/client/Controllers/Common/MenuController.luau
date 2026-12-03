@@ -38,6 +38,7 @@ local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046)
 local MenuTabs = require(script.Parent.Parent.Parent.Util.MenuTabs)
+local LeaderboardConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Leaderboards)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -98,6 +99,7 @@ function MenuController:Start()
 	local marketPrice = ""
 	local directorySearch = ""
 	local render: () -> ()
+	local leaderboardPeriod = "Lifetime"
 
 	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
 		local frame = Instance.new("Frame")
@@ -241,15 +243,29 @@ function MenuController:Start()
 		row("Refresh journal", "Refresh", function()
 			Net.get("RequestHistory"):FireServer()
 		end)
-		for _, category in { "Extractions", "Arrests", "Level" } do
-			row(`Leaderboard: {category}`, "Show", function()
-				Net.get("RequestLeaderboard"):FireServer(category)
+		-- 0.46 M9.20: categories x Lifetime / Weekly / Seasonal
+		row(`Leaderboards ({leaderboardPeriod})`, "Period", function()
+			local index = table.find(LeaderboardConfig.Periods, leaderboardPeriod) or 1
+			leaderboardPeriod = LeaderboardConfig.Periods[index % #LeaderboardConfig.Periods + 1]
+			render()
+		end)
+		for _, category in LeaderboardConfig.Categories do
+			row(`  {category}`, "Show", function()
+				Net.get("RequestLeaderboard"):FireServer(category, leaderboardPeriod)
 			end)
 		end
 		local board = snapshots.LeaderboardSnapshot
 		if board then
+			if #board.top == 0 then
+				row(`  {board.category} ({board.period or "Lifetime"}): no entries yet`)
+			end
 			for rank, entry in board.top do
-				row(`  {board.category} #{rank}: user {entry.userId} - {entry.value}`)
+				local who = Players:GetPlayerByUserId(entry.userId)
+				row(
+					`  {board.category} ({board.period or "Lifetime"}) #{rank}: {if who
+						then who.DisplayName
+						else `user {entry.userId}`} - {entry.value}`
+				)
 			end
 		end
 		local goal = LocalPlayer:GetAttribute("NextGoal")

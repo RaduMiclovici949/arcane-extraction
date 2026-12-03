@@ -117,7 +117,7 @@ local function candidates(): { Vector3 }
 		end
 	end
 	for _, model in CollectionService:GetTagged(MapTags.Npc) do
-		local root = model:IsA("Model") and model.PrimaryPart
+		local root = model:IsA("Model") and not model:GetAttribute("Prop") and model.PrimaryPart
 		if root then
 			near(root.Position)
 		end
