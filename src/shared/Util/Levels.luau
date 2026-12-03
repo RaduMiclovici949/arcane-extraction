@@ -32,7 +32,7 @@ end
 
 -- Gold for reaching `level`.
 function Levels.goldFor(level: number): number
-	return math.min(Progression.goldCap, Progression.goldPerLevel * level)
+	return math.min(Progression.goldCap, Progression.goldPerLevel * level) + (Progression.MilestoneGold[level] or 0)
 end
 
 -- Total XP from level 1 to `level`.

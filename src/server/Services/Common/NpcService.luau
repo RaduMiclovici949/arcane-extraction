@@ -35,7 +35,7 @@ local Services = require(Util.AuthoredNpcServices)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
 local NpcService = {}
-NpcService.OptionalDependencies = { "MerchantService" }
+NpcService.OptionalDependencies = { "MerchantService", "VeiledExchangeService" }
 local npcServices: any
 
 local DANGER_RADIUS = 40
@@ -273,6 +273,7 @@ end
 function NpcService:Init(registry)
 	npcServices = {
 		merchant = registry.MerchantService,
+		veiled = registry.VeiledExchangeService,
 		duties = registry.NpcDutyService,
 		inventory = registry.InventoryService,
 		combat = registry.CombatService,

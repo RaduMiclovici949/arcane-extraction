@@ -752,7 +752,10 @@ function InventoryService:TakeFromBagWhere(player: Player, test: (template: any)
 end
 
 -- Cleansing changes the existing owned item and preserves its UID and value.
-function InventoryService:CleanseAtService(player: Player, price: number): (boolean, string)
+-- 0.46 GC D.15: cleanses the first cursed artifact carried (or in the stash
+-- outside a run) for ItemRules.cleanseCost: 20 % of its base sell value in
+-- gold + its tier in Essence. All or nothing.
+function InventoryService:CleanseAtService(player: Player): (boolean, string)
 	local data = getData(player)
 	if not data then
 		return false, "Profile is loading."
@@ -760,13 +763,18 @@ function InventoryService:CleanseAtService(player: Player, price: number): (bool
 	local contents = if data.Run then data.Run.Carried else data.Stash
 	for _, item in contents do
 		local template = Items[item.id]
-		if template and template.cursed and not item.cleansed then
-			if not DataService:TrySpendGold(player, price) then
-				return false, "You need more gold to cleanse that item."
+		local gold, essence = ItemRules.cleanseCost(item)
+		if template and gold and essence then
+			if (data.Materials.Essence or 0) < essence then
+				return false, `Cleansing {template.displayName} needs {essence} Essence and {gold} gold.`
 			end
+			if not DataService:TrySpendGold(player, gold) then
+				return false, `Cleansing {template.displayName} needs {gold} gold and {essence} Essence.`
+			end
+			data.Materials.Essence -= essence
 			item.cleansed = true
 			notifyChanged(player, false)
-			return true, template.displayName .. " was cleansed."
+			return true, `{template.displayName} was cleansed ({gold} gold, {essence} Essence).`
 		end
 	end
 	return false, "No cursed item needs cleansing."

@@ -84,7 +84,7 @@ function Entitlements.fulfil(
 		return "Duplicate"
 	end
 	local product = Products.BySku[sku]
-	if not product or not policy.purchasesAllowed then
+	if not product or product.retired or not policy.purchasesAllowed then
 		log(state, receipt, sku, now, "Rejected")
 		return "Rejected"
 	end
@@ -135,8 +135,29 @@ function Entitlements.spellSlots(state: State, ordinary: number): number
 end
 
 -- Paid max-health bonus, capped by the shared +20% persistent cap (A06).
+-- Each +5 HP upgrade is 5 % of the 100 base; the retired % product still counts.
 function Entitlements.paidMaxHealthPct(state: State): number
-	return math.min(0.20, 0.05 * Entitlements.count(state, "MaxHealthPct5"))
+	return math.min(0.20, 0.05 * (Entitlements.count(state, "MaxHealthPct5") + Entitlements.count(state, "MaxHealth5")))
+end
+
+function Entitlements.paidMaxManaPct(state: State): number
+	return math.min(0.20, 0.05 * Entitlements.count(state, "MaxMana5"))
+end
+
+-- 0.46 A06: every persistent source (Ascension +1 pp per rank, paid upgrades)
+-- shares one +20 % cap per resource. Returns the bonus now and after buying
+-- `sku`; equal values mean the purchase would be redundant (denied).
+function Entitlements.vitalityPreview(state: State, ascensionRank: number, sku: string): (number, number)
+	local product = Products.BySku[sku]
+	local resource = if product and product.grants == "MaxMana5" then "mana" else "health"
+	local function total(extra: number): number
+		local paid = if resource == "mana"
+			then 0.05 * (Entitlements.count(state, "MaxMana5") + extra)
+			else 0.05 * (Entitlements.count(state, "MaxHealthPct5") + Entitlements.count(state, "MaxHealth5") + extra)
+		return math.floor(math.min(0.20, 0.01 * math.max(0, ascensionRank) + paid) * 100 + 0.5) / 100
+	end
+	local room = if product and product.cap then (Entitlements.count(state, product.grants) < product.cap) else false
+	return total(0), if room then total(1) else total(0)
 end
 
 -- Exact odds for a paid random product (percent per rarity), shown before buying.

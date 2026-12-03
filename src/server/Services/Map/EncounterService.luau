@@ -68,6 +68,9 @@ local counter = 0
 local defeatedAt: { [string]: number } = {}
 local jackpotRng = Random.new()
 
+-- 0.46: OnSucceeded(fn(userIds)) after a successful encounter (action XP "boss").
+local succeededCallbacks: { (userIds: { number }) -> () } = {}
+
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
 		Notify:FireClient(player, text, kind)
@@ -94,6 +97,9 @@ local function settle(entry: Running)
 			entry.controller.destroy()
 		end
 		local eligible = EncounterRules.succeed(entry.instance)
+		for _, callback in succeededCallbacks do
+			task.spawn(callback, eligible)
+		end
 		-- 0.46 FD46-02: one independent jackpot draw per eligible participant,
 		-- rolled once here and stored with the result (same on every retry)
 		local bonus: { [string]: string } = {}
@@ -123,6 +129,10 @@ local function settle(entry: Running)
 			end
 		end
 	end
+end
+
+function EncounterService:OnSucceeded(callback: (userIds: { number }) -> ())
+	table.insert(succeededCallbacks, callback)
 end
 
 function EncounterService:Start_(encounterId: string, position: Vector3, event: any?): Model?

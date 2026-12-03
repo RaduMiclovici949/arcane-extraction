@@ -139,7 +139,8 @@ function RunHudController:Start()
 		if state == "Ghost" then
 			stateLabel.Text = "GHOST"
 			stateLabel.TextColor3 = Ui.Colors.Ghost
-			hintLabel.Text = "Safe until you commit a crime (break in, steal, attack) or sell to a merchant."
+			hintLabel.Text =
+				"Safe until you commit a crime (break in, steal, attack) or sell to a merchant. Hunting wild creatures is legal."
 		elseif state == "Red" then
 			stateLabel.Text = "RED"
 			stateLabel.TextColor3 = Ui.Colors.Red

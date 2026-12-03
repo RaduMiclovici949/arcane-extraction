@@ -63,11 +63,6 @@ local watch: { [string]: boolean } = {
 	["patrol lead"] = true,
 	["patrol supervisor"] = true,
 }
-local veiledStock = {
-	{ id = "Tool_Lockpick", price = 38 },
-	{ id = "Scroll_MendPlate", price = 32 },
-	{ id = "Draught_Mana", price = 23 },
-}
 local stock = {
 	{ id = "Scroll_MinorHeal", price = 24 },
 	{ id = "Scroll_MendPlate", price = 28 },
@@ -135,13 +130,23 @@ function Services.bind(model: Model, role: string, registry: any)
 			end
 		end)
 	elseif healers[role] then
-		action("Cleanse cursed item", "25 gold", function(player)
-			local ok, reason = registry.inventory:CleanseAtService(player, 25)
+		action("Cleanse cursed item", "20% value + Essence", function(player)
+			local ok, reason = registry.inventory:CleanseAtService(player)
 			Notify:FireClient(player, reason, if ok then "good" else "info")
 		end)
+	elseif vendors[role] == "veiled stock" then
+		-- 0.46 IC.28: the restricted contact for the Veiled Exchange stock
+		-- (VeiledExchangeService); needs the Hollow Hand intake (HAND.001)
+		action("Ask", "Veiled contact", function(player)
+			local data = registry.data:GetData(player)
+			if not data.Quests.Done["HAND.001"] or not registry.veiled then
+				Notify:FireClient(player, "The contact looks straight through you.", "info")
+				return
+			end
+			registry.veiled:Open(player, root)
+		end)
 	elseif vendors[role] then
-		local restricted = vendors[role] == "veiled stock"
-		local offers = if restricted then veiledStock else stock
+		local offers = stock
 		local function offer()
 			return offers[math.floor(os.time() / 1200) % #offers + 1]
 		end
@@ -150,53 +155,30 @@ function Services.bind(model: Model, role: string, registry: any)
 			return Items[item.id].displayName .. " · " .. item.price .. " gold"
 		end
 		local shown = offer()
-		local quoted: { [number]: any } = {}
-		local prompt = action(
-			if restricted then "Check / confirm stock" else "Buy current stock",
-			if restricted then "Veiled contact" else label(),
-			function(player)
-				local item = offer()
-				if restricted then
-					local data = registry.data:GetData(player)
-					if
-						not data.Quests.Done["HAND.001"]
-						or not registry.merchant
-						or not registry.raid:IsInRun(player)
-					then
-						return
-					end
-					if quoted[player.UserId] ~= item or shown ~= item then
-						quoted[player.UserId] = item
-						Notify:FireClient(player, label() .. ". Hold again to confirm.", "info")
-						return
-					end
-					quoted[player.UserId] = nil
-					registry.merchant:BuyVeiledStock(player, item.id, item.price)
-					return
-				end
-				if shown ~= item then
-					Notify:FireClient(player, "Stock changed. Check the new offer.", "info")
-					return
-				end
-				if registry.raid:IsInRun(player) then
-					return
-				end
-				local ok = registry.inventory:Transact(player, {
-					reason = "ScheduledStock:" .. item.id,
-					spendGold = item.price,
-					grantToStash = { { templateId = item.id } },
-				})
-				Notify:FireClient(
-					player,
-					if ok then "Purchase delivered to your stash." else "Check your gold and stash space.",
-					if ok then "good" else "bad"
-				)
+		local prompt = action("Buy current stock", label(), function(player)
+			local item = offer()
+			if shown ~= item then
+				Notify:FireClient(player, "Stock changed. Check the new offer.", "info")
+				return
 			end
-		)
+			if registry.raid:IsInRun(player) then
+				return
+			end
+			local ok = registry.inventory:Transact(player, {
+				reason = "ScheduledStock:" .. item.id,
+				spendGold = item.price,
+				grantToStash = { { templateId = item.id } },
+			})
+			Notify:FireClient(
+				player,
+				if ok then "Purchase delivered to your stash." else "Check your gold and stash space.",
+				if ok then "good" else "bad"
+			)
+		end)
 		task.spawn(function()
 			while model.Parent do
 				shown = offer()
-				prompt.ObjectText = if restricted then "Ask the contact" else label()
+				prompt.ObjectText = label()
 				task.wait(2)
 			end
 		end)

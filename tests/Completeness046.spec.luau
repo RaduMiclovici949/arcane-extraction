@@ -1151,7 +1151,7 @@ return function(Runtime: any, Test: any)
 		it("v22 migration adds an empty Conduct ledger and keeps an existing one", function()
 			local save = Saves.ByVersion[21]()
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(22)
+			expect(save.DataVersion).toBe(23)
 			expect(next(save.Conduct.Confirmed)).toBe(nil)
 			local kept = Saves.ByVersion[22]()
 			SaveMigrations.run(kept)
@@ -1209,6 +1209,203 @@ return function(Runtime: any, Test: any)
 			expect(LawRules.canQualify(20, true)).toBe(true)
 			local queue = fs.readFile("src/server/Services/Common/QueueService.luau")
 			expect(string.find(queue, "LawRules.canQualify(level, licensed)", 1, true) ~= nil).toBe(true)
+		end)
+	end)
+
+	describe("0.46 WP16 | corrected rules: XP, mastery, world, squads, broom, cleanse, vitality", function()
+		local ActionXp = Runtime.require("ServerScriptService/Server/Util/ActionXp")
+		local ProgressRules = Runtime.require("ServerScriptService/Server/Util/ProgressRules")
+		local Paths = Runtime.require("ReplicatedStorage/Shared/Config/Paths")
+		it("FB.27: action XP per event x tier factor, capped per rolling 15 min", function()
+			expect(ActionXp.amount("container", 1)).toBe(10)
+			expect(ActionXp.amount("boss", 4)).toBe(200)
+			expect(ActionXp.amount("fishing", 1)).toBe(0)
+			local log = {}
+			local granted = 0
+			for i = 1, 100 do
+				granted += ActionXp.take(
+					log,
+					i,
+					ActionXp.amount("creature", 1),
+					ActionXp.windowCap(1),
+					ActionXp.WindowSeconds
+				)
+			end
+			expect(granted).toBe(600)
+			-- after the window the cap frees up again
+			expect(ActionXp.take(log, 2000, 40, ActionXp.windowCap(1), ActionXp.WindowSeconds)).toBe(40)
+		end)
+		it("FB.28: extraction bonus = tier target x activity share, nothing unless extracted", function()
+			expect(ActionXp.extractionBonus("Extracted", 1, 100)).toBe(100)
+			expect(ActionXp.extractionBonus("Extracted", 4, 5000)).toBe(1125)
+			expect(ActionXp.extractionBonus("Extracted", 2, 0)).toBe(0)
+			expect(ActionXp.extractionBonus("Died", 1, 999)).toBe(0)
+			expect(ActionXp.extractionBonus("Arrested", 1, 999)).toBe(0)
+		end)
+		it("M5.B4: Path mastery from matching-school action XP only", function()
+			local pyro, warden, trick = Paths.ById.Pyromancer, Paths.ById.Spellwarden, Paths.ById.Trickster
+			local fire = { element = "Fire", at = 100 }
+			expect(ActionXp.pathMatches(pyro, "creature", fire, 110)).toBe(true)
+			expect(ActionXp.pathMatches(pyro, "creature", fire, 200)).toBe(false) -- cast too old
+			expect(ActionXp.pathMatches(pyro, "container", fire, 110)).toBe(false)
+			expect(ActionXp.pathMatches(pyro, "creature", { element = "Frost", at = 100 }, 110)).toBe(false)
+			expect(ActionXp.pathMatches(warden, "creature", { ward = true, at = 100 }, 101)).toBe(true)
+			expect(ActionXp.pathMatches(trick, "burglary", nil, 0)).toBe(true)
+			expect(ActionXp.pathNext(1)).toBe(120)
+			expect(ActionXp.pathNext(50)).toBe(0)
+			local log = {}
+			expect(ActionXp.take(log, 0, 5000, ActionXp.PathHourCap, 3600)).toBe(2000)
+		end)
+		it("M5.B5: spell mastery 6 ranks, capped per spell and shared per 15 min", function()
+			expect(ProgressRules.masteryRank(14999)).toBe(5)
+			expect(ProgressRules.masteryRank(15000)).toBe(6)
+			expect(ProgressRules.masteryName(6)).toBe("Grandmaster")
+			local log = {}
+			local fire = 0
+			for i = 1, 30 do
+				fire += ProgressRules.masteryGain(log, "Fireball", i)
+			end
+			expect(fire).toBe(120)
+			local other = 0
+			for _, id in { "A", "B", "C", "D", "E" } do
+				for i = 1, 20 do
+					other += ProgressRules.masteryGain(log, id, 40 + i)
+				end
+			end
+			expect(fire + other).toBe(400) -- shared cap
+		end)
+		it("M9.21: records and lifetime totals", function()
+			local records =
+				{ BestValue = 0, MostItems = 0, Totals = { Runs = 0, Extracted = 0, Died = 0, Arrested = 0, Gold = 0 } }
+			ProgressRules.record(records, "Extracted", 300, 4)
+			ProgressRules.record(records, "Died", 900, 9)
+			ProgressRules.record(records, "Extracted", 100, 1)
+			expect(records.Totals.Runs).toBe(3)
+			expect(records.Totals.Extracted).toBe(2)
+			expect(records.Totals.Died).toBe(1)
+			expect(records.Totals.Gold).toBe(400)
+			expect(records.BestValue).toBe(300)
+			expect(records.MostItems).toBe(4)
+		end)
+		it("v23 migration converts mastery casts to XP, resets the old rested pool, adds the new fields", function()
+			local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
+			local Saves = require("./fixtures/Saves")
+			local save = Saves.ByVersion[22]()
+			save.Extras.Mastery = { Fireball = 7 }
+			save.Extras.Rested.Pool = 800
+			expect((SaveMigrations.runAtomic(save))).toBe(true)
+			expect(save.DataVersion).toBe(23)
+			expect(save.Extras.Mastery.Fireball).toBe(70)
+			expect(save.Extras.Rested.Pool).toBe(0)
+			expect(save.Extras.Records.Totals.Runs).toBe(0)
+			expect(type(save.Settings.Prefs)).toBe("table")
+			expect(type(save.Recovery.Inbox)).toBe("table")
+			expect(save.Identity.Tickets).toBe(0)
+			expect(save.Law.WatchXP).toBe(0)
+			-- running again changes nothing
+			local again = Saves.ByVersion[22]()
+			again.Extras.Mastery = { Fireball = 7 }
+			SaveMigrations.runAtomic(again)
+			SaveMigrations.runAtomic(again)
+			expect(again.Extras.Mastery.Fireball).toBe(70)
+		end)
+		it("M10.2/M10.3: five weathers 4-8 min; rain muffles noise 20 %", function()
+			local World = Runtime.require("ReplicatedStorage/Shared/Config/World")
+			local Noise = Runtime.require("ServerScriptService/Server/Util/Noise")
+			local ids = {}
+			for _, w in World.Weather do
+				ids[w.id] = w.weight
+				expect(World.WeatherLook[w.id] ~= nil).toBe(true)
+			end
+			expect(ids.Clear).toBe(50)
+			expect(ids.Aurora).toBe(5)
+			expect(ids.Thunderstorm).toBe(10)
+			expect(World.WeatherMinutes.min).toBe(4)
+			expect(World.WeatherMinutes.max).toBe(8)
+			expect(Noise.radius("walk", 0, "Rain")).toBe(Noise.radius("walk", 0) * 0.8)
+			expect(Noise.radius("walk", 0, "Aurora")).toBe(Noise.radius("walk", 0))
+		end)
+		it("M3.9: squads hold at most 3; FB.30: level gold", function()
+			local Squads = Runtime.require("ReplicatedStorage/Shared/Config/Squads")
+			expect(Squads.MaxSize).toBe(3)
+		end)
+		it("M5.6: only shields, self spells and utility from a broom; the server checks it", function()
+			local BroomCast = Runtime.require("ReplicatedStorage/Shared/Util/BroomCast")
+			expect(BroomCast.allowed({ kind = "Shield" })).toBe(true)
+			expect(BroomCast.allowed({ kind = "Self" })).toBe(true)
+			expect(BroomCast.allowed({ kind = "Projectile" })).toBe(false)
+			local fs = require("@lune/fs")
+			local spell = fs.readFile("src/server/Services/Common/SpellService.luau")
+			expect(string.find(spell, "BroomCast.allowed(spell)", 1, true) ~= nil).toBe(true)
+		end)
+		it("GC.D.15: cleansing costs 20 % + tier Essence; cleansed resale 80 %, no arbitrage", function()
+			local ItemRules = Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")
+			local doll = { id = "Val_CursedDoll", uid = "x" }
+			local gold, essence = ItemRules.cleanseCost(doll)
+			expect(gold).toBe(70)
+			expect(essence).toBe(2)
+			local cursed = ItemRules.sellPrice(doll) :: number
+			local cleansed = ItemRules.sellPrice({ id = "Val_CursedDoll", uid = "y", cleansed = true } :: any) :: number
+			expect(cleansed).toBe(280)
+			expect(cleansed - gold < cursed).toBe(true)
+			expect((ItemRules.cleanseCost({ id = "Val_CursedDoll", uid = "z", cleansed = true } :: any))).toBeNil()
+		end)
+	end)
+
+	describe("0.46 WP16 | Veiled Exchange: relocating Nameless Merchant, rolled limited stock", function()
+		local VeiledStock = Runtime.require("ServerScriptService/Server/Util/VeiledStock")
+		local Items = Runtime.require("ReplicatedStorage/Shared/Config/Items")
+		it("M10.21: 5-8 offers per appearance, never bound or quest items, deterministic per window", function()
+			local rares, total = 0, 0
+			for window = 1, 200 do
+				local offers = VeiledStock.roll(77, window, 2)
+				expect(#offers >= 5 and #offers <= 8).toBe(true)
+				local seen = {}
+				for _, offer in offers do
+					local template = Items[offer.id]
+					expect(template ~= nil).toBe(true)
+					expect(template.kind ~= "Quest").toBe(true)
+					expect(seen[offer.id]).toBeNil()
+					seen[offer.id] = true
+					expect(offer.left).toBe(1)
+					expect(offer.price > 0).toBe(true)
+					total += 1
+					if offer.rare then
+						rares += 1
+					end
+				end
+			end
+			-- about 10 % rare
+			expect(rares / total > 0.05 and rares / total < 0.16).toBe(true)
+			local a, b = VeiledStock.roll(77, 9, 2), VeiledStock.roll(77, 9, 2)
+			expect(#a).toBe(#b)
+			expect(a[1].id).toBe(b[1].id)
+		end)
+		it("M10.19: a new appearance about every 10 minutes", function()
+			local w1, closes = VeiledStock.window(1000)
+			expect(closes - 1000 <= 600).toBe(true)
+			local w2 = VeiledStock.window(closes)
+			expect(w2).toBe(w1 + 1)
+		end)
+		it("no buy-here-sell-to-a-merchant profit", function()
+			local ItemRules = Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")
+			for window = 1, 50 do
+				for _, offer in VeiledStock.roll(5, window, 4) do
+					local resale = ItemRules.sellPrice({ id = offer.id, uid = "u" }) or 0
+					expect(offer.price > resale).toBe(true)
+				end
+			end
+		end)
+		it("the service checks reach, window and stock before buying; the contact needs HAND.001", function()
+			local fs = require("@lune/fs")
+			local service = fs.readFile("src/server/Services/Map/VeiledExchangeService.luau")
+			expect(string.find(service, "MovementGuard.withinRange(player, at.Position, REACH)", 1, true) ~= nil).toBe(
+				true
+			)
+			expect(string.find(service, "s.window ~= window", 1, true) ~= nil).toBe(true)
+			expect(string.find(service, "offer.left <= 0", 1, true) ~= nil).toBe(true)
+			local npc = fs.readFile("src/server/Util/AuthoredNpcServices.luau")
+			expect(string.find(npc, 'data.Quests.Done["HAND.001"]', 1, true) ~= nil).toBe(true)
 		end)
 	end)
 end

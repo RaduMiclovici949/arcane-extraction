@@ -220,6 +220,20 @@ local function v22(): { [string]: any }
 	return save
 end
 
+-- v23 (0.46): WP16 records, settings, recovery inbox, social, identity archive, Watch XP
+local function v23(): { [string]: any }
+	local save = v22()
+	save.DataVersion = 23
+	save.Extras.Records =
+		{ BestValue = 120, MostItems = 3, Totals = { Runs = 2, Extracted = 1, Died = 1, Arrested = 0, Gold = 120 } }
+	save.Settings = { Prefs = { TextScale = 1.2 } }
+	save.Recovery = { Inbox = {} }
+	save.Social = { Recent = {} }
+	save.Identity.Paths, save.Identity.Archive, save.Identity.Tickets = {}, {}, 0
+	save.Law.WatchXP = 0
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -244,6 +258,7 @@ Saves.ByVersion = {
 	v20,
 	v21,
 	v22,
+	v23,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

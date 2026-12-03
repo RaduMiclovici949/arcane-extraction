@@ -26,6 +26,7 @@ local IdentityStats = require(Shared.Util.IdentityStats)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
+local ActionXp = require(Util.ActionXp)
 
 local IdentityService = {}
 
@@ -35,6 +36,7 @@ local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
 local changedCallbacks: { (Player) -> () } = {}
 local revealed: { [Player]: boolean } = {}
+local masteryLogs: { [Player]: ActionXp.Log } = {}
 
 -- Tests can replace the RNG and the save timeout.
 IdentityService.Random = Random.new()
@@ -44,18 +46,9 @@ local function enabled(): boolean
 	return FeatureFlags.isEnabled("Identities")
 end
 
--- Path level from mastery XP (Config/Paths curve, clamped 1-50).
+-- Path level from mastery XP (M5.B4: next level = 100 + 20 x level, max 50).
 function IdentityService.levelOf(pathXP: number): number
-	local xp = if type(pathXP) == "number" and pathXP == pathXP then math.max(0, pathXP) else 0
-	return math.clamp(1 + math.floor(xp / Paths.XPPerLevel), 1, Paths.MaxLevel)
-end
-
--- Mastery XP for one settled run: activity XP once, bonus only on success.
-function IdentityService.runXP(outcome: string): number
-	if outcome == "Returned" then
-		return 0
-	end
-	return Paths.RunXP + (if outcome == "Extracted" then Paths.ExtractBonusXP else 0)
+	return ActionXp.pathLevel(pathXP)
 end
 
 local function fireChanged(player: Player)
@@ -169,24 +162,43 @@ function IdentityService:Init(registry)
 	RaidService = registry.RaidService
 end
 
+-- M5.B4: Path mastery from matching-school action XP (Util/ActionXp.pathMatches),
+-- capped at 2000 per rolling hour. Police runs and unchosen Paths gain nothing.
+function IdentityService:AddPathXP(player: Player, amount: number, event: string, cast: any, now: number): number
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not enabled() or not identity or not identity.PathChosen or RaidService:IsPolice(player) then
+		return 0
+	end
+	local path = Paths.ById[identity.Path]
+	if not path or not ActionXp.pathMatches(path, event, cast, now) then
+		return 0
+	end
+	local log = masteryLogs[player] or {}
+	masteryLogs[player] = log
+	local granted = ActionXp.take(log, now, amount, ActionXp.PathHourCap, 3600)
+	if granted <= 0 then
+		return 0
+	end
+	local before = IdentityService.levelOf(identity.PathXP)
+	identity.PathXP += granted
+	local after = IdentityService.levelOf(identity.PathXP)
+	if after ~= before and revealed[player] then
+		replicate(player, identity)
+		fireChanged(player)
+		if ActionXp.PathMilestones[after] then
+			Notify:FireClient(player, `{identity.Path} mastery {after}: milestone reached.`, "good")
+		end
+	end
+	return granted
+end
+
 function IdentityService:Start()
 	Net.get("RequestChoosePath").OnServerEvent:Connect(onChoosePath)
 	DataService:OnLoaded(onLoaded)
-	-- Path mastery from settled runs (exactly once per run, 0.25 H01)
-	RaidService:OnSettle("PathMastery", function(player: Player, data: any, summary: any)
-		local identity = data.Identity
-		if not enabled() or not identity or not identity.PathChosen or summary.role == "Police" then
-			return
-		end
-		local before = IdentityService.levelOf(identity.PathXP)
-		identity.PathXP += IdentityService.runXP(summary.outcome)
-		if IdentityService.levelOf(identity.PathXP) ~= before and revealed[player] then
-			replicate(player, identity)
-			fireChanged(player)
-		end
-	end)
 	Players.PlayerRemoving:Connect(function(player)
 		revealed[player] = nil
+		masteryLogs[player] = nil
 	end)
 end
 

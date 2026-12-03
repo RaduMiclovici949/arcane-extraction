@@ -28,6 +28,7 @@ local Spells = require(Shared.Config.Spells)
 local SpellBalance = require(ReplicatedStorage.Shared.Config.SpellBalance)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Projectile = require(Shared.Util.Projectile)
+local BroomCast = require(Shared.Util.BroomCast)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local SpellsFolder = script.Parent.Parent.Parent.Spells
 local Context = require(SpellsFolder.Context)
@@ -161,9 +162,6 @@ local function readyToCast(player: Player): (string?, Model?, Humanoid?, BasePar
 	if not MovementGuard.isConsistent(player) then
 		return "Moving", nil, nil, nil -- position not accepted by the server yet (0.25 corrective H02)
 	end
-	if BroomService and BroomService:IsFlying(player) then
-		return "Flying", nil, nil, nil -- no casting from a broom [DEFAULT]
-	end
 	if not StatusService:CanCast(humanoid) then
 		return "CantCast", nil, nil, nil -- silenced, frog, cat, frozen tomb
 	end
@@ -228,6 +226,9 @@ function SpellService:CastScroll(player: Player, spellId: string, aim: Vector3):
 	if notReady or not character or not humanoid or not root then
 		return false, notReady
 	end
+	if BroomService and BroomService:IsFlying(player) and not BroomCast.allowed(spell) then
+		return false, "Flying"
+	end
 	scrollSeq -= 1 -- negative: never collides with the client's own seq numbers
 	return perform(player, character, humanoid, root, spell, aim, scrollSeq)
 end
@@ -267,6 +268,10 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	local handler = spell and HANDLERS[spell.kind]
 	if not spell or not handler then
 		return reject(player, seqN, "EmptySlot")
+	end
+	-- 0.46 M5.6: only a limited set of spells works from a broom
+	if BroomService and BroomService:IsFlying(player) and not BroomCast.allowed(spell) then
+		return reject(player, seqN, "Flying")
 	end
 
 	-- 6/7. Cooldown & mana (a held beam needs a quarter second of mana to start)

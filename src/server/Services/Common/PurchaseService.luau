@@ -12,6 +12,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local Products = require(ReplicatedStorage.Shared.Config.Products)
 local Entitlements = require(script.Parent.Parent.Parent.Util.Entitlements)
 local Net = require(ReplicatedStorage.Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -39,6 +40,15 @@ function PurchaseService:MockPurchase(
 	local data = DataService:GetData(player)
 	if not data or not data.Entitlements then
 		return "Rejected"
+	end
+	-- 0.46 A06: a vitality upgrade that adds nothing under the shared cap is denied
+	local product = Products.BySku[sku]
+	if product and (product.grants == "MaxHealth5" or product.grants == "MaxMana5") then
+		local rank = data.Ascension and data.Ascension.Rank or 0
+		local before, after = Entitlements.vitalityPreview(data.Entitlements, rank, sku)
+		if after <= before then
+			return "Rejected"
+		end
 	end
 	local result = "Rejected"
 	local outcome = ReceiptService:Claim(player, `purchase:{receipt}`, "Purchase", function(d: any)

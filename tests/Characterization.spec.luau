@@ -143,6 +143,27 @@ local ADDED: { { string } } = {
 	{ "Law", "Law.BountyPairs", "SettledRuns" }, -- v20 (0.45 security, v19 before integration)
 	{ "Spellbook", "Spellbook.Learned" }, -- v21 (0.46 A10 spell knowledge)
 	{ "Conduct", "Conduct.Confirmed" }, -- v22 (0.46 first-crime confirmation)
+	{
+		"Extras.Records",
+		"Extras.Records.BestValue",
+		"Extras.Records.MostItems",
+		"Extras.Records.Totals",
+		"Extras.Records.Totals.Arrested",
+		"Extras.Records.Totals.Died",
+		"Extras.Records.Totals.Extracted",
+		"Extras.Records.Totals.Gold",
+		"Extras.Records.Totals.Runs",
+		"Identity.Archive",
+		"Identity.Paths",
+		"Identity.Tickets",
+		"Law.WatchXP",
+		"Recovery",
+		"Recovery.Inbox",
+		"Settings",
+		"Settings.Prefs",
+		"Social",
+		"Social.Recent",
+	}, -- v23 (0.46 WP16 records, settings, recovery inbox, social, identity archive, Watch XP)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -174,6 +195,11 @@ local DATA_HOLDERS = {
 	["Law.BountyPairs"] = true,
 	["Spellbook.Learned"] = true,
 	["Conduct.Confirmed"] = true,
+	["Settings.Prefs"] = true,
+	["Recovery.Inbox"] = true,
+	["Social.Recent"] = true,
+	["Identity.Paths"] = true,
+	["Identity.Archive"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

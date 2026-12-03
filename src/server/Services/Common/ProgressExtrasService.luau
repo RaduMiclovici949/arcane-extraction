@@ -2,12 +2,14 @@
 -- Owner of the save's `Extras` (0.3 completion, WP7): rested XP pool,
 -- login rewards, reputation, expedition history and spell mastery.
 -- Inert while the ProgressExtras flag is off. Rules: Util/ProgressRules.
---   Rested: filled on load from time away; ProgressionService:AddXP asks
---     :TakeRested(player, amount) for the bonus.
+--   Rested (M9.18): a login after 72 h away grants one hour of played time
+--     at +25 % action XP; :RestedActive(player) tells ProgressionService.
 --   RequestLoginReward(): one claim per UTC day via ReceiptService
 --     ("login:<day>"), 7-day cycle, never reset on missed days.
 --   Settlement step "Extras": reputation deltas + history entry (once).
---   Accepted casts (SpellService) count toward cosmetic spell mastery.
+--   Accepted casts inside an expedition (never training targets) give
+--     cosmetic spell mastery XP inside rolling caps (M5.B5, 6 ranks).
+--   Settlement also updates personal records + lifetime totals (M9.21).
 -- Attributes: "RestedXP", "Rep_<kind>", "Mastery_<spellId>" (rank).
 
 local Players = game:GetService("Players")
@@ -15,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -34,6 +37,8 @@ local QuestService: any
 local Notify = Net.get("Notify")
 local HistorySnapshot = Net.get("HistorySnapshot")
 local canClaim = RateLimit.new(1)
+local masteryLogs: { [Player]: { any } } = {}
+local REST_TICK = 30
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("ProgressExtras")
@@ -57,19 +62,13 @@ function ProgressExtrasService:AddReputation(player: Player, kind: string, point
 	return true
 end
 
--- Bonus XP for `amount` from the rested pool (ProgressionService calls it).
-function ProgressExtrasService:TakeRested(player: Player, amount: number): number
+-- True while the player still has rested time (M9.18).
+function ProgressExtrasService:RestedActive(player: Player): boolean
 	if not enabled() then
-		return amount
+		return false
 	end
 	local data = DataService:GetData(player)
-	if not data or not data.Extras then
-		return amount
-	end
-	local total, left = ProgressRules.applyRested(amount, data.Extras.Rested.Pool)
-	data.Extras.Rested.Pool = left
-	player:SetAttribute("RestedXP", left)
-	return total
+	return data ~= nil and data.Extras ~= nil and data.Extras.Rested.Pool > 0
 end
 
 -- Project titles from discovery state on the requesting player's save.
@@ -131,6 +130,13 @@ function ProgressExtrasService:Settle(player: Player, data: any, summary: any)
 	for kind, delta in ProgressRules.reputation(summary, wasRed) do
 		extras.Reputation[kind] = math.max(0, (extras.Reputation[kind] or 0) + delta)
 	end
+	local value = summary.gold or 0
+	for _, item in summary.items or {} do
+		value += ItemRules.sellPrice(item) or 0
+	end
+	if extras.Records then
+		ProgressRules.record(extras.Records, summary.outcome, value, #(summary.items or {}))
+	end
 	ProgressRules.pushHistory(extras.History, {
 		RunId = summary.runId or "",
 		MapId = summary.mapId,
@@ -138,6 +144,7 @@ function ProgressExtrasService:Settle(player: Player, data: any, summary: any)
 		Outcome = summary.outcome,
 		Items = #(summary.items or {}),
 		Gold = summary.gold or 0,
+		Value = value,
 		At = os.time(),
 	})
 	replicate(player, extras)
@@ -161,6 +168,7 @@ function ProgressExtrasService:Start()
 				history = data.Extras.History,
 				reputation = data.Extras.Reputation,
 				mastery = data.Extras.Mastery,
+				records = data.Extras.Records,
 				grimoire = data.Grimoire,
 				grimoireTitles = grimoireTitles,
 				atlasTitles = atlasTitles,
@@ -174,14 +182,28 @@ function ProgressExtrasService:Start()
 	end)
 	if SpellService then
 		SpellService:OnCastAccepted(function(player: Player, spellId: string)
-			if QuestService and QuestService:TrainingNearby(player) then
+			if QuestService and QuestService:TrainingNearby(player) or not RaidService:IsInRun(player) then
 				return
 			end
 			local data = enabled() and DataService:GetData(player)
 			if data and data.Extras then
-				local casts = (data.Extras.Mastery[spellId] or 0) + 1
-				data.Extras.Mastery[spellId] = casts
-				player:SetAttribute(`Mastery_{spellId}`, ProgressRules.masteryRank(casts))
+				local log = masteryLogs[player] or {}
+				masteryLogs[player] = log
+				local gain = ProgressRules.masteryGain(log, spellId, os.clock())
+				if gain > 0 then
+					local before = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0)
+					local xp = (data.Extras.Mastery[spellId] or 0) + gain
+					data.Extras.Mastery[spellId] = xp
+					local rank = ProgressRules.masteryRank(xp)
+					player:SetAttribute(`Mastery_{spellId}`, rank)
+					if rank > before then
+						Notify:FireClient(
+							player,
+							`Spell mastery: {spellId} is now {ProgressRules.masteryName(rank)}.`,
+							"good"
+						)
+					end
+				end
 			end
 		end)
 	end
@@ -193,7 +215,22 @@ function ProgressExtrasService:Start()
 			replicate(player, data.Extras)
 		end
 	end)
+	task.spawn(function()
+		while true do
+			task.wait(REST_TICK)
+			if enabled() then
+				for _, player in Players:GetPlayers() do
+					local data = DataService:GetData(player)
+					if data and data.Extras and data.Extras.Rested.Pool > 0 then
+						data.Extras.Rested.Pool = ProgressRules.restedTick(data.Extras.Rested.Pool, REST_TICK)
+						player:SetAttribute("RestedXP", data.Extras.Rested.Pool)
+					end
+				end
+			end
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
+		masteryLogs[player] = nil
 		local data = enabled() and DataService:GetData(player)
 		if data and data.Extras then
 			data.Extras.Rested.LastSeen = os.time()

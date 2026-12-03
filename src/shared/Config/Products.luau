@@ -23,6 +23,7 @@ export type Product = {
 	days: number?,
 	displayPrice: number, -- candidate, mock UI only
 	power: boolean?, -- affects combat power (shown in caps / power preview)
+	retired: boolean?, -- no longer sold (MON.1: a new meaning needs a new SKU); grants already owned still count
 }
 
 local list: { Product } = {
@@ -31,7 +32,19 @@ local list: { Product } = {
 	{ sku = "VaultExpansion", kind = "Entitlement", grants = "VaultSlots25", cap = 10, displayPrice = 149 },
 	{ sku = "PouchSlot", kind = "Entitlement", grants = "PouchSlot", cap = 3, displayPrice = 199 },
 	{ sku = "ArchiveSlot", kind = "Entitlement", grants = "ArchiveSlot", cap = 10, displayPrice = 99 },
-	{ sku = "VitalityI", kind = "Entitlement", grants = "MaxHealthPct5", cap = 4, displayPrice = 299, power = true },
+	-- 0.46 A06: retired (it sold +5 % HP four times); replaced by the approved
+	-- +5 HP / +5 MP upgrades, two per stat, inside the shared +20 % cap.
+	{
+		sku = "VitalityI",
+		kind = "Entitlement",
+		grants = "MaxHealthPct5",
+		cap = 4,
+		displayPrice = 299,
+		power = true,
+		retired = true,
+	},
+	{ sku = "VitalityHP", kind = "Entitlement", grants = "MaxHealth5", cap = 2, displayPrice = 299, power = true },
+	{ sku = "VitalityMP", kind = "Entitlement", grants = "MaxMana5", cap = 2, displayPrice = 299, power = true },
 	{ sku = "SigilPack3", kind = "Consumable", grants = "Sigils", amount = 3, displayPrice = 249 },
 	{ sku = "Shards100", kind = "Consumable", grants = "AetherShards", amount = 100, displayPrice = 99 },
 	{ sku = "LineageRoll", kind = "Random", grants = "LineageRoll", displayPrice = 149 },

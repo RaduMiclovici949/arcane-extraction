@@ -171,6 +171,49 @@ local Steps: { Step } = {
 			data.Conduct.Confirmed = {}
 		end
 	end,
+	-- v22 -> v23 (0.46 WP16): records + lifetime totals, saved settings, recovery inbox,
+	-- recent players, extra Paths / Essence Archive / tickets, Watch XP (write-if-absent).
+	-- Spell mastery becomes XP (old cast counts x 10 per use); the rested pool becomes
+	-- rested seconds, so an old XP pool restarts at 0.
+	function(data)
+		local function tab(parent: any, key: string): any
+			if type(parent[key]) ~= "table" then
+				parent[key] = {}
+			end
+			return parent[key]
+		end
+		local function num(parent: any, key: string)
+			if type(parent[key]) ~= "number" then
+				parent[key] = 0
+			end
+		end
+		local extras = tab(data, "Extras")
+		local records = tab(extras, "Records")
+		num(records, "BestValue")
+		num(records, "MostItems")
+		local totals = tab(records, "Totals")
+		for _, key in { "Runs", "Extracted", "Died", "Arrested", "Gold" } do
+			num(totals, key)
+		end
+		for spellId, casts in tab(extras, "Mastery") do
+			if type(casts) == "number" then
+				extras.Mastery[spellId] = casts * 10
+			end
+		end
+		if type(extras.Rested) == "table" then
+			extras.Rested.Pool = 0
+		end
+		tab(tab(data, "Settings"), "Prefs")
+		tab(tab(data, "Recovery"), "Inbox")
+		tab(tab(data, "Social"), "Recent")
+		local identity = data.Identity
+		if type(identity) == "table" then
+			tab(identity, "Paths")
+			tab(identity, "Archive")
+			num(identity, "Tickets")
+		end
+		num(tab(data, "Law"), "WatchXP")
+	end,
 }
 
 local SaveMigrations = {}

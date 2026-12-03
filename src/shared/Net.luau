@@ -45,6 +45,7 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
+	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
 	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
 	"RequestReplacementTome", -- (spellId: string)  0.46 (A10): fixed-price replacement of a learned ordinary spell
 	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
@@ -119,6 +120,7 @@ local REMOTE_NAMES = {
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
 	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
 	"CrimeWarning", -- (category, title, text)  0.46: first crime of a kind; nothing happened yet
+	"VeiledStock", -- ({ window, closesAt, offers = { index, name, price, rare, left } })  0.46 Veiled Exchange
 	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you

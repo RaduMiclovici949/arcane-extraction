@@ -87,8 +87,9 @@
    "provisional": true,
    "quote": "Permanent purchased HP/MP upgrades are allowed with +20% caps for each resource.",
    "wp": "WP10",
-   "status": "INCORRECT",
-   "evidence": "mock product VitalityI grants +5% max health with cap 4 (+20%); the approved form is +5 HP and +5 MP permanent upgrades, two per stat, under the shared +20% cap -> WP16 (mock-only)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16 (mock only): VitalityI retired (MON.1); VitalityHP / VitalityMP grant +5 HP / +5 MP, cap 2 each; one shared +20 % cap with Ascension per resource (GearService); Entitlements.vitalityPreview denies a redundant purchase (PurchaseService). Monetization03 regression",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A07",
@@ -1195,8 +1196,9 @@
    "provisional": false,
    "quote": "squad max 3",
    "wp": "WP14",
-   "status": "INCORRECT",
-   "evidence": "Config/Squads.MaxSize = 4 [BUILT 0.2]; approved A12 is max 3 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Config/Squads.MaxSize = 3 (A12); SquadService refuses a 4th",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M3.10",
@@ -1628,8 +1630,9 @@
    "provisional": false,
    "quote": "Limited broom spells.",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "no spell can be cast while flying ([DEFAULT] SpellService 'Flying'); the rule allows a limited set -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Shared/Util/BroomCast: Self, Shield and Utility spells castable from a broom; SpellService rejects the rest ('Flying') in RequestCast and CastScroll; the client hotbar doesn't send them. Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.7",
@@ -1977,8 +1980,9 @@
    "provisional": true,
    "quote": "class mastery max 50, modest affinity improvements/passives and cosmetics.",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "Path mastery is 1 + XP/100 from settled runs (Paths.XPPerLevel); the rule is next = 100 + 20 x level from matching-school action XP (cap 2000/h) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Path level next = 100 + 20 x level (max 50) from matching-school action XP only (element Paths: combat event with a matching cast in the last 30 s; Lifebinder heals, Spellwarden wards, Trickster burglary/containers, Wayfarer landmarks/deliveries, Battlemage combat), 2000 per rolling hour; milestone notice at 1/10/25/40/50 (IdentityService:AddPathXP). Settled-run Path XP removed",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.B5",
@@ -1991,8 +1995,9 @@
    "provisional": true,
    "quote": "Spell mastery is 6 ranks, useful gameplay only, cosmetic reward track",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "spell mastery has 4 ranks by cast count (10/50/200/500); the rule is 6 ranks Initiate-Grandmaster at 0/250/1000/3000/7500/15000 XP from meaningful casts -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: spell mastery XP 10 per accepted cast inside an expedition (not training), caps 120 per spell / 400 shared per 15 min, ranks Initiate..Grandmaster at 0/250/1000/3000/7500/15000 (ProgressRules.masteryGain/masteryRank); v23 converts old cast counts x 10. Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.E1",
@@ -3513,8 +3518,9 @@
    "provisional": true,
    "quote": "rested XP only after extended inactivity.",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "rested XP fills 50/h to 1000 and doubles earned XP; the rule is one grant after 72 h away: +25% for 60 active minutes -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: one rested grant after 72 h away = 3600 played seconds at +25 % action XP (ProgressRules.restedAfter/restedTick, 30 s tick in ProgressExtrasService); all bonuses capped +55 % (bonusMultiplier). Completion03 regression rewritten; v23 resets the old XP pool",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.19",
@@ -3555,8 +3561,9 @@
    "provisional": true,
    "quote": "Expedition history/personal records.",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "expedition history keeps 20 runs (HistoryLimit); the rule is 50 plus personal records and lifetime totals -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: history 50 runs; Extras.Records best value / most items + lifetime totals (runs, extracted, died, arrested, gold) updated in the Extras settle step, sent in HistorySnapshot (save v23). Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.1",
@@ -3569,8 +3576,9 @@
    "provisional": true,
    "quote": "20-minute day/night",
    "wp": "WP03",
-   "status": "INCORRECT",
-   "evidence": "Config/World DayLengthMinutes = 24 (day starts 06:00); approved 20-minute cycle with 12 min day / 8 min night -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: 20-minute day, 06:00-18:00 in 12 min and 18:00-06:00 in 8 min (WorldClock.hour, Config/World); night from 18:00. World03 regression",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.2",
@@ -3583,8 +3591,9 @@
    "provisional": true,
    "quote": "five weathers clear/rain/fog/thunderstorms/magical aurora",
    "wp": "WP03",
-   "status": "INCORRECT",
-   "evidence": "weathers Clear/Overcast/Rain/Fog/Storm every 10-20 min; approved five: clear, rain, fog, thunderstorm, magical aurora every 4-8 min -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Clear/Rain/Fog/Thunderstorm/Aurora weighted 50/20/15/10/5, 4-8 min, deterministic seed; WorldService applies Config/World WeatherLook (Atmosphere density/haze/tint, brightness) so weather changes visibility. Runtime look pending",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.3",
@@ -3597,8 +3606,9 @@
    "provisional": false,
    "quote": "modest visibility, sound and environmental effects, no direct spell combat modifiers.",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "weather changes nothing in combat (correct) but doesn't reduce audible detection (rain -20%) -> WP16 (NoiseService)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: rain and thunderstorms carry noise 20 % less far (Noise.WeatherFactor, NoiseService reads the Weather attribute); never damage",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.4",
@@ -3821,8 +3831,9 @@
    "provisional": true,
    "quote": "Veiled Exchange rotates hidden expedition locations, any finder may use",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "the Veiled Exchange is a scheduled Black Market trader at fixed authored posts; per-server relocation about every 10 min is not implemented -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: VeiledExchangeService: the Nameless Merchant stands beside a different building every 600 s, no marker/announcement, any finder in a run may buy (no level gate). Completeness046 WP16. Runtime pending",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.20",
@@ -3836,7 +3847,8 @@
    "quote": "persistent gold deduction",
    "wp": "WP10",
    "status": "VERIFIED_STATIC",
-   "evidence": "MerchantService:BuyVeiledStock spends banked gold, items go to the run bag (run loot), buyer turns Red"
+   "evidence": "MerchantService:BuyVeiledStock spends banked gold, puts the item in the bag (run loot), turns a Ghost Red; VeiledExchange restores stock if the purchase fails",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M10.21",
@@ -3849,8 +3861,9 @@
    "provisional": true,
    "quote": "randomized stock.",
    "wp": "WP10",
-   "status": "INCORRECT",
-   "evidence": "veiled stock is a fixed 3-entry list, not randomized 5-8 entries with 10% rare per appearance -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Util/VeiledStock rolls 5-8 offers per appearance (10 % rare: higher-tier tome or T3+ cursed) from tomes, Essence, cursed artifacts, treasure maps, burglary tools/keys; each sells once per server; prices above merchant resale. Cosmetics are unlock rights, not run loot, so not stocked. Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M11.1",
@@ -5103,8 +5116,9 @@
    "provisional": true,
    "quote": "Curse cleansing at Old Marta/eligible NPC with cost 20% base sell value + tier Essence candidate",
    "wp": "WP10",
-   "status": "INCORRECT",
-   "evidence": "the healer cleanses for a flat 25 gold, not 20% of base sell value + tier Essence -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: cleanse = ceil(20 % base sell value) gold + tier Essence (ItemRules.cleanseCost, InventoryService:CleanseAtService all-or-nothing); cleansed resale 80 % so cleanse-then-sell nets less than selling cursed. Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.E.1",
@@ -6062,8 +6076,9 @@
    "provisional": true,
    "quote": "No XP from PVP farming, passive claim, transfers, buying, training targets.",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "XP per settled run + per quest; per-event action XP (delivery 80, landmark 40, container 10 ...) is not awarded -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: Util/ActionXp canonical events (container 10, burglary 30, creature 40, down 25, arrest 60, boss 100, landmark 40, delivery 80) x tier factor 1/1.25/1.5/2 [DEFAULT], 600 per rolling 15 min x factor; only inside an expedition (no training targets), same victim pays once per 10 min (no PvP farming); ProgressionService:AddActionXP hooks loot, break-ins, kills, arrests, encounter success (EncounterService:OnSucceeded), Atlas discovery (AchievementService:OnDiscovered). Completeness046 WP16. Runtime pending",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.28",
@@ -6076,8 +6091,9 @@
    "provisional": true,
    "quote": "no extract bonus on death/arrest.",
    "wp": "WP03",
-   "status": "PARTIAL",
-   "evidence": "extraction XP bonus is a flat value (Completion03 'bonus only for extracting'); not tier target x activity fraction -> WP16 with FB.27"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: extraction bonus = tier target 200/430/490/1125 x min(1, run action XP / target); 0 on death/arrest/return (ActionXp.extractionBonus, ProgressionService settle step). Completeness046 WP16",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.29",
@@ -6104,8 +6120,9 @@
    "provisional": true,
    "quote": "Level rewards candidate 10g×new level capped 500g, milestone bonus 100/250/500/1000g at 10/35/60/100",
    "wp": "WP12",
-   "status": "INCORRECT",
-   "evidence": "level-up gold is 50 x level capped 2000; the rule is 10 x level capped 500 plus 100/250/500/1000 milestones at L10/35/60/100 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 WP16: level gold 10 x level capped 500 + milestones 100/250/500/1000 at L10/35/60/100 (Config/Progression, Levels.goldFor); only crossed levels pay (Levels.add). Logic spec",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.31",
@@ -9018,8 +9035,9 @@
    "provisional": false,
    "quote": "Restricted intake requires eligibility and must avoid exposing the rotating merchant or providing off-window stock access.",
    "wp": "WP10",
-   "status": "VERIFIED_STATIC",
-   "evidence": "the Veiled Exchange contact needs restricted intake eligibility (AuthoredNpcServices restricted vendors; HAND.001)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: the authored Black Market trader opens the same stock only after HAND.001; never reveals the Nameless Merchant; no sale outside the window",
+   "resolvedIn": "WP16"
   },
   {
    "id": "IC.29",
@@ -13180,8 +13198,9 @@
    "provisional": false,
    "quote": "open stock window",
    "wp": "WP10",
-   "status": "VERIFIED_STATIC",
-   "evidence": "Veiled stock needs the trader at work (ServiceOpen) and restricted eligibility"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: purchases need the merchant/contact in reach and the current stock window (VeiledExchangeService onBuy)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CAT.q.18",

@@ -66,14 +66,19 @@ function Noise.movementKind(speed: number): string?
 	return nil
 end
 
--- Effective radius of a noise of `kind` made by a wizard with `reduction`.
-function Noise.radius(kind: string, reduction: number?): number
+-- 0.46 M10.3: weather that muffles sound (Config/World weather ids).
+Noise.WeatherFactor = table.freeze({ Rain = 0.8, Thunderstorm = 0.8 } :: { [string]: number })
+
+-- Effective radius of a noise of `kind` made by a wizard with `reduction`
+-- in `weather` (nil = clear).
+function Noise.radius(kind: string, reduction: number?, weather: string?): number
 	local base: number = (Noise.Radius :: any)[kind] or error(`unknown noise kind {kind}`)
 	local r = reduction or 0
 	if r ~= r then
 		r = 0
 	end
-	return base * (1 - math.clamp(r, 0, Noise.MaxReduction :: number))
+	local muffle = Noise.WeatherFactor[weather or ""] or 1
+	return base * (1 - math.clamp(r, 0, Noise.MaxReduction :: number)) * muffle
 end
 
 -- Does a listener `distance` away hear a noise of `radius`?

@@ -92,9 +92,14 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 			table.insert(list, { source = "ascension", stat = "maxHealthPct", value = bonus.maxHealthPct })
 			table.insert(list, { source = "ascension", stat = "maxManaPct", value = bonus.maxManaPct })
 		end
-		local vitality = data.Entitlements and data.Entitlements.Owned and data.Entitlements.Owned.MaxHealthPct5 or 0
-		if vitality > 0 then
-			table.insert(list, { source = "premium", stat = "maxHealthPct", value = 0.05 * vitality })
+		-- 0.46 A06: +5 HP / +5 MP upgrades (and the retired +5 % product)
+		local owned = data.Entitlements and data.Entitlements.Owned or {}
+		local health = (owned.MaxHealthPct5 or 0) + (owned.MaxHealth5 or 0)
+		if health > 0 then
+			table.insert(list, { source = "premium", stat = "maxHealthPct", value = 0.05 * health })
+		end
+		if (owned.MaxMana5 or 0) > 0 then
+			table.insert(list, { source = "premium", stat = "maxManaPct", value = 0.05 * owned.MaxMana5 })
 		end
 	end
 	local result, problems = Modifiers.combine(list, GearStats.Rules :: any, StatCaps.Caps)

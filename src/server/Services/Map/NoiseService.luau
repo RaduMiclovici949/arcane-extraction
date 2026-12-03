@@ -30,7 +30,12 @@ function NoiseService:Emit(player: Player, position: Vector3, kind: string): num
 	if not RaidService:IsInRun(player) or RaidService:IsPolice(player) then
 		return 0
 	end
-	local radius = Noise.radius(kind, GearService:Get(player, "noiseReduction"))
+	local weather = workspace:GetAttribute("Weather")
+	local radius = Noise.radius(
+		kind,
+		GearService:Get(player, "noiseReduction"),
+		if typeof(weather) == "string" then weather else nil
+	)
 	player:SetAttribute("NoiseRadius", math.floor(radius * 10 + 0.5) / 10)
 	return AIService:Hear(position, radius, player.Character)
 end

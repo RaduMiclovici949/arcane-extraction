@@ -68,11 +68,25 @@ return function(Runtime: any, Test: any)
 			expect(Entitlements.fulfil(state, "s3", "SpellSlot6", allow, now)).toBe("Rejected") -- cap reached
 			expect(Entitlements.spellSlots(state, 4)).toBe(6)
 			expect(Entitlements.spellSlots(state, 2)).toBe(4)
-			for i = 1, 6 do
-				Entitlements.fulfil(state, `v{i}`, "VitalityI", allow, now)
+			-- 0.46 A06: the retired % product can't be bought; +5 HP / +5 MP, two per stat
+			expect(Entitlements.fulfil(state, "v0", "VitalityI", allow, now)).toBe("Rejected")
+			for i = 1, 3 do
+				Entitlements.fulfil(state, `h{i}`, "VitalityHP", allow, now)
+				Entitlements.fulfil(state, `m{i}`, "VitalityMP", allow, now)
 			end
-			expect(Entitlements.count(state, "MaxHealthPct5")).toBe(4)
-			expect(Entitlements.paidMaxHealthPct(state)).toBe(0.20)
+			expect(Entitlements.count(state, "MaxHealth5")).toBe(2)
+			expect(Entitlements.count(state, "MaxMana5")).toBe(2)
+			expect(Entitlements.paidMaxHealthPct(state)).toBe(0.10)
+			expect(Entitlements.paidMaxManaPct(state)).toBe(0.10)
+			-- shared cap with Ascension: rank 10 (+10 pp) + 2 upgrades = 20 %, a third is redundant
+			local fresh = Entitlements.newState()
+			Entitlements.fulfil(fresh, "a1", "VitalityHP", allow, now)
+			local before, after = Entitlements.vitalityPreview(fresh, 10, "VitalityHP")
+			expect(before).toBe(0.15)
+			expect(after).toBe(0.20)
+			Entitlements.fulfil(fresh, "a2", "VitalityHP", allow, now)
+			local b2, a2 = Entitlements.vitalityPreview(fresh, 10, "VitalityHP")
+			expect(a2).toBe(b2)
 		end)
 		it("an undeliverable purchase is kept pending and delivered later, never lost", function()
 			local state = Entitlements.newState()

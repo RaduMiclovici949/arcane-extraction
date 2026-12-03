@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 22, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 23, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -82,7 +82,18 @@ return table.freeze({
 		-- owner: IdentityService (v10, 0.3 WP2). Lineage = Config/Lineages id ("" = not
 		-- rolled yet; rolled once, saved before shown). Path = Config/Paths id ("" = none);
 		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
-		Identity = table.freeze({ Lineage = "", Path = "", PathChosen = false, PathXP = 0 }),
+		-- v23 (0.46): Paths[pathId] = mastery XP of each other unlocked Path (M5.B1); Archive =
+		-- saved identities { Lineage, Path } (A19 Essence Archive); Tickets = earned lineage
+		-- roll tickets (A07).
+		Identity = table.freeze({
+			Lineage = "",
+			Path = "",
+			PathChosen = false,
+			PathXP = 0,
+			Paths = {},
+			Archive = {},
+			Tickets = 0,
+		}),
 		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
 		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).
 		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
@@ -111,7 +122,13 @@ return table.freeze({
 			Login = table.freeze({ LastDay = 0, Cycle = 0 }),
 			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0 }),
 			History = {},
-			Mastery = {},
+			Mastery = {}, -- v23: spellId -> mastery XP (M5.B5; was cast count)
+			-- v23 (0.46, M9.21): personal records + lifetime totals
+			Records = table.freeze({
+				BestValue = 0,
+				MostItems = 0,
+				Totals = table.freeze({ Runs = 0, Extracted = 0, Died = 0, Arrested = 0, Gold = 0 }),
+			}),
 		}),
 		-- owner: CrimeConsentService (v22, 0.46 GC B.1). Confirmed[category] = when the player
 		-- confirmed that kind of crime once (Util/CrimeConsent); later ones apply at once.
@@ -121,7 +138,15 @@ return table.freeze({
 		Spellbook = table.freeze({ Learned = {} }),
 		-- owner: DownedService (v20, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
 		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
-		Law = table.freeze({ BountyPairs = {} }),
+		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).
+		Law = table.freeze({ BountyPairs = {}, WatchXP = 0 }),
+		-- owner: SettingsService (v23, 0.46 FD42.42). Prefs[key] = value (Util/SettingsRules).
+		Settings = table.freeze({ Prefs = {} }),
+		-- owner: SigilService (v23, 0.46 FB.14). Restored items waiting to be claimed (an
+		-- audited item location; claim moves them to the stash).
+		Recovery = table.freeze({ Inbox = {} }),
+		-- owner: SocialService (v23, 0.46 QOL.50). Recent[userId] = { Name, At } squad mates.
+		Social = table.freeze({ Recent = {} }),
 		-- owner: PropertyService (v18). Migrated from House by Util/HousingMigration; Chests hold items.
 		Property = table.freeze({
 			Id = "TavernRoom",

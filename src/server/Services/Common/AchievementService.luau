@@ -56,6 +56,13 @@ function AchievementService.check(data: any, now: number): { string }
 	return earned
 end
 
+-- 0.46: OnDiscovered(fn(player, id)) after a new Atlas discovery (action XP "landmark").
+local discoveredCallbacks: { (player: Player, id: string) -> () } = {}
+
+function AchievementService:OnDiscovered(callback: (player: Player, id: string) -> ())
+	table.insert(discoveredCallbacks, callback)
+end
+
 function AchievementService:Discover(player: Player, secretId: string): boolean
 	local legacy = Secrets.ById[secretId]
 	local title = if legacy
@@ -71,6 +78,9 @@ function AchievementService:Discover(player: Player, secretId: string): boolean
 	end
 	data.Progress.Atlas[secretId] = os.time()
 	Notify:FireClient(player, `Atlas: {title} discovered.`, "good")
+	for _, callback in discoveredCallbacks do
+		task.spawn(callback, player, secretId)
+	end
 	return true
 end
 

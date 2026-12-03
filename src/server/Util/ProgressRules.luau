@@ -6,19 +6,25 @@ local P = require(game:GetService("ReplicatedStorage").Shared.Config.Progression
 
 local ProgressRules = {}
 
--- Rested pool after being away (never negative time, capped).
+-- Rested (M9.18): `pool` = rested seconds left. A login after
+-- RestedAwayHours away (never from a clock going back) grants one fresh
+-- RestedActiveSeconds; otherwise the pool is unchanged.
 function ProgressRules.restedAfter(pool: number, lastSeen: number, now: number): number
-	if lastSeen <= 0 then
+	if lastSeen <= 0 or now - lastSeen < P.RestedAwayHours * 3600 then
 		return pool
 	end
-	local hours = math.max(0, now - lastSeen) / 3600
-	return math.min(P.RestedCap, pool + math.floor(hours * P.RestedPerHour))
+	return math.max(pool, P.RestedActiveSeconds)
 end
 
--- XP to add for `amount` earned, and the pool left (bonus up to amount).
-function ProgressRules.applyRested(amount: number, pool: number): (number, number)
-	local bonus = math.min(math.max(0, amount), math.max(0, pool))
-	return amount + bonus, pool - bonus
+-- Rested seconds left after playing `seconds` more.
+function ProgressRules.restedTick(pool: number, seconds: number): number
+	return math.max(0, pool - math.max(0, seconds))
+end
+
+-- XP multiplier from every bonus together (capped at +XpBonusCap).
+function ProgressRules.bonusMultiplier(ascensionRank: number, rested: boolean, extra: number?): number
+	local bonus = 0.02 * math.max(0, ascensionRank) + (if rested then P.RestedBonus else 0) + math.max(0, extra or 0)
+	return 1 + math.min(P.XpBonusCap, bonus)
 end
 
 -- Login claim: (gold, newLastDay, newCycleIndex) or nil if already claimed today.
@@ -58,14 +64,57 @@ function ProgressRules.pushHistory(history: { any }, entry: any)
 	end
 end
 
-function ProgressRules.masteryRank(casts: number): number
-	local rank = 0
+-- Spell mastery rank 1-6 (Initiate..Grandmaster) for mastery XP.
+function ProgressRules.masteryRank(xp: number): number
+	local rank = 1
 	for i, need in P.MasteryRanks do
-		if casts >= need then
+		if xp >= need then
 			rank = i
 		end
 	end
 	return rank
+end
+
+function ProgressRules.masteryName(rank: number): string
+	return P.MasteryNames[math.clamp(rank, 1, #P.MasteryNames)]
+end
+
+-- Mastery XP for one meaningful use of `spellId` at `now`, inside the per
+-- spell and shared rolling caps. `log` = { {at, spell, amount} } (mutated).
+function ProgressRules.masteryGain(log: { any }, spellId: string, now: number): number
+	local spellUsed, shared = 0, 0
+	local i = 1
+	while i <= #log do
+		local entry = log[i]
+		if now - entry.at >= P.MasteryWindowSeconds then
+			table.remove(log, i)
+		else
+			shared += entry.amount
+			if entry.spell == spellId then
+				spellUsed += entry.amount
+			end
+			i += 1
+		end
+	end
+	local gain = math.max(0, math.min(P.MasteryPerUse, P.MasterySpellCap - spellUsed, P.MasterySharedCap - shared))
+	if gain > 0 then
+		table.insert(log, { at = now, spell = spellId, amount = gain })
+	end
+	return gain
+end
+
+-- Personal records + lifetime totals (M9.21) from one settled run.
+function ProgressRules.record(records: any, outcome: string, value: number, items: number)
+	local totals = records.Totals
+	totals.Runs += 1
+	if totals[outcome] ~= nil then
+		totals[outcome] += 1
+	end
+	if outcome == "Extracted" then
+		totals.Gold += math.max(0, value)
+		records.BestValue = math.max(records.BestValue, value)
+		records.MostItems = math.max(records.MostItems, items)
+	end
 end
 
 return ProgressRules

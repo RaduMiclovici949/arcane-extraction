@@ -389,6 +389,27 @@ SHAPES[20] = SHAPES[19] .. "\nLaw:table\nLaw.BountyPairs:table\nSettledRuns:tabl
 SHAPES[21] = SHAPES[20] .. "\nSpellbook:table\nSpellbook.Learned:table"
 -- v22 (0.46): + Conduct.Confirmed (first-crime confirmation, Util/CrimeConsent)
 SHAPES[22] = SHAPES[21] .. "\nConduct:table\nConduct.Confirmed:table"
+-- v23 (0.46): WP16 records, settings, recovery inbox, social, identity archive, Watch XP
+SHAPES[23] = SHAPES[22]
+	.. "\nExtras.Records:table"
+	.. "\nExtras.Records.BestValue:number"
+	.. "\nExtras.Records.MostItems:number"
+	.. "\nExtras.Records.Totals:table"
+	.. "\nExtras.Records.Totals.Arrested:number"
+	.. "\nExtras.Records.Totals.Died:number"
+	.. "\nExtras.Records.Totals.Extracted:number"
+	.. "\nExtras.Records.Totals.Gold:number"
+	.. "\nExtras.Records.Totals.Runs:number"
+	.. "\nIdentity.Archive:table"
+	.. "\nIdentity.Paths:table"
+	.. "\nIdentity.Tickets:number"
+	.. "\nLaw.WatchXP:number"
+	.. "\nRecovery:table"
+	.. "\nRecovery.Inbox:table"
+	.. "\nSettings:table"
+	.. "\nSettings.Prefs:table"
+	.. "\nSocial:table"
+	.. "\nSocial.Recent:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

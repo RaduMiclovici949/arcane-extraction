@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Events = require(Shared.Config.Events)
+local World = require(Shared.Config.World)
 local MapTags = require(Shared.Util.MapTags)
 local StableIds = require(Shared.Util.StableIds)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -302,13 +303,29 @@ function WorldService:Start()
 	end
 	local planEnd = os.time() + 12 * 3600
 	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, defs)
+	-- 0.46 M10.2: weather changes visibility (Config/World WeatherLook), never damage
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosphere.Parent = Lighting
+	local shownWeather: string? = nil
+	local function showWeather(id: string)
+		local look = (World.WeatherLook :: any)[id]
+		if look and shownWeather ~= id then
+			shownWeather = id
+			atmosphere.Density = look.density
+			atmosphere.Haze = look.haze
+			atmosphere.Color = look.tint
+			Lighting.Brightness = look.brightness
+		end
+	end
 	task.spawn(function()
 		local nextIndex = 1
 		while true do
 			local now = os.time()
 			Lighting.ClockTime = WorldClock.hour(now)
 			workspace:SetAttribute("WorldTime", WorldClock.hhmm(now))
-			workspace:SetAttribute("Weather", (WorldClock.weather(now, seed)))
+			local weather = WorldClock.weather(now, seed)
+			workspace:SetAttribute("Weather", weather)
+			showWeather(weather)
 			local eclipse = WorldClock.eclipse(now)
 			workspace:SetAttribute("EclipseOpen", eclipse.open)
 			workspace:SetAttribute("EclipseStartsAt", eclipse.startsAt)

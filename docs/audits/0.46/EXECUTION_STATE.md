@@ -14,7 +14,14 @@ CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
 5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
 
 ## Done
-WP00-WP15 + WP03 statuses (every row has a status). Save is v22 (Spellbook v21, Conduct v22).
+WP00-WP15 + WP03 statuses (every row has a status). WP16 in progress.
+Save is v23 (Spellbook v21, Conduct v22, WP16 fields v23: Extras.Records, Settings.Prefs,
+Recovery.Inbox, Social.Recent, Identity.Paths/Archive/Tickets, Law.WatchXP). v23 is pushed:
+further save fields need v24 (scratchpad bump.py helper: spec JSON -> all test touchpoints).
+
+## WP16 mechanics
+- Status overrides go in `status/WP16.json` (applied last, may touch any WP's row, sets resolvedIn).
+- Gap count (MISSING+PARTIAL+INCORRECT+DISCONNECTED): start 212.
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -82,6 +89,7 @@ WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-i
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP16 batch 1 (XP rules, mastery, rested, records, world clock/weather, squad 3, broom spells, cleanse, vitality mock, Veiled Exchange): gaps 212 -> 196.
 - 2026-12-03 WP15 + WP03 statuses done (no code). Next: WP16 implementation.
 - 2026-12-03 WP14 statuses done (no code).
 - 2026-12-03 WP13 statuses done (no code).
