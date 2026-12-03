@@ -816,7 +816,9 @@ local function think(guard: Guard, now: number)
 	end
 
 	-- No target: return to post
-	local away = (position - guard.post).Magnitude > 3
+	-- horizontal: the root stands above the post's ground point (hip height)
+	local offset = position - guard.post
+	local away = Vector3.new(offset.X, 0, offset.Z).Magnitude > 3
 	setState(guard, EnemyTactics.state({ awayFromPost = away }))
 	if away then
 		guard.humanoid:MoveTo(guard.post)

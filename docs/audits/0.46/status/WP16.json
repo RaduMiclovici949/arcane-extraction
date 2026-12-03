@@ -496,8 +496,8 @@
   "Hostile zones get a red outline and RESTRICTED sign client-side (LawController). tests/CombatLaw046.spec."
  ],
  "GC.B.18": [
-  "PARTIAL",
-  "In-map board lists districts only (count, highest level), never names (BountyBoardService). Missing: a Tavern/Watch-station board (cross-server data). tests/CombatLaw046.spec."
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Red player produced the hub board row Hollowmere/SouthWest count 1 level 1 (no names or positions). HubBountyService: MemoryStore sorted map, 90 s expiry, field-by-field sanitising, Studio/failure fallback; Tavern station and Constable Post board. tests/NpcEnemy046.spec."
  ],
  "GC.B.22": [
   "VERIFIED_AUTOMATED",
@@ -508,8 +508,8 @@
   "2 s Finish prompt for Red players on a downed hostile (not a squadmate); other player damage can no longer finish. tests/CombatLaw046.spec."
  ],
  "GC.B.23": [
-  "PARTIAL",
-  "Watch ranks from 0/100/400/1000/2500/5000 shown as an on-duty nameplate title (WatchRankService). Missing: issued-kit cosmetic rendering. tests/CombatLaw046.spec."
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Recruit officer wore the welded Armband (non-colliding, look only). Config/Watch.IssuedKit adds a piece per rank (badge, cap, sash, cape, epaulettes, cap band), WatchKitController. tests/NpcEnemy046.spec."
  ],
  "FD42.23": [
   "VERIFIED_AUTOMATED",
@@ -818,5 +818,25 @@
  "QA.Q54": [
   "VERIFIED_RUNTIME",
   "Studio Device Simulator (iPhone 17 Pro, touch, runtime/wp16-housing.md): touch Cast/Swap plus a touch bar with every context action (Dodge, Sprint, Strike, Crouch, Heal/Mend with counts, Broom, Map, Stats, Bounties; Surrender/Bribe while Red). Fixed during the run: Dodge/Surrender/Bribe/Stat sheet had no touch button (Roblox CAS button limit), and the minimap/consumables covered Cast. Overlap scan clean. Taps were not driven by MCP under emulation."
+ ],
+ "WS.53": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): Idle -> Chase -> Telegraph -> Attack -> Leash on a Bandit Soldier; 20 EnemyTelegraph ground markers on the client before hits. Shared state machine (Util/EnemyTactics, Config/EnemyBehavior), AIState attribute, EnemyIntentController badges (unique symbol, shape and word per state, colour-blind-safe). Leash bug fixed during the run. tests/NpcEnemy046.spec."
+ ],
+ "WS.56": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): 33 enemies ranked Minion/Soldier/Veteran/Elite. Rank adds tactics (call allies, flank, kite, combo, cover, retreat-heal, hazards); hazard zones Embers/Mire/Rubble compose into combos (Scorched, Pinned) from Config/EnemyBehavior. tests/NpcEnemy046.spec."
+ ],
+ "FD42.14": [
+  "VERIFIED_AUTOMATED",
+  "Util/RouteNetwork (route graph from authored routes, anchors attached, Dijkstra) + Enemies/Navigator (PathfindingService per leg, jump/retry/recompute, Blocked event, fallback) used by NpcService and TownsfolkService. tests/NpcEnemy046.spec."
+ ],
+ "WS.28": [
+  "VERIFIED_RUNTIME",
+  "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): far NPCs Simulated=false, an NPC 20 studs away Simulated=true. Util/NpcSimulation: 160/200-stud hysteresis; dormant NPCs advance their schedule and snap only out of sight. tests/NpcEnemy046.spec."
+ ],
+ "WS.29": [
+  "VERIFIED_AUTOMATED",
+  "Util/DangerResponse priority shelter/flee > observe/report (report after 3 s) > investigate > routine, run every 0.5 s by TownsfolkService and NpcService; NoiseService feeds Hear; Response attribute (Studio: Routine when no danger). tests/NpcEnemy046.spec."
  ]
 }

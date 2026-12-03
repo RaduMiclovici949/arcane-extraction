@@ -4769,8 +4769,8 @@
    "provisional": false,
    "quote": "Police bounties posted at Tavern/Watch station district only.",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "In-map board lists districts only (count, highest level), never names (BountyBoardService). Missing: a Tavern/Watch-station board (cross-server data). tests/CombatLaw046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Red player produced the hub board row Hollowmere/SouthWest count 1 level 1 (no names or positions). HubBountyService: MemoryStore sorted map, 90 s expiry, field-by-field sanitising, Studio/failure fallback; Tavern station and Constable Post board. tests/NpcEnemy046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -4841,8 +4841,8 @@
    "provisional": true,
    "quote": "Candidate Watch ranks XP/reputation thresholds 0/100/400/1000/2500/5000 with titles",
    "wp": "WP09",
-   "status": "PARTIAL",
-   "evidence": "Watch ranks from 0/100/400/1000/2500/5000 shown as an on-duty nameplate title (WatchRankService). Missing: issued-kit cosmetic rendering. tests/CombatLaw046.spec.",
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): a Recruit officer wore the welded Armband (non-colliding, look only). Config/Watch.IssuedKit adds a piece per rank (badge, cap, sash, cape, epaulettes, cap band), WatchKitController. tests/NpcEnemy046.spec.",
    "resolvedIn": "WP16"
   },
   {
@@ -7285,8 +7285,9 @@
    "provisional": false,
    "quote": "Reusable route networks with local pathfinding and recovery",
    "wp": "WP04",
-   "status": "PARTIAL",
-   "evidence": "route networks: catalog routes walked waypoint by waypoint with Humanoid:MoveTo (engine pathing, no PathfindingService); 0.46 fix: stuck recovery (next authored point, then reset out of view; NpcRoutine.recovery, Completeness046 WP04). No path cache / repath backoff (W&S performance detail)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/RouteNetwork (route graph from authored routes, anchors attached, Dijkstra) + Enemies/Navigator (PathfindingService per leg, jump/retry/recompute, Blocked event, fallback) used by NpcService and TownsfolkService. tests/NpcEnemy046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.15",
@@ -10204,8 +10205,9 @@
    "provisional": false,
    "quote": "Near players run local movement and observation at measured simulation budgets. Far NPCs advance logical schedule and occupancy.",
    "wp": "WP15",
-   "status": "PARTIAL",
-   "evidence": "NPCs walk their schedule regardless of player distance; only recovery checks visibility -> WP16 (far NPCs snap to the schedule anchor without simulation)"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): far NPCs Simulated=false, an NPC 20 studs away Simulated=true. Util/NpcSimulation: 160/200-stud hysteresis; dormant NPCs advance their schedule and snap only out of sight. tests/NpcEnemy046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.29",
@@ -10218,8 +10220,9 @@
    "provisional": false,
    "quote": "Danger interrupt priority is shelter/flee, observe/report, investigate, ordinary routine.",
    "wp": "WP04",
-   "status": "PARTIAL",
-   "evidence": "shelter/flee (NpcRoutine, villagers flee), observe/report (villager witnesses run to the Constable Post), investigate (guards via AIService:Hear, 0.46); named NPCs do not observe/report themselves"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/DangerResponse priority shelter/flee > observe/report (report after 3 s) > investigate > routine, run every 0.5 s by TownsfolkService and NpcService; NoiseService feeds Hear; Response attribute (Studio: Routine when no danger). tests/NpcEnemy046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.30",
@@ -10654,8 +10657,9 @@
    "provisional": false,
    "quote": "Use the shared state-machine behaviors, with visible conditions and accessible tells.",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "AIService state machine (idle/chase/attack/leash/flee, 0.46 investigate on noise) with tell boards; telegraph animations are 0.5 art"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): Idle -> Chase -> Telegraph -> Attack -> Leash on a Bandit Soldier; 20 EnemyTelegraph ground markers on the client before hits. Shared state machine (Util/EnemyTactics, Config/EnemyBehavior), AIState attribute, EnemyIntentController badges (unique symbol, shape and word per state, colour-blind-safe). Leash bug fixed during the run. tests/NpcEnemy046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.54",
@@ -10696,8 +10700,9 @@
    "provisional": false,
    "quote": "Rank advances by tactical behavior and hazard combinations.",
    "wp": "WP07",
-   "status": "PARTIAL",
-   "evidence": "rank differences come from distinct AI types and the elite role; hazard combinations are not composed"
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Studio 2026-12-03 (runtime/wp16-npc-enemy.md): 33 enemies ranked Minion/Soldier/Veteran/Elite. Rank adds tactics (call allies, flank, kite, combo, cover, retreat-heal, hazards); hazard zones Embers/Mire/Rubble compose into combos (Scorched, Pinned) from Config/EnemyBehavior. tests/NpcEnemy046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "WS.57",
