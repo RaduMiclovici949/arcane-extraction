@@ -45,7 +45,8 @@ local CombatFeel = require(Shared.Config.CombatFeel)
 
 local SpellService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
-SpellService.OptionalDependencies = { "BreakInService", "LootService", "PracticeService", "StateService" }
+SpellService.OptionalDependencies =
+	{ "BreakInService", "LootService", "NoiseService", "PracticeService", "StateService" }
 
 local PlayerStateService
 local CombatService
@@ -394,7 +395,9 @@ local function onRequestChannelAim(player: Player, aimPoint: unknown)
 	local channel = channels[player]
 	if channel and not channel.seconds then
 		channel.aim = aimPoint :: Vector3
-		player:SetAttribute("ChannelAim", aimPoint)
+		if not channel.spell.turnRate then -- a turn-limited beam replicates its own swing
+			player:SetAttribute("ChannelAim", aimPoint)
+		end
 	end
 end
 
@@ -444,6 +447,7 @@ function SpellService:Init(registry)
 		Broom = registry.BroomService,
 		BreakIn = registry.BreakInService,
 		Loot = registry.LootService,
+		Noise = registry.NoiseService,
 		Inventory = registry.InventoryService,
 		Raid = registry.RaidService,
 		Squad = registry.SquadService,
@@ -470,6 +474,9 @@ function SpellService:Start()
 	RequestChannelStop.OnServerEvent:Connect(onRequestChannelStop)
 	RunService.Heartbeat:Connect(stepChannels)
 
+	-- 0.47A shared effects (relay nodes, wards, halos, exchanges)
+	require(SpellsFolder.Effects).start(ctx)
+	require(SpellsFolder.Reactive).start(ctx)
 	local started: { [Handler]: boolean } = {}
 	for _, handler in HANDLERS do
 		if handler.start and not started[handler] then

@@ -13,6 +13,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Context = require(script.Parent.Context)
+local Effects = require(script.Parent.Effects)
 
 local Movement = {}
 
@@ -48,8 +49,10 @@ local function dash(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		return false, "Blocked"
 	end
 	local to = standAt(from + direction * travel) or (from + direction * travel)
-	-- Enemies along the path
-	for _, humanoid in Context.allHumanoids() do
+	-- Enemies along the path (a dash with no payload, like Cinder Step, hurts nobody directly)
+	local payload = spell.damage ~= nil or spell.statuses ~= nil
+	local pathTargets: { Humanoid } = if payload then Context.allHumanoids() else {}
+	for _, humanoid in pathTargets do
 		local root = Context.rootOf(humanoid)
 		if root and Context.canAffect(ctx, cast.player, humanoid) then
 			local offset = root.Position - from
@@ -61,6 +64,14 @@ local function dash(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	end
 	Context.moveCharacter(cast.character, to, direction)
 	ctx.fx(spell.id, "Dash", { from = from, to = to })
+	-- 0.47A Cinder Step: a trail of ember patches along the path
+	local wake = spell.wake
+	if wake then
+		local count = wake.count or 1
+		for i = 1, count do
+			Effects.patch(ctx, cast.player, spell, from + direction * travel * ((i - 0.5) / count), wake)
+		end
+	end
 	return true
 end
 

@@ -101,6 +101,65 @@ export type SpellDef = {
 	channelSeconds: number?, -- Recall Sigil, Bind, Knock
 	healthThreshold: number?, -- Bind: target must be at or below this share
 	timeSaved: number?, -- Knock: seconds faster than a break-in
+
+	-- 0.47A mechanics (all optional). Handlers: src/server/Spells/<Kind>,
+	-- shared geometry: Util/SpellPatterns, reactive effects: Spells/Reactive.
+	perTargetCap: number?, -- most damage one target takes from one cast (before gear)
+	maxTargets: number?, -- Beam / Zone: at most this many targets per tick (nearest first)
+	consumeMark: { status: string, bonus: number?, heal: number?, element: Element? }?, -- direct hit cashes in the caster's mark
+	falloff: { number }?, -- Projectile pierce: damage of the 1st, 2nd... target hit
+	firstStatusesOnly: boolean?, -- Projectile: statuses only on the first target
+	fork: { count: number, range: number, damage: number }?, -- Projectile: side arcs from the first target
+	impactRing: { inner: number, outer: number, damage: number }?, -- Projectile: second band on impact
+	node: { duration: number, radius: number, damage: number }?, -- Projectile: relay node a later Storm hit sets off
+	wake: Wake?, -- lingering ground patch (impact, landing, dash trail)
+	pattern: { Strike }?, -- Area: timed shaped strikes (SpellPatterns)
+	innerRadius: number?, -- Zone: safe middle (annulus)
+	spokes: { count: number, width: number, length: number, sweep: number }?, -- Zone: rotating lines
+	lanes: { count: number, width: number, length: number, spacing: number }?, -- Zone: alternating lanes
+	rootAfterTicks: { ticks: number, duration: number }?, -- Zone: root after N ticks in a row, once
+	firstContactRoot: number?, -- Zone: root seconds on a target's first contact, once
+	entryPush: number?, -- Zone: one outward push (studs/s) when a target first enters
+	heal: number?, -- Self: HP restored; Zone / Beam: HP per second
+	allyCount: number?, -- Self / Zone: squadmates affected besides the caster
+	cleanse: number?, -- Self: harmful statuses removed per target
+	casterSpeed: number?, -- Beam: caster walk speed multiplier while channeling
+	turnRate: number?, -- Beam: degrees per second the beam can turn
+	tickInterval: number?, -- Beam: seconds between damage ticks (default 0.1)
+	ward: { share: number, count: number, interval: number? }?, -- Shield: incoming projectiles lose `share` damage, `count` times
+	onBreak: { damage: number?, radius: number?, slow: number?, slowSeconds: number?, decoy: number? }?, -- Shield broken by a hit
+	onProjectileAbsorb: { speed: number, duration: number }?, -- Shield: first projectile absorbed hastes you
+	selfSlow: number?, -- Shield: your speed multiplier while it lasts
+	major: boolean?, -- Shield: doesn't stack with another major shield
+	retaliate: { damage: number, radius: number, count: number, cooldown: number }?, -- Self: Searing Halo
+	restoreAfterHit: { max: number, decoy: number }?, -- Self: Spectral Exchange
+	structureHp: number?, -- Wall: spells break it after this much damage
+	twin: number?, -- Wall: two segments with this gap (studs) between
+	crossing: string?, -- Utility "Crossing": which tagged crossing anchors it can bridge (Ice / Root)
+}
+
+-- 0.47A lingering patch: damage / statuses per second to enemies inside.
+export type Wake = {
+	duration: number,
+	radius: number,
+	dps: number?,
+	statuses: { StatusApply }?,
+	cap: number?, -- per target, whole patch
+	count: number?, -- Dash trail: patches along the path
+}
+
+-- 0.47A shaped strike (Util/SpellPatterns.Strike plus payload).
+export type Strike = {
+	at: number,
+	shape: string, -- Circle / Ring / Sector / Line (checked at boot by SpellPatterns.validate)
+	offset: { number }?,
+	radius: number?,
+	inner: number?,
+	angle: number?,
+	width: number?,
+	length: number?,
+	damage: number?,
+	dismount: boolean?, -- riders hit by this strike are knocked off their brooms
 }
 
 return {}

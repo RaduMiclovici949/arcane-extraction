@@ -5,7 +5,9 @@
 --
 --   SpellFx facts : Burst (ring/sphere), Marker (warning circle before a
 --                   delayed hit), Chain (lightning between points), Dash /
---                   Teleport (trail), Reflect (flash)
+--                   Teleport (trail), Reflect (flash), 0.47A Pattern (timed
+--                   shaped strikes) and ZoneShape (rings/spokes/lanes), drawn
+--                   by Util/ShapeFx from the server's own geometry
 --   Beams         : any player with a "ChannelSpell" of kind Beam gets a beam
 --                   from their character to their "ChannelAim"
 --   Your channel  : a progress bar for timed channels (Recall, Bind, Knock)
@@ -21,6 +23,7 @@ local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local Projectile = require(Shared.Util.Projectile)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local ShapeFx = require(script.Parent.Parent.Parent.Util.ShapeFx)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -111,6 +114,16 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 			local ball = fxPart("Teleport", Vector3.one * 5, CFrame.new(position), spell.color, 0.4, 0.4)
 			ball.Shape = Enum.PartType.Ball
 			fade(ball, 0.4)
+		end
+	end,
+	Pattern = function(spell, data)
+		if typeof(data.frame) == "CFrame" and type(data.strikes) == "table" then
+			ShapeFx.pattern(folder, data.frame, data.strikes, spell.color)
+		end
+	end,
+	ZoneShape = function(spell, data)
+		if typeof(data.frame) == "CFrame" then
+			ShapeFx.zone(folder, data, spell.color)
 		end
 	end,
 	Reflect = function(_spell, data)

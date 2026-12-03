@@ -34,11 +34,38 @@ function Wall.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local cframe =
 		CFrame.lookAt(ground + Vector3.new(0, height / 2, 0), ground + Vector3.new(0, height / 2, 0) + facing)
 
-	local wall = Context.visualPart(spell.id, size, cframe, spell.color, if spell.blocksSpells then 0.2 else 0.45)
-	wall.Material = if spell.id == "IceWall" then Enum.Material.Ice else Enum.Material.Neon
-	wall.CanCollide = spell.blocksMovement == true
-	wall.CanQuery = spell.blocksMovement == true or spell.blocksSpells == true
-	wall.CollisionGroup = if spell.blocksSpells then "Default" else CollisionGroups.SpellPass
+	-- 0.47A twin: two segments with a walkable gap between (Glacier Sentinel);
+	-- structureHp: spells chip each segment until it breaks (Projectile)
+	local segments: { BasePart } = {}
+	local offsets: { number } = if spell.twin
+		then { -((spell.length :: number) + spell.twin) / 2, ((spell.length :: number) + spell.twin) / 2 }
+		else { 0 }
+	for _, offset in offsets do
+		local segment = Context.visualPart(
+			spell.id,
+			size,
+			cframe * CFrame.new(offset, 0, 0),
+			spell.color,
+			if spell.blocksSpells then 0.2 else 0.45
+		)
+		segment.Material = if spell.id == "IceWall" or spell.id == "GlacierSentinel"
+			then Enum.Material.Ice
+			else Enum.Material.Neon
+		segment.CanCollide = spell.blocksMovement == true
+		segment.CanQuery = spell.blocksMovement == true or spell.blocksSpells == true
+		segment.CollisionGroup = if spell.blocksSpells then "Default" else CollisionGroups.SpellPass
+		if spell.structureHp then
+			segment:SetAttribute("StructureHP", spell.structureHp)
+			segment:GetAttributeChangedSignal("StructureHP"):Connect(function()
+				local hp = segment:GetAttribute("StructureHP")
+				if type(hp) == "number" and hp <= 0 then
+					ctx.fx(spell.id, "Burst", { position = segment.Position, radius = 3 })
+					segment:Destroy()
+				end
+			end)
+		end
+		table.insert(segments, segment)
+	end
 
 	local connection: RBXScriptConnection? = nil
 	local remove = Objects.add({
@@ -46,12 +73,14 @@ function Wall.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		spellId = spell.id,
 		owner = cast.player,
 		position = cframe.Position,
-		radius = (spell.length :: number) / 2,
+		radius = (spell.length :: number) * #offsets / 2 + (spell.twin or 0),
 		destroy = function()
 			if connection then
 				connection:Disconnect()
 			end
-			wall:Destroy()
+			for _, segment in segments do
+				segment:Destroy()
+			end
 		end,
 	})
 

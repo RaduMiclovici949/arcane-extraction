@@ -7,12 +7,25 @@
 --                 an enemy player to yank them `distance` toward you
 --   Dispel      : removes spell walls/zones/summons within `radius`,
 --                 enemies' shields and buffs there, and your own debuffs
+--   Crossing    : 0.47A Ice Bridge / Rootbridge. Bridges the tagged
+--                 SpellCrossing anchor (attribute Crossing = spell.crossing)
+--                 nearest your aim for `duration`; only authored crossings,
+--                 never arbitrary geometry. Anyone may walk it; it vanishes.
+--   Illuminate  : 0.47A Beacon Glyph. Lights hidden GlyphAnchor parts near
+--                 your aim that you can see (attribute LitUntil, server time)
+--                 and tells you their clue. Never reveals players or items.
+--   Decoy       : 0.47A False Footsteps. A thrown sound at the aimed spot
+--                 (Noise "decoy", twice): guards and townsfolk go to look.
+--                 No crime change, no fake markers. Expeditions only.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MovementGuard = require(script.Parent.Parent.Util.MovementGuard)
 
+local CollectionService = game:GetService("CollectionService")
 local Statuses = require(ReplicatedStorage.Shared.Config.Statuses)
+local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Context = require(script.Parent.Context)
 
 local Utility = {}
@@ -115,10 +128,123 @@ local function dispel(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	return true
 end
 
+-- 0.47A Ice Bridge / Rootbridge
+local function crossing(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
+	local spell = cast.spell
+	local reach = spell.castRange or 40
+	local best: BasePart? = nil
+	local bestDistance = 15 -- the anchor must be near where you aim
+	for _, anchor in CollectionService:GetTagged(MapTags.SpellCrossing) do
+		if anchor:IsA("BasePart") and anchor:GetAttribute("Crossing") == spell.crossing then
+			local fromCaster = (anchor.Position - cast.root.Position).Magnitude
+			local fromAim = (anchor.Position - cast.aim).Magnitude
+			if fromCaster <= reach + anchor.Size.Magnitude / 2 and fromAim < bestDistance then
+				best, bestDistance = anchor, fromAim
+			end
+		end
+	end
+	if not best then
+		ctx.notify(cast.player, Text.get("Spell.NoCrossing"), "info")
+		return false, "NoCrossing"
+	end
+	local anchor = best :: BasePart
+	local now = workspace:GetServerTimeNow()
+	local busy = anchor:GetAttribute("BridgedUntil")
+	if type(busy) == "number" and busy > now then
+		ctx.notify(cast.player, Text.get("Spell.CrossingBusy"), "info")
+		return false, "CrossingBusy"
+	end
+	local duration = spell.duration :: number
+	anchor:SetAttribute("BridgedUntil", now + duration)
+	local deck = Context.visualPart(
+		`{spell.id}Deck`,
+		Vector3.new(anchor.Size.X, 1, anchor.Size.Z),
+		anchor.CFrame * CFrame.new(0, anchor.Size.Y / 2 + 0.5, 0),
+		spell.color,
+		0.1
+	)
+	deck.Material = if spell.crossing == "Ice" then Enum.Material.Ice else Enum.Material.Wood
+	deck.CanCollide = true
+	deck.CanQuery = true
+	ctx.fx(spell.id, "Burst", { position = deck.Position, radius = math.max(deck.Size.X, deck.Size.Z) / 2 })
+	task.delay(duration, function()
+		deck:Destroy()
+		if anchor:GetAttribute("BridgedUntil") == now + duration then
+			anchor:SetAttribute("BridgedUntil", nil)
+		end
+	end)
+	return true
+end
+
+-- 0.47A Beacon Glyph
+local function illuminate(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
+	local spell = cast.spell
+	local radius = spell.radius or 20
+	local eye = cast.root.Position + Vector3.new(0, 1.5, 0)
+	local lit = 0
+	local until_ = workspace:GetServerTimeNow() + (spell.duration :: number)
+	for _, glyph in CollectionService:GetTagged(MapTags.GlyphAnchor) do
+		if
+			glyph:IsA("BasePart")
+			and (glyph.Position - cast.aim).Magnitude <= radius
+			and (glyph.Position - eye).Magnitude <= (spell.castRange or 40) + radius
+		then
+			local toGlyph = glyph.Position - eye
+			local blocked = workspace:Raycast(eye, toGlyph, Context.worldParams({ cast.character :: Instance, glyph }))
+			if not blocked then
+				glyph:SetAttribute("LitUntil", until_)
+				glyph:SetAttribute("LitBy", cast.player.UserId)
+				ctx.fx(spell.id, "Burst", { position = glyph.Position, radius = 2.5 })
+				local clueKey = glyph:GetAttribute("ClueKey")
+				ctx.notify(
+					cast.player,
+					if type(clueKey) == "string"
+						then Text.format("Spell.GlyphRevealed", { clue = Text.get(clueKey) })
+						else Text.get("Spell.GlyphNoClue"),
+					"info"
+				)
+				lit += 1
+			end
+		end
+	end
+	if lit == 0 then
+		ctx.notify(cast.player, Text.get("Spell.NothingToReveal"), "info")
+		return false, "NothingToReveal"
+	end
+	return true
+end
+
+-- 0.47A False Footsteps
+local function decoy(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
+	local spell = cast.spell
+	local noise = ctx.Noise
+	if not noise then
+		ctx.notify(cast.player, Text.get("Spell.NoListeners"), "info")
+		return false, "NoListeners"
+	end
+	local point = Context.clampRange(cast.root.Position, cast.aim, spell.castRange or 40)
+	local ground = Context.groundBelow(point, 30)
+	if not ground then
+		return false, "NoGround"
+	end
+	local duration = spell.duration :: number
+	ctx.fx(spell.id, "Marker", { position = ground, radius = 2, duration = duration })
+	noise:Emit(cast.player, ground, "decoy")
+	task.delay(duration / 2, function()
+		if cast.player.Parent then
+			noise:Emit(cast.player, ground, "decoy")
+		end
+	end)
+	return true
+end
+
 local MODES: { [string]: (Context.Ctx, Context.Cast) -> (boolean, string?) } = {
 	Knock = knock,
 	Telekinesis = telekinesis,
 	Dispel = dispel,
+	Crossing = crossing,
+	Illuminate = illuminate,
+	Decoy = decoy,
 }
 
 function Utility.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)

@@ -37,6 +37,11 @@ export type StatusDef = {
 	stacking: ("Strongest" | "Refresh")?, -- default Refresh: newest replaces
 	hardCC: boolean?, -- 0.46 M5.10: diminishing returns + brief immunity (Config/CombatFeel.HardCC)
 	interrupts: boolean?, -- 0.46 M5.8: applying it interrupts casts and channels
+	-- 0.47A marks: a caster-specific debuff another spell cashes in. The
+	-- applier's next direct hit of `consumedBy.element` removes it for
+	-- `bonus` extra damage (Coalbrand, Radiance). Clients show who marked.
+	mark: boolean?,
+	consumedBy: { element: string, bonus: number }?,
 }
 
 local Statuses: { [string]: StatusDef } = {
@@ -78,6 +83,15 @@ local Statuses: { [string]: StatusDef } = {
 	WindUp = { speed = "magnitude" }, -- M5.3 powerful spells slow their caster
 	Mending = { hps = "magnitude" }, -- M5.13 heal scroll over time (moving allowed)
 	CurseWeight = { speed = "magnitude" }, -- GC.D.13 carrying the Cursed Idol (CurseService)
+
+	-- 0.47A spell mechanics
+	Coalbrand = { negative = true, mark = true, consumedBy = { element = "Fire", bonus = 9 } },
+	Radiance = { negative = true, mark = true, consumedBy = { element = "Light", bonus = 8 } },
+	Slipstream = { buff = true, speed = "magnitude", breakOnCast = true }, -- ends when you cast
+	Focus = { speed = "magnitude" }, -- slowed while channeling a beam
+	Braced = { speed = "magnitude" }, -- heavy wards slow their wearer
+	Halo = { buff = true }, -- Searing Halo retaliation window (Spells/Reactive)
+	Exchange = { buff = true }, -- Spectral Exchange window (Spells/Reactive)
 }
 
 for _, def in Statuses do

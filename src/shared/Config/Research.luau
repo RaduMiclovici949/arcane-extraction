@@ -108,6 +108,136 @@ local list: { ResearchDef } = {
 	-- Wizard's Tower [DEFAULT]
 	spell("WildGrowth", "Wild Growth", 4, 12000, 6 * HOUR, { v("Val_AngelFeather", 2) }),
 	spell("PhaseDoor", "Phase Door", 4, 15000, 8 * HOUR, { v("Val_VoidCrystal", 2), v("Val_LivingCrystal", 1) }),
+
+	-- 0.47A new school spells [DEFAULT] (0.47 autonomous design): T2 1.2k / 40 min,
+	-- T3 4k / 2.5 h, T4 12k / 7 h, school-themed materials of the spell's tier
+	spell("CinderStep", "Cinder Step", 2, 1200, 40 * MIN, { v("Val_SpellInkPot", 2) }),
+	spell("Coalbrand", "Coalbrand", 2, 1200, 40 * MIN, { v("Val_SpellInkPot", 2) }),
+	spell("ScorchingRay", "Scorching Ray", 2, 1200, 40 * MIN, { v("Val_SpellInkPot", 2) }),
+	spell("AshenRing", "Ashen Ring", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
+	spell("Cinderfall", "Cinderfall", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
+	spell("FurnaceBreath", "Furnace Breath", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
+	spell("SearingHalo", "Searing Halo", 3, 4000, 150 * MIN, { v("Val_PhoenixAsh", 2) }),
+	spell(
+		"InfernoCrown",
+		"Inferno Crown",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_EternalFlameLantern", 3) }
+	),
+	spell("PhoenixArc", "Phoenix Arc", 4, 12000, 7 * HOUR, { v("Val_EternalFlameLantern", 3) }),
+	spell(
+		"SolarRupture",
+		"Solar Rupture",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_EternalFlameLantern", 3) }
+	),
+	spell("IceBridge", "Ice Bridge", 2, 1200, 40 * MIN, { v("Val_SilverChalice", 2) }),
+	spell("RimeDisk", "Rime Disk", 2, 1200, 40 * MIN, { v("Val_SilverChalice", 2) }),
+	spell("IcicleRain", "Icicle Rain", 3, 4000, 150 * MIN, { v("Val_FrostGiantsTooth", 2) }),
+	spell("ShatterOrb", "Shatter Orb", 3, 4000, 150 * MIN, { v("Val_FrostGiantsTooth", 2) }),
+	spell("WhiteoutVeil", "Whiteout Veil", 3, 4000, 150 * MIN, { v("Val_FrostGiantsTooth", 2) }),
+	spell(
+		"AbsoluteZero",
+		"Absolute Zero",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell(
+		"CometOfWinter",
+		"Comet of Winter",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell(
+		"GlacierBloom",
+		"Glacier Bloom",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell(
+		"GlacierSentinel",
+		"Glacier Sentinel",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell("Slipstream", "Slipstream", 2, 1200, 40 * MIN, { v("Val_EnchantedQuill", 2) }),
+	spell("Thunderclap", "Thunderclap", 2, 1200, 40 * MIN, { v("Val_EnchantedQuill", 2) }),
+	spell("WindShear", "Wind Shear", 2, 1200, 40 * MIN, { v("Val_EnchantedQuill", 2) }),
+	spell("CycloneWard", "Cyclone Ward", 3, 4000, 150 * MIN, { v("Val_GriffinFeather", 2) }),
+	spell("ForkedJavelin", "Forked Javelin", 3, 4000, 150 * MIN, { v("Val_GriffinFeather", 2) }),
+	spell("CelestialConductor", "Celestial Conductor", 4, 12000, 7 * HOUR, { v("Val_StormGiantsHorn", 2) }),
+	spell("EyeOfTheTempest", "Eye of the Tempest", 4, 12000, 7 * HOUR, { v("Val_StormGiantsHorn", 2) }),
+	spell("Skybreak", "Skybreak", 4, 12000, 7 * HOUR, { v("Val_StormGiantsHorn", 2) }),
+	spell("ThunderRelay", "Thunder Relay", 4, 12000, 7 * HOUR, { v("Val_StormGiantsHorn", 2) }),
+	spell("PrismSeal", "Prism Seal", 3, 4000, 150 * MIN, { v("Val_AncientTome", 2) }),
+	spell("AstralFracture", "Astral Fracture", 4, 12000, 7 * HOUR, { v("Val_ArcaneOrb", 3) }),
+	spell("DuskNeedle", "Dusk Needle", 2, 1200, 40 * MIN, { v("Val_HexBag", 1), v("Val_SpellInkPot", 1) }),
+	spell("FalseFootsteps", "False Footsteps", 2, 1200, 40 * MIN, { v("Val_HexBag", 1), v("Val_SpellInkPot", 1) }),
+	spell("GraspingShade", "Grasping Shade", 2, 1200, 40 * MIN, { v("Val_HexBag", 1), v("Val_SpellInkPot", 1) }),
+	spell("EclipseBlade", "Eclipse Blade", 4, 12000, 7 * HOUR, { v("Val_VoidCrystal", 2) }),
+	spell("MoonlessScythe", "Moonless Scythe", 4, 12000, 7 * HOUR, { v("Val_VoidCrystal", 2) }),
+	spell("NightfallPrison", "Nightfall Prison", 4, 12000, 7 * HOUR, { v("Val_VoidCrystal", 2) }),
+	spell("SpectralExchange", "Spectral Exchange", 4, 12000, 7 * HOUR, { v("Val_VoidCrystal", 2) }),
+	spell("BoulderRoll", "Boulder Roll", 3, 4000, 150 * MIN, { v("Val_UnicornHair", 2) }),
+	spell("LivingBastion", "Living Bastion", 3, 4000, 150 * MIN, { v("Val_UnicornHair", 2) }),
+	spell("Rootbridge", "Rootbridge", 3, 4000, 150 * MIN, { v("Val_UnicornHair", 2) }),
+	spell(
+		"MountainHeart",
+		"Mountain Heart",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_LivingCrystal", 1), v("Val_AngelFeather", 1) }
+	),
+	spell("SeismicFault", "Seismic Fault", 4, 12000, 7 * HOUR, { v("Val_LivingCrystal", 1), v("Val_AngelFeather", 1) }),
+	spell("TitansHand", "Titan's Hand", 4, 12000, 7 * HOUR, { v("Val_LivingCrystal", 1), v("Val_AngelFeather", 1) }),
+	spell("Worldroot", "Worldroot", 4, 12000, 7 * HOUR, { v("Val_LivingCrystal", 1), v("Val_AngelFeather", 1) }),
+	spell("BeaconGlyph", "Beacon Glyph", 2, 1200, 40 * MIN, { v("Val_SaintsIcon", 1), v("Val_EnchantedQuill", 1) }),
+	spell("DawnCircle", "Dawn Circle", 2, 1200, 40 * MIN, { v("Val_SaintsIcon", 1), v("Val_EnchantedQuill", 1) }),
+	spell("GuidingStar", "Guiding Star", 2, 1200, 40 * MIN, { v("Val_SaintsIcon", 1), v("Val_EnchantedQuill", 1) }),
+	spell("PrismaticRay", "Prismatic Ray", 2, 1200, 40 * MIN, { v("Val_SaintsIcon", 1), v("Val_EnchantedQuill", 1) }),
+	spell("PurityWave", "Purity Wave", 2, 1200, 40 * MIN, { v("Val_SaintsIcon", 1), v("Val_EnchantedQuill", 1) }),
+	spell("JudgmentRing", "Judgment Ring", 3, 4000, 150 * MIN, { v("Val_StarChart", 2) }),
+	spell("RadiantSpear", "Radiant Spear", 3, 4000, 150 * MIN, { v("Val_StarChart", 2) }),
+	spell("RestoringThread", "Restoring Thread", 3, 4000, 150 * MIN, { v("Val_StarChart", 2) }),
+	spell("SolarAegis", "Solar Aegis", 3, 4000, 150 * MIN, { v("Val_StarChart", 2) }),
+	spell(
+		"AuroraCovenant",
+		"Aurora Covenant",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell(
+		"ConstellationWard",
+		"Constellation Ward",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
+	spell("Daybreak", "Daybreak", 4, 12000, 7 * HOUR, { v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }),
+	spell(
+		"SeraphicVerdict",
+		"Seraphic Verdict",
+		4,
+		12000,
+		7 * HOUR,
+		{ v("Val_CelestialPrism", 2), v("Val_AngelFeather", 1) }
+	),
 }
 
 local byId: { [string]: ResearchDef } = {}

@@ -198,12 +198,19 @@ local function refresh(humanoid: Humanoid)
 			table.insert(ids, id)
 			if id == "Mark" and entry.source then
 				markedBy = entry.source.UserId
+			elseif Statuses[id] and Statuses[id].mark and entry.source then
+				humanoid:SetAttribute(`{id}By`, entry.source.UserId) -- 0.47A visible caster-specific mark
 			end
 		end
 	end
 	table.sort(ids)
 	humanoid:SetAttribute("Status", if #ids > 0 then table.concat(ids, ",") else nil)
 	humanoid:SetAttribute("MarkedBy", markedBy)
+	for id, def in Statuses do
+		if def.mark and not (list and list[id]) then
+			humanoid:SetAttribute(`{id}By`, nil)
+		end
+	end
 
 	fire(changedCallbacks, humanoid)
 end
@@ -327,6 +334,13 @@ function StatusService:GetSource(humanoid: Humanoid, id: string): Player?
 	local list = active[humanoid]
 	local entry = list and list[id]
 	return entry and entry.source
+end
+
+-- 0.47A: element tag of an active status (Shatter Orb cashes in Frost slows only).
+function StatusService:ElementOf(humanoid: Humanoid, id: string): string?
+	local list = active[humanoid]
+	local entry = list and list[id]
+	return if entry and entry.expires > os.clock() then entry.element else nil
 end
 
 function StatusService:CanCast(humanoid: Humanoid): boolean

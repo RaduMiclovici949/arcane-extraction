@@ -686,6 +686,14 @@ return table.freeze({
 		-- Spell
 		["Spell.Interrupted"] = "{value} interrupted: {why}.",
 		["Spell.InterruptedHeavyHit"] = "{displayName} interrupted: heavy hit.",
+		-- 0.47A spell mechanics
+		["Spell.NoCrossing"] = "Nothing here to bridge. Aim at a marked crossing.",
+		["Spell.CrossingBusy"] = "That crossing is already bridged.",
+		["Spell.NothingToReveal"] = "No hidden glyphs answer the light here.",
+		["Spell.GlyphRevealed"] = "A glyph glows: {clue}",
+		["Spell.GlyphNoClue"] = "A glyph glows, but its meaning is lost.",
+		["Spell.NoListeners"] = "Nobody here to fool.",
+		["Spell.ShieldActive"] = "A major ward is already protecting that wizard.",
 		-- Spellbook
 		["Spellbook.NoReplacementForThat"] = "No replacement for that spell: learn it first, and you can't hold a copy.",
 		["Spellbook.YourStashIsFull"] = "Your stash is full.",

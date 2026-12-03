@@ -42,6 +42,17 @@ export type DamageInfo = {
 	interrupt: boolean?, -- 0.46 M5.8: breaks casts/channels even when it isn't a heavy hit
 	finish: boolean?, -- 0.46 GC.B.25: the Finish prompt (only damage that lands on a downed player)
 	cause: string?, -- 0.46 WP16: what dealt it, for the death recap ("Bandit", "a fall"); never trusted for rules
+	delivery: string?, -- 0.47A: the spell kind that delivered it ("Projectile", "Beam"...), for wards
+	direct: boolean?, -- 0.47A: a direct hit (projectile impact / beam), not an area or a tick
+	healthLost: number?, -- 0.47A (OnDamaged facts only): health actually lost, after shields and plates
+}
+
+-- 0.47A shield options (Spells/Shield): what happens when a hit breaks it
+-- or it absorbs something; major shields never stack with each other.
+export type ShieldOptions = {
+	major: boolean?,
+	onBreak: ((info: DamageInfo) -> ())?,
+	onAbsorb: ((info: DamageInfo, used: number) -> ())?,
 }
 
 -- Returns the health to leave the humanoid at instead of dying, or nil.
@@ -75,7 +86,10 @@ local plateOverrides: { [Player]: number? } = {} -- forced plate count (e.g. pol
 -- armor out and back never repairs it; only a run start / respawn / Mend Plate does.
 local plateWear: { [Player]: { [string]: number } } = {}
 
-type Shield = { amount: number, expires: number, visual: BasePart? }
+type Shield = { amount: number, expires: number, visual: BasePart?, options: ShieldOptions? }
+
+-- 0.47A: multipliers on incoming damage before shields (projectile wards)
+local incomingModifiers: { (Humanoid, DamageInfo) -> number } = {}
 local shields: { [Humanoid]: { Shield } } = setmetatable({}, { __mode = "k" }) :: any
 
 -- For kill credit. Weak keys: entries vanish with their humanoids.
@@ -163,7 +177,7 @@ local function pruneShields(humanoid: Humanoid)
 end
 
 -- Shields absorb damage first, oldest first. Returns what's left over.
-local function absorbWithShields(humanoid: Humanoid, amount: number, skipFirst: boolean?): number
+local function absorbWithShields(humanoid: Humanoid, amount: number, skipFirst: boolean?, info: DamageInfo?): number
 	local list = shields[humanoid]
 	if not list then
 		return amount
@@ -180,15 +194,39 @@ local function absorbWithShields(humanoid: Humanoid, amount: number, skipFirst: 
 			local used = math.min(shield.amount, amount)
 			shield.amount -= used
 			amount -= used
+			local options = shield.options
+			if options and info and used > 0 then
+				if options.onAbsorb then
+					task.spawn(options.onAbsorb, info, used)
+				end
+				if options.onBreak and shield.amount <= 0 then
+					task.spawn(options.onBreak, info)
+				end
+			end
 		end
 	end
 	pruneShields(humanoid)
 	return amount
 end
 
-function CombatService:AddShield(humanoid: Humanoid, amount: number, duration: number, color: Color3?)
+-- Returns false when it can't be added (dead, or a second major shield).
+function CombatService:AddShield(
+	humanoid: Humanoid,
+	amount: number,
+	duration: number,
+	color: Color3?,
+	options: ShieldOptions?
+): boolean
 	if humanoid.Health <= 0 or amount <= 0 then
-		return
+		return false
+	end
+	if options and options.major then
+		local now = os.clock()
+		for _, other in (shields[humanoid] or {}) :: { Shield } do
+			if other.expires > now and other.amount > 0 and other.options and other.options.major then
+				return false
+			end
+		end
 	end
 	local root = humanoid.Parent and humanoid.Parent:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local visual: BasePart? = nil
@@ -210,12 +248,18 @@ function CombatService:AddShield(humanoid: Humanoid, amount: number, duration: n
 	end
 	local list = shields[humanoid] or {}
 	shields[humanoid] = list
-	local shield: Shield = { amount = amount, expires = os.clock() + duration, visual = visual }
+	local shield: Shield = { amount = amount, expires = os.clock() + duration, visual = visual, options = options }
 	table.insert(list, shield)
 	replicateShield(humanoid)
 	task.delay(duration, function()
 		pruneShields(humanoid)
 	end)
+	return true
+end
+
+-- 0.47A: `modifier` returns a multiplier for one incoming hit (1 = unchanged).
+function CombatService:AddIncomingModifier(modifier: (Humanoid, DamageInfo) -> number)
+	table.insert(incomingModifiers, modifier)
 end
 
 -- Removes every shield (Dispel).
@@ -336,11 +380,18 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 
 	local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 	local remaining = math.max(0, info.amount) * StatusService:DamageTakenMultiplier(humanoid)
+	for _, modifier in incomingModifiers do
+		local factor = modifier(humanoid, info)
+		if factor == factor and factor >= 0 then
+			remaining *= factor
+		end
+	end
 	if victim then
 		remaining *= GearService:DamageTakenMultiplier(victim, info.element, info.isTick)
 		lastDamagedAt[victim] = os.clock()
 	end
-	remaining = absorbWithShields(humanoid, remaining, info.ignoreShield)
+	remaining = absorbWithShields(humanoid, remaining, info.ignoreShield, info)
+	local healthBefore = humanoid.Health
 	local dealt = 0
 
 	-- Armor plates absorb next
@@ -385,6 +436,7 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 	StatusService:BreakOn(humanoid, "Hit")
 	local fact = table.clone(info)
 	fact.effective = dealt
+	fact.healthLost = math.max(0, healthBefore - humanoid.Health)
 	for _, callback in damagedCallbacks do
 		task.spawn(callback, humanoid, fact)
 	end

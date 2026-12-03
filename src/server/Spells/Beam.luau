@@ -5,6 +5,11 @@
 -- and stops when you release, run out of mana, hit maxDuration, get
 -- interrupted or die. Clients draw the beam from the caster's
 -- "ChannelSpell" / "ChannelAim" attributes.
+-- 0.47A: maxDuration channels with tickInterval damage ticks, perTargetCap,
+-- maxTargets (nearest first), casterSpeed (Focus slow while channeling),
+-- turnRate (the beam swings toward your aim at a limited rate), heal
+-- (a healing thread to squadmates in the line instead of damage). Beam hits
+-- are direct hits (they cash in marks once).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +25,8 @@ local Beam = {}
 local TICK = 0.1
 local BODY_RADIUS = 1.5
 
--- Enemies the beam touches this tick.
+-- Enemies (or, for healing threads, squadmates) the beam touches this tick,
+-- nearest first.
 local function targetsOf(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.SpellDef, aim: Vector3): { Humanoid }
 	local origin = ProjectileMath.castOrigin(cast.root)
 	local toAim = aim - origin
@@ -34,10 +40,14 @@ local function targetsOf(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.Spe
 	local reach = if wall then (wall.Position - origin).Magnitude else range
 
 	local result: { Humanoid } = {}
+	local distances: { [Humanoid]: number } = {}
 	local coneCos = if spell.coneAngle then math.cos(math.rad(spell.coneAngle / 2)) else nil
 	for _, humanoid in Context.inRadius(origin, reach + BODY_RADIUS) do
 		local root = Context.rootOf(humanoid)
-		if root and Context.canAffect(ctx, cast.player, humanoid) then
+		local eligible = if spell.heal
+			then humanoid ~= cast.humanoid and Context.isAlly(ctx, cast.player, humanoid)
+			else Context.canAffect(ctx, cast.player, humanoid)
+		if root and eligible then
 			local offset = root.Position - origin
 			local along = offset:Dot(direction)
 			local inside: boolean
@@ -49,7 +59,16 @@ local function targetsOf(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.Spe
 			end
 			if inside then
 				table.insert(result, humanoid)
+				distances[humanoid] = offset.Magnitude
 			end
+		end
+	end
+	table.sort(result, function(a, b)
+		return distances[a] < distances[b]
+	end)
+	if spell.maxTargets then
+		while #result > spell.maxTargets do
+			table.remove(result)
 		end
 	end
 	return result
@@ -59,6 +78,13 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local spell = cast.spell
 	local elapsed = 0
 	local total = 0
+	local sinceDamage = 0
+	local interval = spell.tickInterval or TICK
+	local budget = Context.budget()
+	local origin0 = ProjectileMath.castOrigin(cast.root)
+	local heading = if (cast.aim - origin0).Magnitude > 0.01
+		then (cast.aim - origin0).Unit
+		else cast.root.CFrame.LookVector
 	ctx.startChannel(cast.player, {
 		spell = spell,
 		tick = function(dt: number): boolean
@@ -85,9 +111,38 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				ctx.notify(cast.player, Text.get("Beam.OutOfMana"), "info")
 				return false
 			end
+			if spell.casterSpeed then
+				ctx.Status:Apply(cast.humanoid, "Focus", { duration = 0.35, magnitude = spell.casterSpeed })
+			end
 			local aim = ctx.channelAim(cast.player) or cast.aim
+			if spell.turnRate then
+				local origin = ProjectileMath.castOrigin(cast.root)
+				heading = ProjectileMath.steer(heading, aim - origin, spell.turnRate * step)
+				aim = origin + heading * (spell.range :: number)
+				cast.player:SetAttribute("ChannelAim", aim) -- clients draw the limited swing
+			end
+			sinceDamage += step
+			if sinceDamage + 1e-6 < interval then
+				return true
+			end
+			local scale = sinceDamage
+			sinceDamage = 0
 			for _, humanoid in targetsOf(ctx, cast, spell, aim) do
-				Context.hit(ctx, cast.player, spell, humanoid, { scale = step, skipStatuses = false })
+				if spell.heal then
+					local already = budget[humanoid] or 0
+					local amount = math.min(spell.heal * scale, (spell.perTargetCap or math.huge) - already)
+					if amount > 0 then
+						budget[humanoid] = already + ctx.Combat:Heal(humanoid, amount, cast.player)
+					end
+					continue
+				end
+				Context.hit(
+					ctx,
+					cast.player,
+					spell,
+					humanoid,
+					{ scale = scale, skipStatuses = false, direct = true, budget = budget }
+				)
 				if spell.manaSteal then
 					local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
 					if victim then

@@ -30,8 +30,11 @@ export type Kind = Types.Kind
 export type Source = Types.Source
 export type StatusApply = Types.StatusApply
 export type SpellDef = Types.SpellDef
+export type Strike = Types.Strike
+export type Wake = Types.Wake
 
 local Statuses = require(script.Parent.Statuses)
+local SpellPatterns = require(script.Parent.Parent.Util.SpellPatterns)
 
 local REQUIRED: { [string]: { string } } = {
 	Projectile = { "speed", "range", "radius" },
@@ -63,6 +66,13 @@ do
 		assert(required, `Unknown spell kind {def.kind} on {def.id}`)
 		for _, field in required do
 			assert((def :: any)[field] ~= nil, `Spell {def.id} ({def.kind}) needs {field}`)
+		end
+		if def.pattern then
+			local problem = SpellPatterns.validate(def.pattern :: any)
+			assert(not problem, `Spell {def.id} pattern: {problem}`)
+		end
+		if def.consumeMark and def.consumeMark.status ~= "FrostHold" then
+			assert(Statuses[def.consumeMark.status], `Spell {def.id} consumes unknown status {def.consumeMark.status}`)
 		end
 		if def.statuses then
 			for _, status in def.statuses do

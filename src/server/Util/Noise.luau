@@ -26,6 +26,7 @@ Noise.Radius = table.freeze({
 	spell = 25,
 	loudSpell = 60,
 	thunderousSpell = 80,
+	decoy = 30, -- 0.47A False Footsteps: a thrown sound, no wizard at the spot
 })
 Noise.SprintSpeed = 22 -- studs/s: faster than a walk (brooms, dashes)
 Noise.WalkSpeed = 4

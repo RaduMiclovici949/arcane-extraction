@@ -6,11 +6,16 @@
 --   coneAngle       : only targets in front of the caster (Gust)
 --   strikes         : several smaller hits at random spots (Storm Call)
 --   allies          : affects you + squadmates instead of enemies (Wild Growth)
+--   pattern         : 0.47A timed shaped strikes (rings, wedges, lines) from
+--                     Util/SpellPatterns, telegraphed to everyone, facing
+--                     the caster's aim (Effects.runPattern)
+--   wake            : 0.47A a lingering patch where it landed (Comet of Winter)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Spells = require(ReplicatedStorage.Shared.Config.Spells)
 local Context = require(script.Parent.Context)
+local Effects = require(script.Parent.Effects)
 
 local Area = {}
 
@@ -69,6 +74,17 @@ function Area.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		return false, reason
 	end
 	local radius = spell.radius :: number
+	if spell.pattern then
+		local facing = cast.aim - cast.root.Position
+		local wake = spell.wake
+		local last = #spell.pattern
+		Effects.runPattern(ctx, cast, center, facing, function(strike, _struck)
+			if wake and strike == (spell.pattern :: { Spells.Strike })[last] then
+				Effects.patch(ctx, cast.player, spell, center, wake)
+			end
+		end)
+		return true
+	end
 	local delay = spell.delay or 0
 	if delay > 0 then
 		ctx.fx(spell.id, "Marker", {
