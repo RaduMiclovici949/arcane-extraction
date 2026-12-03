@@ -1,0 +1,4431 @@
+{
+ "chapter": "A",
+ "generated_by": "tools/audit/evidence047.py",
+ "startup": {
+  "accepted_046_sha": "b7544cb84af989a19763d5b2eb5d4bf86bbd6f8f (main = tag v0.46)",
+  "accepted_prior_baseline": "Update 0.46, founder-accepted 2026-12-03: docs/UPDATE_0.46.md, docs/BASELINE_0.46/; 808/808 tests",
+  "founder_authorization": "0.47 Master Bible (accepted-baseline edition, 2026-12-03) + founder instruction to run A-H; FA-0.47-01 (docs/audits/0.47/FOUNDER_DECISIONS.md). No merge to main, publish, production flags or 0.48.",
+  "closure_report": "docs/UPDATE_0.46.md",
+  "audit_registers": "docs/audits/0.46/ (984 requirements, 0 gaps), reused, not re-audited",
+  "repo_worktree_branch_head_dirty": "worktrees/integration-0.47, branch integration/update-0.47 from b7544cb, clean at start; this evidence: branch evidence/0.47A @ f6a887d",
+  "crosswalk_path": "Bible Planning/Baseline_0.46/047_Obligation_Crosswalk.csv, Entity_Reconciliation.csv, Design_Reconciliation_Register.csv",
+  "preserved_regression_evidence": "verify_pinned_baseline.py PINNED BASELINE PASS; rojo build exit 0; tools/check.ps1 808 passed / 0 failed; now lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+  "remaining_scope_and_conflicts": "none blocking; candidate numbers that differ from accepted runtime tuning follow A03",
+  "result": "PASS",
+  "evidence": "docs/audits/0.47/STARTUP.md"
+ },
+ "bundles": [
+  {
+   "id": "A-STARTUP-EX01",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STARTUP",
+   "mechanic_family": "Accepted 0.46 startup reconciliation",
+   "covered_ids": [
+    "EXEC:EX01"
+   ],
+   "implementation_paths": [
+    "docs/audits/0.47/STARTUP.md"
+   ],
+   "test_steps": "verify_pinned_baseline.py --repo <worktree>; rojo build; tools/check.ps1",
+   "expected": "pinned baseline b7544cb verified, build and checks pass, 808/808 tests",
+   "observed": "PINNED BASELINE PASS; rojo build exit 0; check.ps1 all passed, 808 passed / 0 failed",
+   "evidence_paths": [
+    "docs/audits/0.47/STARTUP.md"
+   ],
+   "coverage_reason": "EX01 is the once-only preflight; it covers no gameplay row.",
+   "result": "PASS"
+  },
+  {
+   "id": "A1-STUDIO-PROJ",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Projectiles, marks and chaining",
+   "covered_ids": [
+    "CHAPTER:A:spell:Fireball",
+    "CHAPTER:A:spell:Coalbrand",
+    "CHAPTER:A:spell:SolarRupture",
+    "CHAPTER:A:spell:RimeDisk",
+    "CHAPTER:A:spell:Spark",
+    "CHAPTER:A:spell:ForkedJavelin",
+    "CHAPTER:A:spell:ThunderRelay",
+    "CHAPTER:A:spell:AetherDart",
+    "CHAPTER:A:spell:GuidingStar",
+    "Planning/Requirement_reconciliation.csv:132:133"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Projectile.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Mark cash-in (projectile) (Coalbrand → Fireball): 49, brand gone | Pierce falloff (Rime Disk): 18 / 10 | Fork (Forked Javelin): 28 / 12 / 0 | Light mark through a beam (Guiding Star → Seraphic Verdict): 69; `RadianceBy` = caster UserId, then cleared | Relay node (Thunder Relay → Spark ×2): 34; +16 to B; no second trigger | Twin wall with structure HP (Glacier Sentinel + Aether Darts): as expected; target behind took 19 | Impact core + band (Solar Rupture): 40 / 18 / 0",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Projectile, Status. Row 133 (combination depth): mark cash-in sequences Coalbrand->Fireball, Guiding Star->Seraphic Verdict, Thunder Relay->Spark observed.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-PROJ-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Projectiles, marks and chaining",
+   "covered_ids": [
+    "CHAPTER:A:spell:PhoenixArc",
+    "CHAPTER:A:spell:Thunderclap",
+    "CHAPTER:A:spell:WindShear",
+    "CHAPTER:A:spell:DuskNeedle",
+    "CHAPTER:A:spell:StoneShard",
+    "CHAPTER:A:spell:BoulderRoll",
+    "CHAPTER:A:spell:Sunlance",
+    "CHAPTER:A:spell:RadiantSpear"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Projectile.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-PROJ. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-PROJ"
+  },
+  {
+   "id": "A1-AUTO-PROJ-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Projectiles, marks and chaining",
+   "covered_ids": [
+    "CHAPTER:A:spell:FireBomb",
+    "CHAPTER:A:spell:Ignite",
+    "CHAPTER:A:spell:FrostBolt",
+    "CHAPTER:A:spell:IceShards",
+    "CHAPTER:A:spell:PermafrostLance",
+    "CHAPTER:A:spell:ChainLightning",
+    "CHAPTER:A:spell:Thunderbolt",
+    "CHAPTER:A:spell:ArcaneMissile",
+    "CHAPTER:A:spell:ArcaneBarrage",
+    "CHAPTER:A:spell:ShadowBolt",
+    "CHAPTER:A:spell:CurseOfFrailty",
+    "CHAPTER:A:spell:Hex",
+    "CHAPTER:A:spell:Silence",
+    "CHAPTER:A:spell:SoulLeech",
+    "CHAPTER:A:spell:Entangle"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Projectile.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-PROJ.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-PROJ"
+  },
+  {
+   "id": "A1-STUDIO-AREA",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Shaped areas and zones",
+   "covered_ids": [
+    "CHAPTER:A:spell:AshenRing",
+    "CHAPTER:A:spell:InfernoCrown",
+    "CHAPTER:A:spell:AbsoluteZero",
+    "CHAPTER:A:spell:Skybreak",
+    "CHAPTER:A:spell:AstralFracture",
+    "CHAPTER:A:spell:NightfallPrison",
+    "CHAPTER:A:spell:Worldroot",
+    "CHAPTER:A:spell:DawnCircle"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Area.luau",
+    "src/server/Spells/Zone.luau",
+    "src/shared/Util/SpellPatterns.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Annulus pattern (Ashen Ring): 0 / 30 / 0 / 0 | Sequential rings + cap (Astral Fracture): 36 / 66(30+36) / 36 / 0; wind-up 0.6 s | Inner/outer strike (Skybreak): +42 / +24 / 0 | Zone cap + root after ticks (Absolute Zero): 35; Root once at tick 3 | Annulus zone (Nightfall Prison): 0 / 32 / 0 | Alternating lanes + first-contact root (Worldroot): 24 (root) / 16 / 0; 26 ShapeFx parts drawn | Rotating spokes (Inferno Crown): 40 / 10 | Healing circle cap (Dawn Circle): 50.1 → 70.1",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Area, Zone.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-AREA-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Shaped areas and zones",
+   "covered_ids": [
+    "CHAPTER:A:spell:Cinderfall",
+    "CHAPTER:A:spell:IcicleRain",
+    "CHAPTER:A:spell:CometOfWinter",
+    "CHAPTER:A:spell:GlacierBloom",
+    "CHAPTER:A:spell:GraspingShade",
+    "CHAPTER:A:spell:MoonlessScythe",
+    "CHAPTER:A:spell:SeismicFault",
+    "CHAPTER:A:spell:TitansHand",
+    "CHAPTER:A:spell:JudgmentRing",
+    "CHAPTER:A:spell:AuroraCovenant",
+    "CHAPTER:A:spell:Daybreak"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Area.luau",
+    "src/server/Spells/Zone.luau",
+    "src/shared/Util/SpellPatterns.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-AREA. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-AREA"
+  },
+  {
+   "id": "A1-AUTO-AREA-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Shaped areas and zones",
+   "covered_ids": [
+    "CHAPTER:A:spell:Meteor",
+    "CHAPTER:A:spell:FrostNova",
+    "CHAPTER:A:spell:Blizzard",
+    "CHAPTER:A:spell:Gust",
+    "CHAPTER:A:spell:StaticField",
+    "CHAPTER:A:spell:StormCall",
+    "CHAPTER:A:spell:GravityWell",
+    "CHAPTER:A:spell:MistVeil",
+    "CHAPTER:A:spell:EarthSpike",
+    "CHAPTER:A:spell:Quake",
+    "CHAPTER:A:spell:WildGrowth",
+    "CHAPTER:A:spell:Sanctuary"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Area.luau",
+    "src/server/Spells/Zone.luau",
+    "src/shared/Util/SpellPatterns.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-AREA.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-AREA"
+  },
+  {
+   "id": "A1-STUDIO-BEAM",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Channels and beams",
+   "covered_ids": [
+    "CHAPTER:A:spell:FurnaceBreath",
+    "CHAPTER:A:spell:RestoringThread",
+    "CHAPTER:A:spell:SeraphicVerdict"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Beam.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Cone beam, max targets, caster slow, cap (Furnace Breath): 32.7 → **fixed** → 40/40/40, 4th 0; WalkSpeed 8 | Light mark through a beam (Guiding Star → Seraphic Verdict): 69; `RadianceBy` = caster UserId, then cleared | Healing thread, self fallback (Restoring Thread): 70.1 → 94.1",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Beam.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-BEAM-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Channels and beams",
+   "covered_ids": [
+    "CHAPTER:A:spell:ScorchingRay",
+    "CHAPTER:A:spell:PrismaticRay"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Beam.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-BEAM. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-BEAM"
+  },
+  {
+   "id": "A1-AUTO-BEAM-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Channels and beams",
+   "covered_ids": [
+    "CHAPTER:A:spell:EmberSpray",
+    "CHAPTER:A:spell:ManaSiphon",
+    "CHAPTER:A:spell:RadiantBeam"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Beam.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-BEAM.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-BEAM"
+  },
+  {
+   "id": "A1-STUDIO-WARD",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Wards, shields, self effects and healing",
+   "covered_ids": [
+    "CHAPTER:A:spell:CinderGuard",
+    "CHAPTER:A:spell:SpectralExchange",
+    "CHAPTER:A:spell:StoneSkin",
+    "CHAPTER:A:spell:MercyTouch"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Shield.luau",
+    "src/server/Spells/Self.luau",
+    "src/server/Spells/Reactive.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Shield broken by a hit (Cinder Guard + 40-stud fall): 8 / 8 / far 0; plates took the rest | Major wards don't stack (Stone Skin → Mountain Heart): `ShieldActive`, \"A major ward is already protecting that wizard.\" | Instant heal (Mercy Touch): 56.7 → 74.7 | After-hit restore + decoy (Spectral Exchange + 80-stud fall): −61.9 then +12.0; decoy present",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Self, Shield.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-WARD-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Wards, shields, self effects and healing",
+   "covered_ids": [
+    "CHAPTER:A:spell:Slipstream",
+    "CHAPTER:A:spell:UmbralScreen",
+    "CHAPTER:A:spell:LanternWard",
+    "CHAPTER:A:spell:SolarAegis"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Shield.luau",
+    "src/server/Spells/Self.luau",
+    "src/server/Spells/Reactive.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-WARD. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-WARD"
+  },
+  {
+   "id": "A1-AUTO-WARD-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Wards, shields, self effects and healing",
+   "covered_ids": [
+    "CHAPTER:A:spell:GlacialWard",
+    "CHAPTER:A:spell:FrozenTomb",
+    "CHAPTER:A:spell:FeatherFall",
+    "CHAPTER:A:spell:Overcharge",
+    "CHAPTER:A:spell:ArcaneWard",
+    "CHAPTER:A:spell:MirrorShield",
+    "CHAPTER:A:spell:NightEyes",
+    "CHAPTER:A:spell:Glamour",
+    "CHAPTER:A:spell:Vanish",
+    "CHAPTER:A:spell:CatForm",
+    "CHAPTER:A:spell:Regrowth"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Shield.luau",
+    "src/server/Spells/Self.luau",
+    "src/server/Spells/Reactive.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-WARD.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-WARD"
+  },
+  {
+   "id": "A1-STUDIO-WALL",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Walls and summons",
+   "covered_ids": [
+    "CHAPTER:A:spell:GlacierSentinel"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Wall.luau",
+    "src/server/Spells/Summon.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Twin wall with structure HP (Glacier Sentinel + Aether Darts): as expected; target behind took 19",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Summon, Wall.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-WALL-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Walls and summons",
+   "covered_ids": [
+    "CHAPTER:A:spell:LivingBastion"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Wall.luau",
+    "src/server/Spells/Summon.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-WALL. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-WALL"
+  },
+  {
+   "id": "A1-AUTO-WALL-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Walls and summons",
+   "covered_ids": [
+    "CHAPTER:A:spell:FlameWall",
+    "CHAPTER:A:spell:IceWall",
+    "CHAPTER:A:spell:Illusion",
+    "CHAPTER:A:spell:MimicTrap",
+    "CHAPTER:A:spell:OwlFamiliar",
+    "CHAPTER:A:spell:ThornBarrier"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Wall.luau",
+    "src/server/Spells/Summon.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-WALL.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-WALL"
+  },
+  {
+   "id": "A1-STUDIO-MOVE",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Movement and world utility",
+   "covered_ids": [
+    "CHAPTER:A:spell:CinderStep",
+    "CHAPTER:A:spell:IceBridge",
+    "CHAPTER:A:spell:BeaconGlyph"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Movement.luau",
+    "src/server/Spells/Utility.luau",
+    "src/server/Spells/SingleUse.luau"
+   ],
+   "test_steps": "Studio solo playtest (A-BENCH-1): Map Hollowmere as police, anchored 1000 HP NPC targets, loadouts via DebugSetLoadout, every cast through the real RequestCast / RequestChannelAim remotes.",
+   "expected": "Each listed spell lands its configured damage/effect, geometry, caps and refusals (see bench table).",
+   "observed": "Dash trail (Cinder Step): moved 18.0; 16/16 → **fixed** → 8/8 | Marked crossing (Ice Bridge / Rootbridge): `NoCrossing` + message; deck CanCollide Ice; removed and `BridgedUntil` cleared | Hidden glyph (Beacon Glyph): set; \"A glyph glows: …\"",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Only spells actually cast in A-BENCH-1 are listed. Kinds: Dash, SingleUse, Teleport, Utility.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md table rows for this family (Studio run 2026-12-03, build 93aacec + fixes committed with it)"
+  },
+  {
+   "id": "A1-AUTO-MOVE-NEW",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Movement and world utility",
+   "covered_ids": [
+    "CHAPTER:A:spell:Rootbridge"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Movement.luau",
+    "src/server/Spells/Utility.luau",
+    "src/server/Spells/SingleUse.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (roster, acquisition coverage, pattern validation and caps, bounded beams, major wards); evidence047.py cross-check of school/tier/source against Spell_Catalogue_128.",
+   "expected": "Spell config valid, every handler field it uses is one a Studio-run spell of this family went through.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); catalogue cross-check: 0 mismatches.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "New 0.47 spells not cast in Studio whose handler branches are all exercised by A1-STUDIO-MOVE. Numbers follow A03 (catalogue adapted to the engine). Spells with an unexercised branch are in `open`.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-MOVE"
+  },
+  {
+   "id": "A1-AUTO-MOVE-INHERITED",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Movement and world utility",
+   "covered_ids": [
+    "CHAPTER:A:spell:PhoenixRebirth",
+    "CHAPTER:A:spell:LightningDash",
+    "CHAPTER:A:spell:Knock",
+    "CHAPTER:A:spell:Blink",
+    "CHAPTER:A:spell:Dispel",
+    "CHAPTER:A:spell:Telekinesis",
+    "CHAPTER:A:spell:PhaseDoor",
+    "CHAPTER:A:spell:RecallSigil",
+    "CHAPTER:A:spell:Rewind",
+    "CHAPTER:A:spell:ShadowStep"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/Statuses.luau",
+    "src/server/Services/Common/SpellService.luau",
+    "src/server/Spells/Context.luau",
+    "src/server/Spells/Effects.luau",
+    "src/server/Spells/Movement.luau",
+    "src/server/Spells/Utility.luau",
+    "src/server/Spells/SingleUse.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau \"keeps all 62 inherited spell ids\"; full regression suite.",
+   "expected": "Inherited 0.46 spells keep their id, source and runtime tuning (A03) and pass the 0.46 regression floor.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept)",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "docs/BASELINE_0.46/",
+    "docs/UPDATE_0.2.md (WP1 Studio playtest of all 62 spells)"
+   ],
+   "coverage_reason": "Prior accepted 0.46 evidence reused with regression checks; their kind shares the engine path benchmarked in A1-STUDIO-MOVE.",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-MOVE"
+  },
+  {
+   "id": "A1-AUTO-AREA-CCLIMITS",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Shaped areas and zones",
+   "covered_ids": [
+    "Planning/Requirement_reconciliation.csv:134:135"
+   ],
+   "implementation_paths": [
+    "src/server/Util/CombatRules.luau",
+    "src/server/Services/Common/StatusService.luau"
+   ],
+   "test_steps": "tests/CombatLaw046.spec.luau M5.10 hard-CC diminishing returns.",
+   "expected": "Repeated hard CC shortens then grants brief immunity; roots from zones apply once under the shared cap.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); A-BENCH-1: Absolute Zero root once at tick 3, Worldroot first-contact root once.",
+   "evidence_paths": [
+    "tests/CombatLaw046.spec.luau",
+    "docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md"
+   ],
+   "coverage_reason": "Row 135 (preserve CC diminishing returns).",
+   "result": "PASS",
+   "studio_bundle_id": "A1-STUDIO-AREA"
+  },
+  {
+   "id": "A2-STUDIO-STUDY",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Spell roster, school starters and public study",
+   "covered_ids": [
+    "CHAPTER:A:generated tome:Spell_Slipstream",
+    "CHAPTER:A:spell research:Slipstream",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Slipstream"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/SchoolStudy.luau",
+    "src/shared/Util/SchoolStudy.luau",
+    "src/server/Services/Common/SchoolStudyService.luau",
+    "src/shared/Config/Research.luau",
+    "src/server/Services/Common/ReceiptService.luau"
+   ],
+   "test_steps": "Tavern solo playtest (A-BENCH-2), mock save level 12: RequestSchoolStarter (Storm), RequestStudy Slipstream with extraction proof tier 2, clock advanced, collect twice.",
+   "expected": "One-time school choice swaps the kit spell; study charges 1.25x gold / 1.5x time, teaches once, one tome by receipt.",
+   "observed": "Storm chosen -> Spark,FrostBolt; second choice refused; Slipstream gold -1500, 3600 s; second study/early collect refused; learned once, exactly one Spell_Slipstream; second collect did nothing; console clean.",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-2_school_starter_and_study.md"
+   ],
+   "coverage_reason": "Slipstream research, acquisition and tome rows were exercised end to end.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-2_school_starter_and_study.md (Studio run 2026-12-03)"
+  },
+  {
+   "id": "A2-AUTO-STUDY",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Spell roster, school starters and public study",
+   "covered_ids": [
+    "CHAPTER:A:spell research:CinderStep",
+    "CHAPTER:A:spell research:Coalbrand",
+    "CHAPTER:A:spell research:ScorchingRay",
+    "CHAPTER:A:spell research:AshenRing",
+    "CHAPTER:A:spell research:Cinderfall",
+    "CHAPTER:A:spell research:FurnaceBreath",
+    "CHAPTER:A:spell research:SearingHalo",
+    "CHAPTER:A:spell research:InfernoCrown",
+    "CHAPTER:A:spell research:PhoenixArc",
+    "CHAPTER:A:spell research:SolarRupture",
+    "CHAPTER:A:spell research:IceBridge",
+    "CHAPTER:A:spell research:RimeDisk",
+    "CHAPTER:A:spell research:IcicleRain",
+    "CHAPTER:A:spell research:ShatterOrb",
+    "CHAPTER:A:spell research:WhiteoutVeil",
+    "CHAPTER:A:spell research:AbsoluteZero",
+    "CHAPTER:A:spell research:CometOfWinter",
+    "CHAPTER:A:spell research:GlacierBloom",
+    "CHAPTER:A:spell research:GlacierSentinel",
+    "CHAPTER:A:spell research:Thunderclap",
+    "CHAPTER:A:spell research:WindShear",
+    "CHAPTER:A:spell research:CycloneWard",
+    "CHAPTER:A:spell research:ForkedJavelin",
+    "CHAPTER:A:spell research:CelestialConductor",
+    "CHAPTER:A:spell research:EyeOfTheTempest",
+    "CHAPTER:A:spell research:Skybreak",
+    "CHAPTER:A:spell research:ThunderRelay",
+    "CHAPTER:A:spell research:PrismSeal",
+    "CHAPTER:A:spell research:AstralFracture",
+    "CHAPTER:A:spell research:DuskNeedle",
+    "CHAPTER:A:spell research:FalseFootsteps",
+    "CHAPTER:A:spell research:GraspingShade",
+    "CHAPTER:A:spell research:EclipseBlade",
+    "CHAPTER:A:spell research:MoonlessScythe",
+    "CHAPTER:A:spell research:NightfallPrison",
+    "CHAPTER:A:spell research:SpectralExchange",
+    "CHAPTER:A:spell research:BoulderRoll",
+    "CHAPTER:A:spell research:LivingBastion",
+    "CHAPTER:A:spell research:Rootbridge",
+    "CHAPTER:A:spell research:MountainHeart",
+    "CHAPTER:A:spell research:SeismicFault",
+    "CHAPTER:A:spell research:TitansHand",
+    "CHAPTER:A:spell research:Worldroot",
+    "CHAPTER:A:spell research:BeaconGlyph",
+    "CHAPTER:A:spell research:DawnCircle",
+    "CHAPTER:A:spell research:GuidingStar",
+    "CHAPTER:A:spell research:PrismaticRay",
+    "CHAPTER:A:spell research:PurityWave",
+    "CHAPTER:A:spell research:JudgmentRing",
+    "CHAPTER:A:spell research:RadiantSpear",
+    "CHAPTER:A:spell research:RestoringThread",
+    "CHAPTER:A:spell research:SolarAegis",
+    "CHAPTER:A:spell research:AuroraCovenant",
+    "CHAPTER:A:spell research:ConstellationWard",
+    "CHAPTER:A:spell research:Daybreak",
+    "CHAPTER:A:spell research:SeraphicVerdict",
+    "CHAPTER:A:spell acquisition:SP.Acquire.CinderStep",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Coalbrand",
+    "CHAPTER:A:spell acquisition:SP.Acquire.ScorchingRay",
+    "CHAPTER:A:spell acquisition:SP.Acquire.AshenRing",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Cinderfall",
+    "CHAPTER:A:spell acquisition:SP.Acquire.FurnaceBreath",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SearingHalo",
+    "CHAPTER:A:spell acquisition:SP.Acquire.InfernoCrown",
+    "CHAPTER:A:spell acquisition:SP.Acquire.PhoenixArc",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SolarRupture",
+    "CHAPTER:A:spell acquisition:SP.Acquire.IceBridge",
+    "CHAPTER:A:spell acquisition:SP.Acquire.RimeDisk",
+    "CHAPTER:A:spell acquisition:SP.Acquire.IcicleRain",
+    "CHAPTER:A:spell acquisition:SP.Acquire.ShatterOrb",
+    "CHAPTER:A:spell acquisition:SP.Acquire.WhiteoutVeil",
+    "CHAPTER:A:spell acquisition:SP.Acquire.AbsoluteZero",
+    "CHAPTER:A:spell acquisition:SP.Acquire.CometOfWinter",
+    "CHAPTER:A:spell acquisition:SP.Acquire.GlacierBloom",
+    "CHAPTER:A:spell acquisition:SP.Acquire.GlacierSentinel",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Thunderclap",
+    "CHAPTER:A:spell acquisition:SP.Acquire.WindShear",
+    "CHAPTER:A:spell acquisition:SP.Acquire.CycloneWard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.ForkedJavelin",
+    "CHAPTER:A:spell acquisition:SP.Acquire.CelestialConductor",
+    "CHAPTER:A:spell acquisition:SP.Acquire.EyeOfTheTempest",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Skybreak",
+    "CHAPTER:A:spell acquisition:SP.Acquire.ThunderRelay",
+    "CHAPTER:A:spell acquisition:SP.Acquire.PrismSeal",
+    "CHAPTER:A:spell acquisition:SP.Acquire.AstralFracture",
+    "CHAPTER:A:spell acquisition:SP.Acquire.DuskNeedle",
+    "CHAPTER:A:spell acquisition:SP.Acquire.FalseFootsteps",
+    "CHAPTER:A:spell acquisition:SP.Acquire.GraspingShade",
+    "CHAPTER:A:spell acquisition:SP.Acquire.EclipseBlade",
+    "CHAPTER:A:spell acquisition:SP.Acquire.MoonlessScythe",
+    "CHAPTER:A:spell acquisition:SP.Acquire.NightfallPrison",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SpectralExchange",
+    "CHAPTER:A:spell acquisition:SP.Acquire.BoulderRoll",
+    "CHAPTER:A:spell acquisition:SP.Acquire.LivingBastion",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Rootbridge",
+    "CHAPTER:A:spell acquisition:SP.Acquire.MountainHeart",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SeismicFault",
+    "CHAPTER:A:spell acquisition:SP.Acquire.TitansHand",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Worldroot",
+    "CHAPTER:A:spell acquisition:SP.Acquire.BeaconGlyph",
+    "CHAPTER:A:spell acquisition:SP.Acquire.DawnCircle",
+    "CHAPTER:A:spell acquisition:SP.Acquire.GuidingStar",
+    "CHAPTER:A:spell acquisition:SP.Acquire.PrismaticRay",
+    "CHAPTER:A:spell acquisition:SP.Acquire.PurityWave",
+    "CHAPTER:A:spell acquisition:SP.Acquire.JudgmentRing",
+    "CHAPTER:A:spell acquisition:SP.Acquire.RadiantSpear",
+    "CHAPTER:A:spell acquisition:SP.Acquire.RestoringThread",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SolarAegis",
+    "CHAPTER:A:spell acquisition:SP.Acquire.AuroraCovenant",
+    "CHAPTER:A:spell acquisition:SP.Acquire.ConstellationWard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Daybreak",
+    "CHAPTER:A:spell acquisition:SP.Acquire.SeraphicVerdict"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/SchoolStudy.luau",
+    "src/shared/Util/SchoolStudy.luau",
+    "src/server/Services/Common/SchoolStudyService.luau",
+    "src/shared/Config/Research.luau",
+    "src/server/Services/Common/ReceiptService.luau"
+   ],
+   "test_steps": "tests/Schools047.spec.luau (quote 1.25x/1.5x for every Research spell, school/level/proof gates, refusal texts, T2-T4 per school, save v28); tests/Spells047.spec.luau (57 new recipes, own-tier materials, unlocksItem); evidence047.py recipe cross-check (house tier = facility tier, unlocks Spell_<id>).",
+   "expected": "Every new Research spell has a home recipe and a public study route with gates and one-tome settlement.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); recipe cross-check 0 mismatches.",
+   "evidence_paths": [
+    "tests/Schools047.spec.luau",
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "Same service path as A2-STUDIO-STUDY. Deviations from candidate data (A03 / [DEFAULT] 0.47): T2: candidate 1000 gold/1800 s, runtime public 1500 gold/3600 s (x16); T3: candidate 3000 gold/7200 s, runtime public 5000 gold/13500 s (x17); T4: candidate 12000 gold/21600 s, runtime public 15000 gold/37800 s (x24). Public station is the Tavern School Archive, not the catalogue's regional site ids (placement seam D/H).",
+   "result": "PASS",
+   "studio_bundle_id": "A2-STUDIO-STUDY"
+  },
+  {
+   "id": "A2-AUTO-ROSTER",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Spell roster, school starters and public study",
+   "covered_ids": [
+    "CHAPTER:A:spell:Bind",
+    "CHAPTER:A:spell:SirenLight",
+    "Planning/Requirement_reconciliation.csv:200:201",
+    "Planning/Requirement_reconciliation.csv:201:202",
+    "CHAPTER:A:founder requirement:SP01"
+   ],
+   "implementation_paths": [
+    "src/shared/Config/Spells/",
+    "src/shared/Config/SchoolStudy.luau",
+    "src/server/Util/Spellbook.luau"
+   ],
+   "test_steps": "tests/Spells047.spec.luau (62 inherited ids, 128 = 126 ordinary 3/5/5/5 per school + 2 Watch-issued, T4 damaging capstone per school); tests/Schools047.spec.luau (gates use knowledge/level/proof only); tests/TomeLearning047.spec.luau (refusal reasons never include lineage; Watch spells have no tome); evidence047.py catalogue cross-check.",
+   "expected": "Runtime roster equals the reviewed catalogue; Watch-issued spells excluded from parity; learning is lineage-free.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); 128/128 catalogue rows match runtime school/tier/source.",
+   "evidence_paths": [
+    "tests/Spells047.spec.luau",
+    "tests/Schools047.spec.luau",
+    "tests/TomeLearning047.spec.luau"
+   ],
+   "coverage_reason": "Rows SP01, 201 (62-spell foundation kept), 202 (learning independent of Lineage) and the two Watch-issued spell rows (Bind, SirenLight: inherited behaviour, 0.47 only excludes them from parity and tomes).",
+   "result": "PASS",
+   "studio_bundle_id": "A2-STUDIO-STUDY"
+  },
+  {
+   "id": "A3-STUDIO-TOME",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "STUDIO",
+   "mechanic_family": "Tome custody, study and knowledge",
+   "covered_ids": [
+    "CHAPTER:A:generated tome:Spell_Coalbrand",
+    "CHAPTER:A:generated tome:Spell_RimeDisk"
+   ],
+   "implementation_paths": [
+    "src/server/Util/Spellbook.luau",
+    "src/server/Services/Common/SpellbookService.luau",
+    "src/shared/Config/Items/init.luau",
+    "src/shared/Config/Shops.luau",
+    "src/server/Services/Common/ShopService.luau"
+   ],
+   "test_steps": "Tavern solo playtest (A-BENCH-3), fresh mock save: 2 Coalbrand tomes in stash, RequestStudyTome twice, study an equipped kit tome, equip a Rime Disk tome.",
+   "expected": "Study consumes one stash tome and teaches for good; spare refused as known; equipped tome refused; equipping no longer teaches.",
+   "observed": "Coalbrand learned, 1 tome left; second refused \"already know\"; kit tome refused \"only a tome in your stash\"; loadout Fireball,RimeDisk with RimeDisk not learned; console clean.",
+   "evidence_paths": [
+    "docs/audits/0.47/runtime/A-BENCH-3_tome_study.md"
+   ],
+   "coverage_reason": "Tome stand-in placed with DebugGrantItem (mock save); the loot/extract leg is B.",
+   "result": "PASS",
+   "studio_evidence": "docs/audits/0.47/runtime/A-BENCH-3_tome_study.md (Studio run 2026-12-04)"
+  },
+  {
+   "id": "A3-AUTO-TOME",
+   "owner": "Claude Code",
+   "build_sha": "f6a887d",
+   "mode": "AUTOMATED",
+   "mechanic_family": "Tome custody, study and knowledge",
+   "covered_ids": [
+    "CHAPTER:A:generated tome:Spell_EmberSpray",
+    "CHAPTER:A:generated tome:Spell_Fireball",
+    "CHAPTER:A:generated tome:Spell_CinderGuard",
+    "CHAPTER:A:generated tome:Spell_FireBomb",
+    "CHAPTER:A:generated tome:Spell_FlameWall",
+    "CHAPTER:A:generated tome:Spell_CinderStep",
+    "CHAPTER:A:generated tome:Spell_ScorchingRay",
+    "CHAPTER:A:generated tome:Spell_Ignite",
+    "CHAPTER:A:generated tome:Spell_AshenRing",
+    "CHAPTER:A:generated tome:Spell_Cinderfall",
+    "CHAPTER:A:generated tome:Spell_FurnaceBreath",
+    "CHAPTER:A:generated tome:Spell_SearingHalo",
+    "CHAPTER:A:generated tome:Spell_Meteor",
+    "CHAPTER:A:generated tome:Spell_PhoenixRebirth",
+    "CHAPTER:A:generated tome:Spell_InfernoCrown",
+    "CHAPTER:A:generated tome:Spell_PhoenixArc",
+    "CHAPTER:A:generated tome:Spell_SolarRupture",
+    "CHAPTER:A:generated tome:Spell_FrostBolt",
+    "CHAPTER:A:generated tome:Spell_IceShards",
+    "CHAPTER:A:generated tome:Spell_HoarfrostMantle",
+    "CHAPTER:A:generated tome:Spell_FrostNova",
+    "CHAPTER:A:generated tome:Spell_GlacialWard",
+    "CHAPTER:A:generated tome:Spell_IceWall",
+    "CHAPTER:A:generated tome:Spell_IceBridge",
+    "CHAPTER:A:generated tome:Spell_Blizzard",
+    "CHAPTER:A:generated tome:Spell_FrozenTomb",
+    "CHAPTER:A:generated tome:Spell_IcicleRain",
+    "CHAPTER:A:generated tome:Spell_ShatterOrb",
+    "CHAPTER:A:generated tome:Spell_WhiteoutVeil",
+    "CHAPTER:A:generated tome:Spell_PermafrostLance",
+    "CHAPTER:A:generated tome:Spell_AbsoluteZero",
+    "CHAPTER:A:generated tome:Spell_CometOfWinter",
+    "CHAPTER:A:generated tome:Spell_GlacierBloom",
+    "CHAPTER:A:generated tome:Spell_GlacierSentinel",
+    "CHAPTER:A:generated tome:Spell_FeatherFall",
+    "CHAPTER:A:generated tome:Spell_Gust",
+    "CHAPTER:A:generated tome:Spell_Spark",
+    "CHAPTER:A:generated tome:Spell_LightningDash",
+    "CHAPTER:A:generated tome:Spell_StaticField",
+    "CHAPTER:A:generated tome:Spell_Slipstream",
+    "CHAPTER:A:generated tome:Spell_Thunderclap",
+    "CHAPTER:A:generated tome:Spell_WindShear",
+    "CHAPTER:A:generated tome:Spell_ChainLightning",
+    "CHAPTER:A:generated tome:Spell_Overcharge",
+    "CHAPTER:A:generated tome:Spell_Thunderbolt",
+    "CHAPTER:A:generated tome:Spell_CycloneWard",
+    "CHAPTER:A:generated tome:Spell_ForkedJavelin",
+    "CHAPTER:A:generated tome:Spell_StormCall",
+    "CHAPTER:A:generated tome:Spell_CelestialConductor",
+    "CHAPTER:A:generated tome:Spell_EyeOfTheTempest",
+    "CHAPTER:A:generated tome:Spell_Skybreak",
+    "CHAPTER:A:generated tome:Spell_ThunderRelay",
+    "CHAPTER:A:generated tome:Spell_ArcaneWard",
+    "CHAPTER:A:generated tome:Spell_Knock",
+    "CHAPTER:A:generated tome:Spell_AetherDart",
+    "CHAPTER:A:generated tome:Spell_ArcaneMissile",
+    "CHAPTER:A:generated tome:Spell_Blink",
+    "CHAPTER:A:generated tome:Spell_Dispel",
+    "CHAPTER:A:generated tome:Spell_Illusion",
+    "CHAPTER:A:generated tome:Spell_ManaSiphon",
+    "CHAPTER:A:generated tome:Spell_ArcaneBarrage",
+    "CHAPTER:A:generated tome:Spell_MimicTrap",
+    "CHAPTER:A:generated tome:Spell_MirrorShield",
+    "CHAPTER:A:generated tome:Spell_Telekinesis",
+    "CHAPTER:A:generated tome:Spell_PrismSeal",
+    "CHAPTER:A:generated tome:Spell_GravityWell",
+    "CHAPTER:A:generated tome:Spell_PhaseDoor",
+    "CHAPTER:A:generated tome:Spell_Rewind",
+    "CHAPTER:A:generated tome:Spell_AstralFracture",
+    "CHAPTER:A:generated tome:Spell_NightEyes",
+    "CHAPTER:A:generated tome:Spell_ShadowBolt",
+    "CHAPTER:A:generated tome:Spell_UmbralScreen",
+    "CHAPTER:A:generated tome:Spell_CurseOfFrailty",
+    "CHAPTER:A:generated tome:Spell_MistVeil",
+    "CHAPTER:A:generated tome:Spell_DuskNeedle",
+    "CHAPTER:A:generated tome:Spell_FalseFootsteps",
+    "CHAPTER:A:generated tome:Spell_GraspingShade",
+    "CHAPTER:A:generated tome:Spell_Glamour",
+    "CHAPTER:A:generated tome:Spell_Hex",
+    "CHAPTER:A:generated tome:Spell_Silence",
+    "CHAPTER:A:generated tome:Spell_SoulLeech",
+    "CHAPTER:A:generated tome:Spell_Vanish",
+    "CHAPTER:A:generated tome:Spell_ShadowStep",
+    "CHAPTER:A:generated tome:Spell_EclipseBlade",
+    "CHAPTER:A:generated tome:Spell_MoonlessScythe",
+    "CHAPTER:A:generated tome:Spell_NightfallPrison",
+    "CHAPTER:A:generated tome:Spell_SpectralExchange",
+    "CHAPTER:A:generated tome:Spell_EarthSpike",
+    "CHAPTER:A:generated tome:Spell_BarkWard",
+    "CHAPTER:A:generated tome:Spell_StoneShard",
+    "CHAPTER:A:generated tome:Spell_CatForm",
+    "CHAPTER:A:generated tome:Spell_Entangle",
+    "CHAPTER:A:generated tome:Spell_OwlFamiliar",
+    "CHAPTER:A:generated tome:Spell_Regrowth",
+    "CHAPTER:A:generated tome:Spell_StoneSkin",
+    "CHAPTER:A:generated tome:Spell_Quake",
+    "CHAPTER:A:generated tome:Spell_ThornBarrier",
+    "CHAPTER:A:generated tome:Spell_BoulderRoll",
+    "CHAPTER:A:generated tome:Spell_LivingBastion",
+    "CHAPTER:A:generated tome:Spell_Rootbridge",
+    "CHAPTER:A:generated tome:Spell_WildGrowth",
+    "CHAPTER:A:generated tome:Spell_MountainHeart",
+    "CHAPTER:A:generated tome:Spell_SeismicFault",
+    "CHAPTER:A:generated tome:Spell_TitansHand",
+    "CHAPTER:A:generated tome:Spell_Worldroot",
+    "CHAPTER:A:generated tome:Spell_LanternWard",
+    "CHAPTER:A:generated tome:Spell_MercyTouch",
+    "CHAPTER:A:generated tome:Spell_Sunlance",
+    "CHAPTER:A:generated tome:Spell_BeaconGlyph",
+    "CHAPTER:A:generated tome:Spell_DawnCircle",
+    "CHAPTER:A:generated tome:Spell_GuidingStar",
+    "CHAPTER:A:generated tome:Spell_PrismaticRay",
+    "CHAPTER:A:generated tome:Spell_PurityWave",
+    "CHAPTER:A:generated tome:Spell_RadiantBeam",
+    "CHAPTER:A:generated tome:Spell_JudgmentRing",
+    "CHAPTER:A:generated tome:Spell_RadiantSpear",
+    "CHAPTER:A:generated tome:Spell_RestoringThread",
+    "CHAPTER:A:generated tome:Spell_SolarAegis",
+    "CHAPTER:A:generated tome:Spell_Sanctuary",
+    "CHAPTER:A:generated tome:Spell_AuroraCovenant",
+    "CHAPTER:A:generated tome:Spell_ConstellationWard",
+    "CHAPTER:A:generated tome:Spell_Daybreak",
+    "CHAPTER:A:generated tome:Spell_SeraphicVerdict",
+    "CHAPTER:A:spell acquisition:SP.Acquire.CinderGuard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.HoarfrostMantle",
+    "CHAPTER:A:spell acquisition:SP.Acquire.AetherDart",
+    "CHAPTER:A:spell acquisition:SP.Acquire.UmbralScreen",
+    "CHAPTER:A:spell acquisition:SP.Acquire.BarkWard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.StoneShard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.LanternWard",
+    "CHAPTER:A:spell acquisition:SP.Acquire.MercyTouch",
+    "CHAPTER:A:spell acquisition:SP.Acquire.Sunlance",
+    "Planning/Requirement_reconciliation.csv:192:193"
+   ],
+   "implementation_paths": [
+    "src/server/Util/Spellbook.luau",
+    "src/server/Services/Common/SpellbookService.luau",
+    "src/shared/Config/Items/init.luau",
+    "src/shared/Config/Shops.luau",
+    "src/server/Services/Common/ShopService.luau"
+   ],
+   "test_steps": "tests/TomeLearning047.spec.luau (Research tomes in pool ResearchTome, Loot in Tome, Buy shop-only, Watch none, sell value, stash-only study, refusals, permanent knowledge + replacement price, auto-learning removed); tests/Spells047.spec.luau (every ordinary spell has a tome; Buy spells sold); evidence047.py tome cross-check (value by tier, pool, scroll).",
+   "expected": "Every generated tome exists with its tier value, pool and custody rules; Buy spells are sold and studyable.",
+   "observed": "lune run tests/run: 848 passed, 0 failed at f6a887d (0.46 floor 808/808 kept); 126/126 tome rows match runtime.",
+   "evidence_paths": [
+    "tests/TomeLearning047.spec.luau",
+    "tests/Spells047.spec.luau"
+   ],
+   "coverage_reason": "Generated tome rows, the 9 Buy acquisition rows and row 193 (permanent knowledge after loss: knowledge kept, replacement offered). Research tomes are pool ResearchTome by FA-0.47-01 (bible candidate: none); that pool has no loot source yet (B). Buy price is the runtime tier price 150/450/1400/4000 (candidate fee 40).",
+   "result": "PASS",
+   "studio_bundle_id": "A3-STUDIO-TOME"
+  }
+ ],
+ "benchmarks": [
+  {
+   "chapter": "A",
+   "benchmark": "A-BENCH-1",
+   "mechanic_families": [
+    "Projectiles, marks and chaining",
+    "Shaped areas and zones",
+    "Channels and beams",
+    "Wards, shields, self effects and healing",
+    "Walls and summons",
+    "Movement and world utility"
+   ],
+   "build_sha": "f6a887d",
+   "studio_bundle_ids": [
+    "A1-STUDIO-PROJ",
+    "A1-STUDIO-AREA",
+    "A1-STUDIO-BEAM",
+    "A1-STUDIO-WARD",
+    "A1-STUDIO-WALL",
+    "A1-STUDIO-MOVE"
+   ],
+   "reviewer": "PENDING (founder/independent reviewer)",
+   "result": "PENDING_REVIEW",
+   "before_scaling": false,
+   "review_evidence": "PENDING: no independent review yet; artifacts: docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md",
+   "quality_findings_and_revisions": "Run after all 66 new spells were authored (not before scaling). Fixed in the run: timed beams land their final partial tick (Furnace Breath 32.7 -> 40); Cinder Step trail shares one cap (16 -> 8). Not exercised: 7 multi-player spells (H)."
+  },
+  {
+   "chapter": "A",
+   "benchmark": "A-BENCH-2",
+   "mechanic_families": [
+    "Spell roster, school starters and public study"
+   ],
+   "build_sha": "f6a887d",
+   "studio_bundle_ids": [
+    "A2-STUDIO-STUDY"
+   ],
+   "reviewer": "PENDING (founder/independent reviewer)",
+   "result": "PENDING_REVIEW",
+   "before_scaling": false,
+   "review_evidence": "PENDING: no independent review yet; artifacts: docs/audits/0.47/runtime/A-BENCH-2_school_starter_and_study.md",
+   "quality_findings_and_revisions": "Ran on the finished system (all 82 Research spells, 7 schools); no review before scaling. Fixed: message uses the spell name; school buttons follow config order. Only the Storm starter was run."
+  },
+  {
+   "chapter": "A",
+   "benchmark": "A-BENCH-3",
+   "mechanic_families": [
+    "Tome custody, study and knowledge"
+   ],
+   "build_sha": "f6a887d",
+   "studio_bundle_ids": [
+    "A3-STUDIO-TOME"
+   ],
+   "reviewer": "PENDING (founder/independent reviewer)",
+   "result": "PENDING_REVIEW",
+   "before_scaling": false,
+   "review_evidence": "PENDING: no independent review yet; artifacts: docs/audits/0.47/runtime/A-BENCH-3_tome_study.md",
+   "quality_findings_and_revisions": "Hub legs only (tome placed by a Studio hook); discover/lose/extract legs need a ResearchTome loot source (Chapter B)."
+  }
+ ],
+ "chapter_reviews": [
+  {
+   "chapter": "A",
+   "reviewer": "PENDING (founder/independent reviewer)",
+   "result": "PENDING",
+   "build_sha": "f6a887d",
+   "review_evidence": "PENDING: no independent review yet (self-review is not allowed). Artifacts to examine: docs/audits/0.47/runtime/A-BENCH-1_spell_mechanics.md, docs/audits/0.47/runtime/A-BENCH-2_school_starter_and_study.md, docs/audits/0.47/runtime/A-BENCH-3_tome_study.md, tests/Spells047.spec.luau, tests/Schools047.spec.luau, tests/TomeLearning047.spec.luau",
+   "sampled_ids_or_risk_scope": "Suggested risk scope: beam final-tick fix (Furnace Breath), shared ground-patch cap (Cinder Step), mark ownership (Coalbrand, Radiance), annulus/lane safe zones, major-ward stacking, School Starter one-time swap, public study fee/proof/receipt, tome study custody (stash only, bound/known refused), the open list.",
+   "bundle_ids": [
+    "A-STARTUP-EX01",
+    "A1-STUDIO-PROJ",
+    "A1-AUTO-PROJ-NEW",
+    "A1-AUTO-PROJ-INHERITED",
+    "A1-STUDIO-AREA",
+    "A1-AUTO-AREA-NEW",
+    "A1-AUTO-AREA-INHERITED",
+    "A1-STUDIO-BEAM",
+    "A1-AUTO-BEAM-NEW",
+    "A1-AUTO-BEAM-INHERITED",
+    "A1-STUDIO-WARD",
+    "A1-AUTO-WARD-NEW",
+    "A1-AUTO-WARD-INHERITED",
+    "A1-STUDIO-WALL",
+    "A1-AUTO-WALL-NEW",
+    "A1-AUTO-WALL-INHERITED",
+    "A1-STUDIO-MOVE",
+    "A1-AUTO-MOVE-NEW",
+    "A1-AUTO-MOVE-INHERITED",
+    "A1-AUTO-AREA-CCLIMITS",
+    "A2-STUDIO-STUDY",
+    "A2-AUTO-STUDY",
+    "A2-AUTO-ROSTER",
+    "A3-STUDIO-TOME",
+    "A3-AUTO-TOME"
+   ],
+   "unresolved_disposition": "480 rows open with owner chapter (see `open`); Chapter A is not accepted until the review passes."
+  }
+ ],
+ "open": [
+  {
+   "id": "CHAPTER:A:founder requirement:SP02",
+   "owner_chapter": "A",
+   "reason": "acceptance names seven fresh journeys: only Storm ran in Studio (A-BENCH-2); the other six starters are automated only"
+  },
+  {
+   "id": "CHAPTER:A:founder requirement:SP03",
+   "owner_chapter": "A",
+   "reason": "same-budget school/build comparison (PvP/PvE/utility) not yet measured"
+  },
+  {
+   "id": "CHAPTER:A:generated tome:Spell_RecallSigil",
+   "owner_chapter": "A",
+   "reason": "tome contract mismatch: row names scroll SpellScroll_RecallSigil but the runtime rule (unchanged since 0.46) generates scrolls only for non-SingleUse Loot spells (RecallSigil is SingleUse); founder to confirm whether the row or the runtime is wrong"
+  },
+  {
+   "id": "CHAPTER:A:spell:BarkWard",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: self-slow while warded (selfSlow); no Studio-run spell applied it"
+  },
+  {
+   "id": "CHAPTER:A:spell:CelestialConductor",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: server-limited beam turn rate (turnRate)"
+  },
+  {
+   "id": "CHAPTER:A:spell:EclipseBlade",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: mark consumption heals the caster (consumeMark.heal)"
+  },
+  {
+   "id": "CHAPTER:A:spell:EyeOfTheTempest",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: one outward push on entry (entryPush)"
+  },
+  {
+   "id": "CHAPTER:A:spell:MountainHeart",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: only its stacking refusal was observed; its 40 shield and self-slow (selfSlow) never applied"
+  },
+  {
+   "id": "CHAPTER:A:spell:ShatterOrb",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: consumes the caster's own Frost slow/root (special-cased FrostHold path in Spells/Context)"
+  },
+  {
+   "id": "CHAPTER:A:spell:WhiteoutVeil",
+   "owner_chapter": "A",
+   "reason": "distinct handler branch not yet run in Studio: line-of-sight blocking cloud (blocksVision)"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:AbsoluteZero",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:AetherDart",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:AshenRing",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:AstralFracture",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:AuroraCovenant",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:BarkWard",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:BeaconGlyph",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:BoulderRoll",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:CelestialConductor",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:CinderGuard",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:CinderStep",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Cinderfall",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Coalbrand",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:CometOfWinter",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:DawnCircle",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Daybreak",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:DuskNeedle",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:EclipseBlade",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:EyeOfTheTempest",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:ForkedJavelin",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:FurnaceBreath",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:GlacierBloom",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:GlacierSentinel",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:GraspingShade",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:GuidingStar",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:IceBridge",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:IcicleRain",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:InfernoCrown",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:JudgmentRing",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:LanternWard",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:LivingBastion",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:MercyTouch",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:MoonlessScythe",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:MountainHeart",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:NightfallPrison",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:PhoenixArc",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:PrismaticRay",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:RadiantSpear",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:RestoringThread",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:RimeDisk",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Rootbridge",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:ScorchingRay",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SeismicFault",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SeraphicVerdict",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:ShatterOrb",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Skybreak",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Slipstream",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SolarAegis",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SolarRupture",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SpectralExchange",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:StoneShard",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Sunlance",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:ThunderRelay",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Thunderclap",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:TitansHand",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:UmbralScreen",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:WhiteoutVeil",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:WindShear",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:Worldroot",
+   "owner_chapter": "A",
+   "reason": "per-spell quality demonstration (school identity, role vs same-tier alternative, telegraph readability, counterplay) not captured yet; A-BENCH-1 recorded mechanics numerically"
+  },
+  {
+   "id": "EXEC:EX08",
+   "owner_chapter": "A",
+   "reason": "A-BENCH-1 ran after the 66 spells were authored and no targeted review has happened yet"
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:0:FDEP-01",
+   "owner_chapter": "A",
+   "reason": "four-slot build comparison and counterplay (SP03) not yet measured"
+  },
+  {
+   "id": "Planning/Great_depth_expansion.csv:59:GDE-G02",
+   "owner_chapter": "A",
+   "reason": "noncombat utility magic (Utility_Magic_6) is NOT implemented in src; target fixtures are D/E"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:133:134",
+   "owner_chapter": "A",
+   "reason": "telegraphs and safe zones exist and were hit-tested (A-BENCH-1), but \"understandable\" needs a visual capture per powerful spell and the review"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:139:140",
+   "owner_chapter": "A",
+   "reason": "one excellent spell per school was not benchmarked and reviewed before the 66 spells were authored; targeted review pending"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:203:204",
+   "owner_chapter": "A",
+   "reason": "SP03 same-gear-budget build comparison (offence/defence/support/stealth/exploration) not yet measured"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:214:215",
+   "owner_chapter": "A",
+   "reason": "hybrid cross-school builds: SP03 comparison not yet measured"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:219:220",
+   "owner_chapter": "A",
+   "reason": "multiple viable builds at comparable progression: SP03 comparison not yet measured"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:562:D02",
+   "owner_chapter": "A",
+   "reason": "practical use / counterplay / demonstration review of all 62 inherited spells not done in 0.47"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:684:GDE-G02",
+   "owner_chapter": "A",
+   "reason": "noncombat utility magic (Utility_Magic_6) is NOT implemented in src; target fixtures are D/E"
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:0:GDE.Utility.Illuminate",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:1:GDE.Utility.Levitate",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:2:GDE.Utility.Detect",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:3:GDE.Utility.Restore",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:4:GDE.Utility.RuneRead",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "Sources/Great_Depth_Expansion/Authored_Content/Complete_Catalogue_Draft/Utility_Magic_6.json:5:GDE.Utility.Ground",
+   "owner_chapter": "A",
+   "reason": "utility interaction is NOT implemented (no handler, config or target tag in src); marked fixtures/targets come from D/E",
+   "also": [
+    "D",
+    "E"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.AbsoluteZero",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.AshenRing",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.AstralFracture",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.AuroraCovenant",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.BeaconGlyph",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.BoulderRoll",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.CelestialConductor",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.CinderStep",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Cinderfall",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Coalbrand",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.CometOfWinter",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.ConstellationWard",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.CycloneWard",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.DawnCircle",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Daybreak",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.DuskNeedle",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.EclipseBlade",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.EyeOfTheTempest",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.FalseFootsteps",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.ForkedJavelin",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.FurnaceBreath",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.GlacierBloom",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.GlacierSentinel",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.GraspingShade",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.GuidingStar",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.IceBridge",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.IcicleRain",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.InfernoCrown",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.JudgmentRing",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.LivingBastion",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.MoonlessScythe",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.MountainHeart",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.NightfallPrison",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.PhoenixArc",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.PrismSeal",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.PrismaticRay",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.PurityWave",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.RadiantSpear",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.RestoringThread",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.RimeDisk",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Rootbridge",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.ScorchingRay",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SearingHalo",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SeismicFault",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SeraphicVerdict",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.ShatterOrb",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Skybreak",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Slipstream",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SolarAegis",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SolarRupture",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.SpectralExchange",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.ThunderRelay",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Thunderclap",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.TitansHand",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.WhiteoutVeil",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.WindShear",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP.Research.Test.Worldroot",
+   "owner_chapter": "B",
+   "reason": "needs the lose-on-death / extract leg (B runtime chain) and Ascension (G); reconnect before/after commit not yet run (A). Fee, proof, one-tome receipt and duplicate denial are covered by the study bundles",
+   "also": [
+    "G",
+    "A"
+   ]
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:2:FDEP-03",
+   "owner_chapter": "B",
+   "reason": "broom route time/cost vs walking, admission and death"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:107:108",
+   "owner_chapter": "B",
+   "reason": "route, loot and extraction decisions belong to expeditions"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:281:282",
+   "owner_chapter": "B",
+   "reason": "Hollowmere expedition teaching role"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:504:505",
+   "owner_chapter": "B",
+   "reason": "eight-second extraction channel (expeditions)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:510:511",
+   "owner_chapter": "B",
+   "reason": "safer vs higher-upside first expedition route"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:729:GDE-L02",
+   "owner_chapter": "B",
+   "reason": "ascendant expeditions"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:731:GDE-L04",
+   "owner_chapter": "B",
+   "reason": "expedition challenge ladders"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:748:GDE-O03",
+   "owner_chapter": "B",
+   "reason": "region-exclusive experiences"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:212:213",
+   "owner_chapter": "C",
+   "reason": "loadout preset naming (equipment presets)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:213:214",
+   "owner_chapter": "C",
+   "reason": "preset missing-equipment/spell display (equipment presets)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:426:427",
+   "owner_chapter": "C",
+   "reason": "paid stat bonuses and extra spell slots fairness"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:671:GDE-E07",
+   "owner_chapter": "C",
+   "reason": "exploration loadout kits"
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:1:FDEP-02",
+   "owner_chapter": "D",
+   "reason": "utility spells exercised on test crossings only; real eligible placements are D"
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:33:FDEP-34",
+   "owner_chapter": "D",
+   "reason": "magical maintenance duty work"
+  },
+  {
+   "id": "Planning/Great_depth_expansion.csv:62:GDE-G05",
+   "owner_chapter": "D",
+   "reason": "arcane rituals (secret access)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:112:113",
+   "owner_chapter": "D",
+   "reason": "peaceful (combat-free) progression"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:216:217",
+   "owner_chapter": "D",
+   "reason": "utility builds rewarded by exploration problems (needs placed SpellCrossing/GlyphAnchor sites)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:573:D13",
+   "owner_chapter": "D",
+   "reason": "noncombat progression in all four regions"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:614:CE47-11",
+   "owner_chapter": "D",
+   "reason": "peaceful-zone rules"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:687:GDE-G05",
+   "owner_chapter": "D",
+   "reason": "arcane rituals (secret access)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:705:GDE-I03",
+   "owner_chapter": "D",
+   "reason": "branching quest solutions"
+  },
+  {
+   "id": "Planning/Great_depth_expansion.csv:61:GDE-G04",
+   "owner_chapter": "E",
+   "reason": "spell-environment-enemy interactions beyond marks need enemy/world content"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:128:129",
+   "owner_chapter": "E",
+   "reason": "enemy hit reactions"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:292:293",
+   "owner_chapter": "E",
+   "reason": "event contribution recognition"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:570:D10",
+   "owner_chapter": "E",
+   "reason": "participation-scaled encounters"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:686:GDE-G04",
+   "owner_chapter": "E",
+   "reason": "spell-environment-enemy interactions beyond marks need enemy/world content"
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:37:FDEP-38",
+   "owner_chapter": "F",
+   "reason": "home research job lifecycle for the 27 inherited projects"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:307:308",
+   "owner_chapter": "F",
+   "reason": "school-themed housing decorations"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:727:GDE-K07",
+   "owner_chapter": "F",
+   "reason": "estate prestige"
+  },
+  {
+   "id": "Planning/Feature_depth_51.csv:4:FDEP-05",
+   "owner_chapter": "G",
+   "reason": "mastery credit"
+  },
+  {
+   "id": "Planning/Great_depth_expansion.csv:60:GDE-G03",
+   "owner_chapter": "G",
+   "reason": "discovered spell modifications"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:215:216",
+   "owner_chapter": "G",
+   "reason": "support contribution recognition"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:259:260",
+   "owner_chapter": "G",
+   "reason": "dual-Lineage hybrid builds"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:266:267",
+   "owner_chapter": "G",
+   "reason": "mastery and discovery records persistence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:275:276",
+   "owner_chapter": "G",
+   "reason": "Grimoire / mastery collection goals"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:526:527",
+   "owner_chapter": "G",
+   "reason": "learn and equip proven (A-BENCH-3); test-and-specialize needs mastery"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:563:D03",
+   "owner_chapter": "G",
+   "reason": "Path identity and viability"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:683:GDE-G01",
+   "owner_chapter": "G",
+   "reason": "mastery branches: Progression mastery unlock + persistence (open seam)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:685:GDE-G03",
+   "owner_chapter": "G",
+   "reason": "discovered spell modifications"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:691:GDE-G09",
+   "owner_chapter": "G",
+   "reason": "Grimoire expansion"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:692:GDE-G10",
+   "owner_chapter": "G",
+   "reason": "mastery visual variations"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:728:GDE-L01",
+   "owner_chapter": "G",
+   "reason": "grandmaster trials"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:730:GDE-L03",
+   "owner_chapter": "G",
+   "reason": "completionist progression"
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Arcane.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Arcane.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Arcane.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Arcane.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Earth.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Earth.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Earth.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Earth.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Fire.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Fire.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Fire.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Fire.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Frost.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Frost.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Frost.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Frost.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Light.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Light.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Light.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Light.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Shadow.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Shadow.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Shadow.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Shadow.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.AbsoluteZero",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.AetherDart",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ArcaneBarrage",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ArcaneMissile",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ArcaneWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.AshenRing",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.AstralFracture",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.AuroraCovenant",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.BarkWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.BeaconGlyph",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Bind",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Blink",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Blizzard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.BoulderRoll",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CatForm",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CelestialConductor",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ChainLightning",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CinderGuard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CinderStep",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Cinderfall",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Coalbrand",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CometOfWinter",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ConstellationWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CurseOfFrailty",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.CycloneWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.DawnCircle",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Daybreak",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Dispel",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.DuskNeedle",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.EarthSpike",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.EclipseBlade",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.EmberSpray",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Entangle",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.EyeOfTheTempest",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FalseFootsteps",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FeatherFall",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FireBomb",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Fireball",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FlameWall",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ForkedJavelin",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FrostBolt",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FrostNova",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FrozenTomb",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.FurnaceBreath",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GlacialWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GlacierBloom",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GlacierSentinel",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Glamour",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GraspingShade",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GravityWell",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.GuidingStar",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Gust",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Hex",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.HoarfrostMantle",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.IceBridge",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.IceShards",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.IceWall",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.IcicleRain",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Ignite",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Illusion",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.InfernoCrown",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.JudgmentRing",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Knock",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.LanternWard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.LightningDash",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.LivingBastion",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ManaSiphon",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MercyTouch",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Meteor",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MimicTrap",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MirrorShield",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MistVeil",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MoonlessScythe",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.MountainHeart",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.NightEyes",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.NightfallPrison",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Overcharge",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.OwlFamiliar",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PermafrostLance",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PhaseDoor",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PhoenixArc",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PhoenixRebirth",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PrismSeal",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PrismaticRay",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.PurityWave",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Quake",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.RadiantBeam",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.RadiantSpear",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.RecallSigil",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Regrowth",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.RestoringThread",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Rewind",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.RimeDisk",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Rootbridge",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Sanctuary",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ScorchingRay",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SearingHalo",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SeismicFault",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SeraphicVerdict",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ShadowBolt",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ShadowStep",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ShatterOrb",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Silence",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SirenLight",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Skybreak",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Slipstream",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SolarAegis",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SolarRupture",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SoulLeech",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Spark",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.SpectralExchange",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.StaticField",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.StoneShard",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.StoneSkin",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.StormCall",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Sunlance",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Telekinesis",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ThornBarrier",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.ThunderRelay",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Thunderbolt",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Thunderclap",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.TitansHand",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.UmbralScreen",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Vanish",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.WhiteoutVeil",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.WildGrowth",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.WindShear",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Spell.Worldroot",
+   "owner_chapter": "H",
+   "reason": "per-spell SP04 acceptance also needs mobile and reconnect runs (H) and mastery eligibility (G); Chapter A proves the runtime binding and mechanic on the spell row",
+   "also": [
+    "G"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Storm.T1",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Storm.T2",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Storm.T3",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:acceptance test:SP04.Storm.T4",
+   "owner_chapter": "H",
+   "reason": "fresh-account school journey per tier through real region sites, encounter and extraction; needs B sources/sites and D placements, final H playthrough",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Arcane",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Earth",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Fire",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Frost",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Light",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Shadow",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:school journey:SP.Journey.Storm",
+   "owner_chapter": "H",
+   "reason": "SP04 school journey end to end (T2-T4 region sites, extraction, four-slot comparison)",
+   "also": [
+    "B",
+    "D"
+   ]
+  },
+  {
+   "id": "CHAPTER:A:spell:ConstellationWard",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: inward projectile mitigation needs a hostile caster (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:CycloneWard",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: haste on absorbing a spell projectile needs a hostile caster (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:FalseFootsteps",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: noise decoy needs a criminal run (police make no noise) (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:HoarfrostMantle",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: attacker slow on break needs a player attacker (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:PrismSeal",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: projectile mitigation needs a hostile caster (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:PurityWave",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: cleanse on a squadmate needs a second player (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:A:spell:SearingHalo",
+   "owner_chapter": "H",
+   "reason": "defining effect not run: retaliation pulse needs hostile direct hits (multi-client Studio run)"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:ConstellationWard",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: inward projectile mitigation needs a hostile caster"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:CycloneWard",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: haste on absorbing a spell projectile needs a hostile caster"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:FalseFootsteps",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: noise decoy needs a criminal run (police make no noise)"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:HoarfrostMantle",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: attacker slow on break needs a player attacker"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:PrismSeal",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: projectile mitigation needs a hostile caster"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:PurityWave",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: cleanse on a squadmate needs a second player"
+  },
+  {
+   "id": "CHAPTER:QUALITY:spell:SearingHalo",
+   "owner_chapter": "H",
+   "reason": "quality demonstration needs the multi-client run: retaliation pulse needs hostile direct hits"
+  },
+  {
+   "id": "Planning/Great_depth_expansion.csv:112:GDE-M02",
+   "owner_chapter": "H",
+   "reason": "duel tournaments need multiple players"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:10:011",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:11:012",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:120:121",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:121:122",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:122:123",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:123:124",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:124:125",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:125:126",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:126:127",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:127:128",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:129:130",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:12:013",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:130:131",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:131:132",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:135:136",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:136:137",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:137:138",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:138:139",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:13:014",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:14:015",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:157:158",
+   "owner_chapter": "H",
+   "reason": "T4 time-to-kill review; A01 assigns TTK calibration to 0.65"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:15:016",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:16:017",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:184:185",
+   "owner_chapter": "H",
+   "reason": "School Archive shows spell gates (A-BENCH-2); regional and equipment next-unlock display not proven"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:18:019",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:19:020",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:1:002",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:204:205",
+   "owner_chapter": "H",
+   "reason": "starter viability is balance (0.65 calibration), not a Chapter A proof"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:205:206",
+   "owner_chapter": "H",
+   "reason": "future-spell preview UI across Spellbook/Archive/shops not reviewed"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:206:207",
+   "owner_chapter": "H",
+   "reason": "safe practice demonstrations (Practice Yard / Tavern dummy) not run for new spells"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:207:208",
+   "owner_chapter": "H",
+   "reason": "risk-free spell testing not run for new spells"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:217:218",
+   "owner_chapter": "H",
+   "reason": "dominant-build monitoring (telemetry, 0.65)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:218:219",
+   "owner_chapter": "H",
+   "reason": "balance notes in update notes"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:2:003",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:34:035",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:365:366",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:400:401",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:401:402",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:402:403",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:403:404",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:404:405",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:405:406",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:406:407",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:407:408",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:408:409",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:409:410",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:40:041",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:410:411",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:411:412",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:412:413",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:413:414",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:414:415",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:415:416",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:416:417",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:417:418",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:418:419",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:419:420",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:41:042",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:42:043",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:43:044",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:448:449",
+   "owner_chapter": "H",
+   "reason": "first-cast telemetry"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:44:045",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:454:455",
+   "owner_chapter": "H",
+   "reason": "combat telemetry"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:45:046",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:464:465",
+   "owner_chapter": "H",
+   "reason": "short-form showcase content"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:47:048",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:48:049",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:492:493",
+   "owner_chapter": "H",
+   "reason": "combat iteration from player feedback"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:49:050",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:500:501",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:501:502",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:502:503",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:507:508",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:508:509",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:509:510",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:50:051",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:515:516",
+   "owner_chapter": "H",
+   "reason": "aim/release/dodge/counter/retreat loop needs a hostile player"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:51:052",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:524:525",
+   "owner_chapter": "H",
+   "reason": "tell/counter/support-allies loop needs a squad"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:54:055",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:553:554",
+   "owner_chapter": "H",
+   "reason": "combat balance package (20% shared bonus cap, armor buffer, TTK) is 0.65 calibration"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:559:560",
+   "owner_chapter": "H",
+   "reason": "visual production scope (0.5)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:55:056",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:560:561",
+   "owner_chapter": "H",
+   "reason": "0.5/0.6 acceptance boundary"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:56:057",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:577:D17",
+   "owner_chapter": "H",
+   "reason": "cooperative value across builds needs a squad run"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:57:058",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:581:D21",
+   "owner_chapter": "H",
+   "reason": "combat presentation (animation, VFX, audio, HUD readability); needs a visual/feel review pass, not proven by numeric bench runs"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:582:D22",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:589:P06",
+   "owner_chapter": "H",
+   "reason": "touch/mobile/accessibility/performance; needs device runs (physical devices are a 0.6 gate)"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:58:059",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:59:060",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:5:006",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:61:062",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:62:063",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:63:064",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:64:065",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:65:066",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:66:067",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:68:069",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:6:007",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:71:072",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:735:GDE-L08",
+   "owner_chapter": "H",
+   "reason": "legendary journeys across systems"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:73:074",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:746:GDE-O01",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:749:GDE-O04",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:74:075",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:750:GDE-O05",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:751:GDE-O06",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:75:076",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:77:078",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:78:079",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:79:080",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:7:008",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:85:086",
+   "owner_chapter": "H",
+   "reason": "onboarding/tutorial outcome (TutorialService); the \"choose your school\" tutorial step is an open seam owned by H"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:8:009",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  },
+  {
+   "id": "Planning/Requirement_reconciliation.csv:9:010",
+   "owner_chapter": "H",
+   "reason": "game-wide design intent; judged in the final integration playthrough, not provable by Chapter A spell evidence"
+  }
+ ],
+ "mismatches": [],
+ "findings": [
+  "MISSING: Utility_Magic_6 noncombat utility spells (Kindle Lantern, Lift Fixture, Detect Resonance, Mend Fixture, Read Rune, Ground Conduit) have no handler/config/target tag in src (8 rows incl. GDE-G02).",
+  "MISMATCH Spell_RecallSigil: row names scroll SpellScroll_RecallSigil but the runtime rule (unchanged since 0.46) generates scrolls only for non-SingleUse Loot spells (RecallSigil is SingleUse); founder to confirm whether the row or the runtime is wrong.",
+  "DEVIATION (founder to confirm): catalogue starter_access says all seven starters can be learned for zero gold at the public mentor; runtime gives one one-time School Starter choice (A02), other starters cost gold.",
+  "DEVIATION (A03 / [DEFAULT]): public study T2 1500 gold/60 min vs candidate 1000/30 min, T3 5000 gold/225 min vs candidate 3000/120 min, T4 15000 gold/630 min vs candidate 12000/360 min; Buy tomes use the runtime tier price (T1 150) vs candidate 40; study is at the Tavern School Archive, not the regional site ids.",
+  "NOT RUN: 7 new spells with an unexercised branch (ShatterOrb, WhiteoutVeil, CelestialConductor, EyeOfTheTempest, EclipseBlade, MountainHeart, BarkWard) and 7 multi-player spells; only the Storm starter route ran in Studio (SP02).",
+  "PROCESS: all three benchmarks ran after the content was authored (before_scaling false); review pending."
+ ],
+ "summary": {
+  "totals": {
+   "rows": 849,
+   "covered": 369,
+   "open": 480
+  },
+  "by_kind": {
+   "acceptance test": {
+    "covered": 0,
+    "open": 213
+   },
+   "catalogue": {
+    "covered": 0,
+    "open": 6
+   },
+   "editorial quality": {
+    "covered": 0,
+    "open": 66
+   },
+   "founder requirement": {
+    "covered": 2,
+    "open": 3
+   },
+   "generated tome": {
+    "covered": 125,
+    "open": 1
+   },
+   "requirement/test": {
+    "covered": 5,
+    "open": 170
+   },
+   "school journey": {
+    "covered": 0,
+    "open": 7
+   },
+   "spell": {
+    "covered": 114,
+    "open": 14
+   },
+   "spell acquisition": {
+    "covered": 66,
+    "open": 0
+   },
+   "spell research": {
+    "covered": 57,
+    "open": 0
+   }
+  },
+  "by_bundle": {
+   "A-STARTUP-EX01": 1,
+   "A1-STUDIO-PROJ": 10,
+   "A1-AUTO-PROJ-NEW": 8,
+   "A1-AUTO-PROJ-INHERITED": 15,
+   "A1-STUDIO-AREA": 8,
+   "A1-AUTO-AREA-NEW": 11,
+   "A1-AUTO-AREA-INHERITED": 12,
+   "A1-STUDIO-BEAM": 3,
+   "A1-AUTO-BEAM-NEW": 2,
+   "A1-AUTO-BEAM-INHERITED": 3,
+   "A1-STUDIO-WARD": 4,
+   "A1-AUTO-WARD-NEW": 4,
+   "A1-AUTO-WARD-INHERITED": 11,
+   "A1-STUDIO-WALL": 1,
+   "A1-AUTO-WALL-NEW": 1,
+   "A1-AUTO-WALL-INHERITED": 6,
+   "A1-STUDIO-MOVE": 3,
+   "A1-AUTO-MOVE-NEW": 1,
+   "A1-AUTO-MOVE-INHERITED": 10,
+   "A1-AUTO-AREA-CCLIMITS": 1,
+   "A2-STUDIO-STUDY": 3,
+   "A2-AUTO-STUDY": 112,
+   "A2-AUTO-ROSTER": 5,
+   "A3-STUDIO-TOME": 2,
+   "A3-AUTO-TOME": 133
+  },
+  "open_by_owner": {
+   "A": 85,
+   "B": 65,
+   "C": 4,
+   "D": 9,
+   "E": 5,
+   "F": 3,
+   "G": 14,
+   "H": 295
+  }
+ }
+}
