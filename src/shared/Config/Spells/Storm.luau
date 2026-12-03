@@ -299,6 +299,24 @@ local spells: { Types.SpellDef } = {
 		damage = 34,
 		node = { duration = 3, radius = 8, damage = 16 },
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Ground): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "GroundConduit",
+		displayName = "Ground Conduit",
+		kind = "Utility",
+		element = "Storm",
+		tier = 1,
+		source = "Buy",
+		manaCost = 12,
+		cooldown = 8,
+		description = "Settle one control step of a charged conductor within 12 studs; fully grounded, its crackling barrier drops.",
+		color = Color3.fromRGB(150, 220, 255),
+		mode = "Fixture",
+		fixture = "Ground",
+		range = 12,
+	},
 }
 
 return spells

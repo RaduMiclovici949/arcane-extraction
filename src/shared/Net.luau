@@ -150,6 +150,7 @@ local REMOTE_NAMES = {
 	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean, pellet: number?)
 	"CastRejected", -- (seq: number, reason: string)
 	"SpellFx", -- (spellId: string, fx: string, data: table)  visual-only facts: markers, bursts, chains, dashes (client SpellFxController)
+	"FixtureClue", -- (position: Vector3, textKey: string, seconds: number, titleKey: string?)  0.47A caster-only clue glyph / rune text (Config/Strings keys)
 	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message

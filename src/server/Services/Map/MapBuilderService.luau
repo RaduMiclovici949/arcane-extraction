@@ -26,6 +26,8 @@ local StableIds = require(Shared.Util.StableIds)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Regions = require(Shared.Config.Regions)
+local Fixtures = require(Shared.Config.Fixtures)
+local Text = require(Shared.Util.Text)
 
 local MapBuilderService = {}
 
@@ -918,6 +920,177 @@ local function woods(parent: Instance, layout: any)
 	end
 end
 
+---------------------------------------------------------------------------
+-- 0.47A GDE-G02 noncombat utility fixtures (Config/Fixtures, FixtureService)
+---------------------------------------------------------------------------
+
+type FixtureLook = { size: Vector3, color: Color3, material: Enum.Material }
+local FIXTURE_LOOKS: { [string]: FixtureLook } = {
+	Illuminate = { size = Vector3.new(1, 9, 1), color = Color3.fromRGB(60, 55, 50), material = Enum.Material.Metal },
+	Levitate = { size = Vector3.new(3, 3, 3), color = Color3.fromRGB(140, 135, 125), material = Enum.Material.Slate },
+	Detect = { size = Vector3.new(3, 4, 2), color = Color3.fromRGB(120, 105, 160), material = Enum.Material.Rock },
+	Restore = { size = Vector3.new(2, 5, 2), color = Color3.fromRGB(120, 90, 60), material = Enum.Material.Wood },
+	RuneRead = { size = Vector3.new(2, 5, 1), color = Color3.fromRGB(160, 150, 130), material = Enum.Material.Granite },
+	Ground = { size = Vector3.new(1.5, 8, 1.5), color = Color3.fromRGB(90, 110, 140), material = Enum.Material.Metal },
+}
+local FIXTURE_SIGN = Color3.fromRGB(200, 180, 255)
+local PLANKS = Color3.fromRGB(120, 90, 60)
+
+-- Hidden for now: FixtureService shows it later at `transparency`.
+local function hideForNow(target: BasePart, transparency: number)
+	target:SetAttribute("ShownTransparency", transparency)
+	target.Transparency = 1
+	target.CanCollide = false
+	target.CanQuery = false
+	target.CanTouch = false
+end
+
+-- A public container beside a fixture; hidden ones get their tag when revealed.
+local function fixtureCache(model: Model, spec: any, hiddenUntilSolved: boolean)
+	local look = CONTAINER_LOOKS[spec.type] or CONTAINER_LOOKS.HouseChest
+	local chest = part(
+		model,
+		`{spec.type}Cache`,
+		look.size,
+		CFrame.new(spec.at + Vector3.new(0, look.size.Y / 2, 0)),
+		look.color,
+		look.material
+	)
+	chest:SetAttribute("ContainerType", spec.type)
+	chest:SetAttribute("AuthoredLootAccess", "public")
+	if hiddenUntilSolved then
+		hideForNow(chest, 0)
+		chest:SetAttribute("HiddenUntilSolved", true)
+		chest:SetAttribute("PendingTag", MapTags.Container)
+	else
+		CollectionService:AddTag(chest, MapTags.Container)
+	end
+end
+
+-- Restore: the deck appears when mended; until then a broken stub stands at each end.
+local function footbridge(model: Model, span: any)
+	local size: Vector3 = span.size
+	local alongX = size.X >= size.Z
+	local long = if alongX then size.X else size.Z
+	local stub = math.min(10, long / 4)
+	for _, sign in { -1, 1 } do
+		local offset = (long / 2 - stub / 2) * sign
+		part(
+			model,
+			"Broken",
+			if alongX then Vector3.new(stub, size.Y, size.Z) else Vector3.new(size.X, size.Y, stub),
+			CFrame.new(span.at + if alongX then Vector3.new(offset, 0, 0) else Vector3.new(0, 0, offset)),
+			PLANKS,
+			Enum.Material.WoodPlanks
+		)
+	end
+	hideForNow(part(model, "Mended", size, CFrame.new(span.at), PLANKS, Enum.Material.WoodPlanks), 0)
+end
+
+local function fixtures(parent: Instance, layout: any)
+	local folder = Instance.new("Folder")
+	folder.Name = "Fixtures"
+	folder.Parent = parent
+	for _, spec in layout.fixtures or {} do
+		local kind = Fixtures.Kinds[spec.kind]
+		local look = FIXTURE_LOOKS[spec.kind]
+		if not kind or not look then
+			warn(`[MapBuilderService] fixture {spec.name} has unknown kind {spec.kind}`)
+			continue
+		end
+		local model = Instance.new("Model")
+		model.Name = spec.name
+		model.Parent = folder
+		local lift = 0
+		local socketNames: { string } = {}
+		if spec.kind == "Levitate" then
+			for _, socket in spec.sockets do
+				local pad = part(
+					model,
+					socket.name,
+					Vector3.new(4, 0.4, 4),
+					CFrame.new(socket.at + Vector3.new(0, 0.2, 0)),
+					Color3.fromRGB(110, 100, 90),
+					Enum.Material.Cobblestone
+				)
+				pad.CanQuery = false
+				table.insert(socketNames, socket.name)
+			end
+			lift = 0.4
+			model:SetAttribute("Solution", spec.solution)
+			model:SetAttribute("Solved", false)
+		end
+		local at: Vector3 = if spec.kind == "Levitate" then spec.sockets[1].at else spec.at
+		local fixture = part(
+			model,
+			spec.name,
+			look.size,
+			CFrame.new(at + Vector3.new(0, lift + look.size.Y / 2, 0)),
+			look.color,
+			look.material
+		)
+		fixture:SetAttribute("Fixture", spec.kind)
+		fixture:SetAttribute("Access", spec.access or "public")
+		if spec.kind == "Illuminate" then
+			part(
+				fixture,
+				"Lamp",
+				Vector3.new(1.6, 1.6, 1.6),
+				fixture.CFrame * CFrame.new(0, look.size.Y / 2 + 0.8, 0),
+				Color3.fromRGB(255, 210, 140),
+				Enum.Material.Glass
+			)
+		elseif spec.kind == "Levitate" then
+			fixture:SetAttribute("Sockets", table.concat(socketNames, ","))
+			fixture:SetAttribute("Socket", 1)
+			if spec.cache then
+				fixtureCache(model, spec.cache, true)
+			end
+		elseif spec.kind == "Detect" then
+			fixture:SetAttribute("Clue", spec.clue)
+		elseif spec.kind == "Restore" then
+			fixture:SetAttribute("RepairSteps", spec.steps or Fixtures.DefaultRepairSteps)
+			fixture:SetAttribute("Repaired", 0)
+			fixture:SetAttribute("Broken", true)
+			if spec.span then
+				footbridge(model, spec.span)
+			end
+		elseif spec.kind == "RuneRead" then
+			fixture:SetAttribute("Rune", spec.rune)
+		elseif spec.kind == "Ground" then
+			fixture:SetAttribute("Steps", spec.steps or Fixtures.DefaultGroundSteps)
+			fixture:SetAttribute("Charged", false)
+			fixture:SetAttribute("Grounded", 0)
+			if spec.span then
+				local barrier = part(
+					model,
+					"Barrier",
+					spec.span.size,
+					CFrame.new(spec.span.at),
+					Color3.fromRGB(120, 200, 255),
+					Enum.Material.ForceField
+				)
+				hideForNow(barrier, 0.3)
+			end
+			for _, wall in spec.walls or {} do
+				part(
+					model,
+					"AlcoveWall",
+					wall.size,
+					CFrame.new(wall.at),
+					Color3.fromRGB(90, 80, 70),
+					Enum.Material.Slate
+				)
+			end
+			if spec.cache then
+				fixtureCache(model, spec.cache, false)
+			end
+		end
+		Build.sign(fixture, Text.get(kind.sign), FIXTURE_SIGN, { maxDistance = 60 })
+		CollectionService:AddTag(fixture, MapTags.MagicFixture)
+	end
+end
+
 local function build(layout: any)
 	clearPlaceholder()
 	terrain(layout)
@@ -939,6 +1112,7 @@ local function build(layout: any)
 	end
 	props(scenery, layout)
 	markers(root, layout)
+	fixtures(root, layout)
 	woods(scenery, layout)
 	local buildingsFolder = Instance.new("Folder")
 	buildingsFolder.Name = "Buildings"

@@ -273,6 +273,24 @@ local spells: { Types.SpellDef } = {
 		},
 		restoreAfterHit = { max = 12, decoy = 2 },
 	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Detect): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "DetectResonance",
+		displayName = "Detect Resonance",
+		kind = "Utility",
+		element = "Shadow",
+		tier = 1,
+		source = "Buy",
+		manaCost = 10,
+		cooldown = 10,
+		description = "Read a marked survey object within 12 studs: a clue glyph shows for 6s, to you only. Never reveals contents or players.",
+		color = Color3.fromRGB(150, 110, 200),
+		mode = "Fixture",
+		fixture = "Detect",
+		range = 12,
+	},
 }
 
 return spells

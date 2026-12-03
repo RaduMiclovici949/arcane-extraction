@@ -48,6 +48,7 @@ export type Ctx = {
 	BreakIn: any?, -- Map only
 	Loot: any?, -- Map only
 	Noise: any?, -- Map only (0.47A False Footsteps)
+	Fixtures: any, -- FixtureService (0.47A noncombat utility fixtures)
 	Inventory: any,
 	Raid: any,
 	Squad: any,

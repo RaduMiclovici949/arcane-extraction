@@ -20,6 +20,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - School Starter (`Config/SchoolStudy`): chosen once at the Tavern School Archive; the free kit's spell follows the school (Frost swaps the two legacy starters); never choosing = 0.46 kit. No extra tome, slot or repeatable grant.
 - Public school study: Research spells without a house; needs school knowledge, lesson level 1/10/35/60, extraction proof of the tier (T2+); 1.25x gold, 1.5x time of home research, same materials; one at a time; first tome by receipt `Study:<id>`.
 - FA-0.47-01: learning = studying (consuming) a secured stash tome, or research / public study / starter. Automatic learning on equip/extraction removed (prior knowledge kept). Studied spells open their home-shop offer.
+- GDE-G02 noncombat utility: six tier 1 Buy spells (`mode = "Fixture"`, Fire/Arcane/Shadow/Earth/Light/Storm) work only on tagged `MagicFixture` parts (`Config/Fixtures`, `Shared/Util/FixtureRules`, `FixtureService`). They are outside the SP01 combat parity (126 ordinary + 6 utility + 2 issued = 134). A Ghost may cast them even with `CrimePolicy` off (they never create a crime, touch a player or change an inventory). Rune lore = permanent unlock `Rune_<id>` (once). Conductors charge 120 s, recharge 240-360 s after settling, start charged. Hollowmere placements: 4 swamp-path lanterns, mill weight puzzle (hidden public Smuggler's Lockbox), 2 survey stones, mill footbridge (3 mends), 6 runes, Witch's Hut conductor + barrier alcove (public Witch's Shelf).
 
 ## Open seams (declared in A, closed later)
 | Seam | Owner | What closes it |
@@ -32,4 +33,4 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | 21 crafted-tome recipes (`SP.Recipe.<id>`) | F | crafting recipes granting physical tomes |
 | Mastery behaviour branches | G | Progression mastery unlock + persistence |
 | SP04 school journeys end to end (T2–T4 sites) | B/D/H | region sites + final playthrough |
-| Utility_Magic_6 noncombat spells missing (Kindle Lantern, Lift Fixture, ...) | A | found by the evidence pass; build before A review |
+| Utility_Magic_6 noncombat spells (GDE-G02): built on `feature/0.47A-utility` (FixtureService, 6 spells, 18 Hollowmere fixtures, `tests/UtilityMagic047.spec`) | A | Studio run of all six fixture kinds after merge; evidence JSON regenerated |
