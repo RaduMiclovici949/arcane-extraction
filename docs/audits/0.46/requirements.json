@@ -458,7 +458,8 @@
    "provisional": false,
    "quote": "Squad opt-in fill",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "auto-fill is an explicit Settings toggle (RequestAutoFill), off by default"
   },
   {
    "id": "D.R14.6",
@@ -471,7 +472,8 @@
    "provisional": false,
    "quote": "leader invites friends/nearby/recent",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the leader invites a player by user id in the Tavern with consent and rate limit (SquadService onInvite); no friends / nearby / recent-teammates lists -> WP16 (QOL.50/51)"
   },
   {
    "id": "D.R14.7",
@@ -512,7 +514,8 @@
    "provisional": false,
    "quote": "squad-only spectate",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "SpectateController follows only living squad mates in this server (0.3 Studio)"
   },
   {
    "id": "D.R14.11",
@@ -565,7 +568,8 @@
    "provisional": false,
    "quote": "squad+Watch channel",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "CommsService squad channel + Watch Radio (Integration045 channel tests); SquadComms flag"
   },
   {
    "id": "D.R14.15",
@@ -578,7 +582,8 @@
    "provisional": false,
    "quote": "pings/context/emotes",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "ping kinds closed list, server range check, squad-only delivery (Integration045 'ping kinds are a closed list')"
   },
   {
    "id": "D.R14.17",
@@ -672,7 +677,8 @@
    "provisional": false,
    "quote": "Only native supported eligibility/API, optional off if unsupported; no custom bypass/recording",
    "wp": "WP14",
-   "status": null
+   "status": "INTENTIONALLY_GATED",
+   "evidence": "VoiceChannels off; only native VoiceChatService eligibility is used; real voice eligibility is a 0.6 gate"
   },
   {
    "id": "D.OG.3",
@@ -1172,7 +1178,8 @@
    "provisional": false,
    "quote": "squad max 3",
    "wp": "WP14",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "Config/Squads.MaxSize = 4 [BUILT 0.2]; approved A12 is max 3 -> WP16"
   },
   {
    "id": "M3.10",
@@ -1185,7 +1192,8 @@
    "provisional": false,
    "quote": "voluntary entry into squad queue, optional squad fill",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "solo players join only by invitation or opt-in auto-fill (SquadService)"
   },
   {
    "id": "M3.11",
@@ -1412,7 +1420,8 @@
    "provisional": false,
    "quote": "Temporary alliances allowed, friendly fire possible outside formal squads.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no alliance object exists; non-squad players can always damage each other under the crime rules (CombatService)"
   },
   {
    "id": "M4.10",
@@ -3502,7 +3511,8 @@
    "provisional": false,
    "quote": "lifetime/weekly/seasonal leaderboard categories wealth/discoveries/mastery/prestige/combat/police.",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "LeaderboardService has Extractions, Arrests and Level (Progression03.Leaderboards); no weekly/seasonal or wealth/discovery/mastery boards -> WP16"
   },
   {
    "id": "M9.21",
@@ -3818,7 +3828,8 @@
    "provisional": false,
    "quote": "Inspect race/class/cosmetics/title/selected achievements.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'an inspect card shows only public facts (no gold, items or position)'"
   },
   {
    "id": "M11.2",
@@ -3831,7 +3842,8 @@
    "provisional": false,
    "quote": "Platform eligibility/mute/report/preference and nonvoice alternatives",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'voice links ... mutes and blocks cut them'; text uses Roblox filtering (CommsRules presets only)"
   },
   {
    "id": "M11.3",
@@ -3844,7 +3856,8 @@
    "provisional": false,
    "quote": "Free Dueling Grounds 1v1/2v2/3v3, owned or simulated practice loadouts, no permanent rewards from testing",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Dueling Grounds 1v1 with owned loadouts, no rewards (DuelService); 2v2/3v3 not built -> WP16"
   },
   {
    "id": "M11.4",
@@ -3857,7 +3870,8 @@
    "provisional": false,
    "quote": "friendly stats/achievements/cosmetics from eligible duels, no item loss.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "duels never change items or gold; death prevented at 1 HP (DuelService)"
   },
   {
    "id": "M11.5",
@@ -3870,7 +3884,8 @@
    "provisional": false,
    "quote": "Social hub emotes/showcases/casual interaction.",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "4 emotes (Wave, Cheer, Bow, Point) and inspect; no showcases in the hub -> WP16 with M8.14"
   },
   {
    "id": "M11.6",
@@ -4437,7 +4452,8 @@
    "provisional": false,
    "quote": "Formal squad never damages/CCs each other; even if status differs.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "CrimePolicy/StateService: squad mates can't damage each other (Law03 squad test; 0.46 GhostMayAttack excludes squad)"
   },
   {
    "id": "GC.B.6",
@@ -4741,7 +4757,8 @@
    "provisional": false,
    "quote": "Team can split extraction independently, no forced leave for other squad members.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "ExtractionService extracts each player separately"
   },
   {
    "id": "GC.C.1",
@@ -5058,7 +5075,8 @@
    "provisional": false,
    "quote": "Chat platform filtered, emotes from approved list.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no free text in comms; emotes from a fixed list (SocialService.Emotes)"
   },
   {
    "id": "GC.E.3",
@@ -5071,7 +5089,8 @@
    "provisional": false,
    "quote": "Restore health/mana/armor and return original account snapshot",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "both duelists healed at the end; nothing saved (DuelService)"
   },
   {
    "id": "GC.E.4",
@@ -5084,7 +5103,8 @@
    "provisional": false,
    "quote": "Target dummy, movement/broom course, spell trial.",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "practice yard target dummies (PracticeService); no movement/broom course or spell trial -> WP16"
   },
   {
    "id": "GC.F.1",
@@ -7252,7 +7272,8 @@
    "provisional": false,
    "quote": "Shared credit for eligible cooperative objectives",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "quest credit is individual only; the 43 cooperative quests don't share credit with eligible present squad mates -> WP16"
   },
   {
    "id": "FD42.24.a",
@@ -7745,7 +7766,8 @@
    "provisional": false,
    "quote": "Personal and squad map markers",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "squad pings place markers visible to squad mates (CommsController; Integration045 pings)"
   },
   {
    "id": "FD42.40.a",
@@ -8023,7 +8045,8 @@
    "provisional": false,
    "quote": "Approve all proposed squad and communication conveniences",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "squad channel, pings, spectate, auto-fill exist; loot requests, recent players, invite privacy are missing -> WP16"
   },
   {
    "id": "FD42.54.a",
@@ -8036,7 +8059,8 @@
    "provisional": false,
    "quote": "Requests and voluntary sharing",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no loot request -> WP16"
   },
   {
    "id": "FD42.54.b",
@@ -8049,7 +8073,8 @@
    "provisional": false,
    "quote": "Requests and voluntary sharing",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "items move between players only by trade (no automatic sharing)"
   },
   {
    "id": "FD42.55.a",
@@ -8062,7 +8087,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no invitation privacy setting -> WP16"
   },
   {
    "id": "FD42.55.b",
@@ -8089,7 +8115,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "a listener can switch a channel's voice off; mutes/blocks (Integration045)"
   },
   {
    "id": "FD42.55.d",
@@ -8102,7 +8129,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no duel / inspect / emote privacy settings -> WP16"
   },
   {
    "id": "FD42.56.a",
@@ -10052,7 +10080,8 @@
    "provisional": false,
    "quote": "Set cooperative eligibility at authoritative event time, recheck quest state and finalize each player atomically.",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "see FD42.23 -> WP16"
   },
   {
    "id": "WS.42",
@@ -10937,7 +10966,8 @@
    "provisional": false,
    "quote": "Squad markers go only to eligible teammates and expire on departure.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "pings go only to channel members and expire (CommsRules, Integration045)"
   },
   {
    "id": "QOL.31",
@@ -11198,7 +11228,8 @@
    "provisional": false,
    "quote": "Keep recent players",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no recent-players list -> WP16"
   },
   {
    "id": "QOL.51",
@@ -11211,7 +11242,8 @@
    "provisional": false,
    "quote": "nearby/friend invitations under eligibility",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "invites by user id only; no nearby/friends list -> WP16"
   },
   {
    "id": "QOL.52",
@@ -11224,7 +11256,8 @@
    "provisional": false,
    "quote": "focus pings",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Target ping kind in the closed list (Config/Comms)"
   },
   {
    "id": "QOL.53",
@@ -11237,7 +11270,8 @@
    "provisional": false,
    "quote": "context callouts/emotes",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "preset callouts + emotes (Integration045 quick messages; SocialService)"
   },
   {
    "id": "QOL.54",
@@ -11250,7 +11284,8 @@
    "provisional": false,
    "quote": "limited public inspection",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as M11.1"
   },
   {
    "id": "QOL.55",
@@ -11263,7 +11298,8 @@
    "provisional": false,
    "quote": "opt-in squad fill",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as D.R14.5"
   },
   {
    "id": "QOL.56.a",
@@ -11290,7 +11326,8 @@
    "provisional": false,
    "quote": "accepted revive and spectate",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "same as D.R14.9"
   },
   {
    "id": "QOL.57",
@@ -11317,7 +11354,8 @@
    "provisional": false,
    "quote": "No automatic transfer from a request.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no loot request transfers exist (FD42.54.a missing)"
   },
   {
    "id": "QOL.59",
@@ -11330,7 +11368,8 @@
    "provisional": false,
    "quote": "Invitation, trade, voice and interaction controls respect block/mute.",
    "wp": "WP14",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "voice and comms respect blocks/mutes; squad invites, duels and trade offers don't check blocks -> WP16"
   },
   {
    "id": "QOL.60",
@@ -11343,7 +11382,8 @@
    "provisional": false,
    "quote": "Voice is platform-native when supported and policy-eligible.",
    "wp": "WP14",
-   "status": null
+   "status": "INTENTIONALLY_GATED",
+   "evidence": "same as D.CT.2"
   },
   {
    "id": "QOL.62",
@@ -11440,7 +11480,8 @@
    "provisional": false,
    "quote": "disabled voice fallback",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "text presets and pings work with voice off (Integration045)"
   },
   {
    "id": "WPK.4",
@@ -11839,7 +11880,8 @@
    "provisional": false,
    "quote": "keep native proximity voice",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "VoiceService never changes the default proximity voice"
   },
   {
    "id": "U45.2",
@@ -11852,7 +11894,8 @@
    "provisional": false,
    "quote": "dedicated squad comms and restricted Arcane Watch comms where supported",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 channel tests"
   },
   {
    "id": "U45.3",
@@ -11879,7 +11922,8 @@
    "provisional": false,
    "quote": "Membership is server-derived",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'channels hold only squad mates / on-duty officers in this server'"
   },
   {
    "id": "U45.5",
@@ -11892,7 +11936,8 @@
    "provisional": false,
    "quote": "A player is in at most one channel (officers queue solo).",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "one channel per player; officers queue solo (Integration045, QueueService)"
   },
   {
    "id": "U45.6",
@@ -11905,7 +11950,8 @@
    "provisional": false,
    "quote": "Quick messages are presets (no user text); pings have a closed kind list and the existing range check.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 quick messages + ping tests"
   },
   {
    "id": "U45.7",
@@ -11918,7 +11964,8 @@
    "provisional": false,
    "quote": "Roblox filters, permissions, blocks and reports apply.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "presets only (no free text) plus Roblox blocks/reports"
   },
   {
    "id": "U45.8",
@@ -11931,7 +11978,8 @@
    "provisional": false,
    "quote": "non-members have no wire, so they can't listen",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 voice link test"
   },
   {
    "id": "U45.9",
@@ -11944,7 +11992,8 @@
    "provisional": false,
    "quote": "Mutes and the client's Roblox block list cut links both ways; a listener can switch a channel's voice off.",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 voice link test"
   },
   {
    "id": "U45.10",
@@ -12119,7 +12168,8 @@
    "provisional": false,
    "quote": "map pings never reach squad mates",
    "wp": "WP14",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "map pings reach run squad mates (Integration045)"
   },
   {
    "id": "U45.D3",
@@ -12795,7 +12845,8 @@
    "provisional": false,
    "quote": "eligible present squad participants with accepted step",
    "wp": "WP14",
-   "status": null
+   "status": "MISSING",
+   "evidence": "see FD42.23 -> WP16"
   },
   {
    "id": "CAT.q.5",
