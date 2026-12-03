@@ -168,6 +168,20 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.id then
 		return extra.id
 	end
+	if extra.items then
+		local total = 0
+		for _, entry in extra.items do
+			total += entry.weight
+		end
+		local pick = rng:NextNumber() * total
+		for _, entry in extra.items do
+			pick -= entry.weight
+			if pick <= 0 then
+				return entry.id
+			end
+		end
+		return nil
+	end
 	-- 0.46 M3.6: a very rare gear draw reaches one tier higher (T4 cap); it can
 	-- be carried and extracted but not equipped in this region (GearRules).
 	local maxTier = extra.maxTier or 4
@@ -245,10 +259,15 @@ LootRoll.forRegion = forRegion
 -- district pool (LootTables.DistrictPools) rolls the district's themes and
 -- the pool kind's empty chance; everything else stays the container's. An
 -- unknown or absent pool leaves the container unchanged (never empty).
+-- 0.47 C01: plus one extra pick among the pool's bound candidate items.
 local function withPool(container: LootTables.Container, districtPool: string?): LootTables.Container
 	local pool = districtPool and LootTables.DistrictPools[districtPool]
 	if not pool then
 		return container
+	end
+	local extras: { LootTables.Extra } = table.clone(container.extras or {})
+	if #pool.items > 0 then
+		table.insert(extras, { items = pool.items, chance = pool.itemChance })
 	end
 	return {
 		displayName = container.displayName,
@@ -258,7 +277,7 @@ local function withPool(container: LootTables.Container, districtPool: string?):
 		tiers = container.tiers,
 		empty = pool.empty,
 		rarity = container.rarity,
-		extras = container.extras,
+		extras = extras,
 	}
 end
 LootRoll.withPool = withPool

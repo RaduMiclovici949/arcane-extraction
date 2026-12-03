@@ -177,6 +177,24 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 	end
 
+	-- 0.47 C01: district pool items are real items of the pool's region tier
+	for poolId, pool in src.LootTables.DistrictPools or {} do
+		local region = src.Regions.ById[pool.region]
+		if not finite(pool.itemChance) or pool.itemChance < 0 or pool.itemChance > 1 then
+			bad(`District pool {poolId}: itemChance must be in [0, 1]`)
+		end
+		for _, entry in pool.items or {} do
+			itemExists(`District pool {poolId}`, entry.id)
+			if not finite(entry.weight) or entry.weight <= 0 then
+				bad(`District pool {poolId}: weight of {entry.id} must be > 0`)
+			end
+			local template = src.Items[entry.id]
+			if template and region and template.tier ~= region.tier then
+				bad(`District pool {poolId}: {entry.id} is not tier {region.tier}`)
+			end
+		end
+	end
+
 	-- Feature flags referenced by other config
 	local function flagExists(where: string, flag: any)
 		if flag ~= nil and not src.Features.Flags[flag] then

@@ -58,6 +58,10 @@ export type ItemTemplate = {
 	curse: { kind: string, amount: number, text: string }?,
 	slots: number?, -- bag slots it takes (default 1; big valuables take 2)
 	research: boolean?, -- kind == "Valuable": also used as a research material (CONTENT_T1 §2)
+	-- 0.47 C01: a curated catalogue item (Items/Catalog047) with no live
+	-- acquisition yet: kept out of the Grimoire until its source chapter
+	-- makes a source live (that chapter clears it and bumps the Grimoire)
+	sourcePending: boolean?,
 }
 
 return {}

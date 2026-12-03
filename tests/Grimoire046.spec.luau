@@ -55,7 +55,8 @@ return function(Runtime: any, Test: any)
 		it("no fish or quest prop is an entry; every other item kind is", function()
 			for id, item in Items do
 				local chapter = Grimoire.ChapterOf[id]
-				if item.theme == "Fish" or item.theme == "Quest" then
+				-- 0.47 C01: a catalogue item with no live source yet is not an entry
+				if item.theme == "Fish" or item.theme == "Quest" or item.sourcePending then
 					expect(chapter).toBeNil()
 				else
 					expect(chapter).toBe(Grimoire.ItemKinds[item.kind])

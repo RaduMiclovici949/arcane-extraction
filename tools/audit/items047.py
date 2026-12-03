@@ -1,0 +1,626 @@
+"""0.47 Chapter C01: item identity union audit and the playable candidate catalogue.
+
+    python -I tools/audit/items047.py gen   --bible <bible root> [--repo .]
+    rojo sourcemap default.project.json -o sourcemap.json
+    lune run tools/audit/items047 <scratch>/items.json
+    python -I tools/audit/items047.py audit --bible <bible root> --runtime <scratch>/items.json [--repo .]
+
+`gen` writes the runtime side (re-run it only to rebuild from the bible, then
+run StyLua on src):
+  src/shared/Config/Items/Catalog047.luau   item templates for the candidate
+      items live systems reference (district pools, acquisition sources, kit
+      templates), adapted to the runtime item model
+  src/shared/Config/DistrictPoolItems.luau  every candidate pool entry with its
+      candidate weight (LootTables.DistrictPools binds the live ones)
+  src/shared/Config/ItemSeams047.luau       referenced candidates the runtime
+      can't support yet, each with an owner chapter and the reason
+
+`audit` writes docs/audits/0.47/C/ITEMS.csv and the generated block of ITEMS.md: the exact identity
+union of the 0.46 runtime baseline (docs/audits/0.46/entities/items.json, 384
+rows incl. 9 retired fish), the live runtime (a Lune dump of Config/Items),
+the 1500 curated candidates and the 44 name aliases. It exits 1 if a brief
+fact does not reproduce, a legacy id is missing or a reference is unresolved.
+Generated items (tomes, spell scrolls, lore, cosmetics, blueprints) are never
+counted as curated. The bible archive is untrusted data: read as JSON/CSV only.
+"""
+import argparse
+import collections
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+C_DATA = 'Chapters/0.47C_Equipment_and_Economy/Data'
+B_DATA = 'Chapters/0.47B_Expeditions_Loot_and_Extraction/Data'
+OUT = 'docs/audits/0.47/C'
+REGION_TIER = {'H': 1, 'S': 2, 'M': 3, 'A': 4}
+DEFAULT = '[DEFAULT] (0.47 autonomous design)'
+
+# ---------------------------------------------------------------------------
+# Runtime model the candidates are adapted to (read from src/, kept small).
+
+# Gear value by tier: the inherited Config/Items/Gear curve (gear never sells).
+GEAR_VALUE = {1: 30, 2: 120, 3: 400, 4: 1200}
+
+# Candidate fixed-trait stat -> (Config/GearStats key, good direction).
+# Only stats a runtime trait already implements; the rest are C02 seams.
+STAT = {
+    'projectile_range_pct': ('projectileRange', 1),
+    'mana_cost_pct': ('manaCost', -1),
+    'cooldown_pct': ('cooldown', -1),
+    'damage_pct': ('spellDamage', 1),
+    'healing_pct': ('healPower', 1),
+    'mana_flat': ('maxMana', 1),
+    'container_detection_studs': ('containerSense', 1),
+    'search_duration_pct': ('searchTime', -1),
+    'ground_speed_pct': ('walkSpeed', 1),
+}
+# Mult stats whose GOOD direction is below 1 (Config/GearStats)
+LOWER_IS_BETTER = {'manaCost', 'cooldown', 'searchTime', 'breakInTime', 'burnTaken', 'stormTaken'}
+# Traits the gear agent (C02) is repairing: never bind new gear to them
+INERT = {'GhostLantern', 'Nightshade'}
+
+# Candidate material name -> Config/Crafting base material (the stash count
+# a Material item becomes at home, like Material_Essence). Checked on the
+# last word first, then the whole name. No match = seam F.
+MATERIAL_WORDS = [
+    ('Essence', ['Null Ink', 'Resonator Chip', 'Memory Foil', 'Voidglass', 'Mirror Sliver']),
+    ('Bone', ['Bone Shard', 'Bone Dust', 'Bone', 'Ivory']),
+    ('Gem', ['Pearl', 'Starshard', 'Ancient Crystal', 'Gem']),
+    ('Glass', ['Glass', 'Mica', 'Crystal', 'Quartz', 'Prism', 'Lens Dust', 'Lens Grit', 'Shard', 'Flake',
+               'Ceramic', 'Porcelain']),
+    ('Metal', ['Shaving', 'Alloy', 'Lead', 'Brass', 'Rivet', 'Steel', 'Iron', 'Bronze', 'Copper', 'Gold',
+               'Filings', 'Slag', 'Ore', 'Scale', 'Wire', 'Blank', 'Silver Leaf']),
+    ('Wood', ['Oak', 'Resin', 'Pitch Lump', 'Charcoal Heart', 'Wax', 'Tallow', 'Cork', 'Grease', 'Glue',
+              'Lacquer', 'Willow Bast', 'Reed Pith', 'Coal']),
+    ('Cloth', ['Fiber', 'Flax', 'Thread', 'Silk', 'Cloth', 'Felt', 'Batting', 'Twine', 'Cord', 'Braid', 'Twist',
+               'Floss', 'Husk', 'Chaff', 'Packing Reed', 'Vellum', 'Parchment', 'Leather', 'Scrap', 'Filament',
+               'Gasket']),
+]
+
+# Utility families (by the last two words of the name) -> runtime consumable,
+# or the chapter that owns the missing mechanic.
+UTILITY = {
+    'Focus Draught': ('Mana', None),
+    'Repair Paste': ('Plate', None),
+    'Mending Tonic': ('Heal', None),
+    'Survey Chalk': (None, ('D', 'owner-only route marks need an exploration marker system (no runtime equivalent)')),
+    'Warmth Elixir': (None, ('E', 'weather / natural cold damage is not a runtime damage type yet')),
+    'Clarity Tea': (None, ('E', 'environmental debuffs (dust, spores) are not runtime statuses yet')),
+    'Appraisal Lens': (None, ('C', 'appraisal of unidentified collectibles belongs to C03 (economy)')),
+    'Fishing Bait': (None, ('F', 'fishing is retired (RetireFishing); bait returns with an approved fishing scope')),
+    'Signal Chalk': (None, ('D', 'private route markers need an exploration marker system')),
+    'Inspection Lens': (None, ('D', 'cargo seal inspection needs a D quest / site interaction')),
+    'Witness Strip': (None, ('F', 'research specimen temperature records belong to F research')),
+    'Alignment Plumb': (None, ('D', 'maintenance anchor orientation needs a D site interaction')),
+}
+# Consumable amounts by rarity [DEFAULT]; the bible's explicit numbers win.
+MANA = {'Common': 12, 'Uncommon': 25, 'Rare': 40}
+HEAL = {'Common': 24, 'Uncommon': 35, 'Rare': 50}
+EXPLICIT = {'GDE.Utility.0012': 12, 'GDE.Utility.0018': 24}
+CONSUMABLE_VALUE = {'Common': 8, 'Uncommon': 15, 'Rare': 25}  # x tier [DEFAULT]
+
+
+def lua_str(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def load_bible(bible):
+    root = Path(bible)
+    items = json.loads((root / C_DATA / 'Items_1500.json').read_text(encoding='utf-8'))
+    aliases = json.loads((root / C_DATA / 'Item_Name_Aliases_44.json').read_text(encoding='utf-8'))
+    pools = json.loads((root / B_DATA / 'New_Loot_Pools_120.json').read_text(encoding='utf-8'))
+    return items, aliases, pools
+
+
+def read_csv(path):
+    with open(path, encoding='utf-8', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def references(repo):
+    """Candidate ids the live systems name: district pools, sources, kits."""
+    pool = collections.defaultdict(set)
+    for row in read_csv(repo / 'docs/audits/0.47/B/POOLS.csv'):
+        for item in row['candidate_item_ids'].split():
+            pool[item].add(row['pool_id'])
+    source = {}
+    for row in read_csv(repo / 'docs/audits/0.47/B/ACQUISITION.csv'):
+        source[row['item_id']] = row['source_id']
+    kit = collections.defaultdict(set)
+    text = (repo / 'src/shared/Config/KitTemplates.luau').read_text(encoding='utf-8')
+    for kit_id, body in re.findall(r'id = "(GDE\.Kit\.[^"]+)".*?bibleItems = \{([^}]*)\}', text, re.S):
+        for item in re.findall(r'"([^"]+)"', body):
+            kit[item].add(kit_id)
+    return pool, source, kit
+
+
+def runtime_traits(repo):
+    """Config/Traits: id -> (slot, tier, mods) (regex over the data file)."""
+    text = (repo / 'src/shared/Config/Traits.luau').read_text(encoding='utf-8')
+    traits = {}
+    for tid, body in re.findall(r'\n\t(\w+) = \{(.*?)\n\t\},', text, re.S):
+        slot = re.search(r'slot = "(\w+)"', body)
+        tier = re.search(r'tier = (\d)', body)
+        mods = re.search(r'mods = \{(.*?)\}', body, re.S)
+        if not (slot and tier and mods):
+            continue
+        parsed = {}
+        for key, value in re.findall(r'(\w+) = ([^,}]+)', mods.group(1)):
+            value = value.strip()
+            parsed[key] = True if value == 'true' else float(value)
+        traits[tid] = (slot.group(1), int(tier.group(1)), parsed)
+    return traits
+
+
+def valuable_bands(repo):
+    """(tier, rarity) -> (min, max) goldValue of the inherited valuables."""
+    text = (repo / 'src/shared/Config/Items/Valuables.luau').read_text(encoding='utf-8')
+    bands = collections.defaultdict(list)
+    for tier, gold, rarity in re.findall(r'tier = (\d),\s*goldValue = (\d+),\s*rarity = "(\w+)"', text):
+        bands[(int(tier), rarity)].append(int(gold))
+    return {k: (min(v), max(v)) for k, v in bands.items()}
+
+
+def good(mod, value):
+    if value is True:
+        return True
+    if mod in LOWER_IS_BETTER:
+        return value < 1
+    return value > 1 if mod in {'projectileRange', 'spellDamage', 'healPower', 'walkSpeed', 'broomSpeed',
+                                'sellPrice'} else value > 0
+
+
+def pick_trait(item, traits):
+    """Closest runtime trait: same slot, same tier first, else a lower tier
+    (never a higher one: no T4 power at T1 gear score), never an inert one."""
+    stats = item['stats']
+    slot, tier = stats['slot'], int(item['tier'])
+    fixed = stats.get('fixed_trait') or {}
+    # the beneficial stats are the primary ones; the others are the trade-off
+    wanted = []
+    for key, value in fixed.items():
+        if key not in STAT:
+            continue
+        mod, direction = STAT[key]
+        if value * direction > 0:
+            wanted.append((key, mod))
+    for key, mod in wanted:
+        for want_tier in range(tier, 0, -1):
+            hits = sorted(t for t, (s, tt, mods) in traits.items()
+                          if s == slot and tt == want_tier and t not in INERT and mod in mods and good(mod, mods[mod]))
+            if hits:
+                return hits[0], key, want_tier == tier
+    return None, (wanted[0][0] if wanted else ','.join(fixed) or '-'), False
+
+
+def material_base(name):
+    for base, words in MATERIAL_WORDS:
+        for word in words:
+            if name.endswith(word):
+                return base
+    for base, words in MATERIAL_WORDS:
+        for word in words:
+            if re.search(r'\b' + re.escape(word) + r'\b', name):
+                return base
+    return None
+
+
+def utility_family(name):
+    for family in UTILITY:
+        if name.endswith(family):
+            return family
+    return None
+
+
+def adapt(item, traits, bands):
+    """(template dict, None) or (None, (owner, reason))."""
+    cat = item['category']
+    tier = int(item['tier'])
+    rarity = item['rarity']
+    base = {'id': item['id'], 'displayName': item['name'], 'tier': tier, 'rarity': rarity}
+    if cat == 'equipment':
+        stats = item['stats']
+        slot = stats['slot']
+        if slot == 'Broom':
+            return None, ('C', 'brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)')
+        if stats.get('cursed'):
+            return None, ('C', 'cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only')
+        trait, key, exact = pick_trait(item, traits)
+        t = dict(base, kind=slot, goldValue=GEAR_VALUE[tier])
+        if slot == 'Armor':
+            t['plates'] = tier
+        if trait:
+            t['trait'] = trait
+        t['_note'] = (f'trait {trait} ({key}{"" if exact else ", lower-tier trait"})' if trait
+                      else f'plain (candidate trait {key}: C02 seam)')
+        return t, None
+    if cat in ('valuable', 'flex'):
+        if rarity in ('Mythical', 'Divine'):
+            return None, ('C', 'Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly '
+                               'caches and provenance are C03 (economy) / E')
+        lo, hi = bands[(tier, rarity)]
+        t = dict(base, kind='Valuable', goldValue=min(hi, max(lo, int(item['gold_value']))))
+        if int(item.get('inventory_slots') or 1) >= 2:
+            t['slots'] = 2
+        t['_note'] = f'value {item["gold_value"]} -> {t["goldValue"]} (inherited {tier}/{rarity} band {lo}-{hi})'
+        return t, None
+    if cat == 'material':
+        mat = material_base(item['name'])
+        if not mat:
+            return None, ('F', 'no inherited base material fits; a named-material recipe is F (crafting)')
+        t = dict(base, kind='Material', goldValue=0, materialId=mat)
+        t['_note'] = f'becomes 1 {mat} at home'
+        return t, None
+    if cat == 'utility':
+        family = utility_family(item['name'])
+        effect, seam = UTILITY.get(family, (None, ('D', 'no runtime equivalent')))
+        if not effect:
+            return None, seam
+        value = CONSUMABLE_VALUE[rarity] * tier
+        if effect == 'Mana':
+            cons = {'effect': 'Mana', 'amount': EXPLICIT.get(item['id'], MANA[rarity]), 'castTime': 0.8}
+        elif effect == 'Plate':
+            cons = {'effect': 'Plate', 'amount': 1, 'castTime': 3}
+        else:
+            cons = {'effect': 'Heal', 'amount': EXPLICIT.get(item['id'], HEAL[rarity]), 'castTime': 0.5,
+                    'overTime': True}
+        t = dict(base, kind='Consumable', goldValue=value, consumable=cons)
+        t['_note'] = f'{effect} {cons["amount"]}'
+        return t, None
+    if cat == 'furniture':
+        return None, ('F', 'placeable furniture is F (housing: Config/Furniture + DecorService)')
+    if cat == 'key':
+        return None, ('D', 'quest-bound permits are D (quests)')
+    if cat == 'boss':
+        return None, ('E', 'boss rewards are E (bosses)')
+    return None, ('H', 'unknown category')
+
+
+def lua_value(v):
+    if isinstance(v, bool):
+        return 'true' if v else 'false'
+    if isinstance(v, str):
+        return lua_str(v)
+    if isinstance(v, float) and v.is_integer():
+        return str(int(v))
+    if isinstance(v, dict):
+        return '{ ' + ', '.join(f'{k} = {lua_value(x)}' for k, x in v.items()) + ' }'
+    return str(v)
+
+
+FIELD_ORDER = ['id', 'kind', 'displayName', 'tier', 'goldValue', 'rarity', 'trait', 'plates', 'materialId', 'slots',
+               'consumable']
+
+
+def gen(args):
+    repo = Path(args.repo)
+    items, _aliases, pools = load_bible(args.bible)
+    by_id = {i['id']: i for i in items}
+    pool_refs, source_refs, kit_refs = references(repo)
+    traits = runtime_traits(repo)
+    bands = valuable_bands(repo)
+    wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs))
+    templates, seams = [], {}
+    existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
+    for item_id in wanted:
+        if item_id in existing:
+            continue
+        template, seam = adapt(by_id[item_id], traits, bands)
+        if template:
+            templates.append(template)
+        else:
+            seams[item_id] = (by_id[item_id]['category'], *seam)
+
+    lines = [
+        '--!strict',
+        '-- 0.47 C01: runtime templates for the curated candidate items that live',
+        '-- systems already name (Config/DistrictPoolItems, Config/AcquisitionSources,',
+        '-- Config/KitTemplates bibleItems), adapted to the inherited item model.',
+        '-- Generated by tools/audit/items047.py gen; ids are the bible ids and are',
+        '-- stable from here on (they can be in saves): edit rows, never rename them.',
+        '--   gear       : slot + tier, plates = tier, value = the tier gear value,',
+        '--                trait = the closest existing Config/Traits trait of the same',
+        '--                slot and the same or a LOWER tier (none if no trait does what',
+        '--                the candidate does: its own trait is a C02 seam)',
+        '--   valuables  : no theme (themed container rolls are unchanged), value',
+        '--                clamped into the inherited tier x rarity band',
+        '--   materials  : become 1 base material at home (Config/Crafting.Materials)',
+        '--   consumables: Mana / Plate / Heal (Config/Items/Types)',
+        f'-- {DEFAULT}: every number above.',
+        '-- sourcePending: no live acquisition yet (district pools roll only at sockets',
+        '-- that name them; sources are pending), so the item stays out of the',
+        '-- Grimoire. The chapter that makes a source live clears it and bumps the',
+        '-- Grimoire chapter version. Unsupported candidates: Config/ItemSeams047.',
+        '',
+        'local Types = require(script.Parent.Types)',
+        '',
+        'local items: { Types.ItemTemplate } = {',
+    ]
+    order = {'Wand': 0, 'Trinket': 1, 'Armor': 2, 'Valuable': 3, 'Material': 4, 'Consumable': 5}
+    for t in sorted(templates, key=lambda t: (order[t['kind']], t['tier'], t['id'])):
+        fields = [f'{k} = {lua_value(t[k])}' for k in FIELD_ORDER if k in t]
+        fields.append('sourcePending = true')
+        lines.append('\t{ ' + ', '.join(fields) + ' },')
+    lines += ['}', '', 'return items', '']
+    (repo / 'src/shared/Config/Items/Catalog047.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+
+    # pool entries (every candidate entry; LootTables binds the live ones)
+    lines = [
+        '--!strict',
+        '-- 0.47 C01: the candidate entries of the 120 district pools (bible',
+        '-- New_Loot_Pools_120, docs/audits/0.47/B/POOLS.csv) with their candidate',
+        '-- weights (out of 100000 per pool roll). Generated by tools/audit/items047.py.',
+        '-- Config/LootTables binds each entry whose item has a runtime template and',
+        '-- no condition; the rest are listed in Config/ItemSeams047 or wait for their',
+        '-- condition source ("anomaly": the Rare-pool local anomaly cache, C03 / E).',
+        '',
+        'export type Entry = { id: string, weight: number, condition: string? }',
+        '',
+        'local entries: { [string]: { Entry } } = {',
+    ]
+    for pool in sorted(pools, key=lambda p: p['id']):
+        lines.append(f'\t[{lua_str(pool["id"])}] = {{')
+        for e in pool['entries']:
+            cond = ', condition = "anomaly"' if e.get('condition') else ''
+            lines.append(f'\t\t{{ id = {lua_str(e["item_id"])}, weight = {int(e["weight"])}{cond} }},')
+        lines.append('\t},')
+    lines += ['}', '', 'return entries', '']
+    (repo / 'src/shared/Config/DistrictPoolItems.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+
+    lines = [
+        '--!strict',
+        '-- 0.47 C01: candidate items that live systems name (district pools,',
+        '-- acquisition sources, kit templates) but the runtime cannot support',
+        '-- honestly yet. Each has the chapter that owns the missing mechanic',
+        '-- (C = C02 gear / C03 economy, D quests and exploration, E world and',
+        '-- bosses, F housing and crafting). Generated by tools/audit/items047.py;',
+        '-- the owner removes the row when it adds the runtime template.',
+        '',
+        'export type Seam = { category: string, owner: string, reason: string }',
+        '',
+        'local seams: { [string]: Seam } = {',
+    ]
+    for item_id, (cat, owner, reason) in sorted(seams.items()):
+        lines.append(f'\t[{lua_str(item_id)}] = {{ category = {lua_str(cat)}, owner = {lua_str(owner)}, '
+                     f'reason = {lua_str(reason)} }},')
+    lines += ['}', '', 'return seams', '']
+    (repo / 'src/shared/Config/ItemSeams047.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+
+    kinds = collections.Counter(t['kind'] for t in templates)
+    print(f'{len(wanted)} referenced candidates: {len(templates)} templates {dict(kinds)}, '
+          f'{len(seams)} seams {dict(collections.Counter(s[1] for s in seams.values()))}, 4 already runtime')
+    notes = collections.Counter(t['_note'].split(' (')[0] for t in templates if t['kind'] in order and
+                                t['kind'] in ('Wand', 'Trinket', 'Armor'))
+    print('gear binding:', dict(notes.most_common()))
+
+
+# ---------------------------------------------------------------------------
+GENERATED = ('Spell_', 'SpellScroll_', 'Lore_', 'Cosmetic_', 'Blueprint_')
+START = '<!-- items047:generated:start -->'
+END = '<!-- items047:generated:end -->'
+
+
+def audit(args):
+    repo = Path(args.repo)
+    items, aliases, _pools = load_bible(args.bible)
+    cand = {i['id']: i for i in items}
+    alias = {a['id']: a for a in aliases}
+    baseline = {r['id']: r for r in json.loads((repo / 'docs/audits/0.46/entities/items.json').read_text('utf-8'))}
+    runtime = {r['id']: r for r in json.loads(Path(args.runtime).read_text(encoding='utf-8'))['items']}
+    regional = {r['id'] for r in json.loads((repo / 'content/0.4.2/catalog/items.json').read_text('utf-8'))}
+    seams_text = (repo / 'src/shared/Config/ItemSeams047.luau').read_text(encoding='utf-8')
+    seams = {m[0]: (m[1], m[2], m[3]) for m in re.findall(
+        r'\["([^"]+)"\] = \{\s*category = "(\w+)",\s*owner = "(\w)",\s*reason = "([^"]*)",?\s*\}', seams_text)}
+    pool_refs, source_refs, kit_refs = references(repo)
+    failures = []
+
+    def check(ok, message):
+        if not ok:
+            failures.append(message)
+
+    # --- the brief's identity facts (0.46 baseline vs the 1500 curated) ---
+    b, c = set(baseline), set(cand)
+    retired = sorted(i for i, r in baseline.items() if r['status'] == 'RETIRED_SOURCE')
+    facts = {
+        'baseline runtime rows': (len(b), 384),
+        'retired fish in baseline': (len(retired), 9),
+        'exact matches': (len(b & c), 246),
+        'baseline-only (preserved)': (len(b - c), 138),
+        'candidate-only': (len(c - b), 1254),
+        'identity union (not a target)': (len(b | c), 1638),
+        'curated candidates': (len(c), 1500),
+        'aliases (same id, renamed)': (len(alias), 44),
+        'aliases outside the 1500': (len(set(alias) - c), 0),
+    }
+    for name, (got, want) in facts.items():
+        check(got == want, f'{name}: {got} != {want}')
+    check(all(i.startswith('Fish_') for i in retired) and set(retired) <= c, 'retired fish overlap')
+
+    # --- legacy rights: every baseline id is still a runtime template ---
+    missing = sorted(b - set(runtime))
+    check(not missing, f'baseline ids missing from the runtime: {missing[:10]}')
+    for i in b & set(runtime):
+        if baseline[i]['kind'] != runtime[i]['kind'] or baseline[i]['tier'] != runtime[i]['tier']:
+            failures.append(f'baseline id changed kind/tier: {i}')
+    for fish in retired:
+        check(runtime.get(fish, {}).get('theme') == 'Fish', f'{fish} is no longer a Fish-theme template')
+
+    # --- every live reference resolves to a template or a seam ---
+    for ref, where in ((pool_refs, 'pool'), (source_refs, 'source'), (kit_refs, 'kit')):
+        for i in ref:
+            check(i in runtime or i in seams, f'{where} reference {i} unresolved')
+            check(not (i in runtime and i in seams), f'{i} is both a template and a seam')
+
+    # --- rows ---
+    def generated(i):
+        return i.startswith(GENERATED)
+
+    rows = []
+    for i in sorted(b | c | set(runtime) | set(alias)):
+        in_b, in_c, in_r = i in b, i in c, i in runtime
+        r = runtime.get(i) or {}
+        item = cand.get(i) or {}
+        refs = sorted(pool_refs.get(i, set())) + ([source_refs[i]] if i in source_refs else []) + \
+            sorted(kit_refs.get(i, set()))
+        if in_b and in_c:
+            identity = 'EXACT_MATCH'
+        elif in_b:
+            identity = 'BASELINE_ONLY'
+        elif in_c:
+            identity = 'CANDIDATE_ONLY'
+        else:
+            identity = 'RUNTIME_ADDED_0.47'
+        if in_b and baseline[i]['status'] == 'RETIRED_SOURCE':
+            disposition = 'RETIRED_SOURCE_ONLY'
+        elif in_b:
+            disposition = 'PRESERVED'
+        elif in_r and r.get('sourcePending'):
+            disposition = 'RUNTIME_C01'
+        elif in_r:
+            disposition = 'RUNTIME_GENERATED' if generated(i) else 'RUNTIME'
+        elif i in seams:
+            disposition = 'SEAM_' + seams[i][1]
+        else:
+            disposition = 'CANDIDATE_ONLY'
+        rows.append({
+            'id': i,
+            'identity': identity,
+            'disposition': disposition,
+            'curated': 'yes' if in_c else 'no',
+            'generated': 'yes' if generated(i) else 'no',
+            'regional_catalog': 'yes' if i in regional else 'no',
+            'candidate_category': item.get('category', ''),
+            'candidate_name': item.get('name', ''),
+            'active_name': alias[i]['active_name'] if i in alias else '',
+            'candidate_tier': item.get('tier', ''),
+            'candidate_rarity': item.get('rarity') or '',
+            'candidate_gold': item.get('gold_value', ''),
+            'runtime_kind': r.get('kind', ''),
+            'runtime_tier': r.get('tier', ''),
+            'runtime_rarity': r.get('rarity', ''),
+            'runtime_gold': r.get('goldValue', ''),
+            'runtime_detail': r.get('detail', ''),
+            'references': ' '.join(refs),
+            'owner': seams[i][1] if i in seams else ('C' if disposition == 'CANDIDATE_ONLY' else ''),
+            'reason': seams[i][2] if i in seams else (unreferenced_reason(item) if disposition == 'CANDIDATE_ONLY'
+                                                     else ''),
+        })
+    out = repo / OUT
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / 'ITEMS.csv', 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)
+
+    disp = collections.Counter(r['disposition'] for r in rows)
+    c01 = [r for r in rows if r['disposition'] == 'RUNTIME_C01']
+    c01_kind = collections.Counter(r['runtime_kind'] for r in c01)
+    cand_only = [r for r in rows if r['disposition'] == 'CANDIDATE_ONLY']
+    cand_only_cat = collections.Counter(r['candidate_category'] for r in cand_only)
+    seam_rows = [r for r in rows if r['disposition'].startswith('SEAM_')]
+    seam_cat = collections.Counter((r['owner'], r['candidate_category'], r['reason']) for r in seam_rows)
+    live_generated = sum(1 for i in runtime if generated(i))
+    added = [r for r in rows if r['identity'] == 'RUNTIME_ADDED_0.47']
+    added_gen = sum(1 for r in added if r['generated'] == 'yes')
+
+    md = [
+        START,
+        '',
+        '_Generated by `tools/audit/items047.py audit` from the 0.46 runtime baseline '
+        '(`docs/audits/0.46/entities/items.json`), a Lune dump of the live `Config/Items`, the 1500 curated '
+        'candidates (`Items_1500.json`) and the 44 name aliases. One row per id in [`ITEMS.csv`](ITEMS.csv)._',
+        '',
+        '## Identity facts (all reproduced; the tool exits 1 otherwise)',
+        '',
+        '| Fact | Count |',
+        '|---|---|',
+    ] + [f'| {name} | {got} |' for name, (got, _want) in facts.items()] + [
+        '',
+        'The 1638 union is an identity count, not a content target: the curated target stays 1500, '
+        'generated items are never counted as curated, and no baseline id is dropped or re-templated.',
+        '',
+        '## Live runtime after C01',
+        '',
+        f'- Live `Config/Items` templates: **{len(runtime)}** ({live_generated} generated: tomes, spell scrolls, '
+        f'lore, cosmetics, blueprints).',
+        f'- Every one of the {len(b)} baseline ids is still a template with the same kind and tier '
+        f'(the {len(retired)} retired fish keep theme `Fish` and stay source-only).',
+        f'- Added since 0.46: {len(added)} non-candidate ids, of which {added_gen} are generated '
+        '(0.47A spell tomes / scrolls); they are not curated.',
+        f'- **C01 templates: {len(c01)}** curated candidates now have a runtime template '
+        f'({", ".join(f"{k} {v}" for k, v in sorted(c01_kind.items()))}), all `sourcePending`.',
+        f'- Seams (referenced, not supported yet): {len(seam_rows)}. Candidate-only (not referenced by a live '
+        f'system): {len(cand_only)}.',
+        '',
+        '| Disposition | Rows |',
+        '|---|---|',
+    ] + [f'| {k} | {v} |' for k, v in sorted(disp.items())] + [
+        '',
+        '## Referenced candidates the runtime cannot support yet (seams)',
+        '',
+        '| Owner | Category | Reason | Items |',
+        '|---|---|---|---|',
+    ] + [f'| {o} | {cat} | {reason} | {n} |' for (o, cat, reason), n in sorted(seam_cat.items())] + [
+        '',
+        '## Candidate-only (no live reference yet)',
+        '',
+        '| Category | Items | Why it stays candidate-only |',
+        '|---|---|---|',
+    ] + [f'| {cat} | {n} | {unreferenced_reason({"category": cat})} |' for cat, n in sorted(cand_only_cat.items())] + [
+        '',
+        '## Re-generating',
+        '',
+        '```',
+        'python -I tools/audit/items047.py gen --bible <bible root>',
+        'rojo sourcemap default.project.json -o sourcemap.json',
+        'lune run tools/audit/items047 <scratch>/items.json',
+        'python -I tools/audit/items047.py audit --bible <bible root> --runtime <scratch>/items.json',
+        '```',
+        '',
+        END,
+    ]
+    # the generated block sits between markers in the hand-written design note
+    path = out / 'ITEMS.md'
+    note = path.read_text(encoding='utf-8') if path.exists() else f'# 0.47 C01: item identity\n\n{START}\n{END}\n'
+    head, _, rest = note.partition(START)
+    _, _, tail = rest.partition(END)
+    path.write_text(head + '\n'.join(md) + tail, encoding='utf-8', newline='\n')
+    print(f'{len(rows)} rows; {dict(disp)}')
+    if failures:
+        print('FAILED:\n  ' + '\n  '.join(failures))
+        sys.exit(1)
+    print('all checks passed')
+
+
+def unreferenced_reason(item):
+    return {
+        'boss': 'boss rewards: E binds them to its boss encounters',
+        'key': 'quest-bound permits: D binds them to its quests',
+        'furniture': 'placeable furniture: F (housing)',
+        'flex': 'collectibles with no pool / source yet (C03 rare flex, E anomaly caches)',
+        'utility': 'no pool / source / kit names it; same families as the seams above',
+        'material': 'gather-node materials: D / F bind their gather nodes and recipes',
+        'equipment': 'craft-only gear: F adds the recipes (GDE.Recipe.*)',
+        'valuable': 'no pool / source names it yet (D sites)',
+    }.get(item.get('category', ''), 'no live reference')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('mode', choices=['gen', 'audit'])
+    parser.add_argument('--bible', required=True)
+    parser.add_argument('--runtime')
+    parser.add_argument('--repo', default='.')
+    args = parser.parse_args()
+    if args.mode == 'gen':
+        gen(args)
+    else:
+        if not args.runtime:
+            parser.error('audit needs --runtime')
+        audit(args)
+
+
+if __name__ == '__main__':
+    main()
