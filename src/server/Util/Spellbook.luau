@@ -3,10 +3,18 @@
 -- save; the owner of `data.Spellbook` is SpellbookService.
 --
 -- A spell becomes known (learned) through research (Research.Done holds the
--- spell id), a first successful extraction with its tome, or explicit hub
--- learning (equipping the tome in a safe hub). Never from a loot preview.
--- Knowledge is permanent: death and Ascension never remove it; only the
--- equippable tome is at risk.
+-- spell id), public school study, the School Starter choice, or, by the
+-- 0.47 founder amendment FA-0.47-01 (dual spell acquisition), by STUDYING a
+-- secured tome: an unbound ordinary (Buy / Research) tome in the stash, in a
+-- safe hub, outside a run, is consumed to learn its spell for good. A tome
+-- found on an expedition is only secured once it is extracted (it reaches
+-- the stash); carried, it is at risk like any loot and can't be studied.
+-- The 0.46 automatic learning (equipping in a hub, extracting with a tome)
+-- is replaced by that explicit choice; knowledge already learned is kept.
+-- Never from a loot preview. Knowledge is permanent: death and Ascension
+-- never remove it; only the equippable tome is at risk. Learning never
+-- bypasses equipment, casting or admission rules: a tome must still be
+-- equipped to cast.
 -- A lost tome of a learned ORDINARY spell (source Buy or Research) can be
 -- replaced at a fixed tier price (25 / 75 / 200 / 600 gold, never free).
 -- Rare spells (Loot) and issued police spells are single-use: no replacement.
@@ -140,6 +148,53 @@ function Spellbook.offers(data: any): { Offer }
 			return a.price < b.price
 		end
 		return a.spellId < b.spellId
+	end)
+	return out
+end
+
+-- FA-0.47-01: why this stash item can't be studied (nil = it can).
+--   NotTome : not a spell tome
+--   Bound   : a free-kit (bound) tome
+--   Rare    : a loot-exclusive (single-use) or Watch-issued spell keeps its tome
+--   Locked  : the player locked it (unlock first; locks protect from use-up)
+--   Known   : already learned (sell, trade or keep the duplicate instead)
+export type StudyReason = "NotTome" | "Bound" | "Rare" | "Locked" | "Known"
+
+function Spellbook.studyReason(data: any, item: any): StudyReason?
+	local spellId = Spellbook.itemSpell(item)
+	if not spellId then
+		return "NotTome"
+	end
+	if item.bound then
+		return "Bound"
+	end
+	if not Spellbook.replaceable(spellId) then
+		return "Rare"
+	end
+	if item.lk == true then
+		return "Locked"
+	end
+	if Spellbook.isLearned(data, spellId) then
+		return "Known"
+	end
+	return nil
+end
+
+-- Stash tomes that can be studied now, by spell name (one row per spell).
+function Spellbook.studyable(data: any): { { uid: string, spellId: string, name: string } }
+	local out = {}
+	local seen: { [string]: boolean } = {}
+	for _, item in (if type(data.Stash) == "table" then data.Stash else {}) :: { any } do
+		if type(item) == "table" and type(item.uid) == "string" and Spellbook.studyReason(data, item) == nil then
+			local spellId = Spellbook.itemSpell(item) :: string
+			if not seen[spellId] then
+				seen[spellId] = true
+				table.insert(out, { uid = item.uid, spellId = spellId, name = (Spells :: any)[spellId].displayName })
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.name < b.name
 	end)
 	return out
 end

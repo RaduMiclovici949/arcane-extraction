@@ -2,14 +2,17 @@
 -- Owner of the save's `Spellbook` record (v21, 0.46; rules in Util/Spellbook,
 -- approved 0.3 A10 / M5.23 / FB.22):
 --   Learned[spellId] = when it was learned (0 = before v21)
--- Learning: equipping a tome in a safe hub, bringing it home from a
--- successful extraction (required settlement step "Spellbook"), or research
--- (Research.Done, read directly). Death and Ascension never remove knowledge.
+-- Learning (FA-0.47-01): studying a secured tome (consumed), research
+-- (Research.Done, read directly), public study (SchoolStudyService) or the
+-- School Starter choice. Death and Ascension never remove knowledge.
 -- Remotes (safe hubs only):
 --   RequestSpellbook()                  -> SpellbookSnapshot
 --   RequestReplacementTome(spellId)     buys a replacement tome of a learned
 --                                       ordinary spell you hold no copy of,
 --                                       at the fixed tier price (never free)
+--   RequestStudyTome(uid)               0.47 FA-0.47-01: consumes an unbound
+--                                       ordinary tome from the stash and
+--                                       learns its spell (Util/Spellbook)
 --   RequestSchoolStarter(school)        0.47A, Tavern: the one-time School
 --                                       Starter choice (Config/SchoolStudy).
 --                                       Learns the school's starter spell and
@@ -54,25 +57,8 @@ local function send(player: Player)
 		learned = Spellbook.list(data),
 		offers = Spellbook.offers(data),
 		starter = if type(starter) == "string" then starter else "",
+		studyable = Spellbook.studyable(data),
 	})
-end
-
--- Hub learning: every equipped tome outside a run is known from now on.
-local function learnEquipped(player: Player)
-	local data = DataService:GetData(player)
-	if not data or data.Run or not inHub() then
-		return
-	end
-	local equipped = type(data.Equipped) == "table" and data.Equipped.Spells
-	if type(equipped) ~= "table" then
-		return
-	end
-	for _, item in equipped do
-		local id = Spellbook.itemSpell(item)
-		if id then
-			Spellbook.learn(data, id, Clock.now())
-		end
-	end
 end
 
 local function onRequestSpellbook(player: Player)
@@ -80,6 +66,58 @@ local function onRequestSpellbook(player: Player)
 		return
 	end
 	send(player)
+end
+
+-- FA-0.47-01: study a secured tome (it is used up) to learn its spell.
+local function onRequestStudyTome(player: Player, uid: unknown)
+	-- types -> range -> rate limit -> state -> rules
+	if typeof(uid) ~= "string" or #(uid :: string) > 64 then
+		return
+	end
+	if not canRequest(player) or not inHub() then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or data.Run or RaidService:IsInRun(player) then
+		return
+	end
+	local item: any = nil
+	for _, candidate in (if type(data.Stash) == "table" then data.Stash else {}) :: { any } do
+		if type(candidate) == "table" and candidate.uid == uid then
+			item = candidate
+		end
+	end
+	if not item then
+		Notify:FireClient(player, Text.get("Spellbook.StudyNotInStash"), "bad")
+		return
+	end
+	local reason = Spellbook.studyReason(data, item)
+	if reason then
+		Notify:FireClient(player, Text.get(`Spellbook.StudyRefused{reason}`), "bad")
+		return
+	end
+	local spellId = Spellbook.itemSpell(item) :: string
+	local ok = InventoryService:Transact(player, { reason = `StudyTome:{spellId}`, takeUid = uid :: string })
+	if not ok then
+		Notify:FireClient(player, Text.get("Spellbook.StudyFailed"), "bad")
+		return
+	end
+	Spellbook.learn(data, spellId, Clock.now())
+	local spell = (Spells :: any)[spellId]
+	Notify:FireClient(player, Text.format("Spellbook.StudiedTome", { name = spell.displayName }), "good")
+	send(player)
+end
+
+-- Arrival in a hub: point out secured tomes that can still be studied.
+local function remindStudyable(player: Player)
+	local data = DataService:GetData(player)
+	if not data or data.Run or not inHub() then
+		return
+	end
+	local count = #Spellbook.studyable(data)
+	if count > 0 then
+		Notify:FireClient(player, Text.format("Spellbook.TomesToStudy", { count = count }), "info")
+	end
 end
 
 local function onRequestReplacement(player: Player, spellId: unknown)
@@ -186,23 +224,16 @@ function SpellbookService:Init(registry)
 end
 
 function SpellbookService:Start()
-	InventoryService:OnEquippedChanged(learnEquipped)
-	-- first successful extraction with a tome teaches it (synchronous step)
-	RaidService:OnSettle("Spellbook", function(_player: Player, data: any, summary: any)
-		if summary.outcome ~= "Extracted" then
-			return
-		end
-		for _, item in summary.items do
-			local id = Spellbook.spellOf(item.id)
-			if id then
-				Spellbook.learn(data, id, Clock.now())
-			end
-		end
-	end)
+	-- FA-0.47-01: no automatic learning on equip or extraction any more;
+	-- the tome is studied (consumed) by choice once it is secured.
 	if inHub() then
 		Net.get("RequestSpellbook").OnServerEvent:Connect(onRequestSpellbook)
 		Net.get("RequestReplacementTome").OnServerEvent:Connect(onRequestReplacement)
 		Net.get("RequestSchoolStarter").OnServerEvent:Connect(onRequestSchoolStarter)
+		Net.get("RequestStudyTome").OnServerEvent:Connect(onRequestStudyTome)
+		DataService:OnLoaded(function(player: Player)
+			task.delay(4, remindStudyable, player)
+		end)
 	end
 end
 

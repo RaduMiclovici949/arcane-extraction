@@ -27,7 +27,13 @@ for spellId, spell in Spells do
 			tier = spell.tier,
 			goldValue = TOME_VALUE[spell.tier],
 			spellId = spellId,
-			dropPool = if spell.source == "Loot" then "Tome" else nil, -- loot-only spells drop as tomes
+			-- loot-only spells drop as tomes; FA-0.47-01: every Research spell's
+			-- tome is also expedition loot (pool "ResearchTome", sources in
+			-- Config/LootTables, Chapter B); Buy tomes stay shop-only
+			dropPool = if spell.source == "Loot"
+				then "Tome"
+				elseif spell.source == "Research" then "ResearchTome"
+				else nil,
 		})
 	end
 end

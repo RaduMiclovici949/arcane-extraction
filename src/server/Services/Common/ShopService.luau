@@ -21,6 +21,7 @@ local ShopRotation = require(Shared.Util.ShopRotation)
 local PresetQuote = require(Shared.Util.PresetQuote)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 
 local ShopService = {}
 
@@ -47,7 +48,8 @@ local function gateReason(data: any, offer: Shops.Offer): string?
 	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
 		return `Needs facility tier {offer.houseTier} (house or neighborhood).`
 	end
-	if offer.research and not table.find(data.Research.Done, offer.research) then
+	-- FA-0.47-01: a spell learned from a studied tome counts as researched
+	if offer.research and not Spellbook.isLearned(data, offer.research) then
 		return "Research it in your Arcane Library first."
 	end
 	return nil

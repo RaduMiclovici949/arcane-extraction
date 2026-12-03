@@ -351,6 +351,11 @@ function MenuController:Start()
 		local book = snapshots.SpellbookSnapshot
 		if book then
 			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
+			for _, tome in book.studyable or {} do
+				row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
+					Net.get("RequestStudyTome"):FireServer(tome.uid)
+				end)
+			end
 			for _, offer in book.offers do
 				row(
 					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),

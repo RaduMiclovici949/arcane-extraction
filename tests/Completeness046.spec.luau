@@ -1015,11 +1015,14 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it(
-			"the service learns only through hub equip, extraction settlement or research; purchases are transactional",
+			-- 0.47 FA-0.47-01 superseded the 0.46 learning triggers (hub equip,
+			-- extraction settlement): learning is now studying a secured tome
+			"Regression | FA-0.47-01: the service learns only by studying a secured stash tome or research; purchases are transactional",
 			function()
 				local fs = require("@lune/fs")
 				local src = fs.readFile("src/server/Services/Common/SpellbookService.luau")
-				expect(string.find(src, 'summary.outcome ~= "Extracted"', 1, true) ~= nil).toBe(true)
+				expect(string.find(src, 'summary.outcome ~= "Extracted"', 1, true)).toBe(nil)
+				expect(string.find(src, "takeUid = uid", 1, true) ~= nil).toBe(true)
 				expect(string.find(src, "data.Run or not inHub()", 1, true) ~= nil).toBe(true)
 				expect(string.find(src, "InventoryService:Transact", 1, true) ~= nil).toBe(true)
 				expect(string.find(src, "LootFound", 1, true)).toBe(nil) -- never from a loot preview
