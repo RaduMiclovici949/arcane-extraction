@@ -637,6 +637,7 @@ function MenuController:Start()
 		"Market",
 		"Enhance",
 		"Ascension",
+		"Identity",
 		"Shop",
 		"Social",
 		"Directory",

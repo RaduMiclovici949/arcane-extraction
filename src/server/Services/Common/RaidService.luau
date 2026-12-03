@@ -49,6 +49,7 @@ export type RunSummary = {
 	legalSalvage: number?,
 	contractKills: number?,
 	settledAt: number?,
+	wasRed: boolean?, -- 0.46: the run turned Red at some point (Hollow Hand reputation)
 }
 
 local RaidService = {}
@@ -113,6 +114,7 @@ local function summaryOf(record: any): RunSummary
 		ascensionLineage = record.AscensionLineage,
 		brought = record.Brought,
 		contractKills = record.ContractKills,
+		wasRed = record.WasRed,
 		settledAt = record.At,
 		legalSalvage = record.LegalSalvage,
 	} :: any
@@ -232,6 +234,7 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		LegalSalvage = summary.legalSalvage,
 		ContractKills = summary.contractKills,
 		Brought = (summary :: any).brought,
+		WasRed = summary.wasRed,
 		Done = {},
 		At = os.time(),
 	}
@@ -313,9 +316,19 @@ local function endExtracted(player: Player, data: any): RunSummary
 		DataService:AddGold(player, gold)
 	end
 	data.Stats.Extractions += 1
+	-- 0.46 M9.9 achievement counters
+	data.Stats.GoldEarned = (data.Stats.GoldEarned or 0) + gold
+	if not run.IsRed and run.Role ~= "Police" then
+		data.Stats.CleanExtractions = (data.Stats.CleanExtractions or 0) + 1
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.MaxHealth > 0 and humanoid.Health <= 0.2 * humanoid.MaxHealth then
+		data.Stats.CloseCalls = (data.Stats.CloseCalls or 0) + 1
+	end
 	recordTrophies(data, items)
 	return {
 		outcome = "Extracted",
+		wasRed = run.IsRed == true,
 		legalSalvage = legal,
 		contractKills = run.ContractKills,
 		runId = run.Id,
@@ -569,6 +582,24 @@ function RaidService:SetAwayDeathCheck(check: (Player, string) -> boolean)
 end
 
 -- Fires after a run starts in this server (new run, or continuing one on arrival).
+-- 0.46 M9.9: Stats is RaidService's; other services count through here.
+local statCallbacks: { (Player, string) -> () } = {}
+
+function RaidService:CountStat(player: Player, key: string, amount: number?)
+	local data = DataService:GetData(player)
+	if not data or not data.Stats then
+		return
+	end
+	data.Stats[key] = (data.Stats[key] or 0) + (amount or 1)
+	for _, callback in statCallbacks do
+		task.spawn(callback, player, key)
+	end
+end
+
+function RaidService:OnStatChanged(callback: (Player, string) -> ())
+	table.insert(statCallbacks, callback)
+end
+
 function RaidService:OnRunStarted(callback: (Player) -> ())
 	table.insert(startedCallbacks, callback)
 end

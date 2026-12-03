@@ -21,6 +21,7 @@ local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local StableIds = require(Shared.Util.StableIds)
 local Net = require(Shared.Net)
+local Factions = require(Shared.Config.Factions)
 local Util = script.Parent.Parent.Parent.Util
 local Clock = require(Util.Clock)
 local MovementGuard = require(Util.MovementGuard)
@@ -32,6 +33,7 @@ local VeiledExchangeService = {}
 
 local MerchantService: any
 local RaidService: any
+local ProgressExtrasService: any
 
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("VeiledStock")
@@ -169,6 +171,8 @@ local function onBuy(player: Player, window: unknown, index: unknown)
 	offer.left -= 1
 	if not MerchantService:BuyVeiledStock(player, offer.id, offer.price) then
 		offer.left += 1
+	elseif ProgressExtrasService then
+		ProgressExtrasService:AddReputation(player, "Veiled", Factions.Gain.VeiledPurchase) -- M9.10
 	end
 	send(player)
 end
@@ -176,6 +180,7 @@ end
 function VeiledExchangeService:Init(registry)
 	MerchantService = registry.MerchantService
 	RaidService = registry.RaidService
+	ProgressExtrasService = registry.ProgressExtrasService
 end
 
 function VeiledExchangeService:Start()

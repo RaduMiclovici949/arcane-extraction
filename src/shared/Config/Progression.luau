@@ -21,6 +21,8 @@ return table.freeze({
 	ShardLevels = table.freeze({ [35] = 5, [60] = 10, [100] = 15 } :: { [number]: number }),
 	ShardsPerAscension = 10,
 	ShardsGrimoireComplete = 5,
+	-- M9.3: each Ascension rank makes every level need this much more XP [DEFAULT]
+	XpGrowthPerAscension = 0.1,
 
 	-- Action XP lives in server Util/ActionXp (0.46 FB.27/FB.28); only the
 	-- Grimoire first-extraction bonus stays here.

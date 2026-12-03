@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 24, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 25, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -132,7 +132,8 @@ return table.freeze({
 		Extras = table.freeze({
 			Rested = table.freeze({ Pool = 0, LastSeen = 0 }),
 			Login = table.freeze({ LastDay = 0, Cycle = 0 }),
-			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0 }),
+			-- v25 (0.46 M9.10 / CC.6): Veiled Exchange + Grand Exchange factions (Config/Factions)
+			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0, Veiled = 0, Exchange = 0 }),
 			History = {},
 			Mastery = {}, -- v23: spellId -> mastery XP (M5.B5; was cast count)
 			-- v23 (0.46, M9.21): personal records + lifetime totals
@@ -190,11 +191,20 @@ return table.freeze({
 		Materials = table.freeze({ Cloth = 0, Metal = 0, Glass = 0, Wood = 0, Gem = 0, Bone = 0, Essence = 0 }),
 		-- owner: UnlockService (v3). Worn cosmetic per slot (Config/Cosmetics id, "" = none)
 		Cosmetics = table.freeze({ Hat = "", Dye = "", Trail = "", BroomSkin = "", Aura = "", Title = "" }),
-		Stats = table.freeze({ -- owner: RaidService (not built yet)
+		Stats = table.freeze({ -- owner: RaidService (:CountStat); v25 adds the achievement counters (M9.9)
 			Raids = 0,
 			Extractions = 0,
 			Deaths = 0,
 			Arrests = 0,
+			Kills = 0,
+			Bosses = 0,
+			Burglaries = 0,
+			TreasureMaps = 0,
+			Crafts = 0,
+			Trades = 0,
+			GoldEarned = 0,
+			CleanExtractions = 0,
+			CloseCalls = 0,
 		}),
 	}),
 })

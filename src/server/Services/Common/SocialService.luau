@@ -25,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local Achievements = require(Shared.Config.Achievements)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -97,11 +98,30 @@ local function onEmote(player: Player, emoteId: unknown)
 		return
 	end
 	player:SetAttribute("Emote", emoteId)
+	-- FD42.55.d: each viewer's Emotes setting (and blocks) decides whose emotes they see
+	local shown = Net.get("EmoteShown")
+	for _, viewer in Players:GetPlayers() do
+		if viewer == player or SocialService:Allows(player, viewer, "Emotes") then
+			shown:FireClient(viewer, player.UserId, emoteId)
+		end
+	end
 	task.delay(3, function()
 		if player:GetAttribute("Emote") == emoteId then
 			player:SetAttribute("Emote", nil)
 		end
 	end)
+end
+
+-- Earned achievement ids for the inspect card (public facts only).
+local function AchievementBadges(data: any): { string }
+	local list = {}
+	local earned = data and data.Progress and data.Progress.Achievements
+	for _, achievement in Achievements.List do
+		if earned and earned[achievement.id] then
+			table.insert(list, achievement.id)
+		end
+	end
+	return list
 end
 
 -- The public card (exposed for tests).
@@ -114,6 +134,9 @@ function SocialService.card(target: Player, data: any, gearScore: number): { [st
 		lineage = identity and identity.Lineage ~= "" and identity.Lineage or nil,
 		path = identity and identity.Path ~= "" and identity.Path or nil,
 		gearScore = gearScore,
+		-- M9.9: one visible title plus achievement badges
+		title = data and data.Cosmetics and data.Cosmetics.Title ~= "" and data.Cosmetics.Title or nil,
+		badges = AchievementBadges(data),
 	}
 end
 

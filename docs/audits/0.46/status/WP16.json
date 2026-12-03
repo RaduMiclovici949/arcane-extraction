@@ -184,8 +184,8 @@
   "0.46: trade privacy checked for market offers and direct trades/gifts (SocialService:Allows 'Trades')"
  ],
  "FD42.55.d": [
-  "PARTIAL",
-  "0.46: duel and inspect privacy enforced (DuelService, SocialService); emote privacy setting saved but emotes still have no client display"
+  "IMPLEMENTED_UNVERIFIED",
+  "Batch 3: the Emotes privacy now filters who receives EmoteShown (SocialService:Allows per viewer); duels / inspect already filtered."
  ],
  "QOL.50": [
   "VERIFIED_STATIC",
@@ -366,5 +366,65 @@
  "IC.F03.4": [
   "VERIFIED_AUTOMATED",
   "world-event contribution share + EventBanner (Ui046)"
+ ],
+ "A07": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: earned-only tickets (weekly contracts <=2/week via ContractService:OnCompleted, levels 10/35/60/100, one per Ascension; receipts ticket:<key>), RequestLineageRoll(false) rolls gameplay odds 45/30/16/7/2, duplicate keeps the ticket, saved before shown. Rules: tests/Progression046.spec (IdentityRules.rollLineage)."
+ ],
+ "A09": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: RequestRedeemLineage spends Aether Shards (PurchaseService:SpendShards) for a chosen lineage incl. Mythical/Divine at Config/Identity.ShardCost; shards never feed rolls (rolls use tickets / LineageRolls only), not transferable. Rules: tests/Progression046.spec."
+ ],
+ "A19": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Essence Archive Identity.Archive, 2 + ArchiveSlot + 1 at ranks 2/4/6/8/10 (max 12); full -> one pending claim (RequestArchiveResolve replace/discard), nothing replaced silently; Paths are the second category (owned list, max 12 Paths). Rules: tests/Progression046.spec."
+ ],
+ "M5.B1": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: one active Path; further Paths for 1000 gold (RequestUnlockPath, one Transact), mock PathUnlock 199 (chosen) / PathRandom 49; owned Paths keep mastery; Ascension never changes Paths. Rules: tests/Progression046.spec."
+ ],
+ "M5.B2": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: switch active lineage (archive slot) or Path only in Tavern/home (IdentityService:CanSwitch), mock IdentitySwitch 19 or 250 gold (RequestIdentitySwitch, autonomous design so it works with Monetization off); already-active is refused (nothing charged); Identity tab shows each option's stat line first. Rules: tests/Progression046.spec."
+ ],
+ "FB.13": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Config/Identity.PathGoldCost 1000 charged in one InventoryService:Transact; the first Path stays free (RequestChoosePath). Rules: tests/Progression046.spec."
+ ],
+ "MON.4": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: PathRandom (random=true) is uniform over unowned Paths (odds 1/#unowned shown in the Identity tab), refused unless policy.paidRandomItemsAllowed; mock only. Rules: tests/Progression046.spec."
+ ],
+ "FB.32": [
+  "PARTIAL",
+  "Batch 3: per rank +1 archive slot at 2/4/6/8/10 (IdentityRules.archiveCapacity), 10 Aether Shards (existing), title Cosmetic_TitleAscendant<rank> and a lineage ticket. Missing: unique per-rank challenges/contracts. Rules: tests/Progression046.spec."
+ ],
+ "M9.3": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Levels.xpToNext(level, rank) x (1 + 0.1 x rank) (Config/Progression.XpGrowthPerAscension), ProgressionService passes the rank. Rules: tests/Progression046.spec."
+ ],
+ "FD42.52.b": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Ascension.EnabledRanks 10, rank titles I-X, archive slots, tickets, XP growth; blocked by open listings/orders (FB.33); Gold/Level/inventory re-replicated after the reset. The founder-gated Ascension flag still controls real resets. Rules: tests/Progression046.spec."
+ ],
+ "M9.9": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: 24 achievements in 9 categories on RaidService Stats (CountStat: Kills, Bosses, Burglaries, TreasureMaps, Crafts, Trades, GoldEarned, CleanExtractions, CloseCalls) + Grimoire/Atlas/Ascension; evaluated at settlement, on stat change outside runs and on load; titles are wearable Cosmetic_ titles (was a DISCONNECTED Title_ unlock, migrated in v25); inspect card shows worn title + badges (SocialController). Rules: tests/Progression046.spec."
+ ],
+ "M9.10": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Config/Factions thresholds 0/100/400/1000/2500/5000, separate Watch/Criminal/Merchant/Veiled/Exchange reputation; gains: police extract, arrests made, Red extract (summary.wasRed, now carried in settlements), arrested -10, profit, Veiled purchase, completed trades. Rules: tests/Progression046.spec."
+ ],
+ "CC.6": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: Arcane Watch, The Hollow Hand, The Veiled Exchange, Grand Exchange (+ Merchants' Guild) with standings on the Chronicle tab; the proposed extra factions are not adopted (autonomous design). Rules: tests/Progression046.spec."
+ ],
+ "CC.10": [
+  "VERIFIED_AUTOMATED",
+  "Batch 3: titles First Escape, The Unseen, Master Thief, Treasure Hunter, The Collector, Against All Odds, The Timeless, etc. as Title cosmetics; no fishing titles. Rules: tests/Progression046.spec."
+ ],
+ "M11.5": [
+  "IMPLEMENTED_UNVERIFIED",
+  "Batch 3: SocialController emote bar (Wave/Cheer/Bow/Point) -> bubbles over heads via EmoteShown; inspect card popup. Showcases: trophy wall (HouseService)."
  ]
 }

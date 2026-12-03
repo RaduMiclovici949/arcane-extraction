@@ -14,6 +14,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Lineages = require(Shared.Config.Lineages)
+local Factions = require(Shared.Config.Factions)
+local IdentityStats = require(Shared.Util.IdentityStats)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 
@@ -31,8 +34,15 @@ export type Context = {
 	list: ScrollingFrame,
 }
 
-MenuSections046.Remotes =
-	{ "PriceContext", "OrderBook", "PurchaseHistory", "SeasonSnapshot", "RecentPlayers", "PresetQuote" }
+MenuSections046.Remotes = {
+	"PriceContext",
+	"OrderBook",
+	"PurchaseHistory",
+	"SeasonSnapshot",
+	"RecentPlayers",
+	"PresetQuote",
+	"IdentitySnapshot",
+}
 
 local PRIVACY = { "Invites", "Trades", "Duels", "Inspect", "Emotes" }
 local NEXT = { Everyone = "Friends", Friends = "Nobody", Nobody = "Everyone" }
@@ -225,6 +235,134 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			row(`  {entry.sku} · {entry.result} · {entry.price}`)
 		end
 		baseShop()
+	end
+
+	-- M9.10 / CC.6: faction standings on the Chronicle tab
+	local baseChronicle = sections.Chronicle
+	if baseChronicle then
+		sections.Chronicle = function()
+			row("Factions")
+			for _, faction in Factions.List do
+				local points = LocalPlayer:GetAttribute(`Rep_{faction.key}`)
+				local value = if typeof(points) == "number" then points else 0
+				local _, standing = Factions.standing(value)
+				local toNext = Factions.toNext(value)
+				row(
+					`  {faction.displayName}: {standing} ({value}{if toNext then `, {toNext} to next` else ""}) · {faction.blurb}`
+				)
+			end
+			baseChronicle()
+		end
+	end
+
+	-- 0.46 WP16 identity: Paths, Essence Archive, tickets, shards, switching
+	local function statLine(lineageId: string?, pathId: string?, level: number): string
+		local parts = {}
+		for _, modifier in IdentityStats.modifiers(lineageId, pathId, level) do
+			table.insert(parts, `{modifier.stat} +{math.floor(modifier.value * 1000 + 0.5) / 10}%`)
+		end
+		return if #parts > 0 then table.concat(parts, ", ") else "no bonuses"
+	end
+	sections.Identity = function()
+		local s = snapshots.IdentitySnapshot
+		if not s then
+			if not asked.Identity then
+				asked.Identity = true
+				Net.get("RequestIdentity"):FireServer()
+			end
+			row("Loading...")
+			return
+		end
+		local lineage = Lineages.ById[s.lineage]
+		row(
+			`Lineage: {lineage and lineage.displayName or "?"} ({lineage and lineage.rarity or "?"}) · Path: {s.path ~= "" and s.path or "none"} (mastery {s.pathLevel})`
+		)
+		row(`  Now: {statLine(s.lineage, if s.path ~= "" then s.path else nil, s.pathLevel)}`)
+		if not s.hub then
+			row("Identity changes happen in the Tavern or at home.")
+		end
+		-- Paths
+		row("Your Paths")
+		for pathId, level in s.paths do
+			row(
+				`  {pathId} (mastery {level}) · {statLine(s.lineage, pathId, level)}`,
+				`Switch ({s.switchCost}g)`,
+				function()
+					Net.get("RequestIdentitySwitch"):FireServer({ path = pathId })
+				end
+			)
+		end
+		if s.pathChosen then
+			row(`Learn another Path: {s.pathCost} gold each (or mock: random 49, chosen 199)`)
+			for _, pathId in s.unowned do
+				row(`  {pathId} · {statLine(s.lineage, pathId, 1)}`, "Unlock", function()
+					Net.get("RequestUnlockPath"):FireServer(pathId) -- the server answers with a fresh snapshot
+				end)
+			end
+			if #s.unowned > 0 then
+				row(
+					`  Random Path (mock): each unowned Path 1/{#s.unowned} = {math.floor(1000 / #s.unowned) / 10}%`,
+					"Mock buy",
+					function()
+						Net.get("RequestMockPurchase"):FireServer("PathRandom")
+					end
+				)
+			end
+		end
+		-- Essence Archive
+		local saved = 0
+		for _, entry in s.archive do
+			if not entry.pending then
+				saved += 1
+			end
+		end
+		row(`Essence Archive ({saved}/{s.capacity})`)
+		local pendingIndex = nil
+		for index, entry in s.archive do
+			local l = Lineages.ById[entry.lineage]
+			local label = `  {l and l.displayName or entry.lineage} ({l and l.rarity or "?"})`
+			if entry.pending then
+				pendingIndex = index
+				row(label .. " · PENDING: choose a slot it replaces, or discard it", "Discard", function()
+					Net.get("RequestArchiveResolve"):FireServer(0)
+				end)
+			else
+				row(
+					`{label} · {statLine(entry.lineage, if s.path ~= "" then s.path else nil, s.pathLevel)}`,
+					`Switch ({s.switchCost}g)`,
+					function()
+						Net.get("RequestIdentitySwitch"):FireServer({ lineage = index })
+					end
+				)
+			end
+		end
+		if pendingIndex then
+			for index, entry in s.archive do
+				if not entry.pending then
+					row(`  Replace {entry.lineage} with the pending lineage`, "Replace", function()
+						Net.get("RequestArchiveResolve"):FireServer(index)
+					end)
+				end
+			end
+		end
+		-- tickets, paid rolls, shards
+		row(`Lineage tickets: {s.tickets} (weekly contracts, levels 10/35/60/100, Ascension)`, "Roll", function()
+			Net.get("RequestLineageRoll"):FireServer(false)
+		end)
+		if s.paidRolls > 0 then
+			row(`Paid lineage rolls (mock): {s.paidRolls}`, "Roll", function()
+				Net.get("RequestLineageRoll"):FireServer(true)
+			end)
+		end
+		row(`Aether Shards: {s.shards} · redeem a chosen lineage`)
+		for _, l in Lineages.List do
+			local cost = s.shardCost[l.rarity]
+			if cost and l.rarity ~= "Common" and s.shards >= cost then
+				row(`  {l.displayName} ({l.rarity}) · {cost} shards`, "Redeem", function()
+					Net.get("RequestRedeemLineage"):FireServer(l.id)
+				end)
+			end
+		end
 	end
 
 	sections.Social = function()

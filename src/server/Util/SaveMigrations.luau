@@ -237,6 +237,45 @@ local Steps: { Step } = {
 			end
 		end
 	end,
+	-- v24 -> v25 (0.46 WP16): achievement counters in Stats (M9.9), Veiled / Grand
+	-- Exchange reputation (M9.10), achievement titles become wearable cosmetics
+	-- (were "Title_<x>" unlocks no slot could show). Write-if-absent.
+	function(data)
+		if type(data.Stats) ~= "table" then
+			data.Stats = {}
+		end
+		for _, key in
+			{
+				"Kills",
+				"Bosses",
+				"Burglaries",
+				"TreasureMaps",
+				"Crafts",
+				"Trades",
+				"GoldEarned",
+				"CleanExtractions",
+				"CloseCalls",
+			}
+		do
+			if type(data.Stats[key]) ~= "number" then
+				data.Stats[key] = 0
+			end
+		end
+		if type(data.Extras) == "table" and type(data.Extras.Reputation) == "table" then
+			for _, key in { "Veiled", "Exchange" } do
+				if type(data.Extras.Reputation[key]) ~= "number" then
+					data.Extras.Reputation[key] = 0
+				end
+			end
+		end
+		if type(data.Unlocks) == "table" then
+			for _, title in { "Seasoned", "Lawbringer", "Collector" } do
+				if data.Unlocks[`Title_{title}`] ~= nil and data.Unlocks[`Cosmetic_Title{title}`] == nil then
+					data.Unlocks[`Cosmetic_Title{title}`] = data.Unlocks[`Title_{title}`]
+				end
+			end
+		end
+	end,
 }
 
 local SaveMigrations = {}

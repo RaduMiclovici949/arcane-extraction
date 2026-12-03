@@ -80,6 +80,12 @@ local REMOTE_NAMES = {
 	"RequestSetSpendLimit", -- (limit: number)  0.46 M12.13: 30-day candidate spending limit, 0 = none
 	"RequestSeason", -- ()  0.46 A22 -> SeasonSnapshot
 	"RequestSeasonClaim", -- (level: number, track: "Free" | "Premium")  0.46 A22
+	"RequestIdentity", -- ()  0.46 -> IdentitySnapshot
+	"RequestUnlockPath", -- (pathId: string)  0.46 M5.B1: a further Path for gold (hub)
+	"RequestLineageRoll", -- (paid: boolean)  0.46 A07: earned ticket or mock paid roll (hub)
+	"RequestRedeemLineage", -- (lineageId: string)  0.46 A09: Aether Shards for a chosen lineage (hub)
+	"RequestIdentitySwitch", -- (args: { lineage: number } | { path: string })  0.46 M5.B2, for gold (hub)
+	"RequestArchiveResolve", -- (index: number)  0.46 A19: pending lineage replaces slot index, 0 = discard
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
@@ -132,7 +138,8 @@ local REMOTE_NAMES = {
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
 	"SquadPing", -- (from: Player, position: Vector3, kind: string)  0.3, squad mates (0.45: or Watch Radio) only
 	"CommsMessage", -- (from: Player, key: string, channel: string)  0.45, a preset quick message on your channel
-	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore })
+	"InspectCard", -- ({ userId, name, level, lineage?, path?, gearScore, title?, badges })
+	"EmoteShown", -- (userId: number, emoteId: string)  0.46: to viewers whose Emotes privacy allows it
 	"AscensionPreview", -- ({ preview = { lose, keep, nextRank, blocked? }, token })
 	"StorageSnapshot", -- ({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 	"ContractSnapshot", -- ({ boards = { Daily, Weekly = { templateId } }, active = { { Id, Template, Progress, Expires } }, max })
@@ -150,6 +157,7 @@ local REMOTE_NAMES = {
 	"PriceContext", -- ({ templateId, shop?, merchant?, market?, listed?, cheapest? })  0.46
 	"OrderBook", -- ({ mine = { orders }, open = { orders for templateId } })  0.46
 	"PurchaseHistory", -- ({ rows, spent30, limit, paidGoldWeek, boostXP, boostMastery, club })  0.46 mock
+	"IdentitySnapshot", -- ({ lineage, path, paths, unowned, archive, capacity, tickets, paidRolls, shards, ... })  0.46
 	"PresetQuote", -- ({ index, quote = { lines, unavailable, total, version }? })  0.46 FD42.30.b buy-missing
 	"SeasonSnapshot", -- ({ id, endsAt, xp, level, premium, claimed, free, premiumRewards })  0.46 A22
 	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46

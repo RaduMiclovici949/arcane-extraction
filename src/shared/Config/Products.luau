@@ -42,6 +42,7 @@ export type Product = {
 	cap: number?, -- max owned of this entitlement
 	days: number?,
 	displayPrice: number, -- candidate, mock UI only
+	random: boolean?, -- 0.46 MON.4: a paid random unlock (PolicyService paidRandomItemsAllowed only)
 	power: boolean?, -- affects combat power (shown in caps / power preview)
 	cover: number?, -- 0.46 M6.S1: Sigil band credit coverage (gold appraisal)
 	items: { string }?, -- Kit contents (template ids)
@@ -123,6 +124,13 @@ local list: { Product } = {
 	-- 0.46 M12.6 / M12.7: services on something you already started / own
 	{ sku = "ResearchInstant", kind = "Service", grants = "ResearchInstant", displayPrice = 39 },
 	{ sku = "ForgeRank", kind = "Service", grants = "ForgeRank", displayPrice = 59 },
+	-- 0.46 M5.B2: switch the active saved lineage / Path (hub, stat preview first;
+	-- also possible for gold: RequestIdentitySwitch)
+	{ sku = "IdentitySwitch", kind = "Service", grants = "IdentitySwitch", displayPrice = 19 },
+	-- 0.46 M5.B1: a chosen Path (guaranteed); MON.4: a uniform random Path you
+	-- don't own (odds 1/#unowned shown before buying; PolicyService eligible only)
+	{ sku = "PathUnlock", kind = "Service", grants = "PathUnlock", displayPrice = 199 },
+	{ sku = "PathRandom", kind = "Service", grants = "PathRandom", displayPrice = 49, random = true },
 	-- 0.46 M12.9: paid-only cosmetics (no stats)
 	{ sku = "CosmeticStarfallAura", kind = "Cosmetic", grants = "Cosmetic_StarfallAura", displayPrice = 149 },
 	{ sku = "CosmeticCometTrail", kind = "Cosmetic", grants = "Cosmetic_CometTrail", displayPrice = 99 },

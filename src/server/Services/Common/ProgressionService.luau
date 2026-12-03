@@ -19,6 +19,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Progression = require(Shared.Config.Progression)
+local IdentityConfig = require(Shared.Config.Identity)
+local Factions = require(Shared.Config.Factions)
 local Items = require(Shared.Config.Items)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local Levels = require(Shared.Util.Levels)
@@ -72,7 +74,7 @@ local XP = Progression.Xp
 local function replicate(player: Player, data: any)
 	player:SetAttribute("Level", data.Level)
 	player:SetAttribute("XP", data.XP)
-	player:SetAttribute("XPNext", Levels.xpToNext(data.Level))
+	player:SetAttribute("XPNext", Levels.xpToNext(data.Level, data.Ascension and data.Ascension.Rank or 0))
 end
 
 -- 0.46 M6.2: earned Aether Shards, once per character per key.
@@ -110,6 +112,10 @@ local function reward(player: Player, level: number)
 	if shards then
 		ProgressionService:GrantShards(player, `L{level}`, shards, `first time reaching level {level}`)
 	end
+	-- A07: milestone lineage tickets (once per character)
+	if IdentityService and table.find(IdentityConfig.TicketLevels, level) then
+		IdentityService:GrantTicket(player, `L{level}`, `reaching level {level}`)
+	end
 end
 
 -- Adds XP (and handles level-ups). `reason` is only for messages/debugging.
@@ -124,7 +130,7 @@ function ProgressionService:AddXP(player: Player, amount: number, _reason: strin
 	-- M12.5 XP boost and A23 club (mock) join the same +55 % cap
 	local extraXp = MonetizationRules.extras(data.Entitlements, os.time())
 	amount = math.floor(amount * ProgressRules.bonusMultiplier(rank, rested, extraXp))
-	local level, xp, reached = Levels.add(data.Level, data.XP, math.floor(amount))
+	local level, xp, reached = Levels.add(data.Level, data.XP, math.floor(amount), rank)
 	data.Level = level
 	data.XP = xp
 	for _, newLevel in reached do
@@ -160,6 +166,14 @@ function ProgressionService:AddActionXP(player: Player, event: string): number
 		IdentityService:AddPathXP(player, granted, event, lastCast[player], os.clock())
 	end
 	return granted
+end
+
+-- Re-sends Level / XP after an owner reset them (Ascension).
+function ProgressionService:Refresh(player: Player)
+	local data = DataService:GetData(player)
+	if data then
+		replicate(player, data)
+	end
 end
 
 function ProgressionService:GetLevel(player: Player): number
@@ -242,11 +256,15 @@ function ProgressionService:Start()
 			end
 		else
 			ProgressionService:AddActionXP(killer, "creature")
+			if RaidService:IsInRun(killer) then
+				RaidService:CountStat(killer, "Kills") -- M9.9 (training dummies don't count)
+			end
 		end
 	end)
 	if BreakInService then
 		BreakInService:OnOpened(function(player: Player)
 			ProgressionService:AddActionXP(player, "burglary")
+			RaidService:CountStat(player, "Burglaries")
 		end)
 	end
 	if LootService then
@@ -257,6 +275,9 @@ function ProgressionService:Start()
 	if PoliceService then
 		PoliceService:OnArrest(function(officer: Player)
 			ProgressionService:AddActionXP(officer, "arrest")
+			if ProgressExtrasService then
+				ProgressExtrasService:AddReputation(officer, "Watch", Factions.Gain.ArrestMade)
+			end
 		end)
 	end
 	if EncounterService then
@@ -265,6 +286,7 @@ function ProgressionService:Start()
 				local player = Players:GetPlayerByUserId(userId)
 				if player then
 					ProgressionService:AddActionXP(player, "boss")
+					RaidService:CountStat(player, "Bosses")
 				end
 			end
 		end)

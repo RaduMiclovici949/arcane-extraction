@@ -20,7 +20,7 @@
 local Ascension = {}
 
 Ascension.MaxRank = 10
-Ascension.EnabledRanks = 1 -- staged rollout: rank I only (isolated prototype)
+Ascension.EnabledRanks = 10 -- 0.46 FD42.52.b: ranks I-X playable (Ascension flag still gates resets)
 Ascension.MinLevel = 100
 
 -- 0.46: "Neighborhood" = back to Willowbrook (FDL R8.12); the plot, chests and buildings move with it.

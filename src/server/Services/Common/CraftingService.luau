@@ -161,6 +161,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		`Crafted {if recipe.count > 1 then `{recipe.count}x ` else ""}{output.displayName}!`,
 		"good"
 	)
+	RaidService:CountStat(player, "Crafts") -- M9.9
 end
 
 -- Enchanting Table: a new random trait of the same slot and tier for an

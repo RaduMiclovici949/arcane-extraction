@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage.Shared.Config
 
 export type Sources = {
+	Data: any?, -- 0.46: Stats keys achievements may count
 	Items: any,
 	Rarity: any,
 	LootTables: any,
@@ -68,6 +69,7 @@ function ConfigCheck.sources(): Sources
 		NpcSchedules = require(Config.NpcSchedules),
 		Encounters = require(Config.Encounters),
 		Achievements = require(Config.Achievements),
+		Data = require(Config.Data),
 		SpellBalance = require(Config.SpellBalance),
 		Spells = require(Config.Spells),
 	}
@@ -437,7 +439,11 @@ function ConfigCheck.run(src: Sources): { string }
 			bad(`Encounters: bad respawn time for {bossId}`)
 		end
 	end
-	local achievementStats = { Raids = true, Extractions = true, Deaths = true, Arrests = true, Grimoire = true }
+	-- Stats.* counters (RaidService) plus the computed Grimoire / Atlas / Ascension
+	local achievementStats = { Grimoire = true, Atlas = true, Ascension = true }
+	for key in (src.Data and src.Data.Template.Stats) or {} do
+		achievementStats[key] = true
+	end
 	for _, achievement in src.Achievements.List do
 		if not achievementStats[achievement.stat] then
 			bad(`Achievement {achievement.id}: unknown stat {achievement.stat}`)

@@ -31,6 +31,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemRules = require(Shared.Util.ItemRules)
 local Shops = require(Shared.Config.Shops)
 local Net = require(Shared.Net)
+local Factions = require(Shared.Config.Factions)
 local Util = script.Parent.Parent.Parent.Util
 local SwapLedger = require(Util.SwapLedger)
 local TradeLedger = require(Util.TradeLedger)
@@ -44,6 +45,8 @@ local DirectTradeService = {}
 local DataService: any
 local InventoryService: any
 local SocialService: any
+local RaidService: any
+local ProgressExtrasService: any
 local Notify = Net.get("Notify")
 local SessionRemote = Net.get("TradeSession")
 local GiftRemote = Net.get("GiftOffer")
@@ -216,6 +219,14 @@ local function execute(
 	end
 	if SocialService then
 		SocialService:RecordMet(giver, taker, if gift then "Gift" else "Trade")
+	end
+	if not gift then
+		for _, side in { giver, taker } do
+			RaidService:CountStat(side, "Trades") -- M9.9
+			if ProgressExtrasService then
+				ProgressExtrasService:AddReputation(side, "Exchange", Factions.Gain.Trade)
+			end
+		end
 	end
 	return true, nil
 end
@@ -432,6 +443,8 @@ function DirectTradeService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	SocialService = registry.SocialService
+	RaidService = registry.RaidService
+	ProgressExtrasService = registry.ProgressExtrasService
 	store = if RunService:IsStudio()
 		then TradeLedger.memoryStore() :: any
 		else {

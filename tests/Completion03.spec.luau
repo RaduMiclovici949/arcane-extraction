@@ -312,9 +312,16 @@ return function(Runtime: any, Test: any)
 			local data = Saves.ByVersion[16]()
 			local card = SocialService.card({ UserId = 5, DisplayName = "Ada" } :: any, data, 3)
 			for key in card do
-				expect(
-					({ userId = true, name = true, level = true, lineage = true, path = true, gearScore = true } :: any)[key]
-				).toBe(true)
+				expect(({
+					userId = true,
+					name = true,
+					level = true,
+					lineage = true,
+					path = true,
+					gearScore = true,
+					title = true, -- 0.46 M9.9 worn title
+					badges = true, -- 0.46 M9.9 achievement ids
+				} :: any)[key]).toBe(true)
 			end
 			expect(card.gearScore).toBe(3)
 		end)
@@ -457,8 +464,9 @@ return function(Runtime: any, Test: any)
 			expect(gold2).toBe(75)
 		end)
 		it("reputation and bounded history", function()
-			expect(ProgressRules.reputation({ outcome = "Extracted", gold = 10 }, true).Criminal).toBe(1)
-			expect(ProgressRules.reputation({ outcome = "Extracted", role = "Police" }, false).Watch).toBe(1)
+			-- 0.46 M9.10: gains scaled to the faction standings (Config/Factions.Gain)
+			expect(ProgressRules.reputation({ outcome = "Extracted", gold = 10 }, true).Criminal).toBe(10)
+			expect(ProgressRules.reputation({ outcome = "Extracted", role = "Police" }, false).Watch).toBe(10)
 			local history = {}
 			for i = 1, 60 do
 				ProgressRules.pushHistory(history, { RunId = tostring(i) })

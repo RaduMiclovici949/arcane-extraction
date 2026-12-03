@@ -14,6 +14,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 
 local TreasureMapService = {}
+local RaidService: any
 
 local STASH_SECONDS = 10 * 60 -- [DEFAULT]
 local SEARCH_HALF_SIZE = 380 -- studs from the map center to look for a spot
@@ -58,6 +59,9 @@ function TreasureMapService:MapFound(player: Player)
 	-- Gone once someone empties it, or when time runs out
 	stash:GetAttributeChangedSignal("Remaining"):Connect(function()
 		if stash:GetAttribute("Remaining") == 0 then
+			if RaidService and player.Parent then
+				RaidService:CountStat(player, "TreasureMaps") -- M9.9 Treasure Hunter
+			end
 			task.delay(1, function()
 				stash:Destroy()
 			end)
@@ -68,6 +72,10 @@ function TreasureMapService:MapFound(player: Player)
 			stash:Destroy()
 		end
 	end)
+end
+
+function TreasureMapService:Init(registry)
+	RaidService = registry.RaidService
 end
 
 return TreasureMapService

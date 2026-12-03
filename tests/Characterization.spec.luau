@@ -178,6 +178,19 @@ local ADDED: { { string } } = {
 		"Trades.Orders",
 		"Trades.Searches",
 	}, -- v24 (0.46 WP16 gold Sigils, buy orders, gifts, saved searches, privacy)
+	{
+		"Stats.Kills",
+		"Stats.Bosses",
+		"Stats.Burglaries",
+		"Stats.TreasureMaps",
+		"Stats.Crafts",
+		"Stats.Trades",
+		"Stats.GoldEarned",
+		"Stats.CleanExtractions",
+		"Stats.CloseCalls",
+		"Extras.Reputation.Veiled",
+		"Extras.Reputation.Exchange",
+	}, -- v25 (0.46 WP16 achievement counters, Veiled/Exchange reputation, wearable titles)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

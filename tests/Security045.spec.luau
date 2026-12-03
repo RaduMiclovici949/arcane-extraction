@@ -180,7 +180,7 @@ return function(Runtime: any, Test: any)
 		end
 
 		it("the security fields are required from v20 (current version 22 since 0.46)", function()
-			expect(Data.Template.DataVersion).toBe(24)
+			expect(Data.Template.DataVersion).toBe(25)
 			expect(SaveGuard.REQUIRED_SINCE.SettledRuns).toBe(20)
 			expect(SaveGuard.REQUIRED_SINCE.Law).toBe(20)
 		end)
@@ -229,7 +229,7 @@ return function(Runtime: any, Test: any)
 			damaged.SettledRuns = nil
 			expect((SaveGuard.check(damaged, Data.Template))).toBe("malformed")
 			local future = Saves.ByVersion[20]()
-			future.DataVersion = 25
+			future.DataVersion = 26
 			expect((SaveGuard.check(future, Data.Template))).toBe("future")
 		end)
 
@@ -446,7 +446,7 @@ return function(Runtime: any, Test: any)
 				local before = deepCopy(save)
 				expect((SaveGuard.check(save, Data.Template))).toBe("ok")
 				expect((SaveMigrations.runAtomic(save))).toBe(true)
-				expect(save.DataVersion).toBe(24)
+				expect(save.DataVersion).toBe(25)
 				for _, field in KEPT do
 					local value = save[field]
 					if field == "Identity" then
@@ -487,7 +487,7 @@ return function(Runtime: any, Test: any)
 			local save = richWorldV19()
 			local before = deepCopy(save)
 			local steps = table.clone(SaveMigrations.Steps)
-			steps[#steps - 4] = function(data: any)
+			steps[#steps - 5] = function(data: any)
 				data.SettledRuns = {} -- partial change first ...
 				error("simulated crash in the v19 -> v20 step")
 			end
@@ -497,7 +497,7 @@ return function(Runtime: any, Test: any)
 			expect(same(before, save)).toBe(true)
 			expect(save.DataVersion).toBe(19)
 			expect((SaveMigrations.runAtomic(save))).toBe(true)
-			expect(save.DataVersion).toBe(24)
+			expect(save.DataVersion).toBe(25)
 		end)
 	end)
 

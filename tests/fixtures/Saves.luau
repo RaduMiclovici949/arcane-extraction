@@ -246,6 +246,23 @@ local function v24(): { [string]: any }
 	return save
 end
 
+-- v25 (0.46): WP16 achievement counters, Veiled/Exchange reputation, wearable titles
+local function v25(): { [string]: any }
+	local save = v24()
+	save.DataVersion = 25
+	save.Stats.Kills = 0
+	save.Stats.Bosses = 0
+	save.Stats.Burglaries = 0
+	save.Stats.TreasureMaps = 0
+	save.Stats.Crafts = 0
+	save.Stats.Trades = 0
+	save.Stats.GoldEarned = 0
+	save.Stats.CleanExtractions = 0
+	save.Stats.CloseCalls = 0
+	save.Extras.Reputation.Veiled, save.Extras.Reputation.Exchange = 0, 0
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -272,6 +289,7 @@ Saves.ByVersion = {
 	v22,
 	v23,
 	v24,
+	v25,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

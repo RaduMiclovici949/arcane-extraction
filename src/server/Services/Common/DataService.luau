@@ -396,6 +396,14 @@ function DataService:GetData(player: Player): SaveData?
 	return profile and profile.Data
 end
 
+-- Re-sends the Gold attribute after an owner reset gold directly (Ascension).
+function DataService:Refresh(player: Player)
+	local data = profiles[player] and profiles[player].Data
+	if data then
+		replicate(player, data)
+	end
+end
+
 function DataService:GetGold(player: Player): number
 	local profile = profiles[player]
 	return if profile then profile.Data.Gold else 0

@@ -102,8 +102,9 @@
    "provisional": true,
    "quote": "Free gameplay race rolls consume earned-only tickets and draw Common through Legendary.",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "no earned lineage roll tickets (weekly contracts / milestones) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: earned-only tickets (weekly contracts <=2/week via ContractService:OnCompleted, levels 10/35/60/100, one per Ascension; receipts ticket:<key>), RequestLineageRoll(false) rolls gameplay odds 45/30/16/7/2, duplicate keeps the ticket, saved before shown. Rules: tests/Progression046.spec (IdentityRules.rollLineage).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A08",
@@ -130,8 +131,9 @@
    "provisional": true,
    "quote": "Earned Aether Shards may redeem guaranteed premium lineages, including Mythical/Divine.",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "earned Aether Shards can't redeem a guaranteed lineage -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: RequestRedeemLineage spends Aether Shards (PurchaseService:SpendShards) for a chosen lineage incl. Mythical/Divine at Config/Identity.ShardCost; shards never feed rolls (rolls use tickets / LineageRolls only), not transferable. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A10",
@@ -312,8 +314,9 @@
    "provisional": true,
    "quote": "Identity archive starts with two slots per category and can expand to 12 per category.",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "no Essence Archive (saved identities); ArchiveSlot is only a mock product -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Essence Archive Identity.Archive, 2 + ArchiveSlot + 1 at ranks 2/4/6/8/10 (max 12); full -> one pending claim (RequestArchiveResolve replace/discard), nothing replaced silently; Paths are the second category (owned list, max 12 Paths). Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A20",
@@ -1946,8 +1949,9 @@
    "provisional": true,
    "quote": "One active specialization, additional identities unlocked via gold/Robux/eligible rolls; no free prestige change",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "only the first free Path exists; no extra Path unlocks for 1000 gold -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: one active Path; further Paths for 1000 gold (RequestUnlockPath, one Transact), mock PathUnlock 199 (chosen) / PathRandom 49; owned Paths keep mastery; Ascension never changes Paths. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.B2",
@@ -1960,8 +1964,9 @@
    "provisional": true,
    "quote": "Switch in safe hubs, small fixed Robux fee.",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "no switching between saved lineages/Paths in a hub -> WP16 with A19"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: switch active lineage (archive slot) or Path only in Tavern/home (IdentityService:CanSwitch), mock IdentitySwitch 19 or 250 gold (RequestIdentitySwitch, autonomous design so it works with Monetization off); already-active is refused (nothing charged); Identity tab shows each option's stat line first. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M5.B3",
@@ -3323,8 +3328,9 @@
    "provisional": true,
    "quote": "moderate XP increase per cycle",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "the XP curve doesn't grow per Ascension cycle -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Levels.xpToNext(level, rank) x (1 + 0.1 x rank) (Config/Progression.XpGrowthPerAscension), ProgressionService passes the rank. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.4",
@@ -3407,8 +3413,9 @@
    "provisional": false,
    "quote": "Permanent achievements, one visible title and badges.",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "5 achievements (extractions, arrests, Grimoire ...); no exploration, wealth, crime, crafting, social categories -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: 24 achievements in 9 categories on RaidService Stats (CountStat: Kills, Bosses, Burglaries, TreasureMaps, Crafts, Trades, GoldEarned, CleanExtractions, CloseCalls) + Grimoire/Atlas/Ascension; evaluated at settlement, on stat change outside runs and on load; titles are wearable Cosmetic_ titles (was a DISCONNECTED Title_ unlock, migrated in v25); inspect card shows worn title + badges (SocialController). Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.10",
@@ -3421,8 +3428,9 @@
    "provisional": true,
    "quote": "Separate merchant/faction/Watch/criminal reputations.",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "Watch / Criminal / Merchant reputation counts exist; no faction thresholds 0/100/... with named standings -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Config/Factions thresholds 0/100/400/1000/2500/5000, separate Watch/Criminal/Merchant/Veiled/Exchange reputation; gains: police extract, arrests made, Red extract (summary.wasRed, now carried in settlements), arrested -10, profit, Veiled purchase, completed trades. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M9.11",
@@ -3946,8 +3954,9 @@
    "provisional": false,
    "quote": "Social hub emotes/showcases/casual interaction.",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "4 emotes (Wave, Cheer, Bow, Point) and inspect; no showcases in the hub -> WP16 with M8.14"
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "evidence": "Batch 3: SocialController emote bar (Wave/Cheer/Bow/Point) -> bubbles over heads via EmoteShown; inspect card popup. Showcases: trophy wall (HouseService).",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M11.6",
@@ -5437,8 +5446,9 @@
    "provisional": false,
    "quote": "Approved names: Arcane Watch (law), The Hollow Hand (criminal organization), The Veiled Exchange (black market), Grand Exchange (player market).",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "Watch, Hollow Hand (Criminal), Veiled Exchange and Grand Exchange exist as places/reputations; no faction screen -> WP16 with M9.10"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Arcane Watch, The Hollow Hand, The Veiled Exchange, Grand Exchange (+ Merchants' Guild) with standings on the Chronicle tab; the proposed extra factions are not adopted (autonomous design). Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CC.7",
@@ -5493,8 +5503,9 @@
    "provisional": true,
    "quote": "Fishing titles removed.",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "titles from achievements exist (Seasoned, Lawbringer, Collector ...); First Escape, The Unseen, Master Thief, Treasure Hunter, Against ... are missing -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: titles First Escape, The Unseen, Master Thief, Treasure Hunter, The Collector, Against All Odds, The Timeless, etc. as Title cosmetics; no fishing titles. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CC.11",
@@ -5908,8 +5919,9 @@
    "provisional": true,
    "quote": "Direct known Path unlock gold 1000/one of 12, free starter",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "see M5.B1 -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Config/Identity.PathGoldCost 1000 charged in one InventoryService:Transact; the first Path stays free (RequestChoosePath). Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.14",
@@ -6178,8 +6190,9 @@
    "provisional": true,
    "quote": "+1 Essence Archive slot at ranks 2/4/6/8/10 (cap 7 earned+starter, paid cap total 12), 10 Aether Shards and title/cosmetic per rank.",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "Ascension rank rewards (archive slots, 10 shards, titles) are not granted -> WP16"
+   "status": "PARTIAL",
+   "evidence": "Batch 3: per rank +1 archive slot at 2/4/6/8/10 (IdentityRules.archiveCapacity), 10 Aether Shards (existing), title Cosmetic_TitleAscendant<rank> and a lineage ticket. Missing: unique per-rank challenges/contracts. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.33",
@@ -6290,8 +6303,9 @@
    "provisional": true,
    "quote": "uniform 1/12 if all eligible; if owned excluded recalc exact displayed odds",
    "wp": "WP12",
-   "status": "MISSING",
-   "evidence": "no random Path unlock (mock) -> WP16 with M5.B1"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: PathRandom (random=true) is uniform over unowned Paths (odds 1/#unowned shown in the Identity tab), refused unless policy.paidRandomItemsAllowed; mock only. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "MON.5",
@@ -8184,8 +8198,9 @@
    "provisional": false,
    "quote": "Complete the Level 100 and Ascension X gameplay path",
    "wp": "WP12",
-   "status": "PARTIAL",
-   "evidence": "only Ascension rank I is enabled (EnabledRanks = 1) and the Ascension flag is off by default -> WP16: enable I-X in the Gameplay profile"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Batch 3: Ascension.EnabledRanks 10, rank titles I-X, archive slots, tickets, XP growth; blocked by open listings/orders (FB.33); Gold/Level/inventory re-replicated after the reset. The founder-gated Ascension flag still controls real resets. Rules: tests/Progression046.spec.",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.53",
@@ -8284,8 +8299,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "0.46: duel and inspect privacy enforced (DuelService, SocialService); emote privacy setting saved but emotes still have no client display",
+   "status": "IMPLEMENTED_UNVERIFIED",
+   "evidence": "Batch 3: the Emotes privacy now filters who receives EmoteShown (SocialService:Allows per viewer); duels / inspect already filtered.",
    "resolvedIn": "WP16"
   },
   {

@@ -3,6 +3,7 @@
 -- reputation, history, spell mastery). Unit-tested.
 
 local P = require(game:GetService("ReplicatedStorage").Shared.Config.Progression03)
+local Factions = require(game:GetService("ReplicatedStorage").Shared.Config.Factions)
 
 local ProgressRules = {}
 
@@ -37,22 +38,24 @@ function ProgressRules.login(lastDay: number, cycleIndex: number, now: number): 
 	return P.LoginCycle[index], day, index
 end
 
--- Reputation deltas for a settled run.
+-- Reputation deltas for a settled run (0.46 M9.10: Config/Factions.Gain,
+-- scaled for the 0/100/400/1000/2500/5000 standings).
 function ProgressRules.reputation(summary: any, wasRed: boolean): { [string]: number }
+	local gain = Factions.Gain
 	local delta: { [string]: number } = {}
 	if summary.role == "Police" then
 		if summary.outcome == "Extracted" then
-			delta.Watch = 1
+			delta.Watch = gain.PoliceExtract
 		end
 	elseif summary.outcome == "Extracted" then
 		if wasRed then
-			delta.Criminal = 1
+			delta.Criminal = gain.RedExtract
 		end
 		if (summary.gold or 0) > 0 then
-			delta.Merchant = 1
+			delta.Merchant = gain.ProfitExtract
 		end
 	elseif summary.outcome == "Arrested" then
-		delta.Criminal = -1
+		delta.Criminal = gain.Arrested
 	end
 	return delta
 end

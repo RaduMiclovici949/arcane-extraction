@@ -30,6 +30,7 @@ PurchaseService.OptionalDependencies = { "ResearchService" }
 local DataService: any
 local ReceiptService: any
 local SigilService: any
+local IdentityService: any
 local InventoryService: any
 local UnlockService: any
 local EnhancementService: any
@@ -60,6 +61,22 @@ function PurchaseService:Precheck(player: Player, sku: string, args: any?): stri
 	end
 	if product.kind == "Boost" and (data.Entitlements.Balances[product.grants] or 0) > 0 then
 		return "that boost is already running"
+	end
+	if product.grants == "IdentitySwitch" then
+		local why = IdentityService and IdentityService:CanSwitch(player, args)
+		if why or not IdentityService then
+			return why or "identities are off"
+		end
+	end
+	if product.grants == "PathUnlock" or product.grants == "PathRandom" then
+		local pathId = if product.grants == "PathUnlock" and type(args) == "table" then args.path else nil
+		if product.grants == "PathUnlock" and type(pathId) ~= "string" then
+			return "choose a Path"
+		end
+		local why = IdentityService and IdentityService:CanUnlockPaid(player, pathId)
+		if why or not IdentityService then
+			return why or "identities are off"
+		end
 	end
 	if product.grants == "ResearchInstant" and not (ResearchService and ResearchService:CanFinishNow(player)) then
 		return "start a research at home first"
@@ -102,6 +119,18 @@ local function deliver(player: Player, d: any, product: any, args: any?)
 		if not EnhancementService:GuaranteedStep(player, args.uid) then
 			error("forge refused")
 		end
+	elseif product.grants == "IdentitySwitch" then
+		if not IdentityService:Switch(player, args) then
+			error("switch refused")
+		end
+	elseif product.grants == "PathUnlock" then
+		if not IdentityService:GrantPath(player, args.path) then
+			error("path refused")
+		end
+	elseif product.grants == "PathRandom" then
+		if not IdentityService:GrantPath(player, nil) then
+			error("path refused")
+		end
 	end
 end
 
@@ -120,6 +149,11 @@ function PurchaseService:MockPurchase(
 		return "Rejected"
 	end
 	if PurchaseService:Precheck(player, sku, args) then
+		return "Rejected"
+	end
+	-- MON.4: paid random unlocks only where the policy allows paid random items
+	local eligible = policy or DEFAULT_POLICY
+	if Products.BySku[sku] and Products.BySku[sku].random and not eligible.paidRandomItemsAllowed then
 		return "Rejected"
 	end
 	-- 0.46 A06: a vitality upgrade that adds nothing under the shared cap is denied
@@ -178,6 +212,18 @@ end
 
 -- 0.46 M6.2: earned Aether Shards (achievements / prestige) into the same
 -- balance paid shards use. Doesn't yield: call it inside a ReceiptService claim.
+-- A09: spend Aether Shards (earned or bought) on a deterministic lineage.
+-- Doesn't yield. False when the balance is short.
+function PurchaseService:SpendShards(player: Player, amount: number): boolean
+	local data = DataService:GetData(player)
+	local balances = data and data.Entitlements and data.Entitlements.Balances
+	if not balances or type(amount) ~= "number" or amount <= 0 or (balances.AetherShards or 0) < amount then
+		return false
+	end
+	balances.AetherShards -= amount
+	return true
+end
+
 function PurchaseService.AddEarnedShards(data: any, amount: number)
 	if type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount % 1 ~= 0 then
 		error("bad shard amount")
@@ -241,6 +287,7 @@ function PurchaseService:Init(registry)
 	UnlockService = registry.UnlockService
 	EnhancementService = registry.EnhancementService
 	ResearchService = registry.ResearchService
+	IdentityService = registry.IdentityService
 end
 
 function PurchaseService:Start()
@@ -277,9 +324,16 @@ function PurchaseService:Start()
 		local counter = 0
 		Net.get("RequestMockPurchase").OnServerEvent:Connect(function(player: Player, sku: unknown, args: unknown)
 			if typeof(sku) == "string" and #sku <= 40 and canMockBuy(player) then
-				local clean = nil
-				if typeof(args) == "table" and typeof((args :: any).uid) == "string" and #(args :: any).uid <= 64 then
-					clean = { uid = (args :: any).uid }
+				local clean: any = nil
+				if typeof(args) == "table" then
+					local raw = args :: any
+					if typeof(raw.uid) == "string" and #raw.uid <= 64 then
+						clean = { uid = raw.uid }
+					elseif typeof(raw.path) == "string" and #raw.path <= 40 then
+						clean = { path = raw.path }
+					elseif typeof(raw.lineage) == "number" and raw.lineage == raw.lineage and raw.lineage % 1 == 0 then
+						clean = { lineage = raw.lineage }
+					end
 				end
 				local why = PurchaseService:Precheck(player, sku, clean)
 				if why then

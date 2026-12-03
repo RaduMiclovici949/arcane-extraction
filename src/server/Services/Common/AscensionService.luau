@@ -15,6 +15,7 @@ local HttpService = game:GetService("HttpService")
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
+local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
 local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -23,6 +24,9 @@ local AscensionService = {}
 local DataService: any
 local RaidService: any
 local ProgressionService: any
+local UnlockService: any
+local IdentityService: any
+local InventoryService: any
 local Notify = Net.get("Notify")
 local PreviewRemote = Net.get("AscensionPreview")
 local canRequest = RateLimit.new(1)
@@ -33,6 +37,19 @@ local tokens: { [Player]: { token: string, at: number } } = {}
 -- token of a preview from the last 60 s, and nothing blocking. Applies the
 -- reset to the REAL save and saves it at once. Off by default: resetting
 -- real profiles needs the founder's approval of the reset policy.
+-- Market listings, buy orders and unfinished trades block Ascension (FB.33):
+-- their gold / items would otherwise land after the reset.
+function AscensionService.openTrades(data: any): number
+	local n = 0
+	for _ in (data.Trades and data.Trades.Open) or {} do
+		n += 1
+	end
+	for _ in (data.Trades and data.Trades.Orders) or {} do
+		n += 1
+	end
+	return n
+end
+
 local function onRequest(player: Player, action: unknown, token: unknown)
 	if (action ~= "Preview" and action ~= "Confirm") or not canRequest(player) then
 		return
@@ -43,7 +60,7 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 	end
 	if action == "Preview" then
 		local preview: any = Ascension.preview(data)
-		preview.blocked = Ascension.blocked(data, 0)
+		preview.blocked = Ascension.blocked(data, AscensionService.openTrades(data))
 		local issued = HttpService:GenerateGUID(false)
 		tokens[player] = { token = issued, at = os.clock() }
 		PreviewRemote:FireClient(player, { preview = preview, token = issued })
@@ -59,7 +76,7 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 		Notify:FireClient(player, "Review the preview again before ascending.", "bad")
 		return
 	end
-	local reason = Ascension.blocked(data, 0)
+	local reason = Ascension.blocked(data, AscensionService.openTrades(data))
 	if reason then
 		Notify:FireClient(player, `Can't ascend: {reason}.`, "bad")
 		return
@@ -74,6 +91,23 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 			Progression.ShardsPerAscension,
 			`Ascension rank {data.Ascension.Rank}`
 		)
+	end
+	-- FB.32: a title per rank and an earned lineage ticket (A07); archive slots
+	-- at ranks 2/4/6/8/10 come from the rank itself (Util/IdentityRules)
+	local rank = data.Ascension.Rank
+	if UnlockService and Cosmetics[`TitleAscendant{rank}`] then
+		UnlockService:Grant(player, `Cosmetic_TitleAscendant{rank}`, nil)
+	end
+	if IdentityService then
+		IdentityService:GrantTicket(player, `asc{data.Ascension.Lineage}`, `Ascension rank {rank}`)
+	end
+	-- the reset changed gold, level, items and the plot: refresh what players see
+	DataService:Refresh(player)
+	if ProgressionService then
+		ProgressionService:Refresh(player)
+	end
+	if InventoryService then
+		InventoryService:Refresh(player)
 	end
 	DataService:SaveNow(player)
 end
@@ -95,7 +129,7 @@ function AscensionService:Preview(player: Player): any?
 		return nil
 	end
 	local preview: any = Ascension.preview(data)
-	preview.blocked = Ascension.blocked(data, 0)
+	preview.blocked = Ascension.blocked(data, AscensionService.openTrades(data))
 	return preview
 end
 
@@ -111,6 +145,9 @@ end
 
 function AscensionService:Init(registry)
 	ProgressionService = registry.ProgressionService
+	UnlockService = registry.UnlockService
+	IdentityService = registry.IdentityService
+	InventoryService = registry.InventoryService
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 end

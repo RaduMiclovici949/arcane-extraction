@@ -424,6 +424,19 @@ SHAPES[24] = SHAPES[23]
 	.. "\nTrades.Gifts.Day:number"
 	.. "\nTrades.Orders:table"
 	.. "\nTrades.Searches:table"
+-- v25 (0.46): WP16 achievement counters, Veiled/Exchange reputation, wearable titles
+SHAPES[25] = SHAPES[24]
+	.. "\nExtras.Reputation.Exchange:number"
+	.. "\nExtras.Reputation.Veiled:number"
+	.. "\nStats.Bosses:number"
+	.. "\nStats.Burglaries:number"
+	.. "\nStats.CleanExtractions:number"
+	.. "\nStats.CloseCalls:number"
+	.. "\nStats.Crafts:number"
+	.. "\nStats.GoldEarned:number"
+	.. "\nStats.Kills:number"
+	.. "\nStats.Trades:number"
+	.. "\nStats.TreasureMaps:number"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

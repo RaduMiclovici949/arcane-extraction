@@ -25,6 +25,7 @@ local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
+local Factions = require(Shared.Config.Factions)
 local Util = script.Parent.Parent.Parent.Util
 local TradeLedger = require(Util.TradeLedger)
 local EconomyRules = require(Util.EconomyRules)
@@ -41,6 +42,8 @@ local TradeService = {}
 local DataService: any
 local InventoryService: any
 local SocialService: any
+local RaidService: any
+local ProgressExtrasService: any
 local Notify = Net.get("Notify")
 local OfferRemote = Net.get("TradeOffer")
 local canRequest = RateLimit.new(1)
@@ -190,6 +193,13 @@ local function onAccept(player: Player, tradeId: unknown)
 		if otherSave and otherSave.Trades.Open[tradeId] then
 			if SocialService then
 				SocialService:RecordMet(player, other, "Trade")
+			end
+			-- M9.9 / M9.10: a completed market trade for both sides
+			for _, side in { player, other } do
+				RaidService:CountStat(side, "Trades")
+				if ProgressExtrasService then
+					ProgressExtrasService:AddReputation(side, "Exchange", Factions.Gain.Trade)
+				end
 			end
 			syncAll(other, otherSave)
 			DataService:SaveNow(other)
@@ -343,6 +353,8 @@ function TradeService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	SocialService = registry.SocialService
+	RaidService = registry.RaidService
+	ProgressExtrasService = registry.ProgressExtrasService
 	-- Studio has no DataStore access: an in-memory record store (tests too)
 	store = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
 	index = if RunService:IsStudio() then TradeLedger.memoryStore() else liveStore()
