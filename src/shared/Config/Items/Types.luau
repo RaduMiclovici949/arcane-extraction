@@ -24,8 +24,9 @@ export type ItemKind =
 export type ConsumableDef = {
 	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell",
 	amount: number,
-	castTime: number, -- seconds; taking damage interrupts it
+	castTime: number, -- seconds; a heavy hit (Config/CombatFeel.HeavyHit) interrupts it
 	duration: number?,
+	overTime: boolean?, -- 0.46 M5.13: Heal applies over CombatFeel.HealOverTimeSeconds (you can move)
 	spellId: string?,
 }
 

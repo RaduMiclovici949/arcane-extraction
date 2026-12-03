@@ -498,6 +498,42 @@ function RaidService:MarkRed(player: Player)
 	DataService:SaveNow(player)
 end
 
+-- 0.46 A16: a corrupt officer loses Watch authority for the rest of the run
+-- and is a criminal from now on (leaving = death). Saved right away.
+function RaidService:RevokePolice(player: Player): boolean
+	local run: any = self:GetRun(player)
+	if not run or run.Role ~= "Police" then
+		return false
+	end
+	run.Role = nil
+	run.IsRed = true
+	DataService:SaveNow(player)
+	return true
+end
+
+-- 0.46 A16: moves carried coins between two runs (a bribe). All or nothing.
+function RaidService:MoveCarriedGold(from: Player, to: Player, amount: number): boolean
+	local a: any = self:GetRun(from)
+	local b: any = self:GetRun(to)
+	if
+		not a
+		or not b
+		or from == to
+		or typeof(amount) ~= "number"
+		or amount ~= amount
+		or amount <= 0
+		or amount % 1 ~= 0
+		or a.CarriedGold < amount
+	then
+		return false
+	end
+	a.CarriedGold -= amount
+	b.CarriedGold = math.min(DataConfig.MaxGold, b.CarriedGold + amount)
+	replicate(from, a)
+	replicate(to, b)
+	return true
+end
+
 function RaidService:AddCarriedGold(player: Player, amount: number): boolean
 	local run: any = self:GetRun(player)
 	if not run or typeof(amount) ~= "number" or amount ~= amount or amount <= 0 or amount % 1 ~= 0 then

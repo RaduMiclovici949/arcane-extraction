@@ -212,6 +212,20 @@ function StateService:MakeRed(player: Player, reason: string)
 	-- unless they commit a crime themselves or knowingly assist (CrimePolicy).
 end
 
+-- 0.46 A16: an officer who took a bribe becomes a criminal: Police -> Red
+-- (RaidService:RevokePolice already changed the run). No-op otherwise.
+function StateService:Corrupt(player: Player)
+	if states[player] ~= "Police" or RaidService:IsPolice(player) or not RaidService:IsRed(player) then
+		return
+	end
+	setState(player, "Red")
+	player:SetAttribute("Corrupt", true)
+	Notify:FireClient(player, "You took a bribe. You are RED and lost your Watch authority.", "bad")
+	for _, callback in redCallbacks do
+		task.spawn(callback, player, "corruption")
+	end
+end
+
 function StateService:OnTurnedRed(callback: (Player, string) -> ())
 	table.insert(redCallbacks, callback)
 end
@@ -246,6 +260,7 @@ function StateService:Start()
 	end)
 	RaidService:OnRunEnded(function(player)
 		setState(player, nil)
+		player:SetAttribute("Corrupt", nil)
 	end)
 	InventoryService:OnChanged(applyVisuals)
 	StatusService:OnChanged(function(humanoid)

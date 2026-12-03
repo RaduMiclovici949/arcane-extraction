@@ -77,6 +77,7 @@ local InventoryService = {}
 local DataService
 local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
+local runItemsLostCallbacks: { (Player, { any }, any) -> () } = {} -- 0.46 M4.15
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
@@ -913,7 +914,18 @@ function InventoryService:LoseRunItems(player: Player): { ItemInstance }
 		end
 	end
 	notifyChanged(player, true)
+	-- 0.46 M4.15: same frame, before settlement (Sigils) runs: remains decide
+	-- what may lie on the ground. Listeners get the removed items; never data refs.
+	for _, callback in runItemsLostCallbacks do
+		callback(player, lost, data)
+	end
 	return lost
+end
+
+-- 0.46 M4.15: callback(player, lostItems, data) when a death takes run items.
+-- Runs synchronously; it must not yield or change the save.
+function InventoryService:OnRunItemsLost(callback: (Player, { any }, any) -> ())
+	table.insert(runItemsLostCallbacks, callback)
 end
 
 ---------------------------------------------------------------------------

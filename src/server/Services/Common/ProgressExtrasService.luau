@@ -63,6 +63,18 @@ function ProgressExtrasService:AddReputation(player: Player, kind: string, point
 	return true
 end
 
+-- 0.46 GC.B.20: lifetime reputation loss (corruption), floored at 0.
+function ProgressExtrasService:LoseReputation(player: Player, kind: string, points: number): boolean
+	local data = DataService:GetData(player)
+	local rep = data and data.Extras and data.Extras.Reputation
+	if not enabled() or not rep or rep[kind] == nil or points ~= points or points <= 0 then
+		return false
+	end
+	rep[kind] = math.max(0, rep[kind] - points)
+	player:SetAttribute("Rep_" .. kind, rep[kind])
+	return true
+end
+
 -- True while the player still has rested time (M9.18).
 function ProgressExtrasService:RestedActive(player: Player): boolean
 	if not enabled() then

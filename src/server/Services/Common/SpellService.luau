@@ -14,8 +14,13 @@
 -- Channels (held Beams; timed Recall, Bind, Knock) live here: one per
 -- player, replicated as Player attributes "ChannelSpell", "ChannelAim"
 -- (Vector3, held beams) and "ChannelEndsAt"/"ChannelDuration" (timed).
--- Releasing (RequestChannelStop), interrupts (StatusService), damage
--- (breakOnDamage), death and leaving end them.
+-- Releasing (RequestChannelStop), interrupts (StatusService), heavy hits
+-- (breakOnDamage + CombatRules.interrupts, 0.46 M5.8), death and leaving end them.
+--
+-- 0.46 M5.3 wind-up: powerful spells (CombatRules.windUp) land after a
+-- short wind-up that slows the caster ("WindUpSpell"/"WindUpEndsAt"/
+-- "WindUpDuration" attributes). Everything is re-checked when it lands; a heavy hit, hard CC
+-- or interrupt cancels it and nothing is spent.
 
 local Players = game:GetService("Players")
 local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
@@ -34,6 +39,8 @@ local SpellsFolder = script.Parent.Parent.Parent.Spells
 local Context = require(SpellsFolder.Context)
 local Objects = require(SpellsFolder.Objects)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local CombatRules = require(script.Parent.Parent.Parent.Util.CombatRules)
+local CombatFeel = require(Shared.Config.CombatFeel)
 
 local SpellService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
@@ -85,6 +92,10 @@ type ActiveChannel = Context.Channel & { aim: Vector3?, startedAt: number }
 local channels: { [Player]: ActiveChannel } = {}
 
 local ctx: Context.Ctx
+
+-- 0.46 M5.3: one pending wind-up per player (a token so a cancel wins)
+local windUps: { [Player]: { token: number, spellId: string } } = {}
+local windUpCounter = 0
 
 ---------------------------------------------------------------------------
 -- Channels
@@ -170,10 +181,29 @@ local function readyToCast(player: Player): (string?, Model?, Humanoid?, BasePar
 	end) then
 		return "HandsFull", nil, nil, nil -- carrying something huge in your hands
 	end
-	if channels[player] then
+	if channels[player] or windUps[player] then
 		return "Busy", nil, nil, nil
 	end
 	return nil, character, humanoid, root
+end
+
+local function cancelWindUp(player: Player, why: string?)
+	local pending = windUps[player]
+	if not pending then
+		return
+	end
+	windUps[player] = nil
+	player:SetAttribute("WindUpSpell", nil)
+	player:SetAttribute("WindUpEndsAt", nil)
+	player:SetAttribute("WindUpDuration", nil)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		StatusService:Remove(humanoid, "WindUp")
+	end
+	if why then
+		local spell = Spells[pending.spellId]
+		Notify:FireClient(player, `{spell and spell.displayName or "Spell"} interrupted: {why}.`, "bad")
+	end
 end
 
 -- Runs the spell's kind handler. Casting breaks Vanish / Glamour; Static
@@ -275,31 +305,73 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	end
 
 	-- 6/7. Cooldown & mana (a held beam needs a quarter second of mana to start)
-	if PlayerStateService:IsOnCooldown(player, spell.id) then
-		return reject(player, seqN, "Cooldown")
+	local function costs(): (string?, number)
+		if PlayerStateService:IsOnCooldown(player, spell.id) then
+			return "Cooldown", 0
+		end
+		-- Practice Yard loadout: casting is free at home
+		local practice = PracticeService and PracticeService:IsPracticing(player)
+		-- 0.3 combat model: v0.1 spell balance (Config/SpellBalance) when the flag is on
+		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
+		local baseMana = if balance and balance.manaCost then balance.manaCost else spell.manaCost
+		local manaCost = if practice then 0 else baseMana * GearService:Get(player, "manaCost")
+		local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
+		if not PlayerStateService:HasMana(player, upfront) then
+			return "NoMana", 0
+		end
+		return nil, manaCost
 	end
-	-- Practice Yard loadout: casting is free at home
-	local practice = PracticeService and PracticeService:IsPracticing(player)
-	-- 0.3 combat model: v0.1 spell balance (Config/SpellBalance) when the flag is on
-	local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
-	local baseMana = if balance and balance.manaCost then balance.manaCost else spell.manaCost
-	local manaCost = if practice then 0 else baseMana * GearService:Get(player, "manaCost")
-	local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
-	if not PlayerStateService:HasMana(player, upfront) then
-		return reject(player, seqN, "NoMana")
+	local blocked = costs()
+	if blocked then
+		return reject(player, seqN, blocked)
 	end
 
-	local ok, reason = perform(player, character, humanoid, root, spell, aim, seqN)
-	if not ok then
-		return reject(player, seqN, reason or "Failed")
+	local function land(c: Model, h: Humanoid, r: BasePart)
+		local why, manaCost = costs()
+		if why then
+			return reject(player, seqN, why)
+		end
+		local ok, reason = perform(player, c, h, r, spell, aim, seqN)
+		if not ok then
+			return reject(player, seqN, reason or "Failed")
+		end
+		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
+		local baseCooldown = if balance and balance.cooldown then balance.cooldown else spell.cooldown
+		local cooldown = baseCooldown * GearService:Get(player, "cooldown")
+		PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
+		-- 0.3 F07: an ACCEPTED cast (never a rejected request) breaks extraction
+		for _, callback in castAcceptedCallbacks do
+			task.spawn(callback, player, spell.id)
+		end
 	end
-	local baseCooldown = if balance and balance.cooldown then balance.cooldown else spell.cooldown
-	local cooldown = baseCooldown * GearService:Get(player, "cooldown")
-	PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
-	-- 0.3 F07: an ACCEPTED cast (never a rejected request) breaks extraction
-	for _, callback in castAcceptedCallbacks do
-		task.spawn(callback, player, spell.id)
+
+	-- 0.46 M5.3: powerful spells wind up first (slowed, interruptible)
+	local windUp = CombatRules.windUp(spell)
+	if windUp <= 0 then
+		return land(character, humanoid, root)
 	end
+	windUpCounter += 1
+	local token = windUpCounter
+	windUps[player] = { token = token, spellId = spell.id }
+	player:SetAttribute("WindUpSpell", spell.id)
+	player:SetAttribute("WindUpEndsAt", workspace:GetServerTimeNow() + windUp)
+	player:SetAttribute("WindUpDuration", windUp)
+	StatusService:Apply(humanoid, "WindUp", { duration = windUp, magnitude = CombatFeel.WindUp.Slow })
+	task.delay(windUp, function()
+		local pending = windUps[player]
+		if not pending or pending.token ~= token then
+			return -- cancelled (or replaced) meanwhile
+		end
+		cancelWindUp(player, nil)
+		local stillNot, c, h, r = readyToCast(player)
+		if stillNot or not c or not h or not r then
+			return reject(player, seqN, stillNot or "Dead")
+		end
+		if PlayerStateService:GetSpellInSlot(player, slotN) ~= spell.id then
+			return reject(player, seqN, "EmptySlot")
+		end
+		land(c, h, r)
+	end)
 end
 
 -- Runs callback(player, spellId) after every accepted, committed cast.
@@ -405,19 +477,33 @@ function SpellService:Start()
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player then
 			endChannel(player, false)
+			cancelWindUp(player, "interrupted")
 		end
 	end)
-	CombatService:OnDamaged(function(humanoid)
+	StatusService:OnControlled(function(humanoid)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
-		local channel = player and channels[player]
-		if player and channel and channel.breakOnDamage then
+		if player then
+			endChannel(player, false) -- 0.46 M5.8: hard CC breaks channels and wind-ups
+			cancelWindUp(player, "crowd controlled")
+		end
+	end)
+	CombatService:OnDamaged(function(humanoid, fact)
+		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		-- 0.46 M5.8: chip damage no longer interrupts; heavy hits do
+		if not player or not CombatRules.interrupts(fact.effective, humanoid.MaxHealth, fact) then
+			return
+		end
+		cancelWindUp(player, "heavy hit")
+		local channel = channels[player]
+		if channel and channel.breakOnDamage then
 			endChannel(player, false)
-			Notify:FireClient(player, `{channel.spell.displayName} interrupted: you took damage.`, "bad")
+			Notify:FireClient(player, `{channel.spell.displayName} interrupted: heavy hit.`, "bad")
 		end
 	end)
 	local function onPlayer(player: Player)
 		player.CharacterRemoving:Connect(function()
 			endChannel(player, false)
+			cancelWindUp(player, nil)
 		end)
 	end
 	Players.PlayerAdded:Connect(onPlayer)
@@ -426,6 +512,7 @@ function SpellService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		channels[player] = nil
+		windUps[player] = nil
 	end)
 end
 

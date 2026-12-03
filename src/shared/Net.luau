@@ -164,6 +164,18 @@ local REMOTE_NAMES = {
 	"RequestUnstuck", -- ()  map run: 10 s channel to the nearest safe point (FD42.41)
 	"SettingsSnapshot", -- ({ prefs, pins, markers, mapId })  resolved saved settings
 	"DamageFact", -- (position: Vector3, amount: number, kind: "dealt"|"taken")  damage numbers (M5.17)
+
+	-- 0.46 WP16 combat + law fork
+	"RequestMoveMode", -- (mode: "Walk"|"Sprint"|"Crouch")  M5.5 (MovementService)
+	"RequestDodge", -- (direction: Vector3)  M5.5 dodge roll, server-checked cooldown + i-frames
+	"RequestWandStrike", -- (aim: Vector3)  M5.15 weak melee when out of mana (WandStrikeService)
+	"RequestStatSheet", -- ()  IP.3 (StatSheetService)
+	"StatSheet", -- (sheet: Shared/Util/StatSheet.Sheet)  IP.3
+	"RequestBribeOffer", -- (officerUserId: number)  A16: offer Watch.BribeShare of your carried coins (CorruptionService)
+	"RequestBribeRespond", -- (fromUserId: number, accept: boolean)  A16 officer's answer
+	"BribeOffer", -- (fromUserId, fromName, amount, seconds)  A16 shown to the officer
+	"RequestBountyBoard", -- ()  GC.B.18 (BountyBoardService)
+	"BountyBoard", -- ({ { district, count, level } })  GC.B.18 districts only, never names
 }
 
 local FOLDER_NAME = "Remotes"

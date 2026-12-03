@@ -3,7 +3,7 @@
 -- Mend Plate scrolls.
 --
 -- RequestUseConsumable(uid): the uid must be a Consumable in this player's
--- own bag. Using takes the item's castTime; taking damage, dying or the run
+-- own bag. Using takes the item's castTime; a heavy hit (0.46 M5.8), dying or the run
 -- ending interrupts it and the scroll is NOT used up. The scroll is removed
 -- from the bag only at the moment its effect is applied.
 --
@@ -18,6 +18,7 @@ local Items = require(Shared.Config.Items)
 local Projectile = require(Shared.Util.Projectile)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local CombatRules = require(script.Parent.Parent.Parent.Util.CombatRules)
 
 type Casting = { uid: string, endsAt: number }
 
@@ -91,7 +92,14 @@ local function apply(player: Player, uid: string)
 	if def.effect == "Heal" then
 		local humanoid = getHumanoid(player)
 		if humanoid then
-			CombatService:Heal(humanoid, def.amount * GearService:Get(player, "healPower")) -- Healer's Branch
+			local amount = def.amount * GearService:Get(player, "healPower") -- Healer's Branch
+			if def.overTime then
+				-- 0.46 M5.13: heal over time; you keep moving and fighting
+				local perSecond, seconds = CombatRules.healPerSecond(amount)
+				StatusService:Apply(humanoid, "Mending", { duration = seconds, magnitude = perSecond })
+			else
+				CombatService:Heal(humanoid, amount)
+			end
 		end
 	elseif def.effect == "Mana" then
 		PlayerStateService:GiveMana(player, def.amount)
@@ -168,20 +176,23 @@ end
 function ConsumableService:Start()
 	RequestUseConsumable.OnServerEvent:Connect(onRequestUse)
 
-	CombatService:OnDamaged(function(humanoid)
+	CombatService:OnDamaged(function(humanoid, fact)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
-		if player and casting[player] then
+		-- 0.46 M5.8: only a heavy hit interrupts using a scroll
+		if player and casting[player] and CombatRules.interrupts(fact.effective, humanoid.MaxHealth, fact) then
 			clear(player)
 			Notify:FireClient(player, "Interrupted: you took damage.", "bad")
 		end
 	end)
-	StatusService:OnInterrupted(function(humanoid)
+	local function interrupted(humanoid: Humanoid)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
 		if player and casting[player] then
 			clear(player)
 			Notify:FireClient(player, "Interrupted by a spell.", "bad")
 		end
-	end)
+	end
+	StatusService:OnInterrupted(interrupted)
+	StatusService:OnControlled(interrupted)
 	RaidService:OnRunEnded(function(player)
 		clear(player)
 	end)

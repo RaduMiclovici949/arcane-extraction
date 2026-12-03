@@ -27,6 +27,7 @@ local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local EncounterRules = require(Util.EncounterRules)
+local CombatRules = require(Util.CombatRules)
 local Contribution = require(Util.Contribution)
 local Clock = require(Util.Clock)
 local Prompts = require(Util.Prompts)
@@ -149,7 +150,11 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 		return nil
 	end
 	counter += 1
-	humanoid.MaxHealth *= def.healthScale
+	-- 0.46 M10.10: solo-capable base scaled by the region's tier (group
+	-- difficulty is added by rescale() as more players take part)
+	local regionId = string.match(def.id, "^(%a)%.")
+	local region = regionId and Regions.ById[regionId]
+	humanoid.MaxHealth *= def.healthScale * CombatRules.bossTierScale(region and region.tier)
 	humanoid.Health = humanoid.MaxHealth
 	model:SetAttribute("BaseMaxHealth", humanoid.MaxHealth)
 	model:SetAttribute("DamageScale", 1)
