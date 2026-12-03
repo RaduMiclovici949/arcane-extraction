@@ -14,7 +14,7 @@ CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
 5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
 
 ## Done
-WP00-WP14. Save is v22 (Spellbook v21, Conduct v22).
+WP00-WP15 + WP03 statuses (every row has a status). Save is v22 (Spellbook v21, Conduct v22).
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -70,11 +70,19 @@ CAT.q.4/WS.41); loot requests; recent players + nearby/friends invites; social p
 settings (invites, duels, inspect, emotes, trades) + block checks; duels 2v2/3v3; broom
 course + spell trial; leaderboards weekly/wealth/discoveries.
 
+WP15: analytics events (D.R13); far-NPC simulation skip (WS.28).
+WP03: day 20 min 12/8 (M10.1); weathers clear/rain/fog/thunderstorm/aurora 4-8 min (M10.2);
+rain -20% hearing (M10.3); night enemies (M10.4); destructible doors/windows (M10.14/M5.16);
+Waygate camping (GC.A.16); safe spawn 60 studs (GC.A.9); map/minimap/compass/markers
+(FD42.37/39); unstuck (FD42.41/QOL.33-35); deploy warnings (FD42.32/QOL.23/24); remember last
+region (QOL.22); extraction XP formula (FB.28).
+
 ## Studio runtime pending (Studio closed 2026-12-03 during WP09; needs the founder to reopen + Rojo Connect)
 WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-in as
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP15 + WP03 statuses done (no code). Next: WP16 implementation.
 - 2026-12-03 WP14 statuses done (no code).
 - 2026-12-03 WP13 statuses done (no code).
 - 2026-12-03 WP12 statuses done (no code).
