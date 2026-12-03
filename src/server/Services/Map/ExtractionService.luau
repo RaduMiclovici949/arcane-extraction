@@ -11,6 +11,12 @@
 -- Replicates Player attributes "ExtractEndsAt" (server time) and
 -- "ExtractDuration" while channeling, for the client progress bar, and the
 -- channel part attribute "Open" (bool).
+-- 0.47 B01 (ExtractionRoutes flag): gates with a Config/ExtractionRoutes
+-- profile follow Util/RouteRules on top of every rule above: conditional
+-- gates only during their live window, secret routes also need the route
+-- clue, the emergency recovery gate is marked; a closed gate shows its
+-- permanent fallback (attributes RouteProfile / RouteId / RouteFallback and a
+-- route sign). Same channel, same settlement, no new gate.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -23,6 +29,9 @@ local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
+local RouteRules = require(script.Parent.Parent.Parent.Util.RouteRules)
+local Build = require(script.Parent.Parent.Parent.Util.Build)
+local ExtractionRoutes = require(Shared.Config.ExtractionRoutes)
 
 type Channeling = { channel: BasePart, endsAt: number, gateId: string? }
 
@@ -34,18 +43,23 @@ local windows: { [string]: string? } = {}
 local gates: { [string]: BasePart? } = {}
 local prompts: { [BasePart]: ProximityPrompt } = {}
 local definitions: { [string]: any } = {}
+local gateNames: { [string]: string } = {}
 for _, region in Catalog.Regions do
 	for _, gate in region.gates do
+		gateNames[gate.id] = gate.name
 		if gate.eventWindow then
 			definitions[gate.eventWindow.openSignal] = gate
 		end
 	end
 end
+local routesOn = false -- 0.47 B01: ExtractionRoutes flag (read in Start)
+local routeSigns: { [BasePart]: TextLabel } = {}
 
 local RaidService
 local CombatService
 local StatusService
 local SpellService: any
+local DataService: any
 local channeling: { [Player]: Channeling } = {}
 local registered: { [BasePart]: boolean } = {}
 
@@ -67,6 +81,59 @@ local function cancel(player: Player, reason: string?)
 	end
 end
 
+-- 0.47 B01: the route profile of this channel (nil = flag off / no profile).
+local function routeOf(channel: BasePart): any?
+	local gateId = channel:GetAttribute("GateId")
+	return if routesOn and typeof(gateId) == "string" then ExtractionRoutes.ByGate[gateId] else nil
+end
+
+local function updateRouteSign(channel: BasePart)
+	local label = routeSigns[channel]
+	local profile = routeOf(channel)
+	if not label or not profile then
+		return
+	end
+	local state = RouteRules.signState(profile, channel:GetAttribute("Open") :: boolean?)
+	local fallback = gateNames[profile.fallback] or profile.fallback
+	if state == "recovery" then
+		label.Text = Text.get("Extraction.Route.RecoverySign")
+	elseif state == "open" then
+		label.Text = Text.get(
+			if profile.type == "secret_route" then "Extraction.Route.SecretOpenSign" else "Extraction.Route.OpenSign"
+		)
+	else
+		label.Text = Text.format("Extraction.Route.ClosedSign", { name = fallback })
+	end
+	label.TextColor3 = if state == "closed" then Color3.fromRGB(255, 170, 120) else Color3.fromRGB(170, 255, 200)
+end
+
+-- A small marker above the gate carrying the route sign (visible to everyone).
+local function markRoute(channel: BasePart)
+	local profile = routeOf(channel)
+	if not profile or RouteRules.signState(profile, nil) == nil then
+		return
+	end
+	channel:SetAttribute("RouteProfile", profile.type)
+	channel:SetAttribute("RouteId", profile.id)
+	channel:SetAttribute("RouteFallback", profile.fallback)
+	local marker = Build.part(
+		channel,
+		"RouteSign",
+		Vector3.new(1, 1, 1),
+		CFrame.new(channel.Position + Vector3.new(0, 4, 0)),
+		Color3.new(1, 1, 1)
+	)
+	marker.Transparency = 1
+	marker.CanCollide, marker.CanQuery, marker.CanTouch = false, false, false
+	Build.sign(marker, "", Color3.new(1, 1, 1), { width = 260, height = 36, maxDistance = 220, alwaysOnTop = true })
+	local gui = marker:FindFirstChildOfClass("BillboardGui")
+	local label = gui and gui:FindFirstChildOfClass("TextLabel")
+	if label then
+		routeSigns[channel] = label
+	end
+	updateRouteSign(channel)
+end
+
 local function begin(player: Player, channel: BasePart)
 	if
 		channeling[player]
@@ -76,8 +143,29 @@ local function begin(player: Player, channel: BasePart)
 	then
 		return
 	end
-	local endsAt = workspace:GetServerTimeNow() + Maps.ChannelSeconds
 	local gateId = channel:GetAttribute("GateId")
+	local profile = routeOf(channel)
+	if profile then
+		local data = DataService:GetData(player)
+		local verdict = RouteRules.canBegin(profile, {
+			open = channel:GetAttribute("Open") :: boolean?,
+			clue = RouteRules.clueKnown(data and data.Progress, profile.clue),
+		})
+		local fallback = RouteRules.fallbackFor(profile, verdict)
+		if verdict ~= "ok" then
+			local name = gateNames[fallback or ""] or fallback or ""
+			Notify:FireClient(
+				player,
+				Text.format(
+					if verdict == "noClue" then "Extraction.Route.NeedsClue" else "Extraction.Route.Closed",
+					{ name = name }
+				),
+				"bad"
+			)
+			return
+		end
+	end
+	local endsAt = workspace:GetServerTimeNow() + Maps.ChannelSeconds
 	channeling[player] = {
 		channel = channel,
 		endsAt = endsAt,
@@ -109,6 +197,7 @@ local function refresh(channel: BasePart)
 	channel:SetAttribute("Open", open)
 	prompt.Enabled = open
 	channel.Transparency = if open then 0.2 else 0.85
+	updateRouteSign(channel)
 end
 
 local function laneClear(part: BasePart, site: string): boolean
@@ -243,6 +332,7 @@ local function register(instance: Instance)
 		instance:SetAttribute("Open", false)
 		prompt.Enabled = false
 	end
+	markRoute(instance)
 	local every, openFor = instance:GetAttribute("OpenEvery"), instance:GetAttribute("OpenFor")
 	if typeof(every) == "number" and typeof(openFor) == "number" and every > openFor then
 		runSchedule(instance, channelName, every, openFor)
@@ -259,9 +349,11 @@ function ExtractionService:Init(registry)
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
 	SpellService = registry.SpellService
+	DataService = registry.DataService
 end
 
 function ExtractionService:Start()
+	routesOn = FeatureFlags.isEnabled("ExtractionRoutes")
 	CollectionService:GetInstanceAddedSignal(MapTags.Channel):Connect(register)
 	for _, instance in CollectionService:GetTagged(MapTags.Channel) do
 		register(instance)
@@ -300,8 +392,22 @@ function ExtractionService:Start()
 				local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 				if not root or not humanoid or humanoid.Health <= 0 or not RaidService:IsInRun(player) then
 					cancel(player, nil)
-				elseif not entry.channel:IsDescendantOf(workspace) or entry.channel:GetAttribute("Open") == false then
+				elseif
+					not entry.channel:IsDescendantOf(workspace)
+					or RouteRules.shouldCancel(routeOf(entry.channel), entry.channel:GetAttribute("Open") :: boolean?)
+				then
 					cancel(player, "the channel closed")
+					local profile = routeOf(entry.channel)
+					if profile then
+						Notify:FireClient(
+							player,
+							Text.format(
+								"Extraction.Route.Closed",
+								{ name = gateNames[profile.fallback] or profile.fallback }
+							),
+							"info"
+						)
+					end
 				elseif not MovementGuard.withinRange(player, entry.channel.Position, Maps.ChannelRadius + 4) then
 					cancel(player, "you moved too far from the channel")
 				elseif now >= entry.endsAt then

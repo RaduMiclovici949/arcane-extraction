@@ -51,6 +51,8 @@ local Notify = Net.get("Notify")
 local seed = math.random(1, 2 ^ 30)
 local active: { [string]: { def: any, ledger: Contribution.Ledger, parts: { BasePart } } } = {}
 local huntGoals: { [Contribution.Ledger]: number } = {} -- 0.46: hunt event goal (raiders spawned)
+-- 0.47 B01: a scheduled local weather window (ExpeditionModifierService)
+local weatherOverride: { id: string, endsAt: number }? = nil
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -262,6 +264,16 @@ local function start(instance: EventScheduler.Instance)
 	end
 end
 
+-- 0.47 B01: show weather `id` (a Config/World Weather id) until `endsAt`
+-- (os.time); nil clears it. Visibility only, like every weather.
+function WorldService:SetWeatherOverride(id: string?, endsAt: number?)
+	local known = false
+	for _, weather in World.Weather do
+		known = known or weather.id == id
+	end
+	weatherOverride = if id and known and endsAt then { id = id, endsAt = endsAt } else nil
+end
+
 function WorldService:Init(registry)
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		field = {
@@ -356,7 +368,8 @@ function WorldService:Start()
 			local now = os.time()
 			Lighting.ClockTime = WorldClock.hour(now)
 			workspace:SetAttribute("WorldTime", WorldClock.hhmm(now))
-			local weather = WorldClock.weather(now, seed)
+			local override = weatherOverride
+			local weather = if override and now < override.endsAt then override.id else WorldClock.weather(now, seed)
 			workspace:SetAttribute("Weather", weather)
 			showWeather(weather)
 			local eclipse = WorldClock.eclipse(now)
