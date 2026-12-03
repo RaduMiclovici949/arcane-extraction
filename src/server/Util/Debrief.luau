@@ -10,12 +10,13 @@ local Debrief = {}
 
 export type Split = { action: number, extraction: number, discoveries: number, discoveryXp: number }
 
--- New Grimoire entries a settled extraction adds: distinct item ids not yet known.
+-- New Grimoire entries a settled extraction adds: distinct item ids not yet
+-- Catalogued (0.46 M9.7: a Discovered entry is false and still counts).
 function Debrief.discoveries(items: { { id: string } }, known: { [string]: any }): number
 	local seen: { [string]: boolean } = {}
 	local count = 0
 	for _, item in items do
-		if type(item) == "table" and type(item.id) == "string" and not known[item.id] and not seen[item.id] then
+		if type(item) == "table" and type(item.id) == "string" and known[item.id] ~= true and not seen[item.id] then
 			seen[item.id] = true
 			count += 1
 		end

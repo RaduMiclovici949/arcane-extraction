@@ -63,7 +63,9 @@ return table.freeze({
 		-- ({ id, c, value }), at most 5
 		Trophies = {},
 		-- owner: ProgressionService (v6). Wizard level 1-100, XP into the current level,
-		-- and every item id you've ever extracted (first time = bonus XP)
+		-- and every item id you've ever extracted (first time = bonus XP).
+		-- 0.46 M9.7: Grimoire entries of every chapter (Config/Grimoire): false =
+		-- Discovered, true = Catalogued, never downgraded (no version change)
 		Level = 1,
 		XP = 0,
 		Grimoire = {},

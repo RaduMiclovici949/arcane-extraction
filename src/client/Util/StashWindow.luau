@@ -4,7 +4,8 @@
 -- 0.46: filter by kind / favorites (FD42.26.c), favorite and lock marks
 -- (RequestItemMark; a locked item can't be sold, salvaged or traded,
 -- FD42.26.d/e) and an inspection strip: recipes that use the item, quests
--- that ask for it (FD42.28.a/b), marks and sell value.
+-- that ask for it (FD42.28.a/b), marks and sell value, and its Grimoire
+-- chapter + discovery status (FD42.28.c, Util/GrimoireState).
 -- 0.46 WP16 inventory: sort by type / newest too (QOL.1, stable ties),
 -- items new this session marked "NEW" (QOL.3), "All storage" (bulk move /
 -- salvage, View All Storage: BulkController), "Undo" for the last
@@ -22,6 +23,8 @@ local Rarity = require(Shared.Config.Rarity)
 local Crafting = require(Shared.Config.Crafting)
 local Quests = require(Shared.Config.Quests)
 local Net = require(Shared.Net)
+local GrimoireDetails = require(Shared.Util.GrimoireDetails)
+local GrimoireState = require(script.Parent.GrimoireState)
 local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -138,7 +141,10 @@ function StashWindow.build(stations: any, inventory: any)
 		detailLabel.Text =
 			`{ItemUi.name(item)} · {template and template.kind or "?"} · tier {item.tier or 1} · {ItemRules.rarityOf(
 				item
-			)} · sells {ItemRules.sellPrice(item) or 0}g. {marks}{usesOf(item.id)}`
+			)} · sells {ItemRules.sellPrice(item) or 0}g. {marks}{usesOf(item.id)} {GrimoireDetails.itemLine(
+				item.id,
+				GrimoireState.entries()
+			)}`
 		favButton.Text = if item.fav then "Unfavorite" else "Favorite"
 		lockButton.Text = if item.lk then "Unlock" else "Lock"
 	end

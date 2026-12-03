@@ -36,9 +36,12 @@ end
 
 local function valueOf(data: any, stat: string): number
 	if stat == "Grimoire" or stat == "Atlas" then
+		-- 0.46 M9.7: Grimoire counts Catalogued entries (true), not Discovered (false)
 		local n = 0
-		for _ in (if stat == "Grimoire" then data.Grimoire else data.Progress and data.Progress.Atlas) or {} do
-			n += 1
+		for _, value in (if stat == "Grimoire" then data.Grimoire else data.Progress and data.Progress.Atlas) or {} do
+			if stat ~= "Grimoire" or value == true then
+				n += 1
+			end
 		end
 		return n
 	elseif stat == "Ascension" then

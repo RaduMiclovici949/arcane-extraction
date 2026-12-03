@@ -5,7 +5,9 @@
 --               touch layout editor (FD42.42/43, IP.5, FDL R12.8/55, QOL.42-48)
 --   Quests    : quests you can start now with their giver and where to find
 --               them (QOL.36) + active quests with Pin / Unpin (FD42.21.b)
---   Grimoire  : discovered items by chapter with completion (M13.2, QOL.39)
+--   Grimoire  : the nine chapters (CC.8) with completion and milestone rewards
+--               (M9.8), every entry's state (M9.7) and its page (FD42.44,
+--               WS.49); GrimoireSnapshot (M13.2, QOL.39)
 --   Atlas     : discovered sites with dates
 --   Chronicle : personal records, lifetime totals, spell mastery ranks,
 --               achievements and the last 50 expeditions (M9.21)
@@ -16,7 +18,11 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared.Config.Settings)
 local SettingsRules = require(Shared.Util.SettingsRules)
-local Items = require(Shared.Config.Items)
+local Cosmetics = require(Shared.Config.Cosmetics)
+local Grimoire = require(Shared.Config.Grimoire)
+local Lineages = require(Shared.Config.Lineages)
+local GrimoireRules = require(Shared.Util.GrimoireRules)
+local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
 local Progression03 = require(Shared.Config.Progression03)
@@ -228,50 +234,128 @@ function MenuTabs.quests(ctx: Ctx)
 	end
 end
 
-local CHAPTERS =
-	{ "Valuable", "Wand", "Armor", "Trinket", "Consumable", "Spell", "Bag", "Tool", "Key", "Material", "Unlock" }
+-- 0.46 M9.7 / M9.8 / CC.8 / FD42.44 / WS.49: the Grimoire. Chapters with
+-- their catalogued share and milestone rewards; a chapter lists every entry
+-- (Catalogued / Discovered / Unknown); an entry opens its page
+-- (Shared/Util/GrimoireDetails). All from GrimoireSnapshot + config.
+local MARK = { Catalogued = "[C]", Discovered = "[D]", Unknown = "[  ]" }
+
+local function milestoneText(chapter: Grimoire.Chapter, milestone: Grimoire.Milestone, level: number): string
+	local parts: { string } = {}
+	if milestone.gold then
+		table.insert(parts, `{GrimoireRules.goldFor(level)} gold`)
+	end
+	if milestone.emblem then
+		table.insert(parts, "chapter emblem")
+	end
+	if milestone.cosmetic then
+		table.insert(parts, Cosmetics[chapter.cosmetic].displayName)
+	end
+	if milestone.title then
+		table.insert(parts, `title "{Cosmetics[chapter.title].displayName}"`)
+	end
+	if milestone.trophy then
+		table.insert(parts, "trophy")
+	end
+	return table.concat(parts, " + ")
+end
+
+local function grimoireEntry(ctx: Ctx, s: any, key: string)
+	local page = GrimoireDetails.page(key, s.entries, { dates = s.dates, mastery = s.mastery })
+	ctx.row(`{page.title} · {page.state}`, "Back", function()
+		ctx.state.grimoireEntry = nil
+		ctx.render()
+	end)
+	if page.chapter ~= "" then
+		ctx.row(`Chapter: {page.chapter}`)
+	end
+	for _, line in page.info do
+		ctx.row(line)
+	end
+	if #page.hints > 0 then
+		ctx.row("How to find it")
+		for _, line in page.hints do
+			ctx.row(`  {line}`)
+		end
+	end
+	for _, line in page.history do
+		ctx.row(line)
+	end
+end
+
+local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
+	local entries = s.entries or {}
+	local progress = GrimoireRules.progress(entries, chapter)
+	ctx.row(
+		`{chapter.displayName}: {progress.catalogued}/{progress.total} catalogued ({progress.pct}%) · {progress.discovered} discovered`,
+		"Back",
+		function()
+			ctx.state.grimoireChapter = nil
+			ctx.render()
+		end
+	)
+	ctx.row(`  {chapter.blurb} (edition {chapter.version})`)
+	local paid = (s.paid and s.paid[chapter.id]) or {}
+	for _, milestone in Grimoire.Milestones do
+		local done = table.find(paid, milestone.pct) ~= nil
+		ctx.row(
+			`  {milestone.pct}%: {milestoneText(chapter, milestone, s.level or 1)} · {if done
+				then "earned"
+				else "locked"}`
+		)
+	end
+	local missingOnly = ctx.state.grimoireMissing == true
+	ctx.row(if missingOnly then "Showing entries not yet catalogued" else "Showing every entry", "Filter", function()
+		ctx.state.grimoireMissing = not missingOnly
+		ctx.render()
+	end)
+	local shown = 0
+	for _, key in chapter.entries do
+		local state = GrimoireRules.state(entries, key)
+		if not (missingOnly and state == "Catalogued") then
+			shown += 1
+			if shown > 150 then
+				ctx.row("  ... (filter to see the rest)")
+				break
+			end
+			ctx.row(`  {MARK[state]} {GrimoireDetails.title(key, state)}`, "View", function()
+				ctx.state.grimoireEntry = key
+				ctx.render()
+			end)
+		end
+	end
+end
 
 function MenuTabs.grimoire(ctx: Ctx)
-	local s = ctx.snapshots.HistorySnapshot
+	local s = ctx.snapshots.GrimoireSnapshot
 	if not s then
 		ctx.row("Loading...")
 		return
 	end
-	local totals: { [string]: number } = {}
-	local found: { [string]: { string } } = {}
-	for _, item in Items do
-		totals[item.kind] = (totals[item.kind] or 0) + 1
+	if ctx.state.grimoireEntry then
+		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
+		return
 	end
-	local other: { string } = {}
-	for id, discovered in s.grimoire or {} do
-		if discovered then
-			local item = (Items :: any)[id]
-			local name = (s.grimoireTitles and s.grimoireTitles[id]) or (item and item.displayName) or id
-			if item then
-				found[item.kind] = found[item.kind] or {}
-				table.insert(found[item.kind], `{name} ({item.rarity or `tier {item.tier}`})`)
-			else
-				table.insert(other, name)
+	local open = ctx.state.grimoireChapter and Grimoire.ById[ctx.state.grimoireChapter]
+	if open then
+		grimoireChapter(ctx, s, open)
+		return
+	end
+	local lineage = Lineages.ById[s.lineage or ""]
+	ctx.row(`Level {s.level or 1}{if lineage then ` · {lineage.displayName} lineage` else ""}`)
+	ctx.row("[C] catalogued (extracted, defeated, completed) · [D] discovered · [  ] unknown")
+	for _, chapter in Grimoire.Chapters do
+		local progress = GrimoireRules.progress(s.entries, chapter)
+		local paid = (s.paid and s.paid[chapter.id]) or {}
+		ctx.row(
+			`{chapter.displayName}: {progress.catalogued}/{progress.total} ({progress.pct}%) · rewards {#paid}/{#Grimoire.Milestones}`,
+			"Open",
+			function()
+				ctx.state.grimoireChapter = chapter.id
+				ctx.state.grimoireMissing = nil
+				ctx.render()
 			end
-		end
-	end
-	for _, chapter in CHAPTERS do
-		local list: { string } = found[chapter] or {}
-		local total = totals[chapter] or 0
-		if total > 0 then
-			table.sort(list)
-			ctx.row(`{chapter}: {#list}/{total} ({math.floor(#list / total * 100)}%)`)
-			for _, name in list do
-				ctx.row(`  {name}`)
-			end
-		end
-	end
-	if #other > 0 then
-		table.sort(other)
-		ctx.row(`Regional finds: {#other}`)
-		for _, name in other do
-			ctx.row(`  {name}`)
-		end
+		)
 	end
 end
 

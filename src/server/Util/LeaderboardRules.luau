@@ -35,7 +35,7 @@ function LeaderboardRules.values(data: any): { [string]: number }
 	local rank = if type(data.Ascension) == "table" then data.Ascension.Rank or 0 else 0
 	return {
 		Wealth = stats.GoldEarned or 0,
-		Discoveries = count(progress.Atlas) + count(data.Grimoire),
+		Discoveries = count(progress.Atlas) + count(data.Grimoire), -- 0.46: Discovered + Catalogued entries
 		Mastery = sum(extras.Mastery) + (identity.PathXP or 0) + sum(identity.Paths),
 		Prestige = rank * 100 + (data.Level or 1),
 		Combat = (stats.Kills or 0) + 10 * (stats.Bosses or 0),
