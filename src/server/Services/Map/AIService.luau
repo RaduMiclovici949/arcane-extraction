@@ -18,6 +18,14 @@
 --   * Gives up beyond leashRange from its post and walks back.
 --   * Killer gets the `drops` (Red only: police don't loot).
 -- Every spawned model carries the "EnemyType" attribute (quests count it).
+-- 0.46 WS.53 / WS.56 (rules: Util/EnemyTactics, data: Config/EnemyBehavior):
+--   * one shared state machine; the state is replicated as the model
+--     attribute "AIState" (client EnemyIntentController draws "?" / "!" ...)
+--   * every attack is telegraphed: a ground marker (EnemyTelegraph remote),
+--     a server windup, then the hit lands only if the target is still in it
+--   * rank ("EnemyRank" / "EnemyRankName") gives tactics, not stats: calling
+--     allies, flanking, kiting, cover, retreat-and-heal, hazard zones and
+--     hazard combos composed across enemies (Config/EnemyBehavior.Combos)
 -- Parts tagged "HostileZone" (the bandit camp) turn Ghosts who walk in Red.
 
 local CollectionService = game:GetService("CollectionService")
@@ -45,6 +53,8 @@ local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 local Night = require(Shared.Config.Night)
 local WorldClock = require(Shared.Util.WorldClock)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Behavior = require(Shared.Config.EnemyBehavior)
+local EnemyTactics = require(script.Parent.Parent.Parent.Util.EnemyTactics)
 
 -- 0.46 M10.4: the type an EnemySpawn of `typeName` spawns now (Config/Night).
 local function spawnTypeFor(typeName: string): (string, boolean)
@@ -60,6 +70,7 @@ export type SpawnOptions = {
 	target: Player?, -- starts chasing this player
 	leash: number?, -- overrides leashRange (constables)
 	lawful: boolean?, -- 0.46: Watch constables (attacking them is a crime, not a hunt)
+	elite: boolean?, -- 0.46 WS.56: an authored elite spawn is one rank higher
 }
 
 type Guard = {
@@ -80,7 +91,19 @@ type Guard = {
 	diversionEndsAt: number?,
 	building: Model?,
 	leash: number,
+	-- 0.46 WS.53 / WS.56
+	traits: EnemyTactics.Traits,
+	state: string,
+	windup: boolean,
+	side: number, -- flank / strafe side (1 or -1)
+	retreatUntil: number,
+	lastRetreat: number,
+	coverUntil: number,
+	coverPoint: Vector3?,
+	lastCover: number,
 }
+
+type Zone = { kind: string, position: Vector3, radius: number, endsAt: number, owner: Guard, def: Behavior.HazardDef }
 
 local AIService = {}
 
@@ -93,11 +116,13 @@ local InventoryService: any
 local ReservedDropService: any
 local ConstableService: any -- optional
 local guards: { Guard } = {}
+local hazardZones: { Zone } = {} -- 0.46 WS.56 live hazard zones
 local byHumanoid: { [Humanoid]: Guard } = {} -- kept until the body is gone (drops)
 local rng = Random.new()
 
 local Notify = Net.get("Notify")
 local LootFound = Net.get("LootFound")
+local SpellFx = Net.get("SpellFx")
 
 local TICK = 0.2
 local GOBLIN_EVERY = 600
@@ -221,6 +246,10 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 	-- other enemy (camps, habitats, events, bosses, mimics) is a legal hunt
 	local legal = opts.building == nil and not opts.lawful
 	model:SetAttribute("LegalHunt", legal)
+	local rank = EnemyTactics.rankOf(def, opts.elite)
+	model:SetAttribute("EnemyRank", rank)
+	model:SetAttribute("EnemyRankName", EnemyTactics.rankName(rank))
+	model:SetAttribute("AIState", "Idle")
 	if def.slowImmune then
 		model:SetAttribute("SlowImmune", true)
 	end
@@ -243,6 +272,14 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		building = opts.building,
 		leash = opts.leash or def.leashRange,
 		legal = legal,
+		traits = EnemyTactics.traits(def, opts.elite),
+		state = "Idle",
+		windup = false,
+		side = if rng:NextNumber() < 0.5 then 1 else -1,
+		retreatUntil = 0,
+		lastRetreat = -math.huge,
+		coverUntil = 0,
+		lastCover = -math.huge,
 	}
 	table.insert(guards, guard)
 	byHumanoid[humanoid] = guard
@@ -355,7 +392,7 @@ local function runSpawnPoint(part: Instance)
 	local function spawnSlot(i: number): Model?
 		local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
 		local spawnType, atNight = spawnTypeFor(typeName)
-		local model = AIService:Spawn(spawnType, part.Position + offset)
+		local model = AIService:Spawn(spawnType, part.Position + offset, { elite = elite })
 		if not model then
 			return nil
 		end
@@ -420,6 +457,31 @@ local function runSpawnPoint(part: Instance)
 	end)
 end
 
+-- 0.46 WS.53: replicate the shared state machine's state (on change only).
+local function setState(guard: Guard, state: string)
+	if guard.state ~= state then
+		guard.state = state
+		guard.model:SetAttribute("AIState", state)
+	end
+end
+
+-- 0.46 WS.56 CallAllies: idle allies of the same side close by join the hunt.
+local function callAllies(guard: Guard, position: Vector3, player: Player)
+	local radius = Behavior.Traits.CallAllies.radius
+	for _, other in guards do
+		if
+			other ~= guard
+			and other.target == nil
+			and other.legal == guard.legal
+			and not other.def.flees
+			and other.humanoid.Health > 0
+			and (other.root.Position - position).Magnitude <= radius
+		then
+			other.target = player
+		end
+	end
+end
+
 local function acquire(guard: Guard, position: Vector3)
 	local def = guard.def
 	local best: Player? = nil
@@ -444,6 +506,9 @@ local function acquire(guard: Guard, position: Vector3)
 		if def.barkRadius then
 			AIService:Alert(position, def.barkRadius, best)
 		end
+		if guard.traits.CallAllies then
+			callAllies(guard, position, best)
+		end
 		if def.callsConstables and ConstableService then
 			ConstableService:Alarm(position, best, `{def.displayName} spotted a thief`)
 		end
@@ -451,8 +516,151 @@ local function acquire(guard: Guard, position: Vector3)
 	guard.target = best
 end
 
+-- 0.46 WS.56: a hazard zone left by `guard` (Hazard trait + Config/Guards `hazard`).
+local function leaveHazard(guard: Guard, on: string, position: Vector3)
+	local spec = guard.def.hazard
+	local def = spec and Behavior.Hazards[spec.kind]
+	if not spec or not def or spec.on ~= on or not guard.traits.Hazard then
+		return
+	end
+	table.insert(hazardZones, {
+		kind = spec.kind,
+		position = position,
+		radius = def.radius,
+		endsAt = os.clock() + def.seconds,
+		owner = guard,
+		def = def,
+	})
+	Attacks.hazard(spec.kind, position)
+end
+
+-- Hazards hurt only the players their owner would attack.
+local function tickHazards(now: number)
+	for i = #hazardZones, 1, -1 do
+		if now >= hazardZones[i].endsAt then
+			table.remove(hazardZones, i)
+		end
+	end
+	if #hazardZones == 0 then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		local root, humanoid = targetRoot(player)
+		if root and humanoid then
+			for _, zone in hazardZones do
+				if
+					(Vector3.new(root.Position.X - zone.position.X, 0, root.Position.Z - zone.position.Z)).Magnitude
+						<= zone.radius
+					and isPrey(zone.owner, player)
+				then
+					local def = zone.def
+					if def.damagePerSecond then
+						CombatService:ApplyDamage(
+							humanoid,
+							{ amount = def.damagePerSecond * TICK, isTick = true, cause = def.displayName }
+						)
+					end
+					if def.status then
+						StatusService:Apply(humanoid, def.status, { duration = TICK * 3, magnitude = def.magnitude })
+					end
+				end
+			end
+		end
+	end
+end
+
+-- 0.46 WS.53: an attack in three steps: marker + windup (the enemy stands
+-- still, "Telegraph"), then the hit only if the target stayed in the marker.
+-- Hazards and combos (WS.56) resolve on the landed hit.
+local function telegraphed(
+	guard: Guard,
+	kind: Behavior.TelegraphKind,
+	player: Player,
+	humanoid: Humanoid,
+	aim: Vector3,
+	ctx: Attacks.Ctx
+)
+	local def = guard.def
+	local tele = EnemyTactics.telegraph(def, kind)
+	local marked = if kind == "Melee" then guard.root.Position else aim
+	local radius = if kind == "Melee" then def.attackRange + tele.grace else tele.radius
+	guard.windup = true
+	setState(guard, "Telegraph")
+	guard.humanoid:MoveTo(guard.root.Position)
+	Attacks.telegraph(kind, marked, radius, tele.windup, guard.model)
+	task.delay(tele.windup, function()
+		guard.windup = false
+		if guard.humanoid.Health <= 0 or not guard.model.Parent then
+			return
+		end
+		local root, current = targetRoot(player)
+		local from = guard.root.Position
+		if not root or current ~= humanoid or not EnemyTactics.landed(kind, def, tele, from, marked, root.Position) then
+			if kind ~= "Melee" then
+				SpellFx:FireAllClients("Spark", "Chain", { points = { from, marked } }) -- dodged: the bolt hits the marker
+			end
+			return
+		end
+		local hitAt = root.Position
+		local combo = if guard.traits.Combo
+			then EnemyTactics.combo(
+				EnemyTactics.hazardKindsAt(hazardZones :: any, hitAt, os.clock()),
+				EnemyTactics.trigger(kind, def.knockback)
+			)
+			else nil
+		if kind == "Melee" then
+			Attacks.melee(ctx, def, from, humanoid)
+		elseif kind == "Ranged" then
+			Attacks.ranged(ctx, def, from, humanoid, hitAt)
+		else
+			local special = def.hex or def.entangle
+			local seconds = if special then special.duration else 1
+			Attacks.status(ctx, humanoid, if def.hex then "Frog" else "Root", seconds, from, hitAt)
+		end
+		if combo then
+			Attacks.combo(ctx, combo, humanoid, hitAt)
+		end
+		leaveHazard(guard, kind, hitAt)
+	end)
+end
+
+-- 0.46 WS.56 Cover: the first candidate spot the target cannot see.
+local function findCover(guard: Guard, player: Player, targetPosition: Vector3): Vector3?
+	local p = Behavior.Traits.Cover
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { guard.model, player.Character :: any }
+	local eye = targetPosition + Vector3.new(0, 2, 0)
+	for _, spot in EnemyTactics.coverCandidates(guard.root.Position, targetPosition, p.radius, p.samples) do
+		if workspace:Raycast(eye, spot + Vector3.new(0, 1, 0) - eye, params) ~= nil then
+			return spot
+		end
+	end
+	return nil
+end
+
+-- How many other enemies are already fighting `player` up close (Flank).
+local function engagedAllies(guard: Guard, player: Player, at: Vector3): number
+	local n = 0
+	for _, other in guards do
+		if
+			other ~= guard
+			and other.target == player
+			and (other.root.Position - at).Magnitude <= Behavior.Traits.Flank.engagedWithin
+		then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function think(guard: Guard, now: number)
+	if guard.windup then
+		setState(guard, "Telegraph")
+		return -- standing still until the telegraphed hit resolves
+	end
 	if guard.diversion and guard.diversionEndsAt and now < guard.diversionEndsAt then
+		setState(guard, "Investigate")
 		guard.humanoid:MoveTo(guard.diversion)
 		return
 	end
@@ -469,12 +677,28 @@ local function think(guard: Guard, now: number)
 				end
 			end
 		end
+		setState(guard, EnemyTactics.state({ flees = true, threatened = nearest ~= nil }))
 		if nearest then
 			local away = Vector3.new(position.X - nearest.Position.X, 0, position.Z - nearest.Position.Z)
 			if away.Magnitude > 0.01 then
 				guard.humanoid:MoveTo(position + away.Unit * 20)
 			end
 		end
+		return
+	end
+
+	-- 0.46 WS.56 RetreatHeal: fall back towards the post and mend
+	if now < guard.retreatUntil then
+		setState(guard, "Retreat")
+		guard.humanoid:MoveTo(guard.post)
+		local p = Behavior.Traits.RetreatHeal
+		CombatService:Heal(guard.humanoid, guard.humanoid.MaxHealth * p.healPerSecond * TICK)
+		return
+	end
+	-- 0.46 WS.56 Cover: hold a spot out of the target's sight
+	if now < guard.coverUntil and guard.coverPoint then
+		setState(guard, "Cover")
+		guard.humanoid:MoveTo(guard.coverPoint)
 		return
 	end
 
@@ -509,6 +733,28 @@ local function think(guard: Guard, now: number)
 				provoked = provokedAt ~= nil and os.clock() - provokedAt <= PROVOKED_SECONDS,
 			}
 			local distance = (root.Position - position).Magnitude
+			local health = guard.humanoid.Health / math.max(guard.humanoid.MaxHealth, 1)
+			if EnemyTactics.shouldRetreat(guard.traits, health, now, guard.lastRetreat) then
+				guard.lastRetreat = now
+				guard.retreatUntil = now + Behavior.Traits.RetreatHeal.seconds
+				setState(guard, "Retreat")
+				return
+			end
+			if EnemyTactics.shouldCover(guard.traits, health, now, guard.lastCover) then
+				guard.lastCover = now
+				local spot = findCover(guard, player, root.Position)
+				if spot then
+					guard.coverPoint = spot
+					guard.coverUntil = now + Behavior.Traits.Cover.seconds
+					setState(guard, "Cover")
+					guard.humanoid:MoveTo(spot)
+					return
+				end
+			end
+			setState(
+				guard,
+				EnemyTactics.state({ hasTarget = true, inRange = def.attack ~= "None" and distance <= def.attackRange })
+			)
 			local special = def.hex or def.entangle
 			if
 				special
@@ -516,14 +762,8 @@ local function think(guard: Guard, now: number)
 				and distance <= math.max(def.attackRange, 30)
 			then
 				guard.lastSpecial = now
-				Attacks.status(
-					ctx,
-					humanoid,
-					if def.hex then "Frog" else "Root",
-					special.duration,
-					position,
-					root.Position
-				)
+				telegraphed(guard, "Special", player, humanoid, root.Position, ctx)
+				return
 			end
 			if
 				def.bomb
@@ -532,28 +772,41 @@ local function think(guard: Guard, now: number)
 				and now - guard.lastBomb >= def.bomb.cooldown
 			then
 				guard.lastBomb = now
-				Attacks.bomb(ctx, def.bomb, root.Position)
+				Attacks.bomb(ctx, def.bomb, root.Position, function(at: Vector3)
+					leaveHazard(guard, "Bomb", at)
+				end)
 			end
 			if def.attack == "Ranged" then
-				if distance < def.attackRange * 0.4 then
+				local move = EnemyTactics.rangedMove(distance, def.attackRange, guard.traits.Kite == true)
+				if move == "Back" then
 					local away = Vector3.new(position.X - root.Position.X, 0, position.Z - root.Position.Z)
 					guard.humanoid:MoveTo(position + (if away.Magnitude > 0.01 then away.Unit else Vector3.xAxis) * 10)
-				elseif distance > def.attackRange * 0.9 then
+				elseif move == "Forward" then
 					guard.humanoid:MoveTo(root.Position)
+				elseif move == "Strafe" then
+					guard.humanoid:MoveTo(
+						EnemyTactics.strafePoint(position, root.Position, guard.side, Behavior.Traits.Kite.strafe)
+					)
 				else
 					guard.humanoid:MoveTo(position)
 				end
 				if distance <= def.attackRange and now - guard.lastAttack >= def.attackCooldown then
 					guard.lastAttack = now
-					Attacks.ranged(ctx, def, position, humanoid, root.Position)
+					guard.side = -guard.side -- strafe the other way after each shot
+					telegraphed(guard, "Ranged", player, humanoid, root.Position, ctx)
 				end
 			elseif def.attack ~= "None" then
 				if distance <= def.attackRange then
 					guard.humanoid:MoveTo(position) -- stop and swing
 					if now - guard.lastAttack >= def.attackCooldown then
 						guard.lastAttack = now
-						Attacks.melee(ctx, def, position, humanoid)
+						telegraphed(guard, "Melee", player, humanoid, root.Position, ctx)
 					end
+				elseif guard.traits.Flank and engagedAllies(guard, player, root.Position) > 0 then
+					local p = Behavior.Traits.Flank
+					guard.humanoid:MoveTo(
+						EnemyTactics.flankPoint(position, root.Position, guard.side, p.angle, def.attackRange * 0.8)
+					)
 				else
 					guard.humanoid:MoveTo(root.Position)
 				end
@@ -563,7 +816,9 @@ local function think(guard: Guard, now: number)
 	end
 
 	-- No target: return to post
-	if (position - guard.post).Magnitude > 3 then
+	local away = (position - guard.post).Magnitude > 3
+	setState(guard, EnemyTactics.state({ awayFromPost = away }))
+	if away then
 		guard.humanoid:MoveTo(guard.post)
 	end
 end
@@ -750,6 +1005,7 @@ function AIService:Start()
 				end
 			end
 			checkHostileZones()
+			tickHazards(now)
 			if now >= nextGoblin then
 				nextGoblin = now + GOBLIN_EVERY
 				trySpawnGoblin()

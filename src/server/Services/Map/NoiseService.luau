@@ -6,6 +6,8 @@
 -- The wizard's noiseReduction stat (GearService: gear, sets, lineage, path)
 -- shrinks every radius. Police make no noise for guards (they are allies).
 -- Player attribute "NoiseRadius" (last radius, studs) is for the HUD/tests.
+-- 0.46 WS.29: townsfolk and scheduled NPCs near the noise look too
+-- (TownsfolkService:Hear / NpcService:Hear, investigate priority).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,8 +24,10 @@ local GearService: any
 local RaidService: any
 local StateService: any
 local CurseService: any
+local TownsfolkService: any
+local NpcService: any
 
-NoiseService.OptionalDependencies = { "CurseService" }
+NoiseService.OptionalDependencies = { "CurseService", "TownsfolkService", "NpcService" }
 
 local FOOTSTEP_INTERVAL = 0.5
 
@@ -43,6 +47,12 @@ function NoiseService:Emit(player: Player, position: Vector3, kind: string): num
 		radius *= CurseService:NoiseFactor(player) -- GC.D.13 Cursed Doll
 	end
 	player:SetAttribute("NoiseRadius", math.floor(radius * 10 + 0.5) / 10)
+	if TownsfolkService then
+		TownsfolkService:Hear(position, radius)
+	end
+	if NpcService then
+		NpcService:Hear(position, radius)
+	end
 	return AIService:Hear(position, radius, player.Character)
 end
 
@@ -59,6 +69,8 @@ function NoiseService:Init(registry)
 	RaidService = registry.RaidService
 	StateService = registry.StateService
 	CurseService = registry.CurseService
+	TownsfolkService = registry.TownsfolkService
+	NpcService = registry.NpcService
 end
 
 function NoiseService:Start()
