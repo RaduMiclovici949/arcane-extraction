@@ -308,6 +308,17 @@ local function build()
 	)
 	station(board, "MapBoard", "MAPS", Color3.fromRGB(160, 255, 170))
 
+	-- 0.46 A11 / M6.S1: Restoration Sigil shrine beside the map board
+	local shrine = part(
+		root,
+		"SigilShrine",
+		Vector3.new(3, 4, 3),
+		CFrame.new(hx - 5, 2.5, 8),
+		Color3.fromRGB(120, 100, 170),
+		Enum.Material.Marble
+	)
+	station(shrine, "SigilShrine", "SIGILS", Color3.fromRGB(200, 170, 255))
+
 	-- Lore book on a stand by the fireplace (UPDATE_0.2 §3.6)
 	local stand =
 		part(root, "LoreBook", Vector3.new(3, 3.5, 2), CFrame.new(-hx + 8, 2.25, 26), DARK_WOOD, Enum.Material.Wood)

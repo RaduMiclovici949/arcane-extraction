@@ -12,6 +12,7 @@ export type Entry = {
 	seller: number,
 	rarity: string?,
 	expiresAt: number,
+	createdAt: number?, -- 0.46 buy orders (index key "order#<templateId>")
 }
 
 local MarketIndex = {}

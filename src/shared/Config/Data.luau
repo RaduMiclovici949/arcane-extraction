@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 23, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 24, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -99,7 +99,10 @@ return table.freeze({
 		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
 		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
 		-- next run; RunId + Items = the covered run and the items brought into it.
-		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {} }),
+		-- Bought (v24, 0.46 M6.S1) = credits bought with an explicit coverage, oldest first:
+		-- { { Cover = gold appraisal covered, Gold = true if paid with gold } }; other credits
+		-- cover Config/Expedition.SigilCoverage.
+		Sigils = table.freeze({ Credits = 0, Armed = false, RunId = "", Items = {}, Bought = {} }),
 		-- owner: ContractService (v12, 0.3 WP7, F05). Boards per category, active instances.
 		Contracts = table.freeze({ Boards = {}, Active = {}, Next = 0 }),
 		-- owner: AscensionService (v12, 0.3 WP7). Rank 0-10, reset Lineage (F01), Proofs[rank].
@@ -115,7 +118,16 @@ return table.freeze({
 		Progress = table.freeze({ Achievements = {}, Atlas = {} }),
 		-- owner: TradeService (v17, 0.3 completion). Escrow = listed items (audited location);
 		-- Applied["<trade>:<step>"] = done; Open[tradeId] = still to finish (Util/TradeLedger).
-		Trades = table.freeze({ Escrow = {}, Applied = {}, Open = {} }),
+		-- v24 (0.46): Orders[orderId] = open buy order (funds escrowed in the record);
+		-- Gifts = gifts sent today (GC.F.8); Searches = saved market searches (QOL.40).
+		Trades = table.freeze({
+			Escrow = {},
+			Applied = {},
+			Open = {},
+			Orders = {},
+			Gifts = table.freeze({ Day = 0, Count = 0 }),
+			Searches = {},
+		}),
 		-- owner: ProgressExtrasService (v18). Rested pool, login cycle, reputation, history, spell mastery.
 		Extras = table.freeze({
 			Rested = table.freeze({ Pool = 0, LastSeen = 0 }),
@@ -146,7 +158,18 @@ return table.freeze({
 		-- audited item location; claim moves them to the stash).
 		Recovery = table.freeze({ Inbox = {} }),
 		-- owner: SocialService (v23, 0.46 QOL.50). Recent[userId] = { Name, At } squad mates.
-		Social = table.freeze({ Recent = {} }),
+		-- Privacy (v24, 0.46 FD42.55): who may send squad invites, trade requests, duel
+		-- challenges, inspect you or see your emotes: "Everyone" | "Friends" | "Nobody".
+		Social = table.freeze({
+			Recent = {},
+			Privacy = table.freeze({
+				Invites = "Everyone",
+				Trades = "Everyone",
+				Duels = "Everyone",
+				Inspect = "Everyone",
+				Emotes = "Everyone",
+			}),
+		}),
 		-- owner: PropertyService (v18). Migrated from House by Util/HousingMigration; Chests hold items.
 		Property = table.freeze({
 			Id = "TavernRoom",

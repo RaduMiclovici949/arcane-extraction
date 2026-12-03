@@ -164,6 +164,20 @@ local ADDED: { { string } } = {
 		"Social",
 		"Social.Recent",
 	}, -- v23 (0.46 WP16 records, settings, recovery inbox, social, identity archive, Watch XP)
+	{
+		"Sigils.Bought",
+		"Social.Privacy",
+		"Social.Privacy.Duels",
+		"Social.Privacy.Emotes",
+		"Social.Privacy.Inspect",
+		"Social.Privacy.Invites",
+		"Social.Privacy.Trades",
+		"Trades.Gifts",
+		"Trades.Gifts.Count",
+		"Trades.Gifts.Day",
+		"Trades.Orders",
+		"Trades.Searches",
+	}, -- v24 (0.46 WP16 gold Sigils, buy orders, gifts, saved searches, privacy)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -195,6 +209,9 @@ local DATA_HOLDERS = {
 	["Law.BountyPairs"] = true,
 	["Spellbook.Learned"] = true,
 	["Conduct.Confirmed"] = true,
+	["Sigils.Bought"] = true,
+	["Trades.Orders"] = true,
+	["Trades.Searches"] = true,
 	["Settings.Prefs"] = true,
 	["Recovery.Inbox"] = true,
 	["Social.Recent"] = true,

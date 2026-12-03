@@ -30,6 +30,7 @@ local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
 local ActionXp = require(Util.ActionXp)
 local ProgressRules = require(Util.ProgressRules)
+local MonetizationRules = require(Util.MonetizationRules)
 
 local ProgressionService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
@@ -62,6 +63,8 @@ local runXp: { [Player]: number } = {}
 local lastCast: { [Player]: ActionXp.Cast } = {}
 local downs: { [string]: number } = {}
 local PoliceService: any -- Map
+local ReceiptService: any
+local PurchaseService: any
 
 local Notify = Net.get("Notify")
 local XP = Progression.Xp
@@ -70,6 +73,18 @@ local function replicate(player: Player, data: any)
 	player:SetAttribute("Level", data.Level)
 	player:SetAttribute("XP", data.XP)
 	player:SetAttribute("XPNext", Levels.xpToNext(data.Level))
+end
+
+-- 0.46 M6.2: earned Aether Shards, once per character per key.
+function ProgressionService:GrantShards(player: Player, key: string, amount: number, why: string): boolean
+	local outcome = ReceiptService:Claim(player, `shards:{key}`, "Reward", function(d: any)
+		PurchaseService.AddEarnedShards(d, amount)
+	end)
+	if outcome == "committed" then
+		Notify:FireClient(player, `+{amount} Aether Shards ({why}).`, "good")
+		return true
+	end
+	return false
 end
 
 local function reward(player: Player, level: number)
@@ -91,6 +106,10 @@ local function reward(player: Player, level: number)
 		end
 	end
 	Notify:FireClient(player, `Level {level}! Rewards: {table.concat(parts, ", ")}`, "good")
+	local shards = Progression.ShardLevels[level]
+	if shards then
+		ProgressionService:GrantShards(player, `L{level}`, shards, `first time reaching level {level}`)
+	end
 end
 
 -- Adds XP (and handles level-ups). `reason` is only for messages/debugging.
@@ -102,7 +121,9 @@ function ProgressionService:AddXP(player: Player, amount: number, _reason: strin
 	-- Bonuses (A18 Ascension +2 % per rank, M9.18 rested on action XP) capped together
 	local rank = data.Ascension and data.Ascension.Rank or 0
 	local rested = _reason == "Action" and ProgressExtrasService ~= nil and ProgressExtrasService:RestedActive(player)
-	amount = math.floor(amount * ProgressRules.bonusMultiplier(rank, rested, 0))
+	-- M12.5 XP boost and A23 club (mock) join the same +55 % cap
+	local extraXp = MonetizationRules.extras(data.Entitlements, os.time())
+	amount = math.floor(amount * ProgressRules.bonusMultiplier(rank, rested, extraXp))
 	local level, xp, reached = Levels.add(data.Level, data.XP, math.floor(amount))
 	data.Level = level
 	data.XP = xp
@@ -189,6 +210,8 @@ function ProgressionService:Init(registry)
 	SpellService = registry.SpellService
 	IdentityService = registry.IdentityService
 	AchievementService = registry.AchievementService
+	ReceiptService = registry.ReceiptService
+	PurchaseService = registry.PurchaseService
 end
 
 function ProgressionService:Start()

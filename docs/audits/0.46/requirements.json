@@ -354,8 +354,9 @@
    "provisional": true,
    "quote": "Arcane Chronicle uses a 30-day season and 30 levels.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "Arcane Chronicle exists only as a mock SKU; no season, levels, season XP or free/premium tracks -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: Config/Season + SeasonService: 30 levels x 100 season XP, free + premium tracks (premium = ArcaneChronicle mock pass), claims once each via ReceiptService until 7 days after the end; Shop tab panel (Economy046 'A22')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A23",
@@ -368,8 +369,9 @@
    "provisional": true,
    "quote": "Archmage Club VIP offers modest benefits.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "Archmage Club exists only as a mock SKU; no active benefits (+10% XP, +5% mastery, +10% research) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 MOCK: Archmage Club +10% XP, +5% mastery, +10% research speed, +3 presets and club cosmetics only while active (Economy046 'A23'; UnlockService, StorageService, ResearchService)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "A24",
@@ -479,8 +481,9 @@
    "provisional": false,
    "quote": "leader invites friends/nearby/recent",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "the leader invites a player by user id in the Tavern with consent and rate limit (SquadService onInvite); no friends / nearby / recent-teammates lists -> WP16 (QOL.50/51)"
+   "status": "VERIFIED_STATIC",
+   "evidence": "QOL.50 + QOL.51",
+   "resolvedIn": "WP16"
   },
   {
    "id": "D.R14.7",
@@ -725,8 +728,9 @@
    "provisional": true,
    "quote": "Rapid re-equipping and redeployment; proposed usability goal under 60 seconds.",
    "wp": "WP13",
-   "status": "PARTIAL",
-   "evidence": "free kit any time, presets re-equip owned items, one-click map board; buy-missing is absent -> WP16 (FD42.30.b)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "free kit any time, presets, one-click map board, and 0.46 buy-missing (FD42.30.b)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "D.R05",
@@ -837,8 +841,9 @@
    "provisional": false,
    "quote": "Gameplay and economy analytics during 0.3.",
    "wp": "WP15",
-   "status": "MISSING",
-   "evidence": "no gameplay/economy analytics events are logged (no AnalyticsService use) -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: Util/Analytics (pcall'd AnalyticsService) logs run outcomes (RaidService settle), gold sinks (InventoryService:Transact), trades, gifts, buy orders and collusion flags",
+   "resolvedIn": "WP16"
   },
   {
    "id": "D.R14",
@@ -2136,8 +2141,9 @@
    "provisional": true,
    "quote": "Small shards from major achievements/prestige, Robux purchases",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "Ascension keeps AetherShards; earning 5/10/15 shards at L35/L60/L100 and 10 per Ascension is not granted -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: ProgressionService:GrantShards once per key (ReceiptService 'shards:<key>'): 5/10/15 Aether Shards at L35/60/100, 10 per Ascension (AscensionService); Grimoire-complete 5 is configured, its grant joins the Grimoire chapter work",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.3",
@@ -2150,8 +2156,9 @@
    "provisional": true,
    "quote": "limited gold packs.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no gold pack product with a 10,000 paid gold / 7 days cap (mock) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 MOCK: GoldPack1000/5000, 10,000 paid gold per rolling 7 days across packs (Entitlements.fulfil + PurchaseService:Precheck; Economy046 'M6.3')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.4",
@@ -2205,8 +2212,9 @@
    "provisional": false,
    "quote": "Most stock rotates.",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "the Veiled Exchange and scheduled vendors carry their own stock; Tavern/home shops are fixed lists (no rotation). 0.46 replacement tomes are always available (A10) -> WP16 rotation"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: Util/ShopRotation 4 h windows, ~60% of non-essential stock, essentials + tier-1 tomes always in stock; ShopService refuses out-of-window buys, ShopWindow shows the same list and a restock countdown (Economy046 'shop rotation')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.8",
@@ -2317,8 +2325,9 @@
    "provisional": true,
    "quote": "purchasable gold/Robux, gold price 30% insured loadout value",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "Restoration Sigils can't be bought with gold (only mock SigilPack3); ceil(30% of covered appraisal) price not implemented -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: SigilShrine station in the Tavern (SigilController) buys one credit for ceil(30% of the covered appraisal) gold; appraisal = max(replacement, valuation) of non-bound brought items, capped 6000; price must equal the shown quote (Economy046 'gold Restoration Sigils')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.S2",
@@ -2387,8 +2396,9 @@
    "provisional": true,
    "quote": "three free active listings, extras progression/Robux",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "3 free listings enforced; EconomyRules.canList takes extra slots but no progression/paid source grants them -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: TradeRules.listingSlots 3 + 1 at L20/40/60/80 + paid MarketSlot (mock, cap 3), max 10; TradeService uses it (Economy046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.G3",
@@ -2443,8 +2453,9 @@
    "provisional": false,
    "quote": "Secure direct two-sided item exchange in safe hubs, no direct trade fee",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "direct trade = seller offers an item to a buyer for gold in the Tavern (TradeService offer/accept); not a two-sided item-for-item window -> WP16 with GC.F.7"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: DirectTradeService two-sided item+gold window (Market flag, Tavern) on Util/SwapLedger: escrow both, save both, commit, settle; replay-safe (Economy046 'two-sided direct trade')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M6.G7",
@@ -4014,8 +4025,9 @@
    "provisional": true,
    "quote": "Direct equipment all tiers, normal death loss",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no direct Robux equipment kits (mock) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 MOCK: KitT1-T4 deliver real items marked paid (scored, never tradeable) via PurchaseService deliver inside the receipt claim (Economy046 'kits list real items')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.5",
@@ -4028,8 +4040,9 @@
    "provisional": true,
    "quote": "temporary capped Wizard XP/modest Spell Mastery boosts",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no XP / mastery boost products (mock) -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 MOCK: BoostXP / BoostMastery 60 active minutes, no stacking, inside the bonus cap; ProgressionService and ProgressExtrasService apply MonetizationRules.extras (Economy046 'M12.5')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.6",
@@ -4042,8 +4055,9 @@
    "provisional": false,
    "quote": "instant research acceleration",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no instant research completion product (mock) -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 MOCK: ResearchInstant finishes the running research (ResearchService:FinishNow) after PurchaseService:Precheck confirms one is running",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.7",
@@ -4056,8 +4070,9 @@
    "provisional": true,
    "quote": "guaranteed paid enhancement.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no guaranteed paid forge product (mock) -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 MOCK: ForgeRank = EnhancementService:GuaranteedStep (normal gold/material cost, +1, failure counter reset); Precheck refuses ineligible items",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.8",
@@ -4084,8 +4099,9 @@
    "provisional": false,
    "quote": "cosmetic clothing/auras/wands/brooms/trails/cast/impact/extraction variants preserving readability.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no cosmetic products (cosmetics are gold/achievement unlocks only) -> WP16"
+   "status": "PARTIAL",
+   "evidence": "0.46 MOCK: cosmetic SKUs (aura, trail, broom skin, hat, dye) grant stat-free cosmetics once; wand skins and cast/impact/extraction effects need new cosmetic slots (not built)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.10",
@@ -4098,8 +4114,9 @@
    "provisional": false,
    "quote": "Founder cosmetic bundle.",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no founder cosmetic bundle definition -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: FounderBundle defined (hat, dye, trail, title) and not sold (available=false; Economy046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.11",
@@ -4140,8 +4157,9 @@
    "provisional": false,
    "quote": "Clear purchase history/available spending controls.",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "Entitlements.History is recorded (Monetization03 'history stays bounded') but not shown to the player; no spending controls -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46 MOCK: Shop tab shows purchase history, 30-day spend and a spending limit (RequestSetSpendLimit); Precheck refuses purchases over it (Economy046 'M12.13')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "M12.14",
@@ -5243,8 +5261,9 @@
    "provisional": false,
    "quote": "Buy orders escrow funds, match oldest valid order at acceptable price, reserve exact item",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no buy orders -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: BuyOrderService + Util/OrderLedger: funds held first, oldest order at the price fills with the exact item, 72 h expiry refunds, cancel refunds once, max 5 open (Economy046 'buy orders')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.F.6",
@@ -5271,8 +5290,9 @@
    "provisional": false,
    "quote": "both inspect final offers, both confirm current revision, any change resets both confirmations, cancel releases",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "offer + accept with server price; no two-sided revision confirmation window -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: TradeWindowController shows both offers with a revision number; any change clears both confirmations; Confirm carries the revision seen (Economy046; DirectTradeService)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.F.8",
@@ -5285,8 +5305,9 @@
    "provisional": true,
    "quote": "candidate max 3 eligible low-value gifts/day per account after L5",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no gifts -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: RequestGift / GiftOffer accept flow on SwapLedger (one-sided); level 5+, 3 a day, value <= 500, never paid/bound (Economy046 'GC.F.8')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "GC.F.9",
@@ -5327,8 +5348,9 @@
    "provisional": false,
    "quote": "Rate limits and moderation, clear scam warning, trade history, no external cash trading.",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "rate limits, audit ids (trade ids, journal) and scam-safe server pricing exist; no scam warnings or collusion telemetry -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: TradeRules.warnings (lopsided, empty, just-changed, stranger) shown in the trade window; collusion flag is telemetry only (Util/Analytics) (Economy046)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "CC.1",
@@ -5908,8 +5930,9 @@
    "provisional": true,
    "quote": "Unused paid sigil credits preserved through Ascension, gold-funded credits reset (candidate).",
    "wp": "WP12",
-   "status": "VERIFIED_STATIC",
-   "evidence": "Ascension resets gold-funded Sigil credits, keeps paid (Util/Ascension groups)"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Ascension removes gold-bought Sigil credits and keeps paid/earned ones (Economy046 'FB.15')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FB.16",
@@ -6317,8 +6340,9 @@
    "provisional": true,
    "quote": "daily contract +50 season XP, weekly +200",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no season XP (see A22) -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: season XP from daily (+50) / weekly (+200) / grand (+100) contracts (ContractService:OnCompleted) and settled expeditions >= 5 min (+10, 60/day) (SeasonService)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "MON.9",
@@ -7573,8 +7597,9 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "item inspection shows sell value but no market price context -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: RequestPriceContext -> shop price, merchant price, recent market sales and cheapest listing, shown in the Market tab",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.29",
@@ -7615,8 +7640,9 @@
    "provisional": false,
    "quote": "Restore presets and optionally purchase missing eligible items",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "preset restore lists missing items but offers no purchase -> WP16"
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "0.46: preset 'Buy missing' quotes Tavern prices for missing pieces (Util/PresetQuote), Buy charges exactly the quote version seen in one Transact, then applies the preset (Economy046 'preset buy-missing')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.31",
@@ -8189,8 +8215,9 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "no invitation privacy setting -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: Social tab privacy (Everyone/Friends/Nobody, saved in Social.Privacy v24); SquadService invites check SocialService:Allows",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.55.b",
@@ -8203,8 +8230,9 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "no trade request privacy setting -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: trade privacy checked for market offers and direct trades/gifts (SocialService:Allows 'Trades')",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.55.c",
@@ -8231,8 +8259,9 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "no duel / inspect / emote privacy settings -> WP16"
+   "status": "PARTIAL",
+   "evidence": "0.46: duel and inspect privacy enforced (DuelService, SocialService); emote privacy setting saved but emotes still have no client display",
+   "resolvedIn": "WP16"
   },
   {
    "id": "FD42.56.a",
@@ -10897,8 +10926,9 @@
    "provisional": false,
    "quote": "recent purchases and market price context",
    "wp": "WP10",
-   "status": "MISSING",
-   "evidence": "see FD42.28.d -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "same as FD42.28.d",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.15",
@@ -11219,8 +11249,9 @@
    "provisional": false,
    "quote": "market saved searches/history",
    "wp": "WP10",
-   "status": "PARTIAL",
-   "evidence": "own trade history exists (Integration045); no saved searches -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: saved market searches (Trades.Searches, max 10, v24) via RequestSaveSearch; listed in the Market tab",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.41",
@@ -11373,8 +11404,9 @@
    "provisional": false,
    "quote": "Keep recent players",
    "wp": "WP14",
-   "status": "MISSING",
-   "evidence": "no recent-players list -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: Social.Recent (20 players met in squads, duels, trades) shown in the Social tab",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.51",
@@ -11387,8 +11419,9 @@
    "provisional": false,
    "quote": "nearby/friend invitations under eligibility",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "invites by user id only; no nearby/friends list -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: Social tab lists players in this server nearest first, marks friends, with Inspect / Invite / Trade / Duel / Gift",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.52",
@@ -11513,8 +11546,9 @@
    "provisional": false,
    "quote": "Invitation, trade, voice and interaction controls respect block/mute.",
    "wp": "WP14",
-   "status": "PARTIAL",
-   "evidence": "voice and comms respect blocks/mutes; squad invites, duels and trade offers don't check blocks -> WP16"
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46: CommsService:Blocks checked both ways for invites, trades, duels, gifts and inspect (SocialService:Allows)",
+   "resolvedIn": "WP16"
   },
   {
    "id": "QOL.60",

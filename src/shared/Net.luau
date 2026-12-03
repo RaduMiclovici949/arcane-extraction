@@ -59,6 +59,27 @@ local REMOTE_NAMES = {
 	"RequestSquadLeave", -- ()  Tavern; leave your squad
 	"RequestChoosePath", -- (pathId: string)  0.3 WP2, Identities flag; the free first Path choice (Tavern)
 	"RequestArmSigil", -- (arm: boolean)  0.3 WP3, RestorationSigils flag; outside a run
+	"RequestSigilState", -- ()  0.46: Sigil credits, armed state and the gold quote for your loadout
+	"RequestBuySigil", -- (quotedPrice: number)  0.46 M6.S1: buy + arm a Sigil for gold (Tavern/Neighborhood)
+	"RequestSetPrivacy", -- (key: string, value: string)  0.46 FD42.55: Invites/Trades/Duels/Inspect/Emotes = Everyone|Friends|Nobody
+	"RequestRecentPlayers", -- ()  0.46 QOL.50: -> RecentPlayers
+	"RequestTradeOpen", -- (targetUserId: number)  0.46 GC.F.7 two-sided trade, Tavern, Market flag
+	"RequestTradeRespond", -- (fromUserId: number, accept: boolean)
+	"RequestTradeSet", -- (sessionId: string, uids: { string }, offerGold: number)  your side, checked against your own stash and gold; new revision
+	"RequestTradeConfirm", -- (sessionId: string, rev: number)  confirm exactly this revision
+	"RequestTradeClose", -- (sessionId: string)
+	"RequestGift", -- (targetUserId: number, uid: string)  0.46 GC.F.8
+	"RequestGiftRespond", -- (giftId: string, accept: boolean)
+	"RequestPriceContext", -- (kind: string, rarity: string?)  item kind to look up (index key only)  0.46 FD42.28.d -> PriceContext
+	"RequestSaveSearch", -- (query: string, rarity: string?, remove: boolean?)  0.46 QOL.40
+	"RequestBuyOrder", -- (kind: string, rarity: string?, price: number)  item kind wanted; a filler's real item is checked  0.46 GC.F.5, Tavern
+	"RequestCancelOrder", -- (orderId: string)
+	"RequestFillOrder", -- (uid: string, minPrice: number)  sell to the oldest order at >= minPrice
+	"RequestOrders", -- (kind: string?)  -> OrderBook
+	"RequestPurchaseHistory", -- ()  0.46 M12.13 (mock) -> PurchaseHistory
+	"RequestSetSpendLimit", -- (limit: number)  0.46 M12.13: 30-day candidate spending limit, 0 = none
+	"RequestSeason", -- ()  0.46 A22 -> SeasonSnapshot
+	"RequestSeasonClaim", -- (level: number, track: "Free" | "Premium")  0.46 A22
 	"RequestContractAccept", -- (contractId: string)  0.3 WP7, Contracts flag; from this cycle's board
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
@@ -66,7 +87,7 @@ local REMOTE_NAMES = {
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
-	"RequestPreset", -- (index: 1-3, action: "Save"|"Apply")  0.3, ExtraStorage; outside a run
+	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy", quoteVersion?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
 	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
@@ -121,6 +142,16 @@ local REMOTE_NAMES = {
 	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
 	"CrimeWarning", -- (category, title, text)  0.46: first crime of a kind; nothing happened yet
 	"VeiledStock", -- ({ window, closesAt, offers = { index, name, price, rare, left } })  0.46 Veiled Exchange
+	"SigilState", -- ({ enabled, credits, armed, nextCover, appraisal, cover, price, goldPending, gold })  0.46
+	"RecentPlayers", -- ({ { userId, name, at, how, here } })  0.46 QOL.50
+	"TradeRequest", -- (fromUserId, fromName)  0.46
+	"TradeSession", -- (view | { id, closed = true, reason })  0.46 both offers, rev, confirmations, warnings
+	"GiftOffer", -- ({ giftId, from, item, value })  0.46
+	"PriceContext", -- ({ templateId, shop?, merchant?, market?, listed?, cheapest? })  0.46
+	"OrderBook", -- ({ mine = { orders }, open = { orders for templateId } })  0.46
+	"PurchaseHistory", -- ({ rows, spent30, limit, paidGoldWeek, boostXP, boostMastery, club })  0.46 mock
+	"PresetQuote", -- ({ index, quote = { lines, unavailable, total, version }? })  0.46 FD42.30.b buy-missing
+	"SeasonSnapshot", -- ({ id, endsAt, xp, level, premium, claimed, free, premiumRewards })  0.46 A22
 	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you

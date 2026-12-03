@@ -317,7 +317,8 @@ end
 
 -- (settings: { squadVoice: boolean?, watchVoice: boolean?, blocked: { number }?, mute: number?, unmute: number? })
 local function onSettings(player: Player, settings: unknown)
-	if typeof(settings) ~= "table" or not canSettings(player) or not textEnabled() then
+	-- 0.46: the block list is kept even with text comms off (privacy checks use it)
+	if typeof(settings) ~= "table" or not canSettings(player) then
 		return
 	end
 	local s = settings :: { [string]: any }
@@ -355,7 +356,16 @@ local function onSettings(player: Player, settings: unknown)
 		mine[s.unmute] = nil
 	end
 	mutes[me] = mine
-	reconcile()
+	if textEnabled() then
+		reconcile()
+	end
+end
+
+-- 0.46 QOL.59: has either player blocked or muted the other? (Roblox blocks
+-- arrive from the client's own block list; a block works both ways.)
+function CommsService:Blocks(aUserId: number, bUserId: number): boolean
+	local a, b = mutes[aUserId], mutes[bUserId]
+	return (a ~= nil and a[bUserId] == true) or (b ~= nil and b[aUserId] == true)
 end
 
 function CommsService:Init(registry)

@@ -20,6 +20,7 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Lore = require(Shared.Config.Lore)
 local Cosmetics = require(Shared.Config.Cosmetics)
+local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -46,8 +47,9 @@ local function replicate(player: Player, data: any)
 	end
 	player:SetAttribute("LorePages", table.concat(pages, ","))
 	local owned: { string } = {}
-	for id in Cosmetics do
-		if data.Unlocks[`Cosmetic_{id}`] then
+	local club = MonetizationRules.clubActive(data.Entitlements, os.time())
+	for id, def in Cosmetics do
+		if data.Unlocks[`Cosmetic_{id}`] or (def.club and club) then
 			table.insert(owned, id)
 		end
 	end
@@ -55,6 +57,11 @@ local function replicate(player: Player, data: any)
 	player:SetAttribute("OwnedCosmetics", table.concat(owned, ","))
 	for _, slot in SLOTS do
 		local worn = data.Cosmetics[slot]
+		local def = Cosmetics[worn]
+		if def and def.club and not club then
+			data.Cosmetics[slot] = "" -- A23: club cosmetics only while the club is active
+			worn = ""
+		end
 		player:SetAttribute(`Cosmetic{slot}`, if worn ~= "" then worn else nil)
 	end
 end
@@ -182,7 +189,8 @@ local function onRequestEquipCosmetic(player: Player, slot: unknown, cosmeticId:
 	end
 	if cosmeticId ~= "" then
 		local def = Cosmetics[cosmeticId :: string]
-		if not def or def.slot ~= slot or not data.Unlocks[`Cosmetic_{cosmeticId}`] then
+		local club = def and def.club and MonetizationRules.clubActive(data.Entitlements, os.time())
+		if not def or def.slot ~= slot or not (data.Unlocks[`Cosmetic_{cosmeticId}`] or club) then
 			return
 		end
 	end

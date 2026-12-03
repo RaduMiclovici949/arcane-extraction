@@ -59,6 +59,8 @@ local function send(player: Player, state: any)
 end
 
 -- Pays a completed contract once. Runs inside the settlement step (no yield).
+local completedCallbacks: { (Player, string) -> () } = {}
+
 local function payout(player: Player, instance: any)
 	local template = Contracts.ById[instance.Template]
 	local result = ReceiptService:Claim(player, ContractBoard.receiptKey(instance), "Contract", function(save: any)
@@ -82,7 +84,16 @@ local function payout(player: Player, instance: any)
 	assert(result ~= "rejected", "Contract reward settlement was rejected")
 	if result == "committed" then
 		Notify:FireClient(player, (template.title or template.id) .. " complete!", "good")
+		for _, callback in completedCallbacks do
+			task.spawn(callback, player, template.category)
+		end
 	end
+end
+
+-- 0.46: OnCompleted(fn(player, category)) after a contract reward committed
+-- (season XP, MON.8).
+function ContractService:OnCompleted(callback: (Player, string) -> ())
+	table.insert(completedCallbacks, callback)
 end
 
 function ContractService:Refresh(player: Player)

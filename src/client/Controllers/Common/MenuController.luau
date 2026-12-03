@@ -35,6 +35,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local DirectoryView = require(Shared.Util.DirectoryView)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
+local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -173,13 +174,14 @@ function MenuController:Start()
 				end)
 			end
 		end
-		for index = 1, 3 do
+		for index = 1, s.presetSlots or 3 do
 			row(`Preset {index}`, "Save", function()
 				Net.get("RequestPreset"):FireServer(index, "Save")
 			end)
 			row("", "Apply", function()
 				Net.get("RequestPreset"):FireServer(index, "Apply")
 			end)
+			MenuSections046.presetQuote(row, snapshots, index)
 		end
 	end
 	sections.Enhance = function()
@@ -608,8 +610,39 @@ function MenuController:Start()
 		end)
 	end
 
-	local order =
-		{ "Journal", "Contracts", "Storage", "Home", "Market", "Enhance", "Ascension", "Shop", "Directory", "Settings" }
+	-- 0.46 WP16: market extras, shop history/season, Social tab (Util/MenuSections046)
+	MenuSections046.install(sections, {
+		row = row,
+		snapshots = snapshots,
+		rerender = function()
+			if panel.Visible then
+				render()
+			end
+		end,
+		marketTemplate = function()
+			return marketTemplate
+		end,
+		marketSearch = function()
+			return marketSearch
+		end,
+		priceText = function()
+			return marketPrice
+		end,
+		list = list,
+	})
+	local order = {
+		"Journal",
+		"Contracts",
+		"Storage",
+		"Home",
+		"Market",
+		"Enhance",
+		"Ascension",
+		"Shop",
+		"Social",
+		"Directory",
+		"Settings",
+	}
 	local needs = {
 		Contracts = "ContractSnapshot",
 		Storage = "StorageSnapshot",
@@ -661,6 +694,7 @@ function MenuController:Start()
 			"QuestJournal",
 			"QuestScene",
 			"SpellbookSnapshot",
+			table.unpack(MenuSections046.Remotes),
 		}
 	do
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)

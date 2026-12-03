@@ -128,6 +128,18 @@ function Ascension.apply(data: any, now: number)
 	if data.Property then
 		data.Property.Neighborhood = "Willowbrook"
 	end
+	-- FB.15 (0.46): gold-bought Restoration Sigils reset; paid / earned ones stay
+	if data.Sigils and data.Sigils.Bought then
+		for i = #data.Sigils.Bought, 1, -1 do
+			if data.Sigils.Bought[i].Gold then
+				table.remove(data.Sigils.Bought, i)
+				data.Sigils.Credits = math.max(0, data.Sigils.Credits - 1)
+			end
+		end
+		if data.Sigils.Credits == 0 then
+			data.Sigils.Armed = false
+		end
+	end
 	-- A21: chest OWNERSHIP survives; ordinary stored contents reset
 	if data.Property and data.Property.Chests then
 		for _, chest in data.Property.Chests do

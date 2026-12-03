@@ -214,6 +214,29 @@ local Steps: { Step } = {
 		end
 		num(tab(data, "Law"), "WatchXP")
 	end,
+	-- v23 -> v24 (0.46 WP16): gold-bought Sigil coverage, buy orders, gift counter,
+	-- saved market searches, social privacy (write-if-absent; defaults = everyone).
+	function(data)
+		local function tab(parent: any, key: string): any
+			if type(parent[key]) ~= "table" then
+				parent[key] = {}
+			end
+			return parent[key]
+		end
+		tab(tab(data, "Sigils"), "Bought")
+		local trades = tab(data, "Trades")
+		tab(trades, "Orders")
+		tab(trades, "Searches")
+		local gifts = tab(trades, "Gifts")
+		gifts.Day = if type(gifts.Day) == "number" then gifts.Day else 0
+		gifts.Count = if type(gifts.Count) == "number" then gifts.Count else 0
+		local privacy = tab(tab(data, "Social"), "Privacy")
+		for _, key in { "Invites", "Trades", "Duels", "Inspect", "Emotes" } do
+			if type(privacy[key]) ~= "string" then
+				privacy[key] = "Everyone"
+			end
+		end
+	end,
 }
 
 local SaveMigrations = {}

@@ -3,6 +3,7 @@
 --   Tavern       : Shops.Tavern, everything, expensive
 --   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
 --                  finished research (Config/Research)
+-- 0.46 M6.7: non-essential stock rotates every 4 h (Shared/Util/ShopRotation).
 --
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
 -- looks up the price, checks the gates and stash space BEFORE taking gold,
@@ -15,6 +16,8 @@ local Shops = require(Shared.Config.Shops)
 local Items = require(Shared.Config.Items)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Relocation = require(Shared.Util.Relocation)
+local ShopRotation = require(Shared.Util.ShopRotation)
+local PresetQuote = require(Shared.Util.PresetQuote)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -68,6 +71,11 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		return
 	end
 
+	-- 0.46 M6.7: rotating stock (essentials always in stock)
+	if not ShopRotation.available(offer.templateId, template.tier, os.time()) then
+		Notify:FireClient(player, "That's out of stock until the next delivery.", "bad")
+		return
+	end
 	local reason = gateReason(data, offer)
 	if reason then
 		Notify:FireClient(player, reason, "bad")
@@ -91,6 +99,49 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		return
 	end
 	Notify:FireClient(player, `Bought {template.displayName} for {offer.price} gold. It's in your stash.`, "good")
+end
+
+local function tierOf(templateId: string): number?
+	local template = Items[templateId]
+	return template and template.tier
+end
+
+-- 0.46 FD42.30.b: price the missing pieces of a preset (Tavern list, in
+-- stock now). Pure read; nil outside the Tavern.
+function ShopService:QuoteMissing(missing: { string }): PresetQuote.Quote?
+	if PlaceInfo.kind() ~= "Tavern" then
+		return nil
+	end
+	return PresetQuote.quote(missing, Shops.TavernById, tierOf, os.time())
+end
+
+-- Buys exactly the quote the player saw (same version) in one
+-- all-or-nothing transaction. Returns ok, problem.
+function ShopService:BuyMissing(player: Player, missing: { string }, version: string): (boolean, string?)
+	local quote = ShopService:QuoteMissing(missing)
+	if not quote or #quote.lines == 0 then
+		return false, "Nothing to buy here."
+	end
+	if quote.version ~= version then
+		return false, "Prices or stock changed. Check the new quote."
+	end
+	local grants = {}
+	for _, line in quote.lines do
+		table.insert(grants, { templateId = line.templateId })
+	end
+	local ok, failure = InventoryService:Transact(player, {
+		reason = "Shop:PresetMissing",
+		spendGold = quote.total,
+		grantToStash = grants,
+	})
+	if not ok then
+		return false,
+			if failure == "stash full"
+				then "Your stash is full."
+				elseif failure == "not enough gold" then `Not enough gold ({quote.total} needed).`
+				else "Purchase failed. Nothing was charged."
+	end
+	return true, nil
 end
 
 function ShopService:Init(registry)

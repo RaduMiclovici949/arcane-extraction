@@ -4,16 +4,24 @@
 -- Inert while the RestorationSigils flag is off. Rules: Util/SigilRules.
 --
 --   RequestArmSigil(arm): outside a run, with a credit -> Armed.
+--   RequestSigilState() -> SigilState({ credits, armed, cover, appraisal, price, ... })
+--   RequestBuySigil(quotedPrice) (0.46 M6.S1): Tavern / Neighborhood, outside a
+--   run: buys one credit for gold = ceil(30 % of the appraisal of what you
+--   would bring now), covering exactly that appraisal, and arms it. The quote
+--   is re-checked: a changed price refuses and sends the new quote.
 --   Run start (armed, has a credit, not police): snapshot brought items.
 --   Settlement step "Sigils" (exactly once, atomic, 0.25 H01): if this run
 --   was covered, consume one credit; on death restore eligible lost items
 --   (same uids) to the stash. Credits come from rewards / mock purchases
---   (WP7 / WP9); nothing grants them yet outside tests.
+--   (WP7 / WP9) and gold (0.46). Each credit covers Config/Expedition.
+-- SigilCoverage unless it was bought with an explicit coverage (Sigils.Bought).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Shops = require(Shared.Config.Shops)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Expedition = require(Shared.Config.Expedition)
 local ItemRules = require(Shared.Util.ItemRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -28,7 +36,9 @@ local DataService: any
 local RaidService: any
 local InventoryService: any
 local Notify = Net.get("Notify")
+local StateRemote = Net.get("SigilState")
 local canRequest = RateLimit.new(1)
+local canBuy = RateLimit.new(1)
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("RestorationSigils")
@@ -45,7 +55,7 @@ local function deepCopy(value: any): any
 	return copy
 end
 
-local function valueOf(item: any): number
+local function valuation(item: any): number
 	local price = ItemRules.sellPrice(item)
 	if price then
 		return price
@@ -54,9 +64,112 @@ local function valueOf(item: any): number
 	return if template and template.goldValue then template.goldValue else 0
 end
 
+local function replacement(item: any): number
+	local offer = Shops.TavernById[item.id]
+	return if offer then offer.price else 0
+end
+
+-- 0.46 M6.S1: appraisal = max(replacement price, instance valuation)
+local function valueOf(item: any): number
+	return math.max(replacement(item), valuation(item))
+end
+
+-- What the player would bring into the next run (equipped + packed).
+local function bringing(data: any): { any }
+	local items = {}
+	for _, item in data.Packed or {} do
+		table.insert(items, item)
+	end
+	for key, slot in data.Equipped do
+		if key == "Spells" then
+			for _, item in slot do
+				if item then
+					table.insert(items, item)
+				end
+			end
+		elseif slot then
+			table.insert(items, slot)
+		end
+	end
+	return items
+end
+
+local function quote(data: any): (number, number, number)
+	local appraisal = SigilRules.appraise(bringing(data), replacement, valuation)
+	local cover, price = SigilRules.goldQuote(appraisal)
+	return appraisal, cover, price
+end
+
 local function replicate(player: Player, sigils: any)
 	player:SetAttribute("SigilCredits", sigils.Credits)
 	player:SetAttribute("SigilArmed", sigils.Armed)
+end
+
+local function sendState(player: Player)
+	local data = DataService:GetData(player)
+	local sigils = data and data.Sigils
+	if not sigils then
+		return
+	end
+	local appraisal, cover, price = quote(data)
+	StateRemote:FireClient(player, {
+		enabled = enabled(),
+		credits = sigils.Credits,
+		armed = sigils.Armed,
+		nextCover = SigilRules.nextCover(sigils.Bought or {}, Expedition.SigilCoverage),
+		appraisal = appraisal,
+		cover = cover,
+		price = price,
+		goldPending = SigilRules.goldPending(sigils.Bought or {}),
+		gold = data.Gold,
+	})
+end
+
+local function onState(player: Player)
+	if canRequest(player) then
+		sendState(player)
+	end
+end
+
+-- Validation order: types -> range -> rate limit -> loaded/flag/place -> rules
+local function onBuy(player: Player, quoted: unknown)
+	if typeof(quoted) ~= "number" or quoted ~= quoted or quoted < 0 or quoted > 1e7 then
+		return
+	end
+	if not canBuy(player) or not enabled() then
+		return
+	end
+	local kind = PlaceInfo.kind()
+	local data = DataService:GetData(player)
+	if (kind ~= "Tavern" and kind ~= "Neighborhood") or not data or not data.Sigils or data.Run then
+		return
+	end
+	local sigils = data.Sigils
+	sigils.Bought = sigils.Bought or {}
+	if SigilRules.goldPending(sigils.Bought) > 0 then
+		Notify:FireClient(player, "Use your gold-bought Sigil before buying another.", "bad")
+		return
+	end
+	local _, cover, price = quote(data)
+	if price <= 0 then
+		Notify:FireClient(player, "Nothing you would bring is worth covering.", "bad")
+		return
+	end
+	if price ~= quoted then
+		Notify:FireClient(player, "Your loadout changed. Here is the new price.", "info")
+		sendState(player)
+		return
+	end
+	if not DataService:TrySpendGold(player, price) then
+		Notify:FireClient(player, `A Sigil for this loadout costs {price} gold.`, "bad")
+		return
+	end
+	sigils.Credits += 1
+	table.insert(sigils.Bought, { Cover = cover, Gold = true })
+	sigils.Armed = true
+	replicate(player, sigils)
+	sendState(player)
+	Notify:FireClient(player, `Restoration Sigil bought and armed: covers {cover} gold of gear.`, "good")
 end
 
 local function owns(data: any, uid: string): boolean
@@ -99,6 +212,7 @@ local function onArm(player: Player, arm: unknown)
 	end
 	data.Sigils.Armed = arm
 	replicate(player, data.Sigils)
+	sendState(player)
 end
 
 -- Run start: snapshot what the player brings (verified pre-entry ownership).
@@ -132,7 +246,8 @@ end
 
 -- Owner API: adds sigil credits (rewards, mock purchases). Doesn't yield,
 -- so callers may use it inside a ReceiptService claim.
-function SigilService:AddCredits(player: Player, amount: number): boolean
+-- `cover` (optional): an explicit coverage for each credit (Robux bands).
+function SigilService:AddCredits(player: Player, amount: number, cover: number?): boolean
 	local data = DataService:GetData(player)
 	if
 		not data
@@ -145,6 +260,12 @@ function SigilService:AddCredits(player: Player, amount: number): boolean
 		return false
 	end
 	data.Sigils.Credits += amount
+	if cover then
+		data.Sigils.Bought = data.Sigils.Bought or {}
+		for _ = 1, amount do
+			table.insert(data.Sigils.Bought, { Cover = cover, Gold = false })
+		end
+	end
 	replicate(player, data.Sigils)
 	return true
 end
@@ -157,9 +278,17 @@ function SigilService:Settle(player: Player, data: any, summary: any)
 	end
 	sigils.Credits = math.max(0, sigils.Credits - 1)
 	sigils.Armed = false
+	sigils.Bought = sigils.Bought or {}
+	local coverage = SigilRules.nextCover(sigils.Bought, Expedition.SigilCoverage)
+	if #sigils.Bought > 0 then
+		table.remove(sigils.Bought, 1)
+	end
+	while #sigils.Bought > sigils.Credits do
+		table.remove(sigils.Bought, 1) -- never more covered credits than credits
+	end
 	local restored = 0
 	if summary.outcome == "Died" then
-		for _, item in SigilRules.restorable(sigils.Items, summary.items or {}, Expedition.SigilCoverage, valueOf) do
+		for _, item in SigilRules.restorable(sigils.Items, summary.items or {}, coverage, valueOf) do
 			if not owns(data, item.uid) then
 				InventoryService:AddToStash(player, deepCopy(item), true)
 				restored += 1
@@ -182,6 +311,8 @@ end
 
 function SigilService:Start()
 	Net.get("RequestArmSigil").OnServerEvent:Connect(onArm)
+	Net.get("RequestSigilState").OnServerEvent:Connect(onState)
+	Net.get("RequestBuySigil").OnServerEvent:Connect(onBuy)
 	RaidService:OnRunStarted(function(player)
 		SigilService:OnRunStarted(player)
 	end)

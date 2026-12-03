@@ -15,6 +15,7 @@ return function(Runtime: any, Test: any)
 	local Ascension = Runtime.require("ServerScriptService/Server/Util/Ascension")
 	local Housing = Runtime.require(Shared .. "Config/Housing")
 	local Jackpots = Runtime.require(Shared .. "Config/Jackpots")
+	local Data = Runtime.require(Shared .. "Config/Data")
 
 	-- Themes that are not container loot by design: retired fishing (kept as
 	-- grandfathered collectibles), quest items (given by their quest), event
@@ -1151,7 +1152,7 @@ return function(Runtime: any, Test: any)
 		it("v22 migration adds an empty Conduct ledger and keeps an existing one", function()
 			local save = Saves.ByVersion[21]()
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(23)
+			expect(save.DataVersion).toBe(Data.Template.DataVersion)
 			expect(next(save.Conduct.Confirmed)).toBe(nil)
 			local kept = Saves.ByVersion[22]()
 			SaveMigrations.run(kept)
@@ -1294,7 +1295,7 @@ return function(Runtime: any, Test: any)
 			save.Extras.Mastery = { Fireball = 7 }
 			save.Extras.Rested.Pool = 800
 			expect((SaveMigrations.runAtomic(save))).toBe(true)
-			expect(save.DataVersion).toBe(23)
+			expect(save.DataVersion).toBe(Data.Template.DataVersion)
 			expect(save.Extras.Mastery.Fireball).toBe(70)
 			expect(save.Extras.Rested.Pool).toBe(0)
 			expect(save.Extras.Records.Totals.Runs).toBe(0)

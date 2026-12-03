@@ -14,6 +14,7 @@ local HttpService = game:GetService("HttpService")
 
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -21,6 +22,7 @@ local AscensionService = {}
 
 local DataService: any
 local RaidService: any
+local ProgressionService: any
 local Notify = Net.get("Notify")
 local PreviewRemote = Net.get("AscensionPreview")
 local canRequest = RateLimit.new(1)
@@ -63,8 +65,17 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 		return
 	end
 	Ascension.apply(data, os.time())
-	DataService:SaveNow(player)
 	Notify:FireClient(player, `You ascended to rank {data.Ascension.Rank}.`, "good")
+	-- M6.2: 10 Aether Shards per Ascension (once per reset lineage)
+	if ProgressionService then
+		ProgressionService:GrantShards(
+			player,
+			`asc{data.Ascension.Lineage}`,
+			Progression.ShardsPerAscension,
+			`Ascension rank {data.Ascension.Rank}`
+		)
+	end
+	DataService:SaveNow(player)
 end
 
 local function deepCopy(value: any): any
@@ -99,6 +110,7 @@ function AscensionService:DryRun(player: Player): any?
 end
 
 function AscensionService:Init(registry)
+	ProgressionService = registry.ProgressionService
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 end

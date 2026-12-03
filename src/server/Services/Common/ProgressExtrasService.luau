@@ -24,6 +24,7 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local AuthoredJournal = require(Util.AuthoredJournal)
 local ProgressRules = require(Util.ProgressRules)
+local MonetizationRules = require(Util.MonetizationRules)
 local RateLimit = require(Util.RateLimit)
 
 local ProgressExtrasService = {}
@@ -190,6 +191,9 @@ function ProgressExtrasService:Start()
 				local log = masteryLogs[player] or {}
 				masteryLogs[player] = log
 				local gain = ProgressRules.masteryGain(log, spellId, os.clock())
+				-- M12.5 / A23: mastery boost and club (mock), added once per gain
+				local _, masteryExtra = MonetizationRules.extras(data.Entitlements, os.time())
+				gain = math.floor(gain * (1 + masteryExtra))
 				if gain > 0 then
 					local before = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0)
 					local xp = (data.Extras.Mastery[spellId] or 0) + gain

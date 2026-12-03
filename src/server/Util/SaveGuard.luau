@@ -228,6 +228,9 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "ClaimTimes", check = mapOf(isFinite) },
 	{ path = "Trades.Open", check = mapOf(isTrue) },
 	{ path = "Trades.Applied", check = mapOf(isTrue) },
+	{ path = "Trades.Orders", check = mapOf(isTrue) }, -- v24
+	{ path = "Trades.Searches", check = arrayOf(record({ Query = "string", Rarity = "string?" })) }, -- v24
+	{ path = "Sigils.Bought", check = arrayOf(record({ Cover = "number", Gold = "boolean" })) }, -- v24
 	{ path = "Extras.History", check = arrayOf(record({})) },
 } :: { { path: string, check: Check } })
 

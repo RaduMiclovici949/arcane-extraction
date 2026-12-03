@@ -28,6 +28,7 @@ type Squad = { id: string, members: { Player } } -- members[1] is the leader
 local SquadService = {}
 
 local RaidService
+local SocialService: any
 local squads: { [string]: Squad } = {}
 local squadOf: { [Player]: Squad } = {}
 local fillPool: { Player } = {} -- 0.3 auto-fill (see SetAutoFill)
@@ -152,6 +153,11 @@ local function onInvite(player: Player, targetUserId: unknown)
 		Notify:FireClient(player, `{target.DisplayName} is already in a squad.`, "bad")
 		return
 	end
+	-- 0.46 FD42.55.a / QOL.59: the target's invite privacy and blocks
+	if SocialService and not SocialService:Allows(player, target, "Invites") then
+		Notify:FireClient(player, `{target.DisplayName} isn't taking squad invites from you.`, "bad")
+		return
+	end
 	invites[target] = invites[target] or {}
 	invites[target][player.UserId] = os.clock() + Squads.InviteSeconds
 	SquadInvite:FireClient(target, player.UserId, player.DisplayName)
@@ -244,6 +250,7 @@ end
 
 function SquadService:Init(registry)
 	RaidService = registry.RaidService
+	SocialService = registry.SocialService
 end
 
 local function onAutoFill(player: Player, on: unknown)

@@ -52,6 +52,7 @@ local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
 local ItemLedger = require(Util.ItemLedger)
+local Analytics = require(Util.Analytics)
 local GearRarity = require(ReplicatedStorage.Shared.Util.GearRarity)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local gearRng = Random.new()
@@ -1233,6 +1234,10 @@ local function transactNow(self: any, player: Player, data: any, tx: ItemLedger.
 		`{tx.reason} gold={gold} removed={table.concat(removed, ",")} granted={table.concat(granted, ",")}`
 	)
 	notifyChanged(player, false)
+	if gold > 0 then
+		-- 0.46 D.R13: gold sink telemetry (shops, crafting, fees ...)
+		Analytics.economy(player, "Sink", gold, tx.reason)
+	end
 	return true, nil, { opId = opId, removed = applied.removed, granted = applied.granted }
 end
 

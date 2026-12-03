@@ -87,6 +87,57 @@ local function onEnhance(player: Player, uid: unknown)
 	end
 end
 
+-- 0.46 M12.7 (mock purchase): one guaranteed +1 for a stash item. The normal
+-- gold + Essence cost still applies; there is no random outcome. Doesn't
+-- yield: PurchaseService calls it inside the purchase claim.
+function EnhancementService:CanForge(player: Player, uid: string): (boolean, string?)
+	local data = DataService:GetData(player)
+	if not data or data.Run then
+		return false, "finish your expedition first"
+	end
+	for _, item in data.Stash do
+		if item.uid == uid then
+			local template = Items[item.id]
+			if not template or not Enhancement.Kinds[template.kind] or item.bound then
+				return false, "only your own wands, armor and trinkets"
+			end
+			local level = item.e or 0
+			if level >= Enhancement.MaxLevel then
+				return false, "already at +5"
+			end
+			local gold, essence = EnhancementService.cost(level + 1)
+			if data.Gold < gold or (data.Materials.Essence or 0) < essence then
+				return false, `needs {essence} Essence and {gold} gold (the normal cost)`
+			end
+			return true, nil
+		end
+	end
+	return false, "not in your stash"
+end
+
+function EnhancementService:GuaranteedStep(player: Player, uid: string): boolean
+	if not EnhancementService:CanForge(player, uid) then
+		return false
+	end
+	local data = DataService:GetData(player)
+	for _, item in data.Stash do
+		if item.uid == uid then
+			local level = item.e or 0
+			local gold, essence = EnhancementService.cost(level + 1)
+			if not InventoryService:TakeMaterials(player, { Essence = essence }) then
+				return false
+			end
+			if not DataService:TrySpendGold(player, gold) then
+				InventoryService:AddMaterials(player, { Essence = essence })
+				return false
+			end
+			InventoryService:SetEnhancement(player, uid, level + 1, 0)
+			return true
+		end
+	end
+	return false
+end
+
 function EnhancementService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService

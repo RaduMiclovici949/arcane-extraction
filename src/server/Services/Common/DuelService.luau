@@ -27,6 +27,7 @@ DuelService.MaxSeconds = 120
 
 local CombatService: any
 local RaidService: any
+local SocialService: any
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
 
@@ -117,8 +118,17 @@ local function onDuel(player: Player, userId: unknown)
 		Notify:FireClient(player, "Stand closer to challenge.", "bad")
 		return
 	end
+	-- 0.46 FD42.55.d / QOL.59: duel privacy and blocks (an answer to a
+	-- challenge you received is always allowed)
+	if challenges[target] ~= player and SocialService and not SocialService:Allows(player, target, "Duels") then
+		Notify:FireClient(player, `{target.DisplayName} isn't taking duel challenges from you.`, "bad")
+		return
+	end
 	if challenges[target] == player then
 		challenges[target] = nil
+		if SocialService then
+			SocialService:RecordMet(player, target, "Duel")
+		end
 		begin(player, target)
 	else
 		challenges[player] = target
@@ -130,6 +140,7 @@ end
 function DuelService:Init(registry)
 	CombatService = registry.CombatService
 	RaidService = registry.RaidService
+	SocialService = registry.SocialService
 end
 
 function DuelService:Start()

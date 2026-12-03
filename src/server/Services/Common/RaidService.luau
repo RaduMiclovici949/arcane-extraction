@@ -27,6 +27,7 @@ local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local ExtractionProof = require(script.Parent.Parent.Parent.Util.AuthoredExtractionProof)
+local Analytics = require(script.Parent.Parent.Parent.Util.Analytics)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
@@ -238,6 +239,12 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		ExtractionProof.capture(data, record)
 	end
 	table.insert(data.Settlements, record)
+	-- 0.46 D.R13: run outcome telemetry (never affects the settlement)
+	Analytics.event(player, `Run{summary.outcome}`, summary.gold or 0, {
+		map = summary.mapId,
+		role = summary.role,
+		items = #(summary.items or {}),
+	})
 	runPending(player, data, record)
 	if notifyObservers then
 		fireEnded(player, summary)

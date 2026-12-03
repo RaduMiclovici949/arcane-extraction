@@ -17,6 +17,10 @@ return table.freeze({
 	goldPerLevel = 10,
 	goldCap = 500,
 	MilestoneGold = table.freeze({ [10] = 100, [35] = 250, [60] = 500, [100] = 1000 } :: { [number]: number }),
+	-- M6.2 earned Aether Shards (each once per character: receipt "shards:<key>")
+	ShardLevels = table.freeze({ [35] = 5, [60] = 10, [100] = 15 } :: { [number]: number }),
+	ShardsPerAscension = 10,
+	ShardsGrimoireComplete = 5,
 
 	-- Action XP lives in server Util/ActionXp (0.46 FB.27/FB.28); only the
 	-- Grimoire first-extraction bonus stays here.

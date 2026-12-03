@@ -17,6 +17,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
+local Products = require(Shared.Config.Products)
+local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Items = require(Shared.Config.Items)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -25,10 +27,12 @@ local StorageRules = require(Util.StorageRules)
 local RateLimit = require(Util.RateLimit)
 
 local StorageService = {}
+StorageService.OptionalDependencies = { "ShopService" }
 
 local DataService: any
 local InventoryService: any
 local RaidService: any
+local ShopService: any -- Tavern buy-missing (optional: not every place sells)
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("StorageSnapshot")
 local canRequest = RateLimit.new(0.25)
@@ -51,6 +55,8 @@ local function send(player: Player, data: any)
 		eternalSlots = Expedition.EternalVaultSlots,
 		quick = storage.Quick,
 		presets = storage.Presets,
+		presetSlots = Expedition.Presets
+			+ (if MonetizationRules.clubActive(data.Entitlements, os.time()) then Products.ClubPresets else 0),
 	})
 end
 
@@ -179,21 +185,55 @@ local function onQuickSlot(player: Player, index: unknown, uid: unknown)
 	send(player, data)
 end
 
-local function onPreset(player: Player, index: unknown, action: unknown)
+local function onPreset(player: Player, index: unknown, action: unknown, version: unknown)
 	if typeof(index) ~= "number" or index ~= index or index % 1 ~= 0 then
 		return
 	end
-	if (action ~= "Save" and action ~= "Apply") or not canRequest(player) or not enabled() then
+	if
+		(action ~= "Save" and action ~= "Apply" and action ~= "Quote" and action ~= "Buy")
+		or not canRequest(player)
+		or not enabled()
+	then
 		return
 	end
-	if index < 1 or index > Expedition.Presets then
+	-- A23: the Archmage Club adds 3 preset slots while active
+	local club = MonetizationRules.clubActive((DataService:GetData(player) or {}).Entitlements, os.time())
+	if index < 1 or index > Expedition.Presets + (if club then Products.ClubPresets else 0) then
 		return
 	end
 	local data = DataService:GetData(player)
 	if not data or not data.Storage or data.Run then
 		return
 	end
-	if action == "Save" then
+	if action == "Quote" or action == "Buy" then
+		-- 0.46 FD42.30.b: buy what the preset is missing, at the quoted prices
+		local preset = data.Storage.Presets[tostring(index)]
+		if not preset or not ShopService then
+			return bad(player, "That preset is empty.")
+		end
+		local _, missing = StorageRules.planPreset(data.Stash, preset, data.Equipped)
+		if action == "Quote" then
+			Net.get("PresetQuote"):FireClient(player, {
+				index = index,
+				quote = ShopService:QuoteMissing(missing),
+			})
+			return
+		end
+		if typeof(version) ~= "string" or #(version :: string) > 2000 then
+			return
+		end
+		local ok, problem = ShopService:BuyMissing(player, missing, version :: string)
+		if not ok then
+			bad(player, problem or "Purchase failed.")
+			Net.get("PresetQuote"):FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing) })
+			return
+		end
+		Notify:FireClient(player, "Bought the missing pieces. Applying the preset.", "good")
+		local plan = StorageRules.planPreset(data.Stash, preset, data.Equipped)
+		for _, step in plan do
+			InventoryService:Equip(player, step.uid, step.kind, step.index)
+		end
+	elseif action == "Save" then
 		local equipped = data.Equipped
 		local preset = { Spells = {}, Armor = "", Bag = "", Wand = "", Trinket = "" }
 		for i, item in equipped.Spells do
@@ -255,6 +295,7 @@ function StorageService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
+	ShopService = registry.ShopService
 end
 
 function StorageService:Start()

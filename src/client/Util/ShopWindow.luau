@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local ShopRotation = require(Shared.Util.ShopRotation)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -31,12 +32,22 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 	local list = Ui.list(body, UDim2.new(1, 0, 1, -40), UDim2.fromOffset(0, 40))
 	local rows: { Frame } = {}
 
+	local restock = Ui.label(body, "", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, 22), 12, Ui.Colors.Muted)
+	restock.TextXAlignment = Enum.TextXAlignment.Right
+	local shownWindow = -1
 	local function refresh()
 		for _, row in rows do
 			row:Destroy()
 		end
 		table.clear(rows)
-		for i, offer in options.offers do
+		-- 0.46 M6.7: only this window's stock (the server checks the same rule)
+		local now = workspace:GetServerTimeNow()
+		shownWindow = ShopRotation.window(now)
+		local inStock = ShopRotation.list(options.offers, function(offer: any)
+			local template = Items[offer.templateId]
+			return offer.templateId, if template then template.tier else nil
+		end, now)
+		for i, offer in inStock do
 			local template = Items[offer.templateId]
 			if template then
 				local detail = ItemUi.detail(offer.templateId)
@@ -58,6 +69,17 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 		end
 	end
 	refresh()
+	task.spawn(function()
+		while list.Parent do
+			local now = workspace:GetServerTimeNow()
+			local window, nextAt = ShopRotation.window(now)
+			if window ~= shownWindow then
+				refresh()
+			end
+			restock.Text = `New stock in {Ui.formatDuration(nextAt - now)}. Essentials are always here.`
+			task.wait(1)
+		end
+	end)
 	return list, refresh
 end
 

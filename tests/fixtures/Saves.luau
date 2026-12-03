@@ -234,6 +234,18 @@ local function v23(): { [string]: any }
 	return save
 end
 
+-- v24 (0.46): WP16 gold Sigils, buy orders, gifts, saved searches, privacy
+local function v24(): { [string]: any }
+	local save = v23()
+	save.DataVersion = 24
+	save.Sigils.Bought = {}
+	save.Trades.Orders, save.Trades.Searches = {}, {}
+	save.Trades.Gifts = { Day = 0, Count = 0 }
+	save.Social.Privacy =
+		{ Invites = "Everyone", Trades = "Everyone", Duels = "Everyone", Inspect = "Everyone", Emotes = "Everyone" }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -259,6 +271,7 @@ Saves.ByVersion = {
 	v21,
 	v22,
 	v23,
+	v24,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

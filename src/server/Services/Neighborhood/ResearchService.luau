@@ -20,6 +20,8 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
+local MonetizationRules = require(Util.MonetizationRules)
+local Products = require(Shared.Config.Products)
 
 local ResearchService = {}
 
@@ -138,9 +140,33 @@ local function onRequestStart(player: Player, researchId: unknown)
 		)
 		return
 	end
-	data.Research.Active = { Id = def.id, EndsAt = Clock.now() + def.seconds }
+	-- A23: Archmage Club research is 10 % faster while active
+	local seconds = def.seconds
+	if MonetizationRules.clubActive(data.Entitlements, os.time()) then
+		seconds = math.ceil(seconds / (1 + Products.ClubResearch))
+	end
+	data.Research.Active = { Id = def.id, EndsAt = Clock.now() + seconds }
 	Notify:FireClient(player, `Researching {def.displayName}...`, "good")
 	HouseService:PushSnapshot(player)
+end
+
+-- 0.46 M12.6 (mock purchase): finishes the research already started and
+-- paid for. False when nothing is running (nothing to complete, no double claim).
+function ResearchService:CanFinishNow(player: Player): boolean
+	local data = DataService:GetData(player)
+	local active = data and data.Research.Active
+	return active ~= nil and active.EndsAt > Clock.now()
+end
+
+function ResearchService:FinishNow(player: Player): boolean
+	local data = DataService:GetData(player)
+	local active = data and data.Research.Active
+	if not active or active.EndsAt <= Clock.now() then
+		return false
+	end
+	active.EndsAt = Clock.now()
+	task.defer(checkPlayer, player)
+	return true
 end
 
 function ResearchService:Init(registry)

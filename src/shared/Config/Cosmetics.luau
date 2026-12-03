@@ -11,6 +11,8 @@ export type CosmeticDef = {
 	slot: Slot,
 	color: Color3?, -- Dye / Trail / Aura / Hat tint
 	droppable: boolean?, -- can be found as loot (else rewards only)
+	paid: boolean?, -- 0.46 M12.9: a paid-only cosmetic (mock products), never power
+	club: boolean?, -- 0.46 A23: wearable only while the Archmage Club is active
 }
 
 local Cosmetics: { [string]: CosmeticDef } = {
@@ -54,6 +56,31 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleCareerM = { displayName = "Moonspire Surveyor", slot = "Title" },
 	TitleCareerA = { displayName = "Dominion Wayfinder", slot = "Title" },
 	TitleAngler = { displayName = "Angler", slot = "Title" }, -- full fish index (WP5)
+	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
+	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
+	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },
+	MoonlitBroom = {
+		displayName = "Moonlit Broom",
+		slot = "BroomSkin",
+		color = Color3.fromRGB(200, 210, 255),
+		paid = true,
+	},
+	CrystalHat = { displayName = "Crystal Hat", slot = "Hat", color = Color3.fromRGB(170, 240, 255), paid = true },
+	AuroraDye = { displayName = "Aurora Dye", slot = "Dye", color = Color3.fromRGB(120, 230, 190), paid = true },
+	FounderHat = { displayName = "Founder's Hat", slot = "Hat", color = Color3.fromRGB(230, 190, 90), paid = true },
+	FounderDye = { displayName = "Founder's Robe", slot = "Dye", color = Color3.fromRGB(120, 60, 30), paid = true },
+	FounderTrail = {
+		displayName = "Founder's Trail",
+		slot = "Trail",
+		color = Color3.fromRGB(255, 200, 120),
+		paid = true,
+	},
+	TitleFounder = { displayName = "Founder", slot = "Title", paid = true },
+	ClubAura = { displayName = "Archmage Club Aura", slot = "Aura", color = Color3.fromRGB(150, 120, 255), club = true },
+	-- 0.46 A22 season rewards (Arcane Chronicle season 1)
+	ChronicleHat = { displayName = "Chronicler's Hood", slot = "Hat", color = Color3.fromRGB(90, 70, 140) },
+	ChronicleTrail = { displayName = "Ink Trail", slot = "Trail", color = Color3.fromRGB(40, 30, 70) },
+	TitleChronicler = { displayName = "Chronicler", slot = "Title" },
 }
 
 for _, def in Cosmetics do

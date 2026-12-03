@@ -16,6 +16,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Products = require(ReplicatedStorage.Shared.Config.Products)
+local MonetizationRules = require(script.Parent.MonetizationRules)
 local Lineages = require(ReplicatedStorage.Shared.Config.Lineages)
 
 export type State = {
@@ -84,7 +85,7 @@ function Entitlements.fulfil(
 		return "Duplicate"
 	end
 	local product = Products.BySku[sku]
-	if not product or product.retired or not policy.purchasesAllowed then
+	if not product or product.retired or product.available == false or not policy.purchasesAllowed then
 		log(state, receipt, sku, now, "Rejected")
 		return "Rejected"
 	end
@@ -104,6 +105,29 @@ function Entitlements.fulfil(
 	elseif product.kind == "Subscription" or product.kind == "Pass" then
 		local from = math.max(now, state.Subscriptions[product.grants] or 0)
 		state.Subscriptions[product.grants] = from + (product.days or 30) * 86400
+	elseif product.kind == "Gold" then
+		-- M6.3: at most 10,000 paid gold per rolling 7 days, all packs together
+		if not MonetizationRules.goldPackAllowed(state.History, now, sku) then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Balances.Gold = (state.Balances.Gold or 0) + (product.amount or 0)
+	elseif product.kind == "Boost" then
+		-- M12.5: one active boost of each kind, no stacking
+		if (state.Balances[product.grants] or 0) > 0 then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Balances[product.grants] = product.seconds or 3600
+	elseif product.kind == "Cosmetic" then
+		if (state.Owned[product.grants] or 0) > 0 then
+			log(state, receipt, sku, now, "Rejected")
+			return "Rejected"
+		end
+		state.Owned[product.grants] = 1
+	elseif product.kind == "Kit" or product.kind == "Service" or product.kind == "Bundle" then
+		-- delivered by PurchaseService inside the same claim (items / research / forge)
+		state.Balances[`Deliver:{sku}`] = (state.Balances[`Deliver:{sku}`] or 0) + 1
 	elseif product.kind == "Random" then
 		if canDeliver == false then
 			table.insert(state.Pending, { Receipt = receipt, Sku = sku })

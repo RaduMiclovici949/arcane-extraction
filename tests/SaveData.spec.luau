@@ -410,6 +410,20 @@ SHAPES[23] = SHAPES[22]
 	.. "\nSettings.Prefs:table"
 	.. "\nSocial:table"
 	.. "\nSocial.Recent:table"
+-- v24 (0.46): WP16 gold Sigils, buy orders, gifts, saved searches, privacy
+SHAPES[24] = SHAPES[23]
+	.. "\nSigils.Bought:table"
+	.. "\nSocial.Privacy:table"
+	.. "\nSocial.Privacy.Duels:string"
+	.. "\nSocial.Privacy.Emotes:string"
+	.. "\nSocial.Privacy.Inspect:string"
+	.. "\nSocial.Privacy.Invites:string"
+	.. "\nSocial.Privacy.Trades:string"
+	.. "\nTrades.Gifts:table"
+	.. "\nTrades.Gifts.Count:number"
+	.. "\nTrades.Gifts.Day:number"
+	.. "\nTrades.Orders:table"
+	.. "\nTrades.Searches:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do
