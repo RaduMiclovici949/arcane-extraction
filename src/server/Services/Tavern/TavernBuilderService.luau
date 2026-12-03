@@ -7,6 +7,7 @@
 --   Stash         : stash chest   -> equip gear, pack the bag for the next run
 --   Quartermaster : free claims   -> starter kit, Frost Bolt
 --   MapBoard      : map board     -> pick a map (gear score brackets)
+--   Bounties      : Watch bounty board -> wanted counts by region + district (GC.B.18)
 --   Shop          : the bar       -> buy gear with gold
 --
 -- Layout (top-down, entrance at +Z): hall 96 x 72 centered on the origin,
@@ -318,6 +319,17 @@ local function build()
 		Enum.Material.Marble
 	)
 	station(shrine, "SigilShrine", "SIGILS", Color3.fromRGB(200, 170, 255))
+
+	-- 0.46 GC.B.18: Watch bounty board (districts only, every server: HubBountyService)
+	local bounties = part(
+		root,
+		"BountyBoard",
+		Vector3.new(1, 8, 8),
+		CFrame.new(hx - 1.5, 6, -24),
+		Color3.fromRGB(60, 70, 110),
+		Enum.Material.Wood
+	)
+	station(bounties, "Bounties", "WATCH BOUNTIES", Color3.fromRGB(150, 190, 255))
 
 	-- Lore book on a stand by the fireplace (UPDATE_0.2 §3.6)
 	local stand =

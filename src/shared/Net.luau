@@ -214,6 +214,9 @@ local REMOTE_NAMES = {
 	"BribeOffer", -- (fromUserId, fromName, amount, seconds)  A16 shown to the officer
 	"RequestBountyBoard", -- ()  GC.B.18 (BountyBoardService)
 	"BountyBoard", -- ({ { district, count, level } })  GC.B.18 districts only, never names
+	"RequestHubBounties", -- ()  GC.B.18 hub board (HubBountyService)
+	"HubBounties", -- ({ { region, district, count, level } }, crossServer: boolean)  districts only, never names
+	"EnemyTelegraph", -- ({ kind, position, radius, duration, model?, hazard?, label? })  WS.53/56 attack markers, hazards, combos
 	-- 0.46 WP16 inventory (BulkService / InventoryService)
 	"RequestBulkQuote", -- (action: "Sell" | "Salvage" | "Move", uids: { string }, from?, to?)  quote only, changes nothing
 	"RequestBulkCommit", -- (action, uids, version: string, from?, to?)  refused + re-quoted when anything changed
