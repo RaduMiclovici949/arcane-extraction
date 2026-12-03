@@ -338,6 +338,13 @@ local function build()
 		part(root, "LoreBook", Vector3.new(3, 3.5, 2), CFrame.new(-hx + 8, 2.25, 26), DARK_WOOD, Enum.Material.Wood)
 	station(stand, "LoreBook", "LORE BOOK", Color3.fromRGB(230, 200, 140))
 
+	-- 0.47A School Archive: choose your school once, study Research spells
+	-- without a house (SchoolStudyService); shelves behind the lectern
+	part(root, "ArchiveShelves", Vector3.new(12, 10, 1.5), CFrame.new(-30, 6, -35), DARK_WOOD, Enum.Material.Wood)
+	local archive =
+		part(root, "SchoolArchive", Vector3.new(4, 3.5, 2.5), CFrame.new(-30, 2.25, -31), DARK_WOOD, Enum.Material.Wood)
+	station(archive, "SchoolArchive", "SCHOOL ARCHIVE", Color3.fromRGB(190, 170, 255))
+
 	-- Wardrobe: wear unlocked hats, robe dyes, titles, auras
 	local wardrobe =
 		part(root, "Wardrobe", Vector3.new(4, 8, 2), CFrame.new(-hx + 3, 5, -22), DARK_WOOD, Enum.Material.Wood)

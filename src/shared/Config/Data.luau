@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 27, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 28, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
@@ -157,7 +157,12 @@ return table.freeze({
 		Conduct = table.freeze({ Confirmed = {} }),
 		-- owner: SpellbookService (v21, 0.46 A10). Learned[spellId] = when it was learned
 		-- (0 = before v21). Knowledge is permanent; only tomes are at risk (Util/Spellbook).
-		Spellbook = table.freeze({ Learned = {} }),
+		-- v28 (0.47A): Starter = the school chosen once at the School Archive ("" = not yet;
+		-- Config/SchoolStudy). The free Starter Kit's spell follows it.
+		Spellbook = table.freeze({ Learned = {}, Starter = "" }),
+		-- owner: SchoolStudyService (v28, 0.47A public school study). Active = false or
+		-- { Id, EndsAt } (one study at a time); Proven = highest region tier extracted from.
+		Study = table.freeze({ Active = false, Proven = 0 }),
 		-- owner: DownedService (v20, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
 		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
 		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).

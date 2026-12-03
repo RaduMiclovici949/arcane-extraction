@@ -327,6 +327,22 @@ local Steps: { Step } = {
 			end
 		end
 	end,
+	-- 27 -> 28 (0.47A schools): Spellbook.Starter = "" (no school chosen, the kit
+	-- keeps Fireball) and the public study record. A wizard who already
+	-- extracted at least once counts as proven for tier 1 (no tier is
+	-- guessed beyond that). Write-if-absent.
+	function(data)
+		if type(data.Spellbook) == "table" and type(data.Spellbook.Starter) ~= "string" then
+			data.Spellbook.Starter = ""
+		end
+		if type(data.Study) ~= "table" then
+			local totals = type(data.Extras) == "table"
+				and type(data.Extras.Records) == "table"
+				and data.Extras.Records.Totals
+			local extracted = type(totals) == "table" and tonumber(totals.Extracted) or 0
+			data.Study = { Active = false, Proven = if extracted > 0 then 1 else 0 }
+		end
+	end,
 }
 
 local SaveMigrations = {}

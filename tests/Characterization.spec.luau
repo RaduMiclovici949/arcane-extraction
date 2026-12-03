@@ -217,6 +217,12 @@ local ADDED: { { string } } = {
 		"Cosmetics.ImpactEffect",
 		"Cosmetics.WandSkin",
 	}, -- v27 (0.46 M12.9 cosmetic slots)
+	{
+		"Spellbook.Starter",
+		"Study",
+		"Study.Active",
+		"Study.Proven",
+	}, -- v28 (0.47A school starter + public study)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

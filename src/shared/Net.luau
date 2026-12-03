@@ -48,6 +48,8 @@ local REMOTE_NAMES = {
 	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
 	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
 	"RequestReplacementTome", -- (spellId: string)  0.46 (A10): fixed-price replacement of a learned ordinary spell
+	"RequestSchoolStarter", -- (school: string)  0.47A: one-time School Starter choice (Tavern) -> SpellbookSnapshot
+	"RequestStudy", -- (action: "view" | "start" | "collect", spellId: string?)  0.47A public school study (Tavern) -> StudySnapshot
 	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
 	"RequestRelocate", -- (neighborhoodId: string)  0.46 FD46-01: confirmed move of the whole plot up a tier
 	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
@@ -189,7 +191,8 @@ local REMOTE_NAMES = {
 	"IdentitySnapshot", -- ({ lineage, path, paths, unowned, archive, capacity, tickets, paidRolls, shards, ... })  0.46
 	"PresetQuote", -- ({ index, quote = { lines, unavailable, total, version }? })  0.46 FD42.30.b buy-missing
 	"SeasonSnapshot", -- ({ id, endsAt, xp, level, premium, claimed, free, premiumRewards })  0.46 A22
-	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
+	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } }, starter = school | "" })  0.46/0.47A
+	"StudySnapshot", -- ({ starter, level, proven, active = { spellId, name, remaining }?, entries = { SchoolStudy.Entry } })  0.47A
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)

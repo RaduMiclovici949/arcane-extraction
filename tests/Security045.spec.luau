@@ -180,7 +180,7 @@ return function(Runtime: any, Test: any)
 		end
 
 		it("the security fields are required from v20 (current version 22 since 0.46)", function()
-			expect(Data.Template.DataVersion).toBe(27)
+			expect(Data.Template.DataVersion).toBe(28)
 			expect(SaveGuard.REQUIRED_SINCE.SettledRuns).toBe(20)
 			expect(SaveGuard.REQUIRED_SINCE.Law).toBe(20)
 		end)
@@ -229,7 +229,7 @@ return function(Runtime: any, Test: any)
 			damaged.SettledRuns = nil
 			expect((SaveGuard.check(damaged, Data.Template))).toBe("malformed")
 			local future = Saves.ByVersion[20]()
-			future.DataVersion = 28
+			future.DataVersion = 29
 			expect((SaveGuard.check(future, Data.Template))).toBe("future")
 		end)
 
@@ -446,7 +446,7 @@ return function(Runtime: any, Test: any)
 				local before = deepCopy(save)
 				expect((SaveGuard.check(save, Data.Template))).toBe("ok")
 				expect((SaveMigrations.runAtomic(save))).toBe(true)
-				expect(save.DataVersion).toBe(27)
+				expect(save.DataVersion).toBe(28)
 				for _, field in KEPT do
 					local value = save[field]
 					if field == "Identity" then
@@ -497,7 +497,7 @@ return function(Runtime: any, Test: any)
 			expect(same(before, save)).toBe(true)
 			expect(save.DataVersion).toBe(19)
 			expect((SaveMigrations.runAtomic(save))).toBe(true)
-			expect(save.DataVersion).toBe(27)
+			expect(save.DataVersion).toBe(28)
 		end)
 	end)
 

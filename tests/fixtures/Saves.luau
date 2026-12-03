@@ -288,6 +288,15 @@ local function v27(): { [string]: any }
 	return save
 end
 
+-- v28 (0.47A): School Starter choice + public study record
+local function v28(): { [string]: any }
+	local save = v27()
+	save.DataVersion = 28
+	save.Spellbook.Starter = ""
+	save.Study = { Active = false, Proven = 1 } -- v27's save had extracted once
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -317,6 +326,7 @@ Saves.ByVersion = {
 	v25,
 	v26,
 	v27,
+	v28,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

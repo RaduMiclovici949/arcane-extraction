@@ -10,14 +10,21 @@
 --   RequestReplacementTome(spellId)     buys a replacement tome of a learned
 --                                       ordinary spell you hold no copy of,
 --                                       at the fixed tier price (never free)
+--   RequestSchoolStarter(school)        0.47A, Tavern: the one-time School
+--                                       Starter choice (Config/SchoolStudy).
+--                                       Learns the school's starter spell and
+--                                       makes the free kit give it; kit tomes
+--                                       already held are exchanged in place.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
+local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local SchoolStudy = require(Shared.Util.SchoolStudy)
 local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Clock = require(script.Parent.Parent.Parent.Util.Clock)
@@ -27,6 +34,7 @@ local SpellbookService = {}
 local DataService: any
 local InventoryService: any
 local RaidService: any
+local ReceiptService: any
 
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("SpellbookSnapshot")
@@ -41,7 +49,12 @@ local function send(player: Player)
 	if not data then
 		return
 	end
-	Snapshot:FireClient(player, { learned = Spellbook.list(data), offers = Spellbook.offers(data) })
+	local starter = type(data.Spellbook) == "table" and data.Spellbook.Starter
+	Snapshot:FireClient(player, {
+		learned = Spellbook.list(data),
+		offers = Spellbook.offers(data),
+		starter = if type(starter) == "string" then starter else "",
+	})
 end
 
 -- Hub learning: every equipped tome outside a run is known from now on.
@@ -117,10 +130,59 @@ local function onRequestReplacement(player: Player, spellId: unknown)
 	send(player)
 end
 
+-- The school chosen once ("" = not yet).
+function SpellbookService:GetStarter(player: Player): string
+	local data = DataService:GetData(player)
+	local starter = data and type(data.Spellbook) == "table" and data.Spellbook.Starter
+	return if type(starter) == "string" then starter else ""
+end
+
+local function onRequestSchoolStarter(player: Player, schoolId: unknown)
+	-- types -> range -> rate limit -> state -> rules
+	if typeof(schoolId) ~= "string" or #(schoolId :: string) > 16 then
+		return
+	end
+	local school = SchoolStudy.school(schoolId :: string)
+	if not school or not canRequest(player) or PlaceInfo.kind() ~= "Tavern" then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or RaidService:IsInRun(player) or data.Run then
+		return
+	end
+	if SpellbookService:GetStarter(player) ~= "" then
+		Notify:FireClient(player, Text.get("Spellbook.SchoolAlreadyChosen"), "bad")
+		return
+	end
+	local outcome = ReceiptService:Claim(player, "SchoolStarter", "Spellbook", function(d: any)
+		if type(d.Spellbook) ~= "table" then
+			d.Spellbook = { Learned = {} }
+		end
+		d.Spellbook.Starter = school.id
+		Spellbook.learn(d, school.starter, Clock.now())
+	end)
+	if outcome ~= "committed" then
+		Notify:FireClient(player, Text.get("Spellbook.SchoolAlreadyChosen"), "bad")
+		return
+	end
+	InventoryService:RebindStarterKit(player)
+	local spell = (Spells :: any)[school.starter]
+	Notify:FireClient(
+		player,
+		Text.format(
+			"Spellbook.SchoolChosen",
+			{ school = school.id, spell = spell and spell.displayName or school.starter }
+		),
+		"good"
+	)
+	send(player)
+end
+
 function SpellbookService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
+	ReceiptService = registry.ReceiptService
 end
 
 function SpellbookService:Start()
@@ -140,6 +202,7 @@ function SpellbookService:Start()
 	if inHub() then
 		Net.get("RequestSpellbook").OnServerEvent:Connect(onRequestSpellbook)
 		Net.get("RequestReplacementTome").OnServerEvent:Connect(onRequestReplacement)
+		Net.get("RequestSchoolStarter").OnServerEvent:Connect(onRequestSchoolStarter)
 	end
 end
 

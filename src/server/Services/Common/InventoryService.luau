@@ -52,6 +52,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Provenance = require(Shared.Util.Provenance)
 local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
+local SchoolStudy = require(Shared.Util.SchoolStudy)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
@@ -1248,14 +1249,27 @@ end
 -- Gives the items of one free claim as BOUND items, straight into their
 -- slots. Returns the names of what was given (empty = nothing fit) and starts
 -- the cooldown only if something was given. No cooldown/run checks here.
+-- 0.47A: the kit's spell follows the School Starter choice (Config/SchoolStudy).
+local function kitSwap(data: any): { [string]: string }
+	local book = data.Spellbook
+	return SchoolStudy.kitSwap(if type(book) == "table" and type(book.Starter) == "string" then book.Starter else nil)
+end
+
+local function claimTemplate(swap: { [string]: string }, templateId: string): string
+	return swap[templateId] or templateId
+end
+
 local function grantClaim(data: any, claimId: string): { string }
 	local claim = PlayerConfig.FreeClaims[claimId]
 	if not claim then
 		return {}
 	end
 	normalize(data)
+	local swap = kitSwap(data)
 	local given: { string } = {}
-	for _, grant in claim.items do
+	for _, listed in claim.items do
+		local grant = table.clone(listed)
+		grant.templateId = claimTemplate(swap, listed.templateId)
 		local template = Items[grant.templateId]
 		if not template then
 			warn(`[InventoryService] FreeClaims.{claimId} references unknown item {grant.templateId}`)
@@ -1316,15 +1330,17 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 		return nil
 	end
 	local starter = PlayerConfig.FreeClaims.StarterKit
+	local swap = kitSwap(data)
 	for _, grant in starter.items do
+		local templateId = claimTemplate(swap, grant.templateId)
 		if grant.equipKind ~= "Spell" then
 			local item = data.Equipped[grant.equipKind]
-			if item and (not item.bound or item.id ~= grant.templateId) then
+			if item and (not item.bound or item.id ~= templateId) then
 				return nil
 			end
 		elseif grant.equipIndex then
 			local item = data.Equipped.Spells[grant.equipIndex]
-			if item and (not item.bound or item.id ~= grant.templateId) then
+			if item and (not item.bound or item.id ~= templateId) then
 				return nil
 			end
 		end
@@ -1332,10 +1348,11 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 	grantClaim(data, "StarterKit")
 	local found: { string } = {}
 	for _, grant in starter.items do
+		local templateId = claimTemplate(swap, grant.templateId)
 		local item
 		if grant.equipKind == "Spell" then
 			for _, spell in data.Equipped.Spells do
-				if spell and spell.bound and spell.id == grant.templateId then
+				if spell and spell.bound and spell.id == templateId then
 					item = spell
 					break
 				end
@@ -1350,6 +1367,43 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 	end
 	notifyChanged(player, true)
 	return found
+end
+
+-- 0.47A: after the School Starter choice, the free kit tomes the player
+-- already holds (equipped, stash, packed; never in a run) become the chosen
+-- school's, in place. Bound kit copies only: bought or found tomes are never
+-- touched. Returns how many were exchanged.
+function InventoryService:RebindStarterKit(player: Player): number
+	local data = getData(player)
+	if not data or data.Run then
+		return 0
+	end
+	local swap = kitSwap(data)
+	if next(swap) == nil then
+		return 0
+	end
+	local changed = 0
+	local function exchange(list: any)
+		if type(list) ~= "table" then
+			return
+		end
+		for key, item in list do
+			if type(item) == "table" and item.bound and swap[item.id] then
+				local fresh = self:CreateItem(swap[item.id], true)
+				if fresh then
+					list[key] = fresh
+					changed += 1
+				end
+			end
+		end
+	end
+	exchange(data.Equipped.Spells)
+	exchange(data.Stash)
+	exchange(data.Packed)
+	if changed > 0 then
+		notifyChanged(player, true)
+	end
+	return changed
 end
 
 function InventoryService:GetClaimCooldown(player: Player, claimId: string): number
@@ -1732,6 +1786,24 @@ function InventoryService:Start()
 			InventoryService:Refresh(player)
 		end)
 		debug.Parent = game:GetService("ServerStorage")
+		-- 0.47 Studio only (mock saves): ServerStorage.DebugGrantItem:Fire(player,
+		-- templateId, count?) puts unbound items in the stash for a test setup.
+		local grant = Instance.new("BindableEvent")
+		grant.Name = "DebugGrantItem"
+		grant.Event:Connect(function(player: Player, templateId: string, count: number?)
+			local data = getData(player)
+			if not data or not DataService:IsUsingMock() or not Items[templateId] then
+				return
+			end
+			for _ = 1, math.clamp(count or 1, 1, 20) do
+				local item = InventoryService:CreateItem(templateId)
+				if item then
+					table.insert(data.Stash, item)
+				end
+			end
+			notifyChanged(player, false)
+		end)
+		grant.Parent = game:GetService("ServerStorage")
 	end
 	DataService:OnLoaded(function(player, data)
 		normalize(data)
