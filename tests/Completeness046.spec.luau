@@ -479,4 +479,101 @@ return function(Runtime: any, Test: any)
 			expect(Items.Spell_Meteor.tier).toBe(4)
 		end)
 	end)
+
+	describe("0.46 FD46-06 | investigator, gate guard and duel instructor have real duties", function()
+		local NpcDuties = Runtime.require("ServerScriptService/Server/Util/NpcDuties")
+		local Services = require("./lib/Services")
+		local NpcServices = Services.load(
+			Runtime,
+			"ServerScriptService/Server/Util/AuthoredNpcServices",
+			Services.engine(Runtime, {
+				CollectionService = {
+					GetTagged = function()
+						return {}
+					end,
+					GetInstanceAddedSignal = function()
+						return Services.signal()
+					end,
+					AddTag = function() end,
+				},
+			}),
+			{ Net = Services.net() }
+		)
+
+		it("every authored NPC role offers a service, a duty or quests (no dialogue-only NPC)", function()
+			local fs = require("@lune/fs")
+			local serde = require("@lune/serde")
+			local npcs = serde.decode("json", fs.readFile("docs/audits/0.46/entities/npcs.json"))
+			local roles = NpcServices.Roles
+			local idle = {}
+			for _, npc in npcs do
+				local role = npc.role
+				local served = roles.stations[role]
+					or roles.buyers[role]
+					or roles.smiths[role]
+					or roles.healers[role]
+					or roles.vendors[role]
+					or roles.watch[role]
+					or roles.duties[role]
+				if not served and next(npc.quests) == nil then
+					table.insert(idle, `{npc.id} ({role})`)
+				end
+			end
+			expect(table.concat(idle, ", ")).toBe("")
+			expect(roles.duties.investigator).toBe("Investigation")
+			expect(roles.duties["gate guard"]).toBe("Gate")
+			expect(roles.duties["duel instructor"]).toBe("Sparring")
+		end)
+
+		it("a case pays the approved legal courier base per tier", function()
+			expect(NpcDuties.fee(1)).toBe(40)
+			expect(NpcDuties.fee(2)).toBe(100)
+			expect(NpcDuties.fee(3)).toBe(220)
+			expect(NpcDuties.fee(4)).toBe(400)
+			expect(NpcDuties.fee(9)).toBe(400)
+			for _, case in NpcDuties.Cases do
+				expect(#case.clues).toBe(NpcDuties.CluesPerCase)
+			end
+		end)
+
+		it("clue spots keep their distance from each other and the investigator", function()
+			local candidates = {}
+			for i = 0, 40 do
+				table.insert(candidates, Runtime.Vector3.new(i * 9, 0, (i % 5) * 9))
+			end
+			local origin = Runtime.Vector3.new(0, 0, 0)
+			local spots = NpcDuties.pickSpots(candidates, origin, Runtime.Random.new(18))
+			expect(#spots).toBe(3)
+			for i, a in spots do
+				expect((a - origin).Magnitude >= NpcDuties.ClueSpacing).toBeTruthy()
+				for j, b in spots do
+					if i ~= j then
+						expect((a - b).Magnitude >= NpcDuties.ClueSpacing).toBeTruthy()
+					end
+				end
+			end
+			expect(#NpcDuties.pickSpots({ origin }, origin, Runtime.Random.new(1))).toBe(0)
+		end)
+
+		it("compass words: north is -Z, east is +X", function()
+			local o = Runtime.Vector3.new(0, 0, 0)
+			expect(NpcDuties.compass(o, Runtime.Vector3.new(0, 0, -10))).toBe("north")
+			expect(NpcDuties.compass(o, Runtime.Vector3.new(10, 0, 0))).toBe("east")
+			expect(NpcDuties.compass(o, Runtime.Vector3.new(-10, 0, 10))).toBe("south-west")
+		end)
+
+		it("the sparring list pairs the first two wizards and a second sign-up leaves it", function()
+			local list = {}
+			expect(NpcDuties.sparring(list, 1)).toBeNil()
+			local partner, listed = NpcDuties.sparring(list, 1)
+			expect(partner).toBeNil()
+			expect(listed).toBe(false)
+			expect(#list).toBe(0)
+			NpcDuties.sparring(list, 1)
+			partner, listed = NpcDuties.sparring(list, 2)
+			expect(partner).toBe(1)
+			expect(listed).toBe(true)
+			expect(#list).toBe(0)
+		end)
+	end)
 end

@@ -66,6 +66,37 @@ function DuelService:AreDueling(source: Player, victim: Player): boolean
 	return opponent[source] == victim
 end
 
+local function begin(player: Player, target: Player)
+	opponent[player], opponent[target] = target, player
+	Notify:FireClient(player, `Duel with {target.DisplayName}: begin!`, "good")
+	Notify:FireClient(target, `Duel with {player.DisplayName}: begin!`, "good")
+	task.delay(DuelService.MaxSeconds, function()
+		if opponent[player] == target then
+			endDuel(player, "time is up")
+		end
+	end)
+end
+
+-- 0.46 FD46-06: the duel instructor's sparring list starts a duel between two
+-- wizards it has already placed on the grounds. Same rules as a mutual
+-- challenge (Tavern or Neighborhood, neither in a run, nobody already dueling).
+function DuelService:Begin(a: Player, b: Player): boolean
+	if not enabled() or a == b or opponent[a] or opponent[b] then
+		return false
+	end
+	local kind = PlaceInfo.kind()
+	if (kind ~= "Tavern" and kind ~= "Neighborhood") or RaidService:IsInRun(a) or RaidService:IsInRun(b) then
+		return false
+	end
+	challenges[a], challenges[b] = nil, nil
+	begin(a, b)
+	return true
+end
+
+function DuelService:IsEnabled(): boolean
+	return enabled()
+end
+
 local function onDuel(player: Player, userId: unknown)
 	if typeof(userId) ~= "number" or userId ~= userId or not canRequest(player) or not enabled() then
 		return
@@ -88,14 +119,7 @@ local function onDuel(player: Player, userId: unknown)
 	end
 	if challenges[target] == player then
 		challenges[target] = nil
-		opponent[player], opponent[target] = target, player
-		Notify:FireClient(player, `Duel with {target.DisplayName}: begin!`, "good")
-		Notify:FireClient(target, `Duel with {player.DisplayName}: begin!`, "good")
-		task.delay(DuelService.MaxSeconds, function()
-			if opponent[player] == target then
-				endDuel(player, "time is up")
-			end
-		end)
+		begin(player, target)
 	else
 		challenges[player] = target
 		Notify:FireClient(target, `{player.DisplayName} challenges you to a duel. Challenge back to accept.`, "info")

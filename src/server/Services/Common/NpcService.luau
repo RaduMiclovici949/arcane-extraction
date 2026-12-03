@@ -194,6 +194,7 @@ end
 function NpcService:Init(registry)
 	npcServices = {
 		merchant = registry.MerchantService,
+		duties = registry.NpcDutyService,
 		inventory = registry.InventoryService,
 		combat = registry.CombatService,
 		data = registry.DataService,

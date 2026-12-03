@@ -1,21 +1,91 @@
 {
- "run": "2026-12-02/03 Studio Play, Rojo synced to integration/update-0.46 (studio-checksums files=270 identical before the runs), Workspace FeatureProfile=Gameplay; attributes restored to {Feature_ExtraStorage=true} afterwards",
+ "run": "2026-12-02/03 Studio Play, Rojo synced to integration/update-0.46 (studio-checksums files=270 identical before the runs), Workspace FeatureProfile=Gameplay; attributes restored to {Feature_ExtraStorage=true} afterwards; 2026-12-03 founder-decision runs: Map1, Tavern, H.HOME with FeatureProfile=Gameplay, attributes restored to {Feature_ExtraStorage=true}",
  "boots": [
-  {"location": "Tavern", "result": "Ready (41 services)", "checks": "every flag equals Profiles.Gameplay; ExpeditionOpen Map1/Silverport/Moonspire/AstralDominion true; ExpeditionAdmission true; profile loaded"},
-  {"location": "Hollowmere (Map1)", "result": "Ready (62 services)", "checks": "212 containers (135 legacy + 77 authored sockets, RegionTier 1), 33 container types, 16 enemy spawns, 9 channels, player in run"},
-  {"location": "Silverport", "result": "Ready (62 services)", "checks": "150 containers RegionTier 2, 23 types, 51 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 EncounterArena, 72 quest prompts, 26 secret controls, 34 stations, 10 permit desks"},
-  {"location": "Moonspire", "result": "Ready (62 services)", "checks": "165 containers RegionTier 3, 23 types, 56 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 arenas, 72 quest prompts, 32 secret controls"},
-  {"location": "The Astral Dominion", "result": "Ready (62 services)", "checks": "180 containers RegionTier 4, 23 types, 56 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 arenas, 74 quest prompts, 37 secret controls"},
-  {"location": "Willowbrook (H.HOME)", "result": "Ready (46 services)", "checks": "7 Npc, all home stations (Workshop, Cauldron, Library, Enchanting, BroomShed, Wardrobe, TeleportCircle, Observatory, PracticeYard, HomeShop, Stash, Builder, Furniture, HouseOffice, TravelTavern, 6 quest boards); service areas are labelled buildings only (F-14)"},
-  {"location": "Silvergrove (S.HOME)", "result": "Ready (46 services)", "checks": "7 Npc, 23 stations"},
-  {"location": "Mooncrest (M.HOME)", "result": "Ready (46 services)", "checks": "6 Npc, 22 stations"},
-  {"location": "Aetherhaven (A.HOME)", "result": "Ready (46 services)", "checks": "5 Npc, 21 stations"}
+  {
+   "location": "Tavern",
+   "result": "Ready (41 services)",
+   "checks": "every flag equals Profiles.Gameplay; ExpeditionOpen Map1/Silverport/Moonspire/AstralDominion true; ExpeditionAdmission true; profile loaded"
+  },
+  {
+   "location": "Hollowmere (Map1)",
+   "result": "Ready (62 services)",
+   "checks": "212 containers (135 legacy + 77 authored sockets, RegionTier 1), 33 container types, 16 enemy spawns, 9 channels, player in run"
+  },
+  {
+   "location": "Silverport",
+   "result": "Ready (62 services)",
+   "checks": "150 containers RegionTier 2, 23 types, 51 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 EncounterArena, 72 quest prompts, 26 secret controls, 34 stations, 10 permit desks"
+  },
+  {
+   "location": "Moonspire",
+   "result": "Ready (62 services)",
+   "checks": "165 containers RegionTier 3, 23 types, 56 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 arenas, 72 quest prompts, 32 secret controls"
+  },
+  {
+   "location": "The Astral Dominion",
+   "result": "Ready (62 services)",
+   "checks": "180 containers RegionTier 4, 23 types, 56 Npc, 13 Guard, 8 EnemySpawn, 7 Channel, 2 arenas, 74 quest prompts, 37 secret controls"
+  },
+  {
+   "location": "Willowbrook (H.HOME)",
+   "result": "Ready (46 services)",
+   "checks": "7 Npc, all home stations (Workshop, Cauldron, Library, Enchanting, BroomShed, Wardrobe, TeleportCircle, Observatory, PracticeYard, HomeShop, Stash, Builder, Furniture, HouseOffice, TravelTavern, 6 quest boards); service areas are labelled buildings only (F-14)"
+  },
+  {
+   "location": "Silvergrove (S.HOME)",
+   "result": "Ready (46 services)",
+   "checks": "7 Npc, 23 stations"
+  },
+  {
+   "location": "Mooncrest (M.HOME)",
+   "result": "Ready (46 services)",
+   "checks": "6 Npc, 22 stations"
+  },
+  {
+   "location": "Aetherhaven (A.HOME)",
+   "result": "Ready (46 services)",
+   "checks": "5 Npc, 21 stations"
+  }
  ],
  "gameplay": [
-  {"what": "region-tier container loot (F-01), Silverport", "how": "real searches via ServerStorage.DebugPromptTrigger (prompt handler + distance check)", "first": "4 of 6 public containers Empty: themes with only tier-1 valuables had nothing after the shift -> fixed (theme-aware shift, regression test)", "after": "Wardrobe/InnRoom/Cupboard/OfferingBox/SupplyCrate gave Val_WoolCloak, Val_LaceGloves, Val_SpiceTin, Val_SilverChalice, Val_ClayJug, Val_SilkScarf, S.I3, S.I4, Val_PearlEarrings; bag filled"},
-  {"what": "region-tier container loot, Astral Dominion", "after": "SupplyCrate/OfferingBox/Wardrobe/Cupboard gave Scroll_MinorHeal, Val_GoldenCenser (Rare 150), A.I4 (Rare 180), Val_EmbroideredShawl"},
-  {"what": "break-in turns Ghost Red", "after": "Break in on Bonded Wharf Storehouse door (3 s hold) -> RunState Red, building Open, villager witness, constables dispatched"},
-  {"what": "QA46-01 enemy overflow drop", "status": "NOT COMPLETED", "notes": "Red + full bag reached; S.E7 (flee archetype) escaped; S.E1 brought to 34 HP, then the session ended (usage pause) before the kill. Automated evidence: tests Completeness046 (ledger) + AuthoredWorld QA46-01 (settlement)."}
+  {
+   "what": "region-tier container loot (F-01), Silverport",
+   "how": "real searches via ServerStorage.DebugPromptTrigger (prompt handler + distance check)",
+   "first": "4 of 6 public containers Empty: themes with only tier-1 valuables had nothing after the shift -> fixed (theme-aware shift, regression test)",
+   "after": "Wardrobe/InnRoom/Cupboard/OfferingBox/SupplyCrate gave Val_WoolCloak, Val_LaceGloves, Val_SpiceTin, Val_SilverChalice, Val_ClayJug, Val_SilkScarf, S.I3, S.I4, Val_PearlEarrings; bag filled"
+  },
+  {
+   "what": "region-tier container loot, Astral Dominion",
+   "after": "SupplyCrate/OfferingBox/Wardrobe/Cupboard gave Scroll_MinorHeal, Val_GoldenCenser (Rare 150), A.I4 (Rare 180), Val_EmbroideredShawl"
+  },
+  {
+   "what": "break-in turns Ghost Red",
+   "after": "Break in on Bonded Wharf Storehouse door (3 s hold) -> RunState Red, building Open, villager witness, constables dispatched"
+  },
+  {
+   "what": "QA46-01 enemy overflow drop",
+   "status": "NOT COMPLETED",
+   "notes": "Red + full bag reached; S.E7 (flee archetype) escaped; S.E1 brought to 34 HP, then the session ended (usage pause) before the kill. Automated evidence: tests Completeness046 (ledger) + AuthoredWorld QA46-01 (settlement)."
+  }
  ],
- "noise": "ContentId rbxassetid://203785492 'Asset type does not match' on every boot: not referenced in src/, content/ or the Edit DataModel (Roblox/plugin runtime asset)."
+ "noise": "ContentId rbxassetid://203785492 'Asset type does not match' on every boot: not referenced in src/, content/ or the Edit DataModel (Roblox/plugin runtime asset).",
+ "founderDecisions": [
+  {
+   "what": "FD46-06 investigator (Hollowmere, H.N18 Constable Iris Vale)",
+   "how": "real NPC prompts + clue prompts via DebugPromptTrigger, Gameplay profile",
+   "result": "case 'The Howling Well' opened, 3 owner-only clues spawned, progress hint '0/3 ... east of here', 3 clues examined, report paid +40 carried gold and +40 XP, second case refused ('One case per expedition')"
+  },
+  {
+   "what": "FD46-06 gate guard (Hollowmere, H.N19 Constable Dorian Pike)",
+   "result": "Ghost: 'Nearest open Waygate: Sewer Outfall, about 40 studs north-east'; after a real Break in (Warehouse) -> Red, walking up to him raised 'Halt! Wanted wizard at the gate!' (ConstableService alarm; constables already at their cap from the villager report)"
+  },
+  {
+   "what": "FD46-06 duel instructor (Tavern, T.N9 Rowan Flint)",
+   "result": "single client: joined and left the sparring list. Pairing two wizards into a duel needs 2 clients: VERIFIED_AUTOMATED (NpcDuties.sparring) + DuelService:Begin static; runtime BLOCKED_EXTERNAL (multi-client)"
+  },
+  {
+   "what": "FD46-01 relocation (Willowbrook, StudioStartingLevel 40, mock gold 50000)",
+   "result": "offer: Silvergrove open 6000, Mooncrest open 26000, Aetherhaven locked (level 60); moved to Mooncrest, gold 50000 -> 24000, repeated request refused ('You already live in Mooncrest'), HomeSnapshot neighborhood Mooncrest; after buying a Cottage (house tier 1) facility tier = 3"
+  }
+ ]
 }

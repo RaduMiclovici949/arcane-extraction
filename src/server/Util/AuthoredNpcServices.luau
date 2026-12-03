@@ -4,6 +4,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
 local Items = require(Shared.Config.Items)
 local Prompts = require(script.Parent.Prompts)
+local NpcDuties = require(script.Parent.NpcDuties)
 local Net = require(Shared.Net)
 local Notify = Net.get("Notify")
 local Services = {}
@@ -199,6 +200,9 @@ function Services.bind(model: Model, role: string, registry: any)
 				task.wait(2)
 			end
 		end)
+	elseif NpcDuties.Roles[role] and registry.duties then
+		-- 0.46 FD46-06: investigator, gate guard, duel instructor (NpcDutyService)
+		registry.duties:Bind(model, role, action)
 	elseif watch[role] then
 		action("Check Watch standing", "Arcane Watch", function(player)
 			local data = registry.data:GetData(player)
@@ -224,6 +228,7 @@ Services.Roles = table.freeze({
 	healers = table.freeze(table.clone(healers)),
 	vendors = table.freeze(table.clone(vendors)),
 	watch = table.freeze(table.clone(watch)),
+	duties = NpcDuties.Roles,
 })
 
 return table.freeze(Services)
