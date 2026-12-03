@@ -109,6 +109,30 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	ChronicleHat = { displayName = "Chronicler's Hood", slot = "Hat", color = Color3.fromRGB(90, 70, 140) },
 	ChronicleTrail = { displayName = "Ink Trail", slot = "Trail", color = Color3.fromRGB(40, 30, 70) },
 	TitleChronicler = { displayName = "Chronicler", slot = "Title" },
+	-- 0.46 M9.8 Grimoire chapter rewards (Config/Grimoire): a cosmetic at 75 %
+	-- and a title at 100 % of each chapter. [DEFAULT] (0.46 autonomous design)
+	GrimoireArcanaTrail = { displayName = "Arcanist's Trail", slot = "Trail", color = Color3.fromRGB(150, 110, 255) },
+	GrimoireArtifactsHat = { displayName = "Curator's Cap", slot = "Hat", color = Color3.fromRGB(150, 110, 60) },
+	GrimoireBestiaryDye = { displayName = "Hunter's Green", slot = "Dye", color = Color3.fromRGB(60, 90, 40) },
+	GrimoireArmoryAura = { displayName = "Forgelight Aura", slot = "Aura", color = Color3.fromRGB(255, 150, 70) },
+	GrimoireAtlasTrail = { displayName = "Wayfarer's Trail", slot = "Trail", color = Color3.fromRGB(120, 200, 160) },
+	GrimoireChroniclesDye = { displayName = "Storyteller's Robe", slot = "Dye", color = Color3.fromRGB(110, 40, 60) },
+	GrimoireFeatsAura = { displayName = "Laurel Aura", slot = "Aura", color = Color3.fromRGB(230, 220, 120) },
+	GrimoireSpellMasteryHat = { displayName = "Spellwright's Hat", slot = "Hat", color = Color3.fromRGB(50, 70, 160) },
+	GrimoireEventRecordsTrail = {
+		displayName = "Festival Trail",
+		slot = "Trail",
+		color = Color3.fromRGB(255, 130, 200),
+	},
+	TitleGrimoireArcana = { displayName = "Arcanist", slot = "Title" },
+	TitleGrimoireArtifacts = { displayName = "Curator", slot = "Title" },
+	TitleGrimoireBestiary = { displayName = "Beastwarden", slot = "Title" },
+	TitleGrimoireArmory = { displayName = "Armorer", slot = "Title" },
+	TitleGrimoireAtlas = { displayName = "Cartographer", slot = "Title" },
+	TitleGrimoireChronicles = { displayName = "Keeper of Tales", slot = "Title" },
+	TitleGrimoireFeats = { displayName = "Paragon", slot = "Title" },
+	TitleGrimoireSpellMastery = { displayName = "Spellwright", slot = "Title" },
+	TitleGrimoireEventRecords = { displayName = "Witness of Wonders", slot = "Title" },
 }
 
 for _, def in Cosmetics do

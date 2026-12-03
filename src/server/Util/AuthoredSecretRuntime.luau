@@ -62,7 +62,7 @@ local function grant(player: Player, def: any, services: any): boolean
 			assert(services.InventoryService:AddToStash(player, item, true))
 			data.Quests.ItemClaims[def.claim.key] = true
 		end
-		data.Grimoire[def.reward] = true
+		data.Grimoire[def.reward] = true -- Catalogued (0.46 M9.7: an upgrade, never a downgrade)
 		if not data.Progress.Atlas[def.id] then
 			assert(services.AchievementService:Discover(player, def.id))
 		end

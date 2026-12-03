@@ -18,7 +18,8 @@
 --                NPC directory (Shared/Util/DirectoryView), 0.46
 --   Settings   : 0.46 WP16 saved settings (Util/MenuTabs.settings;
 --                SettingsController / SettingsService)
---   Quests, Grimoire, Atlas, Chronicle : 0.46 WP16 tabs (Util/MenuTabs)
+--   Quests, Grimoire, Atlas, Chronicle : 0.46 WP16 tabs (Util/MenuTabs);
+--                the Grimoire tab reads GrimoireSnapshot (Util/GrimoireState)
 -- Toggle() opens / closes the menu (Menu button, Key_Menu, gamepad Y).
 -- The 0.4 offline selectors (Codex qol_views: filter / sort of authorized
 -- snapshots) plug into these lists at integration.
@@ -38,6 +39,7 @@ local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046)
 local MenuTabs = require(script.Parent.Parent.Parent.Util.MenuTabs)
+local GrimoireState = require(script.Parent.Parent.Parent.Util.GrimoireState)
 local LeaderboardConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Leaderboards)
 
 local LocalPlayer = Players.LocalPlayer
@@ -669,7 +671,7 @@ function MenuController:Start()
 		Market = "MarketReady",
 		Directory = "DirectorySnapshot",
 		Quests = "QuestSnapshot",
-		Grimoire = "HistorySnapshot",
+		Grimoire = "GrimoireSnapshot",
 		Atlas = "HistorySnapshot",
 		Chronicle = "HistorySnapshot",
 		Ascension = nil,
@@ -728,6 +730,15 @@ function MenuController:Start()
 			end
 		end)
 	end
+	-- 0.46 M9.7: the Grimoire tab (every place, no flag) follows GrimoireState
+	GrimoireState.onChanged(function(snapshot)
+		snapshots.GrimoireSnapshot = snapshot
+		if panel.Visible then
+			render()
+		end
+	end)
+	GrimoireState.get()
+
 	-- Enhance shows once the server says the feature exists (it answers the
 	-- request with a Notify); the stash list comes from InventorySnapshot.
 	snapshots.EnhanceReady = if LocalPlayer:GetAttribute("EnhanceEnabled") then true else nil
@@ -774,6 +785,7 @@ function MenuController:Start()
 		panel.Visible = not panel.Visible
 		if panel.Visible then
 			Net.get("RequestQuestSnapshot"):FireServer()
+			GrimoireState.refresh()
 			if snapshots.RestedReady then
 				Net.get("RequestHistory"):FireServer()
 			end

@@ -1,0 +1,290 @@
+--!strict
+-- The Grimoire collection (0.46 M9.7, M9.8, CC.8, FD42.44, WS.49). Data
+-- only; rules in Shared/Util/GrimoireRules, entry details in
+-- Shared/Util/GrimoireDetails, runtime in GrimoireService.
+-- [DEFAULT] (0.46 autonomous design): chapter split, reward values,
+-- cosmetics, titles, enemy habitats.
+--
+-- Entry state lives in the save's `Grimoire` map (ProgressionService owns
+-- it; no save version change): key absent = Unknown, false = Discovered (a
+-- legitimate encounter), true = Catalogued (extraction / defeat /
+-- completion). An entry never goes back.
+-- Keys: item entries are the bare Config/Items id (every older save already
+-- holds its extracted items as true); every other entry is "<Prefix>:<id>".
+--
+-- Chapters (CC.8; no Angler's Journal: fish are not an entry anywhere):
+--   Arcana        items of kind Spell (tomes), Consumable, Material
+--   Artifacts     items of kind Valuable, Unlock, Key, Tool (not fish / quest items)
+--   Bestiary      "Enemy:<Config/Guards type>"
+--   Armory        items of kind Wand, Armor, Trinket, Bag
+--   Atlas         "Place:<Config/Regions id>" + "Place:<Config/Secrets id>"
+--   Chronicles    "Quest:<Config/Quests id>" (not retired ones)
+--   Feats         "Feat:<Config/Achievements id>"
+--   SpellMastery  "Spell:<Config/Spells id>" (not police-issued ones)
+--   EventRecords  "Event:<Config/Events id>" (enabled ones)
+--
+-- Versioned denominator (M9.8): each chapter has `version` and `size` (its
+-- entry count at that version). When content changes a chapter's count,
+-- bump both (tests/Grimoire046 fails until you do). Milestone rewards are
+-- granted once ever per chapter + milestone (receipt
+-- "grimoire:<chapter>:<pct>:v<version>" plus the permanent unlock
+-- "Grimoire_<chapter>_<pct>"), so a bigger denominator later never revokes
+-- or re-grants anything.
+
+local Config = script.Parent
+local Items = require(Config.Items)
+local Guards = require(Config.Guards)
+local Regions = require(Config.Regions)
+local Secrets = require(Config.Secrets)
+local Quests = require(Config.Quests)
+local Achievements = require(Config.Achievements)
+local Spells = require(Config.Spells)
+local Events = require(Config.Events)
+
+export type ChapterId =
+	"Arcana"
+	| "Artifacts"
+	| "Bestiary"
+	| "Armory"
+	| "Atlas"
+	| "Chronicles"
+	| "Feats"
+	| "SpellMastery"
+	| "EventRecords"
+
+export type Chapter = {
+	id: ChapterId,
+	displayName: string,
+	blurb: string,
+	version: number,
+	size: number, -- entry count at `version`
+	cosmetic: string, -- Config/Cosmetics id granted at 75 %
+	title: string, -- Config/Cosmetics Title id granted at 100 %
+	entries: { string }, -- derived below, sorted
+}
+
+export type Milestone = {
+	pct: number,
+	gold: boolean?, -- GoldPerTier x the player's tier (tier-normalized)
+	emblem: boolean?, -- unlock "Emblem_Grimoire<chapter>"
+	cosmetic: boolean?, -- the chapter's cosmetic
+	title: boolean?, -- the chapter's title
+	trophy: boolean?, -- unlock "Trophy_Grimoire<chapter>" (trophy wall plaque)
+}
+
+local ITEM_KINDS: { [string]: ChapterId } = {
+	Spell = "Arcana",
+	Consumable = "Arcana",
+	Material = "Arcana",
+	Valuable = "Artifacts",
+	Unlock = "Artifacts",
+	Key = "Artifacts",
+	Tool = "Artifacts",
+	Wand = "Armory",
+	Armor = "Armory",
+	Trinket = "Armory",
+	Bag = "Armory",
+}
+-- Valuable themes that are not collectibles: fish (no Angler's Journal) and
+-- quest props (removed when their quest completes).
+local EXCLUDED_THEMES: { [string]: boolean } = { Fish = true, Quest = true }
+
+local chapters: { Chapter } = {
+	{
+		id = "Arcana",
+		displayName = "Arcana",
+		blurb = "Spell tomes, scrolls, draughts and reagents.",
+		version = 1,
+		size = 87,
+		cosmetic = "GrimoireArcanaTrail",
+		title = "TitleGrimoireArcana",
+		entries = {},
+	},
+	{
+		id = "Artifacts",
+		displayName = "Artifacts",
+		blurb = "Valuables, relics, keys, tools, lore pages and blueprints.",
+		version = 1,
+		size = 227,
+		cosmetic = "GrimoireArtifactsHat",
+		title = "TitleGrimoireArtifacts",
+		entries = {},
+	},
+	{
+		id = "Bestiary",
+		displayName = "Bestiary",
+		blurb = "Every creature and guard you have faced.",
+		version = 1,
+		size = 23,
+		cosmetic = "GrimoireBestiaryDye",
+		title = "TitleGrimoireBestiary",
+		entries = {},
+	},
+	{
+		id = "Armory",
+		displayName = "Armory",
+		blurb = "Wands, armor, trinkets and bags.",
+		version = 1,
+		size = 47,
+		cosmetic = "GrimoireArmoryAura",
+		title = "TitleGrimoireArmory",
+		entries = {},
+	},
+	{
+		id = "Atlas",
+		displayName = "Atlas",
+		blurb = "Regions you have explored and secrets you have solved.",
+		version = 1,
+		size = 6,
+		cosmetic = "GrimoireAtlasTrail",
+		title = "TitleGrimoireAtlas",
+		entries = {},
+	},
+	{
+		id = "Chronicles",
+		displayName = "Chronicles",
+		blurb = "The stories you took part in.",
+		version = 1,
+		size = 12,
+		cosmetic = "GrimoireChroniclesDye",
+		title = "TitleGrimoireChronicles",
+		entries = {},
+	},
+	{
+		id = "Feats",
+		displayName = "Feats",
+		blurb = "Deeds worth remembering.",
+		version = 1,
+		size = 23,
+		cosmetic = "GrimoireFeatsAura",
+		title = "TitleGrimoireFeats",
+		entries = {},
+	},
+	{
+		id = "SpellMastery",
+		displayName = "Spell Mastery",
+		blurb = "Spells you have cast in the field and trained to Apprentice mastery.",
+		version = 1,
+		size = 60,
+		cosmetic = "GrimoireSpellMasteryHat",
+		title = "TitleGrimoireSpellMastery",
+		entries = {},
+	},
+	{
+		id = "EventRecords",
+		displayName = "Event Records",
+		blurb = "World events you witnessed and helped with.",
+		version = 1,
+		size = 3,
+		cosmetic = "GrimoireEventRecordsTrail",
+		title = "TitleGrimoireEventRecords",
+		entries = {},
+	},
+}
+
+local byId: { [string]: Chapter } = {}
+for _, chapter in chapters do
+	byId[chapter.id] = chapter
+end
+
+local function add(chapterId: string, key: string)
+	table.insert(byId[chapterId].entries, key)
+end
+
+for id, item in Items do
+	local chapterId = ITEM_KINDS[item.kind]
+	if chapterId and not (item.theme and EXCLUDED_THEMES[item.theme]) then
+		add(chapterId, id)
+	end
+end
+for typeName in Guards do
+	add("Bestiary", `Enemy:{typeName}`)
+end
+for _, region in Regions.List do
+	add("Atlas", `Place:{region.id}`)
+end
+for _, secret in Secrets.List do
+	add("Atlas", `Place:{secret.id}`)
+end
+for _, quest in Quests.List do
+	if not quest.retiredBy then
+		add("Chronicles", `Quest:{quest.id}`)
+	end
+end
+for _, achievement in Achievements.List do
+	add("Feats", `Feat:{achievement.id}`)
+end
+for spellId, spell in Spells do
+	if spell.source ~= "Issued" then
+		add("SpellMastery", `Spell:{spellId}`)
+	end
+end
+for _, event in Events.List do
+	if event.enabled then
+		add("EventRecords", `Event:{event.id}`)
+	end
+end
+
+-- entry key -> its chapter id
+local chapterOf: { [string]: ChapterId } = {}
+for _, chapter in chapters do
+	table.sort(chapter.entries)
+	for _, key in chapter.entries do
+		assert(chapterOf[key] == nil, `Grimoire entry {key} is in two chapters`)
+		chapterOf[key] = chapter.id
+	end
+	table.freeze(chapter.entries)
+	table.freeze(chapter)
+end
+
+-- Where each enemy lives (FD42.44 / WS.49 habitat). Building guards also show
+-- the building they guard (Config/MapBuildings); these lines add the rest.
+local habitats: { [string]: string } = {
+	Warden = "Guards the Library.",
+	RestlessBones = "Rises in the Crypt.",
+	VaultKeeper = "Stands watch in the Moneylender's Strongroom.",
+	Bandit = "Camps in the western bandit camp.",
+	BanditArcher = "Covers the bandit camp from its edges.",
+	BanditBrute = "Holds the middle of the bandit camp.",
+	BanditChief = "Leads the bandit camp from the back.",
+	GuardHound = "Patrols the watch post with its captain.",
+	ManorGuard = "Guards the Lord's Manor.",
+	PatrolCaptain = "Commands the watch post.",
+	SwampWitch = "Lives in the Witch's Hut in the swamp.",
+	Toad = "Summoned by the Swamp Witch.",
+	MineGolem = "Wakes in the depths of the Old Mine.",
+	GiantRat = "Swarms the tunnels under the village.",
+	MoonRat = "Night only: replaces giant rats underground.",
+	Nightstalker = "Night only: hunts where guard hounds patrol by day.",
+	NightBandit = "Night only: raids from the bandit camp.",
+	ConstableT1 = "Answers alarms in Hollowmere (NPC Watch).",
+	ConstableT2 = "Answers alarms in Silverport (NPC Watch).",
+	ConstableT3 = "Answers alarms in Moonspire (NPC Watch).",
+	ConstableT4 = "Answers alarms in the Astral Dominion (NPC Watch).",
+	Mimic = "Hides as an ordinary container anywhere.",
+	GoldenGoblin = "Appears at random and flees with its treasure.",
+}
+
+return table.freeze({
+	Version = 1,
+	Chapters = table.freeze(chapters),
+	ById = table.freeze(byId),
+	ChapterOf = table.freeze(chapterOf),
+	Milestones = table.freeze({
+		table.freeze({ pct = 25, gold = true }),
+		table.freeze({ pct = 50, emblem = true }),
+		table.freeze({ pct = 75, cosmetic = true }),
+		table.freeze({ pct = 100, title = true, trophy = true }),
+	} :: { Milestone }),
+	-- M9.8 "250 gold tier-normalized": 250 x the highest region tier the
+	-- player's level admits (Config/Regions minLevel), so the reward keeps
+	-- its weight later in the game. [DEFAULT] (0.46 autonomous design)
+	GoldPerTier = 250,
+	-- Spell Mastery: a spell is catalogued at this mastery rank
+	-- (Config/Progression03.MasteryRanks; 2 = Apprentice). [DEFAULT]
+	SpellCatalogueRank = 2,
+	-- Feats: discovered once the counted stat has started (>= 1).
+	Habitats = table.freeze(habitats),
+	ItemKinds = table.freeze(ITEM_KINDS),
+	ExcludedThemes = table.freeze(EXCLUDED_THEMES),
+})

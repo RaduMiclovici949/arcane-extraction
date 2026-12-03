@@ -41,6 +41,8 @@ export type Sources = {
 	Achievements: any,
 	SpellBalance: any,
 	Spells: any,
+	Grimoire: any?, -- 0.46 M9.7/M9.8/CC.8
+	Cosmetics: any?,
 }
 
 local ConfigCheck = {}
@@ -74,6 +76,8 @@ function ConfigCheck.sources(): Sources
 		Data = require(Config.Data),
 		SpellBalance = require(Config.SpellBalance),
 		Spells = require(Config.Spells),
+		Grimoire = require(Config.Grimoire),
+		Cosmetics = require(Config.Cosmetics),
 	}
 end
 
@@ -486,6 +490,51 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 		if not worldSolution then
 			bad(`Secret {secret.id}: needs a solution that doesn't require a specific spell`)
+		end
+	end
+	-- 0.46 M9.7/M9.8/CC.8: the nine Grimoire chapters and their rewards
+	if src.Grimoire and src.Cosmetics then
+		local seen: { [string]: boolean } = {}
+		for _, chapter in src.Grimoire.Chapters do
+			seen[chapter.id] = true
+			if #chapter.entries == 0 then
+				bad(`Grimoire {chapter.id}: no entries`)
+			end
+			if not finite(chapter.version) or chapter.version < 1 or chapter.version % 1 ~= 0 then
+				bad(`Grimoire {chapter.id}: bad version`)
+			end
+			local cosmetic = src.Cosmetics[chapter.cosmetic]
+			if not cosmetic or cosmetic.slot == "Title" or cosmetic.paid or cosmetic.club then
+				bad(`Grimoire {chapter.id}: cosmetic {chapter.cosmetic} must be an earnable non-title cosmetic`)
+			end
+			local title = src.Cosmetics[chapter.title]
+			if not title or title.slot ~= "Title" or title.paid then
+				bad(`Grimoire {chapter.id}: title {chapter.title} must be an earnable Title cosmetic`)
+			end
+		end
+		for _, id in
+			{
+				"Arcana",
+				"Artifacts",
+				"Bestiary",
+				"Armory",
+				"Atlas",
+				"Chronicles",
+				"Feats",
+				"SpellMastery",
+				"EventRecords",
+			}
+		do
+			if not seen[id] then
+				bad(`Grimoire: missing chapter {id}`)
+			end
+		end
+		local last = 0
+		for _, milestone in src.Grimoire.Milestones do
+			if not finite(milestone.pct) or milestone.pct <= last or milestone.pct > 100 then
+				bad("Grimoire: milestones must rise and end at most at 100 %")
+			end
+			last = milestone.pct
 		end
 	end
 

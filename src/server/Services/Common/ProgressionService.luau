@@ -2,6 +2,11 @@
 -- Owns Level, XP and Grimoire in the save (UPDATE_0.2 WP6, v6). Later also
 -- prestige (DESIGN, ARCHITECTURE §2).
 --
+-- 0.46 M9.7 Grimoire states (Shared/Util/GrimoireRules, no save change):
+-- key absent = Unknown, false = Discovered, true = Catalogued; upgrades only.
+-- :DiscoverEntry / :CatalogueEntries / :MergeGrimoire are the only writers
+-- (GrimoireService calls them from its hooks); :OnGrimoireChanged tells it.
+--
 -- 0.46 WP16 (FB.27/FB.28, Util/ActionXp): action XP per canonical event
 -- (container, burglary, creature, down, arrest, boss, landmark) x region tier
 -- factor, capped per rolling 15 min; an extraction bonus = tier target x the
@@ -30,6 +35,7 @@ local Regions = require(Shared.Config.Regions)
 local Spells = require(Shared.Config.Spells)
 local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
+local GrimoireRules = require(Shared.Util.GrimoireRules)
 local ActionXp = require(Util.ActionXp)
 local ProgressRules = require(Util.ProgressRules)
 local MonetizationRules = require(Util.MonetizationRules)
@@ -70,6 +76,56 @@ local PurchaseService: any
 
 local Notify = Net.get("Notify")
 local XP = Progression.Xp
+local grimoireCallbacks: { (Player) -> () } = {}
+
+local function grimoireChanged(player: Player)
+	for _, callback in grimoireCallbacks do
+		callback(player)
+	end
+end
+
+-- 0.46 M9.7: fires (synchronously, must not yield) after any Grimoire change.
+function ProgressionService:OnGrimoireChanged(callback: (Player) -> ())
+	table.insert(grimoireCallbacks, callback)
+end
+
+-- Unknown -> Discovered. True when the entry changed.
+function ProgressionService:DiscoverEntry(player: Player, key: string): boolean
+	local data = DataService:GetData(player)
+	if data and GrimoireRules.discover(data.Grimoire, key) then
+		grimoireChanged(player)
+		return true
+	end
+	return false
+end
+
+-- -> Catalogued (never downgrades). Returns how many entries changed.
+function ProgressionService:CatalogueEntries(player: Player, keys: { string }): number
+	local data = DataService:GetData(player)
+	if not data then
+		return 0
+	end
+	local changed = 0
+	for _, key in keys do
+		if GrimoireRules.catalogue(data.Grimoire, key) then
+			changed += 1
+		end
+	end
+	if changed > 0 then
+		grimoireChanged(player)
+	end
+	return changed
+end
+
+-- Applies states other owners' records prove (GrimoireRules.derive). Upgrades only.
+function ProgressionService:MergeGrimoire(player: Player, derived: GrimoireRules.Entries): number
+	local data = DataService:GetData(player)
+	local changed = if data then GrimoireRules.merge(data.Grimoire, derived) else 0
+	if changed > 0 then
+		grimoireChanged(player)
+	end
+	return changed
+end
 
 local function replicate(player: Player, data: any)
 	player:SetAttribute("Level", data.Level)
@@ -191,12 +247,15 @@ local function onExtracted(player: Player, summary: any)
 	if not data then
 		return
 	end
+	-- first catalogue of an item (Unknown or Discovered -> Catalogued) pays a little XP
 	local firsts = 0
 	for _, item in summary.items do
-		if not data.Grimoire[item.id] then
-			data.Grimoire[item.id] = true
+		if GrimoireRules.catalogue(data.Grimoire, item.id) then
 			firsts += 1
 		end
+	end
+	if firsts > 0 then
+		grimoireChanged(player)
 	end
 	local tier = regionTier()
 	local region = summary.mapId and Regions.ById[StableIds.region(summary.mapId) or ""]

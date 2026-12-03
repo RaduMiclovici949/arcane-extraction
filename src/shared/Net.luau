@@ -115,6 +115,7 @@ local REMOTE_NAMES = {
 	"RequestAutoFill", -- (on: boolean)  0.3, AutoFill flag; Tavern, solo
 	"RequestMockPurchase", -- (sku: string)  0.3 STUDIO ONLY mock shop (never live; no real money)
 	"RequestHistory", -- ()  0.3, ProgressExtras; -> HistorySnapshot (journal: history, Grimoire, Atlas)
+	"RequestGrimoire", -- ()  0.46 M9.7; -> GrimoireSnapshot (GrimoireService, rate limited)
 	"RequestLeaderboard", -- (category: string, period: string?)  0.3/0.46 M9.20, Lifetime | Weekly | Seasonal
 	"RequestBuyChest", -- (sizeIndex: 1-4)  0.3, Property; Neighborhood
 	"RequestChest", -- (chestIndex: number, uid: string, put: boolean)  0.3, Property; owner only
@@ -134,6 +135,7 @@ local REMOTE_NAMES = {
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max })
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
+	"GrimoireSnapshot", -- ({ entries = { [key]: false|true }, dates, paid = { [chapter]: { pct } }, mastery, lineage, level })  0.46 M9.7/M9.8
 	"LeaderboardSnapshot", -- ({ category, period, top = { { userId, value } } })
 	"LootRequest", -- (fromUserId: number, fromName: string, kind: string)  0.46, to eligible teammates
 	"TrialState", -- ({ kind?, goal?, progress?, endsAt?, best, result?, time? })  0.46 GC.E.4

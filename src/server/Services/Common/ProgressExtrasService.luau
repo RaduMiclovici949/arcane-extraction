@@ -89,8 +89,10 @@ end
 local function journalTitles(data: any): ({ [string]: string }, { [string]: string })
 	local grimoire: { [string]: string } = {}
 	local atlas: { [string]: string } = {}
+	-- 0.46 M9.7: false = Discovered, true = Catalogued; prefixed keys ("Enemy:..")
+	-- are the other Grimoire chapters (GrimoireSnapshot), not item titles
 	for id, discovered in data.Grimoire or {} do
-		if discovered then
+		if discovered ~= nil and not string.find(id, ":", 1, true) then
 			local item = Items[id]
 			grimoire[id] = if item then item.displayName else (AuthoredJournal.Items :: { [string]: string })[id] or id
 		end

@@ -78,7 +78,7 @@ export type SaveData = {
 	Trophies: { { id: string, c: string?, value: number } }, -- RaidService
 	Level: number, -- ProgressionService
 	XP: number, -- ProgressionService
-	Grimoire: { [string]: boolean }, -- ProgressionService
+	Grimoire: { [string]: boolean }, -- ProgressionService (0.46: false = Discovered, true = Catalogued; GrimoireService)
 	Quests: { Active: { { Id: string, Progress: number } }, Done: { [string]: number } }, -- QuestService
 	Settlements: { any }, -- RaidService (pending run settlements)
 	Cosmetics: { Hat: string, Dye: string, Trail: string, BroomSkin: string, Aura: string, Title: string }, -- UnlockService
