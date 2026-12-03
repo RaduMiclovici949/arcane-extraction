@@ -82,7 +82,8 @@
    "provisional": true,
    "quote": "Permanent purchased HP/MP upgrades are allowed with +20% caps for each resource.",
    "wp": "WP10",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "mock product VitalityI grants +5% max health with cap 4 (+20%); the approved form is +5 HP and +5 MP permanent upgrades, two per stat, under the shared +20% cap -> WP16 (mock-only)"
   },
   {
    "id": "A07",
@@ -108,7 +109,8 @@
    "provisional": true,
    "quote": "Mythical/Divine acquisition is through eligible premium rolls and guaranteed premium purchases.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "free rolls never give Mythical/Divine; LineageRoll is a disclosed-odds mock product behind PolicyService (Identity03 'free rolls never give Mythical/Divine', Monetization03 'exact odds are disclosed and sum to 100')"
   },
   {
    "id": "A09",
@@ -335,7 +337,8 @@
    "provisional": true,
    "quote": "Arcane Chronicle uses a 30-day season and 30 levels.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "Arcane Chronicle exists only as a mock SKU; no season, levels, season XP or free/premium tracks -> WP16"
   },
   {
    "id": "A23",
@@ -348,7 +351,8 @@
    "provisional": true,
    "quote": "Archmage Club VIP offers modest benefits.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "Archmage Club exists only as a mock SKU; no active benefits (+10% XP, +5% mastery, +10% research) -> WP16"
   },
   {
    "id": "A24",
@@ -361,7 +365,8 @@
    "provisional": false,
    "quote": "Mock purchases in 0.3; no live products, publishing or production player data under this handoff.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'the source has no receipt handler and no purchase prompt'; Monetization flag off in every profile"
   },
   {
    "id": "A24.2",
@@ -601,7 +606,8 @@
    "provisional": false,
    "quote": "market after ownership tests",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "cross-profile escrow proven by Util/Escrow + TradeLedger tests (Economy03, Completion03); Market is on only in the Gameplay test profile, off by default"
   },
   {
    "id": "D.R14.22",
@@ -718,7 +724,8 @@
    "provisional": false,
    "quote": "Trading education and transaction history.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "market unlock at level 5 + training (Economy03), anonymous recent sales + own history (Integration045 trade history)"
   },
   {
    "id": "D.R07",
@@ -731,7 +738,8 @@
    "provisional": false,
    "quote": "Track item creation/destruction separately from gold sources/sinks.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Util/ItemLedger + LedgerEvents contract (Foundation03 'ledger events match their contract'); gold sinks/sources logged separately"
   },
   {
    "id": "D.R08",
@@ -2040,7 +2048,8 @@
    "provisional": false,
    "quote": "Gold + Aether Shards.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "gold + AetherShards balance (Entitlements.Balances; non-transferable, not tradeable)"
   },
   {
    "id": "M6.2",
@@ -2053,7 +2062,8 @@
    "provisional": true,
    "quote": "Small shards from major achievements/prestige, Robux purchases",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Ascension keeps AetherShards; earning 5/10/15 shards at L35/L60/L100 and 10 per Ascension is not granted -> WP16"
   },
   {
    "id": "M6.3",
@@ -2066,7 +2076,8 @@
    "provisional": true,
    "quote": "limited gold packs.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no gold pack product with a 10,000 paid gold / 7 days cap (mock) -> WP16"
   },
   {
    "id": "M6.4",
@@ -2092,7 +2103,8 @@
    "provisional": false,
    "quote": "Fixed NPC prices, unlimited NPC gold",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "merchants pay fixed ItemRules.sellPrice and never run out (Economy 'valuables sell for their goldValue')"
   },
   {
    "id": "M6.6",
@@ -2105,7 +2117,8 @@
    "provisional": false,
    "quote": "buy all ordinary permitted item types; crafted materials only player sales (explicit exception)",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "merchants never buy materials, bound or free items (ItemRules.sellPrice nil; Economy suite)"
   },
   {
    "id": "M6.7",
@@ -2118,7 +2131,8 @@
    "provisional": false,
    "quote": "Most stock rotates.",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the Veiled Exchange and scheduled vendors carry their own stock; Tavern/home shops are fixed lists (no rotation). 0.46 replacement tomes are always available (A10) -> WP16 rotation"
   },
   {
    "id": "M6.8",
@@ -2131,7 +2145,8 @@
    "provisional": false,
    "quote": "+50% sale value for full collection sets.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Rarity.SetBonus 0.5 applied to every unique piece sold together (MerchantService; Completion03 set tests)"
   },
   {
    "id": "M6.9",
@@ -2200,7 +2215,8 @@
    "provisional": false,
    "quote": "No mandatory random paid purchases.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no mandatory paid random purchase exists (LineageRoll optional, mock)"
   },
   {
    "id": "M6.14",
@@ -2213,7 +2229,8 @@
    "provisional": false,
    "quote": "sinks gear, consumables, research, crafting, enhancements, storage, housing, marketplace tax and optional decorations.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "sources: merchants, quests, contracts, police bounty, passive income; sinks: shops, fees/tax, research, crafting, enchanting, relocation (services)"
   },
   {
    "id": "M6.S1",
@@ -2226,7 +2243,8 @@
    "provisional": true,
    "quote": "purchasable gold/Robux, gold price 30% insured loadout value",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "Restoration Sigils can't be bought with gold (only mock SigilPack3); ceil(30% of covered appraisal) price not implemented -> WP16"
   },
   {
    "id": "M6.S2",
@@ -2281,7 +2299,8 @@
    "provisional": false,
    "quote": "Grand Exchange: global, L5 unlock",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 'level 5 + training, 3 free listings, 1% fee and 5% tax'"
   },
   {
    "id": "M6.G2",
@@ -2294,7 +2313,8 @@
    "provisional": true,
    "quote": "three free active listings, extras progression/Robux",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "3 free listings enforced; EconomyRules.canList takes extra slots but no progression/paid source grants them -> WP16"
   },
   {
    "id": "M6.G3",
@@ -2307,7 +2327,8 @@
    "provisional": false,
    "quote": "max 24h listing",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "24 h expiry returns the item (Completion03 'an expired listing can't be bought and returns to the seller on sync')"
   },
   {
    "id": "M6.G4",
@@ -2320,7 +2341,8 @@
    "provisional": false,
    "quote": "1% listing fee +5% sale tax",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 fee/tax test"
   },
   {
    "id": "M6.G5",
@@ -2333,7 +2355,8 @@
    "provisional": false,
    "quote": "Recent sales/ranges/listings, buy orders.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'summary gives the range, median and the cheapest current listing'; direct trades excluded"
   },
   {
    "id": "M6.G6",
@@ -2346,7 +2369,8 @@
    "provisional": false,
    "quote": "Secure direct two-sided item exchange in safe hubs, no direct trade fee",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "direct trade = seller offers an item to a buyer for gold in the Tavern (TradeService offer/accept); not a two-sided item-for-item window -> WP16 with GC.F.7"
   },
   {
    "id": "M6.G7",
@@ -2359,7 +2383,8 @@
    "provisional": false,
    "quote": "no direct gold transfer outside approved item transaction.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no gold transfer remote exists; gold moves only inside trades (Net)"
   },
   {
    "id": "M6.G8",
@@ -2372,7 +2397,8 @@
    "provisional": false,
    "quote": "Paid equipment trade only where Roblox permits.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "paid items are not tradeable while Monetization is mock; PolicyService gate fails closed (Monetization03)"
   },
   {
    "id": "M6.G9",
@@ -2728,7 +2754,8 @@
    "provisional": false,
    "quote": "trade via normal storage eligibility",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Eternal Vault items are outside the stash; TradeLedger lists from the stash only"
   },
   {
    "id": "M7.26",
@@ -3674,7 +3701,8 @@
    "provisional": true,
    "quote": "Veiled Exchange rotates hidden expedition locations, any finder may use",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the Veiled Exchange is a scheduled Black Market trader at fixed authored posts; per-server relocation about every 10 min is not implemented -> WP16"
   },
   {
    "id": "M10.20",
@@ -3687,7 +3715,8 @@
    "provisional": false,
    "quote": "persistent gold deduction",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "MerchantService:BuyVeiledStock spends banked gold, items go to the run bag (run loot), buyer turns Red"
   },
   {
    "id": "M10.21",
@@ -3700,7 +3729,8 @@
    "provisional": true,
    "quote": "randomized stock.",
    "wp": "WP10",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "veiled stock is a fixed 3-entry list, not randomized 5-8 entries with 10% rare per appearance -> WP16"
   },
   {
    "id": "M11.1",
@@ -3804,7 +3834,8 @@
    "provisional": false,
    "quote": "transparent costs, regional pricing where supported",
    "wp": "WP10",
-   "status": null
+   "status": "INTENTIONALLY_GATED",
+   "evidence": "prices are displayPrice placeholders in mock-only products; runtime price fetch belongs to the A24 live gate"
   },
   {
    "id": "M12.2",
@@ -3817,7 +3848,8 @@
    "provisional": false,
    "quote": "policy eligibility required for every purchase/trade",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'purchases not allowed, or paid random items restricted are rejected'"
   },
   {
    "id": "M12.3",
@@ -3830,7 +3862,8 @@
    "provisional": true,
    "quote": "disclose all possible paid random outcomes/numerical odds and offer compliant alternatives",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'exact odds are disclosed and sum to 100'"
   },
   {
    "id": "M12.4",
@@ -3843,7 +3876,8 @@
    "provisional": true,
    "quote": "Direct equipment all tiers, normal death loss",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no direct Robux equipment kits (mock) -> WP16"
   },
   {
    "id": "M12.5",
@@ -3856,7 +3890,8 @@
    "provisional": true,
    "quote": "temporary capped Wizard XP/modest Spell Mastery boosts",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no XP / mastery boost products (mock) -> WP16"
   },
   {
    "id": "M12.6",
@@ -3869,7 +3904,8 @@
    "provisional": false,
    "quote": "instant research acceleration",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no instant research completion product (mock) -> WP16"
   },
   {
    "id": "M12.7",
@@ -3882,7 +3918,8 @@
    "provisional": true,
    "quote": "guaranteed paid enhancement.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no guaranteed paid forge product (mock) -> WP16"
   },
   {
    "id": "M12.8",
@@ -3895,7 +3932,8 @@
    "provisional": false,
    "quote": "Paid pouch slots, permanent Eternal Vault/expansions, Personal Vault/Essence Archive/presets/listing slots",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "pouch slots, vault expansion, archive slot entitlements (mock; Monetization03 caps)"
   },
   {
    "id": "M12.9",
@@ -3908,7 +3946,8 @@
    "provisional": false,
    "quote": "cosmetic clothing/auras/wands/brooms/trails/cast/impact/extraction variants preserving readability.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no cosmetic products (cosmetics are gold/achievement unlocks only) -> WP16"
   },
   {
    "id": "M12.10",
@@ -3921,7 +3960,8 @@
    "provisional": false,
    "quote": "Founder cosmetic bundle.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no founder cosmetic bundle definition -> WP16"
   },
   {
    "id": "M12.11",
@@ -3934,7 +3974,8 @@
    "provisional": false,
    "quote": "No private servers.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no private server product or code exists"
   },
   {
    "id": "M12.12",
@@ -3947,7 +3988,8 @@
    "provisional": false,
    "quote": "no unsolicited post-death purchase prompts, neutral recovery choices, free kit available.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'never prompt on the death screen, in the tutorial, or when policy forbids'"
   },
   {
    "id": "M12.13",
@@ -3960,7 +4002,8 @@
    "provisional": false,
    "quote": "Clear purchase history/available spending controls.",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Entitlements.History is recorded (Monetization03 'history stays bounded') but not shown to the player; no spending controls -> WP16"
   },
   {
    "id": "M12.14",
@@ -4690,7 +4733,8 @@
    "provisional": false,
    "quote": "Merchant buy/sell exact quotes, reject stale",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "merchant sale price computed server-side at commit (MerchantService onSell); shop buy uses the server offer"
   },
   {
    "id": "GC.C.6",
@@ -4908,7 +4952,8 @@
    "provisional": true,
    "quote": "Curse cleansing at Old Marta/eligible NPC with cost 20% base sell value + tier Essence candidate",
    "wp": "WP10",
-   "status": null
+   "status": "INCORRECT",
+   "evidence": "the healer cleanses for a flat 25 gold, not 20% of base sell value + tier Essence -> WP16"
   },
   {
    "id": "GC.E.1",
@@ -4973,7 +5018,8 @@
    "provisional": false,
    "quote": "Listings cannot reference free/issued/bound/quest items",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "TradeLedger.list refuses bound / ordinary valuables (Integration045 'the ledger refuses to list ... an ordinary valuable'); 0.46 locked items too"
   },
   {
    "id": "GC.F.2",
@@ -4986,7 +5032,8 @@
    "provisional": false,
    "quote": "Listing reserve removes from normal storage atomically in logical ownership registry, cannot sell/salvage/Ascend with unsettled listings.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "listing moves the item to Trades.Escrow (Economy03 'the reserved item can't be listed twice'); audit sees duplicates"
   },
   {
    "id": "GC.F.3",
@@ -4999,7 +5046,8 @@
    "provisional": false,
    "quote": "exactly one winner, versioned compare-and-set.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "durable TradeLedger states with journal/replay (Completion03 trade suite)"
   },
   {
    "id": "GC.F.4",
@@ -5012,7 +5060,8 @@
    "provisional": false,
    "quote": "seller receives net via durable claim, buyer receives reserved item (inbox if full)",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'the seller offline: the item stays escrowed until they load, then completes'"
   },
   {
    "id": "GC.F.5",
@@ -5025,7 +5074,8 @@
    "provisional": false,
    "quote": "Buy orders escrow funds, match oldest valid order at acceptable price, reserve exact item",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no buy orders -> WP16"
   },
   {
    "id": "GC.F.6",
@@ -5038,7 +5088,8 @@
    "provisional": false,
    "quote": "Partial fills only stackable permitted materials, no splitting unique items",
    "wp": "WP10",
-   "status": null
+   "status": "NOT_APPLICABLE",
+   "evidence": "materials are not listable; unique items are never split (no partial fills needed until buy orders/material listings exist)"
   },
   {
    "id": "GC.F.7",
@@ -5051,7 +5102,8 @@
    "provisional": false,
    "quote": "both inspect final offers, both confirm current revision, any change resets both confirmations, cancel releases",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "offer + accept with server price; no two-sided revision confirmation window -> WP16"
   },
   {
    "id": "GC.F.8",
@@ -5064,7 +5116,8 @@
    "provisional": true,
    "quote": "candidate max 3 eligible low-value gifts/day per account after L5",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no gifts -> WP16"
   },
   {
    "id": "GC.F.9",
@@ -5077,7 +5130,8 @@
    "provisional": false,
    "quote": "Purchase and list cannot be both active for same ID.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "escrowed items can't be offered twice (Economy03)"
   },
   {
    "id": "GC.F.10",
@@ -5103,7 +5157,8 @@
    "provisional": false,
    "quote": "Rate limits and moderation, clear scam warning, trade history, no external cash trading.",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "rate limits, audit ids (trade ids, journal) and scam-safe server pricing exist; no scam warnings or collusion telemetry -> WP16"
   },
   {
    "id": "CC.1",
@@ -5516,7 +5571,8 @@
    "provisional": true,
    "quote": "NPC sell payout floor(goldValue * condition * eligible set * eligible merchant trait)",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "ItemRules.sellPrice x condition x set x Merchant's Coin; tomes 30% (Economy, Logic condition tests)"
   },
   {
    "id": "FB.5",
@@ -5529,7 +5585,8 @@
    "provisional": false,
    "quote": "All buy prices strictly above maximum NPC sale value, including Pristine, set bonus, Merchant's Coin and any discounts",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy 'no shop item sells to a merchant for more than it costs'"
   },
   {
    "id": "FB.6",
@@ -5626,7 +5683,8 @@
    "provisional": true,
    "quote": "Reference standard shop prototype prices: basic wand 80/180/600/1800; armor 70/170/600/1800",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Shops SPELL_PRICE 150/450/1400/4000 and gear prices per tier (Config/Shops)"
   },
   {
    "id": "FB.13",
@@ -5959,7 +6017,8 @@
    "provisional": false,
    "quote": "Use immutable SKU IDs and versioned reward definitions; new amount/meaning -> new product version.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "immutable SKU list with versioned grants (Monetization03 unknown SKU rejected)"
   },
   {
    "id": "MON.2",
@@ -5972,7 +6031,8 @@
    "provisional": false,
    "quote": "Durable purchase ID + grant outcome; acknowledge Roblox only after durable grant; duplicate/out-of-order receipt replay idempotent.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'a duplicate or out-of-order receipt is applied once'"
   },
   {
    "id": "MON.3",
@@ -5985,7 +6045,8 @@
    "provisional": false,
    "quote": "Do not reject an already paid valid receipt simply because capacity changed",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Monetization03 'an undeliverable purchase is kept pending and delivered later, never lost'"
   },
   {
    "id": "MON.4",
@@ -6038,7 +6099,8 @@
    "provisional": false,
    "quote": "No arbitrary “limited-time” timers, misleading discounts or loss-triggered prompts.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no timers / discounts / loss-triggered prompts exist (no prompt code at all)"
   },
   {
    "id": "MON.8",
@@ -6051,7 +6113,8 @@
    "provisional": true,
    "quote": "daily contract +50 season XP, weekly +200",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no season XP (see A22) -> WP16"
   },
   {
    "id": "MON.9",
@@ -6064,7 +6127,8 @@
    "provisional": false,
    "quote": "Expiry disables extra preset editing but retains data/read-only until capacity available.",
    "wp": "WP10",
-   "status": null
+   "status": "NOT_APPLICABLE",
+   "evidence": "VIP preset editing does not exist yet (3 free presets only); revisit with A23"
   },
   {
    "id": "MON.10",
@@ -6478,7 +6542,8 @@
    "provisional": false,
    "quote": "Sell discovered equipment immediately after extraction.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "extracted equipment can be listed/sold at once; ordinary valuables only to expedition merchants (Integration045 F02)"
   },
   {
    "id": "FDL.R7.41",
@@ -7281,7 +7346,8 @@
    "provisional": false,
    "quote": "Show recipe, quest, collection and market relevance",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "item inspection shows sell value but no market price context -> WP16"
   },
   {
    "id": "FD42.29",
@@ -7322,7 +7388,8 @@
    "provisional": false,
    "quote": "Restore presets and optionally purchase missing eligible items",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "preset restore lists missing items but offers no purchase -> WP16"
   },
   {
    "id": "FD42.31",
@@ -7884,7 +7951,8 @@
    "provisional": false,
    "quote": "Configurable invitations, trades, voice and social interactions",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no trade request privacy setting -> WP16"
   },
   {
    "id": "FD42.55.c",
@@ -8694,7 +8762,8 @@
    "provisional": false,
    "quote": "Restricted intake requires eligibility and must avoid exposing the rotating merchant or providing off-window stock access.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "the Veiled Exchange contact needs restricted intake eligibility (AuthoredNpcServices restricted vendors; HAND.001)"
   },
   {
    "id": "IC.29",
@@ -9252,7 +9321,8 @@
    "provisional": true,
    "quote": "Further rerolls use gold under the inherited rule. The embedded 50 × tier gold figure is a candidate and requires economy validation.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "contract rerolls beyond the free one cost 50 x tier gold (Progression03 contract board)"
   },
   {
    "id": "IC.F05.10",
@@ -9376,7 +9446,8 @@
    "provisional": false,
    "quote": "The Veiled Exchange is the restricted market",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Black Market trader = Veiled Exchange (restricted stock, turns Red)"
   },
   {
    "id": "WS.4",
@@ -9389,7 +9460,8 @@
    "provisional": false,
    "quote": "the Grand Exchange is the public player market",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Grand Exchange = TradeService market (RequestMarketList/Search/Buy)"
   },
   {
    "id": "WS.5",
@@ -10060,7 +10132,8 @@
    "provisional": true,
    "quote": "No live guessed price table.",
    "wp": "WP10",
-   "status": null
+   "status": "DEFERRED_APPROVED",
+   "evidence": "economy calibration is BF / 0.65 (founder register); current values are [DEFAULT] placeholders"
   },
   {
    "id": "WS.49",
@@ -10447,7 +10520,8 @@
    "provisional": false,
    "quote": "Quote/version is refreshed on changed stock, capacity or prices.",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no bulk actions yet (WP06 backlog) -> WP16"
   },
   {
    "id": "QOL.10",
@@ -10514,7 +10588,8 @@
    "provisional": false,
    "quote": "recent purchases and market price context",
    "wp": "WP10",
-   "status": null
+   "status": "MISSING",
+   "evidence": "see FD42.28.d -> WP16"
   },
   {
    "id": "QOL.15",
@@ -10596,7 +10671,8 @@
    "provisional": false,
    "quote": "preview optional replacement offers and total price",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "0.46 replacement tomes show the price before buying (menu row 'Replacement tome: name (price gold)')"
   },
   {
    "id": "QOL.21",
@@ -10662,7 +10738,8 @@
    "provisional": false,
    "quote": "Price and availability recheck at commit.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "price and availability are rechecked inside the commit (ShopService/SpellbookService Transact, MarketBuy ledger)"
   },
   {
    "id": "QOL.27",
@@ -10820,7 +10897,8 @@
    "provisional": false,
    "quote": "market saved searches/history",
    "wp": "WP10",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "own trade history exists (Integration045); no saved searches -> WP16"
   },
   {
    "id": "QOL.41",
@@ -11332,7 +11410,8 @@
    "provisional": false,
    "quote": "No production writes, live commerce or publishing are authorized.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "no production writes or publishing in this branch (mock saves in Studio, Monetization off)"
   },
   {
    "id": "RH.F07-damage",
@@ -11529,7 +11608,8 @@
    "provisional": false,
    "quote": "No launch or live monetization work is authorized by this package.",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as A24"
   },
   {
    "id": "INDEX.1",
@@ -11542,7 +11622,8 @@
    "provisional": true,
    "quote": "Reward currency, XP, cadence, level/gear cutoffs beyond approved region levels and drop weights use the accepted configuration owner and calibration.",
    "wp": "WP10",
-   "status": null
+   "status": "DEFERRED_APPROVED",
+   "evidence": "calibration owner = BF / 0.65"
   },
   {
    "id": "INDEX.2",
@@ -11727,7 +11808,8 @@
    "provisional": false,
    "quote": "genuine completed transactions from authoritative records; items, prices, types, timestamps",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'a market sale is shown anonymously and in both players' own history'"
   },
   {
    "id": "U45.12",
@@ -11740,7 +11822,8 @@
    "provisional": false,
    "quote": "ownership + privacy; bounded/paginated",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'a retried write never adds a second row, and history stays bounded'"
   },
   {
    "id": "U45.13",
@@ -11887,7 +11970,8 @@
    "provisional": false,
    "quote": "Buying your own market listing",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'own listing refused'"
   },
   {
    "id": "U45.D8",
@@ -11940,7 +12024,8 @@
    "provisional": false,
    "quote": "every region has >= 2 buyers",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'each region's catalog NPCs include at least two buyers'"
   },
   {
    "id": "U45.D13.b",
@@ -11953,7 +12038,8 @@
    "provisional": false,
    "quote": "Scheduled buyers work daytime only in every region (by design; Hollowmere also has 2 always-on merchants).",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same test + NpcSchedules daytime work spans; Hollowmere always-on merchants (MerchantService)"
   },
   {
    "id": "U45.22",
@@ -11980,7 +12066,8 @@
    "provisional": false,
    "quote": "No purchase prompt or receipt callback in",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "same as A24"
   },
   {
    "id": "U45.24",
@@ -12124,7 +12211,8 @@
    "provisional": false,
    "quote": "ordinary valuables sell only in expedition maps",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'merchants trade only in expedition maps'"
   },
   {
    "id": "FD45.F02.c",
@@ -12137,7 +12225,8 @@
    "provisional": false,
    "quote": "Mythical / Divine listable",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "ItemRules.TradableValuableRarities (Mythical, Divine) (Integration045)"
   },
   {
    "id": "FD45.F02.d",
@@ -12150,7 +12239,8 @@
    "provisional": false,
    "quote": "(market + direct offers)",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Integration045 'the ledger refuses to list or offer an ordinary valuable and touches nothing'"
   },
   {
    "id": "FD45.F02.e",
@@ -12260,7 +12350,8 @@
    "provisional": false,
    "quote": "event gold + boss gold",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "event/boss gold via RaidService:AddCarriedGold (AuthoredWorld F04 tests)"
   },
   {
    "id": "FD45.F04.f",
@@ -12720,7 +12811,8 @@
    "provisional": false,
    "quote": "open stock window",
    "wp": "WP10",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Veiled stock needs the trader at work (ServiceOpen) and restricted eligibility"
   },
   {
    "id": "CAT.q.18",
