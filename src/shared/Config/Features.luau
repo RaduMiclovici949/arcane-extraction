@@ -269,6 +269,21 @@ local flags: { [string]: Flag } = {
 		gate = "WP5 action matrix + 2-3 client Studio run",
 		description = "Central crime classifier decides Ghost/Red for every action.",
 	},
+	-- 0.47 B01: Config/ExtractionRoutes profiles on the inherited gates
+	-- (conditional window, secret route clue, marked recovery gate, fallback sign).
+	ExtractionRoutes = {
+		default = false,
+		since = "0.47.0",
+		gate = "B01 route tests + Studio normal / alternate / closed-window / clue run",
+		description = "Extraction route profiles: conditional and secret gates, recovery route, fallback gate.",
+	},
+	-- 0.47 B01: ExpeditionModifierService (one scheduled modifier per region).
+	ExpeditionModifiers = {
+		default = false,
+		since = "0.47.0",
+		gate = "B01 modifier tests + Studio run of each modifier kind",
+		description = "Scheduled expedition modifiers announced on the map board and on arrival.",
+	},
 }
 
 for name, flag in flags do
@@ -317,6 +332,8 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"DisconnectBody",
 		"SquadComms",
 		"CrimePolicy",
+		"ExtractionRoutes",
+		"ExpeditionModifiers",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -338,7 +355,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 20,
+	Version = 21,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

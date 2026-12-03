@@ -935,6 +935,19 @@ function AIService:Hear(position: Vector3, radius: number, source: Instance?, cr
 	return turned
 end
 
+-- 0.47 B01: move a living enemy's post (modifier patrols and roaming elites).
+-- With no target it walks there; leash and chase rules follow the new post.
+function AIService:SetPost(model: Model, position: Vector3)
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local guard = humanoid and byHumanoid[humanoid]
+	if guard and guard.humanoid.Health > 0 then
+		guard.post = position
+		if guard.target == nil then
+			guard.humanoid:MoveTo(position)
+		end
+	end
+end
+
 function AIService:GetGuardCount(): number
 	return #guards
 end
