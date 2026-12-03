@@ -14,7 +14,7 @@ CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
 5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
 
 ## Done
-WP00-WP12. Save is v22 (Spellbook v21, Conduct v22).
+WP00-WP13. Save is v22 (Spellbook v21, Conduct v22).
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -58,11 +58,19 @@ earned tickets + shard redemption (A07/A09), shard grants (M6.2), Ascension rank
 (FB.32) + XP growth per cycle (M9.3) + ranks I-X enabled (FD42.52.b), achievements/titles
 categories (M9.9/CC.10), faction standings (M9.10/CC.6), per-event action XP (FB.27).
 
+WP13: saved Settings (save field) for HUD toggles, notification categories, text scale,
+colorblind, captions, camera distance, touch button layout, key remaps (FD42.42/43, QOL.42-48,
+IP.5, FDL.R12.55); damage numbers (M5.17); minimap (M3.4); death recap cause + recovery
+buttons + XP split (GC.C.6/RB.4); quest pin (FD42.21.b); journal available tab (QOL.36);
+menu Grimoire/Atlas tabs (M13.2); event progress (IC.F03.4); stash search/compare (M7.19);
+safe insets (QOL.47.b); gamepad (QOL.48); deploy preview (D.J12).
+
 ## Studio runtime pending (Studio closed 2026-12-03 during WP09; needs the founder to reopen + Rojo Connect)
 WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-in as
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP13 statuses done (no code).
 - 2026-12-03 WP12 statuses done (no code).
 - 2026-12-03 WP11 statuses done (no code).
 - 2026-12-03 WP10 statuses done (no code changes).

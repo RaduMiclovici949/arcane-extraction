@@ -711,7 +711,8 @@
    "provisional": true,
    "quote": "Rapid re-equipping and redeployment; proposed usability goal under 60 seconds.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "free kit any time, presets re-equip owned items, one-click map board; buy-missing is absent -> WP16 (FD42.30.b)"
   },
   {
    "id": "D.R05",
@@ -958,7 +959,8 @@
    "provisional": false,
    "quote": "Explain loss, insurance and eligibility before purchase/deployment.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the Tavern map board shows the Sigil state and death rules text; no per-item eligibility/insurance preview before deployment -> WP16"
   },
   {
    "id": "M1.1",
@@ -1102,7 +1104,8 @@
    "provisional": false,
    "quote": "Basic minimap with terrain/landmarks; secrets discovered and recorded in Atlas.",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no minimap; the Atlas lists discovered sites only -> WP16"
   },
   {
    "id": "M3.5",
@@ -1742,7 +1745,8 @@
    "provisional": false,
    "quote": "Damage numbers/armor indicators/limited enemy HP",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "health bars, shield and armor plates on the HUD and enemy plates; no damage numbers -> WP16"
   },
   {
    "id": "M5.18",
@@ -1755,7 +1759,8 @@
    "provisional": false,
    "quote": "names only nearby or directly targeted.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "NameplateController MaxDistance 90 studs (close range only)"
   },
   {
    "id": "M5.19",
@@ -2576,7 +2581,8 @@
    "provisional": false,
    "quote": "Legendary/Mythical/Divine nonblocking in-raid reveal",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "LootRevealController Legendary+ flash/burst cards are nonblocking (0.2 Studio)"
   },
   {
    "id": "M7.11",
@@ -2700,7 +2706,8 @@
    "provisional": false,
    "quote": "Search, filters, sorting, comparison, tooltips, capacity/value/gear score displays, transfer and stack operations.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "stash kind/favorite filters, sorting, info strip, capacity (0.46 WP06); no search box, comparison or value/gear-score totals -> WP16"
   },
   {
    "id": "M7.20",
@@ -4097,7 +4104,8 @@
    "provisional": false,
    "quote": "Functional inventory, camera, HUD, card data, tutorial, results, death recap, UI control flows",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "inventory, HUD, item cards, tutorial banner, run results and loot reveal run in Studio (0.3-0.46 evidence)"
   },
   {
    "id": "M13.2",
@@ -4110,7 +4118,8 @@
    "provisional": false,
    "quote": "Main menu functional state machine in 0.3",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "MenuController tab state machine (Journal, Contracts, Storage, Home, Market, Enhance, Ascension, Shop, Directory, Settings); no Grimoire/Atlas/Chronicle tabs in the menu -> WP16"
   },
   {
    "id": "M13.3",
@@ -4815,7 +4824,8 @@
    "provisional": false,
    "quote": "Show clear loss, cause, recovery options; no forced purchase. First death recovery prompt free kit + legal jobs/arena",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "RunResultController shows what was lost / banked; no cause of death or recovery options (free kit / preset) on the screen -> WP16"
   },
   {
    "id": "GC.D.1",
@@ -5323,7 +5333,8 @@
    "provisional": false,
    "quote": "Use plain-language explanations in tutorial.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "player text uses Expedition, Waygate, Personal Vault, Soulbound Pouch (Config/Strings, quests)"
   },
   {
    "id": "CC.8",
@@ -5485,7 +5496,8 @@
    "provisional": false,
    "quote": "Functional touch input, responsive UI, no forced desktop",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "mobile Cast (hold) + Swap buttons and ProximityPrompt touch; not tested on a device emulator in 0.46 -> WP16 device simulator run"
   },
   {
    "id": "QA.T1",
@@ -5566,7 +5578,8 @@
    "provisional": false,
    "quote": "XP/actions vs extraction bonus, item cards, discovery, value and goals",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "results list gold, items and XP; action XP vs extraction bonus and discoveries are not separated -> WP16"
   },
   {
    "id": "RB.5",
@@ -6246,7 +6259,8 @@
    "provisional": false,
    "quote": "English first, language strings centralized",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "0.3+ text lives in Config/Strings via Util/Text; older controllers still hold literal strings -> WP16 (new 0.46 text via Strings)"
   },
   {
    "id": "CU.F01",
@@ -6477,7 +6491,8 @@
    "provisional": false,
    "quote": "camera distance and input controls, touch aim assist, mobile layout, accessibility settings",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Settings: reduced motion, touch aim assist, quest waypoints; no camera distance or mobile layout option -> WP16"
   },
   {
    "id": "IP.6",
@@ -6675,7 +6690,8 @@
    "provisional": false,
    "quote": "Adjustable-distance over-the-shoulder camera.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "default Roblox third-person camera with zoom; no over-the-shoulder offset or distance setting -> WP16"
   },
   {
    "id": "FDL.R12.19",
@@ -6688,7 +6704,8 @@
    "provisional": false,
    "quote": "Desktop bottom-center spells, accessible mobile touch layout.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "HudController bottom-centre hotbar; mobile Cast/Swap buttons (0.2 Studio)"
   },
   {
    "id": "FDL.R12.55",
@@ -6701,7 +6718,8 @@
    "provisional": false,
    "quote": "Colorblind, reduced motion/effects, scalable UI, audio accessibility.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "reduced motion only; no colorblind mode, UI scale or audio captions -> WP16"
   },
   {
    "id": "FDL.R12.48",
@@ -6832,7 +6850,8 @@
    "provisional": false,
    "quote": "retain functional placeholders in 0.4",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "greybox places with collision, readable UI and cues boot in all places (0.45 per-location evidence)"
   },
   {
    "id": "FD42.2.b",
@@ -7163,7 +7182,8 @@
    "provisional": false,
    "quote": "Journal, pinned objectives, progress and optional hints",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "QuestController window + 0.46 Journal tab (QuestJournalService)"
   },
   {
    "id": "FD42.21.b",
@@ -7176,7 +7196,8 @@
    "provisional": false,
    "quote": "Journal, pinned objectives, progress and optional hints",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the tracker shows active quests and the first tracked quest's anchor; no pin/unpin choice -> WP16"
   },
   {
    "id": "FD42.21.c",
@@ -7631,7 +7652,8 @@
    "provisional": false,
    "quote": "Minimal default HUD with configurable secondary information",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "HUD = health/mana/hotbar + run state; secondary panels (quests, comms) are separate"
   },
   {
    "id": "FD42.37.a",
@@ -7777,7 +7799,8 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no control remapping -> WP16"
   },
   {
    "id": "FD42.42.b",
@@ -7790,7 +7813,8 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no HUD toggles; settings are session attributes, not saved -> WP16"
   },
   {
    "id": "FD42.42.c",
@@ -7803,7 +7827,8 @@
    "provisional": false,
    "quote": "Persistent, configurable controls, HUD and notifications",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no notification preferences -> WP16"
   },
   {
    "id": "FD42.43.a",
@@ -7816,7 +7841,8 @@
    "provisional": false,
    "quote": "Dedicated layouts and customizable touch controls",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "touch layout adds Cast/Swap; no dedicated mobile layout for menus -> WP16"
   },
   {
    "id": "FD42.43.b",
@@ -7829,7 +7855,8 @@
    "provisional": false,
    "quote": "Dedicated layouts and customizable touch controls",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "touch button position/size can't be changed -> WP16"
   },
   {
    "id": "FD42.44",
@@ -9197,7 +9224,8 @@
    "provisional": false,
    "quote": "Display the qualifying actions and the player's progress during the window.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the announcement names the objective; own contribution progress isn't shown -> WP16"
   },
   {
    "id": "IC.F03.5",
@@ -9279,7 +9307,8 @@
    "provisional": false,
    "quote": "show the countdown to the next reachable opening and time remaining once open",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "EclipseStartsAt countdown attribute (World03 'eclipse windows recur with a stable id and a countdown')"
   },
   {
    "id": "IC.F04.4",
@@ -10453,7 +10482,8 @@
    "provisional": false,
    "quote": "For a late joiner, show actual phase and authorization before progress.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "event attributes (phase, active instance) replicate to late joiners; credit needs the active instance"
   },
   {
    "id": "WS.64",
@@ -10920,7 +10950,8 @@
    "provisional": false,
    "quote": "Navigation continues if a waypoint or optional HUD is disabled.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "waypoints are optional (Settings); signs and roads remain"
   },
   {
    "id": "QOL.33",
@@ -10972,7 +11003,8 @@
    "provisional": false,
    "quote": "Active/available/completed partitions",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "journal shows active and finished quests; available quests only at givers -> WP16"
   },
   {
    "id": "QOL.37",
@@ -10999,7 +11031,8 @@
    "provisional": false,
    "quote": "Continue, character, spellbook, Grimoire, Atlas, journal, commission board, market saved searches/history, property, research and settings.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "see M13.2 -> WP16"
   },
   {
    "id": "QOL.40",
@@ -11026,7 +11059,8 @@
    "provisional": false,
    "quote": "Recaps derive from settled outcomes and distinguish loss, refund and reward.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "RunResult summary comes from the settled run summary (RaidService)"
   },
   {
    "id": "QOL.42",
@@ -11039,7 +11073,8 @@
    "provisional": false,
    "quote": "Filtered notices remain accessible where essential.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "NotifyController toasts by kind (good/bad/info) that expire; no categories filter -> WP16 with FD42.42.c"
   },
   {
    "id": "QOL.43",
@@ -11065,7 +11100,8 @@
    "provisional": false,
    "quote": "readable focus states, labels",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Ui buttons carry text labels; no icon-only controls"
   },
   {
    "id": "QOL.45",
@@ -11078,7 +11114,8 @@
    "provisional": false,
    "quote": "captions for sound prompts",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no captions for sound cues -> WP16"
   },
   {
    "id": "QOL.46",
@@ -11091,7 +11128,8 @@
    "provisional": false,
    "quote": "noncolor danger cues",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Ghost/Red shown as text in the RunState indicator; danger tells are text billboards (0.46 WP07)"
   },
   {
    "id": "QOL.47.a",
@@ -11104,7 +11142,8 @@
    "provisional": false,
    "quote": "text scale and safe inset behavior",
    "wp": "WP13",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no text scale -> WP16"
   },
   {
    "id": "QOL.47.b",
@@ -11117,7 +11156,8 @@
    "provisional": false,
    "quote": "text scale and safe inset behavior",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "ScreenGuis use default insets (IgnoreGuiInset false); no explicit ScreenInsets.DeviceSafeInsets -> WP16"
   },
   {
    "id": "QOL.48",
@@ -11130,7 +11170,8 @@
    "provisional": false,
    "quote": "Verify phone, tablet, mouse/keyboard, controller where supported.",
    "wp": "WP13",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "touch and mouse/keyboard; no controller bindings -> WP16"
   },
   {
    "id": "QOL.49",
@@ -11143,7 +11184,8 @@
    "provisional": false,
    "quote": "Inventory, deployment, working with NPCs, extracting and housing placement work without dragging or sound.",
    "wp": "WP13",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "every action is a button or prompt (no drag-and-drop in src)"
   },
   {
    "id": "QOL.50",
