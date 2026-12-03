@@ -7,7 +7,8 @@
 --   JoinMap               : a run started
 --   FirstLoot / Extract   : settlement step "Onboarding" (items kept / extracted)
 -- Replicates the Player attribute "NextGoal" (a Config/Strings key suffix);
--- RequestSkipTutorial skips for good. Nothing here grants items or gold.
+-- RequestSkipTutorial skips for good (also the 0.46 staged tutorial:
+-- TutorialService listens through :OnSkipped). Nothing here grants items or gold.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -26,6 +27,7 @@ local IdentityService: any
 local InventoryService: any
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
+local skippedCallbacks: { (Player) -> () } = {}
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Onboarding")
@@ -69,16 +71,34 @@ function OnboardingService:Settle(player: Player, data: any, summary: any)
 	end
 end
 
-local function onSkip(player: Player)
-	if not canRequest(player) or not enabled() then
-		return
+-- Skips the goals (and the staged tutorial, TutorialService) for good.
+function OnboardingService:Skip(player: Player): boolean
+	if not enabled() then
+		return false
 	end
 	local data = DataService:GetData(player)
 	if data and data.Onboarding and not data.Onboarding.Skipped then
 		Onboarding.skip(data.Onboarding)
 		refresh(player, data.Onboarding)
 		Notify:FireClient(player, Text.get("Onboarding.Skipped"), "info")
+		for _, callback in skippedCallbacks do
+			task.spawn(callback, player)
+		end
+		return true
 	end
+	return false
+end
+
+-- 0.46 WP16: callback(player) after a skip (TutorialService records it).
+function OnboardingService:OnSkipped(callback: (Player) -> ())
+	table.insert(skippedCallbacks, callback)
+end
+
+local function onSkip(player: Player)
+	if not canRequest(player) then
+		return
+	end
+	OnboardingService:Skip(player)
 end
 
 function OnboardingService:Init(registry)

@@ -246,6 +246,19 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Businesses.Owned", check = mapOf(isFinite) },
 	{ path = "Estate.Recommended", check = mapOf(isFinite) },
 	{ path = "Recovery.Inbox", check = arrayOf(record({ uid = "string", id = "string", tier = "number?" })) }, -- FB.14
+	-- 0.46 WP16 staged tutorial (optional; owner TutorialService, no version bump)
+	{
+		path = "Onboarding.Tutorial",
+		check = record({
+			StartedAt = "number",
+			Steps = "table",
+			Crime = "string?",
+			FirstRunAt = "number?",
+			SkippedAt = "number?",
+			DoneAt = "number?",
+		}),
+	},
+	{ path = "Onboarding.Tutorial.Steps", check = mapOf(isFinite) },
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

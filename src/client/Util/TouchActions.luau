@@ -119,6 +119,33 @@ function TouchActions.setTitle(name: string, title: string)
 	end
 end
 
+-- Outlines an action's button (0.46 WP16 tutorial: "press this one").
+function TouchActions.highlight(name: string, on: boolean)
+	local entry = buttons[name]
+	if not entry then
+		return
+	end
+	local stroke = entry.button:FindFirstChild("TutorialStroke") :: UIStroke?
+	if on and not stroke then
+		local new = Instance.new("UIStroke")
+		new.Name = "TutorialStroke"
+		new.Color = Color3.fromRGB(255, 215, 90)
+		new.Thickness = 3
+		new.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		new.Parent = entry.button
+	elseif not on and stroke then
+		stroke:Destroy()
+	end
+end
+
+-- The touch bar's screen area (absolute pixels), or nil without one.
+function TouchActions.area(): (Vector2?, Vector2?)
+	if not bar then
+		return nil, nil
+	end
+	return bar.AbsolutePosition, bar.AbsoluteSize
+end
+
 -- Whether this device uses the touch bar.
 function TouchActions.enabled(): boolean
 	return UserInputService.TouchEnabled
