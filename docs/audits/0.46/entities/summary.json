@@ -150,14 +150,14 @@
       "region": "S",
       "tier": 2,
       "valuablesByRarity": {
-        "Common": 16,
-        "Epic": 18,
-        "Legendary": 9,
-        "Rare": 20,
-        "Uncommon": 26
+        "Common": 31,
+        "Epic": 19,
+        "Legendary": 12,
+        "Rare": 24,
+        "Uncommon": 39
       },
       "valuablesByTier": [
-        0,
+        36,
         41,
         30,
         18
@@ -192,15 +192,15 @@
       "region": "M",
       "tier": 3,
       "valuablesByRarity": {
-        "Common": 10,
-        "Epic": 13,
-        "Legendary": 6,
-        "Rare": 13,
-        "Uncommon": 16
+        "Common": 26,
+        "Epic": 14,
+        "Legendary": 12,
+        "Rare": 18,
+        "Uncommon": 31
       },
       "valuablesByTier": [
-        0,
-        0,
+        36,
+        7,
         30,
         28
       ]
@@ -234,15 +234,15 @@
       "region": "A",
       "tier": 4,
       "valuablesByRarity": {
-        "Common": 6,
-        "Epic": 6,
-        "Legendary": 3,
-        "Rare": 5,
-        "Uncommon": 8
+        "Common": 22,
+        "Epic": 7,
+        "Legendary": 9,
+        "Rare": 10,
+        "Uncommon": 23
       },
       "valuablesByTier": [
-        0,
-        0,
+        36,
+        7,
         0,
         28
       ]

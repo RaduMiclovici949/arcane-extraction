@@ -4984,7 +4984,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_AleTankard",
     "kind": "Valuable",
@@ -5139,7 +5142,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_ApothecaryJar",
     "kind": "Valuable",
@@ -5293,7 +5299,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_BlacksmithsHammer",
     "kind": "Valuable",
@@ -5313,7 +5322,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_BoltOfSilk",
     "kind": "Valuable",
@@ -5568,7 +5580,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_ClayJug",
     "kind": "Valuable",
@@ -5641,7 +5656,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_CopperKettle",
     "kind": "Valuable",
@@ -5692,18 +5710,11 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -5711,7 +5722,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf"
     ],
@@ -5877,7 +5887,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_DiceSet",
     "kind": "Valuable",
@@ -5904,18 +5917,11 @@
     "rarity": "Epic",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -5923,7 +5929,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf"
     ],
@@ -5946,19 +5951,12 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -5966,7 +5964,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:GoldenGoblin(VaultSafe)"
@@ -6022,7 +6019,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_EggBasket",
     "kind": "Valuable",
@@ -6088,7 +6088,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_EmbroideredShawl",
     "kind": "Valuable",
@@ -6161,7 +6164,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_EnchantedMusicBox",
@@ -6170,23 +6175,18 @@
     "sources": [
       "container:ApothecaryShelf",
       "container:BanditChest",
-      "container:BarnCrate",
       "container:Bookshelf",
       "container:Cauldron",
       "container:ChapelReliquary",
       "container:ChiefStrongbox",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HarborDesk",
       "container:HouseChest",
-      "container:InnRoom",
       "container:JewelCase",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorGallery",
       "container:ManorStudy",
-      "container:MarketCounter",
       "container:MayorsDesk",
       "container:OfferingBox",
       "container:OreCart",
@@ -6197,7 +6197,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
@@ -6288,7 +6287,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_FairyInAJar",
     "kind": "Valuable",
@@ -6339,7 +6341,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_FairyQueensTiara",
@@ -6348,23 +6352,18 @@
     "sources": [
       "container:ApothecaryShelf",
       "container:BanditChest",
-      "container:BarnCrate",
       "container:Bookshelf",
       "container:Cauldron",
       "container:ChapelReliquary",
       "container:ChiefStrongbox",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HarborDesk",
       "container:HouseChest",
-      "container:InnRoom",
       "container:JewelCase",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorGallery",
       "container:ManorStudy",
-      "container:MarketCounter",
       "container:MayorsDesk",
       "container:OfferingBox",
       "container:OreCart",
@@ -6375,7 +6374,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
@@ -6527,7 +6525,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_GlassVial",
     "kind": "Valuable",
@@ -6596,7 +6597,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_GoldenCenser",
@@ -6616,7 +6619,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_GoldenEgg",
     "kind": "Valuable",
@@ -6667,7 +6673,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_GoldenGobletOfKings",
@@ -6676,23 +6684,18 @@
     "sources": [
       "container:ApothecaryShelf",
       "container:BanditChest",
-      "container:BarnCrate",
       "container:Bookshelf",
       "container:Cauldron",
       "container:ChapelReliquary",
       "container:ChiefStrongbox",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HarborDesk",
       "container:HouseChest",
-      "container:InnRoom",
       "container:JewelCase",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorGallery",
       "container:ManorStudy",
-      "container:MarketCounter",
       "container:MayorsDesk",
       "container:OfferingBox",
       "container:OreCart",
@@ -6703,7 +6706,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:BanditChief(BanditChest)",
@@ -6729,18 +6731,11 @@
     "rarity": "Epic",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -6748,7 +6743,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf"
     ],
@@ -6783,7 +6777,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_GoldenPocketWatch",
     "kind": "Valuable",
@@ -6885,18 +6882,11 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -6904,7 +6894,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf"
     ],
@@ -6918,7 +6907,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_HerbBundle",
     "kind": "Valuable",
@@ -7002,7 +6994,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_HoneyJar",
     "kind": "Valuable",
@@ -7020,7 +7015,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_Horseshoe",
     "kind": "Valuable",
@@ -7040,7 +7038,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_IronSkillet",
     "kind": "Valuable",
@@ -7127,7 +7128,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_JewelryBox",
     "kind": "Valuable",
@@ -7170,7 +7174,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_LaceGloves",
     "kind": "Valuable",
@@ -7237,7 +7244,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_LuckyRabbitsFoot",
     "kind": "Valuable",
@@ -7278,7 +7288,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_MayorsSignetRing",
     "kind": "Valuable",
@@ -7403,19 +7416,12 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -7423,7 +7429,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:GoldenGoblin(VaultSafe)"
@@ -7531,7 +7536,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_PearlEarrings",
     "kind": "Valuable",
@@ -7553,7 +7561,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_PerfumeBottle",
     "kind": "Valuable",
@@ -7575,7 +7586,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_PewterMug",
     "kind": "Valuable",
@@ -7602,19 +7616,12 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lectern",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -7622,7 +7629,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf",
       "guard-drop:GoldenGoblin(VaultSafe)"
@@ -7657,7 +7663,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_PlayingCards",
     "kind": "Valuable",
@@ -7675,7 +7684,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_PocketWatch",
     "kind": "Valuable",
@@ -7807,7 +7819,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_RitualDagger",
@@ -7907,7 +7921,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_SaintsIcon",
@@ -7927,7 +7943,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_SaltCellar",
     "kind": "Valuable",
@@ -8013,7 +8032,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_SilkScarf",
     "kind": "Valuable",
@@ -8096,7 +8118,9 @@
   },
   {
     "containerRegions": [
+      "A",
       "H",
+      "M",
       "S"
     ],
     "id": "Val_SilverChalice",
@@ -8121,7 +8145,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_SilverHairpin",
     "kind": "Valuable",
@@ -8164,7 +8191,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_SilverThimble",
     "kind": "Valuable",
@@ -8259,7 +8289,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_SpiceTin",
     "kind": "Valuable",
@@ -8355,18 +8388,11 @@
     "rarity": "Legendary",
     "sources": [
       "container:ApothecaryShelf",
-      "container:BarnCrate",
       "container:Bookshelf",
-      "container:ChapelReliquary",
-      "container:Cupboard",
       "container:ForemansDesk",
-      "container:GrainSack",
       "container:HouseChest",
-      "container:InnRoom",
       "container:Lockbox",
       "container:ManorStudy",
-      "container:MarketCounter",
-      "container:OfferingBox",
       "container:OreCart",
       "container:Safe",
       "container:Sarcophagus",
@@ -8374,7 +8400,6 @@
       "container:StudyDesk",
       "container:SupplyCrate",
       "container:VaultSafe",
-      "container:Wardrobe",
       "container:WarehouseCrate",
       "container:WitchShelf"
     ],
@@ -8538,7 +8563,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_TravelersPurse",
     "kind": "Valuable",
@@ -8675,7 +8703,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_WaxSealRing",
     "kind": "Valuable",
@@ -8769,7 +8800,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_WoodenBowl",
     "kind": "Valuable",
@@ -8787,7 +8821,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_WoolBale",
     "kind": "Valuable",
@@ -8807,7 +8844,10 @@
   },
   {
     "containerRegions": [
-      "H"
+      "A",
+      "H",
+      "M",
+      "S"
     ],
     "id": "Val_WoolCloak",
     "kind": "Valuable",

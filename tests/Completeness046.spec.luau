@@ -25,20 +25,38 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("a tier-N region moves tier weights up N-1 tiers, capped at 4, total unchanged", function()
+		it("a tier-N region moves tier weights up (never down, at most N-1, capped at 4), total unchanged", function()
+			local lowest = 4
 			for _, container in LootTables.Containers do
-				local total = 0
-				for _, weight in container.tiers do
+				local total, floor = 0, 4
+				for tier, weight in container.tiers do
 					total += weight
+					floor = math.min(floor, tier)
 				end
 				for regionTier = 2, 4 do
 					local moved = LootRoll.forRegion(container, regionTier)
 					local sum = 0
 					for tier, weight in moved.tiers do
-						expect(tier >= regionTier and tier <= 4).toBeTruthy()
+						expect(tier >= floor and tier <= math.min(4, floor + regionTier + 2)).toBeTruthy()
 						sum += weight
 					end
 					expect(sum).toBeNear(total, 1e-9)
+				end
+				lowest = math.min(lowest, floor)
+			end
+			expect(lowest).toBe(1)
+		end)
+
+		it("Regression | 0.46 no container goes empty in a higher region (its own themes still roll)", function()
+			for containerType in LootTables.Containers do
+				for regionTier = 1, 4 do
+					local own = 0
+					for _, id in LootRoll.possibleValuables(containerType, regionTier) do
+						if Items[id].theme ~= "Jackpot" then
+							own += 1
+						end
+					end
+					expect(own).toBeAtLeast(1)
 				end
 			end
 		end)

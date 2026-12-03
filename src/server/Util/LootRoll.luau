@@ -144,7 +144,19 @@ end
 -- DESIGN §3, "one per equipment tier"; 0.4.2 "existing weighted tier
 -- tables"). A container in a tier-N region rolls its own tier weights moved
 -- up N-1 tiers (capped at 4), and its pool extras reach N-1 tiers higher.
+-- A weight moves only as far as the container's own themes have valuables
+-- (a kitchen cupboard has tier-1 kitchenware in any region; studies, crypts,
+-- treasure rooms scale): never down, never into a tier with nothing to roll.
 -- Tier 1 (Hollowmere) is unchanged. Weights stay [DEFAULT] (balance: 0.65).
+local function themesHaveTier(themes: { string }, tier: number): boolean
+	for _, theme in themes do
+		if valuables[theme] and valuables[theme][tier] then
+			return true
+		end
+	end
+	return false
+end
+
 local function forRegion(container: LootTables.Container, regionTier: number?): LootTables.Container
 	local shift = math.clamp(math.floor(regionTier or 1) - 1, 0, 3)
 	if shift == 0 then
@@ -153,6 +165,9 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 	local tiers: { [number]: number } = {}
 	for tier, weight in container.tiers do
 		local moved = math.min(4, tier + shift)
+		while moved > tier and not themesHaveTier(container.themes, moved) do
+			moved -= 1
+		end
 		tiers[moved] = (tiers[moved] or 0) + weight
 	end
 	local extras: { LootTables.Extra } = {}
