@@ -103,13 +103,16 @@ end
 
 local function roll(state: ContainerState, luck: number): { string }
 	local pool = state.part:GetAttribute("AuthoredLootPool")
+	-- 0.47 B02: a district-site socket names its district pool (LootTables.DistrictPools)
+	local districtPool = state.part:GetAttribute("DistrictLootPool")
 	return LootRoll.roll(
 		state.tableId,
 		rng,
 		luck,
 		prophecyBonus(state.part),
 		if typeof(pool) == "string" then pool else nil,
-		regionTier(state.part)
+		regionTier(state.part),
+		if typeof(districtPool) == "string" then districtPool else nil
 	)
 end
 

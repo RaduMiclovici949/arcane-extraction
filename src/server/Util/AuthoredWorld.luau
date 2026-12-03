@@ -97,6 +97,13 @@ local hollowmere: { [string]: Vector3 } = {
 	["H.D09"] = Vector3.new(-201, 0, 215),
 	["H.D10"] = Vector3.new(-310, 0, -262),
 }
+-- 0.47 B02: where the overlay lays out a district's sockets and storehouse
+-- when the district center would put them inside a retained building
+-- (tests/Loot047.spec "never walled into a building"). Default: the center.
+local hollowmereYards: { [string]: Vector3 } = {
+	["H.D05"] = Vector3.new(340, 0, -176), -- clear of the Fish Market and the Harbor Office
+	["H.D08"] = Vector3.new(190, 0, -178), -- clear of the Chapel and its bell tower
+}
 local hollowmereGates: { [string]: Vector3 } = {
 	["H.G2"] = Vector3.new(23, 0, -17),
 	["H.G4"] = Vector3.new(106, 0, -116),
@@ -242,14 +249,15 @@ function World.region(regionId: string): Layout
 			end
 		end
 		local guarded: Model? = nil
+		local yard = if overlay then hollowmereYards[district.id] or center else center
 		for index, socket in district.containers do
 			-- Reserved source sockets are already live in the legacy map.
 			if not socket.reuseBaseline then
 				local column, row = (index - 1) % 5, math.floor((index - 1) / 5)
-				local at = center + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
+				local at = yard + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
 				local parent: Instance = section
 				if socket.access == "guarded" or socket.access == "restricted" then
-					local store = center + Vector3.new(-40, 0, 53)
+					local store = yard + Vector3.new(-40, 0, 53)
 					guarded = guarded or room(section, district.name .. " Storehouse", store, true)
 					at = store + Vector3.new(-10 + column * 5, 1, -8 + row * 5)
 					parent = guarded :: Model

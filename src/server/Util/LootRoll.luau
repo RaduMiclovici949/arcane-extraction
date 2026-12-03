@@ -241,21 +241,45 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 end
 LootRoll.forRegion = forRegion
 
+-- 0.47 B02: a container of `containerType` searched at a socket that names a
+-- district pool (LootTables.DistrictPools) rolls the district's themes and
+-- the pool kind's empty chance; everything else stays the container's. An
+-- unknown or absent pool leaves the container unchanged (never empty).
+local function withPool(container: LootTables.Container, districtPool: string?): LootTables.Container
+	local pool = districtPool and LootTables.DistrictPools[districtPool]
+	if not pool then
+		return container
+	end
+	return {
+		displayName = container.displayName,
+		rolls = container.rolls,
+		searchSeconds = container.searchSeconds,
+		themes = pool.themes,
+		tiers = container.tiers,
+		empty = pool.empty,
+		rarity = container.rarity,
+		extras = container.extras,
+	}
+end
+LootRoll.withPool = withPool
+
 -- regionTier: tier of the region the container is in (nil = 1, Hollowmere).
+-- districtPool: the socket's DistrictLootPool (0.47 B02), nil = none.
 function LootRoll.roll(
 	containerType: string,
 	rng: Random,
 	rareLuck: number?,
 	bonusRolls: number?,
 	regionalPool: string?,
-	regionTier: number?
+	regionTier: number?,
+	districtPool: string?
 ): { string }
 	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if not base then
 		return result
 	end
-	local container = forRegion(base, regionTier)
+	local container = forRegion(withPool(base, districtPool), regionTier)
 	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
 			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType))
@@ -309,11 +333,11 @@ function LootRoll.rollCondition(rng: Random, pristineBonus: number?): string
 end
 
 -- Valuables this container can roll at all (for tests and tools).
-function LootRoll.possibleValuables(containerType: string, regionTier: number?): { string }
+function LootRoll.possibleValuables(containerType: string, regionTier: number?, districtPool: string?): { string }
 	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if base then
-		local container = forRegion(base, regionTier)
+		local container = forRegion(withPool(base, districtPool), regionTier)
 		for _, rarity in Rarity.Order do
 			for tier in container.tiers do
 				for _, id in candidates(container, rarity, tier) do
