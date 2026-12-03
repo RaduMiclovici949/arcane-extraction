@@ -14,7 +14,7 @@ CLAUDE.md update, `docs/UPDATE_0.46.md` closure report.
 5. `tools/check.ps1 -ToolDir <shared-toolchain>` (regenerate sourcemap first for new files), commit, push.
 
 ## Done
-WP00-WP10. Save is v22 (Spellbook v21, Conduct v22).
+WP00-WP11. Save is v22 (Spellbook v21, Conduct v22).
 
 ## WP titles
 09 civilian / criminal / Watch; 10 economy, merchants, market; 11 housing, storage,
@@ -44,10 +44,17 @@ scam warnings (GC.F.11), purchase history UI (M12.13).
 WP10 (mock monetization, flag off): A06 HP/MP upgrades, A22/MON.8 season pass, A23 VIP, M6.3 gold
 packs, M12.4/5/6/7/9/10 products.
 
+WP11: functional Community Hall (noticeboard, collect-all, jobs overview, regional facility
+station) + Property Row (property directory, visiting controls, construction preview, showcase)
+- these are signed buildings only (DISCONNECTED); businesses Bakery/Distillery/Loom/... with
+level unlocks + shared cap (M8.28/FB.24/25); timed crafting (M8.22); research queues (M8.27);
+furniture preview/rotate/move/undo (FD42.56); furniture from crafting/loot; themes (M8.6).
+
 ## Studio runtime pending (Studio closed 2026-12-03 during WP09; needs the founder to reopen + Rojo Connect)
 WP09: Ghost hunts a creature (stays Ghost, creature fights back, drops); break-in as
 Ghost -> CrimeWarning -> confirm -> Red; Watch join refused under level 20.
 
 ## Progress log
+- 2026-12-03 WP11 statuses done (no code).
 - 2026-12-03 WP10 statuses done (no code changes).
 - 2026-12-03 WP09 done (crime confirmation, legal hunting, individual crime, Watch admission, FB.17 bounty).

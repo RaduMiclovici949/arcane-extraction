@@ -311,7 +311,8 @@
    "provisional": true,
    "quote": "Free rented Tavern room is the baseline property.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 '4 neighborhood tiers, 5 houses + the free Tavern room (A20)'; no rent exists"
   },
   {
    "id": "A21",
@@ -324,7 +325,8 @@
    "provisional": false,
    "quote": "Purchased physical chest ownership survives Ascension while ordinary stored contents reset.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completion03 'ascending resets gold-funded brooms and chest contents, keeps chest ownership'; Completeness046 FD46-01 'keeps chest ownership'"
   },
   {
    "id": "A22",
@@ -1859,7 +1861,8 @@
    "provisional": false,
    "quote": "Research/slot unlock independence from house cosmetics.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Third/Fourth Circle research is independent of house (Util/SpellSlots; Config spec research recipes)"
   },
   {
    "id": "M5.B1",
@@ -2795,7 +2798,8 @@
    "provisional": false,
    "quote": "Four neighborhood tiers Willowbrook/Silvergrove/Mooncrest/Aetherhaven govern available crafting/research tier",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "4 neighborhoods set facility tier (Completeness046 FD46-01 'facility tier is the higher of house and neighborhood')"
   },
   {
    "id": "M8.2",
@@ -2808,7 +2812,8 @@
    "provisional": true,
    "quote": "five cosmetic property tiers Cottage, Townhouse, Manor, Tower, Astral Estate determine space, visuals, chest placement.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 5 houses (Config/Housing)"
   },
   {
    "id": "M8.3",
@@ -2821,7 +2826,8 @@
    "provisional": false,
    "quote": "One active property, unlocked previous properties selectable until applicable prestige reset.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "one active Property.Id; owned properties stay selectable (PropertyService)"
   },
   {
    "id": "M8.4",
@@ -2834,7 +2840,8 @@
    "provisional": false,
    "quote": "Shared neighborhood player-owned plots",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "shared neighborhood places with server-assigned plots (HouseService plots; 0.45 per-location Studio evidence)"
   },
   {
    "id": "M8.5",
@@ -2847,7 +2854,8 @@
    "provisional": false,
    "quote": "whole plot migrates to newly unlocked neighborhood, no rebuilding.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Completeness046 FD46-01 'moves the whole plot: only the neighborhood changes'"
   },
   {
    "id": "M8.6",
@@ -2860,7 +2868,8 @@
    "provisional": false,
    "quote": "House architectural design fixed, themes/decor customization",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "fixed house architecture with furniture spots and cosmetic unlocks; purchasable interior/exterior themes are not offered -> WP16"
   },
   {
    "id": "M8.7",
@@ -2873,7 +2882,8 @@
    "provisional": false,
    "quote": "free furniture placement within designated areas.",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "furniture goes on predefined spots (RequestPlaceFurniture spot validated server-side); free placement inside designated areas with collision checks is not built -> WP16"
   },
   {
    "id": "M8.8",
@@ -2886,7 +2896,8 @@
    "provisional": true,
    "quote": "Predefined chest positions, types 10/20/35/50 slots, purchase gold or Robux, upgrades via pay difference or materials",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 'chests 10/20/35/50'; gold prices in Config/Housing"
   },
   {
    "id": "M8.9",
@@ -2913,7 +2924,8 @@
    "provisional": false,
    "quote": "visitor never accesses contents.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy03 'visitors can look but never store, take or edit'"
   },
   {
    "id": "M8.11",
@@ -2926,7 +2938,8 @@
    "provisional": false,
    "quote": "Houses safe from theft.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Neighborhood places have no crime/loot services (no BreakIn/Loot in the Neighborhood folder)"
   },
   {
    "id": "M8.12",
@@ -2939,7 +2952,8 @@
    "provisional": false,
    "quote": "Visits privacy/friends/guild/public (guild deferred).",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Property.Visits Private/Friends/Invite/Public saved and enforced by PropertyService"
   },
   {
    "id": "M8.13",
@@ -2952,7 +2966,8 @@
    "provisional": false,
    "quote": "Display actually collected artifacts without consuming",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "HouseService trophy wall shows collected artifacts from the Grimoire without consuming them"
   },
   {
    "id": "M8.14",
@@ -2965,7 +2980,8 @@
    "provisional": false,
    "quote": "optional estate showcase and recommendations.",
    "wp": "WP11",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no opt-in estate showcase / recommendations -> WP16 (Property Row showcase)"
   },
   {
    "id": "M8.15",
@@ -3005,7 +3021,8 @@
    "provisional": true,
    "quote": "Advanced facilities unlock by wizard level and gold, independent of house tier, subject to neighborhood tier access. Three levels",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "facilities unlock by level/gold and facility tier (BuildingService minHouseTier via Relocation.facilityTier)"
   },
   {
    "id": "M8.18",
@@ -3018,7 +3035,8 @@
    "provisional": false,
    "quote": "public Tavern only T1 crafting/research.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "Tavern workbench / library / cauldron stations (TavernBuilderService; Studio Tavern boots)"
   },
   {
    "id": "M8.19",
@@ -3031,7 +3049,8 @@
    "provisional": true,
    "quote": "Private convenience/specialization/modest efficiency, not mandatory luxury house.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy 'the Workshop adds 25%' salvage bonus"
   },
   {
    "id": "M8.20",
@@ -3044,7 +3063,8 @@
    "provisional": false,
    "quote": "Seven materials Cloth/Metal/Glass/Wood/Gem/Bone/Essence",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Config/Data Materials: Cloth, Metal, Glass, Wood, Gem, Bone, Essence"
   },
   {
    "id": "M8.21",
@@ -3057,7 +3077,8 @@
    "provisional": true,
    "quote": "salvage + selected gathering",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy 'salvage gives at least 1, Epic+ adds Essence' and '~1 material per 10 gold'"
   },
   {
    "id": "M8.22",
@@ -3070,7 +3091,8 @@
    "provisional": true,
    "quote": "Basic craft instant, advanced timers",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "all crafting is instant; timed T2/T3/T4 crafting (1/5/15 min, offline) is not built -> WP16"
   },
   {
    "id": "M8.23",
@@ -3083,7 +3105,8 @@
    "provisional": false,
    "quote": "basic recipes unlocked, advanced discovered/researched",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "basic recipes default, advanced via research/blueprints (UnlockService blueprints; Config spec)"
   },
   {
    "id": "M8.24",
@@ -3096,7 +3119,8 @@
    "provisional": false,
    "quote": "craft above wizard level if recipe/materials and facility access.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "CraftingService checks recipe, materials and station only (no level gate)"
   },
   {
    "id": "M8.25",
@@ -3109,7 +3133,8 @@
    "provisional": false,
    "quote": "Crafted gear trade eligible.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "crafted items are ordinary unbound instances (CreateItem, not bound)"
   },
   {
    "id": "M8.26",
@@ -3122,7 +3147,8 @@
    "provisional": true,
    "quote": "Research wizard level/gold/materials/facility level/neighborhood tier; minutes basic, hours advanced, offline continues",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Config/Research costs gold, materials/items, level, facility; durations per tier"
   },
   {
    "id": "M8.27",
@@ -3135,7 +3161,8 @@
    "provisional": true,
    "quote": "one active research plus unlockable slots.",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "one active research job (data.Research.Active); extra queues are not built -> WP16"
   },
   {
    "id": "M8.28",
@@ -3148,7 +3175,8 @@
    "provisional": true,
    "quote": "Multiple passive businesses replace sole alchemy lab income. Herb garden earns gold directly.",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "Alchemy Lab (gold) and Herb Garden (scrolls) only; Moonlight Bakery, Potion Distillery, Enchanted Loom and the other approved businesses are missing -> WP16"
   },
   {
    "id": "M8.29",
@@ -3161,7 +3189,8 @@
    "provisional": false,
    "quote": "Collect cap 8h upgradeable 16h, income lower than active play.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "8 h cap, 16 h with a Treasury (Logic 'a Treasury doubles the Alchemy cap'); RequestCollect claims all from server timestamps (Economy03 passive income)"
   },
   {
    "id": "M9.1",
@@ -4966,7 +4995,8 @@
    "provisional": false,
    "quote": "Craft/research start reserve inputs atomically; completion time server UTC, offline continues, claim once",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "research start takes inputs in one Transact; completion by server time (Corrective 'research (gold + items out) works on an overflowing stash')"
   },
   {
    "id": "GC.E.2",
@@ -5779,7 +5809,8 @@
    "provisional": true,
    "quote": "House prices cumulative purchase values 2000/4000/12000/35000/100000g; upgrade pay difference",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "house tiers cumulative prices, upgrade pays the difference (Economy03, Config/Housing)"
   },
   {
    "id": "FB.20",
@@ -5792,7 +5823,8 @@
    "provisional": true,
    "quote": "Existing Third/FourthCircle IDs retained but independent of house, proposed unlock L10/L35, gold 1500/5000, time 30min/2h",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "Third/Fourth Circle research L10/L35, 1500/5000 g (Config/Research)"
   },
   {
    "id": "FB.21",
@@ -5805,7 +5837,8 @@
    "provisional": false,
    "quote": "ensure every input available through current/previous tier",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "Economy 'every recipe makes a real item and uses real valuables'; inputs come from the same or a lower tier"
   },
   {
    "id": "FB.22",
@@ -5845,7 +5878,8 @@
    "provisional": true,
    "quote": "Unlock respective levels 5/10/20/35/50/60. Tiers up to 3",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "business tiers exist for the Alchemy Lab (3 levels); unlocks at L5/10/20/35/50/60 and the shared income cap across businesses are not built -> WP16 with M8.28"
   },
   {
    "id": "FB.25",
@@ -5858,7 +5892,8 @@
    "provisional": false,
    "quote": "Keep Alchemy Lab legacy ownership and migrate to equivalent Potion Distillery business at no additional cost",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "the Alchemy Lab is the Potion Distillery equivalent but keeps its old name; no explicit migration -> WP16 with M8.28"
   },
   {
    "id": "FB.26",
@@ -6556,7 +6591,8 @@
    "provisional": false,
    "quote": "Furniture gold/Robux/crafting/loot/achievements.",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "furniture from gold (shop) and achievements/unlocks; crafting and loot sources are not wired -> WP16"
   },
   {
    "id": "FDL.R9.7",
@@ -6791,7 +6827,8 @@
    "provisional": false,
    "quote": "All four neighborhoods fully functional",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_RUNTIME",
+   "evidence": "all four neighborhood places boot and build (0.45 per-location evidence; AuthoredWorld 'builds every housing hub')"
   },
   {
    "id": "FD42.6",
@@ -7656,7 +7693,8 @@
    "provisional": false,
    "quote": "Searchable NPC and property directories",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "Property Row has a 'searchable directory' sign (Facilities attribute) but no working directory -> WP16"
   },
   {
    "id": "FD42.41",
@@ -7991,7 +8029,8 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no placement preview -> WP16"
   },
   {
    "id": "FD42.56.b",
@@ -8004,7 +8043,8 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no rotation -> WP16"
   },
   {
    "id": "FD42.56.c",
@@ -8017,7 +8057,8 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "moving = clear the spot and place elsewhere (two actions) -> WP16"
   },
   {
    "id": "FD42.56.d",
@@ -8030,7 +8071,8 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "RequestPlaceFurniture(spot, \"\") clears a spot back to owned furniture"
   },
   {
    "id": "FD42.56.e",
@@ -8043,7 +8085,8 @@
    "provisional": false,
    "quote": "Preview, rotate, move, store and undo furniture placement",
    "wp": "WP11",
-   "status": null
+   "status": "MISSING",
+   "evidence": "no undo -> WP16"
   },
   {
    "id": "FD42.57",
@@ -8056,7 +8099,8 @@
    "provisional": false,
    "quote": "Collect all available income from owned businesses",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "RequestCollect collects every building's settled gold at once"
   },
   {
    "id": "FD42.58",
@@ -8069,7 +8113,8 @@
    "provisional": false,
    "quote": "Unified overview of active crafting and research",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "Community Hall lists a 'crafting/research overview' but none exists -> WP16"
   },
   {
    "id": "FD42.59",
@@ -8082,7 +8127,8 @@
    "provisional": true,
    "quote": "Implement if compatible with existing housing architecture",
    "wp": "WP11",
-   "status": null
+   "status": "NOT_APPLICABLE",
+   "evidence": "spot-based furniture has no layout presets; only required if compatible (FD42.59 wording)"
   },
   {
    "id": "FD42.60",
@@ -9608,7 +9654,8 @@
    "provisional": false,
    "quote": "Each safe neighborhood has a pedestrian loop, wayfinding, signed services, public and private rights",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "each hub builds roads between areas, signs and service entrances (AuthoredWorld housing hub)"
   },
   {
    "id": "WS.17",
@@ -9621,7 +9668,8 @@
    "provisional": false,
    "quote": "storage/craft/research under the property owner",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "owner-only storage/crafting/research (Economy03 visitors test)"
   },
   {
    "id": "WS.18",
@@ -9634,7 +9682,8 @@
    "provisional": false,
    "quote": "community activity and showcase",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "Community Hall / showcase exist as signed buildings only -> WP16"
   },
   {
    "id": "WS.19",
@@ -10575,7 +10624,8 @@
    "provisional": false,
    "quote": "Show recipes and tracked ingredient status",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "0.46 stash Info shows recipes that use the item; tracked ingredients don't exist -> WP16"
   },
   {
    "id": "QOL.14",
@@ -11199,7 +11249,8 @@
    "provisional": false,
    "quote": "visits and permission previews",
    "wp": "WP11",
-   "status": null
+   "status": "PARTIAL",
+   "evidence": "visit permissions are enforced; no permission preview before visiting/granting -> WP16"
   },
   {
    "id": "QOL.63",
@@ -11212,7 +11263,8 @@
    "provisional": false,
    "quote": "Verify ownership, overlap, allowed bounds and optimistic version; fail without moving or consuming furniture.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_STATIC",
+   "evidence": "PropertyService validates owner, spot and furniture ownership before any change"
   },
   {
    "id": "QOL.64",
@@ -11225,7 +11277,8 @@
    "provisional": false,
    "quote": "One claim per proceeds receipt across retry.",
    "wp": "WP11",
-   "status": null
+   "status": "VERIFIED_AUTOMATED",
+   "evidence": "collect is timestamp-based: a retry finds 0 pending (Economy03 'never negative')"
   },
   {
    "id": "QOL.65",
@@ -11238,7 +11291,8 @@
    "provisional": true,
    "quote": "Apply presets with complete dry-run and commit or leave prior layout intact.",
    "wp": "WP11",
-   "status": null
+   "status": "NOT_APPLICABLE",
+   "evidence": "no housing presets (see FD42.59)"
   },
   {
    "id": "WPK.1",
@@ -13248,7 +13302,8 @@
    "provisional": false,
    "quote": "noticeboard",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "noticeboard listed as a Community Hall facility; not interactive -> WP16"
   },
   {
    "id": "CAT.nb.2",
@@ -13261,7 +13316,8 @@
    "provisional": false,
    "quote": "visiting controls",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "visiting controls listed at Property Row; the setting exists only in the menu -> WP16"
   },
   {
    "id": "CAT.nb.3",
@@ -13274,7 +13330,8 @@
    "provisional": false,
    "quote": "construction preview",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "construction preview listed; not built -> WP16"
   },
   {
    "id": "CAT.nb.4",
@@ -13287,7 +13344,8 @@
    "provisional": false,
    "quote": "public showcase",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "public showcase listed; not built -> WP16"
   },
   {
    "id": "CAT.nb.5",
@@ -13300,7 +13358,8 @@
    "provisional": false,
    "quote": "Willow drying rack",
    "wp": "WP11",
-   "status": null
+   "status": "DISCONNECTED",
+   "evidence": "regional facilities (drying rack etc.) listed as text only -> WP16"
   },
   {
    "id": "QA46-01",
