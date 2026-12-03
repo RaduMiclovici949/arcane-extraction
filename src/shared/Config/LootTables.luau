@@ -400,7 +400,173 @@ local containers: { [string]: Container } = {
 		tiers = T1_T2,
 		empty = 0.2,
 	},
+
+	-- 0.47 B02 district-site archetypes: the six container types of the
+	-- 0.47 planning sockets (GDE.Socket.*, physical anchors owned by Chapter
+	-- D). One roll each, 3 s (open) / 5 s (route, sealed) searches and the
+	-- empty chance of their district pool kind (Trade 12 %, Work 15 %, Rare
+	-- 22 %) are the candidate values; themes and extras are [DEFAULT] (0.47
+	-- autonomous design). A socket's `DistrictLootPool` swaps in its
+	-- district's themes (DistrictPools below).
+	TradeChest = {
+		displayName = "Trade Chest",
+		rolls = 1,
+		searchSeconds = 3,
+		themes = { "Market", "Cargo", "Living" },
+		tiers = T1,
+		empty = 0.12,
+		extras = { { pool = "Gear", chance = 0.03, maxTier = 1 } },
+	},
+	SampleCrate = {
+		displayName = "Sample Crate",
+		rolls = 1,
+		searchSeconds = 3,
+		themes = { "Market", "Cargo", "Study" },
+		tiers = T1,
+		empty = 0.12,
+		extras = { { id = "Scroll_MinorHeal", chance = 0.08 } },
+	},
+	WorkDrawer = {
+		displayName = "Work Drawer",
+		rolls = 1,
+		searchSeconds = 3,
+		themes = { "Living", "Study" },
+		tiers = T1,
+		empty = 0.15,
+		extras = { { id = "Tool_Lockpick", chance = 0.08 } :: Extra, { pool = "Blueprint", chance = 0.02 } },
+	},
+	ShelterCache = {
+		displayName = "Shelter Cache",
+		rolls = 1,
+		searchSeconds = 3,
+		themes = { "Living", "Kitchen", "Cargo" },
+		tiers = T1,
+		empty = 0.15,
+		extras = { { id = "Scroll_MinorHeal", chance = 0.12 }, { id = "Draught_Mana", chance = 0.08 } },
+	},
+	RouteCache = {
+		displayName = "Route Cache",
+		rolls = 1,
+		searchSeconds = 5,
+		themes = { "Bandit", "Cargo", "Treasure" },
+		tiers = T1,
+		empty = 0.22,
+		extras = { { pool = "TreasureMap", chance = 0.02 } },
+	},
+	SealedVault = {
+		displayName = "Sealed Vault",
+		rolls = 1,
+		searchSeconds = 5,
+		themes = { "Treasure", "Living", "Study" },
+		tiers = T1,
+		empty = 0.22,
+		rarity = START_UNCOMMON,
+		extras = { { pool = "Gear", chance = 0.05, maxTier = 1 } },
+	},
 }
+
+-- 0.47 B02: the 120 district pools (GDE.Pool.<district>.<kind>), one Trade,
+-- Work and Rare pool per district. The candidate entries are Chapter C
+-- items that do not exist yet (open seam, docs/audits/0.47/B/LOOT.md), so a
+-- pool rolls through the runtime model: its socket's archetype (rolls,
+-- tiers, rarity, extras) with the district's themes plus one theme per
+-- kind. Every list has a theme with valuables at its region's tier, so the
+-- region tier shift reaches tiers 1-4 (tests/Loot047.spec). Themes are
+-- [DEFAULT] (0.47 autonomous design), read from each district's name.
+export type DistrictPool = {
+	district: string,
+	region: string,
+	kind: string, -- "Trade" | "Work" | "Rare"
+	themes: { string },
+	empty: number,
+}
+local districtThemes: { [string]: { string } } = {
+	["H.D01"] = { "Market", "Kitchen" }, -- Market Street
+	["H.D02"] = { "Study", "Living" }, -- Town Hall
+	["H.D03"] = { "Farm", "Kitchen" }, -- Barley Fields
+	["H.D04"] = { "Farm", "Cargo" }, -- Reed Windmill
+	["H.D05"] = { "Cargo", "Market" }, -- Salt Harbor
+	["H.D06"] = { "Inn", "Bedroom" }, -- Lantern Inn
+	["H.D07"] = { "Chapel" }, -- Oswin Chapel
+	["H.D08"] = { "Crypt", "Chapel" }, -- Dusk Cemetery
+	["H.D09"] = { "Witch", "Bandit" }, -- Bramblewood
+	["H.D10"] = { "Living", "Treasure" }, -- Blackstone Manor
+	["S.D01"] = { "Cargo", "Market" }, -- Exchange Quay
+	["S.D02"] = { "Cargo", "Living" }, -- Canal Steps
+	["S.D03"] = { "Cargo", "Treasure" }, -- Bonded Wharf
+	["S.D04"] = { "Treasure", "Study" }, -- Salt Treasury
+	["S.D05"] = { "Living", "Market" }, -- Lantern Bridge
+	["S.D06"] = { "Living", "Treasure" }, -- Gilt Estates
+	["S.D07"] = { "Bandit", "Cargo" }, -- Lowwater Tunnels
+	["S.D08"] = { "Study", "Cargo" }, -- Watch Basin
+	["S.D09"] = { "Cargo", "Mine" }, -- Dry Dock
+	["S.D10"] = { "Cargo", "Cursed" }, -- Breakwater
+	["M.D01"] = { "Study", "Living" }, -- Academy Court
+	["M.D02"] = { "Study" }, -- Quiet Stacks
+	["M.D03"] = { "Witch", "Study" }, -- Frost Laboratories
+	["M.D04"] = { "Mine", "Living" }, -- Glacier Stair
+	["M.D05"] = { "Study", "Treasure" }, -- Observatory
+	["M.D06"] = { "Study", "Chapel" }, -- Scribe Cloister
+	["M.D07"] = { "Study", "Cursed" }, -- Forbidden Archive
+	["M.D08"] = { "Treasure", "Mine" }, -- North Vault
+	["M.D09"] = { "Crypt", "Mine" }, -- Scree Ruins
+	["M.D10"] = { "Mine", "Witch" }, -- Snowline Relay
+	["A.D01"] = { "Living", "Cargo" }, -- Arrival Ring
+	["A.D02"] = { "Study", "Living" }, -- Petition Court
+	["A.D03"] = { "Witch", "Living" }, -- Suspended Gardens
+	["A.D04"] = { "Cursed", "Treasure" }, -- Mirror Causeway
+	["A.D05"] = { "Mine", "Cargo" }, -- Anchor Foundry
+	["A.D06"] = { "Living", "Treasure" }, -- Palace Walk
+	["A.D07"] = { "Study", "Treasure" }, -- Crown Archive
+	["A.D08"] = { "Mine", "Cursed" }, -- Horizon Lock
+	["A.D09"] = { "Crypt", "Treasure" }, -- Far Reliquary
+	["A.D10"] = { "Cargo", "Cursed" }, -- Last Anchorage
+}
+-- Pool kind -> its empty chance (candidate) and the theme it adds [DEFAULT]
+local POOL_KINDS: { [string]: { empty: number, theme: string } } = {
+	Trade = { empty = 0.12, theme = "Market" },
+	Work = { empty = 0.15, theme = "Living" },
+	Rare = { empty = 0.22, theme = "Treasure" },
+}
+local districtPools: { [string]: DistrictPool } = {}
+for district, themes in districtThemes do
+	for kind, def in POOL_KINDS do
+		local list = table.clone(themes)
+		if not table.find(list, def.theme) then
+			table.insert(list, def.theme)
+		end
+		districtPools[`GDE.Pool.{district}.{kind}`] = table.freeze({
+			district = district,
+			region = string.sub(district, 1, 1),
+			kind = kind,
+			themes = table.freeze(list),
+			empty = def.empty,
+		})
+	end
+end
+
+-- 0.47 B02: how a planning socket's candidate container type becomes a
+-- runtime socket (Chapter D places the anchor with these attributes):
+-- ContainerType, AuthoredLootAccess (a LootService access value), the kind
+-- of its DistrictLootPool and RefillSeconds (candidate cooldowns). A route
+-- cache is public; its route / event condition belongs to the route.
+export type SocketArchetype = { containerType: string, access: string, poolKind: string, refillSeconds: number }
+local socketArchetypes: { [string]: SocketArchetype } = {
+	["trade chest"] = { containerType = "TradeChest", access = "public", poolKind = "Trade", refillSeconds = 240 },
+	["sample crate"] = {
+		containerType = "SampleCrate",
+		access = "permit or public commission",
+		poolKind = "Trade",
+		refillSeconds = 240,
+	},
+	["work drawer"] = { containerType = "WorkDrawer", access = "public", poolKind = "Work", refillSeconds = 240 },
+	["shelter cache"] = { containerType = "ShelterCache", access = "public", poolKind = "Work", refillSeconds = 240 },
+	["route cache"] = { containerType = "RouteCache", access = "public", poolKind = "Rare", refillSeconds = 600 },
+	["sealed vault"] = { containerType = "SealedVault", access = "restricted", poolKind = "Rare", refillSeconds = 600 },
+}
+for _, archetype in socketArchetypes do
+	table.freeze(archetype)
+end
 
 -- Containers share tier / rarity tables, so freeze each table only once
 local function freeze(t: any)
@@ -439,4 +605,6 @@ return table.freeze({
 	}),
 	Containers = table.freeze(containers),
 	Common = table.freeze(Common),
+	DistrictPools = table.freeze(districtPools),
+	SocketArchetypes = table.freeze(socketArchetypes),
 })

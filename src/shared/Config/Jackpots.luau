@@ -49,6 +49,8 @@ local Sources: { [string]: Source } = {
 	Sarcophagus = "residential",
 	ChapelReliquary = "residential",
 	WitchShelf = "residential",
+	-- 0.47 B02: restricted district-site vault (permit or crime flow) [DEFAULT]
+	SealedVault = "residential",
 }
 
 for _, rate in Rates do
