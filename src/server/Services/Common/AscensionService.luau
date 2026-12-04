@@ -7,6 +7,12 @@
 --   run start (flag on): stamps the run with the rank + reset lineage
 --   settlement step "Ascension": F01 proof for the first eligible
 --   successful extraction at the current rank (exactly once).
+-- 0.47 G01 (interrupted-reset proof): the reset and the rank's rewards (10
+-- Aether Shards, the rank title, an earned lineage ticket) are ONE
+-- ReceiptService claim (receipt ascend:<reset lineage>): it either commits
+-- whole or leaves the save exactly as it was. It never yields, so a crash
+-- can't save half of it; the Essence Archive, learned spells, titles, secret
+-- claims and every other preserved record are never touched.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,6 +34,7 @@ local ProgressionService: any
 local UnlockService: any
 local IdentityService: any
 local InventoryService: any
+local ReceiptService: any
 local Notify = Net.get("Notify")
 local PreviewRemote = Net.get("AscensionPreview")
 local canRequest = RateLimit.new(1)
@@ -82,26 +89,22 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 		Notify:FireClient(player, Text.format("Ascension.CantAscend", { reason = reason }), "bad")
 		return
 	end
-	Ascension.apply(data, os.time())
+	local now = os.time()
+	local outcome, problem = ReceiptService:Claim(
+		player,
+		`ascend:{data.Ascension.Lineage + 1}`,
+		"Ascension",
+		function(d: any)
+			Ascension.apply(d, now)
+			AscensionService.PayRank(player, d.Ascension.Rank, d.Ascension.Lineage)
+		end
+	)
+	if outcome ~= "committed" then
+		warn(`[AscensionService] reset for {player.UserId} not applied: {problem or outcome}`)
+		Notify:FireClient(player, Text.get("Ascension.AscendFailed"), "bad")
+		return
+	end
 	Notify:FireClient(player, Text.format("Ascension.YouAscendedToRank", { Rank = data.Ascension.Rank }), "good")
-	-- M6.2: 10 Aether Shards per Ascension (once per reset lineage)
-	if ProgressionService then
-		ProgressionService:GrantShards(
-			player,
-			`asc{data.Ascension.Lineage}`,
-			Progression.ShardsPerAscension,
-			`Ascension rank {data.Ascension.Rank}`
-		)
-	end
-	-- FB.32: a title per rank and an earned lineage ticket (A07); archive slots
-	-- at ranks 2/4/6/8/10 come from the rank itself (Util/IdentityRules)
-	local rank = data.Ascension.Rank
-	if UnlockService and Cosmetics[`TitleAscendant{rank}`] then
-		UnlockService:Grant(player, `Cosmetic_TitleAscendant{rank}`, nil)
-	end
-	if IdentityService then
-		IdentityService:GrantTicket(player, `asc{data.Ascension.Lineage}`, `Ascension rank {rank}`)
-	end
 	-- the reset changed gold, level, items and the plot: refresh what players see
 	DataService:Refresh(player)
 	if ProgressionService then
@@ -111,6 +114,24 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 		InventoryService:Refresh(player)
 	end
 	DataService:SaveNow(player)
+end
+
+-- The rewards of reaching `rank` (reset lineage `lineage`); runs inside the
+-- reset's claim, so they commit with it or not at all. Each also keeps its
+-- own receipt / unlock, so nothing is granted twice.
+function AscensionService.PayRank(player: Player, rank: number, lineage: number)
+	-- M6.2: 10 Aether Shards per Ascension (once per reset lineage)
+	if ProgressionService then
+		ProgressionService:GrantShards(player, `asc{lineage}`, Progression.ShardsPerAscension, `Ascension rank {rank}`)
+	end
+	-- FB.32: a title per rank and an earned lineage ticket (A07); archive slots
+	-- at ranks 2/4/6/8/10 come from the rank itself (Util/IdentityRules)
+	if UnlockService and Cosmetics[`TitleAscendant{rank}`] then
+		UnlockService:Grant(player, `Cosmetic_TitleAscendant{rank}`, nil)
+	end
+	if IdentityService then
+		IdentityService:GrantTicket(player, `asc{lineage}`, `Ascension rank {rank}`)
+	end
 end
 
 local function deepCopy(value: any): any
@@ -149,6 +170,7 @@ function AscensionService:Init(registry)
 	UnlockService = registry.UnlockService
 	IdentityService = registry.IdentityService
 	InventoryService = registry.InventoryService
+	ReceiptService = registry.ReceiptService
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 end

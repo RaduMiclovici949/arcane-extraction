@@ -17,11 +17,14 @@
 
 local GearScore = require(script.Parent.GearScore)
 local BossGearRules = require(script.Parent.BossGearRules)
-local IdentityStats = require(script.Parent.IdentityStats)
+local DualLineage = require(script.Parent.DualLineage)
 local StatCaps = require(script.Parent.Parent.Config.StatCaps)
 
 export type Snapshot = { gearScore: number, identity: number, power: number, fingerprint: string }
-export type Identity = { lineage: string?, path: string?, pathLevel: number? }
+-- 0.47 G01: `secondary` = a dual-identity secondary lineage (Util/DualLineage):
+-- its numeric effects count at the A2 coefficient before the same caps, and it
+-- joins the fingerprint. Without it every snapshot is exactly as before.
+export type Identity = { lineage: string?, path: string?, pathLevel: number?, secondary: string? }
 
 local EffectivePower = {}
 
@@ -32,7 +35,7 @@ local function identityMultiplier(identity: Identity?): number
 		return 1
 	end
 	local totals: { [string]: number } = {}
-	for _, modifier in IdentityStats.modifiers(identity.lineage, identity.path, identity.pathLevel) do
+	for _, modifier in DualLineage.modifiers(identity.lineage, identity.secondary, identity.path, identity.pathLevel) do
 		totals[modifier.stat] = (totals[modifier.stat] or 0) + modifier.value
 	end
 	local bestDamage = 0
@@ -80,6 +83,9 @@ function EffectivePower.snapshot(equipped: GearScore.Equipped, identity: Identit
 	end
 	if identity then
 		table.insert(parts, `{identity.lineage or ""}/{identity.path or ""}/{identity.pathLevel or 1}`)
+		if identity.secondary then
+			table.insert(parts, `+{identity.secondary}`)
+		end
 	end
 	local power = if multiplier == 1 then gearScore else math.floor(gearScore * multiplier * 100 + 0.5) / 100
 	return {

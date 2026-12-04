@@ -92,6 +92,7 @@ def main():
             py + [audit + 'f047_catalogue.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
             py + [audit + 'collections047.py', '--bible', args.bible, '--repo', '.'],
             py + [audit + 'mastery047.py', '--bible', args.bible, '--repo', '.'],
+            py + [audit + 'identity047.py', '--bible', args.bible, '--repo', '.'],
             [stylua, 'src', 'tests'],
         ]
         for step in steps:
