@@ -14,6 +14,8 @@
 --   other leader accepts by challenging back. Rules: Util/TeamDuel. Practice
 --   only: nothing is granted, saved or lost; loadouts are the owned ones or
 --   the Practice Yard's free practice loadout (never persisted).
+--   0.47 F housing (GDE.Site.<R>.HOME.10 quiet pavilion): no duel or team
+--   duel starts while a side stands in a quiet zone (Util/HomeSites).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +27,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local TeamDuel = require(script.Parent.Parent.Parent.Util.TeamDuel)
+local HomeSites = require(script.Parent.Parent.Parent.Util.HomeSites)
 local SquadPlay = require(Shared.Config.SquadPlay)
 
 local DuelService = {}
@@ -185,6 +188,10 @@ local function onDuel(player: Player, userId: unknown)
 		Notify:FireClient(player, Text.get("Duel.StandCloserToChallenge"), "bad")
 		return
 	end
+	if HomeSites.inQuietZone(a.Position) or HomeSites.inQuietZone(b.Position) then
+		Notify:FireClient(player, Text.get("Duel.QuietPavilion"), "bad")
+		return
+	end
 	-- 0.46 FD42.55.d / QOL.59: duel privacy and blocks (an answer to a
 	-- challenge you received is always allowed)
 	if challenges[target] ~= player and SocialService and not SocialService:Allows(player, target, "Duels") then
@@ -245,6 +252,11 @@ local function onTeamDuel(player: Player, userId: unknown)
 	local mine, why = squadOf(player)
 	if not mine then
 		Notify:FireClient(player, Text.format("Duel.CantTeamDuel", { why = why }), "bad")
+		return
+	end
+	local leaderRoot = rootOf(player)
+	if leaderRoot and HomeSites.inQuietZone(leaderRoot.Position) then
+		Notify:FireClient(player, Text.get("Duel.QuietPavilion"), "bad")
 		return
 	end
 	local theirs, theirWhy = squadOf(target)

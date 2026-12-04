@@ -17,6 +17,8 @@
 -- placed furniture, drawn by DecorService:Draw). The plot part carries the
 -- attribute OwnerUserId so the owner's client can preview placements on it.
 -- The snapshot also carries decor, businesses and estate (their owners' Describe).
+-- 0.47 F housing: and the property rooms (Shared/Util/PropertyRooms, derived
+-- from the house + facility buildings; no save field).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -32,6 +34,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Relocation = require(Shared.Util.Relocation)
 local Placement = require(Shared.Util.Placement)
 local EstateRules = require(Shared.Util.EstateRules)
+local PropertyRooms = require(Shared.Util.PropertyRooms)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -291,7 +294,9 @@ function HouseService:PushSnapshot(player: Player)
 		buildings = BuildingService:Describe(player),
 		research = ResearchService:Describe(player),
 		furniture = data.House.Furniture,
-		ownedFurniture = UnlockService:List(player, "Furniture_"),
+		-- 0.47 F housing: unlocks + quest / chronicle rights + displayable items
+		ownedFurniture = DecorService:OwnedFurniture(player),
+		rooms = PropertyRooms.describe(data), -- 0.47 F: the six property rooms
 		decor = DecorService:Describe(player),
 		businesses = BusinessService:Describe(player),
 		estate = EstateService:Describe(player),

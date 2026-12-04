@@ -58,7 +58,7 @@ end
 
 function PlacementMode.start(gui: ScreenGui, options: Options): string?
 	PlacementMode.stop()
-	local def = Furniture.ById[options.id]
+	local def = Furniture.Placeable[options.id] -- 0.47 F: 0.46 + curated pieces
 	local plot = PlacementMode.ownPlot()
 	if not def then
 		return "unknown furniture"

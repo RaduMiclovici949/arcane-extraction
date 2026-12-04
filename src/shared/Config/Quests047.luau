@@ -233,7 +233,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0089 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.H.D01.1 is revealed (Progress.Puzzles record)",
 		},
@@ -395,7 +394,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0053 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -557,7 +555,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0057 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -719,7 +716,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0061 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -881,7 +877,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0065 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -1046,7 +1041,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0069 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.H.D06.1 is revealed (Progress.Puzzles record)",
 		},
@@ -1208,7 +1202,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0073 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -1371,7 +1364,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0077 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -1534,7 +1526,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0081 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -1696,7 +1687,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0085 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -1862,7 +1852,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0090 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.S.D01.1 is revealed (Progress.Puzzles record)",
 		},
@@ -2025,7 +2014,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0054 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -2188,7 +2176,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0058 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -2351,7 +2338,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0062 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -2515,7 +2501,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0066 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -2682,7 +2667,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0070 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.S.D06.1 is revealed (Progress.Puzzles record)",
 		},
@@ -2845,7 +2829,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0074 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3007,7 +2990,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0078 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3170,7 +3152,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0082 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3335,7 +3316,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0086 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3500,7 +3480,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0091 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.M.D01.1 is revealed (Progress.Puzzles record)",
 		},
@@ -3664,7 +3643,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0055 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3828,7 +3806,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0059 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -3990,7 +3967,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0063 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -4153,7 +4129,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0067 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -4319,7 +4294,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0071 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.M.D06.1 is revealed (Progress.Puzzles record)",
 		},
@@ -4483,7 +4457,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0075 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -4645,7 +4618,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0079 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -4809,7 +4781,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0083 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -4971,7 +4942,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0087 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -5136,7 +5106,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0092 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.A.D01.1 is revealed (Progress.Puzzles record)",
 		},
@@ -5300,7 +5269,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0056 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -5462,7 +5430,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0060 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -5624,7 +5591,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0064 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -5786,7 +5752,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0068 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -5952,7 +5917,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0072 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 			"D03: offered once GDE.Secret.A.D06.1 is revealed (Progress.Puzzles record)",
 		},
@@ -6116,7 +6080,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0076 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -6281,7 +6244,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0080 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -6444,7 +6406,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0084 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},
@@ -6608,7 +6569,6 @@ local list: { QuestDef } = {
 			} :: Step,
 		},
 		seams = {
-			"F: reward item GDE.Furniture.0088 (furniture template pending)",
 			"D04: +5 district reputation (faction binding pending)",
 		},
 	},

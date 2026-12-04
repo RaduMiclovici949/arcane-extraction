@@ -100,6 +100,11 @@ for furnitureId, furniture in Furniture.ById do
 		unlockId = `Furniture_{furnitureId}`,
 	})
 end
+-- 0.47 F housing: the 220 curated furniture pieces are Unlock items with
+-- their bible id (Config/Furniture.Items047; district pools bind them)
+for _, template in Furniture.Items047 do
+	table.insert(generated, template)
+end
 
 -- Provisional regional sale values follow the inherited common-to-rare curve.
 local regionalTier: { [string]: number } = { H = 1, S = 2, M = 3, A = 4 }

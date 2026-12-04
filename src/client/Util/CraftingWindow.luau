@@ -39,6 +39,11 @@ export type Options = {
 	salvage: boolean, -- show the salvage list
 	salvageBonus: number?, -- preview bonus (Wand Workshop)
 	attune: boolean?, -- 0.47 E: boss-piece Witness attunement rows (needs `salvage`)
+	-- 0.47 F housing (public stations, FA-0.47-10): only recipes this returns
+	-- true for, and the job slots shown (default: `where`)
+	filter: ((recipeId: string, recipe: Crafting.Recipe) -> boolean)?,
+	jobKeys: { string }?,
+	empty: string?, -- Config/Strings key shown when no recipe is listed
 }
 
 local function costText(recipe: Crafting.Recipe): string
@@ -90,7 +95,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	-- Recipes don't change; list them once, sorted by output name
 	local ids: { string } = {}
 	for id, recipe in Crafting.Recipes do
-		if table.find(options.where, recipe.where) then
+		if table.find(options.where, recipe.where) and (not options.filter or options.filter(id, recipe)) then
 			table.insert(ids, id)
 		end
 	end
@@ -99,6 +104,9 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	end)
 	local function renderRecipes()
 		Ui.clearRows(recipeList)
+		if #ids == 0 and options.empty then
+			Ui.label(recipeList, Text.get(options.empty), UDim2.new(1, -8, 0, 40), nil, 13, Ui.Colors.Muted)
+		end
 		local tracked = jobs.tracked or {}
 		local counts = if latestInventory then RecipeIndex.counts(latestInventory.stash) else {}
 		local materials = if latestInventory then latestInventory.materials or {} else {}
@@ -137,7 +145,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	local function tickJob()
 		local now = jobs.now + (os.clock() - jobsAt)
 		claimFacility = nil
-		for _, where in options.where do
+		for _, where in options.jobKeys or options.where do
 			local job = (jobs.jobs or {})[where]
 			if job then
 				claimFacility = where

@@ -24,6 +24,12 @@
 --   CAT.nb.5: Community Hall regional facilities (Config/Crafting
 --   RegionalFacilities) work only in their own neighborhood.
 --   QOL.13: RequestTrackRecipe(recipeId, on) tracks up to MaxTracked recipes.
+--   0.47 F housing (founder FA-0.47-10): a recipe tagged access "public"
+--   with a `publicStation` may also be made at that public station
+--   (Shared/Util/PublicStations: basic or mandatory content only, in its hub,
+--   at its level gate, near its anchor; no house needed). Its timed job takes
+--   the one public slot (Crafting.Jobs[PublicStations047.JobSlot]). A home
+--   facility that can make it always comes first.
 --   -> CraftJobs({ jobs = { [facility] = { recipe, endsAt } }, tracked, now })
 --   Crafted furniture blueprints are recorded as unlocks at once (FDL.R7.41).
 
@@ -42,6 +48,9 @@ local BulkQuote = require(Shared.Util.BulkQuote)
 local JobRules = require(Shared.Util.JobRules)
 local GearRarity = require(Shared.Util.GearRarity)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local PublicStations = require(Shared.Util.PublicStations)
+local PublicStationConfig = require(Shared.Config.PublicStations047)
+local PublicStationReach = require(script.Parent.Parent.Parent.Util.PublicStationReach)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 
@@ -119,8 +128,8 @@ local function stationLevel(player: Player, where: string): number
 	return if buildingType then BuildingService:GetLevel(player, buildingType) else 0
 end
 
--- Why this player can't use this recipe here (nil = allowed).
-local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
+-- Why this player can't use this recipe at home / its fixed place (nil = allowed).
+local function homeBlocked(player: Player, recipe: Crafting.Recipe): string?
 	local kind = PlaceInfo.kind()
 	if recipe.where == "Tavern" then
 		return if kind == "Tavern" then nil else "Craft that at the Tavern workbench."
@@ -146,6 +155,32 @@ local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
 	return nil
 end
 
+-- Why this player can't use this recipe here (nil = allowed) and the job
+-- facility it runs at (its home facility, or the one public slot).
+local function recipeBlocked(player: Player, recipe: Crafting.Recipe): (string?, string)
+	local home = homeBlocked(player, recipe)
+	local stationId = recipe.publicStation
+	if not home or not stationId or recipe.where == "Tavern" then
+		return home, recipe.where
+	end
+	local data = DataService:GetData(player)
+	local here = if PlaceInfo.kind() == "Neighborhood" then PlaceInfo.neighborhoodId() or "H.HOME" else nil
+	local why, args = PublicStations.blocked(stationId, recipe, JobRules.recipeTier(recipe), {
+		here = here,
+		level = if data then data.Level or 1 else 1,
+		distance = PublicStationReach.distance(player, stationId),
+	})
+	if not why then
+		return nil, PublicStationConfig.JobSlot
+	end
+	-- in the station's own hub the public refusal is the useful answer
+	local station = PublicStationConfig.ById[stationId]
+	if station and here == station.hub and why ~= "PublicStations.NotHere" then
+		return if args then Text.format(why, args) else Text.get(why), recipe.where
+	end
+	return home, recipe.where
+end
+
 local function onRequestCraft(player: Player, recipeId: unknown)
 	if typeof(recipeId) ~= "string" or #(recipeId :: string) > 40 then
 		return
@@ -158,7 +193,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
 		return
 	end
-	local reason = recipeBlocked(player, recipe)
+	local reason, facility = recipeBlocked(player, recipe)
 	if reason then
 		Notify:FireClient(player, reason, "bad")
 		return
@@ -203,9 +238,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	-- M8.22: advanced recipes become a timed job (paid now, claimed later)
 	if JobRules.isTimed(recipe) then
 		local crafting = jobsOf(player)
-		local busy = if crafting
-			then JobRules.facilityBusy(crafting.Jobs, recipe.where)
-			else Text.get("Crafting.NotLoaded")
+		local busy = if crafting then JobRules.facilityBusy(crafting.Jobs, facility) else Text.get("Crafting.NotLoaded")
 		if busy then
 			Notify:FireClient(player, busy, "bad")
 			return
@@ -221,7 +254,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 			return
 		end
 		local seconds = JobRules.craftSeconds(recipe)
-		crafting.Jobs[recipe.where] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
+		crafting.Jobs[facility] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
 		Notify:FireClient(
 			player,
 			Text.format(

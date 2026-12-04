@@ -255,7 +255,10 @@ for q in new:
         steps.append(s)
     r = q["reward"]
     for item in r.get("items", []):
-        seams.append(f"F: reward item {item['item_id']} (furniture template pending)")
+        # 0.47 F housing: reward furniture is the right to place it once the
+        # quest is done (Config/Furniture047 source "quest", Util/FurnitureRules)
+        if not item['item_id'].startswith("GDE.Furniture."):
+            seams.append(f"F: reward item {item['item_id']} (furniture template pending)")
     if r.get("title"):
         seams.append(f"G: title reward '{r['title']}' (cosmetic title pending)")
     if r.get("reputation"):

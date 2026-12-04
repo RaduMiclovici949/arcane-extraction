@@ -395,6 +395,10 @@ def gen(args):
     wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs) | cursed)
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
+    # 0.47 F housing: curated furniture templates come from Config/Furniture047
+    # (Config/Furniture.Items047), never from this generator or a seam
+    existing |= set(re.findall(r'id = "([^"]+)",\s*name = "[^"]*",\s*category = "furniture"',
+                               (repo / 'src/shared/Config/Furniture047.luau').read_text(encoding='utf-8')))
     special = special047_ids(Path(args.bible), by_id, set(wanted))  # special047: templated in Items/Special047
     for item_id in wanted:
         if item_id in existing or item_id in special:  # special047

@@ -50,6 +50,8 @@ local function load(Runtime: any): any
 	c.Bestiary = S("Config/Bestiary047")
 	c.Quests047 = S("Config/Quests047")
 	c.Exploration = S("Config/Exploration047")
+	c.HomeSites = S("Config/HomeSites047") -- 0.47 F housing (OB-F-02)
+	c.Furniture = S("Config/Furniture") -- 0.47 F housing (OB-F-08 displays)
 	c.LootTables = S("Config/LootTables")
 	c.SpecialLoot = S("Config/SpecialLoot047")
 	c.Unidentified = S("Config/Unidentified047")
@@ -463,6 +465,9 @@ F.bossReward = function(c, row)
 		table.insert(paths, if special.challenge then "jackpot-challenge" else "jackpot")
 	end
 	out.paths = join(paths)
+	-- 0.47 F housing (OB-F-08): a placeable display piece backed by this item
+	local placeable = c.Furniture.Placeable[id]
+	out.display = placeable ~= nil and placeable.display == true
 	-- function / purpose (FA-0.47-05 / 06)
 	local fn = ""
 	if t then
@@ -802,6 +807,22 @@ end
 F.building = function(c, row)
 	local s = c.Exploration.SiteById[row.id]
 	if not s then
+		-- 0.47 F housing: the *.HOME.* neighborhood briefs (Config/HomeSites047;
+		-- not built = OPEN under its obligation, no flag: neighborhood layout)
+		local home = c.HomeSites.ById[row.id]
+		if home and home.built then
+			local booths = {}
+			for _, booth in home.booths do
+				table.insert(booths, booth.station)
+			end
+			return {
+				present = true,
+				hub = home.hub,
+				booths = table.concat(booths, ","),
+				quiet = home.quiet == true,
+				flagOn = true,
+			}
+		end
 		return { present = false }
 	end
 	local rooms = {}
