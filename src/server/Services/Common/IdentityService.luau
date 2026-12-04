@@ -33,6 +33,18 @@
 --   Path journeys (Util/PathJourneys, GDE-G06): optional, read verified facts,
 --     the Grandmaster title paid once (receipt + permanent marker)
 --   IdentitySnapshot gains `evolution` and `journeys`.
+--
+-- 0.47 G-dual (DualLineage047 flag, save v32 Identity.Secondary; Util/DualLineage):
+--   RequestSetSecondary(archiveIndex)  a saved archive entry of another family
+--                                      becomes the secondary (x0.5); nil / 0
+--                                      clears it. Hub only, never in a run or
+--                                      while travelling. Ascension V, or the
+--                                      MOCK early-access entitlement (A3).
+--   Whenever the identity changes (evolution, switch, archive resolve, load)
+--   the secondary is re-checked; one that is no longer valid is cleared with
+--   a notice, never replaced by another. GetModifiers adds the secondary's
+--   x0.5 effects once (GearService caps them); GetPowerIdentity feeds
+--   EffectivePower for the admission power. IdentitySnapshot gains `dual`.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -57,6 +69,8 @@ local Quests047 = require(Shared.Config.Quests047)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local LineageEvolution = require(Util.LineageEvolution)
 local PathJourneys = require(Util.PathJourneys)
+local DualLineage = require(Shared.Util.DualLineage)
+local EffectivePower = require(Shared.Util.EffectivePower)
 
 local IdentityService = {}
 
@@ -68,6 +82,7 @@ local PurchaseService: any
 local ContractService: any
 local UnlockService: any
 local ProgressionService: any
+local TravelService: any
 local Snapshot = Net.get("IdentitySnapshot")
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
@@ -86,6 +101,64 @@ end
 -- 0.47 G01: evolution and Path journeys also need Identity047
 local function enabled047(): boolean
 	return enabled() and FeatureFlags.isEnabled("Identity047")
+end
+
+-- 0.47 G-dual: the secondary lineage also needs DualLineage047
+local function enabledDual(): boolean
+	return enabled047() and FeatureFlags.isEnabled("DualLineage047")
+end
+
+local function rankOf(data: any): number
+	return data.Ascension and data.Ascension.Rank or 0
+end
+
+-- founder A3 (MOCK): the early-access entitlement removes the rank V gate only
+local function earlyAccess(data: any): boolean
+	local owned = data.Entitlements and data.Entitlements.Owned
+	return type(owned) == "table" and (owned[Identity047.Dual.EarlyAccessEntitlement] or 0) > 0
+end
+
+-- The secondary that applies now (nil when the flag is off, none is chosen or
+-- the saved one is no longer valid: fail closed).
+local function activeSecondary(data: any): string?
+	if not enabledDual() or not data or not data.Identity then
+		return nil
+	end
+	return DualLineage.active(data.Identity, rankOf(data), earlyAccess(data))
+end
+
+local SECONDARY_WHY: { [string]: string } = {
+	unknown = "Identity047.SecondaryWhyUnknown",
+	unowned = "Identity047.SecondaryWhyUnowned",
+	same = "Identity047.SecondaryWhySame",
+	family = "Identity047.SecondaryWhyFamily",
+	rank = "Identity047.SecondaryWhyRank",
+	pending = "Identity047.SecondaryWhyPending",
+}
+
+-- Re-checks the saved secondary after an identity change. One that is no
+-- longer valid is cleared with a notice; another one is never picked.
+-- Returns true when it cleared something. Inert while the flag is off.
+local function checkSecondary(player: Player, data: any): boolean
+	local identity = data and data.Identity
+	if not enabledDual() or not identity or type(identity.Secondary) ~= "string" or identity.Secondary == "" then
+		return false
+	end
+	local why = DualLineage.problem(identity, identity.Secondary, rankOf(data), earlyAccess(data))
+	if not why then
+		return false
+	end
+	local lineage = Lineages.ById[identity.Secondary]
+	identity.Secondary = ""
+	Notify:FireClient(
+		player,
+		Text.format("Identity047.SecondaryCleared", {
+			name = if lineage then lineage.displayName else "?",
+			why = Text.format(SECONDARY_WHY[why], { rank = Identity047.Dual.UnlockRank }),
+		}),
+		"info"
+	)
+	return true
 end
 
 -- Path journeys are re-checked after the facts they read change.
@@ -153,6 +226,7 @@ local function onLoaded(player: Player, data: any)
 		return
 	end
 	revealed[player] = true
+	checkSecondary(player, data) -- 0.47 G-dual: an unknown / invalid saved id is cleared
 	replicate(player, identity)
 	fireChanged(player)
 end
@@ -192,11 +266,33 @@ function IdentityService:GetModifiers(player: Player): { IdentityStats.Modifier 
 	if not identity then
 		return {}
 	end
-	return IdentityStats.modifiers(
+	-- 0.47 G-dual: a valid secondary adds its x0.5 effects once (source
+	-- "race2:<id>"); without one this is exactly IdentityStats.modifiers
+	return DualLineage.modifiers(
 		if identity.Lineage ~= "" then identity.Lineage else nil,
+		activeSecondary(data),
 		if identity.Path ~= "" then identity.Path else nil,
 		IdentityService.levelOf(identity.PathXP)
 	)
+end
+
+-- 0.47 G-dual (OB-G-65): the identity EffectivePower scores, secondary
+-- included (nil when identities are off or not revealed yet).
+function IdentityService:GetPowerIdentity(player: Player): EffectivePower.Identity?
+	if not enabled() or not revealed[player] then
+		return nil
+	end
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not identity then
+		return nil
+	end
+	return {
+		lineage = if identity.Lineage ~= "" then identity.Lineage else nil,
+		path = if identity.Path ~= "" then identity.Path else nil,
+		pathLevel = IdentityService.levelOf(identity.PathXP),
+		secondary = activeSecondary(data),
+	}
 end
 
 function IdentityService:Get(player: Player): any?
@@ -217,6 +313,7 @@ function IdentityService:Init(registry)
 	ContractService = registry.ContractService
 	UnlockService = registry.UnlockService
 	ProgressionService = registry.ProgressionService
+	TravelService = registry.TravelService
 end
 
 ---------------------------------------------------------------------------
@@ -280,10 +377,12 @@ function IdentityService:SendSnapshot(player: Player)
 		hub = inHub(player),
 		evolution = IdentityService.EvolutionView(player, data),
 		journeys = IdentityService.JourneyView(data),
+		dual = IdentityService.DualView(player, data),
 	})
 end
 
 local function refresh(player: Player, identity: any)
+	checkSecondary(player, DataService:GetData(player)) -- 0.47 G-dual: the primary may have changed
 	replicate(player, identity)
 	fireChanged(player)
 	IdentityService:SendSnapshot(player)
@@ -453,6 +552,9 @@ local function onResolve(player: Player, index: unknown)
 		return
 	end
 	if IdentityRules.resolvePending(identity, index :: number) then
+		if checkSecondary(player, data) then -- 0.47 G-dual: the replaced slot held it
+			fireChanged(player)
+		end
 		Notify:FireClient(
 			player,
 			if index == 0 then Text.get("Identity.PendingLineageDiscarded") else Text.get("Identity.ArchiveUpdated"),
@@ -622,10 +724,6 @@ end
 -- 0.47 G01: lineage evolution and Path journeys (Identity047 flag)
 ---------------------------------------------------------------------------
 
-local function rankOf(data: any): number
-	return data.Ascension and data.Ascension.Rank or 0
-end
-
 -- The evolution preview the client shows (nil when off / nothing to show).
 function IdentityService.EvolutionView(player: Player, data: any): any?
 	if not enabled047() or not revealed[player] then
@@ -794,6 +892,131 @@ local function onEvolve(player: Player, targetId: unknown)
 	refresh(player, identity)
 end
 
+---------------------------------------------------------------------------
+-- 0.47 G-dual: the dual-identity secondary (DualLineage047 flag)
+---------------------------------------------------------------------------
+
+-- The picker, the combination preview and the power effect (nil when off).
+function IdentityService.DualView(player: Player, data: any): any?
+	if not enabledDual() or not revealed[player] then
+		return nil
+	end
+	local identity = data.Identity
+	local rank = rankOf(data)
+	local early = earlyAccess(data)
+	local primary = if identity.Lineage ~= "" then identity.Lineage else nil
+	local path = if identity.Path ~= "" then identity.Path else nil
+	local level = IdentityService.levelOf(identity.PathXP)
+	local secondary = activeSecondary(data)
+	return {
+		secondary = secondary,
+		rank = rank,
+		needRank = Identity047.Dual.UnlockRank,
+		earlyAccess = early,
+		eligible = DualLineage.eligible(rank, early),
+		coefficient = Identity047.Dual.Coefficient,
+		candidates = DualLineage.candidates(identity, rank, early),
+		preview = if secondary then DualLineage.preview(primary, secondary, path, level) else nil,
+		-- OB-G-65: the factor the secondary multiplies the identity score by
+		powerFactor = EffectivePower.dualFactor(primary, secondary),
+	}
+end
+
+-- founder A3 (MOCK): why the early-access entitlement can't be bought now
+-- (nil = it can). PurchaseService asks before the mock fee.
+function IdentityService:CanBuyEarlyAccess(player: Player): string?
+	local data = DataService:GetData(player)
+	if not data or not data.Identity or not enabledDual() then
+		return Text.get("Identity047.EarlyAccessOff")
+	end
+	if earlyAccess(data) then
+		return Text.get("Identity047.EarlyAccessOwned")
+	end
+	if DualLineage.unlocked(rankOf(data)) then
+		return Text.format("Identity047.EarlyAccessFree", { rank = Identity047.Dual.UnlockRank })
+	end
+	return nil
+end
+
+local SET_REFUSALS: { [string]: string } = {
+	unknown = "Identity047.SecondaryUnowned",
+	unowned = "Identity047.SecondaryUnowned",
+	pending = "Identity047.SecondaryPending",
+	same = "Identity047.SecondarySame",
+	family = "Identity047.SecondaryFamily",
+	rank = "Identity047.SecondaryRank",
+}
+
+-- RequestSetSecondary(archiveIndex): types -> range -> rate limit -> state -> rules.
+-- nil or 0 clears the secondary.
+local function onSetSecondary(player: Player, index: unknown)
+	if index ~= nil and (typeof(index) ~= "number" or index ~= index or (index :: number) % 1 ~= 0) then
+		return
+	end
+	local slot = if index == nil then 0 else index :: number
+	if slot < 0 or slot > 64 or not canRequest(player) then
+		return
+	end
+	if not enabledDual() or not revealed[player] then
+		return
+	end
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not identity then
+		return
+	end
+	-- deployment lock: the hub only, never in a run or while travelling
+	if not inHub(player) or (TravelService and TravelService:IsTraveling(player)) then
+		Notify:FireClient(player, Text.get("Identity047.SecondaryHub"), "bad")
+		return
+	end
+	if slot == 0 then
+		if type(identity.Secondary) == "string" and identity.Secondary ~= "" then
+			local lineage = Lineages.ById[identity.Secondary]
+			identity.Secondary = ""
+			Notify:FireClient(
+				player,
+				Text.format("Identity047.SecondaryRemoved", { name = if lineage then lineage.displayName else "?" }),
+				"info"
+			)
+			refresh(player, identity)
+		end
+		return
+	end
+	local entry = identity.Archive[slot]
+	local why: string? = if not entry
+		then "unowned"
+		elseif entry.Pending then "pending"
+		else DualLineage.problem(identity, entry.Lineage, rankOf(data), earlyAccess(data))
+	if why or not entry then
+		Notify:FireClient(
+			player,
+			Text.format(SET_REFUSALS[why or "unowned"], {
+				name = if entry and Lineages.ById[entry.Lineage] then Lineages.ById[entry.Lineage].displayName else "?",
+				rank = Identity047.Dual.UnlockRank,
+			}),
+			"bad"
+		)
+		IdentityService:SendSnapshot(player)
+		return
+	end
+	if identity.Secondary == entry.Lineage then
+		IdentityService:SendSnapshot(player)
+		return
+	end
+	identity.Secondary = entry.Lineage
+	local lineage = Lineages.ById[entry.Lineage]
+	Notify:FireClient(
+		player,
+		Text.format("Identity047.SecondarySet", {
+			name = lineage.displayName,
+			pct = math.floor(Identity047.Dual.Coefficient * 100 + 0.5),
+		}),
+		"good"
+	)
+	refresh(player, identity)
+end
+
 function IdentityService:Start()
 	Net.get("RequestChoosePath").OnServerEvent:Connect(onChoosePath)
 	Net.get("RequestIdentity").OnServerEvent:Connect(function(player: Player)
@@ -821,6 +1044,10 @@ function IdentityService:Start()
 		RaidService:OnRunEnded(function(player: Player)
 			evaluateSoon(player) -- quest steps committed by the run's settlement
 		end)
+	end
+	-- 0.47 G-dual: the secondary lineage (flag read at boot like the 0.47 lanes)
+	if enabledDual() then
+		Net.get("RequestSetSecondary").OnServerEvent:Connect(onSetSecondary)
 	end
 	-- A07: weekly contracts earn at most two lineage tickets a week
 	if ContractService then

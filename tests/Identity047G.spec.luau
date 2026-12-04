@@ -283,17 +283,22 @@ return function(Runtime: any, Test: any)
 			-- an invalid pair contributes nothing (fail closed)
 			expect(#DualLineage.modifiers("Ashborn", "Emberkin", nil, nil)).toBe(#IdentityStats.modifiers("Ashborn"))
 		end)
-		it("without a secondary every snapshot is exactly as before; paid early access stays inactive", function()
+		it("without a secondary every snapshot is exactly as before; paid early access is mock only", function()
 			local equipped = { Armor = false, Bag = false, Wand = false, Trinket = false, Spells = {} }
 			local snap = EffectivePower.snapshot(equipped, { lineage = "Ashborn", path = "Pyromancer", pathLevel = 1 })
 			expect(string.find(snap.fingerprint, "+", 1, true)).toBeNil()
 			local tail = "|Ashborn/Pyromancer/1"
 			expect(string.sub(snap.fingerprint, -#tail)).toBe(tail)
-			expect(Identity047.Dual.PaidEarlyAccess).toBe(false)
+			-- 0.47 G-dual (OB-G-66): exactly the one MOCK entitlement, no real
+			-- product (no product id, no power; tests/Dual047G pins the rest)
+			expect(Identity047.Dual.PaidEarlyAccess).toBe("mock")
 			for _, product in Products.List do
 				local text = string.lower(`{product.sku} {product.grants}`)
-				expect(string.find(text, "dual", 1, true)).toBeNil()
-				expect(string.find(text, "secondary", 1, true)).toBeNil()
+				if string.find(text, "dual", 1, true) or string.find(text, "secondary", 1, true) then
+					expect(product.sku).toBe("DualEarlyAccess")
+					expect(product.kind).toBe("Entitlement")
+					expect(product.power).toBeNil()
+				end
 			end
 		end)
 	end)

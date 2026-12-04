@@ -5,6 +5,9 @@
 -- (IdentityService, Identity047 flag); lore text from Config/IdentityLore047.
 -- Plain menu rows with tap buttons, so it works the same on touch and PC.
 -- A snapshot without `evolution` / `journeys` (flag off) adds only the lore.
+-- 0.47 G-dual: the secondary lineage picker (snapshot `dual`, DualLineage047
+-- flag): eligible archive entries, a combination preview (Util/DualLineage,
+-- display only; the server re-checks everything), Set / Clear buttons.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,6 +17,8 @@ local Cosmetics = require(Shared.Config.Cosmetics)
 local IdentityLore047 = require(Shared.Config.IdentityLore047)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
+local DualLineage = require(Shared.Util.DualLineage)
+local EffectivePower = require(Shared.Util.EffectivePower)
 
 local IdentityView047 = {}
 
@@ -79,6 +84,109 @@ local function evolution(row: Row, s: any)
 	end
 end
 
+local DUAL_WHY: { [string]: string } = {
+	same = "Ui.Identity047Dual.WhySame",
+	family = "Ui.Identity047Dual.WhyFamily",
+	pending = "Ui.Identity047Dual.WhyPending",
+	rank = "Ui.Identity047Dual.WhyRank",
+	unowned = "Ui.Identity047Dual.WhyUnowned",
+	unknown = "Ui.Identity047Dual.WhyUnowned",
+}
+
+local function factorText(factor: number): string
+	return tostring(math.floor(factor * 1000 + 0.5) / 1000)
+end
+
+local function previewRows(row: Row, rows: { any })
+	for _, r in rows do
+		row(Text.format(if r.cap then "Ui.Identity047Dual.PreviewRowCap" else "Ui.Identity047Dual.PreviewRow", {
+			stat = r.stat,
+			primary = pct(r.primary),
+			secondary = pct(r.secondary),
+			combined = pct(r.combined),
+			cap = if r.cap then pct(r.cap) else "",
+		}))
+	end
+end
+
+local previewing: number? = nil
+
+local function dual(row: Row, s: any, rerender: () -> ())
+	local d = s.dual
+	if type(d) ~= "table" then
+		return
+	end
+	local coefficient = math.floor((d.coefficient or 0.5) * 100 + 0.5)
+	row(Text.format("Ui.Identity047Dual.Header", { pct = coefficient, rank = d.needRank }))
+	if d.earlyAccess and (d.rank or 0) < d.needRank then
+		row(Text.get("Ui.Identity047Dual.EarlyAccess"))
+	elseif not d.eligible then
+		row(Text.format("Ui.Identity047Dual.Locked", { rank = d.needRank, have = d.rank or 0 }))
+	end
+	if d.secondary then
+		local lineage = Lineages.ById[d.secondary]
+		row(
+			Text.format("Ui.Identity047Dual.Current", {
+				name = lineageName(d.secondary),
+				family = if lineage then lineage.family else "?",
+				factor = factorText(d.powerFactor or 1),
+			}),
+			if s.hub then Text.get("Ui.Identity047Dual.Clear") else nil,
+			if s.hub
+				then function()
+					Net.get("RequestSetSecondary"):FireServer(0) -- the server answers with a fresh snapshot
+				end
+				else nil
+		)
+		previewRows(row, d.preview or {})
+	else
+		row(Text.get("Ui.Identity047Dual.NoneChosen"))
+	end
+	if #(d.candidates or {}) == 0 then
+		row(Text.get("Ui.Identity047Dual.NoArchive"))
+		return
+	end
+	for _, c in d.candidates do
+		local lineage = Lineages.ById[c.lineage]
+		local family = if lineage then lineage.family else "?"
+		if c.problem then
+			row(Text.format("Ui.Identity047Dual.CandidateBlocked", {
+				name = lineageName(c.lineage),
+				family = family,
+				why = Text.format(DUAL_WHY[c.problem] or "Ui.Identity047Dual.WhyUnowned", { rank = d.needRank }),
+			}))
+		elseif c.lineage ~= d.secondary then
+			local shown = previewing == c.index
+			row(
+				Text.format("Ui.Identity047Dual.Candidate", {
+					name = lineageName(c.lineage),
+					family = family,
+					rarity = if lineage then lineage.rarity else "?",
+				}),
+				Text.get(if shown then "Ui.Identity047Dual.Hide" else "Ui.Identity047Dual.Preview"),
+				function()
+					previewing = if shown then nil else c.index
+					rerender()
+				end
+			)
+			if shown then
+				local path = if s.path ~= "" then s.path else nil
+				previewRows(row, DualLineage.preview(s.lineage, c.lineage, path, s.pathLevel))
+				local factor = EffectivePower.dualFactor(s.lineage, c.lineage)
+				local hint = Text.format("Ui.Identity047Dual.Hint", { pct = coefficient, factor = factorText(factor) })
+				if s.hub then
+					row(hint, Text.get("Ui.Identity047Dual.Choose"), function()
+						previewing = nil
+						Net.get("RequestSetSecondary"):FireServer(c.index)
+					end)
+				else
+					row(hint)
+				end
+			end
+		end
+	end
+end
+
 local function stepLabel(journey: any, step: any): string
 	if step.kind == "path_owned" then
 		return Text.format("Ui.Identity047.StepOwned", { path = journey.path })
@@ -135,6 +243,7 @@ end
 function IdentityView047.rows(row: Row, s: any, rerender: () -> ())
 	lore(row, s)
 	evolution(row, s)
+	dual(row, s, rerender)
 	journeys(row, s, rerender)
 end
 

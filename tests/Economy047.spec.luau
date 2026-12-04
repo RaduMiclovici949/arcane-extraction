@@ -347,6 +347,7 @@ return function(Runtime: any, Test: any)
 				"DecorCrystalspire",
 				"DecorMoonmarble",
 				"DecorStoneFountain",
+				"DualEarlyAccess", -- 0.47 G-dual: MOCK early access (OB-G-66)
 				"ForgeRank",
 				"FounderBundle",
 				"GoldPack1000",

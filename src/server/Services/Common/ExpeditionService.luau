@@ -4,11 +4,15 @@
 -- Updated by a required settlement step ("Expedition"), so it happens
 -- exactly once per run with the rest of the settlement (0.25 H01).
 -- QueueService asks :AdmissionMember for Util/Admission.
+-- 0.47 G-dual (OB-G-65): the member's power is the EffectivePower snapshot
+-- (gear score x identity, both lineages; IdentityService:GetPowerIdentity).
+-- With identities off it is exactly the gear score, as before.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local EffectivePower = require(Shared.Util.EffectivePower)
 local Admission = require(script.Parent.Parent.Parent.Util.Admission)
 
 local ExpeditionService = {}
@@ -16,6 +20,7 @@ local ExpeditionService = {}
 local DataService: any
 local RaidService: any
 local InventoryService: any
+local IdentityService: any
 
 -- Admission facts for one player (nil if not loaded).
 function ExpeditionService:AdmissionMember(player: Player): Admission.Member?
@@ -43,7 +48,10 @@ function ExpeditionService:AdmissionMember(player: Player): Admission.Member?
 		equippedTiers = tiers,
 		lastMapId = if record.LastMapId ~= "" then record.LastMapId else nil,
 		lastSettledAt = if (record.LastSettledAt or 0) > 0 then record.LastSettledAt else nil,
-		power = InventoryService:GetGearScore(player),
+		power = EffectivePower.power(
+			InventoryService:GetGearScore(player),
+			IdentityService and IdentityService:GetPowerIdentity(player)
+		),
 	}
 end
 
@@ -56,6 +64,7 @@ function ExpeditionService:Init(registry)
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
+	IdentityService = registry.IdentityService
 end
 
 function ExpeditionService:Start()

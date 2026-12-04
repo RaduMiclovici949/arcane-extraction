@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 31, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 32, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
 		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
@@ -93,7 +93,8 @@ return table.freeze({
 		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
 		-- v23 (0.46): Paths[pathId] = mastery XP of each other unlocked Path (M5.B1); Archive =
 		-- saved identities { Lineage, Path } (A19 Essence Archive); Tickets = earned lineage
-		-- roll tickets (A07).
+		-- roll tickets (A07). v32 (0.47 G-dual): Secondary = the dual-identity secondary
+		-- lineage id ("" = none; a saved archive entry of another family, founder A2).
 		Identity = table.freeze({
 			Lineage = "",
 			Path = "",
@@ -102,6 +103,7 @@ return table.freeze({
 			Paths = {},
 			Archive = {},
 			Tickets = 0,
+			Secondary = "",
 		}),
 		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
 		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).

@@ -238,6 +238,10 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Sigils.Bought", check = arrayOf(record({ Cover = "number", Gold = "boolean" })) }, -- v24
 	{ path = "Extras.History", check = arrayOf(record({})) },
 	{ path = "Extras.MasteryChoice", check = mapOf(isString) }, -- v31 (0.47 G02, owner ProgressExtrasService)
+	-- v32 (0.47 G-dual, owner IdentityService): a lineage id or "" (none). A
+	-- non-string refuses the save; an unknown or no longer valid id is a string
+	-- and is cleared with a notice on load (IdentityService), never applied.
+	{ path = "Identity.Secondary", check = isString },
 	-- v26 (0.46 WP11 housing)
 	{
 		path = "House.Decor",

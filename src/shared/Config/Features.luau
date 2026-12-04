@@ -344,6 +344,18 @@ local flags: { [string]: Flag } = {
 		gate = "Identity047G tests + Studio run (evolution preview/confirm/pending, journey steps, title paid once, Ascension interrupt recovery)",
 		description = "Lineage evolution and Path journeys.",
 	},
+	-- 0.47 G-dual: the dual-identity secondary lineage (founder A2 + D04; save v32
+	-- Identity.Secondary, RequestSetSecondary in the hub, x0.5 before the caps,
+	-- counted in EffectivePower and the admission power). Needs Identities and
+	-- Identity047 on. Off = no secondary is applied or can be chosen; a saved
+	-- choice is kept untouched. Premium early access is a MOCK entitlement
+	-- (Monetization flag, OB-G-66, live gated by A24).
+	DualLineage047 = {
+		default = false,
+		since = "0.47",
+		gate = "Dual047G tests + Studio run (picker, rank V gate, mock early access, run lock, clear on primary change, stats within caps)",
+		description = "Dual lineage: a secondary lineage at 50 %.",
+	},
 	-- 0.47 G03 (lane G-collections): the 24 regional collections (discovery
 	-- journal, never custody), 20 live completion achievements and the 4
 	-- legendary journeys; titles + display plaque recognition paid once
@@ -575,6 +587,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"DualLineage047",
 		"Identity047",
 		"Collections047",
 		"Endgame047",
@@ -617,7 +630,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 36, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047
+	Version = 37, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

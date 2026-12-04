@@ -6,6 +6,9 @@
 -- real receipt will: ReceiptService "purchase:<receipt>" (exactly once) +
 -- Util/Entitlements (caps, policy, pending, history).
 -- Inert while the Monetization flag is off.
+-- 0.47 G-dual (still mock, OB-G-66): DualEarlyAccess removes the Ascension V
+-- gate of the dual secondary (IdentityService:CanBuyEarlyAccess); live sales
+-- wait for A24.
 -- 0.46 WP16 (still mock): gold packs (weekly cap), kits, boosts (online
 -- time only), instant research, guaranteed forge, paid cosmetics, the
 -- founder bundle listing; purchase history + a 30-day spending limit the
@@ -85,6 +88,13 @@ function PurchaseService:Precheck(player: Player, sku: string, args: any?): stri
 			return "choose a Path"
 		end
 		local why = IdentityService and IdentityService:CanUnlockPaid(player, pathId)
+		if why or not IdentityService then
+			return why or "identities are off"
+		end
+	end
+	-- 0.47 G-dual (founder A3, MOCK): early access to the dual secondary
+	if product.grants == "DualEarlyAccess" then
+		local why = IdentityService and IdentityService:CanBuyEarlyAccess(player)
 		if why or not IdentityService then
 			return why or "identities are off"
 		end
@@ -218,6 +228,9 @@ function PurchaseService:MockPurchase(
 		return "Rejected"
 	end
 	player:SetAttribute("SpellSlotsPaid", Entitlements.count(data.Entitlements, "ExtraSpellSlot"))
+	if result == "Granted" and product and product.grants == "DualEarlyAccess" and IdentityService then
+		IdentityService:SendSnapshot(player) -- the secondary picker opens (0.47 G-dual)
+	end
 	return result
 end
 
