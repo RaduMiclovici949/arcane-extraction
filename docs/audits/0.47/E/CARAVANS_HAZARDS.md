@@ -17,7 +17,7 @@ Strings: `Caravan.*`, `Ui.Caravan.*`, `NaturalHazard.*`. Nothing is saved, so th
 ## 1. Caravans: what was built
 
 - **Schedule.** A bible `"HH:MM"` departure is the real moment `Util/WorldClock` shows that hour. `CaravanRules.secondsOfHour` is the exact inverse of `WorldClock.hour`, and a test checks it against `WorldClock`. With the 20-minute day, 08:00 is 120 s into the cycle and 16:00 is 600 s. A trip dwells 60 s at each stop and drives 30 s between stops, so a five-stop trip takes 420 s. That is less than the 480 s gap between departures, so trips never overlap.
-- **Wagon.** A placeholder wagon with a canopy, wheels, a driver and a name sign (`Util/Build`). It stands 10 studs beside each district's `"<district>.route"` anchor, with its height taken from a raycast down to the ground. It moves in a straight line between stops. The model carries the `CaravanId` and `TripId` attributes. A route stop whose anchor is missing in this map is skipped; a caravan with no reachable stop never departs.
+- **Wagon.** A placeholder wagon with a canopy, wheels, a driver and a name sign (`Util/Build`). It stands 10 studs beside each district's `"<district>.route"` anchor, with its height taken from a raycast down to the ground. It drives the district road network between stops (section 6). The model carries the `CaravanId` and `TripId` attributes. A route stop whose anchor is missing in this map is skipped; a caravan with no reachable stop never departs.
 - **Selling.** The wagon has a server-checked prompt (`Util/Prompts`) that is enabled only while it dwells. The prompt sends `CaravanStock` to that player. `RequestCaravanBuy` validates in this order:
   1. types (string / number);
   2. range (id length ≤ 80, integer index 1..16);
@@ -80,7 +80,7 @@ The 16 contracts keep the bible id, event, site, kind, damage/tick, tick, max ex
 - Timing: caravans dwell 60 s and drive 30 s per leg; hazards rest 8 s between pulses; a debuff is re-applied every 1 s.
 - `PerPlayerCap` 4 units per trip. The Watch can't buy (police don't loot).
 - Derived vendor price: 2.2 × `goldPerMaterial` × tier, anchored to the bible's 44 g Bonding Lacquer.
-- The wagon stands 10 studs beside the route anchor; buying reach is 14 studs; movement is a straight line between stops.
+- The wagon stands 10 studs beside the route anchor; buying reach is 14 studs; movement follows the road network (section 6).
 - Hazard exit / spawn clearance is radius + 24 studs, on a 12-stud ring with 8 spots.
 - Slows follow the same environment rule as damage: no slow on Ghosts.
 - One stock pool per trip, shared by its offers. A failed trip sells its leftovers at a single district (the one it was at or heading for).
@@ -95,7 +95,7 @@ The 16 contracts keep the bible id, event, site, kind, damage/tick, tick, max ex
 | 9 stock ids without a runtime template (table above) | add a template (or keep the seam row in `ItemSeams047`) | F (named materials) |
 | Caravan stock becomes a live source: clear `sourcePending` on FloodlineReedFiber, Material.0059/0099/0100, ThresholdGlass, and bump their Grimoire chapter version, when `Caravans047` goes live | `tools/audit/items047.py` → `Catalog047` | C / H (at flag activation) |
 | `counter_recipe_id` (16 recipes) | Chapter F crafting recipe whose item is real (never a compulsory item) | F |
-| Wagon pathing along roads (`Util/RouteNetwork`) instead of a straight line; a real wagon model | art / H | H |
+| A real wagon model (pathing done: section 6) | 0.5 visual update (OB-E-30b, FA-0.47-08) | 0.5 |
 | Hazard sites outside the D03 batch (8 contracts use the route anchor) | sites placed → their anchors win automatically | D (next batch) |
 | Studio benchmark + multi-client (two buyers, shared stock) | script below | parent / H |
 
@@ -136,3 +136,15 @@ Setup (Edit mode): Workspace attributes `PlaceKind = "Map"`, `MapId = "Map1"`, `
 11. `DebugHazard:Fire("SP.Hazard.spore_dust", 60)` while Red and inside the patch. Expect `Status` to contain `Slow`, WalkSpeed at about ×0.92 while Active, and at most 6 s of effect.
 12. `DebugHazard:Fire("SP.Hazard.coastal_cold", 0)`: the patch is removed (`StopForEvent`).
 13. Optional refusal check: put a `SpawnLocation` named `MapSpawnTest` at the H.D05.1 anchor and start the hazard again. Output shows `blocked`, or the spot moves at least 28 studs away.
+
+## 6. E closure: wagons on the road network (OB-E-30a)
+
+Tests: `tests/BossBody047E.spec.luau` (caravan block). No flag, save or remote change.
+
+- **Network.** `CaravanRules.network(districts, anchorOf)`: a `Util/RouteNetwork` graph per region, one node per district whose `"<district>.route"` anchor exists in this map (node id = district id, built lazily at the first departure), one edge per catalog neighbour pair: the same district roads `AuthoredWorld` builds (in the Hollowmere overlay the route anchors are the legacy district centres).
+- **Legs.** `CaravanRules.legPath`: stop beside district A -> the network's shortest node path A..B -> stop beside B; interior nodes are ground-raycast. `CaravanRules.along(points, alpha)` places the wagon by length along that polyline and faces it along the current segment, so it drives onto the road, along it and off to the next stop in the same 30 s leg.
+- **Fallback (documented, counted).** A leg whose districts the network does not connect is the straight segment between the two stops: one `warn` per leg ("no road ... straight segment (OB-E-30a fallback)") and `CaravanService:PathStats()` = `{ legs, road, straight }`. With the catalog data every caravan leg (8 caravans, 32 legs) is a road leg: `straight = 0` (tested).
+
+Studio (parent; setup as in section 5):
+1. `DebugCaravan:Fire("GDE.Caravan.H.1")`, wait 60 s: the wagon leaves its stop, turns onto the H.D01-H.D02 road, drives along it, and stops beside H.D02's route anchor.
+2. Output has no "straight segment" warning for any caravan of the region (`PathStats()` lives in the running service; an `execute_luau` require is a fresh copy).

@@ -14,6 +14,12 @@
 --   * Failure: the trip ends on the road; its unsold stock becomes a public
 --     fallback supply at the district it was heading for. Purchases already
 --     made are never touched.
+--   * Roads (0.47 E OB-E-30a): a wagon drives the region's district road
+--     network (Util/RouteNetwork: nodes = the "<district>.route" anchors,
+--     edges = the catalog district neighbours, the roads AuthoredWorld
+--     builds) between stops: stop -> route nodes -> next stop. A leg whose
+--     districts the network does not connect is the documented straight
+--     segment (legPath returns no nodes; CaravanService counts it).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -22,6 +28,7 @@ local Items = require(Shared.Config.Items)
 local Shops = require(Shared.Config.Shops)
 local Crafting = require(Shared.Config.Crafting)
 local World = require(Shared.Config.World)
+local RouteNetwork = require(script.Parent.RouteNetwork)
 
 local CaravanRules = {}
 
@@ -296,6 +303,77 @@ function CaravanRules.fail(trip: Trip, now: number): number?
 	trip.fallbackStop = if where.phase == "Travel" then where.nextStop else where.stop
 	trip.failedAt = now
 	return trip.fallbackStop
+end
+
+---------------------------------------------------------------------------
+-- Roads (0.47 E OB-E-30a)
+---------------------------------------------------------------------------
+
+export type District = { id: string, neighbors: { string } }
+
+-- The road network of a region: one node per district whose route anchor
+-- exists here (node id = district id), one edge per neighbour pair.
+function CaravanRules.network(districts: { District }, anchorOf: (string) -> Vector3?): RouteNetwork.Graph
+	local positions: { [string]: Vector3 } = {}
+	for _, district in districts do
+		positions[district.id] = anchorOf(district.id .. ".route") :: any
+	end
+	local routes: { { string } } = {}
+	for _, district in districts do
+		for _, neighbor in district.neighbors do
+			if district.id < neighbor then
+				table.insert(routes, { district.id, neighbor })
+			end
+		end
+	end
+	return RouteNetwork.fromRoutes(routes, positions)
+end
+
+-- One leg's polyline: the stop beside `fromDistrict`, the road nodes of the
+-- network path, the stop beside `toDistrict`. nodes = nil: no network path
+-- (the straight segment, counted by the caller).
+function CaravanRules.legPath(
+	graph: RouteNetwork.Graph,
+	fromDistrict: string,
+	toDistrict: string,
+	fromStop: Vector3,
+	toStop: Vector3
+): ({ Vector3 }, { string }?)
+	local nodes = RouteNetwork.path(graph, fromDistrict, toDistrict)
+	if not nodes then
+		return { fromStop, toStop }, nil
+	end
+	local points = { fromStop }
+	for _, id in nodes do
+		table.insert(points, graph.nodes[id])
+	end
+	table.insert(points, toStop)
+	return points, nodes
+end
+
+-- The point `alpha` (0..1) of the way along a polyline by length, and the
+-- unit direction of travel there (zero when the line has no length).
+function CaravanRules.along(points: { Vector3 }, alpha: number): (Vector3, Vector3)
+	local total = 0
+	for i = 2, #points do
+		total += (points[i] - points[i - 1]).Magnitude
+	end
+	if #points == 0 then
+		return Vector3.zero, Vector3.zero
+	end
+	if total <= 1e-6 then
+		return points[1], Vector3.zero
+	end
+	local want = math.clamp(alpha, 0, 1) * total
+	for i = 2, #points do
+		local a, b = points[i - 1], points[i]
+		local length = (b - a).Magnitude
+		if length > 1e-6 and (want <= length or i == #points) then
+			return a:Lerp(b, math.clamp(want / length, 0, 1)), (b - a).Unit
+		end
+		want -= length
+	end
+	return points[#points], Vector3.zero
 end
 
 return CaravanRules

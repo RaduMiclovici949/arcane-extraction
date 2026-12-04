@@ -51,6 +51,7 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Enemies = script.Parent.Parent.Parent.Enemies
 local Body = require(Enemies.Body)
+local BossBody = require(Enemies.BossBody)
 local Attacks = require(Enemies.Attacks)
 local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
@@ -84,6 +85,7 @@ export type SpawnOptions = {
 	elite: boolean?, -- 0.46 WS.56: an authored elite spawn is one rank higher
 	pack: Families.Pack?, -- 0.47 E01: the pack a family "pack" member hunts with
 	authored: string?, -- OB-E-29: catalog AuthoredEnemyId (its behavior binding with Enemies047)
+	body: string?, -- 0.47 E OB-E-30a: a permanent boss's own body (Config/BossBodies047 key)
 }
 
 type Guard = {
@@ -261,10 +263,20 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		return nil
 	end
 	local opts: SpawnOptions = options or {}
-	local model, humanoid, root = Body.build(
-		{ name = def.displayName, color = def.color, health = def.health, walkSpeed = def.walkSpeed, size = def.size },
-		position
-	)
+	local spec =
+		{ name = def.displayName, color = def.color, health = def.health, walkSpeed = def.walkSpeed, size = def.size }
+	local model: Model, humanoid: Humanoid, root: BasePart
+	if opts.body then
+		-- 0.47 E OB-E-30a: a permanent boss's own body; same root / Humanoid
+		-- (the stand-in type's size) so this AI runs unchanged
+		local m, h, r = BossBody.build(opts.body, spec, position)
+		if not m or not h or not r then
+			return nil
+		end
+		model, humanoid, root = m, h, r
+	else
+		model, humanoid, root = Body.build(spec, position)
+	end
 	model:SetAttribute("EnemyType", typeName)
 	-- 0.46: building guards and Watch constables are crime targets; every
 	-- other enemy (camps, habitats, events, bosses, mimics) is a legal hunt
@@ -352,9 +364,16 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		end)
 	end
 	if def.summons then
+		-- summons never wear the summoner's boss body (OB-E-30a)
+		local summonOpts: SpawnOptions = table.clone(opts)
+		summonOpts.body = nil
 		for i = 1, def.summons.count do
 			local angle = i / def.summons.count * math.pi * 2
-			self:Spawn(def.summons.type, position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6), opts)
+			self:Spawn(
+				def.summons.type,
+				position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6),
+				summonOpts
+			)
 		end
 	end
 	return model

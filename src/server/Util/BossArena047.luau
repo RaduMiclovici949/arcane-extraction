@@ -10,7 +10,8 @@
 -- solved, then exposed for Bosses047.ExposeSeconds; health thresholds
 -- (controller.damaged) move to the next phase and clear the old hazards.
 -- The inherited arenas (Util/AuthoredArena) are untouched; the public
--- recovery lane and permanent gate are AuthoredArena.fixtures.
+-- recovery lane and permanent gate are AuthoredArena.fixtures, facing the
+-- boss's bible exit room (0.47 E OB-E-31, Arena.exitFor).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -72,13 +73,45 @@ function Arena.habitatPosition(boss: Bosses047.Boss): Vector3?
 	return site.at + Vector3.new(0, 0, if site.facing == "N" then -out else out)
 end
 
+-- 0.47 E OB-E-31: the arena's bible exit (its built exit room), as the
+-- fixtures' exit. nil + reason when the exit site is not built: fail closed
+-- (no arena marker, Start_ refuses), logged once per boss and listed in
+-- Arena.exitFailures (test-visible); never a default direction. The sites
+-- stand only with Exploration047 (Util/ExploreWorld): flag off = unbuilt.
+local exitWarned: { [string]: boolean } = {}
+Arena.exitFailures = {} :: { [string]: string } -- boss id -> reason (this server)
+
+function Arena.exitFor(boss: Bosses047.Boss, center: Vector3): (AuthoredArena.Exit?, string?)
+	local room, site = Rules.exitRoom(boss, Exploration047.SiteById)
+	if not FeatureFlags.isEnabled("Exploration047") then
+		room, site = nil, `{boss.id}: exit site not built (Exploration047 off)`
+	end
+	local direction = room and Rules.flatDirection(center, room)
+	if not room or not direction then
+		local reason = if room then `{boss.id}: exit room is at the arena center` else site
+		Arena.exitFailures[boss.id] = reason
+		if not exitWarned[boss.id] then
+			exitWarned[boss.id] = true
+			warn(`[BossArena047] OB-E-31 fail closed: {reason}`)
+		end
+		return nil, reason
+	end
+	Arena.exitFailures[boss.id] = nil
+	return { direction = direction, exit = boss.exit, siteName = site.name }, nil
+end
+
 -- The arena in this place: only where the habitat sites are built
--- (Exploration047 with the authored region), else nil (not placed).
+-- (Exploration047 with the authored region) and its bible exit site is
+-- built too (OB-E-31), else nil (not placed).
 function Arena.arenaPosition(boss: Bosses047.Boss): Vector3?
 	if not FeatureFlags.isEnabled("Exploration047") then
 		return nil
 	end
-	return Arena.habitatPosition(boss)
+	local position = Arena.habitatPosition(boss)
+	if position and not Arena.exitFor(boss, position) then
+		return nil
+	end
+	return position
 end
 
 -- A wandering variant's stop in a route district.
@@ -130,7 +163,11 @@ function Arena.begin(entry: any, services: any, hooks: any): any
 	local scenery = Instance.new("Folder")
 	scenery.Name = entry.def.displayName .. " arena"
 	scenery.Parent = workspace
-	local recovery = AuthoredArena.fixtures(entry.center, radius, entry.def.displayName)
+	-- OB-E-31: the lane + gate face the bible exit room (EncounterService
+	-- refuses to start a new boss whose exit is unresolved)
+	local exit = Arena.exitFor(boss, entry.center)
+	assert(exit, `{boss.id}: arena exit unresolved (OB-E-31)`)
+	local recovery = AuthoredArena.fixtures(entry.center, radius, entry.def.displayName, exit)
 	local controller: any = {}
 	local ownWeak: { Humanoid } = {} -- this arena's weak points (cleared on every rebuild)
 	local function clearWeak()

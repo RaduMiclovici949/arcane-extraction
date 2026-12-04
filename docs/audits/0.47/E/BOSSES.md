@@ -38,7 +38,7 @@ Verbs (`Config/Bosses047` header): `ground` (operate a part only while it is vis
 
 Within every one of the 16 bosses the three mechanics are distinct (tested; the inherited 8 keep warning / hold / lure / turn / cover / match / sequence).
 
-- **Body:** an existing `Config/Guards` type stands in (E01 owns enemy actions); base health = bible `stats_candidate.hp` (1700 / 3400 / 7000 / 12500, no extra tier scale), leash = 60. Its melee damage stays the Guards value (`AIService` clamps `DamageScale` to 1-1.5); the bible `base_damage` (22 / 30 / 40 / 52) is the damage of the boss's **marked hazards**.
+- **Body:** its own greybox body since the E closure (section 9); an existing `Config/Guards` type still drives the AI (E01 owns enemy actions); base health = bible `stats_candidate.hp` (1700 / 3400 / 7000 / 12500, no extra tier scale), leash = 60. Its melee damage stays the Guards value (`AIService` clamps `DamageScale` to 1-1.5); the bible `base_damage` (22 / 30 / 40 / 52) is the damage of the boss's **marked hazards**.
 - **Scaling:** unchanged `EncounterRules.scale` by credited participants (x1 / x1.5 / x2 HP, x1 / x1.25 / x1.5 damage); a mechanic action counts as contribution (`verified_phase_or_control`), as do damage and healing (existing paths).
 - **Wipe / reset:** the existing `checkWipes` (no living contributor in the arena for 40 s): new attempt (contribution cleared, same instance id, settled claims kept), the boss walks back to the arena center visibly, full health, phase 1 controls rebuilt, and the attempt's challenge receipts and hits are cleared. Every arena has the public recovery lane and the permanent gate (`AuthoredArena.fixtures`).
 - **Arena:** a tagged `EncounterArena` marker per new boss in its region's map (`EncounterService` `placeMarkers`), so the inherited Challenge prompt and `StartAtArena` (one instance, respawn time) apply. Position: 34 studs in front of the explored habitat site's door when the site is in the D03 batch (GDE.Site.H.D04.6, H.D08.6, S.D10.6), else district center + (-47, 0, 46).
@@ -72,7 +72,7 @@ Stand-in bodies; verbs and hazard shapes per bible text; hazard damage = bible b
 | Events lane calls `EncounterService:TryStartWandering("GDE.Wandering.<R>", rng)` when `GDE.Event.<R>.Chain.2` reaches its stage (the event ids are E03's) | E03 / parent merge |
 | Grimoire: the 112 boss templates are `sourcePending`; clear it and bump Armory / Artifacts / Arcana versions when Bosses047 ships (Grimoire not editable in this lane) | parent / H |
 | Challenges for the 8 inherited bosses (their phases credit controls but carry no per-phase receipt yet); until then their Witness Trophy entry stays empty | E follow-up |
-| Distinct stand-in boss bodies / attacks (bible art identity, telegraph silhouettes) | E01 / 0.5 models |
+| Real boss models (bible art identity, telegraph silhouettes): drop-in `ServerStorage.BossAssets/<boss id>` (section 9) | 0.5 visual update (OB-E-30b, FA-0.47-08) |
 | Diorama -> placeable furniture, Witness Trophy display, Core Fragment / Inscribed Plate named-material services | F / G |
 | Wardcoat candidate trait (environmental resistance), Focus healing trade-off | C02 follow-up |
 | Perfect Echo (Mythical) source | founder / 0.65 (stays out of the roll) |
@@ -95,3 +95,20 @@ Setup (Edit mode): Workspace attributes `PlaceKind = "Map"`, `MapId = "Map1"`, `
 9. **Wipe.** Start GDE.Boss.02, solve phase 1, then move the player > 60 studs away for 40 s: "recovers. Try again", phase 1 controls rebuilt, boss back at the center.
 10. **Wandering.** Server: `game.ServerStorage.DebugStartWandering:Fire("GDE.Wandering.H")`: "Reedwheel ... wanders near Reed Windmill." (no player position). Firing again (or `GDE.Wandering.H` while GDE.Boss.01 runs) starts nothing.
 11. Flag off (`Feature_Bosses047 = false`): no `Bosses047` folder, `DebugStartEncounter:Fire("GDE.Boss.01", ...)` spawns nothing, H.B1 behaves as before (no signature notice).
+
+## 9. E closure: own bodies (OB-E-30a) and bible exits (OB-E-31)
+
+Tests: `tests/BossBody047E.spec.luau`. No save change, no flag, no remote.
+
+- **Bodies.** `Config/BossBodies047`: one lean greybox per permanent boss (16), read from the bible text (new: `art_identity`; inherited: `presentation_and_counterplay`): silhouette, visual scale 1.4-2.7, four-colour palette, 5-10 parts, one focal part built as `Head` (intent / telegraph markers sit on it) and one signature prop (`SignatureProp`). E.g. Reedwheel = waterwheel + glowing river heart + river chain; Asterion = core with six orbiting stars and a dark missing seventh; Bellkeeper = brass bell + glowing clapper + release wheel.
+- **Build.** `Enemies/BossBody` (welded `Util/Build` parts: no collision, massless, still hit by spells) on the same invisible root + Humanoid as `Enemies/Body`. The root keeps the stand-in Guards type's size and hip height, so melee / aggro distances, telegraphs, leash, phases, weak points and hit checks are unchanged; only the visuals use the body scale. `AIService:Spawn(type, pos, { body = id })`; summons never inherit the body. `EncounterService` passes `body` for the 8 new bosses and, with `Bosses047` on, the 8 inherited ones (never event / quest encounters). An unknown key warns and refuses the spawn. Model attributes `BossBodyKey`, `BossBody = "greybox" | "asset"`.
+- **Drop-in (0.5).** A Model named by the boss id in `ServerStorage.BossAssets` (then `MapAssets`) replaces the greybox: its PrimaryPart (else its pivot) stands on the ground point, front -Z, own size; name its focal part `Head`. Founder FA-0.47-08: real models are the 0.5 visual update (OB-E-30b), not an H blocker.
+- **Exits.** `Bosses047.<boss>.exit` = the bible exit; `BossRules047.exitRoom` resolves it to the built `exit` room of `Config/Exploration047`; `BossArena047.exitFor` gives the fixtures a direction: the recovery lane and the permanent gate (radius + 6) face that room, the gate sign names the site, `ExitAnchor` attribute on gate and lane. All 8 resolve: H.D04.4 Reedwheel Flour Store, H.D08.4, S.D07.4, S.D10.4, M.D05.4, M.D09.4, A.D09.4, A.D08.4 (`exit` rooms). Unbuilt (or `Exploration047` off, so no site stands) = fail closed: no arena marker, `Start_` refuses, one `warn` ("OB-E-31 fail closed"), `BossArena047.exitFailures[id]`. Inherited arenas keep the +X lane (their bible exit is "use the marked public recovery lane"). A wandering stop's lane also points at the boss's exit room.
+- **[DEFAULT]** every body shape, size, scale and colour; root = stand-in size.
+
+Studio (parent; flags as in section 8, plus `Feature_Exploration047 = true`):
+1. `DebugStartEncounter:Fire("GDE.Boss.01", <pos>)`: the model has `BossBody = "greybox"`, a `Head` part (river heart) and a `River chain` part with `SignatureProp`; it chases and melees a Red player as before (MineGolem AI).
+2. `workspace["Reedwheel, the Riverbound Colossus recovery"].PermanentGate`: `ExitAnchor = "GDE.Site.H.D04.4.exit"`, sign "Arena exit to Reedwheel Flour Store"; walk the lane through the gate to the flour store's exit room.
+3. Start H.B1 (Challenge prompt at its arena): bell body; its gate is on +X with no `ExitAnchor`.
+4. Drop-in: put any Model with a PrimaryPart named `GDE.Boss.02` in `ServerStorage.BossAssets`, start GDE.Boss.02: `BossBody = "asset"`, the model follows the boss; other bosses stay greybox.
+5. Fail closed: in each region map `workspace.Bosses047` holds a marker for both of the region's new bosses and Output has no "OB-E-31 fail closed" (an `execute_luau` require is a fresh copy, so read Output, not `exitFailures`).

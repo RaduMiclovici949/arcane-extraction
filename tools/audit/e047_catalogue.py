@@ -83,7 +83,7 @@ KNOWN = {
     ('fieldKit', 'counter-kin'): 'OB-E-28',
     ('fieldKit', 'f-seam'): 'OB-F-03',
     ('enemy', 'generic-type'): 'OB-E-29',
-    ('boss', 'stand-in-body'): 'OB-E-30',
+    ('boss', 'stand-in-body'): 'OB-E-30a',
     ('boss', 'exit-anchor'): 'OB-E-31',
 }
 
@@ -193,7 +193,8 @@ def build(bible, index, repo):
             r.want(habitatBuilt=True, encounterBound=True)
             r.bible['exitAnchor'] = e['exit']
             r.checks.append(('exit-anchor', lambda rt, x=e['exit']: rt.get('exit') == x,
-                             f'arena exit is the generic recovery lane, not the bible exit anchor {e["exit"]}'))
+                             f'arena exit does not resolve to the bible exit anchor {e["exit"]} (its site / room is '
+                             f'not built: the arena fails closed)'))
         r.match(ritual=summons[e['id']]['ritual_id'], pool=f"GDE.BossPool.{e['id']}")
         title = e['expansion_challenge']['title']
         r.bible['challengeTitle'] = title
@@ -218,9 +219,15 @@ def build(bible, index, repo):
         r.checks.append(('respawn', lambda rt: isinstance(rt.get('respawn'), (int, float)) and rt['respawn'] > 0,
                          'no respawn time'))
         r.checks.append(('seal', lambda rt: rt.get('seal', '') != '', 'no Witness Seal'))
-        # the bible arena_identity / art_identity / visual_telegraph: a Config/Guards type stands in
-        r.checks.append(('stand-in-body', lambda rt: rt.get('body', '') == '',
-                         'the body and melee attack are an existing Config/Guards stand-in type'))
+        # OB-E-30a: its own body (Config/BossBodies047, Enemies/BossBody) read from the bible art text
+        # (new: art_identity; inherited: presentation_and_counterplay); the Config/Guards type (`body`)
+        # still drives the base AI. Founder FA-0.47-08: a representative greybox is accepted until the
+        # 0.5 visual update (OB-E-30b, does not block 0.47 H); BossAssets/<id> is the model drop-in.
+        r.checks.append(('stand-in-body', lambda rt: rt.get('ownBody', '') != '',
+                         'the body is still the shared Config/Guards stand-in type (no Config/BossBodies047 body)'))
+        r.notes.append('body: own representative greybox (Config/BossBodies047) accepted until the 0.5 visual '
+                       'update (FA-0.47-08, OB-E-30b); a ServerStorage.BossAssets model named by the boss id '
+                       'replaces it; the Config/Guards type still drives the base AI')
         rows.append(r)
 
     # ---- boss pools + every entry
@@ -558,7 +565,7 @@ def obligations(repo):
     text = (repo / 'docs/audits/0.47/OBLIGATIONS.md').read_text(encoding='utf-8')
     out = {}
     for line in text.splitlines():
-        m = re.match(r'\| (OB-[A-Z]-\d+) \|', line)
+        m = re.match(r'\| (OB-[A-Z]-\d+[a-z]?) \|', line)
         if m:
             cells = [c.strip() for c in line.split('|')]
             out[m.group(1)] = cells[6] if len(cells) > 6 else ''
@@ -766,8 +773,9 @@ NOTES = """
 - **OB-F-08** (F): Arena Dioramas (bible furniture) and Witness Trophies (bible display) need a home display.
 - **OB-E-28** (F): 21 craft-only field-kit items (14 hazard counter recipe outputs, 7 survey chalks).
 - **OB-E-29** (E closure): the 32 inherited catalog enemies run the shared Guards type of their mechanic.
-- **OB-E-30** (H, art): stand-in boss bodies and the caravan wagon presentation.
-- **OB-E-31** (E closure): the 8 new bosses' bible exit anchors (generic recovery lane today).
+- **OB-E-30a** (E closure, code): own boss bodies + caravan road pathing (IMPLEMENTED); **OB-E-30b** (0.5 visual
+  update, FA-0.47-08): the real models (drop-in), does not block 0.47 H.
+- **OB-E-31** (E closure): the 8 new bosses' bible exit anchors (recovery lane + gate face the built exit room).
 
 ## Deliberate adaptations not counted as findings (recorded [DEFAULT]s, calibration 0.65)
 

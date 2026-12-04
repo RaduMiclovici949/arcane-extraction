@@ -64,6 +64,7 @@ local BossGearRules = require(Shared.Util.BossGearRules)
 local Arena047 = require(Util.BossArena047)
 local Rules047 = require(Util.BossRules047)
 local Bosses047 = require(Shared.Config.Bosses047)
+local BossBodies047 = require(Shared.Config.BossBodies047)
 local Exploration047 = require(Shared.Config.Exploration047)
 local Maps = require(Shared.Config.Maps)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -266,7 +267,21 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 	if not def or not FeatureFlags.isEnabled("Encounters") then
 		return nil
 	end
-	local model = AIService:Spawn(def.enemy, position, if def.bosses047 then { leash = def.boss.stats.leash } else nil)
+	-- 0.47 E OB-E-31: a new boss's recovery lane must face its bible exit
+	-- room; unresolved (site not built) = fail closed, logged by BossArena047
+	if def.bosses047 and not Arena047.exitFor(def.boss, position) then
+		return nil
+	end
+	-- 0.47 E OB-E-30: each of the 16 permanent bosses has its own body
+	-- (Config/BossBodies047, Enemies/BossBody; BossAssets drop-in) while its
+	-- Config/Guards type still drives the AI (melee, ranges, speed)
+	local options: { [string]: any }? = nil
+	if def.bosses047 then
+		options = { leash = def.boss.stats.leash, body = def.id }
+	elseif bosses047On() and BossBodies047.ById[def.id] and not def.variant and not def.quest and not event then
+		options = { body = def.id }
+	end
+	local model = AIService:Spawn(def.enemy, position, options)
 	local humanoid = model and model:FindFirstChildOfClass("Humanoid")
 	if not model or not humanoid then
 		return nil

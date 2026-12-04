@@ -4,8 +4,11 @@
 --   * Each caravan of this map's region leaves at its in-game schedule times
 --     (Util/WorldClock: the same clock WorldService shows) as a visible
 --     placeholder wagon with a driver, dwells at each district of its route
---     (beside the "<district>.route" anchor) and drives to the next. Stops
---     without an anchor in this map are skipped.
+--     (beside the "<district>.route" anchor) and drives to the next along
+--     the region's district roads (CaravanRules.network / legPath on
+--     Util/RouteNetwork, 0.47 E OB-E-30a). Stops without an anchor in this
+--     map are skipped; a leg the network does not connect is the documented
+--     straight segment, warned and counted (CaravanService:PathStats()).
 --   * While it dwells, anyone in an expedition (Ghost or Red; not the Watch)
 --     may buy from its stock: one trip carries stockCap units, PerPlayerCap
 --     per player, prices rolled by the server inside the bible bounds of the
@@ -44,6 +47,7 @@ local Util = script.Parent.Parent.Parent.Util
 local Build = require(Util.Build)
 local Catalog = require(Util.AuthoredCatalog)
 local CaravanRules = require(Util.CaravanRules)
+local RouteNetwork = require(Util.RouteNetwork)
 local MovementGuard = require(Util.MovementGuard)
 local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
@@ -64,6 +68,7 @@ type Live = {
 	caravan: Caravans.Caravan,
 	districts: { string }, -- the reachable stops' districts
 	stops: { Vector3 }, -- ground positions of the reachable stops
+	legs: { { Vector3 } }, -- leg i: stop i -> road nodes -> stop i + 1 (OB-E-30a)
 	model: Model?, -- the wagon (nil after a failure)
 	supply: BasePart?, -- the fallback supply (after a failure)
 	prompt: ProximityPrompt?,
@@ -77,6 +82,8 @@ local live: { [string]: Live } = {} -- caravanId ->
 local byTrip: { [string]: Live } = {} -- tripId ->
 local lastDeparture: { [string]: number } = {} -- caravanId -> departure already run
 local departureCallbacks: { (string, string, string) -> () } = {}
+local roads: RouteNetwork.Graph? = nil -- this region's road network (built at the first departure)
+local pathStats = { legs = 0, road = 0, straight = 0 } -- legs planned since start (OB-E-30a)
 
 local WOOD = Color3.fromRGB(123, 92, 63)
 
@@ -134,6 +141,33 @@ local function resolveStops(caravan: Caravans.Caravan): ({ string }, { Vector3 }
 		end
 	end
 	return districts, stops
+end
+
+-- The legs of a trip along this region's roads (OB-E-30a).
+local function planLegs(caravan: Caravans.Caravan, districts: { string }, stops: { Vector3 }): { { Vector3 } }
+	if not roads then
+		local def = Catalog.Regions[region or ""]
+		roads = CaravanRules.network(if def then def.districts else {}, anchorAt)
+	end
+	local graph = roads :: RouteNetwork.Graph
+	local legs: { { Vector3 } } = {}
+	for i = 1, #stops - 1 do
+		local points, nodes = CaravanRules.legPath(graph, districts[i], districts[i + 1], stops[i], stops[i + 1])
+		pathStats.legs += 1
+		if nodes then
+			pathStats.road += 1
+			for n = 2, #points - 1 do
+				points[n] = ground(points[n])
+			end
+		else
+			pathStats.straight += 1
+			warn(
+				`[CaravanService] {caravan.id}: no road from {districts[i]} to {districts[i + 1]}; straight segment (OB-E-30a fallback)`
+			)
+		end
+		table.insert(legs, points)
+	end
+	return legs
 end
 
 local function sellPrompt(part: BasePart, entry: Live, objectText: string)
@@ -251,6 +285,7 @@ local function depart(caravan: Caravans.Caravan, startsAt: number): boolean
 		caravan = caravan,
 		districts = districts,
 		stops = stops,
+		legs = planLegs(caravan, districts, stops),
 	}
 	live[caravan.id] = entry
 	byTrip[entry.trip.id] = entry
@@ -274,10 +309,12 @@ local function moveWagon(entry: Live, t: number)
 	local from = entry.stops[where.stop] or entry.stops[#entry.stops]
 	local at, facing = from, from + Vector3.new(0, 0, -1)
 	if where.phase == "Travel" and where.nextStop then
-		local to = entry.stops[where.nextStop]
-		at = from:Lerp(to, where.alpha)
-		if (to - from).Magnitude > 0.1 then
-			facing = at + (to - from).Unit
+		-- along the road network leg (OB-E-30a)
+		local leg = entry.legs[where.stop] or { from, entry.stops[where.nextStop] }
+		local direction
+		at, direction = CaravanRules.along(leg, where.alpha)
+		if direction.Magnitude > 0.1 then
+			facing = at + direction
 		end
 	elseif entry.stops[where.stop + 1] then
 		facing = from + (entry.stops[where.stop + 1] - from)
@@ -498,6 +535,12 @@ function CaravanService:Active(): { { caravanId: string, tripId: string, phase: 
 		})
 	end
 	return out
+end
+
+-- Legs planned since start: { legs, road (along the network), straight
+-- (no network path: the documented fallback) } (tests, Studio checks).
+function CaravanService:PathStats(): { legs: number, road: number, straight: number }
+	return table.clone(pathStats)
 end
 
 function CaravanService:Init(registry)
