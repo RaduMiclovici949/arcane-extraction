@@ -131,6 +131,18 @@ function AchievementService:Init(registry)
 end
 
 function AchievementService:Start()
+	-- 0.47 F research, Studio only (mock saves): ServerStorage.DebugAtlasRecord
+	-- :Fire(player, atlasId) records an Atlas entry through Discover (same flags
+	-- and checks), e.g. a district's field observation for a research test in
+	-- the Neighborhood, where the district record stone is not reachable.
+	if game:GetService("RunService"):IsStudio() then
+		local record = Instance.new("BindableEvent")
+		record.Name = "DebugAtlasRecord"
+		record.Event:Connect(function(player: Player, atlasId: string)
+			AchievementService:Discover(player, atlasId)
+		end)
+		record.Parent = game:GetService("ServerStorage")
+	end
 	if enabled() and FeatureFlags.isEnabled("AuthoredWorld") then
 		local registered: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 		local function register(instance: Instance)

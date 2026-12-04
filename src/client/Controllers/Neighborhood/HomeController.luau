@@ -23,6 +23,7 @@ local Buildings = require(Shared.Config.Buildings)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local EstateRules = require(Shared.Util.EstateRules)
 local Research = require(Shared.Config.Research)
+local ResearchKnowledge = require(Shared.Util.ResearchKnowledge)
 local Items = require(Shared.Config.Items)
 local Shops = require(Shared.Config.Shops)
 local Net = require(Shared.Net)
@@ -379,15 +380,26 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 				table.insert(costs, `{req.count}x {if template then template.displayName else req.templateId}`)
 			end
 			local text = `{def.displayName}  ·  {table.concat(costs, " + ")}  ·  {formatDuration(def.seconds)}`
+			-- 0.47 F research: what the knowledge project records, and why it waits
+			local waiting = home and home.research.waiting and home.research.waiting[def.id]
+			if ResearchKnowledge.isKnowledge(def) then
+				text ..= `  ·  {Text.get(ResearchKnowledge.kindLabel(def))}`
+			end
 			local actions: { ItemUi.Action } = {}
 			if table.find(done, def.id) then
 				text ..= "  ·  DONE"
+				local lore = ResearchKnowledge.loreOf(def)
+				if lore then
+					text ..= `  ·  {Text.format("Ui.Research.LoreDone", { title = lore.title })}`
+				end
 			elseif active and active.id == def.id then
 				text ..= "  ·  in progress"
 			elseif table.find(queued, def.id) then
 				text ..= "  ·  queued"
 			elseif home and (home.facilityTier or home.houseTier) < def.minHouseTier then
 				text ..= `  ·  needs facility tier {def.minHouseTier}`
+			elseif waiting then
+				text ..= `  ·  {waiting}`
 			else
 				table.insert(actions, {
 					text = if active then "Queue" else "Research",

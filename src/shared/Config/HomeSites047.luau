@@ -11,9 +11,9 @@
 --   2 Property registry   directory + visit rights   PropertyRow (EstateController)
 --   3 Community workshop  public crafting            PublicWorkshop + PublicCauldron
 --                                                    (SP.Public.<R>.*, founder FA-0.47-10)
---   4 Reading room        research access            Library (the Arcane Library window,
---                                                    existing eligibility) on the
---                                                    SP.Public.<R>.Research anchor
+--   4 Reading room        research access            PublicResearch (0.47 F research: the
+--                                                    public research desk, ReadingRoomController)
+--                                                    on the SP.Public.<R>.Research anchor
 --   5 Public garden       bounded gardening          OPEN: gardening is wave 3 (F-professions)
 --   6 Furnishing showroom preview without grant      Showroom (catalogue preview, no grant)
 --   7 Guest gallery       opt-in property exhibition PropertyRow (showcase + visits)
@@ -76,7 +76,7 @@ local KINDS: { Kind } = {
 		kind = "Reading room",
 		area = "Community Hall",
 		booths = function(r)
-			return { { station = "Library", publicStation = `SP.Public.{r}.Research` } }
+			return { { station = "PublicResearch", publicStation = `SP.Public.{r}.Research` } }
 		end,
 	},
 	{

@@ -19,7 +19,9 @@
 --                 Config/Bestiary047 journal entries (0.47 E01: catalog enemies H.E1..)
 --   Armory        items of kind Wand, Armor, Trinket, Bag, Broom (0.47 E special loot)
 --   Atlas         "Place:<Config/Regions id>" + "Place:<Config/Secrets id>"
---   Chronicles    "Quest:<Config/Quests id>" (not retired ones)
+--   Chronicles    "Quest:<Config/Quests id>" (not retired ones); 0.47 F research:
+--                 "Quest:<Config/Quests047 Path oath>" and "Lore:<research lore id>"
+--                 (the grimoire_entry targets of Config/Research047)
 --   Feats         "Feat:<Config/Achievements id>"
 --   SpellMastery  "Spell:<Config/Spells id>" (not police-issued ones)
 --   EventRecords  "Event:<Config/Events id>" (enabled ones)
@@ -44,6 +46,8 @@ local Events = require(Config.Events)
 local Bestiary047 = require(Config.Bestiary047)
 local Wildlife047 = require(Config.Wildlife047)
 local Exploration047 = require(Config.Exploration047)
+local Research047 = require(Config.Research047)
+local Quests047 = require(Config.Quests047)
 
 export type ChapterId =
 	"Arcana"
@@ -179,8 +183,10 @@ local chapters: { Chapter } = {
 		id = "Chronicles",
 		displayName = "Chronicles",
 		blurb = "The stories you took part in.",
-		version = 1,
-		size = 12,
+		-- v2: + the 12 Path oath quests and the 13 research lore entries named by
+		-- the 0.47 research grimoire_entry projects (0.47 F research, Config/Research047)
+		version = 2,
+		size = 37,
 		cosmetic = "GrimoireChroniclesDye",
 		title = "TitleGrimoireChronicles",
 		entries = {},
@@ -257,6 +263,19 @@ end
 for _, quest in Quests.List do
 	if not quest.retiredBy then
 		add("Chronicles", `Quest:{quest.id}`)
+	end
+end
+-- 0.47 F research: each grimoire_entry project names a Chronicles entry: a
+-- Path oath quest (Quests047) or a research lore entry (Research047.Lore)
+for _, row in Research047.List do
+	local target = row.unlock.target
+	if row.unlock.kind == "grimoire_entry" then
+		if Research047.LoreById[target] then
+			add("Chronicles", `Lore:{target}`)
+		else
+			assert(Quests047.ById[target], `Research {row.id} names unknown Grimoire entry {target}`)
+			add("Chronicles", `Quest:{target}`)
+		end
 	end
 end
 for _, achievement in Achievements.List do

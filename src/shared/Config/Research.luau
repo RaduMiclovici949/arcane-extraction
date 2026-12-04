@@ -1,5 +1,6 @@
 --!strict
 -- Research recipes (DESIGN §8, §12 "Research needs valuables, not just gold").
+-- 0.47 F: + the new knowledge research of Config/Research047 (appended below).
 -- Research runs in an Arcane Library, one at a time, in real time (also
 -- while offline); 0.46 adds queues (below). Finishing it either unlocks `unlocksItem` in the home shop
 -- or raises your spell slots to `unlocksSpellSlots` (Util/SpellSlots).
@@ -20,6 +21,15 @@ export type ResearchDef = {
 	seconds: number,
 	unlocksItem: string?, -- Config/Items id that becomes buyable in the home shop
 	unlocksSpellSlots: number?, -- spell slots you have once this is done
+	-- 0.47 F research (Config/Research047, generated): knowledge, not an item
+	unlock: { kind: string, target: string }?, -- Shared/Util/ResearchKnowledge applies it
+	access: string?, -- FA-0.47-10: "public" (Util/PublicStations) or nil / "home"
+	publicStation: string?, -- the SP.Public.<R>.Research reading room it is offered at
+	region: string?,
+	district: string?, -- the field observation: this district recorded in the Atlas
+	site: string?,
+	observation: string?,
+	story: string?,
 }
 
 local MIN = 60
@@ -226,11 +236,17 @@ local list: { ResearchDef } = {
 	),
 }
 
+-- 0.47 F research: the 68 new projects, after every inherited one (their order,
+-- ids and numbers above are unchanged).
+for _, row in require(script.Parent.Research047).List do
+	table.insert(list, row :: any)
+end
+
 local byId: { [string]: ResearchDef } = {}
 for _, def in list do
 	assert(not byId[def.id], `Duplicate research id {def.id}`)
-	assert(def.unlocksItem or def.unlocksSpellSlots, `Research {def.id} unlocks nothing`)
-	byId[def.id] = table.freeze(def)
+	assert(def.unlocksItem or def.unlocksSpellSlots or def.unlock, `Research {def.id} unlocks nothing`)
+	byId[def.id] = if table.isfrozen(def) then def else table.freeze(def)
 end
 
 return table.freeze({
