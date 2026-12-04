@@ -16,14 +16,23 @@
 --   Expedition  RaidService:OnRunStarted   Broom  "Flying"
 --   Loot    LootService:OnFound while not Red (legal loot; Map only)
 --   Extract RaidService:OnRunEnded "Extracted"
+--   Banked  0.47 H01 Bell: required settlement step "Tutorial" of an 8 s
+--           Waygate extraction (summary.gateId); pays one Flood Bell
+--           (Config/Tutorial.FirstBank) through ReceiptService, once
+--   CompareWand  0.47 H01: InventoryService:OnEquipPreviewed, a wand the
+--           player owns compared through RequestEquipPreview (stash Compare)
+--   School  0.47 H01: SpellbookService:OnSchoolChosen (the one-time School
+--           Starter at the Tavern School Archive), or already chosen on load
 -- Move is reported by the client; "Got it" only after a step's ackAfter.
+-- Death, arrest or a trip home without a Waygate leave Bell open, pay
+-- nothing and say why (Notify).
 --
 -- Safety (RB.3 "no accidental crime or loss"): while the tutorial is active
 -- and the Ghost-or-Red decision isn't made, :CrimeLocked refuses every crime
 -- path (CrimeConsentService, merchant sales, the Veiled Exchange) and shows
 -- the decision. A Ghost who dies loses nothing (DeathService), so no crime =
 -- no loss. :InTutorial keeps the store closed (PurchaseService, MON.10).
--- Grants nothing.
+-- Grants nothing else.
 --
 -- Remote: RequestTutorial(action: "Skip" | "Step" | "Decide", arg: string?)
 -- -> TutorialSnapshot(snapshot) and the "TutorialStep" Player attribute.
@@ -53,6 +62,8 @@ local CombatService: any
 local InventoryService: any
 local RaidService: any
 local LootService: any -- Map only
+local ReceiptService: any
+local SpellbookService: any
 
 local Snapshot = Net.get("TutorialSnapshot")
 local Notify = Net.get("Notify")
@@ -123,7 +134,7 @@ function TutorialService:Snapshot(player: Player): any?
 	return {
 		active = isActive(state, onboarding),
 		step = step,
-		index = if step then TutorialSteps.indexOf(step) else 0,
+		index = if step then TutorialSteps.shownIndex(state) else 0,
 		done = done,
 		total = total,
 		skipped = onboarding.Skipped == true or state.SkippedAt ~= nil,
@@ -210,6 +221,61 @@ function TutorialService:Begin(_player: Player, data: any): boolean
 	return true
 end
 
+-- 0.47 H01: required settlement step "Tutorial" (synchronous, never yields).
+-- The first 8 s Waygate extraction of an active tutorial banks one Flood
+-- Bell and completes Bell in the same save write (receipt + step). A
+-- duplicate receipt completes the step without a second bell; a refused
+-- claim leaves the step open (the next Waygate extraction tries again) and
+-- never fails the settlement, so travel is never held up by a keepsake.
+function TutorialService:Settle(player: Player, data: any, summary: any)
+	local onboarding = if enabled() then data.Onboarding else nil
+	local state = if type(onboarding) == "table" then onboarding.Tutorial else nil
+	if
+		type(state) ~= "table"
+		or not TutorialSteps.bankDue(state, onboarding.Skipped == true, summary.outcome, summary.gateId)
+	then
+		return
+	end
+	local bank = Tutorial.FirstBank
+	local where: string? = nil
+	local outcome = ReceiptService:Claim(player, bank.receipt, bank.kind, function(d: any)
+		local item = InventoryService:CreateItem(bank.item)
+		if not item then
+			error(`first-extraction keepsake {bank.item} has no template`)
+		end
+		where = InventoryService:Deliver(player, item, Text.get("Tutorial.Bell.Source"))
+		if where == "Failed" then
+			error("first-extraction keepsake could not be delivered")
+		end
+		TutorialSteps.signal(d.Onboarding.Tutorial, "Banked", "Map", Clock.now())
+	end)
+	if outcome == "duplicate" then
+		TutorialSteps.signal(state, "Banked", "Map", Clock.now()) -- paid before: no second bell
+	elseif outcome == "committed" then
+		Notify:FireClient(
+			player,
+			Text.get(if where == "Recovery" then "Tutorial.Bell.BankedRecovery" else "Tutorial.Bell.Banked"),
+			"good"
+		)
+	else
+		Notify:FireClient(player, Text.get("Tutorial.Bell.Failed"), "bad")
+	end
+	refresh(player)
+end
+
+-- Why a run that ended did not bank the bell (Bell still open).
+local function explainUnbanked(player: Player, summary: any)
+	local state, onboarding = stateOf(player)
+	if not state or not isActive(state, onboarding) or state.Steps.Bell ~= nil then
+		return
+	end
+	if summary.outcome == "Died" or summary.outcome == "Arrested" then
+		Notify:FireClient(player, Text.get("Tutorial.Bell.NotBanked"), "info")
+	elseif summary.outcome ~= "Extracted" or type(summary.gateId) ~= "string" then
+		Notify:FireClient(player, Text.get("Tutorial.Bell.NeedsWaygate"), "info")
+	end
+end
+
 -- Validation order: types -> range -> rate limit -> state -> rules.
 local function onRequest(player: Player, action: unknown, arg: unknown)
 	if typeof(action) ~= "string" or (arg ~= nil and typeof(arg) ~= "string") then
@@ -280,6 +346,8 @@ function TutorialService:Init(registry)
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
 	LootService = registry.LootService
+	ReceiptService = registry.ReceiptService
+	SpellbookService = registry.SpellbookService
 end
 
 function TutorialService:Start()
@@ -318,10 +386,30 @@ function TutorialService:Start()
 		TutorialService:Signal(player, "JoinMap")
 	end)
 	RaidService:OnRunEnded(function(player: Player, summary: any)
+		explainUnbanked(player, summary)
 		if summary.outcome == "Extracted" then
 			TutorialService:Signal(player, "Extract")
 		end
 	end)
+	-- 0.47 H01 facts. The owners always have these hooks in the game; the
+	-- 0.46 spec harness mocks only the 0.46 owners, hence the checks.
+	if RaidService.OnSettle then
+		RaidService:OnSettle("Tutorial", function(player: Player, data: any, summary: any)
+			TutorialService:Settle(player, data, summary)
+		end)
+	end
+	if InventoryService.OnEquipPreviewed then
+		InventoryService:OnEquipPreviewed(function(player: Player, preview: any)
+			if preview.kind == "Wand" then
+				TutorialService:Signal(player, "CompareWand")
+			end
+		end)
+	end
+	if SpellbookService then
+		SpellbookService:OnSchoolChosen(function(player: Player)
+			TutorialService:Signal(player, "School")
+		end)
+	end
 	if LootService then
 		LootService:OnFound(function(player: Player, found: { any })
 			if #found > 0 and not RaidService:IsRed(player) then
@@ -345,6 +433,10 @@ function TutorialService:Start()
 		local state, onboarding = stateOf(player)
 		if state and isActive(state, onboarding) then
 			watch(player)
+			-- a school chosen before this step (or before 0.47) counts
+			if SpellbookService and SpellbookService:GetStarter(player) ~= "" then
+				TutorialSteps.signal(state, "School", place(), Clock.now())
+			end
 		end
 		refresh(player)
 	end)
