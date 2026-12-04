@@ -1,0 +1,39 @@
+{
+ "_comment": "FA-0.48-02 Adaptive Spell Targeting (docs/audits/0.48/TARGETING.md \u00a70 sections 1-9). Owner: Targeting lane.",
+ "FA-0.48-02.1": {
+  "status": "OPEN",
+  "evidence": "soft targeting"
+ },
+ "FA-0.48-02.2": {
+  "status": "OPEN",
+  "evidence": "contextual highlighting"
+ },
+ "FA-0.48-02.3": {
+  "status": "OPEN",
+  "evidence": "spell-aware hotbar"
+ },
+ "FA-0.48-02.4": {
+  "status": "OPEN",
+  "evidence": "AoE placement"
+ },
+ "FA-0.48-02.5": {
+  "status": "OPEN",
+  "evidence": "skill and counterplay"
+ },
+ "FA-0.48-02.6": {
+  "status": "OPEN",
+  "evidence": "PvE/PvP/platform strengths"
+ },
+ "FA-0.48-02.7": {
+  "status": "OPEN",
+  "evidence": "catalogue reconciliation"
+ },
+ "FA-0.48-02.8": {
+  "status": "OPEN",
+  "evidence": "security"
+ },
+ "FA-0.48-02.9": {
+  "status": "OPEN",
+  "evidence": "playtest comparison"
+ }
+}

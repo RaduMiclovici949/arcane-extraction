@@ -1,0 +1,179 @@
+{
+ "_comment": "0.48 WP03 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX01-25": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-26": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-01": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-02": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-03": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-04": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-05": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-06": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-07": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-08": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-27": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-28": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-29": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-30": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-31": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-32": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-33": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-34": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-35": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-36": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-37": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-38": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-39": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-40": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-41": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-42": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-43": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-44": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-45": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-46": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-57": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-58": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-59": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-60": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-61": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-62": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-63": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-64": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-65": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-66": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-77": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-78": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-79": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX02-80": {
+  "status": "OPEN",
+  "evidence": ""
+ }
+}

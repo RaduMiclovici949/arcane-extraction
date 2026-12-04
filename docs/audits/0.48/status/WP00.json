@@ -1,0 +1,43 @@
+{
+ "_comment": "0.48 WP00 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX08-41": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-OWN (one owner per 0.48 responsibility; module names fixed)"
+ },
+ "PX08-42": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-OWN/C-TGT (extend Settings/Tutorial/Inventory/AimAssist; no rewrites)"
+ },
+ "PX08-43": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-NET/C-PROJ/C-TGT (intent-only remotes, server outcomes)"
+ },
+ "PX08-44": {
+  "status": "IMPLEMENTED",
+  "evidence": "save v34 Settings.Layout + Experience (Config/Data, Util/SaveMigrations, SaveGuard.RECORDS); tests/SaveData, tests/Persistence, fixtures Saves.v34"
+ },
+ "PX08-45": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-GUIDE/C-DISC/C-TGT (Config/Activities, Config/Discovery, Config/Targeting as data)"
+ },
+ "PX08-46": {
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/NoticeRules.luau + NotifyController (Ui048); tests/NoticeRules048.spec.luau"
+ },
+ "PX08-47": {
+  "status": "IMPLEMENTED",
+  "evidence": "save v34 additive write-if-absent migration; tests/SaveData + Persistence (every historical fixture accepted)"
+ },
+ "PX08-48": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-GUIDE empty state / C-PROJ stale+pending states"
+ },
+ "PX08-49": {
+  "status": "IMPLEMENTED",
+  "evidence": "CONTRACTS.md C-OWN table"
+ },
+ "PX08-50": {
+  "status": "IMPLEMENTED",
+  "evidence": "tools/audit/reconcile048.py + docs/audits/0.48/status/*.json + RECONCILIATION_TABLES.md"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "_comment": "0.48 WP01 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX01-01": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-02": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-03": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-04": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-05": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-06": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-07": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-08": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-09": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-10": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-11": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-12": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-13": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-14": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-15": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-16": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-17": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX01-18": {
+  "status": "OPEN",
+  "evidence": ""
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "_comment": "Executive decisions (FOUNDER_DECISIONS.md ED-0.48-*) on inherited 0.47 rows.",
+ "ED-0.48-01": {
+  "status": "OPEN",
+  "evidence": "OB-H-168 Grimoire live denominator (WP03)"
+ },
+ "ED-0.48-02": {
+  "status": "OPEN",
+  "evidence": "OB-H-104 replacement quote in shops (WP06)"
+ },
+ "ED-0.48-03": {
+  "status": "OPEN",
+  "evidence": "OB-H-16 protected opening (WP01)"
+ },
+ "ED-0.48-04": {
+  "status": "OPEN",
+  "evidence": "OB-H-17 intro bell origin tag (WP01)"
+ },
+ "ED-0.48-05": {
+  "status": "OPEN",
+  "evidence": "OB-H-18 keepsake catch-up (WP01/WP11)"
+ },
+ "ED-0.48-06": {
+  "status": "OPEN",
+  "evidence": "OB-H-19 wand trial (WP01)"
+ },
+ "ED-0.48-07": {
+  "status": "OPEN",
+  "evidence": "OB-H-20 Ward lesson + Path card (WP01)"
+ },
+ "ED-0.48-08": {
+  "status": "OPEN",
+  "evidence": "OB-H-21 lesson replay (WP01/WP03)"
+ },
+ "ED-0.48-09": {
+  "status": "OPEN",
+  "evidence": "OB-H-35 no new co-op puzzles; role cues (WP10)"
+ },
+ "ED-0.48-10": {
+  "status": "IMPLEMENTED",
+  "evidence": "13 flags default false, Gameplay on (Config/Features v41)"
+ },
+ "ED-0.48-11": {
+  "status": "OPEN",
+  "evidence": "Config/Targeting [DEFAULT] strengths (Targeting lane)"
+ }
+}

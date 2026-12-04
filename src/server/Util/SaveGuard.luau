@@ -66,6 +66,7 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Estate = 26,
 	Study = 28,
 	Professions = 30,
+	Experience = 34, -- 0.48 WP00
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
@@ -307,6 +308,26 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Professions.Done", check = mapOf(isTrue) },
 	{ path = "Professions.Garden", check = mapOf(record({ P = "string", At = "number" })) },
 	{ path = "Professions.Restored", check = mapOf(isFinite) },
+	-- v34 (0.48 WP00): player-experience state (docs/audits/0.48/CONTRACTS.md)
+	{ path = "Settings.Layout", check = mapOf(record({ X = "number", Y = "number", S = "number?" })) },
+	{ path = "Experience.Discovery", check = mapOf(isFinite) },
+	{ path = "Experience.DiscoveryMode", check = isString },
+	{
+		path = "Experience.Guide",
+		check = record({
+			Pins = "table",
+			Primary = "string",
+			Interests = "table",
+			Session = "string",
+			Dismissed = "table",
+			Mode = "string",
+		}),
+	},
+	{ path = "Experience.Guide.Pins", check = arrayOf(isString) },
+	{ path = "Experience.Guide.Interests", check = arrayOf(isString) },
+	{ path = "Experience.Guide.Dismissed", check = mapOf(isFinite) },
+	{ path = "Experience.Favorites", check = mapOf(isTrue) },
+	{ path = "Experience.Return", check = record({ LastSeen = "number", RecapAt = "number" }) },
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

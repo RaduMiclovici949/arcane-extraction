@@ -197,7 +197,7 @@ local REMOTE_NAMES = {
 	"FixtureClue", -- (position: Vector3, textKey: string, seconds: number, titleKey: string?)  0.47A caster-only clue glyph / rune text (Config/Strings keys)
 	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
-	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
+	"Notify", -- (text: string, kind: "info"|"good"|"bad"|"legendary", meta: NoticeMeta?)  toast; 0.48 C-NOTE meta = { priority?, category?, key?, ttl? } (Shared/Util/NoticeRules)
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max, authored?, itemQuests = { [itemId] = { { title, state } } } (0.46 FD42.28.b) })
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
@@ -282,6 +282,22 @@ local REMOTE_NAMES = {
 	"BulkOpen", -- (action: string)  a merchant's "Choose items" prompt opened a sale session
 	"StorageOverview", -- ({ containers = { { id, label, capacity, items } } })
 	"EquipPreview", -- ({ uid, kind, index?, replaces?, before, after, gearScore, plates })
+	-- 0.48 (docs/audits/0.48/CONTRACTS.md). Each lane adds its remotes ONLY under its
+	-- own marker, so parallel lanes never touch the same lines (a Request* remote
+	-- must have its handler in the same commit: tests/Security.spec).
+	-- 0.48 Prologue (WP01)
+	-- 0.48 Guide (WP02, AdventureGuideService)
+	-- 0.48 Discovery (WP03, DiscoveryService)
+	-- 0.48 Targeting (FA-0.48-02)
+	-- 0.48 Feedback (WP04)
+	-- 0.48 World (WP05)
+	-- 0.48 Loot (WP06)
+	-- 0.48 Recovery (WP07)
+	-- 0.48 Ui (WP08)
+	-- 0.48 Access (WP09)
+	-- 0.48 Social (WP10)
+	-- 0.48 Return (WP11, ReturnService)
+	-- 0.48 Analytics (WP12)
 }
 
 local FOLDER_NAME = "Remotes"

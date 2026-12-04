@@ -1,0 +1,43 @@
+{
+ "_comment": "0.48 WP13 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX08-51": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-52": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-53": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-54": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-55": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-56": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-57": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-58": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-59": {
+  "status": "OPEN",
+  "evidence": ""
+ },
+ "PX08-60": {
+  "status": "OPEN",
+  "evidence": ""
+ }
+}

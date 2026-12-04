@@ -387,6 +387,30 @@ local function v33(): { [string]: any }
 	return save
 end
 
+-- v34 (0.48 WP00): Settings.Layout and the Experience block (Discovery /
+-- Guide / Favorites / Return). This save has a moved touch Cast button, two
+-- discovery states, a pinned goal and a Brief hint mode.
+local function v34(): { [string]: any }
+	local save = v33()
+	save.DataVersion = 34
+	save.Settings.Layout = { Cast = { X = 0.82, Y = 0.7, S = 1.2 } }
+	save.Experience = {
+		Discovery = { Crime = 3, Loot = 4 },
+		DiscoveryMode = "Brief",
+		Guide = {
+			Pins = { "spell:Fireball" },
+			Primary = "",
+			Interests = { "Exploration" },
+			Session = "Quick",
+			Dismissed = {},
+			Mode = "Full",
+		},
+		Favorites = {},
+		Return = { LastSeen = 1790003000, RecapAt = 0 },
+	}
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -422,6 +446,7 @@ Saves.ByVersion = {
 	v31,
 	v32,
 	v33,
+	v34,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

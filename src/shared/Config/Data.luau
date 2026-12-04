@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 33, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 34, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
 		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
@@ -183,7 +183,31 @@ return table.freeze({
 		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).
 		Law = table.freeze({ BountyPairs = {}, WatchXP = 0 }),
 		-- owner: SettingsService (v23, 0.46 FD42.42). Prefs[key] = value (Util/SettingsRules).
-		Settings = table.freeze({ Prefs = {} }),
+		-- v34 (0.48 WP00): Layout[controlId] = { X, Y, S } custom touch control placement
+		-- (scale offsets + size factor, validated by Shared/Util/SettingsRules; absent = default).
+		Settings = table.freeze({ Prefs = {}, Layout = {} }),
+		-- v34 (0.48 WP00, docs/audits/0.48/CONTRACTS.md). Player-experience state; grants nothing.
+		--   Discovery[featureId] = state (1 encountered, 2 explained, 3 dismissed, 4 used);
+		--     owner DiscoveryService. Mode = "Full" | "Brief" | "Off" hint level.
+		--   Guide: owner AdventureGuideService. Pins = { goalKey } (first = highlighted),
+		--     Primary = the stable current recommendation key ("" none), Interests = { tag },
+		--     Session = "" | "Quick" | "Long", Dismissed[key] = os.time, Mode = "Full" | "Minimal" | "Hidden".
+		--   Favorites[uid] = true: owner FavoriteService (marks only; never loss immunity).
+		--   Return: owner ReturnService. LastSeen = last session end (os.time), RecapAt = last recap shown.
+		Experience = table.freeze({
+			Discovery = {},
+			DiscoveryMode = "Full",
+			Guide = table.freeze({
+				Pins = {},
+				Primary = "",
+				Interests = {},
+				Session = "",
+				Dismissed = {},
+				Mode = "Full",
+			}),
+			Favorites = {},
+			Return = table.freeze({ LastSeen = 0, RecapAt = 0 }),
+		}),
 		-- owner: InventoryService (v23, 0.46 FB.14). Inbox = items owed to the player (sigil
 		-- restorations, rewards, mock purchases) that didn't fit the stash: an audited item
 		-- location, protected, never expires; RequestRecoveryClaim moves them into the stash

@@ -391,6 +391,8 @@ return function(Runtime: any, Test: any)
 			save.Study = nil
 			-- v30 adds the profession record (0.47 F professions)
 			save.Professions = nil
+			-- v34 adds the player-experience block (0.48 WP00)
+			save.Experience = nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

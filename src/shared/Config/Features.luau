@@ -594,6 +594,87 @@ local flags: { [string]: Flag } = {
 		gate = "Factions047 tests + Studio credit run (Atlas record, rune read, extraction) through the real remotes",
 		description = "Scholar and Explorer identities and per-region standing with cosmetic recognition.",
 	},
+	-- 0.48 Player Experience (docs/audits/0.48/CONTRACTS.md). Every 0.48 system ships
+	-- OFF in Release (Release stays the 0.46 game, as in 0.47) and ON in the Gameplay
+	-- profile; its gate is its lane tests + a recorded Studio benchmark.
+	Prologue048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP01 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Protected Hollowmere opening (forecourt, Training Sentry, salvage recess, Flood Bell), Ward lesson, wand trial, lesson replay and the keepsake catch-up claim.",
+	},
+	Guide048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP02 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Adventure Guide: one deterministic eligible recommendation, up to three alternatives and pinned personal goals.",
+	},
+	Discovery048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP03 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Persistent feature discovery state, contextual first-use hints and plain-language quest objectives.",
+	},
+	Targeting048 = {
+		default = false,
+		since = "0.48",
+		gate = "FA-0.48-02 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Adaptive spell targeting: spell-aware soft targets, lock / switch / release, highlights and AoE placement preview.",
+	},
+	Feedback048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP04 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "0.48 gameplay feedback for spells, encounters, events, hazards, flight, professions and extraction.",
+	},
+	World048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP05 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "NPC contextual lines, ambient personality and magical world moments (presentation only).",
+	},
+	Loot048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP06 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Layered item cards, rarity reveals, collection / ownership views, favorites and museum presentation.",
+	},
+	Recovery048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP07 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Expedition outcome recap, readiness and risk previews, recovery recommendations and action-specific errors.",
+	},
+	Ui048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP08 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Unified menu groups, minimal HUD and the central notification queue.",
+	},
+	Access048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP09 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Touch layout editing, accessibility settings and input-aware hints.",
+	},
+	Social048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP10 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Squad readiness, no-chat cues, cooperative recognition and social safety UX.",
+	},
+	Return048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP11 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Welcome-back recap, restored goals and consolidated returning notices.",
+	},
+	Analytics048 = {
+		default = false,
+		since = "0.48",
+		gate = "WP12 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Native AnalyticsService player-experience events (no gameplay dependency).",
+	},
 }
 
 for name, flag in flags do
@@ -673,6 +754,19 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"RareProvenance",
 		"EconomyVendors",
 		"GearProgression",
+		"Prologue048",
+		"Guide048",
+		"Discovery048",
+		"Targeting048",
+		"Feedback048",
+		"World048",
+		"Loot048",
+		"Recovery048",
+		"Ui048",
+		"Access048",
+		"Social048",
+		"Return048",
+		"Analytics048",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -694,7 +788,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 40, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
+	Version = 41, -- 0.48 WP00: the 13 Player Experience flags (Prologue048 .. Analytics048). 40 = 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),
