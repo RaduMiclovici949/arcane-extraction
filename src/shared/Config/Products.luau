@@ -163,6 +163,11 @@ local list: { Product } = {
 	{ sku = "DecorCrystalspire", kind = "Decor", grants = "Theme_Crystalspire", displayPrice = 149 },
 	{ sku = "DecorCrystalLamp", kind = "Decor", grants = "Furniture_CrystalLamp", displayPrice = 49 },
 	{ sku = "DecorStoneFountain", kind = "Decor", grants = "Furniture_StoneFountain", displayPrice = 99 },
+	-- 0.47 G-dual (founder A3, OB-G-66, MOCK only): early access to the dual
+	-- secondary before Ascension V. It removes the rank gate and nothing else:
+	-- no stats, no score of its own (the secondary itself is scored either way).
+	-- Going live is gated by A24. displayPrice [DEFAULT] (0.47 autonomous design)
+	{ sku = "DualEarlyAccess", kind = "Entitlement", grants = "DualEarlyAccess", cap = 1, displayPrice = 299 },
 }
 
 local bySku: { [string]: Product } = {}

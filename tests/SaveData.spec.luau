@@ -471,6 +471,8 @@ SHAPES[30] = SHAPES[29]
 	.. "\nProfessions.Garden:table\nProfessions.Restored:table\nProfessions.Xp:table"
 -- v31 (0.47 G02): the equipped mastery choice per spell
 SHAPES[31] = SHAPES[30] .. "\nExtras.MasteryChoice:table"
+-- v32 (0.47 G-dual): the dual-identity secondary lineage
+SHAPES[32] = SHAPES[31] .. "\nIdentity.Secondary:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

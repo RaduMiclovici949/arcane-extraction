@@ -68,12 +68,7 @@ A test pins that all 49 runtime lineages have only numeric effects, so nothing i
 
 Without a secondary, every snapshot is exactly as before.
 
-**Not built (OB-G-64).** Choosing and keeping a secondary needs a save field, and this lane makes no save change. The proposal for the parent, who owns DataVersion:
-- add `Identity.Secondary = ""` (a lineage id), with a write-if-absent migration and SaveGuard;
-- add `RequestSetSecondary(archiveIndex)`: hub only, rank ≥ V, a saved non-pending archive entry, a different family, free; it is refused during a run, which is the deployment lock;
-- GearService adds `DualLineage.secondaryModifiers`, and the snapshot shows a combination preview.
-
-**Paid early access (A3)** stays inactive. No product exists, and a test checks that no SKU mentions dual or secondary. It needs its own commercial authority (OB-G-66).
+**Built later by lane G-dual (§9).** The G01 lane stopped at rules because choosing a secondary needs a save field. Lane G-dual owns save v32 and made the secondary live: selection, storage, stats, gear score, the client picker and the mock early access. See §9.
 
 ## 5. Path journeys (GDE-G06)
 
@@ -164,8 +159,180 @@ The ladder, the 50 % / Ascension V / different-family dual rules and the 2,058 p
 
 **Seams (rows in `OBLIGATIONS.md`):**
 - OB-G-63: evolution ceremony at a magical location and the visual growth by rarity (design register 235 / 236). Owner H, with art in 0.5 (FA-0.47-08).
-- OB-G-64: dual identity selection and storage (save field). Owner: parent / G integration.
-- OB-G-65: dual admission calibration, because the EffectivePower v1 proxy undercounts off-element or utility secondaries. Owner H.
-- OB-G-66: paid early access to dual identity (A3). Blocked by founder decision and commercial gating.
+- OB-G-64: dual identity selection and storage. **IMPLEMENTED by G-dual (§9).**
+- OB-G-65: dual admission calibration. **IMPLEMENTED by G-dual (§9.4).**
+- OB-G-66: paid early access to dual identity (A3). **IMPLEMENTED as a MOCK entitlement by G-dual (§9.5); going live stays gated by A24.**
 - **G-endgame (G04):** the post-rank-X goals ("At X offer an unfinished boss mastery, missing secret ...") belong to the G-endgame lane.
 - **D seam closed:** the "cosmetic title pending" on the 12 `GDE.Quest.Path.*` quests. `Config/Quests047` keeps its seam note, because D owns that file.
+
+## 9. Dual lineage live (lane G-dual, save v32)
+
+Branch `feature/0.47G-dual` (base `ed0c6d8`). Status: **IMPLEMENTED** (code + Lune tests). Nothing is RUNTIME_VERIFIED: the Studio script in §9.7 is for the parent.
+
+- **Tests:** `tests/Dual047G.spec.luau`. Updated pins: `Identity047G` (paid early access is now "mock": exactly one mock entitlement, no real product), `Economy047` (the SKU list gains `DualEarlyAccess`), `SaveData` (shape v32), `Characterization` (v32 adds `Identity.Secondary`), `Security045` (the v19 → current identity check also expects the empty `Secondary`).
+- **Flag:** `DualLineage047`. It is new, has `default = false` and is in the Gameplay profile after `TreasureTrails`. It also needs `Identities` and `Identity047`. `Features.Version` is unchanged (the parent bumps it).
+- **Remote:** `RequestSetSecondary(archiveIndex: number?)`, declared after `RequestLineageEvolve`.
+
+### Founder rules (2026-12-04), all kept
+
+| Rule | Where |
+|---|---|
+| The primary lineage gives 100 % of its bonuses. | `DualLineage.modifiers` keeps `IdentityStats.modifiers(primary, path, level)` untouched. A test checks every primary value is identical with and without a secondary, for all 2058 pairs. |
+| The secondary lineage gives 50 %. | `DualLineage.secondaryModifiers`: numeric effects × `Identity047.Dual.Coefficient` (0.5), once each, with source `race2:<id>`, before the shared caps. D04 binary (Flag) effects are disabled. |
+| It is free at Ascension V, with premium early access. | `DualLineage.eligible(rank, earlyAccess)`. The early access is the MOCK entitlement `DualEarlyAccess` (§9.5). |
+| Both lineages count toward gear score. | `EffectivePower` dual term (§9.4); the admission power reads it. |
+| Selection, eligibility and persistence are server-authoritative. | IdentityService owns `Identity.Secondary`. The client sends only an archive index. |
+
+### 9.1 Save v32
+
+- **Field.** `Identity.Secondary` holds a lineage id, or `""` for none. The owner is IdentityService.
+- **Migration.** `SaveMigrations` step 31 → 32 writes `""` only if the field is absent. Everything else in the save is kept.
+- **Fixture.** `Saves.ByVersion[32]` is a rank V save with a Frost secondary.
+- **SaveGuard.** `RECORDS` has an `Identity.Secondary` string rule, and the template walk also checks the type. A non-string value refuses the save, and so does a future version.
+- **Unknown ids.** An unknown id, or one that is no longer valid, is a string. It is never applied (`DualLineage.active` fails closed). On load it is cleared with a notice.
+
+### 9.2 `RequestSetSecondary(archiveIndex)`
+
+The checks run in this order:
+
+1. **Types:** `nil` or an integer number.
+2. **Range:** 0 to 64.
+3. **Rate limit:** the identity limiter.
+4. **State:** the flags are on, the identity is revealed, and the player is in the hub (Tavern or Neighborhood). The player must not be in a run or travelling (the deployment and teleport lock).
+5. **Rules** (`DualLineage.problem`):
+   - the slot is a saved, non-pending Essence Archive entry;
+   - the lineage is known;
+   - it is not the active lineage;
+   - it is from a different family;
+   - the player has Ascension ≥ V or the mock entitlement.
+
+`nil` or `0` clears the secondary; clearing is also hub-only. Each refusal sends a Notify from `Config/Strings` (block `-- 0.47 G dual`) and a fresh snapshot. Choosing a secondary is free.
+
+**Re-check.** `refresh()` runs after an evolution, a lineage or Path switch (gold or mock), and an unlocked Path. The archive resolve and the load also re-check. A secondary that is no longer valid is cleared, with a notice saying why: "now your active lineage", "same family", "no longer a saved entry" or "unknown". Another lineage is never picked in its place. An evolution keeps the family, so it never invalidates a secondary from another family; a test pins that it is kept.
+
+### 9.3 Stats
+
+`IdentityService:GetModifiers` returns `DualLineage.modifiers(primary, activeSecondary, path, level)`. Without a secondary, this is exactly the old `IdentityStats.modifiers` list. GearService already combines these modifiers through `Util/Modifiers` with the StatCaps caps, and the CombatMath damage cap still applies per hit, so GearService itself needed no change.
+
+The tests use the real GearService. A Divine Earth secondary gives +9 % earth damage (0.18 × 0.5). Paid HP plus rank V plus the secondary's health still clamp at the +20 % cap, and the primary's fire damage is unchanged.
+
+### 9.4 Gear score: the EffectivePower dual term (OB-G-65)
+
+**Formula.** Snapshots with a secondary use:
+
+`identity = proxy(primary lineage + Path) × dualFactor`
+
+- `dualFactor = 1 + ScoreWeight × min(share, ScoreShareCap)`.
+- `share` adds up each of the secondary's × 0.5 effects as a fraction of its reference cap. The reference is the StatCaps per-stat max, or `DamageAdditiveCap` (0.50) for damage stats.
+- `ScoreWeight = 0.25` and `ScoreShareCap = 1` are `[DEFAULT] (0.47 autonomous design)` values in `Config/Identity047.Dual`.
+
+**Why a separate term.** The v1 proxy ignores utility stats (burn or slow resistance, noise, healing, mana, speed). An off-element secondary also often does not beat the best element. The separate term gives every secondary a positive, bounded and documented weight.
+
+**Calibration** (the increase to the identity multiplier, and so to power):
+
+| Family | Common | Uncommon | Rare | Epic | Legendary | Mythical | Divine |
+|---|---|---|---|---|---|---|---|
+| Fire | +2.8 % | +4.6 % | +6.8 % | +8.9 % | +11.3 % | +14.2 % | +17.0 % |
+| Frost | +2.8 % | +4.6 % | +6.8 % | +8.9 % | +11.3 % | +14.2 % | +17.0 % |
+| Storm | +1.6 % | +2.9 % | +4.2 % | +5.6 % | +8.0 % | +10.4 % | +12.8 % |
+| Arcane | +2.0 % | +3.8 % | +5.5 % | +7.2 % | +10.5 % | +13.8 % | +17.0 % |
+| Shadow | +2.1 % | +3.5 % | +5.1 % | +6.7 % | +8.6 % | +10.7 % | +12.8 % |
+| Earth | +2.0 % | +3.8 % | +5.5 % | +7.2 % | +10.5 % | +13.8 % | +17.0 % |
+| Light | +1.8 % | +3.0 % | +4.6 % | +6.2 % | +8.4 % | +10.9 % | +13.4 % |
+
+The range is +1.6 % (Windborn) to +17.0 % (the Divine forms of Fire, Frost, Arcane and Earth). The hard ceiling is +25 %. The factor depends only on the secondary, because it is the same × 0.5 contribution whatever the primary is. The tests check that all 2058 pairs raise both `identity` and `power`.
+
+**No secondary.** The snapshot is bit for bit the v1 proxy, with the same fingerprint and no `dual` field. A test compares 49 lineages × 12 Paths × 3 levels against a copy of the old formula.
+
+**Admission.** `ExpeditionService:AdmissionMember().power` is now `EffectivePower.power(gear score, IdentityService:GetPowerIdentity())`:
+- with identities off, it is exactly the gear score as before;
+- with identities on, it includes the primary and the secondary;
+- `Admission.squadPower` (matchmaking) reads it.
+
+The legacy map gear-score brackets (`QueueService` with the `Admission` flag off) stay the 0.2 integer item score.
+
+### 9.5 Premium early access (OB-G-66), MOCK only
+
+**The product.** `Config/Products` has `DualEarlyAccess`:
+- kind `Entitlement`, cap 1, no `power`;
+- `displayPrice` 299 is a `[DEFAULT]` candidate.
+
+**How it is sold.** It is bought only through the existing PurchaseService mock path (`MockPurchase`, behind the `Monetization` flag, default off). `Precheck` asks `IdentityService:CanBuyEarlyAccess`, which refuses when:
+- dual is off;
+- the player already owns the entitlement;
+- the player is already at Ascension ≥ V (it would be free).
+
+**What it does.** It only removes the rank V gate. A test checks that it adds no stat and no score: power is unchanged after the purchase, and the secondary is scored the same way whether it was unlocked by rank or by the entitlement.
+
+**What does not exist.** There is no `ProcessReceipt`, no purchase prompt and no Roblox product id. `Monetization03` scans `src` and still passes. The `Identity047G` pin now allows exactly this one mock entitlement.
+
+**Going live** is gated by A24 (founder): the paid-power, policy and security gates.
+
+### 9.6 Client
+
+`client/Util/IdentityView047` (the Identity tab) adds a "Secondary lineage" block:
+- the rank gate, or the early-access note;
+- the current secondary, with its preview rows (primary % + secondary % = combined %, with the cap) and its effective-power factor;
+- a Clear button (hub only);
+- one row per archive entry:
+  - a blocked entry shows why;
+  - an eligible entry has a Preview / Hide button. The preview is computed locally with the shared `DualLineage.preview` and `EffectivePower.dualFactor`, for display only. Below it is a "Set secondary" button (hub only).
+
+The rows are plain menu rows with tap buttons, so they work the same on touch and PC. All text is in `Config/Strings` (block `-- 0.47 G dual`).
+
+**Snapshot.** `IdentitySnapshot.dual` carries:
+- `secondary`, `rank`, `needRank`, `earlyAccess`, `eligible` and `coefficient`;
+- `candidates` (index, lineage, problem);
+- `preview` (the current secondary);
+- `powerFactor`.
+
+### 9.7 Studio script (parent)
+
+**Setup.** In Edit mode, set these Workspace attributes:
+- `Feature_Identities = true`;
+- `Feature_Identity047 = true`;
+- `Feature_DualLineage047 = true`;
+- `PlaceKind = "Tavern"`.
+
+Then press Play. Use mock profiles only.
+
+1. **Locked at rank 0.** Open Menu, then Identity.
+   - The "Secondary lineage ... free at Ascension 5" block shows "Needs Ascension rank 5 (you: 0)".
+   - In a Client `execute_luau`, run `game.ReplicatedStorage.Remotes.RequestSetSecondary:FireServer(1)` (use the real remote path from `Net`). With an archive entry, expect Notify "A secondary lineage needs Ascension rank 5 or early access." and nothing changes.
+2. **Rank V, then set.** In a Server `execute_luau`, on the mock profile, set:
+   - `DataService:GetData(player).Ascension.Rank = 5`;
+   - `.Identity.Archive = { { Lineage = "<a lineage of another family>" }, { Lineage = "<one of the same family>" } }`.
+
+   Then fire `RequestIdentity`. Expect:
+   - row 1 has Preview; tap it to see the stat rows and "effective power x1.0xx", then tap "Set secondary";
+   - Notify "... is now your secondary lineage (50% of its bonuses).";
+   - row 2 shows "same family as your active lineage" with no button.
+
+   In a Server `execute_luau`, `GearService:GetAll(player)` shows the secondary's element stat at half its lineage value, and `maxHealthPct` is never above 0.2.
+3. **Run lock.** Join a map with the Map attributes from CLAUDE.md. From a Client `execute_luau`, fire `RequestSetSecondary(0)`. Expect Notify "Choose your secondary lineage in the Tavern or at home, not during a run ...", and the secondary is kept.
+4. **Primary change.** Back in the Tavern, switch the active lineage (gold switch, `RequestIdentitySwitch({ lineage = 1 })`) to the secondary itself. Expect:
+   - Notify "Your secondary lineage ... was cleared: it is now your active lineage. ...";
+   - `dual.secondary` is nil, and no other lineage was picked.
+5. **Clear.** Set it again, then tap Clear. Expect Notify "... is no longer your secondary lineage."
+6. **Mock early access.** Set `Feature_Monetization = true` and Rank = 4. Then, in a Server `execute_luau`, run `ServerStorage.DebugMockPurchase:Invoke(player, "DualEarlyAccess", "studio-dual-1")`. Expect:
+   - the result is "Granted";
+   - the Identity tab shows "Early access (mock) is active";
+   - setting a secondary now works;
+   - a second invoke with a new receipt id returns "Rejected" (cap 1);
+   - at Rank 5 the purchase is refused ("... already unlocks it for free").
+7. **Admission power.** In a Server `execute_luau`, `ExpeditionService:AdmissionMember(player).power` rises when a secondary is set, and returns to the single value after Clear.
+8. **Flag off.** Set `Feature_DualLineage047 = false`. Expect:
+   - no dual block and no remote handler;
+   - the saved `Identity.Secondary` is kept untouched;
+   - stats and power are as single.
+
+### 9.8 Decisions
+
+**[DEFAULT] (0.47 autonomous design):**
+- `ScoreWeight` 0.25 and `ScoreShareCap` 1 (the dual term);
+- the `DualEarlyAccess` display price 299;
+- the index range 0-64;
+- clearing is hub-only;
+- refusing the early-access purchase at rank ≥ V.
+
+The founder values are not defaults: 100 % / 50 %, Ascension V, the different family, binary effects disabled, both lineages scored.

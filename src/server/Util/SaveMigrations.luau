@@ -369,6 +369,13 @@ local Steps: { Step } = {
 			data.Extras.MasteryChoice = {}
 		end
 	end,
+	-- 31 -> 32 (0.47 G-dual): no dual-identity secondary yet (nobody could choose
+	-- one before v32). Everything else in Identity is kept. Write-if-absent.
+	function(data)
+		if type(data.Identity) == "table" and type(data.Identity.Secondary) ~= "string" then
+			data.Identity.Secondary = ""
+		end
+	end,
 }
 
 local SaveMigrations = {}

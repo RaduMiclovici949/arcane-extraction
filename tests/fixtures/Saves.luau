@@ -335,6 +335,17 @@ local function v31(): { [string]: any }
 	return save
 end
 
+-- v32 (0.47 G-dual): the dual-identity secondary (IdentityService). This
+-- save is Ascension V with a Frost lineage archived as its secondary.
+local function v32(): { [string]: any }
+	local save = v31()
+	save.DataVersion = 32
+	save.Ascension.Rank = 5
+	save.Identity.Archive = { { Lineage = "Northerner" } }
+	save.Identity.Secondary = "Northerner"
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -368,6 +379,7 @@ Saves.ByVersion = {
 	v29,
 	v30,
 	v31,
+	v32,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

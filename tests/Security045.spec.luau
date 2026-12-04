@@ -450,10 +450,12 @@ return function(Runtime: any, Test: any)
 				for _, field in KEPT do
 					local value = save[field]
 					if field == "Identity" then
-						-- v23 (0.46) only adds empty Paths / Archive / Tickets
+						-- v23 (0.46) only adds empty Paths / Archive / Tickets; v32 (0.47
+						-- G-dual) only adds an empty Secondary
 						value = table.clone(value)
 						expect(value.Tickets).toBe(0)
-						value.Paths, value.Archive, value.Tickets = nil, nil, nil
+						expect(value.Secondary).toBe("")
+						value.Paths, value.Archive, value.Tickets, value.Secondary = nil, nil, nil, nil
 					end
 					expect(same(before[field], value)).toBe(true)
 				end

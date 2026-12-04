@@ -234,6 +234,7 @@ local ADDED: { { string } } = {
 		"Professions.Xp",
 	}, -- v30 (0.47 F professions)
 	{ "Extras.MasteryChoice" }, -- v31 (0.47 G02 spell mastery choices)
+	{ "Identity.Secondary" }, -- v32 (0.47 G-dual dual-identity secondary)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
