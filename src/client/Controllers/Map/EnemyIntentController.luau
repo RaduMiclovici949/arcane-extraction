@@ -8,6 +8,9 @@
 --   * EnemyTelegraph facts: a ground marker whose inner disc fills up until
 --     the hit lands (step out of it to dodge), hazard zones for their
 --     lifetime, and the name of a hazard combo where it happened.
+--   * 0.47 E01 "Pattern" facts (Config/Enemies047 families): the shaped
+--     strikes drawn with Util/ShapeFx from the same SpellPatterns geometry
+--     the server hits with, safe areas in green, decoy silhouettes faint.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -20,6 +23,10 @@ local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Behavior = require(Shared.Config.EnemyBehavior)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local ShapeFx = require(script.Parent.Parent.Parent.Util.ShapeFx)
+
+local SAFE = Color3.fromRGB(0, 158, 115) -- Okabe-Ito green: step here
+local DECOY = Color3.fromRGB(190, 190, 190)
 
 local LocalPlayer = Players.LocalPlayer
 local EnemyIntentController = {}
@@ -194,6 +201,24 @@ local function onTelegraph(data: any)
 	local radius = if type(data.radius) == "number" then math.clamp(data.radius, 1, 40) else 4
 	local duration = if type(data.duration) == "number" then math.clamp(data.duration, 0.1, 15) else 1
 	local kind = data.kind
+	if kind == "Pattern" then
+		if typeof(data.frame) ~= "CFrame" or type(data.strikes) ~= "table" then
+			return
+		end
+		local color = Behavior.MarkerColors.Special
+		local frame = CFrame.new(ground(data.frame.Position)) * data.frame.Rotation
+		ShapeFx.pattern(folder, frame, data.strikes, color)
+		for _, shape in (if type(data.safe) == "table" then data.safe else {}) :: { any } do
+			ShapeFx.draw(folder, shape, frame, SAFE, 0.55, duration)
+		end
+		for _, shape in (if type(data.decoys) == "table" then data.decoys else {}) :: { any } do
+			ShapeFx.draw(folder, shape, frame, DECOY, 0.8, duration)
+		end
+		if type(data.label) == "string" then
+			floatingText(frame.Position, data.label, color, duration)
+		end
+		return
+	end
 	local at = ground(data.position)
 	if kind == "Hazard" then
 		local def = if type(data.hazard) == "string" then Behavior.Hazards[data.hazard] else nil

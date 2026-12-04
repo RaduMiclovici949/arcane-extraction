@@ -1343,6 +1343,28 @@ return table.freeze({
 		-- AI
 		["AI.TooMuchLootOn"] = "Too much loot on the ground: this drop is lost.",
 		["AI.AGoldenGoblinIs"] = "A Golden Goblin is loose in the village!",
+		-- 0.47 E01 bible enemies (server/Enemies/Families, Util/GrimoireDetails)
+		["AI.Enemy047EliteName"] = "{profile} {name}",
+		["AI.Enemy047EliteTell"] = "{profile}: {telegraph}. Counter: {counter}.",
+		["AI.Enemy047Elite.Warded"] = "Warded",
+		["AI.Enemy047Elite.Roving"] = "Roving",
+		["AI.Enemy047Elite.Resonant"] = "Resonant",
+		["AI.Enemy047Elite.Ancient"] = "Ancient",
+		["AI.Enemy047ShieldOpen"] = "Shield open!",
+		["AI.Enemy047Interrupted"] = "Interrupted!",
+		["AI.Enemy047Pulse"] = "Pulse: leave the halo!",
+		["AI.Enemy047Howl"] = "Howl!",
+		["AI.Enemy047Alone"] = "Alone: a weaker bite",
+		["AI.Enemy047Symbol.Circle"] = "Symbol: Circle",
+		["AI.Enemy047Symbol.Ring"] = "Symbol: Ring",
+		["AI.Enemy047Symbol.Wedge"] = "Symbol: Wedge",
+		["Grimoire.BestiaryHabitat"] = "Habitat: {habitat}.",
+		["Grimoire.BestiaryLore"] = "Lore: {lore}",
+		["Grimoire.BestiaryTell"] = "Tell: {tell}.",
+		["Grimoire.BestiaryCounter"] = "Counter notes: {counter}",
+		["Grimoire.BestiaryCounterLocked"] = "Counter notes: help defeat one to complete them.",
+		["Grimoire.BestiaryDiscover"] = "Discover it: watch one prepare an attack, or fight one ({habitat}).",
+		["Grimoire.BestiaryCatalogue"] = "Catalogue it: help defeat one (your own hits must land).",
 		-- Arrival
 		["Arrival.WaitingForASafe"] = "Waiting for a safe place to arrive...",
 		-- Constable

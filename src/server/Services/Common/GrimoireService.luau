@@ -8,7 +8,8 @@
 --   entry            Discovered (false) when      Catalogued (true) when
 --   item             picked up / owned            extracted with it (ProgressionService
 --                                                 settlement) or extracted wearing it
---   enemy            you damage one               you defeat one
+--   enemy            you damage one / see one     you defeat one / your hits landed
+--                    prepare an attack (047)      on one that was defeated (0.47 E01)
 --   region           you start a run in it        you extract from it
 --   quest            accepted                     completed            (derived)
 --   feat             its stat has started         earned               (derived)
@@ -21,6 +22,10 @@
 -- permanent "Grimoire_<chapter>_<pct>" unlock, which is what stops any later
 -- version (bigger denominator) from paying it again. Nothing is revoked.
 -- RequestGrimoire(): re-send the snapshot (rate limited).
+-- 0.47 E01 Bestiary journal (Config/Bestiary047): an enemy model counts for
+-- "Enemy:<EnemyType>" and "Enemy:<AuthoredEnemyId>" (catalog enemies H.E1 ...).
+-- Bosses lane seam: BestiaryObserved / BestiaryVerified(player, subjectId)
+-- act once the subject's entry is live (counted in the chapter).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,7 +41,8 @@ local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
 local GrimoireService = {}
-GrimoireService.OptionalDependencies = { "LootService", "SpellService", "AchievementService", "QuestService" }
+GrimoireService.OptionalDependencies =
+	{ "LootService", "SpellService", "AchievementService", "QuestService", "AIService" }
 
 local DataService: any
 local ProgressionService: any
@@ -49,6 +55,7 @@ local LootService: any -- Map
 local SpellService: any
 local AchievementService: any
 local QuestService: any
+local AIService: any -- Map (0.47 E01 Bestiary hooks)
 
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("GrimoireSnapshot")
@@ -68,6 +75,22 @@ local function discover(player: Player, key: string)
 	if known(key) then
 		ProgressionService:DiscoverEntry(player, key)
 	end
+end
+
+-- 0.47 E01: the Bestiary entries an enemy model stands for.
+local function enemyKeys(model: Instance?): { string }
+	local keys: { string } = {}
+	if not model then
+		return keys
+	end
+	for _, attribute in { "EnemyType", "AuthoredEnemyId" } do
+		local id = model:GetAttribute(attribute)
+		local key = if type(id) == "string" then `Enemy:{id}` else nil
+		if key and known(key) and not table.find(keys, key) then
+			table.insert(keys, key)
+		end
+	end
+	return keys
 end
 
 local function regionKey(mapId: string?): string?
@@ -205,6 +228,20 @@ function GrimoireService:Init(registry)
 	SpellService = registry.SpellService
 	AchievementService = registry.AchievementService
 	QuestService = registry.QuestService
+	AIService = registry.AIService
+end
+
+-- Bosses lane seam (0.47 E02): a player observed / verifiably contributed to
+-- a boss (or any Bestiary subject). No-op until that entry is live.
+function GrimoireService:BestiaryObserved(player: Player, subjectId: string)
+	discover(player, `Enemy:{subjectId}`)
+end
+
+function GrimoireService:BestiaryVerified(player: Player, subjectId: string)
+	local key = `Enemy:{subjectId}`
+	if known(key) then
+		ProgressionService:CatalogueEntries(player, { key })
+	end
 end
 
 function GrimoireService:Start()
@@ -235,20 +272,35 @@ function GrimoireService:Start()
 	-- Enemies: fighting one discovers it, defeating one catalogues it
 	CombatService:OnDamaged(function(humanoid: Humanoid, info: any)
 		local source = info.source
-		local model = humanoid.Parent
-		local enemyType = model and model:GetAttribute("EnemyType")
-		if source and type(enemyType) == "string" then
-			discover(source, `Enemy:{enemyType}`)
+		if source then
+			for _, key in enemyKeys(humanoid.Parent) do
+				discover(source, key)
+			end
 		end
 	end)
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
-		local model = humanoid.Parent
-		local enemyType = model and model:GetAttribute("EnemyType")
-		local key = `Enemy:{enemyType}`
-		if killer and type(enemyType) == "string" and known(key) then
-			ProgressionService:CatalogueEntries(killer, { key })
+		local keys = enemyKeys(humanoid.Parent)
+		if killer and #keys > 0 then
+			ProgressionService:CatalogueEntries(killer, keys)
 		end
 	end)
+	-- 0.47 E01: seeing one prepare an attack = observed; every verified
+	-- contributor of a defeat (own landed damage) catalogues it
+	if AIService then
+		AIService:OnObserved(function(player: Player, model: Model)
+			for _, key in enemyKeys(model) do
+				discover(player, key)
+			end
+		end)
+		AIService:OnDefeated(function(model: Model, contributors: { Player })
+			local keys = enemyKeys(model)
+			if #keys > 0 then
+				for _, player in contributors do
+					ProgressionService:CatalogueEntries(player, keys)
+				end
+			end
+		end)
+	end
 	-- Regions: starting a run there discovers it, extracting catalogues it
 	RaidService:OnRunStarted(function(player: Player)
 		local key = regionKey(PlaceInfo.mapId())
