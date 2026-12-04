@@ -360,8 +360,9 @@ local flags: { [string]: Flag } = {
 	-- 0.47 F professions (bible F04, GDE-J01-10): the seven profession tracks
 	-- (ProfessionService: xp from verified outcomes, ranks, titles), material
 	-- service sinks and restoration at the district sites (ServiceDeskService),
-	-- gardening and the Maintenance courts (GardenService). Off = no xp, no
-	-- desk, bench, garden or court acts (saved records stay untouched).
+	-- the home Greenhouse and the home Workshop's stash restoration
+	-- (GardenService, founder FA-0.47-11). Off = no xp, no desk, bench,
+	-- Greenhouse or Workshop restoration acts (saved records stay untouched).
 	Professions047 = {
 		default = false,
 		since = "0.47",

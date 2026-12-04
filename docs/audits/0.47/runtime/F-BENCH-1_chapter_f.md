@@ -11,8 +11,10 @@ Studio playtests of the integration branch (base `cf9b736` plus the fixes below)
 
 ## Neighborhood (`PlaceKind = Neighborhood`, `NeighborhoodId = H.HOME`, `FeatureProfile = Gameplay`)
 Booted with 83 services and no errors. The site row stands: the Willowbrook Community workshop (`SP.Public.H.Workshop`, `SP.Public.H.Cauldron`), the Reading room (`SP.Public.H.Research`), the Public garden, the Maintenance court, the Showroom and the Courier kiosk.
+*Superseded by FA-0.47-11 (2026-12-04): the Community workshop, Reading room, Public garden and Maintenance court were removed; the six other briefs stand.*
 
 ### Public crafting with no house (FA-0.47-10)
+> **Superseded by FA-0.47-11** (2026-12-04): the public workshop / cauldron was removed; every 0.47 recipe is made at the home Workshop / Cauldron. No longer runtime evidence (the F catalogue audit skips this section); re-verify with `F/HOUSE_UNLOCK.md`.
 **`GDE.Recipe.005` at the public cauldron:**
 - 2 `GDE.Material.0138` + 1 Glass + 4 gold made `GDE.Utility.0016` (Aldermark Clarity Tea).
 - Glass went 5 → 4 and gold 50000 → 49996.
@@ -31,6 +33,7 @@ After buying a Cottage and building a Wand Workshop:
 4. A second claim did nothing.
 
 ### Public research (`GDE.Research.061`, FA-0.47-10 one slot, no queue)
+> **Superseded by FA-0.47-11** (2026-12-04): the reading room desk was removed; research runs at the home Arcane Library. No longer runtime evidence (the F catalogue audit skips this section); re-verify with `F/HOUSE_UNLOCK.md`.
 1. **Without the field observation:** "Field observation needed: record H.D06 in your Atlas at its district record stone (by Lamplark Common Room)." Gold was unchanged.
 2. **After `DebugAtlasRecord(H.D06)`:** "Researching Lamplark Provenance Study...", with gold −120 and the 3 `GDE.Material.0058` taken.
 3. **A second project (`GDE.Research.037`)** was refused: "The reading room desk runs one project at a time and keeps no queue." Nothing was paid.
@@ -45,6 +48,7 @@ After buying a Cottage and building a Wand Workshop:
   - *Re-run:* salvaging gave "1 display(s) came down: that item is no longer in your stash." The model is gone and the gallery count is 0.
 
 ### Public garden (`GDE.Garden.H.D03`, `GDE.Garden.A.D03`)
+> **Superseded by FA-0.47-11** (2026-12-04): the public garden was removed; gardening is the home Greenhouse. (The clock fix below stays.) No longer runtime evidence (the F catalogue audit skips this section); re-verify with `F/HOUSE_UNLOCK.md`.
 1. `RequestGarden("Plant", "public", "GDE.Garden.A.D03")` (tier 4) was refused: "This crop needs a home Greenhouse."
 2. Planting `GDE.Garden.H.D03` took 1 `GDE.Material.0046`.
 3. An early harvest was refused: "Not ripe yet."
@@ -56,6 +60,7 @@ After buying a Cottage and building a Wand Workshop:
 - *Fix:* GardenService, GatherService and ServiceDeskService now use `Util/Clock`, as the project rule requires. Live behaviour is unchanged.
 
 ### Maintenance court restoration (`GDE.Restore.H.D01`)
+> **Superseded by FA-0.47-11** (2026-12-04): the Maintenance court was removed; stash restoration runs at the home Workshop. No longer runtime evidence (the F catalogue audit skips this section); re-verify with `F/HOUSE_UNLOCK.md`.
 - A stash `GDE.Valuable.0235` of grade D was restored to grade W on the **same UID**: "Market Engraved Rye Starter Box restored one grade (fee 40 gold)."
 - Gold went 50000 → 49960, the 2 `GDE.Material.0038` were taken, and `Prof_Restoration` = 1.
 - A retry was refused: "You need more of the restoration material."
@@ -86,7 +91,7 @@ These are covered by the lane specs (`Recipes047F`, `Professions047F`, `Research
 - **Quest craft** (`SIDE.007` custody outputs).
 - **Boss forge recipes.**
 - **Spell-tome inscription** (`SP.Recipe.*`).
-- **Site-bench restoration of a carried item.** The same rules were verified at the Maintenance court.
+- **Site-bench restoration of a carried item.** The same rules were verified at the Maintenance court (superseded by FA-0.47-11: now the home Workshop).
 - **Restoration cache** (`GDE.Socket.S.D09.02`, Silverport).
 - **The Moonspire work-source safe task.**
 - **The Gatherer Brooch** `gatherTime`.

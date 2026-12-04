@@ -6,8 +6,8 @@
 -- exist, and its capacity reads from that model (Shared/Util/PropertyRooms).
 -- The house architecture stays fixed per tier (M8.6), so `cells` (the bible
 -- footprint, 6 x 6 cells each) is kept as data for the 0.5 visual update.
--- Founder FA-0.47-10: rooms are home-exclusive services; public stations
--- never stand in for them (see each `homeOnly`).
+-- Founder FA-0.47-10 / FA-0.47-11: rooms are home-exclusive services (see
+-- each `homeOnly`); there are no public crafting, research or garden stations.
 -- Visitors (bible visitor_rule "owner permission; inspect only; never move or
 -- claim owner item"): EstateRules visit permissions apply (look only; edit
 -- and take stay owner-only), as for the whole estate.
@@ -34,7 +34,7 @@ local list: { Room } = {
 		building = "ArcaneLibrary",
 		minHouseTier = 1,
 		rule = "Arcane Library research (ResearchService); up to 8 placed reading pieces count as its shelves",
-		homeOnly = "research queues (0.46 M8.27)",
+		homeOnly = "every research project (FA-0.47-11) and its queues (0.46 M8.27)",
 	},
 	{
 		id = "GDE.Room.Laboratory",
@@ -53,8 +53,8 @@ local list: { Room } = {
 		capacity = 4,
 		building = "HerbGarden",
 		minHouseTier = 1,
-		rule = "cultivation slots: one per facility tier, at most 4, on top of the 1 public plot slot",
-		homeOnly = "cultivation slots beyond the public plot",
+		rule = "cultivation slots: one per facility tier, at most 4 (the only place to garden, FA-0.47-11)",
+		homeOnly = "every cultivation slot",
 	},
 	{
 		id = "GDE.Room.TrophyGallery",
@@ -72,8 +72,8 @@ local list: { Room } = {
 		capacity = 1,
 		building = "WandWorkshop",
 		minHouseTier = 1,
-		rule = "the Wand Workshop crafting job (one at a time, 0.46 M8.22)",
-		homeOnly = "tier 3-4 recipes, boss material recipes and masterwork upgrades",
+		rule = "the Wand Workshop crafting job (one at a time, 0.46 M8.22) and stash restoration (FA-0.47-11)",
+		homeOnly = "every 0.47 recipe (FA-0.47-11: tier 1-4, boss material recipes, masterwork upgrades) and stash restoration",
 	},
 	{
 		id = "GDE.Room.Observatory",
@@ -97,6 +97,5 @@ end
 return table.freeze({
 	List = table.freeze(list),
 	ById = table.freeze(byId),
-	PublicPlotSlots = 1, -- FA-0.47-10: cultivation without a home (public garden plot)
 	LaboratoryMinTier = 3, -- research tiers that need the Laboratory
 })

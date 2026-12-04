@@ -16,8 +16,10 @@ Read from the bible as JSON only (untrusted data). Rules:
   * a recipe whose output is a fishing bait is NOT built (founder FA-0.47-09);
   * inputs: `item_id` -> `valuables` (stash items by template), legacy
     materials -> `materials` (the Materials counters);
-  * access (founder FA-0.47-10): tier <= 2 and no boss input -> "public" at the
-    bible `public_station_id`; everything else "home" (the default);
+  * where (founder FA-0.47-11): every recipe is made at the player's own home
+    Workshop / Cauldron at its facilityTier. The bible `public_station_id` /
+    `public_fallback` is OVERRIDDEN (the public stations were removed): it is
+    recorded in the fixture and the CSV only, never emitted as runtime data;
   * duration_seconds is NOT used: the approved 0.46 M8.22 job lengths
     (Config/Crafting.TimedSeconds, T1 instant) govern [conflict noted in F/RECIPES.md];
   * a recipe is LIVE when every input has a live source (a legacy material,
@@ -38,7 +40,6 @@ F_DATA = 'Chapters/0.47F_Housing_Crafting_and_Research/'
 BAITS = {'GDE.Utility.0019', 'GDE.Utility.0026', 'GDE.Utility.0033', 'GDE.Utility.0040',
          'GDE.Utility.0051', 'GDE.Utility.0055', 'GDE.Utility.0062', 'GDE.Utility.0069'}
 LEGACY = ['Cloth', 'Metal', 'Glass', 'Wood', 'Gem', 'Bone', 'Essence']
-MAX_PUBLIC_TIER = 2
 FORGE_COUNT = 3  # boss materials per forge [DEFAULT]
 FORGE_GOLD = {1: 150, 2: 450, 3: 1200, 4: 3000}  # = Witness attunement gold by tier [DEFAULT]
 EXTRA_CANONICAL = ['StarforgedMeteor', 'BookcaseBlueprint', 'OakTableBlueprint', 'PlanterBlueprint',
@@ -140,16 +141,10 @@ def main():
                 valuables[i['item_id']] = valuables.get(i['item_id'], 0) + i['quantity']
         tier = r['station_tier']
         assert items[out]['tier'] == tier, f'{r["id"]}: output tier {items[out]["tier"]} != station tier {tier}'
-        boss_input = any(v.startswith('GDE.Boss.') for v in valuables)
-        public = tier <= MAX_PUBLIC_TIER and not boss_input
         row = {
             'id': r['id'], 'output': out, 'count': r['output_count'], 'where': r['station'], 'tier': tier,
             'facilityTier': tier, 'workshopLevel': 2 if r['station'] == 'Workshop' and tier >= 3 else None,
             'materials': materials, 'valuables': valuables or None, 'gold': r['gold_fee_candidate'] or None,
-            'access': 'public' if public else 'home', 'publicStation': r['public_station_id'] if public else None,
-            # FA-0.47-10: basic content at every hub's public station of its kind [DEFAULT]
-            'publicStations': [f'SP.Public.{h}.{r["station"]}' for h in 'HSMA'
-                               if f'SP.Public.{h}.{r["station"]}' != r['public_station_id']] if public else None,
             'research': req.get('research_id'), 'regionTier': req.get('region_tier'),
             'boss': req.get('boss_id'), 'quest': req.get('quest_id'),
         }
@@ -186,7 +181,7 @@ def main():
             'id': f'BossForge_{info["key"]}_{piece}', 'output': output, 'count': 1, 'where': 'Workshop',
             'tier': tier, 'facilityTier': tier, 'workshopLevel': 2 if tier >= 3 else None,
             'materials': legacy_mats, 'valuables': {mat['item']: FORGE_COUNT}, 'gold': FORGE_GOLD[tier],
-            'access': 'home', 'publicStation': None, 'research': None, 'regionTier': tier,
+            'research': None, 'regionTier': tier,
             'boss': mat['boss'], 'quest': None, 'forge': mat['item'],
         })
     assert len(forges) == 28, len(forges)
@@ -223,12 +218,12 @@ def main():
              '-- Crafting.Jobs[facility].Recipe, Crafting.Tracked); never rename them.',
              '-- Config/Crafting merges List into Crafting.Recipes; Shared/Util/RecipeGates',
              '-- decides the gates; CraftingService settles. docs/audits/0.47/F/RECIPES.md.',
-             '--   tier / facilityTier : bible station_tier (job tier, public tier, home facility tier)',
+             '--   tier / facilityTier : bible station_tier (job tier, home facility tier)',
              '--   workshopLevel       : 2 for tier 3-4 Workshop recipes (0.46 Wand Workshop L2 rule)',
              '--   materials           : legacy Materials counters; valuables: stash items by template',
-             '--   access              : "public" (tier <= 2, no boss input; served at its bible',
-             '--                         publicStation and the same-kind station of the other hubs,',
-             '--                         publicStations [DEFAULT]) or "home" (founder FA-0.47-10)',
+             '--   where               : the home Workshop / Cauldron (founder FA-0.47-11: house',
+             '--                         ownership unlocks crafting; the bible public_station_id is',
+             '--                         overridden, there is no public station)',
              '--   research / regionTier / boss / quest : gates (bible requirements)',
              '--   inscription         : spell tome inscription (first-learning vs known-replacement fee)',
              '--   overflow            : a full stash sends the output to the recovery inbox',
@@ -241,14 +236,14 @@ def main():
              'export type Row = {',
              '\tid: string,', '\toutput: string,', '\tcount: number,', '\twhere: string,', '\ttier: number,',
              '\tfacilityTier: number,', '\tworkshopLevel: number?,', '\tmaterials: { [string]: number },',
-             '\tvaluables: { [string]: number }?,', '\tgold: number?,', '\taccess: string,',
-             '\tpublicStation: string?,', '\tpublicStations: { string }?,', '\tresearch: string?,', '\tregionTier: number?,', '\tboss: string?,',
+             '\tvaluables: { [string]: number }?,', '\tgold: number?,',
+             '\tresearch: string?,', '\tregionTier: number?,', '\tboss: string?,',
              '\tquest: string?,', '\tinscription: Inscription?,', '\tforge: string?, -- boss forge: the boss material it sinks',
              '}', '', 'local list: { Row } = {']
     for row in all_rows:
         lines.append('\t{')
         for k in ['id', 'output', 'count', 'where', 'tier', 'facilityTier', 'workshopLevel', 'materials',
-                  'valuables', 'gold', 'access', 'publicStation', 'publicStations', 'research', 'regionTier', 'boss', 'quest',
+                  'valuables', 'gold', 'research', 'regionTier', 'boss', 'quest',
                   'inscription', 'forge']:
             v = row.get(k)
             if v is not None:
@@ -293,7 +288,8 @@ def main():
     fixture = {
         'legacy': legacy,
         'extraCanonical': EXTRA_CANONICAL,
-        'recipes': {row['id']: {k: row[k] for k in ['output', 'tier', 'where', 'access', 'live', 'pendingInputs']}
+        # publicStation: the bible public_station_id, OVERRIDDEN by founder FA-0.47-11 (recorded only)
+        'recipes': {row['id']: {k: row[k] for k in ['output', 'tier', 'where', 'live', 'pendingInputs']}
                     | {'publicStation': row['_bible']['publicStation'], 'duration': row['_bible']['duration'],
                        'gold': row['gold'], 'research': row['research'], 'boss': row['boss'],
                        'quest': row['quest']} for row in rows},
@@ -311,7 +307,7 @@ def main():
     with (repo / 'docs/audits/0.47/F/RECIPES.csv').open('w', encoding='utf8', newline='') as fh:
         w = csv.writer(fh)
         w.writerow(['recipe_id', 'disposition', 'output', 'output_kind', 'tier', 'station', 'access',
-                    'public_station', 'gates', 'live', 'pending_inputs', 'category', 'purpose'])
+                    'bible_public_station (overridden, FA-0.47-11)', 'gates', 'live', 'pending_inputs', 'category', 'purpose'])
         for ref in legacy:
             w.writerow([ref['id'], 'CANONICAL (preserved, bible audit record)', ref['output'],
                         items[ref['output']]['kind'], items[ref['output']]['tier'], ref['station'], 'canonical', '',
@@ -328,7 +324,7 @@ def main():
                     f'inscription {ins["spell"]} (starter {ins["starter"]}, first {ins["firstGold"]} g / known '
                     f'{ins["knownGold"]} g)')
             w.writerow([row['id'], 'IMPLEMENTED', row['output'], items[row['output']]['kind'], row['tier'],
-                        row['where'], row['access'], row['publicStation'] or '', gates,
+                        row['where'], 'home', row['_bible']['publicStation'] or '', gates,
                         'yes' if row['live'] else 'no', ' '.join(row['pendingInputs']),
                         purpose_rows.get(row['id'], {}).get('category', ''), row['_bible']['purpose']])
         for f in forges:

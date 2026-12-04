@@ -48,13 +48,13 @@ local REMOTE_NAMES = {
 	-- 0.47 F professions (Professions047 / Gathering047 flags)
 	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now })  ProfessionService
 	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden
-	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService court (Neighborhood)
+	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService home Workshop (Neighborhood)
 	"RequestMaterialSink", -- (sinkId: string)  Map: deliver a material sink at its desk (or its NPC on duty) in reach
 	-- 0.47 G04 contracts and endgame (Endgame047 flag; EndgameService, Common)
 	"RequestEndgame", -- (action: "Status")  -> EndgameSnapshot
 	"EndgameSnapshot", -- (server -> owner: { ladders = { { id, name, region, ascensionMin, route, stagesNeeded, modifier, modifierActive, modifierNextAt?, title, state, why? } }, veteran = { eligible, minLevel, minAscension }, shards = { balance, perContract, weekUsed, weekCap, prices }, now })
-	"RequestRestore", -- (profileId: string, uid: string)  Map site bench (carried item) / Neighborhood Maintenance court (stash item)
-	"RequestGarden", -- (action: "Plant"|"Harvest", slot: string, profileId: string?)  Neighborhood: public garden bed or home Greenhouse in reach
+	"RequestRestore", -- (profileId: string, uid: string)  Map site bench (carried item) / Neighborhood home Workshop (stash item, FA-0.47-11)
+	"RequestGarden", -- (action: "Plant"|"Harvest"|"Restore", slot: string?, profileId: string?)  Neighborhood: home Greenhouse in reach; "Restore" = the home Workshop's restoration list (FA-0.47-11)
 	-- 0.47 E closure OB-E-26 boss trait telegraphs (Bosses047 flag; BossGearService -> BossTelegraphController)
 	"BossTraitCue", -- (server -> clients near the proc: { trait, phase: "fire"|"prime", source, at, from?, to?, target?, radius?, duration?, count? })  facts only, drawn by the client
 	-- 0.47 E closure OB-E-20 authored site counters (FieldKit047 flag, Map; SiteCounterService)

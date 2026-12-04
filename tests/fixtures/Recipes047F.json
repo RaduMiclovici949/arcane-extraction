@@ -775,7 +775,6 @@
  ],
  "recipes": {
   "GDE.Recipe.001": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -789,7 +788,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.002": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -803,7 +801,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.003": {
-   "access": "home",
    "boss": null,
    "duration": 32,
    "gold": 34,
@@ -817,7 +814,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.004": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -831,7 +827,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.005": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -845,7 +840,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.006": {
-   "access": "public",
    "boss": null,
    "duration": 38,
    "gold": 12,
@@ -859,7 +853,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.007": {
-   "access": "home",
    "boss": null,
    "duration": 14,
    "gold": 34,
@@ -873,7 +866,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.009": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -887,7 +879,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.010": {
-   "access": "public",
    "boss": null,
    "duration": 38,
    "gold": 16,
@@ -901,7 +892,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.011": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -915,7 +905,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.012": {
-   "access": "home",
    "boss": null,
    "duration": 14,
    "gold": 74,
@@ -929,7 +918,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.013": {
-   "access": "public",
    "boss": null,
    "duration": 28,
    "gold": 4,
@@ -943,7 +931,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.014": {
-   "access": "public",
    "boss": null,
    "duration": 10,
    "gold": 12,
@@ -957,7 +944,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.016": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -971,7 +957,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.017": {
-   "access": "public",
    "boss": null,
    "duration": 28,
    "gold": 4,
@@ -985,7 +970,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.018": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -999,7 +983,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.019": {
-   "access": "home",
    "boss": null,
    "duration": 12,
    "gold": 34,
@@ -1013,7 +996,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.020": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -1027,7 +1009,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.021": {
-   "access": "public",
    "boss": null,
    "duration": 11,
    "gold": 4,
@@ -1041,7 +1022,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.023": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -1055,7 +1035,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.024": {
-   "access": "home",
    "boss": null,
    "duration": 68,
    "gold": 70,
@@ -1069,7 +1048,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.025": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -1083,7 +1061,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.026": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -1097,7 +1074,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.027": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -1111,7 +1087,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.028": {
-   "access": "home",
    "boss": null,
    "duration": 38,
    "gold": 74,
@@ -1125,7 +1100,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.030": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -1139,7 +1113,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.031": {
-   "access": "home",
    "boss": null,
    "duration": 53,
    "gold": 30,
@@ -1153,7 +1126,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.032": {
-   "access": "home",
    "boss": null,
    "duration": 16,
    "gold": 74,
@@ -1167,7 +1139,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.033": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 4,
@@ -1181,7 +1152,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.034": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -1195,7 +1165,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.035": {
-   "access": "home",
    "boss": null,
    "duration": 43,
    "gold": 34,
@@ -1209,7 +1178,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.036": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -1223,7 +1191,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.037": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -1237,7 +1204,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.038": {
-   "access": "public",
    "boss": null,
    "duration": 43,
    "gold": 12,
@@ -1251,7 +1217,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.039": {
-   "access": "home",
    "boss": null,
    "duration": 10,
    "gold": 34,
@@ -1265,7 +1230,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.041": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -1279,7 +1243,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.042": {
-   "access": "public",
    "boss": null,
    "duration": 53,
    "gold": 12,
@@ -1293,7 +1256,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.043": {
-   "access": "home",
    "boss": null,
    "duration": 12,
    "gold": 34,
@@ -1307,7 +1269,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.045": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -1321,7 +1282,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.046": {
-   "access": "public",
    "boss": null,
    "duration": 28,
    "gold": 16,
@@ -1335,7 +1295,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.047": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -1349,7 +1308,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.048": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 74,
@@ -1363,7 +1321,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.049": {
-   "access": "public",
    "boss": null,
    "duration": 48,
    "gold": 4,
@@ -1377,7 +1334,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.050": {
-   "access": "public",
    "boss": null,
    "duration": 13,
    "gold": 16,
@@ -1391,7 +1347,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.052": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -1405,7 +1360,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.053": {
-   "access": "public",
    "boss": null,
    "duration": 38,
    "gold": 4,
@@ -1419,7 +1373,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.054": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 12,
@@ -1433,7 +1386,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.055": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 34,
@@ -1447,7 +1399,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.056": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 70,
@@ -1461,7 +1412,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.057": {
-   "access": "public",
    "boss": null,
    "duration": 13,
    "gold": 4,
@@ -1475,7 +1425,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.059": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -1489,7 +1438,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.060": {
-   "access": "home",
    "boss": null,
    "duration": 68,
    "gold": 70,
@@ -1503,7 +1451,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.061": {
-   "access": "public",
    "boss": null,
    "duration": 8,
    "gold": 4,
@@ -1517,7 +1464,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.062": {
-   "access": "public",
    "boss": null,
    "duration": 13,
    "gold": 16,
@@ -1531,7 +1477,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.063": {
-   "access": "home",
    "boss": null,
    "duration": 8,
    "gold": 30,
@@ -1545,7 +1490,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.064": {
-   "access": "home",
    "boss": null,
    "duration": 28,
    "gold": 74,
@@ -1559,7 +1503,6 @@
    "where": "Cauldron"
   },
   "GDE.Recipe.065": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1573,7 +1516,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.066": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1587,7 +1529,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.067": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1601,7 +1542,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.068": {
-   "access": "home",
    "boss": "A.B1",
    "duration": 24,
    "gold": 600,
@@ -1615,7 +1555,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.069": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1629,7 +1568,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.070": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1643,7 +1581,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.071": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1657,7 +1594,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.072": {
-   "access": "home",
    "boss": "A.B2",
    "duration": 24,
    "gold": 600,
@@ -1671,7 +1607,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.073": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1685,7 +1620,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.074": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1699,7 +1633,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.075": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1713,7 +1646,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.076": {
-   "access": "home",
    "boss": "GDE.Boss.07",
    "duration": 24,
    "gold": 600,
@@ -1727,7 +1659,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.077": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1741,7 +1672,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.078": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1755,7 +1685,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.079": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1769,7 +1698,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.080": {
-   "access": "home",
    "boss": "GDE.Boss.08",
    "duration": 24,
    "gold": 600,
@@ -1783,7 +1711,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.081": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1797,7 +1724,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.082": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1811,7 +1737,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.083": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1825,7 +1750,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.084": {
-   "access": "home",
    "boss": "A.B1",
    "duration": 24,
    "gold": 600,
@@ -1839,7 +1763,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.085": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1853,7 +1776,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.086": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1867,7 +1789,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.087": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1881,7 +1802,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.088": {
-   "access": "home",
    "boss": "A.B2",
    "duration": 24,
    "gold": 600,
@@ -1895,7 +1815,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.089": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1909,7 +1828,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.090": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1923,7 +1841,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.091": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1937,7 +1854,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.092": {
-   "access": "home",
    "boss": "GDE.Boss.07",
    "duration": 24,
    "gold": 600,
@@ -1951,7 +1867,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.093": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -1965,7 +1880,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.094": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -1979,7 +1893,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.095": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -1993,7 +1906,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.096": {
-   "access": "home",
    "boss": "GDE.Boss.08",
    "duration": 24,
    "gold": 600,
@@ -2007,7 +1919,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.097": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -2021,7 +1932,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.098": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -2035,7 +1945,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.099": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -2049,7 +1958,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.100": {
-   "access": "home",
    "boss": "A.B1",
    "duration": 24,
    "gold": 600,
@@ -2063,7 +1971,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.101": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -2077,7 +1984,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.102": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -2091,7 +1997,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.103": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -2105,7 +2010,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.104": {
-   "access": "home",
    "boss": "A.B2",
    "duration": 24,
    "gold": 600,
@@ -2119,7 +2023,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.105": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -2133,7 +2036,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.106": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -2147,7 +2049,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.107": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -2161,7 +2062,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.108": {
-   "access": "home",
    "boss": "GDE.Boss.07",
    "duration": 24,
    "gold": 600,
@@ -2175,7 +2075,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.109": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 20,
@@ -2189,7 +2088,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.110": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 80,
@@ -2203,7 +2101,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.111": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 200,
@@ -2217,7 +2114,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.112": {
-   "access": "home",
    "boss": "GDE.Boss.08",
    "duration": 24,
    "gold": 600,
@@ -2231,7 +2127,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.113": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2245,7 +2140,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.114": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2259,7 +2153,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.115": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2273,7 +2166,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.116": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2287,7 +2179,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.117": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2301,7 +2192,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.118": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2315,7 +2205,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.119": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2329,7 +2218,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.120": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2343,7 +2231,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.121": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2357,7 +2244,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.122": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2371,7 +2257,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.123": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2385,7 +2270,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.124": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2399,7 +2283,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.125": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2413,7 +2296,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.126": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2427,7 +2309,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.127": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2441,7 +2322,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.128": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2455,7 +2335,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.129": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2469,7 +2348,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.130": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2483,7 +2361,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.131": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2497,7 +2374,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.132": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2511,7 +2387,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.133": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2525,7 +2400,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.134": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2539,7 +2413,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.135": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2553,7 +2426,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.136": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2567,7 +2439,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.137": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2581,7 +2452,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.138": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2595,7 +2465,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.139": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2609,7 +2478,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.140": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2623,7 +2491,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.141": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2637,7 +2504,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.142": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2651,7 +2517,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.143": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2665,7 +2530,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.144": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2679,7 +2543,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.145": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2693,7 +2556,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.146": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2707,7 +2569,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.147": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2721,7 +2582,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.148": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2735,7 +2595,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.149": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2749,7 +2608,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.150": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2763,7 +2621,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.151": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2777,7 +2634,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.152": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2791,7 +2647,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.153": {
-   "access": "public",
    "boss": null,
    "duration": 12,
    "gold": 8,
@@ -2805,7 +2660,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.154": {
-   "access": "public",
    "boss": null,
    "duration": 16,
    "gold": 25,
@@ -2819,7 +2673,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.155": {
-   "access": "home",
    "boss": null,
    "duration": 20,
    "gold": 75,
@@ -2833,7 +2686,6 @@
    "where": "Workshop"
   },
   "GDE.Recipe.156": {
-   "access": "home",
    "boss": null,
    "duration": 24,
    "gold": 160,
@@ -2847,7 +2699,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.ArcaneMissile": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -2861,7 +2712,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.AshenRing": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -2875,7 +2725,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.AstralFracture": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -2889,7 +2738,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.Coalbrand": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -2903,7 +2751,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.CometOfWinter": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -2917,7 +2764,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.Daybreak": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -2931,7 +2777,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.DuskNeedle": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -2945,7 +2790,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.EclipseBlade": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -2959,7 +2803,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.Entangle": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -2973,7 +2816,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.ForkedJavelin": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -2987,7 +2829,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.GuidingStar": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -3001,7 +2842,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.InfernoCrown": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -3015,7 +2855,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.LivingBastion": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -3029,7 +2868,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.PrismSeal": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -3043,7 +2881,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.RadiantSpear": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -3057,7 +2894,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.RimeDisk": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -3071,7 +2907,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.ShatterOrb": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -3085,7 +2920,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.SoulLeech": {
-   "access": "home",
    "boss": null,
    "duration": 60,
    "gold": 200,
@@ -3099,7 +2933,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.ThunderRelay": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,
@@ -3115,7 +2948,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.WindShear": {
-   "access": "public",
    "boss": null,
    "duration": 30,
    "gold": 60,
@@ -3129,7 +2961,6 @@
    "where": "Workshop"
   },
   "SP.Recipe.Worldroot": {
-   "access": "home",
    "boss": null,
    "duration": 120,
    "gold": 600,

@@ -4,11 +4,11 @@
 -- Each built site is a 24 x 24 greybox building on the hub's site row with
 -- its bible name, attributes SiteId / SiteKind / ServiceArea / AuthoredSiteId,
 -- and the station booths that do its function (tag Station, attribute
--- Station; public station booths also carry PublicStation = the
--- SP.Public.<R>.<Kind> id, the anchor CraftingService measures the distance
--- to). The quiet pavilion has seats and a QuietZone part (no duel starts
--- inside). Sites with `built = false` are not placed (their OPEN row).
--- Layout [DEFAULT] (0.47 autonomous design): one row south of the square.
+-- Station). The quiet pavilion has seats and a QuietZone part (no duel starts
+-- inside). Founder FA-0.47-11: no public crafting, research, garden or
+-- restoration facility stands here (Config/HomeSites047 lists none).
+-- Layout [DEFAULT] (0.47 autonomous design): one row south of the square,
+-- the hub's sites side by side in brief order.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -28,36 +28,26 @@ local WALL = Color3.fromRGB(175, 165, 150)
 local KIND_COLOR: { [string]: Color3 } = {
 	["Arrival lodge"] = Color3.fromRGB(120, 200, 160),
 	["Property registry"] = Color3.fromRGB(120, 100, 160),
-	["Community workshop"] = Color3.fromRGB(150, 110, 70),
-	["Reading room"] = Color3.fromRGB(100, 80, 170),
 	["Furnishing showroom"] = Color3.fromRGB(170, 110, 140),
 	["Guest gallery"] = Color3.fromRGB(200, 170, 90),
 	["Courier kiosk"] = Color3.fromRGB(140, 95, 40),
 	["Quiet pavilion"] = Color3.fromRGB(110, 150, 140),
-	["Public garden"] = Color3.fromRGB(90, 150, 90),
-	["Maintenance court"] = Color3.fromRGB(120, 100, 150),
 }
 local BOOTH_LABEL: { [string]: string } = {
 	TravelTavern = "Ui.HomeSites.BoothTravel",
 	PropertyRow = "Ui.HomeSites.BoothPropertyRow",
-	PublicWorkshop = "Ui.HomeSites.BoothWorkshop",
-	PublicCauldron = "Ui.HomeSites.BoothCauldron",
-	PublicResearch = "Ui.HomeSites.BoothResearch",
 	Showroom = "Ui.HomeSites.BoothShowroom",
 	Stash = "Ui.HomeSites.BoothCourier",
-	PublicGarden = "Ui.HomeSites.BoothGarden",
-	MaintenanceCourt = "Ui.HomeSites.BoothCourt",
 }
 
--- Center of a site on the row (pure: the same for every hub).
-function HomeSites.position(index: number): Vector3
+-- Center of the `slot`-th site of `count` on the row (pure: the same for every hub).
+function HomeSites.position(slot: number, count: number): Vector3
 	local step = Sites.Footprint + GAP
-	return Vector3.new((index - 5.5) * step, 0, ROW_Z)
+	return Vector3.new((slot - (count + 1) / 2) * step, 0, ROW_Z)
 end
 
-local function buildSite(parent: Instance, site: Sites.Site)
+local function buildSite(parent: Instance, site: Sites.Site, at: Vector3)
 	local size = Sites.Footprint
-	local at = HomeSites.position(site.index)
 	local model = Instance.new("Model")
 	model.Name = site.name
 	model:SetAttribute("SiteId", site.id)
@@ -98,9 +88,6 @@ local function buildSite(parent: Instance, site: Sites.Site)
 		)
 		part:SetAttribute("Station", booth.station)
 		part:SetAttribute("SiteId", site.id)
-		if booth.publicStation then
-			part:SetAttribute("PublicStation", booth.publicStation)
-		end
 		Build.sign(part, Text.get(BOOTH_LABEL[booth.station] or "Ui.HomeSites.Booth"), Color3.new(1, 1, 1))
 		CollectionService:AddTag(part, MapTags.Station)
 	end
@@ -126,16 +113,18 @@ local function buildSite(parent: Instance, site: Sites.Site)
 	model.Parent = parent
 end
 
--- Builds every built site of `hubId` under `parent`. Returns how many.
+-- Builds every site of `hubId` under `parent`. Returns how many.
 function HomeSites.build(parent: Instance, hubId: string): number
-	local count = 0
+	local sites = {}
 	for _, site in Sites.List do
-		if site.hub == hubId and site.built then
-			buildSite(parent, site)
-			count += 1
+		if site.hub == hubId then
+			table.insert(sites, site)
 		end
 	end
-	return count
+	for slot, site in sites do
+		buildSite(parent, site, HomeSites.position(slot, #sites))
+	end
+	return #sites
 end
 
 -- Is this point inside a quiet zone (the quiet pavilion)?

@@ -32,13 +32,6 @@ export type Recipe = {
 	materials: { [string]: number },
 	valuables: { [string]: number }?,
 	gold: number?,
-	-- 0.47 F housing (founder FA-0.47-10): "public" = also served at the
-	-- public station `publicStation` (Config/PublicStations047) when it is
-	-- basic (tier <= 2) or `mandatory`; nil / "home" = home facility only
-	access: string?,
-	publicStation: string?,
-	publicStations: { string }?, -- 0.47 F: the same-kind stations of the other hubs
-	mandatory: boolean?,
 	-- 0.47 F recipes (Config/Recipes047F; gates in Shared/Util/RecipeGates):
 	facilityTier: number?, -- home facility tier needed (Util/Relocation.facilityTier)
 	research: string?, -- known only once this research id is done (Research.Done)
@@ -163,7 +156,9 @@ end
 
 -- 0.47 F recipes (bible F03 Recipes_201 + the OB-F-04 boss forges), keyed by
 -- their bible id. Generated data (tools/audit/recipes047f.py); the 36
--- canonical recipes above are untouched (tests/Recipes047F).
+-- canonical recipes above are untouched (tests/Recipes047F). Founder FA-0.47-11:
+-- every one runs only at the player's own home Workshop / Cauldron (no public
+-- station; the Community Hall regional facilities never offer them).
 for _, row in require(script.Parent.Recipes047F).List do
 	assert(Recipes[row.id] == nil, `Duplicate recipe {row.id}`)
 	Recipes[row.id] = {
@@ -175,9 +170,6 @@ for _, row in require(script.Parent.Recipes047F).List do
 		materials = table.clone(row.materials),
 		valuables = if row.valuables then table.freeze(table.clone(row.valuables)) else nil,
 		gold = row.gold,
-		access = row.access,
-		publicStation = row.publicStation,
-		publicStations = if row.publicStations then table.freeze(table.clone(row.publicStations)) else nil,
 		facilityTier = row.facilityTier,
 		research = row.research,
 		regionTier = row.regionTier,
@@ -234,7 +226,6 @@ return table.freeze({
 		GasketBench = "Shared gasket bench",
 		ColdBinding = "Cold binding station",
 		BrassBench = "Anchor brass bench",
-		PublicStation = "Public station", -- 0.47 F: the one public job slot (Config/PublicStations047)
 	} :: { [string]: string }),
 	MaxTracked = 5, -- QOL.13: recipes you can track at once
 })

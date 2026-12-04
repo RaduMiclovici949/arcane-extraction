@@ -3,10 +3,10 @@
 -- functions of the save's existing house + facility model. Pure, no save
 -- field of its own: a room is open when the house tier and its facility
 -- building are there. HouseService sends `describe` in the HomeSnapshot;
--- the professions lane (wave 3) asks `cultivationSlots`, the research lane
+-- the professions lane (wave 3) asks `greenhouseSlots`, the research lane
 -- `laboratoryAllows`; Lune tests pin them.
--- Founder FA-0.47-10: these are home-only services. A player without a
--- house gets only the public plot slot and tier <= 2 research.
+-- Founder FA-0.47-10 / FA-0.47-11: these are home-only services; house
+-- ownership unlocks crafting, gardening, research and restoration.
 
 local Rooms = require(script.Parent.Parent.Config.PropertyRooms047)
 local Furniture = require(script.Parent.Parent.Config.Furniture)
@@ -50,12 +50,6 @@ function PropertyRooms.greenhouseSlots(data: any): number
 		return 0
 	end
 	return math.min(Rooms.ById["GDE.Room.Greenhouse"].capacity, Relocation.facilityTier(data))
-end
-
--- Every cultivation slot this player has: the public plot (no ownership)
--- plus the home Greenhouse (FA-0.47-10). Wave 3 (professions) reads this.
-function PropertyRooms.cultivationSlots(data: any): number
-	return Rooms.PublicPlotSlots + PropertyRooms.greenhouseSlots(data)
 end
 
 -- Can this save run research of `tier` as a Laboratory experiment? Tier 1-2

@@ -8,7 +8,8 @@
 --   * profession xp only from verified outcomes, deduplicated and capped;
 --   * gather respawn, seeded quality and the gatherTime stat (OB-F-23);
 --   * fishing records ACCEPTED_BLOCKED and no fishing code (FA-0.47-09);
---   * gardening caps, offline growth, public tier limit (FA-0.47-10);
+--   * gardening caps, offline growth, the home Greenhouse only and the
+--     facility tier limit (founder FA-0.47-11);
 --   * restoration keeps the same UID, costs more than it gains, one receipt;
 --   * sinks are atomic and take each UID once, once per cycle;
 --   * the v29 -> v30 migration and the save guard.
@@ -147,7 +148,7 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("6 garden profiles at the HOME.5 public gardens (built), real seed and crop", function()
+		it("6 garden profiles grown in the home Greenhouse (FA-0.47-11), real seed and crop", function()
 			expect(#Gardening.List).toBe(6)
 			for _, profile in Gardening.List do
 				local bible = fixture.gardens[profile.id]
@@ -155,13 +156,8 @@ return function(Runtime: any, Test: any)
 					`{bible.item} {bible.growth} {bible.harvest} {bible.cap}`
 				)
 				expect(Items[profile.seed] ~= nil and Items[profile.item] ~= nil).toBe(true)
-				local site = HomeSites.ById[profile.site]
-				expect(site.built).toBe(true)
-				expect(site.booths[1].station).toBe("PublicGarden")
-			end
-			for _, region in { "H", "S", "M", "A" } do
-				expect(HomeSites.ById[`GDE.Site.{region}.HOME.5`].booths[1].station).toBe("PublicGarden")
-				expect(HomeSites.ById[`GDE.Site.{region}.HOME.9`].booths[1].station).toBe("MaintenanceCourt")
+				-- the bible site (the HOME.5 public garden) is only recorded: it was removed
+				expect(`{profile.site} {HomeSites.ById[profile.site] ~= nil}`).toBe(`{profile.site} false`)
 			end
 		end)
 
@@ -211,7 +207,8 @@ return function(Runtime: any, Test: any)
 			expect(string.find(desk, "Sinks.BySite[siteId]", 1, true) ~= nil).toBe(true)
 			expect(string.find(desk, "Restoration.BySite[siteId]", 1, true) ~= nil).toBe(true)
 			expect(string.find(loot, "ServiceDeskService:SearchCache(player, socketId)", 1, true) ~= nil).toBe(true)
-			expect(string.find(garden, `"PublicGarden"`, 1, true) ~= nil).toBe(true)
+			expect(string.find(garden, 'garden = "Greenhouse"', 1, true) ~= nil).toBe(true)
+			expect(string.find(garden, 'restore = "Workshop"', 1, true) ~= nil).toBe(true)
 			local net = source("src/shared/Net.luau")
 			for _, remote in
 				{
@@ -485,34 +482,34 @@ return function(Runtime: any, Test: any)
 		local function tierOf(id: string): number
 			return Items[id].tier
 		end
-		local function ctx(where: string, seeds: number, slots: number, facility: number): any
-			return { where = where, greenhouseSlots = slots, facilityTier = facility, tierOf = tierOf, seeds = seeds }
+		local function ctx(seeds: number, slots: number, facility: number): any
+			return { greenhouseSlots = slots, facilityTier = facility, tierOf = tierOf, seeds = seeds }
 		end
 
-		it("one public slot for tier <= 2 crops; the Greenhouse grows the rest (FA-0.47-10)", function()
+		it("the home Greenhouse only: its slots, up to the home's facility tier (FA-0.47-11)", function()
 			local high = "GDE.Garden.A.D03" -- tier 4 seed
 			local low = "GDE.Garden.H.D03"
-			expect(GardenRules.plantRefusal({}, "public", low, ctx("public", 1, 0, 0))).toBeNil()
-			expect(GardenRules.plantRefusal({}, "public", high, ctx("public", 1, 0, 0))).toBe("Garden.HomeOnly")
-			expect(GardenRules.plantRefusal({}, "home1", low, ctx("public", 1, 0, 0))).toBe("Garden.NoSlot")
-			expect(GardenRules.plantRefusal({}, "home1", high, ctx("home", 1, 0, 4))).toBe("Garden.NeedsGreenhouse")
-			expect(GardenRules.plantRefusal({}, "home1", high, ctx("home", 1, 1, 3))).toBe("Garden.NeedsFacilityTier")
-			expect(GardenRules.plantRefusal({}, "home1", high, ctx("home", 1, 1, 4))).toBeNil()
-			expect(GardenRules.plantRefusal({}, "home1", high, ctx("home", 0, 1, 4))).toBe("Garden.NoSeed")
-			local busy = { public = { P = low, At = 0 } }
-			expect(GardenRules.plantRefusal(busy, "public", low, ctx("public", 1, 0, 0))).toBe("Garden.SlotBusy")
-			for _, id in GardenRules.offered("public", tierOf) do
-				expect(tierOf(Gardening.ById[id].seed) <= Gardening.MaxPublicTier).toBe(true)
-			end
-			expect(#GardenRules.offered("home", tierOf)).toBe(#Gardening.List)
+			-- no house / no Greenhouse room: no slot at all (the public plot was removed)
+			expect(GardenRules.plantRefusal({}, "home1", low, ctx(1, 0, 0))).toBe("Garden.NeedsGreenhouse")
+			expect(GardenRules.plantRefusal({}, "public", low, ctx(1, 4, 4))).toBe("Garden.NeedsGreenhouse")
+			expect(GardenRules.plantRefusal({}, "home1", low, ctx(1, 1, 1))).toBeNil()
+			expect(GardenRules.plantRefusal({}, "home2", low, ctx(1, 1, 1))).toBe("Garden.NeedsGreenhouse")
+			expect(GardenRules.plantRefusal({}, "home1", high, ctx(1, 0, 4))).toBe("Garden.NeedsGreenhouse")
+			expect(GardenRules.plantRefusal({}, "home1", high, ctx(1, 1, 3))).toBe("Garden.NeedsFacilityTier")
+			expect(GardenRules.plantRefusal({}, "home1", high, ctx(1, 1, 4))).toBeNil()
+			expect(GardenRules.plantRefusal({}, "home1", high, ctx(0, 1, 4))).toBe("Garden.NoSeed")
+			local busy = { home1 = { P = low, At = 0 } }
+			expect(GardenRules.plantRefusal(busy, "home1", low, ctx(1, 1, 1))).toBe("Garden.SlotBusy")
+			expect(GardenRules.isSlot("public")).toBe(false)
+			expect(#GardenRules.offered()).toBe(#Gardening.List)
 		end)
 
 		it("growth runs on the server clock (offline too); a harvest is capped and empties the slot", function()
 			local profile = Gardening.ById["GDE.Garden.H.D03"]
-			local garden = { public = { P = profile.id, At = 1000 } }
-			expect(GardenRules.harvestRefusal(garden, "public", 1000 + profile.growth - 1)).toBe("Garden.NotRipe")
+			local garden = { home1 = { P = profile.id, At = 1000 } }
+			expect(GardenRules.harvestRefusal(garden, "home1", 1000 + profile.growth - 1)).toBe("Garden.NotRipe")
 			-- a week offline: still one harvest, never more than the cap
-			expect(GardenRules.harvestRefusal(garden, "public", 1000 + 7 * 86400)).toBeNil()
+			expect(GardenRules.harvestRefusal(garden, "home1", 1000 + 7 * 86400)).toBeNil()
 			expect(GardenRules.yield(profile.id)).toBe(math.min(profile.harvest, profile.cap))
 			for _, p in Gardening.List do
 				expect(GardenRules.yield(p.id) <= p.cap).toBe(true)
@@ -521,8 +518,8 @@ return function(Runtime: any, Test: any)
 			-- the crop leaves the slot and the yield is delivered inside ONE receipt
 			expect(string.find(service, 'ReceiptService:Claim(player, key, "Garden"', 1, true) ~= nil).toBe(true)
 			expect(string.find(service, "harvesting[player]", 1, true) ~= nil).toBe(true)
-			garden.public = nil
-			expect(GardenRules.harvestRefusal(garden, "public", 1e12)).toBe("Garden.Empty")
+			garden.home1 = nil
+			expect(GardenRules.harvestRefusal(garden, "home1", 1e12)).toBe("Garden.Empty")
 		end)
 	end)
 
@@ -690,7 +687,7 @@ return function(Runtime: any, Test: any)
 		it("a v30 save is ok; a malformed profession record refuses the save", function()
 			expect(SaveGuard.check(Saves.ByVersion[30](), Data.Template)).toBe("ok")
 			local bad1 = Saves.ByVersion[30]()
-			bad1.Professions.Garden.public = { P = 5, At = "x" }
+			bad1.Professions.Garden.home1 = { P = 5, At = "x" }
 			expect(SaveGuard.check(bad1, Data.Template)).toBe("malformed")
 			local bad2 = Saves.ByVersion[30]()
 			bad2.Professions.Xp.Herbalism = 0 / 0
@@ -706,7 +703,7 @@ return function(Runtime: any, Test: any)
 			expect(string.find(apply, "data.Professions.Garden = {}", 1, true) ~= nil).toBe(true)
 			local state = ProfessionRules.empty()
 			state.Xp.Herbalism = 500
-			state.Garden.public = { P = "GDE.Garden.H.D03", At = 1 }
+			state.Garden.home1 = { P = "GDE.Garden.H.D03", At = 1 }
 			ProfessionRules.ascend(state)
 			expect(state.Xp.Herbalism).toBe(500)
 			expect(count(state.Garden)).toBe(0)

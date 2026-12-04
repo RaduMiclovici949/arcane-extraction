@@ -153,7 +153,7 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it(
-			"status levels: OPEN / IMPLEMENTED / INTEGRATED by rule; never ACCEPTED; RUNTIME_VERIFIED only with an E-BENCH record",
+			"status levels: OPEN / IMPLEMENTED / INTEGRATED by rule; never ACCEPTED; RUNTIME_VERIFIED only with an E-BENCH record; FA-0.47-11 briefs ACCEPTED_BLOCKED",
 			function()
 				local bench = ""
 				for _, name in fs.readDir("docs/audits/0.47/runtime") do
@@ -165,7 +165,14 @@ return function(Runtime: any, Test: any)
 				for _, row in rows do
 					local rt = row.runtime
 					local want
-					if rt.present == false or rt.template == false then
+					local removed = row.bind.removed ~= nil
+					for _, f in row.findings do
+						removed = removed and f.ob == "OB-F-61"
+					end
+					if removed then
+						-- founder FA-0.47-11: a removed public facility brief, not built
+						want = if rt.present == false then "ACCEPTED_BLOCKED" else "OPEN"
+					elseif rt.present == false or rt.template == false then
 						want = "OPEN"
 					elseif #row.findings > 0 or rt.flagOn ~= true then
 						want = "IMPLEMENTED"

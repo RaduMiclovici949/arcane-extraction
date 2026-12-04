@@ -1,6 +1,6 @@
 --!strict
--- 0.47 F housing, OB-F-02: the 40 neighborhood site briefs GDE.Site.<R>.HOME.1-10
--- (bible Buildings_280 `.HOME.` rows: same ten kinds in each hub, 24 x 24
+-- 0.47 F housing, OB-F-02: the neighborhood site briefs GDE.Site.<R>.HOME.1-10 (24 of the 40 stand;
+-- FA-0.47-11 removed 16; bible Buildings_280 `.HOME.` rows: same kinds in each hub, 24 x 24
 -- studs, public, owner property stays permission gated). Each brief binds
 -- to a real place in its hub (Server/Util/HomeSites builds it: a site
 -- building with its name and the station booths that do its function).
@@ -9,24 +9,19 @@
 -- (same window / action, no copy of the logic):
 --   1 Arrival lodge       safe return to Tavern      TravelTavern (HomeController)
 --   2 Property registry   directory + visit rights   PropertyRow (EstateController)
---   3 Community workshop  public crafting            PublicWorkshop + PublicCauldron
---                                                    (SP.Public.<R>.*, founder FA-0.47-10)
---   4 Reading room        research access            PublicResearch (0.47 F research: the
---                                                    public research desk, ReadingRoomController)
---                                                    on the SP.Public.<R>.Research anchor
---   5 Public garden       bounded gardening          PublicGarden (0.47 F professions: the one
---                                                    public plot slot, GardenService)
 --   6 Furnishing showroom preview without grant      Showroom (catalogue preview, no grant)
 --   7 Guest gallery       opt-in property exhibition PropertyRow (showcase + visits)
 --   8 Courier kiosk       authorized delivery        Stash (stash + recovery inbox, FB.14)
---   9 Maintenance court   restoration practice       MaintenanceCourt (0.47 F professions:
---                                                    restoration of stash items, GardenService)
 --  10 Quiet pavilion      noncombat social space     seats + a quiet zone (no duel starts)
+-- Founder FA-0.47-11 (house ownership unlocks crafting, gardening, research
+-- and restoration) REMOVED the public facilities: briefs 3 Community workshop,
+-- 4 Reading room, 5 Public garden and 9 Maintenance court are not part of the
+-- neighborhood (no record here; the audits list them ACCEPTED_BLOCKED,
+-- OB-F-61). Their activities run at the player's own home facilities.
+-- `index` is the bible brief number (GDE.Site.<R>.HOME.<index>).
 -- `area` = the hub service area it belongs to (content/0.4.2 neighborhoods).
--- `built = false` = not placed (no building without its function, FA-0.47-02):
--- an OPEN row in docs/audits/0.47/OBLIGATIONS.md.
 
-export type Booth = { station: string, publicStation: string? }
+export type Booth = { station: string }
 export type Site = {
 	id: string,
 	hub: string, -- neighborhood site id
@@ -37,8 +32,6 @@ export type Site = {
 	area: string,
 	booths: { Booth },
 	quiet: boolean?,
-	built: boolean,
-	open: string?, -- the OPEN obligation when not built
 }
 
 local HUB_NAMES: { [string]: string } = {
@@ -48,100 +41,30 @@ local HUB_NAMES: { [string]: string } = {
 	A = "Aetherhaven",
 }
 
-type Kind = { kind: string, area: string, booths: (string) -> { Booth }, quiet: boolean?, open: string? }
+type Kind = { index: number, kind: string, area: string, booths: { Booth }, quiet: boolean? }
 local KINDS: { Kind } = {
-	{
-		kind = "Arrival lodge",
-		area = "Arrival",
-		booths = function()
-			return { { station = "TravelTavern" } }
-		end,
-	},
-	{
-		kind = "Property registry",
-		area = "Property Row",
-		booths = function()
-			return { { station = "PropertyRow" } }
-		end,
-	},
-	{
-		kind = "Community workshop",
-		area = "Community Hall",
-		booths = function(r)
-			return {
-				{ station = "PublicWorkshop", publicStation = `SP.Public.{r}.Workshop` },
-				{ station = "PublicCauldron", publicStation = `SP.Public.{r}.Cauldron` },
-			}
-		end,
-	},
-	{
-		kind = "Reading room",
-		area = "Community Hall",
-		booths = function(r)
-			return { { station = "PublicResearch", publicStation = `SP.Public.{r}.Research` } }
-		end,
-	},
-	{
-		kind = "Public garden",
-		area = "Hearth Lane",
-		booths = function()
-			return { { station = "PublicGarden" } }
-		end,
-	},
-	{
-		kind = "Furnishing showroom",
-		area = "Property Row",
-		booths = function()
-			return { { station = "Showroom" } }
-		end,
-	},
-	{
-		kind = "Guest gallery",
-		area = "Property Row",
-		booths = function()
-			return { { station = "PropertyRow" } }
-		end,
-	},
-	{
-		kind = "Courier kiosk",
-		area = "Cart Court",
-		booths = function()
-			return { { station = "Stash" } }
-		end,
-	},
-	{
-		kind = "Maintenance court",
-		area = "Cart Court",
-		booths = function()
-			return { { station = "MaintenanceCourt" } }
-		end,
-	},
-	{
-		kind = "Quiet pavilion",
-		area = "Hearth Lane",
-		booths = function()
-			return {}
-		end,
-		quiet = true,
-	},
+	{ index = 1, kind = "Arrival lodge", area = "Arrival", booths = { { station = "TravelTavern" } } },
+	{ index = 2, kind = "Property registry", area = "Property Row", booths = { { station = "PropertyRow" } } },
+	{ index = 6, kind = "Furnishing showroom", area = "Property Row", booths = { { station = "Showroom" } } },
+	{ index = 7, kind = "Guest gallery", area = "Property Row", booths = { { station = "PropertyRow" } } },
+	{ index = 8, kind = "Courier kiosk", area = "Cart Court", booths = { { station = "Stash" } } },
+	{ index = 10, kind = "Quiet pavilion", area = "Hearth Lane", booths = {}, quiet = true },
 }
 
 local list: { Site } = {}
 local byId: { [string]: Site } = {}
 for _, region in { "H", "S", "M", "A" } do
-	for index, def in KINDS do
+	for _, def in KINDS do
 		local site: Site = {
-			id = `GDE.Site.{region}.HOME.{index}`,
+			id = `GDE.Site.{region}.HOME.{def.index}`,
 			hub = `{region}.HOME`,
 			region = region,
-			index = index,
+			index = def.index,
 			name = `{HUB_NAMES[region]} {def.kind}`,
 			kind = def.kind,
 			area = def.area,
-			booths = def.booths(region),
+			booths = def.booths,
 			quiet = def.quiet,
-			built = def.open == nil,
-			open = def.open,
 		}
 		table.insert(list, site)
 		byId[site.id] = site

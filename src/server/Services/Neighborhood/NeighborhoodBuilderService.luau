@@ -8,8 +8,9 @@
 -- PLOTS lots on both sides.
 -- 0.47 F housing: the home appraisal desk (OB-F-06: the "Appraiser" station,
 -- AppraisalService's same rules as the Tavern) and the hub's neighborhood
--- site briefs (OB-F-02, Util/HomeSites: site row south of the square, with
--- the public stations of founder FA-0.47-10).
+-- site briefs (OB-F-02, Util/HomeSites: site row south of the square; founder
+-- FA-0.47-11 removed its public crafting / research / garden / restoration
+-- facilities: those run at the player's own home stations).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

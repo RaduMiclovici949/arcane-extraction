@@ -263,6 +263,8 @@ Never self-accepted.
 - Stash restoration runs at the home Workshop. This is a founder decision, not a `[DEFAULT]`.
 - The scope is exactly FA-0.47-11.
 
+**As applied** (lane F-correction, branch `feature/0.47F-correction`): see `F/HOUSE_UNLOCK.md`, obligation rows OB-F-29 / 30 / 31 (restated) and OB-F-61 (ACCEPTED_BLOCKED), and `tests/HouseUnlock047F.spec.luau`.
+
 ## FA-0.47-12: the Cauldron Hut opens at the Cottage, house tier 1 (2026-12-04)
 
 **Decision (founder):** "Approved: Cauldron Hut unlocks at house tier 1 (Cottage). Preserve existing construction costs, facility upgrades, recipe tier restrictions and neighborhood requirements. Record this as a founder override of the 0.46 baseline. Keep the change surgical and incorporate it into the upcoming Chapter F Studio re-check."

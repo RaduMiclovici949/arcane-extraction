@@ -11,7 +11,7 @@
 --   Gather / Task  GatherService (a node, a work source)
 --   Potion / Rune  CraftingService (a Cauldron consumable, a runestone
 --                  recipe), RunestoneService (a runestone set into gear)
---   Restore / Sink ServiceDeskService, GardenService (Maintenance court)
+--   Restore / Sink ServiceDeskService, GardenService (home Workshop, FA-0.47-11)
 --   Garden         GardenService (a mature harvest)
 --   Secret         a committed "discovery:<id>" receipt (LedgerEvents)
 --   Research       a committed "research:<id>" receipt (LedgerEvents)
