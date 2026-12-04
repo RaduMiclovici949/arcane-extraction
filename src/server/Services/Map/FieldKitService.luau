@@ -15,10 +15,17 @@
 --                    -> state (alive, in a run) -> rules (anchorOnly near a
 --                    built site anchor; MarkCap per owner). The chalk leaves
 --                    the bag only when the mark is placed.
--- Privacy: marks are sent ONLY to their owner (RouteMarks remote, FireClient)
--- and drawn locally by RouteMarkController; nothing is replicated. Marks
--- live in memory and end with the run (OnRunEnded) or on leaving. No save
--- data, no crime, no combat effect, no secret reveal.
+-- Privacy: marks are sent ONLY to their owner (RouteMarks remote, FireClient
+-- per recipient) and drawn locally by RouteMarkController; nothing is
+-- replicated. OB-E-19: a squad chalk (consumable `squad`, the bible's
+-- "owner/squad" chalks) is also sent to the owner's squadmates in the same
+-- run (SquadService:GetSquadmatesHere; never stored here). Squad membership
+-- in a map changes when a squadmate's run starts or ends here, or they
+-- leave: each viewer's list is recomputed then (and every second) and sent
+-- only when it changed, so joiners get the marks and leavers lose them.
+-- Owner-only chalks (Harbor Signal Chalk "private", Canalweft "owner") stay
+-- owner-only. Marks live in memory and end with the run (OnRunEnded) or on
+-- leaving. No save data, no crime, no combat effect, no secret reveal.
 -- Shared category cooldown (bible server_gate): per player per effect, set
 -- only on a committed use.
 
@@ -43,12 +50,14 @@ local InventoryService: any
 local RaidService: any
 local StatusService: any
 local NaturalHazardService: any
+local SquadService: any
 
 local Notify = Net.get("Notify")
 local RouteMarks = Net.get("RouteMarks")
 
 local ledger = FieldKitRules.newLedger()
 local cooldowns: { [Player]: { [string]: number } } = {} -- effect -> ready at (os.clock)
+local lastSent: { [Player]: string } = {} -- viewer -> signature of the list they have
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled(FieldKit.Flag)
@@ -71,13 +80,45 @@ local function spend(player: Player, def: Items.ConsumableDef)
 	list[def.effect] = os.clock() + (def.cooldown or 0)
 end
 
-local function snapshot(player: Player)
-	local now = workspace:GetServerTimeNow()
-	local out = {}
-	for _, mark in FieldKitRules.visibleTo(ledger, player.UserId, now) do
-		table.insert(out, { id = mark.id, at = mark.at, expiresAt = mark.expiresAt })
+-- The user ids of `player`'s squad in this run, in this server (SquadService
+-- owns squads; nothing is copied here).
+local function squadmates(player: Player): { number }
+	local out: { number } = {}
+	for _, mate in SquadService:GetSquadmatesHere(player) do
+		table.insert(out, mate.UserId)
 	end
+	return out
+end
+
+local function visible(player: Player): { FieldKitRules.Mark }
+	return FieldKitRules.visibleFor(ledger, player.UserId, squadmates(player), workspace:GetServerTimeNow())
+end
+
+local function snapshot(player: Player)
+	local marks = visible(player)
+	local out = {}
+	for _, mark in marks do
+		table.insert(out, { id = mark.id, at = mark.at, expiresAt = mark.expiresAt, owner = mark.owner })
+	end
+	lastSent[player] = FieldKitRules.signature(marks)
 	RouteMarks:FireClient(player, { marks = out })
+end
+
+-- Resends a viewer's list only when it changed (expiry, squad join / leave).
+local function refresh(player: Player)
+	if player.Parent ~= Players then
+		return
+	end
+	local sig = FieldKitRules.signature(visible(player))
+	if sig ~= (lastSent[player] or "") then
+		snapshot(player)
+	end
+end
+
+local function refreshAll()
+	for _, player in Players:GetPlayers() do
+		refresh(player)
+	end
 end
 
 local function anchorPositions(): { Vector3 }
@@ -172,10 +213,26 @@ function FieldKitService:PlaceMark(player: Player, uid: string, aim: Vector3?)
 	if not InventoryService:TakeFromBag(player, uid) then
 		return
 	end
-	FieldKitRules.place(ledger, player.UserId, point, workspace:GetServerTimeNow(), def.duration or 0, template.id)
+	local squad = def.squad == true
+	FieldKitRules.place(
+		ledger,
+		player.UserId,
+		point,
+		workspace:GetServerTimeNow(),
+		def.duration or 0,
+		template.id,
+		squad
+	)
 	spend(player, def)
-	snapshot(player)
-	Notify:FireClient(player, Text.format("FieldKit.MarkPlaced", { cap = FieldKit.MarkCap }), "good")
+	-- the owner, plus the squad in this run for a squad chalk (OB-E-19)
+	for _, userId in FieldKitRules.recipients(player.UserId, squad, squadmates(player)) do
+		local recipient = Players:GetPlayerByUserId(userId)
+		if recipient then
+			snapshot(recipient)
+		end
+	end
+	local key = if squad then "FieldKit.MarkPlacedSquad" else "FieldKit.MarkPlaced"
+	Notify:FireClient(player, Text.format(key, { cap = FieldKit.MarkCap }), "good")
 end
 
 -- This player's live marks (tests, Studio checks).
@@ -183,11 +240,17 @@ function FieldKitService:MarksOf(player: Player): { FieldKitRules.Mark }
 	return FieldKitRules.visibleTo(ledger, player.UserId, workspace:GetServerTimeNow())
 end
 
+-- Every mark this player sees: own + squad marks of squadmates here (OB-E-19).
+function FieldKitService:VisibleTo(player: Player): { FieldKitRules.Mark }
+	return visible(player)
+end
+
 function FieldKitService:Init(registry)
 	InventoryService = registry.InventoryService
 	RaidService = registry.RaidService
 	StatusService = registry.StatusService
 	NaturalHazardService = registry.NaturalHazardService
+	SquadService = registry.SquadService
 end
 
 function FieldKitService:Start()
@@ -200,18 +263,27 @@ function FieldKitService:Start()
 		if player.Parent then
 			snapshot(player)
 		end
+		refreshAll() -- a squadmate left the run: their squad marks go (OB-E-19)
 	end)
-	Players.PlayerRemoving:Connect(forget)
-	-- timed marks (Canalweft Survey Chalk: 30 s) disappear for their owner
+	-- a squadmate's run started here: they get the squad's marks (OB-E-19)
+	RaidService:OnRunStarted(function()
+		refreshAll()
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		forget(player)
+		lastSent[player] = nil
+		task.defer(refreshAll)
+	end)
+	-- timed marks (Canalweft Survey Chalk: 30 s) disappear; squad lists follow
+	-- membership (each viewer is resent only when their list changed)
 	task.spawn(function()
 		while true do
 			task.wait(1)
 			local now = workspace:GetServerTimeNow()
 			for _, player in Players:GetPlayers() do
-				if FieldKitRules.prune(ledger, player.UserId, now) then
-					snapshot(player)
-				end
+				FieldKitRules.prune(ledger, player.UserId, now)
 			end
+			refreshAll()
 		end
 	end)
 end

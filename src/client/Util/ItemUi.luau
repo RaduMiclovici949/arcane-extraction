@@ -58,7 +58,10 @@ function ItemUi.detail(templateId: string): string
 			return Text.format("Ui.ItemUi.Cleanse", { class = c.hazardClass or "" })
 		elseif c.effect == "RouteMark" then
 			local duration = if (c.duration or 0) > 0 then `{c.duration}s` else Text.get("Ui.ItemUi.RouteMarkRun")
-			return Text.format("Ui.ItemUi.RouteMark", { duration = duration })
+			return Text.format(
+				if c.squad then "Ui.ItemUi.RouteMarkSquad" else "Ui.ItemUi.RouteMark",
+				{ duration = duration }
+			)
 		end
 		return if c.effect == "Heal"
 			then `heals {c.amount} HP · {c.castTime}s cast`

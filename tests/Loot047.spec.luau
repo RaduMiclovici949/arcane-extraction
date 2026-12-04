@@ -431,7 +431,12 @@ return function(Runtime: any, Test: any)
 				expect(`{source.item} {template ~= nil or Seams[source.item] ~= nil}`).toBe(`{source.item} true`)
 				if template then
 					-- 0.47 C seams: or a 0.47 vendor offer sells it (Vendor family)
-					local sold = Shops.Vendor047ById.Tavern[source.item] or Shops.Vendor047ById.Home[source.item]
+					local sold: any = Shops.Vendor047ById.Tavern[source.item] or Shops.Vendor047ById.Home[source.item]
+					-- 0.47 E closure OB-E-20: or its authored site counter (this source's binding)
+					local counter = Runtime.require(Shared .. "Config/SiteCounters047").ByItem[source.item]
+					if counter and counter.source == source.id and counter.site == source.site then
+						sold = counter
+					end
 					-- 0.47 E special loot (FA-0.47-05): or a named relic with its own path
 					expect(
 						template.sourcePending == true

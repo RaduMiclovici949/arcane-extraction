@@ -59,7 +59,7 @@ Owner-only: the task and the 0017 contract say "owner". The bible lines for 0078
 | Items | Source |
 |---|---|
 | 17 loot items (all but 0014 / 0016 / 0017 and the three special-source items) | their bible pool `GDE.Pool.<district>.Work`, bound by `LootTables.DistrictPools` and rolled at the explored district sockets |
-| HarborSignalChalk / CargoInspectionLens / AnchorAlignmentPlumb | bible vendor bindings (Vendors.json) as `Shops.Vendor047.Tavern` `Vendor` offers at 22 / 153 / 1350 g (`EconomyVendors`), until D / G place the site counters `GDE.NPC.*.1` |
+| HarborSignalChalk / CargoInspectionLens / AnchorAlignmentPlumb | bible vendor bindings (Vendors.json) at 22 / 153 / 1350 g, sold at their authored site counters since OB-E-20 (section below); the Tavern stand-in is removed |
 | 0014 / 0016 / 0017 (bible `GDE.Recipe.003 / 005 / 006`, Chapter F) | `MaterialSink` offers: the recipe's named inputs as base materials plus gold: 60 g + Glass, Cloth, Essence / 15 g + Wood, Glass / 30 g + Gem, Metal, Cloth. These are `[DEFAULT]`; F's recipes may add a workshop route later. |
 
 Grimoire: Arcana v8 / 313 (+21 consumables), Artifacts v8 / 319 (+2 tools). Existing pins updated in `Items047`, `Seams047C`, `Seams047E` and `Explore047`. Explore047 now counts 391 live pool items (+17).
@@ -92,9 +92,56 @@ Ward posts are `wardCount(need, drawn) = max(0, need - drawn)`: only the hostile
 4. **Seal**: Map S with Exploration047 on.
    - `workspace["SiteTool CargoSeal"]` holds 3 fixtures.
    - Without the lens: "You need a Cargo Inspection Lens".
-   - Buy the lens in the Tavern (`RequestBuy("GDE.Item.CargoInspectionLens")`, EconomyVendors), pack it, then `DebugPromptTrigger:Fire(prompt, player)` on each fixture. One reads DAMAGED, and "You found the forged cargo seal" appears once.
+   - Buy the lens at the Bondwake Seal Office counter (OB-E-20 script below), then `DebugPromptTrigger:Fire(prompt, player)` on each fixture. One reads DAMAGED, and "You found the forged cargo seal" appears once.
 5. **Plumb**: Map A, `GDE.Site.A.D08.5`. Same as step 4: 3 readings, then "Every marked anchor is read".
 6. **Defense**: Enemies047 + WorldEvents047 on.
    - Start `GDE.Event.S.D01` (WorldService hook) at phase 2.
    - The named `GDE.Enemy.09` models get `Event047Drawn`.
    - Kill them; no ward posts appear unless one is missing.
+
+## OB-E-19 / OB-E-20: squad route marks and authored site counters
+
+Branch `feature/0.47E-squadsite`. Tests: `tests/SquadSite047E.spec.luau` (10). Flag: `FieldKit047` (no new flag). No save change.
+
+**OB-E-19.** The bible's "owner/squad" chalks are 0078, 0085, 0096, 0107 and 0114 (Items_1500 `use`). They now carry consumable `squad = true`. `tools/audit/items047.py` sets it from the bible text, in the field-kit block. The other two chalks stay owner-only: HarborSignalChalk is "private" and 0017 is an "owner" mark.
+- `FieldKitRules.visibleFor(ledger, viewer, squadmates, now)` lists the viewer's own marks, plus the squad marks of the squadmates passed in. `recipients(owner, squad, squadmates)` gives the owner, plus the squadmates when the chalk is a squad chalk. `signature(marks)` lets the service resend only a list that changed.
+- `FieldKitService` reads the squad from `SquadService:GetSquadmatesHere(player)` (same `Run.SquadId` and in a run on this server). It keeps no copy of the squad.
+- A placed mark goes to each recipient with `RouteMarks:FireClient`, one call per player. There is no `FireAllClients`.
+- Membership changes: `OnRunStarted`, `OnRunEnded`, `PlayerRemoving` and the 1 s loop each recompute every viewer's list. A joiner gets the squad's marks; a leaver's list is cleared. When the owner's run ends, their marks leave the whole squad's lists.
+- `RouteMarkController` labels a squadmate's mark "<name>'s mark".
+
+**OB-E-20.** `Config/SiteCounters047` holds the bible bindings from Vendors.json / Special_Acquisition_80. The authored vendor site is `<district>.2`. The `.5` sites are where the tools are *used* (SiteToolService).
+
+| Item | Price | Counter site (room `service_gallery`) | Keeper (D roster) |
+|---|---|---|---|
+| Harbor Signal Chalk | 22 | GDE.Site.H.D05.2 Saltwake Net Shop | GDE.NPC.H.D05.1 Bess Marlin |
+| Cargo Inspection Lens | 153 | GDE.Site.S.D03.2 Bondwake Seal Office | GDE.NPC.S.D03.1 |
+| Anchor Alignment Plumb | 1350 | GDE.Site.A.D08.2 Horizonward Test Bench | GDE.NPC.A.D08.1 |
+
+- `SiteCounterService` (Map) builds a counter stand only when the site's `<site>.work` anchor exists. It fails closed: no site, no counter, and no substitute.
+- The keeper NPC (`NpcId`) also gets a prompt. You can buy from the keeper while they are on duty (`Activity ~= "rest"`), the same as D's quest givers.
+- Remote `RequestSiteCounterBuy(counterId, index)`. Checks run in this order:
+  1. Types and range: `SiteCounterRules.parse`.
+  2. Rate limit: 0.4 s.
+  3. State: flag, built, alive, in a run, not the Watch, within 10 studs of the stand or the keeper.
+  4. Rules: the offer, bag space, gold (`SiteCounterRules.refusal`).
+- The sale then settles atomically: `TrySpendGold` → `CreateIntoBag`, with a refund if the item can't be made. The purchase uses banked gold, and the item is run loot. Buying is legal: Ghosts and Red players may buy.
+- Stock never runs out (the existing ShopService policy; the bible leaves restock open).
+- The three offers are removed from `Shops.Vendor047.Tavern`. `items047.py sourced()` counts the counter stock (site-counter block), so the items keep their source and their Grimoire entries.
+- `[DEFAULT] (0.47 autonomous design)`: the room (`service_gallery`), Reach 10, the Watch refusal (as at caravans) and unlimited stock. The `AcquisitionSources` rows stay `pending`: nothing reads that registry at runtime.
+
+**Studio test script** (parent; Gameplay profile or `Feature_FieldKit047` + `Feature_Exploration047` = true):
+1. **Squad marks** (2 clients, same squad):
+   - Tavern: invite + accept, join Map H together.
+   - Client A: `RequestUseConsumable(<GDE.Utility.0078 uid>, root.Position + Vector3.new(5,0,0))`. Both A and B get a part in `workspace.MyRouteMarks`; B's is labelled "<A>'s mark".
+   - A places a HarborSignalChalk mark: only A gets it.
+   - A third non-squad client sees nothing.
+   - B extracts: B's `MyRouteMarks` is emptied.
+   - Server: `FieldKitService:VisibleTo(B)` lists A's squad mark while both are in the run.
+2. **Counter** (Map S):
+   - `workspace.SiteCounters["GDE.VendorBinding.CargoInspectionLens"]` stands in the Bondwake Seal Office.
+   - Move the player there (`MoveGuardReset`), then `DebugPromptTrigger:Fire(<its prompt>, p)`: SiteCounterStock opens.
+   - Client: `RequestSiteCounterBuy:FireServer("GDE.VendorBinding.CargoInspectionLens", 1)`: -153 banked gold, lens in the bag. Ghost state is unchanged (no Red).
+   - From 30 studs away: "Get closer to the counter".
+   - With 0 gold: "Not enough banked gold", and no item is given.
+3. **No stand-in**: in the Tavern, the shop window (EconomyVendors on) lists none of the three items. Repeat step 2 in Map H (chalk, 22 g) and Map A (plumb, 1350 g).
