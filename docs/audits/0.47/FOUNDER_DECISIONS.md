@@ -152,3 +152,18 @@ Never self-accepted.
 - Design and evidence go in `docs/audits/0.47/E/BOSS_REWARDS.md`: one section per boss with the review questions answered, its two signature pieces (trait mechanics, synergies, gear score, counterplay), its challenge incentive, and its two materials with their sinks.
 - Obligations: OB-E-16 (32 boss pieces), OB-E-17 (challenge incentives), OB-E-18 (32 distinct boss materials and their E-side sources), OB-F-04 (boss crafting applications), OB-H-02 (cross-system reconciliation).
 - Sequencing: E boss-gear work starts after the FA-0.47-05 special-loot merge, because both touch `Config/Items/Bosses047` and `tools/audit/bosses047.py`.
+
+## FA-0.47-07: Appraisal is a specialized mechanic, not a universal identification chore (2026-12-04)
+
+**Decision (founder, verbatim summary):**
+- Appraisal stays a specialized mechanic for selected mysterious items, not a universal loot identification requirement.
+- Immediate identification and exciting discovery feedback are kept for ordinary equipment, rare equipment, boss rewards, Perfect Echoes, secret artifacts and jackpot collectibles.
+- Even an unidentified item immediately communicates its rarity and potential significance. Appraisal reveals its specific identity, properties or hidden value.
+- The player feels the excitement of discovering valuable loot *during* the expedition, then the adrenaline of extracting with it. Appraisal adds a further moment of excitement; it never replaces the original discovery or becomes a mandatory chore after every run.
+- The approved loot reveal and extraction celebration mechanics are preserved.
+
+**Interpretation as implemented:**
+- OB-E-22 is narrowed. The unidentified set is chosen from the bible's own "unidentified / appraise / mysterious" wording and listed per item with its justification in `E/SPECIAL_LOOT.md`.
+- The always-identified categories above can never be flagged; a test enforces this.
+- The loot reveal shows rarity, effects and a significance teaser for unidentified items.
+- Selling or using ordinary loot is never gated by appraisal.
