@@ -20,7 +20,13 @@
 --   district record a stone tagged Tags.AtlasSite (AtlasId = district id) in
 --                   front of each district's second site: AchievementService
 --                   gives it the "Record in Atlas" prompt (Atlas discovery)
--- Pure geometry helpers (footprint, toWorld) are used by tests/Explore047.
+--   site anchors    0.47 D seams: invisible parts tagged Tags.Anchor whose
+--                   Anchor attribute is the bible id the other D lanes look
+--                   for: "<site>" (quest site, DistrictQuestService: in front
+--                   of the door, facing out), "<site>.entry" (outside the
+--                   door) and "<site>.work" (inside, by the door): the
+--                   NpcRoster047 derived anchors give way to them
+-- Pure geometry helpers (footprint, toWorld, siteAnchors) are used by tests.
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Tags = require(Shared.Util.MapTags)
@@ -55,6 +61,233 @@ end
 -- A site's local offset (+Z toward its door) in world space.
 function ExploreWorld.toWorld(site: Site, offset: Vector3): Vector3
 	return (CFrame.new(site.at) * CFrame.Angles(0, yaw(site), 0) * CFrame.new(offset)).Position
+end
+
+-- [DEFAULT] (0.47 autonomous design) site anchor offsets, site-local (+Z
+-- toward the door): NPC entry 2 out of the doorway, NPC work 4 inside.
+ExploreWorld.EntryOut = 2
+ExploreWorld.WorkIn = 4
+
+export type Box = { minX: number, maxX: number, minZ: number, maxZ: number }
+export type SiteAnchor = { id: string, at: CFrame, archive: Vector3? }
+
+local function aabb(cf: CFrame, sx: number, sz: number): Box
+	local box = { minX = math.huge, maxX = -math.huge, minZ = math.huge, maxZ = -math.huge }
+	for _, dx in { -1, 1 } do
+		for _, dz in { -1, 1 } do
+			local w = cf * Vector3.new(dx * sx / 2, 0, dz * sz / 2)
+			box.minX, box.maxX = math.min(box.minX, w.X), math.max(box.maxX, w.X)
+			box.minZ, box.maxZ = math.min(box.minZ, w.Z), math.max(box.maxZ, w.Z)
+		end
+	end
+	return box
+end
+ExploreWorld.aabb = aabb
+
+local function overlaps(a: Box, b: Box): boolean
+	return a.minX < b.maxX and b.minX < a.maxX and a.minZ < b.maxZ and b.minZ < a.maxZ
+end
+ExploreWorld.overlaps = overlaps
+
+-- What the quest props of a site's steps cover, in the quest frame
+-- (DistrictQuestService: x along the frame, +z back toward the site, -z
+-- out): every step's props (identify / fixture rows, two finale branches
+-- side by side, records desk and copy, the encounter spawn) and, for the
+-- recover site (ordinal 5), the sealed archive: 24 studs out by default
+-- (DistrictQuestService), else beside the props (anchor attribute
+-- ArchiveOffset). [DEFAULT]
+ExploreWorld.PropBox = { center = Vector3.new(0, 0, 3.75), x = 42, z = 11.5 }
+ExploreWorld.ArchiveBox = { x = 20, z = 18 }
+ExploreWorld.ArchiveOffsets = { Vector3.new(0, 0, -24), Vector3.new(-33, 0, 0), Vector3.new(33, 0, 0) }
+ExploreWorld.ArchiveOrdinal = 5
+
+local function hasArchive(site: Site): boolean
+	return tonumber(string.match(site.id, "%.(%d+)$")) == ExploreWorld.ArchiveOrdinal
+end
+
+function ExploreWorld.questEnvelope(site: Site, frame: CFrame, archiveOffset: Vector3?): { Box }
+	local out = {}
+	local props = ExploreWorld.PropBox
+	table.insert(out, aabb(frame * CFrame.new(props.center), props.x, props.z))
+	if hasArchive(site) then
+		local archive = ExploreWorld.ArchiveBox
+		local offset = archiveOffset or ExploreWorld.ArchiveOffsets[1]
+		table.insert(out, aabb(frame * CFrame.new(offset), archive.x, archive.z))
+	end
+	return out
+end
+
+-- Candidate quest frames around a site, best first: in front of the door,
+-- then the sides, then the back; each faces away from the building (its
+-- LookVector points out). Distances from the wall and slides along it.
+local SIDES = { { 0, 1 }, { 1, 0 }, { -1, 0 }, { 0, -1 } } -- site-local outward (x, z)
+local DISTANCES = { 12, 16, 22, 30 }
+local SLIDES = { 0, -8, 8, -16, 16 }
+
+-- Returns the frame and, for the recover site, the archive offset in it.
+function ExploreWorld.questFrame(site: Site, obstacles: { Box }, bounds: Box?): (CFrame?, Vector3?)
+	local size = Exploration.Size
+	local origin = CFrame.new(site.at) * CFrame.Angles(0, yaw(site), 0)
+	local near: { Box } = {}
+	for _, box in obstacles do
+		if
+			box.maxX > site.at.X - 90
+			and box.minX < site.at.X + 90
+			and box.maxZ > site.at.Z - 90
+			and box.minZ < site.at.Z + 90
+		then
+			table.insert(near, box)
+		end
+	end
+	local archives: { Vector3 } = if hasArchive(site) then ExploreWorld.ArchiveOffsets else { Vector3.zero }
+	for _, side in SIDES do
+		local ox, oz = side[1], side[2]
+		local half = if ox ~= 0 then size.X / 2 + 2 else size.Z / 2 + 0.5
+		for _, distance in DISTANCES do
+			for _, slide in SLIDES do
+				local localAt = Vector3.new(ox * (half + distance) + oz * slide, 0, oz * (half + distance) + ox * slide)
+				local at = (origin * CFrame.new(localAt)).Position
+				local out = (origin * CFrame.new(localAt + Vector3.new(ox, 0, oz))).Position - at
+				local frame = CFrame.lookAt(at, at + out)
+				for _, archiveOffset in archives do
+					local clear = true
+					for _, box in ExploreWorld.questEnvelope(site, frame, archiveOffset) do
+						if
+							bounds
+							and (
+								box.minX < bounds.minX
+								or box.maxX > bounds.maxX
+								or box.minZ < bounds.minZ
+								or box.maxZ > bounds.maxZ
+							)
+						then
+							clear = false
+							break
+						end
+						for _, other in near do
+							if overlaps(box, other) then
+								clear = false
+								break
+							end
+						end
+						if not clear then
+							break
+						end
+					end
+					if clear then
+						return frame, if hasArchive(site) then archiveOffset else nil
+					end
+				end
+			end
+		end
+	end
+	return nil, nil
+end
+
+-- What a quest frame must stay clear of in one region: every explored site,
+-- the retained Hollowmere buildings, props and river (Config/Layouts), the
+-- lineage inscriptions, and the solid parts already built under `roots`
+-- (AuthoredWorld, the retained layout, this batch): collidable parts that
+-- rise above the ground (floors, roads and annex ground are walkable).
+function ExploreWorld.obstacles(regionId: string, roots: { Instance }): { Box }
+	local out: { Box } = {}
+	for _, site in Exploration.Sites do
+		if site.region == regionId then
+			local f = ExploreWorld.footprint(site)
+			table.insert(out, { minX = f.minX, maxX = f.maxX, minZ = f.minZ, maxZ = f.maxZ })
+		end
+	end
+	for _, entry in Exploration.Lineage do
+		local site = Exploration.SiteById[entry.site]
+		if site.region == regionId then
+			table.insert(out, aabb(CFrame.new(entry.at), 3, 3))
+		end
+	end
+	if regionId == "H" then
+		local layout = require(Shared.Config.Layouts.Hollowmere) :: any
+		for _, building in layout.buildings do
+			if building.shape ~= "underground" then
+				local w, d = building.size.X / 2, building.size.Z / 2
+				if building.facing == "E" or building.facing == "W" then
+					w, d = d, w
+				end
+				table.insert(out, {
+					minX = building.at.X - w,
+					maxX = building.at.X + w,
+					minZ = building.at.Z - d,
+					maxZ = building.at.Z + d,
+				})
+			end
+		end
+		for _, prop in layout.props do
+			table.insert(out, aabb(CFrame.new(prop.at), prop.size.X, prop.size.Z))
+		end
+		local half = layout.playableHalf
+		table.insert(out, { minX = layout.river.x1, maxX = layout.river.x2, minZ = -half, maxZ = half })
+	end
+	for _, root in roots do
+		for _, part in root:GetDescendants() do
+			if
+				part:IsA("BasePart")
+				and part.CanCollide
+				and part.Name ~= "District"
+				and part.Name ~= "District annex"
+				and part:GetAttribute("AnchorKind") == nil
+			then
+				local cf, size = part.CFrame, part.Size
+				if cf.Y + size.Y / 2 > 1.5 then
+					table.insert(out, aabb(cf, size.X, size.Z))
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- Where the region's quest props may stand: Hollowmere's playable square,
+-- or the site's annex floor elsewhere.
+function ExploreWorld.bounds(site: Site): Box?
+	if site.region == "H" then
+		local layout = require(Shared.Config.Layouts.Hollowmere) :: any
+		local half = layout.playableHalf
+		return { minX = -half, maxX = half, minZ = -half, maxZ = half }
+	end
+	for _, annex in Exploration.Annexes do
+		if annex.district == site.district then
+			return {
+				minX = annex.at.X - annex.size.X / 2,
+				maxX = annex.at.X + annex.size.X / 2,
+				minZ = annex.at.Z - annex.size.Z / 2,
+				maxZ = annex.at.Z + annex.size.Z / 2,
+			}
+		end
+	end
+	return nil
+end
+
+-- The anchors of one site: "<site>.entry" (outside the door) and
+-- "<site>.work" (inside, by the door) always; "<site>" (the quest frame)
+-- only where questFrame finds clear ground (else the quest lane keeps its
+-- ring around the district route anchor).
+function ExploreWorld.siteAnchors(site: Site, obstacles: { Box }?): { SiteAnchor }
+	local half = Exploration.Size.Z / 2
+	local out: { SiteAnchor } = {
+		{
+			id = site.id .. ".entry",
+			at = CFrame.new(ExploreWorld.toWorld(site, Vector3.new(0, 0, half + ExploreWorld.EntryOut))),
+		},
+		{
+			id = site.id .. ".work",
+			at = CFrame.new(ExploreWorld.toWorld(site, Vector3.new(0, 0, half - ExploreWorld.WorkIn))),
+		},
+	}
+	if obstacles then
+		local frame, archive = ExploreWorld.questFrame(site, obstacles, ExploreWorld.bounds(site))
+		if frame then
+			table.insert(out, { id = site.id, at = frame, archive = archive })
+		end
+	end
+	return out
 end
 
 -- Ground rectangle of a site's building (walls + roof overhang + ladder).
@@ -196,7 +429,9 @@ end
 
 -- Builds the region's batch under a new folder (not parented). Host sockets
 -- go straight into their retained building (already in the workspace).
-function ExploreWorld.region(regionId: string): Folder
+-- `world`: what is already built (MapBuilderService passes the workspace)
+-- so the quest site anchors keep clear of it.
+function ExploreWorld.region(regionId: string, world: Instance?): Folder
 	local root = Instance.new("Folder")
 	root.Name = "Exploration"
 	root:SetAttribute("ExploreRegionId", regionId)
@@ -252,6 +487,31 @@ function ExploreWorld.region(regionId: string): Folder
 		if secret.region == regionId then
 			for index, step in secret.steps do
 				stepMarker(markers, secret, index, step)
+			end
+		end
+	end
+	local roots: { Instance } = { root }
+	if world then
+		table.insert(roots, world)
+	end
+	local obstacles = ExploreWorld.obstacles(regionId, roots)
+	local anchors = Instance.new("Folder")
+	anchors.Name = "Site anchors"
+	anchors.Parent = root
+	for _, site in Exploration.Sites do
+		if site.region == regionId then
+			for _, anchor in ExploreWorld.siteAnchors(site, obstacles) do
+				local part =
+					Build.part(anchors, anchor.id, Vector3.new(1, 1, 1), anchor.at + Vector3.new(0, 0.5, 0), STONE)
+				part.Transparency = 1
+				part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+				part:SetAttribute("Anchor", anchor.id)
+				part:SetAttribute("AnchorKind", "explore047")
+				part:SetAttribute("ExploreSiteId", site.id)
+				if anchor.archive then
+					part:SetAttribute("ArchiveOffset", anchor.archive)
+				end
+				CollectionService:AddTag(part, Tags.Anchor)
 			end
 		end
 	end

@@ -1,7 +1,7 @@
 # 0.47 execution state (read first after a context reset)
 
 Branch `integration/update-0.47`, worktree `Documents/ChatGPT/arcane extraction/worktrees/integration-0.47`. Rojo serves from this worktree.
-Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 1006/1006 (after the C seams pass).
+Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 1102/1102 (after the D seams pass).
 Bible extract (re-extract if gone): scratchpad `bible047/`; chapter briefs `Chapters/0.47X_*/START_HERE.md`.
 Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0.47-01 dual spell acquisition).
 
@@ -11,7 +11,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | A | LOCAL BENCHMARK DONE; independent review pending (founder/reviewer) | engine for 66 new spells (A-BENCH-1); School Starter + public study, save v28 (A-BENCH-2); FA-0.47-01 learning/custody (A-BENCH-3); remaining seven spells (A-BENCH-4); utility magic + fixtures (A-BENCH-5); evidence JSON `evidence/evidence_047.json` |
 | B | LOCAL BENCHMARK DONE; independent review pending | B-1 Research tome sources (B-BENCH-1); routes + modifiers, deep expeditions, 40 trails, kit templates, socket reconciliation + 120 district pools + acquisition registry (B-BENCH-2, fixes pinned by `BenchFixes047B`); docs `B/ROUTES.md`, `B/DEEP.md`, `B/LOOT.md`, `B/SOCKETS.md`. New flags (default off): ExtractionRoutes, ExpeditionModifiers, DeepExpeditions, TreasureTrails |
 | C | LOCAL BENCHMARK DONE (C-BENCH-1); independent review pending | C01 items (`C/ITEMS.md`: 431 catalogue templates, pool binding, 280 seams), C02 gear (`C/GEAR.md`: runestones, fixed traits + bounded reroll, cursed equipment, masterwork projects; flag GearProgression), C03-C05 economy (`C/ECONOMY.md`: appraiser, rare flex, announcement privacy, boss pool interfaces, vendor stock, quiet-server model, commercial gating; flags RareProvenance, EconomyVendors), seams (`C/SEAMS.md`: cursed gear + vendor item + runestone sources). Tests `Items047`, `Gear047`, `Economy047`, `Seams047C` |
-| D | NEXT | |
+| D | MERGED, Studio benchmark pending | D01 NPCs (`D/NPCS.md`, flag NpcRoster047: 79 roster NPCs, anchors, rapport, rumors, essential Tavern staff), D02 quests (`D/QUESTS.md`, Quests047: 180 quests, branch law, DistrictQuestService), D03 exploration (`D/EXPLORE.md`, Exploration047: 102 sites, 409 sockets, 44 secrets, rites, lineage), D04 factions (`D/FACTIONS.md`, Factions047: Scholars, Explorers, regional standing), seams pass (`D/SEAMS.md`). Tests `Npcs047`, `Quests047`, `Explore047`, `Factions047`, `Seams047D` |
 | E–H | not started | |
 
 ## Chapter A decisions (autonomous design, [DEFAULT] 0.47)
@@ -40,6 +40,25 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Runestones: Workshop recipes from Gem + Essence; 2 % Runestone extra in safes and vault safes at the region's tier, same flag.
 - Economy: appraisal is a pure gold sink (10 + 5 % of value, max 250); rare flex shows only in hubs; announcement privacy pref (Name / Anonymous / Off); vendor sidegrades cost more than crafting; shops never sell valuables; Bonding Lacquer sold in the Tavern at the bible 44 g until its site NPC exists.
 - Mutation rule not built (breaks the secondary budget / provenance / jackpot-draw invariants); boss pools are interfaces for E.
+
+## Chapter D decisions (autonomous design, [DEFAULT] 0.47)
+- NPCs: the 79 new bible NPCs keep their bible ids; anchors derive from real catalog anchors of the district until a part carries the id (explored sites now do); essential Tavern staff stand at their station 24 h; rapport tiers from saved facts only.
+- Quests: 220 catalog quests preserved exactly; 180 new quests on the same save records; branch law (legal permit vs criminal sealed archive, same proof and receipt, a legal branch always remains); one `quest047:<id>` receipt per quest; finales squad-creditable.
+- Giver = the bible roster NPC while on duty in the map (NpcRoster047); the district public intake desk only when the NPC is absent / resting or the roster is off. The journal waypoint returns to the giver.
+- Exploration: greybox sites in fixed placements (no generator, no micro-dungeons); secrets once per account (`discovery:<id>` + durable claim); `ExploreRules.discovered` is the one discovery predicate (finale gates, rumors).
+- Quest props stand in the explored site's anchor frame (first clear spot around the site; archive beside the props where needed); else the D02 ring around the district route anchor.
+- Factions: Merchants alias, Scholars + Explorers + 4 regional standings, cosmetic titles only, nothing gated; quest rewards credit regional (+2 / +5, chronicle +5) and Scholar / Explorer (+10) standing inside the quest receipt claim.
+
+## Chapter D open seams
+| Seam | Owner |
+|---|---|
+| Finales S.D06.4 / M.D06.4 (and chronicles Region.S.2 / Region.M.2): their gate secrets are not in the explored batch, so not offered | D (next batch) |
+| 138 site briefs + 558 planned sockets, 56 secrets, 23 rites outside the 17 batch districts; 40 neighborhood briefs | D (next batch) / F-G |
+| 27 finale branches name enemies with no runtime type; 32 wildlife NPCs | E |
+| Finale furniture rewards (40), title rewards (16), `GDE.Flex.*` secret artifacts | F / G / C |
+| Faction discounts / sidegrade offers; site work verbs as NPC interactions; per-quarter commission desks | D vendors / E |
+| Route waypoint pads not collision-checked; rooftop traversal; dusk / midnight clue windows | H / E |
+| Studio benchmark of the merged chapter (`D/SEAMS.md` script + each lane's script), multi-client squad credit | parent / H |
 
 ## Chapter C open seams
 | Seam | Owner |

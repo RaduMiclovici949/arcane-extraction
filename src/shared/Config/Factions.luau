@@ -121,6 +121,53 @@ Factions.Regional = table.freeze({
 	}),
 })
 
+-- 0.47 D seams: standing a finished Quests047 quest credits, inside that
+-- quest's own receipt claim (quest047:<id>), so once per quest ever.
+-- Regional: the bible district reputation (+2 district quest, +5 finale)
+-- bound to the quest region's standing; Region chronicles [DEFAULT] +5,
+-- Path trials 0 (a Path is not a region).
+-- Scholar / Explorer [DEFAULT] (0.47 autonomous design): a quest counts as
+-- scholarly when one of its own steps is a record / study step (step kind or
+-- bible verb below), as exploration when one is a route / survey step.
+Factions.Quest047 = table.freeze({
+	Regional = table.freeze({ District = 2, Finale = 5, Region = 5, Path = 0 }),
+	Scholar = table.freeze({
+		points = 10,
+		kinds = table.freeze({ present = true }),
+		verbs = table.freeze({
+			Identify = true,
+			Trace = true,
+			Name = true,
+			Match = true,
+			Observe = true,
+			Listen = true,
+			Reconstruct = true,
+			Record = true,
+			Unfold = true,
+			Discover = true,
+			Expose = true,
+		}),
+	}),
+	Explorer = table.freeze({
+		points = 10,
+		kinds = table.freeze({ route = true }),
+		verbs = table.freeze({
+			Follow = true,
+			Cross = true,
+			Guide = true,
+			Navigate = true,
+			Escort = true,
+			Land = true,
+			Climb = true,
+			Descend = true,
+			Find = true,
+			Locate = true,
+			Track = true,
+			Enter = true,
+		}),
+	}),
+})
+
 -- [DEFAULT] (0.47 autonomous design) recognition: cosmetic titles only
 -- (UnlockService, permanent once granted). Keys are Extras.Reputation keys.
 Factions.Rewards047 = table.freeze({

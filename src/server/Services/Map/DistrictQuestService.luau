@@ -7,8 +7,12 @@
 -- a fixture (FixtureService:OnUsed), a kill (CombatService:OnKilled) or a
 -- position the server measures. Rules: Shared/Util/QuestRules047.
 --
--- Site position: a placed GDE.Site anchor (exploration lane) if one exists,
--- else a ring around the district's route anchor (QuestRules047.siteOffset).
+-- Site frame: a placed GDE.Site anchor (exploration lane, Util/ExploreWorld:
+-- in front of the site's door, facing out) if one exists, else a ring
+-- around the district's route anchor (QuestRules047.siteOffset, world
+-- axes). Prop offsets are in that frame, so on an explored site they stand
+-- on the site's own lane and the sealed archive lies further out, never
+-- inside the site building.
 -- Props are per player and per current step (others never see their prompts:
 -- AuthoredQuestPrompt + QuestId/RequirementId, QuestController); the sealed
 -- archive of a recover step is one shared building per quest, broken into
@@ -146,17 +150,28 @@ local function grounded(at: Vector3): Vector3
 	return at
 end
 
-local function siteBase(siteId: string): Vector3?
+local ARCHIVE_OFFSET = Vector3.new(0, 0, -24)
+
+-- The site frame and where its sealed archive stands in it (an explored
+-- site's anchor may move the archive beside the props: ArchiveOffset).
+local function siteBase(siteId: string): (CFrame?, Vector3)
 	local placed = anchorParts[siteId]
 	if placed and placed:IsDescendantOf(workspace) then
-		return grounded(placed.Position)
+		local archive = placed:GetAttribute("ArchiveOffset")
+		return CFrame.new(grounded(placed.Position)) * placed.CFrame.Rotation,
+			if typeof(archive) == "Vector3" then archive else ARCHIVE_OFFSET
 	end
 	local district = Rules.districtOfSite(siteId)
 	local route = district and anchorParts[district .. ".route"]
 	if not route or not route:IsDescendantOf(workspace) then
-		return nil
+		return nil, ARCHIVE_OFFSET
 	end
-	return grounded(route.Position + Rules.siteOffset(siteId))
+	return CFrame.new(grounded(route.Position + Rules.siteOffset(siteId))), ARCHIVE_OFFSET
+end
+
+-- A prop position `offset` studs from the site frame (x along the site, -z out).
+local function off(base: CFrame, offset: Vector3): Vector3
+	return base:PointToWorldSpace(offset)
 end
 
 ---------------------------------------------------------------------------
@@ -265,12 +280,12 @@ end
 -- Mechanics
 ---------------------------------------------------------------------------
 
-local function buildIdentify(player: Player, set: PropSet, base: Vector3, mechanic: any, branchId: string)
+local function buildIdentify(player: Player, set: PropSet, base: CFrame, mechanic: any, branchId: string)
 	local entry = set.entry
 	local count = mechanic.count or 3
 	set.answer = Rules.identifyAnswer(math.random(1, 1000000), count)
 	for i = 1, count do
-		local at = base + Vector3.new((i - (count + 1) / 2) * 6, 0, 0)
+		local at = off(base, Vector3.new((i - (count + 1) / 2) * 6, 0, 0))
 		local part = prop(
 			set,
 			"Candidate",
@@ -309,7 +324,7 @@ local function buildIdentify(player: Player, set: PropSet, base: Vector3, mechan
 	end
 end
 
-local function buildFixture(player: Player, set: PropSet, base: Vector3, mechanic: any, branchId: string)
+local function buildFixture(player: Player, set: PropSet, base: CFrame, mechanic: any, branchId: string)
 	local entry = set.entry
 	local kind = mechanic.fixture
 	local count = mechanic.count or 1
@@ -357,23 +372,23 @@ local function buildFixture(player: Player, set: PropSet, base: Vector3, mechani
 				model,
 				name,
 				Vector3.new(4, 0.5, 4),
-				CFrame.new(base + Vector3.new((i - 2) * 8, 0.25, 0)),
+				CFrame.new(off(base, Vector3.new((i - 2) * 8, 0.25, 0))),
 				if name == "C" then GLOW else STONE
 			)
 			socket:SetAttribute("Quest047Prop", true)
 		end
 		model.Parent = set.folder
-		local object = fixturePart(1, base + Vector3.new(-8, 0.5, 0), false)
+		local object = fixturePart(1, off(base, Vector3.new(-8, 0.5, 0)), false)
 		object.Size = Vector3.new(2, 2, 2)
 		object:SetAttribute("Sockets", "A,B,C")
 		object:SetAttribute("Socket", 1)
 		object.Parent = model
 	else
 		for i = 1, count do
-			fixturePart(i, base + Vector3.new((i - (count + 1) / 2) * 6, 0, 0), false)
+			fixturePart(i, off(base, Vector3.new((i - (count + 1) / 2) * 6, 0, 0)), false)
 		end
 		if mechanic.decoy then
-			fixturePart(count + 1, base + Vector3.new(0, 0, 7), true)
+			fixturePart(count + 1, off(base, Vector3.new(0, 0, 7)), true)
 		end
 	end
 	for part, meta in fixtureMeta do
@@ -440,14 +455,14 @@ end
 -- A waypoint pad reached (Touched, or the tick's distance backstop).
 local routeReach: (Player, PropSet, number) -> ()
 
-local function buildRoute(player: Player, set: PropSet, base: Vector3, mechanic: any, branchId: string)
+local function buildRoute(player: Player, set: PropSet, base: CFrame, mechanic: any, branchId: string)
 	local entry = set.entry
 	local count = mechanic.count or 3
-	local start = prop(set, "RouteStart", base, Vector3.new(3, 1, 3), GLOW, `{entry.step.id}@{player.UserId}`)
+	local start = prop(set, "RouteStart", base.Position, Vector3.new(3, 1, 3), GLOW, `{entry.step.id}@{player.UserId}`)
 	Build.sign(start, mechanic.label, Color3.new(1, 1, 1))
 	for i = 1, count do
 		local angle = math.rad(i * 70)
-		local at = grounded(base + Vector3.new(math.cos(angle) * (10 + i * 8), 0, math.sin(angle) * (10 + i * 8)))
+		local at = grounded(off(base, Vector3.new(math.cos(angle) * (10 + i * 8), 0, math.sin(angle) * (10 + i * 8))))
 		local marker = prop(set, "Waypoint", at, Vector3.new(4, 0.4, 4), GLOW)
 		marker.Material = Enum.Material.Neon
 		marker.CanCollide = false
@@ -541,12 +556,12 @@ local function routeTick(player: Player, set: PropSet)
 	end
 end
 
-local function buildDefeat(player: Player, set: PropSet, base: Vector3, mechanic: any, branchId: string)
+local function buildDefeat(player: Player, set: PropSet, base: CFrame, mechanic: any, branchId: string)
 	local entry = set.entry
 	local altar = prop(
 		set,
 		"Manifestation",
-		base,
+		base.Position,
 		Vector3.new(3, 1, 3),
 		Color3.fromRGB(150, 60, 160),
 		if branchId == "" then `{entry.step.id}@{player.UserId}` else nil
@@ -557,7 +572,7 @@ local function buildDefeat(player: Player, set: PropSet, base: Vector3, mechanic
 		if who ~= player or set.enemy or not stillCurrent(player, entry.step.id) or not AIService then
 			return
 		end
-		local model = AIService:Spawn(mechanic.enemyType, base + Vector3.new(0, 3, 8))
+		local model = AIService:Spawn(mechanic.enemyType, off(base, Vector3.new(0, 3, 8)))
 		if not model then
 			return
 		end
@@ -605,18 +620,20 @@ end
 
 -- recover: the shared sealed archive of one quest (Cottage rules: break-in
 -- hold, reset timer, crime and Red through BreakInService).
-local function ensureRoom(entry: Entry, base: Vector3): Model?
+local function ensureRoom(entry: Entry, base: CFrame, archive: Vector3): Model?
 	local existing = rooms[entry.step.id]
 	if existing and existing.Parent then
 		return existing
 	end
-	local at = base + Vector3.new(0, 0, -24)
+	-- the door (+z local) faces the props (default: the 0.47 D02 layout)
+	local at = base:PointToWorldSpace(archive)
+	local frame = CFrame.lookAt(at, at + (at - base.Position))
 	local model = Instance.new("Model")
 	model.Name = "Sealed archive"
 	model:SetAttribute("BuildingType", "Cottage")
 	model:SetAttribute("Quest047Archive", entry.step.id)
 	local function wall(name: string, offset: Vector3, size: Vector3, color: Color3)
-		local part = Build.part(model, name, size, CFrame.new(at + offset), color)
+		local part = Build.part(model, name, size, frame * CFrame.new(offset), color)
 		part:SetAttribute("Quest047Prop", true)
 	end
 	wall("Floor", Vector3.new(0, -0.25, 0), Vector3.new(18, 0.5, 16), STONE)
@@ -627,8 +644,7 @@ local function ensureRoom(entry: Entry, base: Vector3): Model?
 	end
 	wall("Back", Vector3.new(0, 4.5, -8), Vector3.new(18, 9, 1), WALL)
 	wall("Door", Vector3.new(0, 4, 8), Vector3.new(6, 8, 1), WOOD)
-	local cache =
-		Build.part(model, "Concealed original", Vector3.new(2, 1.5, 2), CFrame.new(at + Vector3.new(0, 0.75, -4)), WOOD)
+	local cache = Build.part(model, "Concealed original", Vector3.new(2, 1.5, 2), frame * CFrame.new(0, 0.75, -4), WOOD)
 	cache:SetAttribute("Quest047Prop", true)
 	Build.sign(cache, Text.get("DistrictQuest.SealedArchive"), Color3.fromRGB(255, 210, 160))
 	local take =
@@ -652,13 +668,13 @@ local function ensureRoom(entry: Entry, base: Vector3): Model?
 	return model
 end
 
-local function buildRecover(player: Player, set: PropSet, base: Vector3)
+local function buildRecover(player: Player, set: PropSet, base: CFrame, archive: Vector3)
 	local entry = set.entry
-	ensureRoom(entry, base)
+	ensureRoom(entry, base, archive)
 	local desk = prop(
 		set,
 		"RecordsDesk",
-		base + Vector3.new(12, 0, 0),
+		off(base, Vector3.new(12, 0, 0)),
 		Vector3.new(4, 3, 2),
 		DESK,
 		`{entry.step.id}@{player.UserId}`
@@ -678,7 +694,7 @@ local function buildRecover(player: Player, set: PropSet, base: Vector3)
 		permits[player][entry.step.id] = permits[player][entry.step.id] or HttpService:GenerateGUID(false)
 		tell(player, "DistrictQuest.PermitGranted", nil, "good")
 	end)
-	local copy = prop(set, "AttestedCopy", base + Vector3.new(18, 0, 0), Vector3.new(2, 1.5, 2), DESK)
+	local copy = prop(set, "AttestedCopy", off(base, Vector3.new(18, 0, 0)), Vector3.new(2, 1.5, 2), DESK)
 	local collect =
 		questPrompt(copy, entry.step.id, entry.questId, Text.get("DistrictQuest.CollectCopy"), entry.step.label, 3)
 	Prompts.onTriggered(collect, function(who)
@@ -701,9 +717,10 @@ local function buildRecover(player: Player, set: PropSet, base: Vector3)
 	end)
 end
 
-local function buildPresent(player: Player, set: PropSet, base: Vector3)
+local function buildPresent(player: Player, set: PropSet, base: CFrame)
 	local entry = set.entry
-	local stone = prop(set, "ChronicleStone", base, Vector3.new(3, 4, 1.5), STONE, `{entry.step.id}@{player.UserId}`)
+	local stone =
+		prop(set, "ChronicleStone", base.Position, Vector3.new(3, 4, 1.5), STONE, `{entry.step.id}@{player.UserId}`)
 	Build.sign(stone, Text.get("DistrictQuest.ChronicleStone"), Color3.new(1, 1, 1))
 	local record = questPrompt(stone, entry.step.id, entry.questId, entry.step.verb, entry.step.label, 2)
 	Prompts.onTriggered(record, function(who)
@@ -723,7 +740,7 @@ local function buildPresent(player: Player, set: PropSet, base: Vector3)
 	end)
 end
 
-local BUILDERS: { [string]: (Player, PropSet, Vector3, any, string) -> () } = {
+local BUILDERS: { [string]: (Player, PropSet, CFrame, any, string) -> () } = {
 	identify = buildIdentify,
 	fixture = buildFixture,
 	route = buildRoute,
@@ -731,7 +748,7 @@ local BUILDERS: { [string]: (Player, PropSet, Vector3, any, string) -> () } = {
 }
 
 local function spawnSet(player: Player, entry: Entry): PropSet?
-	local base = siteBase(entry.step.site)
+	local base, archive = siteBase(entry.step.site)
 	if not base or not root then
 		return nil
 	end
@@ -741,7 +758,7 @@ local function spawnSet(player: Player, entry: Entry): PropSet?
 	local set: PropSet = { entry = entry, folder = folder, hits = {}, waypoints = {} }
 	local step = entry.step
 	if step.kind == "recover" then
-		buildRecover(player, set, base)
+		buildRecover(player, set, base, archive)
 	elseif step.kind == "present" then
 		buildPresent(player, set, base)
 	elseif step.kind == "branch" then
@@ -750,7 +767,7 @@ local function spawnSet(player: Player, entry: Entry): PropSet?
 		for i, branch in options do
 			local builder = BUILDERS[branch.kind]
 			if builder then
-				builder(player, set, base + Vector3.new((i - 1) * 22 - 11, 0, 0), branch, branch.id)
+				builder(player, set, base * CFrame.new((i - 1) * 22 - 11, 0, 0), branch, branch.id)
 			end
 		end
 	else

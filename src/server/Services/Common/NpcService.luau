@@ -58,6 +58,9 @@ local Build = require(Util.Build)
 local Roster = require(script.Parent.Parent.Parent.Config.NpcRoster047)
 local Trails = require(script.Parent.Parent.Parent.Config.TreasureTrails)
 local LegacyQuests = require(Shared.Config.Quests)
+local Quests047 = require(Shared.Config.Quests047)
+local QuestRules047 = require(Shared.Util.QuestRules047)
+local Exploration047 = require(Shared.Config.Exploration047)
 local Secrets = require(Shared.Config.Secrets)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 local Navigator = require(script.Parent.Parent.Parent.Enemies.Navigator)
@@ -132,12 +135,18 @@ local function dialogueContext(player: Player, npcId: string, authored: Authored
 end
 
 -- 0.47 D01: rumor targets and quest facts for the roster NPCs (read only).
-local questIndex = NpcRapport.questIndex(AuthoredCatalog.Quests, LegacyQuests.ById)
+-- 0.47 D seams: the Quests047 quests count for their roster giver and district.
+local questIndex = NpcRapport.questIndex(AuthoredCatalog.Quests, LegacyQuests.ById, Quests047.ById)
 local rumorTargets: { [string]: NpcRapport.Target } = {}
 local function resolveRumors()
 	local secrets: { [string]: boolean } = {}
+	-- 0.47 D seams: an exploration secret is a rumor target only where its
+	-- batch is built (Exploration047 + AuthoredWorld); else the trail serves.
+	local explored = FeatureFlags.isEnabled("Exploration047") and FeatureFlags.isEnabled("AuthoredWorld")
 	for id in Secrets.ById do
-		secrets[id] = true
+		if explored or not Exploration047.SecretById[id] then
+			secrets[id] = true
+		end
 	end
 	for id in AuthoredCatalog.Secrets do
 		secrets[id] = true
@@ -158,13 +167,24 @@ local function rosterLines(player: Player, entry: any, activity: any): { string 
 	local receipts = npcServices and npcServices.receipts
 	local facts = NpcRapport.facts(entry, data, questIndex, target, function(key: string): boolean
 		return receipts ~= nil and receipts:Has(player, key)
-	end, player:GetAttribute("RunState") == "Red")
+	end, player:GetAttribute("RunState") == "Red", FeatureFlags.isEnabled("Factions047"))
 	local context: NpcDialogue.Context = { activity = if typeof(activity) == "string" then activity else nil }
+	local quests = data and data.Quests
 	for questId, def in AuthoredCatalog.Quests do
-		local quests = data and data.Quests
 		if def.giver == entry.id and quests and quests.Authored and quests.Authored[questId] then
 			context.quest = { title = def.title, hint = def.hint or def.playerText }
 			break
+		end
+	end
+	-- 0.47 D seams: an active Quests047 quest this NPC gave (its current step)
+	if context.quest == nil and quests and quests.Authored then
+		for _, def in Quests047.List do
+			local active = if def.giver == entry.id then quests.Authored[def.id] else nil
+			if active and active.q047 then
+				local _, step = QuestRules047.current(def, active)
+				context.quest = { title = def.title, hint = if step then step.label else def.turnIn }
+				break
+			end
 		end
 	end
 	return NpcRapport.lines(entry, facts, target, context)
