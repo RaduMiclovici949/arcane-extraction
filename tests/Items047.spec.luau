@@ -27,6 +27,13 @@ return function(Runtime: any, Test: any)
 	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local Gathering047 = Runtime.require(Shared .. "Config/Gathering047")
 	local Restoration047 = Runtime.require(Shared .. "Config/Restoration047")
+	-- 0.47 G commissions (OB-F-50): items of a bound Commission source are live too
+	local CommissionLive: { [string]: boolean } = {}
+	for _, source in Runtime.require(Shared .. "Config/AcquisitionSources").Sources do
+		if source.family == "Commission" and source.status == "bound" then
+			CommissionLive[source.item] = true
+		end
+	end
 	local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
@@ -81,6 +88,7 @@ return function(Runtime: any, Test: any)
 					Recipes047F.LiveOutputs[template.id]
 					or Gathering047.LiveItems[template.id]
 					or Restoration047.CacheItems[template.id]
+					or CommissionLive[template.id]
 				then
 					expect(Items[template.id].kind).toBe(template.kind)
 				else
@@ -356,7 +364,12 @@ return function(Runtime: any, Test: any)
 				end
 				-- 0.47 F recipes / professions: live through its bible recipe, a gather / work
 				-- source or a restoration cache
-				if Recipes047F.LiveOutputs[t.id] or Gathering047.LiveItems[t.id] or Restoration047.CacheItems[t.id] then
+				if
+					Recipes047F.LiveOutputs[t.id]
+					or Gathering047.LiveItems[t.id]
+					or Restoration047.CacheItems[t.id]
+					or CommissionLive[t.id]
+				then
 					expect(Items[t.id].sourcePending).toBeNil()
 					expect(Grimoire.ChapterOf[t.id] ~= nil).toBe(true)
 					continue

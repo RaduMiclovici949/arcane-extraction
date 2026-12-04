@@ -45,12 +45,14 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 G commissions (Professions047 flag; ProfessionOrderService, Map)
+	"RequestProfessionOrder", -- (orderId: string)  fulfil a profession rank 3 service / rank 4 commission (Config/ProfessionOrders047) at a site service desk
 	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
 	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
 	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices
 	"MasterySnapshot", -- (server -> owner: { enabled, safe, xp = { [spellId]: xp }, trials = { [spellId]: true }, equipped = { [spellId]: choiceId } })
 	-- 0.47 F professions (Professions047 / Gathering047 flags)
-	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now })  ProfessionService
+	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now, orders = { [orderId]: true } })  ProfessionService
 	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden
 	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService home Workshop (Neighborhood)
 	"RequestMaterialSink", -- (sinkId: string)  Map: deliver a material sink at its desk (or its NPC on duty) in reach

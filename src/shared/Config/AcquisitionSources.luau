@@ -22,6 +22,9 @@
 -- 0.47 F professions: the 26 Gather sources are live work sources
 -- (Config/Gathering047.Work, Services/Map/GatherService) and the two furniture
 -- caches are restoration cache overlays (Config/Restoration047.Caches).
+-- 0.47 G commissions (OB-F-50): a bound Commission source is granted by its
+-- trigger quest's real completion (CommissionSourceService: once per character,
+-- receipt acq:<sourceId>); Config/Items clears its item's sourcePending.
 -- Live paths (0.47 E closure, OB-E-23 refresh): Config/SpecialLoot047 (named
 -- relics: caches, puzzle caches, events, the boss share, the secret relic)
 -- and Config/SiteCounters047 (the three authored site counters). The
@@ -511,8 +514,8 @@ local Sources: { Source } = {
 		trigger = "GDE.Quest.A.D08.4",
 		chance = 1,
 		conditions = { "verified_local_service", "eligible_settlement" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "G",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemLanterninnguestbook",

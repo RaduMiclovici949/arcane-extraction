@@ -100,7 +100,8 @@ Each keeps its 4 sealed-vault sockets on its district Rare pool; no procedural c
 | Cache | bound | D | 3 |
 | Cache | bound | F | 2 |
 | Cache | pending | D | 19 |
-| Commission | pending | D | 9 |
+| Commission | bound | G | 1 |
+| Commission | pending | D | 8 |
 | Event | bound | E | 2 |
 | Event | pending | E | 1 |
 | Gather | bound | F | 26 |

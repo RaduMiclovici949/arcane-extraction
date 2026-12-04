@@ -19,16 +19,16 @@ F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`, `F-BENCH-2_house_u
 
 | Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | ACCEPTED_BLOCKED | Findings | Obligations |
 |---|---|---|---|---|---|---|---|---|
-| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 1 | 228 | 4 | 8 | 9 | OB-F-26, OB-F-50 |
-| Research (Research_100 + the 57 A school projects) | 157 | 0 | 2 | 149 | 1 | 5 | 7 | OB-F-41, OB-F-50 |
+| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 0 | 229 | 4 | 8 | 8 | OB-F-26 |
+| Research (Research_100 + the 57 A school projects) | 157 | 0 | 0 | 151 | 1 | 5 | 5 | OB-F-41 |
 | Research lore entries | 13 | 0 | 0 | 13 | 0 | 0 | 0 | - |
 | Quest crafts (Quest_Craft_21) | 21 | 0 | 0 | 21 | 0 | 0 | 0 | - |
 | Gather nodes | 143 | 0 | 0 | 142 | 1 | 0 | 0 | - |
 | Work / gather sources (B Special_Acquisition_80) | 26 | 0 | 0 | 26 | 0 | 0 | 0 | - |
-| Material service sinks | 203 | 0 | 1 | 201 | 1 | 0 | 1 | OB-F-50 |
+| Material service sinks | 203 | 0 | 0 | 202 | 1 | 0 | 0 | - |
 | Restoration profiles | 40 | 0 | 0 | 39 | 1 | 0 | 0 | - |
 | Gardening profiles | 6 | 0 | 0 | 5 | 1 | 0 | 0 | - |
-| Profession tracks | 8 | 0 | 7 | 0 | 0 | 1 | 8 | OB-F-51, OB-F-53 |
+| Profession tracks | 8 | 0 | 0 | 7 | 0 | 1 | 1 | OB-F-53 |
 | Property rooms | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Architectural finishes | 16 | 0 | 0 | 16 | 0 | 0 | 0 | - |
 | Public station bindings | 12 | 0 | 0 | 0 | 0 | 12 | 12 | OB-F-61 |
@@ -36,7 +36,7 @@ F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`, `F-BENCH-2_house_u
 | F item templates (Crafted047F) + F-named baits | 162 | 0 | 0 | 147 | 2 | 13 | 13 | OB-F-26 |
 | Curated furniture (Furniture047) | 220 | 0 | 0 | 220 | 0 | 0 | 0 | - |
 | Neighborhood site briefs (HOME.1-10) | 40 | 0 | 0 | 24 | 0 | 16 | 16 | OB-F-61 |
-| **All** | 1330 | 0 | 11 | 1237 | 11 | 71 | 82 | |
+| **All** | 1330 | 0 | 0 | 1248 | 11 | 71 | 71 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -48,12 +48,8 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
 | recipe | accepted-blocked | 8 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Recipe.008`, `GDE.Recipe.015`, `GDE.Recipe.022`, `GDE.Recipe.029`, `GDE.Recipe.040`, `GDE.Recipe.044`, `GDE.Recipe.051`, `GDE.Recipe.058` | OB-F-26 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| recipe | input-source | 1 | waits for GDE.Item.HorizonLockResonatorChip | `SP.Recipe.ThunderRelay` | OB-F-50 (OPEN) |
 | research | accepted-blocked | 5 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Research.006`, `GDE.Research.011`, `GDE.Research.016`, `GDE.Research.030`, `GDE.Research.033` | OB-F-41 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| research | input-source | 2 | waits for GDE.Item.HorizonLockResonatorChip | `GDE.Research.024`, `GDE.Research.072` | OB-F-50 (OPEN) |
-| sink | expect:itemLive | 1 | bible / expected `True`, runtime `False` | `GDE.Service.Material.GDE.Item.HorizonLockResonatorChip` | OB-F-50 (OPEN) |
 | profession | accepted-blocked | 1 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Profession.Fishing` | OB-F-53 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| profession | rank-service | 7 | rank 3 / 4 rewards ("advanced public service", "specialist commission") unlock nothing: no server path reads the rank | `GDE.Profession.Herbalism`, `GDE.Profession.Alchemy`, `GDE.Profession.Runecrafting`, `GDE.Profession.Restoration`, `GDE.Profession.Archaeology`, `GDE.Profession.Gardening`, `GDE.Profession.ArcaneScholarship` | OB-F-51 (OPEN) |
 | publicStation | accepted-blocked | 12 | public facility removed by founder FA-0.47-11 | `SP.Public.H.Workshop`, `SP.Public.H.Cauldron`, `SP.Public.H.Research`, `SP.Public.S.Workshop`, `SP.Public.S.Cauldron`, `SP.Public.S.Research`, `SP.Public.M.Workshop`, `SP.Public.M.Cauldron`, `SP.Public.M.Research`, `SP.Public.A.Workshop`, `SP.Public.A.Cauldron`, `SP.Public.A.Research` | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 | fishing | accepted-blocked | 16 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Valuable.0195`, `GDE.Valuable.0199`, `GDE.Valuable.0203`, `GDE.Valuable.0207`, `GDE.Valuable.0196`, `GDE.Valuable.0200`, `GDE.Valuable.0204`, `GDE.Valuable.0208`, `GDE.Valuable.0197`, `GDE.Valuable.0201`, `GDE.Valuable.0205`, `GDE.Valuable.0209` ... (+4) | OB-F-53 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | item | accepted-blocked | 13 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Utility.0019`, `GDE.Utility.0026`, `GDE.Utility.0033`, `GDE.Utility.0040`, `GDE.Utility.0051`, `GDE.Utility.0055`, `GDE.Utility.0062`, `GDE.Utility.0069`, `GDE.Utility.0076`, `GDE.Utility.0087`, `GDE.Utility.0098`, `GDE.Utility.0105` ... (+1) | OB-F-26 (ACCEPTED_BLOCKED (FA-0.47-09)) |
@@ -118,9 +114,11 @@ They are listed so that nothing deviates silently.
 
 - **OB-F-26 / OB-F-41 / OB-F-53** (ACCEPTED_BLOCKED, FA-0.47-09): baits, bait recipes and research, the Fishing
   track and species.
-- **OB-F-50** (G): the Horizon-Lock Resonator Chip commission source; `SP.Recipe.ThunderRelay`, research
-  `GDE.Research.024` / `072` and the chip itself wait on it.
-- **OB-F-51** (G): profession rank 3 / 4 rewards (advanced public service, specialist commission).
+- **OB-F-50** (G, IMPLEMENTED by G commissions): the Horizon-Lock Resonator Chip commission source is bound
+  (quest `GDE.Quest.A.D08.4`), so `SP.Recipe.ThunderRelay` and research `GDE.Research.024` / `072` no longer
+  wait; the rule stays mapped in case the source is ever unbound.
+- **OB-F-51** (G, IMPLEMENTED by G commissions): profession rank 3 / 4 orders (`Config/ProfessionOrders047`,
+  ProfessionOrderService reads `ProfessionService:Rank`); the rule stays mapped as the guard.
 - **OB-F-61** (ACCEPTED_BLOCKED, FA-0.47-11): the 12 public station bindings and the 16 removed public
   facility briefs (HOME.3 Community workshop, .4 Reading room, .5 Public garden, .9 Maintenance court).
 - **OB-F-60** (F, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`
@@ -336,7 +334,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `SP.Recipe.CometOfWinter` | INTEGRATED | - |
 | `SP.Recipe.WindShear` | INTEGRATED | - |
 | `SP.Recipe.ForkedJavelin` | INTEGRATED | - |
-| `SP.Recipe.ThunderRelay` | IMPLEMENTED | input-source |
+| `SP.Recipe.ThunderRelay` | INTEGRATED | - |
 | `SP.Recipe.ArcaneMissile` | INTEGRATED | - |
 | `SP.Recipe.PrismSeal` | INTEGRATED | - |
 | `SP.Recipe.AstralFracture` | INTEGRATED | - |
@@ -446,7 +444,7 @@ Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible a
 | `GDE.Research.021` | INTEGRATED | - |
 | `GDE.Research.022` | INTEGRATED | - |
 | `GDE.Research.023` | INTEGRATED | - |
-| `GDE.Research.024` | IMPLEMENTED | input-source |
+| `GDE.Research.024` | INTEGRATED | - |
 | `GDE.Research.025` | INTEGRATED | - |
 | `GDE.Research.026` | INTEGRATED | - |
 | `GDE.Research.027` | INTEGRATED | - |
@@ -494,7 +492,7 @@ Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible a
 | `GDE.Research.069` | INTEGRATED | - |
 | `GDE.Research.070` | INTEGRATED | - |
 | `GDE.Research.071` | INTEGRATED | - |
-| `GDE.Research.072` | IMPLEMENTED | input-source |
+| `GDE.Research.072` | INTEGRATED | - |
 | `GDE.Research.073` | INTEGRATED | - |
 | `CinderStep` | INTEGRATED | - |
 | `Coalbrand` | INTEGRATED | - |
@@ -817,7 +815,7 @@ Checked: item, site, NPC, quantity, xp, reputation, boss = bible; site + service
 | `GDE.Service.Material.GDE.Item.CausewayMirrorSliver` | INTEGRATED | - |
 | `GDE.Service.Material.GDE.Item.AnchorFoundrySlag` | INTEGRATED | - |
 | `GDE.Service.Material.GDE.Item.CrownArchiveMemoryFoil` | INTEGRATED | - |
-| `GDE.Service.Material.GDE.Item.HorizonLockResonatorChip` | IMPLEMENTED | expect:itemLive |
+| `GDE.Service.Material.GDE.Item.HorizonLockResonatorChip` | INTEGRATED | - |
 | `GDE.Service.Material.GDE.Item.LastAnchorageVoidglass` | INTEGRATED | - |
 | `GDE.Service.Material.GDE.Material.0038` | RUNTIME_VERIFIED | - |
 | `GDE.Service.Material.GDE.Material.0039` | INTEGRATED | - |
@@ -1062,13 +1060,13 @@ Checked: name, qualifying action, source kind, namespace, thresholds, rewards = 
 | Id | Status | Findings |
 |---|---|---|
 | `GDE.Profession.Fishing` | ACCEPTED_BLOCKED | accepted-blocked |
-| `GDE.Profession.Herbalism` | IMPLEMENTED | rank-service |
-| `GDE.Profession.Alchemy` | IMPLEMENTED | rank-service |
-| `GDE.Profession.Runecrafting` | IMPLEMENTED | rank-service |
-| `GDE.Profession.Restoration` | IMPLEMENTED | rank-service |
-| `GDE.Profession.Archaeology` | IMPLEMENTED | rank-service |
-| `GDE.Profession.Gardening` | IMPLEMENTED | rank-service |
-| `GDE.Profession.ArcaneScholarship` | IMPLEMENTED | rank-service |
+| `GDE.Profession.Herbalism` | INTEGRATED | - |
+| `GDE.Profession.Alchemy` | INTEGRATED | - |
+| `GDE.Profession.Runecrafting` | INTEGRATED | - |
+| `GDE.Profession.Restoration` | INTEGRATED | - |
+| `GDE.Profession.Archaeology` | INTEGRATED | - |
+| `GDE.Profession.Gardening` | INTEGRATED | - |
+| `GDE.Profession.ArcaneScholarship` | INTEGRATED | - |
 
 ### Property rooms (6)
 

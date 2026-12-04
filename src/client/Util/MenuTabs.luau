@@ -36,6 +36,8 @@ local Progression03 = require(Shared.Config.Progression03)
 local Mastery047 = require(Shared.Config.Mastery047)
 local Spells = require(Shared.Config.Spells)
 local MasteryRules = require(Shared.Util.MasteryRules)
+local ProfessionOrders047 = require(Shared.Config.ProfessionOrders047)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Ui = require(script.Parent.Ui)
 local CollectionView = require(script.Parent.CollectionView)
 
@@ -400,6 +402,45 @@ function MenuTabs.atlas(ctx: Ctx)
 	ctx.row("Open the map in an expedition (Map button / M) to see recorded sites.")
 end
 
+-- 0.47 G commissions (OB-F-51): a track's rank 3 service and rank 4
+-- commission (Config/ProfessionOrders047): what they need, what they pay,
+-- locked / done this cycle; Fulfil at a site service desk in an expedition
+-- (the server checks the desk, the rank and the proof).
+local function professionOrders(ctx: Ctx, track: any, done: { [string]: boolean })
+	local orders = ProfessionOrders047.ByTrack[track.key]
+	if not orders then
+		return
+	end
+	local inMap = PlaceInfo.kind() == "Map"
+	for _, kind in { "service", "commission" } do
+		local order = orders[kind]
+		if order then
+			local status = if (track.rank or 1) < order.rank
+				then Text.get("Ui.Professions.OrderLocked")
+				elseif done[order.id] and kind == "service" then Text.get("Ui.Professions.OrderDoneToday")
+				elseif done[order.id] then Text.get("Ui.Professions.OrderDoneWeek")
+				else ""
+			local text =
+				Text.format(if kind == "service" then "Ui.Professions.Service" else "Ui.Professions.Commission", {
+					rank = order.rank,
+					title = Text.get(`ProfessionOrder.{order.id}`),
+					need = Text.get(`ProfessionOrder.{order.id}.Need`),
+					gold = order.gold,
+					rep = order.reputation,
+					xp = order.xp,
+					status = status,
+				})
+			if status == "" and inMap then
+				ctx.row(text, Text.get("Ui.Professions.OrderButton"), function()
+					Net.get("RequestProfessionOrder"):FireServer(order.id)
+				end)
+			else
+				ctx.row(text)
+			end
+		end
+	end
+end
+
 -- 0.47 F professions: the seven profession tracks (ProfessionSnapshot,
 -- ProfessionService). Ranks follow verified outcomes only; rewards are
 -- information, service, commission or titles, never power.
@@ -425,7 +466,9 @@ function MenuTabs.professions(ctx: Ctx)
 		if track.nextReward then
 			ctx.row(Text.format("Ui.Professions.NextReward", { reward = track.nextReward }))
 		end
+		professionOrders(ctx, track, s.orders or {})
 	end
+	ctx.row(Text.get("Ui.Professions.OrderWhere"))
 	for _, planting in s.garden or {} do
 		ctx.row(Text.format("Ui.Professions.Planting", {
 			slot = planting.slot,

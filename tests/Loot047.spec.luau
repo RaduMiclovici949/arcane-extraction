@@ -383,6 +383,10 @@ return function(Runtime: any, Test: any)
 		-- 0.47 F professions: work sources (Gather family) and restoration caches
 		local Gathering = Runtime.require(Shared .. "Config/Gathering047")
 		local Restoration = Runtime.require(Shared .. "Config/Restoration047")
+		-- 0.47 G commissions (OB-F-50): a Commission source's trigger can be a 0.47
+		-- authored quest; its grant path is CommissionSourceService (Util/CommissionSources)
+		local Quests047 = Runtime.require(Shared .. "Config/Quests047")
+		local CommissionSources = Runtime.require("ServerScriptService/Server/Util/CommissionSources")
 		local exploreSockets: { [string]: boolean } = {}
 		for _, site in Exploration.Sites do
 			for _, socket in site.sockets do
@@ -404,6 +408,8 @@ return function(Runtime: any, Test: any)
 			elseif source.family == "Cache" and source.socket and exploreSockets[source.socket] then
 				return true
 			elseif source.family == "Gather" and Gathering.WorkById[trigger] then
+				return true
+			elseif source.family == "Commission" and Quests047.ById[trigger] then
 				return true
 			end
 			if source.family == "Event" then
@@ -448,6 +454,11 @@ return function(Runtime: any, Test: any)
 			local cache = source.socket and Restoration.CacheBySocket[source.socket]
 			if cache and cache.item == source.item then
 				return cache.source == source.id
+			end
+			-- 0.47 G commissions: the trigger quest's completion grants it
+			local commission = CommissionSources.BySource[source.id]
+			if source.family == "Commission" and commission then
+				return commission.item == source.item and commission.quest == source.trigger
 			end
 			local counter = SiteCounters.ByItem[source.item]
 			return counter ~= nil and counter.source == source.id and counter.site == source.site
@@ -500,6 +511,8 @@ return function(Runtime: any, Test: any)
 							or caravanStock[source.item] == true
 							or SpecialLoot.ById[source.item] ~= nil
 							or (source.status == "bound" and source.owner == "F")
+							-- 0.47 G commissions (OB-F-50): a bound commission source
+							or (source.status == "bound" and source.owner == "G" and source.family == "Commission")
 					).toBe(true)
 				end
 			end
