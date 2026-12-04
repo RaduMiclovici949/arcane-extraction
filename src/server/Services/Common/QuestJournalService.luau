@@ -22,6 +22,7 @@ local Catalog = require(Util.AuthoredCatalog)
 local Trails = require(script.Parent.Parent.Parent.Config.TreasureTrails)
 local TreasureHunt = require(Util.TreasureHunt)
 local AuthoredJournal = require(Util.AuthoredJournal)
+local QuestRules047 = require(Shared.Util.QuestRules047)
 
 local QuestJournalService = {}
 QuestJournalService.OptionalDependencies = { "TreasureMapService" }
@@ -70,8 +71,20 @@ function QuestJournalService:Start()
 		end
 		local finished = done(player)
 		if finished then
+			-- 0.47 D02: the branch a finished new quest was resolved by (its method receipt)
+			local function methodOf(id: string): string?
+				local def = QuestRules047.def(id)
+				for _, step in (def and def.steps) or {} do
+					for _, branch in step.branches or {} do
+						if ReceiptService:Has(player, QuestRules047.methodKey(id, branch.id)) then
+							return branch.label or branch.id
+						end
+					end
+				end
+				return nil
+			end
 			Net.get("QuestJournal")
-				:FireClient(player, { entries = QuestJournal.entries(finished), trails = trailRows(player) })
+				:FireClient(player, { entries = QuestJournal.entries(finished, methodOf), trails = trailRows(player) })
 		end
 	end)
 	Net.get("RequestQuestReplay").OnServerEvent:Connect(function(player: Player, questId: unknown)

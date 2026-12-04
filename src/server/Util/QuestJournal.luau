@@ -10,6 +10,9 @@
 --     reward can come from it (IC.13, WS.43, CAT.q.12).
 
 local Catalog = require(script.Parent.AuthoredCatalog)
+local Shared = game:GetService("ReplicatedStorage").Shared
+local Quests047 = require(Shared.Config.Quests047)
+local Text = require(Shared.Util.Text)
 
 local QuestJournal = {}
 
@@ -59,12 +62,44 @@ function QuestJournal.giverOf(def: any): (string, string)
 	return npc.name, sites[npc.work] or npc.work or "Unknown"
 end
 
--- Finished authored quests, most recent first. `done` is Quests.Done.
-function QuestJournal.entries(done: { [string]: any }): { Entry }
+-- 0.47 D02: a finished new quest's entry; `method` = the branch it was
+-- resolved by (QuestJournalService reads the reward-free method receipt).
+local function entry047(def: any, at: any, method: string?): Entry
+	local labels: { string } = {}
+	for _, step in def.steps do
+		table.insert(labels, step.label)
+	end
+	local text = table.concat(labels, "; ")
+	if method then
+		text = Text.format("Quest.Quest047Method", { text = text, method = method })
+	end
+	local prerequisites: { string } = {}
+	for _, id in def.prerequisites do
+		local p = Quests047.ById[id]
+		table.insert(prerequisites, if p then p.title else id)
+	end
+	return {
+		id = def.id,
+		title = def.title,
+		category = string.lower(def.kind),
+		section = sites[def.district] or def.district,
+		text = text,
+		prerequisites = prerequisites,
+		replayable = false,
+		completedAt = if type(at) == "number" then at else 0,
+	}
+end
+
+-- Finished authored quests, most recent first. `done` is Quests.Done;
+-- `methodOf(id)` (optional) names the branch a 0.47 quest was resolved by.
+function QuestJournal.entries(done: { [string]: any }, methodOf: ((string) -> string?)?): { Entry }
 	local out: { Entry } = {}
 	for id, at in done do
 		local def = Catalog.Quests[id]
-		if def then
+		local new = Quests047.ById[id]
+		if new then
+			table.insert(out, entry047(new, at, if methodOf then methodOf(id) else nil))
+		elseif def then
 			table.insert(out, {
 				id = id,
 				title = def.title,
