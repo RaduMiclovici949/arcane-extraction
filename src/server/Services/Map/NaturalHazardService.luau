@@ -18,6 +18,10 @@
 --     Exposure per player per instance is capped (maxExposure).
 --   * Counter without an item: walk around the marker or wait. The bible
 --     counter recipes are a Chapter F seam (no recipe, nothing claims one).
+--   * 0.47 E closure (OB-E-15, Config/FieldKit047): a Warmth Elixir ward
+--     (ColdWard / WeatherWard status) cuts the damage of a contract of its
+--     class (HazardRules.warded); a Clarity Tea ends one debuff instance on
+--     its drinker (:Cleanse). Both only ever touch this service's own effects.
 -- Nothing here is saved and no player item is ever touched.
 -- Studio only: ServerStorage.DebugHazard:Fire(hazardId, seconds?) starts a
 -- contract at its site now (seconds 0 = StopForEvent of its event).
@@ -30,6 +34,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Hazards = require(Shared.Config.NaturalHazards047)
+local FieldKit = require(Shared.Config.FieldKit047)
 local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -212,6 +217,18 @@ local function startContract(contract: Hazards.Contract, eventId: string, endsAt
 	return true
 end
 
+-- Active Warmth Elixir wards on this humanoid: class -> percent.
+local function wardsOf(humanoid: Humanoid): { [string]: number }
+	local out: { [string]: number } = {}
+	for class: string, statusId: string in FieldKit.Wards :: { [string]: string } do
+		local magnitude = StatusService:MagnitudeOf(humanoid, statusId)
+		if magnitude then
+			out[class] = magnitude * 100
+		end
+	end
+	return out
+end
+
 local function affect(entry: Live, now: number)
 	local contract = entry.contract
 	local center = entry.part.Position + Vector3.new(0, 3, 0) -- a standing root
@@ -224,9 +241,10 @@ local function affect(entry: Live, now: number)
 			local eligible = inside and StateService:CanBeHurt(player)
 			local effect = HazardRules.step(contract, entry.exposure, player.UserId, now, eligible)
 			if effect then
-				if effect.damage > 0 then
+				local damage = HazardRules.warded(effect.damage, HazardRules.wardPct(contract, wardsOf(humanoid)))
+				if damage > 0 then
 					CombatService:ApplyDamage(humanoid, {
-						amount = effect.damage,
+						amount = damage,
 						isTick = true,
 						cause = Text.format("NaturalHazard.Cause", { name = contract.name }),
 					})
@@ -294,6 +312,50 @@ function NaturalHazardService:StopForEvent(eventId: string)
 			stop(key)
 		end
 	end
+end
+
+-- 0.47 E closure (OB-E-15): the live debuff instance of `class` this
+-- player is irritated by now, if any.
+local function irritation(player: Player, class: string): (Live?, Humanoid?)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return nil, nil
+	end
+	local now = os.clock()
+	for _, entry in live do
+		if
+			HazardRules.inClass(entry.contract, class)
+			and HazardRules.irritated(entry.contract, entry.exposure, player.UserId, now)
+		then
+			return entry, humanoid
+		end
+	end
+	return nil, humanoid
+end
+
+-- Could a Clarity Tea of `class` cleanse this player right now?
+function NaturalHazardService:CanCleanse(player: Player, class: string): boolean
+	return (irritation(player, class)) ~= nil
+end
+
+-- Cleanses one irritation of `class`: removes this service's own Slow (never
+-- another source's) and spends the player's exposure to that instance.
+-- False = nothing eligible (the tea is not used up).
+function NaturalHazardService:Cleanse(player: Player, class: string): boolean
+	local entry, humanoid = irritation(player, class)
+	if not entry or not humanoid then
+		return false
+	end
+	local now = os.clock()
+	if not HazardRules.cleanse(entry.contract, entry.exposure, player.UserId, now) then
+		return false
+	end
+	if (entry.slowed[humanoid] or 0) > now and StatusService:GetSource(humanoid, "Slow") == nil then
+		StatusService:Remove(humanoid, "Slow")
+	end
+	entry.slowed[humanoid] = nil
+	return true
 end
 
 -- Live patches (tests, Studio checks): { { id, eventId, position, phase } }

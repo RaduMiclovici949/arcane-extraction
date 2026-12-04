@@ -101,6 +101,7 @@ Factions.Gain047 = table.freeze({
 	DeepStage = 15, -- Explorers: a deep expedition stage cashed in
 	ConditionalRoute = 20, -- Explorers: extracted through a conditional (temporary) route
 	SecretRoute = 30, -- Explorers: extracted through a secret route
+	SiteTool = 10, -- Explorers: a site tool survey finished (0.47 E closure, Config/FieldKit047)
 })
 
 -- Regional standing (GDE-H05): one score per region, independent of every
@@ -118,6 +119,7 @@ Factions.Regional = table.freeze({
 		District = 3,
 		Trail = 5,
 		DeepStage = 3,
+		SiteTool = 2, -- 0.47 E closure
 	}),
 })
 

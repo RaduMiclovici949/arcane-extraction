@@ -160,6 +160,49 @@ local vendorTavern: { Offer } = {
 		kind = "Vendor",
 		binding = "GDE.VendorBinding.BondingLacquer",
 	},
+	-- 0.47 E closure (OB-D-02): the three D vendor bindings at their bible
+	-- prices, sold in the Tavern until the S.D03 / A.D08 / H.D05 counters
+	-- (GDE.NPC.*.1) are placed. Tools and chalk never sell to merchants.
+	{
+		templateId = "GDE.Item.HarborSignalChalk",
+		price = 22,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.HarborSignalChalk",
+	},
+	{
+		templateId = "GDE.Item.CargoInspectionLens",
+		price = 153,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.CargoInspectionLens",
+	},
+	{
+		templateId = "GDE.Item.AnchorAlignmentPlumb",
+		price = 1350,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.AnchorAlignmentPlumb",
+	},
+	-- 0.47 E closure (OB-E-15 / OB-D-02): the three crafted field kit items
+	-- (bible GDE.Recipe.003 / 005 / 006, Chapter F) as material sinks: the
+	-- recipe's named inputs as their base materials, plus gold. [DEFAULT]
+	-- (0.47 autonomous design); F's recipes may add a workshop route later.
+	{
+		templateId = "GDE.Utility.0014", -- Courtscribe Warmth Elixir: Cryostatic Salt, Frostglass Felt, Essence
+		price = 60,
+		materials = { Glass = 1, Cloth = 1, Essence = 1 },
+		kind = "MaterialSink",
+	},
+	{
+		templateId = "GDE.Utility.0016", -- Aldermark Clarity Tea: Lamplark Soap Root, Glass
+		price = 15,
+		materials = { Wood = 1, Glass = 1 },
+		kind = "MaterialSink",
+	},
+	{
+		templateId = "GDE.Utility.0017", -- Canalweft Survey Chalk: Canal Pearl Silt, Green Copper, Cloth
+		price = 30,
+		materials = { Gem = 1, Metal = 1, Cloth = 1 },
+		kind = "MaterialSink",
+	},
 }
 local vendorHome: { Offer } = {
 	{

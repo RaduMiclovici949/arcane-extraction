@@ -13,10 +13,11 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Hazards = require(ReplicatedStorage.Shared.Config.NaturalHazards047)
+local FieldKit = require(ReplicatedStorage.Shared.Config.FieldKit047)
 
 local HazardRules = {}
 
-export type Exposure = { [number]: { seconds: number, lastAt: number } } -- userId ->
+export type Exposure = { [number]: { seconds: number, lastAt: number, cleansed: boolean? } } -- userId ->
 export type Effect = { damage: number, speed: number? } -- speed = Slow magnitude
 
 -- Seconds between two effects of a contract.
@@ -123,6 +124,54 @@ end
 -- district substitute, so a site that is not built fails closed.
 function HazardRules.anchorIds(contract: Hazards.Contract): { string }
 	return { contract.site, contract.site .. ".entry" }
+end
+
+-- 0.47 E closure (OB-E-15): the field kit against natural hazards
+-- (Config/FieldKit047). Wards cut damage; cleanses end a debuff.
+
+-- Does the contract belong to this hazard class ("cold", "weather", "dust",
+-- "environment")?
+function HazardRules.inClass(contract: Hazards.Contract, class: string): boolean
+	return table.find(FieldKit.HazardClasses[contract.id] or {}, class) ~= nil
+end
+
+-- The ward percent that applies to `contract`: the strongest active ward
+-- (class -> percent) whose class the contract has, capped at MaxWardPct.
+function HazardRules.wardPct(contract: Hazards.Contract, wards: { [string]: number }): number
+	local best = 0
+	for class, pct in wards do
+		if HazardRules.inClass(contract, class) and pct > best then
+			best = pct
+		end
+	end
+	return math.clamp(best, 0, FieldKit.MaxWardPct)
+end
+
+-- Damage of one tick after a ward of `pct` percent.
+function HazardRules.warded(damage: number, pct: number): number
+	return damage * (1 - math.clamp(pct, 0, 100) / 100)
+end
+
+-- Is this player still irritated by this debuff instance (took its effect
+-- within the last interval + CleanseGrace seconds and is not cleansed)?
+function HazardRules.irritated(contract: Hazards.Contract, exposure: Exposure, userId: number, now: number): boolean
+	local record = exposure[userId]
+	return contract.kind == "debuff"
+		and record ~= nil
+		and record.seconds < contract.maxExposure + 1e-6
+		and now - record.lastAt <= HazardRules.interval(contract) + FieldKit.CleanseGrace
+		and not record.cleansed
+end
+
+-- Cleanses one irritation: the instance never affects this player again
+-- (exposure spent). False when there was nothing to cleanse.
+function HazardRules.cleanse(contract: Hazards.Contract, exposure: Exposure, userId: number, now: number): boolean
+	if not HazardRules.irritated(contract, exposure, userId, now) then
+		return false
+	end
+	local record = exposure[userId]
+	exposure[userId] = { seconds = contract.maxExposure, lastAt = record.lastAt, cleansed = true }
+	return true
 end
 
 return HazardRules

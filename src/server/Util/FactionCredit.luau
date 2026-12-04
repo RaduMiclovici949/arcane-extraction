@@ -157,6 +157,19 @@ function FactionCredit.atlasKind(id: string): (string?, string?)
 	return nil, nil
 end
 
+-- 0.47 E closure (OB-D-02): a site tool survey (Config/FieldKit047) finished
+-- in `region`; once ever per tool (receipt fac:tool:<id>).
+function FactionCredit.forSiteTool(toolId: string, region: string?): Credit?
+	return credit(
+		`fac:tool:{toolId}`,
+		FactionCredit.Kind,
+		"SiteTool",
+		FactionCredit.Explorer,
+		region,
+		regional.SiteTool
+	)
+end
+
 -- Every permanent fact in `data` worth faction credit, in a stable order.
 function FactionCredit.facts(data: any): { Credit }
 	local list: { Credit } = {}

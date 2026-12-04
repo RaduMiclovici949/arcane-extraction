@@ -103,8 +103,9 @@ local chapters: { Chapter } = {
 		-- v5: + 38 materials / consumables of the 17 explored district pools (0.47 D03)
 		-- v6: + 32 boss signature materials and 5 caravan stock items (0.47 E seams OB-E-12)
 		-- v7: + 57 materials / consumables of the other 23 district pools (0.47 E OB-D-01; 3 were already v6 entries)
-		version = 7,
-		size = 292,
+		-- v8: + 21 field kit consumables: 7 Warmth Elixirs, 7 Clarity Teas, 7 chalks (0.47 E closure OB-E-15 / OB-D-02)
+		version = 8,
+		size = 313,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -118,8 +119,9 @@ local chapters: { Chapter } = {
 		-- v5: + 14 valuables of the 17 explored district pools (0.47 D03 sockets)
 		-- v6: + 48 boss signature valuables (Diorama / Witness Trophy / Emblem; 0.47 E seams OB-E-12)
 		-- v7: + 16 valuables of the other 23 district pools (0.47 E OB-D-01 sockets)
-		version = 7,
-		size = 317,
+		-- v8: + 2 site tools: Cargo Inspection Lens, Anchor Alignment Plumb (0.47 E closure OB-D-02)
+		version = 8,
+		size = 319,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
