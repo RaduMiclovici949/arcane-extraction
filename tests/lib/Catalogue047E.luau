@@ -60,6 +60,7 @@ local function load(Runtime: any): any
 	c.Cosmetics = S("Config/Cosmetics")
 	c.Features = S("Config/Features")
 	c.BossGearRules = S("Util/BossGearRules")
+	c.EnemyFamilies = Runtime.require(SERVER .. "Util/EnemyFamilies")
 	c.Catalog = Runtime.require(SERVER .. "Util/AuthoredCatalog")
 	c.BossJackpot = Runtime.require(SERVER .. "Util/BossJackpot")
 	c.EventLink = Runtime.require(SERVER .. "Util/EventLink047")
@@ -184,6 +185,8 @@ F.enemy = function(c, row)
 	local rec = c.Catalog.Enemies[id]
 	if rec then
 		local guardType = c.enemyTypes[rec.mechanic] or ""
+		-- OB-E-29: its own behavior binding (family handler, shaped tell, counter)
+		local binding = c.Enemies047.CatalogById[id]
 		return {
 			present = true,
 			source = "catalog",
@@ -200,6 +203,14 @@ F.enemy = function(c, row)
 			bestiary = grimoire(c, `Enemy:{id}`),
 			flag = "AuthoredWorld",
 			flagOn = flagOn(c, "AuthoredWorld"),
+			family = if binding then binding.family else "",
+			handler = binding ~= nil and c.handlers[binding.family] == true,
+			bindingOk = binding ~= nil
+				and binding.telegraph == rec.telegraph
+				and binding.counter == rec.counter
+				and binding.pool == rec.dropPool
+				and c.EnemyFamilies.validateBinding(binding) == nil,
+			bindingFlagOn = flagOn(c, "Enemies047"),
 		}
 	end
 	local e = c.Enemies047.ById[id]

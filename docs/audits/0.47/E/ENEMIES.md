@@ -152,3 +152,36 @@ Remove the attributes afterwards.
    only watched attack (within 45 studs, never hit) is `false` (discovered).
 7. **Law.** As a Ghost who never hit it, stand in a marked shape: no damage, no target (prey rule). Police role
    (`StudioRole = "Police"`): never targeted.
+
+## 10. OB-E-29: the 32 inherited catalog enemies (H.E1..A.E8)
+
+Each keeps its id (`AuthoredEnemyId`, Bestiary `Enemy:<id>`), its shared `Config/Guards` type (health, damage, cooldown,
+leash, speed: `AuthoredWorld.enemyTypes`), drop pool, quests and spawns. With `Enemies047` on, `AIService:Spawn(..., {
+authored = id })` attaches its own binding `Enemies047.CatalogById[id]` (generated: `tools/audit/enemies047.py` `CATALOG`)
+to `server/Enemies/Families`; off = the 0.46 think + text board. Tell = its bible telegraph as shapes (>= 0.85 s
+`CatalogWindup`); counter = its bible counter as safe shapes / sight / interrupt / severable posts / shield side / recovery.
+
+| Role (family) | Ids: shaped tell -> counter |
+|---|---|
+| ambush (ambusher, hidden until 12 studs) | H.E1 dash lane -> sidestep; S.E1 hook line + 14-stud sweep -> stay beyond reach; M.E1 gravel lane then leap circle -> cross the slope; A.E1 true-facing wedge + faint copy -> follow the true one |
+| patrol (guardian) | H.E2 pennant cone; S.E2 4 lanes, green public lane; M.E2 announced zone (0.7 s to exit); A.E2 writ wedge extends, green public markers beyond |
+| pressure (skirmisher) | H.E3 two-hit chain, interruptible; S.E3 alternating left / right blows; M.E3 page shows a side, the swing repeats there (switch sides); A.E3 chain ring, safe inside the loose end |
+| caster (caster) | H.E4 curse circle on your spot (0.4 s late); S.E4 tide surge, green beyond the line; M.E4 mirror mark + reflected beam; A.E4 two rings, green gap markers |
+| armor (guardian) | H.E5 broad slam, long exposed axle (2.6 s); S.E5 / M.E5 plate shift: guarded arc turns 180 / 90 degrees during tell + recovery (hit the uncovered side); A.E5 front locked, rear vent (flank) |
+| control (caster, tether) | H.E6 hedge-post tether + Root 1 s, needs line of sight; S.E6 crate barrier, M.E6 slowing ribbon (Slow 0.5, 2 s): hit a post to sever; A.E6 three plots, two links, a mid-link valve breaks one |
+| flee (new **fleer**) | H.E7 / S.E7 / M.E7 / A.E7 run from the nearest player, mark the next perch (trail / shadow / lit side / filament); a player on the green catch area when it lands = "Caught!" (exposed 3 s) |
+| elite | H.E8 stamps left / right then one charge (guardian); S.E8 assay beam then circle, green dry markers (caster); M.E8 labeled overloaded circuit lane (guardian); A.E8 one unlit lane, lit lanes swept in turn (guardian) |
+
+New family action only where none fit: `fleer`; pattern extras `tether` (posts are legal hit boxes, never killed; any hit
+breaks its links: "Severed!"), `status`, `shield`, `lanes.alternate`; dash / leap now move with the strike they name
+(GDE enemies unchanged). [DEFAULT] (0.47 autonomous design): role -> family, every shape / time above, CatalogWindup 0.85,
+post health 10, fleer range 30 / recover 3 / flight 0.6. Tests: `tests/CatalogEnemies047E.spec.luau` (14).
+
+**Studio script (parent).** Setup as §9 (`Feature_AuthoredWorld`, `Feature_Enemies047`, `PlaceKind = "Map"`, `MapId =
+"Map1"`). 1. Server: `for _, m in workspace:GetChildren() do if m:GetAttribute("BehaviorBinding") then print(m.Name,
+m:GetAttribute("BehaviorBinding"), m:GetAttribute("Family"), m:GetAttribute("EnemyType")) end end` -> 8 H.E* rows on their
+0.46 types. 2. As a Red player (or a Ghost after a hit), stand 10 studs from H.E2: `EnemyTelegraph` `kind = "Pattern"`
+cone, then Recover; standing outside it costs nothing. 3. H.E6 (Hedge Coven Echo): two green posts appear; a strike
+through cover misses; a hit Roots 1 s. 4. Approach H.E7 (Amber Skitter): `AIState = "Flee"`, a green trail; stand on it as
+it lands -> "Caught!", `AIState = "Recover"`. 5. `Feature_Enemies047 = false`: the same spawns show only the text board
+and no `BehaviorBinding`. Severable posts (S/M/A.E6) need `MapId` of Silverport / Moonspire / Astral.

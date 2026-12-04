@@ -18,6 +18,15 @@
 --   hunter     a tracking line follows the target, locks, then the lunge
 --   pack       one member attacks at a time (howl), the rest circle; separated
 --              members bite weaker; any member's hunter is the pack's
+--   fleer      (OB-E-29) runs from the nearest player, marks its next perch and
+--              bolts there; a player on the marked catch area when it lands
+--              catches it (the recovery window)
+--
+-- OB-E-29: the 32 inherited catalog enemies (H.E1..A.E8) keep their
+-- Config/Guards type (stats) and run here too with flag Enemies047, through
+-- their own binding (Enemies047.CatalogById[AuthoredEnemyId]): family, shaped
+-- tell, counter. Pattern extras: tether posts (hittable ones break their
+-- links: "Severed!"), a status on hit, a guardian plate shift (shield arc).
 --
 -- Out of combat: patrol three route anchors (2 s dwell) with the Navigator,
 -- investigate noises, never chase past the leash; walking home is safe and
@@ -29,8 +38,11 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CollectionService = game:GetService("CollectionService")
+
 local Shared = ReplicatedStorage.Shared
 local Enemies047 = require(Shared.Config.Enemies047)
+local MapTags = require(Shared.Util.MapTags)
 local SpellPatterns = require(Shared.Util.SpellPatterns)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
@@ -45,10 +57,11 @@ export type Api = {
 	targetRoot: (player: Player) -> (BasePart?, Humanoid?),
 	canSee: (guard: any, player: Player, root: BasePart) -> boolean,
 	setState: (guard: any, state: string) -> (),
-	acquire: (guard: any, position: Vector3) -> (),
+	acquire: (guard: any, position: Vector3, range: number?) -> (),
 	provoked: (guard: any, player: Player) -> boolean,
 	observed: (player: Player, guard: any) -> (),
 	combat: any,
+	status: any, -- StatusService (pattern `status`)
 }
 
 export type Pack = { members: { any } }
@@ -200,9 +213,12 @@ end
 -- Spawn / reset
 ---------------------------------------------------------------------------
 
--- Turns a freshly spawned guard of a 047 type into a family enemy.
-function Families.attach(guard: any, pack: Pack?)
-	local enemy = assert(Enemies047.ById[guard.typeName], "not a 047 enemy")
+-- Turns a freshly spawned guard of a 047 type into a family enemy; with a
+-- catalog binding (OB-E-29), a catalog enemy of its own Config/Guards type.
+function Families.attach(guard: any, pack: Pack?, binding: Enemies047.Binding?)
+	local enemy = if binding
+		then Rules.catalogEnemy(binding, guard.def)
+		else assert(Enemies047.ById[guard.typeName], "not a 047 enemy")
 	local family = Enemies047.Families[enemy.family]
 	local elite = Rules.rollElite(rng, enemy.rare, Enemies047.EliteChance, forcedElite())
 	local mods = Rules.eliteMods(elite)
@@ -212,7 +228,7 @@ function Families.attach(guard: any, pack: Pack?)
 		family = family,
 		elite = elite,
 		mods = mods,
-		walkSpeed = family.walkSpeed * mods.speed,
+		walkSpeed = (enemy.walkSpeed or family.walkSpeed) * mods.speed,
 		phase = if family.hidden then "Hidden" else "Patrol",
 		phaseUntil = 0,
 		nextAttack = 0,
@@ -234,6 +250,9 @@ function Families.attach(guard: any, pack: Pack?)
 	humanoid.Health = humanoid.MaxHealth
 	humanoid.WalkSpeed = fam.walkSpeed
 	guard.model:SetAttribute("Family", enemy.family)
+	if binding then
+		guard.model:SetAttribute("BehaviorBinding", binding.id)
+	end
 	if elite then
 		local def = Enemies047.EliteById[elite]
 		guard.model:SetAttribute("EliteProfile", elite)
@@ -317,6 +336,7 @@ local function strike(
 	dealt: { [Player]: number }
 )
 	local cap = guard.def.damage * Enemies047.AttackCap
+	local status = famOf(guard).enemy.pattern.status
 	for _, player in Players:GetPlayers() do
 		if api.isPrey(guard, player) then
 			local root, humanoid = api.targetRoot(player)
@@ -326,6 +346,9 @@ local function strike(
 				and SpellPatterns.contains(shape :: any, frame, root.Position)
 				and (not sight or api.canSee(guard, player, root))
 			then
+				if status and api.status then
+					api.status:Apply(humanoid, status.id, { duration = status.duration, magnitude = status.magnitude })
+				end
 				local already = dealt[player] or 0
 				local amount = SpellPatterns.capped(damage, already, cap)
 				if amount > 0 then
@@ -373,6 +396,59 @@ end
 
 local function flash(at: Vector3, label: string)
 	EnemyTelegraph:FireAllClients({ kind = "Combo", label = label, position = at, radius = 3, duration = 1.2 })
+end
+
+---------------------------------------------------------------------------
+-- Tether posts (OB-E-29: pattern `tether`)
+---------------------------------------------------------------------------
+
+type MarkEntry = { guard: any, seq: number, links: { number }, severed: { [number]: boolean }, total: number }
+local marks: { [Humanoid]: MarkEntry } = {}
+local markFolder: Folder? = nil
+
+-- One post at `at` for `seconds`. A post holding links is a hit box any
+-- player may break (LegalHunt: never a crime); a plain post cannot be hit.
+local function placeMark(at: Vector3, entry: MarkEntry?, seconds: number)
+	local folder = markFolder
+	if not folder or not folder.Parent then
+		local made = Instance.new("Folder")
+		made.Name = "EnemyTethers"
+		made.Parent = workspace
+		folder = made
+		markFolder = made
+	end
+	local t = Enemies047.Tether
+	local model = Instance.new("Model")
+	model.Name = "TetherPost"
+	local part = Instance.new("Part")
+	part.Name = "HumanoidRootPart"
+	part.Size = t.size
+	part.CFrame = CFrame.new(at + Vector3.new(0, t.size.Y / 2 - 1, 0))
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.Material = Enum.Material.Neon
+	part.Color = t.color
+	part.Parent = model
+	model.PrimaryPart = part
+	if entry then
+		local humanoid = Instance.new("Humanoid")
+		humanoid.MaxHealth = t.health
+		humanoid.Health = t.health
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		humanoid.Parent = model
+		model:SetAttribute("LegalHunt", true)
+		model:SetAttribute("TetherPost", true)
+		marks[humanoid] = entry
+		CollectionService:AddTag(model, MapTags.Npc) -- spells can hit it
+		model.Destroying:Connect(function()
+			marks[humanoid] = nil
+		end)
+	end
+	model.Parent = folder
+	task.delay(seconds, function()
+		model:Destroy()
+	end)
 end
 
 -- Moves the enemy along its attack (dash / leap) at a burst of speed.
@@ -448,22 +524,38 @@ local function attack(guard: any, player: Player, aim: Vector3, now: number)
 	telegraph(guard, frame, plan, windup, label)
 	observe(guard)
 	local dealt: { [Player]: number } = {}
-	if enemy.pattern.dash or enemy.pattern.leap then
-		task.delay(windup, function()
-			if fam.seq ~= seq or guard.humanoid.Health <= 0 then
-				return
+	local move = if enemy.pattern.dash or enemy.pattern.leap
+		then Rules.moveStrike(plan.strikes, enemy.pattern.leap == true)
+		else nil
+	if move then
+		-- dash along its first Line / leap onto its first Circle as that strike lands
+		local offset = move.offset or { 0, 0 }
+		local start = Vector3.new(offset[1], 0, -offset[2])
+		local destination = if move.shape == "Circle"
+			then frame:PointToWorldSpace(start)
+			else frame:PointToWorldSpace(
+				start + Rules.turned(Vector3.new(0, 0, -1), move.angle or 0) * (move.length or 0)
+			)
+		task.delay(windup + move.at, function()
+			if fam.seq == seq and guard.humanoid.Health > 0 then
+				lunge(guard, destination)
 			end
-			local first = plan.strikes[1]
-			local destination = if enemy.pattern.leap
-					or not first
-					or first.shape ~= "Line"
-				then frame.Position
-				else frame:PointToWorldSpace(Vector3.new(0, 0, -(first.length or 0)))
-			lunge(guard, destination)
 		end)
+	end
+	local severed: { [number]: boolean } = {}
+	local life = windup + Rules.span(plan.strikes) + 0.1
+	for _, mark in plan.marks do
+		local at = frame:PointToWorldSpace(Vector3.new(mark.offset[1], 0, -mark.offset[2]))
+		local entry: MarkEntry? = if #mark.links > 0
+			then { guard = guard, seq = seq, links = mark.links, severed = severed, total = plan.links }
+			else nil
+		placeMark(at, entry, life)
 	end
 	for _, s in plan.strikes do
 		task.delay(windup + s.at, function()
+			if s.link and severed[s.link] then
+				return -- its post was broken
+			end
 			if fam.seq == seq and guard.humanoid.Health > 0 and guard.model.Parent then
 				strike(guard, frame, s, damage, enemy.pattern.sight, dealt)
 			end
@@ -540,7 +632,7 @@ local function pulse(guard: any, now: number)
 	telegraph(
 		guard,
 		frame,
-		{ anchor = "Self", strikes = { ring }, safe = {}, decoys = {} },
+		{ anchor = "Self", strikes = { ring }, safe = {}, decoys = {}, marks = {}, links = 0 },
 		p.windup,
 		Text.get("AI.Enemy047Pulse")
 	)
@@ -548,6 +640,62 @@ local function pulse(guard: any, now: number)
 	task.delay(p.windup, function()
 		if guard.humanoid.Health > 0 and guard.model.Parent then
 			strike(guard, frame, ring, guard.def.damage * fam.mods.damage * p.damage, false, dealt)
+		end
+	end)
+end
+
+-- Fleer (OB-E-29): the tell marks its next perch (where it lands) and the
+-- catch area; it bolts there; a player on the catch area as it lands catches
+-- it (recovery = the counter window), else it keeps fleeing.
+local function bolt(guard: any, threat: BasePart, now: number)
+	local fam = famOf(guard)
+	local enemy = fam.enemy
+	local pattern = enemy.pattern
+	fam.nextAttack = now + enemy.stats.cooldown
+	fam.lastAttack = now
+	fam.seq += 1
+	local seq = fam.seq
+	guard.side = -guard.side -- its turns alternate sides
+	local position = guard.root.Position
+	local frame =
+		SpellPatterns.frame(position, Rules.perchFacing(position, threat.Position, pattern.turn or 0, guard.side))
+	local plan = Rules.resolve(pattern, rng)
+	local windup = enemy.stats.telegraph * fam.mods.windup
+	fam.phase = "Tell"
+	stopNav(fam)
+	guard.humanoid:MoveTo(position)
+	api.setState(guard, "Telegraph")
+	telegraph(guard, frame, plan, windup, nil)
+	observe(guard)
+	local dealt: { [Player]: number } = {}
+	task.delay(windup, function()
+		if fam.seq == seq and guard.humanoid.Health > 0 then
+			lunge(guard, frame:PointToWorldSpace(Vector3.new(0, 0, -(pattern.perch or 0))))
+		end
+	end)
+	for _, s in plan.strikes do
+		task.delay(windup + s.at, function()
+			if fam.seq == seq and guard.humanoid.Health > 0 and guard.model.Parent then
+				strike(guard, frame, s, enemy.stats.damage * fam.mods.damage, pattern.sight, dealt)
+			end
+		end)
+	end
+	task.delay(windup + math.max(Rules.span(plan.strikes), Enemies047.FleerFlight) + 0.05, function()
+		if fam.seq ~= seq or guard.humanoid.Health <= 0 or fam.phase ~= "Tell" then
+			return
+		end
+		local points: { Vector3 } = {}
+		for _, player in Players:GetPlayers() do
+			local root, humanoid = api.targetRoot(player)
+			if root and humanoid and humanoid.Health > 0 then
+				table.insert(points, root.Position)
+			end
+		end
+		if pattern.catch and Rules.caught(plan.safe, frame, points) then
+			flash(guard.root.Position, Text.get("AI.Enemy047Caught"))
+			enterRecover(guard, nil, pattern.recover or fam.family.recover)
+		else
+			fam.phase = "Engage"
 		end
 	end)
 end
@@ -641,6 +789,14 @@ Families.Handlers = {
 			walk(guard, EnemyTactics.strafePoint(ring, ctx.root.Position, guard.side, 6))
 		end
 	end,
+	fleer = function(fam: Fam, ctx: Ctx)
+		local guard = ctx.guard
+		-- keep running from the nearest player; bolt to a marked perch when ready
+		walk(guard, Rules.retreatPoint(guard.root.Position, ctx.root.Position, 20))
+		if ready(fam, ctx) then
+			bolt(guard, ctx.root, ctx.now)
+		end
+	end,
 } :: { [string]: (Fam, Ctx) -> () }
 
 ---------------------------------------------------------------------------
@@ -679,6 +835,31 @@ function Families.think(guard: any, now: number)
 		return
 	end
 
+	if fam.family.flees then
+		-- a fleer runs from any player in sight (like the Config/Guards flees rule)
+		local threat: Player? = nil
+		local threatRoot: BasePart? = nil
+		local best = guard.def.aggroRange
+		for _, player in Players:GetPlayers() do
+			local root, humanoid = api.targetRoot(player)
+			if root and humanoid and humanoid.Health > 0 then
+				local distance = (flat(root.Position) - flat(position)).Magnitude
+				if distance < best then
+					threat, threatRoot, best = player, root, distance
+				end
+			end
+		end
+		if threat and threatRoot then
+			fam.phase = "Engage"
+			api.setState(guard, "Flee")
+			Families.Handlers.fleer(
+				fam,
+				{ guard = guard, player = threat, root = threatRoot, distance = best, now = now }
+			)
+			return
+		end
+	end
+
 	-- the current target stays only while it is valid and inside the leash
 	local target = guard.target
 	if target then
@@ -694,10 +875,15 @@ function Families.think(guard: any, now: number)
 		return
 	end
 	if not guard.target then
-		api.acquire(guard, position) -- sight range, line of sight, leash, law rules
+		-- sight range, line of sight, leash, law rules (hidden: only its reveal range)
+		api.acquire(guard, position, if fam.phase == "Hidden" then fam.family.aggro else nil)
 	end
 
 	if fam.phase == "Hidden" then
+		local seen = guard.target and api.targetRoot(guard.target)
+		if seen and (flat(seen.Position) - flat(position)).Magnitude > fam.family.aggro then
+			guard.target = nil -- an ambusher reveals itself only up close (its family's range)
+		end
 		if not guard.target then
 			api.setState(guard, "Idle")
 			local spot = fam.route[math.clamp(fam.patrol.index, 1, #fam.route)]
@@ -762,10 +948,16 @@ function Families.damageFactor(guard: any, info: any): number
 	local elite = fam.elite and Enemies047.EliteById[fam.elite]
 	local frontal = false
 	local source = info.source
+	-- OB-E-29 plate shift: during the tell and the recovery the guarded arc turns
+	local arc = fam.enemy.pattern.shield
 	if fam.family.frontal and typeof(source) == "Instance" and source:IsA("Player") then
 		local root = api.targetRoot(source)
 		if root then
-			frontal = Rules.frontal(guard.root.Position, guard.root.CFrame.LookVector, root.Position)
+			local look = guard.root.CFrame.LookVector
+			if arc and (fam.phase == "Tell" or fam.phase == "Recover") then
+				look = Rules.turned(look, arc)
+			end
+			frontal = Rules.frontal(guard.root.Position, look, root.Position)
 		end
 	end
 	return Rules.damageFactor({
@@ -773,6 +965,7 @@ function Families.damageFactor(guard: any, info: any): number
 		shielded = elite ~= nil and elite.key == "Warded" and os.clock() >= fam.shieldOpenUntil,
 		frontal = frontal,
 		frontalFactor = fam.family.frontal,
+		holdShield = arc ~= nil,
 	})
 end
 
@@ -794,6 +987,44 @@ function Families.onDamaged(guard: any, info: any)
 		flash(guard.root.Position, Text.get("AI.Enemy047Interrupted"))
 		enterRecover(guard, nil, fam.family.recover)
 	end
+end
+
+-- OB-E-29: a hit on a tether post breaks it and the links it holds; with all
+-- links broken the attack ends and the enemy stands exposed ("Severed!").
+-- Returns true when `humanoid` is a tether post (AIService skips it then).
+function Families.onMarkDamaged(humanoid: Humanoid): boolean
+	local entry = marks[humanoid]
+	if not entry then
+		return false
+	end
+	marks[humanoid] = nil
+	for _, link in entry.links do
+		entry.severed[link] = true
+	end
+	local model = humanoid.Parent
+	local at = if model and model:IsA("Model") and model.PrimaryPart then model.PrimaryPart.Position else nil
+	if model then
+		model:Destroy()
+	end
+	local broken = 0
+	for _ in entry.severed do
+		broken += 1
+	end
+	local guard = entry.guard
+	local fam = guard.fam :: Fam?
+	if fam and broken >= entry.total and fam.seq == entry.seq and fam.phase == "Tell" then
+		fam.seq += 1 -- nothing left to strike: the attack ends here
+		flash(guard.root.Position, Text.get("AI.Enemy047Severed"))
+		enterRecover(guard, nil, fam.enemy.pattern.recover or fam.family.recover)
+	elseif at then
+		flash(at, Text.get("AI.Enemy047Severed"))
+	end
+	return true
+end
+
+-- A tether post never dies (no kill credit): AIService's death preventer asks.
+function Families.isMark(humanoid: Humanoid): boolean
+	return marks[humanoid] ~= nil
 end
 
 -- The post moved (AIService:SetPost): the three route anchors follow it.

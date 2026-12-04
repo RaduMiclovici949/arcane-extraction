@@ -1358,6 +1358,13 @@ return table.freeze({
 		["AI.Enemy047Symbol.Circle"] = "Symbol: Circle",
 		["AI.Enemy047Symbol.Ring"] = "Symbol: Ring",
 		["AI.Enemy047Symbol.Wedge"] = "Symbol: Wedge",
+		-- OB-E-29: catalog enemy bindings (Config/Enemies047.Catalog)
+		["AI.Enemy047Symbol.PageLeft"] = "Page turned: left side",
+		["AI.Enemy047Symbol.PageRight"] = "Page turned: right side",
+		["AI.Enemy047Symbol.LeftCircuit"] = "Overloaded: left circuit",
+		["AI.Enemy047Symbol.RightCircuit"] = "Overloaded: right circuit",
+		["AI.Enemy047Caught"] = "Caught!",
+		["AI.Enemy047Severed"] = "Severed!",
 		["Grimoire.BestiaryHabitat"] = "Habitat: {habitat}.",
 		["Grimoire.BestiaryLore"] = "Lore: {lore}",
 		["Grimoire.BestiaryTell"] = "Tell: {tell}.",

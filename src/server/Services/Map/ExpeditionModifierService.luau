@@ -429,12 +429,15 @@ local function roamingInfestation(def: Modifiers.Modifier, _active: ModifierRule
 			continue
 		end
 		local center = spawn.Position
-		local model = AIService:Spawn(guardType, center + Vector3.new(6, 0, 6), { elite = true })
+		local authoredId = spawn:GetAttribute("AuthoredEnemyId")
+		local model = AIService:Spawn(guardType, center + Vector3.new(6, 0, 6), {
+			elite = true,
+			authored = if typeof(authoredId) == "string" then authoredId else nil, -- OB-E-29 binding
+		})
 		if not model then
 			continue
 		end
 		model:SetAttribute("ModifierElite", def.id)
-		local authoredId = spawn:GetAttribute("AuthoredEnemyId")
 		if typeof(authoredId) == "string" then
 			model:SetAttribute("AuthoredEnemyId", authoredId) -- kill drops follow the habitat's pool
 		end

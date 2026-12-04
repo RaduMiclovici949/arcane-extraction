@@ -145,9 +145,12 @@ def build(bible, index, repo):
                     telegraph=sd['telegraph'], counter=sd['counter'], pool=sd['dropPool'],
                     guardType=enemy_types.get(sd['mechanic'], '?'))
             r.want(present=True, guardOk=True, poolLive=True, bestiary='Bestiary', flagOn=True)
-            # 0.46 CAT.en.2 binding: the shared Guards type of its mechanic + the tell / counter as a text
-            # board; the GDE.Enemy rows have their own type, family handler and shaped telegraphs
-            r.checks.append(('generic-type', lambda rt: rt.get('family', '') != '',
+            # 0.46 CAT.en.2 bound it to the shared Guards type of its mechanic + a text board; OB-E-29
+            # gives each its own behavior binding (Enemies047.Catalog: family handler, shaped tell from
+            # its bible telegraph, counter window) on that type: a finding unless the binding exists,
+            # its family has a handler and it validates with the bible tell / counter / pool
+            r.checks.append(('generic-type', lambda rt: rt.get('family', '') != '' and rt.get('handler') is True
+                             and rt.get('bindingOk') is True and rt.get('bindingFlagOn') is True,
                              'runs the shared Guards type of its mechanic (8 types for 32 enemies): the bible tell '
                              'and counter are a text board, not a distinct telegraphed behavior'))
         else:
@@ -789,7 +792,8 @@ is re-run after any change to the audited config.
 
 CHECKED = {
     'enemy': 'inherited: catalog name / region / habitat district / mechanic / telegraph / counter / drop pool, Guards '
-             'type of its mechanic, pool live, Bestiary entry, flag; GDE.Enemy: name, region, district, behavior '
+             'type of its mechanic, pool live, Bestiary entry, flag, own behavior binding (`Enemies047.Catalog`: family + '
+             'handler, valid shaped tell, bible telegraph / counter / pool, flag Enemies047; OB-E-29); GDE.Enemy: name, region, district, behavior '
              'family + its handler (`Enemies/Families`), habitat site built, stats_candidate = config and Guards '
              'type, rare variants, reward pool bound (`LootTables.DistrictPools`), Bestiary entry, flag.',
     'elite': 'telegraph, mechanic, counter and modifier = bible; at least one enemy lists it; flag.',

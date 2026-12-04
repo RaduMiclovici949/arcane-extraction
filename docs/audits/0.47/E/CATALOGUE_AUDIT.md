@@ -15,7 +15,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 
 | Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | Findings | Obligations |
 |---|---|---|---|---|---|---|---|
-| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 32 | 32 | 0 | 32 | OB-E-29 |
+| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 64 | 0 | 0 | - |
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
 | Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 16 | 0 | 0 | 24 | OB-E-30, OB-E-31 |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
@@ -34,7 +34,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 21 | 0 | 23 | 0 | 21 | OB-E-28 |
 | Site counters | 3 | 0 | 0 | 3 | 0 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 61 | 156 | 881 | 0 | 225 | |
+| **All** | 1098 | 61 | 124 | 913 | 0 | 193 | |
 
 Runtime records that no bible record names: 0.
 
@@ -45,7 +45,6 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
-| enemy | generic-type | 32 | runs the shared Guards type of its mechanic (8 types for 32 enemies): the bible tell and counter are a text board, not a distinct telegraphed behavior | `H.E1`, `H.E2`, `H.E3`, `H.E4`, `H.E5`, `H.E6`, `H.E7`, `H.E8`, `S.E1`, `S.E2`, `S.E3`, `S.E4` ... (+20) | OB-E-29 (OPEN) |
 | boss | stand-in-body | 16 | the body and melee attack are an existing Config/Guards stand-in type | `H.B1`, `H.B2`, `S.B1`, `S.B2`, `M.B1`, `M.B2`, `A.B1`, `A.B2`, `GDE.Boss.01`, `GDE.Boss.02`, `GDE.Boss.03`, `GDE.Boss.04` ... (+4) | OB-E-30 (OPEN) |
 | boss | exit-anchor | 8 | arena exit is the generic recovery lane, not the bible exit anchor GDE.Site.H.D04.4.exit | `GDE.Boss.01`, `GDE.Boss.02`, `GDE.Boss.03`, `GDE.Boss.04`, `GDE.Boss.05`, `GDE.Boss.06`, `GDE.Boss.07`, `GDE.Boss.08` | OB-E-31 (OPEN) |
 | bossReward | material-consumer | 28 | boss material has no consuming recipe yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
@@ -128,42 +127,42 @@ is re-run after any change to the audited config.
 
 ### Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) (64)
 
-Checked: inherited: catalog name / region / habitat district / mechanic / telegraph / counter / drop pool, Guards type of its mechanic, pool live, Bestiary entry, flag; GDE.Enemy: name, region, district, behavior family + its handler (`Enemies/Families`), habitat site built, stats_candidate = config and Guards type, rare variants, reward pool bound (`LootTables.DistrictPools`), Bestiary entry, flag.
+Checked: inherited: catalog name / region / habitat district / mechanic / telegraph / counter / drop pool, Guards type of its mechanic, pool live, Bestiary entry, flag, own behavior binding (`Enemies047.Catalog`: family + handler, valid shaped tell, bible telegraph / counter / pool, flag Enemies047; OB-E-29); GDE.Enemy: name, region, district, behavior family + its handler (`Enemies/Families`), habitat site built, stats_candidate = config and Guards type, rare variants, reward pool bound (`LootTables.DistrictPools`), Bestiary entry, flag.
 
 | Id | Status | Findings |
 |---|---|---|
-| `H.E1` | IMPLEMENTED | generic-type |
-| `H.E2` | IMPLEMENTED | generic-type |
-| `H.E3` | IMPLEMENTED | generic-type |
-| `H.E4` | IMPLEMENTED | generic-type |
-| `H.E5` | IMPLEMENTED | generic-type |
-| `H.E6` | IMPLEMENTED | generic-type |
-| `H.E7` | IMPLEMENTED | generic-type |
-| `H.E8` | IMPLEMENTED | generic-type |
-| `S.E1` | IMPLEMENTED | generic-type |
-| `S.E2` | IMPLEMENTED | generic-type |
-| `S.E3` | IMPLEMENTED | generic-type |
-| `S.E4` | IMPLEMENTED | generic-type |
-| `S.E5` | IMPLEMENTED | generic-type |
-| `S.E6` | IMPLEMENTED | generic-type |
-| `S.E7` | IMPLEMENTED | generic-type |
-| `S.E8` | IMPLEMENTED | generic-type |
-| `M.E1` | IMPLEMENTED | generic-type |
-| `M.E2` | IMPLEMENTED | generic-type |
-| `M.E3` | IMPLEMENTED | generic-type |
-| `M.E4` | IMPLEMENTED | generic-type |
-| `M.E5` | IMPLEMENTED | generic-type |
-| `M.E6` | IMPLEMENTED | generic-type |
-| `M.E7` | IMPLEMENTED | generic-type |
-| `M.E8` | IMPLEMENTED | generic-type |
-| `A.E1` | IMPLEMENTED | generic-type |
-| `A.E2` | IMPLEMENTED | generic-type |
-| `A.E3` | IMPLEMENTED | generic-type |
-| `A.E4` | IMPLEMENTED | generic-type |
-| `A.E5` | IMPLEMENTED | generic-type |
-| `A.E6` | IMPLEMENTED | generic-type |
-| `A.E7` | IMPLEMENTED | generic-type |
-| `A.E8` | IMPLEMENTED | generic-type |
+| `H.E1` | INTEGRATED | - |
+| `H.E2` | INTEGRATED | - |
+| `H.E3` | INTEGRATED | - |
+| `H.E4` | INTEGRATED | - |
+| `H.E5` | INTEGRATED | - |
+| `H.E6` | INTEGRATED | - |
+| `H.E7` | INTEGRATED | - |
+| `H.E8` | INTEGRATED | - |
+| `S.E1` | INTEGRATED | - |
+| `S.E2` | INTEGRATED | - |
+| `S.E3` | INTEGRATED | - |
+| `S.E4` | INTEGRATED | - |
+| `S.E5` | INTEGRATED | - |
+| `S.E6` | INTEGRATED | - |
+| `S.E7` | INTEGRATED | - |
+| `S.E8` | INTEGRATED | - |
+| `M.E1` | INTEGRATED | - |
+| `M.E2` | INTEGRATED | - |
+| `M.E3` | INTEGRATED | - |
+| `M.E4` | INTEGRATED | - |
+| `M.E5` | INTEGRATED | - |
+| `M.E6` | INTEGRATED | - |
+| `M.E7` | INTEGRATED | - |
+| `M.E8` | INTEGRATED | - |
+| `A.E1` | INTEGRATED | - |
+| `A.E2` | INTEGRATED | - |
+| `A.E3` | INTEGRATED | - |
+| `A.E4` | INTEGRATED | - |
+| `A.E5` | INTEGRATED | - |
+| `A.E6` | INTEGRATED | - |
+| `A.E7` | INTEGRATED | - |
+| `A.E8` | INTEGRATED | - |
 | `GDE.Enemy.01` | INTEGRATED | - |
 | `GDE.Enemy.02` | INTEGRATED | - |
 | `GDE.Enemy.03` | INTEGRATED | - |
