@@ -7,6 +7,9 @@
 --   style(traitId)            the cue style (a Witnessed variant -> its base)
 --   primed(traitId, v, max)   is this gauge value primed (about to fire)?
 --   gaugeText(traitId, v, max) the HUD gauge text (Config/Strings)
+--   gaugesShown(prefs)        OB-E-27: show the gauge pills (HUD setting)?
+--   draws(style, phase, own, prefs)  OB-E-27: the draw kinds one fact shows
+--                             under the player's effects setting
 --   read(data)                client: a "BossTraitCue" payload type-checked
 --                             and clamped to display bounds, or nil
 -- The client never decides an effect: it only draws facts the server sent.
@@ -99,6 +102,42 @@ local function vector(v: any): Vector3?
 		return nil
 	end
 	return v
+end
+
+-- OB-E-27: the player's saved settings (SettingsRules.resolve output).
+-- The gauge pills sit on the hotbar, so they follow the "Spell hotbar" HUD
+-- toggle (Hud_Hotbar), as the hotbar itself does in HudController.
+function BossTelegraph.gaugesShown(prefs: { [string]: any }): boolean
+	return prefs.Hud_Hotbar ~= false
+end
+
+-- Static draws (a billboard glyph, no motion) kept in the reduced mode.
+local STATIC = table.freeze({ mark = true, weights = true })
+
+-- OB-E-27: the draw kinds one fact shows under the player's settings.
+-- Normal: the style's full cue. "Reduced motion" (the only effects setting)
+-- [DEFAULT] (0.47 autonomous design): your own cues draw nothing (your gauge
+-- pill already shows them); an opponent's cue collapses to its static glyph
+-- mark (the style's mark / weights, else one mark), so the counterplay
+-- information stays readable without moving or flashing effects.
+function BossTelegraph.draws(style: Telegraph.Style, phase: string, own: boolean, prefs: { [string]: any }): { string }
+	local full: { string } = (if phase == "prime" then style.prime else style.draw) or {}
+	if prefs.ReducedMotion ~= true then
+		return full
+	end
+	if own then
+		return {}
+	end
+	local out: { string } = {}
+	for _, kind in full do
+		if STATIC[kind] then
+			table.insert(out, kind)
+		end
+	end
+	if #out == 0 then
+		table.insert(out, "mark")
+	end
+	return out
 end
 
 -- Client: a server fact, checked and clamped (display only), or nil.
