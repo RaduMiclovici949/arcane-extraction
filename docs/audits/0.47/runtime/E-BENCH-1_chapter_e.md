@@ -126,3 +126,36 @@
 - With both predecessors succeeded, it started as "The Hunger Beneath the Scales → The Inn Between Midnights" with `Origins = success,success`, `Kind = chain` and its phase site in H.D01.
 - Both rescue phases were completed: `Outcome = success`, and H.D01 and H.D06 are both `Restored`.
 - Firing it again started nothing, because the predecessor successes were consumed.
+- A second success of the same chain was not checked separately; it needs fresh predecessors.
+
+### Natural hazards
+**`SP.Hazard.coastal_cold`** (H.D05.1, damage class: 4 per tick, `maxExposure` 4 s, radius 4) via `DebugHazard`:
+- A clearly marked patch appears with `HazardId`, `EventId = GDE.Event.H.D05` and `Phase = Active`.
+- **As a Ghost**, 8 s inside: no damage, no notice. The environment rule is "Red players and the Watch, never Ghosts".
+- **As a Red player** (turned Red by a real sale: "You are RED (sold to a merchant)", "Sold 5 item(s) for 176 coins"), 8 s inside:
+  - One notice: "Coastal Cold! Step out of the marked patch or wait for it to pass."
+  - Plate HP went 25 → 9, i.e. exactly 16 = `HazardRules.maxDamage` (4 ticks × 4), absorbed by the armour plates.
+  - Then capped: no further damage inside or outside.
+
+### Special loot: puzzle-cache relic, secret artifacts, custody (OB-E-21 / 24 / 25, FA-0.47-05 / 07)
+**Socket `GDE.Socket.H.D02.06`** (SealedVault in "Aldermark Sealed Deed Cellar", `AuthoredLootAccess = restricted`):
+- Searching while the site's door is closed does nothing. The player breaks in through the site's `Door` (`Open = true` after about 3 s), then searches.
+- **Before the trigger secret** it gives ordinary loot only: `Val_OldMap`, `Trinket_RabbitsFoot`, `GDE.Material.0162`.
+
+**Secret `GDE.Secret.H.D02.1` "The Eleventh Door"** (steps examine → rooftop → compartment):
+- Yields its three authored items: `GDE.Flex.0025` "The Deed of the Lost Street" (SecretReward) and `GDE.Flex.0105` / `0145` "A Signature in Rain" / "The Last Public Seal" (SecretRelic).
+- They go to the bag first; the overflow becomes owner-reserved drops ("...reserved for Kamikaori223").
+
+**Puzzle cache after the secret:**
+- "What The Eleventh Door taught you opens a concealed compartment here." then "You found Unidentified Epic relic!".
+- **Unidentified (FA-0.47-07):** the reveal shows the rarity (Epic) and the category, not the name.
+- With a full bag: "Bag full: Unidentified Epic relic is on the ground, reserved for you." Picking it up with a full bag gives "Bag full: make room to pick up Unidentified Epic relic."
+- Searching again: "Empty." (the first find is once per account).
+
+**Custody (OB-E-21):**
+- The player died before extraction holding `0025` in the bag and the other two as reserved drops. The bag emptied, the reserved drops were cleared, and a new run started as a Ghost.
+- Re-walking the trail gave "Recovered what The Eleventh Door hid. Extract to keep it this time."
+  - `0025` and `0105` went to the bag; `0145` became a reserved drop ("Bag full: The Last Public Seal is on the ground, reserved for you").
+  - `Rep_Explorer` stayed 25: no repeated Atlas credit.
+- Walking the trail again while holding them: "The Eleventh Door is already recorded in your Atlas." for every step, and no further items (no duplicates).
+- The puzzle-cache relic's re-yield from its socket (after a loss) is covered by `Closure047E`. It was not re-searched here because the vault was empty until refill.
