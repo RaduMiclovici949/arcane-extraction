@@ -18,6 +18,9 @@
 --     Extras.MasteryChoice (v31): RequestMasteryChoice(spellId, choiceId | "")
 --     at safe preparation only; the equipped choice's effective definition
 --     runs through SpellService (SetMasteryResolver). MasterySnapshot to the owner.
+--   FA-0.47-13: a single-event spell's meaningful use counts Config/Mastery047
+--     useWeight uses (same caps); Watch choices need Watch reputation > 0 to
+--     equip and resolve only on a police run (OB-G-15 / OB-G-16).
 -- Attributes: "RestedXP", "Rep_<kind>", "Mastery_<spellId>" (rank),
 --   "MasteryEquip" (equipped choice ids, MasteryRules.encode).
 
@@ -215,12 +218,20 @@ local function trialDone(player: Player, spellId: string): boolean
 	return UnlockService:Has(player, MasteryRules.TrialUnlockPrefix .. spellId)
 end
 
+-- OB-G-16: a player who has served the Watch (lifetime Watch reputation, owned
+-- here in Extras.Reputation) may equip Watch mastery choices.
+local function watchServed(data: any): boolean
+	local rep = data.Extras.Reputation and data.Extras.Reputation.Watch
+	return type(rep) == "number" and rep > 0
+end
+
 local function equipState(player: Player, data: any, spellId: string): MasteryRules.EquipState
 	return {
 		flag = masteryOn(),
 		safe = safePrep(player),
 		rank = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0),
 		trialDone = trialDone(player, spellId),
+		watchServed = watchServed(data),
 	}
 end
 
@@ -300,14 +311,19 @@ local function resolveSpell(player: Player, spell: any): any
 	if type(choiceId) ~= "string" then
 		return spell
 	end
+	-- OB-G-16: a Watch choice runs only on a police run (never for anyone else)
+	local record = Mastery047.RecordOfChoice[choiceId]
+	if record and record.watch and not RaidService:IsPolice(player) then
+		return spell
+	end
 	return MasteryRules.effective(spell, choiceId, FeatureFlags.isEnabled("CombatModel"))
 end
 
 -- Mastery XP for one counted use (same rolling caps, rates and boosts as 0.46).
-local function grantMasteryXp(player: Player, data: any, spellId: string)
+local function grantMasteryXp(player: Player, data: any, spellId: string, weight: number?)
 	local log = masteryLogs[player] or {}
 	masteryLogs[player] = log
-	local gain = ProgressRules.masteryGain(log, spellId, os.clock())
+	local gain = ProgressRules.masteryGain(log, spellId, os.clock(), weight)
 	-- M12.5 / A23: mastery boost and club (mock), added once per gain
 	local _, masteryExtra = MonetizationRules.extras(data.Entitlements, os.time())
 	gain = math.floor(gain * (1 + masteryExtra))
@@ -334,7 +350,7 @@ end
 -- A verified trial: a counted meaningful use at the record's site / region.
 local function trialUse(player: Player, data: any, spellId: string, at: Vector3?)
 	local record = Mastery047.BySpell[spellId]
-	if not record or record.watch or trialDone(player, spellId) then
+	if not record or trialDone(player, spellId) then
 		return
 	end
 	if ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0) < record.minRank then
@@ -374,7 +390,9 @@ local function onMeaningfulUse(player: Player, spellId: string, _kind: string, a
 	if not data or not data.Extras then
 		return
 	end
-	grantMasteryXp(player, data, spellId)
+	-- FA-0.47-13 (OB-G-15 / OB-G-16): a single-event spell's use counts `useWeight` times
+	local record = Mastery047.BySpell[spellId]
+	grantMasteryXp(player, data, spellId, if record then record.useWeight else nil)
 	trialUse(player, data, spellId, at)
 end
 

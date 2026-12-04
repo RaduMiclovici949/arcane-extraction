@@ -439,6 +439,10 @@ local function modifierText(applied: { MasteryRules.Applied }): string
 		local key = entry.key
 		if key == "behavioral_variant" then
 			table.insert(parts, Text.get("Ui.Mastery.Variant"))
+		elseif string.sub(key, -6) == "_studs" then
+			table.insert(parts, `{string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")} {entry.value}`)
+		elseif string.sub(key, -5) == "_flag" then
+			table.insert(parts, (string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")))
 		elseif key ~= "max_mana_saved_unchanged" then
 			local unit = if string.sub(key, -4) == "_pct"
 				then "%"
@@ -477,7 +481,8 @@ function MenuTabs.mastery(ctx: Ctx)
 	local list: { { id: string, xp: number } } = {}
 	for _, record in Mastery047.Records do
 		local xp = tonumber((s.xp or {})[record.spell]) or 0
-		if not record.watch and (xp > 0 or (s.equipped or {})[record.spell]) then
+		-- Watch records (OB-G-16) show once Watch duty earned them XP
+		if xp > 0 or (s.equipped or {})[record.spell] then
 			table.insert(list, { id = record.spell, xp = xp })
 		end
 	end

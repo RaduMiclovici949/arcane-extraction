@@ -84,7 +84,10 @@ end
 
 -- Mastery XP for one meaningful use of `spellId` at `now`, inside the per
 -- spell and shared rolling caps. `log` = { {at, spell, amount} } (mutated).
-function ProgressRules.masteryGain(log: { any }, spellId: string, now: number): number
+-- weight (FA-0.47-13, OB-G-15): one meaningful use of a single-event spell
+-- (Config/Mastery047 useWeight: a Phoenix save, a Recall escape, an arrest)
+-- counts as that many uses; the same rolling caps still bind.
+function ProgressRules.masteryGain(log: { any }, spellId: string, now: number, weight: number?): number
 	local spellUsed, shared = 0, 0
 	local i = 1
 	while i <= #log do
@@ -99,7 +102,8 @@ function ProgressRules.masteryGain(log: { any }, spellId: string, now: number): 
 			i += 1
 		end
 	end
-	local gain = math.max(0, math.min(P.MasteryPerUse, P.MasterySpellCap - spellUsed, P.MasterySharedCap - shared))
+	local perUse = P.MasteryPerUse * math.max(1, math.floor(weight or 1))
+	local gain = math.max(0, math.min(perUse, P.MasterySpellCap - spellUsed, P.MasterySharedCap - shared))
 	if gain > 0 then
 		table.insert(log, { at = now, spell = spellId, amount = gain })
 	end

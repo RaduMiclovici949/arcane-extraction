@@ -176,8 +176,10 @@ local function rewind(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	end
 	local from = cast.root.Position
 	Context.moveCharacter(cast.character, pick.position, cast.root.CFrame.LookVector)
-	if pick.health > cast.humanoid.Health then
-		ctx.Combat:Heal(cast.humanoid, pick.health - cast.humanoid.Health)
+	-- FA-0.47-13 Deep Return: the heal back is capped `rewindHealCut` lower
+	local back = pick.health - cast.humanoid.Health - (cast.spell.rewindHealCut or 0)
+	if back > 0 then
+		ctx.Combat:Heal(cast.humanoid, back)
 	end
 	ctx.fx(cast.spell.id, "Teleport", { from = from, to = pick.position })
 	return true

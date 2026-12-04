@@ -28,6 +28,7 @@ export type ApplyOptions = {
 	magnitude: number?,
 	source: Player?,
 	element: string?, -- element of the spell that applied it (combos)
+	healTaken: number?, -- 0.47 G02 mastery: this application's healing multiplier (else the def's)
 }
 
 type Active = {
@@ -37,6 +38,7 @@ type Active = {
 	magnitude: number,
 	source: Player?,
 	element: string?,
+	healTaken: number?,
 }
 
 type Saved = { walkSpeed: number?, jumpHeight: number?, jumpPower: number?, scale: number? }
@@ -283,6 +285,7 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 		magnitude = magnitude,
 		source = options.source,
 		element = options.element or def.element,
+		healTaken = options.healTaken,
 	}
 	refresh(humanoid)
 	if def.interrupts then
@@ -411,8 +414,9 @@ function StatusService:HealMultiplier(humanoid: Humanoid): number
 	local list = active[humanoid]
 	if list then
 		for _, entry in list do
-			if entry.def.healTaken then
-				multiplier *= entry.def.healTaken
+			local healTaken = entry.healTaken or entry.def.healTaken
+			if healTaken then
+				multiplier *= healTaken
 			end
 		end
 	end

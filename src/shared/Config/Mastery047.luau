@@ -7,6 +7,9 @@
 -- modifiers are recorded only, never applied. watch = a Watch-issued Police
 -- spell (not ordinary). count = verified trial repetitions (number word in the
 -- trial text, else 1). Run by ProgressExtrasService (SpellMastery047 flag).
+-- adapted = FA-0.47-13 re-design against the real spell: `from` = the bible
+-- modifiers, `modifiers` = what runs; on a record: the bible gate it replaces,
+-- with useWeight (one meaningful use of a single-event spell counts this many).
 
 export type Choice = {
 	id: string,
@@ -16,6 +19,7 @@ export type Choice = {
 	superseded: { [string]: number }?,
 	variant: string?,
 	tradeoff: string?,
+	adapted: { from: { [string]: number }, reason: string, cost: string }?,
 }
 export type Record = {
 	id: string,
@@ -28,6 +32,8 @@ export type Record = {
 	region: string?,
 	count: number,
 	artName: string,
+	useWeight: number?,
+	adapted: { minRank: number, count: number, reason: string }?,
 	choices: { Choice },
 }
 
@@ -132,7 +138,18 @@ local Records: { Record } = {
 				id = "GDE.Mastery.FireBomb.B",
 				letter = "B",
 				name = "Broad Fuse",
-				modifiers = { blast_radius_pct = 25, hit_damage_pct = -10, warning_seconds_add = 0.35 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = {
+					blast_radius_pct = 25,
+					gravity_pct = -19,
+					hit_damage_pct = -10,
+					projectile_speed_pct = -10,
+				},
+				adapted = {
+					from = { blast_radius_pct = 25, hit_damage_pct = -10, warning_seconds_add = 0.35 },
+					reason = "Fire Bomb has no warning delay; its warning is its visible lob. A slower, floatier throw on the same arc (speed^2 / gravity unchanged) stays in the air about 11 % longer",
+					cost = "damage -10 %; the bomb lands later",
+				},
 			},
 		},
 	},
@@ -157,7 +174,13 @@ local Records: { Record } = {
 				id = "GDE.Mastery.Ignite.B",
 				letter = "B",
 				name = "Scorch Mark",
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
 				modifiers = { duration_pct = -20, healing_reduction_pp = 5 },
+				adapted = {
+					from = { duration_pct = -20, healing_reduction_pp = 5 },
+					reason = "built: Burn's healing reduction becomes a per-application value (StatusService healTaken), so this Burn cuts healing 5 pp more",
+					cost = "Burn lasts 20 % less (less burn damage)",
+				},
 			},
 		},
 	},
@@ -191,7 +214,14 @@ local Records: { Record } = {
 		spell = "PhoenixRebirth",
 		school = "Fire",
 		watch = false,
-		minRank = 5,
+		-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+		adapted = {
+			minRank = 5,
+			count = 1,
+			reason = "passive single-use: one meaningful use = a rebirth that saved you from a hostile lethal hit in a run; it counts as 12 uses (= the 120 XP per-spell window cap), so 3 real saves reach rank 2",
+		},
+		useWeight = 12,
+		minRank = 2,
 		trial = "restore real missing HP to the training ally",
 		site = "GDE.Site.M.D02.2",
 		count = 1,
@@ -201,13 +231,25 @@ local Records: { Record } = {
 				id = "GDE.Mastery.PhoenixRebirth.A",
 				letter = "A",
 				name = "Quiet Ash",
-				modifiers = { mana_cost_pct = -15, revive_hp_flat = -5 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { rebirth_hidden_seconds_add = 2, revive_hp_flat = -5 },
+				adapted = {
+					from = { mana_cost_pct = -15, revive_hp_flat = -5 },
+					reason = "Phoenix Rebirth costs no mana (passive, single use). Quiet Ash: you rise hidden (Invisible: breaks on cast or hit) for 2 s",
+					cost = "revive at 5 HP less",
+				},
 			},
 			{
 				id = "GDE.Mastery.PhoenixRebirth.B",
 				letter = "B",
 				name = "Bright Return",
-				modifiers = { mana_cost_pct = 20, revive_hp_flat = 5 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { rebirth_revealed_seconds_add = 4, revive_hp_flat = 5 },
+				adapted = {
+					from = { mana_cost_pct = 20, revive_hp_flat = 5 },
+					reason = "Phoenix Rebirth costs no mana (passive, single use). Bright Return: more health back",
+					cost = "you glow through walls (Revealed) for 4 s after rising",
+				},
 			},
 		},
 	},
@@ -582,13 +624,25 @@ local Records: { Record } = {
 				id = "GDE.Mastery.Overcharge.A",
 				letter = "A",
 				name = "Patient Charge",
-				modifiers = { discount_pp = -5, duration_pct = 20 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = 20, regen_pause_pct = -25 },
+				adapted = {
+					from = { discount_pp = -5, duration_pct = 20 },
+					reason = "Overcharge grants free casts, not a discount, and has no duration. Patient Charge: a gentler aftermath (shorter mana-regen pause)",
+					cost = "cooldown +20 %",
+				},
 			},
 			{
 				id = "GDE.Mastery.Overcharge.B",
 				letter = "B",
 				name = "Quick Charge",
-				modifiers = { discount_pp = 5, duration_pct = -20, max_mana_saved_unchanged = 1 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -15, max_mana_saved_unchanged = 1, regen_pause_pct = 25 },
+				adapted = {
+					from = { discount_pp = 5, duration_pct = -20, max_mana_saved_unchanged = 1 },
+					reason = "Overcharge grants free casts, not a discount, and has no duration. Quick Charge: back sooner, same number of free casts (max mana saved unchanged)",
+					cost = "the mana-regen pause after the last free cast is 25 % longer",
+				},
 			},
 		},
 	},
@@ -840,7 +894,13 @@ local Records: { Record } = {
 				id = "GDE.Mastery.Rewind.B",
 				letter = "B",
 				name = "Deep Return",
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
 				modifiers = { heal_cap_flat = -5, history_seconds_add = 0.5 },
+				adapted = {
+					from = { heal_cap_flat = -5, history_seconds_add = 0.5 },
+					reason = "built: Rewind's heal back gets a cap (the health you return to, minus 5)",
+					cost = "returns 5 HP less",
+				},
 			},
 		},
 	},
@@ -849,7 +909,14 @@ local Records: { Record } = {
 		spell = "RecallSigil",
 		school = "Arcane",
 		watch = false,
-		minRank = 5,
+		-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+		adapted = {
+			minRank = 5,
+			count = 1,
+			reason = "single-use: one meaningful use = a recall started under threat and completed; counts as 12 uses, so 3 such escapes reach rank 2",
+		},
+		useWeight = 12,
+		minRank = 2,
 		trial = "decoy a practice sentry then cross a marked lane",
 		site = "GDE.Site.H.D09.2",
 		count = 1,
@@ -859,13 +926,25 @@ local Records: { Record } = {
 				id = "GDE.Mastery.RecallSigil.A",
 				letter = "A",
 				name = "Quiet Circle",
-				modifiers = { channel_seconds_add = 0.5, mana_cost_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { channel_grace_hits_add = 1, channel_seconds_add = 0.5 },
+				adapted = {
+					from = { channel_seconds_add = 0.5, mana_cost_pct = -15 },
+					reason = "Recall Sigil costs no mana (single use). Quiet Circle: the circle holds through one heavy hit (hard control still breaks it)",
+					cost = "channel +0.5 s",
+				},
 			},
 			{
 				id = "GDE.Mastery.RecallSigil.B",
 				letter = "B",
 				name = "Swift Circle",
-				modifiers = { channel_seconds_add = -0.25, mana_cost_pct = 20 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { channel_reveal_flag = 1, channel_seconds_add = -1.5 },
+				adapted = {
+					from = { channel_seconds_add = -0.25, mana_cost_pct = 20 },
+					reason = "Recall Sigil costs no mana (single use). Swift Circle: a shorter channel (the bible -0.25 s is too small to matter against a 10 s channel)",
+					cost = "you glow through walls (Revealed) while channeling",
+				},
 			},
 		},
 	},
@@ -884,13 +963,25 @@ local Records: { Record } = {
 				id = "GDE.Mastery.NightEyes.A",
 				letter = "A",
 				name = "Wide Scan",
-				modifiers = { duration_pct = -20, scan_radius_pct = 20 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -20, duration_pct = -20 },
+				adapted = {
+					from = { duration_pct = -20, scan_radius_pct = 20 },
+					reason = "Night Eyes has no scan radius (containers glow at any range). Wide Scan: more frequent sweeps",
+					cost = "each sweep lasts 20 % less",
+				},
 			},
 			{
 				id = "GDE.Mastery.NightEyes.B",
 				letter = "B",
 				name = "Long Scan",
-				modifiers = { duration_pct = 25, scan_radius_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = 25, glow_range_studs = 100 },
+				adapted = {
+					from = { duration_pct = 25, scan_radius_pct = -15 },
+					reason = "Night Eyes has no scan radius (containers glow at any range). Long Scan: a longer sweep",
+					cost = "containers glow only within 100 studs",
+				},
 			},
 		},
 	},
@@ -1561,17 +1652,30 @@ local Records: { Record } = {
 		spell = "Bind",
 		school = "",
 		watch = true,
-		minRank = 5,
+		-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+		adapted = {
+			minRank = 5,
+			count = 3,
+			reason = "Watch-issued: one meaningful use = a completed arrest of a real Red player; counts as 12 uses, so about 9 arrests reach rank 3; one arrest at the site completes the trial",
+		},
+		useWeight = 12,
+		minRank = 3,
 		trial = "light three safe braziers without igniting protected objects",
 		site = "GDE.Site.H.D06.2",
-		count = 3,
+		count = 1,
 		artName = "Bind Masterwork",
 		choices = {
 			{
 				id = "GDE.Mastery.Bind.A",
 				letter = "A",
 				name = "Patient Bind",
-				modifiers = { mana_cost_pct = -15, range_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { channel_seconds_add = -0.3, range_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = -15, range_pct = -15 },
+					reason = "Bind costs no mana. Patient Bind: a close, practised hold completes sooner",
+					cost = "range -15 %",
+				},
 			},
 			{
 				id = "GDE.Mastery.Bind.B",
@@ -1621,7 +1725,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.CinderGuard.A",
 				letter = "A",
 				name = "Cinder Guard — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { break_damage_pct = 25, shield_pct = -20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): its release is the cinder burst when a hit breaks it; a thinner guard breaks sooner and bursts hotter",
+					cost = "absorbs 20 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1648,7 +1758,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.CinderStep.A",
 				letter = "A",
 				name = "Cinder Step — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, wake_dps_pct = 25, wake_duration_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the ember trail flares faster (same per-target cap), so its damage lands earlier",
+					cost = "trail burns out 25 % sooner; mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1675,7 +1791,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.Coalbrand.A",
 				letter = "A",
 				name = "Coalbrand — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { brand_duration_pct = -25, radius_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a hastily thrown brand: wider hit radius for snap shots",
+					cost = "the Coalbrand mark lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1702,7 +1824,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.ScorchingRay.A",
 				letter = "A",
 				name = "Scorching Ray — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { channel_duration_pct = -25, damage_per_second_pct = 20, mana_per_second_pct = 15 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a flash ray: the damage arrives sooner in a shorter channel (per-target cap unchanged)",
+					cost = "channel 25 % shorter (total damage about -10 %); mana per second +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1783,7 +1911,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.FurnaceBreath.A",
 				letter = "A",
 				name = "Furnace Breath — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { caster_speed_pct = 20, mana_per_second_pct = 15 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): you stride while breathing: less Focus slow while channeling",
+					cost = "mana per second +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1810,7 +1944,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.SearingHalo.A",
 				letter = "A",
 				name = "Searing Halo — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -20, retaliate_cooldown_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the halo answers hits faster (shorter internal cooldown, same pulse count)",
+					cost = "the Halo window lasts 20 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1918,7 +2058,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.HoarfrostMantle.A",
 				letter = "A",
 				name = "Hoarfrost Mantle — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { break_slow_duration_pct = 25, duration_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a quick rime: the slow on whoever breaks it lasts longer",
+					cost = "the mantle lasts 25 % less (must be broken sooner)",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1945,7 +2091,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.IceBridge.A",
 				letter = "A",
 				name = "Ice Bridge — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -20, duration_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a thin bridge frozen in a hurry: back sooner (its only parameters are reach, time and cooldown; reach is choice B)",
+					cost = "the bridge melts 25 % sooner",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -1972,7 +2124,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.RimeDisk.A",
 				letter = "A",
 				name = "Rime Disk — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, radius_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a broader disk thrown in haste: wider hit radius",
+					cost = "mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2188,7 +2346,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.Slipstream.A",
 				letter = "A",
 				name = "Slipstream — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, haste_pp = 3 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a sharper current: +3 pp speed",
+					cost = "lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2215,7 +2379,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.Thunderclap.A",
 				letter = "A",
 				name = "Thunderclap — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, projectile_speed_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the clap arrives sooner (faster flight; choice B is the cooldown)",
+					cost = "mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2242,7 +2412,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.WindShear.A",
 				letter = "A",
 				name = "Wind Shear — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { knockback_pct = -20, radius_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a broad, hasty gust: wider hit radius",
+					cost = "knockback -20 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2269,7 +2445,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.CycloneWard.A",
 				letter = "A",
 				name = "Cyclone Ward — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { absorb_haste_duration_pct = 25, shield_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the ward's haste (first projectile soaked) lasts longer",
+					cost = "absorbs 15 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2323,7 +2505,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.CelestialConductor.A",
 				letter = "A",
 				name = "Celestial Conductor — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_per_second_pct = 15, turn_rate_pct = 25 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the conducted bolt swings onto your aim faster",
+					cost = "mana per second +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2357,7 +2545,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.EyeOfTheTempest.B",
 				letter = "B",
 				name = "Eye of the Tempest — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { entry_push_pct = 20, mana_cost_pct = 15 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self-centred (no cast range): its reach is the gale that throws intruders out",
+					cost = "mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -2431,7 +2625,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.AetherDart.A",
 				letter = "A",
 				name = "Aether Dart — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -15, mana_cost_pct = 15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a rapid-fire tier-1 dart: its cadence is its identity",
+					cost = "mana +15 % per dart",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2458,14 +2658,26 @@ local Records: { Record } = {
 				id = "SP.Mastery.PrismSeal.A",
 				letter = "A",
 				name = "Prism Seal — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, ward_share_pp = 5 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a sharper seal: the ward blunts 5 pp more",
+					cost = "the seal lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
 				id = "SP.Mastery.PrismSeal.B",
 				letter = "B",
 				name = "Prism Seal — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = 20, mana_cost_pct = 15 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self ward (no cast range): its reach is how long it stands",
+					cost = "mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -2512,7 +2724,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.UmbralScreen.A",
 				letter = "A",
 				name = "Umbral Screen — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { break_decoy_duration_pct = 25, shield_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the screen leaves a longer-lived decoy when a hit breaks it",
+					cost = "absorbs 15 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2539,7 +2757,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.DuskNeedle.A",
 				letter = "A",
 				name = "Dusk Needle — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, mark_bonus_pct = 25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a quicker finish: cashing a mark hits harder",
+					cost = "mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2566,7 +2790,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.FalseFootsteps.A",
 				letter = "A",
 				name = "False Footsteps — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -20, duration_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): quicker footsteps (the second footfall comes 25 % sooner) and a quicker recast; reach is choice B",
+					cost = "the lure ends 25 % sooner",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2593,7 +2823,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.GraspingShade.A",
 				letter = "A",
 				name = "Grasping Shade — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { hit_damage_pct = -15, radius_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a hastier, looser grasp: wider strike (its 0.5 s warning is never shortened)",
+					cost = "damage -15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2701,7 +2937,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.SpectralExchange.A",
 				letter = "A",
 				name = "Spectral Exchange — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -20, restore_pct = 25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the exchange gives back more of the hit",
+					cost = "the Exchange window lasts 20 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2728,7 +2970,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.BarkWard.A",
 				letter = "A",
 				name = "Bark Ward — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, shield_pct = 15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a snap guard: harder bark that sets fast (the Braced slow ends sooner too)",
+					cost = "lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2755,7 +3003,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.StoneShard.A",
 				letter = "A",
 				name = "Stone Shard — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cooldown_pct = -15, hit_damage_pct = -10 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): lighter, faster shards: a rapid-fire tier-1 spell",
+					cost = "damage -10 % per shard",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2863,7 +3117,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.MountainHeart.A",
 				letter = "A",
 				name = "Mountain Heart — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { brace_slow_pct = -25, shield_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): you move more freely under the heart (Braced slow 25 % smaller)",
+					cost = "absorbs 15 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2897,7 +3157,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.SeismicFault.B",
 				letter = "B",
 				name = "Seismic Fault — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, radius_pct = 10 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self-centred (no cast range): its reach is the length of the fault lines",
+					cost = "mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -2971,7 +3237,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.LanternWard.A",
 				letter = "A",
 				name = "Lantern Ward — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, shield_pct = 15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a snap guard: a brighter lantern that burns out fast",
+					cost = "lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -2998,7 +3270,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.MercyTouch.A",
 				letter = "A",
 				name = "Mercy Touch — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cast_range_pct = 20, total_heal_pct = -10 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the touch reaches a squadmate farther away",
+					cost = "heals 10 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3025,7 +3303,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.Sunlance.A",
 				letter = "A",
 				name = "Sunlance — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { radius_pct = 20, range_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a broad lance for snap shots: wider hit radius",
+					cost = "range -15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3052,7 +3336,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.BeaconGlyph.A",
 				letter = "A",
 				name = "Beacon Glyph — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, radius_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a quick glyph that lights hidden glyphs in a wider ring around your aim",
+					cost = "glyphs stay lit 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3079,14 +3369,26 @@ local Records: { Record } = {
 				id = "SP.Mastery.DawnCircle.A",
 				letter = "A",
 				name = "Dawn Circle — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, total_heal_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a swift dawn: more healing per second, sooner (per-target cap unchanged)",
+					cost = "lasts 25 % less (total healing about -10 %)",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
 				id = "SP.Mastery.DawnCircle.B",
 				letter = "B",
 				name = "Dawn Circle — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, radius_pct = 10 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self-centred (no cast range): its reach is the circle's radius",
+					cost = "mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -3106,7 +3408,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.GuidingStar.A",
 				letter = "A",
 				name = "Guiding Star — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { brand_duration_pct = 25, hit_damage_pct = -15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a quick-sketched star whose Radiance lingers, so your Light follow-up lands in time",
+					cost = "damage -15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3133,7 +3441,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.PrismaticRay.A",
 				letter = "A",
 				name = "Prismatic Ray — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { caster_speed_pct = 20, mana_per_second_pct = 15 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): you move more freely while channeling (less Focus slow)",
+					cost = "mana per second +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3160,7 +3474,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.PurityWave.A",
 				letter = "A",
 				name = "Purity Wave — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, range_pct = 20 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the wave reaches squadmates farther away",
+					cost = "mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3241,7 +3561,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.RestoringThread.A",
 				letter = "A",
 				name = "Restoring Thread — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { channel_duration_pct = -25, total_heal_pct = 20 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a swift thread: more healing per second in a shorter channel (cap unchanged)",
+					cost = "channel 25 % shorter (total healing about -10 %)",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3268,7 +3594,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.SolarAegis.A",
 				letter = "A",
 				name = "Solar Aegis — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { cast_range_pct = 20, mana_cost_pct = 15 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the aegis reaches a squadmate farther away",
+					cost = "mana +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
@@ -3302,7 +3634,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.AuroraCovenant.B",
 				letter = "B",
 				name = "Aurora Covenant — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { ally_count_add = 1, mana_cost_pct = 15, radius_pct = -10 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self-centred (no cast range): its reach is how many squadmates the covenant binds",
+					cost = "radius -10 %; mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -3322,14 +3660,26 @@ local Records: { Record } = {
 				id = "SP.Mastery.ConstellationWard.A",
 				letter = "A",
 				name = "Constellation Ward — Swift Inscription",
-				modifiers = { mana_cost_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { duration_pct = -25, ward_interval_pct = -25 },
+				adapted = {
+					from = { mana_cost_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): the stars answer faster (shorter interval between blunted projectiles)",
+					cost = "the ward lasts 25 % less",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
 				id = "SP.Mastery.ConstellationWard.B",
 				letter = "B",
 				name = "Constellation Ward — Extended Reach",
-				modifiers = { cast_range_pct = 10, mana_cost_pct = 15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { mana_cost_pct = 15, ward_count_add = 1, ward_share_pp = -5 },
+				adapted = {
+					from = { cast_range_pct = 10, mana_cost_pct = 15 },
+					reason = "self ward (no cast range): its reach is one more star",
+					cost = "each star blunts 5 pp less; mana +15 %",
+				},
 				tradeoff = "longer eligible cast reach; unchanged damage, duration, warning and protected geometry; cost increased",
 			},
 		},
@@ -3376,7 +3726,13 @@ local Records: { Record } = {
 				id = "SP.Mastery.SeraphicVerdict.A",
 				letter = "A",
 				name = "Seraphic Verdict — Swift Inscription",
-				modifiers = { mana_per_second_pct = 15, windup_pct = -15 },
+				-- [DEFAULT] (0.47 autonomous design, FA-0.47-13)
+				modifiers = { beam_width_pct = 25, mana_per_second_pct = 15 },
+				adapted = {
+					from = { mana_per_second_pct = 15, windup_pct = -15 },
+					reason = "no live wind-up (instant kind or tier 1-2): a broader verdict that is easier to keep on target",
+					cost = "mana per second +15 %",
+				},
 				tradeoff = "earlier release at higher mana cost; never shorten explicit post-release warning, channel tick interval, shared CC or action commitment",
 			},
 			{
