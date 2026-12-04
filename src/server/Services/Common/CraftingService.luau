@@ -40,6 +40,10 @@
 --   recovery inbox (InventoryService:Deliver, `overflow` recipes only), and
 --   no output exists when the debit fails. The 36 canonical recipes keep
 --   their exact 0.46 behaviour (no gate fields, no overflow).
+--   0.47 H release (Shared/Util/ReleaseGates): a recipe a flag holds back
+--   (Recipes047F rows: Recipes047; runestones: GearProgression; a Chapter A
+--   spell's tome: Spells047) is refused like an unknown recipe and can't be
+--   tracked; a job already running still finishes and can be claimed.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -57,6 +61,7 @@ local JobRules = require(Shared.Util.JobRules)
 local GearRarity = require(Shared.Util.GearRarity)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local RecipeGates = require(Shared.Util.RecipeGates)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Relocation = require(Shared.Util.Relocation)
 local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
@@ -218,7 +223,12 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	end
 	local recipe = Crafting.Recipes[recipeId :: string]
 	local output = recipe and Items[recipe.output]
-	if not recipe or not output or not canRequest(player) then
+	if
+		not recipe
+		or not output
+		or not ReleaseGates.recipeLive(recipeId :: string, recipe)
+		or not canRequest(player)
+	then
 		return
 	end
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
@@ -397,7 +407,8 @@ local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
 	if typeof(recipeId) ~= "string" or #(recipeId :: string) > 40 or typeof(on) ~= "boolean" then
 		return
 	end
-	if not Crafting.Recipes[recipeId :: string] or not canRequest(player) then
+	local recipe = Crafting.Recipes[recipeId :: string]
+	if not recipe or (on and not ReleaseGates.recipeLive(recipeId :: string, recipe)) or not canRequest(player) then
 		return
 	end
 	local crafting = jobsOf(player)

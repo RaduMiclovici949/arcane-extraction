@@ -64,6 +64,10 @@ end
 
 -- The property rooms and the Trophy Gallery (decor desk section).
 function FurnitureView.roomRows(list: Instance, nextOrder: () -> number, home: any)
+	-- 0.47 H release: no rooms in the snapshot (Housing047 off) = no rooms / gallery panel
+	if #((home.rooms or {}) :: { any }) == 0 then
+		return
+	end
 	note(list, nextOrder(), Text.get("Ui.Housing.Rooms"))
 	for _, room in (home.rooms or {}) :: { any } do
 		local state = if room.open

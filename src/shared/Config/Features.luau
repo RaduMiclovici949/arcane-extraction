@@ -347,6 +347,41 @@ local flags: { [string]: Flag } = {
 		gate = "Schools047 + TomeLearning047 + Onboarding047H tests + Studio run (School Starter, public study, study a secured tome)",
 		description = "School Starter choice, public school study and studying secured tomes (FA-0.47-01).",
 	},
+	-- 0.47 H release (FA-0.47-16 / bible H04 "Release defaults remain 0.45";
+	-- docs/audits/0.47/H/INTEGRITY.md "Release reachability"): the 72 Chapter A
+	-- spells (Config/Spells `flag`) through the 0.46 owners: their Tavern / home
+	-- tome offers, their research, their tomes in loot pools, and the Hollowmere
+	-- utility-magic fixtures (MapBuilderService, FixtureService). The School
+	-- Starter (SpellLearning047) names some of them, so it needs this flag.
+	-- Off = the 62 inherited spells only (0.46).
+	Spells047 = {
+		default = false,
+		since = "0.47",
+		gate = "Spells047 + UtilityMagic047 + Release047H tests + Studio run (buy / research / loot a new spell, a fixture)",
+		description = "The 72 Chapter A spells and the utility-magic fixtures.",
+	},
+	-- 0.47 H release: the Chapter F recipes and boss forges (Config/Recipes047F)
+	-- at the home Workshop / Cauldron (CraftingService) and the 68 knowledge
+	-- research projects (Config/Research047) in the Arcane Library
+	-- (ResearchService). The recipes' region-proof gates read Study.Proven,
+	-- which only SpellLearning047 records. Off = the 0.46 recipes and research.
+	Recipes047 = {
+		default = false,
+		since = "0.47",
+		gate = "Recipes047F + Research047F + Release047H tests + Studio run (research a project, craft a gated recipe at home)",
+		description = "0.47 recipes, boss forges and knowledge research.",
+	},
+	-- 0.47 H release: the Chapter F neighborhood site row (Util/HomeSites:
+	-- arrival lodge, property registry, furnishing showroom with the 0.47
+	-- furniture catalogue, guest gallery, courier kiosk, quiet pavilion) and the
+	-- property rooms / Trophy Gallery panel of the house snapshot (HouseService).
+	-- Off = the 0.46 neighborhood square and house panel.
+	Housing047 = {
+		default = false,
+		since = "0.47",
+		gate = "Housing047F + HouseUnlock047F + Release047H tests + Studio Neighborhood run (site row, showroom, rooms panel)",
+		description = "0.47 neighborhood site row, furnishing showroom and property rooms panel.",
+	},
 	-- 0.47 H02 (lane H-social): unranked cups through DuelService (Equal Focus
 	-- Cup with normalized practice gear, Bracket Masters), the opt-in property
 	-- exhibition list and the four community restorations (cross-server
@@ -611,6 +646,9 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Spells047",
+		"Recipes047",
+		"Housing047",
 		"SpellLearning047",
 		"DualLineage047",
 		"Social047",
@@ -656,7 +694,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 39, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047
+	Version = 40, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

@@ -11,6 +11,7 @@ local Rarity = require(Config.Rarity)
 local Jackpots = require(Config.Jackpots)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
 local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags)
+local ReleaseGates = require(game:GetService("ReplicatedStorage").Shared.Util.ReleaseGates)
 
 local Catalog = require(script.Parent.AuthoredCatalog)
 local LootRoll = {}
@@ -162,6 +163,19 @@ function LootRoll.poolCandidates(pool: string, minTier: number, maxTier: number)
 	return list
 end
 
+-- 0.47 H release: the candidates a pool draw can give now, without items a
+-- flag holds back (a Chapter A spell's tome / scroll, Shared/Util/ReleaseGates).
+-- Equals poolCandidates whenever those flags are on (same RNG, same picks).
+function LootRoll.liveCandidates(pool: string, minTier: number, maxTier: number): { string }
+	local list: { string } = {}
+	for _, id in LootRoll.poolCandidates(pool, minTier, maxTier) do
+		if ReleaseGates.itemLive(id) then
+			table.insert(list, id)
+		end
+	end
+	return list
+end
+
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	-- 0.47 C seams: a flagged extra is skipped (no RNG draw) while its flag is off
 	if extra.flag and not FeatureFlags.isEnabled(extra.flag) then
@@ -193,7 +207,7 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.pool == "Gear" and maxTier < 4 then
 		maxTier = LootRoll.gearCap(maxTier, rng:NextNumber())
 	end
-	local list = LootRoll.poolCandidates(extra.pool or "", extra.minTier or 1, maxTier)
+	local list = LootRoll.liveCandidates(extra.pool or "", extra.minTier or 1, maxTier)
 	if #list == 0 then
 		return nil
 	end

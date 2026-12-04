@@ -30,6 +30,7 @@ local Research = require(Shared.Config.Research)
 local Salvage = require(Shared.Util.Salvage)
 local JobRules = require(Shared.Util.JobRules)
 local RecipeIndex = require(Shared.Util.RecipeIndex)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -112,10 +113,11 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 		end
 	end)
 
-	-- Recipes don't change; list them once, sorted by output name
+	-- Recipes don't change; list them once, sorted by output name (0.47 H
+	-- release: without the recipes a flag holds back, Shared/Util/ReleaseGates)
 	local ids: { string } = {}
 	for id, recipe in Crafting.Recipes do
-		if table.find(options.where, recipe.where) then
+		if table.find(options.where, recipe.where) and ReleaseGates.recipeLive(id, recipe) then
 			table.insert(ids, id)
 		end
 	end

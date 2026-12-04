@@ -10,6 +10,21 @@ return function(Runtime: any, Test: any)
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
 	local Spells = Runtime.require(Shared .. "Config/Spells")
 	local Items = Runtime.require(Shared .. "Config/Items")
+	local FeatureFlags = Runtime.require(Shared .. "Util/FeatureFlags")
+
+	-- 0.47 H release: the research-tome drops roll with SpellLearning047 (the
+	-- FA-0.47-01 learning change) and the Chapter A tomes with Spells047; both
+	-- are on in the Gameplay profile, off in Release (tests/Release047H.spec).
+	local function withTomeFlags(fn: () -> ())
+		FeatureFlags._set("SpellLearning047", true)
+		FeatureFlags._set("Spells047", true)
+		local ok, problem = pcall(fn)
+		FeatureFlags._set("SpellLearning047", nil)
+		FeatureFlags._set("Spells047", nil)
+		if not ok then
+			error(problem, 0)
+		end
+	end
 
 	-- secure, high-risk sources allowed to give the next tier
 	local RISKY =
@@ -95,18 +110,20 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 		it("a seeded run of 4000 Silverport lectern searches gives only tier 2 Research tomes at about 4 %", function()
-			local rng = Runtime.Random.new(4701)
-			local tomes = 0
-			for _ = 1, 4000 do
-				for _, templateId in LootRoll.roll("Lectern", rng, 0, 0, nil, 2) do
-					local template = Items[templateId]
-					if template.dropPool == "ResearchTome" then
-						tomes += 1
-						expect(template.tier).toBe(2)
+			withTomeFlags(function()
+				local rng = Runtime.Random.new(4701)
+				local tomes = 0
+				for _ = 1, 4000 do
+					for _, templateId in LootRoll.roll("Lectern", rng, 0, 0, nil, 2) do
+						local template = Items[templateId]
+						if template.dropPool == "ResearchTome" then
+							tomes += 1
+							expect(template.tier).toBe(2)
+						end
 					end
 				end
-			end
-			expect(tomes > 4000 * 0.025 and tomes < 4000 * 0.055).toBe(true)
+				expect(tomes > 4000 * 0.025 and tomes < 4000 * 0.055).toBe(true)
+			end)
 		end)
 	end)
 end

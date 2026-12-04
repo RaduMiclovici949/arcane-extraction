@@ -27,6 +27,9 @@
 --               the owners: ProgressionService (Grimoire entry), UnlockService
 --               (readable lore page). Idempotent: a refused claim is retried
 --               while the effect is missing; a duplicate changes nothing.
+-- 0.47 H release (Shared/Util/ReleaseGates): a project a flag holds back (the
+-- 0.47 knowledge research: Recipes047; a Chapter A spell: Spells047) can't be
+-- started and is not described; one already running or done still settles.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -37,6 +40,7 @@ local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Relocation = require(Shared.Util.Relocation)
 local JobRules = require(Shared.Util.JobRules)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -177,7 +181,11 @@ export type View = {
 local function waitingOf(data: any): { [string]: string }
 	local out: { [string]: string } = {}
 	for _, def in Research.List do
-		if ResearchKnowledge.isKnowledge(def) and not table.find(data.Research.Done, def.id) then
+		if
+			ResearchKnowledge.isKnowledge(def)
+			and ReleaseGates.researchLive(def)
+			and not table.find(data.Research.Done, def.id)
+		then
 			local why, args = ResearchKnowledge.prerequisite(data, def)
 			if not why then
 				why, args = ResearchKnowledge.laboratory(data, def) -- tier 3-4 only: never public
@@ -231,7 +239,7 @@ local function onRequestStart(player: Player, researchId: unknown)
 		return
 	end
 	local def = Research.ById[researchId :: string]
-	if not def or not canRequest(player) then
+	if not def or not ReleaseGates.researchLive(def) or not canRequest(player) then
 		return
 	end
 	local data = DataService:GetData(player)

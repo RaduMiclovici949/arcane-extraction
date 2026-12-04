@@ -21,6 +21,7 @@ local Houses = require(Shared.Config.Houses)
 local Text = require(Shared.Util.Text)
 local Buildings = require(Shared.Config.Buildings)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local EstateRules = require(Shared.Util.EstateRules)
 local Research = require(Shared.Config.Research)
 local ResearchKnowledge = require(Shared.Util.ResearchKnowledge)
@@ -374,6 +375,9 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 			table.insert(queued, q.id)
 		end
 		for i, def in Research.List do
+			if not ReleaseGates.researchLive(def) then
+				continue -- 0.47 H release: a project a flag holds back is not listed
+			end
 			local costs = { `{def.gold} g` }
 			for _, req in def.valuables do
 				local template = Items[req.templateId]
@@ -442,7 +446,8 @@ function HomeController:Start()
 		stationType = "HomeShop",
 		title = "Home Shop",
 		note = "Cheaper than the Tavern. A bigger house and finished research unlock more.",
-		offers = Shops.listFor("Home", FeatureFlags.isEnabled(Shops.VendorFlag)), -- 0.47 C04
+		-- 0.47 C04 vendor offers; 0.47 H release: without offers a flag holds back
+		offers = ReleaseGates.liveOffers(Shops.listFor("Home", FeatureFlags.isEnabled(Shops.VendorFlag))),
 		lockedReason = function(offer)
 			if not home or (home.facilityTier or home.houseTier) < (offer.houseTier or 0) then
 				return `needs facility tier {offer.houseTier}`

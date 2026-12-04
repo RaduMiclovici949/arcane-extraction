@@ -64,7 +64,7 @@ Markers: **362** in **155** files.
 | 0.46 | timing | `src/server/Util/ActionXp.luau:11` | `-- Numbers marked [DEFAULT] are 0.46 autonomous candidates pending BF calibration.` |
 | 0.46 | timing | `src/server/Util/HubBounties.luau:18` | `-- [DEFAULT] (0.46 autonomous design)` |
 | 0.46 | timing | `src/shared/Config/Items/Consumables.luau:14` | `consumable = { effect = "Plate", amount = 1, castTime = 3 }, -- 0.46 M5.12 [DEFAULT] 3 s repair` |
-| 0.46 | timing | `src/shared/Config/LootTables.luau:647` | `-- Never refilled by a building reset. [DEFAULT] secure list (0.46 autonomous design)` |
+| 0.46 | timing | `src/shared/Config/LootTables.luau:651` | `-- Never refilled by a building reset. [DEFAULT] secure list (0.46 autonomous design)` |
 | 0.46 | economy | `src/server/Util/VeiledStock.luau:11` | `-- Numbers are [DEFAULT] 0.46 autonomous candidates.` |
 | 0.46 | economy | `src/shared/Config/Businesses.luau:12` | `-- rate, caps 30/75/150/300 g/h (FB.24). [DEFAULT] (0.46 autonomous design):` |
 | 0.46 | economy | `src/shared/Config/Crafting.luau:131` | `-- 0.46 WP11 CAT.nb.5: Community Hall regional facilities [DEFAULT] (0.46 autonomous design)` |
@@ -74,7 +74,7 @@ Markers: **362** in **155** files.
 | 0.46 | economy | `src/shared/Config/Identity.luau:17` | `-- [DEFAULT] shard costs (0.46 autonomous design; balance later).` |
 | 0.46 | economy | `src/shared/Config/Night.luau:9` | `-- one more roll and a chance of a night valuable. [DEFAULT] values (0.46` |
 | 0.46 | rule | `src/server/Util/Announce.luau:18` | `Announce.UniverseCooldown = 300 -- [DEFAULT] (0.46 autonomous design)` |
-| 0.46 | rule | `src/server/Util/LootRoll.luau:142` | `-- [DEFAULT] (0.46 autonomous design, M3.6 "~0.5%")` |
+| 0.46 | rule | `src/server/Util/LootRoll.luau:143` | `-- [DEFAULT] (0.46 autonomous design, M3.6 "~0.5%")` |
 | 0.46 | rule | `src/server/Util/NpcSimulation.luau:15` | `-- [DEFAULT] (0.46 autonomous design)` |
 | 0.46 | rule | `src/server/Util/TreasureHunt.luau:12` | `TreasureHunt.Stages = 3 -- clue sites before the stash [DEFAULT] (0.46 autonomous design)` |
 | 0.46 | rule | `src/shared/Config/Cosmetics.luau:216` | `-- 0.46 M12.9 wand skins and effect slots. [DEFAULT] (0.46 autonomous design)` |
@@ -103,12 +103,12 @@ Markers: **362** in **155** files.
 | 0.47 A | content | `src/shared/Config/Strings.luau:1203` | `-- Rune inscriptions (Config/Runes) [DEFAULT] (0.47 autonomous design)` |
 | 0.47 A | placement | `src/shared/Config/Fixtures.luau:40` | `-- caster's root to the nearest point of the fixture. [DEFAULT]` |
 | 0.47 A | placement | `src/shared/Config/Layouts/Hollowmere.luau:921` | `-- 0.47A GDE-G02 utility fixtures. Every position [DEFAULT] (0.47 autonomous design).` |
-| 0.47 A | placement | `src/shared/Config/Spells/Arcane.luau:217` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
-| 0.47 A | placement | `src/shared/Config/Spells/Earth.luau:292` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
-| 0.47 A | placement | `src/shared/Config/Spells/Fire.luau:338` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
-| 0.47 A | placement | `src/shared/Config/Spells/Light.luau:322` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
-| 0.47 A | placement | `src/shared/Config/Spells/Shadow.luau:278` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
-| 0.47 A | placement | `src/shared/Config/Spells/Storm.luau:304` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Arcane.luau:220` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Earth.luau:301` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Fire.luau:349` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Light.luau:338` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Shadow.luau:286` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
+| 0.47 A | placement | `src/shared/Config/Spells/Storm.luau:313` | `-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)` |
 | 0.47 A | timing | `src/shared/Config/Fixtures.luau:50` | `DefaultRepairSteps = 3, -- Mend Fixture casts to finish a repair [DEFAULT]` |
 | 0.47 A | timing | `src/shared/Config/Fixtures.luau:51` | `DefaultGroundSteps = 2, -- Ground Conduit casts to settle a charged conductor [DEFAULT]` |
 | 0.47 A | timing | `src/shared/Config/Fixtures.luau:54` | `-- them charged so the first visitors meet the barrier. [DEFAULT]` |
@@ -119,10 +119,10 @@ Markers: **362** in **155** files.
 | 0.47 A | rule | `src/shared/Config/SchoolStudy.luau:7` | `-- School Starter [DEFAULT] (0.47 autonomous design): every wizard picks a` |
 | 0.47 A | rule | `src/shared/Config/SchoolStudy.luau:15` | `-- Public study [DEFAULT]: no property needed. A Research spell can be studied` |
 | 0.47 B | content | `src/server/Services/Common/QueueService.luau:86` | `-- Police (DESIGN §5): solo only [DEFAULT], issued loadout so no gear score check.` |
-| 0.47 B | content | `src/shared/Config/LootTables.luau:505` | `-- [DEFAULT] (0.47 autonomous design), read from each district's name.` |
+| 0.47 B | content | `src/shared/Config/LootTables.luau:509` | `-- [DEFAULT] (0.47 autonomous design), read from each district's name.` |
 | 0.47 B | content | `src/shared/Config/NaturalHazards047.luau:77` | `-- Every number is the bible value; the display names are [DEFAULT] (0.47` |
 | 0.47 B | placement | `src/server/Services/Map/TreasureMapService.luau:45` | `local STASH_SECONDS = 10 * 60 -- [DEFAULT]` |
-| 0.47 B | placement | `src/shared/Config/LootTables.luau:438` | `-- 22 %) are the candidate values; themes and extras are [DEFAULT] (0.47` |
+| 0.47 B | placement | `src/shared/Config/LootTables.luau:442` | `-- 22 %) are the candidate values; themes and extras are [DEFAULT] (0.47` |
 | 0.47 B | timing | `src/server/Util/TreasureHunt.luau:15` | `TreasureHunt.Seconds = 15 * 60 -- whole hunt [DEFAULT]` |
 | 0.47 B | timing | `src/shared/Config/NaturalHazards047.luau:299` | `-- [DEFAULT] (0.47 autonomous design)` |
 | 0.47 B | economy | `src/shared/Config/DeepExpeditions.luau:9` | `-- Credit containers per stage and the hazard numbers are [DEFAULT] (0.47 autonomous design).` |
@@ -131,10 +131,10 @@ Markers: **362** in **155** files.
 | 0.47 B | rule | `src/shared/Config/DeepExpeditions.luau:604` | `-- repair stages: holds needed at the site [DEFAULT]` |
 | 0.47 B | rule | `src/shared/Config/DeepExpeditions.luau:608` | `-- owner is hurt; telegraph `warning` s, then `hot` s live) [DEFAULT]` |
 | 0.47 B | rule | `src/shared/Config/Jackpots.luau:52` | `-- 0.47 B02: restricted district-site vault (permit or crime flow) [DEFAULT]` |
-| 0.47 C | content | `src/server/Util/LootRoll.luau:213` | `-- Tier 1 (Hollowmere) is unchanged. Weights stay [DEFAULT] (balance: 0.65).` |
+| 0.47 C | content | `src/server/Util/LootRoll.luau:227` | `-- Tier 1 (Hollowmere) is unchanged. Weights stay [DEFAULT] (balance: 0.65).` |
 | 0.47 C | content | `src/shared/Config/Items/Catalog047.luau:15` | `-- [DEFAULT] (0.47 autonomous design): every number above.` |
-| 0.47 C | content | `src/shared/Config/LootTables.luau:524` | `local ITEM_CHANCE = 0.12 -- [DEFAULT] (0.47 autonomous design): <= the 15 % extras ceiling` |
-| 0.47 C | content | `src/shared/Config/LootTables.luau:567` | `-- Pool kind -> its empty chance (candidate) and the theme it adds [DEFAULT]` |
+| 0.47 C | content | `src/shared/Config/LootTables.luau:528` | `local ITEM_CHANCE = 0.12 -- [DEFAULT] (0.47 autonomous design): <= the 15 % extras ceiling` |
+| 0.47 C | content | `src/shared/Config/LootTables.luau:571` | `-- Pool kind -> its empty chance (candidate) and the theme it adds [DEFAULT]` |
 | 0.47 C | content | `src/shared/Config/Runestones.luau:50` | `-- Recipe inputs per tier [DEFAULT] (0.47 autonomous design): Gem + Essence,` |
 | 0.47 C | content | `src/shared/Config/Runestones.luau:109` | `-- gear score added by each socketed runestone [DEFAULT] (0.47 autonomous` |
 | 0.47 C | content | `src/shared/Config/Settings.luau:5` | `-- A key not listed here can't be saved. Values are [DEFAULT] choices.` |

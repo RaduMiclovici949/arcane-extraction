@@ -39,6 +39,7 @@ return function(Runtime: any, Test: any)
 	local GrimoireDetails = Runtime.require(Shared .. "Util/GrimoireDetails")
 	local ExploreRules = Runtime.require(Shared .. "Util/ExploreRules")
 	local Text = Runtime.require(Shared .. "Util/Text")
+	local RealFlags = Runtime.require(Shared .. "Util/FeatureFlags")
 
 	local fixture = serde.decode("json", fs.readFile("tests/fixtures/Research047F.json"))
 	local obligations = fs.readFile("docs/audits/0.47/OBLIGATIONS.md")
@@ -149,6 +150,13 @@ return function(Runtime: any, Test: any)
 		}
 		local modules = {
 			Net = net,
+			-- 0.47 H release: the knowledge research is behind Recipes047 (on in the
+			-- Gameplay profile); every other flag keeps its Release default
+			FeatureFlags = setmetatable({
+				isEnabled = function(name: string)
+					return name == "Recipes047" or RealFlags.isEnabled(name)
+				end,
+			}, { __index = RealFlags }),
 			RateLimit = { -- the cooldown is real time; these requests are spaced by intent
 				new = function()
 					return function()

@@ -1113,7 +1113,11 @@ local function build(layout: any)
 	end
 	props(scenery, layout)
 	markers(root, layout)
-	fixtures(root, layout)
+	-- 0.47 H release: the layout's utility-magic fixtures (and their hidden
+	-- caches) exist only with the Chapter A spells that work them
+	if FeatureFlags.isEnabled("Spells047") then
+		fixtures(root, layout)
+	end
 	woods(scenery, layout)
 	local buildingsFolder = Instance.new("Folder")
 	buildingsFolder.Name = "Buildings"
