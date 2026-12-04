@@ -42,6 +42,7 @@ local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Events047 = require(Shared.Config.Events047)
 local Util = script.Parent.Parent.Parent.Util
+local Clock = require(Util.Clock)
 local Build = require(Util.Build)
 local Prompts = require(Util.Prompts)
 local GatherRules = require(Util.GatherRules)
@@ -206,7 +207,7 @@ local function onWork(player: Player, work: Gathering.Work)
 	end
 	local here = eventsHere[work.district]
 	reason = GatherRules.workRefusal(work, {
-		now = os.time(),
+		now = Clock.now(),
 		weather = workspace:GetAttribute("Weather") :: any,
 		eventHere = here ~= nil and next(here) ~= nil,
 		sinceDamage = os.clock() - (if CombatService then CombatService:GetLastDamagedAt(player) else 0),

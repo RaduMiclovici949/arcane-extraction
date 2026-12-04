@@ -39,6 +39,7 @@ local AcquisitionKeys = require(Shared.Util.AcquisitionKeys)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
+local Clock = require(Util.Clock)
 local Build = require(Util.Build)
 local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
@@ -131,7 +132,7 @@ end
 -- The desk window of `siteId` for `player`.
 local function send(player: Player, siteId: string)
 	local carried = InventoryService:GetCarried(player)
-	local now = os.time()
+	local now = Clock.now()
 	local sinks = {}
 	local list: { Sinks.Sink } = Sinks.BySite[siteId] or {}
 	for _, sink in list do
@@ -202,7 +203,7 @@ local function onSink(player: Player, sinkId: unknown)
 	if not sink or not canAct(player) then
 		return
 	end
-	local now = os.time()
+	local now = Clock.now()
 	local key = ServiceDeskRules.receiptKey(sink.id, now)
 	local alive, inRun, police = baseState(player)
 	local reason = ServiceDeskRules.refusal({

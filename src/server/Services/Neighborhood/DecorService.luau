@@ -521,6 +521,20 @@ function DecorService:Start()
 	Net.get("RequestUndoDecor").OnServerEvent:Connect(onUndo)
 	Net.get("RequestSetTheme").OnServerEvent:Connect(onSetTheme)
 	Net.get("RequestBuyDecor").OnServerEvent:Connect(onBuy)
+	-- 0.47 F-BENCH-1 (OB-F-08): a display whose item leaves the stash while
+	-- the owner is home (salvaged, packed, traded) comes down at once, not at
+	-- the next redraw, so the gallery never shows an item the owner lost
+	InventoryService:OnChanged(function(player: Player)
+		local data = DataService:GetData(player)
+		if not data or data.House.Tier <= 0 then
+			return
+		end
+		local _, orphans = FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))
+		if #orphans > 0 then
+			DecorService:Draw(player)
+			HouseService:PushSnapshot(player)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		undoStacks[player] = nil
 	end)

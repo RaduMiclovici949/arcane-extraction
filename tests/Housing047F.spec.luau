@@ -171,6 +171,16 @@ return function(Runtime: any, Test: any)
 		local quest = rowsOf("quest")[1]
 		local finish = rowsOf("chronicle")[1]
 
+		it("Regression | F-BENCH-1: a display comes down as soon as its item leaves the stash", function()
+			-- Studio found the salvaged diorama still shown until the next redraw
+			local source = fs.readFile("src/server/Services/Neighborhood/DecorService.luau")
+			local hook = string.find(source, "InventoryService:OnChanged(function(player: Player)", 1, true)
+			expect(hook ~= nil).toBe(true)
+			local body = string.sub(source, hook :: number, (hook :: number) + 600)
+			expect(string.find(body, "FurnitureRules.assignDisplays", 1, true) ~= nil).toBe(true)
+			expect(string.find(body, "DecorService:Draw(player)", 1, true) ~= nil).toBe(true)
+		end)
+
 		it("an unlock, a finished quest or a finished chronicle gives the right; nothing else does", function()
 			local data = { Unlocks = {}, Quests = { Done = {} } }
 			expect(FurnitureRules.allowance(loot.id, data, {})).toBe(0)

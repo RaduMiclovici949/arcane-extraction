@@ -361,6 +361,23 @@ return function(Runtime: any, Test: any)
 
 	---------------------------------------------------------------------------
 	describe("0.47 F professions | gathering: respawn, seeded quality, gatherTime", function()
+		it("Regression | F-BENCH-1: profession services read the server clock through Util/Clock", function()
+			-- Studio found GardenService checking ripeness with os.time() while
+			-- ProfessionService planted with Clock.now() (DebugTimeOffset split them)
+			for _, path in
+				{
+					"src/server/Services/Neighborhood/GardenService.luau",
+					"src/server/Services/Map/GatherService.luau",
+					"src/server/Services/Map/ServiceDeskService.luau",
+					"src/server/Services/Common/ProfessionService.luau",
+				}
+			do
+				local source = fs.readFile(path)
+				expect(string.find(source, "os.time()", 1, true) == nil).toBe(true)
+				expect(string.find(source, "require(Util.Clock)", 1, true) ~= nil).toBe(true)
+			end
+		end)
+
 		it("quality is seeded from the server Random, repeatable, a real condition code", function()
 			local a, b = Runtime.Random.new(7), Runtime.Random.new(7)
 			for _ = 1, 50 do

@@ -1902,7 +1902,16 @@ function InventoryService:Start()
 		grant.Name = "DebugGrantItem"
 		grant.Event:Connect(function(player: Player, templateId: string, count: number?, fixture: any?)
 			local data = getData(player)
-			if not data or not DataService:IsUsingMock() or not Items[templateId] then
+			if not data or not DataService:IsUsingMock() then
+				return
+			end
+			-- 0.47 F-BENCH-1: a legacy crafting material name (Glass, Bone, ...)
+			-- adds to the Materials counter instead (Studio mock only)
+			if not Items[templateId] and type(data.Materials) == "table" and data.Materials[templateId] ~= nil then
+				InventoryService:AddMaterials(player, { [templateId] = math.clamp(count or 1, 1, 50) })
+				return
+			end
+			if not Items[templateId] then
 				return
 			end
 			for _ = 1, math.clamp(count or 1, 1, 20) do
@@ -1912,6 +1921,10 @@ function InventoryService:Start()
 						item.r = if type(fixture.r) == "string" then fixture.r else nil
 						item.s = if type(fixture.s) == "table" then table.clone(fixture.s) else nil
 						item.e = if type(fixture.e) == "number" then math.clamp(fixture.e, 1, 5) else nil
+						-- 0.47 F-BENCH-1: `c` sets the condition grade (restoration bench)
+						if type(fixture.c) == "string" then
+							item.c = fixture.c
+						end
 						-- 0.47 E-BENCH-1: `u = true` grants a found-unidentified copy, only
 						-- for a template that really spawns unidentified (Unidentified047)
 						if fixture.u == true and Identification.spawnsNow(templateId) then

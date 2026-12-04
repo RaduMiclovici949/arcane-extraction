@@ -39,6 +39,7 @@ local Identification = require(Shared.Util.Identification)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
+local Clock = require(Util.Clock)
 local RateLimit = require(Util.RateLimit)
 
 local GardenService = {}
@@ -163,7 +164,7 @@ local function harvest(player: Player, slot: string)
 		return
 	end
 	local before = ProfessionService:Garden(player)[slot]
-	local refusal = GardenRules.harvestRefusal(ProfessionService:Garden(player), slot, os.time())
+	local refusal = GardenRules.harvestRefusal(ProfessionService:Garden(player), slot, Clock.now())
 	if refusal or not before then
 		tell(player, refusal or "Garden.Empty", nil, "info")
 		return
