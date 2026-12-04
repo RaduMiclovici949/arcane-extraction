@@ -116,15 +116,21 @@ def main() -> None:
             if pct == 100:
                 tid = f'TitleColl{region}{kind}Master'
             elif pct == 50:
-                tid = f'TitleColl{kind}Curator'
+                tid = f'TitleColl{region}{kind}Curator'
             elif pct == 25:
-                tid = f'TitleColl{kind}Initiate'
+                tid = f'TitleColl{region}{kind}Initiate'
             else:
                 raise SystemExit(f'{cid}: unexpected milestone {pct}')
+            # founder 2026-12-04: the 25 / 50 % titles are region-specific
+            # (the bible names them region-less, e.g. "Relics Initiate");
+            # the 100 % title already names its region
+            name = m['title']
+            if pct < 100 and not name.startswith(REGION_NAMES[region]):
+                name = f'{REGION_NAMES[region]} {name}'
             if not blocked:
-                if tid in titles and titles[tid] != m['title']:
+                if tid in titles and titles[tid] != name:
                     raise SystemExit(f'{tid}: two names')
-                titles[tid] = m['title']
+                titles[tid] = name
             plaque = ', plaque = true' if m.get('display_reward') else ''
             w(f'\t\t\t{{ pct = {pct}, title = {q(tid)}{plaque} }},')
         w('\t\t},')

@@ -207,6 +207,22 @@ return function(Runtime: any, Test: any)
 			expect(progress.pct).toBe(math.floor(1000 / progress.live))
 			expect(progress.authored).toBe(#relics.entries)
 		end)
+		it("Regression | founder 2026-12-04: every 25 / 50 / 100 % title is region-specific and unique", function()
+			local regionNames = { H = "Hollowmere", S = "Silverport", M = "Moonspire", A = "Astral Dominion" }
+			local seen: { [string]: string } = {}
+			for _, collection in Collections.ById do
+				if not collection.blocked then
+					local regionName = regionNames[collection.region]
+					for _, milestone in collection.milestones do
+						local name = Collections.Titles[milestone.title]
+						expect(name ~= nil).toBe(true)
+						expect(string.sub(name, 1, #regionName)).toBe(regionName)
+						expect(seen[milestone.title] == nil).toBe(true)
+						seen[milestone.title] = collection.id
+					end
+				end
+			end
+		end)
 		it("selling, losing on death and Ascending keep progress and paid titles", function()
 			local data = save()
 			data.Level = 100
@@ -214,7 +230,7 @@ return function(Runtime: any, Test: any)
 			for i, entryId in relics.entries do
 				data.Stash[i] = { uid = `u{i}`, id = entryId }
 			end
-			data.Unlocks["Cosmetic_TitleCollRelicsInitiate"] = true
+			data.Unlocks["Cosmetic_TitleCollHRelicsInitiate"] = true
 			data.Unlocks[Rules.milestoneMarker(relics.id, 25)] = true
 			local before = Rules.progress(data, relics)
 			expect(before.pct).toBe(100)
@@ -227,7 +243,7 @@ return function(Runtime: any, Test: any)
 			expect(Rules.progress(data, relics).pct).toBe(100)
 			Ascension.apply(data, 1000)
 			expect(Rules.progress(data, relics).pct).toBe(100)
-			expect(data.Unlocks["Cosmetic_TitleCollRelicsInitiate"]).toBe(true)
+			expect(data.Unlocks["Cosmetic_TitleCollHRelicsInitiate"]).toBe(true)
 			expect(#Rules.dueMilestones(data, relics)).toBe(2) -- 50 and 100: only the paid 25 is gone
 		end)
 		it(
@@ -394,7 +410,7 @@ return function(Runtime: any, Test: any)
 			local secrets = Collections.ById["GDE.Collection.H.Secrets"]
 			record(data, secrets, 7) -- 28 % of 25
 			expect(Service:Evaluate(player)).toBe(1)
-			expect(data.Unlocks["Cosmetic_TitleCollSecretsInitiate"]).toBe(true)
+			expect(data.Unlocks["Cosmetic_TitleCollHSecretsInitiate"]).toBe(true)
 			expect(Service:Evaluate(player)).toBe(0)
 			record(data, secrets)
 			expect(Service:Evaluate(player)).toBe(3) -- 50 %, 100 %, the completion achievement

@@ -112,7 +112,7 @@ A pruned receipt never pays again, because the marker blocks it. All rewards are
 - the receipt kind and the key and marker names;
 - the derived title cosmetic ids;
 - the live denominator;
-- the regional 25 % and 50 % titles stay the bible's region-less names ("Relics Initiate"), so later regions' 25 % and 50 % milestones pay a title the player already owns, because the bible names them that way.
+- the regional 25 % and 50 % titles are region-specific (founder, 2026-12-04): the bible's region-less name gets its region prefixed ("Hollowmere Relics Initiate", id `TitleCollHRelicsInitiate`), so every milestone in every region pays its own title.
 
 **Obligation rows:** OB-G-20 to OB-G-27 in `OBLIGATIONS.md`. The open ones are:
 - OB-G-24: 5 relic sources;
@@ -135,8 +135,8 @@ Then press Play.
 
    Open the Menu, then Grimoire, then "Regional collections..." and tap Open / Back. Repeat in the device emulator (touch).
 2. **Milestone, paid once.** In a Server `execute_luau`, fire `ServerStorage.DebugAtlasRecord:Fire(player, "GDE.Secret.H.D01.1")` for 7 Hollowmere secrets, taken from the H.Secrets entries in `Config/Collections047`. Within about 25 s (the GrimoireService derive, then this service):
-   - Notify "Hollowmere Secrets 25% recorded! Title unlocked: Secrets Initiate." (7 of 25 is 28 %, past the 25 % milestone);
-   - the player attribute `OwnedCosmetics` contains `TitleCollSecretsInitiate`.
+   - Notify "Hollowmere Secrets 25% recorded! Title unlocked: Hollowmere Secrets Initiate." (7 of 25 is 28 %, past the 25 % milestone);
+   - the player attribute `OwnedCosmetics` contains `TitleCollHSecretsInitiate`.
 
    Fire the same ids again: no second Notify.
 3. **100 % and achievement.** Record all 25 H secrets. Expect:
