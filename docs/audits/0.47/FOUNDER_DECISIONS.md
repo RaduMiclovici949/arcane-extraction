@@ -262,3 +262,20 @@ Never self-accepted.
 - The Community Hall regional benches (CAT.nb.5) stay. They run only their 0.46 recipes. No Chapter F recipe, research project, garden profile or restoration may be offered there, and a test pins this.
 - Stash restoration runs at the home Workshop. This is a founder decision, not a `[DEFAULT]`.
 - The scope is exactly FA-0.47-11.
+
+## FA-0.47-12: the Cauldron Hut opens at the Cottage, house tier 1 (2026-12-04)
+
+**Decision (founder):** "Approved: Cauldron Hut unlocks at house tier 1 (Cottage). Preserve existing construction costs, facility upgrades, recipe tier restrictions and neighborhood requirements. Record this as a founder override of the 0.46 baseline. Keep the change surgical and incorporate it into the upcoming Chapter F Studio re-check."
+
+**Overrides:** the 0.46 baseline `Config/Buildings` CauldronHut `minHouseTier = 2`. It becomes 1.
+
+**Unchanged:** the build cost of 3500, the levels and upgrades, the recipe tiers and facility tiers (M8.17), and the neighborhood requirements.
+
+**Why:** after FA-0.47-11, the tier-1 Cauldron recipes would otherwise need an 8000-gold Townhouse.
+
+## FA-0.47-13: creative redesign of incompatible mastery choices (2026-12-04)
+
+**Decision (founder):** "You are authorized to creatively redesign incompatible mastery choices against each spell's actual implemented behavior. This is legitimate design adaptation under your executive creative authority, not a stand-in. Preserve meaningful trade-offs, school identity, spell individuality and combat balance. Do not blanket-convert all incompatible choices into generic cooldown reductions. Resolve OB-G-11 through OB-G-16 with properly designed and functional mechanics. Retain OB-G-17 for 0.5. Reconcile the mastery counts and ensure every intended choice is individually accounted for. Use a separate remediation lane if appropriate. No founder questionnaire is required for individual mastery adaptations unless they fundamentally change an approved gameplay principle."
+
+**Applied by:** lane G-mastery-fix.
+- Each adapted choice records its bible modifiers (`adapted.from`) and the reason, marked `[DEFAULT] (0.47 autonomous design, FA-0.47-13)`.
