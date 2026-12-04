@@ -142,7 +142,7 @@ local function placement(contract: Hazards.Contract): (Vector3?, string?)
 		end
 	end
 	if not anchor then
-		return nil, "no site or district route anchor in this map"
+		return nil, "authored site not built in this map"
 	end
 	local boxes = blocked()
 	local spot = HazardRules.choose(anchor, contract.radius, forbidden(), function(point: Vector3): boolean
