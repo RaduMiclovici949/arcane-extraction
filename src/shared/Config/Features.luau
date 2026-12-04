@@ -334,6 +334,17 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 G03 (lane G-collections): the 24 regional collections (discovery
+	-- journal, never custody), 20 live completion achievements and the 4
+	-- legendary journeys; titles + display plaque recognition paid once
+	-- (RegionalCollectionService). Off = nothing paid or sent (saved records
+	-- untouched).
+	Collections047 = {
+		default = false,
+		since = "0.47",
+		gate = "Collections047G tests + Studio run (record entries, milestone paid once, journey step facts, menu view)",
+		description = "Regional collections, completion achievements and legendary journeys.",
+	},
 	-- 0.47 F professions (bible F04, GDE-J01-10): the seven profession tracks
 	-- (ProfessionService: xp from verified outcomes, ranks, titles), material
 	-- service sinks and restoration at the district sites (ServiceDeskService),
@@ -529,6 +540,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Collections047",
 		"Professions047",
 		"Gathering047",
 		"Unidentified047",
@@ -567,7 +579,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 32, -- 0.47 F: Professions047, Gathering047
+	Version = 33, -- 0.47 G: Collections047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

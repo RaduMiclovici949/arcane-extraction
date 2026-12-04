@@ -90,6 +90,7 @@ def main():
             py + [audit + 'items047.py', 'audit', '--bible', args.bible, '--runtime', items, '--repo', '.'],
             py + [audit + 'e047_catalogue.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
             py + [audit + 'f047_catalogue.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
+            py + [audit + 'collections047.py', '--bible', args.bible, '--repo', '.'],
             [stylua, 'src', 'tests'],
         ]
         for step in steps:

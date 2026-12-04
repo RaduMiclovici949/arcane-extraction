@@ -12,6 +12,7 @@
 --   Chronicle : personal records, lifetime totals, spell mastery ranks,
 --               achievements and the last 50 expeditions (M9.21)
 --   Professions: 0.47 F profession ranks + garden plantings (ProfessionSnapshot)
+--   Grimoire also opens the 0.47 G03 collections page (Util/CollectionView)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -30,6 +31,7 @@ local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
 local Progression03 = require(Shared.Config.Progression03)
 local Ui = require(script.Parent.Ui)
+local CollectionView = require(script.Parent.CollectionView)
 
 local MenuTabs = {}
 
@@ -335,6 +337,9 @@ function MenuTabs.grimoire(ctx: Ctx)
 		ctx.row("Loading...")
 		return
 	end
+	if CollectionView.draw(ctx) then -- 0.47 G03 collections page
+		return
+	end
 	if ctx.state.grimoireEntry then
 		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
 		return
@@ -360,6 +365,7 @@ function MenuTabs.grimoire(ctx: Ctx)
 			end
 		)
 	end
+	CollectionView.row(ctx) -- 0.47 G03: regional collections, achievements, journeys
 end
 
 local function date(at: any): string
