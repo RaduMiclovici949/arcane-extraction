@@ -94,8 +94,10 @@ local chapters: { Chapter } = {
 		id = "Arcana",
 		displayName = "Arcana",
 		blurb = "Spell tomes, scrolls, draughts and reagents.",
-		version = 3, -- 0.47A: +66 new spell tomes; v3: +6 noncombat utility tomes (GDE-G02)
-		size = 159,
+		-- 0.47A: +66 new spell tomes; v3: +6 noncombat utility tomes (GDE-G02);
+		-- v4: + Bonding Lacquer (0.47 C seams: a vendor offer sells it)
+		version = 4,
+		size = 160,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -126,8 +128,9 @@ local chapters: { Chapter } = {
 		id = "Armory",
 		displayName = "Armory",
 		blurb = "Wands, armor, trinkets and bags.",
-		version = 1,
-		size = 47,
+		-- v2: + the 17 cursed wands / armors / trinkets (0.47 C seams: CursedGear loot pool)
+		version = 2,
+		size = 64,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},

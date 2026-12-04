@@ -203,7 +203,7 @@ GDE.Equipment.0057,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bondwake Couri
 GDE.Equipment.0058,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Frostglass Duelist Band,,3,Uncommon,924,Trinket,3,Uncommon,400,,GDE.Kit.M.3,,
 GDE.Equipment.0059,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Starbloom Ritual Circlet,,4,Uncommon,3168,Trinket,4,Uncommon,1200,,GDE.Kit.A.3,,
 GDE.Equipment.0060,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Reedwheel Wayfinder Charm,,1,Uncommon,66,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
-GDE.Equipment.0061,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Mintward Gatherer Brooch,,2,Uncommon,251,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
+GDE.Equipment.0061,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Mintward Gatherer Brooch,,2,Uncommon,251,Trinket,2,Uncommon,120,,,,
 GDE.Equipment.0062,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Stairfrost Travel Broom,,3,Uncommon,924,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0063,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Mirrorway Reservoir Staff,,4,Uncommon,3168,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0064,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Saltwake Ritual Circlet,,1,Uncommon,66,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
@@ -216,7 +216,7 @@ GDE.Equipment.0070,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Cloisterink
 GDE.Equipment.0071,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Crownwalk Reserve Vest,,4,Uncommon,3168,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0072,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Waxwatch Counterspell Tome,,1,Uncommon,66,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0073,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Lowwater Hazard Mantle,,2,Uncommon,251,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
-GDE.Equipment.0074,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Erratamark Courier Ring,,3,Uncommon,924,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
+GDE.Equipment.0074,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Erratamark Courier Ring,,3,Uncommon,924,Trinket,3,Uncommon,400,QuickFingersRing,,,
 GDE.Equipment.0075,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Crownfolio Duelist Band,,4,Uncommon,3168,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0076,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Duskroot Reserve Vest,,1,Uncommon,66,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0077,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Basinwatch Wayfinder Charm,,2,Uncommon,251,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
@@ -229,7 +229,7 @@ GDE.Equipment.0083,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Farrelic Fi
 GDE.Equipment.0084,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Blackstone Travel Broom,,1,Uncommon,66,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0085,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Breakwatch Reservoir Staff,,2,Uncommon,251,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0086,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Relayrime Tempo Rod,,3,Uncommon,924,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
-GDE.Equipment.0087,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Lastanchor Surveyor Coat,,4,Uncommon,3168,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
+GDE.Equipment.0087,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Lastanchor Surveyor Coat,,4,Uncommon,3168,Armor,4,Uncommon,1200,RunnersGarb,,,
 GDE.Equipment.0088,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Market Reservoir Staff,,1,Rare,165,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0089,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Quaymark Tempo Rod,,2,Rare,627,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
 GDE.Equipment.0090,CANDIDATE_ONLY,CANDIDATE_ONLY,yes,no,no,equipment,Courtscribe Surveyor Coat,,3,Rare,2310,,,,,,,C,craft-only gear: F adds the recipes (GDE.Recipe.*)
@@ -255,7 +255,7 @@ GDE.Equipment.0109,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Giltbloom Coun
 GDE.Equipment.0110,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Cloisterink Hazard Mantle,,3,Rare,2310,Armor,3,Rare,400,,GDE.Pool.M.D06.Trade,,
 GDE.Equipment.0111,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Crownwalk Courier Ring,,4,Rare,7920,Trinket,4,Rare,1200,QuickFingersRing,GDE.Pool.A.D06.Trade,,
 GDE.Equipment.0112,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Waxwatch Surveyor Coat,,1,Rare,165,Armor,1,Rare,30,RunnersGarb,GDE.Pool.H.D07.Trade,,
-GDE.Equipment.0113,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Lowwater Reserve Vest,,2,Rare,627,,,,,,GDE.Pool.S.D07.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0113,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Lowwater Reserve Vest,,2,Rare,627,Armor,2,Rare,120,,GDE.Pool.S.D07.Trade,,
 GDE.Equipment.0114,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Erratamark Wayfinder Charm,,3,Rare,2310,Trinket,3,Rare,400,CatsEyeRing,GDE.Pool.M.D07.Trade,,
 GDE.Equipment.0115,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Crownfolio Gatherer Brooch,,4,Rare,7920,Trinket,4,Rare,1200,,GDE.Pool.A.D07.Trade,,
 GDE.Equipment.0116,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Duskroot Courier Ring,,1,Rare,165,Trinket,1,Rare,30,,GDE.Pool.H.D08.Trade,,
@@ -268,7 +268,7 @@ GDE.Equipment.0122,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Screeshard Res
 GDE.Equipment.0123,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Farrelic Tempo Rod,,4,Rare,7920,Wand,4,Rare,1200,QuickwoodWand,GDE.Pool.A.D09.Trade,,
 GDE.Equipment.0124,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Blackstone Rangefinder Wand,,1,Rare,165,Wand,1,Rare,30,OakWand,GDE.Pool.H.D10.Trade,,
 GDE.Equipment.0125,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Breakwatch Field Medic Focus,,2,Rare,627,Wand,2,Rare,120,HealersBranch,GDE.Pool.S.D10.Trade,,
-GDE.Equipment.0126,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Relayrime Counterspell Tome,,3,Rare,2310,,,,,,GDE.Pool.M.D10.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0126,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Relayrime Counterspell Tome,,3,Rare,2310,Wand,3,Rare,400,WillowWand,GDE.Pool.M.D10.Trade,,
 GDE.Equipment.0127,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lastanchor Hazard Mantle,,4,Rare,7920,Armor,4,Rare,1200,,GDE.Pool.A.D10.Trade,,
 GDE.Equipment.0128,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Market Field Medic Focus,,1,Epic,435,Wand,1,Epic,30,,GDE.Pool.H.D01.Trade,,
 GDE.Equipment.0129,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Quaymark Counterspell Tome,,2,Epic,1653,Wand,2,Epic,120,WillowWand,GDE.Pool.S.D01.Trade,,
@@ -281,7 +281,7 @@ GDE.Equipment.0135,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Petitiongold G
 GDE.Equipment.0136,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Barleywake Courier Ring,,1,Epic,435,Trinket,1,Epic,30,,GDE.Pool.H.D03.Trade,,
 GDE.Equipment.0137,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bondwake Duelist Band,,2,Epic,1653,Trinket,2,Epic,120,,GDE.Pool.S.D03.Trade,,
 GDE.Equipment.0138,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Frostglass Ritual Circlet,,3,Epic,6090,Trinket,3,Epic,400,,GDE.Pool.M.D03.Trade,,
-GDE.Equipment.0139,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Starbloom Rangefinder Wand,,4,Epic,20880,,,,,,GDE.Pool.A.D03.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0139,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Starbloom Rangefinder Wand,,4,Epic,20880,Wand,4,Epic,1200,OakWand,GDE.Pool.A.D03.Trade,,
 GDE.Equipment.0140,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Reedwheel Gatherer Brooch,,1,Epic,435,Trinket,1,Epic,30,,GDE.Pool.H.D04.Trade,,
 GDE.Equipment.0141,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Mintward Travel Broom,,2,Epic,1653,,,,,,GDE.Pool.S.D04.Trade,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
 GDE.Equipment.0142,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Stairfrost Reservoir Staff,,3,Epic,6090,Wand,3,Epic,400,ApprenticeFocus,GDE.Pool.M.D04.Trade,,
@@ -307,7 +307,7 @@ GDE.Equipment.0161,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Dockforge Rang
 GDE.Equipment.0162,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Screeshard Field Medic Focus,,3,Epic,6090,Wand,3,Epic,400,HealersBranch,GDE.Pool.M.D09.Trade,,
 GDE.Equipment.0163,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Farrelic Counterspell Tome,,4,Epic,20880,Wand,4,Epic,1200,WillowWand,GDE.Pool.A.D09.Trade,,
 GDE.Equipment.0164,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Blackstone Reservoir Staff,,1,Epic,435,Wand,1,Epic,30,ApprenticeFocus,GDE.Pool.H.D10.Trade,,
-GDE.Equipment.0165,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Breakwatch Tempo Rod,,2,Epic,1653,,,,,,GDE.Pool.S.D10.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0165,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Breakwatch Tempo Rod,,2,Epic,1653,Wand,2,Epic,120,QuickwoodWand,GDE.Pool.S.D10.Trade,,
 GDE.Equipment.0166,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Relayrime Surveyor Coat,,3,Epic,6090,Armor,3,Epic,400,RunnersGarb,GDE.Pool.M.D10.Trade,,
 GDE.Equipment.0167,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lastanchor Reserve Vest,,4,Epic,20880,Armor,4,Epic,1200,Celestial,GDE.Pool.A.D10.Trade,,
 GDE.Equipment.0168,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Market Tempo Rod,,1,Rare,165,Wand,1,Rare,30,,GDE.Pool.H.D01.Trade,,
@@ -333,7 +333,7 @@ GDE.Equipment.0187,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Anchorforge Re
 GDE.Equipment.0188,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lamplark Counterspell Tome,,1,Rare,165,Wand,1,Rare,30,,GDE.Pool.H.D06.Trade,,
 GDE.Equipment.0189,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Giltbloom Hazard Mantle,,2,Rare,627,Armor,2,Rare,120,,GDE.Pool.S.D06.Trade,,
 GDE.Equipment.0190,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Cloisterink Courier Ring,,3,Rare,2310,Trinket,3,Rare,400,,GDE.Pool.M.D06.Trade,,
-GDE.Equipment.0191,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Crownwalk Duelist Band,,4,Rare,7920,,,,,,GDE.Pool.A.D06.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0191,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Crownwalk Duelist Band,,4,Rare,7920,Trinket,4,Rare,1200,,GDE.Pool.A.D06.Trade,,
 GDE.Equipment.0192,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Waxwatch Reserve Vest,,1,Rare,165,Armor,1,Rare,30,,GDE.Pool.H.D07.Trade,,
 GDE.Equipment.0193,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lowwater Wayfinder Charm,,2,Rare,627,Trinket,2,Rare,120,,GDE.Pool.S.D07.Trade,,
 GDE.Equipment.0194,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Erratamark Gatherer Brooch,,3,Rare,2310,Trinket,3,Rare,400,,GDE.Pool.M.D07.Trade,,
@@ -359,7 +359,7 @@ GDE.Equipment.0213,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Canalweft Pass
 GDE.Equipment.0214,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Quietquill Memoryguard,,3,Legendary,21840,Trinket,3,Legendary,400,,GDE.Pool.M.D02.Rare,,
 GDE.Equipment.0215,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Petitiongold Advocate,,4,Legendary,74880,,,,,,GDE.Pool.A.D02.Rare,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
 GDE.Equipment.0216,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,The Sower's Charm,,1,Legendary,1560,Trinket,1,Legendary,30,,GDE.Pool.H.D03.Rare,,
-GDE.Equipment.0217,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Bondwake Keeper,,2,Legendary,5928,,,,,,GDE.Pool.S.D03.Rare,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0217,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Bondwake Keeper,,2,Legendary,5928,Trinket,2,Legendary,120,,GDE.Pool.S.D03.Rare,,
 GDE.Equipment.0218,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Frostglass Temper,,3,Legendary,21840,Wand,3,Legendary,400,OakWand,GDE.Pool.M.D03.Rare,,
 GDE.Equipment.0219,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Starbloom Rootward,,4,Legendary,74880,Wand,4,Legendary,1200,HealersBranch,GDE.Pool.A.D03.Rare,,
 GDE.Equipment.0220,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Wheelkeeper's Quiet Hand,,1,Legendary,1560,,,,,,GDE.Pool.H.D04.Rare,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
@@ -372,7 +372,7 @@ GDE.Equipment.0226,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Starwatch Meri
 GDE.Equipment.0227,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Anchorforge Counterweight,,4,Legendary,74880,Trinket,4,Legendary,1200,QuickFingersRing,GDE.Pool.A.D05.Rare,,
 GDE.Equipment.0228,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lanternkeeper's Mercy,,1,Legendary,1560,Armor,1,Legendary,30,RunnersGarb,GDE.Pool.H.D06.Rare,,
 GDE.Equipment.0229,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Giltbloom Orchidward,,2,Legendary,5928,Armor,2,Legendary,120,,GDE.Pool.S.D06.Rare,,
-GDE.Equipment.0230,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Cloisterink Second Quill,,3,Legendary,21840,,,,,,GDE.Pool.M.D06.Rare,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0230,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Cloisterink Second Quill,,3,Legendary,21840,Trinket,3,Legendary,400,CatsEyeRing,GDE.Pool.M.D06.Rare,,
 GDE.Equipment.0231,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Crownwalk Seamkeeper,,4,Legendary,74880,Trinket,4,Legendary,1200,,GDE.Pool.A.D06.Rare,,
 GDE.Equipment.0232,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Oswin's Witness Ward,,1,Legendary,1560,Trinket,1,Legendary,30,,GDE.Pool.H.D07.Rare,,
 GDE.Equipment.0233,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lowwater Pressureguard,,2,Legendary,5928,Trinket,2,Legendary,120,,GDE.Pool.S.D07.Rare,,
@@ -385,7 +385,7 @@ GDE.Equipment.0239,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Horizonward La
 GDE.Equipment.0240,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Brambleward Thorncutter,,1,Legendary,1560,Wand,1,Legendary,30,OakWand,GDE.Pool.H.D09.Rare,,
 GDE.Equipment.0241,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Dockforge Keelbreaker,,2,Legendary,5928,Wand,2,Legendary,120,HealersBranch,GDE.Pool.S.D09.Rare,,
 GDE.Equipment.0242,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Screeshard Keystone,,3,Legendary,21840,Wand,3,Legendary,400,WillowWand,GDE.Pool.M.D09.Rare,,
-GDE.Equipment.0243,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Farrelic Provenance Vestment,,4,Legendary,74880,,,,,,GDE.Pool.A.D09.Rare,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0243,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Farrelic Provenance Vestment,,4,Legendary,74880,Armor,4,Legendary,1200,,GDE.Pool.A.D09.Rare,,
 GDE.Equipment.0244,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Blackstone Houseguard,,1,Legendary,1560,Wand,1,Legendary,30,,GDE.Pool.H.D10.Rare,,
 GDE.Equipment.0245,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Breakwatch Galeheart,,2,Legendary,5928,Armor,2,Legendary,120,RunnersGarb,GDE.Pool.S.D10.Rare,,
 GDE.Equipment.0246,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Relayrime Echo Robe,,3,Legendary,21840,Armor,3,Legendary,400,,GDE.Pool.M.D10.Rare,,
@@ -411,7 +411,7 @@ GDE.Equipment.0265,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bridgegleam Su
 GDE.Equipment.0266,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Starwatch Reserve Vest,,3,Rare,2310,Armor,3,Rare,400,,GDE.Pool.M.D05.Trade,,
 GDE.Equipment.0267,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Anchorforge Wayfinder Charm,,4,Rare,7920,Trinket,4,Rare,1200,,GDE.Pool.A.D05.Trade,,
 GDE.Equipment.0268,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lamplark Hazard Mantle,,1,Rare,165,Armor,1,Rare,30,,GDE.Pool.H.D06.Trade,,
-GDE.Equipment.0269,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Giltbloom Courier Ring,,2,Rare,627,,,,,,GDE.Pool.S.D06.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0269,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Giltbloom Courier Ring,,2,Rare,627,Trinket,2,Rare,120,,GDE.Pool.S.D06.Trade,,
 GDE.Equipment.0270,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Cloisterink Duelist Band,,3,Rare,2310,Trinket,3,Rare,400,,GDE.Pool.M.D06.Trade,,
 GDE.Equipment.0271,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Crownwalk Ritual Circlet,,4,Rare,7920,Trinket,4,Rare,1200,,GDE.Pool.A.D06.Trade,,
 GDE.Equipment.0272,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Waxwatch Wayfinder Charm,,1,Rare,165,Trinket,1,Rare,30,,GDE.Pool.H.D07.Trade,,
@@ -424,7 +424,7 @@ GDE.Equipment.0278,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Northseal Fiel
 GDE.Equipment.0279,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Horizonward Counterspell Tome,,4,Rare,7920,Wand,4,Rare,1200,,GDE.Pool.A.D08.Trade,,
 GDE.Equipment.0280,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Brambleward Reservoir Staff,,1,Rare,165,Wand,1,Rare,30,,GDE.Pool.H.D09.Trade,,
 GDE.Equipment.0281,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Dockforge Tempo Rod,,2,Rare,627,Wand,2,Rare,120,,GDE.Pool.S.D09.Trade,,
-GDE.Equipment.0282,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Screeshard Surveyor Coat,,3,Rare,2310,,,,,,GDE.Pool.M.D09.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0282,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Screeshard Surveyor Coat,,3,Rare,2310,Armor,3,Rare,400,,GDE.Pool.M.D09.Trade,,
 GDE.Equipment.0283,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Farrelic Reserve Vest,,4,Rare,7920,Armor,4,Rare,1200,,GDE.Pool.A.D09.Trade,,
 GDE.Equipment.0284,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Blackstone Counterspell Tome,,1,Rare,165,Wand,1,Rare,30,,GDE.Pool.H.D10.Trade,,
 GDE.Equipment.0285,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Breakwatch Hazard Mantle,,2,Rare,627,Armor,2,Rare,120,,GDE.Pool.S.D10.Trade,,
@@ -437,7 +437,7 @@ GDE.Equipment.0291,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Ringward Ritua
 GDE.Equipment.0292,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Aldermark Wayfinder Charm,,1,Epic,435,Trinket,1,Epic,30,CatsEyeRing,GDE.Pool.H.D02.Trade,,
 GDE.Equipment.0293,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Canalweft Gatherer Brooch,,2,Epic,1653,Trinket,2,Epic,120,,GDE.Pool.S.D02.Trade,,
 GDE.Equipment.0294,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Quietquill Travel Broom,,3,Epic,6090,,,,,,GDE.Pool.M.D02.Trade,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
-GDE.Equipment.0295,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Petitiongold Reservoir Staff,,4,Epic,20880,,,,,,GDE.Pool.A.D02.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0295,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Petitiongold Reservoir Staff,,4,Epic,20880,Wand,4,Epic,1200,,GDE.Pool.A.D02.Trade,,
 GDE.Equipment.0296,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Barleywake Ritual Circlet,,1,Epic,435,Trinket,1,Epic,30,,GDE.Pool.H.D03.Trade,,
 GDE.Equipment.0297,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bondwake Rangefinder Wand,,2,Epic,1653,Wand,2,Epic,120,,GDE.Pool.S.D03.Trade,,
 GDE.Equipment.0298,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Frostglass Field Medic Focus,,3,Epic,6090,Wand,3,Epic,400,,GDE.Pool.M.D03.Trade,,
@@ -463,7 +463,7 @@ GDE.Equipment.0317,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Basinwatch Res
 GDE.Equipment.0318,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Northseal Tempo Rod,,3,Epic,6090,Wand,3,Epic,400,QuickwoodWand,GDE.Pool.M.D08.Trade,,
 GDE.Equipment.0319,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Horizonward Surveyor Coat,,4,Epic,20880,Armor,4,Epic,1200,RunnersGarb,GDE.Pool.A.D08.Trade,,
 GDE.Equipment.0320,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Brambleward Field Medic Focus,,1,Epic,435,Wand,1,Epic,30,,GDE.Pool.H.D09.Trade,,
-GDE.Equipment.0321,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Dockforge Counterspell Tome,,2,Epic,1653,,,,,,GDE.Pool.S.D09.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0321,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Dockforge Counterspell Tome,,2,Epic,1653,Wand,2,Epic,120,,GDE.Pool.S.D09.Trade,,
 GDE.Equipment.0322,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Screeshard Hazard Mantle,,3,Epic,6090,Armor,3,Epic,400,,GDE.Pool.M.D09.Trade,,
 GDE.Equipment.0323,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Farrelic Courier Ring,,4,Epic,20880,Trinket,4,Epic,1200,,GDE.Pool.A.D09.Trade,,
 GDE.Equipment.0324,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Blackstone Surveyor Coat,,1,Epic,435,Armor,1,Epic,30,,GDE.Pool.H.D10.Trade,,
@@ -476,7 +476,7 @@ GDE.Equipment.0330,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Courtscribe Ga
 GDE.Equipment.0331,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Ringward Travel Broom,,4,Uncommon,3168,,,,,,GDE.Pool.A.D01.Trade,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
 GDE.Equipment.0332,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Aldermark Duelist Band,,1,Uncommon,66,Trinket,1,Uncommon,30,,GDE.Pool.H.D02.Trade,,
 GDE.Equipment.0333,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Canalweft Ritual Circlet,,2,Uncommon,251,Trinket,2,Uncommon,120,,GDE.Pool.S.D02.Trade,,
-GDE.Equipment.0334,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Quietquill Rangefinder Wand,,3,Uncommon,924,,,,,,GDE.Pool.M.D02.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0334,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Quietquill Rangefinder Wand,,3,Uncommon,924,Wand,3,Uncommon,400,,GDE.Pool.M.D02.Trade,,
 GDE.Equipment.0335,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Petitiongold Field Medic Focus,,4,Uncommon,3168,Wand,4,Uncommon,1200,,GDE.Pool.A.D02.Trade,,
 GDE.Equipment.0336,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Barleywake Travel Broom,,1,Uncommon,66,,,,,,GDE.Pool.H.D03.Trade,C,"brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)"
 GDE.Equipment.0337,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bondwake Reservoir Staff,,2,Uncommon,251,Wand,2,Uncommon,120,,GDE.Pool.S.D03.Trade,,
@@ -489,7 +489,7 @@ GDE.Equipment.0343,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Mirrorway Cour
 GDE.Equipment.0344,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Saltwake Surveyor Coat,,1,Uncommon,66,Armor,1,Uncommon,30,RunnersGarb,GDE.Pool.H.D05.Trade,,
 GDE.Equipment.0345,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Bridgegleam Reserve Vest,,2,Uncommon,251,Armor,2,Uncommon,120,,GDE.Pool.S.D05.Trade,,
 GDE.Equipment.0346,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Starwatch Wayfinder Charm,,3,Uncommon,924,Trinket,3,Uncommon,400,CatsEyeRing,GDE.Pool.M.D05.Trade,,
-GDE.Equipment.0347,CANDIDATE_ONLY,SEAM_C,yes,no,no,equipment,Anchorforge Gatherer Brooch,,4,Uncommon,3168,,,,,,GDE.Pool.A.D05.Trade,C,cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only
+GDE.Equipment.0347,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,equipment,Anchorforge Gatherer Brooch,,4,Uncommon,3168,Trinket,4,Uncommon,1200,,GDE.Pool.A.D05.Trade,,
 GDE.Equipment.0348,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Lamplark Courier Ring,,1,Uncommon,66,Trinket,1,Uncommon,30,,GDE.Pool.H.D06.Trade,,
 GDE.Equipment.0349,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Giltbloom Duelist Band,,2,Uncommon,251,Trinket,2,Uncommon,120,,GDE.Pool.S.D06.Trade,,
 GDE.Equipment.0350,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,equipment,Cloisterink Ritual Circlet,,3,Uncommon,924,Trinket,3,Uncommon,400,,GDE.Pool.M.D06.Trade,,
@@ -862,7 +862,7 @@ GDE.Item.AnchorFoundrySlag,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Anchor 
 GDE.Item.ArchiveNullInk,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Archive Null Ink,,3,Epic,180,Material,3,Epic,0,Essence,GDE.SpecialSource.GdeItemArchivenullink,,
 GDE.Item.ArrivalRingCommemorativeDisc,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,valuable,Arrival Ring Commemorative Disc,,4,Uncommon,320,Valuable,4,Uncommon,1050,,GDE.SpecialSource.GdeItemArrivalringcommemorativedisc,,
 GDE.Item.BlackstoneDinnerService,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,valuable,Blackstone Dinner Service,,1,Rare,140,Valuable,1,Rare,60,,GDE.SpecialSource.GdeItemBlackstonedinnerservice,,
-GDE.Item.BondingLacquer,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Bonding Lacquer,,2,Uncommon,24,Material,2,Uncommon,0,Wood,GDE.SpecialSource.GdeItemBondinglacquer GDE.Kit.S.2,,
+GDE.Item.BondingLacquer,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,material,Bonding Lacquer,,2,Uncommon,24,Material,2,Uncommon,0,Wood,GDE.SpecialSource.GdeItemBondinglacquer GDE.Kit.S.2,,
 GDE.Item.BrambleResin,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Bramble Resin,,1,Common,8,Material,1,Common,0,Wood,GDE.SpecialSource.GdeItemBrambleresin,,
 GDE.Item.BramblewicksSpareBlanket,CANDIDATE_ONLY,SEAM_F,yes,no,no,furniture,Bramblewick's Spare Blanket,,1,Uncommon,45,,,,,,GDE.SpecialSource.GdeItemBramblewicksspareblanket,F,placeable furniture is F (housing: Config/Furniture + DecorService)
 GDE.Item.BreakwaterStormOre,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Breakwater Storm Ore,,2,Rare,70,Material,2,Rare,0,Metal,GDE.SpecialSource.GdeItemBreakwaterstormore,,
@@ -1161,6 +1161,22 @@ GDE.Material.0177,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Anchorforge Foun
 GDE.Material.0178,CANDIDATE_ONLY,SEAM_F,yes,no,no,material,Lamplark Hearth Ash,,1,Uncommon,22,,,,,,GDE.Pool.H.D06.Rare GDE.Pool.H.D06.Trade GDE.Pool.H.D06.Work,F,no inherited base material fits; a named-material recipe is F (crafting)
 GDE.Material.0179,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Giltbloom Polished Quartz,,2,Uncommon,84,Material,2,Uncommon,0,Glass,GDE.Pool.S.D06.Rare GDE.Pool.S.D06.Trade GDE.Pool.S.D06.Work,,
 GDE.Material.0180,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Cloisterink Spine Glue,,3,Uncommon,308,Material,3,Uncommon,0,Wood,GDE.Pool.M.D06.Rare GDE.Pool.M.D06.Trade GDE.Pool.M.D06.Work,,
+GDE.Runestone.A.1,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,4,Rare,200,,,,
+GDE.Runestone.A.2,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,4,Rare,200,,,,
+GDE.Runestone.A.3,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,4,Rare,200,,,,
+GDE.Runestone.A.4,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,4,Rare,200,,,,
+GDE.Runestone.H.1,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,1,Uncommon,50,,,,
+GDE.Runestone.H.2,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,1,Uncommon,50,,,,
+GDE.Runestone.H.3,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,1,Uncommon,50,,,,
+GDE.Runestone.H.4,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,1,Uncommon,50,,,,
+GDE.Runestone.M.1,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,3,Rare,150,,,,
+GDE.Runestone.M.2,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,3,Rare,150,,,,
+GDE.Runestone.M.3,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,3,Rare,150,,,,
+GDE.Runestone.M.4,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,3,Rare,150,,,,
+GDE.Runestone.S.1,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,2,Uncommon,100,,,,
+GDE.Runestone.S.2,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,2,Uncommon,100,,,,
+GDE.Runestone.S.3,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,2,Uncommon,100,,,,
+GDE.Runestone.S.4,RUNTIME_ADDED_0.47,RUNTIME,no,no,no,,,,,,,Runestone,2,Uncommon,100,,,,
 GDE.Utility.0012,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,utility,Market Focus Draught,,1,Common,8,Consumable,1,Common,8,Mana 12,GDE.Kit.H.1 GDE.Kit.H.4,,
 GDE.Utility.0013,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,utility,Quaymark Repair Paste,,2,Common,30,Consumable,2,Common,16,Plate 1,GDE.Kit.S.1 GDE.Kit.S.4,,
 GDE.Utility.0014,CANDIDATE_ONLY,SEAM_E,yes,no,no,utility,Courtscribe Warmth Elixir,,3,Common,112,,,,,,GDE.Kit.M.1 GDE.Kit.M.4,E,weather / natural cold damage is not a runtime damage type yet

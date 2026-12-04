@@ -10,6 +10,7 @@ local Items = require(Config.Items)
 local Rarity = require(Config.Rarity)
 local Jackpots = require(Config.Jackpots)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
+local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags)
 
 local Catalog = require(script.Parent.AuthoredCatalog)
 local LootRoll = {}
@@ -162,6 +163,10 @@ function LootRoll.poolCandidates(pool: string, minTier: number, maxTier: number)
 end
 
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
+	-- 0.47 C seams: a flagged extra is skipped (no RNG draw) while its flag is off
+	if extra.flag and not FeatureFlags.isEnabled(extra.flag) then
+		return nil
+	end
 	if rng:NextNumber() >= extra.chance then
 		return nil
 	end
@@ -238,6 +243,7 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 					chance = extra.chance,
 					minTier = if extra.minTier then math.min(4, extra.minTier + shift) else nil,
 					maxTier = math.min(4, (extra.maxTier or 4) + shift),
+					flag = extra.flag,
 				}
 				else extra
 		)

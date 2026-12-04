@@ -302,7 +302,21 @@ return function(Runtime: any, Test: any)
 
 	describe("0.47 C01 | no live source yet: dormant, honest and out of the Grimoire", function()
 		it("every catalogue item is sourcePending: no Grimoire entry, no container theme, no drop pool", function()
+			-- 0.47 C seams (tests/Seams047C): cursed gear (CursedGear pool) and
+			-- vendor-sold items have a live source; they are checked there
+			local Cursed = Runtime.require(Shared .. "Config/CursedEquipment")
+			local Shops = Runtime.require(Shared .. "Config/Shops")
+			local sold: { [string]: boolean } = {}
+			for _, list in Shops.Vendor047 do
+				for _, offer in list do
+					sold[offer.templateId] = true
+				end
+			end
 			for _, t in Catalog do
+				if Cursed.ByItem[t.id] or sold[t.id] then
+					expect(t.sourcePending).toBeNil()
+					continue
+				end
 				expect(t.sourcePending).toBe(true)
 				expect(Grimoire.ChapterOf[t.id]).toBeNil()
 				expect(t.dropPool).toBeNil()

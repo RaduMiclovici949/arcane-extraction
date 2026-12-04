@@ -19,25 +19,10 @@ local seams: { [string]: Seam } = {
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0113"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0121"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0126"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
-	["GDE.Equipment.0139"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0141"] = {
 		category = "equipment",
@@ -49,20 +34,10 @@ local seams: { [string]: Seam } = {
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0165"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0178"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0191"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0195"] = {
 		category = "equipment",
@@ -79,60 +54,30 @@ local seams: { [string]: Seam } = {
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0217"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0220"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0230"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0237"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0243"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0257"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0269"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0274"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0282"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0294"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0295"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0311"] = {
 		category = "equipment",
@@ -144,30 +89,15 @@ local seams: { [string]: Seam } = {
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0321"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0331"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
 	},
-	["GDE.Equipment.0334"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
-	},
 	["GDE.Equipment.0336"] = {
 		category = "equipment",
 		owner = "C",
 		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0347"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only",
 	},
 	["GDE.Equipment.0353"] = {
 		category = "equipment",

@@ -109,7 +109,7 @@ local list: { Route } = {
 		service = "ShopService",
 		folder = "Common",
 		quiet = true,
-		note = "Tavern / home shop; 0.47 vendor sidegrades and material sinks",
+		note = "Tavern / home shop; 0.47 vendor sidegrades, material sinks and bible vendor bindings",
 	},
 	{
 		id = "Sink.Appraisal",

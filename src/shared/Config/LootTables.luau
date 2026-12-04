@@ -26,6 +26,20 @@
 -- `minTier` / `maxTier` bound a pool draw; both move up with the region tier.
 -- `items` (0.47 C01, district pools): one weighted pick among these exact
 -- items (region-specific: they do not move with the region tier).
+-- `flag` (0.47 C seams): the extra rolls only while that Config/Features flag
+-- is on; while it is off it is skipped without an RNG draw, so every other
+-- roll is exactly what it was.
+--
+-- 0.47 C seams [DEFAULT] (0.47 autonomous design), docs/audits/0.47/C/SEAMS.md:
+--   CursedGear: the 17 cursed wands / armors / trinkets (Config/CursedEquipment,
+--     all tier 2-4) from crypt sarcophagi and witches' cauldrons, 2 % per
+--     search, exactly the region's tier (minTier = maxTier = 1 moves with the
+--     region), so Hollowmere never drops one and Silverport / Moonspire /
+--     Astral Dominion drop their own. GearProgression flag (the C02 flag that
+--     owns purification), so nobody finds a curse they could not lift.
+--   Runestone: the 16 runestones (Config/Runestones) from safes and vault
+--     safes, 2 % per search, the region's own tier (the tier a rune fits).
+--     Crafting at the Workshop stays the reliable route. Same flag.
 export type PoolItem = { id: string, weight: number }
 export type Extra = {
 	id: string?,
@@ -34,7 +48,10 @@ export type Extra = {
 	chance: number,
 	minTier: number?,
 	maxTier: number?,
+	flag: string?,
 }
+local CURSED_GEAR: Extra = { pool = "CursedGear", chance = 0.02, minTier = 1, maxTier = 1, flag = "GearProgression" }
+local RUNESTONE: Extra = { pool = "Runestone", chance = 0.02, minTier = 1, maxTier = 1, flag = "GearProgression" }
 export type Container = {
 	displayName: string,
 	rolls: number,
@@ -198,10 +215,11 @@ local containers: { [string]: Container } = {
 		tiers = UP_TO_T3,
 		empty = 0.1,
 		extras = {
-			{ pool = "Tome", chance = 0.08, maxTier = 2 },
+			{ pool = "Tome", chance = 0.08, maxTier = 2 } :: Extra,
 			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
 			{ pool = "Gear", chance = 0.04, maxTier = 2 },
 			{ pool = "ResearchTome", chance = 0.015, minTier = 1, maxTier = 1 },
+			CURSED_GEAR,
 		},
 	},
 
@@ -223,9 +241,10 @@ local containers: { [string]: Container } = {
 		tiers = UP_TO_T3,
 		rarity = START_RARE,
 		extras = {
-			{ pool = "Gear", chance = 0.08, maxTier = 2 },
+			{ pool = "Gear", chance = 0.08, maxTier = 2 } :: Extra,
 			{ pool = "Tome", chance = 0.05, maxTier = 2 },
 			{ pool = "ResearchTome", chance = 0.02, minTier = 2, maxTier = 2 },
+			RUNESTONE,
 		},
 	},
 	SmugglersLockbox = {
@@ -337,8 +356,9 @@ local containers: { [string]: Container } = {
 		tiers = UP_TO_T3,
 		rarity = START_RARE,
 		extras = {
-			{ pool = "Gear", chance = 0.15, maxTier = 2 },
+			{ pool = "Gear", chance = 0.15, maxTier = 2 } :: Extra,
 			{ pool = "ResearchTome", chance = 0.035, minTier = 2, maxTier = 2 },
+			RUNESTONE,
 		},
 	},
 
@@ -358,7 +378,7 @@ local containers: { [string]: Container } = {
 		searchSeconds = 2,
 		themes = { "Witch" },
 		tiers = { [2] = 1 },
-		extras = { { id = "Val_CursedDoll", chance = 0.1 } },
+		extras = { { id = "Val_CursedDoll", chance = 0.1 } :: Extra, CURSED_GEAR },
 	},
 
 	-- Bandit camp (WP8)

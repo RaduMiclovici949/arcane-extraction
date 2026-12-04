@@ -17,6 +17,9 @@
 -- that name them; sources are pending), so the item stays out of the
 -- Grimoire. The chapter that makes a source live clears it and bumps the
 -- Grimoire chapter version. Unsupported candidates: Config/ItemSeams047.
+-- 0.47 C seams (docs/audits/0.47/C/SEAMS.md): cursed gear (Config/CursedEquipment)
+-- drops from the CursedGear loot pool and items a Shops.Vendor047 offer sells
+-- are bought, so neither is sourcePending (both are Grimoire entries).
 
 local Types = require(script.Parent.Types)
 
@@ -333,6 +336,16 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0165",
+		kind = "Wand",
+		displayName = "Breakwatch Tempo Rod",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Epic",
+		trait = "QuickwoodWand",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0181",
 		kind = "Wand",
 		displayName = "Mintward Rangefinder Wand",
@@ -455,6 +468,15 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0321",
+		kind = "Wand",
+		displayName = "Dockforge Counterspell Tome",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Epic",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0337",
 		kind = "Wand",
 		displayName = "Bondwake Reservoir Staff",
@@ -521,6 +543,16 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Rare",
 		trait = "ApprenticeFocus",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0126",
+		kind = "Wand",
+		displayName = "Relayrime Counterspell Tome",
+		tier = 3,
+		goldValue = 400,
+		rarity = "Rare",
+		trait = "WillowWand",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0142",
@@ -677,6 +709,15 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0334",
+		kind = "Wand",
+		displayName = "Quietquill Rangefinder Wand",
+		tier = 3,
+		goldValue = 400,
+		rarity = "Uncommon",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0338",
 		kind = "Wand",
 		displayName = "Frostglass Tempo Rod",
@@ -733,6 +774,16 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Rare",
 		trait = "QuickwoodWand",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0139",
+		kind = "Wand",
+		displayName = "Starbloom Rangefinder Wand",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Epic",
+		trait = "OakWand",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0143",
@@ -858,6 +909,15 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Rare",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0295",
+		kind = "Wand",
+		displayName = "Petitiongold Reservoir Staff",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Epic",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0299",
@@ -1128,6 +1188,15 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0061",
+		kind = "Trinket",
+		displayName = "Mintward Gatherer Brooch",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Uncommon",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0097",
 		kind = "Trinket",
 		displayName = "Bondwake Wayfinder Charm",
@@ -1231,6 +1300,15 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0217",
+		kind = "Trinket",
+		displayName = "Bondwake Keeper",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Legendary",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0233",
 		kind = "Trinket",
 		displayName = "Lowwater Pressureguard",
@@ -1247,6 +1325,15 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Rare",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0269",
+		kind = "Trinket",
+		displayName = "Giltbloom Courier Ring",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Rare",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0273",
@@ -1330,6 +1417,16 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Uncommon",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0074",
+		kind = "Trinket",
+		displayName = "Erratamark Courier Ring",
+		tier = 3,
+		goldValue = 400,
+		rarity = "Uncommon",
+		trait = "QuickFingersRing",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0098",
@@ -1432,6 +1529,16 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Legendary",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0230",
+		kind = "Trinket",
+		displayName = "Cloisterink Second Quill",
+		tier = 3,
+		goldValue = 400,
+		rarity = "Legendary",
+		trait = "CatsEyeRing",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0234",
@@ -1640,6 +1747,15 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0191",
+		kind = "Trinket",
+		displayName = "Crownwalk Duelist Band",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Rare",
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0207",
 		kind = "Trinket",
 		displayName = "Lastanchor Courier Ring",
@@ -1767,6 +1883,15 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Uncommon",
 		trait = "QuickFingersRing",
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0347",
+		kind = "Trinket",
+		displayName = "Anchorforge Gatherer Brooch",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Uncommon",
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0056",
@@ -1942,6 +2067,16 @@ local items: { Types.ItemTemplate } = {
 		trait = "RunnersGarb",
 		plates = 2,
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0113",
+		kind = "Armor",
+		displayName = "Lowwater Reserve Vest",
+		tier = 2,
+		goldValue = 120,
+		rarity = "Rare",
+		plates = 2,
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0133",
@@ -2188,6 +2323,16 @@ local items: { Types.ItemTemplate } = {
 		sourcePending = true,
 	},
 	{
+		id = "GDE.Equipment.0282",
+		kind = "Armor",
+		displayName = "Screeshard Surveyor Coat",
+		tier = 3,
+		goldValue = 400,
+		rarity = "Rare",
+		plates = 3,
+		dropPool = "CursedGear",
+	},
+	{
 		id = "GDE.Equipment.0302",
 		kind = "Armor",
 		displayName = "Stairfrost Surveyor Coat",
@@ -2226,6 +2371,17 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Uncommon",
 		plates = 4,
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0087",
+		kind = "Armor",
+		displayName = "Lastanchor Surveyor Coat",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Uncommon",
+		trait = "RunnersGarb",
+		plates = 4,
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0107",
@@ -2299,6 +2455,16 @@ local items: { Types.ItemTemplate } = {
 		trait = "RunnersGarb",
 		plates = 4,
 		sourcePending = true,
+	},
+	{
+		id = "GDE.Equipment.0243",
+		kind = "Armor",
+		displayName = "Farrelic Provenance Vestment",
+		tier = 4,
+		goldValue = 1200,
+		rarity = "Legendary",
+		plates = 4,
+		dropPool = "CursedGear",
 	},
 	{
 		id = "GDE.Equipment.0263",
@@ -3174,7 +3340,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.BreakwaterStormOre",
