@@ -54,7 +54,7 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | achievement | accepted-blocked | 4 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Achievement.GDE.Collection.H.Fish`, `GDE.Achievement.GDE.Collection.S.Fish`, `GDE.Achievement.GDE.Collection.M.Fish`, `GDE.Achievement.GDE.Collection.A.Fish` | OB-G-21 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | journey | expect:finaleScene | 4 | bible / expected `True`, runtime `False` | `GDE.Legendary.H`, `GDE.Legendary.S`, `GDE.Legendary.M`, `GDE.Legendary.A` | OB-G-26 (OPEN) |
 | veteranCandidate | open | 1 | the candidate is not activated (its OB row owns the missing predicate) | `Veteran.Candidate.7` | OB-G-46 (OPEN) |
-| dualRule | expect:flagOn | 1 | mock only: the Monetization flag is off in the Gameplay profile (A24 release gate) | `Dual.EarlyAccess` | OB-G-66 (IMPLEMENTED (mock); live ACCEPTED_BLOCKED (A24)) |
+| dualRule | expect:flagOn | 1 | mock only: the Monetization flag is off in the Gameplay profile (A24 release gate) | `Dual.EarlyAccess` | OB-G-66 (RUNTIME_VERIFIED (mock); live ACCEPTED_BLOCKED (A24)) |
 
 ## Documented interpretations (not findings)
 
