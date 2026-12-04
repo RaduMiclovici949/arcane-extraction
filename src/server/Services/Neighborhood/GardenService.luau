@@ -267,9 +267,13 @@ local function onRestore(player: Player, profileId: unknown, uid: unknown)
 	if type(profileId) ~= "string" or type(uid) ~= "string" or #uid > 64 then
 		return
 	end
+	-- types -> range -> rate limit -> state (H03: the profile read waits for the limiter)
 	local profile = Restoration.ById[profileId]
+	if not profile or not canAct(player) or not enabled() then
+		return
+	end
 	local data = DataService:GetData(player)
-	if not profile or not data or not canAct(player) or not enabled() then
+	if not data then
 		return
 	end
 	local blocked = workshopBlocked(player)
