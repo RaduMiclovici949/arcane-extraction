@@ -57,6 +57,7 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Businesses = 26,
 	Estate = 26,
 	Study = 28,
+	Professions = 30,
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
@@ -265,6 +266,23 @@ SaveGuard.RECORDS = table.freeze({
 	},
 	{ path = "Onboarding.Tutorial.Steps", check = mapOf(isFinite) },
 	{ path = "Study", check = record({ Proven = "number" }) }, -- v28 (Active: false or { Id, EndsAt })
+	-- v30 (0.47 F professions, owner ProfessionService)
+	{
+		path = "Professions",
+		check = record({
+			Xp = "table",
+			Day = "number",
+			Daily = "table",
+			Done = "table",
+			Garden = "table",
+			Restored = "table",
+		}),
+	},
+	{ path = "Professions.Xp", check = mapOf(isFinite) },
+	{ path = "Professions.Daily", check = mapOf(isFinite) },
+	{ path = "Professions.Done", check = mapOf(isTrue) },
+	{ path = "Professions.Garden", check = mapOf(record({ P = "string", At = "number" })) },
+	{ path = "Professions.Restored", check = mapOf(isFinite) },
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

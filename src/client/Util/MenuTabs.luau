@@ -11,6 +11,7 @@
 --   Atlas     : discovered sites with dates
 --   Chronicle : personal records, lifetime totals, spell mastery ranks,
 --               achievements and the last 50 expeditions (M9.21)
+--   Professions: 0.47 F profession ranks + garden plantings (ProfessionSnapshot)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -18,6 +19,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared.Config.Settings)
 local Text = require(Shared.Util.Text)
+local Net = require(Shared.Net)
 local SettingsRules = require(Shared.Util.SettingsRules)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local Grimoire = require(Shared.Config.Grimoire)
@@ -384,6 +386,44 @@ function MenuTabs.atlas(ctx: Ctx)
 		ctx.row(`  {entry.name} · {date(entry.at)}`)
 	end
 	ctx.row("Open the map in an expedition (Map button / M) to see recorded sites.")
+end
+
+-- 0.47 F professions: the seven profession tracks (ProfessionSnapshot,
+-- ProfessionService). Ranks follow verified outcomes only; rewards are
+-- information, service, commission or titles, never power.
+function MenuTabs.professions(ctx: Ctx)
+	local s = ctx.snapshots.ProfessionSnapshot
+	if not s or type(s.tracks) ~= "table" then
+		ctx.row(Text.get("Ui.Professions.Loading"))
+		return
+	end
+	ctx.row(Text.get("Ui.Professions.Intro"))
+	for _, track in s.tracks do
+		ctx.row(Text.format("Ui.Professions.Track", {
+			name = track.name,
+			rank = track.rank,
+			max = track.maxRank,
+			xp = track.xp,
+			next = if track.nextAt then tostring(track.nextAt) else "-",
+		}))
+		local reward = track.rewards[#track.rewards]
+		if reward then
+			ctx.row(Text.format("Ui.Professions.Reward", { reward = reward }))
+		end
+		if track.nextReward then
+			ctx.row(Text.format("Ui.Professions.NextReward", { reward = track.nextReward }))
+		end
+	end
+	for _, planting in s.garden or {} do
+		ctx.row(Text.format("Ui.Professions.Planting", {
+			slot = planting.slot,
+			name = planting.name,
+			time = if (planting.left or 0) > 0 then Ui.formatDuration(planting.left) else Text.get("Ui.Garden.Ripe"),
+		}))
+	end
+	ctx.row(Text.get("Ui.Professions.Refresh"), Text.get("Ui.Professions.RefreshButton"), function()
+		Net.get("RequestProfessionSnapshot"):FireServer()
+	end)
 end
 
 function MenuTabs.chronicle(ctx: Ctx)

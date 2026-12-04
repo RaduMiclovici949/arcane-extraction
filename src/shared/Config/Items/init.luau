@@ -142,9 +142,17 @@ local parts: { { ItemTemplate } } = {
 -- 0.47 F recipes: an item whose bible recipe is live (every input has a live
 -- source, Config/Recipes047F.LiveOutputs) has a live source now
 local CraftedLive = require(script.Parent.Recipes047F).LiveOutputs
+-- 0.47 F professions: an item a gather node or work source gives
+-- (Config/Gathering047.LiveItems) has a live source now
+local GatheredLive = require(script.Parent.Gathering047).LiveItems
+-- ... or that a restoration cache overlay gives (Config/Restoration047.CacheItems, OB-F-28)
+local CacheLive = require(script.Parent.Restoration047).CacheItems
 for _, part in parts do
 	for _, template in part do
-		if template.sourcePending and CraftedLive[template.id] then
+		if
+			template.sourcePending
+			and (CraftedLive[template.id] or GatheredLive[template.id] or CacheLive[template.id])
+		then
 			template = table.clone(template)
 			template.sourcePending = nil
 		end

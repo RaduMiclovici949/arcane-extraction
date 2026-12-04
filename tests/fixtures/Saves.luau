@@ -309,6 +309,22 @@ local function v29(): { [string]: any }
 	return save
 end
 
+-- v30 (0.47 F professions): the profession record (ProfessionService). This
+-- save has rank xp, a crop in its public slot and one committed restoration.
+local function v30(): { [string]: any }
+	local save = v29()
+	save.DataVersion = 30
+	save.Professions = {
+		Xp = { Herbalism = 120 },
+		Day = 20720,
+		Daily = { ["Herbalism:GDE.Gather.H.D01.1"] = 20 },
+		Done = { ["gather:GDE.Gather.H.D01.1:x"] = true },
+		Garden = { public = { P = "GDE.Garden.H.D03", At = 1790200000 } },
+		Restored = { ["GDE.Restore.H.D01"] = 1 },
+	}
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -340,6 +356,7 @@ Saves.ByVersion = {
 	v27,
 	v28,
 	v29,
+	v30,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

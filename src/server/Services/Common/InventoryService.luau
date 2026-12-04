@@ -290,7 +290,8 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?, condit
 	if bound then
 		item.bound = true
 	end
-	if condition and template.kind == "Valuable" then
+	-- 0.47 F professions: a gathered material carries its seeded sample quality
+	if condition and (template.kind == "Valuable" or template.kind == "Material") then
 		item.c = condition
 	end
 	return item
@@ -1097,6 +1098,59 @@ function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
 			return ItemLedger.readOnly(item)
 		end
 	end
+	return nil
+end
+
+-- 0.47 F professions (restoration at a site bench): in ONE step, removes the
+-- carried items `takeUids` (inputs) and sets `fields` on the carried item
+-- `uid` (same UID: only ItemLedger.SettableFields, condition codes checked).
+-- All or nothing: nil on success, else why not. Never touches the stash.
+function InventoryService:TransactCarried(
+	player: Player,
+	uid: string,
+	fields: { [string]: any },
+	takeUids: { string }
+): string?
+	local data = getData(player)
+	if not data or not data.Run then
+		return "no run"
+	end
+	local target: any = nil
+	local found: { [string]: boolean } = {}
+	for _, item in data.Run.Carried do
+		if item.uid == uid then
+			target = item
+		end
+		found[item.uid] = true
+	end
+	if not target then
+		return "item not carried"
+	end
+	local seen: { [string]: boolean } = {}
+	for _, take in takeUids do
+		if take == uid or seen[take] or not found[take] then
+			return "input not carried"
+		end
+		seen[take] = true
+	end
+	for name, value in fields do
+		local kind = (ItemLedger.SettableFields :: any)[name]
+		if name ~= "c" or kind == nil or type(value) ~= kind or not ItemLedger.ConditionCodes[value] then
+			return `field {tostring(name)} can't be set`
+		end
+	end
+	local kept: { ItemInstance } = {}
+	for _, item in data.Run.Carried do
+		if not seen[item.uid] then
+			table.insert(kept, item)
+		end
+	end
+	data.Run.Carried = kept
+	for name, value in fields do
+		target[name] = value
+	end
+	record(player, "TransactCarried", `{uid} took={table.concat(takeUids, ",")}`)
+	notifyChanged(player, false)
 	return nil
 end
 

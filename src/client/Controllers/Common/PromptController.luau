@@ -12,7 +12,8 @@ local LocalPlayer = Players.LocalPlayer
 
 local PromptController = {}
 
-local ATTRIBUTE_FOR: { [string]: string } = { BreakIn = "BreakInTime", Search = "SearchTime" }
+-- 0.47 F professions: gather nodes ("Gather", gear stat gatherTime, OB-F-23)
+local ATTRIBUTE_FOR: { [string]: string } = { BreakIn = "BreakInTime", Search = "SearchTime", Gather = "GatherTime" }
 
 local function apply(prompt: ProximityPrompt)
 	local kind = prompt:GetAttribute("HoldKind")
@@ -64,6 +65,7 @@ function PromptController:Start()
 	end)
 	LocalPlayer:GetAttributeChangedSignal("BreakInTime"):Connect(applyAll)
 	LocalPlayer:GetAttributeChangedSignal("SearchTime"):Connect(applyAll)
+	LocalPlayer:GetAttributeChangedSignal("GatherTime"):Connect(applyAll)
 	applyAll()
 end
 

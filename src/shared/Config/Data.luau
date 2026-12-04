@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 29, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 30, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
 		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
@@ -165,6 +165,11 @@ return table.freeze({
 		-- owner: SchoolStudyService (v28, 0.47A public school study). Active = false or
 		-- { Id, EndsAt } (one study at a time); Proven = highest region tier extracted from.
 		Study = table.freeze({ Active = false, Proven = 0 }),
+		-- owner: ProfessionService (v30, 0.47 F professions; Shared/Util/ProfessionRules).
+		-- Xp[track] lifetime profession xp (kept by Ascension); Day + Daily["<track>:<target>"]
+		-- + Done[actionKey]: today's per-target xp and credited outcomes; Garden[slot] =
+		-- { P = profileId, At = plantedAt }; Restored[profileId] = committed restorations.
+		Professions = table.freeze({ Xp = {}, Day = 0, Daily = {}, Done = {}, Garden = {}, Restored = {} }),
 		-- owner: DownedService (v20, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
 		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
 		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).

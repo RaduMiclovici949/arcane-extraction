@@ -65,6 +65,7 @@ local InventoryService: any
 local GearService: any
 local TreasureMapService: any -- optional
 local PuzzleCacheService: any -- 0.47 E closure OB-E-24 (Map)
+local ServiceDeskService: any -- 0.47 F professions OB-F-28 (Map)
 local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
 local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
@@ -185,6 +186,31 @@ local function announceLegendaries(player: Player, found: { Found })
 	end
 end
 
+-- A district permit this run or an active public commission (merchant /
+-- repair / craft authored quest) in `district`: lawful access to that
+-- district's commission sites (containers here, gather nodes: GatherService).
+function LootService:HasCommission(player: Player, district: any): boolean
+	local data = DataService:GetData(player)
+	if typeof(district) ~= "string" or not data then
+		return false
+	end
+	if data.Run ~= nil and data.Run.DistrictPermits ~= nil and data.Run.DistrictPermits[district] == true then
+		return true
+	end
+	for id, active in data.Quests.Authored or {} do
+		local quest = Catalog.Quests[id]
+		if
+			quest
+			and quest.location == district
+			and (not active.expiresAt or os.time() < active.expiresAt)
+			and (quest.category == "merchant" or quest.objective.kind == "repair" or quest.objective.kind == "craft")
+		then
+			return true
+		end
+	end
+	return false
+end
+
 local function onSearch(state: ContainerState, player: Player)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -195,28 +221,7 @@ local function onSearch(state: ContainerState, player: Player)
 	local access = state.part:GetAttribute("AuthoredLootAccess")
 	local commission = false
 	if access == "permit or public commission" then
-		local data = DataService:GetData(player)
-		local district = state.part:GetAttribute("DistrictId")
-		commission = data ~= nil
-			and data.Run ~= nil
-			and data.Run.DistrictPermits ~= nil
-			and data.Run.DistrictPermits[district] == true
-		for id, active in (data and data.Quests.Authored) or {} do
-			local quest = Catalog.Quests[id]
-			if
-				quest
-				and quest.location == district
-				and (not active.expiresAt or os.time() < active.expiresAt)
-				and (
-					quest.category == "merchant"
-					or quest.objective.kind == "repair"
-					or quest.objective.kind == "craft"
-				)
-			then
-				commission = true
-				break
-			end
-		end
+		commission = LootService:HasCommission(player, state.part:GetAttribute("DistrictId"))
 	end
 	if access == "permit or public commission" and not commission then
 		Notify:FireClient(player, Text.get("Loot.ThisContainerRequiresAn"), "bad")
@@ -288,6 +293,13 @@ local function onSearch(state: ContainerState, player: Player)
 	local found: { Found } = {}
 	if PuzzleCacheService and typeof(socketId) == "string" then
 		for _, entry in PuzzleCacheService:Search(player, socketId) or {} do
+			table.insert(found, entry)
+		end
+	end
+	-- 0.47 F professions OB-F-28: a restoration cache overlay for a searcher who
+	-- committed that district's restoration service (ServiceDeskService)
+	if ServiceDeskService and typeof(socketId) == "string" then
+		for _, entry in ServiceDeskService:SearchCache(player, socketId) or {} do
 			table.insert(found, entry)
 		end
 	end
@@ -409,6 +421,7 @@ function LootService:Init(registry)
 	GearService = registry.GearService
 	TreasureMapService = registry.TreasureMapService
 	PuzzleCacheService = registry.PuzzleCacheService
+	ServiceDeskService = registry.ServiceDeskService
 	AIService = registry.AIService
 end
 

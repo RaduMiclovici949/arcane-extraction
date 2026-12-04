@@ -34,6 +34,8 @@ local KIND_COLOR: { [string]: Color3 } = {
 	["Guest gallery"] = Color3.fromRGB(200, 170, 90),
 	["Courier kiosk"] = Color3.fromRGB(140, 95, 40),
 	["Quiet pavilion"] = Color3.fromRGB(110, 150, 140),
+	["Public garden"] = Color3.fromRGB(90, 150, 90),
+	["Maintenance court"] = Color3.fromRGB(120, 100, 150),
 }
 local BOOTH_LABEL: { [string]: string } = {
 	TravelTavern = "Ui.HomeSites.BoothTravel",
@@ -43,6 +45,8 @@ local BOOTH_LABEL: { [string]: string } = {
 	PublicResearch = "Ui.HomeSites.BoothResearch",
 	Showroom = "Ui.HomeSites.BoothShowroom",
 	Stash = "Ui.HomeSites.BoothCourier",
+	PublicGarden = "Ui.HomeSites.BoothGarden",
+	MaintenanceCourt = "Ui.HomeSites.BoothCourt",
 }
 
 -- Center of a site on the row (pure: the same for every hub).

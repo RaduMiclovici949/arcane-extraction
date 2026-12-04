@@ -334,6 +334,26 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 F professions (bible F04, GDE-J01-10): the seven profession tracks
+	-- (ProfessionService: xp from verified outcomes, ranks, titles), material
+	-- service sinks and restoration at the district sites (ServiceDeskService),
+	-- gardening and the Maintenance courts (GardenService). Off = no xp, no
+	-- desk, bench, garden or court acts (saved records stay untouched).
+	Professions047 = {
+		default = false,
+		since = "0.47",
+		gate = "Professions047F tests + Studio run (deliver a sink, restore an item, plant + harvest, ranks panel)",
+		description = "Profession ranks, material service sinks, restoration and magical gardening.",
+	},
+	-- 0.47 F professions: the 143 gather nodes and 26 work sources at their
+	-- authored sites (GatherService, Config/Gathering047). Needs the explored
+	-- sites (Exploration047). Off = no node is built.
+	Gathering047 = {
+		default = false,
+		since = "0.47",
+		gate = "Professions047F tests + Studio run (gather a node, quality, respawn, a work source)",
+		description = "Gather nodes and site work sources with seeded quality and respawn.",
+	},
 	-- 0.47 E03: supply caravans (Config/Caravans047, CaravanService) travel
 	-- their district routes on the world clock and sell capped stock at stops;
 	-- a failed escort leaves a public fallback supply. Off = no caravans.
@@ -509,6 +529,8 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Professions047",
+		"Gathering047",
 		"Unidentified047",
 		"FieldKit047",
 		"SpecialLoot047",
@@ -545,7 +567,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 31,
+	Version = 32, -- 0.47 F: Professions047, Gathering047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

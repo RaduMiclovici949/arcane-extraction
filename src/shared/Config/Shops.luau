@@ -165,24 +165,10 @@ local vendorTavern: { Offer } = {
 	-- Chalk, Cargo Inspection Lens, Anchor Alignment Plumb) are sold only at
 	-- their authored site counters (Config/SiteCounters047), never here.
 	-- 0.47 E closure (OB-E-15 / OB-D-02) stand-ins for crafted field kit items.
-	-- 0.47 F recipes (OB-F-05): GDE.Utility.0015 (GDE.Recipe.004) and 0016
-	-- (GDE.Recipe.005) are crafted from their bible recipes now, so their
-	-- stand-in offers are gone. 0014 (GDE.Recipe.003) and 0017 (GDE.Recipe.006)
-	-- have their recipes too, but an input has no live source yet (Cryostatic
-	-- Salt, Canal Pearl Silt: F professions), so these two TEMPORARY stand-ins
-	-- stay until it has: OPEN row OB-F-33 (FA-0.47-02 register rule).
-	{
-		templateId = "GDE.Utility.0014", -- Courtscribe Warmth Elixir: Cryostatic Salt, Frostglass Felt, Essence
-		price = 60,
-		materials = { Glass = 1, Cloth = 1, Essence = 1 },
-		kind = "MaterialSink",
-	},
-	{
-		templateId = "GDE.Utility.0017", -- Canalweft Survey Chalk: Canal Pearl Silt, Green Copper, Cloth
-		price = 30,
-		materials = { Gem = 1, Metal = 1, Cloth = 1 },
-		kind = "MaterialSink",
-	},
+	-- 0.47 F recipes (OB-F-05) + F professions (OB-F-33): GDE.Utility.0014-0017
+	-- are crafted from their bible recipes (GDE.Recipe.003-006); the last
+	-- stand-in offers (0014 / 0017) are gone now that their inputs Cryostatic
+	-- Salt and Canal Pearl Silt have live work sources (Config/Gathering047).
 	-- 0.47 F (lane F-items): the M.D03 laboratory supply desk's research
 	-- specimen record at its bible price; sold here until its site desk is
 	-- placed. Its research use is OB-F-24 (F research).

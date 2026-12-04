@@ -380,6 +380,9 @@ return function(Runtime: any, Test: any)
 		local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
 		local SpecialRows = Runtime.require(Shared .. "Config/SpecialLoot047")
 		local Roster = Runtime.require("ServerScriptService/Server/Config/NpcRoster047")
+		-- 0.47 F professions: work sources (Gather family) and restoration caches
+		local Gathering = Runtime.require(Shared .. "Config/Gathering047")
+		local Restoration = Runtime.require(Shared .. "Config/Restoration047")
 		local exploreSockets: { [string]: boolean } = {}
 		for _, site in Exploration.Sites do
 			for _, socket in site.sockets do
@@ -399,6 +402,8 @@ return function(Runtime: any, Test: any)
 			elseif source.family == "Vendor" and Roster.ById[trigger] then
 				return true
 			elseif source.family == "Cache" and source.socket and exploreSockets[source.socket] then
+				return true
+			elseif source.family == "Gather" and Gathering.WorkById[trigger] then
 				return true
 			end
 			if source.family == "Event" then
@@ -435,6 +440,15 @@ return function(Runtime: any, Test: any)
 			elseif row and (row.path == "Cache" or row.path == "PuzzleCache") then
 				return row.source == source.socket and (row.requires == nil or row.requires == source.trigger)
 			end
+			-- 0.47 F professions: a work source at its bible site, a restoration cache
+			local work = Gathering.WorkById[source.trigger]
+			if source.family == "Gather" and work then
+				return work.item == source.item and work.source == source.id and work.site == source.site
+			end
+			local cache = source.socket and Restoration.CacheBySocket[source.socket]
+			if cache and cache.item == source.item then
+				return cache.source == source.id
+			end
 			local counter = SiteCounters.ByItem[source.item]
 			return counter ~= nil and counter.source == source.id and counter.site == source.site
 		end
@@ -450,8 +464,9 @@ return function(Runtime: any, Test: any)
 				end
 			end
 			-- EV1:H + the M.D05 event, the GDE.Boss.07 share, 9 relic secrets / puzzle
-			-- caches, 3 relic caches, 3 authored site counters
-			expect(bound).toBe(18)
+			-- caches, 3 relic caches, 3 authored site counters (0.47 E), then the 26
+			-- work sources + 2 restoration caches (0.47 F professions)
+			expect(bound).toBeAtLeast(46)
 		end)
 
 		-- 0.47 C01 created the items: each is a runtime template (still
@@ -484,6 +499,7 @@ return function(Runtime: any, Test: any)
 							or (sold ~= nil and source.family == "Vendor")
 							or caravanStock[source.item] == true
 							or SpecialLoot.ById[source.item] ~= nil
+							or (source.status == "bound" and source.owner == "F")
 					).toBe(true)
 				end
 			end

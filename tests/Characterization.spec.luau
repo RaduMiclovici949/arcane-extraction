@@ -224,6 +224,15 @@ local ADDED: { { string } } = {
 		"Study.Proven",
 	}, -- v28 (0.47A school starter + public study)
 	{}, -- v29 (0.47 E OB-E-22: item instances may carry u; no template change)
+	{
+		"Professions",
+		"Professions.Daily",
+		"Professions.Day",
+		"Professions.Done",
+		"Professions.Garden",
+		"Professions.Restored",
+		"Professions.Xp",
+	}, -- v30 (0.47 F professions)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -238,6 +247,12 @@ local DATA_HOLDERS = {
 	Grimoire = true,
 	["Quests.Done"] = true,
 	Receipts = true,
+	-- v30 (0.47 F professions): id -> value maps
+	["Professions.Xp"] = true,
+	["Professions.Daily"] = true,
+	["Professions.Done"] = true,
+	["Professions.Garden"] = true,
+	["Professions.Restored"] = true,
 	["Sigils.Items"] = true,
 	["Contracts.Boards"] = true,
 	["Contracts.Active"] = true,

@@ -17,7 +17,7 @@
 -- gear here, clamped by Config/StatCaps; empty while the Identities flag is
 -- off. With the flag on, identity also sets the character's MaxHealth.
 --
--- Replicates Player attributes for the client: "BreakInTime", "SearchTime"
+-- Replicates Player attributes for the client: "BreakInTime", "SearchTime", "GatherTime"
 -- (hold-time multipliers), "ContainerSense" (studs), "Monocle" (bool).
 
 local Players = game:GetService("Players")
@@ -130,6 +130,7 @@ end
 local function replicate(player: Player)
 	player:SetAttribute("BreakInTime", GearService:Get(player, "breakInTime"))
 	player:SetAttribute("SearchTime", GearService:Get(player, "searchTime"))
+	player:SetAttribute("GatherTime", GearService:Get(player, "gatherTime")) -- 0.47 F OB-F-23
 	local sense = GearService:Get(player, "containerSense")
 	player:SetAttribute("ContainerSense", if sense > 0 then sense else nil)
 	player:SetAttribute("Monocle", if GearService:Get(player, "monocle") then true else nil)
@@ -313,6 +314,9 @@ function GearService:Init(registry)
 			return GearService:Get(player, "breakInTime")
 		elseif holdKind == "Search" then
 			return GearService:Get(player, "searchTime")
+		elseif holdKind == "Gather" then
+			-- 0.47 F professions (OB-F-23): gather nodes read the gear stat gatherTime
+			return GearService:Get(player, "gatherTime")
 		end
 		return 1
 	end)

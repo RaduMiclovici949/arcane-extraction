@@ -34,4 +34,18 @@ function AcquisitionKeys.forSource(sourceId: string, chance: number, instanceId:
 	return `acqroll:{sourceId}:{instanceId}`, AcquisitionKeys.RollKind
 end
 
+-- 0.47 F professions: a work / gather source (bible claim scope "per committed
+-- eligible instance", even at probability 1) and a restoration cache overlay
+-- (one per committed restoration service): once per server-generated
+-- instance id. "acqwork:<sourceId>:<instanceId>", Kind "AcquisitionWork"
+-- (instance-scoped: short retention, ReceiptLedger.RetentionByKind).
+AcquisitionKeys.WorkKind = "AcquisitionWork"
+
+function AcquisitionKeys.forWork(sourceId: string, instanceId: string): (string?, string?)
+	if type(instanceId) ~= "string" or instanceId == "" then
+		return nil, nil
+	end
+	return `acqwork:{sourceId}:{instanceId}`, AcquisitionKeys.WorkKind
+end
+
 return AcquisitionKeys

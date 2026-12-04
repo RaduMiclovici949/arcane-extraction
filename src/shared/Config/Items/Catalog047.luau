@@ -32,7 +32,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Uncommon",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0052",
@@ -248,7 +247,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Uncommon",
 		trait = "HealersBranch",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0105",
@@ -465,7 +463,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Uncommon",
 		trait = "WillowWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0102",
@@ -1867,7 +1864,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Uncommon",
 		trait = "RunnersGarb",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0113",
@@ -2007,7 +2003,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Uncommon",
 		plates = 3,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0110",

@@ -354,6 +354,13 @@ local Steps: { Step } = {
 			end
 		end
 	end,
+	-- 29 -> 30 (0.47 F professions): the empty profession record (no xp, no crop,
+	-- no restoration yet). Nothing before v30 earned profession xp. Write-if-absent.
+	function(data)
+		if type(data.Professions) ~= "table" then
+			data.Professions = { Xp = {}, Day = 0, Daily = {}, Done = {}, Garden = {}, Restored = {} }
+		end
+	end,
 }
 
 local SaveMigrations = {}

@@ -24,6 +24,8 @@ return function(Runtime, Test)
 	local Exploration = Runtime.require(Shared .. "Config/Exploration047")
 	local Sources = Runtime.require(Shared .. "Config/AcquisitionSources")
 	local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
+	local Gathering047 = Runtime.require(Shared .. "Config/Gathering047")
+	local Restoration047 = Runtime.require(Shared .. "Config/Restoration047")
 	local ExploreRules = Runtime.require(Shared .. "Util/ExploreRules")
 	local SecretCustody = Runtime.require("ServerScriptService/Server/Util/SecretCustody")
 	local SpecialLoot = Runtime.require("ServerScriptService/Server/Util/SpecialLoot047")
@@ -401,6 +403,11 @@ return function(Runtime, Test)
 				end
 				local counter = SiteCounters.ByItem[source.item]
 				live = live or (counter ~= nil and counter.source == source.id)
+				-- 0.47 F professions: a work source / a restoration cache overlay grants it
+				local work = Gathering047.WorkById[source.trigger]
+				live = live or (work ~= nil and work.source == source.id and work.item == source.item)
+				local cache = source.socket and Restoration047.CacheBySocket[source.socket]
+				live = live or (cache ~= nil and cache.source == source.id and cache.item == source.item)
 				expect(`{source.id} {source.status}`).toBe(`{source.id} {if live then "bound" else "pending"}`)
 			end
 		end)

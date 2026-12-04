@@ -49,11 +49,11 @@ KINDS = [
     {'kind': 'Property registry', 'booths': ['PropertyRow'], 'open': None},
     {'kind': 'Community workshop', 'booths': ['PublicWorkshop', 'PublicCauldron'], 'open': None},
     {'kind': 'Reading room', 'booths': ['PublicResearch'], 'open': None},
-    {'kind': 'Public garden', 'booths': [], 'open': 'OB-F-29'},
+    {'kind': 'Public garden', 'booths': ['PublicGarden'], 'open': None},  # 0.47 F professions
     {'kind': 'Furnishing showroom', 'booths': ['Showroom'], 'open': None},
     {'kind': 'Guest gallery', 'booths': ['PropertyRow'], 'open': None},
     {'kind': 'Courier kiosk', 'booths': ['Stash'], 'open': None},
-    {'kind': 'Maintenance court', 'booths': [], 'open': 'OB-F-29'},
+    {'kind': 'Maintenance court', 'booths': ['MaintenanceCourt'], 'open': None},  # 0.47 F professions
     {'kind': 'Quiet pavilion', 'booths': [], 'open': None},
 ]
 
