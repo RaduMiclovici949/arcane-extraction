@@ -13,30 +13,30 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 (founder FA-0.47-09 fishing, or FA-0.47-11 removed public facility: never built, no substitute, with its
 ACCEPTED_BLOCKED OB row). `ACCEPTED` is never self-issued.
 
-F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`.
+F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`, `F-BENCH-2_house_unlock.md`.
 
 ## Summary
 
 | Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | ACCEPTED_BLOCKED | Findings | Obligations |
 |---|---|---|---|---|---|---|---|---|
-| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 1 | 231 | 1 | 8 | 9 | OB-F-26, OB-F-50 |
-| Research (Research_100 + the 57 A school projects) | 157 | 0 | 2 | 150 | 0 | 5 | 7 | OB-F-41, OB-F-50 |
+| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 1 | 228 | 4 | 8 | 9 | OB-F-26, OB-F-50 |
+| Research (Research_100 + the 57 A school projects) | 157 | 0 | 2 | 149 | 1 | 5 | 7 | OB-F-41, OB-F-50 |
 | Research lore entries | 13 | 0 | 0 | 13 | 0 | 0 | 0 | - |
 | Quest crafts (Quest_Craft_21) | 21 | 0 | 0 | 21 | 0 | 0 | 0 | - |
 | Gather nodes | 143 | 0 | 0 | 142 | 1 | 0 | 0 | - |
 | Work / gather sources (B Special_Acquisition_80) | 26 | 0 | 0 | 26 | 0 | 0 | 0 | - |
 | Material service sinks | 203 | 0 | 1 | 201 | 1 | 0 | 1 | OB-F-50 |
-| Restoration profiles | 40 | 0 | 0 | 40 | 0 | 0 | 0 | - |
-| Gardening profiles | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
+| Restoration profiles | 40 | 0 | 0 | 39 | 1 | 0 | 0 | - |
+| Gardening profiles | 6 | 0 | 0 | 5 | 1 | 0 | 0 | - |
 | Profession tracks | 8 | 0 | 7 | 0 | 0 | 1 | 8 | OB-F-51, OB-F-53 |
 | Property rooms | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Architectural finishes | 16 | 0 | 0 | 16 | 0 | 0 | 0 | - |
 | Public station bindings | 12 | 0 | 0 | 0 | 0 | 12 | 12 | OB-F-61 |
 | Fishing new species | 16 | 0 | 0 | 0 | 0 | 16 | 16 | OB-F-53 |
-| F item templates (Crafted047F) + F-named baits | 162 | 0 | 1 | 148 | 0 | 13 | 14 | OB-F-26, OB-F-60 |
+| F item templates (Crafted047F) + F-named baits | 162 | 0 | 1 | 146 | 2 | 13 | 14 | OB-F-26, OB-F-60 |
 | Curated furniture (Furniture047) | 220 | 0 | 0 | 220 | 0 | 0 | 0 | - |
 | Neighborhood site briefs (HOME.1-10) | 40 | 0 | 0 | 24 | 0 | 16 | 16 | OB-F-61 |
-| **All** | 1330 | 0 | 12 | 1244 | 3 | 71 | 83 | |
+| **All** | 1330 | 0 | 12 | 1236 | 11 | 71 | 83 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -177,7 +177,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.002` | INTEGRATED | - |
 | `GDE.Recipe.003` | INTEGRATED | - |
 | `GDE.Recipe.004` | INTEGRATED | - |
-| `GDE.Recipe.005` | INTEGRATED | - |
+| `GDE.Recipe.005` | RUNTIME_VERIFIED | - |
 | `GDE.Recipe.006` | INTEGRATED | - |
 | `GDE.Recipe.007` | INTEGRATED | - |
 | `GDE.Recipe.008` | ACCEPTED_BLOCKED | accepted-blocked |
@@ -185,7 +185,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.010` | INTEGRATED | - |
 | `GDE.Recipe.011` | INTEGRATED | - |
 | `GDE.Recipe.012` | INTEGRATED | - |
-| `GDE.Recipe.013` | INTEGRATED | - |
+| `GDE.Recipe.013` | RUNTIME_VERIFIED | - |
 | `GDE.Recipe.014` | INTEGRATED | - |
 | `GDE.Recipe.015` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Recipe.016` | INTEGRATED | - |
@@ -227,7 +227,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.052` | INTEGRATED | - |
 | `GDE.Recipe.053` | INTEGRATED | - |
 | `GDE.Recipe.054` | INTEGRATED | - |
-| `GDE.Recipe.055` | INTEGRATED | - |
+| `GDE.Recipe.055` | RUNTIME_VERIFIED | - |
 | `GDE.Recipe.056` | INTEGRATED | - |
 | `GDE.Recipe.057` | INTEGRATED | - |
 | `GDE.Recipe.058` | ACCEPTED_BLOCKED | accepted-blocked |
@@ -484,7 +484,7 @@ Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible a
 | `GDE.Research.058` | INTEGRATED | - |
 | `GDE.Research.059` | INTEGRATED | - |
 | `GDE.Research.060` | INTEGRATED | - |
-| `GDE.Research.061` | INTEGRATED | - |
+| `GDE.Research.061` | RUNTIME_VERIFIED | - |
 | `GDE.Research.062` | INTEGRATED | - |
 | `GDE.Research.063` | INTEGRATED | - |
 | `GDE.Research.064` | INTEGRATED | - |
@@ -1002,7 +1002,7 @@ Checked: site, eligible items, input, quantity, fee, receipt = bible; site + ser
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Restore.H.D01` | INTEGRATED | - |
+| `GDE.Restore.H.D01` | RUNTIME_VERIFIED | - |
 | `GDE.Restore.H.D02` | INTEGRATED | - |
 | `GDE.Restore.H.D03` | INTEGRATED | - |
 | `GDE.Restore.H.D04` | INTEGRATED | - |
@@ -1049,7 +1049,7 @@ Checked: name, item, site, seed, growth, harvest, cap = bible; home Greenhouse o
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Garden.H.D03` | INTEGRATED | - |
+| `GDE.Garden.H.D03` | RUNTIME_VERIFIED | - |
 | `GDE.Garden.H.D04` | INTEGRATED | - |
 | `GDE.Garden.H.D08` | INTEGRATED | - |
 | `GDE.Garden.H.D09` | INTEGRATED | - |
@@ -1196,7 +1196,7 @@ Checked: name, tier, rarity = bible; not sourcePending; a live source; a use (ty
 | `GDE.Material.0049` | INTEGRATED | - |
 | `GDE.Material.0052` | INTEGRATED | - |
 | `GDE.Material.0054` | INTEGRATED | - |
-| `GDE.Material.0058` | INTEGRATED | - |
+| `GDE.Material.0058` | RUNTIME_VERIFIED | - |
 | `GDE.Material.0060` | INTEGRATED | - |
 | `GDE.Material.0061` | INTEGRATED | - |
 | `GDE.Material.0064` | INTEGRATED | - |
@@ -1259,7 +1259,7 @@ Checked: name, tier, rarity = bible; not sourcePending; a live source; a use (ty
 | `GDE.Utility.0021` | INTEGRATED | - |
 | `GDE.Utility.0022` | INTEGRATED | - |
 | `GDE.Utility.0023` | INTEGRATED | - |
-| `GDE.Utility.0024` | INTEGRATED | - |
+| `GDE.Utility.0024` | RUNTIME_VERIFIED | - |
 | `GDE.Utility.0025` | INTEGRATED | - |
 | `GDE.Utility.0027` | INTEGRATED | - |
 | `GDE.Utility.0028` | INTEGRATED | - |

@@ -60,7 +60,7 @@ Setup: Edit mode, Workspace `PlaceKind = "Neighborhood"`, `NeighborhoodId = "H.H
 
 ## FA-0.47-12: Cauldron Hut at the Cottage
 - The founder overrode the 0.46 baseline: `Config/Buildings` CauldronHut has `minHouseTier = 1` (it was 2).
-- A Cottage can now build every facility a tier-1 recipe needs: Wand Workshop, Cauldron Hut, Arcane Library and Herb Garden.
+- Each facility a tier-1 recipe needs (Wand Workshop, Cauldron Hut, Arcane Library, Herb Garden) can now be built at a Cottage. The Cottage has 3 building slots (0.46), so it holds three of the four; the fourth needs the Townhouse (F-BENCH-2).
 - Unchanged: the build cost of 3500, the levels, recipe tiers and facility tiers (M8.17), and the neighborhood gates.
 - Pinned by `Regression | FA-0.47-12` in `HouseUnlock047F`.
-- The Chapter F Studio re-check builds a Cauldron Hut at a Cottage and crafts a tier-1 Cauldron recipe there.
+- Studio-verified in `runtime/F-BENCH-2_house_unlock.md`: the Cauldron Hut was built at a Cottage and a tier-1 Cauldron recipe was crafted there.
