@@ -1,7 +1,8 @@
 --!strict
 -- 0.47 D03 functional exploration (docs/audits/0.47/D/EXPLORE.md): the
--- representative batch of Config/Exploration047, built by the real
--- Util/ExploreWorld and run by the real ExplorationService (fake engine).
+-- 40 explored districts of Config/Exploration047 (the D03 batch of 17 plus
+-- the 23 that 0.47 E OB-D-01 added), built by the real Util/ExploreWorld and
+-- run by the real ExplorationService (fake engine).
 
 local fs = require("@lune/fs")
 local Roblox = require("@lune/roblox")
@@ -97,7 +98,7 @@ return function(Runtime: any, Test: any)
 			expect(Features.Profiles.Gameplay.Exploration047).toBe(true)
 		end)
 
-		it("each batch district has its six bible sites; ids are unique", function()
+		it("each explored district has its six bible sites; ids are unique", function()
 			local perDistrict: { [string]: number } = {}
 			for _, site in Exploration.Sites do
 				perDistrict[site.district] = (perDistrict[site.district] or 0) + 1
@@ -191,7 +192,7 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("every batch district has a district record stone tagged AtlasSite", function()
+		it("every explored district has a district record stone tagged AtlasSite", function()
 			local recorded: { [string]: number } = {}
 			for _, regionId in { "H", "S", "M", "A" } do
 				local _, tags = buildExplore(Runtime, regionId)
@@ -243,7 +244,7 @@ return function(Runtime: any, Test: any)
 			end
 		end
 
-		it("every PLANNED socket of the batch districts is placed once, at its planned site", function()
+		it("every PLANNED socket of the explored districts is placed once, at its planned site", function()
 			local placed: { [string]: boolean } = {}
 			local count = 0
 			for _, site in Exploration.Sites do
@@ -260,7 +261,7 @@ return function(Runtime: any, Test: any)
 			for id in planned do
 				expect(`{id} {placed[id] == true}`).toBe(`{id} true`)
 			end
-			expect(count).toBe(409)
+			expect(count).toBe(967) -- D03 batch 409 + OB-D-01 558
 		end)
 
 		it("every new socket resolves its district pool and archetype; no id is already live", function()
@@ -309,10 +310,10 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
-			expect(total).toBe(409)
+			expect(total).toBe(967)
 		end)
 
-		it("pool items of the batch are live (not sourcePending) and the Grimoire counts them", function()
+		it("pool items of the explored districts are live (not sourcePending) and the Grimoire counts them", function()
 			local live: { [string]: boolean } = {}
 			for _, district in Exploration.Districts do
 				for _, kind in { "Trade", "Work", "Rare" } do
@@ -329,13 +330,16 @@ return function(Runtime: any, Test: any)
 				expect(`{id} {Items[id].sourcePending}`).toBe(`{id} nil`)
 				expect(`{id} {Grimoire.ChapterOf[id] ~= nil}`).toBe(`{id} true`)
 			end
-			expect(n).toBe(155) -- 153 newly live + 2 already live (C seams)
+			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear)
+			expect(n).toBe(374)
 			-- every chapter size is its entry count (versioned denominator)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
 			end
-			expect(Grimoire.ById.Atlas.version).toBe(2)
-			expect(Grimoire.ById.Armory.version).toBe(3)
+			expect(Grimoire.ById.Atlas.version).toBe(3)
+			expect(Grimoire.ById.Armory.version).toBe(4)
+			expect(Grimoire.ById.Arcana.version).toBe(6)
+			expect(Grimoire.ById.Artifacts.version).toBe(6)
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do
@@ -344,13 +348,13 @@ return function(Runtime: any, Test: any)
 					expect(live[t.id]).toBeNil()
 				end
 			end
-			expect(pending).toBe(277)
+			expect(pending).toBe(70)
 		end)
 	end)
 
 	describe("0.47 D03 | secrets, rites and lineage records", function()
-		it("44 secrets are Atlas entries with a world route, three ordered steps at batch sites", function()
-			expect(#Exploration.Secrets).toBe(44)
+		it("100 secrets are Atlas entries with a world route, three ordered steps at their sites", function()
+			expect(#Exploration.Secrets).toBe(100)
 			for _, secret in Exploration.Secrets do
 				expect(Secrets.ById[secret.id] ~= nil).toBe(true)
 				expect(Grimoire.ChapterOf[`Place:{secret.id}`]).toBe("Atlas")
@@ -365,8 +369,8 @@ return function(Runtime: any, Test: any)
 						and step.at.Z > f.minZ - 4
 						and step.at.Z < f.maxZ + 4
 					expect(`{secret.id}.{i} {near}`).toBe(`{secret.id}.{i} true`)
-					-- rooftop steps are on the roof (Size.Y + 1), the others on the ground
-					expect(step.at.Y).toBe(if step.kind == "rooftop" then Exploration.Size.Y + 1 else 0)
+					-- rooftop steps are on the roof (size.Y + 1), the others on the ground
+					expect(step.at.Y).toBe(if step.kind == "rooftop" then site.size.Y + 1 else 0)
 				end
 				local reward = Items[secret.reward]
 				expect(`{secret.id} {reward ~= nil}`).toBe(`{secret.id} true`)
@@ -375,7 +379,7 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it("rites are Read Rune, Detect, Ground at their site; lineage inscriptions cover all 49 lineages", function()
-			expect(#Exploration.Rites).toBe(17)
+			expect(#Exploration.Rites).toBe(40)
 			for _, rite in Exploration.Rites do
 				expect(Exploration.SecretById[rite.secret] ~= nil).toBe(true)
 				expect(Runes.ById[rite.rune] ~= nil).toBe(true)
@@ -399,7 +403,7 @@ return function(Runtime: any, Test: any)
 			for _, regionId in { "H", "S", "M", "A" } do
 				specs += #World.fixtureSpecs(regionId)
 			end
-			expect(specs).toBe(17 * 3 + 49)
+			expect(specs).toBe(40 * 3 + 49)
 		end)
 
 		it("ordered steps: next advances, done is known, a skip resets; rites need the right spell", function()

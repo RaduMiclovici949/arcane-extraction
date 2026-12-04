@@ -1154,6 +1154,9 @@ function MapBuilderService:Init(_registry)
 		-- 0.47 D03: the exploration batch (sites, sockets, secret steps, rites,
 		-- lineage inscriptions) after the retained buildings that host sockets
 		if FeatureFlags.isEnabled("Exploration047") then
+			for _, cut in ExploreWorld.terrainCuts(region.id) do -- basement sites on terrain ground
+				Terrain:FillBlock(cut.cframe, cut.size, Enum.Material.Air)
+			end
 			local explore = ExploreWorld.region(region.id, workspace) -- quest anchors keep clear of it
 			fixtures(explore, { fixtures = ExploreWorld.fixtureSpecs(region.id) })
 			explore.Parent = workspace

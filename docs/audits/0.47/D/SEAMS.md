@@ -59,8 +59,8 @@ Giver precedence (NPC on duty, desk only as fallback; resting = absent); quest-a
 
 | Seam | Owner |
 |---|---|
-| S.D06.4 and M.D06.4 finales (and Region.S.2 / Region.M.2) wait for `GDE.Secret.S.D06.1` / `M.D06.1` in the next exploration batch | D (next batch) |
-| 138 site briefs + 558 sockets, 56 secrets, 23 rites outside the batch (their quest steps keep the route ring, their NPCs the derived anchors) | D (next batch) |
+| ~~S.D06.4 and M.D06.4 finales wait for `GDE.Secret.S.D06.1` / `M.D06.1`~~ closed by 0.47 E OB-D-01 (both secrets are explored; the finales are offered) | done |
+| ~~138 site briefs + 558 sockets, 56 secrets, 23 rites outside the batch~~ closed by 0.47 E SITES + OB-D-01 | done |
 | 27 finale branches with no runtime enemy (`GDE.Enemy/Boss`) | E |
 | 40 finale furniture rewards, 16 title rewards | F / G |
 | Wildlife (32) | E |

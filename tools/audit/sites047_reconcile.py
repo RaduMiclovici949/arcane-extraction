@@ -6,7 +6,8 @@ Reads the bible Buildings_280.json (untrusted data: JSON only) and the
 generated src/shared/Config/Exploration047.luau, and rewrites the generated
 reconciliation block of docs/audits/0.47/E/SITES.md: one row per record,
 bible id -> runtime binding (the Exploration047 site, the region map that
-builds it) -> status. A record is only BUILT when Exploration047 holds it;
+builds it) -> status. A record is only SPEC-BUILT when Exploration047 holds it
+with its bible footprint, floor and rooms (since 0.47 E OB-D-01 all 240 are);
 the *.HOME.* neighborhood briefs are BUILT only if some src file names their
 id (none does today: OB-F-02).
 """
@@ -34,8 +35,10 @@ def parse_sites(src):
         floor = re.search(r'floor = (-?\d+)', block)
         host = re.search(r'host = "([^"]+)"', block)
         rooms = len(re.findall(r'\{ id = "\w+", level = ', block))
+        sockets = len(re.findall(r'id = "GDE\.Socket\.', block))
         out[sid.group(1)] = {'at': (at.group(1), at.group(2)), 'size': (size.group(1), size.group(3)),
-                             'floor': int(floor.group(1)), 'rooms': rooms, 'host': host and host.group(1)}
+                             'floor': int(floor.group(1)), 'rooms': rooms, 'host': host and host.group(1),
+                             'sockets': sockets}
     return out
 
 
@@ -54,10 +57,8 @@ def main():
         site = sites.get(rid)
         if site:
             where = f'`Exploration047` ({site["at"][0]}, {site["at"][1]}) {site["size"][0]}x{site["size"][1]}'
-            if site['rooms']:
-                status = f'BUILT: bible footprint, floor {site["floor"]}, {site["rooms"]} rooms (E SITES)'
-            else:
-                status = 'BUILT: D03 greybox (bible footprint / floor / rooms: OB-D-01)'
+            assert site['rooms'], f'{rid} has no bible rooms'
+            status = f'SPEC-BUILT: bible footprint, floor {site["floor"]}, {site["rooms"]} rooms, {site["sockets"]} sockets'
             if site['host']:
                 status += f'; sockets in retained host {site["host"]}'
             binding = f'{where}; {MAPS[r["region"]]}'
@@ -67,7 +68,7 @@ def main():
             binding, status = f'none (hub `{r["district_id"]}` has no brief buildings)', 'NO BINDING: OB-F-02'
         else:
             binding, status = 'none', 'MISSING'
-        key = ('BUILT (bible footprint)' if site['rooms'] else 'BUILT (D03 greybox)') if site else status.split(':')[0]
+        key = 'SPEC-BUILT' if site else status.split(':')[0]
         counts[key] = counts.get(key, 0) + 1
         rows.append(f'| {rid} | {r["name"]} | {binding} | {status} |')
     summary = ', '.join(f'{k} {v}' for k, v in sorted(counts.items()))
