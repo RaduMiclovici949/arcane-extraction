@@ -130,6 +130,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Runestones), -- 0.47 C02
 	require(script.Quests047), -- 0.47 D02 quest permits (bible GDE.Key.*)
 	require(script.Bosses047), -- 0.47 E02 boss signature pool items (bible GDE.Boss.*)
+	require(script.Special047), -- 0.47 E closure special loot (FA-0.47-05; Config/SpecialLoot047)
 	generated,
 }
 for _, part in parts do
@@ -148,6 +149,7 @@ for _, template in list do
 		template.kind ~= "Spell" or (template.spellId and Spells[template.spellId]),
 		`{template.id} needs a valid spellId`
 	)
+	assert(template.kind ~= "Broom" or template.broom, `{template.id} needs a broom definition`)
 	byId[template.id] = table.freeze(template)
 end
 

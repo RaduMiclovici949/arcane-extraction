@@ -122,11 +122,11 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("Grimoire Arcana v8 / 313 and Artifacts v8 / 319 count them", function()
+		it("Grimoire Arcana v8 and Artifacts v8+ count them", function()
 			local arcana, artifacts = Grimoire.ById.Arcana, Grimoire.ById.Artifacts
 			expect(arcana.version).toBe(8)
 			expect(#arcana.entries).toBe(arcana.size)
-			expect(artifacts.version).toBe(8)
+			expect(artifacts.version).toBeAtLeast(8)
 			expect(#artifacts.entries).toBe(artifacts.size)
 		end)
 

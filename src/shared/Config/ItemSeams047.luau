@@ -9,301 +9,6 @@
 export type Seam = { category: string, owner: string, reason: string }
 
 local seams: { [string]: Seam } = {
-	["GDE.Equipment.0099"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0104"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0121"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0141"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0158"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0178"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0195"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0200"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0215"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0220"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0237"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0257"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0274"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0294"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0311"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0316"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0331"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0336"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Equipment.0353"] = {
-		category = "equipment",
-		owner = "C",
-		reason = "brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)",
-	},
-	["GDE.Flex.0105"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0106"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0107"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0108"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0113"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0114"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0115"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0116"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0121"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0122"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0123"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0124"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0129"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0130"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0131"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0132"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0137"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0138"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0139"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0140"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0141"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0142"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0143"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0144"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0145"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0146"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0147"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0148"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0149"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0150"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0151"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0152"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0153"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0154"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0155"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0156"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0157"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0158"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0159"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Flex.0160"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
 	["GDE.Furniture.0093"] = {
 		category = "furniture",
 		owner = "F",
@@ -999,46 +704,6 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "no inherited base material fits; a named-material recipe is F (crafting)",
 	},
-	["GDE.Item.TheAnchoroftheFirstDawn"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheCoinWithoutaMonarch"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheFirstPhoenixFeather"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheHourglassofEternity"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheIndexofMissingNames"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheLastWyrmsSkull"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheMirroroftheAbsentCourt"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
-	["GDE.Item.TheShatteredSovereignsCrown"] = {
-		category = "flex",
-		owner = "C",
-		reason = "Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E",
-	},
 	["GDE.Item.ThermalWitnessStrip"] = {
 		category = "utility",
 		owner = "F",
@@ -1159,11 +824,6 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "no inherited base material fits; a named-material recipe is F (crafting)",
 	},
-	["GDE.Utility.0015"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
 	["GDE.Utility.0019"] = {
 		category = "utility",
 		owner = "F",
@@ -1174,55 +834,25 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0083"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
 	["GDE.Utility.0087"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
-	},
-	["GDE.Utility.0090"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0094"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
 	},
 	["GDE.Utility.0098"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0101"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
 	["GDE.Utility.0105"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0108"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
 	["GDE.Utility.0112"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
-	},
-	["GDE.Utility.0119"] = {
-		category = "utility",
-		owner = "C",
-		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
 	},
 }
 

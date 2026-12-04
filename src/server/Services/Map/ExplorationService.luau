@@ -4,10 +4,16 @@
 --   secret steps  each ExploreStep marker gets a server-checked prompt
 --                 (Util/Prompts). Steps are ordered (Shared/Util/ExploreRules);
 --                 the third completes the secret ONCE PER ACCOUNT (FD46-03):
---                 ReceiptService:Claim("discovery:<id>", "Secret") delivers the
---                 reward item (InventoryService:Deliver) under the durable claim
---                 key Quests.ItemClaims["CLAIM.<id>"] and records the Atlas entry
---                 (AchievementService:Discover; Grimoire Atlas via Config/Secrets).
+--                 ReceiptService:Claim("discovery:<id>", "Secret") grants the
+--                 secret's own artifact and the relics bound to it (0.47 E
+--                 special loot, FA-0.47-05: Util/SpecialLoot047.secretGrants)
+--                 under the durable claim key Quests.ItemClaims["CLAIM.<id>"]
+--                 and records the Atlas entry (AchievementService:Discover;
+--                 Grimoire Atlas via Config/Secrets). The items are physical
+--                 expedition loot (bible custody: extract to keep): into the
+--                 bag, else an owner-reserved ground drop (QA46-01,
+--                 ReservedDropService); with neither, nothing is committed and
+--                 the last step can be tried again.
 --   rites         FixtureService:OnUsed on the "Rite:<id>:<n>" fixtures: Read
 --                 Rune, Detect Resonance, Ground Conduit in order solve step 1 of
 --                 the rite's secret (the spell route; mana only).
@@ -24,6 +30,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Exploration = require(Shared.Config.Exploration047)
 local Items = require(Shared.Config.Items)
+local ItemRules = require(Shared.Util.ItemRules)
 local Runes = require(Shared.Config.Runes)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local ExploreRules = require(Shared.Util.ExploreRules)
@@ -33,10 +40,11 @@ local Util = script.Parent.Parent.Parent.Util
 local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
 local ExploreWorld = require(Util.ExploreWorld)
+local SpecialLoot = require(Util.SpecialLoot047)
 
 local ExplorationService = {}
 -- 0.47 D04 factions credit a recorded district visit (integration branch)
-ExplorationService.OptionalDependencies = { "FactionService" }
+ExplorationService.OptionalDependencies = { "FactionService", "ReservedDropService" }
 
 local DataService: any
 local RaidService: any
@@ -46,6 +54,7 @@ local AchievementService: any
 local UnlockService: any
 local FixtureService: any
 local FactionService: any -- optional
+local ReservedDropService: any -- optional (Map only)
 
 local Notify = Net.get("Notify")
 local canStep = RateLimit.new(0.5)
@@ -79,16 +88,35 @@ local function siteName(siteId: string): string
 	return if site then site.name else siteId
 end
 
--- The last step: the reward, once per account. Returns true when recorded.
+-- The last step: the secret's artifact(s), once per account. Returns true
+-- when recorded; false leaves the trail at its last step (try again).
 local function complete(player: Player, secret: Exploration.Secret): boolean
 	local receipt = ExploreRules.receiptKey(secret.id)
 	local claim = ExploreRules.claimKey(secret.id)
+	-- plan before committing: what fits the bag goes in, the rest is laid on
+	-- the ground for this player and run (QA46-01) when a drop can be made
+	local grants = SpecialLoot.secretGrants(secret.id, secret.reward)
+	local toBag: { string }, toGround: { string } = {}, {}
+	local free = InventoryService:GetFreeBagSlots(player)
+	for _, id in grants do
+		local need = ItemRules.slotsOf({ id = id })
+		if free >= need then
+			free -= need
+			table.insert(toBag, id)
+		elseif ReservedDropService ~= nil and ReservedDropService:CanDrop(player) then
+			table.insert(toGround, id)
+		else
+			tell(player, "Explore.BagFull", nil, "bad")
+			return false
+		end
+	end
 	local granted = false
 	local outcome = ReceiptService:Claim(player, receipt, "Secret", function(data: any)
 		data.Quests.ItemClaims = data.Quests.ItemClaims or {}
 		if not data.Quests.ItemClaims[claim] then
-			local item = assert(InventoryService:CreateItem(secret.reward))
-			assert(InventoryService:Deliver(player, item, "Secret") ~= "Failed", "secret reward not delivered")
+			for _, id in toBag do
+				assert(InventoryService:CreateIntoBag(player, id), "secret reward does not fit the bag")
+			end
 			data.Quests.ItemClaims[claim] = true
 			granted = true
 		end
@@ -100,13 +128,13 @@ local function complete(player: Player, secret: Exploration.Secret): boolean
 	end
 	tell(player, "Explore.SecretSolved", { name = secret.name, reveal = secret.reveal }, "good")
 	if granted then
-		local template = Items[secret.reward]
-		tell(
-			player,
-			"Explore.RewardDelivered",
-			{ item = if template then template.displayName else secret.reward },
-			"good"
-		)
+		for _, id in toGround do
+			ReservedDropService:Drop(player, id, nil, nil, "Secret")
+		end
+		for _, id in grants do
+			local template = Items[id]
+			tell(player, "Explore.RewardDelivered", { item = if template then template.displayName else id }, "good")
+		end
 	end
 	return true
 end
@@ -224,6 +252,7 @@ function ExplorationService:Init(registry)
 	UnlockService = registry.UnlockService
 	FixtureService = registry.FixtureService
 	FactionService = registry.FactionService
+	ReservedDropService = registry.ReservedDropService
 end
 
 function ExplorationService:Start()

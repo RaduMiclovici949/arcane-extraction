@@ -417,6 +417,7 @@ return function(Runtime: any, Test: any)
 		-- sourcePending: its trigger is not live) or a recorded seam with an owner
 		it("items are Chapter C candidates: a C01 template or a recorded C01 seam", function()
 			local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
+			local SpecialLoot = Runtime.require(Shared .. "Config/SpecialLoot047")
 			-- 0.47 E seams (OB-E-12): or a supply caravan sells it
 			local caravanStock: { [string]: boolean } = {}
 			for _, caravan in Runtime.require(Shared .. "Config/Caravans047").List do
@@ -431,10 +432,12 @@ return function(Runtime: any, Test: any)
 				if template then
 					-- 0.47 C seams: or a 0.47 vendor offer sells it (Vendor family)
 					local sold = Shops.Vendor047ById.Tavern[source.item] or Shops.Vendor047ById.Home[source.item]
+					-- 0.47 E special loot (FA-0.47-05): or a named relic with its own path
 					expect(
 						template.sourcePending == true
 							or (sold ~= nil and source.family == "Vendor")
 							or caravanStock[source.item] == true
+							or SpecialLoot.ById[source.item] ~= nil
 					).toBe(true)
 				end
 			end

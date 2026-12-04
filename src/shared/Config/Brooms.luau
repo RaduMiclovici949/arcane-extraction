@@ -62,4 +62,13 @@ return table.freeze({
 	SummonCooldown = 1.5, -- seconds between summon/dismiss
 	MaxAltitude = 160, -- studs above the map origin; flight stops climbing here
 	VerticalSpeed = 0.6, -- climb/drop speed as a fraction of the broom's speed
+	-- 0.47 E special loot (FA-0.47-05): broom ITEMS (Config/Items kind "Broom",
+	-- flown while carried in the bag, BroomService). Base speed = this list's
+	-- broom of the item's tier; its `broom` trait scales speed, turn,
+	-- acceleration and landing. [DEFAULT] (0.47 autonomous design)
+	ItemHandling = table.freeze({
+		turnResponsiveness = 25, -- AlignOrientation responsiveness (owned brooms keep this)
+		accelRate = 6, -- per second: how fast an item broom reaches its wanted velocity
+		landingWindow = 8, -- seconds after a dismount in which a fall counts as a broom landing
+	}),
 })

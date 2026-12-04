@@ -351,28 +351,36 @@ return function(Runtime: any, Test: any)
 			{ "Val_FracturingCore", 4, "Divine", 20000, 3 },
 		}
 
-		it(
-			"the eight approved collectibles exist exactly as listed, and are the only Mythical/Divine valuables",
-			function()
-				local listed = {}
-				for _, row in SOURCE do
-					local t = Items[row[1]]
-					expect(t ~= nil).toBeTruthy()
-					expect(t.kind).toBe("Valuable")
-					expect(t.tier).toBe(row[2])
-					expect(t.rarity).toBe(row[3])
-					expect(t.goldValue).toBe(row[4])
-					expect(t.slots).toBe(row[5])
-					expect(t.theme).toBe("Jackpot")
-					listed[row[1]] = true
-				end
-				for id, t in Items do
-					if t.kind == "Valuable" and (t.rarity == "Mythical" or t.rarity == "Divine") then
-						expect(listed[id]).toBe(true)
-					end
+		-- amended by founder FA-0.47-05: every other Mythical / Divine valuable is
+		-- an authored 0.47 special item (Config/SpecialLoot047) of no container
+		-- theme, worth less than the jackpot collectible of its tier and rarity
+		it("the eight approved collectibles exist exactly as listed, and stay the top of their class", function()
+			local SpecialLoot = Runtime.require("ReplicatedStorage/Shared/Config/SpecialLoot047")
+			local top: { [string]: number } = {}
+			local listed = {}
+			for _, row in SOURCE do
+				local t = Items[row[1]]
+				expect(t ~= nil).toBeTruthy()
+				expect(t.kind).toBe("Valuable")
+				expect(t.tier).toBe(row[2])
+				expect(t.rarity).toBe(row[3])
+				expect(t.goldValue).toBe(row[4])
+				expect(t.slots).toBe(row[5])
+				expect(t.theme).toBe("Jackpot")
+				listed[row[1]] = true
+				top[`{row[2]}{row[3]}`] = row[4]
+			end
+			local special = 0
+			for id, t in Items do
+				if t.kind == "Valuable" and (t.rarity == "Mythical" or t.rarity == "Divine") and not listed[id] then
+					special += 1
+					expect(`{id} {SpecialLoot.ById[id] ~= nil}`).toBe(`{id} true`)
+					expect(t.theme).toBeNil()
+					expect(`{id} {t.goldValue < top[`{t.tier}{t.rarity}`]}`).toBe(`{id} true`)
 				end
 			end
-		)
+			expect(special).toBe(64) -- 16 Perfect Echoes, 40 secret relics, 8 named relics
+		end)
 
 		it("source rates follow FINAL_BALANCE §2 and every mapped source is a real container", function()
 			expect(Jackpots.Rates.legal.Divine).toBe(0) -- ordinary legal source excludes Divine

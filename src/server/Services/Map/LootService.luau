@@ -36,6 +36,8 @@ local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ExploreRules = require(Shared.Util.ExploreRules)
+local SpecialLoot = require(Util.SpecialLoot047)
 
 type ContainerState = {
 	part: BasePart,
@@ -45,6 +47,7 @@ type ContainerState = {
 	prompt: ProximityPrompt,
 	mimic: boolean?, -- searching it wakes a Mimic (AIService)
 	refreshing: boolean?, -- 0.46 FB.8: a refresh timer is running
+	relicRolled: boolean?, -- 0.47 E special loot: this refill's relic roll is done
 }
 
 export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
@@ -120,6 +123,7 @@ end
 local function refill(state: ContainerState)
 	state.contents = roll(state, 0)
 	state.fresh = true
+	state.relicRolled = nil
 	local public = state.part:GetAttribute("AuthoredLootAccess") == "public"
 	state.mimic = not public and rng:NextNumber() < MIMIC_CHANCE
 	updateDisplay(state)
@@ -255,6 +259,21 @@ local function onSearch(state: ContainerState, player: Player)
 		state.contents = roll(state, luck)
 	end
 	state.fresh = false
+	-- 0.47 E special loot (FA-0.47-05): a named relic's socket makes one
+	-- exceptional roll per refill for its first searcher (Util/SpecialLoot047:
+	-- the Config/Jackpots rate of the relic's rarity; the Mirror needs its
+	-- secret solved). The relic is ordinary physical loot from here on.
+	local socketId = state.part:GetAttribute("SocketId")
+	if not state.relicRolled and typeof(socketId) == "string" and FeatureFlags.isEnabled("SpecialLoot047") then
+		state.relicRolled = true
+		local relic = SpecialLoot.cacheRelic(socketId, rng, function(secretId: string): boolean
+			local data = DataService:GetData(player)
+			return data ~= nil and ExploreRules.solved(data, secretId)
+		end)
+		if relic then
+			table.insert(state.contents, 1, relic)
+		end
+	end
 	if #state.contents == 0 then
 		updateDisplay(state)
 		scheduleRefresh(state)

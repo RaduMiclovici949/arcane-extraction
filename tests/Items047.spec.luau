@@ -381,14 +381,18 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
+		-- 0.47 E special loot (FA-0.47-05): the 40 anomaly entries are templates now,
+		-- each the artifact of its own secret (Util/SpecialLoot047), never a pool roll
 		it("the Rare-pool anomaly entries (Mythical / Divine flex) are never bound", function()
+			local SpecialLoot = Runtime.require("ReplicatedStorage/Shared/Config/SpecialLoot047")
 			local conditional = 0
 			for poolId, entries in PoolItems do
 				for _, entry in entries do
 					if entry.condition then
 						conditional += 1
-						expect(Items[entry.id]).toBeNil()
-						expect(Seams[entry.id].owner).toBe("C")
+						expect(Items[entry.id] ~= nil).toBe(true)
+						expect(Seams[entry.id]).toBeNil()
+						expect(`{entry.id} {SpecialLoot.ById[entry.id].path}`).toBe(`{entry.id} Secret`)
 						for _, bound in LootTables.DistrictPools[poolId].items do
 							expect(bound.id ~= entry.id).toBe(true)
 						end

@@ -15,6 +15,7 @@ export type ItemKind =
 	| "Unlock" -- lore page / cosmetic / blueprint: becomes a permanent unlock at home (UnlockService)
 	| "Material" -- crafting material: goes into Materials at home (WP4)
 	| "Runestone" -- 0.47 C02: set into a gear socket (Config/Runestones, RunestoneService)
+	| "Broom" -- 0.47 E special loot: flight gear flown while carried (BroomService, `broom`)
 
 -- What a consumable spell does when used (DESIGN §6):
 --   Heal  : restores `amount` health
@@ -74,6 +75,13 @@ export type ItemTemplate = {
 	-- acquisition yet: kept out of the Grimoire until its source chapter
 	-- makes a source live (that chapter clears it and bumps the Grimoire)
 	sourcePending: boolean?,
+	-- 0.47 E special loot (FA-0.47-05, Config/SpecialLoot047):
+	-- kind == "Broom": the bible fixed trait in percent (+ = more): flight speed,
+	-- turn rate, acceleration, landing (a fall right after a broom dismount)
+	broom: { speed: number?, turn: number?, accel: number?, landing: number? }?,
+	appraises: number?, -- kind == "Tool": an appraisal lens for items up to this tier (AppraisalService)
+	collection: string?, -- the historical set a collectible belongs to (shown by the appraiser)
+	lore: string?, -- a collectible's bible lore (shown by the appraiser)
 }
 
 return {}

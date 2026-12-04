@@ -56,8 +56,8 @@ export type Secret = {
 	clue: string,
 	reveal: string,
 	story: string,
-	bibleReward: string, -- the bible artifact (Chapter C template pending)
-	reward: string, -- runtime item granted once (bibleReward when templated)
+	bibleReward: string, -- the bible artifact
+	reward: string, -- runtime item granted once: the bible artifact (0.47 E special loot, Items/Special047)
 	steps: { Step },
 }
 export type Fixture = { kind: string, at: Vector3 }
@@ -11375,7 +11375,7 @@ local secrets: { Secret } = {
 		reveal = "The loaf rises while its feather sinks. A faint smell of warm bread escapes the glass.",
 		story = "A hungry brass spirit steals weight from bread to feed an impossible grain vault; the old counterfeit scandal was real, but its victims unknowingly fed the spell.",
 		bibleReward = "GDE.Flex.0021",
-		reward = "GDE.Equipment.0208",
+		reward = "GDE.Flex.0021",
 		steps = {
 			{
 				site = "GDE.Site.H.D01.1",
@@ -11406,7 +11406,7 @@ local secrets: { Secret } = {
 		reveal = "A hungry brass spirit steals weight from bread to feed an impossible grain vault; the old counterfeit scandal was real, but its victims unknowingly fed the spell.",
 		story = "A hungry brass spirit steals weight from bread to feed an impossible grain vault; the old counterfeit scandal was real, but its victims unknowingly fed the spell.",
 		bibleReward = "GDE.Flex.0061",
-		reward = "GDE.Equipment.0128",
+		reward = "GDE.Flex.0061",
 		steps = {
 			{
 				site = "GDE.Site.H.D01.4",
@@ -11437,7 +11437,7 @@ local secrets: { Secret } = {
 		reveal = "A hungry brass spirit steals weight from bread to feed an impossible grain vault; the old counterfeit scandal was real, but its victims unknowingly fed the spell.",
 		story = "A hungry brass spirit steals weight from bread to feed an impossible grain vault; the old counterfeit scandal was real, but its victims unknowingly fed the spell.",
 		bibleReward = "GDE.Flex.0101",
-		reward = "GDE.Equipment.0168",
+		reward = "GDE.Flex.0101",
 		steps = {
 			{
 				site = "GDE.Site.H.D01.4",
@@ -11468,7 +11468,7 @@ local secrets: { Secret } = {
 		reveal = "The ink redraws a street when rain strikes the display.",
 		story = "The flood erased a street from both maps and memory; its doorways still open when the town bell sounds. The surviving deed proves the inhabitants once belonged here.",
 		bibleReward = "GDE.Flex.0025",
-		reward = "GDE.Equipment.0212",
+		reward = "GDE.Flex.0025",
 		steps = {
 			{
 				site = "GDE.Site.H.D02.1",
@@ -11499,7 +11499,7 @@ local secrets: { Secret } = {
 		reveal = "The flood erased a street from both maps and memory; its doorways still open when the town bell sounds. The surviving deed proves the inhabitants once belonged here.",
 		story = "The flood erased a street from both maps and memory; its doorways still open when the town bell sounds. The surviving deed proves the inhabitants once belonged here.",
 		bibleReward = "GDE.Flex.0065",
-		reward = "GDE.Equipment.0132",
+		reward = "GDE.Flex.0065",
 		steps = {
 			{
 				site = "GDE.Site.H.D02.4",
@@ -11530,7 +11530,7 @@ local secrets: { Secret } = {
 		reveal = "The grain sprouts a tiny field, wilts, then becomes whole.",
 		story = "The last unharvested sheaf became a wight when a famine ward treated all movement as theft; the missing grain was taken by an enchanted scarecrow.",
 		bibleReward = "GDE.Flex.0029",
-		reward = "GDE.Equipment.0216",
+		reward = "GDE.Flex.0029",
 		steps = {
 			{
 				site = "GDE.Site.H.D03.1",
@@ -11561,7 +11561,7 @@ local secrets: { Secret } = {
 		reveal = "The last unharvested sheaf became a wight when a famine ward treated all movement as theft; the missing grain was taken by an enchanted scarecrow.",
 		story = "The last unharvested sheaf became a wight when a famine ward treated all movement as theft; the missing grain was taken by an enchanted scarecrow.",
 		bibleReward = "GDE.Flex.0069",
-		reward = "GDE.Equipment.0096",
+		reward = "GDE.Flex.0069",
 		steps = {
 			{
 				site = "GDE.Site.H.D03.4",
@@ -11592,7 +11592,7 @@ local secrets: { Secret } = {
 		reveal = "The last unharvested sheaf became a wight when a famine ward treated all movement as theft; the missing grain was taken by an enchanted scarecrow.",
 		story = "The last unharvested sheaf became a wight when a famine ward treated all movement as theft; the missing grain was taken by an enchanted scarecrow.",
 		bibleReward = "GDE.Flex.0109",
-		reward = "GDE.Equipment.0136",
+		reward = "GDE.Flex.0109",
 		steps = {
 			{
 				site = "GDE.Site.H.D03.4",
@@ -11623,7 +11623,7 @@ local secrets: { Secret } = {
 		reveal = "Its wheel turns against the stream that circles it.",
 		story = "A pre-Fracturing water engine dreams of a river that no longer exists; counterfeit gauges concealed its awakening.",
 		bibleReward = "GDE.Flex.0033",
-		reward = "GDE.Equipment.0100",
+		reward = "GDE.Flex.0033",
 		steps = {
 			{
 				site = "GDE.Site.H.D04.1",
@@ -11654,7 +11654,7 @@ local secrets: { Secret } = {
 		reveal = "A pre-Fracturing water engine dreams of a river that no longer exists; counterfeit gauges concealed its awakening.",
 		story = "A pre-Fracturing water engine dreams of a river that no longer exists; counterfeit gauges concealed its awakening.",
 		bibleReward = "GDE.Flex.0073",
-		reward = "GDE.Equipment.0140",
+		reward = "GDE.Flex.0073",
 		steps = {
 			{
 				site = "GDE.Site.H.D04.4",
@@ -11685,7 +11685,7 @@ local secrets: { Secret } = {
 		reveal = "The flame illuminates the outline of a ship that is not there.",
 		story = "A harbor beacon calls ships that sank during the Fracturing; their ghostly wakes conceal a smuggled passenger list.",
 		bibleReward = "GDE.Flex.0037",
-		reward = "GDE.Equipment.0224",
+		reward = "GDE.Flex.0037",
 		steps = {
 			{
 				site = "GDE.Site.H.D05.1",
@@ -11716,7 +11716,7 @@ local secrets: { Secret } = {
 		reveal = "A harbor beacon calls ships that sank during the Fracturing; their ghostly wakes conceal a smuggled passenger list.",
 		story = "A harbor beacon calls ships that sank during the Fracturing; their ghostly wakes conceal a smuggled passenger list.",
 		bibleReward = "GDE.Flex.0077",
-		reward = "GDE.Equipment.0144",
+		reward = "GDE.Flex.0077",
 		steps = {
 			{
 				site = "GDE.Site.H.D05.4",
@@ -11747,7 +11747,7 @@ local secrets: { Secret } = {
 		reveal = "A harbor beacon calls ships that sank during the Fracturing; their ghostly wakes conceal a smuggled passenger list.",
 		story = "A harbor beacon calls ships that sank during the Fracturing; their ghostly wakes conceal a smuggled passenger list.",
 		bibleReward = "GDE.Flex.0117",
-		reward = "GDE.Equipment.0184",
+		reward = "GDE.Flex.0117",
 		steps = {
 			{
 				site = "GDE.Site.H.D05.4",
@@ -11778,7 +11778,7 @@ local secrets: { Secret } = {
 		reveal = "It warms whenever the inn remembers its missing room.",
 		story = "A guest room reappears each midnight carrying survivors' voices; a paid room in the old guest book anchors it to the present.",
 		bibleReward = "GDE.Flex.0041",
-		reward = "GDE.Equipment.0228",
+		reward = "GDE.Flex.0041",
 		steps = {
 			{
 				site = "GDE.Site.H.D06.1",
@@ -11809,7 +11809,7 @@ local secrets: { Secret } = {
 		reveal = "A guest room reappears each midnight carrying survivors' voices; a paid room in the old guest book anchors it to the present.",
 		story = "A guest room reappears each midnight carrying survivors' voices; a paid room in the old guest book anchors it to the present.",
 		bibleReward = "GDE.Flex.0081",
-		reward = "GDE.Equipment.0108",
+		reward = "GDE.Flex.0081",
 		steps = {
 			{
 				site = "GDE.Site.H.D06.4",
@@ -11840,7 +11840,7 @@ local secrets: { Secret } = {
 		reveal = "The flame burns without consuming wax and silently mouths a name.",
 		story = "The chapel bell gives forgotten souls names; its missing clapper has been silenced by a grief-fed echo.",
 		bibleReward = "GDE.Flex.0045",
-		reward = "GDE.Equipment.0232",
+		reward = "GDE.Flex.0045",
 		steps = {
 			{
 				site = "GDE.Site.H.D07.1",
@@ -11871,7 +11871,7 @@ local secrets: { Secret } = {
 		reveal = "The chapel bell gives forgotten souls names; its missing clapper has been silenced by a grief-fed echo.",
 		story = "The chapel bell gives forgotten souls names; its missing clapper has been silenced by a grief-fed echo.",
 		bibleReward = "GDE.Flex.0085",
-		reward = "GDE.Equipment.0112",
+		reward = "GDE.Flex.0085",
 		steps = {
 			{
 				site = "GDE.Site.H.D07.4",
@@ -11902,7 +11902,7 @@ local secrets: { Secret } = {
 		reveal = "The chapel bell gives forgotten souls names; its missing clapper has been silenced by a grief-fed echo.",
 		story = "The chapel bell gives forgotten souls names; its missing clapper has been silenced by a grief-fed echo.",
 		bibleReward = "GDE.Flex.0125",
-		reward = "GDE.Equipment.0152",
+		reward = "GDE.Flex.0125",
 		steps = {
 			{
 				site = "GDE.Site.H.D07.4",
@@ -11933,7 +11933,7 @@ local secrets: { Secret } = {
 		reveal = "The flowers cast the silhouette of a house lost in the flood.",
 		story = "A living root has merged two burial records, drawing memories from the wrong graves; the erased household can be restored without disturbing the dead.",
 		bibleReward = "GDE.Flex.0049",
-		reward = "GDE.Equipment.0236",
+		reward = "GDE.Flex.0049",
 		steps = {
 			{
 				site = "GDE.Site.H.D08.1",
@@ -11964,7 +11964,7 @@ local secrets: { Secret } = {
 		reveal = "A living root has merged two burial records, drawing memories from the wrong graves; the erased household can be restored without disturbing the dead.",
 		story = "A living root has merged two burial records, drawing memories from the wrong graves; the erased household can be restored without disturbing the dead.",
 		bibleReward = "GDE.Flex.0089",
-		reward = "GDE.Equipment.0116",
+		reward = "GDE.Flex.0089",
 		steps = {
 			{
 				site = "GDE.Site.H.D08.4",
@@ -11995,7 +11995,7 @@ local secrets: { Secret } = {
 		reveal = "Its shadow belongs to an animal facing the wrong way.",
 		story = "A forest illusion repeats travelers' appearances to hide an old smuggling route; burnt bark carries the truth.",
 		bibleReward = "GDE.Flex.0053",
-		reward = "GDE.Equipment.0240",
+		reward = "GDE.Flex.0053",
 		steps = {
 			{
 				site = "GDE.Site.H.D09.1",
@@ -12026,7 +12026,7 @@ local secrets: { Secret } = {
 		reveal = "A forest illusion repeats travelers' appearances to hide an old smuggling route; burnt bark carries the truth.",
 		story = "A forest illusion repeats travelers' appearances to hide an old smuggling route; burnt bark carries the truth.",
 		bibleReward = "GDE.Flex.0093",
-		reward = "GDE.Equipment.0120",
+		reward = "GDE.Flex.0093",
 		steps = {
 			{
 				site = "GDE.Site.H.D09.4",
@@ -12057,7 +12057,7 @@ local secrets: { Secret } = {
 		reveal = "A forest illusion repeats travelers' appearances to hide an old smuggling route; burnt bark carries the truth.",
 		story = "A forest illusion repeats travelers' appearances to hide an old smuggling route; burnt bark carries the truth.",
 		bibleReward = "GDE.Flex.0133",
-		reward = "GDE.Equipment.0160",
+		reward = "GDE.Flex.0133",
 		steps = {
 			{
 				site = "GDE.Site.H.D09.4",
@@ -12088,7 +12088,7 @@ local secrets: { Secret } = {
 		reveal = "Its reflection shows an occupied chair where no guest sits.",
 		story = "An empty chair keeps a noble household trapped in a repeating feast; the absent guest's portrait reveals the old betrayal.",
 		bibleReward = "GDE.Flex.0057",
-		reward = "GDE.Equipment.0244",
+		reward = "GDE.Flex.0057",
 		steps = {
 			{
 				site = "GDE.Site.H.D10.1",
@@ -12119,7 +12119,7 @@ local secrets: { Secret } = {
 		reveal = "An empty chair keeps a noble household trapped in a repeating feast; the absent guest's portrait reveals the old betrayal.",
 		story = "An empty chair keeps a noble household trapped in a repeating feast; the absent guest's portrait reveals the old betrayal.",
 		bibleReward = "GDE.Flex.0097",
-		reward = "GDE.Equipment.0124",
+		reward = "GDE.Flex.0097",
 		steps = {
 			{
 				site = "GDE.Site.H.D10.4",
@@ -12150,7 +12150,7 @@ local secrets: { Secret } = {
 		reveal = "It becomes lighter when its hidden chorus sings.",
 		story = "A consignment of captured wind sings the destination of a lost vessel; its duplicate manifests hid a storm spirit.",
 		bibleReward = "GDE.Flex.0022",
-		reward = "GDE.Equipment.0209",
+		reward = "GDE.Flex.0022",
 		steps = {
 			{
 				site = "GDE.Site.S.D01.1",
@@ -12181,7 +12181,7 @@ local secrets: { Secret } = {
 		reveal = "A consignment of captured wind sings the destination of a lost vessel; its duplicate manifests hid a storm spirit.",
 		story = "A consignment of captured wind sings the destination of a lost vessel; its duplicate manifests hid a storm spirit.",
 		bibleReward = "GDE.Flex.0062",
-		reward = "GDE.Equipment.0129",
+		reward = "GDE.Flex.0062",
 		steps = {
 			{
 				site = "GDE.Site.S.D01.4",
@@ -12212,7 +12212,7 @@ local secrets: { Secret } = {
 		reveal = "A consignment of captured wind sings the destination of a lost vessel; its duplicate manifests hid a storm spirit.",
 		story = "A consignment of captured wind sings the destination of a lost vessel; its duplicate manifests hid a storm spirit.",
 		bibleReward = "GDE.Flex.0102",
-		reward = "GDE.Equipment.0169",
+		reward = "GDE.Flex.0102",
 		steps = {
 			{
 				site = "GDE.Site.S.D01.4",
@@ -12243,7 +12243,7 @@ local secrets: { Secret } = {
 		reveal = "A drop of canal water climbs the carved stairs.",
 		story = "A submerged stair reappears when the canal remembers its original course; forged water records conceal an ancient passage.",
 		bibleReward = "GDE.Flex.0026",
-		reward = "GDE.Equipment.0213",
+		reward = "GDE.Flex.0026",
 		steps = {
 			{
 				site = "GDE.Site.S.D02.1",
@@ -12274,7 +12274,7 @@ local secrets: { Secret } = {
 		reveal = "A submerged stair reappears when the canal remembers its original course; forged water records conceal an ancient passage.",
 		story = "A submerged stair reappears when the canal remembers its original course; forged water records conceal an ancient passage.",
 		bibleReward = "GDE.Flex.0066",
-		reward = "GDE.Equipment.0133",
+		reward = "GDE.Flex.0066",
 		steps = {
 			{
 				site = "GDE.Site.S.D02.4",
@@ -12305,7 +12305,7 @@ local secrets: { Secret } = {
 		reveal = "The moonlight projects a smuggler sail that never moves with the wind.",
 		story = "A bonded shipment of moonlight has escaped its bottles, revealing the hidden routes used by desperate families.",
 		bibleReward = "GDE.Flex.0030",
-		reward = "GDE.Equipment.0217",
+		reward = "GDE.Flex.0030",
 		steps = {
 			{
 				site = "GDE.Site.S.D03.1",
@@ -12336,7 +12336,7 @@ local secrets: { Secret } = {
 		reveal = "A bonded shipment of moonlight has escaped its bottles, revealing the hidden routes used by desperate families.",
 		story = "A bonded shipment of moonlight has escaped its bottles, revealing the hidden routes used by desperate families.",
 		bibleReward = "GDE.Flex.0070",
-		reward = "GDE.Equipment.0097",
+		reward = "GDE.Flex.0070",
 		steps = {
 			{
 				site = "GDE.Site.S.D03.4",
@@ -12367,7 +12367,7 @@ local secrets: { Secret } = {
 		reveal = "A bonded shipment of moonlight has escaped its bottles, revealing the hidden routes used by desperate families.",
 		story = "A bonded shipment of moonlight has escaped its bottles, revealing the hidden routes used by desperate families.",
 		bibleReward = "GDE.Flex.0110",
-		reward = "GDE.Equipment.0137",
+		reward = "GDE.Flex.0110",
 		steps = {
 			{
 				site = "GDE.Site.S.D03.4",
@@ -12398,7 +12398,7 @@ local secrets: { Secret } = {
 		reveal = "The sun cools whenever the coin is held over its own shadow.",
 		story = "A cursed mint produces coins with tiny false suns; the old missing bullion was sacrificed to stop the furnace.",
 		bibleReward = "GDE.Flex.0034",
-		reward = "GDE.Equipment.0221",
+		reward = "GDE.Flex.0034",
 		steps = {
 			{
 				site = "GDE.Site.S.D04.1",
@@ -12429,7 +12429,7 @@ local secrets: { Secret } = {
 		reveal = "A cursed mint produces coins with tiny false suns; the old missing bullion was sacrificed to stop the furnace.",
 		story = "A cursed mint produces coins with tiny false suns; the old missing bullion was sacrificed to stop the furnace.",
 		bibleReward = "GDE.Flex.0074",
-		reward = "GDE.Equipment.0101",
+		reward = "GDE.Flex.0074",
 		steps = {
 			{
 				site = "GDE.Site.S.D04.4",
@@ -12460,7 +12460,7 @@ local secrets: { Secret } = {
 		reveal = "Its brightest flash leaves no thunder.",
 		story = "The bridge lamps hold a bound storm; a repaired lantern reveals the hidden original crossing.",
 		bibleReward = "GDE.Flex.0038",
-		reward = "GDE.Equipment.0225",
+		reward = "GDE.Flex.0038",
 		steps = {
 			{
 				site = "GDE.Site.S.D05.1",
@@ -12491,7 +12491,7 @@ local secrets: { Secret } = {
 		reveal = "The bridge lamps hold a bound storm; a repaired lantern reveals the hidden original crossing.",
 		story = "The bridge lamps hold a bound storm; a repaired lantern reveals the hidden original crossing.",
 		bibleReward = "GDE.Flex.0078",
-		reward = "GDE.Equipment.0105",
+		reward = "GDE.Flex.0078",
 		steps = {
 			{
 				site = "GDE.Site.S.D05.4",
@@ -12522,7 +12522,7 @@ local secrets: { Secret } = {
 		reveal = "The bridge lamps hold a bound storm; a repaired lantern reveals the hidden original crossing.",
 		story = "The bridge lamps hold a bound storm; a repaired lantern reveals the hidden original crossing.",
 		bibleReward = "GDE.Flex.0118",
-		reward = "GDE.Equipment.0145",
+		reward = "GDE.Flex.0118",
 		steps = {
 			{
 				site = "GDE.Site.S.D05.4",
@@ -12553,7 +12553,7 @@ local secrets: { Secret } = {
 		reveal = "Their reflections move in time with music nobody hears.",
 		story = "A family grew roses from captured promises; the estate's lost records reveal the gardener who freed them.",
 		bibleReward = "GDE.Flex.0042",
-		reward = "GDE.Equipment.0229",
+		reward = "GDE.Flex.0042",
 		steps = {
 			{
 				site = "GDE.Site.S.D06.1",
@@ -12584,7 +12584,7 @@ local secrets: { Secret } = {
 		reveal = "A family grew roses from captured promises; the estate's lost records reveal the gardener who freed them.",
 		story = "A family grew roses from captured promises; the estate's lost records reveal the gardener who freed them.",
 		bibleReward = "GDE.Flex.0082",
-		reward = "GDE.Equipment.0109",
+		reward = "GDE.Flex.0082",
 		steps = {
 			{
 				site = "GDE.Site.S.D06.4",
@@ -12615,7 +12615,7 @@ local secrets: { Secret } = {
 		reveal = "The bubble falls rather than rises.",
 		story = "An old flood gate swallowed a tidal spirit; a hidden escape route saved the workers.",
 		bibleReward = "GDE.Flex.0046",
-		reward = "GDE.Equipment.0233",
+		reward = "GDE.Flex.0046",
 		steps = {
 			{
 				site = "GDE.Site.S.D07.1",
@@ -12646,7 +12646,7 @@ local secrets: { Secret } = {
 		reveal = "An old flood gate swallowed a tidal spirit; a hidden escape route saved the workers.",
 		story = "An old flood gate swallowed a tidal spirit; a hidden escape route saved the workers.",
 		bibleReward = "GDE.Flex.0086",
-		reward = "GDE.Equipment.0113",
+		reward = "GDE.Flex.0086",
 		steps = {
 			{
 				site = "GDE.Site.S.D07.4",
@@ -12677,7 +12677,7 @@ local secrets: { Secret } = {
 		reveal = "An old flood gate swallowed a tidal spirit; a hidden escape route saved the workers.",
 		story = "An old flood gate swallowed a tidal spirit; a hidden escape route saved the workers.",
 		bibleReward = "GDE.Flex.0126",
-		reward = "GDE.Equipment.0153",
+		reward = "GDE.Flex.0126",
 		steps = {
 			{
 				site = "GDE.Site.S.D07.4",
@@ -12708,7 +12708,7 @@ local secrets: { Secret } = {
 		reveal = "Only one shadow salutes the oath lantern.",
 		story = "An old Watch ward projects accusations onto innocent shadows; a missing testimony proves the ward is mistaken.",
 		bibleReward = "GDE.Flex.0050",
-		reward = "GDE.Equipment.0117",
+		reward = "GDE.Flex.0050",
 		steps = {
 			{
 				site = "GDE.Site.S.D08.1",
@@ -12739,7 +12739,7 @@ local secrets: { Secret } = {
 		reveal = "An old Watch ward projects accusations onto innocent shadows; a missing testimony proves the ward is mistaken.",
 		story = "An old Watch ward projects accusations onto innocent shadows; a missing testimony proves the ward is mistaken.",
 		bibleReward = "GDE.Flex.0090",
-		reward = "GDE.Equipment.0157",
+		reward = "GDE.Flex.0090",
 		steps = {
 			{
 				site = "GDE.Site.S.D08.4",
@@ -12770,7 +12770,7 @@ local secrets: { Secret } = {
 		reveal = "The ribs briefly assemble into a vessel before falling apart.",
 		story = "An unfinished ship grows new ribs every night; the old dock plans record a vessel made to sail between worlds.",
 		bibleReward = "GDE.Flex.0054",
-		reward = "GDE.Equipment.0241",
+		reward = "GDE.Flex.0054",
 		steps = {
 			{
 				site = "GDE.Site.S.D09.1",
@@ -12801,7 +12801,7 @@ local secrets: { Secret } = {
 		reveal = "An unfinished ship grows new ribs every night; the old dock plans record a vessel made to sail between worlds.",
 		story = "An unfinished ship grows new ribs every night; the old dock plans record a vessel made to sail between worlds.",
 		bibleReward = "GDE.Flex.0094",
-		reward = "GDE.Equipment.0161",
+		reward = "GDE.Flex.0094",
 		steps = {
 			{
 				site = "GDE.Site.S.D09.4",
@@ -12832,7 +12832,7 @@ local secrets: { Secret } = {
 		reveal = "An unfinished ship grows new ribs every night; the old dock plans record a vessel made to sail between worlds.",
 		story = "An unfinished ship grows new ribs every night; the old dock plans record a vessel made to sail between worlds.",
 		bibleReward = "GDE.Flex.0134",
-		reward = "GDE.Equipment.0201",
+		reward = "GDE.Flex.0134",
 		steps = {
 			{
 				site = "GDE.Site.S.D09.4",
@@ -12863,7 +12863,7 @@ local secrets: { Secret } = {
 		reveal = "The wave hangs at the instant before it would break.",
 		story = "A storm titan sleeps beneath the breakwater; the original storm warning is a lullaby, not a siren.",
 		bibleReward = "GDE.Flex.0058",
-		reward = "GDE.Equipment.0245",
+		reward = "GDE.Flex.0058",
 		steps = {
 			{
 				site = "GDE.Site.S.D10.1",
@@ -12894,7 +12894,7 @@ local secrets: { Secret } = {
 		reveal = "A storm titan sleeps beneath the breakwater; the original storm warning is a lullaby, not a siren.",
 		story = "A storm titan sleeps beneath the breakwater; the original storm warning is a lullaby, not a siren.",
 		bibleReward = "GDE.Flex.0098",
-		reward = "GDE.Equipment.0125",
+		reward = "GDE.Flex.0098",
 		steps = {
 			{
 				site = "GDE.Site.S.D10.4",
@@ -12925,7 +12925,7 @@ local secrets: { Secret } = {
 		reveal = "The answer appears before the question writes itself.",
 		story = "A retired academy exam escaped its classroom and demands answers from anyone carrying magic; its first student's name was erased.",
 		bibleReward = "GDE.Flex.0023",
-		reward = "GDE.Equipment.0210",
+		reward = "GDE.Flex.0023",
 		steps = {
 			{
 				site = "GDE.Site.M.D01.1",
@@ -12956,7 +12956,7 @@ local secrets: { Secret } = {
 		reveal = "A retired academy exam escaped its classroom and demands answers from anyone carrying magic; its first student's name was erased.",
 		story = "A retired academy exam escaped its classroom and demands answers from anyone carrying magic; its first student's name was erased.",
 		bibleReward = "GDE.Flex.0063",
-		reward = "GDE.Equipment.0130",
+		reward = "GDE.Flex.0063",
 		steps = {
 			{
 				site = "GDE.Site.M.D01.4",
@@ -12987,7 +12987,7 @@ local secrets: { Secret } = {
 		reveal = "A retired academy exam escaped its classroom and demands answers from anyone carrying magic; its first student's name was erased.",
 		story = "A retired academy exam escaped its classroom and demands answers from anyone carrying magic; its first student's name was erased.",
 		bibleReward = "GDE.Flex.0103",
-		reward = "GDE.Equipment.0170",
+		reward = "GDE.Flex.0103",
 		steps = {
 			{
 				site = "GDE.Site.M.D01.4",
@@ -13018,7 +13018,7 @@ local secrets: { Secret } = {
 		reveal = "The margin contains a shadow of the reader, never their actual data.",
 		story = "A forgotten volume steals readers' memories to finish its unwritten last chapter; the original librarian concealed it to protect students.",
 		bibleReward = "GDE.Flex.0027",
-		reward = "GDE.Equipment.0214",
+		reward = "GDE.Flex.0027",
 		steps = {
 			{
 				site = "GDE.Site.M.D02.1",
@@ -13049,7 +13049,7 @@ local secrets: { Secret } = {
 		reveal = "A forgotten volume steals readers' memories to finish its unwritten last chapter; the original librarian concealed it to protect students.",
 		story = "A forgotten volume steals readers' memories to finish its unwritten last chapter; the original librarian concealed it to protect students.",
 		bibleReward = "GDE.Flex.0067",
-		reward = "GDE.Equipment.0134",
+		reward = "GDE.Flex.0067",
 		steps = {
 			{
 				site = "GDE.Site.M.D02.4",
@@ -13080,7 +13080,7 @@ local secrets: { Secret } = {
 		reveal = "The snow never melts even while the flower opens.",
 		story = "A frost experiment has trapped a summer day inside a vial; its leaked winter freezes the lab around it.",
 		bibleReward = "GDE.Flex.0031",
-		reward = "GDE.Equipment.0218",
+		reward = "GDE.Flex.0031",
 		steps = {
 			{
 				site = "GDE.Site.M.D03.1",
@@ -13111,7 +13111,7 @@ local secrets: { Secret } = {
 		reveal = "A frost experiment has trapped a summer day inside a vial; its leaked winter freezes the lab around it.",
 		story = "A frost experiment has trapped a summer day inside a vial; its leaked winter freezes the lab around it.",
 		bibleReward = "GDE.Flex.0071",
-		reward = "GDE.Equipment.0098",
+		reward = "GDE.Flex.0071",
 		steps = {
 			{
 				site = "GDE.Site.M.D03.4",
@@ -13142,7 +13142,7 @@ local secrets: { Secret } = {
 		reveal = "A frost experiment has trapped a summer day inside a vial; its leaked winter freezes the lab around it.",
 		story = "A frost experiment has trapped a summer day inside a vial; its leaked winter freezes the lab around it.",
 		bibleReward = "GDE.Flex.0111",
-		reward = "GDE.Equipment.0138",
+		reward = "GDE.Flex.0111",
 		steps = {
 			{
 				site = "GDE.Site.M.D03.4",
@@ -13173,7 +13173,7 @@ local secrets: { Secret } = {
 		reveal = "Its shadow climbs beyond the uppermost step.",
 		story = "A staircase of ancient ice grows toward stars that were displaced by the Fracturing; its route markers were left by a missing climber.",
 		bibleReward = "GDE.Flex.0035",
-		reward = "GDE.Equipment.0222",
+		reward = "GDE.Flex.0035",
 		steps = {
 			{
 				site = "GDE.Site.M.D04.1",
@@ -13204,7 +13204,7 @@ local secrets: { Secret } = {
 		reveal = "A staircase of ancient ice grows toward stars that were displaced by the Fracturing; its route markers were left by a missing climber.",
 		story = "A staircase of ancient ice grows toward stars that were displaced by the Fracturing; its route markers were left by a missing climber.",
 		bibleReward = "GDE.Flex.0075",
-		reward = "GDE.Equipment.0102",
+		reward = "GDE.Flex.0075",
 		steps = {
 			{
 				site = "GDE.Site.M.D04.4",
@@ -13235,7 +13235,7 @@ local secrets: { Secret } = {
 		reveal = "One star follows the telescope instead of the sky.",
 		story = "A star pattern erased from the celestial atlas returns and begins pulling the observatory into its orbit.",
 		bibleReward = "GDE.Flex.0039",
-		reward = "GDE.Equipment.0226",
+		reward = "GDE.Flex.0039",
 		steps = {
 			{
 				site = "GDE.Site.M.D05.1",
@@ -13266,7 +13266,7 @@ local secrets: { Secret } = {
 		reveal = "A star pattern erased from the celestial atlas returns and begins pulling the observatory into its orbit.",
 		story = "A star pattern erased from the celestial atlas returns and begins pulling the observatory into its orbit.",
 		bibleReward = "GDE.Flex.0079",
-		reward = "GDE.Equipment.0106",
+		reward = "GDE.Flex.0079",
 		steps = {
 			{
 				site = "GDE.Site.M.D05.4",
@@ -13297,7 +13297,7 @@ local secrets: { Secret } = {
 		reveal = "A star pattern erased from the celestial atlas returns and begins pulling the observatory into its orbit.",
 		story = "A star pattern erased from the celestial atlas returns and begins pulling the observatory into its orbit.",
 		bibleReward = "GDE.Flex.0119",
-		reward = "GDE.Equipment.0146",
+		reward = "GDE.Flex.0119",
 		steps = {
 			{
 				site = "GDE.Site.M.D05.4",
@@ -13328,7 +13328,7 @@ local secrets: { Secret } = {
 		reveal = "It writes the first letter of an old prayer without touching the paper.",
 		story = "A cloister's enchanted ink writes prayers for vanished travelers; the erased names reveal who was denied shelter.",
 		bibleReward = "GDE.Flex.0043",
-		reward = "GDE.Equipment.0230",
+		reward = "GDE.Flex.0043",
 		steps = {
 			{
 				site = "GDE.Site.M.D06.1",
@@ -13359,7 +13359,7 @@ local secrets: { Secret } = {
 		reveal = "A cloister's enchanted ink writes prayers for vanished travelers; the erased names reveal who was denied shelter.",
 		story = "A cloister's enchanted ink writes prayers for vanished travelers; the erased names reveal who was denied shelter.",
 		bibleReward = "GDE.Flex.0083",
-		reward = "GDE.Equipment.0110",
+		reward = "GDE.Flex.0083",
 		steps = {
 			{
 				site = "GDE.Site.M.D06.4",
@@ -13390,7 +13390,7 @@ local secrets: { Secret } = {
 		reveal = "Every reflected ending is different, but the original text remains.",
 		story = "A banned spell manuscript rewrites the endings of nearby stories; its disgraced author hid the harmless original.",
 		bibleReward = "GDE.Flex.0047",
-		reward = "GDE.Equipment.0234",
+		reward = "GDE.Flex.0047",
 		steps = {
 			{
 				site = "GDE.Site.M.D07.1",
@@ -13421,7 +13421,7 @@ local secrets: { Secret } = {
 		reveal = "A banned spell manuscript rewrites the endings of nearby stories; its disgraced author hid the harmless original.",
 		story = "A banned spell manuscript rewrites the endings of nearby stories; its disgraced author hid the harmless original.",
 		bibleReward = "GDE.Flex.0087",
-		reward = "GDE.Equipment.0114",
+		reward = "GDE.Flex.0087",
 		steps = {
 			{
 				site = "GDE.Site.M.D07.4",
@@ -13452,7 +13452,7 @@ local secrets: { Secret } = {
 		reveal = "A banned spell manuscript rewrites the endings of nearby stories; its disgraced author hid the harmless original.",
 		story = "A banned spell manuscript rewrites the endings of nearby stories; its disgraced author hid the harmless original.",
 		bibleReward = "GDE.Flex.0127",
-		reward = "GDE.Equipment.0154",
+		reward = "GDE.Flex.0127",
 		steps = {
 			{
 				site = "GDE.Site.M.D07.4",
@@ -13483,7 +13483,7 @@ local secrets: { Secret } = {
 		reveal = "Its lock clicks when the word home is spoken in the story, not via voice input.",
 		story = "An ancient lock refuses to open because it remembers a theft that never happened; a missing emergency withdrawal explains its fear.",
 		bibleReward = "GDE.Flex.0051",
-		reward = "GDE.Equipment.0238",
+		reward = "GDE.Flex.0051",
 		steps = {
 			{
 				site = "GDE.Site.M.D08.1",
@@ -13514,7 +13514,7 @@ local secrets: { Secret } = {
 		reveal = "An ancient lock refuses to open because it remembers a theft that never happened; a missing emergency withdrawal explains its fear.",
 		story = "An ancient lock refuses to open because it remembers a theft that never happened; a missing emergency withdrawal explains its fear.",
 		bibleReward = "GDE.Flex.0091",
-		reward = "GDE.Equipment.0118",
+		reward = "GDE.Flex.0091",
 		steps = {
 			{
 				site = "GDE.Site.M.D08.4",
@@ -13545,7 +13545,7 @@ local secrets: { Secret } = {
 		reveal = "Looking through it reveals a painted mountain unlike any nearby.",
 		story = "A broken arch remembers a road before the Fracturing and briefly opens onto its surviving echo; the old survey proves the route was real.",
 		bibleReward = "GDE.Flex.0055",
-		reward = "GDE.Equipment.0242",
+		reward = "GDE.Flex.0055",
 		steps = {
 			{
 				site = "GDE.Site.M.D09.1",
@@ -13576,7 +13576,7 @@ local secrets: { Secret } = {
 		reveal = "A broken arch remembers a road before the Fracturing and briefly opens onto its surviving echo; the old survey proves the route was real.",
 		story = "A broken arch remembers a road before the Fracturing and briefly opens onto its surviving echo; the old survey proves the route was real.",
 		bibleReward = "GDE.Flex.0095",
-		reward = "GDE.Equipment.0122",
+		reward = "GDE.Flex.0095",
 		steps = {
 			{
 				site = "GDE.Site.M.D09.4",
@@ -13607,7 +13607,7 @@ local secrets: { Secret } = {
 		reveal = "A broken arch remembers a road before the Fracturing and briefly opens onto its surviving echo; the old survey proves the route was real.",
 		story = "A broken arch remembers a road before the Fracturing and briefly opens onto its surviving echo; the old survey proves the route was real.",
 		bibleReward = "GDE.Flex.0135",
-		reward = "GDE.Equipment.0162",
+		reward = "GDE.Flex.0135",
 		steps = {
 			{
 				site = "GDE.Site.M.D09.4",
@@ -13638,7 +13638,7 @@ local secrets: { Secret } = {
 		reveal = "It glows one beat before its paired bell sounds.",
 		story = "The snowline relay receives a distress call before its sender transmits; its old echo device has folded two moments together.",
 		bibleReward = "GDE.Flex.0059",
-		reward = "GDE.Equipment.0246",
+		reward = "GDE.Flex.0059",
 		steps = {
 			{
 				site = "GDE.Site.M.D10.1",
@@ -13669,7 +13669,7 @@ local secrets: { Secret } = {
 		reveal = "The snowline relay receives a distress call before its sender transmits; its old echo device has folded two moments together.",
 		story = "The snowline relay receives a distress call before its sender transmits; its old echo device has folded two moments together.",
 		bibleReward = "GDE.Flex.0099",
-		reward = "GDE.Equipment.0126",
+		reward = "GDE.Flex.0099",
 		steps = {
 			{
 				site = "GDE.Site.M.D10.4",
@@ -13700,7 +13700,7 @@ local secrets: { Secret } = {
 		reveal = "One marker moves in the opposite direction to all others.",
 		story = "An arrival ring activates for a lost route; the original record proves a procession never reached its destination.",
 		bibleReward = "GDE.Flex.0024",
-		reward = "GDE.Equipment.0211",
+		reward = "GDE.Flex.0024",
 		steps = {
 			{
 				site = "GDE.Site.A.D01.1",
@@ -13731,7 +13731,7 @@ local secrets: { Secret } = {
 		reveal = "An arrival ring activates for a lost route; the original record proves a procession never reached its destination.",
 		story = "An arrival ring activates for a lost route; the original record proves a procession never reached its destination.",
 		bibleReward = "GDE.Flex.0064",
-		reward = "GDE.Equipment.0131",
+		reward = "GDE.Flex.0064",
 		steps = {
 			{
 				site = "GDE.Site.A.D01.4",
@@ -13762,7 +13762,7 @@ local secrets: { Secret } = {
 		reveal = "An arrival ring activates for a lost route; the original record proves a procession never reached its destination.",
 		story = "An arrival ring activates for a lost route; the original record proves a procession never reached its destination.",
 		bibleReward = "GDE.Flex.0104",
-		reward = "GDE.Equipment.0171",
+		reward = "GDE.Flex.0104",
 		steps = {
 			{
 				site = "GDE.Site.A.D01.4",
@@ -13793,7 +13793,7 @@ local secrets: { Secret } = {
 		reveal = "The hands lower when the last line is revealed.",
 		story = "A court echo repeats a verdict for a petitioner who was never heard; their lost testimony still resonates in the chamber.",
 		bibleReward = "GDE.Flex.0028",
-		reward = "GDE.Equipment.0135",
+		reward = "GDE.Flex.0028",
 		steps = {
 			{
 				site = "GDE.Site.A.D02.1",
@@ -13824,7 +13824,7 @@ local secrets: { Secret } = {
 		reveal = "A court echo repeats a verdict for a petitioner who was never heard; their lost testimony still resonates in the chamber.",
 		story = "A court echo repeats a verdict for a petitioner who was never heard; their lost testimony still resonates in the chamber.",
 		bibleReward = "GDE.Flex.0068",
-		reward = "GDE.Equipment.0175",
+		reward = "GDE.Flex.0068",
 		steps = {
 			{
 				site = "GDE.Site.A.D02.4",
@@ -13855,7 +13855,7 @@ local secrets: { Secret } = {
 		reveal = "Its roots bend toward a horizon that is not visible.",
 		story = "An extinct star plant has grown into the gardens' anchor system; its roots shelter a seed thought lost.",
 		bibleReward = "GDE.Flex.0032",
-		reward = "GDE.Equipment.0219",
+		reward = "GDE.Flex.0032",
 		steps = {
 			{
 				site = "GDE.Site.A.D03.1",
@@ -13886,7 +13886,7 @@ local secrets: { Secret } = {
 		reveal = "An extinct star plant has grown into the gardens' anchor system; its roots shelter a seed thought lost.",
 		story = "An extinct star plant has grown into the gardens' anchor system; its roots shelter a seed thought lost.",
 		bibleReward = "GDE.Flex.0072",
-		reward = "GDE.Equipment.0139",
+		reward = "GDE.Flex.0072",
 		steps = {
 			{
 				site = "GDE.Site.A.D03.4",
@@ -13917,7 +13917,7 @@ local secrets: { Secret } = {
 		reveal = "An extinct star plant has grown into the gardens' anchor system; its roots shelter a seed thought lost.",
 		story = "An extinct star plant has grown into the gardens' anchor system; its roots shelter a seed thought lost.",
 		bibleReward = "GDE.Flex.0112",
-		reward = "GDE.Equipment.0179",
+		reward = "GDE.Flex.0112",
 		steps = {
 			{
 				site = "GDE.Site.A.D03.4",
@@ -13948,7 +13948,7 @@ local secrets: { Secret } = {
 		reveal = "The reflected road shows a miniature traveler one step ahead.",
 		story = "A mirror causeway remembers a crossing before it was built; its reflections offer false routes into an older world.",
 		bibleReward = "GDE.Flex.0036",
-		reward = "GDE.Equipment.0223",
+		reward = "GDE.Flex.0036",
 		steps = {
 			{
 				site = "GDE.Site.A.D04.1",
@@ -13979,7 +13979,7 @@ local secrets: { Secret } = {
 		reveal = "A mirror causeway remembers a crossing before it was built; its reflections offer false routes into an older world.",
 		story = "A mirror causeway remembers a crossing before it was built; its reflections offer false routes into an older world.",
 		bibleReward = "GDE.Flex.0076",
-		reward = "GDE.Equipment.0103",
+		reward = "GDE.Flex.0076",
 		steps = {
 			{
 				site = "GDE.Site.A.D04.4",
@@ -14010,7 +14010,7 @@ local secrets: { Secret } = {
 		reveal = "Each imagined hammer strike leaves a ring of starlight.",
 		story = "An anchor forge contains a star that refuses to cool; the old load marks show its strength was sacrificed to save a district.",
 		bibleReward = "GDE.Flex.0040",
-		reward = "GDE.Equipment.0227",
+		reward = "GDE.Flex.0040",
 		steps = {
 			{
 				site = "GDE.Site.A.D05.1",
@@ -14041,7 +14041,7 @@ local secrets: { Secret } = {
 		reveal = "An anchor forge contains a star that refuses to cool; the old load marks show its strength was sacrificed to save a district.",
 		story = "An anchor forge contains a star that refuses to cool; the old load marks show its strength was sacrificed to save a district.",
 		bibleReward = "GDE.Flex.0080",
-		reward = "GDE.Equipment.0107",
+		reward = "GDE.Flex.0080",
 		steps = {
 			{
 				site = "GDE.Site.A.D05.4",
@@ -14072,7 +14072,7 @@ local secrets: { Secret } = {
 		reveal = "An anchor forge contains a star that refuses to cool; the old load marks show its strength was sacrificed to save a district.",
 		story = "An anchor forge contains a star that refuses to cool; the old load marks show its strength was sacrificed to save a district.",
 		bibleReward = "GDE.Flex.0120",
-		reward = "GDE.Equipment.0147",
+		reward = "GDE.Flex.0120",
 		steps = {
 			{
 				site = "GDE.Site.A.D05.4",
@@ -14103,7 +14103,7 @@ local secrets: { Secret } = {
 		reveal = "Its indentation remains when no weight rests on it.",
 		story = "The palace's ceremonial robes remember the servants who made them; a royal portrait has erased their faces.",
 		bibleReward = "GDE.Flex.0044",
-		reward = "GDE.Equipment.0231",
+		reward = "GDE.Flex.0044",
 		steps = {
 			{
 				site = "GDE.Site.A.D06.1",
@@ -14134,7 +14134,7 @@ local secrets: { Secret } = {
 		reveal = "The palace's ceremonial robes remember the servants who made them; a royal portrait has erased their faces.",
 		story = "The palace's ceremonial robes remember the servants who made them; a royal portrait has erased their faces.",
 		bibleReward = "GDE.Flex.0084",
-		reward = "GDE.Equipment.0111",
+		reward = "GDE.Flex.0084",
 		steps = {
 			{
 				site = "GDE.Site.A.D06.4",
@@ -14165,7 +14165,7 @@ local secrets: { Secret } = {
 		reveal = "Its corners curl until two distant stars meet.",
 		story = "A royal chart folds distances between its missing pieces; the restored public passage once connected forgotten districts.",
 		bibleReward = "GDE.Flex.0048",
-		reward = "GDE.Equipment.0235",
+		reward = "GDE.Flex.0048",
 		steps = {
 			{
 				site = "GDE.Site.A.D07.1",
@@ -14196,7 +14196,7 @@ local secrets: { Secret } = {
 		reveal = "A royal chart folds distances between its missing pieces; the restored public passage once connected forgotten districts.",
 		story = "A royal chart folds distances between its missing pieces; the restored public passage once connected forgotten districts.",
 		bibleReward = "GDE.Flex.0088",
-		reward = "GDE.Equipment.0115",
+		reward = "GDE.Flex.0088",
 		steps = {
 			{
 				site = "GDE.Site.A.D07.4",
@@ -14227,7 +14227,7 @@ local secrets: { Secret } = {
 		reveal = "A royal chart folds distances between its missing pieces; the restored public passage once connected forgotten districts.",
 		story = "A royal chart folds distances between its missing pieces; the restored public passage once connected forgotten districts.",
 		bibleReward = "GDE.Flex.0128",
-		reward = "GDE.Equipment.0155",
+		reward = "GDE.Flex.0128",
 		steps = {
 			{
 				site = "GDE.Site.A.D07.4",
@@ -14258,7 +14258,7 @@ local secrets: { Secret } = {
 		reveal = "The light is brightest on the side meant to remain shut.",
 		story = "The horizon lock refuses to open because its ancient reserve protects the district from a starless void; the original abort saved countless lives.",
 		bibleReward = "GDE.Flex.0052",
-		reward = "GDE.Equipment.0239",
+		reward = "GDE.Flex.0052",
 		steps = {
 			{
 				site = "GDE.Site.A.D08.1",
@@ -14289,7 +14289,7 @@ local secrets: { Secret } = {
 		reveal = "The horizon lock refuses to open because its ancient reserve protects the district from a starless void; the original abort saved countless lives.",
 		story = "The horizon lock refuses to open because its ancient reserve protects the district from a starless void; the original abort saved countless lives.",
 		bibleReward = "GDE.Flex.0092",
-		reward = "GDE.Equipment.0119",
+		reward = "GDE.Flex.0092",
 		steps = {
 			{
 				site = "GDE.Site.A.D08.4",
@@ -14320,7 +14320,7 @@ local secrets: { Secret } = {
 		reveal = "Its warmth survives when the outer crystal is cold.",
 		story = "A replica hides the surviving ember of a lost wyrm; its curator protected the original from destruction.",
 		bibleReward = "GDE.Flex.0056",
-		reward = "GDE.Equipment.0243",
+		reward = "GDE.Flex.0056",
 		steps = {
 			{
 				site = "GDE.Site.A.D09.1",
@@ -14351,7 +14351,7 @@ local secrets: { Secret } = {
 		reveal = "A replica hides the surviving ember of a lost wyrm; its curator protected the original from destruction.",
 		story = "A replica hides the surviving ember of a lost wyrm; its curator protected the original from destruction.",
 		bibleReward = "GDE.Flex.0096",
-		reward = "GDE.Equipment.0123",
+		reward = "GDE.Flex.0096",
 		steps = {
 			{
 				site = "GDE.Site.A.D09.4",
@@ -14382,7 +14382,7 @@ local secrets: { Secret } = {
 		reveal = "A replica hides the surviving ember of a lost wyrm; its curator protected the original from destruction.",
 		story = "A replica hides the surviving ember of a lost wyrm; its curator protected the original from destruction.",
 		bibleReward = "GDE.Flex.0136",
-		reward = "GDE.Equipment.0163",
+		reward = "GDE.Flex.0136",
 		steps = {
 			{
 				site = "GDE.Site.A.D09.4",
@@ -14413,7 +14413,7 @@ local secrets: { Secret } = {
 		reveal = "A ship-shaped shadow settles over the marker at night.",
 		story = "The final evacuation left a berth empty for survivors who never arrived; the old mooring spell still calls them home.",
 		bibleReward = "GDE.Flex.0060",
-		reward = "GDE.Equipment.0247",
+		reward = "GDE.Flex.0060",
 		steps = {
 			{
 				site = "GDE.Site.A.D10.1",
@@ -14444,7 +14444,7 @@ local secrets: { Secret } = {
 		reveal = "The final evacuation left a berth empty for survivors who never arrived; the old mooring spell still calls them home.",
 		story = "The final evacuation left a berth empty for survivors who never arrived; the old mooring spell still calls them home.",
 		bibleReward = "GDE.Flex.0100",
-		reward = "GDE.Equipment.0127",
+		reward = "GDE.Flex.0100",
 		steps = {
 			{
 				site = "GDE.Site.A.D10.4",

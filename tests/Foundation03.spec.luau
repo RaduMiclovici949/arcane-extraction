@@ -120,9 +120,15 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
+			-- FA-0.47-05: the 0.47 special items are Mythical / Divine too, but never
+			-- a container roll (no theme); the Jackpot collectibles stay eight
 			for _, template in Items do
 				if template.kind == "Valuable" and (template.rarity == "Mythical" or template.rarity == "Divine") then
-					count += 1
+					if template.theme == "Jackpot" then
+						count += 1
+					else
+						expect(template.theme).toBeNil()
+					end
 				end
 			end
 			expect(count).toBe(8)

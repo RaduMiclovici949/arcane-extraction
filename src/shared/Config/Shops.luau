@@ -203,6 +203,10 @@ local vendorTavern: { Offer } = {
 		materials = { Gem = 1, Metal = 1, Cloth = 1 },
 		kind = "MaterialSink",
 	},
+	-- 0.47 E special loot (FA-0.47-05): the Ringward Appraisal Lens (bible
+	-- craft GDE.Recipe.004, its recipe is F) sold for gold + Glass (the
+	-- recipe's base material) until F adds the recipe. A Tool: never sold back.
+	{ templateId = "GDE.Utility.0015", price = 120, materials = { Glass = 2 }, kind = "MaterialSink" },
 }
 local vendorHome: { Offer } = {
 	{

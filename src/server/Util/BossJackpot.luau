@@ -8,10 +8,15 @@
 --   * one draw per eligible userId (duplicates in the list are drawn once),
 --   * rates and items from Config/Jackpots "major" via LootRoll.rollJackpot,
 --   * a userId outside `eligible` never gets a draw.
+-- 0.47 E closure (FA-0.47-05): with `special` (the SpecialLoot047 flag), an
+-- outcome of the boss's special item's rarity may become that item (Perfect
+-- Echo; the Wyrm's Skull for GDE.Boss.07 challengers): Util/SpecialLoot047
+-- .jackpotOutcome. Same draw, same rates: the aggregate never rises.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BossPools = require(ReplicatedStorage.Shared.Config.BossPools)
 local LootRoll = require(script.Parent.LootRoll)
+local SpecialLoot = require(script.Parent.SpecialLoot047)
 
 local BossJackpot = {}
 
@@ -20,8 +25,10 @@ function BossJackpot.receiptKey(encounterGuid: string): string
 	return "activity:" .. encounterGuid
 end
 
+export type Special = { boss: string, challengers: { [number]: boolean } }
+
 -- userId (string) -> won template id, for the winners only.
-function BossJackpot.bonus(poolId: string, eligible: { number }, rng: Random): { [string]: string }
+function BossJackpot.bonus(poolId: string, eligible: { number }, rng: Random, special: Special?): { [string]: string }
 	local pool = BossPools.ById[poolId]
 	assert(pool, `Unknown boss pool {poolId}`)
 	local out: { [string]: string } = {}
@@ -30,6 +37,9 @@ function BossJackpot.bonus(poolId: string, eligible: { number }, rng: Random): {
 		if not drawn[userId] then
 			drawn[userId] = true
 			local won = LootRoll.rollJackpot(rng, pool.tier)
+			if special then
+				won = SpecialLoot.jackpotOutcome(special.boss, won, special.challengers[userId] == true, rng)
+			end
 			if won then
 				out[tostring(userId)] = won
 			end

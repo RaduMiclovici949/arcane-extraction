@@ -4,6 +4,9 @@
 -- button sends RequestAppraise(uid). The server takes the fee and answers
 -- with AppraisalReport (AppraisalService), shown at the top. The fee
 -- preview uses the same pure rule (Shared/Util/Appraisal).
+-- 0.47 E special loot (SpecialLoot047 flag): an item an appraisal lens in
+-- the stash covers also gets a "Use lens" button (RequestAppraise(uid, true);
+-- the server picks the lens); the report adds a collectible's set and lore.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,6 +52,15 @@ local function reportText(report: any): string
 			table.insert(lines, line)
 		end
 	end
+	if type(report.collection) == "string" then
+		table.insert(lines, Text.format("Ui.Appraiser.Collection", { collection = report.collection }))
+	end
+	if type(report.lore) == "string" then
+		table.insert(lines, report.lore)
+	end
+	if type(report.lens) == "string" then
+		table.insert(lines, Text.format("Ui.Appraiser.LensUsed", { lens = report.lens }))
+	end
 	return table.concat(lines, "\n")
 end
 
@@ -86,16 +98,28 @@ function AppraiserController:Start()
 			end
 			return ItemUi.name(a) < ItemUi.name(b)
 		end)
+		local stash = if snapshot then snapshot.stash else {}
+		local lenses = FeatureFlags.isEnabled("SpecialLoot047")
 		for index, item in items do
 			local uid = item.uid
-			ItemUi.row(rows, index, ItemUi.name(item), ItemUi.colorOf(item), {
+			local buttons = {
 				{
 					text = Text.format("Ui.Appraiser.Button", { fee = Appraisal.fee(item) }),
 					onClick = function()
 						Net.get("RequestAppraise"):FireServer(uid)
 					end,
 				},
-			}, 96)
+			}
+			-- 0.47 E: a lens in the stash that covers this item (the server picks it)
+			if lenses and Appraisal.lensFor(stash, item) then
+				table.insert(buttons, {
+					text = Text.get("Ui.Appraiser.LensButton"),
+					onClick = function()
+						Net.get("RequestAppraise"):FireServer(uid, true)
+					end,
+				})
+			end
+			ItemUi.row(rows, index, ItemUi.name(item), ItemUi.colorOf(item), buttons, 96)
 		end
 	end
 	InventoryController:OnChanged(function()
