@@ -37,3 +37,18 @@ Highest authority for 0.47 (DESIGN §0 "FD"). Each entry gives the decision, its
 - Automated: `tests/TomeLearning047.spec.luau`.
 - Runtime: `runtime/A-BENCH-3_tome_study.md` covers the hub legs.
 - The discover → lose → extract legs run in B's benchmark, because they need a live source.
+
+## FA-0.47-02: No silent fallbacks; registered cross-chapter obligations (2026-12-04)
+
+**Decision (founder, verbatim summary):**
+- Continue Chapter E normally.
+- During the Chapter E integration pass, resolve the eight missing hazard site placements against Chapter D's authoritative world specifications. Generic district route points are not kept as permanent substitutes for authored locations.
+- Register the nine missing caravan stock materials as explicit Chapter F implementation obligations, including the later caravan stock integration and its runtime verification.
+- Verify both dependencies before Chapter H acceptance. No temporary fallback, disconnected content or unresolved cross-chapter obligation may be silently accepted as complete.
+
+**Interpretation as implemented:**
+- The obligations live in [`OBLIGATIONS.md`](OBLIGATIONS.md). Each one has an owner chapter, a verification method and a status, and it is closed only with evidence (a test name and/or a `runtime/*-BENCH-*` record).
+- H acceptance requires every row to be `VERIFIED`. Any `[DEFAULT]` fallback that stands in for authored content is listed there, never only in a design note.
+- The hazard sites are placed from the bible's `Chapters/0.47D_*/Data/Buildings_280.json` (placement, footprint, rooms, access) through the D03 site framework (`Config/Exploration047`). `Util/HazardRules` stops falling back to `<district>.route`: a contract without its authored site fails closed and is caught by a test.
+
+**Ownership:** E (hazard sites, integration pass); F (the nine materials plus caravan stock); H (verification of the whole register).
