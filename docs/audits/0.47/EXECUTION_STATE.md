@@ -26,7 +26,11 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
   - It found and fixed two defects: displays now come down when their item leaves the stash, and the profession services use `Util/Clock`.
 - The F catalogue audit (FA-0.47-03) is running in worktree `audit-0.47F` (`f047_catalogue.py`, `Catalogue047F`). New rows start at OB-F-60.
   - Then: merge it, run the full Lune suite, push, update the OB statuses, and start Chapter G.
-- Resource rule: at most two agents at once; never two full Lune runs at the same time; check that a test log is non-empty before trusting it.
+- F closure (2026-12-04): catalogue audit merged; founder FA-0.47-11 (public crafting / research / garden / restoration removed, house ownership unlocks them; Community Hall benches kept; home Workshop restores) merged `2bffe7f`; FA-0.47-12 (Cauldron Hut at Cottage) `a9bda43`; F-BENCH-2 Studio re-check `a1cbe49` (F catalogue RUNTIME_VERIFIED 3 -> 11); OB-F-60 strip counter `9d8207f`.
+- G (2026-12-04): merged and pushed: collections `7ae8a3f` + region titles `7cadf64`, endgame `ed550c4`, mastery `1ff0a17` (save **v31** `Extras.MasteryChoice`), identity `0d7553e`, mastery remediation FA-0.47-13 `ed0c6d8` (Lune 1716/1716, Features.Version 36). Generators in regen047: collections047, mastery047, identity047.
+- Running now (base `ed0c6d8`): lane G-dual (`dual-0.47G`, save **v32** `Identity.Secondary`, founder dual rules 2026-12-04: primary 100 %, secondary 50 %, free at Ascension V + premium early access MOCK only, both scored, server-authoritative; OB-G-64/65/66) and lane G-seams (`seams-0.47G`: OB-G-51 Grimoire shards, OB-G-42..45 veteran facts, OB-G-27 badges, OB-G-25 plaques, de-dup). Briefs in the session scratchpad (`brief_G_dual.md`, `brief_G_seams.md`).
+- Next: merge both; G Studio pass (G-BENCH-1: mastery steps 7-10, identity §7, collections, endgame scripts); G catalogue audit (FA-0.47-03); then Chapter H.
+- Resource rule (founder 2026-12-04): up to 4 agents; parallel Lune runs allowed, each to its own `$TC/lune_<lane>.log`; check a log is non-empty before trusting it.
 
 ## Chapter status
 | Ch | Status | Notes |
@@ -36,7 +40,9 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | C | LOCAL BENCHMARK DONE (C-BENCH-1); independent review pending | C01 items (`C/ITEMS.md`: 431 catalogue templates, pool binding, 280 seams), C02 gear (`C/GEAR.md`: runestones, fixed traits + bounded reroll, cursed equipment, masterwork projects; flag GearProgression), C03-C05 economy (`C/ECONOMY.md`: appraiser, rare flex, announcement privacy, boss pool interfaces, vendor stock, quiet-server model, commercial gating; flags RareProvenance, EconomyVendors), seams (`C/SEAMS.md`: cursed gear + vendor item + runestone sources). Tests `Items047`, `Gear047`, `Economy047`, `Seams047C` |
 | D | LOCAL BENCHMARK DONE (D-BENCH-1); independent review pending | D01 NPCs (`D/NPCS.md`, flag NpcRoster047: 79 roster NPCs, anchors, rapport, rumors, essential Tavern staff), D02 quests (`D/QUESTS.md`, Quests047: 180 quests, branch law, DistrictQuestService), D03 exploration (`D/EXPLORE.md`, Exploration047: 102 sites, 409 sockets, 44 secrets, rites, lineage), D04 factions (`D/FACTIONS.md`, Factions047: Scholars, Explorers, regional standing), seams pass (`D/SEAMS.md`). Tests `Npcs047`, `Quests047`, `Explore047`, `Factions047`, `Seams047D` |
 | E | LOCAL BENCHMARK DONE (E-BENCH-1, closure + catalogue audit 1098 records); independent review pending | E01 enemies (`E/ENEMIES.md`, flag Enemies047: 32 behavior-family enemies, rare variants, Bestiary journal), E02 bosses (`E/BOSSES.md`, Bosses047: 8 new permanent bosses, challenges, signature pools, summons, wandering), E03 events (`E/EVENTS.md`, WorldEvents047: 40 district events + 12 chains), E03b caravans + hazards (`E/CARAVANS_HAZARDS.md`, Caravans047, NaturalHazards047), seams pass (`E/SEAMS.md`: event lifecycle wiring, wildlife, boss Bestiary + inherited challenges, quest boss branches, item sources). Tests `Enemies047`, `Bosses047`, `Events047`, `Caravans047`, `Seams047E` |
-| F–H | not started | |
+| F | IMPLEMENTED + F-BENCH-1/2; FA-0.47-11/12 applied; acceptance pending (founder) | items, housing, recipes (169 + 28 forges), research, professions (save v30), catalogue audit 1330 records |
+| G | IN PROGRESS | collections, endgame, mastery (v31, FA-0.47-13), identity merged; dual (v32) + seams running |
+| H | not started | |
 
 ## Chapter A decisions (autonomous design, [DEFAULT] 0.47)
 - Runtime tuning of the 62 inherited spells is kept (A03); new spells use catalogue numbers adapted to the engine.
