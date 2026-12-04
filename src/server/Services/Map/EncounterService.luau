@@ -32,6 +32,8 @@
 -- reachable. Every boss feeds the Bestiary (OB-E-06): damage or a phase
 -- action = observed, an eligible contributor of a defeat = verified
 -- (GrimoireService:BestiaryObserved / BestiaryVerified, subject = boss id).
+-- 0.47 E closure (FA-0.47-06, OB-E-17): a passed challenge also grants the
+-- boss's Witness Seal (Config/BossGear047) inside the same activity claim.
 -- OnSucceeded callbacks also get the encounter id (quest finale branches).
 
 local Players = game:GetService("Players")
@@ -58,6 +60,7 @@ local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
 local MovementGuard = require(Util.MovementGuard)
 local BossJackpot = require(Util.BossJackpot)
+local BossGearRules = require(Shared.Util.BossGearRules)
 local Arena047 = require(Util.BossArena047)
 local Rules047 = require(Util.BossRules047)
 local Bosses047 = require(Shared.Config.Bosses047)
@@ -189,6 +192,7 @@ local function settle(entry: Running)
 		-- permanent boss (pools in Config/BossPools.Signature), delivered in the
 		-- same activity claim; the challenge opens the challenge-only entry
 		local signature: { [string]: string }? = nil
+		local seals: { [string]: string }? = nil
 		if bosses047On() and not entry.event and not entry.def.quest then
 			if entry.challenge then
 				local title = entry.def.boss and entry.def.boss.title
@@ -205,8 +209,22 @@ local function settle(entry: Running)
 				end
 			end
 			signature = BossJackpot.signature(entry.def.id, eligible, challengers, jackpotRng)
+			-- 0.47 E closure (FA-0.47-06, OB-E-17): every challenger also gets the
+			-- boss's Witness Seal (Witness attunement), in this same claim
+			seals = BossGearRules.challengeRewards(entry.def.id, challengers)
 		end
-		Awards:Close(entry.guid, entry.instance.attempt, entry.def.id, "Encounter", eligible, item, 0, bonus, signature)
+		Awards:Close(
+			entry.guid,
+			entry.instance.attempt,
+			entry.def.id,
+			"Encounter",
+			eligible,
+			item,
+			0,
+			bonus,
+			signature,
+			seals
+		)
 		return
 	end
 	local key = EncounterRules.receiptKey(entry.instance)

@@ -433,6 +433,11 @@ local function impulse(humanoid: Humanoid, velocity: Vector3)
 	end
 end
 
+-- 0.47 E closure (FA-0.47-06): a server-caused push (boss piece traits).
+function SpellService:Impulse(humanoid: Humanoid, velocity: Vector3)
+	impulse(humanoid, velocity)
+end
+
 function SpellService:Init(registry)
 	PlayerStateService = registry.PlayerStateService
 	CombatService = registry.CombatService
@@ -471,6 +476,7 @@ function SpellService:Init(registry)
 		end,
 		objects = Objects,
 		Gear = registry.GearService,
+		BossGear = registry.BossGearService, -- 0.47 E closure: boss piece traits (FA-0.47-06)
 	}
 end
 

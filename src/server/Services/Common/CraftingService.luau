@@ -410,10 +410,15 @@ local function onRequestEnchant(player: Player, uid: unknown)
 	if not template or (template.kind ~= "Armor" and template.kind ~= "Trinket") then
 		return
 	end
+	-- 0.47 E closure (FA-0.47-06): a boss piece keeps its boss trait
+	if template.trait and Traits[template.trait] and Traits[template.trait].boss then
+		Notify:FireClient(player, Text.get("BossGear.NoReroll"), "info")
+		return
+	end
 	local current = ItemRules.traitOf(item)
 	local options: { string } = {}
 	for traitId, trait in Traits do
-		if trait.slot == template.kind and trait.tier == template.tier and traitId ~= current then
+		if trait.slot == template.kind and trait.tier == template.tier and traitId ~= current and not trait.boss then
 			table.insert(options, traitId)
 		end
 	end

@@ -16,6 +16,7 @@
 -- identity = sqrt(offense x defense). Candidate weights, not calibrated.
 
 local GearScore = require(script.Parent.GearScore)
+local BossGearRules = require(script.Parent.BossGearRules)
 local IdentityStats = require(script.Parent.IdentityStats)
 local StatCaps = require(script.Parent.Parent.Config.StatCaps)
 
@@ -55,6 +56,10 @@ local function itemKey(item: any): string
 	end
 	if item.cleansed then
 		key ..= "~c"
+	end
+	-- 0.47 E closure: a Witnessed boss piece scores higher, so its key differs
+	if BossGearRules.isWitnessed(item) then
+		key ..= "@w"
 	end
 	return key
 end

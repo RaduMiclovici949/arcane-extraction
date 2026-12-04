@@ -45,6 +45,7 @@ export type DamageInfo = {
 	delivery: string?, -- 0.47A: the spell kind that delivered it ("Projectile", "Beam"...), for wards
 	direct: boolean?, -- 0.47A: a direct hit (projectile impact / beam), not an area or a tick
 	healthLost: number?, -- 0.47A (OnDamaged facts only): health actually lost, after shields and plates
+	trait: string?, -- 0.47 E closure: the boss piece trait that dealt it (never re-triggers boss traits)
 }
 
 -- 0.47A shield options (Spells/Shield): what happens when a hit breaks it

@@ -230,8 +230,9 @@ return function(Runtime: any, Test: any)
 			expect(armory.version).toBe(6)
 			expect(#armory.entries).toBe(armory.size)
 			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131 + 19)
-			-- 0.47 E closure (tests/ItemSeams047E): v8 adds the 21 field kit consumables
-			expect(arcana.version).toBe(8)
+			-- 0.47 E closure (tests/ItemSeams047E): v8 adds the 21 field kit consumables;
+			-- v9 adds the 16 boss Witness Seals (tests/BossGear047)
+			expect(arcana.version).toBe(9)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)
 		end)

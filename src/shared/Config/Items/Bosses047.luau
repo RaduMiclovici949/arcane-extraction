@@ -5,6 +5,9 @@
 -- [DEFAULT] (0.47 autonomous design): kinds, values, traits, materials.
 -- Live source: the boss signature roll (Bosses047 flag), so no template is
 -- sourcePending (0.47 E seams OB-E-12; Grimoire chapter versions bumped).
+-- 0.47 E closure (FA-0.47-06): Focus / Wardcoat carry their boss trait
+-- (Config/BossGear047), the two boss materials are distinct items, and the
+-- 16 Witness Seals (challenge-only, BossSeal_<key>) are appended.
 
 local Types = require(script.Parent.Types)
 
@@ -16,7 +19,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.WeirBell.Focus",
 	},
 	{
 		id = "GDE.Boss.0002",
@@ -25,6 +28,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
+		trait = "Boss.WeirBell.Wardcoat",
 		plates = 1,
 	},
 	{
@@ -34,7 +38,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0004",
@@ -43,7 +46,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0005",
@@ -79,7 +81,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.BlackstoneHound.Focus",
 	},
 	{
 		id = "GDE.Boss.0010",
@@ -88,6 +90,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
+		trait = "Boss.BlackstoneHound.Wardcoat",
 		plates = 1,
 	},
 	{
@@ -97,7 +100,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0012",
@@ -106,7 +108,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0013",
@@ -142,7 +143,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.BellDiver.Focus",
 	},
 	{
 		id = "GDE.Boss.0018",
@@ -151,6 +152,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
+		trait = "Boss.BellDiver.Wardcoat",
 		plates = 2,
 	},
 	{
@@ -160,7 +162,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0020",
@@ -169,7 +170,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0021",
@@ -205,7 +205,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Exchequer.Focus",
 	},
 	{
 		id = "GDE.Boss.0026",
@@ -214,6 +214,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
+		trait = "Boss.Exchequer.Wardcoat",
 		plates = 2,
 	},
 	{
@@ -223,7 +224,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0028",
@@ -232,7 +232,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0029",
@@ -268,7 +267,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.ErrataChoir.Focus",
 	},
 	{
 		id = "GDE.Boss.0034",
@@ -277,6 +276,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
+		trait = "Boss.ErrataChoir.Wardcoat",
 		plates = 3,
 	},
 	{
@@ -286,7 +286,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0036",
@@ -295,7 +294,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0037",
@@ -331,7 +329,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.RelayCustodian.Focus",
 	},
 	{
 		id = "GDE.Boss.0042",
@@ -340,6 +338,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
+		trait = "Boss.RelayCustodian.Wardcoat",
 		plates = 3,
 	},
 	{
@@ -349,7 +348,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0044",
@@ -358,7 +356,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0045",
@@ -394,7 +391,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.CrownProxy.Focus",
 	},
 	{
 		id = "GDE.Boss.0050",
@@ -403,6 +400,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
+		trait = "Boss.CrownProxy.Wardcoat",
 		plates = 4,
 	},
 	{
@@ -412,7 +410,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0052",
@@ -421,7 +418,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0053",
@@ -457,7 +453,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.LastAnchorage.Focus",
 	},
 	{
 		id = "GDE.Boss.0058",
@@ -466,6 +462,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
+		trait = "Boss.LastAnchorage.Wardcoat",
 		plates = 4,
 	},
 	{
@@ -475,7 +472,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0060",
@@ -484,7 +480,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0061",
@@ -520,7 +515,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Reedwheel.Focus",
 	},
 	{
 		id = "GDE.Boss.0066",
@@ -529,6 +524,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
+		trait = "Boss.Reedwheel.Wardcoat",
 		plates = 1,
 	},
 	{
@@ -538,7 +534,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0068",
@@ -547,7 +542,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0069",
@@ -583,7 +577,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Mournroot.Focus",
 	},
 	{
 		id = "GDE.Boss.0074",
@@ -592,6 +586,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
+		trait = "Boss.Mournroot.Wardcoat",
 		plates = 1,
 	},
 	{
@@ -601,7 +596,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0076",
@@ -610,7 +604,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0077",
@@ -646,7 +639,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Galeheart.Focus",
 	},
 	{
 		id = "GDE.Boss.0082",
@@ -655,6 +648,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
+		trait = "Boss.Galeheart.Wardcoat",
 		plates = 2,
 	},
 	{
@@ -664,7 +658,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0084",
@@ -673,7 +666,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0085",
@@ -709,7 +701,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Tempest.Focus",
 	},
 	{
 		id = "GDE.Boss.0090",
@@ -718,6 +710,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Epic",
+		trait = "Boss.Tempest.Wardcoat",
 		plates = 2,
 	},
 	{
@@ -727,7 +720,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0092",
@@ -736,7 +728,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0093",
@@ -772,7 +763,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Asterion.Focus",
 	},
 	{
 		id = "GDE.Boss.0098",
@@ -781,6 +772,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
+		trait = "Boss.Asterion.Wardcoat",
 		plates = 3,
 	},
 	{
@@ -790,7 +782,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0100",
@@ -799,7 +790,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0101",
@@ -835,7 +825,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Gatekeeper.Focus",
 	},
 	{
 		id = "GDE.Boss.0106",
@@ -844,6 +834,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
+		trait = "Boss.Gatekeeper.Wardcoat",
 		plates = 3,
 	},
 	{
@@ -853,7 +844,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0108",
@@ -862,7 +852,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0109",
@@ -898,7 +887,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.Vharax.Focus",
 	},
 	{
 		id = "GDE.Boss.0114",
@@ -907,6 +896,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
+		trait = "Boss.Vharax.Wardcoat",
 		plates = 4,
 	},
 	{
@@ -916,7 +906,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0116",
@@ -925,7 +914,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0117",
@@ -961,7 +949,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
-		trait = "OakWand",
+		trait = "Boss.HorizonSentinel.Focus",
 	},
 	{
 		id = "GDE.Boss.0122",
@@ -970,6 +958,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
+		trait = "Boss.HorizonSentinel.Wardcoat",
 		plates = 4,
 	},
 	{
@@ -979,7 +968,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Essence",
 	},
 	{
 		id = "GDE.Boss.0124",
@@ -988,7 +976,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 0,
 		rarity = "Rare",
-		materialId = "Metal",
 	},
 	{
 		id = "GDE.Boss.0125",
@@ -1016,6 +1003,134 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 3000,
 		rarity = "Epic",
 		slots = 2,
+	},
+	{
+		id = "BossSeal_WeirBell",
+		kind = "Material",
+		displayName = "Weir Bell Witness Seal",
+		tier = 1,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_BlackstoneHound",
+		kind = "Material",
+		displayName = "Blackstone Hound Witness Seal",
+		tier = 1,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_BellDiver",
+		kind = "Material",
+		displayName = "Diver Bell Witness Seal",
+		tier = 2,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Exchequer",
+		kind = "Material",
+		displayName = "Exchequer Die Witness Seal",
+		tier = 2,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_ErrataChoir",
+		kind = "Material",
+		displayName = "Errata Choir Witness Seal",
+		tier = 3,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_RelayCustodian",
+		kind = "Material",
+		displayName = "Relay Custodian Witness Seal",
+		tier = 3,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_CrownProxy",
+		kind = "Material",
+		displayName = "Crown Proxy Witness Seal",
+		tier = 4,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_LastAnchorage",
+		kind = "Material",
+		displayName = "Last Anchorage Witness Seal",
+		tier = 4,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Reedwheel",
+		kind = "Material",
+		displayName = "Reedwheel Witness Seal",
+		tier = 1,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Mournroot",
+		kind = "Material",
+		displayName = "Duskroot Witness Seal",
+		tier = 1,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Galeheart",
+		kind = "Material",
+		displayName = "Lowwater Witness Seal",
+		tier = 2,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Tempest",
+		kind = "Material",
+		displayName = "Breakwatch Witness Seal",
+		tier = 2,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Asterion",
+		kind = "Material",
+		displayName = "Starwatch Witness Seal",
+		tier = 3,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Gatekeeper",
+		kind = "Material",
+		displayName = "Screeshard Witness Seal",
+		tier = 3,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_Vharax",
+		kind = "Material",
+		displayName = "Far Reliquary Wyrm Witness Seal",
+		tier = 4,
+		goldValue = 0,
+		rarity = "Epic",
+	},
+	{
+		id = "BossSeal_HorizonSentinel",
+		kind = "Material",
+		displayName = "Horizonward Witness Seal",
+		tier = 4,
+		goldValue = 0,
+		rarity = "Epic",
 	},
 }
 

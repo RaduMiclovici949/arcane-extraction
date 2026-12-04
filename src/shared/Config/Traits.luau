@@ -15,6 +15,7 @@ export type Trait = {
 	slot: "Wand" | "Trinket" | "Armor",
 	tier: number,
 	mods: { [string]: any },
+	boss: string?, -- 0.47 E (FA-0.47-06): a boss piece trait (Config/BossGear047; never rerolled)
 }
 
 local Traits: { [string]: Trait } = {
@@ -297,6 +298,22 @@ local Traits: { [string]: Trait } = {
 		mods = { breakInTime = 0.7, searchTime = 0.8 },
 	},
 }
+
+-- 0.47 E closure (FA-0.47-06): the 32 boss piece traits and their Witnessed
+-- variants. Their mechanics are not stat mods: BossGearService runs them
+-- (Config/BossGear047 trigger + effects, Util/BossGearRules).
+local BossGear047 = require(script.Parent.BossGear047)
+for id, def in BossGear047.Traits do
+	assert(Traits[id] == nil, `Boss trait {id} collides with a gear trait`)
+	Traits[id] = {
+		displayName = def.displayName,
+		description = def.description,
+		slot = def.slot,
+		tier = def.tier,
+		mods = {},
+		boss = def.boss,
+	}
+end
 
 local GearStats = require(script.Parent.GearStats)
 for id, trait in Traits do

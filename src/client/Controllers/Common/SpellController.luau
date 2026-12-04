@@ -49,6 +49,7 @@ local InputController
 
 local visuals: { [string]: Visual } = {} -- key = "userId:seq:pellet"
 local localCooldowns: { [string]: number } = {}
+local lastCastId: string? = nil -- 0.47 E closure: Return Current spares the spell that hit
 local nextSeq = 0
 local holding = false -- a held spell is being channeled by us
 local aimElapsed = 0
@@ -202,6 +203,7 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 
 	nextSeq += 1
 	localCooldowns[spell.id] = now + spell.cooldown
+	lastCastId = spell.id
 	if PREDICTED_KINDS[spell.kind] then
 		local origin = Projectile.castOrigin(root)
 		if (aimPoint - origin).Magnitude < 0.01 then
@@ -280,6 +282,22 @@ function SpellController:Start()
 			endVisual(key(caster, seq, pellet), endPoint)
 		end
 	)
+
+	-- 0.47 E closure (Return Current, FA-0.47-06): the server cut every
+	-- running cooldown; the hotbar follows by the same number of seconds
+	local lastCut = (LocalPlayer:GetAttribute("BossCooldownCut") :: number?) or 0
+	LocalPlayer:GetAttributeChangedSignal("BossCooldownCut"):Connect(function()
+		local cut = (LocalPlayer:GetAttribute("BossCooldownCut") :: number?) or 0
+		local delta = cut - lastCut
+		lastCut = cut
+		if delta > 0 then
+			for spellId, readyAt in localCooldowns do
+				if spellId ~= lastCastId then
+					localCooldowns[spellId] = readyAt - delta
+				end
+			end
+		end
+	end)
 
 	CastRejected.OnClientEvent:Connect(function(seq: number, _reason: string)
 		-- Server said no: remove the predicted orbs and clear the fake cooldown.

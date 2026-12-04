@@ -96,6 +96,13 @@ local Statuses: { [string]: StatusDef } = {
 	Braced = { speed = "magnitude" }, -- heavy wards slow their wearer
 	Halo = { buff = true }, -- Searing Halo retaliation window (Spells/Reactive)
 	Exchange = { buff = true }, -- Spectral Exchange window (Spells/Reactive)
+
+	-- 0.47 E closure (FA-0.47-06): boss piece trait telegraphs (BossGearService).
+	-- Omen: the next hit of a Third Ring tolls (a caster mark, shown to all).
+	-- Echo: a Mourner's Echo is pending on the wearer (neither buff nor
+	-- debuff, so no cleanse removes the deferred damage).
+	Omen = { negative = true, mark = true },
+	Echo = {},
 }
 
 for _, def in Statuses do

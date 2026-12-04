@@ -53,6 +53,7 @@ Per new boss, per player, individually: a **mechanic receipt for each of the thr
 - The jackpot draw now goes through the C03 interface (`BossJackpot.bonus(poolForRegion(region))`, same rates / items / one draw per eligible; `LootRoll.rollJackpot` is no longer called directly).
 - Pool math: weights out of 10000, 8905 listed, 1095 empty. The challenge-only entry (250) is empty for a non-challenger; the Mythical "Perfect Echo" (5) is **excluded** (empty for everyone): Mythical / Divine from a boss stay the jackpot draw (Chapter C rule). Live weight: 8650 plain, 8900 challenged.
 - Templates (`tools/audit/bosses047.py`): Focus -> Wand (tier gear value, trait OakWand, the only runtime projectile-range trait), Wardcoat -> Armor (plates = tier), Core Fragment -> Material Essence, Inscribed Plate -> Material Metal, Arena Diorama / Witness Trophy / Recovered Emblem -> Valuable (value clamped to the inherited tier x rarity band, 2 slots). All `sourcePending` (see seams). Extraction risk unchanged (F04: into the contributing run's bag, QA46-01 reserved drop when full).
+- **0.47 E closure (FA-0.47-06):** Focus / Wardcoat now carry their boss trait (`Config/BossGear047`), Core Fragment / Inscribed Plate are distinct Material templates (no Essence / Metal alias), and a passed challenge also grants the Witness Seal: see `E/BOSS_REWARDS.md`.
 - Inherited 8 bosses get signature rolls only with `Bosses047` on; their challenge-only entry stays empty (no inherited challenge yet: seam).
 
 ## 5. Summons and wandering

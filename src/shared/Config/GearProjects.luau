@@ -7,7 +7,10 @@
 -- own fixed primary trait). Steps, checked from facts the game already
 -- saves (no new save fields):
 --   1. Chronicle : the quest is in your finished quests (Quests.Done)
---   2. Boss      : `count` of a boss / event trophy valuable in your stash
+--   2. Boss      : `count` of the project's boss component in your stash
+--                  (0.47 E closure, FA-0.47-06: the bible's signature boss
+--                  Core Fragment, a distinct boss material, replaces the
+--                  0.47 C02 stand-in trophy valuables, which stay collectibles)
 --   3. Enhance   : the base item is at least +`level` (Util/Enhancement)
 --   4. Craft     : at a Wand Workshop of `workshopLevel`, pay materials +
 --                  gold; trophies, materials, gold and the upgrade are ONE
@@ -16,10 +19,10 @@
 -- gear only enters tier-4 regions). No extra rarity, no second item.
 --
 -- The bible's outputs (GDE.Equipment.0051 ... via GDE.Recipe.068 ...),
--- regional chronicle GDE.Quest.Region.A.2 and boss materials GDE.Boss.* are
--- not in the runtime yet (OPEN seams: C01 items, E bosses, F recipes). The
--- representative set below maps four bible projects (one per gear role) to
--- existing tier-4 gear, quests and trophy valuables. Numbers [DEFAULT]
+-- regional chronicle GDE.Quest.Region.A.2 are not in the runtime yet (OPEN
+-- seams: C01 items, F recipes). The representative set below maps four
+-- bible projects (one per gear role) to existing tier-4 gear and quests,
+-- with the bible's own boss component (GDE.Boss.* Core Fragments). Numbers [DEFAULT]
 -- (0.47 autonomous design).
 
 export type Project = {
@@ -27,7 +30,7 @@ export type Project = {
 	base: string, -- Config/Items id (tier 3)
 	output: string, -- Config/Items id (tier 4, same kind)
 	quest: string, -- Config/Quests id
-	trophy: string, -- Config/Items valuable id
+	trophy: string, -- Config/Items id of the boss component (0.47 E: a boss material)
 	trophyCount: number,
 	level: number, -- minimum enhancement of the base
 	workshopLevel: number,
@@ -41,8 +44,8 @@ local list: { Project } = {
 		base = "Armor_StormguardRobe",
 		output = "Armor_CelestialRobe",
 		quest = "ChiefsStrongbox",
-		trophy = "Val_BanditChiefsMedal",
-		trophyCount = 2,
+		trophy = "GDE.Boss.0051", -- Crown Proxy Core Fragment (bible GDE.Recipe.068)
+		trophyCount = 1,
 		level = 3,
 		workshopLevel = 2,
 		materials = { Cloth = 24, Essence = 16, Gem = 8 },
@@ -53,8 +56,8 @@ local list: { Project } = {
 		base = "Trinket_LuckyClover",
 		output = "Trinket_CollectorsMonocle",
 		quest = "LostLetters",
-		trophy = "Val_StarShard",
-		trophyCount = 3,
+		trophy = "GDE.Boss.0059", -- Last Anchorage Core Fragment (bible GDE.Recipe.072)
+		trophyCount = 1,
 		level = 3,
 		workshopLevel = 2,
 		materials = { Metal = 16, Gem = 10, Essence = 12 },
@@ -65,8 +68,8 @@ local list: { Project } = {
 		base = "Wand_Stormcaller",
 		output = "Wand_ArchmagesStaff",
 		quest = "ToadTrouble",
-		trophy = "Val_WitchsLadle",
-		trophyCount = 2,
+		trophy = "GDE.Boss.0123", -- Horizonward Core Fragment (bible GDE.Recipe.080)
+		trophyCount = 1,
 		level = 3,
 		workshopLevel = 2,
 		materials = { Wood = 24, Essence = 16, Gem = 8 },
@@ -77,7 +80,7 @@ local list: { Project } = {
 		base = "Wand_Shadowthorn",
 		output = "Wand_VoidScepter",
 		quest = "MayorsLedger",
-		trophy = "Val_HollowKingsCrown",
+		trophy = "GDE.Boss.0051", -- Crown Proxy Core Fragment (bible GDE.Recipe.084)
 		trophyCount = 1,
 		level = 3,
 		workshopLevel = 2,
