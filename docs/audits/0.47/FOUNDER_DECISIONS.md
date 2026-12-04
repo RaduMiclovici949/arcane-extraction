@@ -111,3 +111,44 @@ The audit is not restricted to defects already discovered: it covers the entire 
 **FD46-02 as amended:** the jackpot draw (Config/Jackpots: 1.8 % Mythical / 0.2 % Divine) and its 8 collectibles are unchanged. Authored special items may have their own legitimate sources, as long as those sources keep the 8 distinct and keep the aggregate Mythical / Divine rate from a source from rising unnecessarily.
 
 **Interpretation as implemented:** recorded per item in `docs/audits/0.47/E/SPECIAL_LOOT.md`: id → acquisition path → rarity class → function / purpose → Grimoire chapter → binding / trade rules → `[DEFAULT]` weights for 0.65. Ownership: E closure pass. Obligation OB-C-01 (its 48) is reopened under this decision.
+
+## FA-0.47-06: Boss reward depth and progression (2026-12-04)
+
+**Decision (founder, verbatim summary):** Boss hunting must be one of the most rewarding loops in the game. Players pursue specific bosses because their rewards meaningfully improve equipment, transform builds, unlock crafting and accelerate progression. Collectibles are valuable secondary incentives, not the primary reason to fight. This supplements the Master Bible; it does not replace or duplicate approved content.
+
+**Chapter E: direct boss rewards**
+- **Boss equipment:** all 32 directly dropped boss pieces (16 Focuses, 16 Wardcoats) get a distinctive mechanical identity drawn from their boss, its abilities, environment and lore.
+  - Desirable advantages within the tier; traits that enable builds; synergies with spells, specializations and lineages.
+  - Each boss's pieces differ meaningfully from the others', with enough progression value to justify repeated hunts.
+  - Proper gear-score accounting and PvP counterplay.
+  - Not renamed generic templates or plain tier stats.
+- **Challenges:** optional boss challenges give meaningful incentives beyond trophies (equipment, exclusive materials, progression or challenge-specific benefits). Existing approved rewards and mechanics are preserved.
+- **Collectibles:** the approved paths (Perfect Echo, trophies, dioramas, emblems, other authored collectibles) are preserved and never sacrificed for stronger gameplay rewards.
+
+**Chapter F: boss crafting expansion**
+- **Preserved:** the 12 masterwork recipes, the boss-material commissions, profession XP / regional reputation rewards, and the crafting requirements.
+- **Audit:** all 32 boss materials, their recipes and their sinks. Wherever a meaningful application is missing, add exclusive recipes, equipment upgrades or other progression applications, with particular attention to the Hollowmere, Silverport and Moonspire bosses (masterwork crafting today centres on Astral Dominion).
+- **Requirements:**
+  - Every boss material has a meaningful reason to be acquired, and stays distinct from ordinary Essence / Metal.
+  - Lower-tier bosses give worthwhile crafting progression at their stage.
+  - Repeat encounters stay valuable after the collectibles are owned.
+  - No catalogue padding, duplicate recipes, or unnecessary currencies / subsystems.
+- All E→F dependencies are registered before the chapter transition.
+
+**Per-boss review:** why seek it out the first time; why repeat it; which equipment improvements it gives and which builds benefit; how its materials connect to crafting and professions; whether its challenge is worth doing; whether difficulty, risk and time justify the rewards; how it stays relevant through Ascensions. Boss hunting complements expedition looting, crafting, research, exploration and ordinary gear progression without making them obsolete.
+
+**Authority:** executive creative authority over traits, material applications, recipes, reward structures and supporting mechanics. Numbers are provisional until 0.65, but every mechanic, interaction and progression connection must be fully implemented and functional in 0.47; no functionality is deferred to balancing.
+
+**Acceptance:** obligation lifecycle as FA-0.47-03. Required evidence:
+- a complete boss reward catalogue reconciliation;
+- named behavioural tests, plus actual equipment-effect verification;
+- exclusive-material acquisition and consumption tests, plus crafting integration tests;
+- a representative Studio gameplay run;
+- final cross-system reconciliation in H.
+
+Never self-accepted.
+
+**Interpretation as implemented:**
+- Design and evidence go in `docs/audits/0.47/E/BOSS_REWARDS.md`: one section per boss with the review questions answered, its two signature pieces (trait mechanics, synergies, gear score, counterplay), its challenge incentive, and its two materials with their sinks.
+- Obligations: OB-E-16 (32 boss pieces), OB-E-17 (challenge incentives), OB-E-18 (32 distinct boss materials and their E-side sources), OB-F-04 (boss crafting applications), OB-H-02 (cross-system reconciliation).
+- Sequencing: E boss-gear work starts after the FA-0.47-05 special-loot merge, because both touch `Config/Items/Bosses047` and `tools/audit/bosses047.py`.
