@@ -23,6 +23,13 @@
 --   * WS.29: danger response by one priority resolver (Util/DangerResponse):
 --     shelter / flee > observe / report > investigate (NoiseService ->
 --     NpcService:Hear) > routine. Attribute "Response".
+-- 0.47 D01 (NpcRoster047 flag): the 79 new roster NPCs (server
+--   Config/NpcRoster047, Util/NpcRoster047) join the same framework; their
+--   bible anchors are derived from real catalog anchors of their district
+--   (marker parts tagged Anchor, attribute DerivedFrom). They talk through
+--   Util/NpcRapport (relationship tier + rumors from saved facts only).
+--   Essential Tavern staff stay at their workstation all day (no wander, no
+--   noise investigation). Attributes "NpcKind", "DistrictId", "Essential".
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -45,6 +52,13 @@ local Services = require(Util.AuthoredNpcServices)
 local RouteNetwork = require(Util.RouteNetwork)
 local NpcSimulation = require(Util.NpcSimulation)
 local DangerResponse = require(Util.DangerResponse)
+local NpcRoster047 = require(Util.NpcRoster047)
+local NpcRapport = require(Util.NpcRapport)
+local Build = require(Util.Build)
+local Roster = require(script.Parent.Parent.Parent.Config.NpcRoster047)
+local Trails = require(script.Parent.Parent.Parent.Config.TreasureTrails)
+local LegacyQuests = require(Shared.Config.Quests)
+local Secrets = require(Shared.Config.Secrets)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 local Navigator = require(script.Parent.Parent.Parent.Enemies.Navigator)
 
@@ -71,6 +85,7 @@ type Npc = {
 	netTarget: string?,
 	netPath: { string }?,
 	netIndex: number,
+	essential: boolean, -- 0.47 D01: anchored Tavern staff (no noise investigation)
 }
 
 local network: RouteNetwork.Graph = RouteNetwork.new()
@@ -114,6 +129,45 @@ local function dialogueContext(player: Player, npcId: string, authored: Authored
 		end
 	end
 	return context
+end
+
+-- 0.47 D01: rumor targets and quest facts for the roster NPCs (read only).
+local questIndex = NpcRapport.questIndex(AuthoredCatalog.Quests, LegacyQuests.ById)
+local rumorTargets: { [string]: NpcRapport.Target } = {}
+local function resolveRumors()
+	local secrets: { [string]: boolean } = {}
+	for id in Secrets.ById do
+		secrets[id] = true
+	end
+	for id in AuthoredCatalog.Secrets do
+		secrets[id] = true
+	end
+	local live = FeatureFlags.isEnabled("TreasureTrails") and FeatureFlags.isEnabled("AuthoredWorld")
+	local sources: NpcRapport.Sources = { secrets = secrets, trails = if live then Trails.Trails else {} }
+	for _, rumor in Roster.Rumors do
+		local target = NpcRapport.resolve(rumor.target, sources)
+		if target then
+			rumorTargets[rumor.npc] = target
+		end
+	end
+end
+
+local function rosterLines(player: Player, entry: any, activity: any): { string }
+	local target = rumorTargets[entry.id]
+	local data = npcServices and npcServices.data and npcServices.data:GetData(player)
+	local receipts = npcServices and npcServices.receipts
+	local facts = NpcRapport.facts(entry, data, questIndex, target, function(key: string): boolean
+		return receipts ~= nil and receipts:Has(player, key)
+	end, player:GetAttribute("RunState") == "Red")
+	local context: NpcDialogue.Context = { activity = if typeof(activity) == "string" then activity else nil }
+	for questId, def in AuthoredCatalog.Quests do
+		local quests = data and data.Quests
+		if def.giver == entry.id and quests and quests.Authored and quests.Authored[questId] then
+			context.quest = { title = def.title, hint = def.hint or def.playerText }
+			break
+		end
+	end
+	return NpcRapport.lines(entry, facts, target, context)
 end
 
 local function playerSees(position: Vector3, range: number): boolean
@@ -219,9 +273,16 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 		showHealth = false,
 	}, position)
 	model:SetAttribute("NpcId", id)
+	local entry = Roster.ById[id]
+	local essential = FeatureFlags.isEnabled("NpcRoster047") and NpcRoster047.isEssential(id)
+	if entry then
+		model:SetAttribute("NpcKind", entry.kind)
+		model:SetAttribute("DistrictId", entry.district)
+	end
+	model:SetAttribute("Essential", essential)
 	if authored then
 		root:SetAttribute("Station", "Quests")
-		model:SetAttribute("NpcRole", authored.role)
+		model:SetAttribute("NpcRole", if entry then entry.role else authored.role)
 		root:SetAttribute("Giver", id)
 		CollectionService:AddTag(root, MapTags.Station)
 		CollectionService:AddTag(model, MapTags.Npc)
@@ -237,10 +298,12 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	Prompts.onTriggered(prompt, function(player: Player)
 		local line = if fixtureDialogue then fixtureDialogue.greeting else "..."
 		if authored then
-			local lines = NpcDialogue.lines(
-				authored.dialogue,
-				dialogueContext(player, id, authored, model:GetAttribute("Activity"))
-			)
+			local lines = if entry
+				then rosterLines(player, entry, model:GetAttribute("Activity"))
+				else NpcDialogue.lines(
+					authored.dialogue,
+					dialogueContext(player, id, authored, model:GetAttribute("Activity"))
+				)
 			local mine = talks[player] or {}
 			talks[player] = mine
 			local last = mine[id]
@@ -262,6 +325,7 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 		nav = Navigator.new(humanoid, root),
 		mode = "Active",
 		netIndex = 1,
+		essential = essential,
 	}
 end
 
@@ -397,6 +461,7 @@ function NpcService:Hear(position: Vector3, radius: number)
 	for _, npc in npcs do
 		if
 			npc.mode == "Active"
+			and not npc.essential
 			and (npc.root.Position - position).Magnitude <= radius
 			and (not npc.heard or now - npc.heard.at > HEARD_SECONDS)
 		then
@@ -414,6 +479,7 @@ function NpcService:Init(registry)
 		combat = registry.CombatService,
 		data = registry.DataService,
 		raid = registry.RaidService,
+		receipts = registry.ReceiptService,
 	}
 end
 
@@ -422,8 +488,33 @@ function NpcService:Start()
 		return
 	end
 	local bound = anchors()
-	local localRecords: { [string]: AuthoredNpcContent.Record } = {}
+	local roster = FeatureFlags.isEnabled("NpcRoster047")
+	local records: { [string]: AuthoredNpcContent.Record } = {}
 	for id, record in AuthoredNpcContent do
+		records[id] = if roster and NpcRoster047.isEssential(id) then NpcRoster047.anchored(record) else record
+	end
+	if roster then
+		-- 0.47 D01: derived bible anchors as real marker parts beside their base
+		local folder = Instance.new("Folder")
+		folder.Name = "NpcRoster047 Anchors"
+		for id, position in NpcRoster047.derive(bound) do
+			local marker = Build.part(folder, "Anchor", Vector3.one, CFrame.new(position), Color3.new(0.5, 0.5, 0.5))
+			marker.Transparency = 1
+			marker.CanCollide, marker.CanQuery, marker.CanTouch = false, false, false
+			marker:SetAttribute("Anchor", id)
+			marker:SetAttribute("AnchorKind", "npc047")
+			marker:SetAttribute("DerivedFrom", Roster.Anchors[id].base)
+			CollectionService:AddTag(marker, MapTags.Anchor)
+			bound[id] = position
+		end
+		folder.Parent = workspace
+		for id, record in NpcRoster047.records() do
+			records[id] = record
+		end
+		resolveRumors()
+	end
+	local localRecords: { [string]: AuthoredNpcContent.Record } = {}
+	for id, record in records do
 		if bound[record.home] or bound[record.workAnchor] then
 			localRecords[id] = record
 		end

@@ -163,6 +163,16 @@ local flags: { [string]: Flag } = {
 		gate = "NpcRoutine tests + Studio walk run on bound anchors + server budget check (WP3-01)",
 		description = "Scheduled NPC movement and interaction.",
 	},
+	-- 0.47 D01: the 79 new roster NPCs (server Config/NpcRoster047) on derived
+	-- catalog anchors, relationship / rumor dialogue from saved facts
+	-- (Util/NpcRapport), essential Tavern staff anchored at their stations.
+	-- Needs LivingNpcs. Off = the 0.46 roster of 101.
+	NpcRoster047 = {
+		default = false,
+		since = "0.47",
+		gate = "Npcs047 tests + Studio roster run (derived anchors, schedules, essential Tavern staff, rumor talk)",
+		description = "0.47 NPC roster, routines, relationships and rumors.",
+	},
 	-- 0.3 completion: item enhancement at the Tavern workbench (+1..+5).
 	Enhancement = {
 		default = false,
@@ -395,6 +405,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"DeepExpeditions",
 		"TreasureTrails",
 		"Factions047",
+		"NpcRoster047",
 		"RareProvenance",
 		"EconomyVendors",
 		"GearProgression",
@@ -419,7 +430,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 23,
+	Version = 24,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),
