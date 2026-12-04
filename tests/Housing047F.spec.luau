@@ -3,7 +3,8 @@
 -- (the 136 F furniture seams + the 44 recipe outputs + the 40 quest rewards),
 -- architectural finishes, Trophy Gallery displays (OB-F-08), property rooms,
 -- the home appraisal desk (OB-F-06), the 40 neighborhood site briefs
--- (OB-F-02) and the 12 public stations (founder FA-0.47-10).
+-- (OB-F-02; founder FA-0.47-11 removed the public facility briefs and the 12
+-- public stations: tests/HouseUnlock047F).
 
 return function(Runtime: any, Test: any)
 	local describe, it, expect = Test.describe, Test.it, Test.expect
@@ -23,11 +24,7 @@ return function(Runtime: any, Test: any)
 	local PropertyRooms = Runtime.require(Shared .. "Util/PropertyRooms")
 	local Restoration047 = Runtime.require(Shared .. "Config/Restoration047")
 	local Sites = Runtime.require(Shared .. "Config/HomeSites047")
-	local StationConfig = Runtime.require(Shared .. "Config/PublicStations047")
 	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
-	local PublicStations = Runtime.require(Shared .. "Util/PublicStations")
-	local Crafting = Runtime.require(Shared .. "Config/Crafting")
-	local JobRules = Runtime.require(Shared .. "Util/JobRules")
 	local Data = Runtime.require(Shared .. "Config/Data")
 	local Products = Runtime.require(Shared .. "Config/Products")
 	local Strings = Runtime.require(Shared .. "Config/Strings")
@@ -293,13 +290,12 @@ return function(Runtime: any, Test: any)
 			expect(Products ~= nil).toBe(true)
 		end)
 
-		it("no house: every room closed, only the public plot slot, tier <= 2 research only", function()
+		it("no house: every room closed, no cultivation slot, tier <= 2 research only (Laboratory gate)", function()
 			local data = house(0, {})
 			for _, state in PropertyRooms.describe(data) do
 				expect(`{state.id} {state.open}`).toBe(`{state.id} false`)
 			end
 			expect(PropertyRooms.greenhouseSlots(data)).toBe(0)
-			expect(PropertyRooms.cultivationSlots(data)).toBe(Rooms.PublicPlotSlots)
 			expect(PropertyRooms.laboratoryAllows(data, 2)).toBe(true)
 			expect(PropertyRooms.laboratoryAllows(data, 3)).toBe(false)
 		end)
@@ -310,9 +306,6 @@ return function(Runtime: any, Test: any)
 			expect(PropertyRooms.isOpen(data, "GDE.Room.Laboratory")).toBe(true)
 			expect(PropertyRooms.isOpen(data, "GDE.Room.TrophyGallery")).toBe(true)
 			expect(PropertyRooms.greenhouseSlots(data) >= 1).toBe(true)
-			expect(PropertyRooms.cultivationSlots(data)).toBe(
-				Rooms.PublicPlotSlots + PropertyRooms.greenhouseSlots(data)
-			)
 			local small = house(1, { ArcaneLibrary = 1 })
 			expect(PropertyRooms.isOpen(small, "GDE.Room.Laboratory")).toBe(false)
 			expect(PropertyRooms.isOpen(small, "GDE.Room.Greenhouse")).toBe(false)
@@ -347,9 +340,10 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("0.47 F housing | the 40 neighborhood site briefs (OB-F-02)", function()
-		it("each brief is built with its function's stations, or OPEN with an owner row", function()
-			expect(#Sites.List).toBe(40)
+	describe("0.47 F housing | the neighborhood site briefs (OB-F-02, FA-0.47-11)", function()
+		-- founder FA-0.47-11 removed briefs 3 / 4 / 5 / 9 (OB-F-61); the other six stand in each hub
+		local KEPT = { [1] = true, [2] = true, [6] = true, [7] = true, [8] = true, [10] = true }
+		it("each kept brief is built with its function's stations; the removed ones have no record", function()
 			local client = ""
 			for _, folder in
 				{ "src/client/Controllers/Neighborhood", "src/client/Controllers/Common", "src/client/Util" }
@@ -362,31 +356,22 @@ return function(Runtime: any, Test: any)
 			for _, region in { "H", "S", "M", "A" } do
 				for index = 1, 10 do
 					local site = Sites.ById[`GDE.Site.{region}.HOME.{index}`]
-					expect(site ~= nil).toBe(true)
-					expect(site.hub).toBe(`{region}.HOME`)
-					if site.built then
+					expect(`{region}.{index} {site ~= nil}`).toBe(`{region}.{index} {KEPT[index] == true}`)
+					if site then
 						built += 1
+						expect(site.hub).toBe(`{region}.HOME`)
 						expect(#site.booths > 0 or site.quiet == true).toBe(true)
 						for _, booth in site.booths do
 							-- a station type the client really registers (no fake building)
 							local registered = string.find(client, `window("{booth.station}"`, 1, true) ~= nil
 								or string.find(client, `action("{booth.station}"`, 1, true) ~= nil
 								or string.find(client, `stationType = "{booth.station}"`, 1, true) ~= nil
-								or string.find(client, `"{booth.station}", \`SP.Public`, 1, true) ~= nil
 							expect(`{site.id} {booth.station} {registered}`).toBe(`{site.id} {booth.station} true`)
-							if booth.publicStation then
-								expect(StationConfig.ById[booth.publicStation].hub).toBe(site.hub)
-							end
 						end
-					else
-						expect(#site.booths).toBe(0)
-						expect(`{site.id} {string.find(obligations, `| {site.open} |`, 1, true) ~= nil}`).toBe(
-							`{site.id} true`
-						)
 					end
 				end
 			end
-			expect(built).toBeAtLeast(32)
+			expect(built).toBe(#Sites.List)
 		end)
 
 		it("the builder places the sites in both layouts and the pavilion blocks duels", function()
@@ -397,105 +382,10 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("0.47 F housing | public stations (FA-0.47-10)", function()
-		local station = "SP.Public.H.Workshop"
-		local here = { here = "H.HOME", level = 1, distance = 4 }
-		local function recipe(fields: { [string]: any }): any
-			local r = { where = "Workshop", access = "public", publicStation = station }
-			for k, v in fields do
-				r[k] = v
-			end
-			return r
-		end
-
-		it("12 stations, three per hub, tier = hub tier, at the hub's community sites", function()
-			expect(#StationConfig.List).toBe(12)
-			for _, s in StationConfig.List do
-				expect(s.id).toBe(`SP.Public.{s.region}.{s.kind}`)
-				expect(Sites.ById[s.site].hub).toBe(s.hub)
-			end
-			expect(table.concat(StationConfig.AccessClasses, " ")).toBe("public home")
-		end)
-
-		it("a public station serves public content with no ownership at all", function()
-			-- no House, no plot, no building: only hub, level gate and reach
-			expect(PublicStations.blocked(station, recipe({}), 1, here)).toBeNil()
-			expect(PublicStations.blocked(station, recipe({}), 2, here)).toBeNil()
-			expect(PublicStations.blocked(station, recipe({ mandatory = true }), 4, here)).toBeNil()
-		end)
-
-		it("home-exclusive classes are refused at a public station", function()
-			expect(PublicStations.blocked(station, recipe({ access = "home" }), 1, here)).toBe(
-				"PublicStations.HomeOnly"
-			)
-			local untagged = { where = "Workshop", publicStation = station } -- no access = home
-			expect(PublicStations.blocked(station, untagged, 1, here)).toBe("PublicStations.HomeOnly")
-			expect(PublicStations.blocked(station, recipe({}), 3, here)).toBe("PublicStations.HomeOnly")
-			expect(PublicStations.blocked(station, recipe({}), 4, here)).toBe("PublicStations.HomeOnly")
-			expect(PublicStations.blocked(station, recipe({ valuables = { BossSeal_Vharax = 1 } }), 1, here)).toBe(
-				"PublicStations.HomeOnly"
-			)
-			expect(PublicStations.blocked(station, recipe({ where = "Cauldron" }), 1, here)).toBe(
-				"PublicStations.NotOffered"
-			)
-			expect(PublicStations.blocked("SP.Public.H.Cauldron", recipe({}), 1, here)).toBe(
-				"PublicStations.NotOffered"
-			)
-		end)
-
-		it("the player must be in the hub, at its level gate and near the station", function()
-			expect(PublicStations.blocked(station, recipe({}), 1, { here = "S.HOME", level = 60, distance = 1 })).toBe(
-				"PublicStations.NotHere"
-			)
-			local why, args = PublicStations.blocked(
-				"SP.Public.A.Workshop",
-				recipe({ publicStation = "SP.Public.A.Workshop" }),
-				1,
-				{ here = "A.HOME", level = 5, distance = 1 }
-			)
-			expect(why).toBe("PublicStations.Level")
-			expect(args.level).toBe(PublicStations.levelGate("SP.Public.A.Workshop"))
-			expect(PublicStations.blocked(station, recipe({}), 1, { here = "H.HOME", level = 1, distance = 30 })).toBe(
-				"PublicStations.TooFar"
-			)
-			expect(PublicStations.blocked(station, recipe({}), 1, { here = "H.HOME", level = 1 })).toBe(
-				"PublicStations.TooFar"
-			)
-		end)
-
-		it(
-			"only the wave-2 bible recipes are public (tests/Recipes047F); Tavern and home paths are unchanged",
-			function()
-				-- 0.47 F recipes (OB-F-31) tagged the basic bible recipes; every inherited one stays home
-				for id, r in Crafting.Recipes do
-					if not r.facilityTier then
-						expect(`{id} {PublicStations.accessOf(r)}`).toBe(`{id} home`)
-					end
-				end
-				for _, s in StationConfig.List do
-					local served = #PublicStations.served(s.id, Crafting.Recipes, JobRules.recipeTier)
-					expect(`{s.id} {served > 0}`).toBe(`{s.id} {s.kind ~= "Research"}`)
-				end
-				local source = fs.readFile("src/server/Services/Common/CraftingService.luau")
-				expect(string.find(source, "local function homeBlocked", 1, true) ~= nil).toBe(true)
-				expect(string.find(source, "PublicStations.blocked(stationId", 1, true) ~= nil).toBe(true)
-				expect(string.find(source, "crafting.Jobs[facility]", 1, true) ~= nil).toBe(true)
-				-- one public job slot per player, no research queue at a public station
-				expect(StationConfig.JobSlot).toBe("PublicStation")
-				-- 0.47 F research (OB-F-30): the reading room research path (one slot,
-				-- no queue, public projects only) is proven in tests/Research047F
-			end
-		)
-
+	describe("0.47 F housing | text", function()
 		it("every refusal and label has its text", function()
 			for _, key in
 				{
-					"PublicStations.Unknown",
-					"PublicStations.HomeOnly",
-					"PublicStations.NotOffered",
-					"PublicStations.NotHere",
-					"PublicStations.Level",
-					"PublicStations.TooFar",
 					"Decor.DisplaysTakenDown",
 					"Duel.QuietPavilion",
 				}

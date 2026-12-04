@@ -6,8 +6,9 @@
 --   * the 73 new GDE.Research rows: 68 built with their bible ids and numbers,
 --     5 fishing-bait knowledge rows never built (FA-0.47-09);
 --   * every input is a real template, obtainable now or named in an OPEN row;
---   * founder FA-0.47-10 access classes: public reading room for tier <= 2
---     only, one slot, no queue; tier 3-4 Laboratory experiments at home;
+--   * founder FA-0.47-11: every project runs at the player's own Arcane
+--     Library (no public reading room); tier 3-4 also needs the home
+--     Laboratory (FA-0.47-10);
 --   * a real prerequisite (field observation in the Atlas) before any start;
 --   * each unlock kind has its real effect under one idempotent receipt,
 --     offline completion included; lore is granted and readable.
@@ -28,7 +29,6 @@ return function(Runtime: any, Test: any)
 	local Grimoire = Runtime.require(Shared .. "Config/Grimoire")
 	local Exploration = Runtime.require(Shared .. "Config/Exploration047")
 	local Quests047 = Runtime.require(Shared .. "Config/Quests047")
-	local StationConfig = Runtime.require(Shared .. "Config/PublicStations047")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 	local Caravans = Runtime.require(Shared .. "Config/Caravans047")
 	local Shops = Runtime.require(Shared .. "Config/Shops")
@@ -38,7 +38,6 @@ return function(Runtime: any, Test: any)
 	local GrimoireRules = Runtime.require(Shared .. "Util/GrimoireRules")
 	local GrimoireDetails = Runtime.require(Shared .. "Util/GrimoireDetails")
 	local ExploreRules = Runtime.require(Shared .. "Util/ExploreRules")
-	local PublicStations = Runtime.require(Shared .. "Util/PublicStations")
 	local Text = Runtime.require(Shared .. "Util/Text")
 
 	local fixture = serde.decode("json", fs.readFile("tests/fixtures/Research047F.json"))
@@ -101,7 +100,7 @@ return function(Runtime: any, Test: any)
 	-------------------------------------------------------------------------
 	-- the real ResearchService with fake owners
 	-------------------------------------------------------------------------
-	local function setup(opts: { hub: string?, distance: number?, library: boolean? }?)
+	local function setup(opts: { hub: string?, library: boolean?, house: number? }?)
 		local o = opts or {}
 		local net = Services.net()
 		local env, fakes = Services.engine(Runtime)
@@ -118,7 +117,7 @@ return function(Runtime: any, Test: any)
 			Unlocks = {},
 			Receipts = {},
 			Quests = { Active = {}, Done = {}, ItemClaims = {} },
-			House = { Tier = 0, Buildings = {}, Decor = {} },
+			House = { Tier = o.house or 0, Buildings = {}, Decor = {} },
 		}
 		local loaded: { (Player) -> () } = {}
 		local nextUid = 0
@@ -168,11 +167,6 @@ return function(Runtime: any, Test: any)
 				end,
 				neighborhoodId = function()
 					return o.hub or "H.HOME"
-				end,
-			},
-			PublicStationReach = {
-				distance = function()
-					return o.distance
 				end,
 			},
 		}
@@ -403,47 +397,13 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("0.47 F research | access classes (founder FA-0.47-10)", function()
-		it("tier <= 2 is public at its region's reading room; tier 3-4 and inherited research are home only", function()
+	describe("0.47 F research | home Arcane Library only (founder FA-0.47-11)", function()
+		it("Regression | FA-0.47-11: no research project has a public access field or station", function()
 			for _, def in Research.List do
-				if def.unlock and def.minHouseTier <= StationConfig.MaxPublicTier then
-					expect(`{def.id} {def.access} {def.publicStation}`).toBe(
-						`{def.id} public SP.Public.{def.region}.Research`
-					)
-				else
-					expect(`{def.id} {PublicStations.accessOf(def :: any)}`).toBe(`{def.id} home`)
-					expect(def.publicStation).toBeNil()
-				end
+				expect(`{def.id} {(def :: any).access} {(def :: any).publicStation}`).toBe(`{def.id} nil nil`)
 			end
-		end)
-
-		it("each reading room serves exactly its region's basic projects; no station serves tier 3-4", function()
-			local total = 0
-			for _, station in StationConfig.List do
-				local served = Knowledge.served(station.id)
-				if station.kind ~= "Research" then
-					expect(#served).toBe(0)
-				end
-				for _, id in served do
-					local def = Research.ById[id]
-					expect(`{id} {def.minHouseTier <= 2} {def.region}`).toBe(`{id} true {station.region}`)
-					expect(station.kind).toBe("Research")
-				end
-				total += #served
-				for _, def in Research.List do
-					if def.minHouseTier >= 3 or not def.unlock then
-						expect(Knowledge.servedAt(station.id, def)).toBe(false)
-					end
-				end
-			end
-			local basic = 0
-			for _, def in Research047.List do
-				if def.minHouseTier <= 2 then
-					basic += 1
-				end
-			end
-			expect(total).toBe(basic)
-			expect(basic).toBe(32)
+			expect((Knowledge :: any).servedAt).toBeNil()
+			expect((Knowledge :: any).served).toBeNil()
 		end)
 	end)
 
@@ -549,19 +509,28 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
-	describe("0.47 F research | ResearchService (real) at a reading room and at home", function()
-		it("public: a basic project starts at the reading room without any property", function()
-			local h = setup({ hub = "S.HOME", distance = 5 })
-			local def = ready(h, "GDE.Research.004")
-			h.request(def.id)
-			expect(h.data.Research.Active and h.data.Research.Active.Id).toBe(def.id)
-			expect(h.data.Gold).toBe(100000 - def.gold)
-			expect(h.count("GDE.Item.CanalPearlSilt")).toBe(0)
-			expect(h.data.House.Tier).toBe(0)
-		end)
+	describe("0.47 F research | ResearchService (real) at the home Arcane Library", function()
+		it(
+			"Regression | FA-0.47-11: no home Arcane Library = refused, nothing taken; with it the project starts",
+			function()
+				local none = setup({ hub = "S.HOME" })
+				local def = ready(none, "GDE.Research.004")
+				none.request(def.id)
+				expect(none.data.Research.Active).toBeNil()
+				expect(none.data.Gold).toBe(100000)
+				expect(none.count("GDE.Item.CanalPearlSilt")).toBe(4)
+				expect(none.lastNote()).toBe(Text.get("Research.BuildAnArcaneLibrary"))
+				local h = setup({ hub = "S.HOME", library = true, house = 2 })
+				ready(h, def.id)
+				h.request(def.id)
+				expect(h.data.Research.Active and h.data.Research.Active.Id).toBe(def.id)
+				expect(h.data.Gold).toBe(100000 - def.gold)
+				expect(h.count("GDE.Item.CanalPearlSilt")).toBe(0)
+			end
+		)
 
 		it("a bare click (no field observation) starts nothing and takes nothing", function()
-			local h = setup({ hub = "S.HOME", distance = 5 })
+			local h = setup({ hub = "S.HOME", library = true, house = 2 })
 			local def = Research.ById["GDE.Research.004"]
 			for _, req in def.valuables do
 				h.give(req.templateId, req.count)
@@ -573,43 +542,8 @@ return function(Runtime: any, Test: any)
 			expect(has(h.lastNote(), "Field observation needed")).toBe(true)
 		end)
 
-		it("home-exclusive research is refused at a public station (tier 3-4 and inherited)", function()
-			local h = setup({ hub = "M.HOME", distance = 5 })
-			local def = ready(h, "GDE.Research.002") -- M, tier 3, home
-			h.request(def.id)
-			expect(h.data.Research.Active).toBeNil()
-			expect(h.data.Gold).toBe(100000)
-			h.request("ShadowBolt") -- inherited: home Library only
-			expect(h.data.Research.Active).toBeNil()
-			expect(h.lastNote()).toBe(Text.get("Research.BuildAnArcaneLibrary"))
-			-- wrong hub / too far / level gate: the public rules refuse
-			local far = setup({ hub = "S.HOME", distance = 40 })
-			ready(far, "GDE.Research.004")
-			far.request("GDE.Research.004")
-			expect(far.data.Research.Active).toBeNil()
-			expect(far.lastNote()).toBe(Text.get("PublicStations.TooFar"))
-			local elsewhere = setup({ hub = "H.HOME", distance = 5 })
-			ready(elsewhere, "GDE.Research.004")
-			elsewhere.request("GDE.Research.004")
-			expect(elsewhere.data.Research.Active).toBeNil()
-		end)
-
-		it("one public slot and no queue: a second public project waits, nothing is queued", function()
-			local h = setup({ hub = "H.HOME", distance = 5 })
-			local first = ready(h, "GDE.Research.061")
-			local second = ready(h, "GDE.Research.037")
-			h.request(first.id)
-			expect(h.data.Research.Active.Id).toBe(first.id)
-			local gold = h.data.Gold
-			h.request(second.id)
-			expect(h.data.Research.Active.Id).toBe(first.id)
-			expect(#h.data.Research.Queue).toBe(0)
-			expect(h.data.Gold).toBe(gold)
-			expect(h.lastNote()).toBe(Text.get("Research.PublicSlotBusy"))
-		end)
-
 		it("home Laboratory: tier 3-4 projects start only with the Laboratory room at that tier", function()
-			local h = setup({ hub = "M.HOME", distance = 999, library = true })
+			local h = setup({ hub = "M.HOME", library = true })
 			h.data.House = { Tier = 2, Buildings = { { Type = "ArcaneLibrary", Level = 1 } }, Decor = {} }
 			h.data.Property = { Neighborhood = "M.HOME" }
 			local def = ready(h, "GDE.Research.008") -- M.D03, tier 3, Cryostatic Salt + strip
@@ -623,7 +557,7 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it("offline completion settles each unlock kind once under one receipt; lore is granted", function()
-			local h = setup({ hub = "H.HOME", distance = 5 })
+			local h = setup({ hub = "H.HOME" })
 			local cases = {
 				{ id = "GDE.Research.061", key = "Lore:GDE.Lore.H.D06.61", state = true },
 				{ id = "GDE.Research.049", key = "Place:GDE.Secret.H.D01.1", state = false },
@@ -658,7 +592,7 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it("a missing effect (refused claim) is retried; an applied one is not", function()
-			local h = setup({ hub = "H.HOME", distance = 5 })
+			local h = setup({ hub = "H.HOME" })
 			local def = Research.ById["GDE.Research.065"] -- lore H.D07
 			table.insert(h.data.Research.Done, def.id) -- done, but the effect never landed
 			expect(Knowledge.applied(h.data, def)).toBe(false)
@@ -669,7 +603,7 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it("the window facts: each waiting project says why (server text)", function()
-			local h = setup({ hub = "H.HOME", distance = 5 })
+			local h = setup({ hub = "H.HOME" })
 			local view = h.service:Describe(h.player)
 			expect(has(view.waiting["GDE.Research.049"], "Field observation needed")).toBe(true)
 			h.data.Progress.Atlas["H.D01"] = 1
@@ -686,7 +620,6 @@ return function(Runtime: any, Test: any)
 					"Research.NeedsObservation",
 					"Research.ClueSolved",
 					"Research.NeedsLaboratory",
-					"Research.PublicSlotBusy",
 					"Research.CompleteRecipe",
 					"Research.CompleteGrimoire",
 					"Research.CompleteLore",

@@ -2,10 +2,10 @@
 -- 0.47 F professions: magical gardening (bible Gardening_Profiles, GDE-J08;
 -- Config/Gardening047). Pure rules over Professions.Garden (owner
 -- ProfessionService): { [slotKey] = { P = profileId, At = plantedAt } }.
---   slots     "public" (the ONE public plot slot, any hub's public garden,
---             tier <= MaxPublicTier only: founder FA-0.47-10) and "home1" ..
---             "homeN" (the home Greenhouse, Util/PropertyRooms.greenhouseSlots,
---             a profile only up to the home's facility tier)
+--   slots     "home1" .. "homeN": the home Greenhouse only (founder
+--             FA-0.47-11: house ownership unlocks gardening;
+--             Util/PropertyRooms.greenhouseSlots), a profile only up to the
+--             home's facility tier
 --   growth    server clock: ready when now >= At + growth (offline too)
 --   harvest   min(harvest, cap) items, the slot empties in the same step: no
 --             second harvest of one planting, no offline duplication, one
@@ -19,7 +19,6 @@ local GardenRules = {}
 
 export type Planting = { P: string, At: number }
 export type Context = {
-	where: string, -- "public" (a public garden bed) | "home" (the Greenhouse)
 	greenhouseSlots: number, -- Util/PropertyRooms.greenhouseSlots
 	facilityTier: number, -- Util/Relocation.facilityTier
 	tierOf: (itemId: string) -> number, -- the seed item's tier (Config/Items)
@@ -30,11 +29,8 @@ function GardenRules.homeSlot(index: number): string
 	return `{Gardening.GreenhousePrefix}{index}`
 end
 
--- The slot keys usable at `where` for NEW plantings.
+-- The Greenhouse slot keys usable for NEW plantings.
 function GardenRules.slots(ctx: Context): { string }
-	if ctx.where == "public" then
-		return { Gardening.PublicSlot }
-	end
 	local out: { string } = {}
 	for index = 1, math.max(0, math.floor(ctx.greenhouseSlots)) do
 		table.insert(out, GardenRules.homeSlot(index))
@@ -42,11 +38,8 @@ function GardenRules.slots(ctx: Context): { string }
 	return out
 end
 
--- Is `slot` a slot of `where` (planted or not)?
-function GardenRules.slotAt(slot: string, where: string): boolean
-	if where == "public" then
-		return slot == Gardening.PublicSlot
-	end
+-- Is `slot` a Greenhouse slot key (planted or not)?
+function GardenRules.isSlot(slot: string): boolean
 	local index = tonumber((string.match(slot, `^{Gardening.GreenhousePrefix}(%d+)$`)))
 	return index ~= nil and index >= 1 and index <= 8
 end
@@ -63,16 +56,13 @@ function GardenRules.plantRefusal(
 		return "Garden.Unknown"
 	end
 	if not table.find(GardenRules.slots(ctx), slot) then
-		return if ctx.where == "public" then "Garden.NoSlot" else "Garden.NeedsGreenhouse"
+		return "Garden.NeedsGreenhouse"
 	end
 	if garden[slot] then
 		return "Garden.SlotBusy"
 	end
 	local tier = ctx.tierOf(profile.seed)
-	if ctx.where == "public" and tier > Gardening.MaxPublicTier then
-		return "Garden.HomeOnly"
-	end
-	if ctx.where == "home" and ctx.facilityTier < tier then
+	if ctx.facilityTier < tier then
 		return "Garden.NeedsFacilityTier"
 	end
 	if ctx.seeds < profile.seedQty then
@@ -111,17 +101,13 @@ function GardenRules.harvestRefusal(garden: { [string]: Planting }, slot: string
 	return nil
 end
 
--- The profiles a garden of `where` offers: every public garden the profiles
--- of tier <= MaxPublicTier (the Hollowmere and Silverport cultivations; the
--- higher ones need a home: FA-0.47-10), the home Greenhouse every profile (its
--- facility tier decides at planting) [DEFAULT] (0.47 autonomous design: the
--- bible lists the profiles at the H / S / A public gardens only, M has none).
-function GardenRules.offered(where: string, tierOf: (string) -> number): { string }
+-- The profiles the home Greenhouse offers: every profile (the home's facility
+-- tier decides at planting). The bible lists them at the H / S / A public
+-- gardens, which founder FA-0.47-11 removed.
+function GardenRules.offered(): { string }
 	local out: { string } = {}
 	for _, profile in Gardening.List do
-		if where ~= "public" or tierOf(profile.seed) <= Gardening.MaxPublicTier then
-			table.insert(out, profile.id)
-		end
+		table.insert(out, profile.id)
 	end
 	return out
 end

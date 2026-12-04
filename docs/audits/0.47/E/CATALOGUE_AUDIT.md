@@ -9,32 +9,33 @@ re-runs with the suite and fails on any unaudited drift.
 Status levels (FA-0.47-03): `OPEN` (no runtime record), `IMPLEMENTED` (record exists; a binding is
 missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay profile), `INTEGRATED`
 (record + every binding + flag on in the Gameplay profile), `RUNTIME_VERIFIED` (a
-`runtime/E-BENCH-*` record names it: none exists yet). `ACCEPTED` is never self-issued.
+`runtime/E-BENCH-*` record names it: none exists yet), `ACCEPTED_BLOCKED` (a neighborhood brief whose public
+facility founder FA-0.47-11 removed, OB-F-61). `ACCEPTED` is never self-issued.
 
 ## Summary
 
-| Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | Findings | Obligations |
-|---|---|---|---|---|---|---|---|
-| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 56 | 8 | 0 | - |
-| Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
-| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | - |
-| Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
-| Boss reward pool entries | 128 | 0 | 0 | 126 | 2 | 0 | - |
-| Boss materials | 32 | 0 | 0 | 32 | 0 | 0 | - |
-| Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
-| World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | - |
-| Natural hazards | 16 | 0 | 0 | 15 | 1 | 0 | - |
-| Caravans | 8 | 0 | 0 | 7 | 1 | 0 | - |
-| Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | - |
-| Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
-| Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
-| Buildings_280 records | 280 | 0 | 0 | 279 | 1 | 0 | - |
-| Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
-| Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
-| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 0 | 44 | 0 | 0 | - |
-| Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
-| Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 0 | 0 | 1072 | 26 | 0 | |
+| Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | ACCEPTED_BLOCKED | Findings | Obligations |
+|---|---|---|---|---|---|---|---|---|
+| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 56 | 8 | 0 | 0 | - |
+| Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | 0 | - |
+| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | 0 | - |
+| Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | 0 | - |
+| Boss reward pool entries | 128 | 0 | 0 | 126 | 2 | 0 | 0 | - |
+| Boss materials | 32 | 0 | 0 | 32 | 0 | 0 | 0 | - |
+| Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | 0 | - |
+| World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | 0 | - |
+| Natural hazards | 16 | 0 | 0 | 15 | 1 | 0 | 0 | - |
+| Caravans | 8 | 0 | 0 | 7 | 1 | 0 | 0 | - |
+| Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | 0 | - |
+| Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | 0 | - |
+| Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | 0 | - |
+| Buildings_280 records | 280 | 0 | 0 | 263 | 1 | 16 | 16 | OB-F-61 |
+| Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | 0 | - |
+| Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | 0 | - |
+| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 0 | 44 | 0 | 0 | 0 | - |
+| Site counters | 3 | 0 | 0 | 2 | 1 | 0 | 0 | - |
+| Site tools | 2 | 0 | 0 | 2 | 0 | 0 | 0 | - |
+| **All** | 1098 | 0 | 0 | 1056 | 26 | 16 | 16 | |
 
 Runtime records that no bible record names: 0.
 
@@ -45,6 +46,7 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
+| building | missing | 16 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.3`, `GDE.Site.H.HOME.4`, `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.3`, `GDE.Site.S.HOME.4`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.3`, `GDE.Site.M.HOME.4`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9` ... (+4) | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 
 ## Documented interpretations (not findings)
 
@@ -56,6 +58,7 @@ They are listed so that nothing deviates silently.
 - **bossPool / echo** (16): `GDE.BossPool.H.B1`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.H.B2`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.S.B1`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.S.B2`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; ... (+12, see the fixture `notes`)
 - **bossReward / trait** (32): `GDE.Boss.0001`: bible sidegrade candidate "Wand sidegrade: +8% projectile range; -5% outgoing healing" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0002`: bible sidegrade candidate "Armor sidegrade: +10% relative environmental resistance; -3% ground speed" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0009`: bible sidegrade candidate "Wand sidegrade: +8% projectile range; -5% outgoing healing" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0010`: bible sidegrade candidate "Armor sidegrade: +10% relative environmental resistance; -3% ground speed" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); ... (+28, see the fixture `notes`)
 - **bossReward / emblem** (16): `GDE.Boss.0007`: bible "Appraise, trade or exhibit original provenance": appraisal (AppraisalService, collection + lore lines) and trade work; exhibit = trophy wall; `GDE.Boss.0015`: bible "Appraise, trade or exhibit original provenance": appraisal (AppraisalService, collection + lore lines) and trade work; exhibit = trophy wall; `GDE.Boss.0023`: bible "Appraise, trade or exhibit original provenance": appraisal (AppraisalService, collection + lore lines) and trade work; exhibit = trophy wall; `GDE.Boss.0031`: bible "Appraise, trade or exhibit original provenance": appraisal (AppraisalService, collection + lore lines) and trade work; exhibit = trophy wall; ... (+12, see the fixture `notes`)
+- **building / removed** (16): `GDE.Site.H.HOME.3`: public facility removed by founder FA-0.47-11 (house ownership unlocks it); `GDE.Site.H.HOME.4`: public facility removed by founder FA-0.47-11 (house ownership unlocks it); `GDE.Site.H.HOME.5`: public facility removed by founder FA-0.47-11 (house ownership unlocks it); `GDE.Site.H.HOME.9`: public facility removed by founder FA-0.47-11 (house ownership unlocks it); ... (+12, see the fixture `notes`)
 
 ## How to read this audit
 
@@ -782,7 +785,7 @@ Checked: every branch of the 40 finale objectives that name an encounter: the st
 
 ### Buildings_280 records (280)
 
-Checked: Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built) or OB-F-29 (function in wave 3).
+Checked: Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built); HOME.3 / 4 / 5 / 9 removed by founder FA-0.47-11 (OB-F-61, ACCEPTED_BLOCKED).
 
 | Id | Status | Findings |
 |---|---|---|
@@ -1028,43 +1031,43 @@ Checked: Exploration047 site with the bible footprint, floor, rooms and district
 | `GDE.Site.A.D10.6` | INTEGRATED | - |
 | `GDE.Site.H.HOME.1` | INTEGRATED | - |
 | `GDE.Site.H.HOME.2` | INTEGRATED | - |
-| `GDE.Site.H.HOME.3` | INTEGRATED | - |
-| `GDE.Site.H.HOME.4` | INTEGRATED | - |
-| `GDE.Site.H.HOME.5` | INTEGRATED | - |
+| `GDE.Site.H.HOME.3` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.H.HOME.4` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.H.HOME.5` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.H.HOME.6` | INTEGRATED | - |
 | `GDE.Site.H.HOME.7` | INTEGRATED | - |
 | `GDE.Site.H.HOME.8` | INTEGRATED | - |
-| `GDE.Site.H.HOME.9` | INTEGRATED | - |
+| `GDE.Site.H.HOME.9` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.H.HOME.10` | INTEGRATED | - |
 | `GDE.Site.S.HOME.1` | INTEGRATED | - |
 | `GDE.Site.S.HOME.2` | INTEGRATED | - |
-| `GDE.Site.S.HOME.3` | INTEGRATED | - |
-| `GDE.Site.S.HOME.4` | INTEGRATED | - |
-| `GDE.Site.S.HOME.5` | INTEGRATED | - |
+| `GDE.Site.S.HOME.3` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.S.HOME.4` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.S.HOME.5` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.S.HOME.6` | INTEGRATED | - |
 | `GDE.Site.S.HOME.7` | INTEGRATED | - |
 | `GDE.Site.S.HOME.8` | INTEGRATED | - |
-| `GDE.Site.S.HOME.9` | INTEGRATED | - |
+| `GDE.Site.S.HOME.9` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.S.HOME.10` | INTEGRATED | - |
 | `GDE.Site.M.HOME.1` | INTEGRATED | - |
 | `GDE.Site.M.HOME.2` | INTEGRATED | - |
-| `GDE.Site.M.HOME.3` | INTEGRATED | - |
-| `GDE.Site.M.HOME.4` | INTEGRATED | - |
-| `GDE.Site.M.HOME.5` | INTEGRATED | - |
+| `GDE.Site.M.HOME.3` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.M.HOME.4` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.M.HOME.5` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.M.HOME.6` | INTEGRATED | - |
 | `GDE.Site.M.HOME.7` | INTEGRATED | - |
 | `GDE.Site.M.HOME.8` | INTEGRATED | - |
-| `GDE.Site.M.HOME.9` | INTEGRATED | - |
+| `GDE.Site.M.HOME.9` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.M.HOME.10` | INTEGRATED | - |
 | `GDE.Site.A.HOME.1` | INTEGRATED | - |
 | `GDE.Site.A.HOME.2` | INTEGRATED | - |
-| `GDE.Site.A.HOME.3` | INTEGRATED | - |
-| `GDE.Site.A.HOME.4` | INTEGRATED | - |
-| `GDE.Site.A.HOME.5` | INTEGRATED | - |
+| `GDE.Site.A.HOME.3` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.A.HOME.4` | ACCEPTED_BLOCKED | missing |
+| `GDE.Site.A.HOME.5` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.A.HOME.6` | INTEGRATED | - |
 | `GDE.Site.A.HOME.7` | INTEGRATED | - |
 | `GDE.Site.A.HOME.8` | INTEGRATED | - |
-| `GDE.Site.A.HOME.9` | INTEGRATED | - |
+| `GDE.Site.A.HOME.9` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.A.HOME.10` | INTEGRATED | - |
 
 ### Special items (FA-0.47-05) (189)

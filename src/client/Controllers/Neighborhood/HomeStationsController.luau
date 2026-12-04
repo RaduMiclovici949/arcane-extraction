@@ -373,6 +373,7 @@ function HomeStationsController:Start()
 		where = { "Workshop" },
 		salvage = true,
 		salvageBonus = Crafting.workshopBonus,
+		restore = true, -- 0.47 F: stash restoration at the home Workshop (FA-0.47-11)
 	})
 	CraftingWindow.build(stations, InventoryController, {
 		stationType = "Cauldron",

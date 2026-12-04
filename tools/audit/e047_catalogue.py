@@ -444,10 +444,16 @@ def build(bible, index, repo):
 
     # ---- buildings
     for b in load(bible, D + 'Buildings_280.json'):
-        r = Row('building', b['id'], {'home': '.HOME.' in b['id']})
+        home = '.HOME.' in b['id']
+        removed = home and int(b['id'].rsplit('.', 1)[1]) in (3, 4, 5, 9)
+        # founder FA-0.47-11: the public crafting / research / garden / restoration briefs were removed
+        r = Row('building', b['id'], {'home': home, 'removed': 'FA-0.47-11'} if removed else {'home': home})
         pl = b['placement']
         fp = pl.get('suggested_footprint_studs') or [None, None]
-        if '.HOME.' in b['id']:
+        if removed:
+            r.bible['name'] = b['name']
+            r.notes.append('removed: public facility removed by founder FA-0.47-11 (house ownership unlocks it)')
+        elif home:
             r.bible['name'] = b['name']
             r.checks.append(('home-brief', lambda rt: rt.get('present') is True,
                              'neighborhood brief building not built'))
@@ -539,9 +545,9 @@ def classify(row, ob_f01):
     for f in row.findings:
         rule = f['rule']
         ob = KNOWN.get((row.family, rule))
-        if row.family == 'building' and rule == 'missing' and row.bind.get('home'):
-            # 0.47 F housing: the briefs not built wait for their wave-3 function
-            ob = 'OB-F-29'
+        if row.family == 'building' and rule == 'missing' and row.bind.get('removed'):
+            # founder FA-0.47-11: a removed public facility brief (ACCEPTED_BLOCKED)
+            ob = 'OB-F-61'
         if row.family == 'fieldKit' and rule == 'missing':
             # a bible field-kit item whose only bible source is an F recipe (Recipes_201)
             ob = 'OB-F-03' if row.seam_owner == 'F' else ('OB-E-28' if row.craft_only else None)
@@ -559,6 +565,8 @@ def classify(row, ob_f01):
 
 def status_of(row, bench):
     rt = row.runtime
+    if row.bind.get('removed') and all(f.get('ob') == 'OB-F-61' for f in row.findings):
+        return 'ACCEPTED_BLOCKED'
     if rt.get('present') is False or rt.get('template') is False:
         return 'OPEN'
     if row.findings or rt.get('flagOn') is not True:
@@ -682,12 +690,14 @@ def report(repo, rows, fixture, extra, obs):
         'Status levels (FA-0.47-03): `OPEN` (no runtime record), `IMPLEMENTED` (record exists; a binding is',
         'missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay profile), `INTEGRATED`',
         '(record + every binding + flag on in the Gameplay profile), `RUNTIME_VERIFIED` (a',
-        '`runtime/E-BENCH-*` record names it: none exists yet). `ACCEPTED` is never self-issued.',
+        '`runtime/E-BENCH-*` record names it: none exists yet), `ACCEPTED_BLOCKED` (a neighborhood brief whose public',
+        'facility founder FA-0.47-11 removed, OB-F-61). `ACCEPTED` is never self-issued.',
         '',
         '## Summary',
         '',
-        '| Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | Findings | Obligations |',
-        '|---|---|---|---|---|---|---|---|',
+        '| Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | ACCEPTED_BLOCKED | Findings | '
+        'Obligations |',
+        '|---|---|---|---|---|---|---|---|---|',
     ]
     total = Counter()
     for fam, items in by_fam.items():
@@ -695,12 +705,12 @@ def report(repo, rows, fixture, extra, obs):
         nf = sum(len(r.findings) for r, _ in items)
         ob = sorted({f['ob'] for r, _ in items for f in r.findings if f.get('ob')})
         lines.append(f'| {FAMILIES[fam]} | {len(items)} | {c["OPEN"]} | {c["IMPLEMENTED"]} | {c["INTEGRATED"]} | '
-                     f'{c["RUNTIME_VERIFIED"]} | {nf} | {", ".join(ob) or "-"} |')
+                     f'{c["RUNTIME_VERIFIED"]} | {c["ACCEPTED_BLOCKED"]} | {nf} | {", ".join(ob) or "-"} |')
         total.update(c)
         total['records'] += len(items)
         total['findings'] += nf
     lines.append(f'| **All** | {total["records"]} | {total["OPEN"]} | {total["IMPLEMENTED"]} | {total["INTEGRATED"]} '
-                 f'| {total["RUNTIME_VERIFIED"]} | {total["findings"]} | |')
+                 f'| {total["RUNTIME_VERIFIED"]} | {total["ACCEPTED_BLOCKED"]} | {total["findings"]} | |')
     lines += ['', f'Runtime records that no bible record names: {len(extra)}' + (
         ' (' + ', '.join(extra) + ')' if extra else '.'), '']
     lines += ['## Findings', '',
@@ -841,7 +851,7 @@ CHECKED = {
     'questEncounter': 'every branch of the 40 finale objectives that name an encounter: the step exists, the quest '
                       'is offered (not blocked, no seam), and a defeat branch binds its named encounter\'s runtime '
                       'type (GDE ids themselves, catalog enemies their mechanic\'s Guards type).',
-    'building': 'Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built) or OB-F-29 (function in wave 3).',
+    'building': 'Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built); HOME.3 / 4 / 5 / 9 removed by founder FA-0.47-11 (OB-F-61, ACCEPTED_BLOCKED).',
     'special': 'template with bible name / rarity, SpecialLoot047 source that resolves (boss pool / secret / socket '
                '/ event / district pool / shop), function or collectible purpose, Grimoire entry, no seam, always '
                'identified.',

@@ -9,8 +9,9 @@
 -- facts(row) -> a FLAT table: string keys, values string | number | boolean
 -- (lists are joined with ","), so a JSON round trip is lossless. A missing
 -- runtime record gives { present = false }; a record the founder blocked
--- (FA-0.47-09 fishing) gives { present = false, blocked = true, ... } with
--- the facts that prove no substitute exists.
+-- (FA-0.47-09 fishing; FA-0.47-11 the removed public neighborhood facilities)
+-- gives { present = false, blocked = true, ... } with the facts that prove no
+-- substitute exists.
 --   index()  -> the runtime ids of every family (to catch runtime records
 --               that no bible record names)
 --   canon(t) -> one deterministic string of a facts table
@@ -74,7 +75,6 @@ local function load(Runtime: any): any
 	c.Rooms = S("Config/PropertyRooms047")
 	c.Furniture047 = S("Config/Furniture047")
 	c.Furniture = S("Config/Furniture")
-	c.Stations = S("Config/PublicStations047")
 	c.HomeSites = S("Config/HomeSites047")
 	c.Exploration = S("Config/Exploration047")
 	c.Features = S("Config/Features")
@@ -89,11 +89,12 @@ local function load(Runtime: any): any
 	c.Traits = S("Config/Traits")
 	c.Crafted047F = S("Config/Items/Crafted047F")
 	c.Acquisition = S("Config/AcquisitionSources")
-	c.PublicStations = S("Util/PublicStations")
 	c.Knowledge = S("Util/ResearchKnowledge")
 	c.FurnitureRules = S("Util/FurnitureRules")
 	c.SchoolStudy = S("Util/SchoolStudy")
 	c.SchoolConfig = S("Config/SchoolStudy")
+	c.GardenRules = S("Util/GardenRules")
+	c.RestorationRules = S("Util/RestorationRules")
 	c.KitRules = Runtime.require(SERVER .. "Util/CraftedKitRules")
 	c.Catalog = Runtime.require(SERVER .. "Util/AuthoredCatalog")
 	c.Roster = Runtime.require(SERVER .. "Config/NpcRoster047")
@@ -101,7 +102,7 @@ local function load(Runtime: any): any
 	-- client station windows / actions (a booth is live when a controller handles it)
 	c.handlers = {}
 	for _, text in sources("src/client") do
-		for _, pattern in { ':window%("(%w+)"', ':action%("(%w+)"', 'buildPublic%(stations, "(%w+)"' } do
+		for _, pattern in { ':window%("(%w+)"', ':action%("(%w+)"', 'stationType = "(%w+)"' } do
 			for name in string.gmatch(text, pattern) do
 				c.handlers[name] = true
 			end
@@ -139,6 +140,19 @@ local function load(Runtime: any): any
 		1,
 		true
 	) ~= nil and string.find(server["src/server/Util/AuthoredFieldQuests.luau"] or "", ":FinishFieldRecipe(", 1, true) ~= nil
+	-- FA-0.47-11: the home Workshop restores stash items (the CraftingWindow
+	-- Restoration button + GardenService's Workshop station)
+	local garden = server["src/server/Services/Neighborhood/GardenService.luau"] or ""
+	c.workshopRestore = string.find(garden, 'restore = "Workshop"', 1, true) ~= nil
+		and string.find(garden, "RestorationRules.workshopProfiles", 1, true) ~= nil
+		and c.handlers.Workshop == true
+		and string.find(
+				read("src/client/Controllers/Neighborhood/HomeStationsController.luau"),
+				"restore = true",
+				1,
+				true
+			)
+			~= nil
 	c.quietZone = string.find(
 		server["src/server/Services/Common/DuelService.luau"] or "",
 		"Duel.QuietPavilion",
@@ -291,9 +305,21 @@ local function pending(c: any, items: { string }): string
 	return table.concat(out, ",")
 end
 
-local function homeBuilt(c: any, siteId: string): boolean
-	local s = c.HomeSites.ById[siteId]
-	return s ~= nil and s.built == true
+-- FA-0.47-11: the runtime fields a removed public station would need
+local PUBLIC_FIELDS = { "access", "publicStation", "publicStations", "mandatory" }
+local function publicFields(entry: any): string
+	local out = {}
+	for _, k in PUBLIC_FIELDS do
+		if entry[k] ~= nil then
+			table.insert(out, k)
+		end
+	end
+	return table.concat(out, ",")
+end
+
+-- a recipe made only at the player's own home facility (Workshop / Cauldron)
+local function homeFacility(c: any, r: any): boolean
+	return c.Crafting.Stations[r.where] ~= nil and c.Crafting.RegionalFacilities[r.where] == nil
 end
 
 -- ===== families =====
@@ -319,13 +345,6 @@ F.recipe = function(c, row)
 		return { present = false }
 	end
 	local inputs = sortedKeys(r.valuables or {})
-	local served = {}
-	for _, station in c.Stations.List do
-		if c.PublicStations.contentBlocked(station.id, r, r.tier or 1) == nil then
-			table.insert(served, station.id)
-		end
-	end
-	table.sort(served)
 	local research = r.research and c.Research.ById[r.research]
 	local station = r.where == "Tavern"
 		or (c.Crafting.Stations[r.where] ~= nil and c.Buildings.ById[c.Crafting.Stations[r.where]] ~= nil)
@@ -343,10 +362,9 @@ F.recipe = function(c, row)
 		gold = r.gold or 0,
 		materials = pairsText(r.materials),
 		valuables = pairsText(r.valuables),
-		access = c.PublicStations.accessOf(r),
-		publicStation = r.publicStation or "",
-		publicStations = join(r.publicStations),
-		servedAt = table.concat(served, ","),
+		publicFields = publicFields(r),
+		homeFacility = homeFacility(c, r),
+		regional = c.Crafting.RegionalFacilities[r.where] ~= nil,
 		research = r.research or "",
 		researchOk = r.research == nil
 			or (
@@ -409,9 +427,8 @@ F.research = function(c, row)
 		unlocksItem = def.unlocksItem or "",
 		unlocksItemOk = def.unlocksItem == nil or c.Items[def.unlocksItem] ~= nil,
 		unlocksSpellSlots = def.unlocksSpellSlots or "",
-		access = c.PublicStations.accessOf(def),
-		publicStation = def.publicStation or "",
-		flagOn = true, -- neighborhood research: no feature flag
+		publicFields = publicFields(def),
+		flagOn = true, -- neighborhood research: no feature flag (home Arcane Library only)
 	}
 	-- a spell research row: public study at the Tavern School Archive (tier <= 2,
 	-- founder FA-0.47-10) or home Arcane Library only
@@ -424,14 +441,6 @@ F.research = function(c, row)
 	end
 	local unlock = def.unlock
 	if unlock then
-		local served = {}
-		for _, station in c.Stations.List do
-			if station.kind == "Research" and c.Knowledge.servedAt(station.id, def) then
-				table.insert(served, station.id)
-			end
-		end
-		table.sort(served)
-		out.servedAt = table.concat(served, ",")
 		out.unlockKind = unlock.kind
 		out.unlockTarget = unlock.target
 		local key = c.Knowledge.grimoireKey(unlock.kind, unlock.target)
@@ -606,6 +615,10 @@ F.restoration = function(c, row)
 	if not p then
 		return { present = false }
 	end
+	local workshop = false
+	for _, profile in c.RestorationRules.workshopProfiles(p.region) do
+		workshop = workshop or profile.id == p.id
+	end
 	local missing = {}
 	for _, id in p.eligible do
 		if c.Items[id] == nil then
@@ -624,7 +637,7 @@ F.restoration = function(c, row)
 		siteBuilt = siteBuilt(c, p.site),
 		roomBuilt = roomOf(c, p.site, c.Restoration.Room),
 		inputLive = live(c, p.input),
-		courtBuilt = homeBuilt(c, `GDE.Site.{p.region}.HOME.9`),
+		homeWorkshop = workshop and c.workshopRestore,
 		xpHook = c.credits.Restore == true,
 		flag = c.Professions.Flag,
 		flagOn = flagOn(c, c.Professions.Flag),
@@ -636,11 +649,8 @@ F.garden = function(c, row)
 	if not g then
 		return { present = false }
 	end
-	local booth = false
-	local site = c.HomeSites.ById[g.site]
-	for _, b in (site and site.booths) or {} do
-		booth = booth or b.station == "PublicGarden"
-	end
+	local offered = table.find(c.GardenRules.offered(), g.id) ~= nil
+	local seed = c.Items[g.seed]
 	return {
 		present = true,
 		name = g.name,
@@ -651,8 +661,10 @@ F.garden = function(c, row)
 		growth = g.growth,
 		harvest = g.harvest,
 		cap = g.cap,
-		siteBuilt = homeBuilt(c, g.site) and booth,
-		publicHandler = c.handlers.PublicGarden == true,
+		-- FA-0.47-11: grown in the home Greenhouse only, at a facility tier >= its seed tier
+		siteStands = c.HomeSites.ById[g.site] ~= nil,
+		greenhouseOnly = offered,
+		facilityTier = if seed then seed.tier else "",
 		greenhouseHandler = c.handlers.Greenhouse == true,
 		itemLive = live(c, g.item),
 		seedLive = live(c, g.seed),
@@ -755,7 +767,6 @@ F.room = function(c, row)
 		buildingOk = r.building == nil or c.Buildings.ById[r.building] ~= nil,
 		minHouseTier = r.minHouseTier,
 		galleryCapacity = if row.id == "GDE.Room.TrophyGallery" then c.Furniture.Gallery.Capacity else "",
-		greenhouseMax = if row.id == "GDE.Room.Greenhouse" then c.Rooms.PublicPlotSlots else "",
 		consumer = ok,
 		flagOn = true,
 	}
@@ -785,38 +796,33 @@ F.finish = function(c, row)
 	}
 end
 
+-- FA-0.47-11: the public station was removed; these facts prove nothing
+-- stands in for it (no config, no site, no booth, nothing offered there)
 F.publicStation = function(c, row)
-	local s = c.Stations.ById[row.id]
-	if not s then
-		return { present = false }
-	end
-	local booth = ""
-	local site = c.HomeSites.ById[s.site]
-	for _, b in (site and site.booths) or {} do
-		if b.publicStation == row.id then
-			booth = b.station
+	local named = 0
+	for _, r in c.Crafting.Recipes do
+		if r.publicStation == row.id or (r.publicStations and table.find(r.publicStations, row.id)) then
+			named += 1
 		end
 	end
-	local served
-	if s.kind == "Research" then
-		served = #c.Knowledge.served(row.id)
-	else
-		served = #c.PublicStations.served(row.id, c.Crafting.Recipes, function(r: any): number
-			return r.tier or 1
-		end)
+	for _, def in c.Research.List do
+		if (def :: any).publicStation == row.id then
+			named += 1
+		end
+	end
+	local booth = false
+	for _, s in c.HomeSites.List do
+		for _, b in s.booths do
+			booth = booth or (b :: any).publicStation ~= nil
+		end
 	end
 	return {
-		present = true,
-		site = s.site,
-		kind = s.kind,
-		tier = s.tier,
-		anchor = s.anchor,
-		hub = s.hub,
-		siteBuilt = homeBuilt(c, s.site),
+		present = false,
+		blocked = true,
+		config = fs.isFile("src/shared/Config/PublicStations047.luau"),
+		siteStands = c.HomeSites.ById[row.bind.site] ~= nil,
 		booth = booth,
-		boothHandler = booth ~= "" and c.handlers[booth] == true,
-		served = served,
-		levelGate = c.PublicStations.levelGate(row.id),
+		named = named,
 		flagOn = true,
 	}
 end
@@ -946,6 +952,10 @@ end
 
 F.homeBrief = function(c, row)
 	local s = c.HomeSites.ById[row.id]
+	if row.bind.blocked then
+		-- FA-0.47-11: a removed public facility brief: not in the neighborhood
+		return { present = false, blocked = true, built = s ~= nil, flagOn = true }
+	end
 	if not s then
 		return { present = false }
 	end
@@ -957,7 +967,7 @@ F.homeBrief = function(c, row)
 		end
 	end
 	return {
-		present = s.built == true,
+		present = true,
 		name = s.name,
 		kind = s.kind,
 		hub = s.hub,
@@ -965,7 +975,6 @@ F.homeBrief = function(c, row)
 		unhandled = table.concat(unhandled, ","),
 		quiet = s.quiet == true,
 		quietZone = s.quiet ~= true or c.quietZone,
-		open = s.open or "",
 		flagOn = true, -- neighborhood layout: no feature flag
 	}
 end
@@ -1051,9 +1060,6 @@ function Catalogue.index(Runtime: any): { [string]: { string } }
 			table.insert(out.furniture, r.id)
 		end
 	end
-	for _, s in c.Stations.List do
-		table.insert(out.publicStation, s.id)
-	end
 	for _, t in c.Crafted047F do
 		table.insert(out.item, t.id)
 	end
@@ -1087,6 +1093,33 @@ function Catalogue.canon(t: { [string]: any }): string
 		table.insert(parts, `{k}={fmt(t[k])}`)
 	end
 	return table.concat(parts, ";")
+end
+
+-- The F-BENCH text that still counts as runtime evidence: a section whose
+-- first line under its heading is the "Superseded by FA-0.47-11" marker
+-- verified a facility the founder removed, so it is skipped (with its
+-- heading) up to the next heading (the same rule as tools/audit/f047_catalogue.py `evidence`).
+function Catalogue.evidence(text: string): string
+	local out = {}
+	local skip, heading = false, false
+	for _, line in string.split(text, "\n") do
+		if string.sub(line, 1, 1) == "#" then
+			skip, heading = false, true
+			table.insert(out, line)
+			continue
+		end
+		if heading and string.match(line, "%S") then
+			heading = false
+			if string.sub(line, 1, 28) == "> **Superseded by FA-0.47-11" then
+				skip = true
+				table.remove(out) -- its heading names the removed facility too
+			end
+		end
+		if not skip then
+			table.insert(out, line)
+		end
+	end
+	return table.concat(out, "\n")
 end
 
 -- Does `text` name `id` as a whole id (not as the prefix of a longer id such

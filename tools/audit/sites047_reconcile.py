@@ -9,8 +9,10 @@ bible id -> runtime binding (the Exploration047 site, the region map that
 builds it) -> status. A record is only SPEC-BUILT when Exploration047 holds it
 with its bible footprint, floor and rooms (since 0.47 E OB-D-01 all 240 are);
 the *.HOME.* neighborhood briefs are bound by Config/HomeSites047 (0.47 F
-housing, OB-F-02): BUILT with their station booths, or OPEN with the
-obligation that owns their missing function.
+housing, OB-F-02): BUILT with their station booths, OPEN with the
+obligation that owns their missing function, or ACCEPTED_BLOCKED when founder
+FA-0.47-11 removed the public facility (Community workshop, Reading room,
+Public garden, Maintenance court: OB-F-61).
 """
 import argparse
 import json
@@ -43,17 +45,18 @@ def parse_sites(src):
     return out
 
 
-# Config/HomeSites047 KINDS, in order (the station types its booths use)
+# The ten bible brief kinds by HOME.<n> (Config/HomeSites047 holds the kept ones and
+# the station types their booths use); `removed` = founder FA-0.47-11 (OB-F-61)
 KINDS = [
     {'kind': 'Arrival lodge', 'booths': ['TravelTavern'], 'open': None},
     {'kind': 'Property registry', 'booths': ['PropertyRow'], 'open': None},
-    {'kind': 'Community workshop', 'booths': ['PublicWorkshop', 'PublicCauldron'], 'open': None},
-    {'kind': 'Reading room', 'booths': ['PublicResearch'], 'open': None},
-    {'kind': 'Public garden', 'booths': ['PublicGarden'], 'open': None},  # 0.47 F professions
+    {'kind': 'Community workshop', 'removed': 'FA-0.47-11'},
+    {'kind': 'Reading room', 'removed': 'FA-0.47-11'},
+    {'kind': 'Public garden', 'removed': 'FA-0.47-11'},
     {'kind': 'Furnishing showroom', 'booths': ['Showroom'], 'open': None},
     {'kind': 'Guest gallery', 'booths': ['PropertyRow'], 'open': None},
     {'kind': 'Courier kiosk', 'booths': ['Stash'], 'open': None},
-    {'kind': 'Maintenance court', 'booths': ['MaintenanceCourt'], 'open': None},  # 0.47 F professions
+    {'kind': 'Maintenance court', 'removed': 'FA-0.47-11'},
     {'kind': 'Quiet pavilion', 'booths': [], 'open': None},
 ]
 
@@ -83,7 +86,10 @@ def main():
             hub, idx = rid.split('.')[2] + '.HOME', int(rid.rsplit('.', 1)[1])
             kind = KINDS[idx - 1]
             assert r['name'].endswith(kind['kind']), f'{rid}: bible name {r["name"]} vs {kind["kind"]}'
-            if kind['open']:
+            if kind.get('removed'):
+                binding = f'none: public facility removed by founder {kind["removed"]} (its activity runs at home)'
+                status = 'ACCEPTED_BLOCKED: OB-F-61'
+            elif kind['open']:
                 binding, status = f'`HomeSites047` (hub `{hub}`), not placed', f'OPEN: {kind["open"]} (function in a later lane)'
             else:
                 booths = ', '.join(kind['booths']) or 'seats + quiet zone'

@@ -19,11 +19,9 @@
 --               district recorded in the Atlas), a clue study an unsolved
 --               secret, and a tier 3-4 one the home Laboratory room
 --               (PropertyRooms.laboratoryAllows). Inherited research: unchanged.
---   public      founder FA-0.47-10: when the home Library can't run it, a
---               project tagged access "public" may start at its reading room
---               (SP.Public.<R>.Research, Util/PublicStations: in that hub, at
---               its level gate, within reach). One slot and no queue there:
---               it starts only when no research is running.
+--   home only   founder FA-0.47-11: every project runs at the player's own
+--               Arcane Library (house ownership unlocks research; the public
+--               reading room desks were removed). Queues work as in 0.46.
 --   settlement  finishing it records the knowledge under the receipt
 --               "research:<id>" (ReceiptService:Claim, kind Research) through
 --               the owners: ProgressionService (Grimoire entry), UnlockService
@@ -46,10 +44,7 @@ local Clock = require(Util.Clock)
 local MonetizationRules = require(Util.MonetizationRules)
 local Entitlements = require(Util.Entitlements)
 local Products = require(Shared.Config.Products)
-local PlaceInfo = require(Shared.Util.PlaceInfo)
-local PublicStations = require(Shared.Util.PublicStations)
 local ResearchKnowledge = require(Shared.Util.ResearchKnowledge)
-local PublicStationReach = require(Util.PublicStationReach)
 
 local ResearchService = {}
 
@@ -231,30 +226,6 @@ local function homeBlocked(player: Player, data: any, def: Research.ResearchDef)
 	return ResearchKnowledge.laboratory(data, def)
 end
 
--- Why the project's public reading room can't run it for this player (key,
--- args), or nil. `useful` = false when the home refusal is the better answer
--- (the project has no public route, or the player is in another hub).
-local function publicBlocked(
-	player: Player,
-	data: any,
-	def: Research.ResearchDef
-): (string?, { [string]: any }?, boolean)
-	local stationId = def.publicStation
-	if not stationId then
-		return "PublicStations.HomeOnly", nil, false
-	end
-	local here = if PlaceInfo.kind() == "Neighborhood" then PlaceInfo.neighborhoodId() or "H.HOME" else nil
-	local why, args = PublicStations.blocked(stationId, ResearchKnowledge.entry(def), def.minHouseTier, {
-		here = here,
-		level = data.Level or 1,
-		distance = PublicStationReach.distance(player, stationId),
-	})
-	if not why then
-		return nil, nil, true
-	end
-	return why, args, why ~= "PublicStations.NotHere"
-end
-
 local function onRequestStart(player: Player, researchId: unknown)
 	if typeof(researchId) ~= "string" or #(researchId :: string) > 32 then
 		return
@@ -269,26 +240,15 @@ local function onRequestStart(player: Player, researchId: unknown)
 	end
 	completeIfDone(data)
 
-	-- state -> rules: the home Library first, else its public reading room
+	-- state -> rules: the player's own Arcane Library (FA-0.47-11)
 	local home, homeArgs = homeBlocked(player, data, def)
-	local queues = ResearchService:Queues(player)
 	if home then
-		local public, publicArgs, useful = publicBlocked(player, data, def)
-		if public then
-			Notify:FireClient(
-				player,
-				if useful then Text.format(public, publicArgs) else Text.format(home, homeArgs),
-				"bad"
-			)
-			return
-		end
-		queues = 1 -- FA-0.47-10: one public slot, no research queue
+		Notify:FireClient(player, Text.format(home, homeArgs), "bad")
+		return
 	end
-	local blocked = JobRules.researchBlocked(data.Research, def.id, queues)
+	local blocked = JobRules.researchBlocked(data.Research, def.id, ResearchService:Queues(player))
 	if blocked then
-		-- at a reading room the only full "queue" is the one running research
-		local slotBusy = home ~= nil and JobRules.researchBlocked(data.Research, def.id, math.huge) == nil
-		Notify:FireClient(player, if slotBusy then Text.get("Research.PublicSlotBusy") else blocked, "bad")
+		Notify:FireClient(player, blocked, "bad")
 		return
 	end
 	local why, args = ResearchKnowledge.prerequisite(data, def)

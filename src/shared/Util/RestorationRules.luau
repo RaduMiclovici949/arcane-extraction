@@ -1,8 +1,8 @@
 --!strict
 -- 0.47 F professions: artifact restoration (bible Restoration_Profiles_40,
 -- GDE-J06; Config/Restoration047). Pure: the site bench (ServiceDeskService,
--- carried items) and the hub Maintenance court (GardenService, stash items)
--- decide with it, the windows list with it, Lune tests pin it.
+-- carried items) and the home Workshop (GardenService, stash items; founder
+-- FA-0.47-11) decide with it, the windows list with it, Lune tests pin it.
 --   * one service = ONE condition grade up (Restoration047.Restorable:
 --     D -> W -> F), the same item (same UID), never a replica or a reroll
 --   * inputs: `inputQty` x the profile's `input` + the fee
@@ -75,8 +75,9 @@ function RestorationRules.receiptKey(profile: Restoration.Profile, item: ItemLik
 	return `{profile.receipt}:{item.uid}:{item.c or "F"}`
 end
 
--- The profiles a Maintenance court of hub region `region` serves.
-function RestorationRules.courtProfiles(region: string): { Restoration.Profile }
+-- The profiles the home Workshop of a house in `region` serves (the house's
+-- neighborhood region; founder FA-0.47-11 moved stash restoration home).
+function RestorationRules.workshopProfiles(region: string): { Restoration.Profile }
 	local out: { Restoration.Profile } = {}
 	for _, profile in Restoration.List do
 		if profile.region == region then

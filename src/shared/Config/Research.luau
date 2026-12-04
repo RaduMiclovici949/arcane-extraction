@@ -23,8 +23,6 @@ export type ResearchDef = {
 	unlocksSpellSlots: number?, -- spell slots you have once this is done
 	-- 0.47 F research (Config/Research047, generated): knowledge, not an item
 	unlock: { kind: string, target: string }?, -- Shared/Util/ResearchKnowledge applies it
-	access: string?, -- FA-0.47-10: "public" (Util/PublicStations) or nil / "home"
-	publicStation: string?, -- the SP.Public.<R>.Research reading room it is offered at
 	region: string?,
 	district: string?, -- the field observation: this district recorded in the Atlas
 	site: string?,

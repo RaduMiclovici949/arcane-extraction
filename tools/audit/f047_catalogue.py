@@ -1,4 +1,4 @@
-"""0.47 Chapter F full catalogue audit (founder FA-0.47-03; also FA-0.47-02 / 05 / 06 / 09 / 10).
+"""0.47 Chapter F full catalogue audit (founder FA-0.47-03; also FA-0.47-02 / 05 / 06 / 09 / 10 / 11).
 
     rojo sourcemap default.project.json -o sourcemap.json
     python -I -X utf8 tools/audit/f047_catalogue.py --bible <bible root> --lune <lune(.exe)> [--repo .]
@@ -15,8 +15,8 @@ things:
   bible source   the authoritative record (bible JSON, read as data only)
   runtime config the record the game loads (tests/lib/Catalogue047F.luau
                  computes its facts through Lune: tools/audit/f047_catalogue.luau)
-  consumer       the runtime binding that makes it live (craftable at its station
-                 and access class FA-0.47-10, every input / output obtainable,
+  consumer       the runtime binding that makes it live (craftable at the home
+                 facility FA-0.47-11, every input / output obtainable,
                  research target resolves, node / desk / bench stands at its built
                  site, profession xp hook called, booth handled by a client window,
                  flag in the Gameplay profile ...), also a fact
@@ -36,8 +36,11 @@ Status (FA-0.47-03; never ACCEPTED here):
   INTEGRATED        record + every binding + flag on in the Gameplay profile
   RUNTIME_VERIFIED  INTEGRATED and a docs/audits/0.47/runtime/F-BENCH-* record
                     names the id (read when the generator runs)
-  ACCEPTED_BLOCKED  founder FA-0.47-09 (fishing stays retired): never built, no
-                    substitute (proved by the facts), with its ACCEPTED_BLOCKED OB row
+  ACCEPTED_BLOCKED  founder FA-0.47-09 (fishing stays retired) or FA-0.47-11 (the
+                    public neighborhood facilities were removed: the 12 public
+                    station bindings and the HOME.3 / 4 / 5 / 9 briefs): never
+                    built, no substitute (proved by the facts), with its
+                    ACCEPTED_BLOCKED OB row
 Every finding maps to an OBLIGATIONS.md row (OB) or the script fails: a new
 kind of mismatch must be fixed or registered before the audit is clean.
 """
@@ -59,6 +62,9 @@ FIXTURE = 'tests/fixtures/Catalogue047F.json'
 REPORT = 'docs/audits/0.47/F/CATALOGUE_AUDIT.md'
 RESONATOR = 'GDE.Item.HorizonLockResonatorChip'  # OB-F-50: its commission source is Chapter G
 STRIP = 'GDE.Item.ThermalWitnessStrip'  # research specimen record (OB-F-24)
+FA11 = 'FA-0.47-11'  # house ownership unlocks crafting / gardening / research / restoration
+FA11_REASON = 'public facility removed by founder FA-0.47-11'
+REMOVED_BRIEFS = {3: 'Community workshop', 4: 'Reading room', 5: 'Public garden', 9: 'Maintenance court'}
 
 FAMILIES = OrderedDict([
     ('recipe', 'Recipes (Recipes_201 + 12 canonical extras + 28 boss forges)'),
@@ -97,6 +103,8 @@ KNOWN = {
     ('profession', 'accepted-blocked'): 'OB-F-53',
     ('fishing', 'accepted-blocked'): 'OB-F-53',
     ('profession', 'rank-service'): 'OB-F-51',
+    ('publicStation', 'accepted-blocked'): 'OB-F-61',
+    ('homeBrief', 'accepted-blocked'): 'OB-F-61',
 }
 
 # the 12 canonical recipes the bible does not list (docs/audits/0.47/F/RECIPES.md §1)
@@ -203,7 +211,7 @@ def build(bible, index):
                     workshopLevel=int(lr['workshop_level'] or 0), materials=legacy_pairs(lr['materials'], ',', '='),
                     valuables=legacy_pairs(lr['valuables'], ',', '='))
             r.want(present=True, stationOk=True, outputTemplate=True, outputLive=True, pendingInputs='',
-                   access='home', servedAt='', flagOn=True)
+                   publicFields='', flagOn=True)
             r.notes.append('legacy: inherited 0.46 recipe kept exactly (home / Tavern / Community Hall facility; '
                            'Tavern basic instant crafting M8.22 is its no-property route)')
             rows.append(r)
@@ -227,22 +235,13 @@ def build(bible, index):
             r.match(spell=x['output_spell_id'], starter=req['prior_starter_knowledge'],
                     firstGold=x['first_learning_gold_fee_candidate'],
                     knownGold=x['known_replacement_gold_fee_candidate'])
-        boss_input = any(k.startswith('GDE.Boss.') for k in vals)
-        access = 'public' if x['station_tier'] <= 2 and not boss_input else 'home'
-        r.want(present=True, access=access, stationOk=True, outputTemplate=True, researchOk=True, bossOk=True,
-               questOk=True, overflow=True, flagOn=True)
+        r.want(present=True, publicFields='', homeFacility=True, regional=False, stationOk=True,
+               outputTemplate=True, researchOk=True, bossOk=True, questOk=True, overflow=True, flagOn=True)
         station = x['public_station_id']
         r.bible['publicStationBible'] = station
-        if access == 'public':
-            r.match(publicStation=station)
-            r.checks.append(('public-served', lambda rt, s=station: s in rt.get('servedAt', '').split(','),
-                             f'FA-0.47-10 basic recipe not served at its bible public station {station}'))
-            r.notes.append('publicStations: also offered at the same-kind public station of the other three hubs '
-                           '[DEFAULT] (F/RECIPES.md §5)')
-        else:
-            r.want(servedAt='')
-            r.notes.append(f'home: FA-0.47-10 home-only ({"boss input" if boss_input else "tier >= 3"}); the bible '
-                           f'public_fallback {station} is overridden by the founder decision')
+        r.notes.append(f'overridden: the bible public_station_id {station} / public_fallback is overridden by founder '
+                       f'FA-0.47-11 (the public stations were removed): made only at the home {x["station"]} at '
+                       f'facility tier {x["station_tier"]}')
         r.notes.append(f'duration: bible {x["duration_seconds"]} s; the approved 0.46 M8.22 job lengths govern '
                        f'(Crafting.TimedSeconds)')
         if x['station'] == 'Workshop' and x['station_tier'] >= 3:
@@ -258,13 +257,13 @@ def build(bible, index):
         if rid in EXTRAS:
             r = Row('recipe', rid, {'origin': 'extra'})
             r.want(present=True, stationOk=True, outputTemplate=True, outputLive=True, pendingInputs='',
-                   access='home', servedAt='', flagOn=True)
+                   publicFields='', flagOn=True)
             r.notes.append(f'extra: canonical recipe the bible does not list, kept for its distinct use: {EXTRAS[rid]}')
             rows.append(r)
         elif rid.startswith('BossForge_'):
             r = Row('recipe', rid, {'origin': 'forge'})
             r.want(present=True, stationOk=True, outputTemplate=True, outputLive=True, pendingInputs='',
-                   access='home', servedAt='', forgeOk=True, bossOk=True, overflow=True, flagOn=True)
+                   publicFields='', homeFacility=True, forgeOk=True, bossOk=True, overflow=True, flagOn=True)
             r.checks.append(('forge-output', lambda rt: rt.get('outputKind') in ('Wand', 'Armor')
                              and rt.get('output', '').startswith('GDE.Boss.'),
                              'boss forge does not make its boss signature piece'))
@@ -289,7 +288,7 @@ def build(bible, index):
                 r.match(unlocksItem=out[1])
             else:
                 r.match(unlocksSpellSlots=int(out[1]))
-            r.want(present=True, unlocksItemOk=True, pendingInputs='', access='home', flagOn=True)
+            r.want(present=True, unlocksItemOk=True, pendingInputs='', publicFields='', flagOn=True)
             r.notes.append('legacy: inherited 0.46 research kept exactly (home Arcane Library; a tier 1-2 spell is '
                            'also public study at the Tavern School Archive, FA-0.47-10)')
             rows.append(r)
@@ -314,15 +313,11 @@ def build(bible, index):
                 valuables=pairs(vals), unlockKind=x['unlock']['kind'], unlockTarget=target, region=x['region'],
                 district=x['district_id'], site=x['site_id'], observation=x['experiment']['field_observation'],
                 story=x['lore'])
-        access = 'public' if tier <= 2 else 'home'
-        r.want(present=True, access=access, targetOk=True, siteBuilt=True, recordStone=True, labGate=tier >= 3,
+        r.want(present=True, publicFields='', targetOk=True, siteBuilt=True, recordStone=True, labGate=tier >= 3,
                flagOn=True)
-        if access == 'public':
-            station = f'SP.Public.{x["region"]}.Research'
-            r.match(publicStation=station)
-            r.want(servedAt=station)
-        else:
-            r.want(servedAt='')
+        if tier <= 2:
+            r.notes.append(f'overridden: the bible tier <= 2 public research (SP.Public.{x["region"]}.Research, '
+                           f'FA-0.47-10) is overridden by founder FA-0.47-11: home Arcane Library only')
         if target.startswith('GDE.Lore.'):
             r.want(lore=target)
             lore_targets[target] = x['id']
@@ -390,8 +385,11 @@ def build(bible, index):
         r = Row('restoration', x['id'])
         r.match(site=x['site_id'], eligible=join(x['eligible_item_ids']), input=x['input_item_id'],
                 inputQty=x['input_qty'], fee=x['fee_candidate'], receipt=x['service_receipt'])
-        r.want(present=True, siteBuilt=True, roomBuilt=True, eligibleMissing='', inputLive=True, courtBuilt=True,
+        r.want(present=True, siteBuilt=True, roomBuilt=True, eligibleMissing='', inputLive=True, homeWorkshop=True,
                xpHook=True, flagOn=True)
+        r.notes.append('workshop: stash restoration at the home Workshop of a house in this region (founder '
+                       'FA-0.47-11, approved follow-up; the Maintenance court HOME.9 was removed); site bench at its '
+                       'district site unchanged')
         r.notes.append('fee: max(bible fee, vendor gain of the grade + 1) (bible "cost > incremental vendor gain")')
         rows.append(r)
     for x in load(bible, F + 'Gardening_Profiles.json'):
@@ -399,8 +397,12 @@ def build(bible, index):
         r.match(name=x['name'], item=x['item_id'], site=x['site_id'], seed=x['seed_input']['item_id'],
                 seedQty=x['seed_input']['quantity'], growth=x['growth_seconds'], harvest=x['harvest_count'],
                 cap=x['cap_per_slot'])
-        r.want(present=True, siteBuilt=True, publicHandler=True, greenhouseHandler=True, itemLive=True,
+        r.want(present=True, siteStands=False, greenhouseOnly=True, greenhouseHandler=True, itemLive=True,
                seedLive=True, xpHook=True, flagOn=True)
+        r.checks.append(('plantable', lambda rt: isinstance(rt.get('facilityTier'), int) and rt['facilityTier'] <= 4,
+                         'no home facility tier reaches the profile'))
+        r.notes.append(f'greenhouse: the bible site {x["site_id"]} (public garden) was removed by founder FA-0.47-11; '
+                       f'grown in the home Greenhouse at facility tier >= the seed tier')
         rows.append(r)
     for x in load(bible, F + 'Profession_Tracks_8.json'):
         if x['source_kind'] == 'fish':
@@ -437,21 +439,20 @@ def build(bible, index):
         r.notes.append('unlock: "regional public chronicle completion" = GDE.Quest.Region.<R>.1 (finishes 1-2) / .2 '
                        '(3-4) in Quests.Done [DEFAULT] split')
         rows.append(r)
-    research_public = Counter(x['region'] for x in research
-                              if 'facility_tier' in x and x['facility_tier'] <= 2)
     for x in load(bible, F + 'Public_Station_Bindings_12.json'):
-        r = Row('publicStation', x['id'])
-        region = x['id'].split('.')[2]
-        r.match(site=x['site_id'], kind=x['station_kind'], tier=x['tier'], anchor=x['interaction_anchor_id'])
-        r.want(present=True, siteBuilt=True, boothHandler=True, flagOn=True)
-        if x['station_kind'] == 'Research' and research_public[region] == 0:
-            r.notes.append(f'served: every bible {region} research project is tier 3-4 (home-only, FA-0.47-10), so '
-                           f'this desk serves none and says so')
-        else:
-            r.checks.append(('served', lambda rt: rt.get('served', 0) > 0, 'the station serves no content'))
+        # FA-0.47-11: the public stations were removed (no config, no site, no booth, nothing offered)
+        r = Row('publicStation', x['id'], {'blocked': True, 'decision': FA11, 'site': x['site_id']})
+        r.bible.update(site=x['site_id'], kind=x['station_kind'], tier=x['tier'], anchor=x['interaction_anchor_id'])
+        r.want(blocked=True, config=False, siteStands=False, booth=False, named=0)
         rows.append(r)
     for x in load(bible, D + 'Buildings_280.json'):
         if '.HOME.' not in x['id']:
+            continue
+        if int(x['id'].rsplit('.', 1)[1]) in REMOVED_BRIEFS:
+            r = Row('homeBrief', x['id'], {'blocked': True, 'decision': FA11})
+            r.bible.update(name=x['name'], kind=x['kind'])
+            r.want(blocked=True, built=False)
+            rows.append(r)
             continue
         r = Row('homeBrief', x['id'])
         r.match(name=x['name'], kind=x['kind'])
@@ -508,8 +509,9 @@ def evaluate(row):
             if rt.get(k) != v:
                 row.findings.append({'rule': f'expect:{k}', 'bible': v, 'runtime': rt.get(k)})
         if not row.findings:
-            row.findings.append({'rule': 'accepted-blocked', 'note': 'founder FA-0.47-09: fishing stays retired; '
-                                                                     'never built, no substitute'})
+            note = (FA11_REASON if row.bind.get('decision') == FA11
+                    else 'founder FA-0.47-09: fishing stays retired; never built, no substitute')
+            row.findings.append({'rule': 'accepted-blocked', 'note': note})
         return
     if rt.get('present') is False:
         row.findings.append({'rule': 'missing', 'bible': 'runtime record', 'runtime': 'none'})
@@ -567,6 +569,29 @@ def status_of(row, bench_text):
     return 'INTEGRATED'
 
 
+SUPERSEDED = '> **Superseded by FA-0.47-11'
+
+
+def evidence(text):
+    """The F-BENCH text that still counts as runtime evidence: a section whose first line under its heading
+    is the "Superseded by FA-0.47-11" marker verified a facility the founder removed, so it is skipped (with
+    its heading) up to the next heading."""
+    out, skip, heading = [], False, False
+    for line in text.split('\n'):
+        if line.startswith('#'):
+            skip, heading = False, True
+            out.append(line)
+            continue
+        if heading and line.strip():
+            heading = False
+            if line.startswith(SUPERSEDED):
+                skip = True
+                out.pop()  # its heading names the removed facility too
+        if not skip:
+            out.append(line)
+    return '\n'.join(out)
+
+
 def names(text, rid):
     """Does `text` name `rid` as a whole id (GDE.Site.H.HOME.1 is not named by GDE.Site.H.HOME.10)?"""
     return re.search(r'(?<![\w.])' + re.escape(rid) + r'(?![\w]|\.\w)', text) is not None
@@ -605,7 +630,7 @@ def main():
         facts = json.loads(out.read_text(encoding='utf-8'))['rows']
     assert len(facts) == len(rows)
     bench_files = sorted((repo / 'docs/audits/0.47/runtime').glob('F-BENCH-*'))
-    bench_text = ''.join(p.read_text(encoding='utf-8') for p in bench_files)
+    bench_text = evidence(''.join(p.read_text(encoding='utf-8') for p in bench_files))
     obs = obligations(repo)
     for r, f in zip(rows, facts):
         assert f['family'] == r.family and f['id'] == r.id
@@ -666,8 +691,8 @@ def report(repo, rows, fixture, extra, obs, bench_files):
         'missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay profile), `INTEGRATED`',
         '(record + every binding + flag on in the Gameplay profile; the tool\'s rule, not a runtime claim),',
         '`RUNTIME_VERIFIED` (INTEGRATED and a `runtime/F-BENCH-*` record names the id), `ACCEPTED_BLOCKED`',
-        '(founder FA-0.47-09: never built, no substitute, with its ACCEPTED_BLOCKED OB row). `ACCEPTED` is never',
-        'self-issued.',
+        '(founder FA-0.47-09 fishing, or FA-0.47-11 removed public facility: never built, no substitute, with its',
+        'ACCEPTED_BLOCKED OB row). `ACCEPTED` is never self-issued.',
         '',
         'F-BENCH records read at generation: ' + (', '.join(f'`{n}`' for n in bench_files) if bench_files
                                                   else 'none yet') + '.',
@@ -741,14 +766,16 @@ NOTES = """
   computed from the loaded config and its consumers (`runtime`), the expectations (`expect`) and the findings.
   `bible` keys ending in `Bible` / `Candidate` are recorded bible values with no runtime twin (see the notes).
 - **Behaviour is pinned by the lane specs**, not re-implemented here: recipe settlement, gates, overflow and quest
-  custody (`Recipes047F`), research jobs, knowledge receipts, reading-room desk and Laboratory (`Research047F`),
-  furniture, rooms, displays, public stations and briefs (`Housing047F`), item effects (`Items047F`), gathering,
-  sinks, restoration, gardens and ranks (`Professions047F`). This audit checks that every catalogue record is
-  bound to those systems.
-- **Access classes (FA-0.47-10).** A bible recipe of tier <= 2 with no boss input is `public` and must be served at
-  its bible public station (`PublicStations.contentBlocked`, the same rule the server applies); every other recipe,
-  every boss forge, every canonical recipe and every tier 3-4 research project is served at no public station.
-  Tier 1-2 research is served at its region's reading-room desk.
+  custody (`Recipes047F`), research jobs, knowledge receipts and Laboratory (`Research047F`), furniture, rooms,
+  displays and briefs (`Housing047F`), item effects (`Items047F`), gathering, sinks, restoration, gardens and ranks
+  (`Professions047F`), the FA-0.47-11 house-unlock invariants (`HouseUnlock047F`). This audit checks that every
+  catalogue record is bound to those systems.
+- **House ownership unlocks (FA-0.47-11).** Every bible recipe and boss forge is made only at the player's own home
+  Workshop / Cauldron (no public field, never a Community Hall regional facility); every research project runs at
+  the home Arcane Library; gardening is the home Greenhouse; stash restoration the home Workshop. The bible
+  `public_station_id` / `public_fallback` is recorded as overridden. The 12 public station bindings and the
+  HOME.3 / 4 / 5 / 9 briefs are ACCEPTED_BLOCKED (OB-F-61): their facts prove no station, site, booth or offer
+  stands in for them.
 - **Obtainable.** An item is obtainable when its template has no `sourcePending` and a live source names it (a live
   recipe, a gather node or work source, a district pool, a shop / vendor offer, a caravan, a restoration cache).
   A recipe or research input is live under the same rule; a quest / commission furniture piece is obtainable
@@ -770,7 +797,9 @@ NOTES = """
 - **OB-F-50** (G): the Horizon-Lock Resonator Chip commission source; `SP.Recipe.ThunderRelay`, research
   `GDE.Research.024` / `072` and the chip itself wait on it.
 - **OB-F-51** (G): profession rank 3 / 4 rewards (advanced public service, specialist commission).
-- **OB-F-60** (F, NEW, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`
+- **OB-F-61** (ACCEPTED_BLOCKED, FA-0.47-11): the 12 public station bindings and the 16 removed public
+  facility briefs (HOME.3 Community workshop, .4 Reading room, .5 Public garden, .9 Maintenance court).
+- **OB-F-60** (F, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`
   stand-in offer; its bible vendor binding (the M.D03 laboratory supply counter) is still `pending`.
 
 ## Reproduce
@@ -782,24 +811,25 @@ python -I -X utf8 tools/audit/f047_catalogue.py --bible <bible root> --lune <sha
 Also run by `tools/audit/regen047.py` (after `e047_catalogue.py`). Exit 1 = a finding with no OB row, a runtime
 record no catalogue row names, an OB id missing from the register, or a blocked row whose OB row is not
 ACCEPTED_BLOCKED. `tests/Catalogue047F.spec.luau` fails until the audit is re-run after any change to the audited
-config. RUNTIME_VERIFIED needs a `docs/audits/0.47/runtime/F-BENCH-*` record naming the id (whole-id match):
+config. RUNTIME_VERIFIED needs a `docs/audits/0.47/runtime/F-BENCH-*` record naming the id (whole-id match; a
+section marked "Superseded by FA-0.47-11" verified a removed facility and does not count):
 re-run the generator after adding one.
 """
 
 
 CHECKED = {
     'recipe': 'legacy: output / count / station / gold / workshop level / materials / valuables = the bible audit '
-              'row, station exists, output live, inputs live, home access; new: output, count, station, tier, '
+              'row, station exists, output live, inputs live, no public field; new: output, count, station, tier, '
               'facility tier, inputs, fee, research / region tier / boss / quest gates and the inscription fees = '
-              'bible, access class FA-0.47-10 (public at the bible station, or served nowhere), station exists, '
-              'research unlocks this recipe, boss / quest gate resolves, overflow, output and inputs live; baits: '
-              'ACCEPTED_BLOCKED; extras: purpose + live; forges: FA-0.47-06 boss-material sink, home-only.',
+              'bible, home Workshop / Cauldron only (FA-0.47-11: no public field, not a Community Hall facility), '
+              'station exists, research unlocks this recipe, boss / quest gate resolves, overflow, output and inputs '
+              'live; baits: ACCEPTED_BLOCKED; extras: purpose + live; forges: FA-0.47-06 boss-material sink, home-only.',
     'research': 'legacy: name / house tier / gold / time / inputs / unlock = the bible audit row; new: name, tier, '
                 'fee, time, inputs, unlock kind + target, region / district / site, field observation, story = '
-                'bible, access class (public at its region desk, else served nowhere), target resolves (recipe '
-                'gated on it, or a Grimoire entry), site and record stone built, Laboratory gate for tier 3-4, '
-                'inputs live; bait research: ACCEPTED_BLOCKED; A school projects: tier + tome = bible, the Tavern '
-                'School Archive route for tier <= 2.',
+                'bible, home Arcane Library only (FA-0.47-11: no public field), target resolves (recipe gated on it, '
+                'or a Grimoire entry), site and record stone built, Laboratory gate for tier 3-4, inputs live; bait '
+                'research: ACCEPTED_BLOCKED; A school projects: tier + tome = bible, the Tavern School Archive route '
+                'for tier <= 2.',
     'lore': 'title, text, source = bible; source research built and unlocks it; Chronicles entry.',
     'questCraft': 'quest, binding, count, anchors = bible; the quest exists with those craft anchors; '
                   '`AuthoredFieldQuests` -> `CraftingService:FinishFieldRecipe` binds it; flag.',
@@ -811,23 +841,25 @@ CHECKED = {
             'roster; item live; every bible other_use consumes the item (or is a blocked bait row); boss rows sink '
             'that boss\'s material; Sink xp hook; flag Professions047.',
     'restoration': 'site, eligible items, input, quantity, fee, receipt = bible; site + service gallery built; '
-                   'eligible templates exist; input live; region Maintenance court built; Restore xp hook; flag.',
-    'garden': 'name, item, site, seed, growth, harvest, cap = bible; public garden built with its booth; public '
-              'garden + Greenhouse windows; item and seed live; Garden xp hook; flag.',
+                   'eligible templates exist; input live; the home Workshop restores it for a house in its region '
+                   '(FA-0.47-11); Restore xp hook; flag.',
+    'garden': 'name, item, site, seed, growth, harvest, cap = bible; home Greenhouse only (FA-0.47-11: the bible '
+              'public garden site does not stand), offered there, plantable at a facility tier <= 4, Greenhouse '
+              'window; item and seed live; Garden xp hook; flag.',
     'profession': 'name, qualifying action, source kind, namespace, thresholds, rewards = bible; every mapped '
                   'outcome credited; rank 5 / 6 titles; rank 3 / 4 service (OB-F-51); Fishing ACCEPTED_BLOCKED.',
     'room': 'name, cells, capacity = bible; building exists; the consumer reads the room (research, Laboratory '
             'gate, greenhouse slots, gallery capacity, workshop, observatory window).',
     'finish': 'name, region, kind = bible; chronicle quest right resolves; distinct greybox.',
-    'publicStation': 'site, kind, tier, anchor = bible; site built with the booth carrying the station; booth '
-                     'window handled; serves content (or documented: no eligible content).',
+    'publicStation': 'ACCEPTED_BLOCKED (FA-0.47-11): no station config, its site does not stand, no booth '
+                     'carries a public station, no recipe or research names it.',
     'fishing': 'ACCEPTED_BLOCKED: no template, no gather source, RetireFishing on.',
     'item': 'name, tier, rarity = bible; not sourcePending; a live source; a use (typed effect / lens / crafted '
             'trait / broom / consumer of the material); Grimoire entry; flag of its effect; baits ACCEPTED_BLOCKED.',
     'furniture': 'name, region, tier, rarity, slots, source + source id = bible; the source binds it (pool lists it, '
                  'recipe makes it, quest / commission right, cache); obtainable; template; placeable; greybox.',
     'homeBrief': 'name, kind = bible; built (Config/HomeSites047) and every booth handled by a client window; '
-                 'quiet pavilion zone enforced.',
+                 'quiet pavilion zone enforced; HOME.3 / 4 / 5 / 9 ACCEPTED_BLOCKED (FA-0.47-11): not built.',
 }
 
 

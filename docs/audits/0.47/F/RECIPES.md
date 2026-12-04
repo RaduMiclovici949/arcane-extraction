@@ -1,5 +1,7 @@
 # 0.47 Chapter F: recipes (lane F-recipes)
 
+> **Founder FA-0.47-11 (lane F-correction):** house ownership unlocks crafting. Every 0.47 recipe (bible recipes, inscriptions, boss forges, masterwork upgrades) runs only at the player's own home Workshop / Cauldron at its facility tier; the public stations and their `access` / `publicStation(s)` fields are removed. §5 and Studio step 1 are corrected; design note `F/HOUSE_UNLOCK.md`.
+
 Branch `feature/0.47F-recipes` (base `909c52f`). Status levels follow FA-0.47-03. Everything here is **IMPLEMENTED** (code + Lune tests). Nothing is RUNTIME_VERIFIED: Studio was not used in this lane, and the script in §8 is for the parent's runtime pass.
 
 - Tests: `tests/Recipes047F.spec.luau`.
@@ -46,7 +48,7 @@ Purposes of the 12 extras. Each one stays because it has a distinct use:
 | `inputs` | `materials` + `valuables` | A legacy material (Cloth, Metal, Glass, Wood, Gem, Bone, Essence) is a `Materials` counter. A bible item is a `valuables` entry, taken from the stash by template (`takeFromStash`). |
 | `gold_fee_candidate` | `gold` | The fee. An inscription uses its own fee pair instead (§3). |
 | `duration_seconds` | not used | Job lengths are the approved M8.22 tiers: T1 instant, T2 60 s, T3 300 s, T4 900 s (`Crafting.TimedSeconds`, pinned by `tests/Housing046`). The bible durations conflict with them. |
-| `public_station_id` | `access` / `publicStation` / `publicStations` | See §5. |
+| `public_station_id` | none (overridden by FA-0.47-11) | Recorded only in `tests/fixtures/Recipes047F.json`, `RECIPES.csv` and the F catalogue audit. See §5. |
 | `research_id` | `research` | 31 built recipes need a research. The other 5 of the bible's 36 are fishing baits. |
 | `region_tier` | `regionTier` | |
 | `boss_id` / `quest_id` | `boss` / `quest` | The 12 bible boss recipes. The quest is the chronicle `GDE.Quest.Region.A.2`. |
@@ -109,19 +111,14 @@ There are 32 boss materials: a Core Fragment and a Plate for each of the 16 boss
   - **Fee:** the Witness attunement gold (150, 450, 1200 or 3000 by tier).
   - **Output:** that boss's own signature piece of the same tier. A Core makes the Focus wand; a Plate makes the Wardcoat armor.
   - **Gates and access:** boss Catalogued gate, home Workshop only.
-- **Exclusivity:** each boss material is consumed only by recipes of its own boss. Public stations refuse every boss input.
+- **Exclusivity:** each boss material is consumed only by recipes of its own boss, at the home Workshop.
 
-## 5. Public and home access (FA-0.47-10)
+## 5. Home access (founder FA-0.47-11; supersedes FA-0.47-10 public access)
 
-- **Public recipes.** A bible recipe of tier 2 or lower with no boss input is `access = "public"`. That is 82 recipes.
-  - It is offered at its bible `public_station_id` and also at the same-kind station of the other three hubs (`publicStations`, [DEFAULT]). This way every one of the 8 public workshops and cauldrons serves basic content.
-  - `PublicStations.stationIn(recipe, hub)` picks this hub's station, and the craft runs in the single public job slot (`Crafting.Jobs.PublicStation`).
-  - Home crafting is unchanged.
-- **Home-only.** These are refused at every public station:
-  - tier 3 and 4 recipes;
-  - boss recipes and boss forges;
-  - tier 3 and higher inscriptions.
-- **Mandatory.** No recipe needed the `mandatory` flag. No quest, tutorial or admission requires one of these outputs. The 21 quest crafts are made at their own quest anchors (§6).
+- **Home only.** Every 0.47 recipe has `where = Workshop / Cauldron` and is made only at the player's own facility of that kind (`CraftingService` `homeBlocked`: the building, its level, and `Relocation.facilityTier` ≥ `facilityTier`, M8.17). The Cauldron Hut needs a Townhouse (house tier 2), so every Cauldron recipe does too.
+- **Removed.** The FA-0.47-10 public route (82 tier ≤ 2 recipes tagged `access = "public"` and offered at the 8 public workshops / cauldrons, the `Crafting.Jobs.PublicStation` slot) was removed by FA-0.47-11. The bible `public_station_id` is recorded as overridden.
+- **Unchanged.** The Tavern workbench (legacy recipes, M8.22 basic instant crafting), the School Archive, the Community Hall regional benches (0.46 CAT.nb.5; they serve no 0.47 recipe), expedition nodes, sinks, site benches and quest crafts (§6).
+- **No pre-house dependency.** No quest, contract, quest giver, tutorial, onboarding step or admission rule needs a 0.47 recipe output (`tests/HouseUnlock047F`). The 21 quest crafts are made at their own quest anchors (§6).
 
 ## 6. Quest crafts (Quest_Craft_21)
 
@@ -163,7 +160,7 @@ A craft happens at the quest's anchors, which are public work bays, so no proper
   - the region-proof rule and the boss-Catalogued rule;
   - inscription lesson level and proof reused from SchoolStudy;
   - boss forge inputs, fee and output;
-  - basic recipes offered in all four hubs;
+  - ~~basic recipes offered in all four hubs~~ (removed with the public stations, FA-0.47-11);
   - M8.22 durations kept instead of the bible durations.
 
 ## 8. Studio script (not run; for the parent's runtime pass)
@@ -177,14 +174,9 @@ A craft happens at the quest's anchors, which are public work bays, so no proper
 
 **Steps:**
 
-1. **Public item, no house.** On a profile with no house:
-   - grant `GDE.Material.0138` ×2;
-   - stand near the `SP.Public.H.Cauldron` booth (HomeSites);
-   - `RequestCraft:FireServer("GDE.Recipe.005")`.
-
-   Expect: Aldermark Clarity Tea (`GDE.Utility.0016`) in the stash, Glass −1, gold −4.
-
-   Then fire `RequestCraft:FireServer("GDE.Recipe.055")` (tier 3). Expect a refusal (home only).
+1. **Home only (FA-0.47-11).** Grant `GDE.Material.0138` ×2.
+   - With no house: `RequestCraft:FireServer("GDE.Recipe.005")`. Expect the refusal "Needs a Cauldron Hut at your house." and nothing taken.
+   - With a Townhouse and a Cauldron Hut: the same request gives Aldermark Clarity Tea (`GDE.Utility.0016`), Glass −1, gold −4.
 2. **OB-F-05.** The Tavern vendor no longer lists `GDE.Utility.0015` or `0016`.
 3. **Tome inscription.** Grant `GDE.Material.0127` ×2 and `GDE.Material.0110` ×2, then `RequestCraft:FireServer("SP.Recipe.Coalbrand")`:
    - With Fireball known, at level 10 or higher, and `Study.Proven` of 2 or more: expect a Workshop job and gold −700 (first learning).

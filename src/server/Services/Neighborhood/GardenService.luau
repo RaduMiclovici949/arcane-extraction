@@ -1,24 +1,28 @@
 --!strict
 -- 0.47 F professions (Neighborhood, flag Professions047; docs/audits/0.47/F/
--- PROFESSIONS.md): the hub's public garden (site GDE.Site.<R>.HOME.5, station
--- PublicGarden), the home Greenhouse (station Greenhouse: the player's own
--- Greenhouse room, Util/PropertyRooms) and the Maintenance court (site
--- GDE.Site.<R>.HOME.9, station MaintenanceCourt: restoration practice on
--- stash items of that hub's region). Pure rules: Shared/Util/GardenRules,
--- Shared/Util/RestorationRules. The plantings live in Professions.Garden
--- (owner ProfessionService).
+-- PROFESSIONS.md). Founder FA-0.47-11: house ownership unlocks gardening and
+-- stash restoration (the public garden and the Maintenance court were
+-- removed):
+--   * the home Greenhouse (station Greenhouse: the player's own Greenhouse
+--     room, Util/PropertyRooms) is the only place to garden;
+--   * the home Workshop (station Workshop, the player's own Wand Workshop)
+--     restores stash items: the restoration profiles of the house's
+--     neighborhood region (RestorationRules.workshopProfiles).
+-- Pure rules: Shared/Util/GardenRules, Shared/Util/RestorationRules. The
+-- plantings live in Professions.Garden (owner ProfessionService).
 --   RequestGarden(action, slot, profileId?)
---     "Plant"   types -> range -> rate limit -> reach of that garden's
+--     "Plant"   types -> range -> rate limit -> reach of the Greenhouse
 --               station -> GardenRules.plantRefusal -> ONE stash Transact takes
 --               the seed (owned legal reagent), then ProfessionService:Plant
 --     "Harvest" one slot per request, per-player lock -> ProfessionService
 --               :TakeHarvest empties the ripe slot, the yield (min(harvest,
 --               cap)) goes to the stash (Deliver: stash or recovery inbox);
 --               growth is on the server clock, offline too, never doubled
---     "Court"   opens the Maintenance court window (ServiceDeskStock)
---   RequestRestore(profileId, uid) (Neighborhood): one condition grade on the
---     stash item (same UID) for the inputs + fee, one Transact in the
---     restoration receipt (RestorationRules).
+--     "Restore" opens the home Workshop's restoration list (ServiceDeskStock)
+--   RequestRestore(profileId, uid) (Neighborhood, at the home Workshop): one
+--     condition grade on the stash item (same UID) for the inputs + fee, one
+--     Transact in the restoration receipt (RestorationRules). Same rules, fee
+--     and receipt as before.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,6 +52,7 @@ local DataService: any
 local InventoryService: any
 local ReceiptService: any
 local ProfessionService: any
+local BuildingService: any
 
 local Notify = Net.get("Notify")
 local Stock = Net.get("ServiceDeskStock")
@@ -55,9 +60,8 @@ local canAct = RateLimit.new(0.4)
 local harvesting: { [Player]: boolean } = {}
 
 GardenService.Stations = table.freeze({
-	public = "PublicGarden",
-	home = "Greenhouse",
-	court = "MaintenanceCourt",
+	garden = "Greenhouse",
+	restore = "Workshop",
 })
 
 local function enabled(): boolean
@@ -78,8 +82,9 @@ local function tierOf(itemId: string): number
 	return if template then template.tier else 99
 end
 
-local function hubRegion(): string
-	return string.sub(PlaceInfo.neighborhoodId() or "H.HOME", 1, 1)
+-- The region of the player's house's neighborhood (Util/Relocation).
+local function houseRegion(data: any): string
+	return string.sub(Relocation.current(data).siteId, 1, 1)
 end
 
 -- Is the player within reach of a station of `stationType`?
@@ -101,28 +106,28 @@ local function near(player: Player, stationType: string): boolean
 	return false
 end
 
-local function whereOf(slot: string): string?
-	if GardenRules.slotAt(slot, "public") then
-		return "public"
-	elseif GardenRules.slotAt(slot, "home") then
-		return "home"
+-- Why the player can't restore at their home Workshop now (Strings key), or nil.
+local function workshopBlocked(player: Player): string?
+	if PlaceInfo.kind() ~= "Neighborhood" or BuildingService:GetLevel(player, "WandWorkshop") <= 0 then
+		return "Restoration.NeedsWorkshop"
+	end
+	if not near(player, GardenService.Stations.restore) then
+		return "Garden.TooFar"
 	end
 	return nil
 end
 
 local function plant(player: Player, slot: string, profileId: string)
-	local where = whereOf(slot)
 	local profile = Gardening.ById[profileId]
 	local data = DataService:GetData(player)
-	if not where or not profile or not data then
+	if not GardenRules.isSlot(slot) or not profile or not data then
 		return
 	end
-	if not near(player, GardenService.Stations[where]) then
+	if not near(player, GardenService.Stations.garden) then
 		tell(player, "Garden.TooFar", nil, "info")
 		return
 	end
 	local reason = GardenRules.plantRefusal(ProfessionService:Garden(player), slot, profileId, {
-		where = where,
 		greenhouseSlots = PropertyRooms.greenhouseSlots(data),
 		facilityTier = Relocation.facilityTier(data),
 		tierOf = tierOf,
@@ -155,11 +160,10 @@ local function plant(player: Player, slot: string, profileId: string)
 end
 
 local function harvest(player: Player, slot: string)
-	local where = whereOf(slot)
-	if not where or harvesting[player] then
+	if not GardenRules.isSlot(slot) or harvesting[player] then
 		return
 	end
-	if not near(player, GardenService.Stations[where]) then
+	if not near(player, GardenService.Stations.garden) then
 		tell(player, "Garden.TooFar", nil, "info")
 		return
 	end
@@ -194,13 +198,17 @@ local function harvest(player: Player, slot: string)
 	ProfessionService:Push(player)
 end
 
-local function sendCourt(player: Player)
-	local region = hubRegion()
+local function sendWorkshop(player: Player)
+	local region = houseRegion(DataService:GetData(player))
+	local served: { [string]: boolean } = {}
+	for _, profile in RestorationRules.workshopProfiles(region) do
+		served[profile.id] = true
+	end
 	local gold = DataService:GetGold(player)
 	local rows = {}
 	for _, item in InventoryService:GetStash(player) do
 		local profile = Restoration.ByItem[item.id]
-		if profile and profile.region == region then
+		if profile and served[profile.id] then
 			local why = RestorationRules.refusal(
 				profile,
 				item,
@@ -221,8 +229,8 @@ local function sendCourt(player: Player)
 		end
 	end
 	Stock:FireClient(player, {
-		where = "court",
-		site = Text.format("Ui.Professions.CourtTitle", { region = region }),
+		where = "workshop",
+		site = Text.format("Ui.Professions.WorkshopTitle", { region = region }),
 		sinks = {},
 		restore = rows,
 		profile = nil,
@@ -231,7 +239,7 @@ end
 
 local function onGarden(player: Player, action: unknown, slot: unknown, profileId: unknown)
 	-- types -> range
-	if type(action) ~= "string" or (action ~= "Court" and (type(slot) ~= "string" or #slot > 16)) then
+	if type(action) ~= "string" or (action ~= "Restore" and (type(slot) ~= "string" or #slot > 16)) then
 		return
 	end
 	if action == "Plant" and (type(profileId) ~= "string" or #profileId > 64) then
@@ -245,11 +253,12 @@ local function onGarden(player: Player, action: unknown, slot: unknown, profileI
 		plant(player, slot :: string, profileId :: string)
 	elseif action == "Harvest" then
 		harvest(player, slot :: string)
-	elseif action == "Court" then
-		if near(player, GardenService.Stations.court) then
-			sendCourt(player)
+	elseif action == "Restore" then
+		local why = workshopBlocked(player)
+		if why then
+			tell(player, why, nil, "info")
 		else
-			tell(player, "Garden.TooFar", nil, "info")
+			sendWorkshop(player)
 		end
 	end
 end
@@ -259,11 +268,17 @@ local function onRestore(player: Player, profileId: unknown, uid: unknown)
 		return
 	end
 	local profile = Restoration.ById[profileId]
-	if not profile or not canAct(player) or not enabled() then
+	local data = DataService:GetData(player)
+	if not profile or not data or not canAct(player) or not enabled() then
 		return
 	end
-	if profile.region ~= hubRegion() or not near(player, GardenService.Stations.court) then
-		tell(player, "Garden.TooFar", nil, "info")
+	local blocked = workshopBlocked(player)
+	if blocked then
+		tell(player, blocked, nil, "info")
+		return
+	end
+	if profile.region ~= houseRegion(data) then
+		tell(player, "Restoration.OtherRegion", nil, "bad")
 		return
 	end
 	local item: any = nil
@@ -300,7 +315,7 @@ local function onRestore(player: Player, profileId: unknown, uid: unknown)
 	end
 	tell(player, "Restoration.Done", { item = Identification.grantName(item.id), fee = fee }, "good")
 	ProfessionService:Credit(player, "Restore", profile.id, key)
-	sendCourt(player)
+	sendWorkshop(player)
 end
 
 function GardenService:Init(registry)
@@ -308,6 +323,7 @@ function GardenService:Init(registry)
 	InventoryService = registry.InventoryService
 	ReceiptService = registry.ReceiptService
 	ProfessionService = registry.ProfessionService
+	BuildingService = registry.BuildingService
 end
 
 function GardenService:Start()

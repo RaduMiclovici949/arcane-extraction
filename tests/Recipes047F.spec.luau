@@ -1,6 +1,7 @@
 --!strict
 -- 0.47 Chapter F lane F-recipes: the recipe catalogue (bible F03,
--- Recipes_201), its gates, settlement and public / home access (FA-0.47-10),
+-- Recipes_201), its gates, settlement and home-facility access (founder
+-- FA-0.47-11: house ownership unlocks crafting; no public station),
 -- the boss material sinks (OB-F-04 / OB-F-07, FA-0.47-06), the Bone sink, the
 -- 0.46 Meteor benchmark, OB-F-05 and the 21 quest craft contracts.
 -- Fixture: tests/fixtures/Recipes047F.json (tools/audit/recipes047f.py).
@@ -24,9 +25,7 @@ return function(Runtime: any, Test: any)
 	local Spells = Runtime.require(Shared .. "Config/Spells")
 	local BossMaterials = Runtime.require(Shared .. "Config/BossMaterials047")
 	local GearProjects = Runtime.require(Shared .. "Config/GearProjects")
-	local StationConfig = Runtime.require(Shared .. "Config/PublicStations047")
 	local Grimoire = Runtime.require(Shared .. "Config/Grimoire")
-	local PublicStations = Runtime.require(Shared .. "Util/PublicStations")
 	local JobRules = Runtime.require(Shared .. "Util/JobRules")
 	local RecipeGates = Runtime.require(Shared .. "Util/RecipeGates")
 	local SchoolStudy = Runtime.require(Shared .. "Util/SchoolStudy")
@@ -63,11 +62,9 @@ return function(Runtime: any, Test: any)
 		end
 		return false
 	end
-	local workStations = {}
-	for _, s in StationConfig.List do
-		if s.kind ~= "Research" then
-			table.insert(workStations, s.id)
-		end
+	-- FA-0.47-11: a recipe made only at the player's own home Workshop / Cauldron
+	local function homeFacility(r: any): boolean
+		return (r.where == "Workshop" or r.where == "Cauldron") and Crafting.RegionalFacilities[r.where] == nil
 	end
 
 	---------------------------------------------------------------------------
@@ -216,47 +213,29 @@ return function(Runtime: any, Test: any)
 	end)
 
 	---------------------------------------------------------------------------
-	describe("0.47 F recipes | public and home access (FA-0.47-10, OB-F-21 / OB-F-31)", function()
-		it("tier <= 2 without boss input: public at its bible station; everything else home-only", function()
-			for id, r in Crafting.Recipes do
-				local bible = fixture.recipes[id]
-				local publicOk = 0
-				for _, stationId in workStations do
-					if not PublicStations.contentBlocked(stationId, r, JobRules.recipeTier(r)) then
-						publicOk += 1
-						expect(PublicStations.offeredAt(r, stationId)).toBe(true)
-						expect(StationConfig.ById[stationId].kind).toBe(r.where)
+	describe("0.47 F recipes | home facility only (FA-0.47-11, OB-F-21 / OB-F-31)", function()
+		it(
+			"Regression | FA-0.47-11: every 0.47 recipe and boss forge is made at the home Workshop / Cauldron",
+			function()
+				for _, row in Recipes.List do
+					local r = Crafting.Recipes[row.id]
+					expect(`{row.id} {homeFacility(r)}`).toBe(`{row.id} true`)
+					for _, field in { "access", "publicStation", "publicStations", "mandatory" } do
+						expect(`{row.id} {field} {(r :: any)[field]}`).toBe(`{row.id} {field} nil`)
 					end
 				end
-				if bible and r.tier <= StationConfig.MaxPublicTier and not bossInput(r) then
-					-- its bible station + the same-kind station of the 3 other hubs [DEFAULT]
-					expect(`{id} {r.access} {publicOk}`).toBe(`{id} public 4`)
-					expect(r.publicStation).toBe(bible.publicStation)
-					local hub = StationConfig.ById[r.publicStation].hub
-					expect(PublicStations.stationIn(r, hub)).toBe(r.publicStation)
-					for _, other in r.publicStations do
-						expect(PublicStations.stationIn(r, StationConfig.ById[other].hub)).toBe(other)
-					end
-				else
-					expect(`{id} {PublicStations.accessOf(r)} {publicOk}`).toBe(`{id} home 0`)
+			end
+		)
+
+		it("the bible public station is only recorded (fixture), never a runtime field", function()
+			local recorded = 0
+			for id, bible in fixture.recipes do
+				if bible.publicStation then
+					recorded += 1
+					expect((Crafting.Recipes[id] :: any).publicStation).toBeNil()
 				end
 			end
-		end)
-
-		it("each of the 8 public workshops / cauldrons serves at least one recipe", function()
-			for _, stationId in workStations do
-				local n = #PublicStations.served(stationId, Crafting.Recipes, JobRules.recipeTier)
-				expect(`{stationId} {n > 0}`).toBe(`{stationId} true`)
-			end
-		end)
-
-		it("tier >= 3 tome inscriptions, boss recipes and boss forges are home-only", function()
-			for _, row in Recipes.List do
-				if row.tier >= 3 or row.boss or row.forge then
-					expect(`{row.id} {row.access}`).toBe(`{row.id} home`)
-					expect(row.publicStation).toBeNil()
-				end
-			end
+			expect(recorded > 0).toBe(true)
 		end)
 	end)
 
@@ -464,11 +443,6 @@ return function(Runtime: any, Test: any)
 					return now
 				end,
 			},
-			PublicStationReach = {
-				distance = function()
-					return 2
-				end,
-			},
 		}
 		local Inventory = Services.load(Runtime, Server .. "Services/Common/InventoryService", env, modules)
 		Inventory:Init({ DataService = dataService })
@@ -647,10 +621,13 @@ return function(Runtime: any, Test: any)
 			expect(ok.data.Crafting.Jobs[t3.where].Recipe).toBe(t3.id)
 		end)
 
-		it("public station: no house at all, the tea is made at SP.Public.H.Cauldron; tier 3 is refused", function()
+		it("Regression | FA-0.47-11: no house, no craft: even the tier 1 tea is refused, nothing taken", function()
 			local h = harness({ stash = stack("GDE.Material.0138", 2), houseTier = 0, buildings = {} })
 			h.craft(TEA)
-			expect(h.count(tea.output)).toBe(1)
+			expect(h.count(tea.output)).toBe(0)
+			expect(h.count("GDE.Material.0138")).toBe(2)
+			expect(h.data.Gold).toBe(10000)
+			expect(h.lastNotify()).toBe("Needs a Cauldron Hut at your house.")
 			local t3
 			for _, row in Recipes.List do
 				if row.tier == 3 and not row.research and not row.boss and not row.inscription then
@@ -664,7 +641,7 @@ return function(Runtime: any, Test: any)
 			end
 			local home = harness({ stash = stash, houseTier = 0, buildings = {} })
 			home.craft(t3.id)
-			expect(home.data.Crafting.Jobs[StationConfig.JobSlot]).toBeNil()
+			expect(home.data.Crafting.Jobs.PublicStation).toBeNil()
 			expect(home.data.Crafting.Jobs[t3.where]).toBeNil()
 			expect(home.data.Gold).toBe(10000)
 		end)
@@ -701,7 +678,7 @@ return function(Runtime: any, Test: any)
 						users[templateId] = users[templateId] or {}
 						table.insert(users[templateId], id)
 						expect(`{id} {r.boss}`).toBe(`{id} {m.boss}`) -- its own boss only
-						expect(PublicStations.accessOf(r)).toBe("home")
+						expect(homeFacility(r)).toBe(true)
 						expect(r.materials[templateId]).toBeNil() -- never a Materials counter
 					end
 				end

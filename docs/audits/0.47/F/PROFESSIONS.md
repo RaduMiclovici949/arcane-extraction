@@ -1,5 +1,7 @@
 # 0.47 Chapter F, lane F-professions (wave 3)
 
+> **Founder FA-0.47-11 (lane F-correction):** house ownership unlocks gardening and restoration. The public garden (HOME.5, `PublicGarden`, the 1 public slot) and the Maintenance court (HOME.9, `MaintenanceCourt`) are removed (OB-F-61). Gardening is the home Greenhouse only; stash restoration runs at the home Workshop for the profiles of the house's neighborhood region (same rules, fee, receipt and UID; `RestorationRules.workshopProfiles`, formerly `courtProfiles`). The sections below are corrected; design note `F/HOUSE_UNLOCK.md`.
+
 Branch `feature/0.47F-professions` (base `1f2803c`). Status levels follow FA-0.47-03: everything here is **IMPLEMENTED** (code + Lune tests). Nothing is RUNTIME_VERIFIED: Studio was not used in this lane, and the Studio script at the end is for the parent's runtime pass. Tests: `tests/Professions047F.spec.luau` plus the v30 migration checks in `SaveData`, `Characterization`, `Foundation03`.
 
 - **Flags** (new, `default = false`, in the Gameplay profile, `Features.Version` unchanged):
@@ -32,7 +34,7 @@ Branch `feature/0.47F-professions` (base `1f2803c`). Status levels follow FA-0.4
 | Profession xp, ranks, titles | `Services/Common/ProfessionService`, pure `Shared/Util/ProfessionRules` | See below. |
 | Gathering | `Services/Map/GatherService`, pure `Server/Util/GatherRules` | See below. |
 | Material sinks | `Services/Map/ServiceDeskService`, pure `Server/Util/ServiceDeskRules` | See below. |
-| Restoration | ServiceDeskService (site bench, carried items), `Services/Neighborhood/GardenService` (Maintenance court, stash items), pure `Shared/Util/RestorationRules` | See below. |
+| Restoration | ServiceDeskService (site bench, carried items), `Services/Neighborhood/GardenService` (home Workshop, stash items, FA-0.47-11), pure `Shared/Util/RestorationRules` | See below. |
 | OB-F-28 caches | `ServiceDeskService:SearchCache`, called by LootService | See below. |
 | Gardening | GardenService + `Controllers/Neighborhood/GardenController`, pure `Shared/Util/GardenRules` | See below. |
 
@@ -77,6 +79,7 @@ Branch `feature/0.47F-professions` (base `1f2803c`). Status levels follow FA-0.4
 - Cost: `inputQty` × input + a fee of max(bible fee, vendor gain + 1).
 - One receipt per service: `<profile.receipt>:<uid>:<grade>`.
 - Unidentified and bound items are refused.
+- Stash items (FA-0.47-11): at the player's own Wand Workshop (`RequestGarden("Restore")` from the Workshop window's Restoration button lists them; `RequestRestore` settles), in reach of the `Workshop` station, only for the profiles whose region is the house's neighborhood region (`Restoration.NeedsWorkshop`, `Restoration.OtherRegion`).
 
 **OB-F-28 caches**
 - The piece appears at its socket once per committed restoration of that district (GDE.Restore.S.D09 / A.D03).
@@ -84,13 +87,12 @@ Branch `feature/0.47F-professions` (base `1f2803c`). Status levels follow FA-0.4
 - The answered service count is kept in `Professions.Restored["cache:<source>"]`.
 
 **Gardening**
-- The public garden has 1 public slot, tier <= 2 crops (FA-0.47-10). It stands at HOME.5 (`PublicGarden`).
-- The home Greenhouse (`Greenhouse` station) has `PropertyRooms.greenhouseSlots` slots, limited to the facility tier.
+- The home Greenhouse (`Greenhouse` station) is the only place to garden (FA-0.47-11). It has `PropertyRooms.greenhouseSlots` = min(4, facility tier) slots once the room is open (house + Healing Herb Bed): a tier-1 house has 1 slot. A crop needs facility tier ≥ its seed tier; every profile is plantable at tier ≤ 4.
 - The seed is an owned stash reagent.
 - Growth runs on the server clock, offline too.
 - A harvest gives min(harvest, cap) and empties the slot inside one receipt (`garden:<slot>:<plantedAt>`). A per-player lock prevents simultaneous harvests.
 
-Remotes (`Shared/Net`): `ProfessionSnapshot`, `RequestProfessionSnapshot`, `ServiceDeskStock`, `RequestMaterialSink`, `RequestRestore`, `RequestGarden`. Client: `Controllers/Common/ServiceDeskController`, `GardenController`, and the menu tab Professions (`Util/MenuTabs.professions`). Neighborhood sites: HOME.5 and HOME.9 are built (`Config/HomeSites047`; `sites047_reconcile`: 40 BUILT).
+Remotes (`Shared/Net`): `ProfessionSnapshot`, `RequestProfessionSnapshot`, `ServiceDeskStock`, `RequestMaterialSink`, `RequestRestore`, `RequestGarden`. Client: `Controllers/Common/ServiceDeskController`, `GardenController`, and the menu tab Professions (`Util/MenuTabs.professions`). Neighborhood sites: HOME.5 and HOME.9 were removed by FA-0.47-11 (`sites047_reconcile`: 24 BUILT, 16 ACCEPTED_BLOCKED).
 
 **Removed:** the OB-F-33 stand-in offers `GDE.Utility.0014` / `0017` in `Config/Shops`.
 
@@ -105,7 +107,7 @@ Remotes (`Shared/Net`): `ProfessionSnapshot`, `RequestProfessionSnapshot`, `Serv
 - **Restoration.** Grades D -> W -> F only; Pristine is a find, not a repair. Bound items are refused.
 - **Ranks.** Title names "<Track> Collector" / "<Track> Grandmaster".
 - **Gardening.**
-  - Every public garden offers the tier <= 2 profiles (the bible lists profiles at the H / S / A gardens only; M has none). The Greenhouse offers all 6.
+  - The Greenhouse offers all 6 profiles (the bible's per-garden lists were for the removed public gardens).
   - A greenhouse slot above the current capacity keeps its crop until harvested.
 - **Caches.** The "committed service" condition of the 2 caches means that district's restoration service.
 
@@ -140,11 +142,11 @@ Remotes (`Shared/Net`): `ProfessionSnapshot`, `RequestProfessionSnapshot`, `Serv
 5. **Restore an item.**
    1. Carry a Damaged eligible item of that district's profile, for example `GDE.Valuable.0235` at H.D01 (give it via `Data.StudioStartingPacked`), plus 2× its input `GDE.Material.0038`.
    2. Press Restore at the desk. The same UID becomes `W`; the fee and the inputs are taken.
-   3. In the Neighborhood, the Maintenance court (HOME.9, `MaintenanceCourt`) does the same for stash items.
+   3. In the Neighborhood (FA-0.47-11): see `F/HOUSE_UNLOCK.md` step 4 (home Workshop restoration of stash items).
 6. **Plant and harvest.**
    1. Set Edit mode `PlaceKind = "Neighborhood"`, `NeighborhoodId = "H.HOME"`, and give the stash 1× `GDE.Material.0046`.
-   2. At the Public garden (HOME.5), plant Barleywake Cultivation in `[public]`.
+   2. Buy a Cottage and a Healing Herb Bed. At the home Greenhouse, plant Barleywake Cultivation in `[home1]`.
    3. Fast-forward with the Workspace attribute `DebugTimeOffset = 2200`. The row says "ripe"; Harvest puts 2× `GDE.Material.0046` in the stash and empties the slot.
    4. A second Harvest says "Nothing is growing there".
-   5. A tier-4 crop is refused at the public garden ("needs a home Greenhouse").
+   5. A tier-4 crop is refused at facility tier 1 ("Your home's facility tier is too low for this crop.").
 7. **Restoration cache (OB-F-28).** After one restoration at `GDE.Site.S.D09.2` (Silverport), search the container at socket `GDE.Socket.S.D09.02`. The Shipwright's Half-Hull Model is in the loot, once per committed service.

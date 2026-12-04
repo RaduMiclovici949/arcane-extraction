@@ -171,6 +171,7 @@ return function(Runtime: any, Test: any)
 						bench ..= fs.readFile("docs/audits/0.47/runtime/" .. name)
 					end
 				end
+				bench = Catalogue.evidence(bench)
 				local wrong = {}
 				for _, row in rows do
 					local rt = row.runtime
@@ -254,6 +255,14 @@ return function(Runtime: any, Test: any)
 			expect(Catalogue.names("site `GDE.Site.H.HOME.1`.", "GDE.Site.H.HOME.1")).toBe(true)
 			expect(Catalogue.names("GDE.Restore.H.D01.receipt", "GDE.Restore.H.D01")).toBe(false)
 			expect(Catalogue.names("GDE.Restore.H.D01 restored", "GDE.Restore.H.D01")).toBe(true)
+		end)
+
+		it("Regression | FA-0.47-11: a bench section marked superseded is not runtime evidence", function()
+			local text =
+				"## A\n### Old\n> **Superseded by FA-0.47-11:** removed.\nGDE.Garden.H.D03 ok\n### New\nGDE.Recipe.001 ok\n"
+			local kept = Catalogue.evidence(text)
+			expect(Catalogue.names(kept, "GDE.Garden.H.D03")).toBe(false)
+			expect(Catalogue.names(kept, "GDE.Recipe.001")).toBe(true)
 		end)
 	end)
 end

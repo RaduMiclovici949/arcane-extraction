@@ -1,11 +1,9 @@
 --!strict
--- 0.47 F professions: the hub's public garden (station PublicGarden, site
--- GDE.Site.<R>.HOME.5), the home Greenhouse (station Greenhouse) and the
--- Maintenance court (station MaintenanceCourt, site GDE.Site.<R>.HOME.9).
--- Display + intent only: plantings come from ProfessionSnapshot; Plant /
--- Harvest send RequestGarden(action, slot, profileId?) and GardenService
--- decides (reach, slot, tier, seed in the stash, ripeness). The court opens
--- the ServiceDeskStock window (ServiceDeskController).
+-- 0.47 F professions: the home Greenhouse (station Greenhouse; founder
+-- FA-0.47-11: gardening is the home Greenhouse only). Display + intent only:
+-- plantings come from ProfessionSnapshot; Plant / Harvest send
+-- RequestGarden(action, slot, profileId?) and GardenService decides (reach,
+-- slot, tier, seed in the stash, ripeness).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -48,20 +46,16 @@ local function plantingOf(slot: string): any?
 	return nil
 end
 
-local function fill(list: Instance, where: string)
+local function fill(list: Instance)
 	Ui.clearRows(list)
 	local slots: { string } = {}
-	if where == "public" then
-		slots = { Gardening.PublicSlot }
-	else
-		for index = 1, (snapshot and snapshot.greenhouse) or 0 do
-			table.insert(slots, GardenRules.homeSlot(index))
-		end
-		-- a crop in a slot beyond today's capacity can still be harvested
-		for _, entry in (snapshot and snapshot.garden) or {} do
-			if GardenRules.slotAt(entry.slot, "home") and not table.find(slots, entry.slot) then
-				table.insert(slots, entry.slot)
-			end
+	for index = 1, (snapshot and snapshot.greenhouse) or 0 do
+		table.insert(slots, GardenRules.homeSlot(index))
+	end
+	-- a crop in a slot beyond today's capacity can still be harvested
+	for _, entry in (snapshot and snapshot.garden) or {} do
+		if GardenRules.isSlot(entry.slot) and not table.find(slots, entry.slot) then
+			table.insert(slots, entry.slot)
 		end
 	end
 	if #slots == 0 then
@@ -97,7 +91,7 @@ local function fill(list: Instance, where: string)
 				90
 			)
 		else
-			for _, profileId in GardenRules.offered(where, tierOf) do
+			for _, profileId in GardenRules.offered() do
 				local profile = Gardening.ById[profileId]
 				index += 1
 				ItemUi.row(
@@ -133,25 +127,14 @@ function GardenController:Start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local stations = Stations.new(gui)
 
-	local publicBody = stations:window("PublicGarden", Text.get("Ui.Garden.PublicTitle"), Vector2.new(640, 420))
-	local publicNote = Ui.label(publicBody, Text.get("Ui.Garden.PublicNote"), UDim2.new(1, 0, 0, 34), UDim2.new(), 12)
-	publicNote.TextColor3 = Ui.Colors.Muted
-	local publicList = Ui.list(publicBody, UDim2.new(1, 0, 1, -40), UDim2.fromOffset(0, 40))
-
 	local homeBody = stations:window("Greenhouse", Text.get("Ui.Garden.HomeTitle"), Vector2.new(640, 420))
 	local homeNote = Ui.label(homeBody, Text.get("Ui.Garden.HomeNote"), UDim2.new(1, 0, 0, 34), UDim2.new(), 12)
 	homeNote.TextColor3 = Ui.Colors.Muted
 	local homeList = Ui.list(homeBody, UDim2.new(1, 0, 1, -40), UDim2.fromOffset(0, 40))
 
-	stations:action("MaintenanceCourt", Text.get("Ui.Garden.CourtAction"), Text.get("Ui.Garden.CourtTitle"), function()
-		Net.get("RequestGarden"):FireServer("Court")
-	end)
-
 	local function refresh()
-		if stations:isOpen("PublicGarden") then
-			fill(publicList, "public")
-		elseif stations:isOpen("Greenhouse") then
-			fill(homeList, "home")
+		if stations:isOpen("Greenhouse") then
+			fill(homeList)
 		end
 	end
 
@@ -159,8 +142,7 @@ function GardenController:Start()
 	Net.get("ProfessionSnapshot").OnClientEvent:Connect(function(s)
 		snapshot = s
 		receivedAt = os.clock()
-		fill(publicList, "public")
-		fill(homeList, "home")
+		fill(homeList)
 	end)
 	Net.get("RequestProfessionSnapshot"):FireServer()
 	local elapsed = 0

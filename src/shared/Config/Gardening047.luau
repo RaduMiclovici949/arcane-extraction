@@ -5,12 +5,10 @@
 -- (save Professions.Garden). A seed is an owned legal reagent (`seedQty` of `seed`
 -- from the stash); it grows `growth` s on the server clock (offline too); the
 -- harvest gives `harvest` items, never more than `cap` per slot, and empties the
--- slot (no second harvest, no offline duplication). Slots (founder FA-0.47-10):
--- ONE public plot slot at any hub's public garden (GDE.Site.<R>.HOME.5) for
--- tier <= 2 profiles; the home Greenhouse (Util/PropertyRooms.greenhouseSlots)
--- for every profile up to its facility tier.
--- [DEFAULT] (0.47 autonomous design): every public garden serves every public
--- profile (as the public workshops serve every hub's basic recipes).
+-- slot (no second harvest, no offline duplication). Slots (founder FA-0.47-11):
+-- the home Greenhouse only (Util/PropertyRooms.greenhouseSlots), every profile up
+-- to the home's facility tier. `site` is the bible record (the public garden
+-- GDE.Site.<R>.HOME.5, removed by FA-0.47-11): kept as data, never a station.
 
 export type Profile = {
 	id: string,
@@ -110,8 +108,6 @@ end
 return table.freeze({
 	List = table.freeze(profiles),
 	ById = table.freeze(byId),
-	PublicSlot = "public", -- the one public plot slot key
 	GreenhousePrefix = "home", -- greenhouse slot keys: home1 .. homeN
-	MaxPublicTier = 2, -- FA-0.47-10
-	Reach = 12, -- studs from the public garden bed [DEFAULT]
+	Reach = 12, -- studs from the home Greenhouse / Workshop station [DEFAULT]
 })

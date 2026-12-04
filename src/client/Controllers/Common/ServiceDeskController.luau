@@ -2,7 +2,8 @@
 -- 0.47 F professions: the service desk window (flag Professions047). Display +
 -- intent only. The server sends ServiceDeskStock when you open a site desk /
 -- talk to its keeper on duty (Map: ServiceDeskService, bag items) or open a
--- hub Maintenance court (Neighborhood: GardenService, stash items):
+-- home Workshop's Restoration (Neighborhood: GardenService, stash items,
+-- founder FA-0.47-11):
 --   * material sinks: Deliver -> RequestMaterialSink(sinkId)
 --   * restoration: Restore -> RequestRestore(profileId, uid)
 -- The server re-checks reach, state, items, fee and the receipts.
@@ -61,7 +62,7 @@ function ServiceDeskController:Start()
 		title.Text = if stock.keeper
 			then Text.format("Ui.ServiceDesk.TitleKeeper", { site = stock.site, keeper = stock.keeper })
 			else tostring(stock.site)
-		note.Text = Text.get(if stock.where == "court" then "Ui.ServiceDesk.CourtNote" else "Ui.ServiceDesk.Note")
+		note.Text = Text.get(if stock.where == "workshop" then "Ui.ServiceDesk.WorkshopNote" else "Ui.ServiceDesk.Note")
 		for _, sink in stock.sinks do
 			local text = Text.format("Ui.ServiceDesk.Sink", {
 				action = sink.action,

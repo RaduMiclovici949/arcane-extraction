@@ -1,40 +1,26 @@
 --!strict
--- 0.47 F housing: the neighborhood site stations this update adds (display +
--- intent only; the server decides):
---   Showroom       : the furnishing showroom (GDE.Site.<R>.HOME.6) previews
---                    the whole curated catalogue with where each piece comes
---                    from. Preview only: it grants nothing.
---   PublicWorkshop : the hub's public Workshop / Cauldron (Community workshop,
---   PublicCauldron   GDE.Site.<R>.HOME.3): CraftingWindow with only the
---                    recipes this station serves (Shared/Util/PublicStations,
---                    founder FA-0.47-10: basic or mandatory content tagged
---                    access "public"), one public job slot.
+-- 0.47 F housing: the neighborhood site station this update adds (display
+-- only): the furnishing showroom (Showroom, GDE.Site.<R>.HOME.6) previews the
+-- whole curated catalogue with where each piece comes from. Preview only: it
+-- grants nothing. (Founder FA-0.47-11 removed the public workshop / cauldron:
+-- crafting runs at the player's own home Workshop / Cauldron.)
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Furniture = require(Shared.Config.Furniture)
-local Crafting = require(Shared.Config.Crafting)
-local PublicStationConfig = require(Shared.Config.PublicStations047)
-local PublicStations = require(Shared.Util.PublicStations)
-local JobRules = require(Shared.Util.JobRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Text = require(Shared.Util.Text)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
 local Stations = require(Util.Stations)
-local CraftingWindow = require(Util.CraftingWindow)
 local FurnitureView = require(Util.FurnitureView)
 
 local HousingController = {}
 
-local InventoryController: any
-
-function HousingController:Init(registry)
-	InventoryController = registry.InventoryController
-end
+function HousingController:Init(_registry) end
 
 local function buildShowroom(stations: Stations.Manager, region: string)
 	local body = stations:window("Showroom", Text.get("Ui.Housing.ShowroomTitle"), Vector2.new(640, 460))
@@ -59,33 +45,12 @@ local function buildShowroom(stations: Stations.Manager, region: string)
 	end
 end
 
-local function buildPublic(stations: Stations.Manager, stationType: string, stationId: string)
-	local station = PublicStationConfig.ById[stationId]
-	if not station then
-		return
-	end
-	CraftingWindow.build(stations, InventoryController, {
-		stationType = stationType,
-		title = Text.format("Ui.Housing.PublicTitle", { kind = station.kind, region = station.region }),
-		where = { station.kind },
-		salvage = false,
-		filter = function(_id: string, recipe: Crafting.Recipe): boolean
-			return PublicStations.contentBlocked(stationId, recipe, JobRules.recipeTier(recipe)) == nil
-		end,
-		jobKeys = { PublicStationConfig.JobSlot },
-		empty = "Ui.Housing.PublicEmpty",
-	})
-end
-
 function HousingController:Start()
 	local gui = Ui.screen("Housing047", 6)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local stations = Stations.new(gui)
 	local hub = PlaceInfo.neighborhoodId() or "H.HOME"
-	local region = string.sub(hub, 1, 1)
-	buildShowroom(stations, region)
-	buildPublic(stations, "PublicWorkshop", `SP.Public.{region}.Workshop`)
-	buildPublic(stations, "PublicCauldron", `SP.Public.{region}.Cauldron`)
+	buildShowroom(stations, string.sub(hub, 1, 1))
 	stations:start()
 end
 

@@ -15,9 +15,10 @@
 --     [DEFAULT] (0.47 autonomous design);
 --   * a clue study only while its secret is still unsolved
 --     (ExploreRules.discovered: the one discovery predicate).
---   Tier 3-4 projects are Laboratory experiments: the home Laboratory room at
---   the research tier (PropertyRooms.laboratoryAllows), never a public
---   station (founder FA-0.47-10). Inherited (0.46) research is untouched.
+--   Every project runs at the home Arcane Library (founder FA-0.47-11); tier
+--   3-4 projects are Laboratory experiments: the home Laboratory room at the
+--   research tier (PropertyRooms.laboratoryAllows, FA-0.47-10). Inherited
+--   (0.46) research is untouched.
 --
 -- Effect, settled once under the knowledge receipt "research:<id>" (kind
 -- Research, ReceiptService) through the owners' APIs:
@@ -37,7 +38,6 @@ local Research047 = require(Config.Research047)
 local Exploration = require(Config.Exploration047)
 local ExploreRules = require(script.Parent.ExploreRules)
 local PropertyRooms = require(script.Parent.PropertyRooms)
-local PublicStations = require(script.Parent.PublicStations)
 
 local ResearchKnowledge = {}
 
@@ -138,37 +138,6 @@ function ResearchKnowledge.laboratory(data: any, def: Research.ResearchDef): (st
 		return nil, nil
 	end
 	return "Research.NeedsLaboratory", { tier = def.minHouseTier }
-end
-
--- The project as public-station content (Util/PublicStations.Entry).
-function ResearchKnowledge.entry(def: Research.ResearchDef): PublicStations.Entry
-	local inputs: { [string]: number } = {}
-	for _, req in def.valuables do
-		inputs[req.templateId] = (inputs[req.templateId] or 0) + req.count
-	end
-	return {
-		access = def.access,
-		publicStation = def.publicStation,
-		where = "Research",
-		valuables = inputs,
-	}
-end
-
--- Content rule only (same answer for every player): may this station serve it?
-function ResearchKnowledge.servedAt(stationId: string, def: Research.ResearchDef): boolean
-	return PublicStations.contentBlocked(stationId, ResearchKnowledge.entry(def), def.minHouseTier) == nil
-end
-
--- Ids a public research station serves, sorted (reading-room window, tests).
-function ResearchKnowledge.served(stationId: string): { string }
-	local out: { string } = {}
-	for _, def in Research.List do
-		if ResearchKnowledge.servedAt(stationId, def) then
-			table.insert(out, def.id)
-		end
-	end
-	table.sort(out)
-	return out
 end
 
 -- The Strings key of the completion message of a knowledge project.

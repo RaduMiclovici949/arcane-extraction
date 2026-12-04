@@ -1,5 +1,7 @@
 # 0.47 Chapter F, lane F-housing (wave 1)
 
+> **Founder FA-0.47-11 (lane F-correction, `feature/0.47F-correction`):** house ownership unlocks crafting, gardening, research and restoration. The public stations (§6) and the briefs HOME.3 Community workshop, HOME.4 Reading room, HOME.5 Public garden and HOME.9 Maintenance court are removed (OB-F-61, ACCEPTED_BLOCKED). The sections below are corrected; the design note is `F/HOUSE_UNLOCK.md`.
+
 Branch `feature/0.47F-housing` (base `ebb0915`). Status levels follow FA-0.47-03: everything here is **IMPLEMENTED** (code + Lune tests), nothing is RUNTIME_VERIFIED. The Studio script at the end is for the parent's runtime pass. Tests: `tests/Housing047F.spec.luau`. **No save change**: rights derive from existing fields (`Unlocks`, `Quests.Done`, `Stash`, `House`).
 
 ## 1. Curated furniture (OB-F-03 furniture part)
@@ -36,15 +38,15 @@ The generator `tools/audit/housing047.py` (bible `Items_1500` furniture, `Recipe
 
 | Room | Building | Min tier | Runtime meaning | Home-only (FA-0.47-10) |
 |---|---|---|---|---|
-| Library | ArcaneLibrary | 1 | Research; placed reading pieces count as shelves (up to 8) | Research queues |
+| Library | ArcaneLibrary | 1 | Research; placed reading pieces count as shelves (up to 8) | Every research project and its queues (FA-0.47-11) |
 | Laboratory | ArcaneLibrary | 3 | `laboratoryAllows(data, tier)`: tier 3–4 research needs the open room and facility tier ≥ the research tier | Tier 3–4 research experiments |
-| Greenhouse | HerbGarden | 1 | `greenhouseSlots` = min(4, facility tier); `cultivationSlots` = 1 public plot + greenhouse | Slots beyond the 1 public plot |
+| Greenhouse | HerbGarden | 1 | `greenhouseSlots` = min(4, facility tier): a tier-1 house has 1 slot | Every cultivation slot (FA-0.47-11: the only place to garden) |
 | Trophy Gallery | (house) | 1 | Item-backed displays, capacity 12 (`Furniture.Gallery`) | Displays |
-| Workshop | WandWorkshop | 1 | The existing home Workshop (CraftingService) | Tier 3–4, boss material, commission and masterwork recipes |
+| Workshop | WandWorkshop | 1 | The existing home Workshop (CraftingService) and stash restoration (GardenService, FA-0.47-11) | Every 0.47 recipe (FA-0.47-11) and stash restoration |
 | Observatory | Observatory | 3 | The existing Observatory station | — |
 
 - **Snapshot.** HouseService sends `rooms = PropertyRooms.describe(data)` in the HomeSnapshot. The Decor desk shows the rooms and the gallery's UIDs.
-- **Consumers.** Wave 2 research (OB-F-30) uses `laboratoryAllows`. Wave 3 gardening (OB-F-29) uses `cultivationSlots`.
+- **Consumers.** Research (OB-F-30) uses `laboratoryAllows`. Gardening (OB-F-29) uses `greenhouseSlots` (`cultivationSlots` and `PublicPlotSlots` were removed by FA-0.47-11).
 
 ## 3. Trophy Gallery displays (OB-F-08)
 
@@ -64,41 +66,26 @@ The generator `tools/audit/housing047.py` (bible `Items_1500` furniture, `Recipe
 
 ## 5. Neighborhood site briefs (OB-F-02)
 
-`Config/HomeSites047` defines 40 briefs, and `Server/Util/HomeSites` builds them in each hub on a site row south of the square, laid out at 24 × 24 with 6-stud gaps [DEFAULT]. NeighborhoodBuilderService builds them in both the authored and the placeholder layout. Following the bible reuse policy ("reuse existing service fixture if equivalent"), every booth is an **existing** station type with its existing window:
+`Config/HomeSites047` defines the 24 kept briefs (six per hub; FA-0.47-11 removed HOME.3 / 4 / 5 / 9), and `Server/Util/HomeSites` builds them in each hub on a site row south of the square, laid out compactly at 24 × 24 with 6-stud gaps [DEFAULT]. NeighborhoodBuilderService builds them in both the authored and the placeholder layout. Following the bible reuse policy ("reuse existing service fixture if equivalent"), every booth is an **existing** station type with its existing window:
 
 | # | Kind | Binding |
 |---|---|---|
 | 1 | Arrival lodge | `TravelTavern` |
 | 2 | Property registry | `PropertyRow` (directory, visits) |
-| 3 | Community workshop | `PublicWorkshop` + `PublicCauldron` (`SP.Public.<R>.Workshop/Cauldron`) |
-| 4 | Reading room | `Library` on the `SP.Public.<R>.Research` anchor (public research hook: OB-F-30) |
-| 5 | Public garden | **OPEN, OB-F-29** (gardening is wave 3; not built) |
+| 3 | Community workshop | **Removed, FA-0.47-11** (ACCEPTED_BLOCKED, OB-F-61): crafting runs at the home Workshop / Cauldron |
+| 4 | Reading room | **Removed, FA-0.47-11** (OB-F-61): research runs at the home Arcane Library |
+| 5 | Public garden | **Removed, FA-0.47-11** (OB-F-61): gardening is the home Greenhouse |
 | 6 | Furnishing showroom | `Showroom` (catalogue preview, no grant) |
 | 7 | Guest gallery | `PropertyRow` (showcase + visits) |
 | 8 | Courier kiosk | `Stash` (stash + recovery inbox, FB.14) |
-| 9 | Maintenance court | **OPEN, OB-F-29** (restoration is wave 3; not built) |
+| 9 | Maintenance court | **Removed, FA-0.47-11** (OB-F-61): stash restoration runs at the home Workshop |
 | 10 | Quiet pavilion | Seats + a `QuietZone`: DuelService refuses duel and team-duel starts inside it (`Duel.QuietPavilion`) |
 
-`tools/audit/sites047_reconcile.py` reads HomeSites047. `E/SITES.md` now shows 32 BUILT, 8 OPEN and no NO BINDING row.
+`tools/audit/sites047_reconcile.py` reads HomeSites047. `E/SITES.md` shows 24 BUILT, 16 ACCEPTED_BLOCKED (OB-F-61) and no NO BINDING row.
 
-## 6. Public stations (founder FA-0.47-10)
+## 6. Public stations: removed by founder FA-0.47-11
 
-- **Config.** `Config/PublicStations047` defines 12 stations, `SP.Public.<R>.Workshop/Cauldron/Research`:
-  - each sits in its hub at site HOME.3 (Workshop, Cauldron) or HOME.4 (Research);
-  - the tier is the hub tier;
-  - the level gate is the hub's relocation level (`Config/Housing`);
-  - reach is 14 studs from a booth carrying `PublicStation` [DEFAULT].
-- **Rules.** `Util/PublicStations` is pure; its refusals are Strings keys.
-  - **Access classes** `public` / `home` (`AccessClasses`). Untagged content is `home`. Wave-2 lanes tag a recipe or research row with `access = "public"`, `publicStation = <id>`, and optionally `mandatory = true`.
-  - A public station serves only `public` content that is tier ≤ 2 or mandatory, offered at that station and kind, with no boss-material or Witness Seal input. Everything else is refused as `PublicStations.HomeOnly` or `NotOffered`.
-  - **Player checks:** in that hub (`NotHere`), at the level gate (`Level`), within reach (`TooFar`). The player never needs a house, plot or building.
-- **CraftingService.**
-  - The home path is unchanged (`homeBlocked`). Only when the home facility cannot make a recipe does `recipeBlocked` try its public station.
-  - A timed job there takes the single `Crafting.Jobs.PublicStation` slot: one per player. SaveGuard already accepts any facility key.
-  - Tavern instant crafting, home facilities by level, gold and tier, the Community Hall regional facilities and relocation are untouched.
-- **Client.** `Controllers/Neighborhood/HousingController` builds the public windows with `CraftingWindow` (new options `filter`, `jobKeys`, `empty`).
-- **Content.** No recipe is tagged yet (Config/Crafting recipe lists are wave 2), so the windows say "no public recipes yet": **OB-F-31**.
-- **Research.** No research queue exists at a public station. ResearchService is not touched (OB-F-30).
+The 0.47 F wave 1 built 12 public stations `SP.Public.<R>.Workshop/Cauldron/Research` (FA-0.47-10: basic content without a house). Founder FA-0.47-11 replaced that: house ownership unlocks crafting, gardening, research and restoration. `Config/PublicStations047`, `Util/PublicStations`, `Server/Util/PublicStationReach`, `ReadingRoomController`, the public parts of `HousingController` / `GardenController`, the `access` / `publicStation(s)` / `mandatory` fields, the `Crafting.Jobs.PublicStation` slot and their strings are gone. The 12 bible bindings are ACCEPTED_BLOCKED (OB-F-61). Unchanged: Tavern workbench and School Archive, the Community Hall regional benches (0.46 CAT.nb.5, no Chapter F content), expedition nodes, sinks, site benches and quest crafts. See `F/HOUSE_UNLOCK.md`.
 
 ## Feature flags
 
@@ -116,7 +103,6 @@ None added.
   - Furniture items have no sale value.
 - **Rooms.** Buildings, minimum tiers, capacity meanings, and the greenhouse slot scaling.
 - **Trophy Gallery** capacity 12, taken from the bible room capacity.
-- **Public stations.** Facility level 1 everywhere, reach 14, and the hub level gate.
 - **Site row.** Layout and booth placement.
 
 ## FA-0.47-09 (fishing retired)
@@ -129,9 +115,10 @@ Nothing in housing depends on fishing: no furniture source, room or site uses it
 |---|---|---|
 | OB-F-27 | 44 recipe furniture | F-recipes |
 | OB-F-28 | 2 cache furniture sockets | F |
-| OB-F-29 | Public garden and maintenance court briefs + greenhouse consumer | F-professions |
-| OB-F-30 | Public research and Laboratory gate | F-research |
-| OB-F-31 | Public recipe tagging | F-recipes |
+| OB-F-29 | Restated by FA-0.47-11: Greenhouse gardening + home Workshop restoration | F-correction |
+| OB-F-30 | Restated by FA-0.47-11: home Arcane Library research + Laboratory gate | F-correction |
+| OB-F-31 | Restated by FA-0.47-11: every 0.47 recipe at the home facility | F-correction |
+| OB-F-61 | Public facilities removed (ACCEPTED_BLOCKED) | founder FA-0.47-11 |
 
 ## For the parent
 
@@ -159,8 +146,6 @@ Nothing in housing depends on fishing: no furniture source, room or site uses it
    - Sell or pack the item and return home: the display is taken down, with a notification.
 4. **Appraisal.** Turn on the `RareProvenance` flag. At the APPRAISAL DESK, appraise an `Unidentified047` relic. Expect: the same report and fee as the Tavern.
 5. **Sites.** Walk the site row (z ≈ 100).
-   - Eight buildings per hub, each with its bible name. Each booth opens its window: travel, property directory, public workshop and cauldron, library, showroom, stash.
+   - Six buildings per hub (FA-0.47-11), each with its bible name. Each booth opens its window: travel, property directory, showroom, stash.
    - In the quiet pavilion, `RequestDuel` returns "No duels in the quiet pavilion."
-6. **Public station.** With no house:
-   - open the public workshop: the "no public recipes yet" text shows (until wave 2);
-   - from a Server `execute_luau`, the content rules of a tagged test recipe show through `RequestCraft` once wave 2 tags one.
+6. **Public station.** Superseded by FA-0.47-11: there is none. Use the `F/HOUSE_UNLOCK.md` script.

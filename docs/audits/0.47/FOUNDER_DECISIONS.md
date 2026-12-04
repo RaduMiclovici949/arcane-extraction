@@ -262,3 +262,5 @@ Never self-accepted.
 - The Community Hall regional benches (CAT.nb.5) stay. They run only their 0.46 recipes. No Chapter F recipe, research project, garden profile or restoration may be offered there, and a test pins this.
 - Stash restoration runs at the home Workshop. This is a founder decision, not a `[DEFAULT]`.
 - The scope is exactly FA-0.47-11.
+
+**As applied** (lane F-correction, branch `feature/0.47F-correction`): see `F/HOUSE_UNLOCK.md`, obligation rows OB-F-29 / 30 / 31 (restated) and OB-F-61 (ACCEPTED_BLOCKED), and `tests/HouseUnlock047F.spec.luau`.

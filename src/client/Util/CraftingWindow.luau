@@ -12,6 +12,9 @@
 -- salvage column with an Attune button (Witness attunement through
 -- RequestGearProject("Attune", uid); GearProjectService decides), so the
 -- Tavern workbench attunes like the home gear bench.
+-- 0.47 F (founder FA-0.47-11): `restore` adds a Restoration button (flag
+-- Professions047) that asks GardenService for the home Workshop's stash
+-- restoration list (RequestGarden("Restore")); ServiceDeskController shows it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,11 +43,7 @@ export type Options = {
 	salvage: boolean, -- show the salvage list
 	salvageBonus: number?, -- preview bonus (Wand Workshop)
 	attune: boolean?, -- 0.47 E: boss-piece Witness attunement rows (needs `salvage`)
-	-- 0.47 F housing (public stations, FA-0.47-10): only recipes this returns
-	-- true for, and the job slots shown (default: `where`)
-	filter: ((recipeId: string, recipe: Crafting.Recipe) -> boolean)?,
-	jobKeys: { string }?,
-	empty: string?, -- Config/Strings key shown when no recipe is listed
+	restore: boolean?, -- 0.47 F: the home Workshop's stash restoration (FA-0.47-11)
 }
 
 local function costText(recipe: Crafting.Recipe): string
@@ -77,7 +76,15 @@ end
 
 function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	local body = stations:window(options.stationType, options.title, Vector2.new(620, 440))
-	local materialsLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
+	local restore = options.restore == true and FeatureFlags.isEnabled("Professions047")
+	local materialsLabel =
+		Ui.label(body, "", UDim2.new(1, if restore then -100 else 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
+	if restore then
+		local button = Ui.button(body, Text.get("Ui.CraftingWindow.Restore"), UDim2.fromOffset(92, 26), function()
+			Net.get("RequestGarden"):FireServer("Restore")
+		end)
+		button.Position = UDim2.new(1, -92, 0, 4)
+	end
 	local jobLabel = Ui.label(body, "", UDim2.new(1, -100, 0, 26), UDim2.fromOffset(0, 36), 13, Ui.Colors.Info)
 	local claim = Ui.button(
 		body,
@@ -108,7 +115,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	-- Recipes don't change; list them once, sorted by output name
 	local ids: { string } = {}
 	for id, recipe in Crafting.Recipes do
-		if table.find(options.where, recipe.where) and (not options.filter or options.filter(id, recipe)) then
+		if table.find(options.where, recipe.where) then
 			table.insert(ids, id)
 		end
 	end
@@ -117,9 +124,6 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	end)
 	local function renderRecipes()
 		Ui.clearRows(recipeList)
-		if #ids == 0 and options.empty then
-			Ui.label(recipeList, Text.get(options.empty), UDim2.new(1, -8, 0, 40), nil, 13, Ui.Colors.Muted)
-		end
 		local tracked = jobs.tracked or {}
 		local counts = if latestInventory then RecipeIndex.counts(latestInventory.stash) else {}
 		local materials = if latestInventory then latestInventory.materials or {} else {}
@@ -158,7 +162,7 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	local function tickJob()
 		local now = jobs.now + (os.clock() - jobsAt)
 		claimFacility = nil
-		for _, where in options.jobKeys or options.where do
+		for _, where in options.where do
 			local job = (jobs.jobs or {})[where]
 			if job then
 				claimFacility = where

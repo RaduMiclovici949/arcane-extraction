@@ -824,9 +824,10 @@ F.building = function(c, row)
 	local s = c.Exploration.SiteById[row.id]
 	if not s then
 		-- 0.47 F housing: the *.HOME.* neighborhood briefs (Config/HomeSites047;
-		-- not built = OPEN under its obligation, no flag: neighborhood layout)
+		-- no flag: neighborhood layout). A brief founder FA-0.47-11 removed has
+		-- no record (ACCEPTED_BLOCKED, OB-F-61).
 		local home = c.HomeSites.ById[row.id]
-		if home and home.built then
+		if home then
 			local booths = {}
 			for _, booth in home.booths do
 				table.insert(booths, booth.station)

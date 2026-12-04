@@ -15,8 +15,10 @@ Writes (then run StyLua on src):
     site, field observation), plus the lore entries and the rows NOT built;
   * tests/fixtures/Research047F.json: the bible facts the Lune spec pins.
 Rules (founder decisions):
-  * FA-0.47-10: `access = "public"` (also at SP.Public.<R>.Research, no
-    property) only for facility tier <= 2; tier 3-4 rows are `home`.
+  * FA-0.47-11 (supersedes the public half of FA-0.47-10): every project runs
+    at the player's own home Arcane Library (the Laboratory still gates tier
+    3-4). The bible public station (SP.Public.<R>.Research) was removed, so no
+    access class or public station is emitted.
   * FA-0.47-09: a row whose only effect is the knowledge of a fishing-bait
     recipe is NOT built (fishing stays retired); it is listed in `Blocked`.
   * [DEFAULT] (0.47 autonomous design): the Thermal Witness Strip (the M.D03
@@ -31,7 +33,6 @@ F_DATA = 'Chapters/0.47F_Housing_Crafting_and_Research/Data'
 DEFAULT = '[DEFAULT] (0.47 autonomous design)'
 STRIP = 'GDE.Item.ThermalWitnessStrip'
 SPECIMEN = 'GDE.Item.CryostaticSalt'
-MAX_PUBLIC_TIER = 2
 
 
 def lua_str(text: str) -> str:
@@ -79,8 +80,8 @@ def main():
         '--                  grimoire_entry = a Chronicles entry (Path oath: Discovered;',
         '--                  Lore: Catalogued + the readable lore page), clue_index = the',
         '--                  secret\'s Atlas entry Discovered with its clue (never solved).',
-        '--   access         founder FA-0.47-10: "public" (tier <= 2: also at the',
-        '--                  publicStation reading room, no property, no queue) or "home".',
+        '--   where          the home Arcane Library only (founder FA-0.47-11; tier 3-4',
+        '--                  also need the home Laboratory, FA-0.47-10).',
         '--   district/site  the field observation: the district recorded in the Atlas.',
         '--   valuables      the specimen inputs (stash items by template). '
         + DEFAULT + ':',
@@ -96,8 +97,6 @@ def main():
         '\tvaluables: { { templateId: string, count: number } },',
         '\tseconds: number, -- bible duration_seconds',
         '\tunlock: Unlock,',
-        '\taccess: string,',
-        '\tpublicStation: string?,',
         '\tregion: string,',
         '\tdistrict: string,',
         '\tsite: string,',
@@ -117,7 +116,6 @@ def main():
         inputs = [(i['item_id'], int(i['quantity'])) for i in r['inputs']]
         if any(i[0] == SPECIMEN for i in inputs):
             inputs.append((STRIP, 1))
-        public = tier <= MAX_PUBLIC_TIER
         lua.append('\t{')
         lua.append(f'\t\tid = {lua_str(r["id"])},')
         lua.append(f'\t\tdisplayName = {lua_str(r["name"])},')
@@ -126,9 +124,6 @@ def main():
         lua.append('\t\tvaluables = { ' + ', '.join(f'v({lua_str(t)}, {n})' for t, n in inputs) + ' },')
         lua.append(f'\t\tseconds = {int(r["duration_seconds"])},')
         lua.append(f'\t\tunlock = {{ kind = {lua_str(r["unlock"]["kind"])}, target = {lua_str(r["unlock"]["target_id"])} }},')
-        lua.append(f'\t\taccess = {lua_str("public" if public else "home")},')
-        if public:
-            lua.append(f'\t\tpublicStation = {lua_str("SP.Public." + r["region"] + ".Research")},')
         lua.append(f'\t\tregion = {lua_str(r["region"])},')
         lua.append(f'\t\tdistrict = {lua_str(r["district_id"])},')
         lua.append(f'\t\tsite = {lua_str(r["site_id"])},')

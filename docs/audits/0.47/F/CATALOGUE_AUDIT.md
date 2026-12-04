@@ -10,8 +10,8 @@ Status levels (FA-0.47-03): `OPEN` (no runtime record), `IMPLEMENTED` (record ex
 missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay profile), `INTEGRATED`
 (record + every binding + flag on in the Gameplay profile; the tool's rule, not a runtime claim),
 `RUNTIME_VERIFIED` (INTEGRATED and a `runtime/F-BENCH-*` record names the id), `ACCEPTED_BLOCKED`
-(founder FA-0.47-09: never built, no substitute, with its ACCEPTED_BLOCKED OB row). `ACCEPTED` is never
-self-issued.
+(founder FA-0.47-09 fishing, or FA-0.47-11 removed public facility: never built, no substitute, with its
+ACCEPTED_BLOCKED OB row). `ACCEPTED` is never self-issued.
 
 F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`.
 
@@ -19,24 +19,24 @@ F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`.
 
 | Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | ACCEPTED_BLOCKED | Findings | Obligations |
 |---|---|---|---|---|---|---|---|---|
-| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 1 | 228 | 4 | 8 | 9 | OB-F-26, OB-F-50 |
-| Research (Research_100 + the 57 A school projects) | 157 | 0 | 2 | 148 | 2 | 5 | 7 | OB-F-41, OB-F-50 |
+| Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) | 241 | 0 | 1 | 231 | 1 | 8 | 9 | OB-F-26, OB-F-50 |
+| Research (Research_100 + the 57 A school projects) | 157 | 0 | 2 | 150 | 0 | 5 | 7 | OB-F-41, OB-F-50 |
 | Research lore entries | 13 | 0 | 0 | 13 | 0 | 0 | 0 | - |
 | Quest crafts (Quest_Craft_21) | 21 | 0 | 0 | 21 | 0 | 0 | 0 | - |
 | Gather nodes | 143 | 0 | 0 | 142 | 1 | 0 | 0 | - |
 | Work / gather sources (B Special_Acquisition_80) | 26 | 0 | 0 | 26 | 0 | 0 | 0 | - |
 | Material service sinks | 203 | 0 | 1 | 201 | 1 | 0 | 1 | OB-F-50 |
-| Restoration profiles | 40 | 0 | 0 | 39 | 1 | 0 | 0 | - |
-| Gardening profiles | 6 | 0 | 0 | 4 | 2 | 0 | 0 | - |
+| Restoration profiles | 40 | 0 | 0 | 40 | 0 | 0 | 0 | - |
+| Gardening profiles | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Profession tracks | 8 | 0 | 7 | 0 | 0 | 1 | 8 | OB-F-51, OB-F-53 |
 | Property rooms | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Architectural finishes | 16 | 0 | 0 | 16 | 0 | 0 | 0 | - |
-| Public station bindings | 12 | 0 | 0 | 9 | 3 | 0 | 0 | - |
+| Public station bindings | 12 | 0 | 0 | 0 | 0 | 12 | 12 | OB-F-61 |
 | Fishing new species | 16 | 0 | 0 | 0 | 0 | 16 | 16 | OB-F-53 |
-| F item templates (Crafted047F) + F-named baits | 162 | 0 | 1 | 146 | 2 | 13 | 14 | OB-F-26, OB-F-60 |
-| Curated furniture (Furniture047) | 220 | 0 | 0 | 219 | 1 | 0 | 0 | - |
-| Neighborhood site briefs (HOME.1-10) | 40 | 0 | 0 | 40 | 0 | 0 | 0 | - |
-| **All** | 1330 | 0 | 12 | 1258 | 17 | 43 | 55 | |
+| F item templates (Crafted047F) + F-named baits | 162 | 0 | 1 | 148 | 0 | 13 | 14 | OB-F-26, OB-F-60 |
+| Curated furniture (Furniture047) | 220 | 0 | 0 | 220 | 0 | 0 | 0 | - |
+| Neighborhood site briefs (HOME.1-10) | 40 | 0 | 0 | 24 | 0 | 16 | 16 | OB-F-61 |
+| **All** | 1330 | 0 | 12 | 1244 | 3 | 71 | 83 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -54,9 +54,11 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | sink | expect:itemLive | 1 | bible / expected `True`, runtime `False` | `GDE.Service.Material.GDE.Item.HorizonLockResonatorChip` | OB-F-50 (OPEN) |
 | profession | accepted-blocked | 1 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Profession.Fishing` | OB-F-53 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | profession | rank-service | 7 | rank 3 / 4 rewards ("advanced public service", "specialist commission") unlock nothing: no server path reads the rank | `GDE.Profession.Herbalism`, `GDE.Profession.Alchemy`, `GDE.Profession.Runecrafting`, `GDE.Profession.Restoration`, `GDE.Profession.Archaeology`, `GDE.Profession.Gardening`, `GDE.Profession.ArcaneScholarship` | OB-F-51 (OPEN) |
+| publicStation | accepted-blocked | 12 | public facility removed by founder FA-0.47-11 | `SP.Public.H.Workshop`, `SP.Public.H.Cauldron`, `SP.Public.H.Research`, `SP.Public.S.Workshop`, `SP.Public.S.Cauldron`, `SP.Public.S.Research`, `SP.Public.M.Workshop`, `SP.Public.M.Cauldron`, `SP.Public.M.Research`, `SP.Public.A.Workshop`, `SP.Public.A.Cauldron`, `SP.Public.A.Research` | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 | fishing | accepted-blocked | 16 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Valuable.0195`, `GDE.Valuable.0199`, `GDE.Valuable.0203`, `GDE.Valuable.0207`, `GDE.Valuable.0196`, `GDE.Valuable.0200`, `GDE.Valuable.0204`, `GDE.Valuable.0208`, `GDE.Valuable.0197`, `GDE.Valuable.0201`, `GDE.Valuable.0205`, `GDE.Valuable.0209` ... (+4) | OB-F-53 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | item | authored-source | 1 | its bible acquisition source (Config/AcquisitionSources) is still pending: the live route is not the authored one | `GDE.Item.ThermalWitnessStrip` | OB-F-60 (OPEN) |
 | item | accepted-blocked | 13 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Utility.0019`, `GDE.Utility.0026`, `GDE.Utility.0033`, `GDE.Utility.0040`, `GDE.Utility.0051`, `GDE.Utility.0055`, `GDE.Utility.0062`, `GDE.Utility.0069`, `GDE.Utility.0076`, `GDE.Utility.0087`, `GDE.Utility.0098`, `GDE.Utility.0105` ... (+1) | OB-F-26 (ACCEPTED_BLOCKED (FA-0.47-09)) |
+| homeBrief | accepted-blocked | 16 | public facility removed by founder FA-0.47-11 | `GDE.Site.H.HOME.3`, `GDE.Site.H.HOME.4`, `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.3`, `GDE.Site.S.HOME.4`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.3`, `GDE.Site.M.HOME.4`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9` ... (+4) | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 
 ## Documented interpretations (not findings)
 
@@ -64,23 +66,24 @@ Deliberate, documented adaptations of a bible field (founder authority or a reco
 They are listed so that nothing deviates silently.
 
 - **recipe / legacy** (24): `Lockpicks`: inherited 0.46 recipe kept exactly (home / Tavern / Community Hall facility; Tavern basic instant crafting M8.22 is its no-property route); `BreachCharge`: inherited 0.46 recipe kept exactly (home / Tavern / Community Hall facility; Tavern basic instant crafting M8.22 is its no-property route); `MinorHealTavern`: inherited 0.46 recipe kept exactly (home / Tavern / Community Hall facility; Tavern basic instant crafting M8.22 is its no-property route); ... (+21, see the fixture `notes`)
-- **recipe / publicStations** (82): `GDE.Recipe.001`: also offered at the same-kind public station of the other three hubs [DEFAULT] (F/RECIPES.md §5); `GDE.Recipe.002`: also offered at the same-kind public station of the other three hubs [DEFAULT] (F/RECIPES.md §5); `GDE.Recipe.005`: also offered at the same-kind public station of the other three hubs [DEFAULT] (F/RECIPES.md §5); ... (+79, see the fixture `notes`)
+- **recipe / overridden** (169): `GDE.Recipe.001`: the bible public_station_id SP.Public.H.Cauldron / public_fallback is overridden by founder FA-0.47-11 (the public stations were removed): made only at the home Cauldron at facility tier 1; `GDE.Recipe.002`: the bible public_station_id SP.Public.S.Cauldron / public_fallback is overridden by founder FA-0.47-11 (the public stations were removed): made only at the home Cauldron at facility tier 2; `GDE.Recipe.003`: the bible public_station_id SP.Public.M.Cauldron / public_fallback is overridden by founder FA-0.47-11 (the public stations were removed): made only at the home Cauldron at facility tier 3; ... (+166, see the fixture `notes`)
 - **recipe / duration** (169): `GDE.Recipe.001`: bible 8 s; the approved 0.46 M8.22 job lengths govern (Crafting.TimedSeconds); `GDE.Recipe.002`: bible 8 s; the approved 0.46 M8.22 job lengths govern (Crafting.TimedSeconds); `GDE.Recipe.003`: bible 32 s; the approved 0.46 M8.22 job lengths govern (Crafting.TimedSeconds); ... (+166, see the fixture `notes`)
-- **recipe / home** (87): `GDE.Recipe.003`: FA-0.47-10 home-only (tier >= 3); the bible public_fallback SP.Public.M.Cauldron is overridden by the founder decision; `GDE.Recipe.004`: FA-0.47-10 home-only (tier >= 3); the bible public_fallback SP.Public.A.Workshop is overridden by the founder decision; `GDE.Recipe.007`: FA-0.47-10 home-only (tier >= 3); the bible public_fallback SP.Public.M.Cauldron is overridden by the founder decision; ... (+84, see the fixture `notes`)
 - **recipe / workshopLevel** (67): `GDE.Recipe.004`: 2 for a tier 3-4 Workshop recipe [DEFAULT] (the 0.46 Meteor rule); `GDE.Recipe.011`: 2 for a tier 3-4 Workshop recipe [DEFAULT] (the 0.46 Meteor rule); `GDE.Recipe.024`: 2 for a tier 3-4 Workshop recipe [DEFAULT] (the 0.46 Meteor rule); ... (+64, see the fixture `notes`)
 - **recipe / extra** (12): `AnchorWardStone`: canonical recipe the bible does not list, kept for its distinct use: 0.46 Community Hall facility (BrassBench): the canonical item at a better rate; `BookcaseBlueprint`: canonical recipe the bible does not list, kept for its distinct use: 0.46 furniture blueprint: the 0.46 furniture unlock route; `BrassLockpicks`: canonical recipe the bible does not list, kept for its distinct use: 0.46 Community Hall facility (BrassBench): the canonical item at a better rate; ... (+9, see the fixture `notes`)
 - **recipe / forge** (28): `BossForge_Asterion_Focus`: runtime-only FA-0.47-06 exclusive sink of a boss material with no bible recipe (H / S / M Cores and Plates, A Plates): [DEFAULT] inputs, fee = Witness attunement gold, output = that boss's Focus / Wardcoat (F/RECIPES.md §4); `BossForge_Asterion_Wardcoat`: runtime-only FA-0.47-06 exclusive sink of a boss material with no bible recipe (H / S / M Cores and Plates, A Plates): [DEFAULT] inputs, fee = Witness attunement gold, output = that boss's Focus / Wardcoat (F/RECIPES.md §4); `BossForge_BellDiver_Focus`: runtime-only FA-0.47-06 exclusive sink of a boss material with no bible recipe (H / S / M Cores and Plates, A Plates): [DEFAULT] inputs, fee = Witness attunement gold, output = that boss's Focus / Wardcoat (F/RECIPES.md §4); ... (+25, see the fixture `notes`)
 - **research / legacy** (27): `ThirdCircle`: inherited 0.46 research kept exactly (home Arcane Library; a tier 1-2 spell is also public study at the Tavern School Archive, FA-0.47-10); `FourthCircle`: inherited 0.46 research kept exactly (home Arcane Library; a tier 1-2 spell is also public study at the Tavern School Archive, FA-0.47-10); `ShadowBolt`: inherited 0.46 research kept exactly (home Arcane Library; a tier 1-2 spell is also public study at the Tavern School Archive, FA-0.47-10); ... (+24, see the fixture `notes`)
+- **research / overridden** (32): `GDE.Research.001`: the bible tier <= 2 public research (SP.Public.S.Research, FA-0.47-10) is overridden by founder FA-0.47-11: home Arcane Library only; `GDE.Research.004`: the bible tier <= 2 public research (SP.Public.S.Research, FA-0.47-10) is overridden by founder FA-0.47-11: home Arcane Library only; `GDE.Research.007`: the bible tier <= 2 public research (SP.Public.S.Research, FA-0.47-10) is overridden by founder FA-0.47-11: home Arcane Library only; ... (+29, see the fixture `notes`)
 - **research / strip** (2): `GDE.Research.008`: + 1 GDE.Item.ThermalWitnessStrip joins every Cryostatic Salt study, its bible use "record whether a research specimen kept its temperature band" [DEFAULT] (F/RESEARCH.md); `GDE.Research.057`: + 1 GDE.Item.ThermalWitnessStrip joins every Cryostatic Salt study, its bible use "record whether a research specimen kept its temperature band" [DEFAULT] (F/RESEARCH.md)
 - **research / school** (57): `CinderStep`: A school project; gold / time are the Chapter A [DEFAULT] (Config/Research: T2 1.2k / 40 min, T3 4k / 2.5 h, T4 12k / 7 h) for the bible candidates 1000 g / 1800 s; `Coalbrand`: A school project; gold / time are the Chapter A [DEFAULT] (Config/Research: T2 1.2k / 40 min, T3 4k / 2.5 h, T4 12k / 7 h) for the bible candidates 1000 g / 1800 s; `ScorchingRay`: A school project; gold / time are the Chapter A [DEFAULT] (Config/Research: T2 1.2k / 40 min, T3 4k / 2.5 h, T4 12k / 7 h) for the bible candidates 1000 g / 1800 s; ... (+54, see the fixture `notes`)
 - **research / archive** (57): `CinderStep`: the public route is the Tavern School Archive for tier <= 2 (FA-0.47-10, OB-F-42) instead of the bible SP.Public.S.Research; tier 3-4 = home Arcane Library; `Coalbrand`: the public route is the Tavern School Archive for tier <= 2 (FA-0.47-10, OB-F-42) instead of the bible SP.Public.S.Research; tier 3-4 = home Arcane Library; `ScorchingRay`: the public route is the Tavern School Archive for tier <= 2 (FA-0.47-10, OB-F-42) instead of the bible SP.Public.S.Research; tier 3-4 = home Arcane Library; ... (+54, see the fixture `notes`)
 - **questCraft / input** (21): `SIDE.007.recipe`: the bible candidate_inputs is the quest-supplied custody packet `input` (F/RECIPES.md §6); made at the quest anchors (public work bays), never an inventory item; `SIDE.014.recipe`: the bible candidate_inputs is the quest-supplied custody packet `input` (F/RECIPES.md §6); made at the quest anchors (public work bays), never an inventory item; `SIDE.029.recipe`: the bible candidate_inputs is the quest-supplied custody packet `input` (F/RECIPES.md §6); made at the quest anchors (public work bays), never an inventory item; ... (+18, see the fixture `notes`)
+- **restoration / workshop** (40): `GDE.Restore.H.D01`: stash restoration at the home Workshop of a house in this region (founder FA-0.47-11, approved follow-up; the Maintenance court HOME.9 was removed); site bench at its district site unchanged; `GDE.Restore.H.D02`: stash restoration at the home Workshop of a house in this region (founder FA-0.47-11, approved follow-up; the Maintenance court HOME.9 was removed); site bench at its district site unchanged; `GDE.Restore.H.D03`: stash restoration at the home Workshop of a house in this region (founder FA-0.47-11, approved follow-up; the Maintenance court HOME.9 was removed); site bench at its district site unchanged; ... (+37, see the fixture `notes`)
 - **restoration / fee** (40): `GDE.Restore.H.D01`: max(bible fee, vendor gain of the grade + 1) (bible "cost > incremental vendor gain"); `GDE.Restore.H.D02`: max(bible fee, vendor gain of the grade + 1) (bible "cost > incremental vendor gain"); `GDE.Restore.H.D03`: max(bible fee, vendor gain of the grade + 1) (bible "cost > incremental vendor gain"); ... (+37, see the fixture `notes`)
+- **garden / greenhouse** (6): `GDE.Garden.H.D03`: the bible site GDE.Site.H.HOME.5 (public garden) was removed by founder FA-0.47-11; grown in the home Greenhouse at facility tier >= the seed tier; `GDE.Garden.H.D04`: the bible site GDE.Site.H.HOME.5 (public garden) was removed by founder FA-0.47-11; grown in the home Greenhouse at facility tier >= the seed tier; `GDE.Garden.H.D08`: the bible site GDE.Site.H.HOME.5 (public garden) was removed by founder FA-0.47-11; grown in the home Greenhouse at facility tier >= the seed tier; ... (+3, see the fixture `notes`)
 - **profession / ranks** (7): `GDE.Profession.Herbalism`: 1-2 practice + quality information, 5-6 cosmetic titles; no combat power; `GDE.Profession.Alchemy`: 1-2 practice + quality information, 5-6 cosmetic titles; no combat power; `GDE.Profession.Runecrafting`: 1-2 practice + quality information, 5-6 cosmetic titles; no combat power; ... (+4, see the fixture `notes`)
 - **room / room** (6): `GDE.Room.Library`: a function of the 0.46 house + facility model (building, min house tier [DEFAULT]); no entitlement or save field; `GDE.Room.Laboratory`: a function of the 0.46 house + facility model (building, min house tier [DEFAULT]); no entitlement or save field; `GDE.Room.Greenhouse`: a function of the 0.46 house + facility model (building, min house tier [DEFAULT]); no entitlement or save field; ... (+3, see the fixture `notes`)
 - **finish / unlock** (16): `GDE.Finish.H.1`: "regional public chronicle completion" = GDE.Quest.Region.<R>.1 (finishes 1-2) / .2 (3-4) in Quests.Done [DEFAULT] split; `GDE.Finish.H.2`: "regional public chronicle completion" = GDE.Quest.Region.<R>.1 (finishes 1-2) / .2 (3-4) in Quests.Done [DEFAULT] split; `GDE.Finish.H.3`: "regional public chronicle completion" = GDE.Quest.Region.<R>.1 (finishes 1-2) / .2 (3-4) in Quests.Done [DEFAULT] split; ... (+13, see the fixture `notes`)
-- **publicStation / served** (2): `SP.Public.M.Research`: every bible M research project is tier 3-4 (home-only, FA-0.47-10), so this desk serves none and says so; `SP.Public.A.Research`: every bible A research project is tier 3-4 (home-only, FA-0.47-10), so this desk serves none and says so
-- **homeBrief / reuse** (40): `GDE.Site.H.HOME.1`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); `GDE.Site.H.HOME.2`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); `GDE.Site.H.HOME.3`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); ... (+37, see the fixture `notes`)
+- **homeBrief / reuse** (24): `GDE.Site.H.HOME.1`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); `GDE.Site.H.HOME.2`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); `GDE.Site.H.HOME.6`: the bible reuse policy binds each brief to an EXISTING station type (F/HOUSING.md §5); ... (+21, see the fixture `notes`)
 
 ## How to read this audit
 
@@ -88,14 +91,16 @@ They are listed so that nothing deviates silently.
   computed from the loaded config and its consumers (`runtime`), the expectations (`expect`) and the findings.
   `bible` keys ending in `Bible` / `Candidate` are recorded bible values with no runtime twin (see the notes).
 - **Behaviour is pinned by the lane specs**, not re-implemented here: recipe settlement, gates, overflow and quest
-  custody (`Recipes047F`), research jobs, knowledge receipts, reading-room desk and Laboratory (`Research047F`),
-  furniture, rooms, displays, public stations and briefs (`Housing047F`), item effects (`Items047F`), gathering,
-  sinks, restoration, gardens and ranks (`Professions047F`). This audit checks that every catalogue record is
-  bound to those systems.
-- **Access classes (FA-0.47-10).** A bible recipe of tier <= 2 with no boss input is `public` and must be served at
-  its bible public station (`PublicStations.contentBlocked`, the same rule the server applies); every other recipe,
-  every boss forge, every canonical recipe and every tier 3-4 research project is served at no public station.
-  Tier 1-2 research is served at its region's reading-room desk.
+  custody (`Recipes047F`), research jobs, knowledge receipts and Laboratory (`Research047F`), furniture, rooms,
+  displays and briefs (`Housing047F`), item effects (`Items047F`), gathering, sinks, restoration, gardens and ranks
+  (`Professions047F`), the FA-0.47-11 house-unlock invariants (`HouseUnlock047F`). This audit checks that every
+  catalogue record is bound to those systems.
+- **House ownership unlocks (FA-0.47-11).** Every bible recipe and boss forge is made only at the player's own home
+  Workshop / Cauldron (no public field, never a Community Hall regional facility); every research project runs at
+  the home Arcane Library; gardening is the home Greenhouse; stash restoration the home Workshop. The bible
+  `public_station_id` / `public_fallback` is recorded as overridden. The 12 public station bindings and the
+  HOME.3 / 4 / 5 / 9 briefs are ACCEPTED_BLOCKED (OB-F-61): their facts prove no station, site, booth or offer
+  stands in for them.
 - **Obtainable.** An item is obtainable when its template has no `sourcePending` and a live source names it (a live
   recipe, a gather node or work source, a district pool, a shop / vendor offer, a caravan, a restoration cache).
   A recipe or research input is live under the same rule; a quest / commission furniture piece is obtainable
@@ -117,7 +122,9 @@ They are listed so that nothing deviates silently.
 - **OB-F-50** (G): the Horizon-Lock Resonator Chip commission source; `SP.Recipe.ThunderRelay`, research
   `GDE.Research.024` / `072` and the chip itself wait on it.
 - **OB-F-51** (G): profession rank 3 / 4 rewards (advanced public service, specialist commission).
-- **OB-F-60** (F, NEW, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`
+- **OB-F-61** (ACCEPTED_BLOCKED, FA-0.47-11): the 12 public station bindings and the 16 removed public
+  facility briefs (HOME.3 Community workshop, .4 Reading room, .5 Public garden, .9 Maintenance court).
+- **OB-F-60** (F, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`
   stand-in offer; its bible vendor binding (the M.D03 laboratory supply counter) is still `pending`.
 
 ## Reproduce
@@ -129,7 +136,8 @@ python -I -X utf8 tools/audit/f047_catalogue.py --bible <bible root> --lune <sha
 Also run by `tools/audit/regen047.py` (after `e047_catalogue.py`). Exit 1 = a finding with no OB row, a runtime
 record no catalogue row names, an OB id missing from the register, or a blocked row whose OB row is not
 ACCEPTED_BLOCKED. `tests/Catalogue047F.spec.luau` fails until the audit is re-run after any change to the audited
-config. RUNTIME_VERIFIED needs a `docs/audits/0.47/runtime/F-BENCH-*` record naming the id (whole-id match):
+config. RUNTIME_VERIFIED needs a `docs/audits/0.47/runtime/F-BENCH-*` record naming the id (whole-id match; a
+section marked "Superseded by FA-0.47-11" verified a removed facility and does not count):
 re-run the generator after adding one.
 
 
@@ -137,7 +145,7 @@ re-run the generator after adding one.
 
 ### Recipes (Recipes_201 + 12 canonical extras + 28 boss forges) (241)
 
-Checked: legacy: output / count / station / gold / workshop level / materials / valuables = the bible audit row, station exists, output live, inputs live, home access; new: output, count, station, tier, facility tier, inputs, fee, research / region tier / boss / quest gates and the inscription fees = bible, access class FA-0.47-10 (public at the bible station, or served nowhere), station exists, research unlocks this recipe, boss / quest gate resolves, overflow, output and inputs live; baits: ACCEPTED_BLOCKED; extras: purpose + live; forges: FA-0.47-06 boss-material sink, home-only.
+Checked: legacy: output / count / station / gold / workshop level / materials / valuables = the bible audit row, station exists, output live, inputs live, no public field; new: output, count, station, tier, facility tier, inputs, fee, research / region tier / boss / quest gates and the inscription fees = bible, home Workshop / Cauldron only (FA-0.47-11: no public field, not a Community Hall facility), station exists, research unlocks this recipe, boss / quest gate resolves, overflow, output and inputs live; baits: ACCEPTED_BLOCKED; extras: purpose + live; forges: FA-0.47-06 boss-material sink, home-only.
 
 | Id | Status | Findings |
 |---|---|---|
@@ -169,7 +177,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.002` | INTEGRATED | - |
 | `GDE.Recipe.003` | INTEGRATED | - |
 | `GDE.Recipe.004` | INTEGRATED | - |
-| `GDE.Recipe.005` | RUNTIME_VERIFIED | - |
+| `GDE.Recipe.005` | INTEGRATED | - |
 | `GDE.Recipe.006` | INTEGRATED | - |
 | `GDE.Recipe.007` | INTEGRATED | - |
 | `GDE.Recipe.008` | ACCEPTED_BLOCKED | accepted-blocked |
@@ -219,7 +227,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.052` | INTEGRATED | - |
 | `GDE.Recipe.053` | INTEGRATED | - |
 | `GDE.Recipe.054` | INTEGRATED | - |
-| `GDE.Recipe.055` | RUNTIME_VERIFIED | - |
+| `GDE.Recipe.055` | INTEGRATED | - |
 | `GDE.Recipe.056` | INTEGRATED | - |
 | `GDE.Recipe.057` | INTEGRATED | - |
 | `GDE.Recipe.058` | ACCEPTED_BLOCKED | accepted-blocked |
@@ -305,7 +313,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 | `GDE.Recipe.138` | INTEGRATED | - |
 | `GDE.Recipe.139` | INTEGRATED | - |
 | `GDE.Recipe.140` | INTEGRATED | - |
-| `GDE.Recipe.141` | RUNTIME_VERIFIED | - |
+| `GDE.Recipe.141` | INTEGRATED | - |
 | `GDE.Recipe.142` | INTEGRATED | - |
 | `GDE.Recipe.143` | INTEGRATED | - |
 | `GDE.Recipe.144` | INTEGRATED | - |
@@ -385,7 +393,7 @@ Checked: legacy: output / count / station / gold / workshop level / materials / 
 
 ### Research (Research_100 + the 57 A school projects) (157)
 
-Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible audit row; new: name, tier, fee, time, inputs, unlock kind + target, region / district / site, field observation, story = bible, access class (public at its region desk, else served nowhere), target resolves (recipe gated on it, or a Grimoire entry), site and record stone built, Laboratory gate for tier 3-4, inputs live; bait research: ACCEPTED_BLOCKED; A school projects: tier + tome = bible, the Tavern School Archive route for tier <= 2.
+Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible audit row; new: name, tier, fee, time, inputs, unlock kind + target, region / district / site, field observation, story = bible, home Arcane Library only (FA-0.47-11: no public field), target resolves (recipe gated on it, or a Grimoire entry), site and record stone built, Laboratory gate for tier 3-4, inputs live; bait research: ACCEPTED_BLOCKED; A school projects: tier + tome = bible, the Tavern School Archive route for tier <= 2.
 
 | Id | Status | Findings |
 |---|---|---|
@@ -452,7 +460,7 @@ Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible a
 | `GDE.Research.034` | INTEGRATED | - |
 | `GDE.Research.035` | INTEGRATED | - |
 | `GDE.Research.036` | INTEGRATED | - |
-| `GDE.Research.037` | RUNTIME_VERIFIED | - |
+| `GDE.Research.037` | INTEGRATED | - |
 | `GDE.Research.038` | INTEGRATED | - |
 | `GDE.Research.039` | INTEGRATED | - |
 | `GDE.Research.040` | INTEGRATED | - |
@@ -476,7 +484,7 @@ Checked: legacy: name / house tier / gold / time / inputs / unlock = the bible a
 | `GDE.Research.058` | INTEGRATED | - |
 | `GDE.Research.059` | INTEGRATED | - |
 | `GDE.Research.060` | INTEGRATED | - |
-| `GDE.Research.061` | RUNTIME_VERIFIED | - |
+| `GDE.Research.061` | INTEGRATED | - |
 | `GDE.Research.062` | INTEGRATED | - |
 | `GDE.Research.063` | INTEGRATED | - |
 | `GDE.Research.064` | INTEGRATED | - |
@@ -990,11 +998,11 @@ Checked: item, site, NPC, quantity, xp, reputation, boss = bible; site + service
 
 ### Restoration profiles (40)
 
-Checked: site, eligible items, input, quantity, fee, receipt = bible; site + service gallery built; eligible templates exist; input live; region Maintenance court built; Restore xp hook; flag.
+Checked: site, eligible items, input, quantity, fee, receipt = bible; site + service gallery built; eligible templates exist; input live; the home Workshop restores it for a house in its region (FA-0.47-11); Restore xp hook; flag.
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Restore.H.D01` | RUNTIME_VERIFIED | - |
+| `GDE.Restore.H.D01` | INTEGRATED | - |
 | `GDE.Restore.H.D02` | INTEGRATED | - |
 | `GDE.Restore.H.D03` | INTEGRATED | - |
 | `GDE.Restore.H.D04` | INTEGRATED | - |
@@ -1037,16 +1045,16 @@ Checked: site, eligible items, input, quantity, fee, receipt = bible; site + ser
 
 ### Gardening profiles (6)
 
-Checked: name, item, site, seed, growth, harvest, cap = bible; public garden built with its booth; public garden + Greenhouse windows; item and seed live; Garden xp hook; flag.
+Checked: name, item, site, seed, growth, harvest, cap = bible; home Greenhouse only (FA-0.47-11: the bible public garden site does not stand), offered there, plantable at a facility tier <= 4, Greenhouse window; item and seed live; Garden xp hook; flag.
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Garden.H.D03` | RUNTIME_VERIFIED | - |
+| `GDE.Garden.H.D03` | INTEGRATED | - |
 | `GDE.Garden.H.D04` | INTEGRATED | - |
 | `GDE.Garden.H.D08` | INTEGRATED | - |
 | `GDE.Garden.H.D09` | INTEGRATED | - |
 | `GDE.Garden.S.D01` | INTEGRATED | - |
-| `GDE.Garden.A.D03` | RUNTIME_VERIFIED | - |
+| `GDE.Garden.A.D03` | INTEGRATED | - |
 
 ### Profession tracks (8)
 
@@ -1101,22 +1109,22 @@ Checked: name, region, kind = bible; chronicle quest right resolves; distinct gr
 
 ### Public station bindings (12)
 
-Checked: site, kind, tier, anchor = bible; site built with the booth carrying the station; booth window handled; serves content (or documented: no eligible content).
+Checked: ACCEPTED_BLOCKED (FA-0.47-11): no station config, its site does not stand, no booth carries a public station, no recipe or research names it.
 
 | Id | Status | Findings |
 |---|---|---|
-| `SP.Public.H.Workshop` | RUNTIME_VERIFIED | - |
-| `SP.Public.H.Cauldron` | RUNTIME_VERIFIED | - |
-| `SP.Public.H.Research` | RUNTIME_VERIFIED | - |
-| `SP.Public.S.Workshop` | INTEGRATED | - |
-| `SP.Public.S.Cauldron` | INTEGRATED | - |
-| `SP.Public.S.Research` | INTEGRATED | - |
-| `SP.Public.M.Workshop` | INTEGRATED | - |
-| `SP.Public.M.Cauldron` | INTEGRATED | - |
-| `SP.Public.M.Research` | INTEGRATED | - |
-| `SP.Public.A.Workshop` | INTEGRATED | - |
-| `SP.Public.A.Cauldron` | INTEGRATED | - |
-| `SP.Public.A.Research` | INTEGRATED | - |
+| `SP.Public.H.Workshop` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.H.Cauldron` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.H.Research` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.S.Workshop` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.S.Cauldron` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.S.Research` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.M.Workshop` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.M.Cauldron` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.M.Research` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.A.Workshop` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.A.Cauldron` | ACCEPTED_BLOCKED | accepted-blocked |
+| `SP.Public.A.Research` | ACCEPTED_BLOCKED | accepted-blocked |
 
 ### Fishing new species (16)
 
@@ -1188,7 +1196,7 @@ Checked: name, tier, rarity = bible; not sourcePending; a live source; a use (ty
 | `GDE.Material.0049` | INTEGRATED | - |
 | `GDE.Material.0052` | INTEGRATED | - |
 | `GDE.Material.0054` | INTEGRATED | - |
-| `GDE.Material.0058` | RUNTIME_VERIFIED | - |
+| `GDE.Material.0058` | INTEGRATED | - |
 | `GDE.Material.0060` | INTEGRATED | - |
 | `GDE.Material.0061` | INTEGRATED | - |
 | `GDE.Material.0064` | INTEGRATED | - |
@@ -1220,7 +1228,7 @@ Checked: name, tier, rarity = bible; not sourcePending; a live source; a use (ty
 | `GDE.Material.0135` | INTEGRATED | - |
 | `GDE.Material.0136` | INTEGRATED | - |
 | `GDE.Material.0137` | INTEGRATED | - |
-| `GDE.Material.0138` | RUNTIME_VERIFIED | - |
+| `GDE.Material.0138` | INTEGRATED | - |
 | `GDE.Material.0139` | INTEGRATED | - |
 | `GDE.Material.0140` | INTEGRATED | - |
 | `GDE.Material.0141` | INTEGRATED | - |
@@ -1344,7 +1352,7 @@ Checked: name, region, tier, rarity, slots, source + source id = bible; the sour
 | `GDE.Furniture.0034` | INTEGRATED | - |
 | `GDE.Furniture.0035` | INTEGRATED | - |
 | `GDE.Furniture.0036` | INTEGRATED | - |
-| `GDE.Furniture.0037` | RUNTIME_VERIFIED | - |
+| `GDE.Furniture.0037` | INTEGRATED | - |
 | `GDE.Furniture.0038` | INTEGRATED | - |
 | `GDE.Furniture.0039` | INTEGRATED | - |
 | `GDE.Furniture.0040` | INTEGRATED | - |
@@ -1539,47 +1547,47 @@ Checked: name, region, tier, rarity, slots, source + source id = bible; the sour
 
 ### Neighborhood site briefs (HOME.1-10) (40)
 
-Checked: name, kind = bible; built (Config/HomeSites047) and every booth handled by a client window; quiet pavilion zone enforced.
+Checked: name, kind = bible; built (Config/HomeSites047) and every booth handled by a client window; quiet pavilion zone enforced; HOME.3 / 4 / 5 / 9 ACCEPTED_BLOCKED (FA-0.47-11): not built.
 
 | Id | Status | Findings |
 |---|---|---|
 | `GDE.Site.H.HOME.1` | INTEGRATED | - |
 | `GDE.Site.H.HOME.2` | INTEGRATED | - |
-| `GDE.Site.H.HOME.3` | INTEGRATED | - |
-| `GDE.Site.H.HOME.4` | INTEGRATED | - |
-| `GDE.Site.H.HOME.5` | INTEGRATED | - |
+| `GDE.Site.H.HOME.3` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.H.HOME.4` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.H.HOME.5` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.H.HOME.6` | INTEGRATED | - |
 | `GDE.Site.H.HOME.7` | INTEGRATED | - |
 | `GDE.Site.H.HOME.8` | INTEGRATED | - |
-| `GDE.Site.H.HOME.9` | INTEGRATED | - |
+| `GDE.Site.H.HOME.9` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.H.HOME.10` | INTEGRATED | - |
 | `GDE.Site.S.HOME.1` | INTEGRATED | - |
 | `GDE.Site.S.HOME.2` | INTEGRATED | - |
-| `GDE.Site.S.HOME.3` | INTEGRATED | - |
-| `GDE.Site.S.HOME.4` | INTEGRATED | - |
-| `GDE.Site.S.HOME.5` | INTEGRATED | - |
+| `GDE.Site.S.HOME.3` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.S.HOME.4` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.S.HOME.5` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.S.HOME.6` | INTEGRATED | - |
 | `GDE.Site.S.HOME.7` | INTEGRATED | - |
 | `GDE.Site.S.HOME.8` | INTEGRATED | - |
-| `GDE.Site.S.HOME.9` | INTEGRATED | - |
+| `GDE.Site.S.HOME.9` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.S.HOME.10` | INTEGRATED | - |
 | `GDE.Site.M.HOME.1` | INTEGRATED | - |
 | `GDE.Site.M.HOME.2` | INTEGRATED | - |
-| `GDE.Site.M.HOME.3` | INTEGRATED | - |
-| `GDE.Site.M.HOME.4` | INTEGRATED | - |
-| `GDE.Site.M.HOME.5` | INTEGRATED | - |
+| `GDE.Site.M.HOME.3` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.M.HOME.4` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.M.HOME.5` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.M.HOME.6` | INTEGRATED | - |
 | `GDE.Site.M.HOME.7` | INTEGRATED | - |
 | `GDE.Site.M.HOME.8` | INTEGRATED | - |
-| `GDE.Site.M.HOME.9` | INTEGRATED | - |
+| `GDE.Site.M.HOME.9` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.M.HOME.10` | INTEGRATED | - |
 | `GDE.Site.A.HOME.1` | INTEGRATED | - |
 | `GDE.Site.A.HOME.2` | INTEGRATED | - |
-| `GDE.Site.A.HOME.3` | INTEGRATED | - |
-| `GDE.Site.A.HOME.4` | INTEGRATED | - |
-| `GDE.Site.A.HOME.5` | INTEGRATED | - |
+| `GDE.Site.A.HOME.3` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.A.HOME.4` | ACCEPTED_BLOCKED | accepted-blocked |
+| `GDE.Site.A.HOME.5` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.A.HOME.6` | INTEGRATED | - |
 | `GDE.Site.A.HOME.7` | INTEGRATED | - |
 | `GDE.Site.A.HOME.8` | INTEGRATED | - |
-| `GDE.Site.A.HOME.9` | INTEGRATED | - |
+| `GDE.Site.A.HOME.9` | ACCEPTED_BLOCKED | accepted-blocked |
 | `GDE.Site.A.HOME.10` | INTEGRATED | - |

@@ -1,5 +1,7 @@
 # 0.47 Chapter F, lane F-research (wave 2)
 
+> **Founder FA-0.47-11 (lane F-correction):** house ownership unlocks research. Every project runs at the player's own Arcane Library; tier 3-4 also needs the home Laboratory. The reading room desks (`SP.Public.<R>.Research`, `GDE.Site.<R>.HOME.4`), `ReadingRoomController`, `ResearchKnowledge.servedAt / served`, the `access` / `publicStation` fields and `Research.PublicSlotBusy` are removed (OB-F-61). §3, the table's Access column and the Studio script are corrected; design note `F/HOUSE_UNLOCK.md`.
+
 Branch `feature/0.47F-research` (base `909c52f`). Status levels follow FA-0.47-03: everything here is **IMPLEMENTED** (code + Lune tests); nothing is RUNTIME_VERIFIED. The Studio script at the end is for the parent's runtime pass. Tests: `tests/Research047F.spec.luau` (22). **No save change**: research keeps `Research.Done` / `Active` / `Queue`; effects use `Grimoire`, `Unlocks` and `Receipts` through their owners. **No new feature flag**: research is neighborhood behaviour, not a live-expedition system (same reasoning as the housing lane). **No new remote**: the reading room fires `RequestStartResearch`.
 
 ## 1. Catalogue (bible F04 `Research_100`, `Research_Lore_Entries`)
@@ -37,23 +39,12 @@ The generator `tools/audit/research047.py` reads the bible (JSON only) and write
 - **Tier 3-4 projects are Laboratory experiments:** `PropertyRooms.laboratoryAllows(data, tier)`, i.e. the home Laboratory room (house tier ≥ 3 + Arcane Library) and facility tier ≥ the research tier. Refusal: `Research.NeedsLaboratory`. This applies only to 0.47 projects; inherited research is unchanged.
 - The windows show the reason a project waits as server text (`ResearchService:Describe().waiting`).
 
-## 3. Public research (founder FA-0.47-10, OB-F-30)
+## 3. Home research (founder FA-0.47-11, OB-F-30; supersedes the FA-0.47-10 public desks)
 
-- **Access classes.** `access = "public"` + `publicStation = SP.Public.<region>.Research` for tier ≤ 2 (32 projects). Tier 3-4 is `home` (36 projects). Nothing is `mandatory`: no quest, admission or tutorial needs a research output.
-  - Per hub: H desk 11 projects (tier 1), S desk 21 (tier 2).
-  - The M and A desks serve none: every Moonspire / Astral project is tier 3-4 and home-only. Their windows say "This desk serves no public research."
-- **Routes in ResearchService.**
-  - The **home route** comes first: own Arcane Library, facility tier, and the Laboratory for tier 3-4.
-  - Only if the home route refuses does a public project try its **reading room**, through `Util/PublicStations.blocked` with kind `Research`:
-    - in that hub;
-    - at the hub's relocation level gate;
-    - within reach of the desk anchor;
-    - no house, plot or building needed.
-  - **One slot, no queue:** a public start uses the research slot only when no research is running or queued (`researchBlocked(..., 1)`; refusal `Research.PublicSlotBusy`). Price and time are the same as at home (the bible: "same eligibility and pricing").
-  - **Refusal shown:** a home-exclusive project (tier 3-4, or inherited) is never served at a desk, and the player sees the home refusal. In the desk's own hub, the public refusal is shown when it is the useful answer (too far, level gate).
-- **Reading room desk.**
-  - The Reading room booth (`GDE.Site.<R>.HOME.4`) is now station `PublicResearch`; it was the home `Library` window. Its window is `Controllers/Neighborhood/ReadingRoomController`. It lists only the projects that desk serves (`ResearchKnowledge.served`) and shows the slot state.
-  - Changed to match: `Config/HomeSites047`, `Util/HomeSites`, `tools/audit/sites047_reconcile.py` and `E/SITES.md`.
+- **One route.** `ResearchService` starts a project only at the player's own Arcane Library: `homeBlocked` (the Library building, `Relocation.facilityTier` ≥ the project's `minHouseTier`, and for tier 3-4 the open Laboratory room, `ResearchKnowledge.laboratory`) comes first, then the 0.46 queue rules (`JobRules.researchBlocked`). Nothing starts without a house.
+- **Removed.** The FA-0.47-10 public route (32 tier ≤ 2 projects at the H / S reading room desks, one slot, no queue) was removed by FA-0.47-11. The bible tier ≤ 2 public desk is recorded as overridden in the F catalogue audit.
+- **No pre-house dependency.** No quest, admission, tutorial or onboarding step needs a research output (`tests/HouseUnlock047F`), and the research → recipe chain has no cycle.
+- **Unchanged.** The Tavern School Archive (Chapter A spell study, OB-F-42) stays as decided.
 
 ## 4. Settlement: one persistent knowledge receipt
 
@@ -70,31 +61,31 @@ The 57 rows of `0.47A Data/New_Spell_Research_57.json` are the existing Chapter 
 
 ## 6. Bible id → runtime (68 built rows)
 
-| Research | Name | Tier | Access | Inputs | Gold / time | Unlock -> runtime effect |
+| Research | Name | Tier | Access (FA-0.47-11: home for every row) | Inputs | Gold / time | Unlock -> runtime effect |
 
 |---|---|---|---|---|---|---|
 
-| `GDE.Research.001` | Study: Quaymark Repair Paste | 2 | public | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.002`: Research.Done (recipe lane gate) |
+| `GDE.Research.001` | Study: Quaymark Repair Paste | 2 | home | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.002`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.002` | Study: Courtscribe Warmth Elixir | 3 | home | 5x `GDE.Material.0040` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.003`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.003` | Study: Ringward Appraisal Lens | 4 | home | 6x `GDE.Item.ThresholdGlass` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.004`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.004` | Study: Canalweft Survey Chalk | 2 | public | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.006`: Research.Done (recipe lane gate) |
+| `GDE.Research.004` | Study: Canalweft Survey Chalk | 2 | home | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.006`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.005` | Study: Quietquill Mending Tonic | 3 | home | 5x `GDE.Item.QuietstackParchment` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.007`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.007` | Study: Bondwake Warmth Elixir | 2 | public | 4x `GDE.Material.0047` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.010`: Research.Done (recipe lane gate) |
+| `GDE.Research.007` | Study: Bondwake Warmth Elixir | 2 | home | 4x `GDE.Material.0047` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.010`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.008` | Study: Frostglass Appraisal Lens | 3 | home | 5x `GDE.Item.CryostaticSalt`, 1x `GDE.Item.ThermalWitnessStrip` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.011`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.009` | Study: Starbloom Focus Draught | 4 | home | 6x `GDE.Item.SuspendedGardenNectar` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.012`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.010` | Study: Mintward Mending Tonic | 2 | public | 4x `GDE.Item.TreasurySilverFilings` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.014`: Research.Done (recipe lane gate) |
+| `GDE.Research.010` | Study: Mintward Mending Tonic | 2 | home | 4x `GDE.Item.TreasurySilverFilings` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.014`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.012` | Study: Mirrorway Clarity Tea | 4 | home | 6x `GDE.Item.CausewayMirrorSliver` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.016`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.013` | Study: Bridgegleam Appraisal Lens | 2 | public | 4x `GDE.Item.StormwickThread` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.018`: Research.Done (recipe lane gate) |
+| `GDE.Research.013` | Study: Bridgegleam Appraisal Lens | 2 | home | 4x `GDE.Item.StormwickThread` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.018`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.014` | Study: Starwatch Focus Draught | 3 | home | 5x `GDE.Item.ObservatoryLensDust` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.019`: Research.Done (recipe lane gate) |
 
@@ -104,77 +95,77 @@ The 57 rows of `0.47A Data/New_Spell_Research_57.json` are the existing Chapter 
 
 | `GDE.Research.018` | Study: Crownwalk Survey Chalk | 4 | home | 6x `GDE.Material.0061` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.024`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.019` | Study: Lowwater Focus Draught | 2 | public | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.026`: Research.Done (recipe lane gate) |
+| `GDE.Research.019` | Study: Lowwater Focus Draught | 2 | home | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.026`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.020` | Study: Erratamark Repair Paste | 3 | home | 5x `GDE.Item.ArchiveNullInk` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.027`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.021` | Study: Crownfolio Warmth Elixir | 4 | home | 6x `GDE.Item.CrownArchiveMemoryFoil` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.028`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.022` | Study: Basinwatch Clarity Tea | 2 | public | 4x `GDE.Material.0067` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.030`: Research.Done (recipe lane gate) |
+| `GDE.Research.022` | Study: Basinwatch Clarity Tea | 2 | home | 4x `GDE.Material.0067` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.030`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.023` | Study: Northseal Survey Chalk | 3 | home | 5x `GDE.Material.0068` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.031`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.024` | Study: Horizonward Mending Tonic | 4 | home | 6x `GDE.Item.HorizonLockResonatorChip` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.032`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.025` | Study: Dockforge Repair Paste | 2 | public | 4x `GDE.Item.DryDockAnchorScale` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.034`: Research.Done (recipe lane gate) |
+| `GDE.Research.025` | Study: Dockforge Repair Paste | 2 | home | 4x `GDE.Item.DryDockAnchorScale` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.034`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.026` | Study: Screeshard Warmth Elixir | 3 | home | 5x `GDE.Item.ScreeStarshard` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.035`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.027` | Study: Farrelic Appraisal Lens | 4 | home | 6x `GDE.Material.0073` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.036`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.028` | Study: Breakwatch Survey Chalk | 2 | public | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.038`: Research.Done (recipe lane gate) |
+| `GDE.Research.028` | Study: Breakwatch Survey Chalk | 2 | home | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.038`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.029` | Study: Relayrime Mending Tonic | 3 | home | 5x `GDE.Item.SnowlineRelayCeramic` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.039`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.031` | Study: Quaymark Survey Chalk | 2 | public | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.042`: Research.Done (recipe lane gate) |
+| `GDE.Research.031` | Study: Quaymark Survey Chalk | 2 | home | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.042`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.032` | Study: Courtscribe Mending Tonic | 3 | home | 5x `GDE.Material.0040` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.043`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.034` | Study: Canalweft Warmth Elixir | 2 | public | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.046`: Research.Done (recipe lane gate) |
+| `GDE.Research.034` | Study: Canalweft Warmth Elixir | 2 | home | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | recipe_knowledge: `GDE.Recipe.046`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.035` | Study: Quietquill Appraisal Lens | 3 | home | 5x `GDE.Item.QuietstackParchment` | 1500 g / 30 min | recipe_knowledge: `GDE.Recipe.047`: Research.Done (recipe lane gate) |
 
 | `GDE.Research.036` | Study: Petitiongold Focus Draught | 4 | home | 6x `GDE.Material.0045` | 4200 g / 60 min | recipe_knowledge: `GDE.Recipe.048`: Research.Done (recipe lane gate) |
 
-| `GDE.Research.037` | Pyromancer Field Notes | 1 | public | 3x `GDE.Material.0074` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Pyromancer` Discovered (Chronicles) |
+| `GDE.Research.037` | Pyromancer Field Notes | 1 | home | 3x `GDE.Material.0074` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Pyromancer` Discovered (Chronicles) |
 
-| `GDE.Research.038` | Cryomancer Field Notes | 2 | public | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Cryomancer` Discovered (Chronicles) |
+| `GDE.Research.038` | Cryomancer Field Notes | 2 | home | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Cryomancer` Discovered (Chronicles) |
 
 | `GDE.Research.039` | Stormcaller Field Notes | 3 | home | 5x `GDE.Item.SnowlineRelayCeramic` | 1500 g / 30 min | grimoire_entry: `Quest:GDE.Quest.Path.Stormcaller` Discovered (Chronicles) |
 
 | `GDE.Research.040` | Arcanist Field Notes | 4 | home | 6x `GDE.Item.LastAnchorageVoidglass` | 4200 g / 60 min | grimoire_entry: `Quest:GDE.Quest.Path.Arcanist` Discovered (Chronicles) |
 
-| `GDE.Research.041` | Nightweaver Field Notes | 1 | public | 3x `GDE.Item.FloodlineReedFiber` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Nightweaver` Discovered (Chronicles) |
+| `GDE.Research.041` | Nightweaver Field Notes | 1 | home | 3x `GDE.Item.FloodlineReedFiber` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Nightweaver` Discovered (Chronicles) |
 
-| `GDE.Research.042` | Geomancer Field Notes | 2 | public | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Geomancer` Discovered (Chronicles) |
+| `GDE.Research.042` | Geomancer Field Notes | 2 | home | 4x `GDE.Item.BondingLacquer` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Geomancer` Discovered (Chronicles) |
 
 | `GDE.Research.043` | Lifebinder Field Notes | 3 | home | 5x `GDE.Material.0040` | 1500 g / 30 min | grimoire_entry: `Quest:GDE.Quest.Path.Lifebinder` Discovered (Chronicles) |
 
 | `GDE.Research.044` | Luminary Field Notes | 4 | home | 6x `GDE.Item.ThresholdGlass` | 4200 g / 60 min | grimoire_entry: `Quest:GDE.Quest.Path.Luminary` Discovered (Chronicles) |
 
-| `GDE.Research.045` | Trickster Field Notes | 1 | public | 3x `GDE.Material.0042` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Trickster` Discovered (Chronicles) |
+| `GDE.Research.045` | Trickster Field Notes | 1 | home | 3x `GDE.Material.0042` | 120 g / 5 min | grimoire_entry: `Quest:GDE.Quest.Path.Trickster` Discovered (Chronicles) |
 
-| `GDE.Research.046` | Wayfarer Field Notes | 2 | public | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Wayfarer` Discovered (Chronicles) |
+| `GDE.Research.046` | Wayfarer Field Notes | 2 | home | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | grimoire_entry: `Quest:GDE.Quest.Path.Wayfarer` Discovered (Chronicles) |
 
 | `GDE.Research.047` | Spellwarden Field Notes | 3 | home | 5x `GDE.Item.QuietstackParchment` | 1500 g / 30 min | grimoire_entry: `Quest:GDE.Quest.Path.Spellwarden` Discovered (Chronicles) |
 
 | `GDE.Research.048` | Battlemage Field Notes | 4 | home | 6x `GDE.Material.0045` | 4200 g / 60 min | grimoire_entry: `Quest:GDE.Quest.Path.Battlemage` Discovered (Chronicles) |
 
-| `GDE.Research.049` | Market Hidden Record Archive Study | 1 | public | 3x `GDE.Item.FloodlineReedFiber` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D01.1` Discovered (Atlas clue) |
+| `GDE.Research.049` | Market Hidden Record Archive Study | 1 | home | 3x `GDE.Item.FloodlineReedFiber` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D01.1` Discovered (Atlas clue) |
 
-| `GDE.Research.050` | Barleywake Weather Witness Archive Study | 1 | public | 3x `GDE.Item.AmberBarleyHusk` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D03.3` Discovered (Atlas clue) |
+| `GDE.Research.050` | Barleywake Weather Witness Archive Study | 1 | home | 3x `GDE.Item.AmberBarleyHusk` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D03.3` Discovered (Atlas clue) |
 
-| `GDE.Research.051` | Lamplark Upper Route Archive Study | 1 | public | 3x `GDE.Material.0058` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D06.2` Discovered (Atlas clue) |
+| `GDE.Research.051` | Lamplark Upper Route Archive Study | 1 | home | 3x `GDE.Material.0058` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D06.2` Discovered (Atlas clue) |
 
-| `GDE.Research.052` | Brambleward Upper Route Archive Study | 1 | public | 3x `GDE.Item.BrambleResin` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D09.2` Discovered (Atlas clue) |
+| `GDE.Research.052` | Brambleward Upper Route Archive Study | 1 | home | 3x `GDE.Item.BrambleResin` | 120 g / 5 min | clue_index: `Place:GDE.Secret.H.D09.2` Discovered (Atlas clue) |
 
-| `GDE.Research.053` | Canalweft Hidden Record Archive Study | 2 | public | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D02.1` Discovered (Atlas clue) |
+| `GDE.Research.053` | Canalweft Hidden Record Archive Study | 2 | home | 4x `GDE.Item.CanalPearlSilt` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D02.1` Discovered (Atlas clue) |
 
-| `GDE.Research.054` | Bridgegleam Hidden Record Archive Study | 2 | public | 4x `GDE.Item.StormwickThread` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D05.1` Discovered (Atlas clue) |
+| `GDE.Research.054` | Bridgegleam Hidden Record Archive Study | 2 | home | 4x `GDE.Item.StormwickThread` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D05.1` Discovered (Atlas clue) |
 
-| `GDE.Research.055` | Lowwater Weather Witness Archive Study | 2 | public | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D07.3` Discovered (Atlas clue) |
+| `GDE.Research.055` | Lowwater Weather Witness Archive Study | 2 | home | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D07.3` Discovered (Atlas clue) |
 
-| `GDE.Research.056` | Breakwatch Upper Route Archive Study | 2 | public | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D10.2` Discovered (Atlas clue) |
+| `GDE.Research.056` | Breakwatch Upper Route Archive Study | 2 | home | 4x `GDE.Item.BreakwaterStormOre` | 450 g / 15 min | clue_index: `Place:GDE.Secret.S.D10.2` Discovered (Atlas clue) |
 
 | `GDE.Research.057` | Frostglass Upper Route Archive Study | 3 | home | 5x `GDE.Item.CryostaticSalt`, 1x `GDE.Item.ThermalWitnessStrip` | 1500 g / 30 min | clue_index: `Place:GDE.Secret.M.D03.2` Discovered (Atlas clue) |
 
@@ -184,31 +175,31 @@ The 57 rows of `0.47A Data/New_Spell_Research_57.json` are the existing Chapter 
 
 | `GDE.Research.060` | Ringward Weather Witness Archive Study | 4 | home | 6x `GDE.Item.ThresholdGlass` | 4200 g / 60 min | clue_index: `Place:GDE.Secret.A.D01.3` Discovered (Atlas clue) |
 
-| `GDE.Research.061` | Lamplark Provenance Study | 1 | public | 3x `GDE.Material.0058` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D06.61` Catalogued + `Lore_GDE.Lore.H.D06.61` |
+| `GDE.Research.061` | Lamplark Provenance Study | 1 | home | 3x `GDE.Material.0058` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D06.61` Catalogued + `Lore_GDE.Lore.H.D06.61` |
 
-| `GDE.Research.062` | Giltbloom Weather Survey | 2 | public | 4x `GDE.Material.0059` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D06.62` Catalogued + `Lore_GDE.Lore.S.D06.62` |
+| `GDE.Research.062` | Giltbloom Weather Survey | 2 | home | 4x `GDE.Material.0059` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D06.62` Catalogued + `Lore_GDE.Lore.S.D06.62` |
 
 | `GDE.Research.063` | Cloisterink Restoration Notes | 3 | home | 5x `GDE.Material.0060` | 1500 g / 30 min | grimoire_entry: `Lore:GDE.Lore.M.D06.63` Catalogued + `Lore_GDE.Lore.M.D06.63` |
 
 | `GDE.Research.064` | Crownwalk Habitat Index | 4 | home | 6x `GDE.Material.0061` | 4200 g / 60 min | grimoire_entry: `Lore:GDE.Lore.A.D06.64` Catalogued + `Lore_GDE.Lore.A.D06.64` |
 
-| `GDE.Research.065` | Waxwatch Provenance Study | 1 | public | 3x `GDE.Item.MemorialWax` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D07.65` Catalogued + `Lore_GDE.Lore.H.D07.65` |
+| `GDE.Research.065` | Waxwatch Provenance Study | 1 | home | 3x `GDE.Item.MemorialWax` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D07.65` Catalogued + `Lore_GDE.Lore.H.D07.65` |
 
-| `GDE.Research.066` | Lowwater Weather Survey | 2 | public | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D07.66` Catalogued + `Lore_GDE.Lore.S.D07.66` |
+| `GDE.Research.066` | Lowwater Weather Survey | 2 | home | 4x `GDE.Item.LowwaterLumenMoss` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D07.66` Catalogued + `Lore_GDE.Lore.S.D07.66` |
 
 | `GDE.Research.067` | Erratamark Restoration Notes | 3 | home | 5x `GDE.Item.ArchiveNullInk` | 1500 g / 30 min | grimoire_entry: `Lore:GDE.Lore.M.D07.67` Catalogued + `Lore_GDE.Lore.M.D07.67` |
 
 | `GDE.Research.068` | Crownfolio Habitat Index | 4 | home | 6x `GDE.Item.CrownArchiveMemoryFoil` | 4200 g / 60 min | grimoire_entry: `Lore:GDE.Lore.A.D07.68` Catalogued + `Lore_GDE.Lore.A.D07.68` |
 
-| `GDE.Research.069` | Duskroot Provenance Study | 1 | public | 3x `GDE.Item.WeatheredBoneShard` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D08.69` Catalogued + `Lore_GDE.Lore.H.D08.69` |
+| `GDE.Research.069` | Duskroot Provenance Study | 1 | home | 3x `GDE.Item.WeatheredBoneShard` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D08.69` Catalogued + `Lore_GDE.Lore.H.D08.69` |
 
-| `GDE.Research.070` | Basinwatch Weather Survey | 2 | public | 4x `GDE.Material.0067` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D08.70` Catalogued + `Lore_GDE.Lore.S.D08.70` |
+| `GDE.Research.070` | Basinwatch Weather Survey | 2 | home | 4x `GDE.Material.0067` | 450 g / 15 min | grimoire_entry: `Lore:GDE.Lore.S.D08.70` Catalogued + `Lore_GDE.Lore.S.D08.70` |
 
 | `GDE.Research.071` | Northseal Restoration Notes | 3 | home | 5x `GDE.Material.0068` | 1500 g / 30 min | grimoire_entry: `Lore:GDE.Lore.M.D08.71` Catalogued + `Lore_GDE.Lore.M.D08.71` |
 
 | `GDE.Research.072` | Horizonward Habitat Index | 4 | home | 6x `GDE.Item.HorizonLockResonatorChip` | 4200 g / 60 min | grimoire_entry: `Lore:GDE.Lore.A.D08.72` Catalogued + `Lore_GDE.Lore.A.D08.72` |
 
-| `GDE.Research.073` | Brambleward Provenance Study | 1 | public | 3x `GDE.Item.BrambleResin` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D09.73` Catalogued + `Lore_GDE.Lore.H.D09.73` |
+| `GDE.Research.073` | Brambleward Provenance Study | 1 | home | 3x `GDE.Item.BrambleResin` | 120 g / 5 min | grimoire_entry: `Lore:GDE.Lore.H.D09.73` Catalogued + `Lore_GDE.Lore.H.D09.73` |
 
 Not built (FA-0.47-09, OB-F-41): `GDE.Research.006` (Recipe.008 → bait GDE.Utility.0019), `GDE.Research.011` (015 → 0026), `GDE.Research.016` (022 → 0033), `GDE.Research.030` (040 → 0051), `GDE.Research.033` (044 → 0055).
 
@@ -221,14 +212,13 @@ Not built (FA-0.47-09, OB-F-41): `GDE.Research.006` (Recipe.008 → bait GDE.Uti
   - Lore research catalogues its entry.
   - A clue study marks the secret Discovered with its clue shown.
 - **Chronicles chapter:** it holds the oath and lore entries.
-- **Public price:** the same price and time as at home (the bible says so; Chapter A's 1.25x / 1.5x applies only to Archive spell study).
 - **Bible candidate numbers:** fees, durations and quantities are kept unchanged.
 
 ## Obligation rows
 
 | Row | Change |
 |---|---|
-| OB-F-30 | IMPLEMENTED (public research + Laboratory gate) |
+| OB-F-30 | IMPLEMENTED; restated by FA-0.47-11 (home Arcane Library research + Laboratory gate) |
 | OB-F-24 | F-research part IMPLEMENTED (strip use); row stays OPEN for the 4 F-professions gather sources |
 | OB-F-25 | F-research part IMPLEMENTED (research inputs by template); OPEN for recipes / sinks / restoration |
 | OB-F-03 | research specimen use noted (row was already IMPLEMENTED) |
@@ -239,17 +229,14 @@ Not built (FA-0.47-09, OB-F-41): `GDE.Research.006` (Recipe.008 → bait GDE.Uti
 ## Studio test script (not run; Studio was not used in this lane)
 
 1. **Setup.** Edit mode: Workspace `PlaceKind = "Neighborhood"`, `NeighborhoodId = "H.HOME"`, `FeatureProfile = "Gameplay"`, `StudioStartingLevel = 60`. Play with a fresh mock profile (no house).
-2. **Reading room desk, no property.**
-   - Walk to the site row (z ≈ 100), slot 4, READING ROOM DESK. The window lists the Hollowmere tier-1 projects (`GDE.Research.037, 041, 045, 049-052, 061, 065, 069, 073`).
-   - Press **Study** on `GDE.Research.061`. Expect "Field observation needed: record H.D06 ..." and nothing paid.
-3. **Field observation and inputs.** From a Server `execute_luau`:
+2. **No house, no research (FA-0.47-11).** Fire `RequestStartResearch("GDE.Research.061")` from a Client `execute_luau`. Expect "Build an Arcane Library first." and nothing paid.
+3. **Field observation and inputs.** Buy a Cottage and an Arcane Library. From a Server `execute_luau`:
    - `game.ServerStorage.DebugAtlasRecord:Fire(player, "H.D06")` (Studio hook, AchievementService:Discover);
    - `game.ServerStorage.DebugGrantItem:Fire(player, "GDE.Material.0058", 3)`.
-   
-   Press Study again. Expect: gold −120, the 3 soot taken, and the status line "Researching ... The desk takes no queue."
-4. **No queue.** Prepare `GDE.Research.037` the same way (district `H.D10`, 3x `GDE.Material.0074`) and press Study. Expect "The reading room desk runs one project at a time..." and nothing paid.
-5. **Home-only.** Fire `RequestStartResearch("ShadowBolt")` from a Client `execute_luau`. Expect "Build an Arcane Library first."
-   - With `NeighborhoodId = "M.HOME"` and a tier-3 project (`GDE.Research.002`, district `M.D01`, 5x `GDE.Material.0040`): refused at the M desk (whose list is empty: every M project is tier 3-4).
+
+   Study `GDE.Research.061` at the home Library. Expect: gold −120 and the 3 soot taken. Without the Atlas record: "Field observation needed: record H.D06 ..." and nothing paid.
+4. **Queue.** A second project goes into the 0.46 research queue as for any home research.
+5. **Home-only.** Every project, inherited (`ShadowBolt`) or 0.47, runs only at the home Library.
 6. **Completion and effects.** Set Workspace `DebugTimeOffset` to 400 (seconds; Util/Clock), or wait 5 minutes. Within 5 s, expect:
    - "Research complete: Study ...! Lore page added: Lamplark Provenance Study ...";
    - the Grimoire Chronicles shows the lore entry catalogued, with its text;
