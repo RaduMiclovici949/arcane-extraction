@@ -279,6 +279,13 @@ for id, displayName in require(script.Parent.Identity047).Titles do
 	Cosmetics[id] = { displayName = displayName, slot = "Title" }
 end
 
+-- 0.47 H02: the unranked cup recognition titles (Config/Social047;
+-- TournamentService grants each once; no stats)
+for id, displayName in require(script.Parent.Social047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
+
 for _, def in Cosmetics do
 	table.freeze(def)
 end

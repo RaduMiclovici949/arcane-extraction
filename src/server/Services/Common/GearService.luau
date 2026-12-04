@@ -13,6 +13,10 @@
 --   BroomService (speed), MerchantService (sell
 --   price), Prompts (break-in / search hold times), LootService (WP3 luck).
 -- Police use issued gear, so their own traits don't count during a police run.
+-- 0.47 H02 Equal Focus Cup: SetNormalized(player, true) makes a duelist's
+-- own gear, identity, Ascension and paid stats count for nothing (like a
+-- police run), the wand multiplier 1 and max health the base 100, until
+-- SetNormalized(player, false) (TournamentService, practice bouts only).
 -- 0.3 WP2: identity modifiers (IdentityService: lineage + Path) combine with
 -- gear here, clamped by Config/StatCaps; empty while the Identities flag is
 -- off. With the flag on, identity also sets the character's MaxHealth.
@@ -61,6 +65,7 @@ local schoolStats: { [Player]: { [string]: { [string]: any } }? } = {} -- 0.47 F
 local ambushUntil: { [Player]: number } = {}
 local lastStandUsed: { [Player]: boolean } = {}
 local lastPlateRegen: { [Player]: number } = {}
+local normalized: { [Player]: boolean? } = {} -- 0.47 H02 Equal Focus bouts
 
 local function defaultOf(rule: string): any
 	return Modifiers.default(rule :: any)
@@ -139,6 +144,14 @@ end
 -- Identity max health (flag on): 100 x (1 + maxHealthPct), keeping the
 -- current health fraction. Flag off leaves Roblox's default alone.
 local function applyMaxHealth(player: Player)
+	if normalized[player] then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 and humanoid.MaxHealth ~= PlayerConfig.MaxHealth then
+			humanoid.MaxHealth = PlayerConfig.MaxHealth
+			humanoid.Health = math.min(humanoid.Health, PlayerConfig.MaxHealth)
+		end
+		return
+	end
 	local data = DataService and DataService:GetData(player)
 	local persistent = data
 		and (
@@ -173,7 +186,7 @@ local function applyMaxHealth(player: Player)
 end
 
 local function recompute(player: Player)
-	local isPolice = RaidService:IsPolice(player)
+	local isPolice = RaidService:IsPolice(player) or normalized[player] == true
 	local equipped = InventoryService:GetEquipped(player)
 	stats[player] = if equipped and not isPolice then combine(player, equipped) else {}
 	-- 0.47 F: the stats of each school an equipped crafted trait is scoped to
@@ -216,7 +229,7 @@ end
 -- x its enhancement (Config/StatCaps.WandMultiplier, Util/Enhancement).
 -- 1 with no wand or the flag off.
 function GearService:WandMultiplier(player: Player): number
-	if not FeatureFlags.isEnabled("CombatModel") then
+	if not FeatureFlags.isEnabled("CombatModel") or normalized[player] then
 		return 1
 	end
 	local equipped = InventoryService:GetEquipped(player)
@@ -226,6 +239,20 @@ function GearService:WandMultiplier(player: Player): number
 	end
 	local base = StatCaps.WandMultiplier[math.clamp(wand.tier or 1, 1, 4)]
 	return Enhancement.wandMultiplier(base, wand.e or 0)
+end
+
+-- 0.47 H02: normalized practice gear for an Equal Focus bout (on) or the
+-- player's own gear again (off). Recomputes at once (max mana / health).
+function GearService:SetNormalized(player: Player, on: boolean)
+	if (normalized[player] == true) == on then
+		return
+	end
+	normalized[player] = if on then true else nil
+	recompute(player)
+end
+
+function GearService:IsNormalized(player: Player): boolean
+	return normalized[player] == true
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).
@@ -411,6 +438,7 @@ function GearService:Start()
 		ambushUntil[player] = nil
 		lastStandUsed[player] = nil
 		lastPlateRegen[player] = nil
+		normalized[player] = nil
 	end)
 end
 

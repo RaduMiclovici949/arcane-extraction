@@ -334,6 +334,17 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 H02 (lane H-social): unranked cups through DuelService (Equal Focus
+	-- Cup with normalized practice gear, Bracket Masters), the opt-in property
+	-- exhibition list and the four community restorations (cross-server
+	-- MemoryStore aggregate, fail closed). Needs Duels for the cups. Off =
+	-- no cup, no listing, no contribution or payout.
+	Social047 = {
+		default = false,
+		since = "0.47",
+		gate = "Social047H tests + Studio cup / exhibition / community run (single client; multi-client 0.6)",
+		description = "Unranked cups, property exhibitions and community restorations.",
+	},
 	-- 0.47 G01 (lane G-identity): lineage evolution (same family, Ascension
 	-- I/II/III/V/VII/X, confirmed in the hub) and the 12 Path journeys (title
 	-- paid once). Needs Identities on. Off = no evolution, no journey payment,
@@ -575,6 +586,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Social047",
 		"Identity047",
 		"Collections047",
 		"Endgame047",
