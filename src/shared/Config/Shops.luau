@@ -132,7 +132,8 @@ end
 --   MaterialSink: gold + crafting materials for a consumable not sold before.
 --   Vendor      : a bible vendor binding (Vendors.json) whose GDE item is a
 --                 runtime template, at its candidate price. Sold in the Tavern
---                 until Chapter D/G places the binding's site NPC; never a
+--                 until Chapter D/G places the binding's site NPC (the three
+--                 D bindings now sell at Config/SiteCounters047); never a
 --                 Valuable (shops never sell them). docs/audits/0.47/C/SEAMS.md
 --                 lists the bindings that are still missing and why.
 -- Every number is [DEFAULT] (0.47 autonomous design), final in 0.65.
@@ -160,27 +161,9 @@ local vendorTavern: { Offer } = {
 		kind = "Vendor",
 		binding = "GDE.VendorBinding.BondingLacquer",
 	},
-	-- 0.47 E closure (OB-D-02): the three D vendor bindings at their bible
-	-- prices, sold in the Tavern until the S.D03 / A.D08 / H.D05 counters
-	-- (GDE.NPC.*.1) are placed. Tools and chalk never sell to merchants.
-	{
-		templateId = "GDE.Item.HarborSignalChalk",
-		price = 22,
-		kind = "Vendor",
-		binding = "GDE.VendorBinding.HarborSignalChalk",
-	},
-	{
-		templateId = "GDE.Item.CargoInspectionLens",
-		price = 153,
-		kind = "Vendor",
-		binding = "GDE.VendorBinding.CargoInspectionLens",
-	},
-	{
-		templateId = "GDE.Item.AnchorAlignmentPlumb",
-		price = 1350,
-		kind = "Vendor",
-		binding = "GDE.VendorBinding.AnchorAlignmentPlumb",
-	},
+	-- 0.47 E closure (OB-E-20): the three D vendor bindings (Harbor Signal
+	-- Chalk, Cargo Inspection Lens, Anchor Alignment Plumb) are sold only at
+	-- their authored site counters (Config/SiteCounters047), never here.
 	-- 0.47 E closure (OB-E-15 / OB-D-02): the three crafted field kit items
 	-- (bible GDE.Recipe.003 / 005 / 006, Chapter F) as material sinks: the
 	-- recipe's named inputs as their base materials, plus gold. [DEFAULT]

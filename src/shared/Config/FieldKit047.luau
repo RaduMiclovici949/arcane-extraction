@@ -9,10 +9,12 @@
 --     live natural debuff contract of a matching class put on you, and end
 --     that patch's effect on you for its instance (Util/HazardRules.cleanse).
 --     Nothing to cleanse = not used up.
---   Route marks (Survey / Signal Chalk, effect "RouteMark"): a private mark
---     at your aim point; only you see it (FieldKitService sends it to you
---     alone, RouteMarkController draws it locally). duration 0 = until the
---     run ends. Cap per owner: the oldest goes when you place one more.
+--   Route marks (Survey / Signal Chalk, effect "RouteMark"): a mark at your
+--     aim point; only you see it, or you and your squad in this run for a
+--     `squad` chalk (bible "owner/squad", OB-E-19). FieldKitService sends it
+--     per recipient, RouteMarkController draws it locally. duration 0 = until
+--     the run ends. Cap per owner: the oldest goes when you place one more.
+--   The three D vendor items sell at their site counters (Config/SiteCounters047).
 --   Site tools (kind "Tool", template field siteTool): read the authored
 --     site fixtures of their district (SiteToolService).
 -- Hazard classes are [DEFAULT] (0.47 autonomous design): the bible names one

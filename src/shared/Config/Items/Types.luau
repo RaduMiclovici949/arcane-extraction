@@ -28,6 +28,8 @@ export type ItemKind =
 --   NaturalCleanse : ends one natural debuff of `hazardClass` on you (Clarity Teas)
 --   RouteMark      : a private route mark at your aim for `duration` seconds
 --                    (0 = the run); `anchorOnly` = near a built site anchor
+--                    `squad` = the owner's squad in the same run sees it too
+--                    (bible "owner/squad", OB-E-19); else the owner only
 --   `cooldown`: seconds before another of the same effect (shared category)
 export type ConsumableDef = {
 	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell" | "NaturalWard" | "NaturalCleanse" | "RouteMark",
@@ -39,6 +41,7 @@ export type ConsumableDef = {
 	hazardClass: string?,
 	cooldown: number?,
 	anchorOnly: boolean?,
+	squad: boolean?,
 }
 
 export type ItemTemplate = {

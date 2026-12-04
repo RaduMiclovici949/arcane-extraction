@@ -315,6 +315,10 @@ return function(Runtime: any, Test: any)
 					sold[offer.templateId] = true
 				end
 			end
+			-- 0.47 E closure OB-E-20: authored site counters sell too
+			for item in Runtime.require(Shared .. "Config/SiteCounters047").ByItem do
+				sold[item] = true
+			end
 			-- 0.47 D03 (tests/Explore047): the explored districts' pool items roll at sockets
 			local DistrictPoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 			for _, district in Runtime.require(Shared .. "Config/Exploration047").Districts do

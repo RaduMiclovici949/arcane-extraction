@@ -1,10 +1,12 @@
 --!strict
--- 0.47 E closure (OB-D-02): draws YOUR private route marks (Survey / Signal
--- Chalk, server FieldKitService). Display only: the server sends the marks
--- to their owner alone (RouteMarks remote) and this draws them as local,
--- non-replicated parts, so no other player ever sees them. A timed mark
--- fades at its expiresAt (server time); the server also sends an update.
+-- 0.47 E closure (OB-D-02): draws YOUR route marks (Survey / Signal Chalk,
+-- server FieldKitService). Display only: the server sends each player the
+-- marks they may see (RouteMarks remote): their own, plus the squad chalk
+-- marks of their squad in this run (OB-E-19, labelled with the owner's
+-- name); this draws them as local, non-replicated parts. A timed mark fades
+-- at its expiresAt (server time); the server also sends an update.
 
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -23,7 +25,16 @@ local drawn: { [number]: Drawn } = {}
 
 function RouteMarkController:Init(_registry) end
 
-local function draw(id: number, at: Vector3, index: number): BasePart
+local function labelFor(owner: unknown, index: number): string
+	local me = Players.LocalPlayer
+	if type(owner) == "number" and owner ~= me.UserId then
+		local mate = Players:GetPlayerByUserId(owner)
+		return Text.format("Ui.RouteMark.SquadLabel", { name = if mate then mate.DisplayName else tostring(owner) })
+	end
+	return Text.format("Ui.RouteMark.Label", { n = index })
+end
+
+local function draw(id: number, at: Vector3, text: string): BasePart
 	local part = Instance.new("Part")
 	part.Name = `RouteMark{id}`
 	part.Anchored = true
@@ -46,7 +57,7 @@ local function draw(id: number, at: Vector3, index: number): BasePart
 	label.TextStrokeTransparency = 0.4
 	label.Font = Enum.Font.GothamBold
 	label.TextScaled = true
-	label.Text = Text.format("Ui.RouteMark.Label", { n = index })
+	label.Text = text
 	label.Parent = gui
 	gui.Parent = part
 	part.Parent = folder
@@ -64,7 +75,7 @@ local function onSnapshot(payload: any)
 	for index, mark in payload.marks do
 		if type(mark) == "table" and type(mark.id) == "number" and typeof(mark.at) == "Vector3" then
 			drawn[mark.id] = {
-				part = draw(mark.id, mark.at, index),
+				part = draw(mark.id, mark.at, labelFor(mark.owner, index)),
 				expiresAt = if type(mark.expiresAt) == "number" then mark.expiresAt else nil,
 			}
 		end

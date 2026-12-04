@@ -464,6 +464,9 @@ return function(Runtime: any, Test: any)
 			["GDE.VendorBinding.AnchorAlignmentPlumb"] = { item = "GDE.Item.AnchorAlignmentPlumb", price = 1350 },
 		}
 		it("every binding whose item exists and may be sold is a flagged Vendor offer at its price", function()
+			-- 0.47 E closure OB-E-20: the three D bindings sell at their authored
+			-- site counters instead (Config/SiteCounters047, tests/SquadSite047E)
+			local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
 			local offered: { [string]: any } = {}
 			for _, list in Shops.Vendor047 do
 				for _, offer in list do
@@ -478,7 +481,14 @@ return function(Runtime: any, Test: any)
 				local template = Items[def.item]
 				local sellable = template ~= nil and template.kind ~= "Valuable"
 				local offer = offered[binding]
-				if sellable then
+				local counter = SiteCounters.ById[binding]
+				if counter then
+					expect(offer).toBeNil()
+					expect(counter.stock[1].item).toBe(def.item)
+					expect(counter.stock[1].price).toBe(def.price)
+					expect(template.sourcePending).toBeNil()
+					expect(ItemRules.sellPrice({ id = def.item })).toBeNil() -- no buy-sell loop
+				elseif sellable then
 					expect(`{binding} {offer ~= nil}`).toBe(`{binding} true`)
 					expect(offer.templateId).toBe(def.item)
 					expect(offer.price).toBe(def.price)

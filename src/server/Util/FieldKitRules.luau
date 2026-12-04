@@ -4,7 +4,10 @@
 -- tests/ItemSeams047E.spec.luau. FieldKitService / SiteToolService run them.
 --   Route marks: per owner, at most MarkCap live (placing one more drops the
 --   oldest); a mark with expiresAt passes at that time, otherwise it lasts
---   until the run ends (clear). Only the owner's own marks are ever listed.
+--   until the run ends (clear). Only the owner's own marks are ever listed
+--   by visibleTo; visibleFor adds the squad marks (chalk `squad`, bible
+--   "owner/squad", OB-E-19) of the viewer's squadmates in the same run
+--   (the caller passes them from SquadService:GetSquadmatesHere).
 --   Site tools: each server session draws the fixtures' readings once
 --   (one damaged seal; one orientation per anchor).
 
@@ -13,7 +16,7 @@ local FieldKit = require(ReplicatedStorage.Shared.Config.FieldKit047)
 
 local FieldKitRules = {}
 
-export type Mark = { id: number, at: Vector3, expiresAt: number?, item: string }
+export type Mark = { id: number, at: Vector3, expiresAt: number?, item: string, owner: number, squad: boolean }
 export type Ledger = { seq: number, byOwner: { [number]: { Mark }? } }
 
 function FieldKitRules.newLedger(): Ledger
@@ -72,7 +75,8 @@ function FieldKitRules.place(
 	at: Vector3,
 	now: number,
 	duration: number,
-	item: string
+	item: string,
+	squad: boolean?
 ): Mark
 	FieldKitRules.prune(ledger, owner, now)
 	local marks = ledger.byOwner[owner] or {}
@@ -83,6 +87,8 @@ function FieldKitRules.place(
 		at = at,
 		expiresAt = if duration > 0 then now + duration else nil,
 		item = item,
+		owner = owner,
+		squad = squad == true,
 	}
 	table.insert(marks, mark)
 	while #marks > FieldKit.MarkCap do
@@ -96,7 +102,7 @@ function FieldKitRules.clear(ledger: Ledger, owner: number)
 	ledger.byOwner[owner] = nil
 end
 
--- The marks `viewer` may see: only their own, never another player's.
+-- The marks `viewer` owns (live ones), never another player's.
 function FieldKitRules.visibleTo(ledger: Ledger, viewer: number, now: number): { Mark }
 	local out: { Mark } = {}
 	local marks: { Mark } = ledger.byOwner[viewer] or {}
@@ -106,6 +112,51 @@ function FieldKitRules.visibleTo(ledger: Ledger, viewer: number, now: number): {
 		end
 	end
 	return out
+end
+
+-- OB-E-19: everything `viewer` may see: their own marks, plus the squad
+-- marks of `squadmates` (user ids of the viewer's squad in this run, from
+-- SquadService). Owner-only marks of anyone else are never listed.
+function FieldKitRules.visibleFor(ledger: Ledger, viewer: number, squadmates: { number }, now: number): { Mark }
+	local out = FieldKitRules.visibleTo(ledger, viewer, now)
+	for _, mate in squadmates do
+		if mate ~= viewer then
+			for _, mark in FieldKitRules.visibleTo(ledger, mate, now) do
+				if mark.squad then
+					table.insert(out, mark)
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- OB-E-19: who receives a new mark: its owner, plus the owner's squadmates
+-- in this run when the chalk is a squad chalk; nobody else.
+function FieldKitRules.recipients(owner: number, squad: boolean, squadmates: { number }): { number }
+	local out = { owner }
+	if squad then
+		for _, mate in squadmates do
+			if mate ~= owner and not table.find(out, mate) then
+				table.insert(out, mate)
+			end
+		end
+	end
+	return out
+end
+
+-- A stable signature of a mark list (ids in order), to resend only changes.
+function FieldKitRules.signature(marks: { Mark }): string
+	local ids: { number } = {}
+	for _, mark in marks do
+		table.insert(ids, mark.id)
+	end
+	table.sort(ids)
+	local parts: { string } = {}
+	for _, id in ids do
+		table.insert(parts, tostring(id))
+	end
+	return table.concat(parts, ",")
 end
 
 -- The readings of a site tool's fixtures for one server session (1-based

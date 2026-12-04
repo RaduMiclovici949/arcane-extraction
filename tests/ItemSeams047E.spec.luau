@@ -20,6 +20,7 @@ return function(Runtime: any, Test: any)
 	local Hazards = Runtime.require(Shared .. "Config/NaturalHazards047")
 	local Statuses = Runtime.require(Shared .. "Config/Statuses")
 	local Shops = Runtime.require(Shared .. "Config/Shops")
+	local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 	local Exploration = Runtime.require(Shared .. "Config/Exploration047")
@@ -70,6 +71,10 @@ return function(Runtime: any, Test: any)
 		explored[district] = true
 	end
 	local function sourceOf(id: string): string?
+		-- 0.47 E closure OB-E-20: an authored site counter (tests/SquadSite047E)
+		if SiteCounters.ByItem[id] then
+			return "counter:" .. SiteCounters.ByItem[id].site
+		end
 		if Shops.Vendor047ById.Tavern[id] then
 			return "shop:" .. Shops.Vendor047ById.Tavern[id].kind
 		end
@@ -109,10 +114,11 @@ return function(Runtime: any, Test: any)
 					expect(Grimoire.ChapterOf[id]).toBe(if t.kind == "Tool" then "Artifacts" else "Arcana")
 				end
 			end
-			-- the authored vendor bindings at their bible prices; the crafted three as material sinks
-			expect(Shops.Vendor047ById.Tavern["GDE.Item.HarborSignalChalk"].price).toBe(22)
-			expect(Shops.Vendor047ById.Tavern["GDE.Item.CargoInspectionLens"].price).toBe(153)
-			expect(Shops.Vendor047ById.Tavern["GDE.Item.AnchorAlignmentPlumb"].price).toBe(1350)
+			-- the authored vendor bindings at their bible prices, at their site
+			-- counters (OB-E-20); the crafted three as material sinks
+			expect(SiteCounters.ByItem["GDE.Item.HarborSignalChalk"].stock[1].price).toBe(22)
+			expect(SiteCounters.ByItem["GDE.Item.CargoInspectionLens"].stock[1].price).toBe(153)
+			expect(SiteCounters.ByItem["GDE.Item.AnchorAlignmentPlumb"].stock[1].price).toBe(1350)
 			for _, id in { "GDE.Utility.0014", "GDE.Utility.0016", "GDE.Utility.0017" } do
 				expect(Shops.Vendor047ById.Tavern[id].kind).toBe("MaterialSink")
 			end
@@ -290,11 +296,12 @@ return function(Runtime: any, Test: any)
 			for _, mark in Rules.visibleTo(ledger, 2, 10) do
 				expect(mark.item).toBe("GDE.Utility.0078")
 			end
-			-- the server sends marks to their owner alone; the client draws them locally
+			-- the server sends each viewer its own list (owner + squad marks of its
+			-- squad, OB-E-19: tests/SquadSite047E); the client draws them locally
 			local kit = read("src/server/Services/Map/FieldKitService.luau")
 			expect(has(kit, "RouteMarks:FireClient(player")).toBe(true)
 			expect(has(kit, "FireAllClients")).toBe(false)
-			expect(has(kit, "visibleTo(ledger, player.UserId")).toBe(true)
+			expect(has(kit, "visibleFor(ledger, player.UserId")).toBe(true)
 			expect(has(read("src/shared/Net.luau"), '"RouteMarks"')).toBe(true)
 		end)
 

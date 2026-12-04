@@ -3883,7 +3883,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 25,
 		rarity = "Rare",
-		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5 },
+		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5, squad = true },
 	},
 	{
 		id = "GDE.Utility.0100",
@@ -3984,7 +3984,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 30,
 		rarity = "Uncommon",
-		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5 },
+		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5, squad = true },
 	},
 	{
 		id = "GDE.Utility.0089",
@@ -4093,7 +4093,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 45,
 		rarity = "Uncommon",
-		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5 },
+		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5, squad = true },
 	},
 	{
 		id = "GDE.Utility.0082",
@@ -4160,7 +4160,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 75,
 		rarity = "Rare",
-		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5 },
+		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5, squad = true },
 	},
 	{
 		id = "GDE.Utility.0118",
@@ -4236,7 +4236,7 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 100,
 		rarity = "Rare",
-		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5 },
+		consumable = { effect = "RouteMark", amount = 1, castTime = 0, duration = 0, cooldown = 5, squad = true },
 	},
 	{
 		id = "GDE.Utility.0111",

@@ -147,6 +147,11 @@ def sourced(repo):
                             (repo / 'src/shared/Config/CursedEquipment.luau').read_text(encoding='utf-8')))
     shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
     vendor = set(re.findall(r'templateId = "(GDE\.[^"]+)"', shops.partition('local vendorTavern')[2]))
+    # 0.47 E closure (OB-E-20): BEGIN site-counter block. Items an authored
+    # site counter (Config/SiteCounters047) sells are bought there.
+    counters = (repo / 'src/shared/Config/SiteCounters047.luau').read_text(encoding='utf-8')
+    vendor |= set(re.findall(r'item = "(GDE\.[^"]+)", price = \d+', counters))
+    # END site-counter block
     caravans = (repo / 'src/shared/Config/Caravans047.luau').read_text(encoding='utf-8')
     for stock in re.findall(r'\{ ("GDE\.[^}]*) \},\s*"GDE\.Event', caravans):
         vendor |= set(re.findall(r'"(GDE\.[^"]+)"', stock))
@@ -370,6 +375,8 @@ def field_kit(item, base, family):
                 'cooldown': int(effect.get('cooldown_seconds') or FIELD_KIT_MARK_COOLDOWN)}
         if effect.get('visited_site_required'):
             cons['anchorOnly'] = True
+        if 'owner/squad' in (item.get('use') or ''):  # OB-E-19: the bible shares it with the squad
+            cons['squad'] = True
     t = dict(base, kind='Consumable', goldValue=value, consumable=cons)
     t['_note'] = f'{kind} {cons["amount"]}'
     return t
