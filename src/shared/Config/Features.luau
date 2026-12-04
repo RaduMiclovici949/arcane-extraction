@@ -345,6 +345,18 @@ local flags: { [string]: Flag } = {
 		gate = "Collections047G tests + Studio run (record entries, milestone paid once, journey step facts, menu view)",
 		description = "Regional collections, completion achievements and legendary journeys.",
 	},
+	-- 0.47 G04 contracts and endgame (EndgameService, Config/Endgame047): the
+	-- 12 expedition ladders (need DeepExpeditions, AuthoredWorld,
+	-- ExpeditionModifiers and Ascension), veteran contract variants on the
+	-- authored Daily / Weekly boards (need Contracts + AuthoredWorld; shown in
+	-- the Contracts menu tab) and earned Aether Shards for veteran contracts.
+	-- Off = the 0.46 / 0.47 F boards exactly, no ladder, no veteran shards.
+	Endgame047 = {
+		default = false,
+		since = "0.47",
+		gate = "Endgame047G tests + Studio run (veteran offer accepted and completed, ladder paid once after a deep route in its modifier window)",
+		description = "Expedition ladders, veteran contracts and earned shards for veterans.",
+	},
 	-- 0.47 F professions (bible F04, GDE-J01-10): the seven profession tracks
 	-- (ProfessionService: xp from verified outcomes, ranks, titles), material
 	-- service sinks and restoration at the district sites (ServiceDeskService),
@@ -541,6 +553,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"DeepExpeditions",
 		"TreasureTrails",
 		"Collections047",
+		"Endgame047",
 		"Professions047",
 		"Gathering047",
 		"Unidentified047",
@@ -579,7 +592,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 33, -- 0.47 G: Collections047
+	Version = 34, -- 0.47 G: Collections047, Endgame047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

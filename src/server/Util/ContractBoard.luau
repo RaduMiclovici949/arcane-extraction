@@ -35,7 +35,9 @@ local function offersFor(
 ): { string }
 	local pool: { string } = {}
 	for _, template in Contracts.List do
-		if template.category == category and not table.find(exclude or {}, template.id) then
+		-- 0.47 G04: veteran variants live on the authored boards only (the
+		-- legacy board stays exactly the 0.3 F05 board)
+		if template.category == category and not template.veteran and not table.find(exclude or {}, template.id) then
 			table.insert(pool, template.id)
 		end
 	end
@@ -116,7 +118,9 @@ function ContractBoard.progress(state: State, facts: { [string]: number }, now: 
 			and (not instance.Expires or now < instance.Expires)
 			and instance.Progress < template.count
 		then
-			instance.Progress = math.min(template.count, instance.Progress + (facts[template.kind] or 0))
+			-- 0.47 G04: a conditioned (veteran) template counts only its qualified fact
+			local key = if template.condition then `{template.kind}:{template.condition}` else template.kind
+			instance.Progress = math.min(template.count, instance.Progress + (facts[key] or 0))
 			if instance.Progress >= template.count then
 				table.insert(completed, instance)
 			end

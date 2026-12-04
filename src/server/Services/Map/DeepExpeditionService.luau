@@ -430,6 +430,16 @@ local function pay(player: Player, state: Live, index: number): boolean
 	return outcome == "committed"
 end
 
+-- 0.47 G04: OnRouteSettled(fn(player, info)) after a route's settlement
+-- (expedition ladders, EndgameService). Deferred, so it runs after this
+-- settlement step committed; info = { runId, routeId, startedAt, outcome,
+-- role, ascensionRank, mapId, paid }. The listener verifies the stage
+-- receipts itself (ReceiptService), it never trusts `paid`.
+local settledCallbacks: { (Player, any) -> () } = {}
+function DeepExpeditionService:OnRouteSettled(callback: (Player, any) -> ())
+	table.insert(settledCallbacks, callback)
+end
+
 function DeepExpeditionService:Settle(player: Player, summary: any)
 	local state = states[player]
 	if not state then
@@ -451,6 +461,19 @@ function DeepExpeditionService:Settle(player: Player, summary: any)
 	DeepRoute.settle(state, summary.outcome)
 	states[player] = nil
 	stopHazard(player)
+	local info = table.freeze({
+		runId = state.runId,
+		routeId = state.routeId,
+		startedAt = state.startedAt,
+		outcome = summary.outcome,
+		role = summary.role,
+		ascensionRank = summary.ascensionRank,
+		mapId = summary.mapId,
+		paid = #indexes,
+	})
+	for _, callback in settledCallbacks do
+		task.defer(callback, player, info)
+	end
 	if summary.outcome == "Extracted" and paid > 0 then
 		Notify:FireClient(
 			player,

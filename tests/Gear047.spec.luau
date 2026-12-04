@@ -733,8 +733,9 @@ return function(Runtime: any, Test: any)
 			return data
 		end
 
-		it("four projects, each a tier-3 -> tier-4 upgrade of the same kind", function()
-			expect(#GearProjects.List).toBe(4)
+		it("at least four projects, each a tier-3 -> tier-4 upgrade of the same kind", function()
+			-- 0.47 G04 adds the other bible projects' upgrade routes (invariant, not a count pin)
+			expect(#GearProjects.List).toBeAtLeast(4)
 			for _, p in GearProjects.List do
 				local base, output = Items[p.base], Items[p.output]
 				expect(base.kind).toBe(output.kind)

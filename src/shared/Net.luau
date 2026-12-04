@@ -50,6 +50,9 @@ local REMOTE_NAMES = {
 	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden
 	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService court (Neighborhood)
 	"RequestMaterialSink", -- (sinkId: string)  Map: deliver a material sink at its desk (or its NPC on duty) in reach
+	-- 0.47 G04 contracts and endgame (Endgame047 flag; EndgameService, Common)
+	"RequestEndgame", -- (action: "Status")  -> EndgameSnapshot
+	"EndgameSnapshot", -- (server -> owner: { ladders = { { id, name, region, ascensionMin, route, stagesNeeded, modifier, modifierActive, modifierNextAt?, title, state, why? } }, veteran = { eligible, minLevel, minAscension }, shards = { balance, perContract, weekUsed, weekCap, prices }, now })
 	"RequestRestore", -- (profileId: string, uid: string)  Map site bench (carried item) / Neighborhood Maintenance court (stash item)
 	"RequestGarden", -- (action: "Plant"|"Harvest", slot: string, profileId: string?)  Neighborhood: public garden bed or home Greenhouse in reach
 	-- 0.47 E closure OB-E-26 boss trait telegraphs (Bosses047 flag; BossGearService -> BossTelegraphController)

@@ -96,6 +96,103 @@ local list: { Project } = {
 		materials = { Wood = 24, Essence = 20, Gem = 10 },
 		gold = 3500,
 	},
+	-- 0.47 G04 (lane G-endgame): the upgrade route of the other bible projects
+	-- whose output is wand / armor / trinket gear. Base = a tier-3 piece of the
+	-- same archetype (name family) [DEFAULT]; materials / gold follow the C02
+	-- rows of the same kind [DEFAULT] (0.47 autonomous design). Project 08
+	-- (Horizonward Travel Broom) stays recipe-only: brooms have no enhancement
+	-- and are not upgrade gear (docs/audits/0.47/G/ENDGAME.md).
+	{
+		id = "GDE.EndgameProject.03", -- bible: Starbloom Ritual Circlet (trinket)
+		base = "GDE.Equipment.0350", -- Cloisterink Ritual Circlet
+		output = "GDE.Equipment.0059",
+		recipe = "GDE.Recipe.076",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0115", -- bible GDE.Recipe.076 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Metal = 16, Gem = 10, Essence = 12 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.06", -- bible: Crownwalk Reserve Vest (armor)
+		base = "GDE.Equipment.0054", -- Quietquill Reserve Vest
+		output = "GDE.Equipment.0071",
+		recipe = "GDE.Recipe.088",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0059", -- bible GDE.Recipe.088 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Cloth = 24, Essence = 16, Gem = 8 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.07", -- bible: Crownfolio Duelist Band (trinket)
+		base = "GDE.Equipment.0058", -- Frostglass Duelist Band
+		output = "GDE.Equipment.0075",
+		recipe = "GDE.Recipe.092",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0115", -- bible GDE.Recipe.092 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Metal = 16, Gem = 10, Essence = 12 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.09", -- bible: Farrelic Field Medic Focus (wand)
+		base = "GDE.Equipment.0066", -- Starwatch Field Medic Focus
+		output = "GDE.Equipment.0083",
+		recipe = "GDE.Recipe.100",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0051", -- bible GDE.Recipe.100 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Wood = 24, Essence = 16, Gem = 8 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.10", -- bible: Lastanchor Surveyor Coat (armor)
+		base = "GDE.Equipment.0070", -- Cloisterink Surveyor Coat
+		output = "GDE.Equipment.0087",
+		recipe = "GDE.Recipe.104",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0059", -- bible GDE.Recipe.104 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Cloth = 24, Essence = 16, Gem = 8 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.11", -- bible: Ringward Reserve Vest (armor)
+		base = "GDE.Equipment.0170", -- Courtscribe Reserve Vest
+		output = "GDE.Equipment.0091",
+		recipe = "GDE.Recipe.108",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0115", -- bible GDE.Recipe.108 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Cloth = 24, Essence = 16, Gem = 8 },
+		gold = 3000,
+	},
+	{
+		id = "GDE.EndgameProject.12", -- bible: Petitiongold Duelist Band (trinket)
+		base = "GDE.Equipment.0174", -- Quietquill Duelist Band
+		output = "GDE.Equipment.0095",
+		recipe = "GDE.Recipe.112",
+		quest = "GDE.Quest.Region.A.2",
+		trophy = "GDE.Boss.0123", -- bible GDE.Recipe.112 boss component
+		trophyCount = 1,
+		level = 3,
+		workshopLevel = 2,
+		materials = { Metal = 16, Gem = 10, Essence = 12 },
+		gold = 3000,
+	},
 }
 
 local byId: { [string]: Project } = {}

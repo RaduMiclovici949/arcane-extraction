@@ -16,6 +16,11 @@ export type Template = {
 	mapId: string?,
 	unlock: string?,
 	minAscension: number?, -- 0.46 FB.32: offered from this Ascension rank
+	-- 0.47 G04 veteran variant (Endgame047 flag, Util/EndgameRules): offered on
+	-- the authored Daily / Weekly boards only to a veteran wizard; progress
+	-- counts the qualified fact "<kind>:<condition>" (never the plain kind)
+	veteran: boolean?,
+	condition: ("LowGear" | "BossClean" | "Duty")?,
 	kind: "ExtractItems" | "ExtractRuns" | "Kills",
 	count: number,
 	tier: number,
@@ -139,6 +144,81 @@ for rank = 1, 10 do
 		minAscension = rank,
 		reward = { gold = 0, xp = 0 },
 		unlock = "Cosmetic_TitleTrial" .. rank,
+	})
+end
+
+-- 0.47 G04 veteran contracts (bible R18 / D05: optional high-skill
+-- versions of existing activities; Config/Endgame047.VeteranCandidates).
+-- Existing kinds, existing board slots (offer counts unchanged) and the
+-- reward of the baseline template of the same kind and cycle (no extra
+-- payout for the condition). Conditions are server facts
+-- (Util/EndgameRules.runFacts):
+--   LowGear   : legal extraction (never Red) in a tier >= 2 region with
+--               every gear piece worn or carried at most region tier - 1
+--   BossClean : an eligible boss / encounter success contributed to with
+--               no down or death earlier in the run
+--   Duty      : a Watch duty run ended by extraction after 5 minutes
+--               (solo, quiet-server safe: no other player is needed)
+for _, row in
+	{
+		{
+			id = "D.Vet.LowGear.1",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "LowGear",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "D.Vet.Duty.1",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Duty",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "W.Vet.LowGear.3",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "LowGear",
+			count = 3,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.BossClean.1",
+			category = "Weekly",
+			kind = "Kills",
+			condition = "BossClean",
+			count = 1,
+			base = "W.Kills.30",
+		},
+		{
+			id = "W.Vet.Duty.3",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Duty",
+			count = 3,
+			base = "W.ExtractRuns.5",
+		},
+	} :: { any }
+do
+	local base: Template? = nil
+	for _, t in list do
+		if t.id == row.base then
+			base = t
+		end
+	end
+	assert(base, `veteran contract {row.id}: unknown base {row.base}`)
+	table.insert(list, {
+		id = row.id,
+		category = row.category,
+		kind = row.kind,
+		condition = row.condition,
+		count = row.count,
+		tier = 2, -- [DEFAULT] (0.47 autonomous design): shown as Adept
+		veteran = true,
+		reward = { gold = base.reward.gold, xp = base.reward.xp },
 	})
 end
 
