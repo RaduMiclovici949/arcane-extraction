@@ -140,7 +140,15 @@ return function(Runtime: any, Test: any)
 					placed[spec.rune] = (placed[spec.rune] or 0) + 1
 				end
 			end
+			-- 0.47 D03 rite / lineage runes are placed by Util/ExploreWorld (tests/Explore047)
+			local explored: { [string]: boolean } = {}
+			for _, rune in Runtime.require("ReplicatedStorage/Shared/Config/Exploration047").Runes do
+				explored[rune.id] = true
+			end
 			for _, rune in Runes.List do
+				if explored[rune.id] then
+					continue
+				end
 				expect(`{rune.id} {placed[rune.id]}`).toBe(`{rune.id} 1`)
 				expect(Strings.en[rune.title] ~= nil).toBe(true)
 				expect(Strings.en[rune.text] ~= nil).toBe(true)

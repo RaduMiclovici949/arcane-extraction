@@ -296,6 +296,17 @@ local flags: { [string]: Flag } = {
 	-- 0.47 B05: treasure maps start an authored trail (server Config/TreasureTrails)
 	-- with puzzle clues instead of the random 3-site hunt. Needs AuthoredWorld.
 	-- Off = the 0.46 random hunt.
+	-- 0.47 D03: functional exploration (Config/Exploration047): greybox site
+	-- buildings with their planned district-pool loot sockets, three-step
+	-- secrets (once per account), rites and lineage inscriptions. Built by
+	-- Util/ExploreWorld with AuthoredWorld + the region flag; run by
+	-- ExplorationService. Off = nothing is built, no prompt exists.
+	Exploration047 = {
+		default = false,
+		since = "0.47",
+		gate = "Explore047 tests + Studio exploration run (traverse, secret, rite, lineage, sockets)",
+		description = "Explorable district sites, secrets, rites and lineage inscriptions.",
+	},
 	TreasureTrails = {
 		default = false,
 		since = "0.47",
@@ -384,6 +395,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Exploration047",
 		"RareProvenance",
 		"EconomyVendors",
 		"GearProgression",

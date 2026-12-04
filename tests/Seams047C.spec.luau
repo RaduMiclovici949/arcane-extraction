@@ -223,10 +223,11 @@ return function(Runtime: any, Test: any)
 				expect(`{id} {string.find(seam.reason, "cursed equipment", 1, true) == nil}`).toBe(`{id} true`)
 			end
 			local armory, arcana = Grimoire.ById.Armory, Grimoire.ById.Arcana
-			expect(armory.version).toBe(2)
+			-- 0.47 D03 (tests/Explore047): v3 / v5 add the explored district-pool items
+			expect(armory.version).toBe(3)
 			expect(#armory.entries).toBe(armory.size)
-			expect(armory.size).toBe(47 + 17)
-			expect(arcana.version).toBe(4)
+			expect(armory.size).toBe(47 + 17 + 101)
+			expect(arcana.version).toBe(5)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)
 		end)

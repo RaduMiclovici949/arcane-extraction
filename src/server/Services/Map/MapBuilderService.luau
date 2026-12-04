@@ -25,6 +25,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local StableIds = require(Shared.Util.StableIds)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
+local ExploreWorld = require(script.Parent.Parent.Parent.Util.ExploreWorld)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
@@ -1150,6 +1151,13 @@ function MapBuilderService:Init(_registry)
 		end
 		channels(layout.root, layout.gates)
 		layout.root.Parent = workspace
+		-- 0.47 D03: the exploration batch (sites, sockets, secret steps, rites,
+		-- lineage inscriptions) after the retained buildings that host sockets
+		if FeatureFlags.isEnabled("Exploration047") then
+			local explore = ExploreWorld.region(region.id)
+			fixtures(explore, { fixtures = ExploreWorld.fixtureSpecs(region.id) })
+			explore.Parent = workspace
+		end
 	end
 end
 

@@ -25,6 +25,24 @@ local list: { Secret } = {
 	},
 }
 
+-- 0.47 D03: the exploration secrets (Config/Exploration047). Each is solved
+-- in the world (three ordered steps); the first step also has a spell route
+-- (its district rite) where one exists.
+local Exploration = require(script.Parent.Exploration047)
+local rites: { [string]: boolean } = {}
+for _, rite in Exploration.Rites do
+	rites[rite.secret] = true
+end
+for _, secret in Exploration.Secrets do
+	local solutions: { Solution } = {
+		{ kind = "World", detail = "examine the marking, search the rooftop, open the compartment, in order" },
+	}
+	if rites[secret.id] then
+		table.insert(solutions, { kind = "Spell", detail = "complete the district rite for the first step" })
+	end
+	table.insert(list, { id = secret.id, region = secret.region, displayName = secret.name, solutions = solutions })
+end
+
 local byId: { [string]: Secret } = {}
 for _, secret in list do
 	assert(not byId[secret.id], `Duplicate secret {secret.id}`)

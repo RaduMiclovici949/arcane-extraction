@@ -7,7 +7,10 @@
 -- pages (Config/Lore): the fallen star, the crypt candle, the mill's night
 -- cargo, the old mine, Old Marta. [DEFAULT] (0.47 autonomous design)
 
-export type Rune = { id: string, title: string, text: string }
+-- 0.47 D03: the rite runes and the 49 lineage inscriptions come from
+-- Config/Exploration047 (`lineage` = the Config/Lineages id whose readers also
+-- get that lineage's journal entry, ExplorationService).
+export type Rune = { id: string, title: string, text: string, lineage: string? }
 
 local list: { Rune } = {
 	{ id = "StarStone", title = "Rune.StarStone.Title", text = "Rune.StarStone.Text" }, -- chapel
@@ -17,6 +20,10 @@ local list: { Rune } = {
 	{ id = "DeepSeam", title = "Rune.DeepSeam.Title", text = "Rune.DeepSeam.Text" }, -- Old Mine road
 	{ id = "SwampWard", title = "Rune.SwampWard.Title", text = "Rune.SwampWard.Text" }, -- Witch's Hut
 }
+
+for _, rune in require(script.Parent.Exploration047).Runes do
+	table.insert(list, table.clone(rune))
+end
 
 local byId: { [string]: Rune } = {}
 for _, rune in list do

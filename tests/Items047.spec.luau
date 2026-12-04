@@ -312,6 +312,17 @@ return function(Runtime: any, Test: any)
 					sold[offer.templateId] = true
 				end
 			end
+			-- 0.47 D03 (tests/Explore047): the explored districts' pool items roll at sockets
+			local DistrictPoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
+			for _, district in Runtime.require(Shared .. "Config/Exploration047").Districts do
+				for _, kind in { "Trade", "Work", "Rare" } do
+					for _, entry in DistrictPoolItems[`GDE.Pool.{district}.{kind}`] or {} do
+						if not entry.condition then
+							sold[entry.id] = true
+						end
+					end
+				end
+			end
 			for _, t in Catalog do
 				if Cursed.ByItem[t.id] or sold[t.id] then
 					expect(t.sourcePending).toBeNil()

@@ -145,7 +145,17 @@ def sourced(repo):
                             (repo / 'src/shared/Config/CursedEquipment.luau').read_text(encoding='utf-8')))
     shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
     vendor = set(re.findall(r'templateId = "(GDE\.[^"]+)"', shops.partition('local vendorTavern')[2]))
-    return cursed, vendor
+    # 0.47 D03: the district pools of the exploration batch roll at physical
+    # sockets (Config/Exploration047 Districts), so their bound items are live
+    explore = (repo / 'src/shared/Config/Exploration047.luau').read_text(encoding='utf-8')
+    districts = re.search(r'local districts: \{ string \} = \{([^}]*)\}', explore)
+    live = set(re.findall(r'"([HSMA]\.D\d\d)"', districts.group(1))) if districts else set()
+    pools = (repo / 'src/shared/Config/DistrictPoolItems.luau').read_text(encoding='utf-8')
+    explored = set()
+    for pool, body in re.findall(r'\["GDE\.Pool\.([HSMA]\.D\d\d)\.\w+"\] = \{(.*?)\n\t\}', pools, re.S):
+        if pool in live:
+            explored |= {i for i, c in re.findall(r'id = "([^"]+)", weight = \d+(, condition = "\w+")?', body) if not c}
+    return cursed, vendor, explored
 
 
 def runtime_traits(repo):
@@ -312,7 +322,7 @@ def gen(args):
     pool_refs, source_refs, kit_refs = references(repo)
     traits = runtime_traits(repo)
     bands = valuable_bands(repo)
-    cursed, vendor = sourced(repo)
+    cursed, vendor, explored = sourced(repo)
     wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs) | cursed)
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
@@ -324,7 +334,7 @@ def gen(args):
             assert template['kind'] in ('Wand', 'Trinket', 'Armor'), item_id
             template['dropPool'] = CURSED_POOL
             template['_sourced'] = True
-        elif template and item_id in vendor:
+        elif template and (item_id in vendor or item_id in explored):
             template['_sourced'] = True
         if template:
             templates.append(template)
