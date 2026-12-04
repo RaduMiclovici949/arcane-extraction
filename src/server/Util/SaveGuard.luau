@@ -290,6 +290,13 @@ SaveGuard.RECORDS = table.freeze({
 		}),
 	},
 	{ path = "Onboarding.Tutorial.Steps", check = mapOf(isFinite) },
+	-- 0.48 WP01 (optional; owner TutorialService, no version bump): the protected
+	-- prologue stage and the optional extra steps (Ward / Path)
+	{
+		path = "Onboarding.Tutorial.Prologue",
+		check = record({ Stage = "string", StartedAt = "number", Carried = "boolean?" }),
+	},
+	{ path = "Onboarding.Tutorial.Extra", check = mapOf(isFinite) },
 	{ path = "Study", check = record({ Proven = "number" }) }, -- v28 (Active: false or { Id, EndsAt })
 	-- v30 (0.47 F professions, owner ProfessionService)
 	{

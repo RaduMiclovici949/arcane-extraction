@@ -35,6 +35,9 @@ function ItemUi.name(item: any): string
 	if item.bound then
 		name ..= " (bound)"
 	end
+	if item.o == "intro" then -- 0.48 WP01 (ED-0.48-04): the intro bell's origin tag
+		name ..= ` · {Text.get("Ui.Prologue.Card.Keepsake")}`
+	end
 	return name
 end
 
