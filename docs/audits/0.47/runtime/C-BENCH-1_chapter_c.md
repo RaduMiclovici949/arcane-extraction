@@ -20,3 +20,10 @@ Build: `integration/update-0.47` merged C lanes (items ebdcb7b, economy, gear 57
 ## Not run in Studio (covered by Lune tests)
 - Nightshade noise -15 % and announcement privacy (map runs); masterwork projects (Neighborhood Workshop L2 + chronicle quest); cursed/runestone loot drops at 2 % (seeded LootRoll tests); boss pools (interface only, Chapter E).
 - Shop rotation uses os.time(), so DebugTimeOffset cannot move vendor stock in Studio (0.46 behaviour, noted).
+
+## Follow-up attempt (Nightshade in a map)
+- A Ghost's cast is refused, so it makes no noise; noise comes only from accepted casts and break-ins.
+- Gear can't be changed mid-run ("Can't equip: that isn't in your bag.").
+- A break-in needs a lockpick in the bag ("You need a Lockpick (shop or loot)."), and the Studio grant hook only fills the stash.
+- A Studio proof of the noise difference therefore needs a Tavern-packed run (lockpick + Nightshade Cloak packed). It is still open for H; the formula is pinned by the Gear047 tests.
+- Seam for H: a Studio hook that grants into the run bag would make in-run item checks scriptable.
