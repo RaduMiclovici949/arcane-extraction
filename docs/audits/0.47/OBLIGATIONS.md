@@ -6,7 +6,14 @@ Every cross-chapter dependency, every temporary fallback that stands in for auth
 - an automated test (name it); and
 - where the obligation is runtime behaviour, a Studio record in `runtime/` (name it).
 
-"Done" without evidence is not closed. Statuses: `OPEN` → `IMPLEMENTED` (code merged, tests named) → `VERIFIED` (runtime evidence recorded).
+"Done" without evidence is not closed. Status levels (FA-0.47-03):
+- `OPEN`: not built.
+- `IMPLEMENTED`: code and named tests on a branch.
+- `INTEGRATED`: merged into `integration/update-0.47`, wired to its consumers, full checks green.
+- `RUNTIME_VERIFIED`: a Studio record in `runtime/` names it.
+- `ACCEPTED`: founder or independent review in H; never self-issued.
+
+Older rows that say `VERIFIED` mean `RUNTIME_VERIFIED`. A chapter transition (E→F, F→G, G→H) requires every row owned by the finished chapter to be at least `RUNTIME_VERIFIED`, or explicitly re-owned to a later chapter with a reason.
 
 | ID | Obligation | Raised by | Owner | Verification required | Status | Evidence |
 |---|---|---|---|---|---|---|
