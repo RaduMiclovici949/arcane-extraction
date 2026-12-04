@@ -1007,6 +1007,17 @@ return table.freeze({
 		["Loot.YouCantLootIn"] = "You can't loot in this form.",
 		["Loot.ThisContainerRequiresAn"] = "This container requires an authorized permit or commission.",
 		["Loot.PoliceDontLoot"] = "Police don't loot.",
+		-- 0.47 D04 FactionService / faction identities (Factions047)
+		["FactionService.StandingUp"] = "{name}: you are now {standing}.",
+		["FactionService.TitleUnlocked"] = "Recognized for your work! Title unlocked: {title}",
+		["Ui.Factions047.Header"] = "Factions",
+		["Ui.Factions047.Row"] = "  {name}: {standing} ({points}{toNext}) · {blurb}",
+		["Ui.Factions047.ToNext"] = ", {points} to next",
+		["Ui.Factions047.Rival"] = "    Rival: {rival} (shown only; rivalry never locks or takes anything)",
+		["Ui.Factions047.EarnScholar"] = "    Earn: research, public study, spells learned, runes read, Grimoire chapters",
+		["Ui.Factions047.EarnExplorer"] = "    Earn: secrets and districts in the Atlas, trails, deep stages, conditional routes",
+		["Ui.Factions047.RegionsHeader"] = "Regional standing (each region on its own)",
+		["Ui.Factions047.RegionRow"] = "  {region}: {standing} ({points}{toNext})",
 		-- 0.47 C03 / C04 economy (Chapter C ECONOMY)
 		["Announce.AWizard"] = "A wizard",
 		["RareFlex.Label"] = "Holder of the {rarity} {name} (#{number})",
