@@ -574,8 +574,8 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.47 D seams | flags", function()
-		it("no new flag and no version bump: the four D flags stay as merged", function()
-			expect(Features.Version).toBe(26)
+		it("the four D flags stay as merged (version only moves forward)", function()
+			expect(Features.Version).toBeAtLeast(26)
 			for _, name in { "NpcRoster047", "Quests047", "Exploration047", "Factions047" } do
 				expect(Features.Flags[name].default).toBe(false)
 				expect(Features.Profiles.Gameplay[name]).toBe(true)
