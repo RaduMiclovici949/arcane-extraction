@@ -63,8 +63,8 @@ Every open E seam is a row in [`OBLIGATIONS.md`](OBLIGATIONS.md): OB-E-01 / 03 /
 ## Chapter D open seams
 | Seam | Owner |
 |---|---|
-| Finales S.D06.4 / M.D06.4 (and chronicles Region.S.2 / Region.M.2): their gate secrets are not in the explored batch, so not offered | D (next batch) |
-| 138 site briefs + 558 planned sockets, 56 secrets, 23 rites outside the 17 batch districts; 40 neighborhood briefs | D (next batch) / F-G |
+| ~~Finales S.D06.4 / M.D06.4 (and chronicles Region.S.2 / Region.M.2): gate secrets not explored~~ Closed by 0.47 E OB-D-01: all 40 districts explored, the 8 gated finales are offered once their secret is found (`Seams047D`) | done |
+| ~~138 site briefs + 558 planned sockets, 56 secrets, 23 rites outside the 17 batch districts~~ Closed by E SITES + OB-D-01 (`OBLIGATIONS.md`); 40 neighborhood briefs remain OB-F-02 | F-G |
 | 27 finale branches name enemies with no runtime type; 32 wildlife NPCs | E (closed in the E seams pass: OB-E-04, OB-E-05) |
 | Finale furniture rewards (40), title rewards (16), `GDE.Flex.*` secret artifacts | F / G / C |
 | Faction discounts / sidegrade offers; site work verbs as NPC interactions; per-quarter commission desks | D vendors / E |

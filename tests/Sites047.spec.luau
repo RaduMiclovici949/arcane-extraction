@@ -8,6 +8,7 @@
 local fs = require("@lune/fs")
 local Roblox = require("@lune/roblox")
 local Services = require("./lib/Services")
+local Sockets = require("./lib/Sockets")
 
 type Box = { minX: number, maxX: number, minZ: number, maxZ: number }
 
@@ -77,8 +78,12 @@ return function(Runtime: any, Test: any)
 	local World = Runtime.loadFresh(Server .. "Util/ExploreWorld", engineWith({}))
 	local Arena047 = Runtime.loadFresh(Server .. "Util/BossArena047", engineWith({}))
 
+	-- the D03 batch (17 districts); 0.47 E OB-D-01 rebuilt its sites from the spec
 	local batch: { [string]: boolean } = {}
-	for _, district in Exploration.Districts do
+	for _, district in { "H.D01", "H.D02", "H.D03", "H.D04", "H.D05", "H.D06", "H.D07", "H.D08", "H.D09", "H.D10" } do
+		batch[district] = true
+	end
+	for _, district in { "S.D01", "S.D10", "M.D01", "M.D03", "M.D07", "A.D01", "A.D06" } do
 		batch[district] = true
 	end
 	local function ordinal(site: any): number
@@ -129,15 +134,11 @@ return function(Runtime: any, Test: any)
 			expect(#Exploration.Sites).toBe(240)
 		end)
 
-		it("sites outside the explored batch use the bible footprint, floor and rooms", function()
+		it("all 240 sites use the bible footprint, floor and rooms (the D03 batch too)", function()
 			local count = 0
 			for _, site in Exploration.Sites do
 				local spec = SPEC[ordinal(site)]
-				if batch[site.district] then
-					-- the D03 greybox (OB-D-01 owns its bible footprint)
-					expect(`{site.id} {site.size}`).toBe(`{site.id} {Exploration.Size}`)
-					expect(#site.rooms).toBe(0)
-				else
+				do
 					count += 1
 					expect(`{site.id} {site.size.X}x{site.size.Z}`).toBe(`{site.id} {spec.w}x{spec.d}`)
 					expect(site.size.Y).toBe(if spec.floor == 1 then 2 * Exploration.Storey else Exploration.Storey)
@@ -160,7 +161,7 @@ return function(Runtime: any, Test: any)
 					expect(`{site.id} {sorted(ids)}`).toBe(`{site.id} {sorted(spec.rooms)}`)
 				end
 			end
-			expect(count).toBe(138)
+			expect(count).toBe(240)
 		end)
 
 		it("every site Chapter E names (hazards, habitats, event phases, boss arenas) exists", function()
@@ -302,21 +303,29 @@ return function(Runtime: any, Test: any)
 		end)
 
 		it("a boss arena in front of its habitat site keeps its pads clear of every building", function()
+			local legacy = Sockets.legacyFootprints(Runtime)
 			for _, boss in Bosses047.List do
 				local at = assert(Arena047.habitatPosition(boss))
 				local site = Exploration.SiteById[boss.habitat]
-				if not batch[site.district] then
-					for _, other in Exploration.Sites do
-						if other.region == site.region then
-							local f = World.footprint(other)
-							local dx = math.max(f.minX - at.X, 0, at.X - f.maxX)
-							local dz = math.max(f.minZ - at.Z, 0, at.Z - f.maxZ)
-							-- 24 = the outermost phase pad ring (BossArena047)
-							expect(`{boss.id} {other.id} {math.sqrt(dx * dx + dz * dz) >= 24}`).toBe(
-								`{boss.id} {other.id} true`
-							)
-						end
+				local buildings: { { id: string, box: Box } } = {}
+				for _, other in Exploration.Sites do
+					if other.region == site.region then
+						table.insert(buildings, { id = other.id, box = World.footprint(other) })
 					end
+				end
+				if site.region == "H" then -- and the retained Hollowmere buildings
+					for _, f in legacy do
+						table.insert(buildings, { id = f.name, box = f })
+					end
+				end
+				for _, other in buildings do
+					local f = other.box
+					local dx = math.max(f.minX - at.X, 0, at.X - f.maxX)
+					local dz = math.max(f.minZ - at.Z, 0, at.Z - f.maxZ)
+					-- 24 = the outermost phase pad ring (BossArena047)
+					expect(`{boss.id} {other.id} {math.sqrt(dx * dx + dz * dz) >= 24}`).toBe(
+						`{boss.id} {other.id} true`
+					)
 				end
 			end
 		end)
@@ -324,15 +333,21 @@ return function(Runtime: any, Test: any)
 
 	describe("0.47 E SITES | the builder makes real buildings from the spec", function()
 		it("floors, stairs, descent, back exit, locks and room zones", function()
-			for _, regionId in { "S", "M", "A" } do
-				local tags: { [string]: { any } } = {}
+			for _, regionId in { "H", "S", "M", "A" } do
+				local tags: { [string]: { any } } = { Building = {} }
+				for _, name in { "Mill Basement", "The Crypt", "Manor Vault" } do -- retained hosts (B02)
+					local host = Roblox.Instance.new("Model")
+					host.Name = name
+					table.insert(tags.Building, host)
+				end
 				local root = Runtime.loadFresh(Server .. "Util/ExploreWorld", engineWith(tags)).region(regionId)
 				local models = 0
 				for _, model in root:GetChildren() do
 					local site = Exploration.SiteById[model:GetAttribute("ExploreSiteId") or ""]
-					if model:IsA("Model") and site and #site.rooms > 0 then
+					if model:IsA("Model") and site then
 						models += 1
-						local locked = site.access == "restricted"
+						-- a host site's sockets stand in its retained host building (B02)
+						local locked = site.access == "restricted" and site.host == nil
 						expect(model:FindFirstChild("Ladder") ~= nil).toBe(true)
 						expect(model:FindFirstChild("FrontLintel") ~= nil).toBe(true)
 						expect(`{site.id} {model:FindFirstChild("BackLintel") ~= nil}`).toBe(`{site.id} {not locked}`)
@@ -357,7 +372,7 @@ return function(Runtime: any, Test: any)
 						expect(sorted(rooms)).toBe(sorted(SPEC[ordinal(site)].rooms))
 					end
 				end
-				expect(models).toBe(if regionId == "M" then 7 * 6 else 8 * 6)
+				expect(models).toBe(60)
 			end
 		end)
 	end)

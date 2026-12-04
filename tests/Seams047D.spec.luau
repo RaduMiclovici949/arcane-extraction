@@ -78,7 +78,8 @@ return function(Runtime: any, Test: any)
 	local SaveMigrations = Runtime.require(Server .. "Util/SaveMigrations")
 	local TreasureHunt = Runtime.require(Server .. "Util/TreasureHunt")
 
-	local SEAM_FINALES = { ["GDE.Quest.S.D06.4"] = true, ["GDE.Quest.M.D06.4"] = true }
+	-- the two finales whose gate was outside the D03 batch (0.47 E OB-D-01 built it)
+	local FORMER_SEAM_FINALES = { ["GDE.Quest.S.D06.4"] = true, ["GDE.Quest.M.D06.4"] = true }
 
 	local function src(path: string): string
 		return fs.readFile(path)
@@ -149,7 +150,7 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.47 D seams | finale secret gates read the exploration record", function()
-		it("8 gated finales; a gate outside the explored batch is a seam, never offered", function()
+		it("8 gated finales; every gate is an explored secret, offered once it is found", function()
 			local gated, seams = 0, {}
 			for _, def in Quests047.List do
 				if def.secrets then
@@ -160,50 +161,52 @@ return function(Runtime: any, Test: any)
 				end
 			end
 			expect(gated).toBe(8)
-			table.sort(seams)
-			expect(table.concat(seams, ",")).toBe(
-				"GDE.Quest.M.D06.4:GDE.Secret.M.D06.1,GDE.Quest.S.D06.4:GDE.Secret.S.D06.1"
-			)
+			-- 0.47 E OB-D-01: S.D06 and M.D06 are explored, so no gate is a seam
+			expect(table.concat(seams, ",")).toBe("")
 			local save: any = { Quests = { Done = {}, Authored = {} } }
 			local always = {
 				secretRevealed = function()
 					return true
 				end,
 			}
-			for id in SEAM_FINALES do
-				local def = Quests047.ById[id]
-				for _, prerequisite in def.prerequisites do
-					save.Quests.Done[prerequisite] = 1
-				end
-				local ok, reason = Rules.available(def, save, always)
-				expect(`{id} {ok} {reason}`).toBe(`{id} false seam`)
-			end
-			-- the 6 explored gates are offered once the secret is found
+			local never = {
+				secretRevealed = function()
+					return false
+				end,
+			}
 			local offered = 0
 			for _, def in Quests047.List do
-				if def.secrets and #Rules.secretSeams(def) == 0 then
+				if def.secrets then
 					for _, prerequisite in def.prerequisites do
 						save.Quests.Done[prerequisite] = 1
 					end
+					expect(`{def.id} {Rules.available(def, save, never)}`).toBe(`{def.id} false`)
 					if Rules.available(def, save, always) then
 						offered += 1
 					end
 				end
 			end
-			expect(offered).toBe(6)
+			expect(offered).toBe(8)
+			for id in FORMER_SEAM_FINALES do
+				local ok, reason = Rules.available(Quests047.ById[id], save, always)
+				expect(`{id} {ok} {reason}`).toBe(`{id} true nil`)
+			end
 		end)
 
-		it("the regional chronicles that need a seam finale wait with it", function()
+		it("the regional chronicles that waited on a seam finale only wait on the finale itself", function()
 			local waiting = {}
 			for _, def in Quests047.List do
 				for _, prerequisite in def.prerequisites do
-					if SEAM_FINALES[prerequisite] then
+					if FORMER_SEAM_FINALES[prerequisite] then
 						table.insert(waiting, def.id)
 					end
 				end
 			end
 			table.sort(waiting)
 			expect(table.concat(waiting, ",")).toBe("GDE.Quest.Region.M.2,GDE.Quest.Region.S.2")
+			for _, id in waiting do
+				expect(#Rules.secretSeams(Quests047.ById[id])).toBe(0)
+			end
 		end)
 
 		it("one discovery predicate: the exploration claim counts, nothing else for a GDE secret", function()
@@ -551,7 +554,7 @@ return function(Runtime: any, Test: any)
 					expect(live.kind).toBe("trail")
 				end
 			end
-			expect(toSecret).toBe(17)
+			expect(toSecret).toBe(40) -- every rumor target is an explored secret (0.47 E OB-D-01)
 			-- NpcService offers an explored secret only where its batch is built
 			local npcService = src("src/server/Services/Common/NpcService.luau")
 			expect(string.find(npcService, 'isEnabled("Exploration047")', 1, true) ~= nil).toBe(true)

@@ -1,12 +1,15 @@
 --!strict
--- 0.47 D03 functional exploration: builds the greybox batch of
+-- 0.47 D03 functional exploration: builds the greybox sites of
 -- Config/Exploration047 for one region (MapBuilderService calls it when
--- AuthoredWorld, the region flag and Exploration047 are on).
---   site buildings  floor, walls, flat roof, a climbable ladder to the roof,
---                   a doorway toward `facing`; restricted sites are locked
---                   buildings (Tags.Building, BuildingType, a Door and a
---                   Window: BreakInService / EntryService break-in, lockpick,
---                   key and window rules, crime flow through them)
+-- AuthoredWorld, the region flag and Exploration047 are on). Since 0.47 E
+-- (SITES + OB-D-01) every one of the 240 sites is built from its
+-- Buildings_280 spec.
+--   site buildings  the bible footprint, walls, flat roof, a climbable
+--                   ladder to the roof, a doorway toward `facing`; restricted
+--                   sites are locked buildings (Tags.Building, BuildingType,
+--                   a Door and a Window: BreakInService / EntryService
+--                   break-in, lockpick, key and window rules, crime flow
+--                   through them)
 --   sockets         Tags.Container parts with SocketId, ContainerType,
 --                   AuthoredLootAccess, DistrictLootPool, RefillSeconds,
 --                   RegionTier, DistrictId (LootTables.SocketArchetypes);
@@ -17,12 +20,12 @@
 --                   shape (MapBuilderService builds them, FixtureService runs
 --                   them); names "Rite:<id>:<step>" / "Lineage:<id>"
 --   annexes         greybox ground on the outer edge of a district cell
---                   (cut open above a basement site)
---   bible sites     (0.47 E SITES, sites with rooms) the Buildings_280
---                   footprint; a back doorway to the lane (open sites); an
---                   upper storey with inner stairs (floor 1) or a basement
---                   down a descent well (floor -1); the bible rooms as
---                   non-blocking zone parts (RoomId, RoomLevel)
+--                   (cut open above a basement site); in Hollowmere the
+--                   terrain is cut open instead (terrainCuts, MapBuilderService)
+--   floors / rooms  a back doorway to the lane (open sites); an upper storey
+--                   with inner stairs (floor 1) or a basement down a descent
+--                   well (floor -1); the bible rooms as non-blocking zone
+--                   parts (RoomId, RoomLevel)
 --   district record a stone tagged Tags.AtlasSite (AtlasId = district id) in
 --                   front of each district's second site: AchievementService
 --                   gives it the "Record in Atlas" prompt (Atlas discovery)
@@ -356,85 +359,6 @@ local function wallPart(model: Model, name: string, base: CFrame, size: Vector3,
 	Build.part(model, name, size, base * CFrame.new(offset), color, Enum.Material.Plaster)
 end
 
-local function shell(model: Model, site: Site, locked: boolean)
-	local size = site.size
-	local w, h, d = size.X, size.Y, size.Z
-	local base = CFrame.new(site.at) * CFrame.Angles(0, yaw(site), 0)
-	local color = if locked then VAULT else PLASTER
-	Build.part(model, "Floor", Vector3.new(w, 0.4, d), base * CFrame.new(0, 0.2, 0), WOOD, Enum.Material.WoodPlanks)
-	wallPart(model, "BackWall", base, Vector3.new(w, h, WALL), Vector3.new(0, h / 2, -d / 2), color)
-	wallPart(model, "LeftWall", base, Vector3.new(WALL, h, d), Vector3.new(-w / 2, h / 2, 0), color)
-	wallPart(model, "RightWall", base, Vector3.new(WALL, h, d), Vector3.new(w / 2, h / 2, 0), color)
-	local side = (w - DOOR_WIDTH) / 2
-	wallPart(
-		model,
-		"FrontLeft",
-		base,
-		Vector3.new(side, h, WALL),
-		Vector3.new(-(DOOR_WIDTH + side) / 2, h / 2, d / 2),
-		color
-	)
-	wallPart(
-		model,
-		"FrontRight",
-		base,
-		Vector3.new(side, h, WALL),
-		Vector3.new((DOOR_WIDTH + side) / 2, h / 2, d / 2),
-		color
-	)
-	wallPart(
-		model,
-		"Lintel",
-		base,
-		Vector3.new(DOOR_WIDTH, h - DOOR_HEIGHT, WALL),
-		Vector3.new(0, DOOR_HEIGHT + (h - DOOR_HEIGHT) / 2, d / 2),
-		color
-	)
-	-- flat roof: the rooftop is part of the site (reached by the ladder or a broom)
-	Build.part(
-		model,
-		"Roof",
-		Vector3.new(w + 1, 1, d + 1),
-		base * CFrame.new(0, h + 0.5, 0),
-		STONE,
-		Enum.Material.Slate
-	)
-	local ladder = Instance.new("TrussPart")
-	ladder.Name = "Ladder"
-	ladder.Anchored = true
-	ladder.Size = Vector3.new(2, h + 2, 2)
-	ladder.CFrame = base * CFrame.new(w / 2 + 1, (h + 2) / 2, 0)
-	ladder.Color = WOOD
-	ladder.Parent = model
-	local entrance =
-		Build.part(model, "Entrance", Vector3.new(1, 1, 1), base * CFrame.new(0, h + 2, d / 2 + 0.5), STONE)
-	entrance.Transparency = 1
-	entrance.CanCollide = false
-	entrance.CanQuery = false
-	entrance.CanTouch = false
-	Build.sign(entrance, site.name, SIGN)
-	if locked then
-		Build.part(
-			model,
-			"Door",
-			Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, WALL * 0.6),
-			base * CFrame.new(0, DOOR_HEIGHT / 2, d / 2),
-			WOOD,
-			Enum.Material.Wood
-		)
-		local window = Build.part(
-			model,
-			"Window",
-			Vector3.new(0.4, 3, 3.5),
-			base * CFrame.new(-w / 2 - WALL / 2 - 0.1, 5, 0),
-			Color3.fromRGB(170, 210, 230),
-			Enum.Material.Glass
-		)
-		window.Transparency = 0.3
-		model:SetAttribute("BuildingType", ExploreWorld.LockedType)
-	end
-end
-
 local function slab(model: Model, name: string, box: Box, y: number, thickness: number, color: Color3)
 	Build.part(
 		model,
@@ -511,7 +435,7 @@ local function truss(model: Model, name: string, at: Vector3, bottom: number, to
 	part.Parent = model
 end
 
--- 0.47 E SITES: a Buildings_280 site (footprint, floor and rooms from the bible).
+-- A Buildings_280 site (footprint, floor and rooms from the bible).
 local function bibleShell(model: Model, site: Site, locked: boolean)
 	local w, h, d = site.size.X, site.size.Y, site.size.Z
 	local base = CFrame.new(site.at) * CFrame.Angles(0, yaw(site), 0)
@@ -653,7 +577,7 @@ end
 function ExploreWorld.annexPieces(annex: Exploration.Annex): { Box }
 	local holes: { Box } = {}
 	for _, site in Exploration.Sites do
-		if site.district == annex.district and site.floor == -1 and #site.rooms > 0 then
+		if site.district == annex.district and site.floor == -1 then
 			table.insert(holes, ExploreWorld.walls(site))
 		end
 	end
@@ -666,7 +590,31 @@ function ExploreWorld.annexPieces(annex: Exploration.Annex): { Box }
 	return ExploreWorld.subtract(box, holes)
 end
 
--- Builds the region's batch under a new folder (not parented). Host sockets
+-- Where the terrain must be cut open for basement sites (pure): Hollowmere's
+-- ground is terrain, so each basement site there gets an air block over its
+-- walls, from below its basement floor to just above the ground (the other
+-- regions' annex parts are cut by annexPieces).
+export type TerrainCut = { cframe: CFrame, size: Vector3 }
+function ExploreWorld.terrainCuts(regionId: string): { TerrainCut }
+	local annexed: { [string]: boolean } = {}
+	for _, annex in Exploration.Annexes do
+		annexed[annex.district] = true
+	end
+	local out: { TerrainCut } = {}
+	for _, site in Exploration.Sites do
+		if site.region == regionId and site.floor == -1 and not annexed[site.district] then
+			local w = ExploreWorld.walls(site)
+			local bottom, top = -Exploration.BasementDepth - 1, 1
+			table.insert(out, {
+				cframe = CFrame.new((w.minX + w.maxX) / 2, (bottom + top) / 2, (w.minZ + w.maxZ) / 2),
+				size = Vector3.new(w.maxX - w.minX, top - bottom, w.maxZ - w.minZ),
+			})
+		end
+	end
+	return out
+end
+
+-- Builds the region's sites under a new folder (not parented). Host sockets
 -- go straight into their retained building (already in the workspace).
 -- `world`: what is already built (MapBuilderService passes the workspace)
 -- so the quest site anchors keep clear of it.
@@ -698,11 +646,7 @@ function ExploreWorld.region(regionId: string, world: Instance?): Folder
 		model:SetAttribute("DistrictId", site.district)
 		model:SetAttribute("SiteAccess", site.access)
 		local locked = site.access == "restricted" and site.host == nil
-		if #site.rooms > 0 then
-			bibleShell(model, site, locked)
-		else
-			shell(model, site, locked)
-		end
+		bibleShell(model, site, locked)
 		local host = if site.host then findHost(site.host) else nil
 		if site.host and not host then
 			warn(`[ExploreWorld] host building {site.host} of {site.id} is missing; its sockets are not placed`)

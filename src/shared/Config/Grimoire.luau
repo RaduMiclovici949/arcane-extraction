@@ -102,8 +102,9 @@ local chapters: { Chapter } = {
 		-- v4: + Bonding Lacquer (0.47 C seams: a vendor offer sells it)
 		-- v5: + 38 materials / consumables of the 17 explored district pools (0.47 D03)
 		-- v6: + 32 boss signature materials and 5 caravan stock items (0.47 E seams OB-E-12)
-		version = 6,
-		size = 235,
+		-- v7: + 60 materials / consumables of the other 23 district pools (0.47 E OB-D-01)
+		version = 7,
+		size = 295,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -116,8 +117,9 @@ local chapters: { Chapter } = {
 		-- v4: + 5 droppable wand-skin / effect cosmetics (0.46 M12.9)
 		-- v5: + 14 valuables of the 17 explored district pools (0.47 D03 sockets)
 		-- v6: + 48 boss signature valuables (Diorama / Witness Trophy / Emblem; 0.47 E seams OB-E-12)
-		version = 6,
-		size = 301,
+		-- v7: + 16 valuables of the other 23 district pools (0.47 E OB-D-01 sockets)
+		version = 7,
+		size = 317,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -145,8 +147,9 @@ local chapters: { Chapter } = {
 		-- v2: + the 17 cursed wands / armors / trinkets (0.47 C seams: CursedGear loot pool)
 		-- v3: + 101 wands / armors / trinkets of the 17 explored district pools (0.47 D03 sockets)
 		-- v4: + 32 boss signature Focus wands / Wardcoats (0.47 E seams OB-E-12)
-		version = 4,
-		size = 197,
+		-- v5: + 131 wands / armors / trinkets of the other 23 district pools (0.47 E OB-D-01 sockets)
+		version = 5,
+		size = 328,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},
@@ -156,8 +159,9 @@ local chapters: { Chapter } = {
 		displayName = "Atlas",
 		blurb = "Regions you have explored and secrets you have solved.",
 		-- v2: + the 44 exploration secrets (0.47 D03, Config/Exploration047)
-		version = 2,
-		size = 50,
+		-- v3: + the 56 secrets of the other 23 districts (0.47 E OB-D-01)
+		version = 3,
+		size = 106,
 		cosmetic = "GrimoireAtlasTrail",
 		title = "TitleGrimoireAtlas",
 		entries = {},
