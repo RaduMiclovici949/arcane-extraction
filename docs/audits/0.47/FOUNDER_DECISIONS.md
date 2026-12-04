@@ -281,3 +281,23 @@ Never self-accepted.
 
 **Applied by:** lane G-mastery-fix.
 - Each adapted choice records its bible modifiers (`adapted.from`) and the reason, marked `[DEFAULT] (0.47 autonomous design, FA-0.47-13)`.
+
+## FA-0.47-14: test execution efficiency (2026-12-04)
+
+**Decision (founder, Execution Efficiency Directive):** stop redundant full Lune runs without lowering quality. Applies to the rest of 0.47 and to 0.48 / 0.49.
+
+- **During implementation:** run targeted tests for the modified systems and their dependencies (`lune run tests/run <words>`).
+- **Low-risk merges** (docs, isolated config edits, catalogue regeneration, lane-local features that don't touch the shared systems listed below): targeted regression specs, the static checks (StyLua, Selene, luau-lsp) and `regen047.py`. Earlier full-suite evidence is reused while the code it covered is unchanged.
+- **The full suite stays mandatory** for substantive changes to:
+  - save schemas and migrations;
+  - shared combat and spell infrastructure;
+  - economy transactions and reward settlement;
+  - security, remote validation and anti-exploit;
+  - cross-server persistence;
+  - shared infrastructure that affects several systems.
+
+  When unsure, run the full suite.
+- **Before chapter or update acceptance:** a full run on the final integrated tree.
+- **Never:** delete, weaken, skip or bypass a test; lower acceptance standards; call untested work verified. Generation must stay deterministic, and tests isolated and reproducible.
+- A lightweight Lune performance investigation (lane `perf-0.47`) makes only low-risk optimizations; no infrastructure rewrite in 0.47.
+- Lanes keep running in parallel while the parent does Studio, audits and integration. Avoid idle polling; account for machine load when tests run concurrently.
