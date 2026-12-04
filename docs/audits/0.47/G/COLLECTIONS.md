@@ -116,9 +116,11 @@ A pruned receipt never pays again, because the marker blocks it. All rewards are
 
 **Obligation rows:** OB-G-20 to OB-G-27 in `OBLIGATIONS.md`. The open ones are:
 - OB-G-24: 5 relic sources;
-- OB-G-25: physical plaque display (housing);
-- OB-G-26: the journey finale scenes;
-- OB-G-27: inspect badges and Chronicle.
+- OB-G-26: the journey finale scenes.
+
+**Closed by the G-seams lane** (`feature/0.47G-seams`, `tests/Seams047G.spec.luau`):
+- **OB-G-27 inspect badges and Chronicle.** `CollectionRules.earnedAchievements(data)` reads the earned completion achievements from their permanent markers (`Feat047_<id>`, with the `collach:<id>` receipt time while kept). One badge rule for every reader, `Server/Util/AchievementBadges.list`: the 23 baseline achievements first, then the earned collection achievements (Collections047 flag). `AchievementService.badges` and the SocialService inspect card both use it (the card had its own copy of the baseline loop). The client inspect card names them through `Collections047.AchievementById`. `HistorySnapshot` gains `collectionAchievements`, listed by name in the Chronicle tab. The ids never overlap `Config/Achievements`, so nothing is listed twice.
+- **OB-G-25 plaques at home.** `CollectionRules.displayPlaques(data)`: one plaque per owned `Plaque_<collection>` (not the blocked Fish collections) and `Trophy_Grimoire<chapter>` unlock. HouseService draws them beside the trophy wall, on the lot's side edge, through the existing trophy wall contract (`Util/Build` parts and one sign, no new art, FA-0.47-08 greybox): a `PlaqueWall` board, one tile per plaque (gold = collection, violet = Grimoire; attributes `Plaque`, `PlaqueLabel`) and a sign "PLAQUES (n)" with up to 8 names. Nothing is drawn before the first plaque. It is recognition from the unlock, never an item.
 
 ## 6. Studio script (parent)
 
@@ -151,3 +153,7 @@ Then press Play.
    - a plain boss defeat without passing the challenge leaves the boss step open;
    - after all five steps: Notify "Legendary journey complete: The Hearth That Survived!", and the title is owned.
 6. **Flag off.** Set `Feature_Collections047 = false`: there is no Grimoire row, no snapshot and no payment, and recorded progress stays in the save.
+7. **G seams: badges, Chronicle, plaques** (`Feature_Achievements`, `Feature_Collections047` on). After step 3:
+   - inspect yourself (`RequestInspect`): the card lists "Hollowmere Secrets Master" after the baseline achievements;
+   - Menu → Chronicle: the Achievements list ends with "Hollowmere Secrets Master · <date>";
+   - plaques: set `PlaceKind = "Neighborhood"` and play with a house (house tier 1 or higher). Record the 25 H secrets with `ServerStorage.DebugAtlasRecord` (as in step 3; RegionalCollectionService is Common), then refresh the plot (any home action that sends the HomeSnapshot, e.g. place a furniture piece, or rejoin). Next to the trophy wall, on the lot's right edge, stands the `PlaqueWall` board with a gold tile named `Plaque:Plaque_GDE.Collection.H.Secrets` and the sign "PLAQUES (1)". A profile with no plaque has no board.

@@ -17,6 +17,21 @@
 --     every equip change: no swap bypass), downs / deaths, and boss
 --     successes contributed to before any down. A run settled on another
 --     server has no tracker here and earns no qualified fact (fail closed).
+--     0.47 G seams (OB-G-42..45): the tracker also keeps, as sets of distinct
+--     proof keys, this run's accepted records from their owners' hooks:
+--       event phase action   ActivityAwardService:OnTracked (world / district
+--                            event sources only; attendance never tracks)
+--       survey points        ExplorationService:OnSurveyPoint (trail step
+--                            sites), QuestService:OnAuthoredRecorded
+--                            survey.record anchors
+--       dispatch             QuestService:OnAuthoredRecorded handoff.commit
+--                            (provenance + exact recipient)
+--       repair / commission  FixtureService:OnUsed (a Restore fixture made
+--                            whole), committed MaterialSink / Restoration
+--                            receipts (LedgerEvents), authored fixture.restore
+--                            / craft.complete / job.claim steps
+--     Only while the player is in a run on this server; read once at
+--     settlement (Util/EndgameRules.runFacts), extracted runs only.
 --   * Earned Aether Shards: a completed veteran contract pays
 --     Endgame047.Shards.PerContract through ProgressionService:GrantShards,
 --     at most ContractsPerWeek a week (receipt shards:vet:w<week>:<n>). Lineage
@@ -46,10 +61,11 @@ local DeepRoute = require(Util.DeepRoute)
 local EndgameRules = require(Util.EndgameRules)
 local LootRoll = require(Util.LootRoll)
 local RateLimit = require(Util.RateLimit)
+local LedgerEvents = require(Util.LedgerEvents)
 
 local EndgameService = {}
 -- Map-only services (nil elsewhere). Loader enforces it.
-EndgameService.OptionalDependencies = { "DeepExpeditionService", "EncounterService" }
+EndgameService.OptionalDependencies = { "DeepExpeditionService", "EncounterService", "ExplorationService" }
 
 local DataService: any
 local ReceiptService: any
@@ -61,6 +77,10 @@ local ProgressionService: any
 local ExpeditionService: any
 local DeepExpeditionService: any
 local EncounterService: any
+local ExplorationService: any -- Map
+local QuestService: any
+local ActivityAwardService: any
+local FixtureService: any
 
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.5)
@@ -132,6 +152,30 @@ local function observe(player: Player)
 	end
 	local current = tracker :: EndgameRules.Tracker
 	current.maxTier = math.max(current.maxTier, gearTierNow(player, data))
+end
+
+-- 0.47 G seams: notes one accepted record of the current run (set `field`
+-- of the tracker, distinct `key`). Nothing outside a run on this server.
+local function noteRecord(player: Player, field: string, key: string)
+	if not enabled() or not RaidService:IsInRun(player) then
+		return
+	end
+	observe(player)
+	local tracker: any = trackers[player]
+	if not tracker then
+		return
+	end
+	local set = tracker[field]
+	if not set then
+		set = {}
+		tracker[field] = set
+	end
+	set[key] = true
+end
+
+-- Exposed for tests: the run tracker of `player` (read-only use).
+function EndgameService:Tracker(player: Player): EndgameRules.Tracker?
+	return trackers[player]
 end
 
 local function markDowned(player: Player)
@@ -379,6 +423,51 @@ function EndgameService:Init(registry)
 	ExpeditionService = registry.ExpeditionService
 	DeepExpeditionService = registry.DeepExpeditionService
 	EncounterService = registry.EncounterService
+	ExplorationService = registry.ExplorationService
+	QuestService = registry.QuestService
+	ActivityAwardService = registry.ActivityAwardService
+	FixtureService = registry.FixtureService
+end
+
+-- 0.47 G seams (OB-G-42..45): the owners' hooks that feed the run tracker.
+local function connectRecords()
+	if ActivityAwardService then
+		ActivityAwardService:OnTracked(function(player: Player, guid: string, sourceId: string)
+			if EndgameRules.isEventSource(sourceId) then
+				noteRecord(player, "phaseActions", guid)
+			end
+		end)
+	end
+	if ExplorationService then
+		ExplorationService:OnSurveyPoint(function(player: Player, pointId: string)
+			noteRecord(player, "survey", pointId)
+		end)
+	end
+	if QuestService then
+		QuestService:OnAuthoredRecorded(function(player: Player, questId: string, proof: any)
+			local field, key = EndgameRules.questFact(questId, proof)
+			if field == "survey" then
+				noteRecord(player, "survey", key :: string)
+			elseif field == "dispatch" then
+				noteRecord(player, "dispatches", key :: string)
+			elseif field == "repair" then
+				noteRecord(player, "repairs", key :: string)
+			end
+		end)
+	end
+	if FixtureService then
+		FixtureService:OnUsed(function(player: Player, kind: string, part: BasePart)
+			-- a Restore fixture made whole (its last repair step)
+			if kind == "Restore" and part:GetAttribute("Broken") == false then
+				noteRecord(player, "repairs", `fixture:{part:GetFullName()}`)
+			end
+		end)
+	end
+	LedgerEvents.subscribe(function(player: Player?, event: LedgerEvents.Event)
+		if player and event.kind == "ReceiptCommitted" and EndgameRules.isRepairReceipt(event.receiptKind) then
+			noteRecord(player, "repairs", `receipt:{event.key}`)
+		end
+	end)
 end
 
 function EndgameService:Start()
@@ -403,6 +492,7 @@ function EndgameService:Start()
 			observe(player)
 		end
 	end)
+	connectRecords()
 	if DeepExpeditionService then
 		DeepExpeditionService:OnRouteSettled(function(player: Player, info: any)
 			EndgameService:EvaluateRoute(player, info)

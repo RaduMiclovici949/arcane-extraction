@@ -583,6 +583,14 @@ function MenuTabs.chronicle(ctx: Ctx)
 	for id, at in s.achievements or {} do
 		ctx.row(`  {id} · {date(at)}`)
 	end
+	-- 0.47 G seams (OB-G-27): earned collection completion achievements
+	for _, feat in s.collectionAchievements or {} do
+		ctx.row(
+			if type(feat.at) == "number"
+				then Text.format("Ui.Menu.CollectionAchievementAt", { name = feat.displayName, date = date(feat.at) })
+				else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
+		)
+	end
 	ctx.row(`Expeditions (last {#(s.history or {})})`)
 	for _, entry in s.history or {} do -- newest first
 		ctx.row(

@@ -28,6 +28,7 @@
 -- Progress toward a secret or rite lives in memory for this server (a
 -- trail is followed within one expedition); only the reward is saved.
 -- Owns no save data. No crime: every marker and fixture is public.
+-- Hook (0.47 G seams): OnSurveyPoint(fn(player, siteId)) per accepted step.
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -68,6 +69,13 @@ local canStep = RateLimit.new(0.5)
 -- player -> secret id -> steps done; player -> rite id -> fixtures done
 local secretProgress: { [Player]: { [string]: number } } = {}
 local riteProgress: { [Player]: { [string]: number } } = {}
+
+-- 0.47 G seams (OB-G-43): OnSurveyPoint(fn(player, siteId)) after an
+-- accepted trail step (in a run, in order, not already known).
+local surveyCallbacks: { (Player, string) -> () } = {}
+function ExplorationService:OnSurveyPoint(callback: (Player, string) -> ())
+	table.insert(surveyCallbacks, callback)
+end
 
 -- [DEFAULT] (0.47 autonomous design): prompt hold seconds per step kind
 local HOLD: { [string]: number } = { examine = 1, rooftop = 1.5, compartment = 2 }
@@ -236,6 +244,14 @@ local function onStep(player: Player, secret: Exploration.Secret, step: number)
 		return
 	end
 	progress[secret.id] = done
+	-- 0.47 G seams (OB-G-43): an accepted step is a recorded authored survey
+	-- point (its site) of this run
+	local site = secret.steps[done] and secret.steps[done].site
+	if type(site) == "string" then
+		for _, callback in surveyCallbacks do
+			task.spawn(callback, player, site)
+		end
+	end
 	if done < ExploreRules.StepCount then
 		local nextStep = secret.steps[done + 1]
 		if done == 1 then

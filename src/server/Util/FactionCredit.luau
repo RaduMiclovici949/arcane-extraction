@@ -261,7 +261,8 @@ end
 -- A committed source receipt that is itself a run-scoped fact (a deep
 -- expedition stage: deep:<runId>:GDE.DeepRoute.<R>.<n>.<s>).
 function FactionCredit.forReceipt(key: string, receiptKind: string): Credit?
-	if receiptKind ~= DeepExpeditions.ReceiptKind or string.sub(key, 1, 5) ~= "deep:" then
+	local prefix = DeepExpeditions.ReceiptPrefix
+	if receiptKind ~= DeepExpeditions.ReceiptKind or string.sub(key, 1, #prefix) ~= prefix then
 		return nil
 	end
 	local region = string.match(key, "GDE%.DeepRoute%.(%u)%.")

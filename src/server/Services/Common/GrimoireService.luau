@@ -21,6 +21,10 @@
 -- "grimoire:<chapter>:<pct>:v<version>"; apply grants the reward and the
 -- permanent "Grimoire_<chapter>_<pct>" unlock, which is what stops any later
 -- version (bigger denominator) from paying it again. Nothing is revoked.
+-- Whole Grimoire (0.47 G seams, OB-G-51): every chapter's 100 % milestone
+-- paid -> Progression.ShardsGrimoireComplete Aether Shards once ever
+-- (ProgressionService:GrantShards "grimoire:complete" + marker
+-- "Grimoire_Complete" in the same claim).
 -- RequestGrimoire(): re-send the snapshot (rate limited).
 -- 0.47 E01 Bestiary journal (Config/Bestiary047): an enemy model counts for
 -- "Enemy:<EnemyType>" and "Enemy:<AuthoredEnemyId>" (catalog enemies H.E1 ...).
@@ -34,6 +38,7 @@ local Shared = ReplicatedStorage.Shared
 local Grimoire = require(Shared.Config.Grimoire)
 local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
+local Progression = require(Shared.Config.Progression)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local StableIds = require(Shared.Util.StableIds)
@@ -185,6 +190,27 @@ local function payMilestones(player: Player, data: any)
 	end
 end
 
+-- 0.47 G seams (OB-G-51): the whole Grimoire at 100 % (every chapter's 100 %
+-- milestone paid) grants Progression.ShardsGrimoireComplete earned Aether
+-- Shards once ever: one receipt (shards:grimoire:complete) + the permanent
+-- marker Grimoire_Complete, all or nothing. Never on partial completion.
+local function payComplete(player: Player, data: any): boolean
+	if
+		type(data.Unlocks) ~= "table"
+		or data.Unlocks[GrimoireRules.CompleteMarker]
+		or not GrimoireRules.complete(data.Unlocks)
+	then
+		return false
+	end
+	return ProgressionService:GrantShards(
+		player,
+		GrimoireRules.CompleteShardKey,
+		Progression.ShardsGrimoireComplete,
+		Text.get("Grimoire.CompleteShardWhy"),
+		GrimoireRules.CompleteMarker
+	)
+end
+
 local function send(player: Player, data: any)
 	Snapshot:FireClient(player, {
 		entries = data.Grimoire,
@@ -212,8 +238,15 @@ local function flush(player: Player, now: number)
 	if dirty[player] then
 		dirty[player] = nil
 		payMilestones(player, data)
+		payComplete(player, data)
 		send(player, data)
 	end
+end
+
+-- Exposed for tests: pays the whole-Grimoire shards if due (OB-G-51).
+function GrimoireService:PayComplete(player: Player): boolean
+	local data = DataService:GetData(player)
+	return data ~= nil and payComplete(player, data)
 end
 
 function GrimoireService:Init(registry)

@@ -2310,6 +2310,13 @@ return table.freeze({
 		["Ui.Identity047.StepLevel"] = "Reach {path} mastery {level}",
 		["Ui.Identity047.StepResearch"] = "Research {name}",
 		["Ui.Identity047.StepQuest"] = "Complete {name}",
+		-- 0.47 G seams
+		["Grimoire.CompleteShardWhy"] = "the whole Grimoire catalogued",
+		["Collections.PlaqueGrimoire"] = "Grimoire: {chapter}",
+		["House.PlaqueHeader"] = "PLAQUES ({count})",
+		["House.PlaqueMore"] = "... and {count} more",
+		["Ui.Menu.CollectionAchievement"] = "  {name}",
+		["Ui.Menu.CollectionAchievementAt"] = "  {name} · {date}",
 		-- 0.47 F recipes
 		["Recipes047.NeedsResearch"] = "You don't know this recipe yet: research {name} first.",
 		["Recipes047.NeedsRegion"] = "Extract from a tier {tier} region first.",

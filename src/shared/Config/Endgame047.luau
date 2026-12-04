@@ -88,10 +88,15 @@ local candidates: { Candidate } = {
 		templates = { "D.Vet.LowGear.1", "W.Vet.LowGear.3" },
 	},
 	{ id = 2, aspiration = "boss contribution without being downed", templates = { "W.Vet.BossClean.1" } },
-	{ id = 3, aspiration = "event participation with an accepted phase action", open = "OB-G-42" },
-	{ id = 4, aspiration = "regional survey of distinct authored points", open = "OB-G-43" },
-	{ id = 5, aspiration = "legal dispatch with provenance and recipient", open = "OB-G-44" },
-	{ id = 6, aspiration = "authored repair / commission with fixture or job proof", open = "OB-G-45" },
+	-- 0.47 G seams (OB-G-42..45): facts from the owners' accepted records
+	{ id = 3, aspiration = "event participation with an accepted phase action", templates = { "W.Vet.Event.1" } },
+	{ id = 4, aspiration = "regional survey of distinct authored points", templates = { "D.Vet.Survey.1" } },
+	{ id = 5, aspiration = "legal dispatch with provenance and recipient", templates = { "D.Vet.Dispatch.1" } },
+	{
+		id = 6,
+		aspiration = "authored repair / commission with fixture or job proof",
+		templates = { "W.Vet.Repair.2" },
+	},
 	{ id = 7, aspiration = "route completed after repeated-loss recovery on the ordinary kit", open = "OB-G-46" },
 	{ id = 8, aspiration = "consensual build / practice (personal, unrewarded)", never = true },
 }
@@ -123,6 +128,10 @@ return table.freeze({
 		-- Duty: a Watch duty run that ended by extraction after this many
 		-- seconds (same floor as Config/Season.ExpeditionMinSeconds). [DEFAULT]
 		DutyMinSeconds = 300,
+		-- Survey: distinct authored points (trail step sites, survey.record
+		-- anchors) recorded in one extracted run. [DEFAULT] (0.47 autonomous
+		-- design): 3, a trail's worth of sites.
+		SurveyMinPoints = 3,
 	}),
 	VeteranCandidates = table.freeze(candidates),
 

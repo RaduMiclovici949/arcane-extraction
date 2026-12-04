@@ -616,4 +616,8 @@ return table.freeze({
 	}),
 	-- receipt family (Util/ReceiptLedger budgets)
 	ReceiptKind = "DeepExpedition",
+	-- 0.47 G seams: the one definition of the stage receipt key format
+	-- "<ReceiptPrefix><runId>:<stage receipt>" (writer Util/DeepRoute.receiptKey;
+	-- readers EndgameService, Util/CollectionRules, Util/FactionCredit)
+	ReceiptPrefix = "deep:",
 })

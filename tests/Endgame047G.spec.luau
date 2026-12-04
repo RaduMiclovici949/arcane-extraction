@@ -593,7 +593,18 @@ return function(Runtime: any, Test: any)
 			-- the conditions are player-free: no veteran template counts arrests or player kills
 			for _, t in Contracts.List do
 				if t.veteran then
-					expect(t.condition == "LowGear" or t.condition == "BossClean" or t.condition == "Duty").toBe(true)
+					-- 0.47 G seams: EventAction / Survey / Dispatch / Repair are the
+					-- player's own accepted records (tests/Seams047G)
+					local own = {
+						LowGear = true,
+						BossClean = true,
+						Duty = true,
+						EventAction = true,
+						Survey = true,
+						Dispatch = true,
+						Repair = true,
+					}
+					expect(`{t.id} {own[t.condition] == true}`).toBe(`{t.id} true`)
 				end
 			end
 		end)
