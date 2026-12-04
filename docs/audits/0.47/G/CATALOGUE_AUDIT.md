@@ -14,7 +14,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 (founder FA-0.47-09 fishing: never built, no substitute, with its ACCEPTED_BLOCKED OB row). `ACCEPTED` is
 never self-issued.
 
-G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`.
+G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`, `G-BENCH-2_dual_lineage.md`.
 
 ## Summary
 
@@ -27,7 +27,7 @@ G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`.
 | Completion achievements (Achievements_24) | 24 | 0 | 0 | 20 | 0 | 4 | 4 | OB-G-21 |
 | Legendary journeys (Legendary_Journeys_4) | 4 | 0 | 4 | 0 | 0 | 0 | 4 | OB-G-26 |
 | Expedition ladders (Expedition_Ladders_12) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
-| Lineages (Lineages.json) | 49 | 0 | 0 | 46 | 3 | 0 | 0 | - |
+| Lineages (Lineages.json) | 49 | 0 | 0 | 42 | 7 | 0 | 0 | - |
 | Paths (Paths.json) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Endgame equipment projects (C Endgame_Equipment_Projects, G04 upgrade routes) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Path journeys (runtime-only, GDE-G06) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
@@ -36,7 +36,7 @@ G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`.
 | Veteran contract candidates (runtime-only, R18 / D05) | 8 | 0 | 1 | 7 | 0 | 0 | 1 | OB-G-46 |
 | Earned shard sources (runtime-only) | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Dual-lineage rules (runtime-only, Config/Identity047.Dual) | 9 | 0 | 1 | 8 | 0 | 0 | 1 | OB-G-66 |
-| **All** | 1333 | 0 | 139 | 1162 | 8 | 24 | 163 | |
+| **All** | 1333 | 0 | 139 | 1158 | 12 | 24 | 163 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -1350,7 +1350,7 @@ Checked: name, family, rarity, element bonus, secondary stat and value, gameplay
 
 | Id | Status | Findings |
 |---|---|---|
-| `Ashborn` | INTEGRATED | - |
+| `Ashborn` | RUNTIME_VERIFIED | - |
 | `Emberkin` | INTEGRATED | - |
 | `Cinderfolk` | INTEGRATED | - |
 | `Infernal` | INTEGRATED | - |
@@ -1367,8 +1367,8 @@ Checked: name, family, rarity, element bonus, secondary stat and value, gameplay
 | `Windborn` | RUNTIME_VERIFIED | - |
 | `Skykin` | RUNTIME_VERIFIED | - |
 | `Galeborn` | RUNTIME_VERIFIED | - |
-| `Tempest Elf` | INTEGRATED | - |
-| `Thunderkin` | INTEGRATED | - |
+| `Tempest Elf` | RUNTIME_VERIFIED | - |
+| `Thunderkin` | RUNTIME_VERIFIED | - |
 | `Stormforged` | INTEGRATED | - |
 | `Storm Incarnate` | INTEGRATED | - |
 | `Human` | INTEGRATED | - |
@@ -1377,7 +1377,7 @@ Checked: name, family, rarity, element bonus, secondary stat and value, gameplay
 | `Runeborn` | INTEGRATED | - |
 | `Astral` | INTEGRATED | - |
 | `Starforged` | INTEGRATED | - |
-| `Aetherborn` | INTEGRATED | - |
+| `Aetherborn` | RUNTIME_VERIFIED | - |
 | `Duskwalker` | INTEGRATED | - |
 | `Nightkin` | INTEGRATED | - |
 | `Shadeborn` | INTEGRATED | - |
