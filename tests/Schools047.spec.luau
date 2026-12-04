@@ -114,6 +114,22 @@ return function(Runtime: any, Test: any)
 			expect(SchoolStudy.check(view({ level = 10, proven = 1 }), "Coalbrand")).toBe("Proof")
 			expect(SchoolStudy.check(view({ level = 10, proven = 2 }), "Coalbrand")).toBeNil()
 		end)
+		it(
+			"Regression | FA-0.47-10 (OB-F-42): the public Archive teaches tiers 1-2 only; tier 3-4 is home research",
+			function()
+				expect(Config.PublicMaxTier).toBe(2)
+				local checked = { [3] = 0, [4] = 0 }
+				for _, entry in SchoolStudy.catalogue(view({ level = 99, proven = 4 })) do
+					if entry.tier >= 3 then
+						expect(`{entry.spellId} {entry.reason}`).toBe(`{entry.spellId} HomeOnly`)
+						checked[entry.tier] += 1
+					elseif entry.reason ~= nil then
+						expect(entry.reason ~= "HomeOnly").toBe(true)
+					end
+				end
+				expect(checked[3] > 0 and checked[4] > 0).toBe(true)
+			end
+		)
 		it("a Watch-issued spell never counts as knowing a school", function()
 			local issued: string? = nil
 			for id, spell in Spells do
@@ -129,7 +145,7 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 		it("every refusal reason has player text", function()
-			for _, reason in { "Unknown", "Learned", "Busy", "School", "Level", "Proof" } do
+			for _, reason in { "Unknown", "Learned", "HomeOnly", "Busy", "School", "Level", "Proof" } do
 				expect(Strings.en[`SchoolStudy.Why{reason}`] ~= nil).toBe(true)
 			end
 		end)

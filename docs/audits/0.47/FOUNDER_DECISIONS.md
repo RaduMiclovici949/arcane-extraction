@@ -219,6 +219,7 @@ Never self-accepted.
   - Trophy Gallery displays and Greenhouse cultivation slots (the public plot allows 1 slot; the Greenhouse room scales with the home);
   - Laboratory experiments for tier 3–4 research;
   - research queues (0.46).
+- **Chapter A public spell study** (the Tavern School Archive) teaches tiers 1-2 only. Tier 3-4 research spells come from the home Arcane Library, or from a looted tome studied in a hub (FA-0.47-01). A study already in progress is honoured (OB-F-42).
 - **Mandatory progression stays reachable without owning property:** quests, admission and tutorial never require a home-exclusive output.
 - **Tests:**
   - No home-exclusive recipe or research is reachable at a public station.

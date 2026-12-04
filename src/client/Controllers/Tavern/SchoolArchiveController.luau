@@ -33,6 +33,8 @@ local function status(entry: any): string
 	local reason = entry.reason
 	if reason == "Learned" then
 		return Text.get("Ui.SchoolArchive.Known")
+	elseif reason == "HomeOnly" then
+		return Text.get("Ui.SchoolArchive.HomeOnly")
 	elseif reason == "Busy" then
 		return Text.get("Ui.SchoolArchive.Busy")
 	elseif reason == "School" then

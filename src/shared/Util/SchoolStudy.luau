@@ -32,7 +32,7 @@ export type Quote = {
 }
 
 -- nil = can study now; otherwise a reason key (Config/Strings SchoolStudy.Why<reason>)
-export type Reason = "Unknown" | "Learned" | "Busy" | "School" | "Level" | "Proof"
+export type Reason = "Unknown" | "Learned" | "HomeOnly" | "Busy" | "School" | "Level" | "Proof"
 
 export type Entry = Quote & { reason: Reason?, level: number, proof: number }
 
@@ -106,6 +106,10 @@ function SchoolStudy.check(view: View, spellId: string): Reason?
 	end
 	if view.learned[spellId] then
 		return "Learned"
+	end
+	-- FA-0.47-10: tier 3-4 is home-Library research, never public study
+	if quote.tier > Config.PublicMaxTier then
+		return "HomeOnly"
 	end
 	if view.active then
 		return "Busy"

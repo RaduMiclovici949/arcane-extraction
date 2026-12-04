@@ -19,6 +19,10 @@
 -- and more time than a home Arcane Library (a house stays the faster route).
 -- One study at a time; the first tome is delivered once, and the spell is
 -- learned, so later copies come from the Spellbook's replacement prices.
+--
+-- Founder FA-0.47-10: public facilities never replace property ownership.
+-- The Archive teaches tiers 1-2 only; tier 3-4 research spells are studied
+-- in your own home Arcane Library (or learned from a looted tome, FA-0.47-01).
 
 export type School = { id: string, starter: string, blurb: string }
 
@@ -42,6 +46,9 @@ return table.freeze({
 	-- Extraction proof: tier N study needs an extraction from a tier >= N
 	-- region, from tier 2 up (tier 1 lessons are open to everyone).
 	ProofFromTier = 2,
+
+	-- FA-0.47-10: the highest spell tier the public Archive teaches.
+	PublicMaxTier = 2,
 
 	-- Public study compared to the same home research recipe.
 	GoldFactor = 1.25,

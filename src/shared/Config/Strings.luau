@@ -1287,6 +1287,7 @@ return table.freeze({
 		["SchoolStudy.WhySchool"] = "Learn any spell of that school first (study one of its tomes, or join the school).",
 		["SchoolStudy.WhyLevel"] = "Your level is too low for that lesson.",
 		["SchoolStudy.WhyProof"] = "Extract from a region of that tier first.",
+		["SchoolStudy.WhyHomeOnly"] = "The Archive teaches tiers 1 and 2. Study this spell in your own home Arcane Library.",
 		["SchoolStudy.NotEnoughGold"] = "Not enough gold ({gold} needed).",
 		["SchoolStudy.MissingMaterials"] = "You are missing the materials in your stash.",
 		["SchoolStudy.Started"] = "You began studying {name}. Come back when it's done.",
@@ -1318,6 +1319,7 @@ return table.freeze({
 		["Ui.SchoolArchive.NeedSchool"] = "Know a {school} spell",
 		["Ui.SchoolArchive.NeedLevel"] = "Needs level {level}",
 		["Ui.SchoolArchive.NeedProof"] = "Extract in a tier {tier} region",
+		["Ui.SchoolArchive.HomeOnly"] = "Home Arcane Library only",
 		-- Squad
 		["Squad.OnlyTheSquadLeader"] = "Only the squad leader can invite.",
 		["Squad.SquadsAreLimitedTo"] = "Squads are limited to {MaxSize} players.",
