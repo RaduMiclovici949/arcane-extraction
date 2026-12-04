@@ -4,8 +4,8 @@
 -- the NaturalHazards047 flag. server Util/HazardRules holds the rules;
 -- NaturalHazardService (Map) runs them for a live event instance.
 --   event / site   : the bible event and site (GDE.Event.* / GDE.Site.*);
---                    the patch stands beside the site's anchor, else beside
---                    the district route anchor, never near an exit or spawn
+--                    the patch stands beside its built site anchor (no
+--                    district substitute), never near an exit or spawn
 --   kind           : "damage" (damagePerTick every tickSeconds through
 --                    CombatService) | "debuff" (movement via the existing
 --                    Slow status, speed x (1 + speedPct / 100))

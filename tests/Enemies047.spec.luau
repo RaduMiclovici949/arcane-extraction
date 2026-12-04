@@ -207,18 +207,18 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.47 E01 | habitats and kill drops", function()
-		it("every enemy has a habitat post: outside its built site, else in its district", function()
+		it("every enemy has a habitat post outside its authored site; no site = not placed", function()
 			for _, enemy in Enemies047.List do
 				expect(enemy.habitat).toBe(`GDE.Site.{enemy.district}.6`)
 				local center = World.districtCenter(enemy.district)
 				expect(`{enemy.id} {center ~= nil}`).toBe(`{enemy.id} true`)
 				local site = Exploration.SiteById[enemy.habitat]
-				local at = Rules.spawnPoint(site, Exploration.Size.Z, center)
+				expect(`{enemy.id} {site ~= nil}`).toBe(`{enemy.id} true`)
+				local at = Rules.spawnPoint(site)
 				expect(at ~= nil).toBe(true)
-				if site then
-					local d = Vector3.new(at.X - site.at.X, 0, at.Z - site.at.Z).Magnitude
-					expect(d > Exploration.Size.Z / 2).toBe(true) -- outside the building
-				end
+				local d = Vector3.new(at.X - site.at.X, 0, at.Z - site.at.Z).Magnitude
+				expect(d > site.size.Z / 2).toBe(true) -- outside the building
+				expect(Rules.spawnPoint(nil)).toBeNil() -- fails closed (OB-E-03)
 				expect(Regions.ById[enemy.region] ~= nil).toBe(true)
 			end
 		end)

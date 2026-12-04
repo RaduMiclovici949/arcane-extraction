@@ -103,10 +103,10 @@ return function(Runtime: any, Test: any)
 				perDistrict[site.district] = (perDistrict[site.district] or 0) + 1
 				expect(string.match(site.id, "^GDE%.Site%.(%u%.D%d%d)%.%d$")).toBe(site.district)
 			end
-			for _, district in Exploration.Districts do
+			for _, district in Exploration.SiteDistricts do
 				expect(`{district} {perDistrict[district]}`).toBe(`{district} 6`)
 			end
-			expect(#Exploration.Sites).toBe(6 * #Exploration.Districts)
+			expect(#Exploration.Sites).toBe(6 * #Exploration.SiteDistricts)
 		end)
 
 		it("no site overlaps another, a retained building, or anything AuthoredWorld builds", function()

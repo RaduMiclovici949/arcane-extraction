@@ -296,9 +296,9 @@ return function(Runtime: any, Test: any)
 				if c.event ~= "GDE.Event." .. c.district then
 					table.insert(problems, `{label}: event {c.event}`)
 				end
-				-- a placed explored site, else the district route anchor
-				if not sites[c.site] and World.anchorPosition(c.district .. ".route") == nil then
-					table.insert(problems, `{label}: no anchor`)
+				-- its authored site, built by the site framework (OB-E-01: no route substitute)
+				if not sites[c.site] then
+					table.insert(problems, `{label}: authored site {c.site} is not built`)
 				end
 				if c.kind == "damage" then
 					if not (c.damagePerTick > 0 and c.tickSeconds and c.tickSeconds > 0 and c.speedPct == 0) then
@@ -405,7 +405,7 @@ return function(Runtime: any, Test: any)
 			end)).toBeNil()
 			-- anchors: the site's frame, its entry, then the district route
 			local ids = HazardRules.anchorIds(cold)
-			expect(table.concat(ids, ",")).toBe("GDE.Site.M.D03.1,GDE.Site.M.D03.1.entry,M.D03.route")
+			expect(table.concat(ids, ",")).toBe("GDE.Site.M.D03.1,GDE.Site.M.D03.1.entry")
 		end)
 
 		it("every hazard / caravan message is in Config/Strings", function()
