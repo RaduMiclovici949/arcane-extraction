@@ -19,6 +19,7 @@ local Gathering = require(Shared.Config.Gathering047)
 local Gardening = require(Shared.Config.Gardening047)
 local Restoration = require(Shared.Config.Restoration047)
 local Research = require(Shared.Config.Research)
+local AcquisitionKeys = require(Shared.Util.AcquisitionKeys)
 
 local ProfessionOrders = {}
 
@@ -217,6 +218,84 @@ function ProfessionOrders.doneMap(has: (string) -> boolean, now: number): { [str
 		if has(ProfessionOrders.receiptKey(order, now)) then
 			out[order.id] = true
 		end
+	end
+	return out
+end
+
+-- FA-0.47-16 (OB-G-69): the repeatable salvage commission (Orders.Salvage).
+-- Verified repairs = the restoration receipts of its profile committed this
+-- UTC week; slot n of the week is payable only once n repairs exist, so one
+-- repair never pays twice and nothing pays without a repair.
+function ProfessionOrders.salvageWeek(now: number): number
+	return math.floor(now / Orders.SalvageWeek)
+end
+
+function ProfessionOrders.salvageRepairs(entry: Orders.Salvage, receipts: any, now: number): number
+	local profile = Restoration.ById[entry.profile]
+	if not profile or type(receipts) ~= "table" then
+		return 0
+	end
+	local prefix = profile.receipt .. ":"
+	local since = ProfessionOrders.salvageWeek(now) * Orders.SalvageWeek
+	local n = 0
+	for key, receipt in receipts do
+		if
+			type(key) == "string"
+			and string.sub(key, 1, #prefix) == prefix
+			and type(receipt) == "table"
+			and type(receipt.At) == "number"
+			and receipt.At >= since
+			and receipt.At <= now
+		then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- The receipt (key, Kind) of weekly slot `slot` (1..perWeek).
+function ProfessionOrders.salvageKey(entry: Orders.Salvage, now: number, slot: number): (string, string)
+	local key, kind = AcquisitionKeys.forWork(entry.source, `{ProfessionOrders.salvageWeek(now)}.{slot}`)
+	return key :: string, kind :: string
+end
+
+-- Slots paid this week.
+function ProfessionOrders.salvagePaid(entry: Orders.Salvage, has: (string) -> boolean, now: number): number
+	local paid = 0
+	for slot = 1, entry.perWeek do
+		if has((ProfessionOrders.salvageKey(entry, now, slot))) then
+			paid = slot
+		end
+	end
+	return paid
+end
+
+-- The next payable slot, or nil and why (a Strings key).
+function ProfessionOrders.salvageSlot(
+	entry: Orders.Salvage,
+	siteId: string?,
+	has: (string) -> boolean,
+	receipts: any,
+	now: number
+): (number?, string?)
+	if siteId ~= entry.site then
+		return nil, "ProfessionOrder.SalvageWrongDesk"
+	end
+	local paid = ProfessionOrders.salvagePaid(entry, has, now)
+	if paid >= entry.perWeek then
+		return nil, "ProfessionOrder.SalvageWeekDone"
+	end
+	if ProfessionOrders.salvageRepairs(entry, receipts, now) <= paid then
+		return nil, "ProfessionOrder.SalvageNeedsRepair"
+	end
+	return paid + 1, nil
+end
+
+-- Paid slots this week per salvage commission (the Professions tab).
+function ProfessionOrders.salvageView(has: (string) -> boolean, now: number): { [string]: number }
+	local out: { [string]: number } = {}
+	for _, entry in Orders.Salvage do
+		out[entry.id] = ProfessionOrders.salvagePaid(entry, has, now)
 	end
 	return out
 end

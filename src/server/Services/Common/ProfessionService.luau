@@ -113,6 +113,12 @@ function ProfessionService:Push(player: Player)
 				return ReceiptService:Has(player, key)
 			end, now)
 			else {},
+		-- FA-0.47-16: salvage chips paid this week
+		salvage = if ReceiptService
+			then ProfessionOrders.salvageView(function(key: string): boolean
+				return ReceiptService:Has(player, key)
+			end, now)
+			else {},
 	})
 end
 

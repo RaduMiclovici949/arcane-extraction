@@ -38,6 +38,7 @@ local Spells = require(Shared.Config.Spells)
 local MasteryRules = require(Shared.Util.MasteryRules)
 local ProfessionOrders047 = require(Shared.Config.ProfessionOrders047)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
 local CollectionView = require(script.Parent.CollectionView)
 
@@ -467,6 +468,24 @@ function MenuTabs.professions(ctx: Ctx)
 			ctx.row(Text.format("Ui.Professions.NextReward", { reward = track.nextReward }))
 		end
 		professionOrders(ctx, track, s.orders or {})
+	end
+	-- FA-0.47-16: the repeatable salvage commission (no rank gate)
+	for _, entry in ProfessionOrders047.Salvage do
+		local paid = (s.salvage or {})[entry.id] or 0
+		local template = ItemsConfig[entry.item]
+		local text = Text.format("Ui.Professions.Salvage", {
+			title = Text.get(`ProfessionOrder.{entry.id}`),
+			item = if template then template.displayName else entry.item,
+			paid = paid,
+			n = entry.perWeek,
+		})
+		if paid < entry.perWeek and PlaceInfo.kind() == "Map" then
+			ctx.row(text, Text.get("Ui.Professions.OrderButton"), function()
+				Net.get("RequestProfessionOrder"):FireServer(entry.id)
+			end)
+		else
+			ctx.row(text)
+		end
 	end
 	ctx.row(Text.get("Ui.Professions.OrderWhere"))
 	for _, planting in s.garden or {} do

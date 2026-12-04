@@ -261,8 +261,46 @@ for _, map in byTrack do
 	table.freeze(map)
 end
 
+-- FA-0.47-16 (founder, OB-G-69): the repeatable half of the Resonator Chip's
+-- bible source ("salvage decommissioned lock component after verified repair").
+-- At its own site desk (GDE.Site.A.D08.2), each restoration service of the
+-- district's profile committed this UTC week (receipt <profile.receipt>:...)
+-- pays ONE chip, at most perWeek a week (one receipt per weekly slot,
+-- acqwork:<source>:<week>.<slot>). No rank gate (the bible names none); the
+-- once-per-character quest chip (OB-F-50) is separate. Quantities of the
+-- consumers stay as authored (ThunderRelay 2, research 024 / 072 6, sink 1).
+-- [DEFAULT] (0.47 autonomous design): perWeek 3. The consumers need 14 chips
+-- (2 + 6 + 6); the quest gives 1, the other 13 take 5 UTC weeks at 3 verified
+-- A.D08 restorations a week (docs/audits/0.47/G/COMMISSIONS.md).
+export type Salvage = {
+	id: string,
+	source: string, -- Config/AcquisitionSources id (the bible source it binds)
+	item: string,
+	site: string, -- the only desk that serves it
+	profile: string, -- Config/Restoration047 profile whose receipts are the repair proof
+	perWeek: number,
+}
+local salvage: { Salvage } = {
+	{
+		id = "Prof047.Salvage.HorizonLock",
+		source = "GDE.SpecialSource.GdeItemHorizonlockresonatorchip",
+		item = "GDE.Item.HorizonLockResonatorChip",
+		site = "GDE.Site.A.D08.2",
+		profile = "GDE.Restore.A.D08",
+		perWeek = 3,
+	},
+}
+local salvageById: { [string]: Salvage } = {}
+for _, entry in salvage do
+	assert(byId[entry.id] == nil and salvageById[entry.id] == nil, `Duplicate order {entry.id}`)
+	salvageById[entry.id] = table.freeze(entry)
+end
+
 return table.freeze({
 	Flag = "Professions047",
+	Salvage = table.freeze(salvage),
+	SalvageById = table.freeze(salvageById),
+	SalvageWeek = 7 * 86400,
 	List = table.freeze(orders),
 	ById = table.freeze(byId),
 	ByTrack = table.freeze(byTrack), -- track key -> { service = Order, commission = Order }

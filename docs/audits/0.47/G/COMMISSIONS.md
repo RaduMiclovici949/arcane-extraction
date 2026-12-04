@@ -23,13 +23,19 @@ Branch `feature/0.47G-commissions` (base `65dc89a`). Status FA-0.47-03: **IMPLEM
 
 The receipt makes the grant once per character. A pending row is never granted.
 
-**Quantity gap (OPEN OB-G-69, owner H / founder).** The bible gives one chip per character, but its consumers need more:
-- ThunderRelay needs 2;
-- research 024 needs 6;
-- research 072 needs 6;
-- the daily sink takes 1.
+**Repeatable source (founder FA-0.47-16, OB-G-69 IMPLEMENTED).** The bible gives one chip per character, but its consumers need 14: ThunderRelay 2, research 024 6, research 072 6, plus 1 for each daily sink. Those authored quantities are unchanged. The quest chip stays once per character.
 
-No repeatable source or reduced quantity was invented (FA-0.47-02). The bible acquisition text ("salvage decommissioned lock component after verified repair") points to a repeatable A.D08 restoration commission if the founder wants one.
+The bible acquisition text, "salvage decommissioned lock component after verified repair", is bound as the **Horizon Lock salvage commission**, `Prof047.Salvage.HorizonLock` (`Config/ProfessionOrders047.Salvage`, served by `ProfessionOrderService`, same remote). Its rules:
+
+- **Where:** only at the `GDE.Site.A.D08.2` service desk or its keeper on duty, the bible source's own site.
+- **Proof:** every `GDE.Restore.A.D08` restoration receipt (`GDE.Restore.A.D08.receipt:<uid>:<grade>`) committed this UTC week is one verified repair. A restoration costs the fee (160+ gold) plus 2× `GDE.Material.0069`, and needs an eligible damaged item.
+  - Slot *n* of the week pays only once *n* repairs exist. One repair never pays twice, and nothing pays without a repair.
+  - Repairs from another district or a previous week do not count.
+- **Cap:** 3 chips per UTC week `[DEFAULT]`, with one receipt per weekly slot (`acqwork:<source>:<week>.<slot>`, Kind AcquisitionWork).
+- **Delivery:** the chip goes through `InventoryService:Deliver` (stash, or recovery inbox if full).
+- **No rank gate** (the bible names none). It gives no xp and no combat power.
+- **Time to complete:** quest chip + 13 = 14 chips in 5 weeks, at 3 A.D08 restorations a week. An item restored D→W→F counts as two repairs.
+- **Proof note:** stash restoration at an A-region home Workshop writes the same profile receipt (same rules, fee and UID; FA-0.47-11), so it counts as a verified A.D08 repair too.
 
 ## OB-F-51: profession rank 3 / 4 orders
 
@@ -65,7 +71,7 @@ The bible gives only the rank reward text and `no_combat_power`.
 
 ## Tests
 
-`tests/Commissions047G.spec.luau` (15 tests):
+`tests/Commissions047G.spec.luau` (17 tests, including the two "FA-0.47-16 salvage" tests: the bible source, its own desk, unchanged quantities, time to complete; one chip per verified repair, the weekly cap, slot receipts, no carry-over, no idle path):
 
 - **OB-F-50 binding:** the source is bound to the live, completable quest, and its template and Grimoire entry are live.
 - **Waiting lists:** none lists the chip any more.
@@ -108,3 +114,10 @@ Adjusted in other specs:
 5. Set the xp to 240 and refresh the tab. Fulfil: the 3 samples leave the bag, +90 gold, `Rep_RegionH` +1, and the row says "(done today)". A second Fulfil says "done for today". With `DebugTimeOffset = 86400` it asks for new proof.
 6. Set the xp to 600 and carry a tier 3+ Pristine sample (`c = "P"`). Fulfil `Prof047.Herbalism.Commission`: +450 gold, Herbalism +60 xp, "(done this week)".
 7. Walk away from the desk and Fulfil: "Walk up to the desk first."
+
+**C. FA-0.47-16 (salvage commission).**
+1. In Map, Astral Dominion, flags as in B. At the `GDE.Site.A.D08.2` desk, fire `RequestProfessionOrder:FireServer("Prof047.Salvage.HorizonLock")` with no restoration this week. Expect "Complete a verified A.D08 restoration first".
+2. Restore a carried eligible item there one grade (Restore button; e.g. `GDE.Valuable.0226` at `c = "D"` + 2× `GDE.Material.0069`). Fire again: one chip goes to the stash ("1/3 this week"). Fire a third time: refused, the one repair already paid.
+3. Do three repairs in total (one item D→W→F counts twice), collect 3 chips. The 4th fire says "full this week".
+4. Set `DebugTimeOffset = 604800`. Fire: refused until a new repair is made.
+5. At another district's desk, the order says only the Horizon Lock desk takes it.

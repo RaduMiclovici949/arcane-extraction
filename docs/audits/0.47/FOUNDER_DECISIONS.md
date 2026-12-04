@@ -301,3 +301,18 @@ Never self-accepted.
 - **Never:** delete, weaken, skip or bypass a test; lower acceptance standards; call untested work verified. Generation must stay deterministic, and tests isolated and reproducible.
 - A lightweight Lune performance investigation (lane `perf-0.47`) makes only low-risk optimizations; no infrastructure rewrite in 0.47.
 - Lanes keep running in parallel while the parent does Studio, audits and integration. Avoid idle polling; account for machine load when tests run concurrently.
+
+## FA-0.47-16: the Resonator Chip gets a repeatable source (2026-12-04)
+
+**Decision (founder, on OB-G-69):** "Repeatable source." Keep the once-per-character quest chip from `GDE.Quest.A.D08.4`, and also bind the bible's own acquisition text ("salvage decommissioned lock component after verified repair") as a repeatable A.D08 restoration commission. The authored quantities stay unchanged: Thunder Relay 2, research 024 6, research 072 6, daily sink 1.
+
+**Constraints:** one chip per completed verified repair (real proof: fixture restored or restoration receipt at A.D08), a weekly cap `[DEFAULT]`, payment through a receipt per cycle, no idle or free path, no rank gate beyond what the bible implies, no combat power.
+
+**Applied by:** lane G-commissions (branch `feature/0.47G-commissions`). The salvage commission is `Prof047.Salvage.HorizonLock`:
+- It is served only at the `GDE.Site.A.D08.2` service desk.
+- Each `GDE.Restore.A.D08` restoration receipt committed this UTC week frees one chip.
+- The cap is 3 a week, `[DEFAULT]`.
+- There is one receipt per weekly slot.
+
+With the quest chip, the 14 chips the consumers need take 5 weeks. See `G/COMMISSIONS.md` and OB-G-69.
+

@@ -2362,6 +2362,13 @@ return table.freeze({
 		["Ui.Professions.OrderDoneToday"] = " (done today)",
 		["Ui.Professions.OrderDoneWeek"] = " (done this week)",
 		["Ui.Professions.OrderButton"] = "Fulfil",
+		["ProfessionOrder.Prof047.Salvage.HorizonLock"] = "Horizon Lock salvage commission",
+		["ProfessionOrder.SalvageWrongDesk"] = "Only the Horizon Lock service desk (A.D08) takes lock salvage.",
+		["ProfessionOrder.SalvageWeekDone"] = "The salvage commission is full this week ({n} chips). Come back next week.",
+		["ProfessionOrder.SalvageNeedsRepair"] = "Complete a verified A.D08 restoration first: each repair this week frees one chip.",
+		["ProfessionOrder.SalvageDone"] = "Salvaged a {item} from the repaired lock ({slot}/{n} this week). It is in your stash.",
+		["ProfessionOrder.SalvageDoneInbox"] = "Salvaged a {item} ({slot}/{n} this week). Your stash is full: it is in your recovery inbox.",
+		["Ui.Professions.Salvage"] = "{title}: one {item} per verified A.D08 restoration this week · {paid}/{n} this week (Horizon Lock desk)",
 		["Ui.Professions.OrderWhere"] = "Fulfil rank 3 services and rank 4 commissions at any site service desk during an expedition.",
 		-- 0.47 F recipes
 		["Recipes047.NeedsResearch"] = "You don't know this recipe yet: research {name} first.",

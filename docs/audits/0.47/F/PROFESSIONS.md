@@ -169,3 +169,8 @@ Lane G-commissions (branch `feature/0.47G-commissions`) closed OB-F-50 (the Reso
    1. Set `Feature_Quests047 = true`. Complete `GDE.Quest.A.D08.4` (prerequisite A.D08.3 done; seal the threshold) and turn it in.
    2. Exactly one `GDE.Item.HorizonLockResonatorChip` reaches the stash, with the receipt `acq:GDE.SpecialSource.GdeItemHorizonlockresonatorchip`.
    3. Rejoin: still one.
+5. **Salvage commission (FA-0.47-16).** At the `GDE.Site.A.D08.2` desk, `RequestProfessionOrder:FireServer("Prof047.Salvage.HorizonLock")`:
+   1. Fire it with no A.D08 restoration this week: refused.
+   2. After one restoration there: one chip.
+   3. After three: three chips. A 4th fire reads "full this week".
+   4. Next week (`DebugTimeOffset = 604800`): a new repair is needed.

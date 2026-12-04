@@ -592,6 +592,94 @@ return function(Runtime: any, Test: any)
 			expect(s.save.Gold).toBe(450)
 		end)
 
+		-- FA-0.47-16 (OB-G-69): the repeatable salvage commission of the Resonator Chip
+		it("FA-0.47-16 salvage: the bible source, its own desk, quantities unchanged, a reasonable time", function()
+			local entry = Orders.SalvageById["Prof047.Salvage.HorizonLock"]
+			local src = Sources.ById[entry.source]
+			expect(`{entry.item} {entry.site}`).toBe(`{src.item} {src.site}`)
+			expect(entry.item).toBe(CHIP)
+			expect(Restoration.ById[entry.profile].site).toBe(entry.site)
+			-- the authored consumer quantities are unchanged
+			local thunder = recipeFixture.recipes["SP.Recipe.ThunderRelay"]
+			local relay: any = nil
+			for _, row in Recipes047F.List do
+				if row.id == "SP.Recipe.ThunderRelay" then
+					relay = row
+				end
+			end
+			expect(relay.valuables[CHIP]).toBe(2)
+			expect(thunder ~= nil).toBe(true)
+			local need = 2
+			for _, id in { "GDE.Research.024", "GDE.Research.072" } do
+				for _, req in Research047.ById[id].valuables do
+					if req.templateId == CHIP then
+						expect(req.count).toBe(6)
+						need += req.count
+					end
+				end
+			end
+			expect(Sinks.ById["GDE.Service.Material." .. CHIP].quantity).toBe(1)
+			-- time to complete: the quest chip + perWeek a week covers 2 + 6 + 6 within 8 weeks
+			expect(need).toBe(14)
+			expect(entry.perWeek >= 1 and entry.perWeek <= 7).toBe(true)
+			expect(math.ceil((need - 1) / entry.perWeek) <= 8).toBe(true)
+			expect(rowStatus("OB-G-69")).toBe("IMPLEMENTED")
+		end)
+
+		it("FA-0.47-16 salvage: one chip per verified A.D08 repair, capped a week, receipts per slot", function()
+			local entry = Orders.SalvageById["Prof047.Salvage.HorizonLock"]
+			local s = setup({}, {}) -- rank 1 on every track: no rank gate
+			local profile = Restoration.ById[entry.profile]
+			local function chips(): number
+				local n = 0
+				for _, item in s.save.Stash do
+					n += if item.id == CHIP then 1 else 0
+				end
+				for _, item in (s.save.Recovery and s.save.Recovery.Inbox) or {} do
+					n += if item.id == CHIP then 1 else 0
+				end
+				return n
+			end
+			local repairs = 0
+			local function repair(prefix: string?, at: number?)
+				repairs += 1
+				s.save.Receipts[`{prefix or profile.receipt}:u{repairs}:D`] =
+					{ Kind = "Restoration", At = at or (s.clock.now - 30) }
+			end
+			s.setReach(entry.site)
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("ProfessionOrder.SalvageNeedsRepair") -- no idle path
+			-- another district's repair and last week's repair are no proof
+			repair(Restoration.ById["GDE.Restore.A.D09"].receipt)
+			repair(nil, ProfessionOrders.salvageWeek(s.clock.now) * Orders.SalvageWeek - 1)
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("ProfessionOrder.SalvageNeedsRepair")
+			repair()
+			s.setReach(Sinks.List[1].site ~= entry.site and Sinks.List[1].site or nil)
+			expect(s.orders:Fulfil(s.player, entry.id) ~= "committed").toBe(true) -- only its own desk
+			s.setReach(entry.site)
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("committed")
+			expect(chips()).toBe(1)
+			-- one repair pays once
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("ProfessionOrder.SalvageNeedsRepair")
+			for _ = 1, entry.perWeek + 2 do
+				repair()
+			end
+			for _ = 2, entry.perWeek do
+				expect(s.orders:Fulfil(s.player, entry.id)).toBe("committed")
+			end
+			expect(chips()).toBe(entry.perWeek)
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("ProfessionOrder.SalvageWeekDone")
+			for slot = 1, entry.perWeek do
+				expect(s.save.Receipts[(ProfessionOrders.salvageKey(entry, s.clock.now, slot))] ~= nil).toBe(true)
+			end
+			-- next week: this week's surplus repairs do not carry over; a new repair pays
+			s.clock.now += Orders.SalvageWeek
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("ProfessionOrder.SalvageNeedsRepair")
+			repair()
+			expect(s.orders:Fulfil(s.player, entry.id)).toBe("committed")
+			expect(chips()).toBe(entry.perWeek + 1)
+			expect(s.save.Professions.Xp.Restoration).toBeNil() -- pays a chip, nothing else
+		end)
+
 		it("no combat stats change: equipment, loadout and stats are untouched", function()
 			local s = setup({ Herbalism = 600 }, gathered(1, 3, "P"))
 			local before = serde.encode("json", { s.save.Equipped, s.save.Level, s.save.Identity })
