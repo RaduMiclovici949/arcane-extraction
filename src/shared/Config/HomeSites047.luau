@@ -14,11 +14,13 @@
 --   4 Reading room        research access            PublicResearch (0.47 F research: the
 --                                                    public research desk, ReadingRoomController)
 --                                                    on the SP.Public.<R>.Research anchor
---   5 Public garden       bounded gardening          OPEN: gardening is wave 3 (F-professions)
+--   5 Public garden       bounded gardening          PublicGarden (0.47 F professions: the one
+--                                                    public plot slot, GardenService)
 --   6 Furnishing showroom preview without grant      Showroom (catalogue preview, no grant)
 --   7 Guest gallery       opt-in property exhibition PropertyRow (showcase + visits)
 --   8 Courier kiosk       authorized delivery        Stash (stash + recovery inbox, FB.14)
---   9 Maintenance court   restoration practice       OPEN: restoration is wave 3 (F-professions)
+--   9 Maintenance court   restoration practice       MaintenanceCourt (0.47 F professions:
+--                                                    restoration of stash items, GardenService)
 --  10 Quiet pavilion      noncombat social space     seats + a quiet zone (no duel starts)
 -- `area` = the hub service area it belongs to (content/0.4.2 neighborhoods).
 -- `built = false` = not placed (no building without its function, FA-0.47-02):
@@ -83,9 +85,8 @@ local KINDS: { Kind } = {
 		kind = "Public garden",
 		area = "Hearth Lane",
 		booths = function()
-			return {}
+			return { { station = "PublicGarden" } }
 		end,
-		open = "OB-F-29",
 	},
 	{
 		kind = "Furnishing showroom",
@@ -112,9 +113,8 @@ local KINDS: { Kind } = {
 		kind = "Maintenance court",
 		area = "Cart Court",
 		booths = function()
-			return {}
+			return { { station = "MaintenanceCourt" } }
 		end,
-		open = "OB-F-29",
 	},
 	{
 		kind = "Quiet pavilion",

@@ -98,6 +98,22 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleAscendant8 = { displayName = "Ascendant VIII", slot = "Title" },
 	TitleAscendant9 = { displayName = "Ascendant IX", slot = "Title" },
 	TitleAscendant10 = { displayName = "Ascendant X", slot = "Title" },
+	-- 0.47 F professions: rank 5 (regional collection title) and rank 6 (Grandmaster)
+	-- of each profession track (ProfessionService; cosmetic only) [DEFAULT] names
+	TitleProfHerbalismCollector = { displayName = "Herbalism Collector", slot = "Title" },
+	TitleProfHerbalismGrandmaster = { displayName = "Herbalism Grandmaster", slot = "Title" },
+	TitleProfAlchemyCollector = { displayName = "Alchemy Collector", slot = "Title" },
+	TitleProfAlchemyGrandmaster = { displayName = "Alchemy Grandmaster", slot = "Title" },
+	TitleProfRunecraftingCollector = { displayName = "Runecrafting Collector", slot = "Title" },
+	TitleProfRunecraftingGrandmaster = { displayName = "Runecrafting Grandmaster", slot = "Title" },
+	TitleProfRestorationCollector = { displayName = "Restoration Collector", slot = "Title" },
+	TitleProfRestorationGrandmaster = { displayName = "Restoration Grandmaster", slot = "Title" },
+	TitleProfArchaeologyCollector = { displayName = "Archaeology Collector", slot = "Title" },
+	TitleProfArchaeologyGrandmaster = { displayName = "Archaeology Grandmaster", slot = "Title" },
+	TitleProfGardeningCollector = { displayName = "Gardening Collector", slot = "Title" },
+	TitleProfGardeningGrandmaster = { displayName = "Gardening Grandmaster", slot = "Title" },
+	TitleProfArcaneScholarshipCollector = { displayName = "Arcane Scholarship Collector", slot = "Title" },
+	TitleProfArcaneScholarshipGrandmaster = { displayName = "Arcane Scholarship Grandmaster", slot = "Title" },
 	TitleTrial1 = { displayName = "Trial-Proven I", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial2 = { displayName = "Trial-Proven II", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial3 = { displayName = "Trial-Proven III", slot = "Title" }, -- 0.46 FB.32 Ascension trial

@@ -373,11 +373,11 @@ return function(Runtime, Test)
 
 	describe("0.47 E custody | OB-E-22 save v29", function()
 		it("v28 -> v29: existing items stay identified (a stray flag is removed); the guard accepts it", function()
-			expect(Data.Template.DataVersion).toBe(29)
+			expect(Data.Template.DataVersion).toBeAtLeast(29)
 			local save = Saves.ByVersion[28]()
 			save.Stash[1].u = true -- never existed before v29
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(29)
+			expect(save.DataVersion).toBeAtLeast(29)
 			for _, at in ItemLedger.locations(save) do
 				expect(at.item.u).toBeNil()
 			end
@@ -395,7 +395,7 @@ return function(Runtime, Test)
 			expect(SaveGuard.check(inbox, Data.Template)).toBe("malformed")
 			-- a save from a newer version is refused as before
 			local future = Saves.ByVersion[29]()
-			future.DataVersion = 30
+			future.DataVersion = Data.Template.DataVersion + 1
 			expect(SaveGuard.check(future, Data.Template)).toBe("future")
 		end)
 	end)

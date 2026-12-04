@@ -19,6 +19,9 @@
 -- runtime AND a runtime path grants the item from it; verified by
 -- tests/Loot047.spec and tests/Closure047E.spec) or not yet ("pending");
 -- `owner` is the chapter that wires the grant (and binds a pending trigger).
+-- 0.47 F professions: the 26 Gather sources are live work sources
+-- (Config/Gathering047.Work, Services/Map/GatherService) and the two furniture
+-- caches are restoration cache overlays (Config/Restoration047.Caches).
 -- Live paths (0.47 E closure, OB-E-23 refresh): Config/SpecialLoot047 (named
 -- relics: caches, puzzle caches, events, the boss share, the secret relic)
 -- and Config/SiteCounters047 (the three authored site counters). The
@@ -86,8 +89,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"dry_weather_or_authorized_drying_rack",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemAnchoralignmentplumb",
@@ -111,8 +114,8 @@ local Sources: { Source } = {
 		trigger = "GDE.A.D05.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemArchivenullink",
@@ -123,8 +126,8 @@ local Sources: { Source } = {
 		trigger = "GDE.M.D07.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemArrivalringcommemorativedisc",
@@ -174,8 +177,8 @@ local Sources: { Source } = {
 		trigger = "GDE.H.D09.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemBramblewicksspareblanket",
@@ -198,8 +201,8 @@ local Sources: { Source } = {
 		trigger = "GDE.S.D10.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemBridgekeeperstwinlantern",
@@ -240,8 +243,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"district_water_state_ebb",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemCargoinspectionlens",
@@ -270,8 +273,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemCloisterreadingalcove",
@@ -299,8 +302,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemCryostaticsalt",
@@ -316,8 +319,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemDrownedcargomanifest",
@@ -346,8 +349,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemEmbossedfreightplate",
@@ -384,8 +387,8 @@ local Sources: { Source } = {
 		trigger = "GDE.H.D01.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemFoundrymastersgauge",
@@ -427,8 +430,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"matching_local_weather_or_event_state",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemGravekeepersbrasscompass",
@@ -458,8 +461,8 @@ local Sources: { Source } = {
 			"server_search_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemHarborsignalchalk",
@@ -538,8 +541,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"matching_local_weather_or_event_state",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemLowwaterlumenmoss",
@@ -555,8 +558,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"district_water_state_ebb",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemMemorialwax",
@@ -572,8 +575,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemMillstonegrit",
@@ -589,8 +592,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemNorthvaultcalibrationkeyreplica",
@@ -619,8 +622,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemOswinssilentclapper",
@@ -701,8 +704,8 @@ local Sources: { Source } = {
 		trigger = "GDE.M.D02.Work.3",
 		chance = 1,
 		conditions = { "authorized_harvest_or_work", "mature_or_safe_sample", "server_node_receipt" },
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemRelaykeepersweatherboard",
@@ -755,8 +758,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"dry_weather_or_authorized_drying_rack",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemScreestarshard",
@@ -772,8 +775,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"matching_local_weather_or_event_state",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemScribeserratacylinder",
@@ -803,8 +806,8 @@ local Sources: { Source } = {
 			"server_search_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemSmugglersfalsebottom",
@@ -833,8 +836,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemStormwickthread",
@@ -851,8 +854,8 @@ local Sources: { Source } = {
 			"matching_local_weather_or_event_state",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemSuspendedgardennectar",
@@ -868,8 +871,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"matching_local_weather_or_event_state",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemTheanchorofthefirstdawn",
@@ -1133,8 +1136,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemTreasurysilverfilings",
@@ -1150,8 +1153,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 	{
 		id = "GDE.SpecialSource.GdeItemWatchevidencecabinetreplica",
@@ -1179,8 +1182,8 @@ local Sources: { Source } = {
 			"server_node_receipt",
 			"eligible_hostile_remains_or_loose_ossuary_salvage_not_protected_grave",
 		},
-		status = "pending",
-		owner = "D",
+		status = "bound",
+		owner = "F",
 	},
 }
 

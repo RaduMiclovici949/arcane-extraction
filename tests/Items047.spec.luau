@@ -25,6 +25,8 @@ return function(Runtime: any, Test: any)
 	local Items = Runtime.require(Shared .. "Config/Items")
 	local Catalog = Runtime.require(Shared .. "Config/Items/Catalog047")
 	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
+	local Gathering047 = Runtime.require(Shared .. "Config/Gathering047")
+	local Restoration047 = Runtime.require(Shared .. "Config/Restoration047")
 	local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
@@ -73,7 +75,13 @@ return function(Runtime: any, Test: any)
 			for _, template in Catalog do
 				expect(seen[template.id]).toBeNil()
 				seen[template.id] = true
-				if Recipes047F.LiveOutputs[template.id] then -- 0.47 F recipes: a clone, no longer pending
+				-- 0.47 F recipes / professions: a clone, no longer pending (live recipe, gather /
+				-- work source or restoration cache)
+				if
+					Recipes047F.LiveOutputs[template.id]
+					or Gathering047.LiveItems[template.id]
+					or Restoration047.CacheItems[template.id]
+				then
 					expect(Items[template.id].kind).toBe(template.kind)
 				else
 					expect(Items[template.id]).toBe(template)
@@ -346,7 +354,9 @@ return function(Runtime: any, Test: any)
 					expect(t.sourcePending).toBeNil()
 					continue
 				end
-				if Recipes047F.LiveOutputs[t.id] then -- 0.47 F recipes: live through its bible recipe
+				-- 0.47 F recipes / professions: live through its bible recipe, a gather / work
+				-- source or a restoration cache
+				if Recipes047F.LiveOutputs[t.id] or Gathering047.LiveItems[t.id] or Restoration047.CacheItems[t.id] then
 					expect(Items[t.id].sourcePending).toBeNil()
 					expect(Grimoire.ChapterOf[t.id] ~= nil).toBe(true)
 					continue

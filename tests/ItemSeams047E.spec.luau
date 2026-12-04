@@ -124,12 +124,11 @@ return function(Runtime: any, Test: any)
 			expect(SiteCounters.ByItem["GDE.Item.HarborSignalChalk"].stock[1].price).toBe(22)
 			expect(SiteCounters.ByItem["GDE.Item.CargoInspectionLens"].stock[1].price).toBe(153)
 			expect(SiteCounters.ByItem["GDE.Item.AnchorAlignmentPlumb"].stock[1].price).toBe(1350)
-			-- 0.47 F recipes (OB-F-05): 0016 is crafted from its bible recipe; 0014 / 0017
-			-- keep their stand-in until their recipe input is live (OB-F-33)
-			for _, id in { "GDE.Utility.0014", "GDE.Utility.0017" } do
-				expect(Shops.Vendor047ById.Tavern[id].kind).toBe("MaterialSink")
+			-- 0.47 F recipes (OB-F-05) + professions (OB-F-33): crafted from their
+			-- bible recipes, no stand-in offer left
+			for _, id in { "GDE.Utility.0014", "GDE.Utility.0016", "GDE.Utility.0017" } do
+				expect(sourceOf(id)).toBe("recipe")
 			end
-			expect(sourceOf("GDE.Utility.0016")).toBe("recipe")
 			-- the 17 loot items roll from the pool the bible names (Work pools)
 			for _, id in { "GDE.Utility.0077", "GDE.Utility.0078", "GDE.Utility.0120" } do
 				expect(string.find(sourceOf(id) or "", "%.Work$") ~= nil).toBe(true)

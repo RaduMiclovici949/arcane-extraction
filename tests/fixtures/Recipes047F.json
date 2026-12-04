@@ -807,11 +807,9 @@
    "boss": null,
    "duration": 32,
    "gold": 34,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0014",
-   "pendingInputs": [
-    "GDE.Item.CryostaticSalt"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Cauldron",
    "quest": null,
    "research": "GDE.Research.002",
@@ -851,11 +849,9 @@
    "boss": null,
    "duration": 38,
    "gold": 12,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0017",
-   "pendingInputs": [
-    "GDE.Item.CanalPearlSilt"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": "GDE.Research.004",
@@ -895,11 +891,9 @@
    "boss": null,
    "duration": 38,
    "gold": 16,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0021",
-   "pendingInputs": [
-    "GDE.Material.0127"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": "GDE.Research.007",
@@ -911,11 +905,9 @@
    "boss": null,
    "duration": 8,
    "gold": 30,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0022",
-   "pendingInputs": [
-    "GDE.Material.0128"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": "GDE.Research.008",
@@ -927,11 +919,9 @@
    "boss": null,
    "duration": 14,
    "gold": 74,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0023",
-   "pendingInputs": [
-    "GDE.Item.SuspendedGardenNectar"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": "GDE.Research.009",
@@ -943,11 +933,9 @@
    "boss": null,
    "duration": 28,
    "gold": 4,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0024",
-   "pendingInputs": [
-    "GDE.Material.0130"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -959,11 +947,9 @@
    "boss": null,
    "duration": 10,
    "gold": 12,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0025",
-   "pendingInputs": [
-    "GDE.Item.TreasurySilverFilings"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": "GDE.Research.010",
@@ -975,12 +961,9 @@
    "boss": null,
    "duration": 8,
    "gold": 70,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0027",
-   "pendingInputs": [
-    "GDE.Item.CausewayMirrorSliver",
-    "GDE.Item.SuspendedGardenNectar"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": "GDE.Research.012",
@@ -992,11 +975,9 @@
    "boss": null,
    "duration": 28,
    "gold": 4,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0028",
-   "pendingInputs": [
-    "GDE.Item.SaltglassFlake"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Cauldron",
    "quest": null,
    "research": null,
@@ -1036,11 +1017,9 @@
    "boss": null,
    "duration": 8,
    "gold": 70,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0031",
-   "pendingInputs": [
-    "GDE.Material.0137"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": "GDE.Research.015",
@@ -1094,11 +1073,9 @@
    "boss": null,
    "duration": 8,
    "gold": 4,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0036",
-   "pendingInputs": [
-    "GDE.Item.MemorialWax"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -1110,11 +1087,9 @@
    "boss": null,
    "duration": 8,
    "gold": 12,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0037",
-   "pendingInputs": [
-    "GDE.Item.LowwaterLumenMoss"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": "GDE.Research.019",
@@ -1140,12 +1115,9 @@
    "boss": null,
    "duration": 38,
    "gold": 74,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0039",
-   "pendingInputs": [
-    "GDE.Item.CrownArchiveMemoryFoil",
-    "GDE.Item.SuspendedGardenNectar"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": "GDE.Research.021",
@@ -1171,11 +1143,9 @@
    "boss": null,
    "duration": 53,
    "gold": 30,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0042",
-   "pendingInputs": [
-    "GDE.Material.0148"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": "GDE.Research.023",
@@ -1187,11 +1157,9 @@
    "boss": null,
    "duration": 16,
    "gold": 74,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0043",
-   "pendingInputs": [
-    "GDE.Material.0149"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": "GDE.Research.024",
@@ -1203,11 +1171,9 @@
    "boss": null,
    "duration": 12,
    "gold": 4,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0044",
-   "pendingInputs": [
-    "GDE.Item.BrambleResin"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Cauldron",
    "quest": null,
    "research": null,
@@ -1219,11 +1185,9 @@
    "boss": null,
    "duration": 8,
    "gold": 12,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0045",
-   "pendingInputs": [
-    "GDE.Material.0151"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": "GDE.Research.025",
@@ -1235,11 +1199,9 @@
    "boss": null,
    "duration": 43,
    "gold": 34,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0046",
-   "pendingInputs": [
-    "GDE.Material.0152"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Cauldron",
    "quest": null,
    "research": "GDE.Research.026",
@@ -1265,11 +1227,9 @@
    "boss": null,
    "duration": 8,
    "gold": 4,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0048",
-   "pendingInputs": [
-    "GDE.Material.0154"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Cauldron",
    "quest": null,
    "research": null,
@@ -1295,11 +1255,9 @@
    "boss": null,
    "duration": 10,
    "gold": 34,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0050",
-   "pendingInputs": [
-    "GDE.Item.SnowlineRelayCeramic"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Cauldron",
    "quest": null,
    "research": "GDE.Research.029",
@@ -1367,11 +1325,9 @@
    "boss": null,
    "duration": 28,
    "gold": 16,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0057",
-   "pendingInputs": [
-    "GDE.Item.CanalPearlSilt"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": "GDE.Research.034",
@@ -1383,12 +1339,9 @@
    "boss": null,
    "duration": 8,
    "gold": 30,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0058",
-   "pendingInputs": [
-    "GDE.Item.QuietstackParchment",
-    "GDE.Material.0124"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": "GDE.Research.035",
@@ -1428,11 +1381,9 @@
    "boss": null,
    "duration": 13,
    "gold": 16,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0061",
-   "pendingInputs": [
-    "GDE.Material.0127"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Cauldron",
    "quest": null,
    "research": null,
@@ -1444,12 +1395,9 @@
    "boss": null,
    "duration": 8,
    "gold": 70,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0063",
-   "pendingInputs": [
-    "GDE.Item.SuspendedGardenNectar",
-    "GDE.Material.0129"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Cauldron",
    "quest": null,
    "research": null,
@@ -1475,11 +1423,9 @@
    "boss": null,
    "duration": 8,
    "gold": 12,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0065",
-   "pendingInputs": [
-    "GDE.Item.TreasurySilverFilings"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -1533,11 +1479,9 @@
    "boss": null,
    "duration": 8,
    "gold": 30,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0070",
-   "pendingInputs": [
-    "GDE.Item.ObservatoryLensDust"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Cauldron",
    "quest": null,
    "research": null,
@@ -1549,11 +1493,9 @@
    "boss": null,
    "duration": 68,
    "gold": 70,
-   "live": false,
+   "live": true,
    "output": "GDE.Utility.0071",
-   "pendingInputs": [
-    "GDE.Material.0137"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -1621,11 +1563,9 @@
    "boss": null,
    "duration": 12,
    "gold": 20,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0048",
-   "pendingInputs": [
-    "GDE.Item.BrambleResin"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -1637,11 +1577,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0049",
-   "pendingInputs": [
-    "GDE.Item.LowwaterLumenMoss"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -1653,11 +1591,9 @@
    "boss": null,
    "duration": 20,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0050",
-   "pendingInputs": [
-    "GDE.Item.QuietstackParchment"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -1669,11 +1605,9 @@
    "boss": "A.B1",
    "duration": 24,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0051",
-   "pendingInputs": [
-    "GDE.Material.0121"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": "GDE.Quest.Region.A.2",
    "research": null,
@@ -1699,11 +1633,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0053",
-   "pendingInputs": [
-    "GDE.Material.0123"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -1715,11 +1647,9 @@
    "boss": null,
    "duration": 20,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0054",
-   "pendingInputs": [
-    "GDE.Material.0124"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -1829,11 +1759,9 @@
    "boss": null,
    "duration": 20,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0062",
-   "pendingInputs": [
-    "GDE.Item.GlacierStairMica"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -1859,11 +1787,9 @@
    "boss": null,
    "duration": 12,
    "gold": 20,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0064",
-   "pendingInputs": [
-    "GDE.Item.SaltglassFlake"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -1875,11 +1801,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0065",
-   "pendingInputs": [
-    "GDE.Item.StormwickThread"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -1975,11 +1899,9 @@
    "boss": null,
    "duration": 12,
    "gold": 20,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0072",
-   "pendingInputs": [
-    "GDE.Item.MemorialWax"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -1991,11 +1913,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0073",
-   "pendingInputs": [
-    "GDE.Item.LowwaterLumenMoss"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2021,11 +1941,9 @@
    "boss": "GDE.Boss.07",
    "duration": 24,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0075",
-   "pendingInputs": [
-    "GDE.Material.0145"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": "GDE.Quest.Region.A.2",
    "research": null,
@@ -2079,11 +1997,9 @@
    "boss": "GDE.Boss.08",
    "duration": 24,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0079",
-   "pendingInputs": [
-    "GDE.Material.0157"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": "GDE.Quest.Region.A.2",
    "research": null,
@@ -2095,11 +2011,9 @@
    "boss": null,
    "duration": 12,
    "gold": 20,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0080",
-   "pendingInputs": [
-    "GDE.Material.0150"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2111,11 +2025,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0081",
-   "pendingInputs": [
-    "GDE.Material.0151"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2155,11 +2067,9 @@
    "boss": null,
    "duration": 12,
    "gold": 20,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0084",
-   "pendingInputs": [
-    "GDE.Material.0154"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2171,11 +2081,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0085",
-   "pendingInputs": [
-    "GDE.Item.BreakwaterStormOre"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2187,11 +2095,9 @@
    "boss": null,
    "duration": 20,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0086",
-   "pendingInputs": [
-    "GDE.Material.0156"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -2203,12 +2109,9 @@
    "boss": "A.B2",
    "duration": 24,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0087",
-   "pendingInputs": [
-    "GDE.Item.LastAnchorageVoidglass",
-    "GDE.Material.0157"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": "GDE.Quest.Region.A.2",
    "research": null,
@@ -2262,11 +2165,9 @@
    "boss": "GDE.Boss.07",
    "duration": 24,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0091",
-   "pendingInputs": [
-    "GDE.Material.0121"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": "GDE.Quest.Region.A.2",
    "research": null,
@@ -2292,12 +2193,9 @@
    "boss": null,
    "duration": 16,
    "gold": 80,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0093",
-   "pendingInputs": [
-    "GDE.Item.CanalPearlSilt",
-    "GDE.Material.0123"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2309,11 +2207,9 @@
    "boss": null,
    "duration": 20,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "GDE.Equipment.0094",
-   "pendingInputs": [
-    "GDE.Material.0124"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -2381,11 +2277,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0012",
-   "pendingInputs": [
-    "GDE.Material.0121"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -2439,12 +2333,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0016",
-   "pendingInputs": [
-    "GDE.Item.SuspendedGardenNectar",
-    "GDE.Material.0125"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -2456,11 +2347,9 @@
    "boss": null,
    "duration": 12,
    "gold": 8,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0017",
-   "pendingInputs": [
-    "GDE.Item.AmberBarleyHusk"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2500,11 +2389,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0020",
-   "pendingInputs": [
-    "GDE.Material.0129"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -2530,12 +2417,9 @@
    "boss": null,
    "duration": 16,
    "gold": 25,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0022",
-   "pendingInputs": [
-    "GDE.Item.TreasurySilverFilings",
-    "GDE.Material.0131"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2575,11 +2459,9 @@
    "boss": null,
    "duration": 12,
    "gold": 8,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0025",
-   "pendingInputs": [
-    "GDE.Material.0134"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2591,11 +2473,9 @@
    "boss": null,
    "duration": 16,
    "gold": 25,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0026",
-   "pendingInputs": [
-    "GDE.Item.StormwickThread"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2607,11 +2487,9 @@
    "boss": null,
    "duration": 20,
    "gold": 75,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0027",
-   "pendingInputs": [
-    "GDE.Material.0136"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -2693,11 +2571,9 @@
    "boss": null,
    "duration": 12,
    "gold": 8,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0033",
-   "pendingInputs": [
-    "GDE.Item.MemorialWax"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2709,11 +2585,9 @@
    "boss": null,
    "duration": 16,
    "gold": 25,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0034",
-   "pendingInputs": [
-    "GDE.Material.0143"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -2725,11 +2599,9 @@
    "boss": null,
    "duration": 20,
    "gold": 75,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0035",
-   "pendingInputs": [
-    "GDE.Material.0144"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -2755,11 +2627,9 @@
    "boss": null,
    "duration": 12,
    "gold": 8,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0037",
-   "pendingInputs": [
-    "GDE.Material.0122"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2813,11 +2683,9 @@
    "boss": null,
    "duration": 12,
    "gold": 8,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0041",
-   "pendingInputs": [
-    "GDE.Item.BrambleResin"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.H.Workshop",
    "quest": null,
    "research": null,
@@ -2857,12 +2725,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0044",
-   "pendingInputs": [
-    "GDE.Material.0153",
-    "GDE.Material.0157"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -2902,11 +2767,9 @@
    "boss": null,
    "duration": 20,
    "gold": 75,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0047",
-   "pendingInputs": [
-    "GDE.Material.0156"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -2918,12 +2781,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0048",
-   "pendingInputs": [
-    "GDE.Item.LastAnchorageVoidglass",
-    "GDE.Material.0122"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -2977,11 +2837,9 @@
    "boss": null,
    "duration": 24,
    "gold": 160,
-   "live": false,
+   "live": true,
    "output": "GDE.Furniture.0052",
-   "pendingInputs": [
-    "GDE.Material.0122"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -3007,11 +2865,9 @@
    "boss": null,
    "duration": 60,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "Spell_AshenRing",
-   "pendingInputs": [
-    "GDE.Material.0152"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -3023,11 +2879,9 @@
    "boss": null,
    "duration": 120,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "Spell_AstralFracture",
-   "pendingInputs": [
-    "GDE.Item.LastAnchorageVoidglass"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -3039,11 +2893,9 @@
    "boss": null,
    "duration": 30,
    "gold": 60,
-   "live": false,
+   "live": true,
    "output": "Spell_Coalbrand",
-   "pendingInputs": [
-    "GDE.Material.0127"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -3069,11 +2921,9 @@
    "boss": null,
    "duration": 120,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "Spell_Daybreak",
-   "pendingInputs": [
-    "GDE.Item.SuspendedGardenNectar"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -3099,12 +2949,9 @@
    "boss": null,
    "duration": 120,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "Spell_EclipseBlade",
-   "pendingInputs": [
-    "GDE.Item.CausewayMirrorSliver",
-    "GDE.Item.LastAnchorageVoidglass"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,
@@ -3130,11 +2977,9 @@
    "boss": null,
    "duration": 60,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "Spell_ForkedJavelin",
-   "pendingInputs": [
-    "GDE.Item.BreakwaterStormOre"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -3146,11 +2991,9 @@
    "boss": null,
    "duration": 30,
    "gold": 60,
-   "live": false,
+   "live": true,
    "output": "Spell_GuidingStar",
-   "pendingInputs": [
-    "GDE.Item.LowwaterLumenMoss"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -3190,11 +3033,9 @@
    "boss": null,
    "duration": 60,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "Spell_PrismSeal",
-   "pendingInputs": [
-    "GDE.Item.ObservatoryLensDust"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -3220,11 +3061,9 @@
    "boss": null,
    "duration": 30,
    "gold": 60,
-   "live": false,
+   "live": true,
    "output": "Spell_RimeDisk",
-   "pendingInputs": [
-    "GDE.Item.SaltglassFlake"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,
@@ -3236,11 +3075,9 @@
    "boss": null,
    "duration": 60,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "Spell_ShatterOrb",
-   "pendingInputs": [
-    "GDE.Item.CryostaticSalt"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -3252,11 +3089,9 @@
    "boss": null,
    "duration": 60,
    "gold": 200,
-   "live": false,
+   "live": true,
    "output": "Spell_SoulLeech",
-   "pendingInputs": [
-    "GDE.Item.ArchiveNullInk"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.M.Workshop",
    "quest": null,
    "research": null,
@@ -3284,12 +3119,9 @@
    "boss": null,
    "duration": 30,
    "gold": 60,
-   "live": false,
+   "live": true,
    "output": "Spell_WindShear",
-   "pendingInputs": [
-    "GDE.Item.BreakwaterStormOre",
-    "GDE.Item.StormwickThread"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.S.Workshop",
    "quest": null,
    "research": null,

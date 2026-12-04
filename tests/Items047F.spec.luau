@@ -23,6 +23,7 @@ return function(Runtime: any, Test: any)
 	local Items = Runtime.require(Shared .. "Config/Items")
 	local Crafted = Runtime.require(Shared .. "Config/Items/Crafted047F")
 	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
+	local Gathering047 = Runtime.require(Shared .. "Config/Gathering047")
 	local CraftedGear = Runtime.require(Shared .. "Config/CraftedGear047F")
 	local Traits = Runtime.require(Shared .. "Config/Traits")
 	local GearStats = Runtime.require(Shared .. "Config/GearStats")
@@ -295,8 +296,9 @@ return function(Runtime: any, Test: any)
 			local kinds: { [string]: number } = {}
 			for _, t in Crafted do
 				kinds[t.kind] = (kinds[t.kind] or 0) + 1
-				-- 0.47 F recipes: a template with a live bible recipe is a clone without sourcePending
-				if Recipes047F.LiveOutputs[t.id] then
+				-- 0.47 F recipes / professions: a template with a live bible recipe or a live
+				-- gather / work source is a clone without sourcePending
+				if Recipes047F.LiveOutputs[t.id] or Gathering047.LiveItems[t.id] then
 					expect(Items[t.id].kind).toBe(t.kind)
 					expect(Items[t.id].sourcePending).toBeNil()
 				else
@@ -329,7 +331,9 @@ return function(Runtime: any, Test: any)
 		it("each template has a live pool / caravan source (Grimoire entry) or is pending with an OPEN row", function()
 			local nLive, nRecipe = 0, 0
 			for _, t in Crafted do
-				if Recipes047F.LiveOutputs[t.id] then -- live through its bible recipe (tests/Recipes047F)
+				-- live through its bible recipe (tests/Recipes047F) or a gather / work source
+				-- (0.47 F professions, tests/Professions047F)
+				if t.sourcePending and (Recipes047F.LiveOutputs[t.id] or Gathering047.LiveItems[t.id]) then
 					nRecipe += 1
 					expect(Items[t.id].sourcePending).toBeNil()
 					expect(Grimoire.ChapterOf[t.id] ~= nil).toBe(true)

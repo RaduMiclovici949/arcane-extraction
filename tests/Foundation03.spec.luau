@@ -389,6 +389,8 @@ return function(Runtime: any, Test: any)
 			save.Cosmetics = before.Cosmetics
 			-- v28 adds the public study record (0.47A schools)
 			save.Study = nil
+			-- v30 adds the profession record (0.47 F professions)
+			save.Professions = nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

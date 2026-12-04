@@ -111,8 +111,10 @@ local chapters: { Chapter } = {
 		-- v8: + 21 field kit consumables: 7 Warmth Elixirs, 7 Clarity Teas, 7 chalks (0.47 E closure OB-E-15 / OB-D-02)
 		-- v9: + 16 boss Witness Seals, the boss challenge reward (0.47 E closure FA-0.47-06, OB-E-17)
 		-- v10: + 28 named materials with a live pool / caravan / vendor source (0.47 F items)
-		version = 11, -- 0.47 F recipes: + 24 crafted consumables whose bible recipe is live (Config/Recipes047F)
-		size = 381,
+		-- v12 (0.47 F professions): + the gathered materials and the crafted items whose
+		-- inputs are live now (Config/Gathering047, Config/Recipes047F)
+		version = 12, -- v11 0.47 F recipes: + 24 crafted consumables whose bible recipe is live
+		size = 461,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -132,8 +134,8 @@ local chapters: { Chapter } = {
 		-- v10: + 7 puzzle-cache relics, now live at their authored sockets (0.47 E closure OB-E-24)
 		-- v11: + 128 curated furniture pieces of the district pools (0.47 F housing, Unlock items)
 		-- v12: + 30 crafted lenses and recipe furniture whose bible recipe is live (0.47 F recipes)
-		version = 12,
-		size = 655,
+		version = 13, -- 0.47 F professions: + crafted tools / furniture now live, the 2 cache pieces
+		size = 678,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -165,8 +167,8 @@ local chapters: { Chapter } = {
 		-- v6: + 19 broom items (0.47 E special loot, FA-0.47-05)
 		-- v7: + 25 crafted wands / armors / trinkets / brooms whose bible recipe (or masterwork
 		-- project) is live (0.47 F recipes, Config/Recipes047F)
-		version = 7,
-		size = 372,
+		version = 8, -- 0.47 F professions: + crafted gear whose recipe inputs are live now
+		size = 392,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},

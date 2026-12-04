@@ -50,6 +50,7 @@ Ascension.Preserve = table.freeze({
 	"OwnedBrooms (paid)",
 	"Chest ownership",
 	"AetherShards",
+	"Professions (xp: no power, 0.47 F)",
 })
 
 function Ascension.bonuses(rank: number): { maxHealthPct: number, maxManaPct: number, xpBonus: number }
@@ -148,6 +149,10 @@ function Ascension.apply(data: any, now: number)
 		for _, chest in data.Property.Chests do
 			chest.Items = {}
 		end
+	end
+	-- 0.47 F professions: crops in progress are ordinary goods (reset); xp is kept
+	if type(data.Professions) == "table" then
+		data.Professions.Garden = {}
 	end
 	data.Ascension.Rank += 1
 	data.Ascension.Lineage += 1

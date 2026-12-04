@@ -101,6 +101,14 @@ local function build()
 		Vector3.new(34, 0, -8),
 		Color3.fromRGB(200, 170, 90)
 	)
+	-- 0.47 F professions: the home Greenhouse (usable with your Greenhouse room)
+	station(
+		root,
+		"Greenhouse",
+		Text.get("Ui.HomeSites.BoothGreenhouse"),
+		Vector3.new(-34, 0, 32),
+		Color3.fromRGB(90, 150, 90)
+	)
 	station(root, "PracticeYard", "PRACTICE YARD", Vector3.new(-16, 0, 30), Color3.fromRGB(170, 140, 90))
 	for i = 1, 3 do
 		local stand = part(

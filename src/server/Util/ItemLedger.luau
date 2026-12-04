@@ -62,7 +62,11 @@ ItemLedger.SettableFields = table.freeze({
 	trait = "string", -- legacy per-instance trait: may only be CLEARED (primary traits stay fixed),
 	-- except a boss piece's own Witnessed variant (0.47 E closure, Witness attunement)
 	u = "boolean", -- 0.47 E OB-E-22 unidentified (save v29): may only be CLEARED (appraisal)
+	c = "string", -- 0.47 F professions: condition code after a restoration (D / W / F / P)
 })
+-- 0.47 F professions: the condition codes `c` may take (Config/Rarity)
+local CONDITION_CODES = table.freeze({ D = true, W = true, F = true, P = true })
+ItemLedger.ConditionCodes = CONDITION_CODES
 local CLEAR_ONLY = table.freeze({ trait = true, u = true })
 
 -- 0.47 E closure (FA-0.47-06): the only `trait` a transaction may SET is the
@@ -106,6 +110,9 @@ local function checkSetFields(data: any, set: any, templates: { [string]: any })
 		end
 		if name == "tier" and (value ~= value or value < 1 or value > 4 or value % 1 ~= 0) then
 			return nil, "invalid tier"
+		end
+		if name == "c" and not CONDITION_CODES[value] then
+			return nil, "invalid condition"
 		end
 	end
 	if set.clear ~= nil and type(set.clear) ~= "table" then

@@ -102,6 +102,22 @@ local InventoryService: any
 local RaidService: any
 local UnlockService: any
 local BuildingService: any -- Neighborhood only
+local ProfessionService: any -- 0.47 F professions (Common)
+
+-- 0.47 F professions: a committed craft is a verified outcome: a Cauldron
+-- consumable credits Alchemy, a runestone recipe Runecrafting (once per
+-- `actionKey`, ProfessionService caps it per recipe and day).
+local function creditCraft(player: Player, recipeId: string, recipe: Crafting.Recipe, actionKey: string)
+	local output = Items[recipe.output]
+	if not ProfessionService or not output then
+		return
+	end
+	if output.kind == "Runestone" then
+		ProfessionService:Credit(player, "Rune", recipeId, actionKey)
+	elseif recipe.where == "Cauldron" and output.kind == "Consumable" then
+		ProfessionService:Credit(player, "Potion", recipeId, actionKey)
+	end
+end
 
 local Notify = Net.get("Notify")
 local CraftJobs = Net.get("CraftJobs")
@@ -328,7 +344,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		takeFromStash = if #valuables > 0 then valuables else nil,
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
 	}
-	local ok, failure = InventoryService:Transact(player, tx)
+	local ok, failure, result = InventoryService:Transact(player, tx)
 	if not ok and failure == "stash full" and recipe.overflow then
 		tx.grantToStash = nil
 		ok = settleOverflow(player, recipeId :: string, recipe, tx)
@@ -353,6 +369,12 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	)
 	RaidService:CountStat(player, "Crafts") -- M9.9
 	collectUnlocks(player, output)
+	creditCraft(
+		player,
+		recipeId :: string,
+		recipe,
+		`craft:{recipeId}:{if result and result.opId then result.opId else Clock.now()}`
+	)
 end
 
 -- M8.22: claim a finished timed job into the stash (all or nothing).
@@ -398,6 +420,7 @@ local function onRequestClaim(player: Player, facility: unknown)
 	)
 	RaidService:CountStat(player, "Crafts")
 	collectUnlocks(player, output)
+	creditCraft(player, job.Recipe, recipe, `craftjob:{facility}:{job.Recipe}:{job.EndsAt}`)
 	CraftingService:PushJobs(player)
 end
 
@@ -701,6 +724,7 @@ function CraftingService:Init(registry)
 	RaidService = registry.RaidService
 	UnlockService = registry.UnlockService
 	BuildingService = registry.BuildingService
+	ProfessionService = registry.ProfessionService
 end
 
 function CraftingService:Start()

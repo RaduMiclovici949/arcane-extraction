@@ -28,13 +28,13 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | - |
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
-| Buildings_280 records | 280 | 8 | 0 | 271 | 1 | 8 | OB-F-29 |
+| Buildings_280 records | 280 | 0 | 0 | 279 | 1 | 0 | - |
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
-| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 12 | 32 | 0 | 24 | OB-F-32 |
+| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 0 | 44 | 0 | 0 | - |
 | Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 8 | 12 | 1052 | 26 | 32 | |
+| **All** | 1098 | 0 | 0 | 1072 | 26 | 0 | |
 
 Runtime records that no bible record names: 0.
 
@@ -45,9 +45,6 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
-| building | missing | 8 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9`, `GDE.Site.A.HOME.5`, `GDE.Site.A.HOME.9` | OB-F-29 (OPEN) |
-| fieldKit | expect:sourcePending | 12 | bible / expected `False`, runtime `True` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0039`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0057`, `GDE.Utility.0063`, `GDE.Utility.0070`, `GDE.Utility.0071` | OB-F-32 (OPEN) |
-| fieldKit | sources | 12 | no live source | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0039`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0057`, `GDE.Utility.0063`, `GDE.Utility.0070`, `GDE.Utility.0071` | OB-F-32 (OPEN) |
 
 ## Documented interpretations (not findings)
 
@@ -1033,41 +1030,41 @@ Checked: Exploration047 site with the bible footprint, floor, rooms and district
 | `GDE.Site.H.HOME.2` | INTEGRATED | - |
 | `GDE.Site.H.HOME.3` | INTEGRATED | - |
 | `GDE.Site.H.HOME.4` | INTEGRATED | - |
-| `GDE.Site.H.HOME.5` | OPEN | missing |
+| `GDE.Site.H.HOME.5` | INTEGRATED | - |
 | `GDE.Site.H.HOME.6` | INTEGRATED | - |
 | `GDE.Site.H.HOME.7` | INTEGRATED | - |
 | `GDE.Site.H.HOME.8` | INTEGRATED | - |
-| `GDE.Site.H.HOME.9` | OPEN | missing |
+| `GDE.Site.H.HOME.9` | INTEGRATED | - |
 | `GDE.Site.H.HOME.10` | INTEGRATED | - |
 | `GDE.Site.S.HOME.1` | INTEGRATED | - |
 | `GDE.Site.S.HOME.2` | INTEGRATED | - |
 | `GDE.Site.S.HOME.3` | INTEGRATED | - |
 | `GDE.Site.S.HOME.4` | INTEGRATED | - |
-| `GDE.Site.S.HOME.5` | OPEN | missing |
+| `GDE.Site.S.HOME.5` | INTEGRATED | - |
 | `GDE.Site.S.HOME.6` | INTEGRATED | - |
 | `GDE.Site.S.HOME.7` | INTEGRATED | - |
 | `GDE.Site.S.HOME.8` | INTEGRATED | - |
-| `GDE.Site.S.HOME.9` | OPEN | missing |
+| `GDE.Site.S.HOME.9` | INTEGRATED | - |
 | `GDE.Site.S.HOME.10` | INTEGRATED | - |
 | `GDE.Site.M.HOME.1` | INTEGRATED | - |
 | `GDE.Site.M.HOME.2` | INTEGRATED | - |
 | `GDE.Site.M.HOME.3` | INTEGRATED | - |
 | `GDE.Site.M.HOME.4` | INTEGRATED | - |
-| `GDE.Site.M.HOME.5` | OPEN | missing |
+| `GDE.Site.M.HOME.5` | INTEGRATED | - |
 | `GDE.Site.M.HOME.6` | INTEGRATED | - |
 | `GDE.Site.M.HOME.7` | INTEGRATED | - |
 | `GDE.Site.M.HOME.8` | INTEGRATED | - |
-| `GDE.Site.M.HOME.9` | OPEN | missing |
+| `GDE.Site.M.HOME.9` | INTEGRATED | - |
 | `GDE.Site.M.HOME.10` | INTEGRATED | - |
 | `GDE.Site.A.HOME.1` | INTEGRATED | - |
 | `GDE.Site.A.HOME.2` | INTEGRATED | - |
 | `GDE.Site.A.HOME.3` | INTEGRATED | - |
 | `GDE.Site.A.HOME.4` | INTEGRATED | - |
-| `GDE.Site.A.HOME.5` | OPEN | missing |
+| `GDE.Site.A.HOME.5` | INTEGRATED | - |
 | `GDE.Site.A.HOME.6` | INTEGRATED | - |
 | `GDE.Site.A.HOME.7` | INTEGRATED | - |
 | `GDE.Site.A.HOME.8` | INTEGRATED | - |
-| `GDE.Site.A.HOME.9` | OPEN | missing |
+| `GDE.Site.A.HOME.9` | INTEGRATED | - |
 | `GDE.Site.A.HOME.10` | INTEGRATED | - |
 
 ### Special items (FA-0.47-05) (189)
@@ -1293,26 +1290,26 @@ Checked: template with bible name, a working field-kit effect or site tool, a li
 | `GDE.Utility.0014` | INTEGRATED | - |
 | `GDE.Utility.0016` | INTEGRATED | - |
 | `GDE.Utility.0017` | INTEGRATED | - |
-| `GDE.Utility.0021` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0024` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0027` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0028` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0021` | INTEGRATED | - |
+| `GDE.Utility.0024` | INTEGRATED | - |
+| `GDE.Utility.0027` | INTEGRATED | - |
+| `GDE.Utility.0028` | INTEGRATED | - |
 | `GDE.Utility.0034` | INTEGRATED | - |
 | `GDE.Utility.0035` | INTEGRATED | - |
-| `GDE.Utility.0039` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0039` | INTEGRATED | - |
 | `GDE.Utility.0041` | INTEGRATED | - |
-| `GDE.Utility.0042` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0046` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0048` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0042` | INTEGRATED | - |
+| `GDE.Utility.0046` | INTEGRATED | - |
+| `GDE.Utility.0048` | INTEGRATED | - |
 | `GDE.Utility.0049` | INTEGRATED | - |
 | `GDE.Utility.0052` | INTEGRATED | - |
 | `GDE.Utility.0053` | INTEGRATED | - |
-| `GDE.Utility.0057` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0057` | INTEGRATED | - |
 | `GDE.Utility.0060` | INTEGRATED | - |
-| `GDE.Utility.0063` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0063` | INTEGRATED | - |
 | `GDE.Utility.0064` | INTEGRATED | - |
-| `GDE.Utility.0070` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0071` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0070` | INTEGRATED | - |
+| `GDE.Utility.0071` | INTEGRATED | - |
 | `GDE.Utility.0075` | INTEGRATED | - |
 | `GDE.Utility.0077` | INTEGRATED | - |
 | `GDE.Utility.0078` | INTEGRATED | - |

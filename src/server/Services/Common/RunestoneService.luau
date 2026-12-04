@@ -32,6 +32,7 @@ RunestoneService.OptionalDependencies = { "BuildingService" }
 local DataService: any
 local InventoryService: any
 local BuildingService: any -- Neighborhood only
+local ProfessionService: any -- 0.47 F professions (Common)
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.5)
 
@@ -90,6 +91,10 @@ function RunestoneService:Socket(player: Player, gearUid: string, runeUid: strin
 		takeUid = runeUid,
 		setFields = { uid = gearUid, fields = { rs = profile.id } },
 	})
+	-- 0.47 F professions: a verified rune attach credits Runecrafting
+	if ok and ProfessionService then
+		ProfessionService:Credit(player, "Rune", profile.id, `socket:{gearUid}:{runeUid}`)
+	end
 	return if ok then nil else "Runestone.CantPay"
 end
 
@@ -155,6 +160,7 @@ function RunestoneService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	BuildingService = registry.BuildingService
+	ProfessionService = registry.ProfessionService
 end
 
 function RunestoneService:Start()

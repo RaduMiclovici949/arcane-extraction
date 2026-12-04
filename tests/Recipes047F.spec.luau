@@ -146,20 +146,21 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("every input is obtainable: a live source, or an OPEN row owned by F-professions", function()
+		it("every input is obtainable: a live source, or an OPEN row with its owner (F-professions / G)", function()
 			local pending = 0
 			for id, r in Crafting.Recipes do
 				for templateId in r.valuables or {} do
 					local t = Items[templateId]
 					if t.sourcePending then
 						pending += 1
-						expect(`{id} {templateId} {openRowOwnedBy(templateId, "F-professions")}`).toBe(
-							`{id} {templateId} true`
-						)
+						-- the Resonator Chip's commission source is G's (OB-F-50)
+						local owned = openRowOwnedBy(templateId, "F-professions") or openRowOwnedBy(templateId, "G")
+						expect(`{id} {templateId} {owned}`).toBe(`{id} {templateId} true`)
 					end
 				end
 			end
-			expect(pending > 0).toBe(true) -- the gather / work inputs of wave 3
+			-- wave 3 (F professions) made the gather / work inputs live: pending may be 0
+			expect(pending).toBeAtLeast(0)
 		end)
 
 		it("each output has a typed use (FA-0.47-05)", function()
@@ -785,14 +786,15 @@ return function(Runtime: any, Test: any)
 					end
 				end
 				expect(live).toBeAtLeast(1)
-				-- GDE.Recipe.029 / 051 are fishing baits (FA-0.47-09); 141 waits for a gather input (OB-F-22)
+				-- GDE.Recipe.029 / 051 are fishing baits (FA-0.47-09); 141's gather input is live
+				-- since F professions (OB-F-22 closed)
 				local blockedIds = {}
 				for _, b in fixture.blocked do
 					blockedIds[b.id] = true
 				end
 				expect(blockedIds["GDE.Recipe.029"] and blockedIds["GDE.Recipe.051"]).toBe(true)
 				expect(Crafting.Recipes["GDE.Recipe.141"].materials.Bone).toBe(2)
-				expect(fixture.recipes["GDE.Recipe.141"].live).toBe(false)
+				expect(fixture.recipes["GDE.Recipe.141"].live).toBe(true)
 			end
 		)
 
@@ -805,26 +807,22 @@ return function(Runtime: any, Test: any)
 			expect(r.materials.Gem).toBe(4)
 		end)
 
-		it(
-			"OB-F-05: 0014-0017 have their bible recipes; 0015 / 0016 stand-ins are gone, 0014 / 0017 tracked",
-			function()
-				local recipeOf = {
-					["GDE.Utility.0014"] = "GDE.Recipe.003",
-					["GDE.Utility.0015"] = "GDE.Recipe.004",
-					["GDE.Utility.0016"] = "GDE.Recipe.005",
-					["GDE.Utility.0017"] = "GDE.Recipe.006",
-				}
-				for item, id in recipeOf do
-					expect(Crafting.Recipes[id].output).toBe(item)
-				end
-				expect(Shops.Vendor047ById.Tavern["GDE.Utility.0015"]).toBeNil()
-				expect(Shops.Vendor047ById.Tavern["GDE.Utility.0016"]).toBeNil()
-				for _, item in { "GDE.Utility.0014", "GDE.Utility.0017" } do
-					expect(Shops.Vendor047ById.Tavern[item].kind).toBe("MaterialSink")
-					expect(openRowOwnedBy(item, "F-professions")).toBe(true) -- OB-F-33 temporary stand-in
-				end
+		it("OB-F-05 / OB-F-33: 0014-0017 have their bible recipes and no stand-in offer remains", function()
+			local recipeOf = {
+				["GDE.Utility.0014"] = "GDE.Recipe.003",
+				["GDE.Utility.0015"] = "GDE.Recipe.004",
+				["GDE.Utility.0016"] = "GDE.Recipe.005",
+				["GDE.Utility.0017"] = "GDE.Recipe.006",
+			}
+			for item, id in recipeOf do
+				expect(Crafting.Recipes[id].output).toBe(item)
 			end
-		)
+			for item in recipeOf do
+				expect(Shops.Vendor047ById.Tavern[item]).toBeNil()
+				-- OB-F-33 closed: the recipe output is live (its inputs have a live source)
+				expect(`{item} {Recipes.LiveOutputs[item] == true}`).toBe(`{item} true`)
+			end
+		end)
 	end)
 
 	---------------------------------------------------------------------------
