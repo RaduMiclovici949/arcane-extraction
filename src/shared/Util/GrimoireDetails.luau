@@ -29,6 +29,9 @@ local Events = require(Config.Events)
 local Lore = require(Config.Lore)
 local Bestiary047 = require(Config.Bestiary047)
 local Wildlife047 = require(Config.Wildlife047)
+local Quests047 = require(Config.Quests047)
+local Research047 = require(Config.Research047)
+local Exploration047 = require(Config.Exploration047)
 local Text = require(Shared.Util.Text)
 local Progression03 = require(Config.Progression03)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -401,14 +404,59 @@ local function placePage(page: Page, id: string)
 			end
 		else
 			table.insert(page.hints, `Search {regionName} closely; read the lore pages.`)
+			-- 0.47 F research clue_index: a studied clue (Discovered) shows the
+			-- secret's clue and district; the solution stays hidden
+			local explored = Exploration047.SecretById[id]
+			if page.state == "Discovered" and explored then
+				table.insert(page.info, Text.format("Grimoire.ResearchClue", { clue = explored.clue }))
+				table.insert(page.hints, Text.format("Grimoire.ResearchClueWhere", { district = explored.district }))
+			end
 		end
 		return
 	end
 	page.title = id
 end
 
+-- 0.47 F research: the Path oath quests (Config/Quests047) in the Chronicles.
+local function quest047Page(page: Page, quest: Quests047.QuestDef)
+	page.title = quest.title
+	table.insert(page.info, quest.offer)
+	table.insert(
+		page.info,
+		Text.format(
+			"Grimoire.PathOathInfo",
+			{ giver = quest.giverName, gold = quest.reward.gold, xp = quest.reward.xp, level = quest.pathLevel or 1 }
+		)
+	)
+	table.insert(page.hints, Text.get("Grimoire.PathOathDiscover"))
+	table.insert(page.hints, Text.get("Grimoire.PathOathCatalogue"))
+end
+
+-- 0.47 F research: a research lore entry (Config/Research047.Lore). The
+-- text is readable once catalogued (its research finished).
+local function lorePage(page: Page, id: string)
+	local entry = Research047.LoreById[id]
+	if not entry then
+		page.title = id
+		return
+	end
+	local source = Research047.ById[entry.source]
+	page.title = entry.title
+	if page.state == "Catalogued" then
+		table.insert(page.info, entry.text)
+	end
+	table.insert(
+		page.hints,
+		Text.format("Grimoire.LoreResearch", { name = if source then source.displayName else entry.source })
+	)
+end
+
 local function questPage(page: Page, id: string)
 	local quest = Quests.ById[id]
+	if not quest and Quests047.ById[id] then
+		quest047Page(page, Quests047.ById[id])
+		return
+	end
 	if not quest then
 		page.title = id
 		return
@@ -505,6 +553,12 @@ function GrimoireDetails.title(key: string, state: string): string
 		end
 	elseif prefix == "Quest" then
 		def = Quests.ById[id]
+		if not def and Quests047.ById[id] then
+			return Quests047.ById[id].title
+		end
+	elseif prefix == "Lore" then
+		local entry = Research047.LoreById[id]
+		return if entry then entry.title else id
 	elseif prefix == "Feat" then
 		def = Achievements.ById[id]
 	elseif prefix == "Spell" then
@@ -537,6 +591,8 @@ function GrimoireDetails.page(key: string, entries: GrimoireRules.Entries?, extr
 		placePage(page, id)
 	elseif prefix == "Quest" then
 		questPage(page, id)
+	elseif prefix == "Lore" then
+		lorePage(page, id)
 	elseif prefix == "Feat" then
 		featPage(page, id)
 	elseif prefix == "Spell" then

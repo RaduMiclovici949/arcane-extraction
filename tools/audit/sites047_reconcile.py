@@ -48,7 +48,7 @@ KINDS = [
     {'kind': 'Arrival lodge', 'booths': ['TravelTavern'], 'open': None},
     {'kind': 'Property registry', 'booths': ['PropertyRow'], 'open': None},
     {'kind': 'Community workshop', 'booths': ['PublicWorkshop', 'PublicCauldron'], 'open': None},
-    {'kind': 'Reading room', 'booths': ['Library'], 'open': None},
+    {'kind': 'Reading room', 'booths': ['PublicResearch'], 'open': None},
     {'kind': 'Public garden', 'booths': [], 'open': 'OB-F-29'},
     {'kind': 'Furnishing showroom', 'booths': ['Showroom'], 'open': None},
     {'kind': 'Guest gallery', 'booths': ['PropertyRow'], 'open': None},

@@ -458,14 +458,8 @@ return function(Runtime: any, Test: any)
 			expect(string.find(source, "crafting.Jobs[facility]", 1, true) ~= nil).toBe(true)
 			-- one public job slot per player, no research queue at a public station
 			expect(StationConfig.JobSlot).toBe("PublicStation")
-			expect(
-				string.find(
-					fs.readFile("src/server/Services/Neighborhood/ResearchService.luau"),
-					"PublicStation",
-					1,
-					true
-				)
-			).toBeNil()
+			-- 0.47 F research (OB-F-30): the reading room research path (one slot,
+			-- no queue, public projects only) is proven in tests/Research047F
 		end)
 
 		it("every refusal and label has its text", function()

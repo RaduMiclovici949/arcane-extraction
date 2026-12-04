@@ -1,0 +1,1524 @@
+{
+ "legacy": [
+  {
+   "id": "ThirdCircle",
+   "tier": 2,
+   "gold": 4000,
+   "seconds": 7200,
+   "valuables": "Val_AncientTome:2;Val_StarChart:2",
+   "output": "unlocksSpellSlots=3"
+  },
+  {
+   "id": "FourthCircle",
+   "tier": 3,
+   "gold": 12000,
+   "seconds": 21600,
+   "valuables": "Val_ArchmagesGrimoire:2",
+   "output": "unlocksSpellSlots=4"
+  },
+  {
+   "id": "ShadowBolt",
+   "tier": 1,
+   "gold": 400,
+   "seconds": 600,
+   "valuables": "Val_HerbBundle:3",
+   "output": "unlocksItem=Spell_ShadowBolt"
+  },
+  {
+   "id": "ArcaneMissile",
+   "tier": 1,
+   "gold": 500,
+   "seconds": 600,
+   "valuables": "Val_SilverChalice:2",
+   "output": "unlocksItem=Spell_ArcaneMissile"
+  },
+  {
+   "id": "Entangle",
+   "tier": 1,
+   "gold": 700,
+   "seconds": 1200,
+   "valuables": "Val_SpellInkPot:2",
+   "output": "unlocksItem=Spell_Entangle"
+  },
+  {
+   "id": "Regrowth",
+   "tier": 1,
+   "gold": 700,
+   "seconds": 1200,
+   "valuables": "Val_HerbBundle:4",
+   "output": "unlocksItem=Spell_Regrowth"
+  },
+  {
+   "id": "Blink",
+   "tier": 1,
+   "gold": 900,
+   "seconds": 1800,
+   "valuables": "Val_EnchantedQuill:2;Val_JarOfFireflies:1",
+   "output": "unlocksItem=Spell_Blink"
+  },
+  {
+   "id": "Thunderbolt",
+   "tier": 2,
+   "gold": 2000,
+   "seconds": 1800,
+   "valuables": "Val_AncientTome:3",
+   "output": "unlocksItem=Spell_Thunderbolt"
+  },
+  {
+   "id": "FrostNova",
+   "tier": 2,
+   "gold": 1000,
+   "seconds": 1800,
+   "valuables": "Val_EnchantedQuill:2",
+   "output": "unlocksItem=Spell_FrostNova"
+  },
+  {
+   "id": "Dispel",
+   "tier": 2,
+   "gold": 1000,
+   "seconds": 1800,
+   "valuables": "Val_SpellInkPot:2",
+   "output": "unlocksItem=Spell_Dispel"
+  },
+  {
+   "id": "FlameWall",
+   "tier": 2,
+   "gold": 1200,
+   "seconds": 1800,
+   "valuables": "Val_SpellInkPot:2;Val_SilverChalice:1",
+   "output": "unlocksItem=Spell_FlameWall"
+  },
+  {
+   "id": "GlacialWard",
+   "tier": 2,
+   "gold": 1200,
+   "seconds": 2400,
+   "valuables": "Val_SilverChalice:2",
+   "output": "unlocksItem=Spell_GlacialWard"
+  },
+  {
+   "id": "MistVeil",
+   "tier": 2,
+   "gold": 1300,
+   "seconds": 2700,
+   "valuables": "Val_SilverChalice:2;Val_EnchantedQuill:1",
+   "output": "unlocksItem=Spell_MistVeil"
+  },
+  {
+   "id": "LightningDash",
+   "tier": 2,
+   "gold": 1400,
+   "seconds": 2700,
+   "valuables": "Val_EnchantedQuill:2;Val_SpellInkPot:1",
+   "output": "unlocksItem=Spell_LightningDash"
+  },
+  {
+   "id": "Illusion",
+   "tier": 2,
+   "gold": 1500,
+   "seconds": 2700,
+   "valuables": "Val_EnchantedQuill:3",
+   "output": "unlocksItem=Spell_Illusion"
+  },
+  {
+   "id": "OwlFamiliar",
+   "tier": 2,
+   "gold": 1800,
+   "seconds": 3600,
+   "valuables": "Val_SpellInkPot:2;Val_SilverChalice:2",
+   "output": "unlocksItem=Spell_OwlFamiliar"
+  },
+  {
+   "id": "Ignite",
+   "tier": 3,
+   "gold": 3000,
+   "seconds": 7200,
+   "valuables": "Val_GriffinFeather:2",
+   "output": "unlocksItem=Spell_Ignite"
+  },
+  {
+   "id": "Telekinesis",
+   "tier": 3,
+   "gold": 3500,
+   "seconds": 7200,
+   "valuables": "Val_StarChart:2",
+   "output": "unlocksItem=Spell_Telekinesis"
+  },
+  {
+   "id": "ThornBarrier",
+   "tier": 3,
+   "gold": 3500,
+   "seconds": 7200,
+   "valuables": "Val_AncientTome:2",
+   "output": "unlocksItem=Spell_ThornBarrier"
+  },
+  {
+   "id": "SoulLeech",
+   "tier": 3,
+   "gold": 4000,
+   "seconds": 9000,
+   "valuables": "Val_GriffinFeather:2;Val_AncientTome:1",
+   "output": "unlocksItem=Spell_SoulLeech"
+  },
+  {
+   "id": "FrozenTomb",
+   "tier": 3,
+   "gold": 4000,
+   "seconds": 10800,
+   "valuables": "Val_StarChart:2;Val_AncientTome:1",
+   "output": "unlocksItem=Spell_FrozenTomb"
+  },
+  {
+   "id": "MirrorShield",
+   "tier": 3,
+   "gold": 4000,
+   "seconds": 10800,
+   "valuables": "Val_AncientTome:2;Val_StarChart:1",
+   "output": "unlocksItem=Spell_MirrorShield"
+  },
+  {
+   "id": "ChainLightning",
+   "tier": 3,
+   "gold": 4500,
+   "seconds": 10800,
+   "valuables": "Val_AncientTome:3",
+   "output": "unlocksItem=Spell_ChainLightning"
+  },
+  {
+   "id": "Blizzard",
+   "tier": 3,
+   "gold": 5000,
+   "seconds": 10800,
+   "valuables": "Val_GriffinFeather:2;Val_StarChart:2",
+   "output": "unlocksItem=Spell_Blizzard"
+  },
+  {
+   "id": "RadiantBeam",
+   "tier": 3,
+   "gold": 6000,
+   "seconds": 14400,
+   "valuables": "Val_StarChart:2;Val_GriffinFeather:2",
+   "output": "unlocksItem=Spell_RadiantBeam"
+  },
+  {
+   "id": "WildGrowth",
+   "tier": 4,
+   "gold": 12000,
+   "seconds": 21600,
+   "valuables": "Val_AngelFeather:2",
+   "output": "unlocksItem=Spell_WildGrowth"
+  },
+  {
+   "id": "PhaseDoor",
+   "tier": 4,
+   "gold": 15000,
+   "seconds": 28800,
+   "valuables": "Val_VoidCrystal:2;Val_LivingCrystal:1",
+   "output": "unlocksItem=Spell_PhaseDoor"
+  }
+ ],
+ "new": [
+  {
+   "id": "GDE.Research.001",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BondingLacquer",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.002",
+   "region": "S",
+   "district": "S.D01",
+   "site": "GDE.Site.S.D01.1"
+  },
+  {
+   "id": "GDE.Research.002",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0040",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.003",
+   "region": "M",
+   "district": "M.D01",
+   "site": "GDE.Site.M.D01.1"
+  },
+  {
+   "id": "GDE.Research.003",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.ThresholdGlass",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.004",
+   "region": "A",
+   "district": "A.D01",
+   "site": "GDE.Site.A.D01.1"
+  },
+  {
+   "id": "GDE.Research.004",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.CanalPearlSilt",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.006",
+   "region": "S",
+   "district": "S.D02",
+   "site": "GDE.Site.S.D02.1"
+  },
+  {
+   "id": "GDE.Research.005",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.QuietstackParchment",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.007",
+   "region": "M",
+   "district": "M.D02",
+   "site": "GDE.Site.M.D02.1"
+  },
+  {
+   "id": "GDE.Research.006",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0045",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.008",
+   "region": "A",
+   "district": "A.D02",
+   "site": "GDE.Site.A.D02.1"
+  },
+  {
+   "id": "GDE.Research.007",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Material.0047",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.010",
+   "region": "S",
+   "district": "S.D03",
+   "site": "GDE.Site.S.D03.1"
+  },
+  {
+   "id": "GDE.Research.008",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.CryostaticSalt",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.011",
+   "region": "M",
+   "district": "M.D03",
+   "site": "GDE.Site.M.D03.1"
+  },
+  {
+   "id": "GDE.Research.009",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.SuspendedGardenNectar",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.012",
+   "region": "A",
+   "district": "A.D03",
+   "site": "GDE.Site.A.D03.1"
+  },
+  {
+   "id": "GDE.Research.010",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.TreasurySilverFilings",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.014",
+   "region": "S",
+   "district": "S.D04",
+   "site": "GDE.Site.S.D04.1"
+  },
+  {
+   "id": "GDE.Research.011",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.GlacierStairMica",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.015",
+   "region": "M",
+   "district": "M.D04",
+   "site": "GDE.Site.M.D04.1"
+  },
+  {
+   "id": "GDE.Research.012",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.CausewayMirrorSliver",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.016",
+   "region": "A",
+   "district": "A.D04",
+   "site": "GDE.Site.A.D04.1"
+  },
+  {
+   "id": "GDE.Research.013",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.StormwickThread",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.018",
+   "region": "S",
+   "district": "S.D05",
+   "site": "GDE.Site.S.D05.1"
+  },
+  {
+   "id": "GDE.Research.014",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.ObservatoryLensDust",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.019",
+   "region": "M",
+   "district": "M.D05",
+   "site": "GDE.Site.M.D05.1"
+  },
+  {
+   "id": "GDE.Research.015",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.AnchorFoundrySlag",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.020",
+   "region": "A",
+   "district": "A.D05",
+   "site": "GDE.Site.A.D05.1"
+  },
+  {
+   "id": "GDE.Research.016",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Material.0059",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.022",
+   "region": "S",
+   "district": "S.D06",
+   "site": "GDE.Site.S.D06.1"
+  },
+  {
+   "id": "GDE.Research.017",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0060",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.023",
+   "region": "M",
+   "district": "M.D06",
+   "site": "GDE.Site.M.D06.1"
+  },
+  {
+   "id": "GDE.Research.018",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0061",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.024",
+   "region": "A",
+   "district": "A.D06",
+   "site": "GDE.Site.A.D06.1"
+  },
+  {
+   "id": "GDE.Research.019",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.LowwaterLumenMoss",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.026",
+   "region": "S",
+   "district": "S.D07",
+   "site": "GDE.Site.S.D07.1"
+  },
+  {
+   "id": "GDE.Research.020",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.ArchiveNullInk",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.027",
+   "region": "M",
+   "district": "M.D07",
+   "site": "GDE.Site.M.D07.1"
+  },
+  {
+   "id": "GDE.Research.021",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.CrownArchiveMemoryFoil",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.028",
+   "region": "A",
+   "district": "A.D07",
+   "site": "GDE.Site.A.D07.1"
+  },
+  {
+   "id": "GDE.Research.022",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Material.0067",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.030",
+   "region": "S",
+   "district": "S.D08",
+   "site": "GDE.Site.S.D08.1"
+  },
+  {
+   "id": "GDE.Research.023",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0068",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.031",
+   "region": "M",
+   "district": "M.D08",
+   "site": "GDE.Site.M.D08.1"
+  },
+  {
+   "id": "GDE.Research.024",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.HorizonLockResonatorChip",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.032",
+   "region": "A",
+   "district": "A.D08",
+   "site": "GDE.Site.A.D08.1"
+  },
+  {
+   "id": "GDE.Research.025",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.DryDockAnchorScale",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.034",
+   "region": "S",
+   "district": "S.D09",
+   "site": "GDE.Site.S.D09.1"
+  },
+  {
+   "id": "GDE.Research.026",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.ScreeStarshard",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.035",
+   "region": "M",
+   "district": "M.D09",
+   "site": "GDE.Site.M.D09.1"
+  },
+  {
+   "id": "GDE.Research.027",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0073",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.036",
+   "region": "A",
+   "district": "A.D09",
+   "site": "GDE.Site.A.D09.1"
+  },
+  {
+   "id": "GDE.Research.028",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BreakwaterStormOre",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.038",
+   "region": "S",
+   "district": "S.D10",
+   "site": "GDE.Site.S.D10.1"
+  },
+  {
+   "id": "GDE.Research.029",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.SnowlineRelayCeramic",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.039",
+   "region": "M",
+   "district": "M.D10",
+   "site": "GDE.Site.M.D10.1"
+  },
+  {
+   "id": "GDE.Research.030",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.LastAnchorageVoidglass",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.040",
+   "region": "A",
+   "district": "A.D10",
+   "site": "GDE.Site.A.D10.1"
+  },
+  {
+   "id": "GDE.Research.031",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BondingLacquer",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.042",
+   "region": "S",
+   "district": "S.D01",
+   "site": "GDE.Site.S.D01.1"
+  },
+  {
+   "id": "GDE.Research.032",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0040",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.043",
+   "region": "M",
+   "district": "M.D01",
+   "site": "GDE.Site.M.D01.1"
+  },
+  {
+   "id": "GDE.Research.033",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.ThresholdGlass",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.044",
+   "region": "A",
+   "district": "A.D01",
+   "site": "GDE.Site.A.D01.1"
+  },
+  {
+   "id": "GDE.Research.034",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.CanalPearlSilt",
+     4
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.046",
+   "region": "S",
+   "district": "S.D02",
+   "site": "GDE.Site.S.D02.1"
+  },
+  {
+   "id": "GDE.Research.035",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.QuietstackParchment",
+     5
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.047",
+   "region": "M",
+   "district": "M.D02",
+   "site": "GDE.Site.M.D02.1"
+  },
+  {
+   "id": "GDE.Research.036",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0045",
+     6
+    ]
+   ],
+   "kind": "recipe_knowledge",
+   "target": "GDE.Recipe.048",
+   "region": "A",
+   "district": "A.D02",
+   "site": "GDE.Site.A.D02.1"
+  },
+  {
+   "id": "GDE.Research.037",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Material.0074",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Pyromancer",
+   "region": "H",
+   "district": "H.D10",
+   "site": "GDE.Site.H.D10.1"
+  },
+  {
+   "id": "GDE.Research.038",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BreakwaterStormOre",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Cryomancer",
+   "region": "S",
+   "district": "S.D10",
+   "site": "GDE.Site.S.D10.1"
+  },
+  {
+   "id": "GDE.Research.039",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.SnowlineRelayCeramic",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Stormcaller",
+   "region": "M",
+   "district": "M.D10",
+   "site": "GDE.Site.M.D10.1"
+  },
+  {
+   "id": "GDE.Research.040",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.LastAnchorageVoidglass",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Arcanist",
+   "region": "A",
+   "district": "A.D10",
+   "site": "GDE.Site.A.D10.1"
+  },
+  {
+   "id": "GDE.Research.041",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.FloodlineReedFiber",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Nightweaver",
+   "region": "H",
+   "district": "H.D01",
+   "site": "GDE.Site.H.D01.1"
+  },
+  {
+   "id": "GDE.Research.042",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BondingLacquer",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Geomancer",
+   "region": "S",
+   "district": "S.D01",
+   "site": "GDE.Site.S.D01.1"
+  },
+  {
+   "id": "GDE.Research.043",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0040",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Lifebinder",
+   "region": "M",
+   "district": "M.D01",
+   "site": "GDE.Site.M.D01.1"
+  },
+  {
+   "id": "GDE.Research.044",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.ThresholdGlass",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Luminary",
+   "region": "A",
+   "district": "A.D01",
+   "site": "GDE.Site.A.D01.1"
+  },
+  {
+   "id": "GDE.Research.045",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Material.0042",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Trickster",
+   "region": "H",
+   "district": "H.D02",
+   "site": "GDE.Site.H.D02.1"
+  },
+  {
+   "id": "GDE.Research.046",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.CanalPearlSilt",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Wayfarer",
+   "region": "S",
+   "district": "S.D02",
+   "site": "GDE.Site.S.D02.1"
+  },
+  {
+   "id": "GDE.Research.047",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.QuietstackParchment",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Spellwarden",
+   "region": "M",
+   "district": "M.D02",
+   "site": "GDE.Site.M.D02.1"
+  },
+  {
+   "id": "GDE.Research.048",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0045",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Quest.Path.Battlemage",
+   "region": "A",
+   "district": "A.D02",
+   "site": "GDE.Site.A.D02.1"
+  },
+  {
+   "id": "GDE.Research.049",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.FloodlineReedFiber",
+     3
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.H.D01.1",
+   "region": "H",
+   "district": "H.D01",
+   "site": "GDE.Site.H.D01.1"
+  },
+  {
+   "id": "GDE.Research.050",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.AmberBarleyHusk",
+     3
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.H.D03.3",
+   "region": "H",
+   "district": "H.D03",
+   "site": "GDE.Site.H.D03.1"
+  },
+  {
+   "id": "GDE.Research.051",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Material.0058",
+     3
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.H.D06.2",
+   "region": "H",
+   "district": "H.D06",
+   "site": "GDE.Site.H.D06.1"
+  },
+  {
+   "id": "GDE.Research.052",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.BrambleResin",
+     3
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.H.D09.2",
+   "region": "H",
+   "district": "H.D09",
+   "site": "GDE.Site.H.D09.1"
+  },
+  {
+   "id": "GDE.Research.053",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.CanalPearlSilt",
+     4
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.S.D02.1",
+   "region": "S",
+   "district": "S.D02",
+   "site": "GDE.Site.S.D02.1"
+  },
+  {
+   "id": "GDE.Research.054",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.StormwickThread",
+     4
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.S.D05.1",
+   "region": "S",
+   "district": "S.D05",
+   "site": "GDE.Site.S.D05.1"
+  },
+  {
+   "id": "GDE.Research.055",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.LowwaterLumenMoss",
+     4
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.S.D07.3",
+   "region": "S",
+   "district": "S.D07",
+   "site": "GDE.Site.S.D07.1"
+  },
+  {
+   "id": "GDE.Research.056",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.BreakwaterStormOre",
+     4
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.S.D10.2",
+   "region": "S",
+   "district": "S.D10",
+   "site": "GDE.Site.S.D10.1"
+  },
+  {
+   "id": "GDE.Research.057",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.CryostaticSalt",
+     5
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.M.D03.2",
+   "region": "M",
+   "district": "M.D03",
+   "site": "GDE.Site.M.D03.1"
+  },
+  {
+   "id": "GDE.Research.058",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0060",
+     5
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.M.D06.1",
+   "region": "M",
+   "district": "M.D06",
+   "site": "GDE.Site.M.D06.1"
+  },
+  {
+   "id": "GDE.Research.059",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.ScreeStarshard",
+     5
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.M.D09.1",
+   "region": "M",
+   "district": "M.D09",
+   "site": "GDE.Site.M.D09.1"
+  },
+  {
+   "id": "GDE.Research.060",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.ThresholdGlass",
+     6
+    ]
+   ],
+   "kind": "clue_index",
+   "target": "GDE.Secret.A.D01.3",
+   "region": "A",
+   "district": "A.D01",
+   "site": "GDE.Site.A.D01.1"
+  },
+  {
+   "id": "GDE.Research.061",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Material.0058",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.H.D06.61",
+   "region": "H",
+   "district": "H.D06",
+   "site": "GDE.Site.H.D06.1"
+  },
+  {
+   "id": "GDE.Research.062",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Material.0059",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.S.D06.62",
+   "region": "S",
+   "district": "S.D06",
+   "site": "GDE.Site.S.D06.1"
+  },
+  {
+   "id": "GDE.Research.063",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0060",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.M.D06.63",
+   "region": "M",
+   "district": "M.D06",
+   "site": "GDE.Site.M.D06.1"
+  },
+  {
+   "id": "GDE.Research.064",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Material.0061",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.A.D06.64",
+   "region": "A",
+   "district": "A.D06",
+   "site": "GDE.Site.A.D06.1"
+  },
+  {
+   "id": "GDE.Research.065",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.MemorialWax",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.H.D07.65",
+   "region": "H",
+   "district": "H.D07",
+   "site": "GDE.Site.H.D07.1"
+  },
+  {
+   "id": "GDE.Research.066",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Item.LowwaterLumenMoss",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.S.D07.66",
+   "region": "S",
+   "district": "S.D07",
+   "site": "GDE.Site.S.D07.1"
+  },
+  {
+   "id": "GDE.Research.067",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Item.ArchiveNullInk",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.M.D07.67",
+   "region": "M",
+   "district": "M.D07",
+   "site": "GDE.Site.M.D07.1"
+  },
+  {
+   "id": "GDE.Research.068",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.CrownArchiveMemoryFoil",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.A.D07.68",
+   "region": "A",
+   "district": "A.D07",
+   "site": "GDE.Site.A.D07.1"
+  },
+  {
+   "id": "GDE.Research.069",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.WeatheredBoneShard",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.H.D08.69",
+   "region": "H",
+   "district": "H.D08",
+   "site": "GDE.Site.H.D08.1"
+  },
+  {
+   "id": "GDE.Research.070",
+   "tier": 2,
+   "gold": 450,
+   "seconds": 900,
+   "inputs": [
+    [
+     "GDE.Material.0067",
+     4
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.S.D08.70",
+   "region": "S",
+   "district": "S.D08",
+   "site": "GDE.Site.S.D08.1"
+  },
+  {
+   "id": "GDE.Research.071",
+   "tier": 3,
+   "gold": 1500,
+   "seconds": 1800,
+   "inputs": [
+    [
+     "GDE.Material.0068",
+     5
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.M.D08.71",
+   "region": "M",
+   "district": "M.D08",
+   "site": "GDE.Site.M.D08.1"
+  },
+  {
+   "id": "GDE.Research.072",
+   "tier": 4,
+   "gold": 4200,
+   "seconds": 3600,
+   "inputs": [
+    [
+     "GDE.Item.HorizonLockResonatorChip",
+     6
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.A.D08.72",
+   "region": "A",
+   "district": "A.D08",
+   "site": "GDE.Site.A.D08.1"
+  },
+  {
+   "id": "GDE.Research.073",
+   "tier": 1,
+   "gold": 120,
+   "seconds": 300,
+   "inputs": [
+    [
+     "GDE.Item.BrambleResin",
+     3
+    ]
+   ],
+   "kind": "grimoire_entry",
+   "target": "GDE.Lore.H.D09.73",
+   "region": "H",
+   "district": "H.D09",
+   "site": "GDE.Site.H.D09.1"
+  }
+ ],
+ "lore": [
+  {
+   "id": "GDE.Lore.H.D06.61",
+   "source": "GDE.Research.061"
+  },
+  {
+   "id": "GDE.Lore.S.D06.62",
+   "source": "GDE.Research.062"
+  },
+  {
+   "id": "GDE.Lore.M.D06.63",
+   "source": "GDE.Research.063"
+  },
+  {
+   "id": "GDE.Lore.A.D06.64",
+   "source": "GDE.Research.064"
+  },
+  {
+   "id": "GDE.Lore.H.D07.65",
+   "source": "GDE.Research.065"
+  },
+  {
+   "id": "GDE.Lore.S.D07.66",
+   "source": "GDE.Research.066"
+  },
+  {
+   "id": "GDE.Lore.M.D07.67",
+   "source": "GDE.Research.067"
+  },
+  {
+   "id": "GDE.Lore.A.D07.68",
+   "source": "GDE.Research.068"
+  },
+  {
+   "id": "GDE.Lore.H.D08.69",
+   "source": "GDE.Research.069"
+  },
+  {
+   "id": "GDE.Lore.S.D08.70",
+   "source": "GDE.Research.070"
+  },
+  {
+   "id": "GDE.Lore.M.D08.71",
+   "source": "GDE.Research.071"
+  },
+  {
+   "id": "GDE.Lore.A.D08.72",
+   "source": "GDE.Research.072"
+  },
+  {
+   "id": "GDE.Lore.H.D09.73",
+   "source": "GDE.Research.073"
+  }
+ ],
+ "blocked": [
+  "GDE.Research.006",
+  "GDE.Research.011",
+  "GDE.Research.016",
+  "GDE.Research.030",
+  "GDE.Research.033"
+ ]
+}

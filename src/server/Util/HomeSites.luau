@@ -40,7 +40,7 @@ local BOOTH_LABEL: { [string]: string } = {
 	PropertyRow = "Ui.HomeSites.BoothPropertyRow",
 	PublicWorkshop = "Ui.HomeSites.BoothWorkshop",
 	PublicCauldron = "Ui.HomeSites.BoothCauldron",
-	Library = "Ui.HomeSites.BoothResearch",
+	PublicResearch = "Ui.HomeSites.BoothResearch",
 	Showroom = "Ui.HomeSites.BoothShowroom",
 	Stash = "Ui.HomeSites.BoothCourier",
 }
