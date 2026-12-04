@@ -521,7 +521,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 28,
+	Version = 29,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),
