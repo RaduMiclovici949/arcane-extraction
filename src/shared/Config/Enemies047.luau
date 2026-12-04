@@ -997,9 +997,8 @@ return deepFreeze({
 	Patrol = { radius = 9, dwell = 2, arrive = 3 },
 	-- an enemy this far past its leash walks home even without a target
 	LeashSlack = 6,
-	-- habitat placement: studs outside a built site's door; else this offset from the district center
+	-- habitat placement: studs outside its built site's door (no district fallback, OB-E-03)
 	SiteDoorGap = 12,
-	DistrictOffset = Vector3.new(-45, 0, -45),
 	-- players this close see an attack being prepared (Bestiary: observed)
 	ObserveRadius = 45,
 })

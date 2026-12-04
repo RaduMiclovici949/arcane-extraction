@@ -471,7 +471,6 @@ return deepFreeze({
 	WindowOpenSeconds = 4, -- strike window open / closed
 	WindowClosedSeconds = 3,
 	WanderDwellSeconds = 240, -- an unengaged wanderer moves to the next route stop
-	ArenaOffset = Vector3.new(-47, 0, 46), -- from the district center when the habitat site is not explored
 	WanderOffset = Vector3.new(30, 0, 50), -- a wandering stop, from its route district center
-	SiteOffset = 34, -- from an explored habitat site's center, toward its door
+	SiteGap = 25, -- arena center: studs out from its habitat site's door wall (no district fallback, OB-E-09)
 })

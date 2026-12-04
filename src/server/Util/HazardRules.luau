@@ -118,10 +118,11 @@ function HazardRules.choose(
 	return nil
 end
 
--- The anchor ids to look for, best first: the site's quest frame, outside
--- its door, then the district route anchor.
+-- The anchor ids to look for, best first: the site's quest frame, then
+-- outside its door. Only the authored site (FA-0.47-02, OB-E-01): no
+-- district substitute, so a site that is not built fails closed.
 function HazardRules.anchorIds(contract: Hazards.Contract): { string }
-	return { contract.site, contract.site .. ".entry", contract.district .. ".route" }
+	return { contract.site, contract.site .. ".entry" }
 end
 
 return HazardRules

@@ -13,7 +13,7 @@
 --   resolve      : a pattern -> the strikes of one attack (+ safe / decoy shapes)
 --   damageFactor : exposed window, Warded shield, guardian front
 --   packToken, separated  : pack turn taking and separation
---   spawnPoint   : habitat position (built site door, else the district)
+--   spawnPoint   : habitat position (outside its built site's door; nil = not built)
 --   validate     : config check for one enemy
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -311,21 +311,15 @@ function EnemyFamilies.guardPoint(post: Vector3, target: Vector3, guardRadius: n
 	return post + offset.Unit * guardRadius
 end
 
--- The habitat post: just outside a built site's door ("N" = -Z, "S" = +Z),
--- else a fixed offset from the district center. nil = no place known.
-function EnemyFamilies.spawnPoint(
-	site: { at: Vector3, facing: string }?,
-	siteDepth: number,
-	districtCenter: Vector3?
-): Vector3?
-	if site then
-		local dir = if site.facing == "N" then Vector3.new(0, 0, -1) else Vector3.new(0, 0, 1)
-		return site.at + dir * (siteDepth / 2 + Enemies047.SiteDoorGap)
+-- The habitat post: just outside its built site's door ("N" = -Z, "S" =
+-- +Z). nil = the site is not built here: the enemy is not placed (no
+-- district substitute, FA-0.47-02 / OB-E-03).
+function EnemyFamilies.spawnPoint(site: { at: Vector3, facing: string, size: Vector3 }?): Vector3?
+	if not site then
+		return nil
 	end
-	if districtCenter then
-		return districtCenter + Enemies047.DistrictOffset
-	end
-	return nil
+	local dir = if site.facing == "N" then Vector3.new(0, 0, -1) else Vector3.new(0, 0, 1)
+	return site.at + dir * (site.size.Z / 2 + Enemies047.SiteDoorGap)
 end
 
 -- Seconds from the windup's end until the last strike lands.

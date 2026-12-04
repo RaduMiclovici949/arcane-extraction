@@ -2,9 +2,9 @@
 -- 0.47 E03: runs one district event or chain in the world (WorldService
 -- starts it from the existing scheduler; rules in Shared/Util/DistrictEvents047).
 --
--- Each phase stands at its bible site (a placed anchor "<site>.entry" /
--- "<site>", else the planned Exploration047 site, else a ring around the
--- district route anchor; no position = the event does not start) and asks
+-- Each phase stands at its bible site (the built anchor "<site>.entry" /
+-- "<site>" of Util/ExploreWorld; no site built = the event does not start,
+-- never a substitute: FA-0.47-02) and asks
 -- for one verb, every target a server-checked prompt or kill:
 --   rescue        pick up a stranded one on the ring, bring it to the safe point
 --                 (the carrier dying puts it back)
@@ -35,7 +35,6 @@ local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Events047 = require(Shared.Config.Events047)
-local Exploration = require(Shared.Config.Exploration047)
 local Regions = require(Shared.Config.Regions)
 local World = require(Shared.Config.World)
 local MapTags = require(Shared.Util.MapTags)
@@ -100,24 +99,21 @@ local function ground(point: Vector3): Vector3?
 	return if hit then hit.Position else nil
 end
 
--- Where a phase site stands in this place (nil = not here).
+-- The anchor ids of a phase site, best first: outside its door, then its
+-- quest frame. Only the authored site (FA-0.47-02, OB-E-07): no planned
+-- position and no ring around the district route.
+function Field.siteAnchorIds(siteId: string): { string }
+	return { siteId .. ".entry", siteId }
+end
+
+-- Where a phase site stands in this place (nil = its site is not built
+-- here: the phase does not start).
 function Field.sitePosition(siteId: string): Vector3?
-	local placed = anchorAt(siteId .. ".entry") or anchorAt(siteId)
-	if placed then
-		return placed
-	end
-	local site = Exploration.SiteById[siteId]
-	local planned = site and ground(site.at)
-	if planned then
-		return planned
-	end
-	local district = Rules.siteDistrict(siteId)
-	local route = district and anchorAt(district .. ".route")
-	if route then
-		local n = tonumber(string.match(siteId, "%.(%d+)$")) or 1
-		local angle = n * 2.4
-		local offset = Vector3.new(math.cos(angle) * Tuning.SiteRing, 0, math.sin(angle) * Tuning.SiteRing)
-		return ground(route + offset) or route
+	for _, id in Field.siteAnchorIds(siteId) do
+		local placed = anchorAt(id)
+		if placed then
+			return placed
+		end
 	end
 	return nil
 end

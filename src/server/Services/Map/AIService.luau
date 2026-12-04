@@ -63,7 +63,6 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Behavior = require(Shared.Config.EnemyBehavior)
 local EnemyTactics = require(script.Parent.Parent.Parent.Util.EnemyTactics)
 local EnemyFamilies = require(script.Parent.Parent.Parent.Util.EnemyFamilies)
-local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Families = require(Enemies.Families)
 local Enemies047 = require(Shared.Config.Enemies047)
 local Exploration047 = require(Shared.Config.Exploration047)
@@ -1033,9 +1032,13 @@ local function placeEnemies047()
 	local sitesBuilt = FeatureFlags.isEnabled("Exploration047")
 	local folder = Instance.new("Folder")
 	folder.Name = "Enemies047"
+	local unplaced: { string } = {}
 	for _, enemy in Enemies047.ByRegion[region.id] or {} do
 		local site = if sitesBuilt then Exploration047.SiteById[enemy.habitat] else nil
-		local at = EnemyFamilies.spawnPoint(site, Exploration047.Size.Z, AuthoredWorld.districtCenter(enemy.district))
+		local at = EnemyFamilies.spawnPoint(site) -- the authored habitat only (OB-E-03)
+		if not at then
+			table.insert(unplaced, enemy.id)
+		end
 		if at then
 			local part = Instance.new("Part")
 			part.Name = enemy.id
@@ -1062,6 +1065,10 @@ local function placeEnemies047()
 			part.Parent = folder
 			CollectionService:AddTag(part, MapTags.EnemySpawn)
 		end
+	end
+	if #unplaced > 0 then
+		local list = table.concat(unplaced, ", ")
+		warn(`[AIService] Enemies047 habitat sites not built here; not placed: {list}`)
 	end
 	folder.Parent = workspace
 end

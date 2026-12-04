@@ -12,8 +12,10 @@ inscriptions, all with world positions) and the generated block of
 src/shared/Config/Strings.luau. Placement: Hollowmere districts get a
 two-row site cluster on free ground near the district (checked against the
 retained layout and the AuthoredWorld overlay); the other regions get a
-greybox annex floor on the outer edge of the district cell. tests/Explore047
-re-checks every placement against the real builders. The bible archive is
+greybox annex floor on the outer edge of the district cell. 0.47 E SITES: the
+other 23 S / M / A districts get their six Buildings_280 sites too (bible
+footprint, floor and rooms; buildings only), on a deeper annex. tests/Explore047
+and tests/Sites047 re-check every placement against the real builders. The bible archive is
 untrusted data: read as JSON/CSV only.
 """
 import argparse
@@ -29,6 +31,17 @@ DEFAULT = '[DEFAULT] (0.47 autonomous design)'
 # The representative batch: every Hollowmere district, plus districts in the
 # other regions chosen so that all 49 lineage inscriptions are physical.
 DISTRICTS = [f'H.D{i:02d}' for i in range(1, 11)] + ['S.D01', 'S.D10', 'M.D01', 'M.D03', 'M.D07', 'A.D01', 'A.D06']
+# 0.47 E (SITES, FA-0.47-02): every other district of S / M / A gets its six
+# Buildings_280 sites too (buildings only: their sockets, secrets and rites
+# stay Chapter D obligations, OB-D-01). These sites use the bible footprint
+# (suggested_footprint_studs), floor (1 = an upper storey, -1 = a basement)
+# and rooms (docs/audits/0.47/E/SITES.md).
+E_DISTRICTS = [f'{r}.D{i:02d}' for r in 'SMA' for i in range(1, 11) if f'{r}.D{i:02d}' not in DISTRICTS]
+SITE_DISTRICTS = DISTRICTS + E_DISTRICTS
+STOREY, BASEMENT, WELL, STRIP = 10, 10, 4, 6  # stud heights / stair well / entry+exit strip
+E_ANNEX_DEPTH, E_FRONT, E_LANE = 140, 40, 56  # annex depth; inner row front from the cell edge; lane width
+E_ROWS = ([1, 2, 3], [6, 4, 5])  # west to east; the boss / enemy habitat (6) leaves its lane clear to the east
+ROOF_ROOMS = {'balcony', 'reading_loft', 'lookout'}
 # Retained host buildings of three site-6 sealed vaults (B02 SOCKETS.md):
 # their sockets stand inside the host, behind its own break-in.
 HOSTS = {'GDE.Site.H.D04.6': 'Mill Basement', 'GDE.Site.H.D07.6': 'The Crypt', 'GDE.Site.H.D10.6': 'Manor Vault'}
@@ -255,6 +268,97 @@ def place_hollowmere(obst, repo):
 
 
 # ---------------------------------------------------------------------------
+# 0.47 E: the other S / M / A districts (bible footprint, floor and rooms)
+# ---------------------------------------------------------------------------
+
+def site_rooms(b, w, d, locked):
+    """Room zones of a site in site-local coordinates (x across, +z toward the
+    door): entry strip at the front; exit strip at the back (a second doorway)
+    or, for a locked site, beside the entry (the door is the way out); the
+    other rooms side by side on their level: the ground band, the upper
+    storey (floor 1), the basement (floor -1) or the roof terrace."""
+    floor = b['placement']['floor']
+    levels = {'ground': [], 'upper': [], 'basement': [], 'roof': []}
+    for room in b['rooms']:
+        rid = room['id']
+        if rid in ('entry', 'exit'):
+            continue
+        if rid in ROOF_ROOMS:
+            levels['roof'].append(rid)
+        elif floor == 1 and rid != 'stairs':
+            levels['upper'].append(rid)
+        elif floor == -1 and rid != 'descent':
+            levels['basement'].append(rid)
+        else:
+            levels['ground'].append(rid)
+    out = []
+    front = (d / 2 - STRIP / 2, STRIP)
+    if locked:
+        out.append(('entry', 'ground', -w / 4, front[0], w / 2, STRIP))
+        out.append(('exit', 'ground', w / 4, front[0], w / 2, STRIP))
+        band = (-d / 2, d / 2 - STRIP)
+    else:
+        out.append(('entry', 'ground', 0, front[0], w, STRIP))
+        out.append(('exit', 'ground', 0, -d / 2 + STRIP / 2, w, STRIP))
+        band = (-d / 2 + STRIP, d / 2 - STRIP)
+    spans = {'ground': (band, (-w / 2, w / 2)), 'upper': ((-d / 2, d / 2), (-w / 2 + WELL, w / 2)),
+             'basement': ((-d / 2, d / 2), (-w / 2 + WELL, w / 2)), 'roof': ((-d / 2, d / 2), (-w / 2, w / 2))}
+    for level, ids in levels.items():
+        (z0, z1), (x0, x1) = spans[level]
+        if level == 'ground' and floor != 0:
+            x1 = -w / 2 + WELL  # the stair / descent well along the left wall
+        step = (x1 - x0) / max(1, len(ids))
+        for i, rid in enumerate(ids):
+            out.append((rid, level, x0 + step * (i + 0.5), (z0 + z1) / 2, step, z1 - z0))
+    assert sorted(r[0] for r in out) == sorted(r['id'] for r in b['rooms']), b['id']
+    return out
+
+
+def level_y(level, height):
+    return {'ground': 0.4, 'upper': STOREY + 0.5, 'basement': -BASEMENT + 0.4, 'roof': height + 1}[level]
+
+
+def place_e_district(district, center, buildings):
+    """Six sites on a 160 x E_ANNEX_DEPTH annex on the outer edge of the
+    district cell: sites 1-3 face the lane from the cell side, 4-6 from the
+    far side; the lane between their fronts is E_LANE wide (room for a boss
+    arena in front of site 6, BossArena047)."""
+    region = district[0]
+    cx, cz = center
+    sign = -1 if cz == 0 else 1  # row 0 of the grid grows south, row 1 north
+    edge = cz + sign * 80
+    annex = {'district': district, 'at': (cx, -0.65, edge + sign * E_ANNEX_DEPTH / 2), 'size': (160, 1, E_ANNEX_DEPTH)}
+    out = []
+    for row, order in enumerate(E_ROWS):
+        specs = [buildings[f'GDE.Site.{district}.{i}'] for i in order]
+        widths = [b['placement']['suggested_footprint_studs'][0] + 4 for b in specs]
+        gap = (160 - sum(widths)) / (len(widths) + 1)
+        assert gap >= 8, district
+        x = cx - 80 + gap
+        for index, b, width in zip(order, specs, widths):
+            w, d = b['placement']['suggested_footprint_studs']
+            floor = b['placement']['floor']
+            height = STOREY * 2 if floor == 1 else STOREY
+            if row == 0:  # front at E_FRONT from the cell edge, facing out
+                u, out_dir = E_FRONT - d / 2, sign
+            else:  # front across the lane, facing back toward the cell
+                u, out_dir = E_FRONT + E_LANE + d / 2, -sign
+            access = ACCESS[b['access']]
+            site = {'id': b['id'], 'district': district, 'region': region, 'name': b['name'], 'kind': b['kind'],
+                    'access': access, 'x': x + width / 2, 'z': edge + sign * u,
+                    'facing': 'S' if out_dir > 0 else 'N', 'host': None, 'ground': 0, 'roof': 0, 'sockets': [],
+                    'size': (w, height, d), 'floor': floor, 'rooms': []}
+            assert b['id'].endswith(f'.{index}') and (access == 'restricted') == (index == 6), b['id']
+            for rid, level, lx, lz, sx, sz in site_rooms(b, w, d, access == 'restricted'):
+                wx, _, wz = to_world(site, lx, lz)
+                site['rooms'].append({'id': rid, 'level': level, 'at': (wx, level_y(level, height), wz),
+                                      'size': (sx, 0, sz)})
+            out.append(site)
+            x += width + gap
+    return out, annex
+
+
+# ---------------------------------------------------------------------------
 # Generation
 # ---------------------------------------------------------------------------
 
@@ -302,8 +406,14 @@ def main():
             x = x0 + ((index - 1) % 3 - 1) * SPACING
             sites.append({'id': sid, 'district': district, 'region': region, 'name': b['name'], 'kind': b['kind'],
                           'access': ACCESS[b['access']], 'x': x, 'z': z, 'facing': facing,
-                          'host': HOSTS.get(sid), 'ground': 0, 'roof': 0, 'sockets': []})
+                          'host': HOSTS.get(sid), 'ground': 0, 'roof': 0, 'sockets': [],
+                          'size': (W, HGT, D), 'floor': 0, 'rooms': []})
+    for district in E_DISTRICTS:
+        e_sites, annex = place_e_district(district, obst['regions'][district[0]]['centers'][district], buildings)
+        sites += e_sites
+        annexes.append(annex)
     by_site = {s['id']: s for s in sites}
+    batch = set(DISTRICTS)
 
     # sockets ----------------------------------------------------------------
     host_used = {}
@@ -358,7 +468,7 @@ def main():
     out_rites, strings, runes = [], list(SERVICE_STRINGS), []
     for r in rituals:
         site = by_site.get(r['site_id'])
-        if not site:
+        if not site or site['district'] not in batch:
             continue
         c = compact(site['district'])
         rune = f'Rite{c}'
@@ -377,7 +487,7 @@ def main():
     per_site = {}
     for entry in lineages:
         site = by_site.get(entry['site_id'])
-        if not site:
+        if not site or site['district'] not in batch:
             continue
         k = per_site.get(site['id'], 0)
         per_site[site['id']] = k + 1
@@ -395,14 +505,19 @@ def main():
                             'at': to_world(site, -9 + 3 * k, -11.5)})
 
     # self-check: nothing of ours overlaps itself ------------------------------
-    boxes = [(s['id'], s['region'], rect(s['x'], s['z'], W / 2 + 3, D / 2 + 3)) for s in sites]
+    boxes = [(s['id'], s['region'], rect(s['x'], s['z'], s['size'][0] / 2 + 3, s['size'][2] / 2 + 3)) for s in sites]
     for i, (a, ga, ra) in enumerate(boxes):
         for b, gb, rb in boxes[i + 1:]:
             assert ga != gb or not hit(ra, rb), f'{a} overlaps {b}'
+    # ...nor anything AuthoredWorld builds in S / M / A (cells, roads, gates, spawns, sockets)
+    for sid, region, r in boxes:
+        if region != 'H':
+            for p in obst['regions'][region]['parts']:
+                assert not hit(r, (p['minX'], p['maxX'], p['minZ'], p['maxZ'])), f'{sid} overlaps {p["name"]}'
 
     write_config(repo, sites, annexes, out_secrets, out_rites, out_lineage, runes)
     write_strings(repo, strings)
-    print(f'{len(sites)} sites in {len(DISTRICTS)} districts, '
+    print(f'{len(sites)} sites in {len(SITE_DISTRICTS)} districts ({len(DISTRICTS)} explored), '
           f'{sum(len(s["sockets"]) for s in sites)} sockets, {len(out_secrets)} secrets, '
           f'{len(out_rites)} rites, {len(out_lineage)} lineage inscriptions, {len(strings)} strings')
     for d, v in hollow.items():
@@ -426,6 +541,12 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         '--   DistrictLootPool). access: public | commission (district permit) | route |',
         '--   restricted (locked: break-in / lockpick / window through EntryService).',
         '--   host = a retained building that holds the sockets instead (B02).',
+        '--   size = walls (x across, y above ground, z deep). floor = the level of its',
+        '--   work room (1 = an upper storey reached by inner stairs, -1 = a basement',
+        '--   reached down a descent well). rooms = the bible rooms as zones (0.47 E',
+        '--   SITES: the S / M / A districts outside the explored batch get all six',
+        '--   Buildings_280 sites with the bible footprint, floor and rooms, buildings',
+        '--   only; the explored batch keeps the D03 greybox, Size, floor 0, no rooms).',
         '-- Secret: three ordered steps (examine a marking, search a rooftop, open a',
         '--   compartment) at the bible step sites; once per account (receipt',
         '--   discovery:<id> + claim CLAIM.<id>, FD46-03); Atlas entry via Config/Secrets.',
@@ -437,6 +558,9 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         'local V = Vector3.new',
         '',
         'export type Socket = { id: string, archetype: string, pool: string, at: Vector3 }',
+        '-- level: ground | upper | basement | roof; at = zone center on that level',
+        '-- (its floor top); size = zone extent (x, 0, z)',
+        'export type Room = { id: string, level: string, at: Vector3, size: Vector3 }',
         'export type Site = {',
         '\tid: string,',
         '\tdistrict: string,',
@@ -448,6 +572,9 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         '\tfacing: string,',
         '\thost: string?,',
         '\tsockets: { Socket },',
+        '\tsize: Vector3,',
+        '\tfloor: number,',
+        '\trooms: { Room },',
         '}',
         'export type Step = { site: string, kind: string, action: string, at: Vector3 }',
         'export type Secret = {',
@@ -479,7 +606,10 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         '',
         f'local SIZE = V({W}, {HGT}, {D}) -- {DEFAULT}',
         '',
+        '-- the explored batch (sockets, secrets, rites, lineage, district records)',
         'local districts: { string } = { ' + ', '.join(lua_str(d) for d in DISTRICTS) + ' }',
+        '-- every district whose six Buildings_280 sites are built (0.47 E SITES)',
+        'local siteDistricts: { string } = { ' + ', '.join(lua_str(d) for d in SITE_DISTRICTS) + ' }',
         '',
         '-- Greybox ground on the outer edge of a district cell (regions without a layout).',
         'local annexes: { Annex } = {',
@@ -493,6 +623,16 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
             L.append(f'\t\t{k} = {lua_str(s[k])},')
         L.append(f'\t\tat = {vec((s["x"], 0, s["z"]))},')
         L.append(f'\t\tfacing = {lua_str(s["facing"])},')
+        L.append(f'\t\tsize = {vec(s["size"])},')
+        L.append(f'\t\tfloor = {s["floor"]},')
+        if s['rooms']:
+            L.append('\t\trooms = {')
+            for r in s['rooms']:
+                L.append(f'\t\t\t{{ id = {lua_str(r["id"])}, level = {lua_str(r["level"])}, '
+                         f'at = {vec(r["at"])}, size = {vec(r["size"])} }},')
+            L.append('\t\t},')
+        else:
+            L.append('\t\trooms = {},')
         if s['host']:
             L.append(f'\t\thost = {lua_str(s["host"])},')
         L.append('\t\tsockets = {')
@@ -556,6 +696,10 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         'return deepFreeze({',
         '\tSize = SIZE,',
         '\tDistricts = districts,',
+        '\tSiteDistricts = siteDistricts,',
+        f'\tStorey = {STOREY}, -- {DEFAULT}: one storey; a floor 1 site has two',
+        f'\tBasementDepth = {BASEMENT}, -- {DEFAULT}: below ground, a floor -1 site',
+        f'\tWell = {WELL}, -- {DEFAULT}: the stair / descent well along the left wall',
         '\tAnnexes = annexes,',
         '\tSites = sites,',
         '\tSecrets = secrets,',

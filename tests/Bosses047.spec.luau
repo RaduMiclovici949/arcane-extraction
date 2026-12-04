@@ -70,16 +70,16 @@ return function(Runtime: any, Test: any)
 				end
 				expect(boss.stats.hp > 0 and boss.stats.damage > 0).toBe(true)
 				expect(Cosmetics[boss.title].slot).toBe("Title")
-				expect(Arena047.arenaPosition(boss) ~= nil).toBe(true)
+				expect(Arena047.habitatPosition(boss) ~= nil).toBe(true)
 			end
-			-- three habitats are explored D03 sites; the arena stands in front of them
+			-- every habitat is an authored site; the arena stands in front of it
 			local atSites = 0
 			for _, boss in Bosses047.List do
 				if Exploration.SiteById[boss.habitat] then
 					atSites += 1
 				end
 			end
-			expect(atSites).toBe(3)
+			expect(atSites).toBe(#Bosses047.List) -- every arena at its authored site (OB-E-09)
 		end)
 
 		it("the eight inherited bosses keep their own three distinct objectives", function()

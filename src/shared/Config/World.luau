@@ -74,7 +74,6 @@ return table.freeze({
 		PurifyGap = 3, -- seconds between the two cleanse passes of one node
 		ProtectedRadius = 40, -- no hostile is drawn to a site this close to a waygate or spawn
 		DrawRadius = 250, -- defense draws existing living hostiles from this far
-		SiteRing = 26, -- studs: a phase without a placed site anchor uses its district route + ring
 		FixtureRing = 14, -- studs: fixtures stand on a ring around the phase site
 		EscortDistance = 36, -- studs: an escort cart travels this far from its site
 		RewardContainer = "WarehouseCrate", -- the existing container rolled with the event's district pool

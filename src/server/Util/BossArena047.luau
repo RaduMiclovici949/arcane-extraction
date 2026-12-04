@@ -28,6 +28,7 @@ local Rules = require(script.Parent.BossRules047)
 local AuthoredArena = require(script.Parent.AuthoredArena)
 local AuthoredWorld = require(script.Parent.AuthoredWorld)
 local Exploration047 = require(Shared.Config.Exploration047)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local Arena = {}
 
@@ -58,16 +59,26 @@ for _, boss in Bosses047.List do
 end
 Arena.defs = table.freeze(defs)
 
--- Where a new boss's arena is: in front of its explored habitat site's door
--- (Config/Exploration047), else beside its district center.
--- [DEFAULT] (0.47 autonomous design) offsets: Bosses047.SiteOffset / ArenaOffset.
-function Arena.arenaPosition(boss: Bosses047.Boss): Vector3?
+-- Where a new boss's arena is in its authored habitat site's layout: in
+-- front of the site's door (Config/Exploration047). nil = no such site; never
+-- a district substitute (FA-0.47-02, OB-E-09). Pure.
+-- [DEFAULT] (0.47 autonomous design) gap: Bosses047.SiteGap.
+function Arena.habitatPosition(boss: Bosses047.Boss): Vector3?
 	local site = Exploration047.SiteById[boss.habitat]
-	if site then
-		return site.at + Vector3.new(0, 0, if site.facing == "N" then -Bosses047.SiteOffset else Bosses047.SiteOffset)
+	if not site then
+		return nil
 	end
-	local center = AuthoredWorld.districtCenter(boss.district)
-	return center and center + Bosses047.ArenaOffset
+	local out = site.size.Z / 2 + Bosses047.SiteGap
+	return site.at + Vector3.new(0, 0, if site.facing == "N" then -out else out)
+end
+
+-- The arena in this place: only where the habitat sites are built
+-- (Exploration047 with the authored region), else nil (not placed).
+function Arena.arenaPosition(boss: Bosses047.Boss): Vector3?
+	if not FeatureFlags.isEnabled("Exploration047") then
+		return nil
+	end
+	return Arena.habitatPosition(boss)
 end
 
 -- A wandering variant's stop in a route district.
