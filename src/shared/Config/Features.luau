@@ -396,6 +396,17 @@ local flags: { [string]: Flag } = {
 		gate = "SpecialLoot047 spec + Studio: one Perfect Echo path, a secret artifact extracted, a broom item flown",
 		description = "Special loot: boss Perfect Echoes, named relics, broom items and appraisal lenses.",
 	},
+	-- 0.47 E closure OB-E-22 (founder FA-0.47-07): the few mysterious finds of
+	-- Config/Unidentified047 spawn unidentified (Shared/Util/Identification):
+	-- their rarity shows, their identity waits for an appraisal (fee or lens).
+	-- Needs RareProvenance (the appraiser). Off = everything spawns identified;
+	-- an item already unidentified can still be appraised.
+	Unidentified047 = {
+		default = false,
+		since = "0.47",
+		gate = "Custody047E spec + Studio: find the Mirror (A.D04.06 cache), see its rarity teaser, appraise it",
+		description = "A few mysterious finds stay unidentified until appraised.",
+	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
 	-- their sites (identify / fixture / route / defeat / recover branch law /
@@ -498,6 +509,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Unidentified047",
 		"FieldKit047",
 		"SpecialLoot047",
 		"Caravans047",

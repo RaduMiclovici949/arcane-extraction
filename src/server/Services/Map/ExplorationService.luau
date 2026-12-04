@@ -14,6 +14,11 @@
 --                 bag, else an owner-reserved ground drop (QA46-01,
 --                 ReservedDropService); with neither, nothing is committed and
 --                 the last step can be tried again.
+--                 0.47 E closure OB-E-21 (FA-0.47-05): a solved secret whose
+--                 item was LOST (Util/SecretCustody, marks recorded by
+--                 SecretCustodyService) can be walked again; its last step
+--                 re-yields exactly the owed items the account does not hold
+--                 (receipt reclaim:<id>:<runId>), with no Atlas credit.
 --   rites         FixtureService:OnUsed on the "Rite:<id>:<n>" fixtures: Read
 --                 Rune, Detect Resonance, Ground Conduit in order solve step 1 of
 --                 the rite's secret (the spell route; mana only).
@@ -29,7 +34,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Exploration = require(Shared.Config.Exploration047)
-local Items = require(Shared.Config.Items)
+local Identification = require(Shared.Util.Identification)
 local ItemRules = require(Shared.Util.ItemRules)
 local Runes = require(Shared.Config.Runes)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -41,6 +46,7 @@ local Prompts = require(Util.Prompts)
 local RateLimit = require(Util.RateLimit)
 local ExploreWorld = require(Util.ExploreWorld)
 local SpecialLoot = require(Util.SpecialLoot047)
+local SecretCustody = require(Util.SecretCustody)
 
 local ExplorationService = {}
 -- 0.47 D04 factions credit a recorded district visit (integration branch)
@@ -88,14 +94,10 @@ local function siteName(siteId: string): string
 	return if site then site.name else siteId
 end
 
--- The last step: the secret's artifact(s), once per account. Returns true
--- when recorded; false leaves the trail at its last step (try again).
-local function complete(player: Player, secret: Exploration.Secret): boolean
-	local receipt = ExploreRules.receiptKey(secret.id)
-	local claim = ExploreRules.claimKey(secret.id)
-	-- plan before committing: what fits the bag goes in, the rest is laid on
-	-- the ground for this player and run (QA46-01) when a drop can be made
-	local grants = SpecialLoot.secretGrants(secret.id, secret.reward)
+-- Plan before committing: what fits the bag goes in, the rest is laid on
+-- the ground for this player and run (QA46-01) when a drop can be made.
+-- nil (and the player told) when neither is possible.
+local function plan(player: Player, grants: { string }): ({ string }?, { string })
 	local toBag: { string }, toGround: { string } = {}, {}
 	local free = InventoryService:GetFreeBagSlots(player)
 	for _, id in grants do
@@ -107,8 +109,74 @@ local function complete(player: Player, secret: Exploration.Secret): boolean
 			table.insert(toGround, id)
 		else
 			tell(player, "Explore.BagFull", nil, "bad")
-			return false
+			return nil, {}
 		end
+	end
+	return toBag, toGround
+end
+
+-- OB-E-21: the owed items of a solved secret this player may get again now
+-- (owed after a loss and held nowhere, not even on the ground this run).
+local function reclaimable(player: Player, data: any, secret: Exploration.Secret): { string }
+	return SecretCustody.reclaimable(data, secret.id, function(itemId: string): boolean
+		return InventoryService:HoldsTemplate(player, itemId)
+			or (ReservedDropService ~= nil and ReservedDropService:Holds(player, itemId))
+	end)
+end
+
+-- The last step of a solved secret walked again (OB-E-21): the owed items
+-- back, once per secret per run, without any discovery credit.
+local function reclaim(player: Player, data: any, secret: Exploration.Secret): boolean
+	local owed = reclaimable(player, data, secret)
+	if #owed == 0 then
+		tell(player, "Explore.AlreadySolved", { name = secret.name })
+		return true
+	end
+	local runId = data.Run and data.Run.Id
+	if type(runId) ~= "string" then
+		return false
+	end
+	local toBag, toGround = plan(player, owed)
+	if not toBag then
+		return false
+	end
+	local outcome = ReceiptService:Claim(
+		player,
+		SecretCustody.reclaimKey(secret.id, runId),
+		SecretCustody.ReceiptKind,
+		function(save: any)
+			SecretCustody.settleOwed(save, owed)
+			for _, id in toBag do
+				assert(InventoryService:CreateIntoBag(player, id), "reclaimed item does not fit the bag")
+			end
+		end
+	)
+	if outcome == "rejected" then
+		tell(player, "Explore.CouldNotSave", nil, "bad")
+		return false
+	elseif outcome == "duplicate" then
+		tell(player, "Explore.ReclaimedThisRun", { name = secret.name })
+		return true
+	end
+	for _, id in toGround do
+		ReservedDropService:Drop(player, id, nil, nil, "Secret")
+	end
+	tell(player, "Explore.Reclaimed", { name = secret.name }, "good")
+	for _, id in owed do
+		tell(player, "Explore.RewardDelivered", { item = Identification.grantName(id) }, "good")
+	end
+	return true
+end
+
+-- The last step: the secret's artifact(s), once per account. Returns true
+-- when recorded; false leaves the trail at its last step (try again).
+local function complete(player: Player, secret: Exploration.Secret): boolean
+	local receipt = ExploreRules.receiptKey(secret.id)
+	local claim = ExploreRules.claimKey(secret.id)
+	local grants = SpecialLoot.secretGrants(secret.id, secret.reward)
+	local toBag, toGround = plan(player, grants)
+	if not toBag then
+		return false
 	end
 	local granted = false
 	local outcome = ReceiptService:Claim(player, receipt, "Secret", function(data: any)
@@ -132,8 +200,7 @@ local function complete(player: Player, secret: Exploration.Secret): boolean
 			ReservedDropService:Drop(player, id, nil, nil, "Secret")
 		end
 		for _, id in grants do
-			local template = Items[id]
-			tell(player, "Explore.RewardDelivered", { item = if template then template.displayName else id }, "good")
+			tell(player, "Explore.RewardDelivered", { item = Identification.grantName(id) }, "good")
 		end
 	end
 	return true
@@ -151,7 +218,9 @@ local function onStep(player: Player, secret: Exploration.Secret, step: number)
 	if not data then
 		return
 	end
-	if ExploreRules.solved(data, secret.id) then
+	-- OB-E-21: a solved secret is walked again only to recover a lost item
+	local again = ExploreRules.solved(data, secret.id)
+	if again and #reclaimable(player, data, secret) == 0 then
 		tell(player, "Explore.AlreadySolved", { name = secret.name })
 		return
 	end
@@ -171,6 +240,9 @@ local function onStep(player: Player, secret: Exploration.Secret, step: number)
 		local nextStep = secret.steps[done + 1]
 		if done == 1 then
 			tell(player, "Explore.Clue", { clue = secret.clue })
+			if again then
+				tell(player, "Explore.ReclaimTrail", { name = secret.name })
+			end
 		end
 		tell(player, "Explore.StepFound", {
 			done = done,
@@ -180,8 +252,10 @@ local function onStep(player: Player, secret: Exploration.Secret, step: number)
 		}, "good")
 		return
 	end
-	if not complete(player, secret) then
+	if not (if again then reclaim(player, data, secret) else complete(player, secret)) then
 		progress[secret.id] = ExploreRules.StepCount - 1 -- retry the last step
+	else
+		progress[secret.id] = nil -- OB-E-21: a later loss can walk the trail again
 	end
 end
 

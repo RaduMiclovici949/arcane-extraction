@@ -29,8 +29,10 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 28, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 29, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
+		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
+		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
 		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })

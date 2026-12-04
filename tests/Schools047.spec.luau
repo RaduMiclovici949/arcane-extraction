@@ -156,10 +156,10 @@ return function(Runtime: any, Test: any)
 
 	describe("0.47A | save v28", function()
 		it("v27 -> v28 adds Spellbook.Starter and Study write-if-absent; proof from past extractions", function()
-			expect(Data.Template.DataVersion).toBe(28)
+			expect(Data.Template.DataVersion).toBe(29) -- v29: 0.47 E OB-E-22
 			local save = Saves.ByVersion[27]()
 			SaveMigrations.run(save)
-			expect(save.DataVersion).toBe(28)
+			expect(save.DataVersion).toBe(29)
 			expect(save.Spellbook.Starter).toBe("")
 			expect(save.Study.Active).toBe(false)
 			expect(save.Study.Proven).toBe(1) -- the fixture extracted once

@@ -23,6 +23,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification) -- 0.47 E OB-E-22 teaser names
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Catalog = require(Util.AuthoredCatalog)
@@ -170,7 +171,7 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		end
 	end)
 	if outcome == "committed" then
-		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
+		local name = if result.item and Items[result.item] then Identification.grantName(result.item) else "reward"
 		if item and table.find(toBag, item) then
 			Notify:FireClient(player, Text.format("ActivityAward.IsInYourBag", { name = name }), "good")
 		elseif result.item and not item then
@@ -205,7 +206,7 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		-- stays pending; recover() retries every minute while this run lasts
 		if not bagFullNoticed[`{player.UserId}:{guid}`] then
 			bagFullNoticed[`{player.UserId}:{guid}`] = true
-			local name = Items[grants[1]] and Items[grants[1]].displayName or "reward"
+			local name = if Items[grants[1]] then Identification.grantName(grants[1]) else "reward"
 			Notify:FireClient(player, Text.format("ActivityAward.BagFullMakeRoom", { name = name }), "info")
 		end
 	end

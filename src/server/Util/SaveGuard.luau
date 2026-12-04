@@ -246,7 +246,11 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Crafting.Tracked", check = arrayOf(isString) },
 	{ path = "Businesses.Owned", check = mapOf(isFinite) },
 	{ path = "Estate.Recommended", check = mapOf(isFinite) },
-	{ path = "Recovery.Inbox", check = arrayOf(record({ uid = "string", id = "string", tier = "number?" })) }, -- FB.14
+	-- FB.14; v29 (0.47 E OB-E-22): an item may carry u = true (unidentified)
+	{
+		path = "Recovery.Inbox",
+		check = arrayOf(record({ uid = "string", id = "string", tier = "number?", u = "boolean?" })),
+	},
 	-- 0.46 WP16 staged tutorial (optional; owner TutorialService, no version bump)
 	{
 		path = "Onboarding.Tutorial",
@@ -338,7 +342,8 @@ function SaveGuard.check(data: any, template: any): (Verdict, string)
 	if #nested > 0 then
 		return "malformed", nested[1]
 	end
-	-- Item corruption (duplicate UIDs, items without uid / id) refuses the save
+	-- Item corruption (duplicate UIDs, items without uid / id, v29: a `u`
+	-- flag that is not true, ItemLedger.audit) refuses the save
 	-- BEFORE any economic operation can touch it. Retired templates are fine.
 	local audit = ItemLedger.audit(data, nil)
 	if #audit.duplicates > 0 or #audit.malformed > 0 then

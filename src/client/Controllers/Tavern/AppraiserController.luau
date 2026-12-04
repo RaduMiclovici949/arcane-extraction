@@ -28,6 +28,9 @@ local function reportText(report: any): string
 	local lines = {
 		Text.format("Ui.Appraiser.Header", { name = report.name, rarity = report.rarity }),
 	}
+	if report.identified == true then -- 0.47 E OB-E-22: a mysterious find revealed
+		table.insert(lines, 1, Text.get("Ui.Appraiser.Identified"))
+	end
 	if type(report.condition) == "string" then
 		table.insert(
 			lines,
@@ -90,8 +93,11 @@ function AppraiserController:Start()
 				table.insert(items, item)
 			end
 		end
-		-- certified finds first, then by name
+		-- unidentified finds first (0.47 E OB-E-22), then certified finds, then by name
 		table.sort(items, function(a, b)
+			if (a.u == true) ~= (b.u == true) then
+				return a.u == true
+			end
 			local ca, cb = type(a.pv) == "table", type(b.pv) == "table"
 			if ca ~= cb then
 				return ca

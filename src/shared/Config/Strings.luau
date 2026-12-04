@@ -1581,6 +1581,17 @@ return table.freeze({
 		["Ui.Appraiser.LensUsed"] = "Paid with: {lens} (used up).",
 		["Explore.BagFull"] = "Your bag is full. Make room, then open the hidden compartment again.",
 		-- 0.47 E special loot end
+		-- 0.47 E custody (OB-E-21 / OB-E-22, FA-0.47-07) begin
+		["Ui.ItemUi.Unidentified"] = "Unidentified {rarity} {category}",
+		["Ui.ItemUi.CategoryRelic"] = "relic",
+		["Ui.ItemUi.CategoryItem"] = "item",
+		["Ui.Appraiser.Identified"] = "Identified! This mysterious find is revealed.",
+		["Appraisal.Identified"] = "Identified: {name}!",
+		["Explore.ReclaimTrail"] = "The trail of {name} stirs again: its lost artifact can still be recovered.",
+		["Explore.Reclaimed"] = "Recovered what {name} hid. Extract to keep it this time.",
+		["Ui.LootReveal.AppraiseToReveal"] = "Appraise to reveal",
+		["Explore.ReclaimedThisRun"] = "You already recovered what {name} hid on this expedition.",
+		-- 0.47 E custody end
 		["Loot.GhostsCantLootBreak"] = "Ghosts can't loot. Break into the building first.",
 		["Loot.ItsAMimic"] = "It's a Mimic!",
 		["Loot.Empty"] = "Empty.",

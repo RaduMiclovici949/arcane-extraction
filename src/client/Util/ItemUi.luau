@@ -9,6 +9,7 @@ local PlayerConfig = require(Shared.Config.Player)
 local Traits = require(Shared.Config.Traits)
 local ItemRules = require(Shared.Util.ItemRules)
 local Text = require(Shared.Util.Text)
+local Identification = require(Shared.Util.Identification)
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -23,6 +24,9 @@ function ItemUi.colorOf(item: any): Color3
 end
 
 function ItemUi.name(item: any): string
+	if item.u then
+		return Identification.name(item) -- 0.47 E OB-E-22: "Unidentified Mythical relic"
+	end
 	local template = Items[item.id]
 	local name = if template then template.displayName else item.id
 	if item.c and template and template.kind == "Valuable" then

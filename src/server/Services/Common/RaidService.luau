@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -34,7 +35,9 @@ local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
 
 export type Outcome = "Extracted" | "Died" | "Returned" | "Arrested"
-export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string? }
+-- u: 0.47 E OB-E-22, an unidentified find (name = its teaser; settle steps
+-- that would reveal it, e.g. the Grimoire catalogue, skip it)
+export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string?, u: boolean? }
 export type RunSummary = {
 	outcome: Outcome,
 	runId: string?, -- stable id of the run (settlement records)
@@ -70,12 +73,14 @@ local function toSummaryItems(items: { any }): { SummaryItem }
 	local result: { SummaryItem } = {}
 	for _, item in items do
 		local template = Items[item.id]
+		local unidentified = Identification.isUnidentified(item)
 		table.insert(result, {
 			id = item.id,
-			name = if template then template.displayName else item.id,
+			name = if unidentified then Identification.name(item) elseif template then template.displayName else item.id,
 			tier = item.tier,
 			c = item.c,
 			uid = item.uid,
+			u = if unidentified then true else nil,
 		})
 	end
 	return result

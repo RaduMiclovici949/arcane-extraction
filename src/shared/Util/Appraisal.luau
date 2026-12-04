@@ -18,12 +18,21 @@
 -- instead of the fee and is used up (lensFor picks the lowest tier that
 -- covers the item). A collectible's report also names its historical set
 -- (`collection`) and its lore. A lens never changes the item either.
+--
+-- 0.47 E OB-E-22 (founder FA-0.47-07): the one exception. A mysterious find
+-- that spawned UNIDENTIFIED (`u`, Config/Unidentified047, a handful of
+-- items) is revealed by its appraisal: the server clears `u` in the same
+-- Transact that takes the fee or the lens, and the report is the first time
+-- the client learns its name, value, set and lore (`identified` = true).
+-- Its fee is the bible fee_candidate: 20 gold x tier (the hidden value can't
+-- set it). The client lists it by its redacted copy (no real id).
 
 local Items = require(script.Parent.Parent.Config.Items)
 local Rarity = require(script.Parent.Parent.Config.Rarity)
 local ItemRules = require(script.Parent.ItemRules)
 local CurseRules = require(script.Parent.CurseRules)
 local Provenance = require(script.Parent.Provenance)
+local Unidentified = require(script.Parent.Parent.Config.Unidentified047)
 
 local Appraisal = {}
 
@@ -46,10 +55,19 @@ export type Report = {
 	collection: string?, -- 0.47 E: the historical set of a collectible
 	lore: string?, -- 0.47 E: a collectible's lore
 	lens: string?, -- 0.47 E: the lens used (display name); then fee = 0
+	identified: boolean?, -- 0.47 E OB-E-22: this appraisal revealed an unidentified find
 }
+
+local function isUnidentified(item: any): boolean
+	return type(item) == "table" and item.u == true
+end
 
 -- Why this item can't be appraised (nil = it can).
 function Appraisal.refusal(item: any): string?
+	-- a client copy of an unidentified find has a placeholder id
+	if isUnidentified(item) and type(item.uid) == "string" and not item.bound then
+		return nil
+	end
 	if type(item) ~= "table" or type(item.id) ~= "string" or not Items[item.id] then
 		return "Appraisal.Unknown"
 	end
@@ -60,6 +78,9 @@ function Appraisal.refusal(item: any): string?
 end
 
 function Appraisal.fee(item: any): number
+	if isUnidentified(item) then
+		return Unidentified.FeePerTier * math.clamp(tonumber(item.tier) or 1, 1, 4)
+	end
 	local value = ItemRules.sellPrice(item) or 0
 	return math.min(Appraisal.Max, Appraisal.Base + math.ceil(value * Appraisal.Share))
 end
@@ -67,7 +88,8 @@ end
 -- 0.47 E: the stash lens that pays for appraising `item` (lowest covering
 -- tier, then uid; never the item itself), or nil.
 function Appraisal.lensFor(stash: { any }, item: any): any?
-	local tier = Items[item.id] and Items[item.id].tier or math.huge
+	-- (a client copy of an unidentified find has no template: its own tier)
+	local tier = if Items[item.id] then Items[item.id].tier else (tonumber(item.tier) or math.huge)
 	local best: any = nil
 	for _, candidate in stash do
 		local template = if type(candidate) == "table" then Items[candidate.id] else nil
@@ -108,6 +130,7 @@ function Appraisal.report(item: any): Report
 		fee = Appraisal.fee(item),
 		collection = template.collection,
 		lore = template.lore,
+		identified = if isUnidentified(item) then true else nil,
 	}
 end
 

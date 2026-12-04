@@ -297,6 +297,18 @@ local function v28(): { [string]: any }
 	return save
 end
 
+-- v29 (0.47 E OB-E-22): item instances may carry u = true (unidentified until
+-- appraised). Same template shape; this save holds one unidentified find.
+local function v29(): { [string]: any }
+	local save = v28()
+	save.DataVersion = 29
+	table.insert(
+		save.Stash,
+		{ uid = "uid-v29-mirror", id = "GDE.Item.TheMirroroftheAbsentCourt", tier = 4, c = "F", u = true }
+	)
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -327,6 +339,7 @@ Saves.ByVersion = {
 	v26,
 	v27,
 	v28,
+	v29,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

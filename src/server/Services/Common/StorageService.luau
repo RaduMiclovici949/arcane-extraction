@@ -24,6 +24,7 @@ local Products = require(Shared.Config.Products)
 local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Items = require(Shared.Config.Items)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Identification = require(Shared.Util.Identification) -- 0.47 E OB-E-22 client copies
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local StorageRules = require(Util.StorageRules)
@@ -52,9 +53,9 @@ end
 local function send(player: Player, data: any)
 	local storage = data.Storage
 	Snapshot:FireClient(player, {
-		pouch = storage.Pouch,
+		pouch = Identification.redactList(storage.Pouch),
 		pouchSlots = pouchSlots(data),
-		eternal = storage.Eternal,
+		eternal = Identification.redactList(storage.Eternal),
 		eternalSlots = Expedition.EternalVaultSlots,
 		quick = storage.Quick,
 		presets = storage.Presets,

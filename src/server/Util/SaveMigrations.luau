@@ -10,6 +10,7 @@
 -- this, and records each version's shape.
 
 local HousingMigration = require(script.Parent.HousingMigration)
+local ItemLedger = require(script.Parent.ItemLedger)
 local Spellbook = require(script.Parent.Spellbook)
 
 export type Step = (data: any) -> ()
@@ -341,6 +342,16 @@ local Steps: { Step } = {
 				and data.Extras.Records.Totals
 			local extracted = type(totals) == "table" and tonumber(totals.Extracted) or 0
 			data.Study = { Active = false, Proven = if extracted > 0 then 1 else 0 }
+		end
+	end,
+	-- 28 -> 29 (0.47 E OB-E-22): item instances may carry `u = true`
+	-- (unidentified until appraised). Every item that existed before v29 is
+	-- identified: any stray `u` is removed. Nothing else changes.
+	function(data)
+		for _, at in ItemLedger.locations(data) do
+			if type(at.item) == "table" and at.item.u ~= nil then
+				at.item.u = nil
+			end
 		end
 	end,
 }
