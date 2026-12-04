@@ -764,7 +764,10 @@ return function(Runtime: any, Test: any)
 			end
 			expect(Features.Flags.Professions047.default).toBe(false)
 			expect(Orders.Flag).toBe("Professions047")
-			expect(rowStatus("OB-F-51")).toBe("IMPLEMENTED")
+			-- IMPLEMENTED, or RUNTIME_VERIFIED once a Studio bench records it (G-BENCH-3)
+			local status = rowStatus("OB-F-51") or ""
+			local closed = string.sub(status, 1, 11) == "IMPLEMENTED" or string.sub(status, 1, 16) == "RUNTIME_VERIFIED"
+			expect(`OB-F-51 {closed}`).toBe("OB-F-51 true")
 		end)
 	end)
 end

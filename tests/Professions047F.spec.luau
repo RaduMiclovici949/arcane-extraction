@@ -726,7 +726,10 @@ return function(Runtime: any, Test: any)
 				-- 0.47 G commissions closed OB-F-50 / 51 (IMPLEMENTED on their own branch);
 				-- the row stays, owned, never silently removed
 				local open = cols[6] == "OPEN"
-				local closedByG = (id == "OB-F-50" or id == "OB-F-51") and cols[6] == "IMPLEMENTED"
+				-- (or RUNTIME_VERIFIED once a Studio bench records it, G-BENCH-3)
+				local status = cols[6] or ""
+				local closedByG = (id == "OB-F-50" or id == "OB-F-51")
+					and (status == "IMPLEMENTED" or string.sub(status, 1, 16) == "RUNTIME_VERIFIED")
 				expect(`{id} {open or closedByG}`).toBe(`{id} true`)
 				expect(#cols[4] > 0).toBe(true)
 			end

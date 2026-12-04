@@ -264,6 +264,24 @@ function ProfessionService:Start()
 			ProfessionService:Push(player)
 		end
 	end)
+	-- Studio only (bench hook, mock saves): ServerStorage.DebugProfessionXp:Fire(
+	-- player, trackKey, xp) sets a track's xp, so the rank 3 / 4 order gates
+	-- can be checked without days of capped gathering. Never in a live game.
+	if game:GetService("RunService"):IsStudio() then
+		local debugHook = Instance.new("BindableEvent")
+		debugHook.Name = "DebugProfessionXp"
+		debugHook.Event:Connect(function(player: Player, trackKey: string, xp: number)
+			local state = stateOf(player)
+			local track = Professions.ByKey[trackKey]
+			if not state or not track or type(xp) ~= "number" then
+				return
+			end
+			state.Xp[trackKey] = math.max(0, math.floor(xp))
+			player:SetAttribute(`Prof_{trackKey}`, ProfessionRules.rank(track, state.Xp[trackKey]))
+			ProfessionService:Push(player)
+		end)
+		debugHook.Parent = game:GetService("ServerStorage")
+	end
 end
 
 return ProfessionService
