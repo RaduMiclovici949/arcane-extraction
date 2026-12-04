@@ -23,6 +23,9 @@
 --             any time). The list order itself is the 0.46 contract: the 14
 --             original steps keep their ids and order and Extract stays last,
 --             so the 0.47 steps sit before Loot and wait through `after`.
+--   flag      FA-0.47-16: a feature flag the step teaches; while it is off
+--             the step is never shown (TutorialService passes it as done,
+--             TutorialSteps.passGated)
 --
 -- Rewards: none, except the one 0.47 H01 first-extraction keepsake below.
 -- The authored TUTORIAL.001-008 quests already pay the one-time FB.29 XP;
@@ -48,6 +51,7 @@ export type Step = {
 	station: string?,
 	target: string?,
 	touch: string?,
+	flag: string?,
 	choices: { string }?,
 	after: { string }?,
 }
@@ -112,6 +116,7 @@ local steps: { Step } = {
 		ackAfter = 30,
 		estimate = 10,
 		station = "SchoolArchive",
+		flag = "SpellLearning047",
 		after = { "Bell" },
 	},
 	{

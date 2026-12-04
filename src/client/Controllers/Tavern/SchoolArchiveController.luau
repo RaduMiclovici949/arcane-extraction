@@ -3,6 +3,8 @@
 -- only: the one-time School Starter choice (RequestSchoolStarter) and public
 -- school study (RequestStudy). The server sends every entry with its status
 -- (StudySnapshot); this window never decides who may study what.
+-- FA-0.47-16: only while SpellLearning047 is on (off = no station is built
+-- and this window never opens).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Items = require(Shared.Config.Items)
 local SchoolConfig = require(Shared.Config.SchoolStudy)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -50,6 +53,9 @@ end
 function SchoolArchiveController:Init(_registry) end
 
 function SchoolArchiveController:Start()
+	if not FeatureFlags.isEnabled("SpellLearning047") then
+		return
+	end
 	local gui = Ui.screen("SchoolArchive", 6)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local stations = Stations.new(gui)

@@ -70,8 +70,14 @@ local function gateReason(data: any, offer: Shops.Offer): string?
 		return `Needs facility tier {offer.houseTier} (house or neighborhood).`
 	end
 	-- FA-0.47-01: a spell learned from a studied tome counts as researched
-	if offer.research and not Spellbook.isLearned(data, offer.research) then
-		return "Research it in your Arcane Library first."
+	-- (SpellLearning047 on; FA-0.47-16 off = the 0.46 rule: research only)
+	if offer.research then
+		local learned = if FeatureFlags.isEnabled("SpellLearning047")
+			then Spellbook.isLearned(data, offer.research)
+			else table.find(data.Research.Done, offer.research) ~= nil
+		if not learned then
+			return "Research it in your Arcane Library first."
+		end
 	end
 	return nil
 end

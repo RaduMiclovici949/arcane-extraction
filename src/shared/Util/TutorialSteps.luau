@@ -4,7 +4,9 @@
 -- Config/Tutorial; the saved state is Onboarding.Tutorial (owner
 -- TutorialService):
 --   StartedAt   when the tutorial began (the player's first load with it)
---   Steps[id]   when each step was completed (Clock.now seconds)
+--   Steps[id]   when each step was completed (Clock.now seconds), or
+--               PASSED (-1): never shown because its feature flag is off
+--               (FA-0.47-16); it counts as done but not in the progress
 --   Crime       the explicit crime decision: "Legal" | "Red"
 --   FirstRunAt  when the first expedition started (MON.10 measurement)
 --   SkippedAt   when the player skipped (skipping is final)
@@ -16,6 +18,9 @@
 local Tutorial = require(script.Parent.Parent.Config.Tutorial)
 
 local TutorialSteps = {}
+
+-- FA-0.47-16: Steps[id] of a step passed because its feature flag is off.
+TutorialSteps.PASSED = -1
 
 export type State = {
 	StartedAt: number,
@@ -90,6 +95,24 @@ local function mark(state: State, id: string, now: number)
 	if state.DoneAt == nil and TutorialSteps.finished(state) then
 		state.DoneAt = now
 	end
+end
+
+-- FA-0.47-16: steps whose `flag` is off (isOn(flag) false) are never shown:
+-- they are marked PASSED (done, outside the progress count). Returns the
+-- ids passed.
+function TutorialSteps.passGated(state: State, isOn: (string) -> boolean, now: number): { string }
+	local passed: { string } = {}
+	for _, step in Tutorial.Steps do
+		local flag = step.flag
+		if flag and not state.Steps[step.id] and not isOn(flag) then
+			state.Steps[step.id] = TutorialSteps.PASSED
+			table.insert(passed, step.id)
+		end
+	end
+	if #passed > 0 and state.DoneAt == nil and TutorialSteps.finished(state) then
+		state.DoneAt = now
+	end
+	return passed
 end
 
 -- A server-observed fact. Completes the step it belongs to when that step is
@@ -172,15 +195,19 @@ function TutorialSteps.skip(state: State, now: number)
 	end
 end
 
--- (completed, total)
+-- (completed, total); PASSED steps count in neither
 function TutorialSteps.progress(state: State): (number, number)
-	local done = 0
+	local done, total = 0, 0
 	for _, step in Tutorial.Steps do
-		if state.Steps[step.id] then
-			done += 1
+		local at = state.Steps[step.id]
+		if at ~= TutorialSteps.PASSED then
+			total += 1
+			if at then
+				done += 1
+			end
 		end
 	end
-	return done, #Tutorial.Steps
+	return done, total
 end
 
 -- 1-based position of a step (0 if unknown).
@@ -217,7 +244,7 @@ function TutorialSteps.timeline(state: State): { { id: string, at: number } }
 	local out = {}
 	for _, step in Tutorial.Steps do
 		local at = state.Steps[step.id]
-		if at then
+		if at and at ~= TutorialSteps.PASSED then
 			table.insert(out, { id = step.id, at = math.max(0, at - state.StartedAt) })
 		end
 	end

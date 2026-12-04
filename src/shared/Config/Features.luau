@@ -334,6 +334,19 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 Chapter A learning (founder FA-0.47-16 "Gate it"; FA-0.47-01): the
+	-- one-time School Starter choice, public study at the Tavern School
+	-- Archive (SchoolStudyService, its extraction proof step) and studying a
+	-- secured stash tome (SpellbookService). Off = 0.46 learning: equipping a
+	-- tome in a safe hub or extracting with it teaches it, the free kit stays
+	-- the 0.46 kit, no Archive station or School tutorial step, and the v28
+	-- Spellbook.Starter / Study records stay untouched.
+	SpellLearning047 = {
+		default = false,
+		since = "0.47",
+		gate = "Schools047 + TomeLearning047 + Onboarding047H tests + Studio run (School Starter, public study, study a secured tome)",
+		description = "School Starter choice, public school study and studying secured tomes (FA-0.47-01).",
+	},
 	-- 0.47 H02 (lane H-social): unranked cups through DuelService (Equal Focus
 	-- Cup with normalized practice gear, Bracket Masters), the opt-in property
 	-- exhibition list and the four community restorations (cross-server
@@ -598,6 +611,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"SpellLearning047",
 		"DualLineage047",
 		"Social047",
 		"Identity047",
@@ -642,7 +656,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 38, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047
+	Version = 39, -- 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

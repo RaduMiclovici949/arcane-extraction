@@ -53,6 +53,14 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Property = 18,
 	SettledRuns = 20,
 	Law = 20,
+	-- 0.47 H03 (OB-H-154): the v21-v23 fields were missing here, so a damaged
+	-- v21+ save without them (Recovery.Inbox holds items) was refilled with
+	-- empty template data instead of being refused.
+	Spellbook = 21,
+	Conduct = 22,
+	Settings = 23,
+	Recovery = 23,
+	Social = 23,
 	Crafting = 26,
 	Businesses = 26,
 	Estate = 26,

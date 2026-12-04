@@ -219,6 +219,40 @@ function Spellbook.itemSpell(item: any): string?
 	return Spellbook.spellOf(item.id)
 end
 
+-- FA-0.47-16: the 0.46 learning, used only while SpellLearning047 is off.
+-- Every equipped tome in a safe hub, outside a run, is known from now on.
+-- Returns how many were new.
+function Spellbook.learnEquipped(data: any, at: number): number
+	if data.Run or type(data.Equipped) ~= "table" or type(data.Equipped.Spells) ~= "table" then
+		return 0
+	end
+	local count = 0
+	for _, item in data.Equipped.Spells do
+		local id = Spellbook.itemSpell(item)
+		if id and Spellbook.learn(data, id, at) then
+			count += 1
+		end
+	end
+	return count
+end
+
+-- FA-0.47-16: the 0.46 required settlement step: a successful extraction
+-- teaches every tome brought home (summary items { id }). Returns how many
+-- were new.
+function Spellbook.learnExtracted(data: any, outcome: string, items: { any }, at: number): number
+	if outcome ~= "Extracted" then
+		return 0
+	end
+	local count = 0
+	for _, item in items do
+		local id = if type(item) == "table" and type(item.id) == "string" then Spellbook.spellOf(item.id) else nil
+		if id and Spellbook.learn(data, id, at) then
+			count += 1
+		end
+	end
+	return count
+end
+
 -- v21 migration seed: every tome held outside a run counts as learned
 -- (the player already had it in a safe hub). Write-if-absent.
 function Spellbook.seed(data: any, at: number)
