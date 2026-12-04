@@ -38,8 +38,23 @@ This bench extended `DebugMastery` (Studio and mock only) with an optional sixth
   - A Fireball at a Swamp Toad gave 0 → 10.
 - **Bench observation:** a Red player standing in the swamp is attacked by the Swamp Witch / toads and dies within seconds. That is the hostile-zone behaviour, not a defect. As a Ghost at the same spot, nothing happened (100 HP for 6 s).
 
+## Part 2: map mastery behaviour (Studio, same day, `65dc89a`)
+This part added the Studio-only bench hook `DebugNoDeath`: a Player attribute read by a death preventer that CombatService registers only when `RunService:IsStudio()`. It keeps a Red bench player alive in hostile zones. It is not set during Phoenix Rebirth checks, because it is first in the preventer list.
+
+How the player turned Red: crime consent through `RequestCrimeConsent`, then a real "Break in" prompt through `DebugPromptTrigger`.
+
+- **Step 4, Fireball Ember Wake (`GDE.Mastery.Fireball.A`):**
+  - A hit on a Giant Rat (30 → 8 HP) spawned exactly one `FireballPatch` (`SpellObjects`) at the hit.
+  - A cast into the ground 12 studs ahead spawned no patch.
+- **Step 7, Cinder Guard Flashpoint (`SP.Mastery.CinderGuard.A`, FA-0.47-13):** cast beside a Bandit. When its melee broke the guard, the cinder burst hit the Bandit for **10** (base 8, +25 %). Cinder Guard XP went 7600 → 7610 (a `shield` meaningful use).
+  - The exact absorb (about 14) was not isolated, because several melee hits landed in the same tick; `MasteryAdapt047G` pins it.
+- **Step 8, Eye of the Tempest Extended Reach (`SP.Mastery.EyeOfTheTempest.B`):**
+  - Mana spent: 60 for the base spell, **69** with B (+15 %).
+  - The push strength could not be read reliably from an AI-driven enemy's velocity (base 13.9 vs B 10.5 studs/s, noise). The 25 → 30 entry push is pinned by the handler test, not by this bench.
+- **Steps 9 / 10** (Recall under threat with a real tome; police Bind on a Red player) were not run. A police Bind needs a second player (a multi-client run, gated: B2 / 0.6). The Recall needs a packed tome profile. Both stay covered by `MasteryAdapt047G` (fake-context handler tests) and `Mastery047G`, and are listed for the H integrated journeys.
+
 ## Still to run (G-BENCH-1 part 2, after the G-dual and G-seams merges)
-- mastery: the variant (step 4), the region trial (5), and the FA-0.47-13 adapted choices (steps 7–10, including Recall under threat and the police Bind);
+- mastery: the region trial (step 5); Recall under threat (9); police Bind (10, multi-client);
 - identity: the full archive and pending form, a journey paid once, the flag-off check;
 - dual lineage (save v32);
 - collections and endgame (their lane scripts in `G/COLLECTIONS.md` and `G/ENDGAME.md`).

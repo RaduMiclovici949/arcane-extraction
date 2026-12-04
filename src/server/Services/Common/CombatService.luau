@@ -576,6 +576,15 @@ function CombatService:Init(registry)
 end
 
 function CombatService:Start()
+	-- Studio only (bench hook, mock saves): a player with the `DebugNoDeath`
+	-- attribute keeps 1 HP instead of dying, so a Red bench player survives
+	-- hostile zones long enough to observe spell behaviour. Never in a live game.
+	if game:GetService("RunService"):IsStudio() then
+		CombatService:AddDeathPreventer(function(humanoid: Humanoid): number?
+			local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+			return if player and player:GetAttribute("DebugNoDeath") == true then 1 else nil
+		end)
+	end
 	InventoryService:OnEquippedChanged(function(player: Player)
 		refillPlates(player) -- armor changed, loaded, or lost on death (keeps this run's wear)
 	end)
