@@ -61,7 +61,7 @@ From the start message (2026-12-03), plus FA-0.47-01 (`FOUNDER_DECISIONS.md`):
 - **Hooks** (Studio only):
   - `DebugPromptTrigger:Fire(prompt, player)`
   - `DebugSetLoadout:Fire(player, {spellIds})`
-  - `DebugGrantItem:Fire(player, id, n?, {r,s,e}?)`: grants to the stash, never the run bag
+  - `DebugGrantItem:Fire(player, id, n?, {r,s,e,u}?)`: grants to the stash, never the run bag (`u = true` only for an `Unidentified047` template)
   - `DebugInventoryRefresh:Fire(player)`
   - `DebugLootInspect:Invoke("find"|"reroll")`
   - `DebugTimeOffset` Workspace attribute; `MoveGuardReset` after any server teleport.

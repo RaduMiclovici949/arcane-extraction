@@ -15,26 +15,26 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 
 | Family | Records | OPEN | IMPLEMENTED | INTEGRATED | RUNTIME_VERIFIED | Findings | Obligations |
 |---|---|---|---|---|---|---|---|
-| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 64 | 0 | 0 | - |
+| Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 56 | 8 | 0 | - |
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
 | Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
-| Boss reward pool entries | 128 | 0 | 60 | 68 | 0 | 60 | OB-F-04, OB-F-08 |
+| Boss reward pool entries | 128 | 0 | 60 | 66 | 2 | 60 | OB-F-04, OB-F-08 |
 | Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
 | Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
-| World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 80 | 0 | 0 | - |
+| World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | - |
 | Natural hazards | 16 | 0 | 14 | 2 | 0 | 14 | OB-E-28 |
 | Caravans | 8 | 0 | 6 | 2 | 0 | 6 | OB-F-01 |
-| Wildlife | 32 | 0 | 0 | 32 | 0 | 0 | - |
+| Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | - |
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Buildings_280 records | 280 | 40 | 0 | 239 | 1 | 40 | OB-F-02 |
-| Special items (FA-0.47-05) | 189 | 0 | 0 | 189 | 0 | 0 | - |
-| Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 8 | 0 | 0 | - |
+| Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
+| Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 21 | 0 | 23 | 0 | 21 | OB-E-28 |
-| Site counters | 3 | 0 | 0 | 3 | 0 | 0 | - |
+| Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 61 | 108 | 924 | 5 | 169 | |
+| **All** | 1098 | 61 | 108 | 905 | 24 | 169 | |
 
 Runtime records that no bible record names: 0.
 
@@ -131,14 +131,14 @@ Checked: inherited: catalog name / region / habitat district / mechanic / telegr
 
 | Id | Status | Findings |
 |---|---|---|
-| `H.E1` | INTEGRATED | - |
-| `H.E2` | INTEGRATED | - |
-| `H.E3` | INTEGRATED | - |
-| `H.E4` | INTEGRATED | - |
-| `H.E5` | INTEGRATED | - |
-| `H.E6` | INTEGRATED | - |
-| `H.E7` | INTEGRATED | - |
-| `H.E8` | INTEGRATED | - |
+| `H.E1` | RUNTIME_VERIFIED | - |
+| `H.E2` | RUNTIME_VERIFIED | - |
+| `H.E3` | RUNTIME_VERIFIED | - |
+| `H.E4` | RUNTIME_VERIFIED | - |
+| `H.E5` | RUNTIME_VERIFIED | - |
+| `H.E6` | RUNTIME_VERIFIED | - |
+| `H.E7` | RUNTIME_VERIFIED | - |
+| `H.E8` | RUNTIME_VERIFIED | - |
 | `S.E1` | INTEGRATED | - |
 | `S.E2` | INTEGRATED | - |
 | `S.E3` | INTEGRATED | - |
@@ -323,8 +323,8 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0062` | IMPLEMENTED | trophy-display |
 | `GDE.Boss.0063` | INTEGRATED | - |
 | `GDE.Boss.0064` | INTEGRATED | - |
-| `GDE.Boss.0065` | INTEGRATED | - |
-| `GDE.Boss.0066` | INTEGRATED | - |
+| `GDE.Boss.0065` | RUNTIME_VERIFIED | - |
+| `GDE.Boss.0066` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.0067` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0068` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0069` | IMPLEMENTED | diorama-display |
@@ -484,12 +484,12 @@ Checked: inherited: crosswalk row = bible variant (district, name, reward), cata
 | `EV13:A` | INTEGRATED | - |
 | `EV14:H` | INTEGRATED | - |
 | `EV14:M` | INTEGRATED | - |
-| `GDE.Event.H.D01` | INTEGRATED | - |
+| `GDE.Event.H.D01` | RUNTIME_VERIFIED | - |
 | `GDE.Event.H.D02` | INTEGRATED | - |
 | `GDE.Event.H.D03` | INTEGRATED | - |
 | `GDE.Event.H.D04` | INTEGRATED | - |
-| `GDE.Event.H.D05` | INTEGRATED | - |
-| `GDE.Event.H.D06` | INTEGRATED | - |
+| `GDE.Event.H.D05` | RUNTIME_VERIFIED | - |
+| `GDE.Event.H.D06` | RUNTIME_VERIFIED | - |
 | `GDE.Event.H.D07` | INTEGRATED | - |
 | `GDE.Event.H.D08` | INTEGRATED | - |
 | `GDE.Event.H.D09` | INTEGRATED | - |
@@ -524,7 +524,7 @@ Checked: inherited: crosswalk row = bible variant (district, name, reward), cata
 | `GDE.Event.A.D08` | INTEGRATED | - |
 | `GDE.Event.A.D09` | INTEGRATED | - |
 | `GDE.Event.A.D10` | INTEGRATED | - |
-| `GDE.Event.H.Chain.1` | INTEGRATED | - |
+| `GDE.Event.H.Chain.1` | RUNTIME_VERIFIED | - |
 | `GDE.Event.H.Chain.2` | INTEGRATED | - |
 | `GDE.Event.H.Chain.3` | INTEGRATED | - |
 | `GDE.Event.S.Chain.1` | INTEGRATED | - |
@@ -581,7 +581,7 @@ Checked: name, district, habitat (built), behavior, observation anchor, rare var
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Wildlife.H.1` | INTEGRATED | - |
+| `GDE.Wildlife.H.1` | RUNTIME_VERIFIED | - |
 | `GDE.Wildlife.H.2` | INTEGRATED | - |
 | `GDE.Wildlife.H.3` | INTEGRATED | - |
 | `GDE.Wildlife.H.4` | INTEGRATED | - |
@@ -1120,7 +1120,7 @@ Checked: template with bible name / rarity, SpecialLoot047 source that resolves 
 | `GDE.Flex.0022` | INTEGRATED | - |
 | `GDE.Flex.0023` | INTEGRATED | - |
 | `GDE.Flex.0024` | INTEGRATED | - |
-| `GDE.Flex.0025` | INTEGRATED | - |
+| `GDE.Flex.0025` | RUNTIME_VERIFIED | - |
 | `GDE.Flex.0026` | INTEGRATED | - |
 | `GDE.Flex.0027` | INTEGRATED | - |
 | `GDE.Flex.0028` | INTEGRATED | - |
@@ -1200,7 +1200,7 @@ Checked: template with bible name / rarity, SpecialLoot047 source that resolves 
 | `GDE.Flex.0102` | INTEGRATED | - |
 | `GDE.Flex.0103` | INTEGRATED | - |
 | `GDE.Flex.0104` | INTEGRATED | - |
-| `GDE.Flex.0105` | INTEGRATED | - |
+| `GDE.Flex.0105` | RUNTIME_VERIFIED | - |
 | `GDE.Flex.0106` | INTEGRATED | - |
 | `GDE.Flex.0107` | INTEGRATED | - |
 | `GDE.Flex.0108` | INTEGRATED | - |
@@ -1284,7 +1284,7 @@ Checked: as special, plus listed in `Unidentified047` (FA-0.47-07).
 | `GDE.Item.TheLastUnbrokenMap` | INTEGRATED | - |
 | `GDE.Item.TheMirroroftheAbsentCourt` | INTEGRATED | - |
 | `GDE.Item.ThePetitionNeverAnswered` | INTEGRATED | - |
-| `GDE.Item.TheUnbrokenTownSeal` | INTEGRATED | - |
+| `GDE.Item.TheUnbrokenTownSeal` | RUNTIME_VERIFIED | - |
 
 ### Field kit items (protections, route marks, site tools) and their bible kin (44)
 
@@ -1343,7 +1343,7 @@ Checked: bible Vendors.json site, keeper, item and price; site and room built.
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.VendorBinding.HarborSignalChalk` | INTEGRATED | - |
+| `GDE.VendorBinding.HarborSignalChalk` | RUNTIME_VERIFIED | - |
 | `GDE.VendorBinding.CargoInspectionLens` | INTEGRATED | - |
 | `GDE.VendorBinding.AnchorAlignmentPlumb` | INTEGRATED | - |
 

@@ -1858,6 +1858,11 @@ function InventoryService:Start()
 						item.r = if type(fixture.r) == "string" then fixture.r else nil
 						item.s = if type(fixture.s) == "table" then table.clone(fixture.s) else nil
 						item.e = if type(fixture.e) == "number" then math.clamp(fixture.e, 1, 5) else nil
+						-- 0.47 E-BENCH-1: `u = true` grants a found-unidentified copy, only
+						-- for a template that really spawns unidentified (Unidentified047)
+						if fixture.u == true and Identification.spawnsNow(templateId) then
+							item.u = true
+						end
 					end
 					table.insert(data.Stash, item)
 				end

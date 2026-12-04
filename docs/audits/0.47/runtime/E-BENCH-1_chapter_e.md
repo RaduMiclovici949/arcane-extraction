@@ -159,3 +159,58 @@
   - `Rep_Explorer` stayed 25: no repeated Atlas credit.
 - Walking the trail again while holding them: "The Eleventh Door is already recorded in your Atlas." for every step, and no further items (no duplicates).
 - The puzzle-cache relic's re-yield from its socket (after a loss) is covered by `Closure047E`. It was not re-searched here because the vault was empty until refill.
+
+### Wildlife and site counters (Hollowmere)
+- `GDE.Wildlife.H.1` to `.8` are all live as models with `WildlifeId`.
+- The site counter `GDE.VendorBinding.HarborSignalChalk` stands with its "Buy supplies" prompt. A purchase was not run here; it is covered by `SiteCounters047`.
+
+### Tavern (hub): appraisal (OB-E-22, FA-0.47-07) and Witness attunement (OB-E-17)
+**Setup:**
+- `DebugGrantItem` gained a Studio- and mock-only fixture field `u = true`. It accepts the field only for a template that really spawns unidentified (`Identification.spawnsNow`).
+- Granted: `GDE.Item.TheUnbrokenTownSeal` (u), the Reedwheel Wardcoat `GDE.Boss.0066` and `BossSeal_Reedwheel`.
+
+**Redaction:**
+- The client's `InventorySnapshot` stash copy of the relic is `id = Unidentified.Relic, r = Epic, u = true, tier = 1, slots = 1`. It carries no name, value or lore.
+
+**Appraisal by fee:**
+- `RequestAppraise(uid, false)` cost 20 gold (20 × tier; 50000 → 49980).
+- `AppraisalReport` returned `id = GDE.Item.TheUnbrokenTownSeal`, the name "The Unbroken Town Seal", `rarity = Epic`, `merchantValue = 90`, `collection = Named Relics of the Fracturing`, the lore, a certificate, `tradable = false` (only after appraisal does the trade rule follow the item) and `identified = true`.
+- Notices: "Identified: The Unbroken Town Seal!" and "Appraised The Unbroken Town Seal for 20 gold."
+- The stash item now has its real id, with `u` cleared.
+
+**Witness attunement:**
+- `RequestGearProject("Attune", wardcoatUid)` in the Tavern cost 150 gold (tier 1; 49980 → 49830) and consumed the seal (0 left).
+- The same UID now has `trait = Boss.Reedwheel.Wardcoat.Witnessed`, with the notice "Attuned: the piece is now Witnessed."
+- A second attune gave "This piece is already Witnessed."
+
+### Boss trait in play (OB-E-16 / OB-E-26 cue facts)
+**Equip:**
+- The Reedwheel Focus `GDE.Boss.0065` was equipped as the Wand through `RequestEquip(uid, "Wand", 1)`; `gearScore` became 2.
+
+**Proc:**
+- Casting Fireballs at the Tavern training corner, the trait "Channel Current" fired on direct hits.
+- Each proc sent a `BossTraitCue` to the client: `trait = Boss.Reedwheel.Focus, phase = fire, radius = 6, duration = 3`, plus `at` / `from` / `source` / `target`.
+- There were two procs in about 9 s of casting, which matches the 4 s trait cooldown.
+
+**Who it hit:**
+- The hits landed on the essential Tavern NPC Nessa Vale, who stood between the player and the dummy (1,000,000 HP, −174).
+- This is baseline hub behaviour: hub NPCs absorb stray spells and never die.
+
+**Not verified in Studio:**
+- The gauge pills, the opponent-side glyph and a Wardcoat trait in a live PvP or plate-break situation. Mock saves do not carry hub gear into a Map run, and gear cannot be swapped mid-run outside RunEquip.
+- These are covered by `BossGear047` (32 named trait tests through the real `Context.hit` / `CombatService`), `Telegraph047E` and `HudPrefs047E`.
+
+## Not run in Studio (covered by Lune tests, or open)
+- Wandering boss variants, boss summon via a ritual with a clue, and an inherited boss challenge title.
+- Event defense / containment / traversal / purification verbs, and event failure / cleanup.
+- Caravan escort success / failure and caravan stock purchase.
+- Squad route marks (needs multiple clients) and field-kit tools.
+- The puzzle-cache re-yield after a loss (the vault was empty until refill), and OB-E-25 offline marks (mock saves do not persist across sessions).
+- Lens appraisal (the fee path was run), and the Perfect Echo jackpot (random roll).
+- The S / M / A regions; only Hollowmere was benchmarked.
+- B1 / B2 / A24 / voice / device gates stay gated.
+
+## Outcome
+- **One defect found and fixed:** permanent bosses mended through the rank RetreatHeal tactic. It is fixed and re-verified with a regression test.
+- **Everything else matched the design:** every Studio observation agreed with the authored rules and the Lune tests.
+- **Bench scaffolding used:** tester health 20000 for the solo boss fight, `MoveGuardReset` teleports, Studio flags, and the `DebugGrantItem` `u` fixture.
