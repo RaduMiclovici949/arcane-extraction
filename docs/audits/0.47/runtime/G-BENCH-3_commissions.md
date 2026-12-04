@@ -23,11 +23,11 @@
 
 **Console:** clean apart from Studio's own entries (DataStore notice, Assistant plugin notice, the plugin asset warning `203785492`).
 
-## Not runnable in Studio
+## Not run (founder-deferred, FA-0.47-17)
 - **Rank 4 payout:** a tier 3+ Pristine sample only exists in regions M and A.
 - **The Resonator Chip quest grant (OB-F-50) and the salvage payout at A.D08 (OB-G-69):** they need the region A `A.D08` sites.
 
-Only Hollowmere has a Studio layout (`Config/Layouts/Hollowmere`), so these stay on their Lune evidence (`tests/Commissions047G`, 17 tests). The other regions' maps are an art and layout matter for 0.5 (FA-0.47-08).
+**Correction (2026-12-05):** an earlier version of this record said these could not run because only Hollowmere has a Studio layout. That was wrong. Regions S, M and A have no hand-written layout file, but `MapBuilderService` generates them from the catalogue (`Util/AuthoredWorld`) when the Gameplay profile is on (Studio check 2026-12-05: about 20 grey-box districts each, 392-422 containers, 7 gates, 21-25 live enemies, 4 boss arenas). These steps were runnable but not run; the founder deferred them (FA-0.47-17). They are **not passed**; they stay on their Lune evidence (`tests/Commissions047G`, 17 tests) and are carried to the 0.5 runtime test pass.
 
 ## Rows
 - OB-F-51: RUNTIME_VERIFIED for the rank 3 service flow (gate, proof take, pay, standing, daily cycle, desk reach) and for the rank 4 refusal. The rank 4 payout stays on Lune.

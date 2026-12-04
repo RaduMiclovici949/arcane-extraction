@@ -331,3 +331,28 @@ With the quest chip, the 14 chips the consumers need take 5 weeks. See `G/COMMIS
 - `Features.Version` is not bumped by the lane; the parent bumps it.
 
 **Applied by:** lane H-integrity (branch `feature/0.47H-integrity`). See OB-H-158 and `H/INTEGRITY.md`.
+
+## FA-0.47-17: 0.47 closure; remaining runtime validation is founder-deferred (2026-12-05)
+
+**Decision (founder):** "Close 0.47."
+- Do not run the remaining S2-S7 Studio acceptance journeys or any more commission benches.
+- The founder accepts the outstanding runtime-validation risk. That acceptance rests on the automated test coverage, the catalogue audits and the Studio verification already done.
+
+**Constraints:**
+- Rows whose runtime test was not run are recorded as **founder-deferred, not passed**. Their status is `OPEN (founder-deferred FA-0.47-17 -> <owner>; not passed)`, and they carry into the future testing roadmap (0.5 runtime / map / device pass, 0.6 multi-client, 0.65 balance). Rows: OB-G-18, OB-G-19, OB-H-15, OB-H-53, OB-H-55, OB-H-100, OB-H-101, OB-H-102.
+- Bench steps listed under "Not run" in `runtime/*-BENCH-*` records are founder-deferred too.
+- **Remaining work, and nothing more:**
+  - correct the erroneous Hollowmere-only notes;
+  - finish the save v33 integration;
+  - finish the Release-reachability audit;
+  - run the final integrated regression suite;
+  - write the final acceptance report.
+- Then merge into `main` and tag `v0.47`, after automated validation passes.
+- No more development, optional audits or scope growth. Fix only genuine release-blocking defects.
+  - So the FA-0.47-03 Chapter H catalogue audit lane is not run, and the H acceptance crosswalk (`H/ACCEPTANCE.md`) stands as the H catalogue evidence.
+  - Founder-scope rows still OPEN (OB-H-16..21, OB-H-35, OB-H-104) carry to 0.48.
+
+**Correction recorded with this decision:** regions S, M and A are not missing.
+- Studio check on 2026-12-05, Gameplay profile: they are grey-box maps that `MapBuilderService` generates from the catalogue (`Util/AuthoredWorld`), with districts, containers, gates, enemies and boss arenas.
+- With the Release profile, the region flags are off and nothing is built for them.
+- Corrected in: OB-H-100 and `runtime/G-BENCH-3_commissions.md`.
