@@ -27,6 +27,12 @@
 --
 -- One-time payments: ReceiptService:Claim with the receipt keys below, plus
 -- a permanent marker unlock that stops any later payment.
+--
+-- 0.47 H (OB-G-26): a journey with an authored finale (Config/JourneyFinales047)
+-- completes only when its five verified facts are done AND its finale scene
+-- was performed at its site (marker "LegendFinale_<journey>", written by
+-- JourneyFinaleService only when stepsDone held). A journey already paid
+-- before stays paid (its marker), nothing is revoked.
 
 local Shared = script.Parent.Parent
 local Collections = require(Shared.Config.Collections047)
@@ -38,6 +44,7 @@ local Furniture = require(Shared.Config.Furniture)
 local Quests047 = require(Shared.Config.Quests047)
 local Research047 = require(Shared.Config.Research047)
 local Bosses047 = require(Shared.Config.Bosses047)
+local JourneyFinales = require(Shared.Config.JourneyFinales047)
 local DeepExpeditions = require(Shared.Config.DeepExpeditions)
 local FurnitureRules = require(script.Parent.FurnitureRules)
 local GrimoireRules = require(script.Parent.GrimoireRules)
@@ -291,13 +298,41 @@ function CollectionRules.deepToLatch(data: any, journey: Collections.Journey): {
 	return list
 end
 
-function CollectionRules.journeyDone(data: any, journey: Collections.Journey): boolean
+-- 0.47 H (OB-G-26): the finale scene's receipt and permanent marker.
+function CollectionRules.finaleReceipt(journeyId: string): string
+	return `legendfinale:{journeyId}`
+end
+function CollectionRules.finaleMarker(journeyId: string): string
+	return `LegendFinale_{journeyId}`
+end
+
+-- Every one of the journey's verified facts (the five bible steps).
+function CollectionRules.stepsDone(data: any, journey: Collections.Journey): boolean
 	for index, step in journey.steps do
 		if not CollectionRules.stepDone(data, step, journey.id, index) then
 			return false
 		end
 	end
 	return true
+end
+
+-- Was the journey's finale performed? (true when it has no authored finale)
+function CollectionRules.finaleDone(data: any, journey: Collections.Journey): boolean
+	if not JourneyFinales.ByJourney[journey.id] then
+		return true
+	end
+	return type(data) == "table" and marked(data, CollectionRules.finaleMarker(journey.id))
+end
+
+-- May the finale be performed now? (every fact done, not performed yet)
+function CollectionRules.finaleReady(data: any, journey: Collections.Journey): boolean
+	return JourneyFinales.ByJourney[journey.id] ~= nil
+		and not CollectionRules.finaleDone(data, journey)
+		and CollectionRules.stepsDone(data, journey)
+end
+
+function CollectionRules.journeyDone(data: any, journey: Collections.Journey): boolean
+	return CollectionRules.stepsDone(data, journey) and CollectionRules.finaleDone(data, journey)
 end
 
 -- Journeys complete and not yet rewarded.
@@ -365,6 +400,7 @@ function CollectionRules.snapshot(data: any, custody: { [string]: boolean }?): {
 			id = journey.id,
 			steps = steps,
 			rewarded = marked(data, CollectionRules.journeyMarker(journey.id)),
+			finale = CollectionRules.finaleDone(data, journey), -- 0.47 H OB-G-26
 		})
 	end
 	return { collections = collections, achievements = achievements, journeys = journeys }

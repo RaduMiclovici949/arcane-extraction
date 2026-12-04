@@ -528,6 +528,7 @@ def gen(args):
 #                secret's own authored reward (replaces the district-pool
 #                substitute of 0.47 D03)
 #   NamedRelic   8 GDE.Item.The* relics at their B02 sources (Cache socket,
+#                (+7 puzzle caches, E closure; +5 regional relics, 0.47 H OB-G-24)
 #                Secret, Event, Boss challenge)
 #   Broom        19 GDE.Equipment.* brooms: physical flight gear (kind Broom)
 #   Lens         7 GDE.Utility.* appraisal lenses (kind Tool, `appraises`)
@@ -565,6 +566,16 @@ NAMED_RELICS = {
     'GDE.Item.TheHourglassofEternity': {'path': 'Event', 'source': 'GDE.Event.M.D05', 'rate': 'major'},
     'GDE.Item.TheLastWyrmsSkull': {'path': 'Jackpot', 'source': 'GDE.Boss.07', 'share': SKULL_SHARE,
                                    'challenge': True},
+    # 0.47 H OB-G-24: the three non-jackpot-rarity relics of the regional relic
+    # collections at their B02 source. Config/Jackpots has no Rare / Epic /
+    # Legendary rate, so `chance` is the bible candidate chance of the source
+    # row (Special_Acquisition_80, checked against AcquisitionSources below).
+    'GDE.Item.OswinsSilentClapper': {'path': 'Cache', 'source': 'GDE.Socket.H.D07.02', 'rate': 'vault',
+                                     'chance': 0.001},
+    'GDE.Item.TheKeyThatOpensYesterday': {'path': 'Cache', 'source': 'GDE.Socket.M.D08.06', 'rate': 'vault',
+                                          'chance': 0.001},
+    'GDE.Item.TheTideThatStoodStill': {'path': 'Event', 'source': 'GDE.Event.S.D10', 'rate': 'major',
+                                       'chance': 0.001},
 }
 PUZZLE_CACHES = {
     'GDE.Item.TheUnbrokenTownSeal': ('GDE.Socket.H.D02.06', 'GDE.Secret.H.D02.1', None),
@@ -574,6 +585,9 @@ PUZZLE_CACHES = {
     'GDE.Item.TheBookofUnwrittenFootnotes': ('GDE.Socket.M.D02.06', 'GDE.Secret.M.D02.1', None),
     'GDE.Item.ThePetitionNeverAnswered': ('GDE.Socket.A.D02.06', 'GDE.Secret.A.D02.1', None),
     'GDE.Item.TheLastUnbrokenMap': ('GDE.Socket.A.D07.06', 'GDE.Secret.A.D07.1', None),
+    # 0.47 H OB-G-24: the two secret relics of the regional relic collections
+    'GDE.Item.TheClocklessMillDial': ('GDE.Socket.H.D04.06', 'GDE.Secret.H.D04.1', None),
+    'GDE.Item.TheLastStepofWinter': ('GDE.Socket.M.D04.06', 'GDE.Secret.M.D04.1', None),
 }
 for _item, (_socket, _secret, _container) in PUZZLE_CACHES.items():
     NAMED_RELICS[_item] = {'path': 'PuzzleCache', 'source': _socket, 'requires': _secret,
@@ -677,6 +691,8 @@ def special047_check_sources(repo, plan, pool_refs):
             body = row.group(1)
             want = src['source']
             assert (f'socket = "{want}"' in body or f'trigger = "{want}"' in body), (item_id, want)
+            if 'chance' in src:  # 0.47 H OB-G-24: the bible candidate chance, exactly
+                assert f'chance = {src["chance"]:g},' in body, (item_id, src['chance'])
             if src['path'] == 'PuzzleCache':  # the bible puzzle_cache row, exactly
                 start = acq.rfind('id = "', 0, row.start())
                 assert acq[start:].startswith(f'id = "{src["acquisition"]}"'), (item_id, src['acquisition'])
@@ -738,13 +754,16 @@ def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
         '--   Cache    one exceptional roll per refill at socket `source` for the',
         '--            first searcher, at the Config/Jackpots `rate` of the item\'s',
         '--            rarity; `requires` = a secret that searcher has solved',
+        '--            (`chance` = the bible candidate chance when the rarity has no',
+        '--            Config/Jackpots rate: 0.47 H OB-G-24)',
         '--   PuzzleCache  the concealed find at socket `source` (live SocketId',
         '--            `container` when it differs) for a searcher who solved the',
         '--            secret `requires`: once per account (receipt acq:<acquisition>',
         '--            + durable claim CLAIM.<acquisition>), physical, found again once',
         '--            per loss (Util/SecretCustody); Services/Map/PuzzleCacheService',
         '--   Event    one exceptional roll per eligible contributor of the event',
-        '--            `source` (success), at the `rate` of the item\'s rarity',
+        '--            `source` (success), at the `rate` of the item\'s rarity (or',
+        '--            its `chance`, as for Cache)',
         '--   Pool     a bound entry of the district pools `source` (LootTables)',
         '--   Vendor   a Config/Shops vendor offer of shop `source`',
         '--   Recipe   the Config/Crafting recipe `source` (0.47 F recipes, live bible recipe)',
@@ -761,11 +780,12 @@ def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
         '\trequires: string?, -- a secret the player must have solved',
         '\tacquisition: string?, -- PuzzleCache: its Config/AcquisitionSources id',
         '\tcontainer: string?, -- PuzzleCache: the live SocketId if not `source`',
+        '\tchance: number?, -- Cache / Event: bible chance (rarities without a jackpot rate)',
         '}',
         '',
         'local list: { Source } = {',
     ]
-    keys = ['path', 'source', 'share', 'challenge', 'rate', 'requires', 'acquisition', 'container']
+    keys = ['path', 'source', 'share', 'challenge', 'rate', 'requires', 'acquisition', 'container', 'chance']
     for item_id, group, src in plan:
         parts = [f'id = {lua_str(item_id)}', f'group = {lua_str(group)}'] + \
             [f'{k} = {lua_value(src[k])}' for k in keys if k in src]
@@ -809,7 +829,8 @@ def special047_doc(repo, plan, templates):
             weight = '1 (once per account)'
         elif path == 'Cache':
             how = f'socket {src["source"]}' + (f' after {src["requires"]}' if src.get('requires') else '')
-            weight = f'{src["rate"]} {t["rarity"]} rate per refill'
+            weight = (f'{src["chance"]:g} per refill (bible chance)' if 'chance' in src
+                      else f'{src["rate"]} {t["rarity"]} rate per refill')
         elif path == 'PuzzleCache':
             how = (f'concealed find at socket {src["source"]}'
                    + (f' (live {src["container"]})' if src.get('container') else '')
@@ -817,7 +838,8 @@ def special047_doc(repo, plan, templates):
             weight = '1 (once per account; found again after a loss)'
         elif path == 'Event':
             how = f'event {src["source"]} success'
-            weight = f'{src["rate"]} {t["rarity"]} rate per contributor'
+            weight = (f'{src["chance"]:g} per contributor (bible chance)' if 'chance' in src
+                      else f'{src["rate"]} {t["rarity"]} rate per contributor')
         elif path == 'Pool':
             how = f'district pool {src["source"]}'
             weight = 'bible pool weight'

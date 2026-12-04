@@ -54,6 +54,15 @@ do
 	end
 end
 
+-- 0.47 H (OB-G-63): may an evolution be confirmed here? `placeKind` =
+-- Util/PlaceInfo kind, `nearStation(type)` = the player stands within reach of
+-- a Station of that type. Only at the ceremony site (Identity047.Evolution
+-- .Ceremony): the Tavern School Archive.
+function LineageEvolution.atCeremony(placeKind: string, nearStation: (string) -> boolean): boolean
+	local ceremony = Identity047.Evolution.Ceremony
+	return placeKind == ceremony.Place and nearStation(ceremony.Station)
+end
+
 function LineageEvolution.receipt(targetId: string): string
 	return `evolve:{targetId}`
 end

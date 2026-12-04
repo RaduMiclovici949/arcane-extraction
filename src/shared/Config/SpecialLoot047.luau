@@ -11,13 +11,16 @@
 --   Cache    one exceptional roll per refill at socket `source` for the
 --            first searcher, at the Config/Jackpots `rate` of the item's
 --            rarity; `requires` = a secret that searcher has solved
+--            (`chance` = the bible candidate chance when the rarity has no
+--            Config/Jackpots rate: 0.47 H OB-G-24)
 --   PuzzleCache  the concealed find at socket `source` (live SocketId
 --            `container` when it differs) for a searcher who solved the
 --            secret `requires`: once per account (receipt acq:<acquisition>
 --            + durable claim CLAIM.<acquisition>), physical, found again once
 --            per loss (Util/SecretCustody); Services/Map/PuzzleCacheService
 --   Event    one exceptional roll per eligible contributor of the event
---            `source` (success), at the `rate` of the item's rarity
+--            `source` (success), at the `rate` of the item's rarity (or
+--            its `chance`, as for Cache)
 --   Pool     a bound entry of the district pools `source` (LootTables)
 --   Vendor   a Config/Shops vendor offer of shop `source`
 --   Recipe   the Config/Crafting recipe `source` (0.47 F recipes, live bible recipe)
@@ -34,6 +37,7 @@ export type Source = {
 	requires: string?, -- a secret the player must have solved
 	acquisition: string?, -- PuzzleCache: its Config/AcquisitionSources id
 	container: string?, -- PuzzleCache: the live SocketId if not `source`
+	chance: number?, -- Cache / Event: bible chance (rarities without a jackpot rate)
 }
 
 local list: { Source } = {
@@ -94,6 +98,14 @@ local list: { Source } = {
 	{ id = "GDE.Flex.0159", group = "SecretRelic", path = "Secret", source = "GDE.Secret.M.D05.1" },
 	{ id = "GDE.Flex.0160", group = "SecretRelic", path = "Secret", source = "GDE.Secret.A.D05.1" },
 	{
+		id = "GDE.Item.OswinsSilentClapper",
+		group = "NamedRelic",
+		path = "Cache",
+		source = "GDE.Socket.H.D07.02",
+		rate = "vault",
+		chance = 0.001,
+	},
+	{
 		id = "GDE.Item.PortraitoftheEmptyChair",
 		group = "NamedRelic",
 		path = "PuzzleCache",
@@ -134,6 +146,14 @@ local list: { Source } = {
 		acquisition = "GDE.SpecialSource.GdeItemThecanalthatneverwas",
 	},
 	{
+		id = "GDE.Item.TheClocklessMillDial",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.H.D04.06",
+		requires = "GDE.Secret.H.D04.1",
+		acquisition = "GDE.SpecialSource.GdeItemTheclocklessmilldial",
+	},
+	{
 		id = "GDE.Item.TheCoinWithoutaMonarch",
 		group = "NamedRelic",
 		path = "Cache",
@@ -149,6 +169,22 @@ local list: { Source } = {
 		rate = "major",
 	},
 	{ id = "GDE.Item.TheIndexofMissingNames", group = "NamedRelic", path = "Secret", source = "GDE.Secret.M.D07.1" },
+	{
+		id = "GDE.Item.TheKeyThatOpensYesterday",
+		group = "NamedRelic",
+		path = "Cache",
+		source = "GDE.Socket.M.D08.06",
+		rate = "vault",
+		chance = 0.001,
+	},
+	{
+		id = "GDE.Item.TheLastStepofWinter",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.M.D04.06",
+		requires = "GDE.Secret.M.D04.1",
+		acquisition = "GDE.SpecialSource.GdeItemThelaststepofwinter",
+	},
 	{
 		id = "GDE.Item.TheLastUnbrokenMap",
 		group = "NamedRelic",
@@ -187,6 +223,14 @@ local list: { Source } = {
 		path = "Cache",
 		source = "GDE.Socket.A.D06.06",
 		rate = "vault",
+	},
+	{
+		id = "GDE.Item.TheTideThatStoodStill",
+		group = "NamedRelic",
+		path = "Event",
+		source = "GDE.Event.S.D10",
+		rate = "major",
+		chance = 0.001,
 	},
 	{
 		id = "GDE.Item.TheUnbrokenTownSeal",

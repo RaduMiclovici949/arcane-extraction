@@ -360,6 +360,8 @@ return function(Runtime: any, Test: any)
 	end)
 
 	-- IdentityService with the real ReceiptService, flags on, in the Tavern
+	-- 0.47 H (OB-G-63): is the player standing at the Tavern School Archive?
+	local ceremonySite = { at = true }
 	local function identityWorld(flags: { [string]: boolean })
 		local data = save()
 		data.Ascension.Rank = 1
@@ -393,6 +395,12 @@ return function(Runtime: any, Test: any)
 			PlaceInfo = {
 				kind = function()
 					return "Tavern"
+				end,
+			},
+			-- 0.47 H (OB-G-63): the player stands at the Tavern School Archive
+			StationReach = {
+				nearest = function(_player, stationType: string)
+					return if stationType == "SchoolArchive" and ceremonySite.at then { Position = 0 } else nil
 				end,
 			},
 		})
@@ -434,6 +442,40 @@ return function(Runtime: any, Test: any)
 	describe("0.47 G01 | IdentityService evolution and journey payment", function()
 		local on = { Identities = true, Identity047 = true }
 
+		it("OB-G-63: the evolution is confirmed only at the School Archive, with a ceremony cue", function()
+			expect(LineageEvolution.atCeremony("Tavern", function(t)
+				return t == "SchoolArchive"
+			end)).toBe(true)
+			expect(LineageEvolution.atCeremony("Neighborhood", function()
+				return true
+			end)).toBe(false)
+			expect(LineageEvolution.atCeremony("Tavern", function()
+				return false
+			end)).toBe(false)
+			local _, data, _, net, evolve = identityWorld(on)
+			ceremonySite.at = false
+			evolve("Emberkin") -- in the Tavern, away from the archive: refused, nothing used
+			ceremonySite.at = true
+			expect(data.Identity.Lineage).toBe("Ashborn")
+			expect(data.Receipts["evolve:Emberkin"]).toBeNil()
+			local cues = 0
+			for _, sent in net.sent do
+				if sent.remote == "EvolutionCeremony" then
+					cues += 1
+				end
+			end
+			expect(cues).toBe(0)
+			evolve("Emberkin") -- at the archive
+			expect(data.Identity.Lineage).toBe("Emberkin")
+			local cue: any = nil
+			for _, sent in net.sent do
+				if sent.remote == "EvolutionCeremony" then
+					cue = sent.args[1]
+				end
+			end
+			expect(cue ~= nil and cue.lineage == "Emberkin" and cue.rarity == "Uncommon").toBe(true)
+			expect(cue.seconds).toBe(Identity047.Evolution.Ceremony.CueSeconds)
+		end)
 		it("evolves once through IdentityService; the free activation is never repeated", function()
 			local service, data, player, _, evolve = identityWorld(on)
 			expect(player:GetAttribute("Lineage")).toBe("Ashborn")

@@ -23,20 +23,20 @@ G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`, `G-BENCH-2_
 | Spell mastery records (Spell_Mastery_256_Choices: unlock, trial, art) | 128 | 0 | 128 | 0 | 0 | 0 | 128 | OB-G-17 |
 | Spell mastery choices (Spell_Mastery_256_Choices) | 256 | 0 | 0 | 251 | 5 | 0 | 0 | - |
 | Regional collections (Collections_24) | 24 | 0 | 0 | 20 | 0 | 4 | 4 | OB-G-21 |
-| Collection entries (Collections_24 entries) | 704 | 0 | 5 | 683 | 0 | 16 | 21 | OB-G-21, OB-G-24 |
+| Collection entries (Collections_24 entries) | 704 | 0 | 0 | 688 | 0 | 16 | 16 | OB-G-21 |
 | Completion achievements (Achievements_24) | 24 | 0 | 0 | 20 | 0 | 4 | 4 | OB-G-21 |
-| Legendary journeys (Legendary_Journeys_4) | 4 | 0 | 4 | 0 | 0 | 0 | 4 | OB-G-26 |
+| Legendary journeys (Legendary_Journeys_4) | 4 | 0 | 0 | 4 | 0 | 0 | 0 | - |
 | Expedition ladders (Expedition_Ladders_12) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Lineages (Lineages.json) | 49 | 0 | 0 | 42 | 7 | 0 | 0 | - |
 | Paths (Paths.json) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Endgame equipment projects (C Endgame_Equipment_Projects, G04 upgrade routes) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Path journeys (runtime-only, GDE-G06) | 12 | 0 | 0 | 12 | 0 | 0 | 0 | - |
 | Collection and journey titles (runtime-only, Collections047.Titles) | 64 | 0 | 0 | 64 | 0 | 0 | 0 | - |
-| Veteran contract templates (runtime-only, Config/Contracts) | 9 | 0 | 0 | 9 | 0 | 0 | 0 | - |
-| Veteran contract candidates (runtime-only, R18 / D05) | 8 | 0 | 1 | 7 | 0 | 0 | 1 | OB-G-46 |
+| Veteran contract templates (runtime-only, Config/Contracts) | 10 | 0 | 0 | 10 | 0 | 0 | 0 | - |
+| Veteran contract candidates (runtime-only, R18 / D05) | 8 | 0 | 0 | 8 | 0 | 0 | 0 | - |
 | Earned shard sources (runtime-only) | 6 | 0 | 0 | 6 | 0 | 0 | 0 | - |
 | Dual-lineage rules (runtime-only, Config/Identity047.Dual) | 9 | 0 | 1 | 8 | 0 | 0 | 1 | OB-G-66 |
-| **All** | 1333 | 0 | 139 | 1158 | 12 | 24 | 163 | |
+| **All** | 1334 | 0 | 129 | 1169 | 12 | 24 | 153 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -49,11 +49,8 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 |---|---|---|---|---|---|
 | masteryRecord | expect:artDrawn | 128 | bible / expected `True`, runtime `False` | `GDE.Mastery.Fireball`, `GDE.Mastery.EmberSpray`, `GDE.Mastery.FlameWall`, `GDE.Mastery.FireBomb`, `GDE.Mastery.Ignite`, `GDE.Mastery.Meteor`, `GDE.Mastery.PhoenixRebirth`, `GDE.Mastery.FrostBolt`, `GDE.Mastery.IceShards`, `GDE.Mastery.FrostNova`, `GDE.Mastery.GlacialWard`, `GDE.Mastery.IceWall` ... (+116) | OB-G-17 (OPEN) |
 | collection | accepted-blocked | 4 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Collection.H.Fish`, `GDE.Collection.S.Fish`, `GDE.Collection.M.Fish`, `GDE.Collection.A.Fish` | OB-G-21 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| collectionEntry | expect:live | 5 | its acquisition source is pending (item template sourcePending) | `GDE.Item.TheClocklessMillDial`, `GDE.Item.OswinsSilentClapper`, `GDE.Item.TheTideThatStoodStill`, `GDE.Item.TheLastStepofWinter`, `GDE.Item.TheKeyThatOpensYesterday` | OB-G-24 (OPEN) |
 | collectionEntry | accepted-blocked | 16 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Valuable.0195`, `GDE.Valuable.0199`, `GDE.Valuable.0203`, `GDE.Valuable.0207`, `GDE.Valuable.0196`, `GDE.Valuable.0200`, `GDE.Valuable.0204`, `GDE.Valuable.0208`, `GDE.Valuable.0197`, `GDE.Valuable.0201`, `GDE.Valuable.0205`, `GDE.Valuable.0209` ... (+4) | OB-G-21 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | achievement | accepted-blocked | 4 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Achievement.GDE.Collection.H.Fish`, `GDE.Achievement.GDE.Collection.S.Fish`, `GDE.Achievement.GDE.Collection.M.Fish`, `GDE.Achievement.GDE.Collection.A.Fish` | OB-G-21 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| journey | expect:finaleScene | 4 | bible / expected `True`, runtime `False` | `GDE.Legendary.H`, `GDE.Legendary.S`, `GDE.Legendary.M`, `GDE.Legendary.A` | OB-G-26 (OPEN) |
-| veteranCandidate | open | 1 | the candidate is not activated (its OB row owns the missing predicate) | `Veteran.Candidate.7` | OB-G-46 (OPEN) |
 | dualRule | expect:flagOn | 1 | mock only: the Monetization flag is off in the Gameplay profile (A24 release gate) | `Dual.EarlyAccess` | OB-G-66 (RUNTIME_VERIFIED (mock); live ACCEPTED_BLOCKED (A24)) |
 
 ## Documented interpretations (not findings)
@@ -83,7 +80,7 @@ They are listed so that nothing deviates silently.
 - **endgameProject / broom** (1): `GDE.EndgameProject.08`: project 08 (a travel broom) stays recipe-only: brooms have no enhancement and are not upgrade gear (G/ENDGAME.md)
 - **pathJourney / runtime** (12): `PathJourney.Arcanist`: GDE-G06 Path-specific journey built from the Path, its Field Notes research, mastery 10 / 25, the Oath prerequisite and the Grandmaster Oath (D); the bible quest reward title "<Path> Grandmaster" paid once; `PathJourney.Battlemage`: GDE-G06 Path-specific journey built from the Path, its Field Notes research, mastery 10 / 25, the Oath prerequisite and the Grandmaster Oath (D); the bible quest reward title "<Path> Grandmaster" paid once; `PathJourney.Cryomancer`: GDE-G06 Path-specific journey built from the Path, its Field Notes research, mastery 10 / 25, the Oath prerequisite and the Grandmaster Oath (D); the bible quest reward title "<Path> Grandmaster" paid once; ... (+9, see the fixture `notes`)
 - **title / runtime** (64): `TitleCollABestiaryCurator`: a Title cosmetic of Collections047.Titles (region-specific milestone titles, founder 2026-12-04; journey titles), stat-less, granted only by its collection fact; `TitleCollABestiaryInitiate`: a Title cosmetic of Collections047.Titles (region-specific milestone titles, founder 2026-12-04; journey titles), stat-less, granted only by its collection fact; `TitleCollABestiaryMaster`: a Title cosmetic of Collections047.Titles (region-specific milestone titles, founder 2026-12-04; journey titles), stat-less, granted only by its collection fact; ... (+61, see the fixture `notes`)
-- **veteran / runtime** (9): `D.Vet.Dispatch.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; `D.Vet.Duty.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; `D.Vet.LowGear.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; ... (+6, see the fixture `notes`)
+- **veteran / runtime** (10): `D.Vet.Dispatch.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; `D.Vet.Duty.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; `D.Vet.LowGear.1`: a veteran variant of an existing Daily / Weekly kind (bible R18 / D05, G04); the baseline reward of the same kind and cycle; offered only to a veteran with the flag on; ... (+7, see the fixture `notes`)
 - **veteran / duty** (2): `D.Vet.Duty.1`: the quiet-server Watch variant (OB-G-49): one officer alone, a duty shift ended by extraction after 300 s [DEFAULT]; never needs another player or a fake criminal; `W.Vet.Duty.3`: the quiet-server Watch variant (OB-G-49): one officer alone, a duty shift ended by extraction after 300 s [DEFAULT]; never needs another player or a fake criminal
 - **veteranCandidate / runtime** (8): `Veteran.Candidate.1`: one of the eight R18 / D05 veteran aspirations (Config/Endgame047.VeteranCandidates); candidate 8 (practice) is never rewarded by design; `Veteran.Candidate.2`: one of the eight R18 / D05 veteran aspirations (Config/Endgame047.VeteranCandidates); candidate 8 (practice) is never rewarded by design; `Veteran.Candidate.3`: one of the eight R18 / D05 veteran aspirations (Config/Endgame047.VeteranCandidates); candidate 8 (practice) is never rewarded by design; ... (+5, see the fixture `notes`)
 - **shardSource / runtime** (6): `Shards.Ascension`: an earned Aether Shard source (OB-G-47 earnability; G/ENDGAME.md "Shards"); `Shards.GrimoireComplete`: an earned Aether Shard source (OB-G-47 earnability; G/ENDGAME.md "Shards"); `Shards.Level100`: an earned Aether Shard source (OB-G-47 earnability; G/ENDGAME.md "Shards"); ... (+3, see the fixture `notes`)
@@ -579,8 +576,8 @@ Checked: listed in its collection; runtime kind (item / furniture / secret / bes
 | Id | Status | Findings |
 |---|---|---|
 | `GDE.Item.TheUnbrokenTownSeal` | INTEGRATED | - |
-| `GDE.Item.TheClocklessMillDial` | IMPLEMENTED | expect:live |
-| `GDE.Item.OswinsSilentClapper` | IMPLEMENTED | expect:live |
+| `GDE.Item.TheClocklessMillDial` | INTEGRATED | - |
+| `GDE.Item.OswinsSilentClapper` | INTEGRATED | - |
 | `GDE.Item.TheFirstPhoenixFeather` | INTEGRATED | - |
 | `GDE.Item.PortraitoftheEmptyChair` | INTEGRATED | - |
 | `GDE.Flex.0021` | INTEGRATED | - |
@@ -756,7 +753,7 @@ Checked: listed in its collection; runtime kind (item / furniture / secret / bes
 | `GDE.Item.TheCanalThatNeverWas` | INTEGRATED | - |
 | `GDE.Item.TheCoinWithoutaMonarch` | INTEGRATED | - |
 | `GDE.Item.TheBallroominaBottle` | INTEGRATED | - |
-| `GDE.Item.TheTideThatStoodStill` | IMPLEMENTED | expect:live |
+| `GDE.Item.TheTideThatStoodStill` | INTEGRATED | - |
 | `GDE.Flex.0022` | INTEGRATED | - |
 | `GDE.Flex.0026` | INTEGRATED | - |
 | `GDE.Flex.0030` | INTEGRATED | - |
@@ -930,10 +927,10 @@ Checked: listed in its collection; runtime kind (item / furniture / secret / bes
 | `GDE.Bestiary.GDE.Boss.03` | INTEGRATED | - |
 | `GDE.Bestiary.GDE.Boss.04` | INTEGRATED | - |
 | `GDE.Item.TheBookofUnwrittenFootnotes` | INTEGRATED | - |
-| `GDE.Item.TheLastStepofWinter` | IMPLEMENTED | expect:live |
+| `GDE.Item.TheLastStepofWinter` | INTEGRATED | - |
 | `GDE.Item.TheHourglassofEternity` | INTEGRATED | - |
 | `GDE.Item.TheIndexofMissingNames` | INTEGRATED | - |
-| `GDE.Item.TheKeyThatOpensYesterday` | IMPLEMENTED | expect:live |
+| `GDE.Item.TheKeyThatOpensYesterday` | INTEGRATED | - |
 | `GDE.Flex.0023` | INTEGRATED | - |
 | `GDE.Flex.0027` | INTEGRATED | - |
 | `GDE.Flex.0031` | INTEGRATED | - |
@@ -1320,10 +1317,10 @@ Checked: name, region, steps, title, finale text = bible; every step names a run
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Legendary.H` | IMPLEMENTED | expect:finaleScene |
-| `GDE.Legendary.S` | IMPLEMENTED | expect:finaleScene |
-| `GDE.Legendary.M` | IMPLEMENTED | expect:finaleScene |
-| `GDE.Legendary.A` | IMPLEMENTED | expect:finaleScene |
+| `GDE.Legendary.H` | INTEGRATED | - |
+| `GDE.Legendary.S` | INTEGRATED | - |
+| `GDE.Legendary.M` | INTEGRATED | - |
+| `GDE.Legendary.A` | INTEGRATED | - |
 
 ### Expedition ladders (Expedition_Ladders_12) (12)
 
@@ -1528,7 +1525,7 @@ Checked: a registered stat-less Title cosmetic with the configured name; granted
 | `TitleLegendM` | INTEGRATED | - |
 | `TitleLegendS` | INTEGRATED | - |
 
-### Veteran contract templates (runtime-only, Config/Contracts) (9)
+### Veteran contract templates (runtime-only, Config/Contracts) (10)
 
 Checked: a veteran template; EndgameRules produces its qualified fact; listed by a veteran candidate; board and fact source wired; flags Endgame047 + Contracts.
 
@@ -1542,6 +1539,7 @@ Checked: a veteran template; EndgameRules produces its qualified fact; listed by
 | `W.Vet.Duty.3` | INTEGRATED | - |
 | `W.Vet.Event.1` | INTEGRATED | - |
 | `W.Vet.LowGear.3` | INTEGRATED | - |
+| `W.Vet.Recovery.1` | INTEGRATED | - |
 | `W.Vet.Repair.2` | INTEGRATED | - |
 
 ### Veteran contract candidates (runtime-only, R18 / D05) (8)
@@ -1556,7 +1554,7 @@ Checked: its templates are live veteran contracts, or its OB row (candidate 7, O
 | `Veteran.Candidate.4` | INTEGRATED | - |
 | `Veteran.Candidate.5` | INTEGRATED | - |
 | `Veteran.Candidate.6` | INTEGRATED | - |
-| `Veteran.Candidate.7` | IMPLEMENTED | open |
+| `Veteran.Candidate.7` | INTEGRATED | - |
 | `Veteran.Candidate.8` | INTEGRATED | - |
 
 ### Earned shard sources (runtime-only) (6)

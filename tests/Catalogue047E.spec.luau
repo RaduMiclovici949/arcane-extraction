@@ -67,7 +67,7 @@ return function(Runtime: any, Test: any)
 				bestiary = 80,
 				questEncounter = 80,
 				building = 280,
-				special = 189,
+				special = 194, -- +5 regional relics bound (0.47 H OB-G-24)
 				unidentified = 8,
 				fieldKit = 44,
 				siteCounter = 4, -- 3 D field kit bindings + the OB-F-60 research strip counter
@@ -76,7 +76,7 @@ return function(Runtime: any, Test: any)
 			for family, n in want do
 				expect(`{family} {counts[family]}`).toBe(`{family} {n}`)
 			end
-			expect(#rows).toBe(1099)
+			expect(#rows).toBe(1104)
 		end)
 
 		it(

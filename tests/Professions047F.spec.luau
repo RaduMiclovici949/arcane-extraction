@@ -714,13 +714,25 @@ return function(Runtime: any, Test: any)
 	describe("0.47 F professions | obligation rows", function()
 		it("the professions rows are IMPLEMENTED (never runtime-verified here), new rows are owned", function()
 			for _, id in
-				{ "OB-F-22", "OB-F-23", "OB-F-24", "OB-F-25", "OB-F-28", "OB-F-29", "OB-F-32", "OB-F-33", "OB-F-40" }
+				-- OB-F-52 (quality calibration) closed by 0.47 H (Obligations047H)
+				{
+					"OB-F-22",
+					"OB-F-23",
+					"OB-F-24",
+					"OB-F-25",
+					"OB-F-28",
+					"OB-F-29",
+					"OB-F-32",
+					"OB-F-33",
+					"OB-F-40",
+					"OB-F-52",
+				}
 			do
 				local text = row(id) or ""
 				local cols = string.split(text, " | ")
 				expect(`{id} {cols[6]}`).toBe(`{id} IMPLEMENTED`)
 			end
-			for _, id in { "OB-F-50", "OB-F-51", "OB-F-52" } do
+			for _, id in { "OB-F-50", "OB-F-51" } do
 				local text = row(id) or ""
 				local cols = string.split(text, " | ")
 				-- 0.47 G commissions closed OB-F-50 / 51 (IMPLEMENTED on their own branch);

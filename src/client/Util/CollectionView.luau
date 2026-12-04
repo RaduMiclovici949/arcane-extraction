@@ -12,6 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Collections = require(Shared.Config.Collections047)
 local Cosmetics = require(Shared.Config.Cosmetics)
+local Exploration047 = require(Shared.Config.Exploration047)
+local JourneyFinales = require(Shared.Config.JourneyFinales047)
 local CollectionRules = require(Shared.Util.CollectionRules)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
@@ -131,6 +133,15 @@ local function journeys(ctx: Ctx, s: any)
 			}))
 		end
 		ctx.row(Text.format("Ui.Collections.Finale", { text = journey.finale }))
+		-- 0.47 H (OB-G-26): where the finale is performed, and whether it was
+		local finale = JourneyFinales.ByJourney[journey.id]
+		local site = finale and Exploration047.SiteById[finale.site]
+		if site then
+			ctx.row(Text.format("Ui.Collections.FinaleSite", {
+				mark = Text.get(if view.finale then "Ui.Collections.MarkRecorded" else "Ui.Collections.MarkMissing"),
+				site = site.name,
+			}))
+		end
 	end
 end
 

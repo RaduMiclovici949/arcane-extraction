@@ -165,8 +165,10 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
-			-- candidate 7 stays OPEN (save), candidate 8 never rewarded
-			expect(Endgame.VeteranCandidates[7].open).toBe("OB-G-46")
+			-- candidate 7: activated by 0.47 H (save v33, OB-G-46, tests/Obligations047H);
+			-- candidate 8 never rewarded
+			expect(Endgame.VeteranCandidates[7].open).toBeNil()
+			expect(Contracts.ById[Endgame.VeteranCandidates[7].templates[1]].condition).toBe("Recovery")
 			expect(Endgame.VeteranCandidates[8].never).toBe(true)
 		end)
 
@@ -322,12 +324,17 @@ return function(Runtime: any, Test: any)
 					IsInRun = function()
 						return inRun
 					end,
+					OnCapture = function() end, -- 0.47 H (OB-G-52)
+					OnSettle = function() end,
 				},
 				ContractService = contract,
 				ProgressionService = {},
 				ExpeditionService = {
 					AdmissionMember = function()
 						return { name = "P", level = save.Level, equippedTiers = { 3 }, power = 0 }
+					end,
+					LossStreak = function() -- 0.47 H (OB-G-46)
+						return 0
 					end,
 				},
 				ActivityAwardService = awards,

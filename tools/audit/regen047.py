@@ -28,6 +28,8 @@ This script snapshots every tracked file, then runs, in order:
   h047_acceptance.py (+ lune)        H/ACCEPTANCE.md + tests/fixtures/Acceptance047H.json
                                      (H05 crosswalk of the 484 SP / crafting acceptance tests; after
                                      the catalogue steps: it reads Catalogue047F.json and runtime/*-BENCH-*)
+  lune h047 bosses                   H/BOSS_RECONCILIATION.md (OB-H-02; fails on a finding)
+  defaults047.py                     H/DEFAULTS_AUDIT.md (OB-H-01: every [DEFAULT] by chapter and kind)
   stylua src tests
 
 and lists every file whose content changed (line endings ignored: the CSV
@@ -106,6 +108,9 @@ def main():
             py + [audit + 'g047_catalogue.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
 
             py + [audit + 'h047_acceptance.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
+            ['rojo', 'sourcemap', 'default.project.json', '-o', 'sourcemap.json'],
+            [lune, 'run', audit + 'h047', 'bosses'],
+            py + [audit + 'defaults047.py', '--repo', '.'],
             [stylua, 'src', 'tests'],
         ]
         for step in steps:

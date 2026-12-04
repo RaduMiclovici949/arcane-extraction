@@ -522,6 +522,16 @@ function DeepExpeditionService:Start()
 	RaidService:OnSettle("DeepExpeditions", function(player: Player, _data: any, summary: any)
 		DeepExpeditionService:Settle(player, summary)
 	end)
+	-- 0.47 H (save v33, OB-G-52): the route of this run goes into the
+	-- settlement record, so the expedition ladder (EndgameService step
+	-- "EndgameLadder") can be verified on any server that settles it.
+	RaidService:OnCapture("Deep", function(player: Player, _data: any, summary: any): any
+		local state = states[player]
+		if state and state.runId == summary.runId then
+			return { RunId = state.runId, Route = state.routeId, StartedAt = state.startedAt }
+		end
+		return nil
+	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		states[player] = nil
 		startedRun[player] = nil

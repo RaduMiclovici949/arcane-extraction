@@ -643,7 +643,7 @@ local Sources: { Source } = {
 			"server_search_receipt",
 			"committed_service_or_safe_state_as_described",
 		},
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -939,7 +939,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.H.D04.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1002,7 +1002,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.M.D08.06",
 		chance = 0.001,
 		conditions = { "exact_container", "eligible_access", "server_search_receipt" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1020,7 +1020,7 @@ local Sources: { Source } = {
 			"distance_and_target",
 			"matching_local_weather_or_event_state",
 		},
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1109,7 +1109,7 @@ local Sources: { Source } = {
 		trigger = "GDE.Event.S.D10",
 		chance = 0.001,
 		conditions = { "terminal_success", "verified_contribution" },
-		status = "pending",
+		status = "bound",
 		owner = "E",
 	},
 	{

@@ -47,6 +47,18 @@ return table.freeze({
 		} :: { Step }),
 		-- receipt evolve:<target lineage> = the free activation of that form was used
 		ReceiptKind = "Evolution", -- [DEFAULT] (0.47 autonomous design)
+		-- 0.47 H (OB-G-63, design register 235): the evolution is confirmed at a
+		-- magical location, the Wizard's Tavern School Archive (station
+		-- "SchoolArchive", TavernBuilderService), within Reach studs; the
+		-- confirmation plays a ceremony cue there (a greybox ring of the new
+		-- form's rarity colour for CueSeconds, FA-0.47-08; the per-family
+		-- rarity visuals are 0.5 art, OB-H-50). [DEFAULT] (0.47 autonomous design)
+		Ceremony = table.freeze({
+			Place = "Tavern",
+			Station = "SchoolArchive",
+			Reach = 14,
+			CueSeconds = 4,
+		}),
 	}),
 	Dual = table.freeze({
 		UnlockRank = 5, -- founder A2: free secondary at Ascension V

@@ -71,7 +71,7 @@ return function(Runtime, Test)
 			end
 		end)
 
-		it("197 items in six groups, each with a template, a Grimoire entry and no seam", function()
+		it("202 items in six groups, each with a template, a Grimoire entry and no seam", function()
 			local groups: { [string]: number } = {}
 			for _, row in Special.List do
 				groups[row.group] = (groups[row.group] or 0) + 1
@@ -84,11 +84,12 @@ return function(Runtime, Test)
 			end
 			expect(groups.Echo).toBe(16)
 			expect(groups.SecretRelic).toBe(40)
-			expect(groups.NamedRelic).toBe(15) -- 0.47 E closure OB-E-24: + 7 puzzle-cache relics
+			-- 0.47 E closure OB-E-24: + 7 puzzle-cache relics; 0.47 H OB-G-24: + 5 regional relics
+			expect(groups.NamedRelic).toBe(20)
 			expect(groups.SecretReward).toBe(100)
 			expect(groups.Broom).toBe(19)
 			expect(groups.Lens).toBe(7)
-			expect(#Special.List).toBe(197)
+			expect(#Special.List).toBe(202)
 		end)
 
 		it(

@@ -20,7 +20,9 @@
 --   Events (EV1, M.D05)   eventRelics: one exceptional roll per eligible
 --                         contributor of a successful event.
 -- An exceptional roll uses the FD46-02 rate (Config/Jackpots) of the item's
--- rarity at the row's `rate` source: never a new rate table.
+-- rarity at the row's `rate` source: never a new rate table. 0.47 H OB-G-24:
+-- a Rare / Epic / Legendary relic (no jackpot rate for its rarity) rolls its
+-- row's `chance`, the bible candidate chance of its B02 source.
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local SpecialLoot = require(Shared.Config.SpecialLoot047)
@@ -30,7 +32,7 @@ local Items = require(Shared.Config.Items)
 local Rules = {}
 
 export type JackpotEntry = { id: string, rarity: string, share: number, challenge: boolean }
-export type RollEntry = { id: string, rarity: string, rate: string, requires: string? }
+export type RollEntry = { id: string, rarity: string, rate: string, requires: string?, chance: number? }
 -- socket = the planning socket (Exploration047 / B02), container = the live
 -- SocketId the searched container carries (the same unless a retained
 -- legacy container stands in for it)
@@ -63,7 +65,7 @@ for _, row in SpecialLoot.List do
 	elseif row.path == "Cache" then
 		assert(not cacheBySocket[row.source], `SpecialLoot047: two relics at {row.source}`)
 		cacheBySocket[row.source] =
-			{ id = row.id, rarity = rarity, rate = row.rate or "legal", requires = row.requires }
+			{ id = row.id, rarity = rarity, rate = row.rate or "legal", requires = row.requires, chance = row.chance }
 	elseif row.path == "PuzzleCache" then
 		assert(row.requires and row.acquisition, `SpecialLoot047: {row.id} needs requires + acquisition`)
 		local container = row.container or row.source
@@ -80,7 +82,7 @@ for _, row in SpecialLoot.List do
 	elseif row.path == "Event" then
 		local list = byEvent[row.source] or {}
 		byEvent[row.source] = list
-		table.insert(list, { id = row.id, rarity = rarity, rate = row.rate or "legal" })
+		table.insert(list, { id = row.id, rarity = rarity, rate = row.rate or "legal", chance = row.chance })
 	end
 end
 for _, list in bySecret do
@@ -94,6 +96,15 @@ end
 function Rules.chance(rarity: string, rate: string): number
 	local rates = (Jackpots.Rates :: any)[rate]
 	return if rates and rates[rarity] then rates[rarity] / 100 else 0
+end
+
+-- The probability of one exceptional roll of `entry` (its own bible chance
+-- when its row has one, else the jackpot rate of its rarity).
+function Rules.entryChance(entry: RollEntry): number
+	if type(entry.chance) == "number" and entry.chance >= 0 and entry.chance <= 1 then
+		return entry.chance
+	end
+	return Rules.chance(entry.rarity, entry.rate)
 end
 
 -- The boss's special entries (Perfect Echo, Wyrm's Skull), or an empty list.
@@ -150,7 +161,7 @@ function Rules.cacheRelic(socketId: string, rng: Random, solved: (string) -> boo
 	if not entry or (entry.requires and not solved(entry.requires)) then
 		return nil
 	end
-	return if rng:NextNumber() < Rules.chance(entry.rarity, entry.rate) then entry.id else nil
+	return if rng:NextNumber() < Rules.entryChance(entry) then entry.id else nil
 end
 
 -- 0.47 E closure OB-E-24: the puzzle cache of a searched container (its
@@ -182,7 +193,7 @@ function Rules.eventRelics(source: string, eligible: { number }, rng: Random): {
 		if not seen[userId] then
 			seen[userId] = true
 			for _, entry in entries do
-				if rng:NextNumber() < Rules.chance(entry.rarity, entry.rate) then
+				if rng:NextNumber() < Rules.entryChance(entry) then
 					out[tostring(userId)] = entry.id
 					break
 				end

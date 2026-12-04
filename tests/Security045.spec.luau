@@ -459,6 +459,11 @@ return function(Runtime: any, Test: any)
 					end
 					expect(same(before[field], value)).toBe(true)
 				end
+				-- v33 (0.47 H OB-G-46) only adds an empty Expedition.Recent
+				local expedition = table.clone(save.Expedition)
+				expect(#expedition.Recent).toBe(0)
+				expedition.Recent = nil
+				expect(same(before.Expedition, expedition)).toBe(true)
 				expect(same(before.Stash, save.Stash)).toBe(true)
 				expect(same(before.Quests.Active, save.Quests.Active)).toBe(true)
 				expect(save.Contracts.CareerDone["C.Career.Ledger"]).toBe(true)

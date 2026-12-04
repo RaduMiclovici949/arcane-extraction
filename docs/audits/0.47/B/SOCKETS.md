@@ -97,16 +97,14 @@ Each keeps its 4 sealed-vault sockets on its district Rare pool; no procedural c
 | Family | Trigger | Owner | Sources |
 |---|---|---|---|
 | Boss | bound | E | 1 |
-| Cache | bound | D | 3 |
+| Cache | bound | D | 5 |
 | Cache | bound | F | 2 |
-| Cache | pending | D | 19 |
+| Cache | pending | D | 17 |
 | Commission | bound | G | 1 |
 | Commission | pending | D | 8 |
-| Event | bound | E | 2 |
-| Event | pending | E | 1 |
+| Event | bound | E | 3 |
 | Gather | bound | F | 26 |
-| Secret | bound | D | 9 |
-| Secret | pending | D | 2 |
+| Secret | bound | D | 11 |
 | Vendor | bound | C | 4 |
 | Vendor | pending | C | 2 |
 

@@ -172,6 +172,10 @@ end
 --                 fixture made whole (FixtureService:OnUsed), a site desk
 --                 commission / restoration receipt (LedgerEvents), an
 --                 authored fixture.restore / craft.complete / job.claim step
+-- 0.47 H (save v33, OB-G-46):
+--   Recovery    : an extraction on the ordinary kit right after repeated
+--                 counted losses (Config/Endgame047.Recovery, Util/RunHistory;
+--                 intentional deaths never count)
 for _, row in
 	{
 		{
@@ -253,6 +257,15 @@ for _, row in
 			kind = "ExtractRuns",
 			condition = "Repair",
 			count = 2,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.Recovery.1",
+			title = "Veteran: recovery after losses",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Recovery",
+			count = 1,
 			base = "W.ExtractRuns.5",
 		},
 	} :: { any }

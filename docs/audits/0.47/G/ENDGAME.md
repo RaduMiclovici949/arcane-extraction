@@ -6,7 +6,7 @@ Branch `feature/0.47G-endgame` (base `c162884`). Flag **`Endgame047`** (default 
 
 | Area | Runtime | Notes |
 |---|---|---|
-| Expedition ladders | `Config/Endgame047` (12), `Server/Util/EndgameRules`, `Services/Common/EndgameService`, `DeepExpeditionService:OnRouteSettled` | Reuses Deep Expeditions, expedition modifiers, Admission, Ascension rank of the run, ReceiptService, UnlockService titles. |
+| Expedition ladders | `Config/Endgame047` (12), `Server/Util/EndgameRules`, `Services/Common/EndgameService` (settle step `EndgameLadder`, 0.47 H) | Reuses Deep Expeditions, expedition modifiers, Admission, Ascension rank of the run, ReceiptService, UnlockService titles. |
 | Veteran contracts | `Config/Contracts` veteran block (5 templates), `ContractBoard` (qualified facts, legacy board excludes variants), `AuthoredContractBoard.veteranAllows`, `ContractService:AddFactSource`, `EndgameService` run tracker | Existing F05 framework: same kinds, same board slots and offer counts, baseline rewards. No new contract type, currency or board. |
 | Shard earnability | `Config/Endgame047.Shards`, `EndgameRules.earnModel`, `EndgameService:OnContractCompleted` | Prices kept; one bounded earned source added. Redemption unchanged (`IdentityService`). |
 | Equipment projects | `Config/GearProjects` +7 rows | Upgrade routes of the remaining gear projects; project 08 (broom) stays recipe-only. |
@@ -47,7 +47,7 @@ Admission is exactly the normal one. There is no extra power and no ladder-only 
 | 4. Regional survey | `D.Vet.Survey.1` (`ExtractRuns:Survey`, OB-G-43). At least `Veteran.SurveyMinPoints` (3) [DEFAULT] distinct authored points recorded in the run, then extraction. Points: the site of every accepted trail step (`ExplorationService:OnSurveyPoint`: in a run, in order, not already known) and every authored `survey.record` anchor (`QuestService:OnAuthoredRecorded`). The permanent Atlas is not read. |
 | 5. Legal dispatch | `D.Vet.Dispatch.1` (`ExtractRuns:Dispatch`, OB-G-44). An authored `handoff.commit` step accepted with its provenance and its exact recipient (`QuestService:OnAuthoredRecorded`, e.g. CONTRACT.005 Parish Dispatch), in a run that never turned Red, then extraction. The runtime has no separate courier profession: the bible courier dispatches are these authored handoffs. |
 | 6. Repair / commission | `W.Vet.Repair.2` (`ExtractRuns:Repair`, OB-G-45). One proof in the run, then extraction: a Restore fixture made whole (`FixtureService:OnUsed`, last repair step), a site desk commission or restoration (committed `MaterialSink` / `Restoration` receipt, `LedgerEvents`), or an authored `fixture.restore` / `craft.complete` / `job.claim` step. |
-| 7. Repeated-loss recovery on the ordinary kit | not activated: OB-G-46 (needs a save field) |
+| 7. Repeated-loss recovery on the ordinary kit | `W.Vet.Recovery.1` (`ExtractRuns:Recovery`, 0.47 H OB-G-46, save v33 `Expedition.Recent`). The run is observed and tier-matched (no gear above the region tier). It must come right after `Endgame047.Recovery.LossesNeeded` counted losses. Intentional-death guard: only a hostile killing blow that took an unbound item, at least 120 s into the run, counts (`Util/RunHistory`, `DeathCause.lossClass`). See `H/OBLIGATIONS_H.md`. |
 | 8. Practice | Never rewarded (bible: "no rewarded practice"). |
 | Quiet-server Watch | `D.Vet.Duty.1` and `W.Vet.Duty.3` (`ExtractRuns:Duty`): a police run that ends `Extracted` after at least 300 s. It needs no other player. |
 
@@ -55,7 +55,10 @@ Admission is exactly the normal one. There is no extra power and no ladder-only 
 - **Reward:** the reward of the baseline template with the same kind and cycle. The condition earns no extra payout.
 - **Board:** the variants only enter the authored Daily / Weekly pool, and only for a veteran with the flag on, so non-veterans see exactly the old board. Offer counts (3 / 5), max active (5) and the reroll rules are unchanged. The legacy (non-authored) board never offers a variant.
 - **Progress:** a conditioned template counts only its qualified fact `<kind>:<condition>`. Fact sources may only add keys that contain a colon, so the baseline facts cannot be inflated.
-- **Fail closed:** a run settled on another server has no tracker there and earns no qualified fact (OB-G-52).
+- **Any server (0.47 H OB-G-52, save v33):**
+  - the run tracker and the deep route are captured into the settlement record (`RaidService:OnCapture`, `Settlements[i].Evidence`);
+  - the facts and the ladder (settle step `EndgameLadder`) are verified from that record on whichever server settles the run;
+  - missing, foreign or malformed evidence earns nothing (fail closed).
 - **Run records (G seams).** The tracker keeps each record as a set of distinct proof keys (event instance guid, point id, quest + item uid, fixture / receipt key), only while `RaidService:IsInRun` on this server, and resets when the run id changes. A record outside a run, in another run, or a squadmate's shared credit never counts. Police runs earn none of the four.
 
 ### Shards (OB-G-47)
@@ -124,7 +127,13 @@ Unchanged: 30 levels × 100 XP, 30 days, 7-day grace, no paid skip. Season XP so
 - about 2 weekly contracts a week for 4.3 weeks, for about 1700;
 - total about 3300, so level 30 at about 18–20 sessions.
 
-That is inside the bible's 18–22 target. Veteran variants feed the same Daily / Weekly sources, with no new season source. Calibration waits for alpha data (owner H).
+That is inside the bible's 18–22 target. Veteran variants feed the same Daily / Weekly sources, with no new season source.
+
+0.47 H (OB-G-50) pins the model:
+- it is `Endgame047.ChroniclePacing` [DEFAULT], computed from the real `Config/Season` values;
+- it reaches level 30 at 19 sessions, inside the offer caps (`Obligations047H`).
+
+Calibration with alpha data is **OB-H-51** (0.65).
 
 ## [DEFAULT] decisions (0.47 autonomous design)
 

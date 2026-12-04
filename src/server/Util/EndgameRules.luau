@@ -11,6 +11,9 @@
 --   shardKey(week, n)                 -> GrantShards key of a weekly slot
 --   isEventSource / questFact /       -> classify the owners' accepted records
 --   isRepairReceipt                      into run facts (0.47 G seams)
+--   captureTracker / readTracker /    -> 0.47 H (save v33, OB-G-52): the run
+--   readDeep                             evidence kept in the settlement record
+--                                        (validated on read, fail closed)
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Endgame = require(Shared.Config.Endgame047)
@@ -174,7 +177,14 @@ end
 -- Qualified contract facts of one settled run (ContractService fact source).
 -- Only server facts: the settlement summary and this server's run tracker.
 -- No fact ever needs another real player (quiet-server rule).
-function EndgameRules.runFacts(summary: any, tracker: Tracker?, regionTier: number?): { [string]: number }
+-- `lossStreak` (0.47 H OB-G-46): counted losses right before this run
+-- (Util/RunHistory over Expedition.Recent); nil = unknown, no Recovery fact.
+function EndgameRules.runFacts(
+	summary: any,
+	tracker: Tracker?,
+	regionTier: number?,
+	lossStreak: number?
+): { [string]: number }
 	local facts: { [string]: number } = {}
 	local extracted = summary.outcome == "Extracted"
 	local mine = tracker ~= nil and tracker.runId == summary.runId
@@ -212,8 +222,92 @@ function EndgameRules.runFacts(summary: any, tracker: Tracker?, regionTier: numb
 		if size(t.repairs) > 0 then
 			facts["ExtractRuns:Repair"] = 1
 		end
+		-- 0.47 H (OB-G-46): recovery on the ordinary kit after repeated
+		-- counted losses (no gear above the region's tier, entry observed)
+		if
+			t.observed
+			and regionTier ~= nil
+			and t.maxTier <= regionTier
+			and (lossStreak or 0) >= Endgame.Recovery.LossesNeeded
+		then
+			facts["ExtractRuns:Recovery"] = 1
+		end
 	end
 	return facts
+end
+
+---------------------------------------------------------------------------
+-- 0.47 H (save v33, OB-G-52): run evidence in the settlement record
+---------------------------------------------------------------------------
+
+-- Distinct-record counts are capped: they are facts, not lists.
+EndgameRules.EvidenceCountCap = 64
+local SET_FIELDS = { "phaseActions", "survey", "dispatches", "repairs" }
+
+-- What the settlement record keeps of a run tracker (numbers and flags only).
+function EndgameRules.captureTracker(tracker: Tracker): { [string]: any }
+	local out: { [string]: any } = {
+		RunId = tracker.runId,
+		MaxTier = tracker.maxTier,
+		Observed = tracker.observed == true,
+		CleanBoss = tracker.cleanBoss,
+		Downed = tracker.downed == true,
+	}
+	for _, field in SET_FIELDS do
+		out[field] = math.min(size((tracker :: any)[field]), EndgameRules.EvidenceCountCap)
+	end
+	return out
+end
+
+local function count(value: any): number?
+	if type(value) ~= "number" or value ~= value or value < 0 or value > 1e6 or value % 1 ~= 0 then
+		return nil
+	end
+	return value
+end
+
+-- The tracker a settlement record proves for run `runId`, or nil (missing,
+-- another run, or any malformed field: fail closed, never a partial guess).
+function EndgameRules.readTracker(raw: any, runId: string?): Tracker?
+	if type(raw) ~= "table" or type(runId) ~= "string" or raw.RunId ~= runId then
+		return nil
+	end
+	local maxTier, cleanBoss = count(raw.MaxTier), count(raw.CleanBoss)
+	if not maxTier or not cleanBoss or type(raw.Observed) ~= "boolean" or type(raw.Downed) ~= "boolean" then
+		return nil
+	end
+	local tracker: any = {
+		runId = runId,
+		maxTier = maxTier,
+		observed = raw.Observed,
+		cleanBoss = cleanBoss,
+		downed = raw.Downed,
+	}
+	for _, field in SET_FIELDS do
+		local n = count(raw[field])
+		if not n or n > EndgameRules.EvidenceCountCap then
+			return nil
+		end
+		local set = {}
+		for i = 1, n do
+			set[`proof{i}`] = true -- distinct proofs were counted at capture
+		end
+		tracker[field] = set
+	end
+	return tracker
+end
+
+-- The deep route of run `runId` from its settlement record (DeepExpedition
+-- capture): { routeId, startedAt } or nil (fail closed).
+function EndgameRules.readDeep(raw: any, runId: string?): { routeId: string, startedAt: number }?
+	if type(raw) ~= "table" or type(runId) ~= "string" or raw.RunId ~= runId then
+		return nil
+	end
+	local startedAt = raw.StartedAt
+	if type(raw.Route) ~= "string" or type(startedAt) ~= "number" or startedAt ~= startedAt then
+		return nil
+	end
+	return { routeId = raw.Route, startedAt = startedAt }
 end
 
 function EndgameRules.shardKey(week: number, n: number): string

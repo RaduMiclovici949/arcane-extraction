@@ -143,7 +143,7 @@ local function load(Runtime: any): any
 	c.finaleServer = referencedBy(c, ".finale", "src/shared/Config/Collections047.luau")
 	local endgame = file("server/Services/Common/EndgameService.luau")
 	c.ladderHook = has(endgame, "EndgameRules.verifyLadder(ladder, route")
-		and has(endgame, "DeepExpeditionService:OnRouteSettled(")
+		and has(endgame, 'RaidService:OnSettle("EndgameLadder"') -- 0.47 H OB-G-52: the settle step (evidence persisted)
 	c.vetHook = has(endgame, "ContractService:AddFactSource(factSource)")
 		and has(file("server/Util/AuthoredContractBoard.luau"), "FieldBoard.veteranAllows(data, template)")
 	c.rulesText = file("server/Util/EndgameRules.luau")

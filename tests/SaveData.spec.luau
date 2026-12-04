@@ -473,6 +473,8 @@ SHAPES[30] = SHAPES[29]
 SHAPES[31] = SHAPES[30] .. "\nExtras.MasteryChoice:table"
 -- v32 (0.47 G-dual): the dual-identity secondary lineage
 SHAPES[32] = SHAPES[31] .. "\nIdentity.Secondary:string"
+-- v33 (0.47 H OB-G-46): the bounded recent run outcome history
+SHAPES[33] = SHAPES[32] .. "\nExpedition.Recent:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

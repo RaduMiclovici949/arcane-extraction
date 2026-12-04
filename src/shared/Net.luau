@@ -47,6 +47,7 @@ local REMOTE_NAMES = {
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
 	-- 0.47 G commissions (Professions047 flag; ProfessionOrderService, Map)
 	"RequestProfessionOrder", -- (orderId: string)  fulfil a profession rank 3 service / rank 4 commission (Config/ProfessionOrders047) at a site service desk, or the FA-0.47-15 salvage commission at its own desk
+	"EvolutionCeremony", -- (server -> everyone in the hub: { userId, lineage, rarity, color, at: Vector3, seconds })  0.47 H OB-G-63: evolution confirmed at the Tavern School Archive
 	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
 	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
 	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices

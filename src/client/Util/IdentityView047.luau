@@ -78,6 +78,8 @@ local function evolution(row: Row, s: any)
 		row(Text.get("Ui.Identity047.EvolveOwned"))
 	end
 	if e.eligible and s.hub and not e.pending and not (e.owned and e.freeUsed) then
+		-- 0.47 H (OB-G-63): confirmed at the Tavern School Archive (the server checks)
+		row(Text.get("Ui.Identity047.EvolveWhere"))
 		row(Text.get("Ui.Identity047.EvolveConfirm"), Text.get("Ui.Identity047.EvolveButton"), function()
 			Net.get("RequestLineageEvolve"):FireServer(e.target) -- the server answers with a fresh snapshot
 		end)
