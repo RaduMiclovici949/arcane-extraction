@@ -323,6 +323,16 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
+	-- runs them on the existing quest records, DistrictQuestService builds
+	-- their sites (identify / fixture / route / defeat / recover branch law /
+	-- civic present / extract). Needs AuthoredWorld.
+	Quests047 = {
+		default = false,
+		since = "0.47",
+		gate = "Quests047 spec + Studio run of the representative batch (docs/audits/0.47/D/QUESTS.md)",
+		description = "180 new district, finale, Path and region quests with real site mechanics.",
+	},
 	-- 0.47 C03: noncombat rare flex (your rarest certified find on your
 	-- nameplate in hubs, RareFlexService) and the Tavern appraiser
 	-- (AppraisalService, a gold sink that changes nothing on the item).
@@ -418,6 +428,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",
+		"Quests047",
 		"RareProvenance",
 		"EconomyVendors",
 		"GearProgression",
@@ -442,7 +453,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 25,
+	Version = 26,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

@@ -36,6 +36,11 @@ local AuthoredQuestRuntime = require(Util.AuthoredQuestRuntime)
 local Catalog = require(Util.AuthoredCatalog)
 local AuthoredQuestEvidence = require(Util.AuthoredQuestEvidence)
 local CoopCredit = require(Util.CoopCredit)
+local Quests047Runtime = require(Util.Quests047Runtime)
+local QuestRules047 = require(Shared.Util.QuestRules047)
+local Quests047 = require(Shared.Config.Quests047)
+local Regions = require(Shared.Config.Regions)
+local ActionXp = require(Util.ActionXp)
 local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
@@ -64,6 +69,8 @@ local trainingKey = "TAVERN.goal.TUTORIAL.001.1"
 local providerParts: { [string]: BasePart? } = {}
 local providerActors: { [string]: Model } = {}
 local authored: typeof(AuthoredQuestRuntime.new(nil))?
+-- 0.47 D02 (Quests047 flag): the 180 new authored quests, same save records
+local quests047: any = nil
 
 local Notify = Net.get("Notify")
 local QuestSnapshot = Net.get("QuestSnapshot")
@@ -151,6 +158,14 @@ function QuestService.itemQuests(): { [string]: { ItemQuest } }
 			end
 		end
 	end
+	for _, def in Quests047.List do
+		for _, step in def.steps do
+			if step.evidence then
+				index[step.evidence] = index[step.evidence] or {}
+				table.insert(index[step.evidence], { id = def.id, role = "needs" })
+			end
+		end
+	end
 	for _, rows in index do
 		table.sort(rows, function(a, b)
 			return a.id < b.id
@@ -169,7 +184,7 @@ local function itemRelevance(data: any): { [string]: { { title: string, state: s
 		local rows = {}
 		for _, entry in entries do
 			local id = entry.id
-			local def = Catalog.Quests[id]
+			local def = Catalog.Quests[id] or Quests047.ById[id]
 			table.insert(rows, {
 				title = if def and type(def.title) == "string" then def.title else id,
 				state = if authoredState[id] then "active" elseif doneState[id] then "done" else "open",
@@ -179,6 +194,45 @@ local function itemRelevance(data: any): { [string]: { { title: string, state: s
 		result[itemId] = rows
 	end
 	return result
+end
+
+-- 0.47 D02: what the new quests' rules need to know about this character.
+local function context047(player: Player, data: any): any
+	local identity = data.Identity
+	return {
+		pathId = if identity and identity.Path ~= "" then identity.Path else nil,
+		pathLevel = if identity then ActionXp.pathLevel(identity.PathXP or 0) else 0,
+		police = RaidService:IsPolice(player),
+		-- the existing authored-secret discovery record (FD46-03 once per account)
+		secretRevealed = function(secretId: string): boolean
+			local puzzles = data.Progress and data.Progress.Puzzles
+			return puzzles ~= nil and puzzles[secretId] ~= nil and puzzles[secretId].revealed == true
+		end,
+	}
+end
+
+-- 0.47 D02: a new quest is offered / settled by its giver (a bible NPC on
+-- duty, NpcId = GDE.NPC.*) or, always, at its district's public intake desk.
+local function near047(player: Player, def: any): boolean
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	local actor = providerActors[def.giver]
+	if
+		actor
+		and actor:IsDescendantOf(workspace)
+		and actor.PrimaryPart
+		and actor:GetAttribute("Activity") ~= "rest"
+		and MovementGuard.withinRange(player, actor.PrimaryPart.Position, Quests.GiverRange)
+	then
+		return true
+	end
+	local desk = providerParts[def.district .. ".public-intake"]
+	return desk ~= nil
+		and desk:IsDescendantOf(workspace)
+		and MovementGuard.withinRange(player, desk.Position, Quests.GiverRange)
 end
 
 local function sendSnapshot(player: Player)
@@ -205,11 +259,21 @@ local function sendSnapshot(player: Player)
 			table.insert(available, def.id)
 		end
 	end
+	local authoredRows = if authored then authored.list(player, data) else nil
+	if authoredRows and quests047 then
+		for _, row in
+			quests047.list(player, data, context047(player, data), function(def)
+				return near047(player, def)
+			end)
+		do
+			table.insert(authoredRows, row)
+		end
+	end
 	QuestSnapshot:FireClient(player, {
 		active = active,
 		available = available,
 		max = Quests.MaxActive,
-		authored = if authored then authored.list(player, data) else nil,
+		authored = authoredRows,
 		itemQuests = itemRelevance(data), -- FD42.28.b
 	})
 end
@@ -294,12 +358,87 @@ local function nearGiver(player: Player, giver: string): boolean
 	return false
 end
 
+local function quests47Issue(player: Player, data: any, questId: string): boolean
+	return quests047.issue(player, data, questId, HttpService:GenerateGUID(false), context047(player, data))
+end
+
 local function activeCount(data: any): number
 	local count = #data.Quests.Active
 	for _ in data.Quests.Authored or {} do
 		count += 1
 	end
 	return count
+end
+
+-- 0.47 D02: a quest permit (bible GDE.Key.*) is still held: bag, packed or stash.
+local function holds047(player: Player, uid: string): boolean
+	if InventoryService:FindInBag(player, uid) then
+		return true
+	end
+	local data = DataService:GetData(player)
+	for _, item in (data and data.Packed) or {} do
+		if item.uid == uid then
+			return true
+		end
+	end
+	for _, item in InventoryService:GetStash(player) do
+		if item.uid == uid then
+			return true
+		end
+	end
+	return false
+end
+
+local function removePermit047(player: Player, uid: string)
+	if not InventoryService:TakeFromBag(player, uid) then
+		InventoryService:Unpack(player, uid)
+		InventoryService:TakeFromStash(player, uid)
+	end
+end
+
+-- 0.47 D02 remotes for the new quests (same remotes, same validation order).
+local function accept047(player: Player, data: any, questId: string)
+	local def = Quests047.ById[questId]
+	if activeCount(data) >= Quests.MaxActive then
+		Notify:FireClient(player, Text.format("Quest.YouCanOnlyHave", { MaxActive = Quests.MaxActive }), "bad")
+		return
+	end
+	if not near047(player, def) then
+		Notify:FireClient(player, Text.format("Quest.Quest047TalkToGiver", { name = def.giverName }), "bad")
+		return
+	end
+	if quests47Issue(player, data, questId) then
+		Notify:FireClient(
+			player,
+			Text.format("Quest.Quest047Accepted", { title = def.title, offer = def.offer }),
+			"good"
+		)
+		sendSnapshot(player)
+	end
+end
+
+local function turnIn047(player: Player, data: any, questId: string)
+	local def = Quests047.ById[questId]
+	if not near047(player, def) then
+		Notify:FireClient(player, Text.format("Quest.Quest047TalkToGiver", { name = def.giverName }), "bad")
+		return
+	end
+	local result = quests047.turnIn(player, data, questId)
+	if result == "committed" then
+		Notify:FireClient(
+			player,
+			Text.format("Quest.Quest047Complete", {
+				title = def.title,
+				turnIn = def.turnIn,
+				gold = def.reward.gold,
+				xp = def.reward.xp,
+			}),
+			"good"
+		)
+	elseif result == "missing" then
+		Notify:FireClient(player, Text.format("Quest.Quest047PermitMissing", { title = def.title }), "bad")
+	end
+	sendSnapshot(player)
 end
 
 -- Validation order: types -> rate limit -> loaded -> game rules
@@ -309,6 +448,10 @@ local function onAccept(player: Player, questId: unknown)
 	end
 	local def = Quests.ById[questId]
 	local data = DataService:GetData(player)
+	if quests047 and data and QuestRules047.isQuest(questId) then
+		accept047(player, data, questId)
+		return
+	end
 	if authored and data and not def then
 		if
 			activeCount(data) < Quests.MaxActive
@@ -380,6 +523,14 @@ local function onAbandon(player: Player, questId: unknown)
 	if not data then
 		return
 	end
+	local permits = if quests047 then quests047.abandon(data, questId) else nil
+	if permits then
+		for _, uid in permits do
+			removePermit047(player, uid)
+		end
+		sendSnapshot(player)
+		return
+	end
 	if authored and authored.abandon(data, questId) then
 		if questId == "TUTORIAL.005" then
 			player:SetAttribute("QuestExitMarker", nil)
@@ -403,6 +554,10 @@ local function onTurnIn(player: Player, questId: unknown)
 	end
 	local def = Quests.ById[questId]
 	local data = DataService:GetData(player)
+	if quests047 and data and QuestRules047.isQuest(questId) then
+		turnIn047(player, data, questId)
+		return
+	end
 	if authored and data and not def then
 		if authored.turnIn(player, data, questId) then
 			-- 0.46: a completion notice; tutorial rewards are labeled as such (FB.11)
@@ -779,6 +934,103 @@ function QuestService:RecordAuthored(player: Player, id: string, proof: Authored
 	return true
 end
 
+-- 0.47 D02 API for DistrictQuestService (the evidence producer).
+-- The current step of every active new quest of `player` (read-only copies).
+function QuestService:Quest047Steps(player: Player): { { questId: string, instanceId: string, step: any } }
+	local out = {}
+	local data = DataService:GetData(player)
+	if not quests047 or not data then
+		return out
+	end
+	for id, active in data.Quests.Authored or {} do
+		local def = active.q047 and QuestRules047.def(id)
+		if def then
+			local _, step = QuestRules047.current(def, active)
+			if step then
+				table.insert(out, { questId = id, instanceId = active.id, step = step })
+			end
+		end
+	end
+	return out
+end
+
+-- Has this character completed quest `id` (catalog, Config/Quests047 or Config/Quests)?
+function QuestService:QuestDone(player: Player, id: string): boolean
+	local data = DataService:GetData(player)
+	return data ~= nil and data.Quests.Done[id] ~= nil
+end
+
+function QuestService:Quest047Context(player: Player): any?
+	local data = DataService:GetData(player)
+	return if data then context047(player, data) else nil
+end
+
+-- Commits a step proof; cooperative quests share it with present squadmates
+-- who accepted the same quest (Util/CoopCredit, each against their own
+-- instance). `permit`: the item uid this step handed out (QuestRules047).
+function QuestService:RecordQuest047(player: Player, id: string, proof: any, permit: string?): boolean
+	local data = DataService:GetData(player)
+	if not quests047 or not data or proof.characterId ~= player.UserId then
+		return false
+	end
+	if not quests047.record(data, id, proof, context047(player, data)) then
+		return false
+	end
+	if permit then
+		quests047.holdEvidence(data, id, proof.stepId, permit)
+	end
+	sendSnapshot(player)
+	local def = Quests047.ById[id]
+	if def.cooperative then
+		for _, mate in CoopCredit.eligible(player.UserId, proof.at, coopMates(player, id), SquadPlay.CoopRange) do
+			local matePlayer = Players:GetPlayerByUserId(mate.userId)
+			local mateData = matePlayer and DataService:GetData(matePlayer)
+			local shared = CoopCredit.share(proof, mate)
+			if
+				matePlayer
+				and mateData
+				and shared
+				and quests047.record(mateData, id, shared, context047(matePlayer, mateData))
+			then
+				sendSnapshot(matePlayer)
+				Notify:FireClient(
+					matePlayer,
+					Text.format("Quest.SquadCredit", { title = def.title, DisplayName = player.DisplayName }),
+					"good"
+				)
+			end
+		end
+	end
+	return true
+end
+
+-- Permits lost with a death: their steps open again (after the loss callback).
+local function reconcile047(player: Player)
+	local data = DataService:GetData(player)
+	if not quests047 or not data then
+		return
+	end
+	local reopened = false
+	for id, active in data.Quests.Authored or {} do
+		local def = active.q047 and QuestRules047.def(id)
+		if def then
+			for _, stepId in
+				QuestRules047.missing(def, active, function(uid)
+					return holds047(player, uid)
+				end)
+			do
+				active.evidence[stepId] = nil
+				active.matched[stepId] = nil
+				reopened = true
+				Notify:FireClient(player, Text.format("Quest.Quest047PermitMissing", { title = def.title }), "bad")
+			end
+		end
+	end
+	if reopened then
+		sendSnapshot(player)
+	end
+end
+
 function QuestService:Init(registry)
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		authored = AuthoredQuestRuntime.new(registry.ReceiptService)
@@ -803,6 +1055,18 @@ function QuestService:Init(registry)
 			reputationEnabled = FeatureFlags.isEnabled("ProgressExtras"),
 			Notify = Notify,
 		}
+	end
+	if FeatureFlags.isEnabled("AuthoredWorld") and FeatureFlags.isEnabled("Quests047") then
+		quests047 = Quests047Runtime.new(registry.ReceiptService, {
+			holds = holds047,
+			grant = function(player: Player, _save: any, def: any, permits: { string })
+				for _, uid in permits do
+					removePermit047(player, uid)
+				end
+				assert(DataService:AddGold(player, def.reward.gold), "Quest gold refused")
+				ProgressionService:AddXP(player, def.reward.xp, "AuthoredQuest")
+			end,
+		})
 	end
 	ContractService = registry.ContractService
 	SquadService = registry.SquadService
@@ -901,6 +1165,12 @@ function QuestService:Start()
 	DataService:OnLoaded(function(player)
 		sendSnapshot(player)
 	end)
+	if quests047 then
+		-- the loss callback must not change the save: reconcile right after it
+		InventoryService:OnRunItemsLost(function(player: Player)
+			task.defer(reconcile047, player)
+		end)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		runs[player] = nil
 	end)
@@ -909,6 +1179,29 @@ function QuestService:Start()
 	RaidService:OnSettle("Quests", function(player: Player, _data: any, summary: any)
 		if authored then
 			ExtractionProof.settled(authored, player.UserId, _data, summary)
+		end
+		-- 0.47 D02: "extract" steps of the new quests (a real extraction in the quest's region)
+		local region = Regions.ByMapId[summary.mapId or ""]
+		if quests047 and summary.outcome == "Extracted" and region then
+			for id, active in _data.Quests.Authored or {} do
+				local def = active.q047 and QuestRules047.def(id)
+				local step: any = if def then select(2, QuestRules047.current(def, active)) else nil
+				if step and step.kind == "extract" then
+					quests047.record(_data, id, {
+						characterId = player.UserId,
+						questInstanceId = active.id,
+						stepId = step.id,
+						receiptId = HttpService:GenerateGUID(false),
+						at = os.time(),
+						fields = {
+							extracted = true,
+							regionId = region.id,
+							runId = summary.runId,
+							red = RaidService:IsRed(player), -- legal-only trials need a lawful run
+						},
+					}, context047(player, _data))
+				end
+			end
 		end
 		onRunEnded(player, summary)
 	end, sendSnapshot)
