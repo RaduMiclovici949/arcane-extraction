@@ -9,6 +9,10 @@
 --
 -- Replicates Player attributes "UsingEndsAt", "UsingDuration", "UsingName"
 -- while casting, for the client progress bar.
+--
+-- 0.47 E closure: the field kit effects (NaturalWard, NaturalCleanse,
+-- RouteMark; Config/FieldKit047) are decided by FieldKitService. Route marks
+-- place right away at the aim point, like spell scrolls.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +36,7 @@ local PlayerStateService: any
 local CombatService
 local StatusService
 local RaidService
+local FieldKitService: any
 local casting: { [Player]: Casting } = {}
 
 local RequestUseConsumable = Net.get("RequestUseConsumable")
@@ -63,6 +68,8 @@ local function blockedReason(player: Player, def: Items.ConsumableDef): string?
 		end
 	elseif def.effect == "Mana" or def.effect == "Haste" or def.effect == "Spell" then
 		return nil
+	elseif FieldKitService:Handles(def.effect) then
+		return FieldKitService:Blocked(player, def)
 	else
 		local hp, max = CombatService:GetPlates(player)
 		if max <= 0 then
@@ -109,6 +116,10 @@ local function apply(player: Player, uid: string)
 		if humanoid then
 			StatusService:Apply(humanoid, "Haste", { duration = def.duration or 8, magnitude = def.amount })
 		end
+	elseif FieldKitService:Handles(def.effect) then
+		if not FieldKitService:Apply(player, def) then
+			return
+		end
 	else
 		CombatService:RestorePlates(player, def.amount)
 	end
@@ -137,6 +148,12 @@ local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
 	local template = item and Items[item.id]
 	local def = template and template.consumable
 	if not template or not def then
+		return
+	end
+	-- 0.47 E closure: a route mark goes down right away at your aim; FieldKitService
+	-- checks range -> cooldown -> state -> rules
+	if def.effect == "RouteMark" then
+		FieldKitService:PlaceMark(player, uid :: string, aimPoint :: Vector3?)
 		return
 	end
 	local reason = blockedReason(player, def)
@@ -176,6 +193,7 @@ function ConsumableService:Init(registry)
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
 	RaidService = registry.RaidService
+	FieldKitService = registry.FieldKitService
 end
 
 function ConsumableService:Start()

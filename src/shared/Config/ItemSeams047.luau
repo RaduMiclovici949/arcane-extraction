@@ -949,11 +949,6 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "placeable furniture is F (housing: Config/Furniture + DecorService)",
 	},
-	["GDE.Item.AnchorAlignmentPlumb"] = {
-		category = "utility",
-		owner = "D",
-		reason = "maintenance anchor orientation needs a D site interaction",
-	},
 	["GDE.Item.BramblewicksSpareBlanket"] = {
 		category = "furniture",
 		owner = "F",
@@ -963,11 +958,6 @@ local seams: { [string]: Seam } = {
 		category = "furniture",
 		owner = "F",
 		reason = "placeable furniture is F (housing: Config/Furniture + DecorService)",
-	},
-	["GDE.Item.CargoInspectionLens"] = {
-		category = "utility",
-		owner = "D",
-		reason = "cargo seal inspection needs a D quest / site interaction",
 	},
 	["GDE.Item.CloisterReadingAlcove"] = {
 		category = "furniture",
@@ -983,11 +973,6 @@ local seams: { [string]: Seam } = {
 		category = "furniture",
 		owner = "F",
 		reason = "placeable furniture is F (housing: Config/Furniture + DecorService)",
-	},
-	["GDE.Item.HarborSignalChalk"] = {
-		category = "utility",
-		owner = "D",
-		reason = "private route markers need an exploration marker system",
 	},
 	["GDE.Item.LowwaterLumenMoss"] = {
 		category = "material",
@@ -1174,25 +1159,10 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "no inherited base material fits; a named-material recipe is F (crafting)",
 	},
-	["GDE.Utility.0014"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
-	},
 	["GDE.Utility.0015"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0016"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0017"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
 	},
 	["GDE.Utility.0019"] = {
 		category = "utility",
@@ -1204,80 +1174,30 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0077"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0078"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
-	},
-	["GDE.Utility.0082"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
-	},
 	["GDE.Utility.0083"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0084"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0085"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
 	},
 	["GDE.Utility.0087"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0089"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
-	},
 	["GDE.Utility.0090"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0093"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
 	},
 	["GDE.Utility.0094"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
 	},
-	["GDE.Utility.0096"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
-	},
 	["GDE.Utility.0098"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
-	},
-	["GDE.Utility.0099"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0100"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
 	},
 	["GDE.Utility.0101"] = {
 		category = "utility",
@@ -1289,55 +1209,20 @@ local seams: { [string]: Seam } = {
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0106"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0107"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
-	},
 	["GDE.Utility.0108"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0111"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
 	},
 	["GDE.Utility.0112"] = {
 		category = "utility",
 		owner = "F",
 		reason = "fishing is retired (RetireFishing); bait returns with an approved fishing scope",
 	},
-	["GDE.Utility.0113"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
-	},
-	["GDE.Utility.0114"] = {
-		category = "utility",
-		owner = "D",
-		reason = "owner-only route marks need an exploration marker system (no runtime equivalent)",
-	},
-	["GDE.Utility.0118"] = {
-		category = "utility",
-		owner = "E",
-		reason = "weather / natural cold damage is not a runtime damage type yet",
-	},
 	["GDE.Utility.0119"] = {
 		category = "utility",
 		owner = "C",
 		reason = "appraisal of unidentified collectibles belongs to C03 (economy)",
-	},
-	["GDE.Utility.0120"] = {
-		category = "utility",
-		owner = "E",
-		reason = "environmental debuffs (dust, spores) are not runtime statuses yet",
 	},
 }
 

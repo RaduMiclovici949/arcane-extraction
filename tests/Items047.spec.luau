@@ -291,6 +291,9 @@ return function(Runtime: any, Test: any)
 					elseif c.effect == "Heal" then
 						expect(c.overTime).toBe(true)
 						expect(c.amount >= 1 and c.amount <= Items.Scroll_GreaterHeal.consumable.amount).toBe(true)
+					elseif c.effect == "NaturalWard" or c.effect == "NaturalCleanse" or c.effect == "RouteMark" then
+						-- 0.47 E closure field kit (tests/ItemSeams047E): bible amounts, bounded
+						expect(c.amount >= 1 and c.amount <= 24).toBe(true)
 					else
 						expect(c.effect).toBe("Plate")
 						expect(c.amount).toBe(1)

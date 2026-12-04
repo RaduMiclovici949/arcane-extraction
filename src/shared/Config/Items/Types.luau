@@ -22,13 +22,23 @@ export type ItemKind =
 --   Mana  : restores `amount` mana
 --   Haste : walk speed x `amount` for `duration` seconds
 --   Spell : casts `spellId` once at your aim (spell scrolls), free
+-- 0.47 E closure field kit (Config/FieldKit047, FieldKitService):
+--   NaturalWard    : cuts natural hazard damage of `hazardClass` by `amount` %
+--                    for `duration` seconds (Warmth Elixirs)
+--   NaturalCleanse : ends one natural debuff of `hazardClass` on you (Clarity Teas)
+--   RouteMark      : a private route mark at your aim for `duration` seconds
+--                    (0 = the run); `anchorOnly` = near a built site anchor
+--   `cooldown`: seconds before another of the same effect (shared category)
 export type ConsumableDef = {
-	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell",
+	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell" | "NaturalWard" | "NaturalCleanse" | "RouteMark",
 	amount: number,
 	castTime: number, -- seconds; a heavy hit (Config/CombatFeel.HeavyHit) interrupts it
 	duration: number?,
 	overTime: boolean?, -- 0.46 M5.13: Heal applies over CombatFeel.HealOverTimeSeconds (you can move)
 	spellId: string?,
+	hazardClass: string?,
+	cooldown: number?,
+	anchorOnly: boolean?,
 }
 
 export type ItemTemplate = {
@@ -51,6 +61,7 @@ export type ItemTemplate = {
 	treasureMap: boolean?, -- marks a hidden stash while carried (TreasureMapService)
 	dropPool: string?, -- extra loot pool it belongs to (Config/LootTables `extras`)
 	consumable: ConsumableDef?, -- kind == "Consumable"
+	siteTool: string?, -- kind == "Tool": the Config/FieldKit047 site fixtures it reads (SiteToolService)
 	cursed: boolean?, -- kind == "Valuable": cursed artifact (DESIGN §12)
 	-- 0.46 GC.D.13: the disclosed penalty while carried (CurseService), shown
 	-- at reveal, at pickup and in item info. kind: Noise (radius x amount),

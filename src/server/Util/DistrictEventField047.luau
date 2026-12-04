@@ -48,8 +48,8 @@ local EventReward = require(script.Parent.EventReward047)
 local AuthoredWorld = require(script.Parent.AuthoredWorld)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local FieldEvents = require(script.Parent.AuthoredFieldEvents)
+local DefenseBinding = require(script.Parent.DefenseBinding047)
 
-local Guards = require(Shared.Config.Guards)
 local Tuning = World.DistrictEvents
 local EscortTuning = require(Shared.Config.Events).Escort
 
@@ -217,17 +217,9 @@ function Field.killed(humanoid: Humanoid, killer: Player?)
 	end
 end
 
+-- 0.47 E (OB-E-14): the named encounter type (pure rules: Util/DefenseBinding047)
 local function guardTypeFor(def: Events047.Def, index: number): string?
-	local encounter = def.encounter
-	if def.chain and def.predecessors then
-		local predecessor = Events047.ById[def.predecessors[index] or def.predecessors[1]]
-		encounter = predecessor and predecessor.encounter
-	end
-	if encounter and Guards[encounter.enemy] then
-		return encounter.enemy -- 0.47 E seams (OB-E-08): the named GDE.Enemy type itself
-	end
-	local enemy = encounter and Catalog.Enemies[encounter.enemy]
-	return enemy and AuthoredWorld.enemyTypes[enemy.mechanic]
+	return DefenseBinding.guardTypeFor(def, index, Catalog.Enemies, AuthoredWorld.enemyTypes)
 end
 
 local function protectedAt(center: Vector3): boolean
@@ -473,7 +465,7 @@ verbs.defense = function(run, index, center, parent)
 			end)
 		end)
 	end
-	addWards(need - #drawn)
+	addWards(DefenseBinding.wardCount(need, #drawn)) -- wards only for hostiles not near
 	table.insert(run.cleanups, function()
 		for _, entry in drawn do
 			local model = entry.model

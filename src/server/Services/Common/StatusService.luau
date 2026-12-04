@@ -330,6 +330,13 @@ function StatusService:Has(humanoid: Humanoid, id: string): boolean
 	return entry ~= nil and entry.expires > os.clock()
 end
 
+-- 0.47 E closure: the magnitude of an active status (nil = not active).
+function StatusService:MagnitudeOf(humanoid: Humanoid, id: string): number?
+	local list = active[humanoid]
+	local entry = list and list[id]
+	return if entry and entry.expires > os.clock() then entry.magnitude else nil
+end
+
 function StatusService:GetSource(humanoid: Humanoid, id: string): Player?
 	local list = active[humanoid]
 	local entry = list and list[id]

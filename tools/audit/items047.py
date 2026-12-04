@@ -280,6 +280,8 @@ def adapt(item, traits, bands):
         return t, None
     if cat == 'utility':
         family = utility_family(item['name'])
+        if family in FIELD_KIT:  # 0.47 E closure field kit (block below gen's helpers)
+            return field_kit(item, base, family), None
         effect, seam = UTILITY.get(family, (None, ('D', 'no runtime equivalent')))
         if not effect:
             return None, seam
@@ -318,6 +320,61 @@ def lua_value(v):
 FIELD_ORDER = ['id', 'kind', 'displayName', 'tier', 'goldValue', 'rarity', 'trait', 'plates', 'materialId', 'slots',
                'consumable', 'dropPool']
 CURSED_POOL = 'CursedGear'  # Config/LootTables extras (0.47 C seams)
+
+
+# ===========================================================================
+# 0.47 E closure (OB-E-15 / OB-D-02): the field kit. BEGIN field-kit block.
+# The utility families whose mechanic now exists (Config/FieldKit047,
+# FieldKitService, SiteToolService) become templates instead of seams. Kept
+# apart from every other block of this generator (parallel lanes).
+#   Warmth Elixir  -> Consumable NaturalWard (bible environment_resist_pct)
+#   Clarity Tea    -> Consumable NaturalCleanse (bible cleanse_minor)
+#   Survey Chalk / Signal Chalk -> Consumable RouteMark (bible mark_route)
+#   Inspection Lens / Alignment Plumb -> Tool with siteTool (never used up)
+# The bible effect's amount / duration / cooldown are kept; the hazard class
+# comes from natural_hazard_id (SP.Hazard.cold -> cold, spore_dust -> dust,
+# else weather / environment). castTime and HarborSignalChalk's gate are
+# [DEFAULT] (0.47 autonomous design).
+FIELD_KIT = {
+    'Warmth Elixir': 'NaturalWard',
+    'Clarity Tea': 'NaturalCleanse',
+    'Survey Chalk': 'RouteMark',
+    'Signal Chalk': 'RouteMark',
+    'Inspection Lens': 'CargoSeal',
+    'Alignment Plumb': 'AnchorPlumb',
+}
+FIELD_KIT_CAST = 0.5  # seconds to drink a ward / cleanse [DEFAULT]
+FIELD_KIT_MARK_COOLDOWN = 5  # chalk without a bible effect (HarborSignalChalk) [DEFAULT]
+FIELD_ORDER.append('siteTool')
+
+
+def field_kit(item, base, family):
+    kind = FIELD_KIT[family]
+    value = CONSUMABLE_VALUE[item['rarity']] * int(item['tier'])
+    if kind in ('CargoSeal', 'AnchorPlumb'):
+        t = dict(base, kind='Tool', goldValue=value, siteTool=kind)
+        t['_note'] = f'site tool {kind}'
+        return t
+    effect = item.get('effect') or {}
+    hazard = effect.get('natural_hazard_id')
+    if kind == 'NaturalWard':
+        cons = {'effect': kind, 'amount': int(effect['amount']), 'castTime': FIELD_KIT_CAST,
+                'duration': int(effect['duration_seconds']), 'hazardClass': 'cold' if hazard == 'SP.Hazard.cold'
+                else 'weather', 'cooldown': int(effect['cooldown_seconds'])}
+    elif kind == 'NaturalCleanse':
+        cons = {'effect': kind, 'amount': int(effect['amount']), 'castTime': FIELD_KIT_CAST,
+                'hazardClass': 'dust' if hazard == 'SP.Hazard.spore_dust' else 'environment',
+                'cooldown': int(effect['cooldown_seconds'])}
+    else:
+        cons = {'effect': kind, 'amount': 1, 'castTime': 0, 'duration': int(effect.get('duration_seconds') or 0),
+                'cooldown': int(effect.get('cooldown_seconds') or FIELD_KIT_MARK_COOLDOWN)}
+        if effect.get('visited_site_required'):
+            cons['anchorOnly'] = True
+    t = dict(base, kind='Consumable', goldValue=value, consumable=cons)
+    t['_note'] = f'{kind} {cons["amount"]}'
+    return t
+# END field-kit block (0.47 E closure)
+# ===========================================================================
 
 
 def gen(args):
@@ -374,7 +431,7 @@ def gen(args):
         '',
         'local items: { Types.ItemTemplate } = {',
     ]
-    order = {'Wand': 0, 'Trinket': 1, 'Armor': 2, 'Valuable': 3, 'Material': 4, 'Consumable': 5}
+    order = {'Wand': 0, 'Trinket': 1, 'Armor': 2, 'Valuable': 3, 'Material': 4, 'Consumable': 5, 'Tool': 6}
     for t in sorted(templates, key=lambda t: (order[t['kind']], t['tier'], t['id'])):
         fields = [f'{k} = {lua_value(t[k])}' for k in FIELD_ORDER if k in t]
         if not t.get('_sourced'):

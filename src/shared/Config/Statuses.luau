@@ -75,6 +75,10 @@ local Statuses: { [string]: StatusDef } = {
 	Regen = { buff = true, hps = "magnitude" },
 	Reflect = { buff = true },
 	Haste = { buff = true, speed = "magnitude" },
+	-- 0.47 E closure (Config/FieldKit047): Warmth Elixir wards; magnitude =
+	-- the share of natural hazard damage of that class they stop
+	ColdWard = { buff = true },
+	WeatherWard = { buff = true },
 
 	-- 0.46 WP16 movement and casting (neither buff nor debuff: Dispel leaves them)
 	Sprint = { speed = "magnitude" }, -- M5.5 (MovementService)

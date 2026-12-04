@@ -330,16 +330,18 @@ return function(Runtime: any, Test: any)
 				expect(`{id} {Items[id].sourcePending}`).toBe(`{id} nil`)
 				expect(`{id} {Grimoire.ChapterOf[id] ~= nil}`).toBe(`{id} true`)
 			end
-			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear)
-			expect(n).toBe(374)
+			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear),
+			-- + 17 field kit pool items (0.47 E closure OB-E-15 / OB-D-02)
+			expect(n).toBe(391)
 			-- every chapter size is its entry count (versioned denominator)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
 			end
 			expect(Grimoire.ById.Atlas.version).toBe(3)
 			expect(Grimoire.ById.Armory.version).toBe(5) -- v4 E seams (boss items), v5 OB-D-01
-			expect(Grimoire.ById.Arcana.version).toBe(7)
-			expect(Grimoire.ById.Artifacts.version).toBe(7)
+			-- v8: the 0.47 E closure field kit (tests/ItemSeams047E)
+			expect(Grimoire.ById.Arcana.version).toBe(8)
+			expect(Grimoire.ById.Artifacts.version).toBe(8)
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do

@@ -191,7 +191,8 @@ return function(Runtime: any, Test: any)
 			end
 			expect(named).toBe(32)
 			expect(
-				has(read("src/server/Util/DistrictEventField047.luau"), "if encounter and Guards[encounter.enemy] then")
+				-- 0.47 E closure (OB-E-14): the rule moved to Util/DefenseBinding047
+				has(read("src/server/Util/DefenseBinding047.luau"), "if encounter and Guards[encounter.enemy] then")
 			).toBe(true)
 		end)
 	end)

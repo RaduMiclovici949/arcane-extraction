@@ -77,9 +77,9 @@ It also refuses a loot extra that names an unknown feature flag.
 |---|---|---|
 | GDE.VendorBinding.BondingLacquer | GDE.Item.BondingLacquer (C01 Material T2 → 1 Wood at home) | **Wired.** It is a `Shops.Vendor047.Tavern` offer at the bible price of 44 g, with `kind = "Vendor"` and `binding = <id>`, only while `EconomyVendors` is on. `sourcePending` is cleared and it is a Grimoire entry (Arcana **v3 / 159 → v4 / 160**). Materials never sell, so there is no buy-sell loop; it is a pure gold sink (44 g for what salvage values at 10 g). |
 | GDE.VendorBinding.ArrivalRingCommemorativeDisc | exists, but it is a **Valuable** (T4 Uncommon, merchant value 1050) | **Missing.** Shops never sell valuables, and buying at 576 then selling at 1050 would be a loop. It needs a non-merchant souvenir rule or a re-banded value (C / H), plus the D/G site NPC. |
-| GDE.VendorBinding.HarborSignalChalk | no template (seam D: route marks) | Missing. Owner D. |
-| GDE.VendorBinding.CargoInspectionLens | no template (seam D: cargo seal inspection) | Missing. Owner D. |
-| GDE.VendorBinding.AnchorAlignmentPlumb | no template (seam D: anchor orientation) | Missing. Owner D. |
+| GDE.VendorBinding.HarborSignalChalk | GDE.Item.HarborSignalChalk (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 22 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
+| GDE.VendorBinding.CargoInspectionLens | GDE.Item.CargoInspectionLens (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 153 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
+| GDE.VendorBinding.AnchorAlignmentPlumb | GDE.Item.AnchorAlignmentPlumb (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 1350 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
 | GDE.VendorBinding.ThermalWitnessStrip | no template (seam F: research records) | Missing. Owner F. |
 
 More on the vendor wiring:

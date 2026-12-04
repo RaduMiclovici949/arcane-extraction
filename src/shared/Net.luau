@@ -45,6 +45,8 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 E closure field kit (FieldKit047 flag, Map)
+	"RouteMarks", -- (server -> owner only: { marks = { { id, at: Vector3, expiresAt: number? } } })  your private route marks (FieldKitService)
 	-- 0.47 E03 caravans (Caravans047 flag, Map)
 	"RequestCaravanBuy", -- (tripId: string, index: number)  buy one unit from a stopped caravan / its public fallback supply in reach
 	"CaravanStock", -- (server -> client: { tripId, name, fallback, selling, left, mine, perPlayer, offers = { index, name, price } })

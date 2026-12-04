@@ -229,7 +229,8 @@ return function(Runtime: any, Test: any)
 			expect(armory.version).toBe(5)
 			expect(#armory.entries).toBe(armory.size)
 			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131)
-			expect(arcana.version).toBe(7)
+			-- 0.47 E closure (tests/ItemSeams047E): v8 adds the 21 field kit consumables
+			expect(arcana.version).toBe(8)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)
 		end)
@@ -497,14 +498,12 @@ return function(Runtime: any, Test: any)
 				end
 			end
 			table.sort(missing)
-			-- still missing (docs/audits/0.47/C/SEAMS.md): four have no runtime mechanic
-			-- (D route marks / cargo lens / anchor plumb, F research strip), and
-			-- the disc is a Valuable (shops never sell valuables)
+			-- still missing (docs/audits/0.47/C/SEAMS.md): the F research strip has
+			-- no runtime mechanic, and the disc is a Valuable (shops never sell
+			-- valuables). The D route mark / cargo lens / anchor plumb are sold
+			-- since the 0.47 E closure (OB-D-02, tests/ItemSeams047E).
 			expect(table.concat(missing, " ")).toBe(table.concat({
-				"GDE.VendorBinding.AnchorAlignmentPlumb",
 				"GDE.VendorBinding.ArrivalRingCommemorativeDisc",
-				"GDE.VendorBinding.CargoInspectionLens",
-				"GDE.VendorBinding.HarborSignalChalk",
 				"GDE.VendorBinding.ThermalWitnessStrip",
 			}, " "))
 			-- the registry keeps the site-NPC trigger pending (D / G places the NPC)

@@ -352,6 +352,17 @@ local flags: { [string]: Flag } = {
 		gate = "Caravans047 hazard tests + Studio hazard run (warning, ticks, exposure cap, Ghost immunity)",
 		description = "Event-only natural hazard patches with capped exposure.",
 	},
+	-- 0.47 E closure (OB-E-15 / OB-D-02): the field kit (Config/FieldKit047):
+	-- Warmth Elixir wards and Clarity Tea cleanses against natural hazards,
+	-- private route marks (FieldKitService, RouteMarkController) and the
+	-- S.D03 / A.D08 site tools (SiteToolService). Off = those consumables do
+	-- nothing and are never used up; no site tool fixtures.
+	FieldKit047 = {
+		default = false,
+		since = "0.47",
+		gate = "tests/ItemSeams047E + Studio: ward vs a hazard tick, mark placed and seen by its owner only, seal read",
+		description = "Field kit: hazard wards / cleanses, private route marks, site tools.",
+	},
 	-- 0.47 E03: the 40 district events and 12 chains (Config/Events047) join
 	-- the existing world event scheduler (WorldService, Util/DistrictEvents047,
 	-- Util/DistrictEventField047) with verified phase objectives, success /
@@ -476,6 +487,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"FieldKit047",
 		"Caravans047",
 		"NaturalHazards047",
 		"Enemies047",
