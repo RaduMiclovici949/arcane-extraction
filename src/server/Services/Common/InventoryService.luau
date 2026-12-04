@@ -1341,7 +1341,12 @@ end
 -- slots. Returns the names of what was given (empty = nothing fit) and starts
 -- the cooldown only if something was given. No cooldown/run checks here.
 -- 0.47A: the kit's spell follows the School Starter choice (Config/SchoolStudy).
+-- FA-0.47-16: only while SpellLearning047 is on; off = the 0.46 kit (a saved
+-- Starter stays untouched).
 local function kitSwap(data: any): { [string]: string }
+	if not FeatureFlags.isEnabled("SpellLearning047") then
+		return {}
+	end
 	local book = data.Spellbook
 	return SchoolStudy.kitSwap(if type(book) == "table" and type(book.Starter) == "string" then book.Starter else nil)
 end

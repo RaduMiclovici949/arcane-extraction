@@ -14,6 +14,9 @@
 --   RequestStudy(action: "view" | "start" | "collect", spellId?) -> StudySnapshot
 -- Every place: required settlement step "SchoolStudy" records extraction proof.
 -- Studio hook: ServerStorage.DebugStudyProof (mock saves only).
+-- FA-0.47-16: all of it only while SpellLearning047 is on. Off = the remote
+-- refuses, the proof step records nothing and the saved Study record is kept
+-- untouched (0.46 had no public study).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +25,7 @@ local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local StableIds = require(Shared.Util.StableIds)
 local Regions = require(Shared.Config.Regions)
 local SchoolStudy = require(Shared.Util.SchoolStudy)
@@ -44,6 +48,10 @@ local Snapshot = Net.get("StudySnapshot")
 local canRequest = RateLimit.new(0.5)
 
 local MAX_ID = 64
+
+local function learningOn(): boolean
+	return FeatureFlags.isEnabled("SpellLearning047")
+end
 
 -- The record, repaired in place if a field is missing or damaged.
 local function record(data: any): any
@@ -185,7 +193,7 @@ local function onRequestStudy(player: Player, action: unknown, spellId: unknown)
 	if spellId ~= nil and #(spellId :: string) > MAX_ID then
 		return
 	end
-	if not canRequest(player) or PlaceInfo.kind() ~= "Tavern" then
+	if not canRequest(player) or PlaceInfo.kind() ~= "Tavern" or not learningOn() then
 		return
 	end
 	local data = DataService:GetData(player)
@@ -208,7 +216,7 @@ end
 
 -- Extraction proof (synchronous, never yields).
 local function onSettle(_player: Player, data: any, summary: any)
-	if summary.outcome ~= "Extracted" or type(summary.mapId) ~= "string" then
+	if summary.outcome ~= "Extracted" or type(summary.mapId) ~= "string" or not learningOn() then
 		return
 	end
 	local region = Regions.ById[StableIds.region(summary.mapId) or ""]
@@ -219,7 +227,12 @@ end
 
 function SchoolStudyService:GetProven(player: Player): number
 	local data = DataService:GetData(player)
-	return if data then record(data).Proven else 0
+	if not data or not learningOn() then
+		-- read only: a saved record is never repaired while the flag is off
+		local study = data and data.Study
+		return if type(study) == "table" and type(study.Proven) == "number" then study.Proven else 0
+	end
+	return record(data).Proven
 end
 
 function SchoolStudyService:Init(registry)
@@ -240,7 +253,7 @@ function SchoolStudyService:Start()
 		hook.Name = "DebugStudyProof"
 		hook.Event:Connect(function(player: Player, tier: number)
 			local data = DataService:GetData(player)
-			if data and DataService:IsUsingMock() and type(tier) == "number" then
+			if data and DataService:IsUsingMock() and type(tier) == "number" and learningOn() then
 				local study = record(data)
 				study.Proven = math.clamp(math.floor(tier), 0, 4)
 			end
@@ -254,7 +267,7 @@ function SchoolStudyService:Start()
 	-- a study that finished while away is announced once on arrival
 	DataService:OnLoaded(function(player: Player)
 		local data = DataService:GetData(player)
-		local active = data and record(data).Active
+		local active = data and learningOn() and record(data).Active
 		if active and active.EndsAt <= Clock.now() then
 			local quote = SchoolStudy.quote(active.Id)
 			if quote and player.Parent == Players then

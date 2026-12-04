@@ -165,6 +165,8 @@ return function(Runtime: any, Test: any)
 	local Gardening = Runtime.require(Shared .. "Config/Gardening047")
 	local Counters = Runtime.require(Shared .. "Config/SiteCounters047")
 	local Caravans = Runtime.require(Shared .. "Config/Caravans047")
+	local Orders = Runtime.require(Shared .. "Config/ProfessionOrders047")
+	local Social = Runtime.require(Shared .. "Config/Social047")
 	local Mastery047 = Runtime.require(Shared .. "Config/Mastery047")
 	local SaveMigrations = Runtime.require("ServerScriptService/Server/Util/SaveMigrations")
 	-- a real FrostBolt mastery choice (the fixture's FrostBolt rank is too low to equip it)
@@ -574,7 +576,6 @@ return function(Runtime: any, Test: any)
 		{
 			remote = "RequestStudyTome",
 			service = "Common/SpellbookService",
-			ungated = "OB-H-158",
 			place = "Tavern",
 			wrongPlace = "Map",
 			control = { GUID },
@@ -583,7 +584,6 @@ return function(Runtime: any, Test: any)
 		{
 			remote = "RequestSchoolStarter",
 			service = "Common/SpellbookService",
-			ungated = "OB-H-158",
 			place = "Tavern",
 			wrongPlace = "Map",
 			control = { "Frost" },
@@ -592,7 +592,6 @@ return function(Runtime: any, Test: any)
 		{
 			remote = "RequestStudy",
 			service = "Common/SchoolStudyService",
-			ungated = "OB-H-158",
 			place = "Tavern",
 			wrongPlace = "Map",
 			control = { "view" },
@@ -613,6 +612,45 @@ return function(Runtime: any, Test: any)
 			wrongPlace = "Map",
 			control = { 5 },
 			args = { "number?" },
+		},
+		{
+			remote = "RequestProfessionOrder",
+			service = "Map/ProfessionOrderService",
+			place = "Map",
+			wrongPlace = "Tavern",
+			control = { Orders.List[1].id },
+			args = { "string" },
+		},
+		{
+			-- the same remote's FA-0.47-15 salvage commission path (its own desk)
+			remote = "RequestProfessionOrder",
+			label = "salvage",
+			service = "Map/ProfessionOrderService",
+			place = "Map",
+			wrongPlace = "Tavern",
+			control = { Orders.Salvage[1].id },
+			args = { "string" },
+		},
+		{
+			remote = "RequestTournament",
+			service = "Common/TournamentService",
+			place = "Tavern",
+			control = { Social.Cups[1].id, 4702 },
+			args = { "string", "number" },
+		},
+		{
+			remote = "RequestCommunity047",
+			service = "Common/CommunityRestorationService",
+			place = "Tavern",
+			control = { "Status" },
+			args = { "string" },
+		},
+		{
+			remote = "RequestExhibition",
+			service = "Neighborhood/ExhibitionService",
+			place = "Neighborhood",
+			control = { "List" },
+			args = { "string", "number?", "string?" },
 		},
 		{
 			remote = "RequestPreset",
@@ -712,7 +750,7 @@ return function(Runtime: any, Test: any)
 	end
 
 	local function name(spec: any): string
-		return `{spec.remote} ({spec.service})`
+		return `{spec.remote} ({spec.service}{if spec.label then `, {spec.label}` else ""})`
 	end
 
 	describe("0.47 H03 | remote abuse through the real handlers", function()
@@ -770,24 +808,24 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("every 0.47 remote owner checks a feature flag, except the documented Chapter A set (OB-H-158)", function()
+		it("no 0.47 remote owner is ungated: every one checks a feature flag (OB-H-158, FA-0.47-16)", function()
 			local fs = require("@lune/fs")
 			local ungated = {}
 			for _, spec in REMOTES do
 				local source = fs.readFile(`src/server/Services/{spec.service}.luau`)
 				if string.find(source, "FeatureFlags.isEnabled", 1, true) == nil then
-					ungated[spec.service] = true
-					expect(`{spec.remote} {spec.ungated ~= nil}`).toBe(`{spec.remote} true`)
+					table.insert(ungated, `{spec.remote} ({spec.service})`)
 				end
 			end
-			local list = {}
-			for service in ungated do
-				table.insert(list, service)
+			table.sort(ungated)
+			expect(table.concat(ungated, ", ")).toBe("")
+			-- FA-0.47-16: Chapter A learning is behind its own flag
+			for _, service in { "Common/SpellbookService", "Common/SchoolStudyService" } do
+				local source = fs.readFile(`src/server/Services/{service}.luau`)
+				expect(`{service} {string.find(source, 'isEnabled("SpellLearning047")', 1, true) ~= nil}`).toBe(
+					`{service} true`
+				)
 			end
-			table.sort(list)
-			-- Chapter A (schools, public study, tome study) runs without a flag: recorded,
-			-- not claimed as gated. Any further ungated 0.47 remote fails here.
-			expect(table.concat(list, ",")).toBe("Common/SchoolStudyService,Common/SpellbookService")
 		end)
 
 		for _, spec in REMOTES do
@@ -837,9 +875,7 @@ return function(Runtime: any, Test: any)
 			it(`{name(spec)}: refused with every flag off and in the wrong place`, function()
 				local failures = {}
 				local variants: { { label: string, opts: any } } = {}
-				if not spec.ungated then
-					table.insert(variants, { label = "flags off", opts = { flags = false } })
-				end
+				table.insert(variants, { label = "flags off", opts = { flags = false } })
 				if spec.wrongPlace then
 					table.insert(variants, { label = `in {spec.wrongPlace}`, opts = { place = spec.wrongPlace } })
 				end
@@ -889,11 +925,13 @@ return function(Runtime: any, Test: any)
 			{ service = "Common/FactionService", place = "Tavern", step = "Factions" },
 			{ service = "Map/DeepExpeditionService", place = "Map", step = "DeepExpeditions" },
 			{ service = "Map/TreasureMapService", place = "Map", step = "TreasureTrails" },
+			-- FA-0.47-16: the 0.46 extraction learning, live while SpellLearning047 is off
+			{ service = "Common/SpellbookService", place = "Tavern", step = "Spellbook", opts = { flags = false } },
 		}
 		for _, entry in STEPS do
 			it(`{entry.step} ({entry.service}): a replay after Extracted / Died / Arrested is a no-op`, function()
 				for _, outcome in { "Extracted", "Died", "Arrested", "Returned" } do
-					local w = world(entry, {})
+					local w = world(entry, (entry :: any).opts or {})
 					local step = w.settles[entry.step]
 					assert(step ~= nil, `{entry.step} is registered with RaidService:OnSettle`)
 					local summary = {
@@ -901,7 +939,10 @@ return function(Runtime: any, Test: any)
 						runId = "run-4701",
 						mapId = "Silverport",
 						gold = 40,
-						items = { { uid = "uid-run-47", id = "Val_HexBag", c = "F" } },
+						items = {
+							{ uid = "uid-run-47", id = "Val_HexBag", c = "F" },
+							{ uid = "uid-run-48", id = "Spell_Fireball" },
+						},
 						startedAt = 0,
 						settledAt = 100,
 					}
@@ -927,6 +968,28 @@ return function(Runtime: any, Test: any)
 			step(w.player, w.data, summary)
 			step(w.player, w.data, { outcome = "Extracted", runId = "run-1", mapId = "Map1", gold = 0, items = {} })
 			expect(w.data.Study.Proven).toBe(proven)
+		end)
+		it("FA-0.47-16: SpellLearning047 off = no proof is recorded, the 0.46 extraction learning runs", function()
+			local summary = {
+				outcome = "Extracted",
+				runId = "run-4702",
+				mapId = "Silverport",
+				gold = 0,
+				items = { { uid = "uid-run-49", id = "Spell_Fireball" } },
+			}
+			local school = world({ service = "Common/SchoolStudyService", place = "Tavern" }, { flags = false })
+			local before = deepCopy(school.data)
+			school.settles.SchoolStudy(school.player, school.data, summary)
+			expect(diff(before, school.data, "data")).toBe("")
+			local off = world({ service = "Common/SpellbookService", place = "Tavern" }, { flags = false })
+			off.data.Spellbook.Learned.Fireball = nil
+			off.settles.Spellbook(off.player, off.data, summary)
+			expect(off.data.Spellbook.Learned.Fireball ~= nil).toBe(true)
+			local on = world({ service = "Common/SpellbookService", place = "Tavern" }, {})
+			on.data.Spellbook.Learned.Fireball = nil
+			local onBefore = deepCopy(on.data)
+			on.settles.Spellbook(on.player, on.data, summary)
+			expect(diff(onBefore, on.data, "data")).toBe("") -- FA-0.47-01: study, never automatic
 		end)
 	end)
 end

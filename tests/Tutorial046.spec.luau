@@ -329,7 +329,16 @@ return function(Runtime: any, Test: any)
 			local snap = h.last("TutorialSnapshot")
 			expect(snap.step).toBe("Move")
 			expect(snap.index).toBe(1)
-			expect(snap.total).toBe(#Tutorial.Steps)
+			-- FA-0.47-16: a step whose feature flag is off (School while
+			-- SpellLearning047 is off, as in Release) is passed and not counted
+			local shown = 0
+			for _, step in Tutorial.Steps do
+				if step.flag == nil or FeatureFlags.isEnabled(step.flag) then
+					shown += 1
+				end
+			end
+			expect(shown).toBeAtLeast(#Tutorial.Steps - 1)
+			expect(snap.total).toBe(shown)
 			local veteran = { Stats = { Raids = 3 }, Onboarding = { Done = {}, Skipped = false } }
 			expect(h.service:Begin(h.player, veteran)).toBe(false)
 			local skipper = { Stats = { Raids = 0 }, Onboarding = { Done = {}, Skipped = true } }

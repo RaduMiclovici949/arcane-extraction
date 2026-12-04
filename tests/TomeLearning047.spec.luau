@@ -135,10 +135,41 @@ return function(Runtime: any, Test: any)
 
 	describe("FA-0.47-01 | the 0.46 automatic learning is replaced, not duplicated", function()
 		local source = fs.readFile("src/server/Services/Common/SpellbookService.luau")
-		it("SpellbookService no longer learns on equip or on extraction", function()
-			expect(string.find(source, "OnEquippedChanged(", 1, true)).toBeNil()
-			expect(string.find(source, 'OnSettle("Spellbook"', 1, true)).toBeNil()
+		-- FA-0.47-16: the 0.47 learning is behind SpellLearning047; the 0.46
+		-- automatic learning runs only while it is off (never both)
+		it("SpellbookService learns on equip or on extraction only while SpellLearning047 is off", function()
+			expect(string.find(source, "OnEquippedChanged(", 1, true) ~= nil).toBe(true)
+			expect(string.find(source, 'OnSettle("Spellbook"', 1, true) ~= nil).toBe(true)
+			local _, equipCalls = string.gsub(source, "Spellbook%.learnEquipped%(", "")
+			local _, settleCalls = string.gsub(source, "Spellbook%.learnExtracted%(", "")
+			expect(equipCalls).toBe(1)
+			expect(settleCalls).toBe(1)
+			expect(
+				string.find(source, "if data and inHub%(%) and not learningOn%(%) then\n%s*Spellbook%.learnEquipped%(")
+					~= nil
+			).toBe(true)
+			expect(string.find(source, "if not learningOn%(%) then\n%s*Spellbook%.learnExtracted%(") ~= nil).toBe(true)
+			expect(string.find(source, 'FeatureFlags.isEnabled("SpellLearning047")', 1, true) ~= nil).toBe(true)
 			expect(string.find(source, '"RequestStudyTome"', 1, true) ~= nil).toBe(true)
+		end)
+		it("the 0.46 learning rules: equipped in a hub outside a run, or brought home by an extraction", function()
+			local spellId = firstOf("Research", 1)
+			local data = save()
+			data.Equipped.Spells = { tome(spellId, "u1"), false }
+			data.Run = { Id = "r" }
+			expect(Spellbook.learnEquipped(data, 5)).toBe(0) -- never during a run
+			data.Run = nil
+			expect(Spellbook.learnEquipped(data, 5)).toBe(1)
+			expect(Spellbook.learnEquipped(data, 6)).toBe(0) -- first time wins
+			expect(data.Spellbook.Learned[spellId]).toBe(5)
+			local other = firstOf("Buy")
+			local items = { { id = `Spell_{other}` }, { id = "Val_HexBag" } }
+			for _, outcome in { "Died", "Arrested", "Returned" } do
+				expect(Spellbook.learnExtracted(data, outcome, items, 7)).toBe(0)
+			end
+			expect(Spellbook.learnExtracted(data, "Extracted", items, 7)).toBe(1)
+			expect(Spellbook.learnExtracted(data, "Extracted", items, 8)).toBe(0)
+			expect(data.Spellbook.Learned[other]).toBe(7)
 		end)
 		it("a studied spell opens its home-shop offer like research does", function()
 			local shop = fs.readFile("src/server/Services/Common/ShopService.luau")

@@ -23,6 +23,7 @@
 --           player owns compared through RequestEquipPreview (stash Compare)
 --   School  0.47 H01: SpellbookService:OnSchoolChosen (the one-time School
 --           Starter at the Tavern School Archive), or already chosen on load
+--           FA-0.47-16: only while SpellLearning047 is on; off = passed, never shown
 -- Move is reported by the client; "Got it" only after a step's ackAfter.
 -- Death, arrest or a trip home without a Waygate leave Bell open, pay
 -- nothing and say why (Notify).
@@ -432,6 +433,9 @@ function TutorialService:Start()
 		TutorialService:Begin(player, data)
 		local state, onboarding = stateOf(player)
 		if state and isActive(state, onboarding) then
+			-- FA-0.47-16: a step whose feature is off (School while
+			-- SpellLearning047 is off) is passed, never shown
+			TutorialSteps.passGated(state, FeatureFlags.isEnabled, Clock.now())
 			watch(player)
 			-- a school chosen before this step (or before 0.47) counts
 			if SpellbookService and SpellbookService:GetStarter(player) ~= "" then

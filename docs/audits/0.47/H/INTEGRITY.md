@@ -12,7 +12,7 @@ Branch `feature/0.47H-integrity`, base `d498cd8` (save v32). No DataVersion chan
 | A malformed 0.47 field refuses the save untouched (Study, Professions, MasteryChoice, Secondary, item `u`, duplicate UID) | same | OB-H-150 |
 | SaveGuard requires every top-level field from the first fixture that has it (derived from the fixtures) | `Integrity047H` "SaveGuard requires every field" | OB-H-154 |
 | One owner per 0.47 save field (direct, `table.*` and alias writes, src/server + src/shared) | `Integrity047H` "one owner per 0.47 save field" | OB-H-151 |
-| Remote abuse for all 21 0.47 client → server remotes (+ RequestPreset; RequestRestore in both owners): 23 handlers × wrong types, NaN / ±inf / out-of-range / fractional numbers, 100k strings, 20k-entry and 300-deep tables, NaN Vector3, unknown ids, junk extra arguments, wrong place, flags off, run in progress, 60-call spam | `RemoteAbuse047H` (124 cases) | OB-H-152 |
+| Remote abuse for all 25 0.47 client → server remotes (+ RequestPreset; RequestRestore in both owners; RequestProfessionOrder's order and FA-0.47-15 salvage paths): 28 handler cases × wrong types, NaN / ±inf / out-of-range / fractional numbers, 100k strings, 20k-entry and 300-deep tables, NaN Vector3, unknown ids, junk extra arguments, wrong place, flags off, run in progress, 60-call spam | `RemoteAbuse047H` (152 cases) | OB-H-152 |
 | Receipt keys valid for every config-derived 0.47 family; all GUIDs unbraced; claim twice / failed half-way / reload from the pre-claim or the committed save → exactly once (10 families) | `Integrity047H` "receipts" | OB-H-155 |
 | 0.47 settlement steps are no-ops on replay (SchoolStudy, SecretCustody, Factions, DeepExpeditions, TreasureTrails) | `RemoteAbuse047H` "settlement replayed" | OB-H-155 |
 | Release keeps every 0.47 flag and the external gates off; no Studio profile or override outside Studio; nothing forces a flag; no purchase path | `Integrity047H` "release gates hold" | OB-H-156 |
@@ -24,7 +24,7 @@ Branch `feature/0.47H-integrity`, base `d498cd8` (save v32). No DataVersion chan
 
 - **OB-H-153 (fixed).** `GardenService` RequestRestore read the profile before its rate limiter. Reordered to types → range → rate limit → state.
 - **OB-H-154 (fixed).** `SaveGuard.REQUIRED_SINCE` lacked Spellbook (v21), Conduct (v22), Settings / Recovery / Social (v23). A damaged v21+ save without `Recovery.Inbox` (items) was refilled empty instead of refused.
-- **OB-H-158 (OPEN, founder).** Chapter A runs in Release without a flag: School Starter, public study, tome study (FA-0.47-01 learning). H04 says Release stays at the 0.45 defaults. The test pins the ungated set exactly.
+- **OB-H-158 (IMPLEMENTED, FA-0.47-16 "Gate it").** Chapter A learning (School Starter, public study, tome study) is behind `SpellLearning047` (default false). Off = 0.46 learning (hub equip, extraction step "Spellbook"), the 0.46 kit, no Archive station or School tutorial step, and v28 `Spellbook.Starter` / `Study` untouched. The test now requires every 0.47 remote owner to check a flag. Side effect for the parent: 0.47 F recipe region-proof gates (`RecipeGates`, `Study.Proven`) cannot be met while the flag is off, because no proof is recorded.
 
 ## Gated external evidence (not claimed)
 

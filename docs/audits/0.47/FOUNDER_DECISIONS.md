@@ -316,3 +316,18 @@ Never self-accepted.
 
 With the quest chip, the 14 chips the consumers need take 5 weeks. See `G/COMMISSIONS.md` and OB-G-69.
 
+## FA-0.47-16: Chapter A learning is gated (2026-12-04)
+
+**Decision (founder, on OB-H-158):** "Gate it." The Chapter A learning features go behind a new feature flag, `SpellLearning047`. They are the School Starter choice, public study at the Tavern School Archive, and studying a secured tome (the FA-0.47-01 learning and custody change).
+
+**Constraints:**
+- `default = false`, so the flag is off in Release. It is on in the Studio Gameplay profile.
+- With the flag off, Release behaves like 0.46/0.45:
+  - the remotes refuse cleanly;
+  - the free kit gives nothing new;
+  - there is no Archive station and no School tutorial step;
+  - the 0.46 learning applies: equipping a tome in a safe hub, or extracting with it, teaches it.
+- No save change. The v28 `Spellbook.Starter` and `Study` records stay and are never written while the flag is off.
+- `Features.Version` is not bumped by the lane; the parent bumps it.
+
+**Applied by:** lane H-integrity (branch `feature/0.47H-integrity`). See OB-H-158 and `H/INTEGRITY.md`.
