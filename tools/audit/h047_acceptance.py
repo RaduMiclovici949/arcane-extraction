@@ -908,9 +908,10 @@ def main():
         ('counts', OrderedDict((s, sum(1 for r in rows if r['status'] == s)) for s in STATUSES)),
         ('rows', rows),
     ])
-    (repo / FIXTURE).write_text(json.dumps(fixture, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')
+    (repo / FIXTURE).write_text(json.dumps(fixture, indent=1, ensure_ascii=False) + '\n', encoding='utf-8',
+                              newline='\n')
     (repo / REPORT).parent.mkdir(parents=True, exist_ok=True)
-    (repo / REPORT).write_text(report(rows, chapters), encoding='utf-8')
+    (repo / REPORT).write_text(report(rows, chapters), encoding='utf-8', newline='\n')
     print('h047 acceptance: ' + ', '.join(f'{s} {n}' for s, n in fixture['counts'].items()))
     return 0
 
