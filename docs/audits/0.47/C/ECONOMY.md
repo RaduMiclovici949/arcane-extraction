@@ -33,6 +33,8 @@ All six bindings reference `GDE.Item.*` items that are **not in `Config/Items`**
 | GDE.VendorBinding.ArrivalRingCommemorativeDisc | GDE.Item.ArrivalRingCommemorativeDisc (576 g) | C-items seam |
 | GDE.VendorBinding.AnchorAlignmentPlumb | GDE.Item.AnchorAlignmentPlumb (1350 g) | C-items seam |
 
+**Update (C seams, `SEAMS.md`):** Bonding Lacquer is now a Tavern `Vendor` offer at 44 g. The disc exists but is a Valuable, so it can't be sold in a shop. The other four have no template yet.
+
 To close: once the items agent adds these templates, put an `Offer` in `Shops.Vendor047` for each. Use the Tavern list, or a regional vendor list if Chapter D/G places the site NPCs. Use the candidate price, `kind = "MaterialSink"` or a new kind. "Atomic payment" is already `InventoryService:Transact`, and "stock available" is `ShopRotation`.
 
 ## [DEFAULT] (0.47 autonomous design)

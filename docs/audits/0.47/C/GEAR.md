@@ -47,7 +47,7 @@ The Enchanting Table window (`HomeStationsController.buildEnchanting`) becomes a
 |---|---|
 | GDE.Runestone.{H,S,M,A}.{1..4} | same ids, item kind `Runestone`; Focus → manaCost x0.98, Reach → damageBonus +0.02, Ward → maxHealthPct +0.03 (=+3 HP), Flow → cooldown x0.98; slots as bible; fee = bible fee_candidate (socket fee) |
 | reagent GDE.Material.0046-0061 | **OPEN** (not in runtime); the Workshop recipe uses Gem/Essence by tier |
-| GDE.Curse.GDE.Equipment.{0061…0347} (17) | `Config/CursedEquipment` entries; **inert until the C01 catalogue adds the GDE.Equipment templates** (ConfigCheck checks their kind when present) |
+| GDE.Curse.GDE.Equipment.{0061…0347} (17) | `Config/CursedEquipment` entries; **live since the C seams pass** (`SEAMS.md`): catalogue templates plus the `CursedGear` loot extra. ConfigCheck requires a real gear template in a rolled pool |
 | purification reagents GDE.Item.* / GDE.Material.* ×3 | 3 Essence + 3 Bone; gold = bible fee |
 | "restoration mastery 3 or public specialist" | Tavern = public specialist; home = Cauldron Hut (**OPEN** mastery, Chapter F) |
 | GDE.EndgameProject.01 (Hazard Mantle, armor) | Armor_StormguardRobe +3 → Armor_CelestialRobe; quest ChiefsStrongbox; 2× Val_BanditChiefsMedal; Cloth 24 / Essence 16 / Gem 8; 3000 g |

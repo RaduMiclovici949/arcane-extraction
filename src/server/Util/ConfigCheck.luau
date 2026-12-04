@@ -207,6 +207,17 @@ function ConfigCheck.run(src: Sources): { string }
 			bad(`{where}: unknown feature flag {flag}`)
 		end
 	end
+	-- 0.47 C seams: a flagged loot extra names a real flag; pools some
+	-- container (or the Common list) really rolls
+	local usedPools: { [string]: boolean } = {}
+	for _, entry in extraLists do
+		for _, extra in entry.list do
+			flagExists(entry.name, extra.flag)
+			if extra.pool then
+				usedPools[extra.pool] = true
+			end
+		end
+	end
 
 	-- Quests
 	for _, def in src.Quests.List do
@@ -246,6 +257,16 @@ function ConfigCheck.run(src: Sources): { string }
 	for _, list in { src.Shops.Tavern, src.Shops.Home } do
 		for _, offer in list do
 			itemExists("Shop offer", offer.templateId)
+		end
+	end
+	-- 0.47 C04 / C seams: vendor offers sell real, sourced, non-valuable items
+	for shop, list in (src.Shops.Vendor047 or {}) :: { [string]: any } do
+		for _, offer in list do
+			itemExists(`Vendor offer ({shop})`, offer.templateId)
+			local template = src.Items[offer.templateId]
+			if template and (template.kind == "Valuable" or template.sourcePending) then
+				bad(`Vendor offer {offer.templateId}: shops never sell valuables or sourcePending items`)
+			end
 		end
 	end
 	for claimId, claim in src.Player.FreeClaims do
@@ -577,9 +598,12 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 	end
 	for id, entry in (src.CursedEquipment and src.CursedEquipment.ByItem or {}) :: { [string]: any } do
-		local template = src.Items[id] -- missing = inert until the C01 catalogue lands
-		if template and not gearKinds[template.kind] then
+		-- 0.47 C seams: every entry is a real, obtainable piece of gear
+		local template = src.Items[id]
+		if not template or not gearKinds[template.kind] then
 			bad(`Cursed equipment {id}: not a wand, armor or trinket`)
+		elseif template.sourcePending or not template.dropPool or not usedPools[template.dropPool] then
+			bad(`Cursed equipment {id}: needs a live loot pool`)
 		end
 		if not src.GearStats.Rules[entry.penalty.stat] or not finite(entry.penalty.value) then
 			bad(`Cursed equipment {id}: bad penalty`)

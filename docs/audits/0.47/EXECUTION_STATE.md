@@ -1,7 +1,7 @@
 # 0.47 execution state (read first after a context reset)
 
 Branch `integration/update-0.47`, worktree `Documents/ChatGPT/arcane extraction/worktrees/integration-0.47`. Rojo serves from this worktree.
-Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 923/923.
+Checks: `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"` with `$env:TEMP` = shared-toolchain. Baseline 808/808; now 1006/1006 (after the C seams pass).
 Bible extract (re-extract if gone): scratchpad `bible047/`; chapter briefs `Chapters/0.47X_*/START_HERE.md`.
 Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0.47-01 dual spell acquisition).
 
@@ -10,7 +10,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 |---|---|---|
 | A | LOCAL BENCHMARK DONE; independent review pending (founder/reviewer) | engine for 66 new spells (A-BENCH-1); School Starter + public study, save v28 (A-BENCH-2); FA-0.47-01 learning/custody (A-BENCH-3); remaining seven spells (A-BENCH-4); utility magic + fixtures (A-BENCH-5); evidence JSON `evidence/evidence_047.json` |
 | B | LOCAL BENCHMARK DONE; independent review pending | B-1 Research tome sources (B-BENCH-1); routes + modifiers, deep expeditions, 40 trails, kit templates, socket reconciliation + 120 district pools + acquisition registry (B-BENCH-2, fixes pinned by `BenchFixes047B`); docs `B/ROUTES.md`, `B/DEEP.md`, `B/LOOT.md`, `B/SOCKETS.md`. New flags (default off): ExtractionRoutes, ExpeditionModifiers, DeepExpeditions, TreasureTrails |
-| C | NEXT | equipment/economy; consumes B seams: 611 pool items, 80 source items, deep/trail reward pools, kit items |
+| C | MERGED, Studio benchmark pending | C01 items (`C/ITEMS.md`: 431 catalogue templates, pool binding, 280 seams), C02 gear (`C/GEAR.md`: runestones, fixed traits + bounded reroll, cursed equipment, masterwork projects; flag GearProgression), C03-C05 economy (`C/ECONOMY.md`: appraiser, rare flex, announcement privacy, boss pool interfaces, vendor stock, quiet-server model, commercial gating; flags RareProvenance, EconomyVendors), seams (`C/SEAMS.md`: cursed gear + vendor item + runestone sources). Tests `Items047`, `Gear047`, `Economy047`, `Seams047C` |
 | D–H | not started | |
 
 ## Chapter A decisions (autonomous design, [DEFAULT] 0.47)
@@ -30,10 +30,34 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Anomaly hazard pads follow the accepted environment rule (hurt Red/Watch, never Ghosts).
 - Fixture (utility) spells may be cast by Ghosts; they never commit crimes (private fixtures need existing loot eligibility).
 
+## Chapter C decisions (autonomous design, [DEFAULT] 0.47)
+- Catalogue: only candidates a live system names get templates (pools, sources, kits, cursed entries); ids are the bible ids; gear binds the closest existing trait of the same slot and the same or a lower tier, else plain; valuables have no theme and stay in the inherited value band; materials become a base material at home.
+- `sourcePending` = no live source: not a Grimoire entry. The chapter that makes a source live clears it and bumps the Grimoire chapter version (C seams: Armory v2/64, Arcana v4/160).
+- District pool items: one extra weighted pick at 12 % per pooled search; pools roll only at D sockets.
+- Gear: primary trait fixed, secondaries rerolled within the rarity budget in one transaction; one runestone socket per item, same tier only, +1 gear score; mana-cost / cooldown floors 0.70; Ghost Lantern = 25-stud container sense, Nightshade = -15 % noise (never Ghost time).
+- Cursed gear: disclosed on the first equip request (second accepts), always removable, purified lawfully (gold + 3 Essence + 3 Bone, Tavern or Cauldron Hut, same UID). Source: 2 % CursedGear extra in sarcophagi and cauldrons at the region's exact tier, GearProgression flag (no RNG draw while off).
+- Runestones: Workshop recipes from Gem + Essence; 2 % Runestone extra in safes and vault safes at the region's tier, same flag.
+- Economy: appraisal is a pure gold sink (10 + 5 % of value, max 250); rare flex shows only in hubs; announcement privacy pref (Name / Anonymous / Off); vendor sidegrades cost more than crafting; shops never sell valuables; Bonding Lacquer sold in the Tavern at the bible 44 g until its site NPC exists.
+- Mutation rule not built (breaks the secondary budget / provenance / jackpot-draw invariants); boss pools are interfaces for E.
+
+## Chapter C open seams
+| Seam | Owner |
+|---|---|
+| Studio benchmark of C (scripts in `C/ITEMS.md`, `C/GEAR.md`, `C/ECONOMY.md`, `C/SEAMS.md`) | parent / H |
+| District pool sockets go live: clear `sourcePending` on their items, bump Grimoire versions | D |
+| Acquisition triggers (24 Cache, 11 Secret, 26 Gather, 9 Commission); vendor site NPCs (move the Tavern stand-in offer) | D / G |
+| Vendor items still missing: Harbor Signal Chalk, Cargo Inspection Lens, Anchor Alignment Plumb (D), Thermal Witness Strip (F), Arrival Ring disc (a valuable: souvenir rule, C / H) | D / F / C |
+| Brooms as items (19), Mythical / Divine flex (48), appraisal lenses (7), Rare-pool anomaly cache | C follow-up / E |
+| Distinct candidate traits for catalogue gear (most are plain), the 104 specialist revisions, projects 03 / 06-12 | C follow-up / H |
+| Boss item pools + `BossJackpot` wiring; boss-material project steps | E |
+| Furniture (136), named materials (26), recipes (`GDE.Recipe.*`, incl. craft-only cursed gear), runestone reagents, restoration mastery | F |
+| Mutation rule | C, calibration 0.65 |
+| Numeric calibration (fees, prices, rates, quiet-server target) | 0.65 |
+
 ## Chapter B open seams
 | Seam | Owner |
 |---|---|
-| 611 district-pool items, 80 acquisition-source items, deep/trail unique reward pools, kit `GDE.Item` items | C |
+| 611 district-pool items, 80 acquisition-source items, deep/trail unique reward pools, kit `GDE.Item` items | C (pool / source / kit items: a template or a recorded seam, `C/ITEMS.md`) |
 | 967 planned sockets placed physically; GDE.Event stage scenes; escort mechanics | D |
 | 79 pending acquisition triggers; AcquisitionRoll receipt budget | D/C/E |
 | Secret route with clue in a live event window; anomaly weather with LivingWorld; night/day trail clue; patrol chase of a Red player; multi-client + published schedule agreement | H |

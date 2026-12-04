@@ -21,6 +21,7 @@ return function(Runtime: any, Test: any)
 	local Jackpots = Runtime.require(Shared .. "Config/Jackpots")
 	local Crafting = Runtime.require(Shared .. "Config/Crafting")
 	local Sources = Runtime.require(Shared .. "Config/AcquisitionSources")
+	local Shops = Runtime.require(Shared .. "Config/Shops")
 	local AcquisitionKeys = Runtime.require(Shared .. "Util/AcquisitionKeys")
 	local layout = Runtime.require(Shared .. "Config/Layouts/Hollowmere")
 
@@ -421,7 +422,9 @@ return function(Runtime: any, Test: any)
 				local template = Items[source.item]
 				expect(`{source.item} {template ~= nil or Seams[source.item] ~= nil}`).toBe(`{source.item} true`)
 				if template then
-					expect(template.sourcePending).toBe(true)
+					-- 0.47 C seams: or a 0.47 vendor offer sells it (Vendor family)
+					local sold = Shops.Vendor047ById.Tavern[source.item] or Shops.Vendor047ById.Home[source.item]
+					expect(template.sourcePending == true or (sold ~= nil and source.family == "Vendor")).toBe(true)
 				end
 			end
 		end)

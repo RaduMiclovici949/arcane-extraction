@@ -20,7 +20,8 @@ export type Offer = {
 	houseTier: number?, -- Home shop only: minimum house tier
 	research: string?, -- Home shop only: research id that must be finished
 	materials: { [string]: number }?, -- 0.47 C04: crafting materials also taken (a material sink)
-	kind: string?, -- 0.47 C04: "Sidegrade" | "MaterialSink" (economy graph, Util/EconomyModel)
+	kind: string?, -- 0.47 C04: "Sidegrade" | "MaterialSink" | "Vendor" (economy graph, Util/EconomyModel)
+	binding: string?, -- 0.47 C seams: the bible vendor binding it implements (GDE.VendorBinding.*)
 }
 
 local tavern: { Offer } = {
@@ -122,14 +123,18 @@ end
 
 -- 0.47 C04 vendor stock (EconomyVendors flag; ShopService and the shop
 -- windows add these to the lists above only while it is on). Existing item
--- ids only; the candidate GDE vendor items (Vendors.json) do not exist in
--- the catalogue yet (C-items seam, docs/audits/0.47/C/ECONOMY.md).
+-- ids only.
 --   Sidegrade   : a trait item of a tier that until now came only from the
 --                 workshop or loot, sold for MORE than crafting it costs
 --                 (gold + materials at Crafting.goldPerMaterial), so the shop
 --                 never undercuts the craft route and is no buy-sell loop
 --                 (gear never sells to merchants).
 --   MaterialSink: gold + crafting materials for a consumable not sold before.
+--   Vendor      : a bible vendor binding (Vendors.json) whose GDE item is a
+--                 runtime template, at its candidate price. Sold in the Tavern
+--                 until Chapter D/G places the binding's site NPC; never a
+--                 Valuable (shops never sell them). docs/audits/0.47/C/SEAMS.md
+--                 lists the bindings that are still missing and why.
 -- Every number is [DEFAULT] (0.47 autonomous design), final in 0.65.
 local vendorTavern: { Offer } = {
 	{
@@ -148,6 +153,13 @@ local vendorTavern: { Offer } = {
 	{ templateId = "Wand_Frostbite", price = 850, materials = { Wood = 4, Essence = 2 }, kind = "Sidegrade" },
 	{ templateId = "Trinket_ManaPearl", price = 900, materials = { Metal = 2, Essence = 2 }, kind = "Sidegrade" },
 	{ templateId = "Draught_Swiftness", price = 45, materials = { Glass = 1, Essence = 1 }, kind = "MaterialSink" },
+	-- bible price 44 g; a tier-2 material that becomes 1 Wood at home (materials never sell)
+	{
+		templateId = "GDE.Item.BondingLacquer",
+		price = 44,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.BondingLacquer",
+	},
 }
 local vendorHome: { Offer } = {
 	{

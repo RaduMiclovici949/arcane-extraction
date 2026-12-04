@@ -1,6 +1,6 @@
 # 0.47 C01: item identity and the playable catalogue
 
-Chapter C, area ITEMS (branch `feature/0.47C-items`). Bible inputs, adapted rather than imported as-is: `Items_1500.json` and `Item_Name_Aliases_44.json` (Chapter C), `New_Loot_Pools_120.json` (Chapter B weights). Live references: `docs/audits/0.47/B/POOLS.csv` (611 pool items), `B/ACQUISITION.csv` / `Config/AcquisitionSources` (80 source items) and the `bibleItems` of `Config/KitTemplates` (40 ids).
+Chapter C, area ITEMS (branch `feature/0.47C-items`). **Update (C seams, `SEAMS.md`):** the 17 cursed gear items now have templates and a live loot source, and Bonding Lacquer is sold by a vendor offer. These 18 are no longer `sourcePending` (disposition `RUNTIME_SOURCED`) and are Grimoire entries. Bible inputs, adapted rather than imported as-is: `Items_1500.json` and `Item_Name_Aliases_44.json` (Chapter C), `New_Loot_Pools_120.json` (Chapter B weights). Live references: `docs/audits/0.47/B/POOLS.csv` (611 pool items), `B/ACQUISITION.csv` / `Config/AcquisitionSources` (80 source items) and the `bibleItems` of `Config/KitTemplates` (40 ids).
 
 ## What was built
 
@@ -147,20 +147,23 @@ The 1638 union is an identity count, not a content target: the curated target st
 
 ## Live runtime after C01
 
-- Live `Config/Items` templates: **887** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
+- Live `Config/Items` templates: **920** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
 - Every one of the 384 baseline ids is still a template with the same kind and tier (the 9 retired fish keep theme `Fish` and stay source-only).
-- Added since 0.46: 72 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
-- **C01 templates: 431** curated candidates now have a runtime template (Armor 58, Consumable 20, Material 105, Trinket 93, Valuable 62, Wand 93), all `sourcePending`.
-- Seams (referenced, not supported yet): 280. Candidate-only (not referenced by a live system): 543.
+- Added since 0.46: 88 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
+- **C01 templates: 430** curated candidates now have a runtime template (Armor 58, Consumable 20, Material 104, Trinket 93, Valuable 62, Wand 93), all `sourcePending`.
+- **Sourced catalogue items: 18** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items) and are Grimoire entries (Armor 4, Material 1, Trinket 7, Wand 6).
+- Seams (referenced, not supported yet): 266. Candidate-only (not referenced by a live system): 540.
 
 | Disposition | Rows |
 |---|---|
-| CANDIDATE_ONLY | 543 |
+| CANDIDATE_ONLY | 540 |
 | PRESERVED | 375 |
 | RETIRED_SOURCE_ONLY | 9 |
-| RUNTIME_C01 | 431 |
+| RUNTIME | 16 |
+| RUNTIME_C01 | 430 |
 | RUNTIME_GENERATED | 72 |
-| SEAM_C | 88 |
+| RUNTIME_SOURCED | 18 |
+| SEAM_C | 74 |
 | SEAM_D | 9 |
 | SEAM_E | 14 |
 | SEAM_F | 169 |
@@ -170,7 +173,6 @@ The 1638 union is an identity count, not a content target: the curated target st
 | Owner | Category | Reason | Items |
 |---|---|---|---|
 | C | equipment | brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear) | 19 |
-| C | equipment | cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only | 14 |
 | C | flex | Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E | 48 |
 | C | utility | appraisal of unidentified collectibles belongs to C03 (economy) | 7 |
 | D | utility | cargo seal inspection needs a D quest / site interaction | 1 |
@@ -189,7 +191,7 @@ The 1638 union is an identity count, not a content target: the curated target st
 | Category | Items | Why it stays candidate-only |
 |---|---|---|
 | boss | 128 | boss rewards: E binds them to its boss encounters |
-| equipment | 36 | craft-only gear: F adds the recipes (GDE.Recipe.*) |
+| equipment | 33 | craft-only gear: F adds the recipes (GDE.Recipe.*) |
 | flex | 100 | collectibles with no pool / source yet (C03 rare flex, E anomaly caches) |
 | furniture | 84 | placeable furniture: F (housing) |
 | key | 83 | quest-bound permits: D binds them to its quests |

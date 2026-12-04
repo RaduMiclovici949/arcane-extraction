@@ -136,6 +136,18 @@ def references(repo):
     return pool, source, kit
 
 
+def sourced(repo):
+    """0.47 C seams: catalogue items that have a live source, so they are not
+    sourcePending. Cursed gear (Config/CursedEquipment, every entry, including
+    the craft-only ones no pool names) drops from the `CursedGear` loot pool;
+    items a 0.47 vendor offer sells (Config/Shops Vendor047) are bought."""
+    cursed = set(re.findall(r'\{ "(GDE\.Equipment\.\d+)", "\w+"',
+                            (repo / 'src/shared/Config/CursedEquipment.luau').read_text(encoding='utf-8')))
+    shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
+    vendor = set(re.findall(r'templateId = "(GDE\.[^"]+)"', shops.partition('local vendorTavern')[2]))
+    return cursed, vendor
+
+
 def runtime_traits(repo):
     """Config/Traits: id -> (slot, tier, mods) (regex over the data file)."""
     text = (repo / 'src/shared/Config/Traits.luau').read_text(encoding='utf-8')
@@ -225,8 +237,6 @@ def adapt(item, traits, bands):
         slot = stats['slot']
         if slot == 'Broom':
             return None, ('C', 'brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear)')
-        if stats.get('cursed'):
-            return None, ('C', 'cursed equipment (curse on gear) is C02 (gear); runtime curses are valuable-only')
         trait, key, exact = pick_trait(item, traits)
         t = dict(base, kind=slot, goldValue=GEAR_VALUE[tier])
         if slot == 'Armor':
@@ -291,7 +301,8 @@ def lua_value(v):
 
 
 FIELD_ORDER = ['id', 'kind', 'displayName', 'tier', 'goldValue', 'rarity', 'trait', 'plates', 'materialId', 'slots',
-               'consumable']
+               'consumable', 'dropPool']
+CURSED_POOL = 'CursedGear'  # Config/LootTables extras (0.47 C seams)
 
 
 def gen(args):
@@ -301,13 +312,20 @@ def gen(args):
     pool_refs, source_refs, kit_refs = references(repo)
     traits = runtime_traits(repo)
     bands = valuable_bands(repo)
-    wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs))
+    cursed, vendor = sourced(repo)
+    wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs) | cursed)
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
     for item_id in wanted:
         if item_id in existing:
             continue
         template, seam = adapt(by_id[item_id], traits, bands)
+        if template and item_id in cursed:
+            assert template['kind'] in ('Wand', 'Trinket', 'Armor'), item_id
+            template['dropPool'] = CURSED_POOL
+            template['_sourced'] = True
+        elif template and item_id in vendor:
+            template['_sourced'] = True
         if template:
             templates.append(template)
         else:
@@ -333,6 +351,9 @@ def gen(args):
         '-- that name them; sources are pending), so the item stays out of the',
         '-- Grimoire. The chapter that makes a source live clears it and bumps the',
         '-- Grimoire chapter version. Unsupported candidates: Config/ItemSeams047.',
+        '-- 0.47 C seams (docs/audits/0.47/C/SEAMS.md): cursed gear (Config/CursedEquipment)',
+        f'-- drops from the {CURSED_POOL} loot pool and items a Shops.Vendor047 offer sells',
+        '-- are bought, so neither is sourcePending (both are Grimoire entries).',
         '',
         'local Types = require(script.Parent.Types)',
         '',
@@ -341,7 +362,8 @@ def gen(args):
     order = {'Wand': 0, 'Trinket': 1, 'Armor': 2, 'Valuable': 3, 'Material': 4, 'Consumable': 5}
     for t in sorted(templates, key=lambda t: (order[t['kind']], t['tier'], t['id'])):
         fields = [f'{k} = {lua_value(t[k])}' for k in FIELD_ORDER if k in t]
-        fields.append('sourcePending = true')
+        if not t.get('_sourced'):
+            fields.append('sourcePending = true')
         lines.append('\t{ ' + ', '.join(fields) + ' },')
     lines += ['}', '', 'return items', '']
     (repo / 'src/shared/Config/Items/Catalog047.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
@@ -478,6 +500,8 @@ def audit(args):
             disposition = 'PRESERVED'
         elif in_r and r.get('sourcePending'):
             disposition = 'RUNTIME_C01'
+        elif in_r and in_c:
+            disposition = 'RUNTIME_SOURCED'
         elif in_r:
             disposition = 'RUNTIME_GENERATED' if generated(i) else 'RUNTIME'
         elif i in seams:
@@ -517,6 +541,7 @@ def audit(args):
     disp = collections.Counter(r['disposition'] for r in rows)
     c01 = [r for r in rows if r['disposition'] == 'RUNTIME_C01']
     c01_kind = collections.Counter(r['runtime_kind'] for r in c01)
+    src_rows = [r for r in rows if r['disposition'] == 'RUNTIME_SOURCED']
     cand_only = [r for r in rows if r['disposition'] == 'CANDIDATE_ONLY']
     cand_only_cat = collections.Counter(r['candidate_category'] for r in cand_only)
     seam_rows = [r for r in rows if r['disposition'].startswith('SEAM_')]
@@ -551,6 +576,9 @@ def audit(args):
         '(0.47A spell tomes / scrolls); they are not curated.',
         f'- **C01 templates: {len(c01)}** curated candidates now have a runtime template '
         f'({", ".join(f"{k} {v}" for k, v in sorted(c01_kind.items()))}), all `sourcePending`.',
+        f'- **Sourced catalogue items: {len(src_rows)}** have a live source (0.47 C seams, `SEAMS.md`: cursed gear '
+        f'from the `CursedGear` loot pool, vendor-sold items) and are Grimoire entries '
+        f'({", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(r["runtime_kind"] for r in src_rows).items()))}).',
         f'- Seams (referenced, not supported yet): {len(seam_rows)}. Candidate-only (not referenced by a live '
         f'system): {len(cand_only)}.',
         '',
