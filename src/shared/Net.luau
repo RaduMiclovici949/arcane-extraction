@@ -45,6 +45,9 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 E03 caravans (Caravans047 flag, Map)
+	"RequestCaravanBuy", -- (tripId: string, index: number)  buy one unit from a stopped caravan / its public fallback supply in reach
+	"CaravanStock", -- (server -> client: { tripId, name, fallback, selling, left, mine, perPlayer, offers = { index, name, price } })
 	"RequestAppraise", -- (uid: string)  0.47 C03, RareProvenance flag, Tavern/Neighborhood: appraise a stash item for a fee
 	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee })  0.47 C03
 	-- 0.47 C02 gear (GearProgression flag; Tavern / Neighborhood, never in a run)

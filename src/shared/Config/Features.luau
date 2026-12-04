@@ -323,6 +323,24 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 E03: supply caravans (Config/Caravans047, CaravanService) travel
+	-- their district routes on the world clock and sell capped stock at stops;
+	-- a failed escort leaves a public fallback supply. Off = no caravans.
+	Caravans047 = {
+		default = false,
+		since = "0.47",
+		gate = "Caravans047 tests + Studio caravan run (departure, stop, purchase, fallback)",
+		description = "Scheduled supply caravans selling capped stock at district stops.",
+	},
+	-- 0.47 E03: natural hazard contracts (Config/NaturalHazards047,
+	-- NaturalHazardService): event-only marked patches; never near exits or
+	-- spawns, never on Ghosts. Off = no hazard patches.
+	NaturalHazards047 = {
+		default = false,
+		since = "0.47",
+		gate = "Caravans047 hazard tests + Studio hazard run (warning, ticks, exposure cap, Ghost immunity)",
+		description = "Event-only natural hazard patches with capped exposure.",
+	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
 	-- their sites (identify / fixture / route / defeat / recover branch law /
@@ -425,6 +443,8 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Caravans047",
+		"NaturalHazards047",
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",
