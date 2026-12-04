@@ -36,6 +36,7 @@ local Maps = require(Shared.Config.Maps)
 local Util = script.Parent.Parent.Parent.Util
 local AmbientRoster = require(Util.AmbientRoster)
 local AuthoredCatalog = require(Util.AuthoredCatalog)
+local NpcRosterConfig = require(script.Parent.Parent.Parent.Config.NpcRoster047)
 local Prompts = require(Util.Prompts)
 local DangerResponse = require(Util.DangerResponse)
 local NpcSimulation = require(Util.NpcSimulation)
@@ -426,6 +427,9 @@ function TownsfolkService:Start()
 		end
 		local authoredNames: { [string]: boolean } = {}
 		for _, npc in AuthoredCatalog.Npcs do
+			authoredNames[npc.name] = true
+		end
+		for _, npc in NpcRosterConfig.Npcs do -- 0.47 D01: roster names are taken too
 			authoredNames[npc.name] = true
 		end
 		local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
