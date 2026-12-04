@@ -15,6 +15,8 @@ This script snapshots every tracked file, then runs, in order:
   sites047_reconcile.py              E/SITES.md reconciliation block
   lune sockets047 -> sockets047.py   B/SOCKETS.csv, POOLS.csv, ACQUISITION.csv, SOCKETS.md
   lune items047 -> items047.py audit C/ITEMS.csv + ITEMS.md
+  e047_catalogue.py (+ lune)         E/CATALOGUE_AUDIT.md + tests/fixtures/Catalogue047E.json
+                                     (FA-0.47-03 full catalogue audit; fails on an unregistered finding)
   stylua src tests
 
 and lists every file whose content changed (line endings ignored: the CSV
@@ -84,6 +86,7 @@ def main():
             py + [audit + 'sockets047.py', '--bible', args.bible, '--runtime', sockets, '--repo', '.'],
             [lune, 'run', audit + 'items047', items],
             py + [audit + 'items047.py', 'audit', '--bible', args.bible, '--runtime', items, '--repo', '.'],
+            py + [audit + 'e047_catalogue.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
             [stylua, 'src', 'tests'],
         ]
         for step in steps:

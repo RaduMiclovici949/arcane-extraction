@@ -269,4 +269,12 @@ function Rules.canWander(
 	return true, nil
 end
 
+-- The Config/Cosmetics title a passed challenge grants: a new boss's own
+-- `title`, an inherited boss's bible title (0.47 E catalogue audit), else nil
+-- (event and quest bosses have no challenge).
+function Rules.challengeTitle(defId: string): string?
+	local boss = Bosses047.ById[defId]
+	return if boss then boss.title else Bosses047.InheritedTitles[defId]
+end
+
 return table.freeze(Rules)

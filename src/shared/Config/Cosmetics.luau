@@ -126,6 +126,15 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleWitnessGatekeeper = { displayName = "Witness of the Broken Road", slot = "Title" },
 	TitleWitnessVharax = { displayName = "Witness of the Last Wyrm", slot = "Title" },
 	TitleWitnessHorizon = { displayName = "Witness of the Horizon", slot = "Title" },
+	-- 0.47 E catalogue audit: the inherited bosses' bible challenge titles (Config/Bosses047.InheritedTitles)
+	TitleWitnessBellkeeper = { displayName = "Bellkeeper Under the Weir Witness", slot = "Title" },
+	TitleWitnessBlackstoneHound = { displayName = "The Blackstone Hound Witness", slot = "Title" },
+	TitleWitnessBellDiver = { displayName = "The Bell Diver Witness", slot = "Title" },
+	TitleWitnessExchequerGolem = { displayName = "The Exchequer Golem Witness", slot = "Title" },
+	TitleWitnessErrataChoir = { displayName = "The Errata Choir Witness", slot = "Title" },
+	TitleWitnessRelayCustodian = { displayName = "Relay Custodian Witness", slot = "Title" },
+	TitleWitnessCrownsProxy = { displayName = "The Crown's Proxy Witness", slot = "Title" },
+	TitleWitnessLastAnchorage = { displayName = "Keeper of Last Anchorage Witness", slot = "Title" },
 	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
 	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
 	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },

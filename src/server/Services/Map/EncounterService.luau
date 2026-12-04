@@ -195,7 +195,8 @@ local function settle(entry: Running)
 		local seals: { [string]: string }? = nil
 		if bosses047On() and not entry.event and not entry.def.quest then
 			if entry.challenge then
-				local title = entry.def.boss and entry.def.boss.title
+				-- new bosses: their own title; inherited: the bible title (catalogue audit)
+				local title = Rules047.challengeTitle(entry.def.id)
 				for userId in challengers do
 					local player = Players:GetPlayerByUserId(userId)
 					if player and title then

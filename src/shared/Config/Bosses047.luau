@@ -429,6 +429,20 @@ local wandering: { Wandering } = {
 	},
 }
 
+-- 0.47 E catalogue audit (FA-0.47-03): the bible challenge title of the eight
+-- inherited permanent bosses (Encounters_80 expansion_challenge.title). Their
+-- challenge (OB-E-11) grants it like a new boss's `title`; ids in Config/Cosmetics.
+local inheritedTitles: { [string]: string } = {
+	["H.B1"] = "TitleWitnessBellkeeper",
+	["H.B2"] = "TitleWitnessBlackstoneHound",
+	["S.B1"] = "TitleWitnessBellDiver",
+	["S.B2"] = "TitleWitnessExchequerGolem",
+	["M.B1"] = "TitleWitnessErrataChoir",
+	["M.B2"] = "TitleWitnessRelayCustodian",
+	["A.B1"] = "TitleWitnessCrownsProxy",
+	["A.B2"] = "TitleWitnessLastAnchorage",
+}
+
 local byId: { [string]: Boss } = {}
 for _, boss in bosses do
 	assert(not byId[boss.id] and #boss.phases == 3, `Bosses047: bad boss {boss.id}`)
@@ -460,6 +474,7 @@ return deepFreeze({
 	SummonByBoss = summonByBoss,
 	Wandering = wandering,
 	WanderingById = wanderingById,
+	InheritedTitles = inheritedTitles,
 	-- [DEFAULT] (0.47 autonomous design)
 	ArenaRadius = 60, -- bible leash 60
 	WipeSeconds = 40,

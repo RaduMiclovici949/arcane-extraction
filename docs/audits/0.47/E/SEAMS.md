@@ -26,7 +26,7 @@ seconds + failure aftermath. Wandering roll on the eligible chain's start. Chain
 home 14 studs out of the door + 10 to the side, observation spot 18 further out, range 40, hold 1.5 s, rare 5 %,
 flee on approach <= 14 studs at >= 18 studs/s for 10 s, shy radius 9, path ring 8 every 4 s, move 10 studs/s,
 variant looks. Warning-phase receipt = present for every marked lane and never hit. Inherited bosses get no
-challenge title.
+challenge title (superseded by the catalogue audit: they grant their bible title, `Bosses047.InheritedTitles`).
 
 ## Open seams (all registered)
 
