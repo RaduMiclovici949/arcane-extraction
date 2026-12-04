@@ -123,8 +123,9 @@ local chapters: { Chapter } = {
 		-- v8: + 2 site tools: Cargo Inspection Lens, Anchor Alignment Plumb (0.47 E closure OB-D-02)
 		-- v9: + 164 special collectibles (16 Perfect Echoes, 40 Fracturing Relics, 8 named
 		-- relics, 100 secret rewards) and 7 appraisal lenses (0.47 E special loot, FA-0.47-05)
-		version = 9,
-		size = 490,
+		-- v10: + 7 puzzle-cache relics, now live at their authored sockets (0.47 E closure OB-E-24)
+		version = 10,
+		size = 497,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},

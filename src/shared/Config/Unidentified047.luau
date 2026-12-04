@@ -20,8 +20,10 @@
 --   ThePetitionNeverAnswered    "a hidden historical court cabinet"
 --   TheMirroroftheAbsentCourt   "after an eligible hidden mirror passage puzzle"
 --   TheLastUnbrokenMap          "an archival map compartment through evidence investigation"
--- Only the Mirror has a live source today (its A.D04.06 cache,
--- SpecialLoot047); the others spawn unidentified once their sources land.
+-- Every one has a live source (Config/SpecialLoot047): the Mirror its rare
+-- A.D04.06 cache roll; the other seven their bible puzzle cache, the
+-- concealed find at their site's socket after the trigger secret is solved
+-- (0.47 E closure OB-E-24, Services/Map/PuzzleCacheService).
 
 local ids: { string } = {
 	"GDE.Item.TheUnbrokenTownSeal",

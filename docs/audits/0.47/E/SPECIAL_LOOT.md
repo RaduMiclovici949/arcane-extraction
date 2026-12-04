@@ -6,7 +6,7 @@ Founder **FA-0.47-05** (amends FD46-02, supersedes FA-0.47-04) and obligation **
 |---|---|---|---|---|
 | Perfect Echo (`GDE.Boss.*`, Mythical) | 16 | Valuable | a share of the boss's own jackpot outcome | Artifacts |
 | Secret relic (`GDE.Flex.*`, Mythical / Divine) | 40 | Valuable | its own secret, once per account | Artifacts |
-| Named relic (`GDE.Item.The*`) | 8 | Valuable | its authored source (4 caches, 2 events, 1 secret, 1 boss challenge) | Artifacts |
+| Named relic (`GDE.Item.*`) | 15 | Valuable | its authored source (4 caches, 7 puzzle caches (closure 2), 2 events, 1 secret, 1 boss challenge) | Artifacts |
 | Secret reward (`GDE.Flex.*`, Rare–Legendary) | 100 | Valuable | its own secret, once per account (replaces the district-pool substitute) | Artifacts |
 | Broom (`GDE.Equipment.*`) | 19 | Broom | district pools (their bible pool entries) | Armory |
 | Appraisal lens (`GDE.Utility.*`) | 7 | Tool | 6 from district Work pools; `GDE.Utility.0015` from the Tavern vendor | Artifacts |
@@ -90,7 +90,7 @@ The named relics **are not** the 8 FD46-02 jackpot items: their names, districts
 
 - ~~"Unidentified until appraised"~~: done in "Custody" below (OB-E-22, save v29, narrowed by FA-0.47-07).
 - Item mutations and serials: G / 0.65. The home appraisal station UI is F (the appraiser exists in the Tavern and Neighborhood places).
-- `Config/AcquisitionSources` status rows are unchanged. The named relics' sources are bound through `SpecialLoot047`; a status refresh belongs to the next audit regeneration.
+- ~~`Config/AcquisitionSources` status rows~~: refreshed in closure 2 (OB-E-23, below).
 - No Studio run in this lane (brief: no Studio). The script below is for the E runtime bench.
 
 ## Studio test script (E runtime bench)
@@ -117,7 +117,7 @@ Set the Workspace attributes `Feature_SpecialLoot047 = true`, `Feature_Explorati
   - With something owed, the solved secret's trail opens again (`Explore.ReclaimTrail`).
   - The last step re-yields exactly the owed items that are still held nowhere, under receipt `reclaim:<secretId>:<runId>` (kind `SecretReclaim`): at most one re-yield per secret per run. The same claim clears their marks.
   - Delivery is the same physical custody as before: bag, then a reserved drop. Extraction stays the way to keep it.
-- Limitation: a reserved drop released after its owner left the server (the 90 s leave grace) is not marked, because the profile is gone.
+- ~~Limitation: a drop released after its owner left is not marked~~: fixed in closure 2 (OB-E-25, below).
 
 **OB-E-22: "unidentified until appraised", narrowed by founder FA-0.47-07.**
 - **Set (`Config/Unidentified047`, 8 items):** each is marked `unidentified_at_spawn` in the bible, and its bible acquisition is a concealed, hidden or sealed find behind a puzzle or clue chain:
@@ -129,12 +129,12 @@ Set the Workspace attributes `Feature_SpecialLoot047 = true`, `Feature_Explorati
   - The Petition Never Answered: hidden court cabinet
   - Mirror of the Absent Court: hidden mirror-passage puzzle
   - The Last Unbroken Map: archival compartment + evidence investigation
-- Only the Mirror has a live source (its A.D04.06 cache). The others spawn unidentified once Chapter F/G binds their sources.
+- All 8 have a live source: the Mirror its A.D04.06 cache roll, the other 7 their puzzle cache (closure 2, OB-E-24).
 - **Always identified (the test enforces this):**
   - equipment of any rarity
   - boss rewards
   - Perfect Echoes
-  - secret artifacts and relics (so OB-E-21 and OB-E-22 never interact)
+  - secret artifacts and relics (a secret's own grants are never unidentified; the 7 puzzle-cache relics are unidentified AND custody-tracked, closure 2)
   - the FD46-02 jackpot collectibles
   - brooms, lenses and all container / pool loot
 - **Mechanism:**
@@ -155,6 +155,38 @@ Set the Workspace attributes `Feature_SpecialLoot047 = true`, `Feature_Explorati
 3. In the next run, walk the trail again. "The trail ... stirs again", the items are back in the bag, and `Progress.Atlas` is unchanged. Walk it again: "already recorded".
 4. From a Server `execute_luau`: `InventoryService:CreateIntoBag(player, "GDE.Item.TheMirroroftheAbsentCourt")`. The bag item has `u = true`, and the client `InventorySnapshot` shows `Unidentified.Relic` with rarity Mythical.
 5. Extract. At the Tavern appraiser the row reads "Unidentified Mythical relic"; appraising it costs 80 g. The report starts "Identified!", the stash item no longer has `u`, and the row shows its name.
+
+## Closure 2 (OB-E-23 / 24 / 25; branch `feature/0.47E-closure2`)
+
+**OB-E-24: the 7 relics without a source get their bible `puzzle_cache` path** (Special_Acquisition_80: probability 1, "once per character; no retry roll", an overlay on a counted socket, no generic grant). `SpecialLoot047` path `PuzzleCache` (generated: `items047.py` `PUZZLE_CACHES`, checked against the `AcquisitionSources` row: id, socket, trigger, chance 1); the templates move from `Catalog047` (`sourcePending`) to `Special047` (same ids, values, slots; + collection, lore); Grimoire Artifacts v10 = 497.
+
+| Relic | Trigger secret (Exploration047 trail) | Concealed at |
+|---|---|---|
+| Town Seal | `GDE.Secret.H.D02.1` The Eleventh Door | `GDE.Socket.H.D02.06` sealed vault, Aldermark Sealed Deed Cellar |
+| Portrait of the Empty Chair | `GDE.Secret.H.D10.1` The Empty Chair's Invitation | `GDE.Socket.H.D10.06` = live `H.LegacySocket.104`, the Manor Vault safe (B02 MAPPED_SEMANTIC) |
+| The Canal That Never Was | `GDE.Secret.S.D02.1` The Step Under Water | `GDE.Socket.S.D02.06` |
+| Ballroom in a Bottle | `GDE.Secret.S.D06.1` The Rose That Remembers | `GDE.Socket.S.D06.06` |
+| Book of Unwritten Footnotes | `GDE.Secret.M.D02.1` The Page That Knew You | `GDE.Socket.M.D02.06` |
+| The Petition Never Answered | `GDE.Secret.A.D02.1` The Voice Before Judgment | `GDE.Socket.A.D02.06` |
+| The Last Unbroken Map | `GDE.Secret.A.D07.1` The Map That Folded the World | `GDE.Socket.A.D07.06` |
+
+- `LootService` asks `PuzzleCacheService:Search` after every access rule (crime consent, break-in, Red or permit). Until the trail is solved the socket is an ordinary vault.
+- First find: receipt `acq:<source>` (Kind `Acquisition`, `AcquisitionKeys`) + durable `Quests.ItemClaims["CLAIM.<source>"]`. Delivered straight to the searcher (never left in the shared contents): bag, else an owner-reserved drop, else nothing committed (`PuzzleCache.BagFull`). Spawns unidentified (`CreateLoot`, flags `Unidentified047` + `RareProvenance`).
+- Custody as OB-E-21: a loss after the claim marks `RELOST.<item>` (`SecretCustody.markLost`, owed only after its own claim); the same socket gives it back once per loss (`reclaim:<socket>:<runId>`). No new socket, no save change.
+
+**OB-E-25: a drop released after its owner left keeps its mark.** No queue is needed: `SecretCustodyService` (`DataService:OnReleasing`, Map) marks every secret / puzzle item still lying for the leaving owner (`ReservedDropService:LyingFor`) **in the final save**, before the 90 s release that has no profile. If the owner returns within the grace and picks it up, holding it clears the mark (`OnChanged`); while it lies there, `Holds()` blocks any re-yield. So the next load always carries the mark. No MemoryStore, no DataStore write outside the profile.
+
+**OB-E-23: generators reproduce the committed state.** `tools/audit/regen047.py` runs every 0.47 generator (items, bosses, events, wildlife, enemies, quests, NPCs, deep, explore + its Lune obstacle dump, sites, sockets + dump, items audit + dump) and StyLua, then lists every file whose content changed (exit 0 clean, 1 drift). Drift found and fixed: `enemies047_tail.luau.in` still had the removed `DistrictOffset` (OB-E-03), `explore047.py` the old `Explore.RewardDelivered` text; `C/ITEMS.csv` / `ITEMS.md` and `B/ACQUISITION.csv` / `SOCKETS.md` regenerated. `bosses047.py`: no drift. `AcquisitionSources`: "bound" now means live (trigger at runtime AND a grant path): 18 rows (the 15 named relics + the 3 site counters); `Loot047`, `Seams047C` updated.
+
+Tests: `tests/Closure047E.spec.luau` (9).
+
+**Studio script.** Workspace `Feature_Exploration047`, `Feature_AuthoredWorld`, `Feature_SpecialLoot047`, `Feature_Unidentified047`, `Feature_RareProvenance` = true, `PlaceKind = "Map"`, `MapId = "Map1"`; Play.
+1. Search the Aldermark Sealed Deed Cellar vault `GDE.Socket.H.D02.06` (break in, Red): ordinary loot, no relic.
+2. Solve `GDE.Secret.H.D02.1` (three `DebugPromptTrigger` steps), search the vault again: "What The Eleventh Door taught you opens a concealed compartment here."; the bag holds `GDE.Item.TheUnbrokenTownSeal` with `u = true`; the card reads "Unidentified Epic relic". Search again: nothing more.
+3. Die while Red: `Quests.ItemClaims["RELOST.GDE.Item.TheUnbrokenTownSeal"] == true`. Next run, search the vault: recovered once.
+4. Portrait: solve `GDE.Secret.H.D10.1`, break into the Manor Vault, search the safe (`SocketId = "H.LegacySocket.104"`).
+5. OB-E-25: fill the bag, solve a secret (its artifact lies as a reserved drop), then stop the play session: Output shows no `OnReleasing callback failed`. The next-load path is Lune-tested (mock saves do not persist).
+6. Extract with the Seal and appraise it at the Tavern (20 g = 20 x tier 1): "Identified!".
 
 <!-- special047:generated:start -->
 
@@ -218,14 +250,21 @@ _Generated by `tools/audit/items047.py gen` (section special047). One row per sp
 | `GDE.Flex.0158` | A Flame Below Water | SecretRelic | secret GDE.Secret.S.D05.1 (once per account) | Divine (T2) | 900 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | 1 (once per account) |
 | `GDE.Flex.0159` | The Astronomer's Unsent Warning | SecretRelic | secret GDE.Secret.M.D05.1 (once per account) | Divine (T3) | 3000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | 1 (once per account) |
 | `GDE.Flex.0160` | The Weight of the Empty Sky | SecretRelic | secret GDE.Secret.A.D05.1 (once per account) | Divine (T4) | 12000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | 1 (once per account) |
+| `GDE.Item.PortraitoftheEmptyChair` | Portrait of the Empty Chair | NamedRelic | concealed find at socket GDE.Socket.H.D10.06 (live H.LegacySocket.104) after GDE.Secret.H.D10.1, unidentified | Epic (T1) | 90 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
 | `GDE.Item.TheAnchoroftheFirstDawn` | The Anchor of the First Dawn | NamedRelic | socket GDE.Socket.A.D10.02 | Mythical (T4) | 8400 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | vault Mythical rate per refill |
+| `GDE.Item.TheBallroominaBottle` | The Ballroom in a Bottle | NamedRelic | concealed find at socket GDE.Socket.S.D06.06 after GDE.Secret.S.D06.1, unidentified | Legendary (T2) | 480 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
+| `GDE.Item.TheBookofUnwrittenFootnotes` | The Book of Unwritten Footnotes | NamedRelic | concealed find at socket GDE.Socket.M.D02.06 after GDE.Secret.M.D02.1, unidentified | Legendary (T3) | 1400 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
+| `GDE.Item.TheCanalThatNeverWas` | The Canal That Never Was | NamedRelic | concealed find at socket GDE.Socket.S.D02.06 after GDE.Secret.S.D02.1, unidentified | Epic (T2) | 350 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
 | `GDE.Item.TheCoinWithoutaMonarch` | The Coin Without a Monarch | NamedRelic | socket GDE.Socket.S.D04.06 | Mythical (T2) | 600 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | vault Mythical rate per refill |
 | `GDE.Item.TheFirstPhoenixFeather` | The First Phoenix Feather | NamedRelic | event EV1:H success | Divine (T1) | 300 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | major Divine rate per contributor |
 | `GDE.Item.TheHourglassofEternity` | The Hourglass of Eternity | NamedRelic | event GDE.Event.M.D05 success | Divine (T3) | 3000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | major Divine rate per contributor |
 | `GDE.Item.TheIndexofMissingNames` | The Index of Missing Names | NamedRelic | secret GDE.Secret.M.D07.1 (once per account) | Mythical (T3) | 2100 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | 1 (once per account) |
+| `GDE.Item.TheLastUnbrokenMap` | The Last Unbroken Map | NamedRelic | concealed find at socket GDE.Socket.A.D07.06 after GDE.Secret.A.D07.1, unidentified | Legendary (T4) | 5000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
 | `GDE.Item.TheLastWyrmsSkull` | The Last Wyrm's Skull | NamedRelic | boss GDE.Boss.07 jackpot (challengers) | Divine (T4) | 12000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | 1 of a Divine outcome |
 | `GDE.Item.TheMirroroftheAbsentCourt` | The Mirror of the Absent Court | NamedRelic | socket GDE.Socket.A.D04.06 after GDE.Secret.A.D04.1 | Mythical (T4) | 8400 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | vault Mythical rate per refill |
+| `GDE.Item.ThePetitionNeverAnswered` | The Petition Never Answered | NamedRelic | concealed find at socket GDE.Socket.A.D02.06 after GDE.Secret.A.D02.1, unidentified | Epic (T4) | 3000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
 | `GDE.Item.TheShatteredSovereignsCrown` | The Shattered Sovereign's Crown | NamedRelic | socket GDE.Socket.A.D06.06 | Divine (T4) | 12000 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; tradable + certificate (Mythical / Divine) | vault Divine rate per refill |
+| `GDE.Item.TheUnbrokenTownSeal` | The Unbroken Town Seal | NamedRelic | concealed find at socket GDE.Socket.H.D02.06 after GDE.Secret.H.D02.1, unidentified | Epic (T1) | 90 | collectible: display (trophy wall, rare-flex line), certificate, appraisal set | Artifacts | unbound; merchant-only (F02) | 1 (once per account; found again after a loss) |
 | `GDE.Flex.0021` | The Weight of a Promise | SecretReward | secret GDE.Secret.H.D01.1 (once per account) | Rare (T1) | 55 | collectible: display (trophy wall), appraisal set; merchant value (F02) | Artifacts | unbound; merchant-only (F02) | 1 (once per account) |
 | `GDE.Flex.0022` | The Cargo With No Destination | SecretReward | secret GDE.Secret.S.D01.1 (once per account) | Rare (T2) | 170 | collectible: display (trophy wall), appraisal set; merchant value (F02) | Artifacts | unbound; merchant-only (F02) | 1 (once per account) |
 | `GDE.Flex.0023` | The Examination With No Question | SecretReward | secret GDE.Secret.M.D01.1 (once per account) | Rare (T3) | 550 | collectible: display (trophy wall), appraisal set; merchant value (F02) | Artifacts | unbound; merchant-only (F02) | 1 (once per account) |

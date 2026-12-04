@@ -343,7 +343,7 @@ return function(Runtime: any, Test: any)
 			expect(Grimoire.ById.Armory.version).toBe(6) -- v4 E seams (boss items), v5 OB-D-01, v6 brooms
 			-- v8: the 0.47 E closure field kit (tests/ItemSeams047E); Artifacts v9: + E special loot
 			expect(Grimoire.ById.Arcana.version).toBe(8)
-			expect(Grimoire.ById.Artifacts.version).toBe(9)
+			expect(Grimoire.ById.Artifacts.version).toBe(10) -- v10: OB-E-24 puzzle-cache relics
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do
@@ -352,7 +352,9 @@ return function(Runtime: any, Test: any)
 					expect(live[t.id]).toBeNil()
 				end
 			end
-			expect(pending).toBe(68) -- E seams: 5 caravan items sold; OB-D-01: 207 district-pool items at sockets (3 overlap)
+			-- E seams: 5 caravan items sold; OB-D-01: 207 district-pool items at sockets (3 overlap);
+			-- E closure OB-E-24: 7 puzzle-cache relics moved to Items/Special047
+			expect(pending).toBe(61)
 		end)
 	end)
 

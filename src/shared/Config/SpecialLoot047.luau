@@ -11,6 +11,11 @@
 --   Cache    one exceptional roll per refill at socket `source` for the
 --            first searcher, at the Config/Jackpots `rate` of the item's
 --            rarity; `requires` = a secret that searcher has solved
+--   PuzzleCache  the concealed find at socket `source` (live SocketId
+--            `container` when it differs) for a searcher who solved the
+--            secret `requires`: once per account (receipt acq:<acquisition>
+--            + durable claim CLAIM.<acquisition>), physical, found again once
+--            per loss (Util/SecretCustody); Services/Map/PuzzleCacheService
 --   Event    one exceptional roll per eligible contributor of the event
 --            `source` (success), at the `rate` of the item's rarity
 --   Pool     a bound entry of the district pools `source` (LootTables)
@@ -20,12 +25,14 @@
 export type Source = {
 	id: string, -- Config/Items id
 	group: string, -- Echo | SecretRelic | SecretReward | NamedRelic | Broom | Lens
-	path: string, -- Jackpot | Secret | Cache | Event | Pool | Vendor
+	path: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor
 	source: string,
 	share: number?,
 	challenge: boolean?,
 	rate: string?, -- Config/Jackpots source whose rate applies
 	requires: string?, -- a secret the player must have solved
+	acquisition: string?, -- PuzzleCache: its Config/AcquisitionSources id
+	container: string?, -- PuzzleCache: the live SocketId if not `source`
 }
 
 local list: { Source } = {
@@ -86,11 +93,44 @@ local list: { Source } = {
 	{ id = "GDE.Flex.0159", group = "SecretRelic", path = "Secret", source = "GDE.Secret.M.D05.1" },
 	{ id = "GDE.Flex.0160", group = "SecretRelic", path = "Secret", source = "GDE.Secret.A.D05.1" },
 	{
+		id = "GDE.Item.PortraitoftheEmptyChair",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.H.D10.06",
+		requires = "GDE.Secret.H.D10.1",
+		acquisition = "GDE.SpecialSource.GdeItemPortraitoftheemptychair",
+		container = "H.LegacySocket.104",
+	},
+	{
 		id = "GDE.Item.TheAnchoroftheFirstDawn",
 		group = "NamedRelic",
 		path = "Cache",
 		source = "GDE.Socket.A.D10.02",
 		rate = "vault",
+	},
+	{
+		id = "GDE.Item.TheBallroominaBottle",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.S.D06.06",
+		requires = "GDE.Secret.S.D06.1",
+		acquisition = "GDE.SpecialSource.GdeItemTheballroominabottle",
+	},
+	{
+		id = "GDE.Item.TheBookofUnwrittenFootnotes",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.M.D02.06",
+		requires = "GDE.Secret.M.D02.1",
+		acquisition = "GDE.SpecialSource.GdeItemThebookofunwrittenfootnotes",
+	},
+	{
+		id = "GDE.Item.TheCanalThatNeverWas",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.S.D02.06",
+		requires = "GDE.Secret.S.D02.1",
+		acquisition = "GDE.SpecialSource.GdeItemThecanalthatneverwas",
 	},
 	{
 		id = "GDE.Item.TheCoinWithoutaMonarch",
@@ -109,6 +149,14 @@ local list: { Source } = {
 	},
 	{ id = "GDE.Item.TheIndexofMissingNames", group = "NamedRelic", path = "Secret", source = "GDE.Secret.M.D07.1" },
 	{
+		id = "GDE.Item.TheLastUnbrokenMap",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.A.D07.06",
+		requires = "GDE.Secret.A.D07.1",
+		acquisition = "GDE.SpecialSource.GdeItemThelastunbrokenmap",
+	},
+	{
 		id = "GDE.Item.TheLastWyrmsSkull",
 		group = "NamedRelic",
 		path = "Jackpot",
@@ -125,11 +173,27 @@ local list: { Source } = {
 		requires = "GDE.Secret.A.D04.1",
 	},
 	{
+		id = "GDE.Item.ThePetitionNeverAnswered",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.A.D02.06",
+		requires = "GDE.Secret.A.D02.1",
+		acquisition = "GDE.SpecialSource.GdeItemThepetitionneveranswered",
+	},
+	{
 		id = "GDE.Item.TheShatteredSovereignsCrown",
 		group = "NamedRelic",
 		path = "Cache",
 		source = "GDE.Socket.A.D06.06",
 		rate = "vault",
+	},
+	{
+		id = "GDE.Item.TheUnbrokenTownSeal",
+		group = "NamedRelic",
+		path = "PuzzleCache",
+		source = "GDE.Socket.H.D02.06",
+		requires = "GDE.Secret.H.D02.1",
+		acquisition = "GDE.SpecialSource.GdeItemTheunbrokentownseal",
 	},
 	{ id = "GDE.Flex.0021", group = "SecretReward", path = "Secret", source = "GDE.Secret.H.D01.1" },
 	{ id = "GDE.Flex.0022", group = "SecretReward", path = "Secret", source = "GDE.Secret.S.D01.1" },

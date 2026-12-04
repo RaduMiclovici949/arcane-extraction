@@ -85,7 +85,7 @@ SERVICE_STRINGS = [
     ('Explore.Clue', 'Clue: {clue}'),
     ('Explore.StepFound', 'Lead {done}/3: {action}. Next, at {site}: {nextAction}'),
     ('Explore.SecretSolved', 'Secret found: {name}. {reveal}'),
-    ('Explore.RewardDelivered', '{item} was delivered to your stash.'),
+    ('Explore.RewardDelivered', 'You found {item}! Extract to keep it.'),
     ('Explore.CouldNotSave', 'The discovery could not be saved. Open the compartment again.'),
     ('Explore.RiteStep', '{name}: {done}/3 of the rite done.'),
     ('Explore.RiteReset', '{name} falls apart. Begin again with Read Rune.'),

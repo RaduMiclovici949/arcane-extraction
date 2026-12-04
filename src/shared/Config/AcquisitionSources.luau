@@ -15,13 +15,16 @@
 -- A source never adds a socket or a fallback generic grant: a cache source
 -- is an overlay on its counted socket (LootTables / docs SOCKETS.md).
 --
--- `status` says whether the TRIGGER already exists at runtime ("bound":
--- verified by tests/Loot047.spec) or is still a planning id ("pending");
+-- `status` says whether the source is LIVE ("bound": its trigger exists at
+-- runtime AND a runtime path grants the item from it; verified by
+-- tests/Loot047.spec and tests/Closure047E.spec) or not yet ("pending");
 -- `owner` is the chapter that wires the grant (and binds a pending trigger).
--- Every `item` is a Chapter C candidate id until C creates it (open seam).
--- Nothing reads this registry at runtime yet: no source grants anything
--- before its owner binds it. Rows are the 80 bible candidates
--- (Special_Acquisition_80.json); chances are the candidate values.
+-- Live paths (0.47 E closure, OB-E-23 refresh): Config/SpecialLoot047 (named
+-- relics: caches, puzzle caches, events, the boss share, the secret relic)
+-- and Config/SiteCounters047 (the three authored site counters). The
+-- registry itself is still read only by audits and tests. Rows are the 80
+-- bible candidates (Special_Acquisition_80.json); chances are the candidate
+-- values.
 
 export type Family = {
 	trigger: string, -- what the trigger id names when bound
@@ -96,7 +99,7 @@ local Sources: { Source } = {
 		chance = 1,
 		price = 1350,
 		conditions = { "legal_vendor", "stock_available", "atomic_payment" },
-		status = "pending",
+		status = "bound",
 		owner = "C",
 	},
 	{
@@ -250,7 +253,7 @@ local Sources: { Source } = {
 		chance = 1,
 		price = 153,
 		conditions = { "legal_vendor", "stock_available", "atomic_payment" },
-		status = "pending",
+		status = "bound",
 		owner = "C",
 	},
 	{
@@ -468,7 +471,7 @@ local Sources: { Source } = {
 		chance = 1,
 		price = 22,
 		conditions = { "legal_vendor", "stock_available", "atomic_payment" },
-		status = "pending",
+		status = "bound",
 		owner = "C",
 	},
 	{
@@ -673,7 +676,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.H.D10.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -878,7 +881,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.A.D10.02",
 		chance = 8e-05,
 		conditions = { "exact_container", "eligible_access", "server_search_receipt" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -891,7 +894,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.S.D06.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -904,7 +907,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.M.D02.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -917,7 +920,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.S.D02.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -943,7 +946,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.S.D04.06",
 		chance = 8e-05,
 		conditions = { "exact_container", "eligible_access", "server_search_receipt" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -967,7 +970,7 @@ local Sources: { Source } = {
 		trigger = "GDE.Event.M.D05",
 		chance = 1e-05,
 		conditions = { "terminal_success", "verified_contribution" },
-		status = "pending",
+		status = "bound",
 		owner = "E",
 	},
 	{
@@ -980,7 +983,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.M.D07.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1024,7 +1027,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.A.D07.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1036,7 +1039,7 @@ local Sources: { Source } = {
 		trigger = "GDE.Boss.07",
 		chance = 1,
 		conditions = { "terminal_success", "eligible_contribution", "challenge_success" },
-		status = "pending",
+		status = "bound",
 		owner = "E",
 	},
 	{
@@ -1049,7 +1052,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.A.D04.06",
 		chance = 8e-05,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1062,7 +1065,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.A.D02.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1088,7 +1091,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.A.D06.06",
 		chance = 1e-05,
 		conditions = { "exact_container", "eligible_access", "server_search_receipt" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{
@@ -1113,7 +1116,7 @@ local Sources: { Source } = {
 		socket = "GDE.Socket.H.D02.06",
 		chance = 1,
 		conditions = { "verified_local_puzzle", "legal_or_crime_access", "distance_and_target" },
-		status = "pending",
+		status = "bound",
 		owner = "D",
 	},
 	{

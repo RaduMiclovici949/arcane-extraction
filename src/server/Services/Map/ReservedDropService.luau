@@ -204,6 +204,19 @@ function ReservedDropService:Holds(player: Player, templateId: string): boolean
 	return false
 end
 
+-- 0.47 E closure OB-E-25: template ids of every drop still lying for this
+-- player (any run). SecretCustodyService marks them before the leaving
+-- owner's final save: the release 90 s later has no profile to mark.
+function ReservedDropService:LyingFor(player: Player): { string }
+	local ids: { string } = {}
+	for _, drop in ledger.drops do
+		if drop.owner == player.UserId then
+			table.insert(ids, drop.item.id)
+		end
+	end
+	return ids
+end
+
 -- 0.47 E OB-E-21: callback(player, templateIds) when drops of a player who is
 -- still here are released unclaimed (their run ended). Must not yield.
 function ReservedDropService:OnReleased(callback: (Player, { string }) -> ())

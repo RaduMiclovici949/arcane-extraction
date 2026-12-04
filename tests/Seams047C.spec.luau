@@ -517,10 +517,14 @@ return function(Runtime: any, Test: any)
 				"GDE.VendorBinding.ArrivalRingCommemorativeDisc",
 				"GDE.VendorBinding.ThermalWitnessStrip",
 			}, " "))
-			-- the registry keeps the site-NPC trigger pending (D / G places the NPC)
+			-- the registry keeps a site-NPC trigger pending until its authored site
+			-- counter sells it (0.47 E closure OB-E-20; status refresh OB-E-23)
+			local Counters = Runtime.require(Shared .. "Config/SiteCounters047")
 			for _, source in Sources.Sources do
 				if source.family == "Vendor" then
-					expect(source.status).toBe("pending")
+					local counter = Counters.ByItem[source.item]
+					local live = counter ~= nil and counter.source == source.id
+					expect(`{source.id} {source.status}`).toBe(`{source.id} {if live then "bound" else "pending"}`)
 				end
 			end
 		end)

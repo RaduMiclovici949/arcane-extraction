@@ -18,10 +18,20 @@
 -- farming (a sale, trade, gift or salvage is not a loss: nothing is owed).
 -- An owed mark is also cleared whenever the account holds the item again
 -- (Sigil restoration, a trade in, a pickup). Extraction stays the way to keep it.
+--
+-- 0.47 E closure OB-E-24: a puzzle cache relic (SpecialLoot047 path
+-- PuzzleCache) follows the same custody. It is found once per account at its
+-- socket after its secret is solved (receipt acq:<source> + durable claim
+-- CLAIM.<source>); a loss after that claim marks it owed, and the same
+-- socket gives it back once per loss (receipt reclaim:<socket>:<runId>).
+-- OB-E-25: drops still lying when their owner leaves the server are marked
+-- before the final save (SecretCustodyService), since the 90 s release that
+-- follows has no profile to mark.
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Exploration = require(Shared.Config.Exploration047)
 local ExploreRules = require(Shared.Util.ExploreRules)
+local AcquisitionKeys = require(Shared.Util.AcquisitionKeys)
 local SpecialLoot = require(script.Parent.SpecialLoot047)
 
 local SecretCustody = {}
@@ -36,6 +46,13 @@ for secretId, secret in Exploration.SecretById do
 			secretOfItem[itemId] = secretId
 		end
 	end
+end
+-- puzzle cache relic -> its entry (owed only after its own claim)
+local puzzleOfItem: { [string]: SpecialLoot.PuzzleEntry } = {}
+for _, entry in SpecialLoot.puzzleCaches() do
+	assert(not secretOfItem[entry.id], `SecretCustody: {entry.id} has two custody sources`)
+	secretOfItem[entry.id] = entry.requires
+	puzzleOfItem[entry.id] = entry
 end
 
 -- Everything the secret yields (reward first, then its relics).
@@ -75,13 +92,59 @@ function SecretCustody.isOwed(data: any, itemId: string): boolean
 	return map ~= nil and map[SecretCustody.owedKey(itemId)] == true
 end
 
+-- OB-E-24: the durable claim and the receipt of a puzzle cache's first find.
+function SecretCustody.puzzleClaimKey(entry: SpecialLoot.PuzzleEntry): string
+	return ExploreRules.claimKey(entry.acquisition)
+end
+
+function SecretCustody.puzzleReceipt(entry: SpecialLoot.PuzzleEntry): (string, string)
+	local key, kind = AcquisitionKeys.forSource(entry.acquisition, 1)
+	return key :: string, kind :: string
+end
+
+function SecretCustody.puzzleClaimed(data: any, entry: SpecialLoot.PuzzleEntry): boolean
+	local map = claims(data, false)
+	local receipts = type(data) == "table" and data.Receipts
+	return (map ~= nil and map[SecretCustody.puzzleClaimKey(entry)] == true)
+		or (type(receipts) == "table" and receipts[(SecretCustody.puzzleReceipt(entry))] ~= nil)
+end
+
+-- What a puzzle cache owes this searcher now: "first" (secret solved, never
+-- claimed), "again" (claimed, then lost and held nowhere: one per loss) or
+-- nil (nothing: the compartment stays an ordinary container for them).
+function SecretCustody.puzzleDue(data: any, entry: SpecialLoot.PuzzleEntry, holds: (string) -> boolean): string?
+	if not ExploreRules.solved(data, entry.requires) then
+		return nil
+	elseif not SecretCustody.puzzleClaimed(data, entry) then
+		return "first"
+	elseif SecretCustody.isOwed(data, entry.id) and not holds(entry.id) then
+		return "again"
+	end
+	return nil
+end
+
+-- Inside the first find's claim: the durable once-per-account record.
+function SecretCustody.recordPuzzleClaim(data: any, entry: SpecialLoot.PuzzleEntry)
+	local map = claims(data, true)
+	if map then
+		map[SecretCustody.puzzleClaimKey(entry)] = true
+		map[SecretCustody.owedKey(entry.id)] = nil
+	end
+end
+
 -- Records the loss of `itemIds` (any ids; only secret items of a solved
 -- secret the account no longer holds count). Returns the ids marked.
 function SecretCustody.markLost(data: any, itemIds: { string }, holds: (string) -> boolean): { string }
 	local marked: { string } = {}
 	for _, itemId in itemIds do
 		local secretId = secretOfItem[itemId]
-		if secretId and ExploreRules.solved(data, secretId) and not holds(itemId) then
+		local puzzle = puzzleOfItem[itemId]
+		if
+			secretId
+			and ExploreRules.solved(data, secretId)
+			and (not puzzle or SecretCustody.puzzleClaimed(data, puzzle))
+			and not holds(itemId)
+		then
 			local map = claims(data, true)
 			if map and map[SecretCustody.owedKey(itemId)] ~= true then
 				map[SecretCustody.owedKey(itemId)] = true

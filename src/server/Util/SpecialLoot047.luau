@@ -13,6 +13,10 @@
 --                         relic bound to it (once per account, its receipt).
 --   LootService           cacheRelic: one exceptional roll per refill at the
 --                         relic's socket for the first searcher.
+--   PuzzleCacheService    puzzleCache: the concealed find at a socket for a
+--                         searcher who solved its secret (0.47 E closure
+--                         OB-E-24; once per account, receipts and custody
+--                         there).
 --   Events (EV1, M.D05)   eventRelics: one exceptional roll per eligible
 --                         contributor of a successful event.
 -- An exceptional roll uses the FD46-02 rate (Config/Jackpots) of the item's
@@ -27,10 +31,16 @@ local Rules = {}
 
 export type JackpotEntry = { id: string, rarity: string, share: number, challenge: boolean }
 export type RollEntry = { id: string, rarity: string, rate: string, requires: string? }
+-- socket = the planning socket (Exploration047 / B02), container = the live
+-- SocketId the searched container carries (the same unless a retained
+-- legacy container stands in for it)
+export type PuzzleEntry = { id: string, socket: string, container: string, requires: string, acquisition: string }
 
 local jackpotByBoss: { [string]: { JackpotEntry } } = {}
 local bySecret: { [string]: { string } } = {}
 local cacheBySocket: { [string]: RollEntry } = {}
+local puzzleByContainer: { [string]: PuzzleEntry } = {}
+local puzzleList: { PuzzleEntry } = {}
 local byEvent: { [string]: { RollEntry } } = {}
 local secretRewards: { [string]: string } = {}
 
@@ -54,6 +64,19 @@ for _, row in SpecialLoot.List do
 		assert(not cacheBySocket[row.source], `SpecialLoot047: two relics at {row.source}`)
 		cacheBySocket[row.source] =
 			{ id = row.id, rarity = rarity, rate = row.rate or "legal", requires = row.requires }
+	elseif row.path == "PuzzleCache" then
+		assert(row.requires and row.acquisition, `SpecialLoot047: {row.id} needs requires + acquisition`)
+		local container = row.container or row.source
+		assert(not puzzleByContainer[container], `SpecialLoot047: two puzzle caches at {container}`)
+		local entry = table.freeze({
+			id = row.id,
+			socket = row.source,
+			container = container,
+			requires = row.requires :: string,
+			acquisition = row.acquisition :: string,
+		})
+		puzzleByContainer[container] = entry
+		table.insert(puzzleList, entry)
 	elseif row.path == "Event" then
 		local list = byEvent[row.source] or {}
 		byEvent[row.source] = list
@@ -62,6 +85,9 @@ for _, row in SpecialLoot.List do
 end
 for _, list in bySecret do
 	table.sort(list)
+end
+for container in puzzleByContainer do
+	assert(not cacheBySocket[container], `SpecialLoot047: {container} is both a roll and a puzzle cache`)
 end
 
 -- Probability (0..1) of an exceptional roll of `rarity` at a Config/Jackpots source.
@@ -125,6 +151,17 @@ function Rules.cacheRelic(socketId: string, rng: Random, solved: (string) -> boo
 		return nil
 	end
 	return if rng:NextNumber() < Rules.chance(entry.rarity, entry.rate) then entry.id else nil
+end
+
+-- 0.47 E closure OB-E-24: the puzzle cache of a searched container (its
+-- SocketId attribute), or nil.
+function Rules.puzzleCache(containerSocketId: string): PuzzleEntry?
+	return puzzleByContainer[containerSocketId]
+end
+
+-- Every puzzle cache (tests, custody).
+function Rules.puzzleCaches(): { PuzzleEntry }
+	return puzzleList
 end
 
 -- The relics an event source can give.

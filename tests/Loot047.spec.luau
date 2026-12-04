@@ -373,9 +373,34 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
+		-- 0.47 E closure OB-E-23: the 0.47 registries a trigger can live in too
+		local Exploration = Runtime.require(Shared .. "Config/Exploration047")
+		local Events047 = Runtime.require(Shared .. "Config/Events047")
+		local Bosses047 = Runtime.require(Shared .. "Config/Bosses047")
+		local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
+		local SpecialRows = Runtime.require(Shared .. "Config/SpecialLoot047")
+		local Roster = Runtime.require("ServerScriptService/Server/Config/NpcRoster047")
+		local exploreSockets: { [string]: boolean } = {}
+		for _, site in Exploration.Sites do
+			for _, socket in site.sockets do
+				exploreSockets[socket.id] = true
+			end
+		end
+
 		-- what a trigger names at runtime, by family (nil = no runtime registry yet)
 		local function resolves(source: any): boolean
 			local trigger = source.trigger
+			if source.family == "Event" and Events047.ById[trigger] then
+				return true
+			elseif source.family == "Boss" and Bosses047.ById[trigger] then
+				return true
+			elseif source.family == "Secret" and Exploration.SecretById[trigger] then
+				return true
+			elseif source.family == "Vendor" and Roster.ById[trigger] then
+				return true
+			elseif source.family == "Cache" and source.socket and exploreSockets[source.socket] then
+				return true
+			end
 			if source.family == "Event" then
 				local code, region = string.match(trigger, "^(EV%d+):(%u)$")
 				local event = code and Catalog.Events[code]
@@ -402,15 +427,31 @@ return function(Runtime: any, Test: any)
 			return Catalog.Anchors[trigger] ~= nil
 		end
 
-		it("a bound trigger exists at runtime; a pending one does not yet (its owner binds it)", function()
+		-- the runtime path that grants the item FROM this source (0.47 E closure)
+		local function granted(source: any): boolean
+			local row = SpecialRows.ById[source.item]
+			if row and (row.path == "Event" or row.path == "Jackpot" or row.path == "Secret") then
+				return row.source == source.trigger
+			elseif row and (row.path == "Cache" or row.path == "PuzzleCache") then
+				return row.source == source.socket and (row.requires == nil or row.requires == source.trigger)
+			end
+			local counter = SiteCounters.ByItem[source.item]
+			return counter ~= nil and counter.source == source.id and counter.site == source.site
+		end
+
+		-- 0.47 E closure OB-E-23: "bound" = live (trigger at runtime AND a grant path)
+		it("a bound source is live (trigger + grant path); a pending one is not yet (its owner binds it)", function()
 			local bound = 0
 			for _, source in Sources.Sources do
-				expect(`{source.id} {resolves(source)}`).toBe(`{source.id} {source.status == "bound"}`)
+				local live = resolves(source) and granted(source)
+				expect(`{source.id} {live}`).toBe(`{source.id} {source.status == "bound"}`)
 				if source.status == "bound" then
 					bound += 1
 				end
 			end
-			expect(bound).toBe(1) -- EV1:H, the Bramble Squall variant of Arcane Storm
+			-- EV1:H + the M.D05 event, the GDE.Boss.07 share, 9 relic secrets / puzzle
+			-- caches, 3 relic caches, 3 authored site counters
+			expect(bound).toBe(18)
 		end)
 
 		-- 0.47 C01 created the items: each is a runtime template (still
