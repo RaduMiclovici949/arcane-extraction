@@ -11,6 +11,12 @@ Ids are the bible ids. Names, lore, attack, counterplay, stats_candidate,
 rare_variants, habitat and reward_pool are copied from the bible. The attack
 SHAPES (PATTERNS below) are the runtime reading of each bible attack sentence
 with Shared/Util/SpellPatterns geometry: [DEFAULT] (0.47 autonomous design).
+
+0.47 E closure OB-E-29: the 32 inherited catalog enemies (H.E1..A.E8, bible
+Encounters_80 rows with a source_definition) get a behavior binding of their
+own (CATALOG below -> Enemies047.Catalog): a family handler, the bible
+telegraph as a shaped tell and the bible counter as a counter window. Their
+id, Config/Guards type (stats), drop pool, quests and Bestiary key stay.
 """
 import json, os, sys
 
@@ -57,10 +63,12 @@ def ring(inner, r, at=0):
     return {"shape": "Ring", "inner": inner, "radius": r, "at": at}
 
 
-def sector(r, w, at=0, angle=None):
+def sector(r, w, at=0, angle=None, off=None):
     s = {"shape": "Sector", "radius": r, "width": w, "at": at}
     if angle is not None:
         s["angle"] = angle
+    if off:
+        s["offset"] = off
     return s
 
 
@@ -131,6 +139,102 @@ PATTERNS = {
     "GDE.Enemy.32": {"anchor": "Self", "strikes": [sector(16, 60)], "interruptible": True},
 }
 
+# 0.47 E closure OB-E-29: the 32 inherited catalog enemies. family = the E01
+# handler that runs it (fleer = new: a fleeing creature that marks where it
+# goes next); pattern = its bible telegraph as shapes, its bible counter as the
+# counter (safe shapes, sight, interrupt, severable tether ends, shield side,
+# the recovery window). Extra pattern keys:
+#   tether  points {right, forward} in the anchor frame, links between them,
+#           width, ticks (seconds after the windup each link strikes), sever
+#           "Ends" (each point is a hittable post) | "Valve" (one hittable post
+#           mid-link) | absent (plain posts): breaking a post ends its links
+#   status  a status (Config/Statuses) the strikes put on who they hit
+#   shield  degrees from its facing the guarded arc turns to during the tell
+#           and recovery (the plate shift); it keeps guarding there while exposed
+#   perch / turn / catch  fleer: bolts `perch` studs away, `turn` degrees off
+#           the straight line (alternating sides); a player standing in a safe
+#           (green) shape when it lands catches it (the recovery window)
+#   lanes.alternate  one unlit lane for the whole attack; the lit ones are
+#           swept one per wave in turn
+# Shapes and numbers: [DEFAULT] (0.47 autonomous design).
+CATALOG = {
+    # H
+    "H.E1": ("ambusher", {"anchor": "Self", "strikes": [line(4, 20)], "dash": True}),
+    "H.E2": ("guardian", {"anchor": "Self", "strikes": [sector(12, 90)]}),
+    "H.E3": ("skirmisher", {"anchor": "Self", "strikes": [sector(8, 100), sector(10, 70, 0.6)], "interruptible": True}),
+    "H.E4": ("caster", {"anchor": "Target", "strikes": [circle(7, 0.4)]}),
+    "H.E5": ("guardian", {"anchor": "Self", "strikes": [sector(11, 150)], "recover": 2.6}),
+    "H.E6": ("caster", {
+        "anchor": "Target",
+        "tether": {"points": [[-9, 0], [9, 0]], "links": [[1, 2]], "width": 4, "ticks": [0, 0.8]},
+        "sight": True,
+        "status": {"id": "Root", "duration": 1},
+    }),
+    "H.E7": ("fleer", {"anchor": "Self", "strikes": [circle(3)], "safe": [shape(line(4, 20))], "perch": 20, "turn": 35, "catch": True}),
+    "H.E8": ("guardian", {"anchor": "Self", "strikes": [circle(5, 0, [-5, 3]), circle(5, 0.35, [5, 3]), line(6, 24, 0.9)], "dash": True}),
+    # S
+    "S.E1": ("ambusher", {"anchor": "Self", "strikes": [line(3, 14), sector(14, 40, 0.4)]}),
+    "S.E2": ("guardian", {"anchor": "Self", "lanes": {"count": 4, "width": 4, "length": 18, "safe": 1, "waves": 1, "gap": 0}}),
+    "S.E3": ("skirmisher", {"anchor": "Self", "strikes": [sector(10, 90, 0, -45), sector(10, 90, 0.5, 45), sector(10, 90, 1.0, -45)]}),
+    "S.E4": ("caster", {"anchor": "Target", "strikes": [line(24, 14, 0.6, 180, [0, 2])], "safe": [shape(line(24, 6, 0, 0, [0, 3]))]}),
+    "S.E5": ("guardian", {"anchor": "Self", "strikes": [sector(9, 120)], "shield": 180}),
+    "S.E6": ("caster", {
+        "anchor": "Target",
+        "tether": {"points": [[-8, 0], [8, 0]], "links": [[1, 2]], "width": 3, "ticks": [0, 0.8, 1.6], "sever": "Ends"},
+    }),
+    "S.E7": ("fleer", {"anchor": "Self", "strikes": [line(3, 18)], "safe": [shape(circle(5, 0, [0, 22]))], "perch": 22, "turn": 50, "catch": True}),
+    "S.E8": ("caster", {
+        "anchor": "Target",
+        "strikes": [line(2, 18, 0, 0, [0, -9]), circle(9, 0.8), ring(12.5, 16, 0.8)],
+        "safe": [shape(circle(1.5, 0, [11, 0])), shape(circle(1.5, 0, [-11, 0]))],
+    }),
+    # M
+    "M.E1": ("ambusher", {"anchor": "Self", "strikes": [line(6, 20), circle(5, 0.6, [0, 20])], "leap": True}),
+    "M.E2": ("guardian", {"anchor": "Target", "strikes": [circle(9, 0.7)]}),
+    "M.E3": ("skirmisher", {
+        "anchor": "Self",
+        "variants": [
+            {"label": "PageLeft", "anchor": "Self", "strikes": [sector(10, 120, 0, -50), sector(10, 120, 0.7, -50)]},
+            {"label": "PageRight", "anchor": "Self", "strikes": [sector(10, 120, 0, 50), sector(10, 120, 0.7, 50)]},
+        ],
+    }),
+    "M.E4": ("caster", {"anchor": "Target", "strikes": [line(3, 22, 0.3, 53, [-8, -6])], "decoys": [shape(circle(1.5, 0, [-8, -6]))]}),
+    "M.E5": ("guardian", {"anchor": "Self", "strikes": [ring(3, 10)], "shield": 90}),
+    "M.E6": ("caster", {
+        "anchor": "Target",
+        "tether": {"points": [[-9, 0], [9, 0]], "links": [[1, 2]], "width": 4, "ticks": [0, 0.7, 1.4, 2.1], "sever": "Ends"},
+        "status": {"id": "Slow", "duration": 2, "magnitude": 0.5},
+    }),
+    "M.E7": ("fleer", {"anchor": "Self", "strikes": [sector(7, 180, 0.4, 180, [0, 18])], "safe": [shape(circle(3, 0, [0, 22]))], "perch": 18, "turn": 25, "catch": True}),
+    "M.E8": ("guardian", {
+        "anchor": "Self",
+        "variants": [
+            {"label": "LeftCircuit", "anchor": "Self", "strikes": [line(7, 20, 0, 0, [-3.5, 0])]},
+            {"label": "RightCircuit", "anchor": "Self", "strikes": [line(7, 20, 0, 0, [3.5, 0])]},
+        ],
+    }),
+    # A
+    "A.E1": ("ambusher", {"anchor": "Self", "strikes": [sector(11, 60, 0.3)], "decoys": [shape(sector(11, 60, 0, 180))]}),
+    "A.E2": ("guardian", {
+        "anchor": "Self",
+        "strikes": [sector(8, 120), sector(16, 120, 0.6)],
+        "safe": [shape(circle(2, 0, [-6, 19])), shape(circle(2, 0, [6, 19]))],
+    }),
+    "A.E3": ("skirmisher", {"anchor": "Self", "strikes": [ring(4, 13, 0.2)], "safe": [shape(circle(3.5))]}),
+    "A.E4": ("caster", {
+        "anchor": "Target",
+        "strikes": [circle(4), ring(8, 12, 0.5)],
+        "safe": [shape(circle(1, 0, [6, 0])), shape(circle(1, 0, [-6, 0])), shape(circle(1, 0, [0, 6])), shape(circle(1, 0, [0, -6]))],
+    }),
+    "A.E5": ("guardian", {"anchor": "Self", "strikes": [sector(6, 100), sector(12, 80, 0.4, 180)], "shield": 0}),
+    "A.E6": ("caster", {
+        "anchor": "Target",
+        "tether": {"points": [[-10, 4], [0, 0], [10, 4]], "links": [[1, 2], [2, 3]], "width": 3, "ticks": [0, 0.8, 1.6], "sever": "Valve"},
+    }),
+    "A.E7": ("fleer", {"anchor": "Self", "strikes": [line(1, 20)], "safe": [shape(circle(5, 0, [0, 24]))], "perch": 24, "turn": 70, "catch": True}),
+    "A.E8": ("guardian", {"anchor": "Self", "lanes": {"count": 3, "width": 6, "length": 20, "safe": 1, "waves": 3, "gap": 0.7, "alternate": True}}),
+}
+
 
 def lua_shape(s, indent):
     pad = "\t" * indent
@@ -159,7 +263,20 @@ def lua_pattern(p, indent):
         out += lua_shapes("strikes", p["strikes"], indent + 1)
     if "lanes" in p:
         lanes = p["lanes"]
-        out.append(pad + "\tlanes = { " + ", ".join(f"{k} = {num(lanes[k])}" for k in ("count", "width", "length", "safe", "waves", "gap")) + " },")
+        keys = ["count", "width", "length", "safe", "waves", "gap"]
+        alt = ", alternate = true" if lanes.get("alternate") else ""
+        out.append(pad + "\tlanes = { " + ", ".join(f"{k} = {num(lanes[k])}" for k in keys) + alt + " },")
+    if "tether" in p:
+        t = p["tether"]
+        pts = ", ".join("{ " + ", ".join(num(v) for v in pt) + " }" for pt in t["points"])
+        links = ", ".join("{ " + ", ".join(num(v) for v in ln) + " }" for ln in t["links"])
+        ticks = ", ".join(num(v) for v in t["ticks"])
+        sever = f', sever = "{t["sever"]}"' if t.get("sever") else ""
+        out.append(f"{pad}\ttether = {{ points = {{ {pts} }}, links = {{ {links} }}, width = {num(t['width'])}, ticks = {{ {ticks} }}{sever} }},")
+    if "status" in p:
+        st = p["status"]
+        mag = f", magnitude = {num(st['magnitude'])}" if "magnitude" in st else ""
+        out.append(f'{pad}\tstatus = {{ id = "{st["id"]}", duration = {num(st["duration"])}{mag} }},')
     if "variants" in p:
         out.append(pad + "\tvariants = {")
         for v in p["variants"]:
@@ -170,10 +287,10 @@ def lua_pattern(p, indent):
     for key in ("safe", "decoys"):
         if key in p:
             out += lua_shapes(key, p[key], indent + 1)
-    for key in ("dash", "leap", "sight", "interruptible"):
+    for key in ("dash", "leap", "sight", "interruptible", "catch"):
         if p.get(key):
             out.append(f"{pad}\t{key} = true,")
-    for key in ("track", "recover"):
+    for key in ("track", "recover", "shield", "perch", "turn"):
         if key in p:
             out.append(f"{pad}\t{key} = {num(p[key])},")
     out.append(pad + "},")
@@ -204,10 +321,19 @@ lines = [
     "--   track    hunter: seconds the line follows the target before it locks",
     "--   interruptible  a hit of Families[f].interruptPct of its health during the tell cancels it",
     "--   recover  the counter window after the attack (else the family's)",
+    "--   tether   posts in the anchor frame linked by striking lines (ticks); sever",
+    "--            Ends | Valve = hittable posts: breaking one ends its links",
+    "--   status   a status the strikes put on who they hit",
+    "--   shield   guardian plate shift: its guarded arc turns this many degrees",
+    "--            during the tell and the recovery (and keeps guarding while exposed)",
+    "--   perch / turn / catch  fleer: bolts perch studs, turn degrees off straight",
+    "--            away; a player in a safe shape when it lands catches it",
+    "-- Catalog = the 32 inherited catalog enemies (H.E1..A.E8, OB-E-29): their",
+    "-- own family + pattern on top of their Config/Guards type (its stats).",
     "-- Families / Elites / numbers below: [DEFAULT] (0.47 autonomous design) unless",
     "-- copied from the bible (elite telegraph / modifier / mechanic / counter).",
     "",
-    'export type FamilyId = "caster" | "guardian" | "skirmisher" | "ambusher" | "hunter" | "pack"',
+    'export type FamilyId = "caster" | "guardian" | "skirmisher" | "ambusher" | "hunter" | "pack" | "fleer"',
     "-- Shared/Util/SpellPatterns shapes (Circle / Ring / Sector / Line); Strike = Shape + at",
     "export type Shape = {",
     "	shape: string,",
@@ -227,12 +353,21 @@ lines = [
     "	width: number?,",
     "	length: number?,",
     "	at: number,",
+    "	link: number?, -- tether link this strike belongs to",
     "}",
     "export type Variant = { label: string, anchor: string, strikes: { Strike } }",
     "export type Pattern = {",
     "\tanchor: string,",
     "\tstrikes: { Strike }?,",
-    "\tlanes: { count: number, width: number, length: number, safe: number, waves: number, gap: number }?,",
+    "\tlanes: {",
+    "\t\tcount: number,",
+    "\t\twidth: number,",
+    "\t\tlength: number,",
+    "\t\tsafe: number,",
+    "\t\twaves: number,",
+    "\t\tgap: number,",
+    "\t\talternate: boolean?,",
+    "\t}?,",
     "\tvariants: { Variant }?,",
     "\tsafe: { Shape }?,",
     "\tdecoys: { Shape }?,",
@@ -242,7 +377,14 @@ lines = [
     "\tinterruptible: boolean?,",
     "\ttrack: number?,",
     "\trecover: number?,",
+    "\ttether: Tether?,",
+    "\tstatus: { id: string, duration: number, magnitude: number? }?,",
+    "\tshield: number?,",
+    "\tperch: number?,",
+    "\tturn: number?,",
+    "\tcatch: boolean?,",
     "}",
+    "export type Tether = { points: { { number } }, links: { { number } }, width: number, ticks: { number }, sever: string? }",
     "export type Stats = { hp: number, damage: number, telegraph: number, cooldown: number, leash: number }",
     "export type Enemy = {",
     "\tid: string,",
@@ -258,6 +400,20 @@ lines = [
     "\tstats: Stats,",
     "\trare: { string }, -- Elites ids it may roll",
     "\tpool: string, -- GDE.Pool.* district pool its kill rolls (LootTables.DistrictPools)",
+    "\tpattern: Pattern,",
+    "\twalkSpeed: number?, -- catalog binding: its Config/Guards walk speed",
+    "}",
+    "-- OB-E-29: an inherited catalog enemy's behavior binding (bible source_definition)",
+    "export type Binding = {",
+    "\tid: string, -- catalog id = AuthoredEnemyId, Bestiary key \"Enemy:<id>\"",
+    "\tname: string,",
+    "\tregion: string,",
+    "\thabitat: string, -- catalog district",
+    "\tmechanic: string, -- catalog role (AuthoredWorld.enemyTypes -> its Config/Guards type)",
+    "\tfamily: FamilyId,",
+    "\ttelegraph: string, -- the bible telegraph",
+    "\tcounter: string, -- the bible counter",
+    "\tpool: string, -- catalog drop pool (unchanged)",
     "\tpattern: Pattern,",
     "}",
     "export type Family = {",
@@ -276,6 +432,7 @@ lines = [
     "\talone: number?, -- pack: damage factor of a separated member",
     "\tcircle: number?, -- pack: radius the waiting members circle at",
     "\ttrackStep: number?, -- hunter: seconds between tracking marker updates",
+    "\tflees: boolean?, -- fleer: runs from the nearest player, bolts to a marked perch",
     "}",
     "export type Elite = {",
     "\tid: string,",
@@ -311,6 +468,29 @@ for e in new:
         f"\t\tpool = {L(e['reward_pool'])},",
     ]
     lines += lua_pattern(PATTERNS[e["id"]], 2)
+    lines.append("\t},")
+lines.append("}")
+lines.append("")
+
+inherited = [e for e in encounters if e.get("kind") == "enemy" and "source_definition" in e]
+assert len(inherited) == 32 and set(CATALOG) == {e["id"] for e in inherited}
+lines.append("local catalog: { Binding } = {")
+for e in inherited:
+    sd = e["source_definition"]
+    family, pattern = CATALOG[e["id"]]
+    lines += [
+        "\t{",
+        f"\t\tid = {L(sd['id'])},",
+        f"\t\tname = {L(sd['name'])},",
+        f"\t\tregion = {L(sd['region'])},",
+        f"\t\thabitat = {L(sd['habitat'])},",
+        f"\t\tmechanic = {L(sd['mechanic'])},",
+        f"\t\tfamily = {L(family)},",
+        f"\t\ttelegraph = {L(sd['telegraph'])},",
+        f"\t\tcounter = {L(sd['counter'])},",
+        f"\t\tpool = {L(sd['dropPool'])},",
+    ]
+    lines += lua_pattern(pattern, 2)
     lines.append("\t},")
 lines.append("}")
 lines.append("")

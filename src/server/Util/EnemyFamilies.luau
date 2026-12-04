@@ -15,6 +15,10 @@
 --   packToken, separated  : pack turn taking and separation
 --   spawnPoint   : habitat position (outside its built site's door; nil = not built)
 --   validate     : config check for one enemy
+--   OB-E-29 catalog bindings (Enemies047.Catalog, the 32 inherited H.E1..A.E8):
+--   catalogEnemy (binding + its Config/Guards type -> the enemy record the
+--   handlers run), validateBinding, tether posts (resolve -> plan.marks),
+--   shield arc (turned), fleer perch (perchFacing, caught), moveStrike
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
@@ -33,12 +37,17 @@ export type Facts = {
 }
 export type PatrolState = { index: number, dwellUntil: number? }
 export type Ledger = { pending: { [any]: number }, settled: { [any]: boolean } }
+-- A tether post: offset {right, forward} in the anchor frame; `links` = the
+-- tether links a hit on it breaks (empty = a plain post that cannot be hit).
+export type Mark = { offset: { number }, links: { number } }
 export type Plan = {
 	anchor: string,
 	strikes: { Enemies047.Strike },
 	safe: { Enemies047.Shape },
 	decoys: { Enemies047.Shape },
 	label: string?,
+	marks: { Mark },
+	links: number, -- tether links in this attack (0 = none)
 }
 export type Mods = { hp: number, damage: number, speed: number, windup: number, recover: number }
 export type DamageFacts = {
@@ -46,6 +55,7 @@ export type DamageFacts = {
 	shielded: boolean?, -- Warded and the shield is closed
 	frontal: boolean?, -- the hit came from the front arc
 	frontalFactor: number?, -- the family's front factor (guardian)
+	holdShield: boolean?, -- OB-E-29 plate shift: the guarded arc still guards while exposed
 }
 
 local function flat(v: Vector3): Vector3
@@ -53,7 +63,7 @@ local function flat(v: Vector3): Vector3
 end
 
 -- Every family has its own action handler (server/Enemies/Families.Handlers).
-EnemyFamilies.Families = { "caster", "guardian", "skirmisher", "ambusher", "hunter", "pack" }
+EnemyFamilies.Families = { "caster", "guardian", "skirmisher", "ambusher", "hunter", "pack", "fleer" }
 
 function EnemyFamilies.state(f: Facts): string
 	if f.phase == "Tell" then
@@ -182,6 +192,8 @@ function EnemyFamilies.resolve(pattern: Enemies047.Pattern, rng: any): Plan
 		safe = table.clone(pattern.safe or {}),
 		decoys = table.clone(pattern.decoys or {}),
 		label = nil,
+		marks = {},
+		links = 0,
 	}
 	if pattern.variants and #pattern.variants > 0 then
 		local pick =
@@ -193,7 +205,7 @@ function EnemyFamilies.resolve(pattern: Enemies047.Pattern, rng: any): Plan
 	end
 	local lanes = pattern.lanes
 	if lanes then
-		for wave = 0, lanes.waves - 1 do
+		local function pickFree(): { [number]: boolean }
 			local free: { [number]: boolean } = {}
 			local left = math.clamp(lanes.safe, 1, lanes.count - 1)
 			while left > 0 do
@@ -203,6 +215,20 @@ function EnemyFamilies.resolve(pattern: Enemies047.Pattern, rng: any): Plan
 					left -= 1
 				end
 			end
+			return free
+		end
+		-- alternate (OB-E-29): the unlit lanes stay the same; the lit ones are
+		-- swept one per wave in turn
+		local unlit = if lanes.alternate then pickFree() else nil
+		local lit: { number } = {}
+		for i = 1, lanes.count do
+			if unlit and not unlit[i] then
+				table.insert(lit, i)
+			end
+		end
+		for wave = 0, lanes.waves - 1 do
+			local free: { [number]: boolean } = unlit or pickFree()
+			local sweep = if unlit then lit[wave % #lit + 1] else nil
 			for i = 1, lanes.count do
 				local lane: Enemies047.Strike = {
 					shape = "Line",
@@ -214,7 +240,7 @@ function EnemyFamilies.resolve(pattern: Enemies047.Pattern, rng: any): Plan
 				}
 				if free[i] then
 					table.insert(plan.safe, lane)
-				else
+				elseif sweep == nil or sweep == i then
 					table.insert(plan.strikes, lane)
 				end
 			end
@@ -223,10 +249,120 @@ function EnemyFamilies.resolve(pattern: Enemies047.Pattern, rng: any): Plan
 	for _, strike in (pattern.strikes or {}) :: { Enemies047.Strike } do
 		table.insert(plan.strikes, strike)
 	end
+	local tether = pattern.tether
+	if tether then
+		-- each link is a strip from one post to the other, striking every tick
+		for i, link in tether.links do
+			local a, b = tether.points[link[1]], tether.points[link[2]]
+			local right, forward = b[1] - a[1], b[2] - a[2]
+			for _, tick in tether.ticks do
+				table.insert(plan.strikes, {
+					shape = "Line",
+					offset = { a[1], a[2] },
+					angle = math.deg(math.atan2(right, forward)),
+					width = tether.width,
+					length = math.sqrt(right * right + forward * forward),
+					at = tick,
+					link = i,
+				})
+			end
+			if tether.sever == "Valve" then
+				table.insert(plan.marks, { offset = { (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 }, links = { i } })
+			end
+		end
+		plan.links = #tether.links
+		if tether.sever ~= "Valve" then
+			for p, point in tether.points do
+				local links: { number } = {}
+				if tether.sever == "Ends" then
+					for i, link in tether.links do
+						if link[1] == p or link[2] == p then
+							table.insert(links, i)
+						end
+					end
+				end
+				table.insert(plan.marks, { offset = { point[1], point[2] }, links = links })
+			end
+		end
+	end
 	table.sort(plan.strikes, function(a, b)
 		return a.at < b.at
 	end)
 	return plan
+end
+
+-- The strike a dash (first Line) or leap (first Circle) moves the enemy along /
+-- onto; it moves when that strike lands (its `at` after the windup).
+function EnemyFamilies.moveStrike(strikes: { Enemies047.Strike }, leap: boolean): Enemies047.Strike?
+	for _, strike in strikes do
+		if strike.shape == (if leap then "Circle" else "Line") then
+			return strike
+		end
+	end
+	return nil
+end
+
+-- `look` turned `degrees` clockwise seen from above (the SpellPatterns angle sense).
+function EnemyFamilies.turned(look: Vector3, degrees: number): Vector3
+	local l = flat(look)
+	if l.Magnitude < 0.01 then
+		return l
+	end
+	l = l.Unit
+	local right = Vector3.new(-l.Z, 0, l.X)
+	local a = math.rad(degrees)
+	return l * math.cos(a) + right * math.sin(a)
+end
+
+-- Fleer: the heading of its next bolt, straight away from the threat turned
+-- `turn` degrees to `side` (+1 / -1).
+function EnemyFamilies.perchFacing(enemy: Vector3, threat: Vector3, turn: number, side: number): Vector3
+	local away = flat(enemy - threat)
+	if away.Magnitude < 0.01 then
+		away = Vector3.new(0, 0, -1)
+	end
+	return EnemyFamilies.turned(away, turn * side)
+end
+
+-- Fleer: does any of `points` stand on a catch (safe) shape when it lands?
+function EnemyFamilies.caught(shapes: { Enemies047.Shape }, frame: CFrame, points: { Vector3 }): boolean
+	for _, point in points do
+		if SpellPatterns.anyContains(shapes :: any, frame, point) then
+			return true
+		end
+	end
+	return false
+end
+
+-- OB-E-29: the enemy record a catalog enemy runs: its own binding (family,
+-- pattern, bible tell + counter) on its Config/Guards type's numbers (health,
+-- damage, cooldown, leash, speed are unchanged; the tell lasts at least
+-- Enemies047.CatalogWindup).
+function EnemyFamilies.catalogEnemy(binding: Enemies047.Binding, def: any): Enemies047.Enemy
+	local windup = math.max(def.telegraph and def.telegraph.windup or 0, Enemies047.CatalogWindup)
+	return {
+		id = binding.id,
+		name = binding.name,
+		region = binding.region,
+		district = binding.habitat,
+		family = binding.family,
+		habitat = binding.habitat,
+		lore = "",
+		attack = binding.telegraph,
+		counter = binding.counter,
+		signature = binding.mechanic,
+		stats = {
+			hp = def.health,
+			damage = def.damage,
+			telegraph = windup,
+			cooldown = def.attackCooldown,
+			leash = def.leashRange,
+		},
+		rare = {},
+		pool = binding.pool,
+		pattern = binding.pattern,
+		walkSpeed = def.walkSpeed,
+	}
 end
 
 -- Indices of the strikes containing `point` (frame = the attack's anchor frame).
@@ -253,6 +389,9 @@ end
 -- Damage taken multiplier: a recovery window is always the counter window.
 function EnemyFamilies.damageFactor(f: DamageFacts): number
 	if f.phase == "Recover" then
+		if f.holdShield and f.frontal and f.frontalFactor then
+			return Enemies047.Exposed * f.frontalFactor -- the shifted plate still guards its side
+		end
 		return Enemies047.Exposed
 	end
 	local factor = 1
@@ -327,6 +466,51 @@ function EnemyFamilies.span(strikes: { Enemies047.Strike }): number
 	return if #strikes > 0 then SpellPatterns.span(strikes :: any) else 0
 end
 
+-- The shape checks shared by enemies and catalog bindings.
+local function validatePattern(id: string, pattern: Enemies047.Pattern): string?
+	if pattern.anchor ~= "Self" and pattern.anchor ~= "Target" then
+		return `{id}: anchor must be Self or Target`
+	end
+	local lists: { { Enemies047.Strike } } = {}
+	if pattern.strikes then
+		table.insert(lists, pattern.strikes)
+	end
+	for _, variant in (pattern.variants or {}) :: { Enemies047.Variant } do
+		table.insert(lists, variant.strikes)
+	end
+	if #lists == 0 and not pattern.lanes and not pattern.tether then
+		return `{id}: no attack shape`
+	end
+	for _, list in lists do
+		local problem = SpellPatterns.validate(list :: any)
+		if problem then
+			return `{id}: {problem}`
+		end
+	end
+	if
+		pattern.lanes
+		and (pattern.lanes.count < 2 or pattern.lanes.safe < 1 or pattern.lanes.safe >= pattern.lanes.count)
+	then
+		return `{id}: lanes need at least one marked and one safe lane`
+	end
+	local tether = pattern.tether
+	if tether then
+		if #tether.points < 2 or #tether.links < 1 or #tether.ticks < 1 or tether.width <= 0 then
+			return `{id}: a tether needs two posts, a link, a tick and a width`
+		end
+		for _, link in tether.links do
+			local a, b = tether.points[link[1]], tether.points[link[2]]
+			if not a or not b or link[1] == link[2] then
+				return `{id}: tether link between unknown posts`
+			end
+		end
+		if tether.sever and tether.sever ~= "Ends" and tether.sever ~= "Valve" then
+			return `{id}: tether sever must be Ends or Valve`
+		end
+	end
+	return nil
+end
+
 -- Config check for one enemy: nil when valid, else the problem.
 function EnemyFamilies.validate(enemy: Enemies047.Enemy): string?
 	local family = Enemies047.Families[enemy.family]
@@ -357,31 +541,32 @@ function EnemyFamilies.validate(enemy: Enemies047.Enemy): string?
 			return `{enemy.id}: unknown rare variant {rare}`
 		end
 	end
-	local pattern = enemy.pattern
-	if pattern.anchor ~= "Self" and pattern.anchor ~= "Target" then
-		return `{enemy.id}: anchor must be Self or Target`
+	return validatePattern(enemy.id, enemy.pattern)
+end
+
+-- OB-E-29 config check for one catalog binding: nil when valid, else the problem.
+function EnemyFamilies.validateBinding(binding: Enemies047.Binding): string?
+	local family = Enemies047.Families[binding.family]
+	if not family then
+		return `{binding.id}: unknown family {binding.family}`
 	end
-	local lists: { { Enemies047.Strike } } = {}
-	if pattern.strikes then
-		table.insert(lists, pattern.strikes)
+	if #binding.telegraph == 0 or #binding.counter == 0 then
+		return `{binding.id}: needs its bible telegraph and counter`
 	end
-	for _, variant in (pattern.variants or {}) :: { Enemies047.Variant } do
-		table.insert(lists, variant.strikes)
+	local problem = validatePattern(binding.id, binding.pattern)
+	if problem then
+		return problem
 	end
-	if #lists == 0 and not pattern.lanes then
-		return `{enemy.id}: no attack shape`
-	end
-	for _, list in lists do
-		local problem = SpellPatterns.validate(list :: any)
-		if problem then
-			return `{enemy.id}: {problem}`
+	local pattern = binding.pattern
+	if family.flees then
+		if not pattern.catch or not pattern.perch or pattern.perch <= 0 or #(pattern.safe or {}) == 0 then
+			return `{binding.id}: a fleer needs a perch and a catch area`
 		end
+	elseif pattern.catch or pattern.perch then
+		return `{binding.id}: only a fleer has a perch`
 	end
-	if
-		pattern.lanes
-		and (pattern.lanes.count < 2 or pattern.lanes.safe < 1 or pattern.lanes.safe >= pattern.lanes.count)
-	then
-		return `{enemy.id}: lanes need at least one marked and one safe lane`
+	if pattern.shield and not family.frontal then
+		return `{binding.id}: only a guardian shifts its shield`
 	end
 	return nil
 end

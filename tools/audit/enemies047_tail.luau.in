@@ -64,6 +64,18 @@ local families: { [FamilyId]: Family } = {
 		alone = 0.75,
 		circle = 11,
 	},
+	-- OB-E-29 (catalog "flee" role): runs from the nearest player, marks its next
+	-- perch (where it lands) and bolts there; a player on the marked catch area
+	-- when it lands catches it (exposed). Speed / sight: its Config/Guards type.
+	fleer = {
+		walkSpeed = 24,
+		aggro = 30,
+		range = 30, -- bolts while a player is this close
+		recover = 3, -- caught: exposed this long
+		interruptPct = 1,
+		color = Color3.fromRGB(255, 200, 40),
+		flees = true,
+	},
 }
 
 local byId: { [string]: Enemy } = {}
@@ -74,6 +86,12 @@ for _, enemy in enemies do
 	byId[enemy.id] = enemy
 	byRegion[enemy.region] = byRegion[enemy.region] or {}
 	table.insert(byRegion[enemy.region], enemy)
+end
+local catalogById: { [string]: Binding } = {}
+for _, binding in catalog do
+	assert(not catalogById[binding.id], `Duplicate catalog binding {binding.id}`)
+	assert(families[binding.family], `Unknown family {binding.family}`)
+	catalogById[binding.id] = binding
 end
 local eliteById: { [string]: Elite } = {}
 for _, elite in elites do
@@ -94,6 +112,15 @@ return deepFreeze({
 	ById = byId,
 	ByRegion = byRegion,
 	Families = families,
+	-- OB-E-29: the inherited catalog enemies' behavior bindings (by AuthoredEnemyId)
+	Catalog = catalog,
+	CatalogById = catalogById,
+	-- a catalog enemy's shaped tell lasts at least this long (its Guards windup if longer)
+	CatalogWindup = 0.85,
+	-- tether posts: size, and the health of a hittable one (any hit breaks it)
+	Tether = { size = Vector3.new(1.4, 3, 1.4), health = 10, color = Color3.fromRGB(120, 200, 120) },
+	-- fleer: seconds after the windup until it has landed on its perch
+	FleerFlight = 0.6,
 	Elites = elites,
 	EliteById = eliteById,
 	-- a spawn rolls one of the enemy's listed rare variants this often

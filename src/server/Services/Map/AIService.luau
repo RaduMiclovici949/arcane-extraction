@@ -83,6 +83,7 @@ export type SpawnOptions = {
 	lawful: boolean?, -- 0.46: Watch constables (attacking them is a crime, not a hunt)
 	elite: boolean?, -- 0.46 WS.56: an authored elite spawn is one rank higher
 	pack: Families.Pack?, -- 0.47 E01: the pack a family "pack" member hunts with
+	authored: string?, -- OB-E-29: catalog AuthoredEnemyId (its behavior binding with Enemies047)
 }
 
 type Guard = {
@@ -307,6 +308,12 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 	}
 	if def.enemy047 then
 		Families.attach(guard, opts.pack) -- 0.47 E01 behavior family, rare variant roll
+	elseif opts.authored and FeatureFlags.isEnabled("Enemies047") then
+		-- OB-E-29: a catalog enemy runs its own binding on its Config/Guards type
+		local binding = Enemies047.CatalogById[opts.authored]
+		if binding then
+			Families.attach(guard, opts.pack, binding)
+		end
 	end
 	table.insert(guards, guard)
 	byHumanoid[humanoid] = guard
@@ -424,14 +431,18 @@ local function runSpawnPoint(part: Instance)
 	local function spawnSlot(i: number): Model?
 		local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
 		local spawnType, atNight = spawnTypeFor(typeName)
-		local model = AIService:Spawn(spawnType, part.Position + offset, { elite = elite, pack = pack })
+		local authoredId = part:GetAttribute("AuthoredEnemyId")
+		local model = AIService:Spawn(spawnType, part.Position + offset, {
+			elite = elite,
+			pack = pack,
+			authored = if typeof(authoredId) == "string" then authoredId else nil,
+		})
 		if not model then
 			return nil
 		end
 		if atNight then
 			model:SetAttribute("Night", true)
 		end
-		local authoredId = part:GetAttribute("AuthoredEnemyId")
 		local authoredName = part:GetAttribute("AuthoredEnemyName")
 		if typeof(authoredId) == "string" then
 			model:SetAttribute("AuthoredEnemyId", authoredId)
@@ -514,10 +525,10 @@ local function callAllies(guard: Guard, position: Vector3, player: Player)
 	end
 end
 
-local function acquire(guard: Guard, position: Vector3)
+local function acquire(guard: Guard, position: Vector3, range: number?)
 	local def = guard.def
 	local best: Player? = nil
-	local bestDistance = def.aggroRange
+	local bestDistance = range or def.aggroRange -- OB-E-29: a hidden ambusher's own reveal range
 	for _, player in Players:GetPlayers() do
 		if isPrey(guard, player) then
 			local root = targetRoot(player)
@@ -1094,6 +1105,7 @@ function AIService:Init(registry)
 			end
 		end,
 		combat = CombatService,
+		status = StatusService,
 	})
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
@@ -1108,7 +1120,14 @@ function AIService:Start()
 		local guard = byHumanoid[humanoid]
 		return if guard and guard.fam then Families.damageFactor(guard, info) else 1
 	end)
+	-- OB-E-29: tether posts break on any hit and never die (no kill credit)
+	CombatService:AddDeathPreventer(function(humanoid: Humanoid): number?
+		return if Families.isMark(humanoid) then 1 else nil
+	end)
 	CombatService:OnDamaged(function(humanoid: Humanoid, info: any)
+		if Families.onMarkDamaged(humanoid) then
+			return
+		end
 		local guard = byHumanoid[humanoid]
 		local source = info.source
 		if guard and source then

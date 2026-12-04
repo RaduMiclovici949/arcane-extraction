@@ -18,10 +18,19 @@
 --   track    hunter: seconds the line follows the target before it locks
 --   interruptible  a hit of Families[f].interruptPct of its health during the tell cancels it
 --   recover  the counter window after the attack (else the family's)
+--   tether   posts in the anchor frame linked by striking lines (ticks); sever
+--            Ends | Valve = hittable posts: breaking one ends its links
+--   status   a status the strikes put on who they hit
+--   shield   guardian plate shift: its guarded arc turns this many degrees
+--            during the tell and the recovery (and keeps guarding while exposed)
+--   perch / turn / catch  fleer: bolts perch studs, turn degrees off straight
+--            away; a player in a safe shape when it lands catches it
+-- Catalog = the 32 inherited catalog enemies (H.E1..A.E8, OB-E-29): their
+-- own family + pattern on top of their Config/Guards type (its stats).
 -- Families / Elites / numbers below: [DEFAULT] (0.47 autonomous design) unless
 -- copied from the bible (elite telegraph / modifier / mechanic / counter).
 
-export type FamilyId = "caster" | "guardian" | "skirmisher" | "ambusher" | "hunter" | "pack"
+export type FamilyId = "caster" | "guardian" | "skirmisher" | "ambusher" | "hunter" | "pack" | "fleer"
 -- Shared/Util/SpellPatterns shapes (Circle / Ring / Sector / Line); Strike = Shape + at
 export type Shape = {
 	shape: string,
@@ -41,12 +50,21 @@ export type Strike = {
 	width: number?,
 	length: number?,
 	at: number,
+	link: number?, -- tether link this strike belongs to
 }
 export type Variant = { label: string, anchor: string, strikes: { Strike } }
 export type Pattern = {
 	anchor: string,
 	strikes: { Strike }?,
-	lanes: { count: number, width: number, length: number, safe: number, waves: number, gap: number }?,
+	lanes: {
+		count: number,
+		width: number,
+		length: number,
+		safe: number,
+		waves: number,
+		gap: number,
+		alternate: boolean?,
+	}?,
 	variants: { Variant }?,
 	safe: { Shape }?,
 	decoys: { Shape }?,
@@ -56,7 +74,14 @@ export type Pattern = {
 	interruptible: boolean?,
 	track: number?,
 	recover: number?,
+	tether: Tether?,
+	status: { id: string, duration: number, magnitude: number? }?,
+	shield: number?,
+	perch: number?,
+	turn: number?,
+	catch: boolean?,
 }
+export type Tether = { points: { { number } }, links: { { number } }, width: number, ticks: { number }, sever: string? }
 export type Stats = { hp: number, damage: number, telegraph: number, cooldown: number, leash: number }
 export type Enemy = {
 	id: string,
@@ -72,6 +97,20 @@ export type Enemy = {
 	stats: Stats,
 	rare: { string }, -- Elites ids it may roll
 	pool: string, -- GDE.Pool.* district pool its kill rolls (LootTables.DistrictPools)
+	pattern: Pattern,
+	walkSpeed: number?, -- catalog binding: its Config/Guards walk speed
+}
+-- OB-E-29: an inherited catalog enemy's behavior binding (bible source_definition)
+export type Binding = {
+	id: string, -- catalog id = AuthoredEnemyId, Bestiary key "Enemy:<id>"
+	name: string,
+	region: string,
+	habitat: string, -- catalog district
+	mechanic: string, -- catalog role (AuthoredWorld.enemyTypes -> its Config/Guards type)
+	family: FamilyId,
+	telegraph: string, -- the bible telegraph
+	counter: string, -- the bible counter
+	pool: string, -- catalog drop pool (unchanged)
 	pattern: Pattern,
 }
 export type Family = {
@@ -90,6 +129,7 @@ export type Family = {
 	alone: number?, -- pack: damage factor of a separated member
 	circle: number?, -- pack: radius the waiting members circle at
 	trackStep: number?, -- hunter: seconds between tracking marker updates
+	flees: boolean?, -- fleer: runs from the nearest player, bolts to a marked perch
 }
 export type Elite = {
 	id: string,
@@ -842,6 +882,660 @@ local enemies: { Enemy } = {
 	},
 }
 
+local catalog: { Binding } = {
+	{
+		id = "H.E1",
+		name = "Thicket Cutpurse",
+		region = "H",
+		habitat = "H.D09",
+		mechanic = "ambush",
+		family = "ambusher",
+		telegraph = "rustles leaves before a dash",
+		counter = "cross open ground and sidestep",
+		pool = "H.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Line", width = 4, length = 20, at = 0 } :: Strike,
+			},
+			dash = true,
+		},
+	},
+	{
+		id = "H.E2",
+		name = "Holt's Training Sentry",
+		region = "H",
+		habitat = "H.D02",
+		mechanic = "patrol",
+		family = "guardian",
+		telegraph = "raises a pennant before a sparring sweep",
+		counter = "leave its marked cone",
+		pool = "H.P2",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 12, width = 90, at = 0 } :: Strike,
+			},
+		},
+	},
+	{
+		id = "H.E3",
+		name = "Churchyard Rattle",
+		region = "H",
+		habitat = "H.D08",
+		mechanic = "pressure",
+		family = "skirmisher",
+		telegraph = "scrapes its blade before a two-hit chain",
+		counter = "back away then interrupt",
+		pool = "H.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 8, width = 100, at = 0 } :: Strike,
+				{ shape = "Sector", radius = 10, width = 70, at = 0.6 } :: Strike,
+			},
+			interruptible = true,
+		},
+	},
+	{
+		id = "H.E4",
+		name = "Mire Hexer",
+		region = "H",
+		habitat = "H.D07",
+		mechanic = "caster",
+		family = "caster",
+		telegraph = "draws a circular curse around the last player position",
+		counter = "leave the circle early",
+		pool = "H.P4",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Circle", radius = 7, at = 0.4 } :: Strike,
+			},
+		},
+	},
+	{
+		id = "H.E5",
+		name = "Millstone Husk",
+		region = "H",
+		habitat = "H.D04",
+		mechanic = "armor",
+		family = "guardian",
+		telegraph = "jerks an arm before a broad slam",
+		counter = "hit the open axle after the slam",
+		pool = "H.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 11, width = 150, at = 0 } :: Strike,
+			},
+			recover = 2.6,
+		},
+	},
+	{
+		id = "H.E6",
+		name = "Hedge Coven Echo",
+		region = "H",
+		habitat = "H.D06",
+		mechanic = "control",
+		family = "caster",
+		telegraph = "tethers two hedge posts before binding targets between them",
+		counter = "break line of sight",
+		pool = "H.P2",
+		pattern = {
+			anchor = "Target",
+			tether = { points = { { -9, 0 }, { 9, 0 } }, links = { { 1, 2 } }, width = 4, ticks = { 0, 0.8 } },
+			status = { id = "Root", duration = 1 },
+			sight = true,
+		},
+	},
+	{
+		id = "H.E7",
+		name = "Amber Skitter",
+		region = "H",
+		habitat = "H.D03",
+		mechanic = "flee",
+		family = "fleer",
+		telegraph = "drops amber dust when it takes a turn",
+		counter = "follow the brief trail",
+		pool = "H.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Circle", radius = 3, at = 0 } :: Strike,
+			},
+			safe = {
+				{ shape = "Line", width = 4, length = 20 } :: Shape,
+			},
+			catch = true,
+			perch = 20,
+			turn = 35,
+		},
+	},
+	{
+		id = "H.E8",
+		name = "Manor Gate Echo",
+		region = "H",
+		habitat = "H.D10",
+		mechanic = "elite",
+		family = "guardian",
+		telegraph = "stamps left and right before charging once",
+		counter = "draw it into the empty yard",
+		pool = "H.P4",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Circle", radius = 5, at = 0, offset = { -5, 3 } } :: Strike,
+				{ shape = "Circle", radius = 5, at = 0.35, offset = { 5, 3 } } :: Strike,
+				{ shape = "Line", width = 6, length = 24, at = 0.9 } :: Strike,
+			},
+			dash = true,
+		},
+	},
+	{
+		id = "S.E1",
+		name = "Wharf Hook",
+		region = "S",
+		habitat = "S.D09",
+		mechanic = "ambush",
+		family = "ambusher",
+		telegraph = "drags its hook behind a crate before lunging",
+		counter = "hold beyond the hook reach",
+		pool = "S.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Line", width = 3, length = 14, at = 0 } :: Strike,
+				{ shape = "Sector", radius = 14, width = 40, at = 0.4 } :: Strike,
+			},
+		},
+	},
+	{
+		id = "S.E2",
+		name = "Bond Warden",
+		region = "S",
+		habitat = "S.D02",
+		mechanic = "patrol",
+		family = "guardian",
+		telegraph = "blows a challenge whistle then turns toward the lane",
+		counter = "use the marked public lane or disengage",
+		pool = "S.P2",
+		pattern = {
+			anchor = "Self",
+			lanes = { count = 4, width = 4, length = 18, safe = 1, waves = 1, gap = 0 },
+		},
+	},
+	{
+		id = "S.E3",
+		name = "Drowned Riveter",
+		region = "S",
+		habitat = "S.D08",
+		mechanic = "pressure",
+		family = "skirmisher",
+		telegraph = "rings its gloves before alternating blows",
+		counter = "dodge across the line between strikes",
+		pool = "S.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 10, width = 90, angle = -45, at = 0 } :: Strike,
+				{ shape = "Sector", radius = 10, width = 90, angle = 45, at = 0.5 } :: Strike,
+				{ shape = "Sector", radius = 10, width = 90, angle = -45, at = 1.0 } :: Strike,
+			},
+		},
+	},
+	{
+		id = "S.E4",
+		name = "Brine Lecturer",
+		region = "S",
+		habitat = "S.D07",
+		mechanic = "caster",
+		family = "caster",
+		telegraph = "paints a tide line on the floor",
+		counter = "cross the line before it surges",
+		pool = "S.P4",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Line", width = 24, length = 14, angle = 180, at = 0.6, offset = { 0, 2 } } :: Strike,
+			},
+			safe = {
+				{ shape = "Line", width = 24, length = 6, angle = 0, offset = { 0, 3 } } :: Shape,
+			},
+		},
+	},
+	{
+		id = "S.E5",
+		name = "Ballast Walker",
+		region = "S",
+		habitat = "S.D04",
+		mechanic = "armor",
+		family = "guardian",
+		telegraph = "shifts a ballast plate from front to back",
+		counter = "attack the uncovered side",
+		pool = "S.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 9, width = 120, at = 0 } :: Strike,
+			},
+			shield = 180,
+		},
+	},
+	{
+		id = "S.E6",
+		name = "Toll-Slip Witch",
+		region = "S",
+		habitat = "S.D06",
+		mechanic = "control",
+		family = "caster",
+		telegraph = "marks two crates to place a barrier",
+		counter = "destroy a marked crate",
+		pool = "S.P2",
+		pattern = {
+			anchor = "Target",
+			tether = {
+				points = { { -8, 0 }, { 8, 0 } },
+				links = { { 1, 2 } },
+				width = 3,
+				ticks = { 0, 0.8, 1.6 },
+				sever = "Ends",
+			},
+		},
+	},
+	{
+		id = "S.E7",
+		name = "Tideglass Gull",
+		region = "S",
+		habitat = "S.D03",
+		mechanic = "flee",
+		family = "fleer",
+		telegraph = "casts a sharp shadow before banking over the lock",
+		counter = "head to its marked perch",
+		pool = "S.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Line", width = 3, length = 18, at = 0 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 5, offset = { 0, 22 } } :: Shape,
+			},
+			catch = true,
+			perch = 22,
+			turn = 50,
+		},
+	},
+	{
+		id = "S.E8",
+		name = "Vault Assayer",
+		region = "S",
+		habitat = "S.D10",
+		mechanic = "elite",
+		family = "caster",
+		telegraph = "tests a circle with an assay beam then strikes inside it",
+		counter = "stand on a dry outer marker",
+		pool = "S.P4",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Line", width = 2, length = 18, angle = 0, at = 0, offset = { 0, -9 } } :: Strike,
+				{ shape = "Circle", radius = 9, at = 0.8 } :: Strike,
+				{ shape = "Ring", radius = 16, inner = 12.5, at = 0.8 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 1.5, offset = { 11, 0 } } :: Shape,
+				{ shape = "Circle", radius = 1.5, offset = { -11, 0 } } :: Shape,
+			},
+		},
+	},
+	{
+		id = "M.E1",
+		name = "Scree Stalker",
+		region = "M",
+		habitat = "M.D09",
+		mechanic = "ambush",
+		family = "ambusher",
+		telegraph = "sends gravel down the main path before leaping over it",
+		counter = "move across the slope",
+		pool = "M.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Line", width = 6, length = 20, at = 0 } :: Strike,
+				{ shape = "Circle", radius = 5, at = 0.6, offset = { 0, 20 } } :: Strike,
+			},
+			leap = true,
+		},
+	},
+	{
+		id = "M.E2",
+		name = "Court Proctor Echo",
+		region = "M",
+		habitat = "M.D02",
+		mechanic = "patrol",
+		family = "guardian",
+		telegraph = "shows a warning slate before summoning a boundary",
+		counter = "exit the announced zone",
+		pool = "M.P2",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Circle", radius = 9, at = 0.7 } :: Strike,
+			},
+		},
+	},
+	{
+		id = "M.E3",
+		name = "Errata Squire",
+		region = "M",
+		habitat = "M.D08",
+		mechanic = "pressure",
+		family = "skirmisher",
+		telegraph = "turns a marked page before repeating its first attack",
+		counter = "switch sides after the first swing",
+		pool = "M.P3",
+		pattern = {
+			anchor = "Self",
+			variants = {
+				{
+					label = "PageLeft",
+					anchor = "Self",
+					strikes = {
+						{ shape = "Sector", radius = 10, width = 120, angle = -50, at = 0 } :: Strike,
+						{ shape = "Sector", radius = 10, width = 120, angle = -50, at = 0.7 } :: Strike,
+					},
+				},
+				{
+					label = "PageRight",
+					anchor = "Self",
+					strikes = {
+						{ shape = "Sector", radius = 10, width = 120, angle = 50, at = 0 } :: Strike,
+						{ shape = "Sector", radius = 10, width = 120, angle = 50, at = 0.7 } :: Strike,
+					},
+				},
+			},
+		},
+	},
+	{
+		id = "M.E4",
+		name = "Prism Reader",
+		region = "M",
+		habitat = "M.D07",
+		mechanic = "caster",
+		family = "caster",
+		telegraph = "marks a mirror before firing through it",
+		counter = "leave the reflected line",
+		pool = "M.P4",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Line", width = 3, length = 22, angle = 53, at = 0.3, offset = { -8, -6 } } :: Strike,
+			},
+			decoys = {
+				{ shape = "Circle", radius = 1.5, offset = { -8, -6 } } :: Shape,
+			},
+		},
+	},
+	{
+		id = "M.E5",
+		name = "Vault Palimpsest",
+		region = "M",
+		habitat = "M.D04",
+		mechanic = "armor",
+		family = "guardian",
+		telegraph = "peels a shielding page from one side to cover the other",
+		counter = "time a hit on the uncovered ring",
+		pool = "M.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Ring", radius = 10, inner = 3, at = 0 } :: Strike,
+			},
+			shield = 90,
+		},
+	},
+	{
+		id = "M.E6",
+		name = "Cloister Binder",
+		region = "M",
+		habitat = "M.D06",
+		mechanic = "control",
+		family = "caster",
+		telegraph = "ties two shelf markers into a slowing ribbon",
+		counter = "sever a marked endpoint",
+		pool = "M.P2",
+		pattern = {
+			anchor = "Target",
+			tether = {
+				points = { { -9, 0 }, { 9, 0 } },
+				links = { { 1, 2 } },
+				width = 4,
+				ticks = { 0, 0.7, 1.4, 2.1 },
+				sever = "Ends",
+			},
+			status = { id = "Slow", duration = 2, magnitude = 0.5 },
+		},
+	},
+	{
+		id = "M.E7",
+		name = "Ink Moth",
+		region = "M",
+		habitat = "M.D03",
+		mechanic = "flee",
+		family = "fleer",
+		telegraph = "flashes where it will land after a brief flight",
+		counter = "advance to the unlit side of the perch",
+		pool = "M.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 7, width = 180, angle = 180, at = 0.4, offset = { 0, 18 } } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 3, offset = { 0, 22 } } :: Shape,
+			},
+			catch = true,
+			perch = 18,
+			turn = 25,
+		},
+	},
+	{
+		id = "M.E8",
+		name = "Snowline Arbiter",
+		region = "M",
+		habitat = "M.D10",
+		mechanic = "elite",
+		family = "guardian",
+		telegraph = "checks two circuits before discharging the overloaded one",
+		counter = "read the circuit labels and swap lanes",
+		pool = "M.P4",
+		pattern = {
+			anchor = "Self",
+			variants = {
+				{
+					label = "LeftCircuit",
+					anchor = "Self",
+					strikes = {
+						{ shape = "Line", width = 7, length = 20, angle = 0, at = 0, offset = { -3.5, 0 } } :: Strike,
+					},
+				},
+				{
+					label = "RightCircuit",
+					anchor = "Self",
+					strikes = {
+						{ shape = "Line", width = 7, length = 20, angle = 0, at = 0, offset = { 3.5, 0 } } :: Strike,
+					},
+				},
+			},
+		},
+	},
+	{
+		id = "A.E1",
+		name = "Causeway Double",
+		region = "A",
+		habitat = "A.D09",
+		mechanic = "ambush",
+		family = "ambusher",
+		telegraph = "shows its true facing a beat before the copy moves",
+		counter = "follow the true shadow",
+		pool = "A.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 11, width = 60, at = 0.3 } :: Strike,
+			},
+			decoys = {
+				{ shape = "Sector", radius = 11, width = 60, angle = 180 } :: Shape,
+			},
+		},
+	},
+	{
+		id = "A.E2",
+		name = "Palace Ordinant",
+		region = "A",
+		habitat = "A.D02",
+		mechanic = "patrol",
+		family = "guardian",
+		telegraph = "raises a red writ before extending its challenge",
+		counter = "retreat across the public markers",
+		pool = "A.P2",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 8, width = 120, at = 0 } :: Strike,
+				{ shape = "Sector", radius = 16, width = 120, at = 0.6 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 2, offset = { -6, 19 } } :: Shape,
+				{ shape = "Circle", radius = 2, offset = { 6, 19 } } :: Shape,
+			},
+		},
+	},
+	{
+		id = "A.E3",
+		name = "Mooring Revenant",
+		region = "A",
+		habitat = "A.D08",
+		mechanic = "pressure",
+		family = "skirmisher",
+		telegraph = "pulls a floating chain tight before sweeping",
+		counter = "step inside the loose end",
+		pool = "A.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Ring", radius = 13, inner = 4, at = 0.2 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 3.5 } :: Shape,
+			},
+		},
+	},
+	{
+		id = "A.E4",
+		name = "Petition Echo",
+		region = "A",
+		habitat = "A.D07",
+		mechanic = "caster",
+		family = "caster",
+		telegraph = "repeats a floor mark at two distances",
+		counter = "move to the gap between marks",
+		pool = "A.P4",
+		pattern = {
+			anchor = "Target",
+			strikes = {
+				{ shape = "Circle", radius = 4, at = 0 } :: Strike,
+				{ shape = "Ring", radius = 12, inner = 8, at = 0.5 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 1, offset = { 6, 0 } } :: Shape,
+				{ shape = "Circle", radius = 1, offset = { -6, 0 } } :: Shape,
+				{ shape = "Circle", radius = 1, offset = { 0, 6 } } :: Shape,
+				{ shape = "Circle", radius = 1, offset = { 0, -6 } } :: Shape,
+			},
+		},
+	},
+	{
+		id = "A.E5",
+		name = "Anchor Carapace",
+		region = "A",
+		habitat = "A.D04",
+		mechanic = "armor",
+		family = "guardian",
+		telegraph = "locks its foreplates before venting through the rear",
+		counter = "flank during the vent",
+		pool = "A.P1",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Sector", radius = 6, width = 100, at = 0 } :: Strike,
+				{ shape = "Sector", radius = 12, width = 80, angle = 180, at = 0.4 } :: Strike,
+			},
+			shield = 0,
+		},
+	},
+	{
+		id = "A.E6",
+		name = "Garden Weft",
+		region = "A",
+		habitat = "A.D06",
+		mechanic = "control",
+		family = "caster",
+		telegraph = "links three plots with a visible pollen trail",
+		counter = "close the marked valve to break one link",
+		pool = "A.P2",
+		pattern = {
+			anchor = "Target",
+			tether = {
+				points = { { -10, 4 }, { 0, 0 }, { 10, 4 } },
+				links = { { 1, 2 }, { 2, 3 } },
+				width = 3,
+				ticks = { 0, 0.8, 1.6 },
+				sever = "Valve",
+			},
+		},
+	},
+	{
+		id = "A.E7",
+		name = "Filament Kite",
+		region = "A",
+		habitat = "A.D03",
+		mechanic = "flee",
+		family = "fleer",
+		telegraph = "sheds one filament when it changes tack",
+		counter = "follow the filament to its tether",
+		pool = "A.P3",
+		pattern = {
+			anchor = "Self",
+			strikes = {
+				{ shape = "Line", width = 1, length = 20, at = 0 } :: Strike,
+			},
+			safe = {
+				{ shape = "Circle", radius = 5, offset = { 0, 24 } } :: Shape,
+			},
+			catch = true,
+			perch = 24,
+			turn = 70,
+		},
+	},
+	{
+		id = "A.E8",
+		name = "Horizon Sentinel",
+		region = "A",
+		habitat = "A.D10",
+		mechanic = "elite",
+		family = "guardian",
+		telegraph = "lights two lane plates before alternately sweeping them",
+		counter = "hold in the unlit lane then cross",
+		pool = "A.P4",
+		pattern = {
+			anchor = "Self",
+			lanes = { count = 3, width = 6, length = 20, safe = 1, waves = 3, gap = 0.7, alternate = true },
+		},
+	},
+}
+
 local elites: { Elite } = {
 	{
 		id = "GDE.Elite.Warded",
@@ -946,6 +1640,18 @@ local families: { [FamilyId]: Family } = {
 		alone = 0.75,
 		circle = 11,
 	},
+	-- OB-E-29 (catalog "flee" role): runs from the nearest player, marks its next
+	-- perch (where it lands) and bolts there; a player on the marked catch area
+	-- when it lands catches it (exposed). Speed / sight: its Config/Guards type.
+	fleer = {
+		walkSpeed = 24,
+		aggro = 30,
+		range = 30, -- bolts while a player is this close
+		recover = 3, -- caught: exposed this long
+		interruptPct = 1,
+		color = Color3.fromRGB(255, 200, 40),
+		flees = true,
+	},
 }
 
 local byId: { [string]: Enemy } = {}
@@ -956,6 +1662,12 @@ for _, enemy in enemies do
 	byId[enemy.id] = enemy
 	byRegion[enemy.region] = byRegion[enemy.region] or {}
 	table.insert(byRegion[enemy.region], enemy)
+end
+local catalogById: { [string]: Binding } = {}
+for _, binding in catalog do
+	assert(not catalogById[binding.id], `Duplicate catalog binding {binding.id}`)
+	assert(families[binding.family], `Unknown family {binding.family}`)
+	catalogById[binding.id] = binding
 end
 local eliteById: { [string]: Elite } = {}
 for _, elite in elites do
@@ -976,6 +1688,15 @@ return deepFreeze({
 	ById = byId,
 	ByRegion = byRegion,
 	Families = families,
+	-- OB-E-29: the inherited catalog enemies' behavior bindings (by AuthoredEnemyId)
+	Catalog = catalog,
+	CatalogById = catalogById,
+	-- a catalog enemy's shaped tell lasts at least this long (its Guards windup if longer)
+	CatalogWindup = 0.85,
+	-- tether posts: size, and the health of a hittable one (any hit breaks it)
+	Tether = { size = Vector3.new(1.4, 3, 1.4), health = 10, color = Color3.fromRGB(120, 200, 120) },
+	-- fleer: seconds after the windup until it has landed on its perch
+	FleerFlight = 0.6,
 	Elites = elites,
 	EliteById = eliteById,
 	-- a spawn rolls one of the enemy's listed rare variants this often
