@@ -89,6 +89,7 @@ Four checks run on every push and pull request (GitHub Actions, `.github/workflo
 - `tests/lib/Runtime.luau` loads the real modules from Rojo's sourcemap, so specs require them by game path: `Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")`.
 - Registry services stay untyped (`local CombatService: any`); type everything else.
 - **Quick runs:** `lune run tests/run <word> [<word>...]` runs only the spec files whose name contains a word (e.g. `lune run tests/run Schools047 Recipes`) and says `FILTERED RUN` at the end. Use it while iterating.
+- **Speed options (`docs/audits/0.47/TEST_PERFORMANCE.md`):** `--timing` (or `TEST_TIMING=1`) adds the slowest spec files, the slowest tests and module-load statistics after the normal report. `--jobs N` runs every spec file in its own `lune` process, N at a time, and prints the same result lines in the same order (it uses `lune` from PATH, or set `LUNE=<path to lune>`). The default serial run is unchanged, and CI uses it.
 - **When the full suite is required** (founder FA-0.47-14, 0.47 onward):
   - Always for substantive changes to save schemas / migrations, shared combat and spell infrastructure, economy transactions and reward settlement, security and remote validation, cross-server persistence, or shared infrastructure that several systems use. When unsure, run it.
   - Always on the final integrated tree before chapter or update acceptance.
