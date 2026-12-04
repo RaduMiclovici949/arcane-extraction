@@ -286,10 +286,10 @@ def build(bible, index, repo):
                                  'boss material aliases a base material'))
             elif st == 'furniture':
                 # bible: "Display a miniature of the defeated arena": a placeable display (F housing)
-                r.checks.append(('diorama-display', lambda rt: rt.get('kind') == 'Furniture',
+                r.checks.append(('diorama-display', lambda rt: rt.get('display') is True,
                                  'bible furniture display; runtime is a bag Valuable with no placeable display'))
             elif st == 'trophy':
-                r.checks.append(('trophy-display', lambda rt: rt.get('kind') == 'Furniture',
+                r.checks.append(('trophy-display', lambda rt: rt.get('display') is True,
                                  'bible "challenge achievement display"; no dedicated display (only the generic '
                                  'value trophy wall)'))
             rows.append(r)
@@ -539,7 +539,8 @@ def classify(row, ob_f01):
         rule = f['rule']
         ob = KNOWN.get((row.family, rule))
         if row.family == 'building' and rule == 'missing' and row.bind.get('home'):
-            ob = 'OB-F-02'
+            # 0.47 F housing: the briefs not built wait for their wave-3 function
+            ob = 'OB-F-29'
         if row.family == 'fieldKit' and rule == 'missing':
             # a bible field-kit item whose only bible source is an F recipe (Recipes_201)
             ob = 'OB-F-03' if row.seam_owner == 'F' else ('OB-E-28' if row.craft_only else None)
@@ -838,7 +839,7 @@ CHECKED = {
     'questEncounter': 'every branch of the 40 finale objectives that name an encounter: the step exists, the quest '
                       'is offered (not blocked, no seam), and a defeat branch binds its named encounter\'s runtime '
                       'type (GDE ids themselves, catalog enemies their mechanic\'s Guards type).',
-    'building': 'Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: OB-F-02.',
+    'building': 'Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built) or OB-F-29 (function in wave 3).',
     'special': 'template with bible name / rarity, SpecialLoot047 source that resolves (boss pool / secret / socket '
                '/ event / district pool / shop), function or collectible purpose, Grimoire entry, no seam, always '
                'identified.',

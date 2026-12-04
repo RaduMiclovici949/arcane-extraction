@@ -32,6 +32,12 @@ export type Recipe = {
 	materials: { [string]: number },
 	valuables: { [string]: number }?,
 	gold: number?,
+	-- 0.47 F housing (founder FA-0.47-10): "public" = also served at the
+	-- public station `publicStation` (Config/PublicStations047) when it is
+	-- basic (tier <= 2) or `mandatory`; nil / "home" = home facility only
+	access: string?,
+	publicStation: string?,
+	mandatory: boolean?,
 }
 
 local Materials = table.freeze({ "Cloth", "Metal", "Glass", "Wood", "Gem", "Bone", "Essence" })
@@ -189,6 +195,7 @@ return table.freeze({
 		GasketBench = "Shared gasket bench",
 		ColdBinding = "Cold binding station",
 		BrassBench = "Anchor brass bench",
+		PublicStation = "Public station", -- 0.47 F: the one public job slot (Config/PublicStations047)
 	} :: { [string]: string }),
 	MaxTracked = 5, -- QOL.13: recipes you can track at once
 })

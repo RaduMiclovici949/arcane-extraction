@@ -89,7 +89,7 @@ UTILITY = {
     'Warmth Elixir': (None, ('E', 'weather / natural cold damage is not a runtime damage type yet')),
     'Clarity Tea': (None, ('E', 'environmental debuffs (dust, spores) are not runtime statuses yet')),
     'Appraisal Lens': (None, ('C', 'appraisal of unidentified collectibles belongs to C03 (economy)')),
-    'Fishing Bait': (None, ('F', 'fishing is retired (RetireFishing); bait returns with an approved fishing scope')),
+    'Fishing Bait': (None, ('F', 'fishing stays retired (founder FA-0.47-09): ACCEPTED_BLOCKED, never built or substituted')),
     'Signal Chalk': (None, ('D', 'private route markers need an exploration marker system')),
     'Inspection Lens': (None, ('D', 'cargo seal inspection needs a D quest / site interaction')),
     'Witness Strip': (None, ('F', 'research specimen temperature records belong to F research')),
@@ -395,6 +395,10 @@ def gen(args):
     wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs) | cursed)
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
+    # 0.47 F housing: curated furniture templates come from Config/Furniture047
+    # (Config/Furniture.Items047), never from this generator or a seam
+    existing |= set(re.findall(r'id = "([^"]+)",\s*name = "[^"]*",\s*category = "furniture"',
+                               (repo / 'src/shared/Config/Furniture047.luau').read_text(encoding='utf-8')))
     special = special047_ids(Path(args.bible), by_id, set(wanted))  # special047: templated in Items/Special047
     # 0.47 F (lane F-items, tools/audit/items047f.py): templated in Items/Crafted047F
     crafted_path = repo / 'src/shared/Config/Items/Crafted047F.luau'

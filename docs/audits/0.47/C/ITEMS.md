@@ -147,41 +147,35 @@ The 1638 union is an identity count, not a content target: the curated target st
 
 ## Live runtime after C01
 
-- Live `Config/Items` templates: **1344** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
+- Live `Config/Items` templates: **1713** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
 - Every one of the 384 baseline ids is still a template with the same kind and tier (the 9 retired fish keep theme `Fish` and stay source-only).
 - Added since 0.46: 104 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
-- **C01 templates: 61** curated candidates now have a runtime template (Armor 4, Consumable 3, Material 21, Trinket 4, Valuable 25, Wand 4), all `sourcePending`.
-- **Sourced catalogue items: 795** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 74, Broom 19, Consumable 38, Material 116, Tool 9, Trinket 96, Valuable 332, Wand 111).
-- Seams (referenced, not supported yet): 169. Candidate-only (not referenced by a live system): 229.
+- **C01 templates: 274** curated candidates now have a runtime template (Armor 11, Broom 3, Consumable 45, Material 60, Tool 7, Trinket 13, Unlock 92, Valuable 25, Wand 18), all `sourcePending`.
+- **Sourced catalogue items: 951** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 74, Broom 19, Consumable 38, Material 144, Tool 9, Trinket 96, Unlock 128, Valuable 332, Wand 111).
+- Seams (referenced, not supported yet): 6. Candidate-only (not referenced by a live system): 23.
 
 | Disposition | Rows |
 |---|---|
-| CANDIDATE_ONLY | 229 |
+| CANDIDATE_ONLY | 23 |
 | PRESERVED | 375 |
 | RETIRED_SOURCE_ONLY | 9 |
 | RUNTIME | 32 |
-| RUNTIME_C01 | 61 |
+| RUNTIME_C01 | 274 |
 | RUNTIME_GENERATED | 72 |
-| RUNTIME_SOURCED | 795 |
-| SEAM_F | 169 |
+| RUNTIME_SOURCED | 951 |
+| SEAM_F | 6 |
 
 ## Referenced candidates the runtime cannot support yet (seams)
 
 | Owner | Category | Reason | Items |
 |---|---|---|---|
-| F | furniture | placeable furniture is F (housing: Config/Furniture + DecorService) | 136 |
-| F | material | no inherited base material fits; a named-material recipe is F (crafting) | 26 |
-| F | utility | fishing is retired (RetireFishing); bait returns with an approved fishing scope | 6 |
-| F | utility | research specimen temperature records belong to F research | 1 |
+| F | utility | fishing stays retired (founder FA-0.47-09): ACCEPTED_BLOCKED, never built or substituted | 6 |
 
 ## Candidate-only (no live reference yet)
 
 | Category | Items | Why it stays candidate-only |
 |---|---|---|
-| equipment | 33 | craft-only gear: F adds the recipes (GDE.Recipe.*) |
-| furniture | 84 | placeable furniture: F (housing) |
-| material | 40 | gather-node materials: D / F bind their gather nodes and recipes |
-| utility | 56 | no pool / source / kit names it; same families as the seams above |
+| utility | 7 | no pool / source / kit names it; same families as the seams above |
 | valuable | 16 | no pool / source names it yet (D sites) |
 
 ## Re-generating

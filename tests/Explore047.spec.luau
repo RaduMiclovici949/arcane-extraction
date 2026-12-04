@@ -335,7 +335,8 @@ return function(Runtime: any, Test: any)
 			-- + 17 field kit pool items (0.47 E closure OB-E-15 / OB-D-02)
 			-- + 25 by the 0.47 E special loot (19 brooms + 6 pool appraisal lenses)
 			-- + 22 named materials templated by 0.47 F items (tests/Items047F)
-			expect(n).toBe(438)
+			-- + 128 curated furniture pieces of the district pools (0.47 F housing, tests/Housing047F)
+			expect(n).toBe(566)
 			-- every chapter size is its entry count (versioned denominator)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
@@ -345,7 +346,8 @@ return function(Runtime: any, Test: any)
 			-- v8: the 0.47 E closure field kit (tests/ItemSeams047E); Artifacts v9: + E special loot
 			-- Arcana v9: + 16 boss Witness Seals (tests/BossGear047)
 			expect(Grimoire.ById.Arcana.version).toBe(10) -- v10: 0.47 F items named materials
-			expect(Grimoire.ById.Artifacts.version).toBe(10) -- v10: OB-E-24 puzzle-cache relics
+			-- v10: OB-E-24 puzzle-cache relics; v11: 0.47 F curated furniture (tests/Housing047F)
+			expect(Grimoire.ById.Artifacts.version).toBe(11)
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do

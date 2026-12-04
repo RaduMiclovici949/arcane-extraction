@@ -125,8 +125,9 @@ local chapters: { Chapter } = {
 		-- v9: + 164 special collectibles (16 Perfect Echoes, 40 Fracturing Relics, 8 named
 		-- relics, 100 secret rewards) and 7 appraisal lenses (0.47 E special loot, FA-0.47-05)
 		-- v10: + 7 puzzle-cache relics, now live at their authored sockets (0.47 E closure OB-E-24)
-		version = 10,
-		size = 497,
+		-- v11: + 128 curated furniture pieces of the district pools (0.47 F housing, Unlock items)
+		version = 11,
+		size = 625,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},

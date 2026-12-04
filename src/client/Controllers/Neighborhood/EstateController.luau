@@ -40,6 +40,7 @@ local ItemUi = require(Util.ItemUi)
 local Stations = require(Util.Stations)
 local CraftingWindow = require(Util.CraftingWindow)
 local PlacementMode = require(Util.PlacementMode)
+local FurnitureView = require(Util.FurnitureView)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -78,6 +79,9 @@ end
 ---------------------------------------------------------------------------
 
 local function sourcesText(def: Furniture.FurnitureDef): string
+	if def.row then -- 0.47 F housing: the curated piece's own source
+		return FurnitureView.sourceText(def.row)
+	end
 	local parts: { string } = {}
 	local s = def.sources
 	if s.gold then
@@ -189,15 +193,22 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 		end
 
 		note(list, nextOrder(), Text.get("Ui.Estate.Furniture"))
+		-- 0.47 F: every 0.46 piece, plus the curated pieces you own (the
+		-- showroom previews the whole catalogue)
 		local ids: { string } = {}
 		for id in Furniture.ById do
 			table.insert(ids, id)
 		end
+		for _, id in home.ownedFurniture or {} do
+			if Furniture.Catalog047[id] then
+				table.insert(ids, id)
+			end
+		end
 		table.sort(ids, function(a, b)
-			return Furniture.ById[a].displayName < Furniture.ById[b].displayName
+			return Furniture.Placeable[a].displayName < Furniture.Placeable[b].displayName
 		end)
 		for _, id in ids do
-			local def = Furniture.ById[id]
+			local def = Furniture.Placeable[id]
 			local owned = table.find(home.ownedFurniture or {}, id) ~= nil
 			local actions: { ItemUi.Action } = {}
 			if owned then
@@ -236,9 +247,10 @@ local function buildDecor(stations: Stations.Manager, gui: ScreenGui): () -> ()
 			)
 		end
 
+		FurnitureView.roomRows(list, nextOrder, home)
 		note(list, nextOrder(), Text.get("Ui.Estate.PlacedFurniture"))
 		for index, piece in decor.decor do
-			local def = Furniture.ById[piece.Id]
+			local def = Furniture.Placeable[piece.Id]
 			ItemUi.row(
 				list,
 				nextOrder(),

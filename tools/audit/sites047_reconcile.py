@@ -8,8 +8,9 @@ reconciliation block of docs/audits/0.47/E/SITES.md: one row per record,
 bible id -> runtime binding (the Exploration047 site, the region map that
 builds it) -> status. A record is only SPEC-BUILT when Exploration047 holds it
 with its bible footprint, floor and rooms (since 0.47 E OB-D-01 all 240 are);
-the *.HOME.* neighborhood briefs are BUILT only if some src file names their
-id (none does today: OB-F-02).
+the *.HOME.* neighborhood briefs are bound by Config/HomeSites047 (0.47 F
+housing, OB-F-02): BUILT with their station booths, or OPEN with the
+obligation that owns their missing function.
 """
 import argparse
 import json
@@ -42,6 +43,21 @@ def parse_sites(src):
     return out
 
 
+# Config/HomeSites047 KINDS, in order (the station types its booths use)
+KINDS = [
+    {'kind': 'Arrival lodge', 'booths': ['TravelTavern'], 'open': None},
+    {'kind': 'Property registry', 'booths': ['PropertyRow'], 'open': None},
+    {'kind': 'Community workshop', 'booths': ['PublicWorkshop', 'PublicCauldron'], 'open': None},
+    {'kind': 'Reading room', 'booths': ['Library'], 'open': None},
+    {'kind': 'Public garden', 'booths': [], 'open': 'OB-F-29'},
+    {'kind': 'Furnishing showroom', 'booths': ['Showroom'], 'open': None},
+    {'kind': 'Guest gallery', 'booths': ['PropertyRow'], 'open': None},
+    {'kind': 'Courier kiosk', 'booths': ['Stash'], 'open': None},
+    {'kind': 'Maintenance court', 'booths': [], 'open': 'OB-F-29'},
+    {'kind': 'Quiet pavilion', 'booths': [], 'open': None},
+]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--bible', required=True)
@@ -50,7 +66,8 @@ def main():
     repo = Path(args.repo)
     records = json.loads((Path(args.bible) / DATA).read_text(encoding='utf-8'))
     sites = parse_sites((repo / 'src/shared/Config/Exploration047.luau').read_text(encoding='utf-8'))
-    src_text = '\n'.join(p.read_text(encoding='utf-8') for p in (repo / 'src').rglob('*.luau'))
+    home_text = (repo / 'src/shared/Config/HomeSites047.luau').read_text(encoding='utf-8')
+    home_sites = {f'GDE.Site.{r}.HOME.{i}' for r in 'HSMA' for i in range(1, 11)} if 'local KINDS' in home_text else set()
     rows, counts = [], {}
     for r in records:
         rid = r['id']
@@ -62,8 +79,16 @@ def main():
             if site['host']:
                 status += f'; sockets in retained host {site["host"]}'
             binding = f'{where}; {MAPS[r["region"]]}'
-        elif '.HOME.' in rid and rid in src_text:
-            binding, status = 'named in src', 'BOUND (check)'
+        elif '.HOME.' in rid and rid in home_sites:
+            hub, idx = rid.split('.')[2] + '.HOME', int(rid.rsplit('.', 1)[1])
+            kind = KINDS[idx - 1]
+            assert r['name'].endswith(kind['kind']), f'{rid}: bible name {r["name"]} vs {kind["kind"]}'
+            if kind['open']:
+                binding, status = f'`HomeSites047` (hub `{hub}`), not placed', f'OPEN: {kind["open"]} (function in a later lane)'
+            else:
+                booths = ', '.join(kind['booths']) or 'seats + quiet zone'
+                binding = f'`HomeSites047` / `Util/HomeSites` (hub `{hub}` site row, slot {idx}); {booths}'
+                status = 'BUILT (0.47 F)'
         elif '.HOME.' in rid:
             binding, status = f'none (hub `{r["district_id"]}` has no brief buildings)', 'NO BINDING: OB-F-02'
         else:

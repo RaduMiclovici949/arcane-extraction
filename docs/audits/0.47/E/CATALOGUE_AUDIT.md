@@ -19,7 +19,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
 | Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
-| Boss reward pool entries | 128 | 0 | 60 | 66 | 2 | 60 | OB-F-04, OB-F-08 |
+| Boss reward pool entries | 128 | 0 | 28 | 98 | 2 | 28 | OB-F-04 |
 | Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
 | Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | - |
@@ -28,13 +28,13 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | - |
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
-| Buildings_280 records | 280 | 40 | 0 | 239 | 1 | 40 | OB-F-02 |
+| Buildings_280 records | 280 | 8 | 0 | 271 | 1 | 8 | OB-F-29 |
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 21 | 23 | 0 | 42 | OB-F-21 |
 | Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 40 | 109 | 923 | 26 | 170 | |
+| **All** | 1098 | 8 | 77 | 987 | 26 | 106 | |
 
 Runtime records that no bible record names: 0.
 
@@ -46,10 +46,8 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
 | bossReward | material-consumer | 28 | boss material has no consuming recipe yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
-| bossReward | diorama-display | 16 | bible furniture display; runtime is a bag Valuable with no placeable display | `GDE.Boss.0005`, `GDE.Boss.0013`, `GDE.Boss.0021`, `GDE.Boss.0029`, `GDE.Boss.0037`, `GDE.Boss.0045`, `GDE.Boss.0053`, `GDE.Boss.0061`, `GDE.Boss.0069`, `GDE.Boss.0077`, `GDE.Boss.0085`, `GDE.Boss.0093` ... (+4) | OB-F-08 (OPEN) |
-| bossReward | trophy-display | 16 | bible "challenge achievement display"; no dedicated display (only the generic value trophy wall) | `GDE.Boss.0006`, `GDE.Boss.0014`, `GDE.Boss.0022`, `GDE.Boss.0030`, `GDE.Boss.0038`, `GDE.Boss.0046`, `GDE.Boss.0054`, `GDE.Boss.0062`, `GDE.Boss.0070`, `GDE.Boss.0078`, `GDE.Boss.0086`, `GDE.Boss.0094` ... (+4) | OB-F-08 (OPEN) |
 | bossMaterial | material-consumer | 28 | no consuming recipe / upgrade yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
-| building | missing | 40 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.1`, `GDE.Site.H.HOME.2`, `GDE.Site.H.HOME.3`, `GDE.Site.H.HOME.4`, `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.6`, `GDE.Site.H.HOME.7`, `GDE.Site.H.HOME.8`, `GDE.Site.H.HOME.9`, `GDE.Site.H.HOME.10`, `GDE.Site.S.HOME.1`, `GDE.Site.S.HOME.2` ... (+28) | OB-F-02 (OPEN) |
+| building | missing | 8 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9`, `GDE.Site.A.HOME.5`, `GDE.Site.A.HOME.9` | OB-F-29 (OPEN) |
 | fieldKit | expect:sourcePending | 21 | bible / expected `False`, runtime `True` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
 | fieldKit | sources | 21 | no live source | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
 
@@ -262,128 +260,128 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0002` | INTEGRATED | - |
 | `GDE.Boss.0003` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0004` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0005` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0006` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0005` | INTEGRATED | - |
+| `GDE.Boss.0006` | INTEGRATED | - |
 | `GDE.Boss.0007` | INTEGRATED | - |
 | `GDE.Boss.0008` | INTEGRATED | - |
 | `GDE.Boss.0009` | INTEGRATED | - |
 | `GDE.Boss.0010` | INTEGRATED | - |
 | `GDE.Boss.0011` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0012` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0013` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0014` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0013` | INTEGRATED | - |
+| `GDE.Boss.0014` | INTEGRATED | - |
 | `GDE.Boss.0015` | INTEGRATED | - |
 | `GDE.Boss.0016` | INTEGRATED | - |
 | `GDE.Boss.0017` | INTEGRATED | - |
 | `GDE.Boss.0018` | INTEGRATED | - |
 | `GDE.Boss.0019` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0020` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0021` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0022` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0021` | INTEGRATED | - |
+| `GDE.Boss.0022` | INTEGRATED | - |
 | `GDE.Boss.0023` | INTEGRATED | - |
 | `GDE.Boss.0024` | INTEGRATED | - |
 | `GDE.Boss.0025` | INTEGRATED | - |
 | `GDE.Boss.0026` | INTEGRATED | - |
 | `GDE.Boss.0027` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0028` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0029` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0030` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0029` | INTEGRATED | - |
+| `GDE.Boss.0030` | INTEGRATED | - |
 | `GDE.Boss.0031` | INTEGRATED | - |
 | `GDE.Boss.0032` | INTEGRATED | - |
 | `GDE.Boss.0033` | INTEGRATED | - |
 | `GDE.Boss.0034` | INTEGRATED | - |
 | `GDE.Boss.0035` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0036` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0037` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0038` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0037` | INTEGRATED | - |
+| `GDE.Boss.0038` | INTEGRATED | - |
 | `GDE.Boss.0039` | INTEGRATED | - |
 | `GDE.Boss.0040` | INTEGRATED | - |
 | `GDE.Boss.0041` | INTEGRATED | - |
 | `GDE.Boss.0042` | INTEGRATED | - |
 | `GDE.Boss.0043` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0044` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0045` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0046` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0045` | INTEGRATED | - |
+| `GDE.Boss.0046` | INTEGRATED | - |
 | `GDE.Boss.0047` | INTEGRATED | - |
 | `GDE.Boss.0048` | INTEGRATED | - |
 | `GDE.Boss.0049` | INTEGRATED | - |
 | `GDE.Boss.0050` | INTEGRATED | - |
 | `GDE.Boss.0051` | INTEGRATED | - |
 | `GDE.Boss.0052` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0053` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0054` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0053` | INTEGRATED | - |
+| `GDE.Boss.0054` | INTEGRATED | - |
 | `GDE.Boss.0055` | INTEGRATED | - |
 | `GDE.Boss.0056` | INTEGRATED | - |
 | `GDE.Boss.0057` | INTEGRATED | - |
 | `GDE.Boss.0058` | INTEGRATED | - |
 | `GDE.Boss.0059` | INTEGRATED | - |
 | `GDE.Boss.0060` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0061` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0062` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0061` | INTEGRATED | - |
+| `GDE.Boss.0062` | INTEGRATED | - |
 | `GDE.Boss.0063` | INTEGRATED | - |
 | `GDE.Boss.0064` | INTEGRATED | - |
 | `GDE.Boss.0065` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.0066` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.0067` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0068` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0069` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0070` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0069` | INTEGRATED | - |
+| `GDE.Boss.0070` | INTEGRATED | - |
 | `GDE.Boss.0071` | INTEGRATED | - |
 | `GDE.Boss.0072` | INTEGRATED | - |
 | `GDE.Boss.0073` | INTEGRATED | - |
 | `GDE.Boss.0074` | INTEGRATED | - |
 | `GDE.Boss.0075` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0076` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0077` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0078` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0077` | INTEGRATED | - |
+| `GDE.Boss.0078` | INTEGRATED | - |
 | `GDE.Boss.0079` | INTEGRATED | - |
 | `GDE.Boss.0080` | INTEGRATED | - |
 | `GDE.Boss.0081` | INTEGRATED | - |
 | `GDE.Boss.0082` | INTEGRATED | - |
 | `GDE.Boss.0083` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0084` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0085` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0086` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0085` | INTEGRATED | - |
+| `GDE.Boss.0086` | INTEGRATED | - |
 | `GDE.Boss.0087` | INTEGRATED | - |
 | `GDE.Boss.0088` | INTEGRATED | - |
 | `GDE.Boss.0089` | INTEGRATED | - |
 | `GDE.Boss.0090` | INTEGRATED | - |
 | `GDE.Boss.0091` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0092` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0093` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0094` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0093` | INTEGRATED | - |
+| `GDE.Boss.0094` | INTEGRATED | - |
 | `GDE.Boss.0095` | INTEGRATED | - |
 | `GDE.Boss.0096` | INTEGRATED | - |
 | `GDE.Boss.0097` | INTEGRATED | - |
 | `GDE.Boss.0098` | INTEGRATED | - |
 | `GDE.Boss.0099` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0100` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0101` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0102` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0101` | INTEGRATED | - |
+| `GDE.Boss.0102` | INTEGRATED | - |
 | `GDE.Boss.0103` | INTEGRATED | - |
 | `GDE.Boss.0104` | INTEGRATED | - |
 | `GDE.Boss.0105` | INTEGRATED | - |
 | `GDE.Boss.0106` | INTEGRATED | - |
 | `GDE.Boss.0107` | IMPLEMENTED | material-consumer |
 | `GDE.Boss.0108` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0109` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0110` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0109` | INTEGRATED | - |
+| `GDE.Boss.0110` | INTEGRATED | - |
 | `GDE.Boss.0111` | INTEGRATED | - |
 | `GDE.Boss.0112` | INTEGRATED | - |
 | `GDE.Boss.0113` | INTEGRATED | - |
 | `GDE.Boss.0114` | INTEGRATED | - |
 | `GDE.Boss.0115` | INTEGRATED | - |
 | `GDE.Boss.0116` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0117` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0118` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0117` | INTEGRATED | - |
+| `GDE.Boss.0118` | INTEGRATED | - |
 | `GDE.Boss.0119` | INTEGRATED | - |
 | `GDE.Boss.0120` | INTEGRATED | - |
 | `GDE.Boss.0121` | INTEGRATED | - |
 | `GDE.Boss.0122` | INTEGRATED | - |
 | `GDE.Boss.0123` | INTEGRATED | - |
 | `GDE.Boss.0124` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0125` | IMPLEMENTED | diorama-display |
-| `GDE.Boss.0126` | IMPLEMENTED | trophy-display |
+| `GDE.Boss.0125` | INTEGRATED | - |
+| `GDE.Boss.0126` | INTEGRATED | - |
 | `GDE.Boss.0127` | INTEGRATED | - |
 | `GDE.Boss.0128` | INTEGRATED | - |
 
@@ -789,7 +787,7 @@ Checked: every branch of the 40 finale objectives that name an encounter: the st
 
 ### Buildings_280 records (280)
 
-Checked: Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: OB-F-02.
+Checked: Exploration047 site with the bible footprint, floor, rooms and district; *.HOME.* briefs: Config/HomeSites047 (built) or OB-F-29 (function in wave 3).
 
 | Id | Status | Findings |
 |---|---|---|
@@ -1033,46 +1031,46 @@ Checked: Exploration047 site with the bible footprint, floor, rooms and district
 | `GDE.Site.A.D10.4` | INTEGRATED | - |
 | `GDE.Site.A.D10.5` | INTEGRATED | - |
 | `GDE.Site.A.D10.6` | INTEGRATED | - |
-| `GDE.Site.H.HOME.1` | OPEN | missing |
-| `GDE.Site.H.HOME.2` | OPEN | missing |
-| `GDE.Site.H.HOME.3` | OPEN | missing |
-| `GDE.Site.H.HOME.4` | OPEN | missing |
+| `GDE.Site.H.HOME.1` | INTEGRATED | - |
+| `GDE.Site.H.HOME.2` | INTEGRATED | - |
+| `GDE.Site.H.HOME.3` | INTEGRATED | - |
+| `GDE.Site.H.HOME.4` | INTEGRATED | - |
 | `GDE.Site.H.HOME.5` | OPEN | missing |
-| `GDE.Site.H.HOME.6` | OPEN | missing |
-| `GDE.Site.H.HOME.7` | OPEN | missing |
-| `GDE.Site.H.HOME.8` | OPEN | missing |
+| `GDE.Site.H.HOME.6` | INTEGRATED | - |
+| `GDE.Site.H.HOME.7` | INTEGRATED | - |
+| `GDE.Site.H.HOME.8` | INTEGRATED | - |
 | `GDE.Site.H.HOME.9` | OPEN | missing |
-| `GDE.Site.H.HOME.10` | OPEN | missing |
-| `GDE.Site.S.HOME.1` | OPEN | missing |
-| `GDE.Site.S.HOME.2` | OPEN | missing |
-| `GDE.Site.S.HOME.3` | OPEN | missing |
-| `GDE.Site.S.HOME.4` | OPEN | missing |
+| `GDE.Site.H.HOME.10` | INTEGRATED | - |
+| `GDE.Site.S.HOME.1` | INTEGRATED | - |
+| `GDE.Site.S.HOME.2` | INTEGRATED | - |
+| `GDE.Site.S.HOME.3` | INTEGRATED | - |
+| `GDE.Site.S.HOME.4` | INTEGRATED | - |
 | `GDE.Site.S.HOME.5` | OPEN | missing |
-| `GDE.Site.S.HOME.6` | OPEN | missing |
-| `GDE.Site.S.HOME.7` | OPEN | missing |
-| `GDE.Site.S.HOME.8` | OPEN | missing |
+| `GDE.Site.S.HOME.6` | INTEGRATED | - |
+| `GDE.Site.S.HOME.7` | INTEGRATED | - |
+| `GDE.Site.S.HOME.8` | INTEGRATED | - |
 | `GDE.Site.S.HOME.9` | OPEN | missing |
-| `GDE.Site.S.HOME.10` | OPEN | missing |
-| `GDE.Site.M.HOME.1` | OPEN | missing |
-| `GDE.Site.M.HOME.2` | OPEN | missing |
-| `GDE.Site.M.HOME.3` | OPEN | missing |
-| `GDE.Site.M.HOME.4` | OPEN | missing |
+| `GDE.Site.S.HOME.10` | INTEGRATED | - |
+| `GDE.Site.M.HOME.1` | INTEGRATED | - |
+| `GDE.Site.M.HOME.2` | INTEGRATED | - |
+| `GDE.Site.M.HOME.3` | INTEGRATED | - |
+| `GDE.Site.M.HOME.4` | INTEGRATED | - |
 | `GDE.Site.M.HOME.5` | OPEN | missing |
-| `GDE.Site.M.HOME.6` | OPEN | missing |
-| `GDE.Site.M.HOME.7` | OPEN | missing |
-| `GDE.Site.M.HOME.8` | OPEN | missing |
+| `GDE.Site.M.HOME.6` | INTEGRATED | - |
+| `GDE.Site.M.HOME.7` | INTEGRATED | - |
+| `GDE.Site.M.HOME.8` | INTEGRATED | - |
 | `GDE.Site.M.HOME.9` | OPEN | missing |
-| `GDE.Site.M.HOME.10` | OPEN | missing |
-| `GDE.Site.A.HOME.1` | OPEN | missing |
-| `GDE.Site.A.HOME.2` | OPEN | missing |
-| `GDE.Site.A.HOME.3` | OPEN | missing |
-| `GDE.Site.A.HOME.4` | OPEN | missing |
+| `GDE.Site.M.HOME.10` | INTEGRATED | - |
+| `GDE.Site.A.HOME.1` | INTEGRATED | - |
+| `GDE.Site.A.HOME.2` | INTEGRATED | - |
+| `GDE.Site.A.HOME.3` | INTEGRATED | - |
+| `GDE.Site.A.HOME.4` | INTEGRATED | - |
 | `GDE.Site.A.HOME.5` | OPEN | missing |
-| `GDE.Site.A.HOME.6` | OPEN | missing |
-| `GDE.Site.A.HOME.7` | OPEN | missing |
-| `GDE.Site.A.HOME.8` | OPEN | missing |
+| `GDE.Site.A.HOME.6` | INTEGRATED | - |
+| `GDE.Site.A.HOME.7` | INTEGRATED | - |
+| `GDE.Site.A.HOME.8` | INTEGRATED | - |
 | `GDE.Site.A.HOME.9` | OPEN | missing |
-| `GDE.Site.A.HOME.10` | OPEN | missing |
+| `GDE.Site.A.HOME.10` | INTEGRATED | - |
 
 ### Special items (FA-0.47-05) (189)
 
