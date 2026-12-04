@@ -253,6 +253,14 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.47 E seams | OB-E-05 wildlife", function()
+		it("OB-E-13: all 32 wildlife habitats are built sites, each a Bestiary entry (v4 / 135)", function()
+			for _, creature in Wildlife.List do
+				expect(`{creature.id} {Exploration.SiteById[creature.habitat] ~= nil}`).toBe(`{creature.id} true`)
+				expect(Grimoire.ChapterOf[`Enemy:{creature.id}`]).toBe("Bestiary")
+			end
+			expect(Grimoire.ById.Bestiary.version).toBe(4)
+			expect(Grimoire.ById.Bestiary.size).toBe(135)
+		end)
 		it("32 non-damaging creatures: bible ids, four behaviors, observation anchors, rare variants", function()
 			expect(#Wildlife.List).toBe(32)
 			local behaviors: { [string]: number } = {}
@@ -359,7 +367,7 @@ return function(Runtime: any, Test: any)
 			end
 			expect(bosses).toBe(16)
 			local chapter = Grimoire.ById.Bestiary
-			expect(chapter.version).toBe(3)
+			expect(chapter.version).toBe(4)
 			expect(chapter.size).toBe(#chapter.entries)
 			local encounter = read("src/server/Services/Map/EncounterService.luau")
 			expect(has(encounter, "GrimoireService:BestiaryObserved(player, def.id)")).toBe(true)

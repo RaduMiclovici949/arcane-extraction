@@ -130,8 +130,10 @@ local chapters: { Chapter } = {
 		-- enemies' journal entries (Enemy:H.E1 ...) (0.47 E01, Config/Bestiary047)
 		-- v3: + the 16 bosses (OB-E-06) and the 14 wildlife at built habitat sites
 		-- (OB-E-05; the other 18 join with their sites, OB-E-13) (0.47 E seams)
-		version = 3,
-		size = 117,
+		-- v4: + the 18 wildlife whose habitat sites the E sites pass built
+		-- (OB-E-13; all 32 placed)
+		version = 4,
+		size = 135,
 		cosmetic = "GrimoireBestiaryDye",
 		title = "TitleGrimoireBestiary",
 		entries = {},
