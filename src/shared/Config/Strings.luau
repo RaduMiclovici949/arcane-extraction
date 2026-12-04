@@ -1512,6 +1512,18 @@ return table.freeze({
 		["BossGear.Attuned"] = "Attuned: the piece is now Witnessed.",
 		["ActivityAward.ChallengeSeal047"] = "Challenge reward: {name}. Extract to keep it.",
 		["Ui.HomeStations.Attune"] = "Attune",
+		-- 0.47 E closure OB-E-26 boss trait telegraphs (BossTelegraphController HUD gauge; Tavern workbench Attune)
+		["Ui.BossTelegraph.Gauge"] = "{trait} {value}/{max}",
+		["Ui.BossTelegraph.Primed"] = "{trait} {value}/{max}: primed!",
+		["Ui.BossTelegraph.Ready"] = "{trait}: ready",
+		["Ui.BossTelegraph.Recharging"] = "{trait}: recharging",
+		["Ui.BossTelegraph.Spent"] = "{trait}: spent this run",
+		["Ui.BossTelegraph.Active"] = "{trait}: active",
+		["Ui.BossTelegraph.Idle"] = "{trait}: building",
+		["Ui.CraftingWindow.AttuneHeader"] = "Witness attunement (boss pieces)",
+		["Ui.CraftingWindow.AttuneRow"] = "{item} ({trait})  ·  {seal} + {gold}g  ·  {status}",
+		["Ui.CraftingWindow.AttuneReady"] = "ready to attune",
+		["Ui.CraftingWindow.Attune"] = "Attune",
 		["Encounter.WasDefeatedRecentlyIt"] = "{displayName} was defeated recently. It returns in {value} min.",
 		-- 0.47 E02 bosses (BossArena047, EncounterService, ActivityAwardService)
 		["Encounter.Boss047.Phase"] = "{displayName}: {telegraph}. {counter}!",

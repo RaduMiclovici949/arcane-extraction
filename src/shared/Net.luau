@@ -45,6 +45,8 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 E closure OB-E-26 boss trait telegraphs (Bosses047 flag; BossGearService -> BossTelegraphController)
+	"BossTraitCue", -- (server -> clients near the proc: { trait, phase: "fire"|"prime", source, at, from?, to?, target?, radius?, duration?, count? })  facts only, drawn by the client
 	-- 0.47 E closure OB-E-20 authored site counters (FieldKit047 flag, Map; SiteCounterService)
 	"RequestSiteCounterBuy", -- (counterId: string, index: number)  buy one unit at an authored site counter (or its keeper on duty) in reach
 	"SiteCounterStock", -- (server -> client: { counterId, site, keeper, offers = { index, name, price } })

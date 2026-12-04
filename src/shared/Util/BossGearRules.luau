@@ -527,10 +527,28 @@ end
 ---------------------------------------------------------------------------
 
 -- The public "BossCharge" value (and its max) of the wearer's trait, or nil
--- when the trait has no gauge.
-function BossGearRules.charge(state: State, def: BossGear.Trait, now: number): (number?, number?)
+-- when the trait has no gauge. OB-E-26: Third Ring counts the hits on its
+-- most-hit target in the window; Broken Gate is 1 while the gate is ready
+-- (`facts.lastDamagedAt`: the wearer's last damage, 0 / nil = never).
+function BossGearRules.charge(
+	state: State,
+	def: BossGear.Trait,
+	now: number,
+	facts: { lastDamagedAt: number? }?
+): (number?, number?)
 	local t = def.trigger
-	if t.on == "pressure" then
+	if t.on == "nthHit" then
+		local best = 0
+		for _, h in state.hits do
+			if now - h.at <= t.window then
+				best = math.max(best, h.n)
+			end
+		end
+		return best, t.count
+	elseif t.on == "calm" then
+		local last = facts and facts.lastDamagedAt or 0
+		return if last <= 0 or now - last >= t.seconds then 1 else 0, 1
+	elseif t.on == "pressure" then
 		return if now - state.pressureAt > t.decay then 0 else state.pressure, t.max
 	elseif t.on == "citation" then
 		return if state.citeReady then t.distinct else #state.citations, t.distinct

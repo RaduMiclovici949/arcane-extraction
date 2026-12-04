@@ -8,12 +8,19 @@
 -- the facility's running job shows with its timer and a Claim button; every
 -- recipe can be tracked (QOL.13, its ingredient status shows in the row and
 -- on stash inspection). Community Hall regional facilities use it too.
+-- 0.47 E OB-E-26: `attune` lists your boss Focuses / Wardcoats in the
+-- salvage column with an Attune button (Witness attunement through
+-- RequestGearProject("Attune", uid); GearProjectService decides), so the
+-- Tavern workbench attunes like the home gear bench.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local BossGear = require(Shared.Config.BossGear047)
+local BossGearRules = require(Shared.Util.BossGearRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Crafting = require(Shared.Config.Crafting)
 local Salvage = require(Shared.Util.Salvage)
@@ -31,6 +38,7 @@ export type Options = {
 	where: { string }, -- recipe `where` values shown here
 	salvage: boolean, -- show the salvage list
 	salvageBonus: number?, -- preview bonus (Wand Workshop)
+	attune: boolean?, -- 0.47 E: boss-piece Witness attunement rows (needs `salvage`)
 }
 
 local function costText(recipe: Crafting.Recipe): string
@@ -194,6 +202,39 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 						},
 						64
 					)
+				end
+			end
+			if options.attune and FeatureFlags.isEnabled("Bosses047") then
+				local gold = (Players.LocalPlayer:GetAttribute("Gold") :: number?) or 0
+				local attuneOrder = -100
+				for _, item in snapshot.stash do
+					local def = BossGearRules.traitOf(item)
+					if def and not def.witnessed and not item.bound then
+						attuneOrder += 1
+						local blocked = BossGearRules.attuneBlocked(item, snapshot.stash, gold)
+						local seal = Items[BossGear.Seals[def.boss]]
+						ItemUi.row(
+							list,
+							attuneOrder,
+							Text.format("Ui.CraftingWindow.AttuneRow", {
+								item = ItemUi.name(item),
+								trait = def.displayName,
+								seal = if seal then seal.displayName else "",
+								gold = BossGear.AttuneGold[def.tier],
+								status = Text.get(blocked or "Ui.CraftingWindow.AttuneReady"),
+							}),
+							ItemUi.colorOf(item),
+							{
+								{
+									text = Text.get("Ui.CraftingWindow.Attune"),
+									onClick = function()
+										Net.get("RequestGearProject"):FireServer("Attune", item.uid)
+									end,
+								},
+							},
+							64
+						)
+					end
 				end
 			end
 		end

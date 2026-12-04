@@ -6,6 +6,8 @@
 --   Quartermaster      : free claims (starter kit, Frost Bolt)
 --   MapBoard           : maps with gear score brackets
 --   TravelNeighborhood : portal to your house
+--   Workbench          : shared CraftingWindow (recipes, salvage, 0.47 E
+--                        boss-piece Witness attunement)
 -- Every button only sends a Request*; the server decides. Display only.
 
 local Players = game:GetService("Players")
@@ -182,6 +184,7 @@ function TavernController:Start()
 		title = "Workbench",
 		where = { "Tavern" },
 		salvage = true,
+		attune = true, -- 0.47 E OB-E-26: Witness attunement here as well as at home
 	})
 	stations:action("TravelNeighborhood", "Travel", "Your House", function()
 		RequestTravel:FireServer("Neighborhood")
