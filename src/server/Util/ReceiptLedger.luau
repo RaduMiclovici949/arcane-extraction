@@ -51,6 +51,10 @@ ReceiptLedger.Budgets = table.freeze({
 	Restoration = 1000,
 	Garden = 1000, -- garden:<slot>:<plantedAt>: one harvest per planting
 	MaterialSink = 1000, -- sink:<id>:<UTC day>: one verified commission per server cycle
+	-- 0.47 H02 social (Config/Social047): cup:<cup> titles + cupwin:<cup>:<opponent>
+	-- (one per distinct opponent beaten), comm:<region>:<week> (one per region a week)
+	Tournament = 500,
+	Community = 200,
 } :: { [string]: number })
 ReceiptLedger.DefaultBudget = 500
 -- 0.45 R6.5: shorter retention for instance-scoped, high-frequency families.

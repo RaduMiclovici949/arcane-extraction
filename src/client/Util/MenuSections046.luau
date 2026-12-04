@@ -22,6 +22,7 @@ local IdentityStats = require(Shared.Util.IdentityStats)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local IdentityView047 = require(script.Parent.IdentityView047)
+local SocialView047 = require(script.Parent.SocialView047)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -45,6 +46,8 @@ MenuSections046.Remotes = {
 	"RecentPlayers",
 	"PresetQuote",
 	"IdentitySnapshot",
+	"ExhibitionList", -- 0.47 H02 (Util/SocialView047)
+	"CommunityStatus047",
 }
 
 local PRIVACY = { "Invites", "Trades", "Duels", "Inspect", "Emotes" }
@@ -519,6 +522,8 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 				row(`  {entry.name} · {entry.how}{if entry.here then " · here now" else ""}`)
 			end
 		end
+		-- 0.47 H02: unranked cups, exhibitions, community restorations
+		SocialView047.rows(row, snapshots, ctx.rerender)
 	end
 end
 
