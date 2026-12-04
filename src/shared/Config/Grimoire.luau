@@ -96,8 +96,9 @@ local chapters: { Chapter } = {
 		blurb = "Spell tomes, scrolls, draughts and reagents.",
 		-- 0.47A: +66 new spell tomes; v3: +6 noncombat utility tomes (GDE-G02);
 		-- v4: + Bonding Lacquer (0.47 C seams: a vendor offer sells it)
-		version = 4,
-		size = 160,
+		-- v5: + 38 materials / consumables of the 17 explored district pools (0.47 D03)
+		version = 5,
+		size = 198,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -108,8 +109,9 @@ local chapters: { Chapter } = {
 		blurb = "Valuables, relics, keys, tools, lore pages and blueprints.",
 		-- v2: + Hollow Heart (0.46 GC.D.13); v3: + 6 housing furniture blueprints/unlocks (0.46 WP11);
 		-- v4: + 5 droppable wand-skin / effect cosmetics (0.46 M12.9)
-		version = 4,
-		size = 239,
+		-- v5: + 14 valuables of the 17 explored district pools (0.47 D03 sockets)
+		version = 5,
+		size = 253,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -129,8 +131,9 @@ local chapters: { Chapter } = {
 		displayName = "Armory",
 		blurb = "Wands, armor, trinkets and bags.",
 		-- v2: + the 17 cursed wands / armors / trinkets (0.47 C seams: CursedGear loot pool)
-		version = 2,
-		size = 64,
+		-- v3: + 101 wands / armors / trinkets of the 17 explored district pools (0.47 D03 sockets)
+		version = 3,
+		size = 165,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},
@@ -139,8 +142,9 @@ local chapters: { Chapter } = {
 		id = "Atlas",
 		displayName = "Atlas",
 		blurb = "Regions you have explored and secrets you have solved.",
-		version = 1,
-		size = 6,
+		-- v2: + the 44 exploration secrets (0.47 D03, Config/Exploration047)
+		version = 2,
+		size = 50,
 		cosmetic = "GrimoireAtlasTrail",
 		title = "TitleGrimoireAtlas",
 		entries = {},

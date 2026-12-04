@@ -50,7 +50,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0124",
@@ -60,7 +59,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0128",
@@ -69,7 +67,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0144",
@@ -79,7 +76,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0148",
@@ -88,7 +84,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0164",
@@ -98,7 +93,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		trait = "ApprenticeFocus",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0168",
@@ -107,7 +101,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0184",
@@ -116,7 +109,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0188",
@@ -125,7 +117,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0204",
@@ -134,7 +125,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0208",
@@ -144,7 +134,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Legendary",
 		trait = "WillowWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0224",
@@ -153,7 +142,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0240",
@@ -163,7 +151,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Legendary",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0244",
@@ -172,7 +159,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0260",
@@ -181,7 +167,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0264",
@@ -190,7 +175,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0280",
@@ -199,7 +183,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0284",
@@ -208,7 +191,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0300",
@@ -217,7 +199,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0304",
@@ -227,7 +208,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		trait = "WillowWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0320",
@@ -236,7 +216,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0340",
@@ -245,7 +224,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0356",
@@ -254,7 +232,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0360",
@@ -263,7 +240,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0049",
@@ -303,7 +279,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Rare",
 		trait = "HealersBranch",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0129",
@@ -313,7 +288,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Epic",
 		trait = "WillowWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0145",
@@ -380,7 +354,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0221",
@@ -620,7 +593,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Legendary",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0222",
@@ -659,7 +631,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0262",
@@ -686,7 +657,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0314",
@@ -696,7 +666,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Epic",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0318",
@@ -724,7 +693,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0354",
@@ -734,7 +702,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Uncommon",
 		trait = "ApprenticeFocus",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0358",
@@ -955,7 +922,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Uncommon",
 		trait = "OakWand",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0355",
@@ -974,7 +940,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0116",
@@ -983,7 +948,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0120",
@@ -992,7 +956,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0136",
@@ -1001,7 +964,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0140",
@@ -1010,7 +972,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0156",
@@ -1020,7 +981,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0160",
@@ -1029,7 +989,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0176",
@@ -1039,7 +998,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0180",
@@ -1048,7 +1006,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0196",
@@ -1057,7 +1014,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0216",
@@ -1066,7 +1022,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0232",
@@ -1075,7 +1030,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0236",
@@ -1084,7 +1038,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0252",
@@ -1093,7 +1046,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0256",
@@ -1102,7 +1054,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0272",
@@ -1111,7 +1062,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0276",
@@ -1120,7 +1070,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0292",
@@ -1130,7 +1079,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0296",
@@ -1139,7 +1087,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0312",
@@ -1148,7 +1095,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0332",
@@ -1157,7 +1103,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0348",
@@ -1166,7 +1111,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0352",
@@ -1175,7 +1119,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0057",
@@ -1352,7 +1295,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Epic",
 		trait = "QuickFingersRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0293",
@@ -1389,7 +1331,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 120,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0333",
@@ -1435,7 +1376,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0114",
@@ -1445,7 +1385,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Rare",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0118",
@@ -1473,7 +1412,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0154",
@@ -1482,7 +1420,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0174",
@@ -1509,7 +1446,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0210",
@@ -1519,7 +1455,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Legendary",
 		trait = "QuickFingersRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0214",
@@ -1547,7 +1482,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0250",
@@ -1557,7 +1491,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Rare",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0254",
@@ -1593,7 +1526,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0306",
@@ -1630,7 +1562,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0346",
@@ -1678,7 +1609,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Rare",
 		trait = "QuickFingersRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0115",
@@ -1697,7 +1627,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Epic",
 		trait = "QuickFingersRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0135",
@@ -1716,7 +1645,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Epic",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0155",
@@ -1735,7 +1663,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Rare",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0175",
@@ -1771,7 +1698,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0227",
@@ -1790,7 +1716,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Legendary",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0247",
@@ -1809,7 +1734,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0267",
@@ -1827,7 +1751,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0287",
@@ -1845,7 +1768,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Epic",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0307",
@@ -1911,7 +1833,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0112",
@@ -1922,7 +1843,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Rare",
 		trait = "RunnersGarb",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0132",
@@ -1933,7 +1853,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Epic",
 		trait = "RunnersGarb",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0152",
@@ -1943,7 +1862,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0172",
@@ -1953,7 +1871,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0192",
@@ -1963,7 +1880,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0212",
@@ -1973,7 +1889,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Legendary",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0228",
@@ -1984,7 +1899,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Legendary",
 		trait = "RunnersGarb",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0248",
@@ -1994,7 +1908,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0268",
@@ -2004,7 +1917,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Rare",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0288",
@@ -2014,7 +1926,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0308",
@@ -2024,7 +1935,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0324",
@@ -2034,7 +1944,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Epic",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0328",
@@ -2044,7 +1953,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Uncommon",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0344",
@@ -2055,7 +1963,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Uncommon",
 		trait = "RunnersGarb",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0053",
@@ -2108,7 +2015,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Rare",
 		trait = "RunnersGarb",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0189",
@@ -2128,7 +2034,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Legendary",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0229",
@@ -2149,7 +2054,6 @@ local items: { Types.ItemTemplate } = {
 		rarity = "Legendary",
 		trait = "RunnersGarb",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0249",
@@ -2159,7 +2063,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Rare",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0265",
@@ -2179,7 +2082,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Rare",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0305",
@@ -2199,7 +2101,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Epic",
 		plates = 2,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0345",
@@ -2239,7 +2140,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Epic",
 		plates = 3,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0150",
@@ -2270,7 +2170,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 400,
 		rarity = "Rare",
 		plates = 3,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0186",
@@ -2630,7 +2529,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0215",
@@ -2639,7 +2537,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0219",
@@ -2648,7 +2545,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0223",
@@ -2657,7 +2553,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0227",
@@ -2666,7 +2561,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0231",
@@ -2675,7 +2569,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 22,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0235",
@@ -2684,7 +2577,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 55,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0239",
@@ -2693,7 +2585,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 55,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.EmbossedFreightPlate",
@@ -2823,7 +2714,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 84,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0236",
@@ -2832,7 +2722,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 2,
 		goldValue = 170,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0240",
@@ -2934,7 +2823,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 308,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0225",
@@ -2970,7 +2858,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 550,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.ArrivalRingCommemorativeDisc",
@@ -3055,7 +2942,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1056,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Valuable.0222",
@@ -3100,7 +2986,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1600,
 		rarity = "Rare",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.AmberBarleyHusk",
@@ -3170,7 +3055,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0042",
@@ -3180,7 +3064,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0046",
@@ -3190,7 +3073,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0050",
@@ -3200,7 +3082,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0062",
@@ -3210,7 +3091,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0066",
@@ -3220,7 +3100,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Bone",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0070",
@@ -3230,7 +3109,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0082",
@@ -3240,7 +3118,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0086",
@@ -3250,7 +3127,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0090",
@@ -3260,7 +3136,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0094",
@@ -3270,7 +3145,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0098",
@@ -3280,7 +3154,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0102",
@@ -3290,7 +3163,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0110",
@@ -3300,7 +3172,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0114",
@@ -3310,7 +3181,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0162",
@@ -3320,7 +3190,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0170",
@@ -3330,7 +3199,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.BondingLacquer",
@@ -3399,7 +3267,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0043",
@@ -3489,7 +3356,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0083",
@@ -3579,7 +3445,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0159",
@@ -3589,7 +3454,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0163",
@@ -3699,7 +3563,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0044",
@@ -3719,7 +3582,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0056",
@@ -3759,7 +3621,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0088",
@@ -3769,7 +3630,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0092",
@@ -3809,7 +3669,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0108",
@@ -3849,7 +3708,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0164",
@@ -3959,7 +3817,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Metal",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0045",
@@ -4039,7 +3896,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0085",
@@ -4089,7 +3945,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Wood",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0109",
@@ -4169,7 +4024,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 15,
 		rarity = "Uncommon",
 		consumable = { effect = "Mana", amount = 25, castTime = 0.8 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0088",
@@ -4179,7 +4033,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 15,
 		rarity = "Uncommon",
 		consumable = { effect = "Plate", amount = 1, castTime = 3 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0092",
@@ -4189,7 +4042,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 25,
 		rarity = "Rare",
 		consumable = { effect = "Plate", amount = 1, castTime = 3 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0104",
@@ -4199,7 +4051,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 25,
 		rarity = "Rare",
 		consumable = { effect = "Heal", amount = 50, castTime = 0.5, overTime = true },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0116",
@@ -4209,7 +4060,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 25,
 		rarity = "Rare",
 		consumable = { effect = "Mana", amount = 40, castTime = 0.8 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0013",
@@ -4289,7 +4139,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 75,
 		rarity = "Rare",
 		consumable = { effect = "Mana", amount = 40, castTime = 0.8 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0110",
@@ -4329,7 +4178,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 100,
 		rarity = "Rare",
 		consumable = { effect = "Mana", amount = 40, castTime = 0.8 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0103",
@@ -4349,7 +4197,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 100,
 		rarity = "Rare",
 		consumable = { effect = "Heal", amount = 50, castTime = 0.5, overTime = true },
-		sourcePending = true,
 	},
 }
 
