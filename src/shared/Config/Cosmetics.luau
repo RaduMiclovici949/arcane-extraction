@@ -252,6 +252,13 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	},
 }
 
+-- 0.47 G03: the regional collection, completion and legendary journey titles
+-- (Config/Collections047; RegionalCollectionService grants them; no stats)
+for id, displayName in require(script.Parent.Collections047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
+
 for _, def in Cosmetics do
 	table.freeze(def)
 end

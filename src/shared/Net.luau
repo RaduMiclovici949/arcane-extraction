@@ -63,6 +63,9 @@ local REMOTE_NAMES = {
 	"RequestCaravanBuy", -- (tripId: string, index: number)  buy one unit from a stopped caravan / its public fallback supply in reach
 	"CaravanStock", -- (server -> client: { tripId, name, fallback, selling, left, mine, perPlayer, offers = { index, name, price } })
 	"RequestAppraise", -- (uid: string, useLens: boolean?)  0.47 C03, RareProvenance flag, Tavern/Neighborhood: appraise a stash item for a fee (0.47 E: or with an appraisal lens, SpecialLoot047)
+	-- 0.47 G03 regional collections, achievements, legendary journeys (Collections047 flag, every place)
+	"RequestCollections", -- ()  -> CollectionSnapshot (RegionalCollectionService, owner only, rate limited)
+	"CollectionSnapshot", -- (server -> owner: { collections = { id, recorded, live, authored, pct, paid, states }, achievements, journeys = { id, steps, rewarded } })
 	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee, identified? })  0.47 C03
 	-- 0.47 C02 gear (GearProgression flag; Tavern / Neighborhood, never in a run)
 	"RequestSocket", -- (gearUid: string, runeUid: string)  RunestoneService; both in your stash
