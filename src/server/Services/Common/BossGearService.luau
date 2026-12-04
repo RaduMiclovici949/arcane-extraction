@@ -18,12 +18,21 @@
 -- Telegraph: Player attributes "BossCharge" / "BossChargeMax" (Focus gauge)
 -- and "BossWardCharge" / "BossWardChargeMax" (Wardcoat gauge), public, and "BossCooldownCut" (seconds of Return Current, read by
 -- the client hotbar), plus status marks and the visible current.
+-- 0.47 E OB-E-26 (FA-0.47-06 PvP counterplay): "BossChargeTrait" /
+-- "BossWardChargeTrait" name the gauge's trait; gauges are re-published as
+-- they decay or come off cooldown; every proc (and every gauge that becomes
+-- primed) is published as a "BossTraitCue" fact to every client near it
+-- (Config/BossTelegraph047, Shared/Util/BossTelegraph). Facts only: the
+-- positions and sizes the server used; clients draw, they decide nothing.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local BossGearRules = require(Shared.Util.BossGearRules)
+local BossTelegraph = require(Shared.Util.BossTelegraph)
+local Telegraph = require(Shared.Config.BossTelegraph047)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlayerConfig = require(Shared.Config.Player)
 local Text = require(Shared.Util.Text)
@@ -43,9 +52,12 @@ local SpellService: any
 local StateService: any -- Map only
 
 local Notify = Net.get("Notify")
+local Cue = Net.get("BossTraitCue")
 local states: { [Player]: BossGearRules.State } = {}
 local pending: { [Player]: { target: Humanoid, riders: { BossGearRules.Action } }? } = {}
 local cooldownCut: { [Player]: number } = {}
+local primedNow: { [Player]: { [string]: string } } = {} -- gauge attribute -> primed trait id
+local steadyAt: { [Player]: { [string]: number } } = {} -- trait id -> last steady fact
 
 local ZONE_COLOR = Color3.fromRGB(70, 160, 230)
 local SHIELD_COLOR = Color3.fromRGB(150, 200, 255)
@@ -96,13 +108,70 @@ local function lawful(source: Player, humanoid: Humanoid?): boolean
 	return true
 end
 
+local function characterPosition(player: Player): Vector3?
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return root and root.Position
+end
+
+local function rootPosition(humanoid: Humanoid?): Vector3?
+	local root = humanoid and Context.rootOf(humanoid)
+	return root and root.Position
+end
+
+-- OB-E-26: one trait fact to the source and every client within range of
+-- it. `facts.at` is required (where it happened); the rest is optional
+-- geometry the server used (from / to / radius / duration / count / target).
+local function cue(source: Player, def: any, phase: string, facts: { [string]: any })
+	local at: Vector3? = facts.at
+	if not at then
+		return
+	end
+	local data = table.clone(facts)
+	data.trait = def.id
+	data.phase = phase
+	data.source = source
+	for _, player in Players:GetPlayers() do
+		local position = characterPosition(player)
+		if player == source or (position and (position - at).Magnitude <= Telegraph.Range) then
+			Cue:FireClient(player, data)
+		end
+	end
+end
+
+-- A steady reduction (no action of its own) reads once per SteadyInterval.
+local function steadyCue(wearer: Player, def: any, humanoid: Humanoid)
+	local seen = steadyAt[wearer] or {}
+	steadyAt[wearer] = seen
+	local t = now()
+	if (seen[def.id] or -math.huge) + Telegraph.SteadyInterval > t then
+		return
+	end
+	seen[def.id] = t
+	cue(wearer, def, "fire", { at = rootPosition(humanoid), target = humanoid.Parent })
+end
+
 -- The trait gauge of one piece: Focus -> "BossCharge", Wardcoat ->
--- "BossWardCharge" (+ "...Max"); nil when that slot has no gauge.
-local function publish(player: Player, def: any)
-	local value, max = BossGearRules.charge(stateOf(player), def, now())
+-- "BossWardCharge" (+ "...Max", "...Trait"); nil when that slot has no
+-- gauge. A gauge that becomes primed sends a "prime" fact (OB-E-26).
+local function publish(player: Player, def: any, lastDamagedAt: number?)
+	local value, max = BossGearRules.charge(stateOf(player), def, now(), {
+		lastDamagedAt = lastDamagedAt or CombatService:GetLastDamagedAt(player),
+	})
 	local name = if def.slot == "Wand" then "BossCharge" else "BossWardCharge"
 	player:SetAttribute(name, value)
 	player:SetAttribute(name .. "Max", max)
+	player:SetAttribute(name .. "Trait", if value ~= nil then def.id else nil)
+	local style = BossTelegraph.style(def.id)
+	if style and style.primeOn == "gauge" then
+		local marks = primedNow[player] or {}
+		primedNow[player] = marks
+		local primed = BossTelegraph.primed(def.id, value, max)
+		local was = marks[name]
+		marks[name] = if primed then def.id else nil
+		if primed and was ~= def.id then
+			cue(player, def, "prime", { at = characterPosition(player), target = player.Character })
+		end
+	end
 end
 
 local function publishAll(player: Player)
@@ -114,6 +183,10 @@ local function publishAll(player: Player)
 		else
 			player:SetAttribute(name, nil)
 			player:SetAttribute(name .. "Max", nil)
+			player:SetAttribute(name .. "Trait", nil)
+			if primedNow[player] then
+				primedNow[player][name] = nil
+			end
 		end
 	end
 end
@@ -167,15 +240,23 @@ local function zone(caster: Player, def: any, center: Vector3, action: any, elem
 end
 
 -- Runs a Focus action list for `caster` against `target`.
+-- The cue facts (OB-E-26) collect what actually happened; one fact per run.
 local function runFocus(caster: Player, def: any, target: Humanoid, actions: { any }, spell: any?)
 	local element = spell and spell.element
 	local casterRoot = caster.Character and caster.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local targetRoot = Context.rootOf(target)
+	local facts: { [string]: any } = {
+		at = targetRoot and targetRoot.Position,
+		from = casterRoot and casterRoot.Position,
+		target = target.Parent,
+	}
+	local landed, omen = false, false
 	for _, action in actions do
 		local kind = action.kind
 		if kind == "burst" then
 			if lawful(caster, target) then
 				damage(target, action.amount, caster, action.element or element, def)
+				landed = true
 			end
 		elseif kind == "status" or kind == "omen" then
 			if lawful(caster, target) then
@@ -185,15 +266,26 @@ local function runFocus(caster: Player, def: any, target: Humanoid, actions: { a
 					source = caster,
 					element = element,
 				})
+				if kind == "omen" then
+					omen = true
+				else
+					landed = true
+				end
+				facts.duration = action.duration
+				facts.count = action.weights
 			end
 		elseif kind == "zone" then
 			if targetRoot then
 				zone(caster, def, targetRoot.Position, action, element)
+				landed = true
+				facts.radius, facts.duration = action.radius, action.duration
 			end
 		elseif kind == "heal" then
 			local own = humanoidOf(caster)
 			if own and action.amount > 0 then
 				CombatService:Heal(own, action.amount, caster)
+				landed = true
+				facts.to = facts.from
 			end
 		elseif kind == "arc" then
 			if targetRoot then
@@ -210,33 +302,44 @@ local function runFocus(caster: Player, def: any, target: Humanoid, actions: { a
 				end
 				if best then
 					damage(best, action.amount, caster, element, def)
+					landed = true
+					facts.to, facts.radius = rootPosition(best), action.radius
 				end
 			end
 		elseif kind == "cooldowns" then
 			PlayerStateService:ReduceCooldowns(caster, action.seconds, spell and spell.id)
 			cooldownCut[caster] = (cooldownCut[caster] or 0) + action.seconds
 			caster:SetAttribute("BossCooldownCut", cooldownCut[caster])
+			landed = true
+			facts.at, facts.target = facts.from, caster.Character
 		elseif kind == "drain" then
 			local victim = Players:GetPlayerFromCharacter(target.Parent)
 			if victim then
 				if lawful(caster, target) then
 					local taken = PlayerStateService:DrainMana(victim, action.amount)
 					PlayerStateService:GiveMana(caster, taken * action.give)
+					landed = true
 				end
 			else
 				PlayerStateService:GiveMana(caster, action.npcMana)
+				landed = true
 			end
+			facts.to = facts.from
 		elseif kind == "strip" then
 			if lawful(caster, target) then
 				CombatService:ClearShields(target)
+				landed = true
 			end
 		elseif kind == "knockback" or kind == "pull" then
 			if casterRoot and lawful(caster, target) then
 				push(target, casterRoot.Position, action.speed, kind == "pull")
+				landed = true
+				facts.to = facts.from
 			end
 		elseif kind == "interrupt" then
 			if lawful(caster, target) then
 				StatusService:Interrupt(target)
+				landed = true
 			end
 		elseif kind == "nova" then
 			if targetRoot then
@@ -245,30 +348,48 @@ local function runFocus(caster: Player, def: any, target: Humanoid, actions: { a
 						damage(other, action.amount, caster, action.element, def)
 					end
 				end
+				landed = true -- the burst is visible even when it catches no one
+				facts.radius = action.radius
 			end
 		end
+	end
+	if landed then
+		cue(caster, def, "fire", facts)
+	elseif omen then
+		cue(caster, def, "prime", facts)
 	end
 end
 
 -- Runs a Wardcoat action list for the wearer (`attacker` = who hit them).
+-- (OB-E-26: one cue fact per run, at the wearer, with what happened.)
 local function runWardcoat(wearer: Player, def: any, humanoid: Humanoid, actions: { any }, info: any)
+	local facts: { [string]: any } = { at = rootPosition(humanoid), target = humanoid.Parent }
+	local landed = false
 	for _, action in actions do
 		local kind = action.kind
 		if kind == "haste" then
 			StatusService:Apply(humanoid, "Haste", { duration = action.duration, magnitude = action.magnitude })
+			landed = true
+			facts.duration = action.duration
 		elseif kind == "shield" then
 			if action.amount > 0 then
 				CombatService:AddShield(humanoid, action.amount, action.duration, SHIELD_COLOR)
+				landed = true
+				facts.duration = action.duration
 			end
 		elseif kind == "mana" then
 			PlayerStateService:GiveMana(wearer, action.amount)
+			landed = true
 		elseif kind == "echo" then
 			StatusService:Apply(humanoid, "Echo", { duration = action.delay })
+			-- the pending echo is a prime fact; its landing is the fire fact
+			cue(wearer, def, "prime", { at = facts.at, target = humanoid.Parent, duration = action.delay })
 			local attacker: Player? = info.source
 			task.delay(action.delay, function()
 				if humanoid.Parent and humanoid.Health > 0 then
 					local source = if attacker and attacker.Parent == Players then attacker else nil
 					damage(humanoid, action.amount, source, info.element, def)
+					cue(wearer, def, "fire", { at = rootPosition(humanoid), target = humanoid.Parent })
 				end
 			end)
 		elseif kind == "reflect" then
@@ -276,6 +397,8 @@ local function runWardcoat(wearer: Player, def: any, humanoid: Humanoid, actions
 			local target = attacker and humanoidOf(attacker)
 			if target and lawful(wearer, target) then
 				damage(target, action.amount, wearer, action.element, def)
+				landed = true
+				facts.to = rootPosition(target)
 			end
 		elseif kind == "repel" then
 			local root = Context.rootOf(humanoid)
@@ -285,12 +408,24 @@ local function runWardcoat(wearer: Player, def: any, humanoid: Humanoid, actions
 						push(other, root.Position, action.speed, false)
 					end
 				end
+				landed = true
+				facts.radius = action.radius
 			end
 		elseif kind == "survive" then
 			PlayerStateService:DrainMana(wearer, action.mana)
 			StatusService:Apply(humanoid, "Invulnerable", { duration = action.invulnerable })
 			Notify:FireClient(wearer, Text.format("BossGear.SpareRelay", { trait = def.displayName }), "good")
+			landed = true
+			facts.duration = action.invulnerable
+		elseif kind == "calm" then
+			landed = true -- Storm Eye opens
+			facts.duration = math.max(0, action.untilTime - now())
+		elseif kind == "negate" or kind == "clamp" then
+			landed = true -- Stamped Seal voids the hit / Neutral Tension holds the line
 		end
+	end
+	if landed then
+		cue(wearer, def, "fire", facts)
 	end
 end
 
@@ -317,6 +452,13 @@ function BossGearService:Outgoing(caster: Player, spell: any, humanoid: Humanoid
 	}, now())
 	if #riders > 0 then
 		pending[caster] = { target = humanoid, riders = riders }
+	elseif amp > 0 then
+		-- a pure damage bonus has no rider to report it (OB-E-26)
+		cue(caster, def, "fire", {
+			at = root and root.Position,
+			from = casterRoot and casterRoot.Position,
+			target = humanoid.Parent,
+		})
 	end
 	publish(caster, def)
 	return 1 + amp
@@ -372,8 +514,10 @@ function BossGearService:Incoming(humanoid: Humanoid, info: any): number
 		-- after this hit resolves: a shield it grants must not absorb the
 		-- hit that granted it, a reflect lands after the hit
 		task.defer(runWardcoat, wearer, def, humanoid, actions, info)
+	elseif multiplier < 1 then
+		steadyCue(wearer, def, humanoid) -- OB-E-26
 	end
-	publish(wearer, def)
+	publish(wearer, def, if (info.amount or 0) > 0 then now() else nil)
 	return multiplier
 end
 
@@ -437,6 +581,21 @@ function BossGearService:Start()
 		return keep
 	end)
 	InventoryService:OnEquippedChanged(publishAll)
+	-- OB-E-26: gauges that decay (pressure, citations, the bell count) or
+	-- come off cooldown are re-published, so every client reads them live
+	local elapsed = 0
+	RunService.Heartbeat:Connect(function(dt: number)
+		elapsed += dt
+		if elapsed < Telegraph.RefreshSeconds then
+			return
+		end
+		elapsed = 0
+		for player in states do
+			if player.Parent == Players then
+				publishAll(player)
+			end
+		end
+	end)
 	RaidService:OnRunStarted(function(player: Player)
 		BossGearRules.resetRun(stateOf(player))
 		publishAll(player)
@@ -445,6 +604,8 @@ function BossGearService:Start()
 		states[player] = nil
 		pending[player] = nil
 		cooldownCut[player] = nil
+		primedNow[player] = nil
+		steadyAt[player] = nil
 	end)
 end
 
