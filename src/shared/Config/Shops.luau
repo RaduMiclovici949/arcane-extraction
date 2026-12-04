@@ -164,20 +164,17 @@ local vendorTavern: { Offer } = {
 	-- 0.47 E closure (OB-E-20): the three D vendor bindings (Harbor Signal
 	-- Chalk, Cargo Inspection Lens, Anchor Alignment Plumb) are sold only at
 	-- their authored site counters (Config/SiteCounters047), never here.
-	-- 0.47 E closure (OB-E-15 / OB-D-02): the three crafted field kit items
-	-- (bible GDE.Recipe.003 / 005 / 006, Chapter F) as material sinks: the
-	-- recipe's named inputs as their base materials, plus gold. [DEFAULT]
-	-- (0.47 autonomous design); F's recipes may add a workshop route later.
+	-- 0.47 E closure (OB-E-15 / OB-D-02) stand-ins for crafted field kit items.
+	-- 0.47 F recipes (OB-F-05): GDE.Utility.0015 (GDE.Recipe.004) and 0016
+	-- (GDE.Recipe.005) are crafted from their bible recipes now, so their
+	-- stand-in offers are gone. 0014 (GDE.Recipe.003) and 0017 (GDE.Recipe.006)
+	-- have their recipes too, but an input has no live source yet (Cryostatic
+	-- Salt, Canal Pearl Silt: F professions), so these two TEMPORARY stand-ins
+	-- stay until it has: OPEN row OB-F-33 (FA-0.47-02 register rule).
 	{
 		templateId = "GDE.Utility.0014", -- Courtscribe Warmth Elixir: Cryostatic Salt, Frostglass Felt, Essence
 		price = 60,
 		materials = { Glass = 1, Cloth = 1, Essence = 1 },
-		kind = "MaterialSink",
-	},
-	{
-		templateId = "GDE.Utility.0016", -- Aldermark Clarity Tea: Lamplark Soap Root, Glass
-		price = 15,
-		materials = { Wood = 1, Glass = 1 },
 		kind = "MaterialSink",
 	},
 	{
@@ -186,10 +183,6 @@ local vendorTavern: { Offer } = {
 		materials = { Gem = 1, Metal = 1, Cloth = 1 },
 		kind = "MaterialSink",
 	},
-	-- 0.47 E special loot (FA-0.47-05): the Ringward Appraisal Lens (bible
-	-- craft GDE.Recipe.004, its recipe is F) sold for gold + Glass (the
-	-- recipe's base material) until F adds the recipe. A Tool: never sold back.
-	{ templateId = "GDE.Utility.0015", price = 120, materials = { Glass = 2 }, kind = "MaterialSink" },
 	-- 0.47 F (lane F-items): the M.D03 laboratory supply desk's research
 	-- specimen record at its bible price; sold here until its site desk is
 	-- placed. Its research use is OB-F-24 (F research).

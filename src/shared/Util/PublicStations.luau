@@ -7,6 +7,7 @@
 -- Content (a recipe now; research rows take the same fields in wave 2):
 --   access        "public" | "home" (nil = "home": public is opt-in)
 --   publicStation the SP.Public.<R>.<Kind> id it is offered at
+--   publicStations (0.47 F recipes) further stations of other hubs that offer it too
 --   mandatory     true = needed for progression / a quest (public even above tier 2)
 -- A public station serves an entry only if all hold: access "public", tier
 -- <= MaxPublicTier or mandatory, offered at THIS station, same kind, and no
@@ -23,6 +24,7 @@ local PublicStations = {}
 export type Entry = {
 	access: string?,
 	publicStation: string?,
+	publicStations: { string }?,
 	mandatory: boolean?,
 	where: string?, -- recipe station kind ("Workshop" / "Cauldron"); research: "Research"
 	valuables: { [string]: number }?,
@@ -46,6 +48,30 @@ local function bossInput(entry: Entry): boolean
 	return false
 end
 
+-- Is the entry offered at this station (its own, or one of `publicStations`)?
+function PublicStations.offeredAt(entry: Entry, stationId: string): boolean
+	return entry.publicStation == stationId
+		or (entry.publicStations ~= nil and table.find(entry.publicStations, stationId) ~= nil)
+end
+
+-- The station that offers the entry in this hub (nil = none there): its own
+-- station when that is in `hub`, else one of `publicStations`; outside every
+-- offering hub, its own station (so the refusal names that one).
+function PublicStations.stationIn(entry: Entry, hub: string?): string?
+	local own = entry.publicStation
+	local ownStation = if own then Config.ById[own] else nil
+	if not own or (ownStation and ownStation.hub == hub) then
+		return own
+	end
+	for _, id in (entry.publicStations or {}) :: { string } do
+		local station = Config.ById[id]
+		if station and station.hub == hub then
+			return id
+		end
+	end
+	return own
+end
+
 -- Why this content is never served at a public station (nil = it may be).
 -- Static: the same answer for every player (tests check every entry with it).
 function PublicStations.contentBlocked(stationId: string, entry: Entry, tier: number): string?
@@ -59,7 +85,7 @@ function PublicStations.contentBlocked(stationId: string, entry: Entry, tier: nu
 	if tier > Config.MaxPublicTier and entry.mandatory ~= true then
 		return "PublicStations.HomeOnly"
 	end
-	if entry.publicStation ~= stationId or (entry.where or station.kind) ~= station.kind then
+	if not PublicStations.offeredAt(entry, stationId) or (entry.where or station.kind) ~= station.kind then
 		return "PublicStations.NotOffered"
 	end
 	return nil

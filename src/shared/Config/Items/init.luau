@@ -139,8 +139,15 @@ local parts: { { ItemTemplate } } = {
 	require(script.Crafted047F), -- 0.47 F crafted kit, gear and named materials (bible ids)
 	generated,
 }
+-- 0.47 F recipes: an item whose bible recipe is live (every input has a live
+-- source, Config/Recipes047F.LiveOutputs) has a live source now
+local CraftedLive = require(script.Parent.Recipes047F).LiveOutputs
 for _, part in parts do
 	for _, template in part do
+		if template.sourcePending and CraftedLive[template.id] then
+			template = table.clone(template)
+			template.sourcePending = nil
+		end
 		table.insert(list, template)
 	end
 end

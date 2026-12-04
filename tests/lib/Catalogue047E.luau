@@ -53,6 +53,7 @@ local function load(Runtime: any): any
 	c.HomeSites = S("Config/HomeSites047") -- 0.47 F housing (OB-F-02)
 	c.Furniture = S("Config/Furniture") -- 0.47 F housing (OB-F-08 displays)
 	c.LootTables = S("Config/LootTables")
+	c.Crafting = S("Config/Crafting") -- 0.47 F recipes (special loot path Recipe)
 	c.SpecialLoot = S("Config/SpecialLoot047")
 	c.Unidentified = S("Config/Unidentified047")
 	c.FieldKit = S("Config/FieldKit047")
@@ -115,6 +116,17 @@ local function load(Runtime: any): any
 	for poolId, pool in c.LootTables.DistrictPools do
 		for _, entry in pool.items do
 			c.poolOf[entry.id] = c.poolOf[entry.id] or poolId
+		end
+	end
+	-- 0.47 F recipes: output id -> a live bible recipe making it; boss material -> its forge
+	c.recipeOf, c.forgeOf = {}, {}
+	local liveOutputs = S("Config/Recipes047F").LiveOutputs
+	for recipeId, recipe in c.Crafting.Recipes do
+		if liveOutputs[recipe.output] and recipe.facilityTier then
+			c.recipeOf[recipe.output] = recipeId
+		end
+		if recipe.forge then
+			c.forgeOf[recipe.forge] = recipeId
 		end
 	end
 	c.shopOf = {}
@@ -488,6 +500,9 @@ F.bossReward = function(c, row)
 				for _, recipe in m.masterworks do
 					table.insert(uses, recipe)
 				end
+				if c.forgeOf[id] then -- 0.47 F recipes: the OB-F-04 boss forge
+					table.insert(uses, c.forgeOf[id])
+				end
 				fn = `material:{m.role}:{if #uses > 0 then table.concat(uses, "+") else m.gap or ""}`
 				out.distinct = t.materialId == nil
 			end
@@ -522,6 +537,7 @@ F.bossMaterial = function(c, row)
 	end
 	out.distinct = c.Items[id] ~= nil and c.Items[id].materialId == nil
 	out.gearProject = string.find(c.gearProjects, `"{id}"`, 1, true) ~= nil
+	out.forge = c.forgeOf[id] or "" -- 0.47 F recipes (OB-F-04)
 	out.flag = "Bosses047"
 	out.flagOn = flagOn(c, "Bosses047")
 	return out
@@ -869,6 +885,9 @@ local function sourceResolves(c: any, s: any): boolean
 		return false
 	elseif s.path == "Vendor" then
 		return c.shopOf[s.id] ~= nil
+	elseif s.path == "Recipe" then -- 0.47 F recipes
+		local recipe = c.Crafting.Recipes[s.source]
+		return recipe ~= nil and recipe.output == s.id
 	end
 	return false
 end
@@ -933,6 +952,9 @@ F.fieldKit = function(c, row)
 	end
 	if c.shopOf[id] then
 		table.insert(sources, `shop:{c.shopOf[id]}`)
+	end
+	if c.recipeOf[id] then -- 0.47 F recipes: a live bible recipe
+		table.insert(sources, `recipe:{c.recipeOf[id]}`)
 	end
 	out.sources = table.concat(sources, ",")
 	out.flag = "FieldKit047"

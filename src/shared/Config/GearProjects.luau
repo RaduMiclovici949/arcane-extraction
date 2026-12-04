@@ -18,17 +18,22 @@
 -- The output's tier counts for gear score and admission at once (tier 4
 -- gear only enters tier-4 regions). No extra rarity, no second item.
 --
--- The bible's outputs (GDE.Equipment.0051 ... via GDE.Recipe.068 ...),
--- regional chronicle GDE.Quest.Region.A.2 are not in the runtime yet (OPEN
--- seams: C01 items, F recipes). The representative set below maps four
--- bible projects (one per gear role) to existing tier-4 gear and quests,
--- with the bible's own boss component (GDE.Boss.* Core Fragments). Numbers [DEFAULT]
+-- 0.47 F recipes (OB-F-07): resolved to the bible. Each bible project IS its
+-- bible recipe (Endgame_Equipment_Projects: chronicle GDE.Quest.Region.A.2 +
+-- the boss Core Fragment + "use exact existing recipe transaction"): all 12
+-- are Config/Crafting recipes (Config/Recipes047F, `recipe` below). These
+-- four C02 rows stay the UPGRADE route of the same bible output: an owned
+-- tier-3 piece of the same kind becomes it in place, with the same chronicle
+-- and the same boss component as the bible recipe (tests/Recipes047F checks
+-- they match). The C02 stand-in outputs (Armor_CelestialRobe ...) and quests
+-- (ChiefsStrongbox ...) are gone. Upgrade materials / gold [DEFAULT]
 -- (0.47 autonomous design).
 
 export type Project = {
 	id: string, -- bible project id
 	base: string, -- Config/Items id (tier 3)
-	output: string, -- Config/Items id (tier 4, same kind)
+	output: string, -- Config/Items id (tier 4, same kind): the bible recipe's output
+	recipe: string, -- the bible recipe (Config/Crafting) this project upgrades into
 	quest: string, -- Config/Quests id
 	trophy: string, -- Config/Items id of the boss component (0.47 E: a boss material)
 	trophyCount: number,
@@ -42,8 +47,9 @@ local list: { Project } = {
 	{
 		id = "GDE.EndgameProject.01", -- bible: Ringward Hazard Mantle (armor)
 		base = "Armor_StormguardRobe",
-		output = "Armor_CelestialRobe",
-		quest = "ChiefsStrongbox",
+		output = "GDE.Equipment.0051",
+		recipe = "GDE.Recipe.068",
+		quest = "GDE.Quest.Region.A.2",
 		trophy = "GDE.Boss.0051", -- Crown Proxy Core Fragment (bible GDE.Recipe.068)
 		trophyCount = 1,
 		level = 3,
@@ -54,8 +60,9 @@ local list: { Project } = {
 	{
 		id = "GDE.EndgameProject.02", -- bible: Petitiongold Wayfinder Charm (trinket)
 		base = "Trinket_LuckyClover",
-		output = "Trinket_CollectorsMonocle",
-		quest = "LostLetters",
+		output = "GDE.Equipment.0055",
+		recipe = "GDE.Recipe.072",
+		quest = "GDE.Quest.Region.A.2",
 		trophy = "GDE.Boss.0059", -- Last Anchorage Core Fragment (bible GDE.Recipe.072)
 		trophyCount = 1,
 		level = 3,
@@ -66,8 +73,9 @@ local list: { Project } = {
 	{
 		id = "GDE.EndgameProject.04", -- bible: Mirrorway Reservoir Staff (wand)
 		base = "Wand_Stormcaller",
-		output = "Wand_ArchmagesStaff",
-		quest = "ToadTrouble",
+		output = "GDE.Equipment.0063",
+		recipe = "GDE.Recipe.080",
+		quest = "GDE.Quest.Region.A.2",
 		trophy = "GDE.Boss.0123", -- Horizonward Core Fragment (bible GDE.Recipe.080)
 		trophyCount = 1,
 		level = 3,
@@ -78,8 +86,9 @@ local list: { Project } = {
 	{
 		id = "GDE.EndgameProject.05", -- bible: Anchorforge Counterspell Tome (wand role)
 		base = "Wand_Shadowthorn",
-		output = "Wand_VoidScepter",
-		quest = "MayorsLedger",
+		output = "GDE.Equipment.0067",
+		recipe = "GDE.Recipe.084",
+		quest = "GDE.Quest.Region.A.2",
 		trophy = "GDE.Boss.0051", -- Crown Proxy Core Fragment (bible GDE.Recipe.084)
 		trophyCount = 1,
 		level = 3,

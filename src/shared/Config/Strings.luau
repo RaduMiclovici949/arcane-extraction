@@ -2236,5 +2236,15 @@ return table.freeze({
 		["Ui.Housing.ShowroomIntro"] = "Preview every curated furnishing and where it comes from. Nothing here is handed out.",
 		["Ui.Housing.PublicTitle"] = "Public {kind} ({region})",
 		["Ui.Housing.PublicEmpty"] = "No public recipes here yet. Advanced work needs your own home facility.",
+		-- 0.47 F recipes
+		["Recipes047.NeedsResearch"] = "You don't know this recipe yet: research {name} first.",
+		["Recipes047.NeedsRegion"] = "Extract from a tier {tier} region first.",
+		["Recipes047.NeedsBoss"] = "Defeat {boss} first (a verified fight in your Grimoire).",
+		["Recipes047.NeedsQuest"] = "Finish the quest {quest} first.",
+		["Recipes047.NeedsStarter"] = "A first inscription needs your school's starter spell: learn {spell} first.",
+		["Recipes047.NeedsLesson"] = "A first inscription of this tier needs level {level} (the school lesson).",
+		["Recipes047.NeedsFacilityTier"] = "Needs facility tier {tier} (house or neighborhood).",
+		["Ui.CraftingWindow.FirstLearning"] = "first inscription: {gold} gold",
+		["Ui.CraftingWindow.Research"] = "recipe from research {name}",
 	}),
 })

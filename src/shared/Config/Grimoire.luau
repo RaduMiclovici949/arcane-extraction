@@ -106,8 +106,9 @@ local chapters: { Chapter } = {
 		-- v7: + 57 materials / consumables of the other 23 district pools (0.47 E OB-D-01; 3 were already v6 entries)
 		-- v8: + 21 field kit consumables: 7 Warmth Elixirs, 7 Clarity Teas, 7 chalks (0.47 E closure OB-E-15 / OB-D-02)
 		-- v9: + 16 boss Witness Seals, the boss challenge reward (0.47 E closure FA-0.47-06, OB-E-17)
-		version = 10, -- 0.47 F items: + 28 named materials with a live pool / caravan / vendor source
-		size = 357,
+		-- v10: + 28 named materials with a live pool / caravan / vendor source (0.47 F items)
+		version = 11, -- 0.47 F recipes: + 24 crafted consumables whose bible recipe is live (Config/Recipes047F)
+		size = 381,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -126,8 +127,9 @@ local chapters: { Chapter } = {
 		-- relics, 100 secret rewards) and 7 appraisal lenses (0.47 E special loot, FA-0.47-05)
 		-- v10: + 7 puzzle-cache relics, now live at their authored sockets (0.47 E closure OB-E-24)
 		-- v11: + 128 curated furniture pieces of the district pools (0.47 F housing, Unlock items)
-		version = 11,
-		size = 625,
+		-- v12: + 30 crafted lenses and recipe furniture whose bible recipe is live (0.47 F recipes)
+		version = 12,
+		size = 655,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -157,8 +159,10 @@ local chapters: { Chapter } = {
 		-- v4: + 32 boss signature Focus wands / Wardcoats (0.47 E seams OB-E-12)
 		-- v5: + 131 wands / armors / trinkets of the other 23 district pools (0.47 E OB-D-01 sockets)
 		-- v6: + 19 broom items (0.47 E special loot, FA-0.47-05)
-		version = 6,
-		size = 347,
+		-- v7: + 25 crafted wands / armors / trinkets / brooms whose bible recipe (or masterwork
+		-- project) is live (0.47 F recipes, Config/Recipes047F)
+		version = 7,
+		size = 372,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},

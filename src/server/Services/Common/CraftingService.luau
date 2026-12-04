@@ -32,6 +32,16 @@
 --   facility that can make it always comes first.
 --   -> CraftJobs({ jobs = { [facility] = { recipe, endsAt } }, tracked, now })
 --   Crafted furniture blueprints are recorded as unlocks at once (FDL.R7.41).
+--   0.47 F recipes (Config/Recipes047F, bible F03 + OB-F-04 boss forges):
+--   at home they also need the facility tier (Util/Relocation.facilityTier >=
+--   recipe.facilityTier); everywhere their gates (Shared/Util/RecipeGates:
+--   research known, extraction proof, boss catalogued, quest done, spell
+--   inscription first-learning rules) and fee (first-learning vs known
+--   replacement). Settlement: inputs + fee are one InventoryService
+--   transaction; the output gets fresh UIDs; a full stash sends it to the
+--   recovery inbox (InventoryService:Deliver, `overflow` recipes only), and
+--   no output exists when the debit fails. The 36 canonical recipes keep
+--   their exact 0.46 behaviour (no gate fields, no overflow).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -51,6 +61,9 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PublicStations = require(Shared.Util.PublicStations)
 local PublicStationConfig = require(Shared.Config.PublicStations047)
 local PublicStationReach = require(script.Parent.Parent.Parent.Util.PublicStationReach)
+local RecipeGates = require(Shared.Util.RecipeGates)
+local Relocation = require(Shared.Util.Relocation)
+local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 
@@ -152,19 +165,53 @@ local function homeBlocked(player: Player, recipe: Crafting.Recipe): string?
 			then "Wand Workshop"
 			else "Cauldron Hut"}.`
 	end
+	-- 0.47 F (M8.17): the home facility must reach the recipe's tier
+	if recipe.facilityTier and Relocation.facilityTier(DataService:GetData(player)) < recipe.facilityTier then
+		return Text.format("Recipes047.NeedsFacilityTier", { tier = recipe.facilityTier })
+	end
 	return nil
+end
+
+-- 0.47 F recipes: the gates and fee of this recipe for this player.
+function CraftingService:Gate(player: Player, recipe: Crafting.Recipe): (string?, number)
+	local data = DataService:GetData(player)
+	local facts =
+		RecipeGates.facts(data, if data then data.Level or 1 else 1, if data then Spellbook.list(data) else {})
+	local why, args = RecipeGates.blocked(recipe, facts)
+	local fee = RecipeGates.fee(recipe, facts)
+	if why then
+		return if args then Text.format(why, args) else Text.get(why), fee
+	end
+	return nil, fee
+end
+
+-- 0.47 F: the owner-overflow settlement. Takes the inputs + fee in one
+-- transaction (nothing else), then delivers `count` fresh items: stash while
+-- there is room, else the recovery inbox (FB.14). No output if the debit fails.
+local function settleOverflow(player: Player, recipeId: string, recipe: Crafting.Recipe, tx: any?): boolean
+	if tx and not InventoryService:Transact(player, tx) then
+		return false
+	end
+	for _ = 1, recipe.count do
+		local item = InventoryService:CreateItem(recipe.output)
+		if item then
+			InventoryService:Deliver(player, item, `Craft {recipeId}`)
+		end
+	end
+	return true
 end
 
 -- Why this player can't use this recipe here (nil = allowed) and the job
 -- facility it runs at (its home facility, or the one public slot).
 local function recipeBlocked(player: Player, recipe: Crafting.Recipe): (string?, string)
 	local home = homeBlocked(player, recipe)
-	local stationId = recipe.publicStation
+	local here = if PlaceInfo.kind() == "Neighborhood" then PlaceInfo.neighborhoodId() or "H.HOME" else nil
+	-- 0.47 F recipes: a basic recipe may be offered in several hubs; use this hub's station
+	local stationId = PublicStations.stationIn(recipe, here)
 	if not home or not stationId or recipe.where == "Tavern" then
 		return home, recipe.where
 	end
 	local data = DataService:GetData(player)
-	local here = if PlaceInfo.kind() == "Neighborhood" then PlaceInfo.neighborhoodId() or "H.HOME" else nil
 	local why, args = PublicStations.blocked(stationId, recipe, JobRules.recipeTier(recipe), {
 		here = here,
 		level = if data then data.Level or 1 else 1,
@@ -196,6 +243,11 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	local reason, facility = recipeBlocked(player, recipe)
 	if reason then
 		Notify:FireClient(player, reason, "bad")
+		return
+	end
+	local gate, gold = CraftingService:Gate(player, recipe)
+	if gate then
+		Notify:FireClient(player, gate, "bad")
 		return
 	end
 	-- Stash room is decided by InventoryService:Transact (an overflowing stash
@@ -231,8 +283,8 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		end
 		table.insert(valuables, { templateId = templateId, count = count })
 	end
-	if (recipe.gold or 0) > DataService:GetGold(player) then
-		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = recipe.gold }), "bad")
+	if gold > DataService:GetGold(player) then
+		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = gold }), "bad")
 		return
 	end
 	-- M8.22: advanced recipes become a timed job (paid now, claimed later)
@@ -245,7 +297,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		end
 		local paid = InventoryService:Transact(player, {
 			reason = `CraftJob:{recipeId}`,
-			spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+			spendGold = if gold > 0 then gold else nil,
 			takeMaterials = if next(recipe.materials) then recipe.materials else nil,
 			takeFromStash = if #valuables > 0 then valuables else nil,
 		})
@@ -269,13 +321,18 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	-- Take materials + valuables + gold and grant the output in one
 	-- all-or-nothing step (0.25 WP3; 0.2 refunded valuables as NEW items,
 	-- which changed their UIDs and conditions).
-	local ok, failure = InventoryService:Transact(player, {
+	local tx: any = {
 		reason = `Craft:{recipe.output}`,
-		spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+		spendGold = if gold > 0 then gold else nil,
 		takeMaterials = if next(recipe.materials) then recipe.materials else nil,
 		takeFromStash = if #valuables > 0 then valuables else nil,
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
-	})
+	}
+	local ok, failure = InventoryService:Transact(player, tx)
+	if not ok and failure == "stash full" and recipe.overflow then
+		tx.grantToStash = nil
+		ok = settleOverflow(player, recipeId :: string, recipe, tx)
+	end
 	if not ok then
 		Notify:FireClient(
 			player,
@@ -325,6 +382,9 @@ local function onRequestClaim(player: Player, facility: unknown)
 		reason = `CraftClaim:{job.Recipe}`,
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
 	})
+	if not ok and recipe.overflow then
+		ok = settleOverflow(player, job.Recipe, recipe, nil) -- already paid: owner overflow
+	end
 	if not ok then
 		Notify:FireClient(player, Text.get("Crafting.YourStashIsFull2"), "bad")
 		return

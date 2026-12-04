@@ -227,13 +227,15 @@ return function(Runtime: any, Test: any)
 			-- 0.47 E seams (tests/Seams047E): v4 adds the 32 boss Focus / Wardcoat;
 			-- 0.47 E OB-D-01: v5 adds the pool items of the other 23 districts;
 			-- 0.47 E special loot (FA-0.47-05): v6 adds the 19 brooms
-			expect(armory.version).toBe(6)
+			-- 0.47 F recipes (tests/Recipes047F): v7 adds the 25 crafted gear with a live recipe
+			expect(armory.version).toBe(7)
 			expect(#armory.entries).toBe(armory.size)
-			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131 + 19)
+			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131 + 19 + 25)
 			-- 0.47 E closure (tests/ItemSeams047E): v8 adds the 21 field kit consumables;
 			-- v9 adds the 16 boss Witness Seals (tests/BossGear047)
 			-- 0.47 F items (tests/Items047F): v10 adds the 28 live named materials
-			expect(arcana.version).toBe(10)
+			-- 0.47 F recipes (tests/Recipes047F): v11 adds the 24 crafted consumables with a live recipe
+			expect(arcana.version).toBe(11)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)
 		end)
