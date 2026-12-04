@@ -237,6 +237,21 @@ return function(Runtime: any, Test: any)
 			expect(string.find(source, "BossBody.build(opts.body, spec, position)", 1, true) ~= nil).toBe(true)
 			expect(string.find(source, "summonOpts.body = nil", 1, true) ~= nil).toBe(true)
 		end)
+
+		it("Regression | E-BENCH-1: a permanent boss never mends through the rank RetreatHeal tactic", function()
+			-- Studio E-BENCH-1: Reedwheel (Elite rank) healed ~24 % per retreat in
+			-- phase 3, undoing exposure-window damage. Its rank still grants it...
+			local EnemyTactics = Runtime.require(Server .. "Util/EnemyTactics")
+			local traits = EnemyTactics.traits(Guards.MineGolem :: any, true)
+			expect(traits.RetreatHeal).toBe(true)
+			-- ...but a body-spawned (permanent) boss drops it, and Cover, at spawn.
+			local source = fs.readFile("src/server/Services/Map/AIService.luau")
+			local at = string.find(source, "if opts.body then\n\t\t-- 0.47 E-BENCH-1", 1, true)
+			expect(at ~= nil).toBe(true)
+			local block = string.sub(source, at :: number, (at :: number) + 600)
+			expect(string.find(block, "traits.RetreatHeal = false", 1, true) ~= nil).toBe(true)
+			expect(string.find(block, "traits.Cover = false", 1, true) ~= nil).toBe(true)
+		end)
 	end)
 
 	describe("OB-E-31 | the new bosses' recovery lane leads to their bible exit", function()

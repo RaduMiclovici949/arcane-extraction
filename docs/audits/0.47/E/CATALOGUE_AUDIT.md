@@ -17,24 +17,24 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 |---|---|---|---|---|---|---|---|
 | Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 0 | 64 | 0 | 0 | - |
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
-| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 16 | 0 | 0 | - |
+| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
 | Boss reward pool entries | 128 | 0 | 60 | 68 | 0 | 60 | OB-F-04, OB-F-08 |
 | Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
-| Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 16 | 0 | 0 | - |
+| Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Natural hazards | 16 | 0 | 14 | 2 | 0 | 14 | OB-E-28 |
 | Caravans | 8 | 0 | 6 | 2 | 0 | 6 | OB-F-01 |
 | Wildlife | 32 | 0 | 0 | 32 | 0 | 0 | - |
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
-| Buildings_280 records | 280 | 40 | 0 | 240 | 0 | 40 | OB-F-02 |
+| Buildings_280 records | 280 | 40 | 0 | 239 | 1 | 40 | OB-F-02 |
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 189 | 0 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 8 | 0 | 0 | - |
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 21 | 0 | 23 | 0 | 21 | OB-E-28 |
 | Site counters | 3 | 0 | 0 | 3 | 0 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 61 | 108 | 929 | 0 | 169 | |
+| **All** | 1098 | 61 | 108 | 924 | 5 | 169 | |
 
 Runtime records that no bible record names: 0.
 
@@ -221,8 +221,8 @@ Checked: name / region / arena (inherited) or district / habitat built / stats /
 | `M.B2` | INTEGRATED | - |
 | `A.B1` | INTEGRATED | - |
 | `A.B2` | INTEGRATED | - |
-| `GDE.Boss.01` | INTEGRATED | - |
-| `GDE.Boss.02` | INTEGRATED | - |
+| `GDE.Boss.01` | RUNTIME_VERIFIED | - |
+| `GDE.Boss.02` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.03` | INTEGRATED | - |
 | `GDE.Boss.04` | INTEGRATED | - |
 | `GDE.Boss.05` | INTEGRATED | - |
@@ -441,8 +441,8 @@ Checked: template, granted only through a passed challenge, consumed by Witness 
 | `M.B2` | INTEGRATED | - |
 | `A.B1` | INTEGRATED | - |
 | `A.B2` | INTEGRATED | - |
-| `GDE.Boss.01` | INTEGRATED | - |
-| `GDE.Boss.02` | INTEGRATED | - |
+| `GDE.Boss.01` | RUNTIME_VERIFIED | - |
+| `GDE.Boss.02` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.03` | INTEGRATED | - |
 | `GDE.Boss.04` | INTEGRATED | - |
 | `GDE.Boss.05` | INTEGRATED | - |
@@ -815,7 +815,7 @@ Checked: Exploration047 site with the bible footprint, floor, rooms and district
 | `GDE.Site.H.D04.1` | INTEGRATED | - |
 | `GDE.Site.H.D04.2` | INTEGRATED | - |
 | `GDE.Site.H.D04.3` | INTEGRATED | - |
-| `GDE.Site.H.D04.4` | INTEGRATED | - |
+| `GDE.Site.H.D04.4` | RUNTIME_VERIFIED | - |
 | `GDE.Site.H.D04.5` | INTEGRATED | - |
 | `GDE.Site.H.D04.6` | INTEGRATED | - |
 | `GDE.Site.H.D05.1` | INTEGRATED | - |

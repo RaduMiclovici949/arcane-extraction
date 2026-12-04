@@ -318,6 +318,16 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		lastCover = -math.huge,
 		ledger = EnemyFamilies.ledger(),
 	}
+	if opts.body then
+		-- 0.47 E-BENCH-1: a permanent boss's fight is its authored phases
+		-- (exposure windows + thresholds). The generic rank tactics that undo
+		-- progress (RetreatHeal mends ~24 % per retreat, Cover hides it during
+		-- an exposure window) are off for it; Flank / Combo / CallAllies stay.
+		local traits = table.clone(guard.traits)
+		traits.RetreatHeal = false
+		traits.Cover = false
+		guard.traits = traits
+	end
 	if def.enemy047 then
 		Families.attach(guard, opts.pack) -- 0.47 E01 behavior family, rare variant roll
 	elseif opts.authored and FeatureFlags.isEnabled("Enemies047") then
