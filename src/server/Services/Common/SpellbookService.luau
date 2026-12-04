@@ -18,6 +18,8 @@
 --                                       Learns the school's starter spell and
 --                                       makes the free kit give it; kit tomes
 --                                       already held are exchanged in place.
+-- :OnSchoolChosen(callback(player, school)) fires after a committed School
+-- Starter choice (0.47 H01: the tutorial's School step).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -42,6 +44,7 @@ local ReceiptService: any
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("SpellbookSnapshot")
 local canRequest = RateLimit.new(0.5)
+local schoolChosenCallbacks: { (Player, string) -> () } = {}
 
 local function inHub(): boolean
 	return PlaceInfo.kind() ~= "Map"
@@ -175,6 +178,11 @@ function SpellbookService:GetStarter(player: Player): string
 	return if type(starter) == "string" then starter else ""
 end
 
+-- 0.47 H01: callback(player, schoolId) after a committed School Starter choice.
+function SpellbookService:OnSchoolChosen(callback: (Player, string) -> ())
+	table.insert(schoolChosenCallbacks, callback)
+end
+
 local function onRequestSchoolStarter(player: Player, schoolId: unknown)
 	-- types -> range -> rate limit -> state -> rules
 	if typeof(schoolId) ~= "string" or #(schoolId :: string) > 16 then
@@ -204,6 +212,9 @@ local function onRequestSchoolStarter(player: Player, schoolId: unknown)
 		return
 	end
 	InventoryService:RebindStarterKit(player)
+	for _, callback in schoolChosenCallbacks do
+		task.spawn(callback, player, school.id)
+	end
 	local spell = (Spells :: any)[school.starter]
 	Notify:FireClient(
 		player,
