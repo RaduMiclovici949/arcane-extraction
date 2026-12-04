@@ -39,6 +39,8 @@ local CoopCredit = require(Util.CoopCredit)
 local Quests047Runtime = require(Util.Quests047Runtime)
 local QuestRules047 = require(Shared.Util.QuestRules047)
 local Quests047 = require(Shared.Config.Quests047)
+local ExploreRules = require(Shared.Util.ExploreRules)
+local FactionCredit = require(Util.FactionCredit)
 local Regions = require(Shared.Config.Regions)
 local ActionXp = require(Util.ActionXp)
 local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
@@ -203,36 +205,60 @@ local function context047(player: Player, data: any): any
 		pathId = if identity and identity.Path ~= "" then identity.Path else nil,
 		pathLevel = if identity then ActionXp.pathLevel(identity.PathXP or 0) else 0,
 		police = RaidService:IsPolice(player),
-		-- the existing authored-secret discovery record (FD46-03 once per account)
+		-- 0.47 D seams: the exploration lane's discovery record, read through the
+		-- one shared predicate (FD46-03 once per account; no copy kept here)
 		secretRevealed = function(secretId: string): boolean
-			local puzzles = data.Progress and data.Progress.Puzzles
-			return puzzles ~= nil and puzzles[secretId] ~= nil and puzzles[secretId].revealed == true
+			return ExploreRules.discovered(data, secretId)
 		end,
 	}
 end
 
--- 0.47 D02: a new quest is offered / settled by its giver (a bible NPC on
--- duty, NpcId = GDE.NPC.*) or, always, at its district's public intake desk.
+-- 0.47 D seams: a new quest is offered and settled by its bible giver (a
+-- roster NPC, NpcRoster047 on, in this map and not resting) and, only
+-- when that NPC is absent or the roster is off, at its district's public
+-- intake desk (QuestRules047.giverMode).
+local function giver047(def: any): (string, Model?)
+	local actor: Model? = providerActors[def.giver]
+	local onDuty = false
+	if actor and actor:IsDescendantOf(workspace) and actor.PrimaryPart then
+		onDuty = actor:GetAttribute("Activity") ~= "rest"
+	end
+	local mode: string = QuestRules047.giverMode(FeatureFlags.isEnabled("NpcRoster047"), onDuty)
+	return mode, if mode == "npc" then actor else nil
+end
+
 local function near047(player: Player, def: any): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return false
 	end
-	local actor = providerActors[def.giver]
-	if
-		actor
-		and actor:IsDescendantOf(workspace)
-		and actor.PrimaryPart
-		and actor:GetAttribute("Activity") ~= "rest"
-		and MovementGuard.withinRange(player, actor.PrimaryPart.Position, Quests.GiverRange)
-	then
-		return true
+	local _, actor = giver047(def)
+	if actor then
+		local root = actor.PrimaryPart
+		return root ~= nil and MovementGuard.withinRange(player, root.Position, Quests.GiverRange)
 	end
-	local desk = providerParts[def.district .. ".public-intake"]
+	local desk = providerParts[QuestRules047.deskAnchor(def)]
 	return desk ~= nil
 		and desk:IsDescendantOf(workspace)
 		and MovementGuard.withinRange(player, desk.Position, Quests.GiverRange)
+end
+
+-- Where a finished quest is handed in (journal waypoint): the giver NPC
+-- (QuestController resolves an NpcId) or the intake desk anchor.
+local function turnInAnchor047(def: any): string?
+	local _, actor = giver047(def)
+	if actor then
+		return def.giver
+	end
+	local desk = providerParts[QuestRules047.deskAnchor(def)]
+	return if desk and desk:IsDescendantOf(workspace) then QuestRules047.deskAnchor(def) else nil
+end
+
+local function refuse047(player: Player, def: any)
+	local mode = giver047(def)
+	local key = if mode == "npc" then "Quest.Quest047GiverOnDuty" else "Quest.Quest047TalkToGiver"
+	Notify:FireClient(player, Text.format(key, { name = def.giverName }), "bad")
 end
 
 local function sendSnapshot(player: Player)
@@ -264,7 +290,7 @@ local function sendSnapshot(player: Player)
 		for _, row in
 			quests047.list(player, data, context047(player, data), function(def)
 				return near047(player, def)
-			end)
+			end, turnInAnchor047)
 		do
 			table.insert(authoredRows, row)
 		end
@@ -404,7 +430,7 @@ local function accept047(player: Player, data: any, questId: string)
 		return
 	end
 	if not near047(player, def) then
-		Notify:FireClient(player, Text.format("Quest.Quest047TalkToGiver", { name = def.giverName }), "bad")
+		refuse047(player, def)
 		return
 	end
 	if quests47Issue(player, data, questId) then
@@ -420,7 +446,7 @@ end
 local function turnIn047(player: Player, data: any, questId: string)
 	local def = Quests047.ById[questId]
 	if not near047(player, def) then
-		Notify:FireClient(player, Text.format("Quest.Quest047TalkToGiver", { name = def.giverName }), "bad")
+		refuse047(player, def)
 		return
 	end
 	local result = quests047.turnIn(player, data, questId)
@@ -1065,6 +1091,9 @@ function QuestService:Init(registry)
 				end
 				assert(DataService:AddGold(player, def.reward.gold), "Quest gold refused")
 				ProgressionService:AddXP(player, def.reward.xp, "AuthoredQuest")
+				-- 0.47 D seams: regional / Scholar / Explorer standing in the same
+				-- claim (Factions047 only; a refusal rolls the whole claim back)
+				FactionCredit.applyQuest(registry.ProgressExtrasService, player, def)
 			end,
 		})
 	end

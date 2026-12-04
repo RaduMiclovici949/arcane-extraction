@@ -19,6 +19,9 @@ return table.freeze({
 		["Quest.Quest047Complete"] = "{title} complete. {turnIn} (+{gold} gold, +{xp} XP)",
 		["Quest.Quest047Method"] = "{text}. Resolved by: {method}.",
 		["Quest.Quest047PermitMissing"] = "{title}: the permit you recovered is gone. Recover it again at the site.",
+		-- 0.47 D seams: quest givers are the roster NPCs
+		["Quest.Quest047GiverOnDuty"] = "{name} is on duty in this district: take and hand in this quest with them.",
+		["Quest.Quest047ReturnTo"] = "Return to {name}",
 		["DistrictQuest.StepDone"] = "Done: {label}.",
 		["DistrictQuest.BagFull"] = "Make room in your bag for the quest permit first.",
 		["DistrictQuest.Candidate"] = "Candidate {n}",

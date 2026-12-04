@@ -29,6 +29,8 @@
 -- reward-free receipt ("quest047:<id>:via:<branch>") for the journal.
 
 local Quests047 = require(script.Parent.Parent.Config.Quests047)
+local Exploration047 = require(script.Parent.Parent.Config.Exploration047)
+local Text = require(script.Parent.Text)
 
 local Rules = {}
 
@@ -106,10 +108,39 @@ function Rules.branches(def: any, step: any, ctx: Context?): { any }
 	return out
 end
 
+-- 0.47 D seams: gated secrets that no exploration batch builds yet
+-- (Config/Exploration047). A finale gated on one is not offered at all
+-- (a recorded seam) instead of waiting on a secret nobody can find.
+function Rules.secretSeams(def: any): { string }
+	local out = {}
+	for _, secret in def.secrets or {} do
+		if not Exploration047.SecretById[secret] then
+			table.insert(out, secret)
+		end
+	end
+	return out
+end
+
+-- 0.47 D seams: who serves a quest (offer and turn-in). Its bible giver
+-- (a roster NPC, NpcRoster047) while that NPC is in this map and not
+-- resting; otherwise, or with the roster off, the district's public intake
+-- desk (the D02 fallback). Never both: with the NPC on duty the desk sends
+-- the player to the NPC.
+function Rules.giverMode(rosterOn: boolean, actorOnDuty: boolean): "npc" | "desk"
+	return if rosterOn and actorOnDuty then "npc" else "desk"
+end
+
+function Rules.deskAnchor(def: any): string
+	return def.district .. ".public-intake"
+end
+
 -- Can this character be offered the quest (ignoring where they stand)?
 function Rules.available(def: any, data: any, ctx: Context?): (boolean, string?)
 	if def.blocked then
 		return false, "blocked"
+	end
+	if #Rules.secretSeams(def) > 0 then
+		return false, "seam"
 	end
 	local quests = data.Quests
 	if quests.Done[def.id] then
@@ -344,7 +375,9 @@ function Rules.districtOfSite(siteId: string): string?
 end
 
 -- The journal row (same shape as the catalog quest rows QuestController lists).
-function Rules.row(def: any, instance: any?, userId: number): any
+-- `turnInAnchor`: where the finished quest is handed in (the giver NPC's id,
+-- or the intake desk anchor); the waypoint points there once every step is done.
+function Rules.row(def: any, instance: any?, userId: number, turnInAnchor: string?): any
 	local remaining: { [string]: string } = {}
 	local nextLabel, nextAnchor = nil, nil
 	local progress, required = 0, #def.steps
@@ -355,6 +388,9 @@ function Rules.row(def: any, instance: any?, userId: number): any
 			remaining[step.id] = step.label
 			nextLabel = step.label
 			nextAnchor = `{step.id}@{userId}`
+		elseif turnInAnchor then
+			nextLabel = Text.format("Quest.Quest047ReturnTo", { name = def.giverName })
+			nextAnchor = turnInAnchor
 		end
 	end
 	local prerequisites = {}

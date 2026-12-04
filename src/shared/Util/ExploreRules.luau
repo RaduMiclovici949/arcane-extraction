@@ -57,6 +57,23 @@ function ExploreRules.solved(data: any, secretId: string): boolean
 		or (type(receipts) == "table" and receipts[ExploreRules.receiptKey(secretId)] ~= nil)
 end
 
+-- 0.47 D seams: THE discovery predicate. Quest finale gates (QuestRules047
+-- via QuestService) and NPC rumors (Util/NpcRapport) read only this, so the
+-- secret record has one owner and one reading. An exploration secret
+-- (GDE.Secret.*) counts once its reward was claimed (receipt or durable
+-- claim, above); an older catalog / legacy secret counts once it is in
+-- Progress.Atlas (AchievementService), as before.
+function ExploreRules.discovered(data: any, secretId: string): boolean
+	if ExploreRules.solved(data, secretId) then
+		return true
+	end
+	if string.match(secretId, "^GDE%.Secret%.") then
+		return false
+	end
+	local atlas = data and data.Progress and data.Progress.Atlas
+	return type(atlas) == "table" and atlas[secretId] ~= nil
+end
+
 -- "Rite:<riteId>:<index>" -> riteId, index (fixture part names, Util/ExploreWorld)
 function ExploreRules.parseRite(name: string): (string?, number?)
 	local id, index = string.match(name, "^Rite:(.+):(%d)$")

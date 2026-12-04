@@ -11,6 +11,9 @@
 --   forReceipt(key, kind) run-scoped receipt facts (deep expedition stages)
 --   forRun(summary)      a settled extraction (regional standing + routes)
 --   rewardsDue(rep, unlocks)  cosmetic titles reached and not yet owned
+--   forQuest(def) / applyQuest  0.47 D seams: the standing a finished
+--                        Quests047 quest credits, applied INSIDE that quest's
+--                        own receipt claim (no separate fac: receipt)
 --
 -- Region-bound facts also add regional standing to THAT region only.
 -- Nothing here ever subtracts.
@@ -19,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Factions = require(Shared.Config.Factions)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Regions = require(Shared.Config.Regions)
 local Secrets = require(Shared.Config.Secrets)
 local Runes = require(Shared.Config.Runes)
@@ -92,6 +96,48 @@ end
 local function add(list: { Credit }, item: Credit?)
 	if item then
 		table.insert(list, item)
+	end
+end
+
+export type QuestCredit = { key: string, points: number }
+
+local function questKind(def: any, rule: any): boolean
+	for _, step in def.steps or {} do
+		if rule.kinds[step.kind] or rule.verbs[step.verb] then
+			return true
+		end
+	end
+	return false
+end
+
+-- 0.47 D seams: Extras.Reputation keys and points a finished quest credits.
+function FactionCredit.forQuest(def: any): { QuestCredit }
+	local out: { QuestCredit } = {}
+	local rule = Factions.Quest047
+	local regionPoints = rule.Regional[def.kind] or 0
+	if regionPoints > 0 and Regions.ById[def.region] then
+		table.insert(out, { key = regionKey(def.region), points = regionPoints })
+	end
+	if questKind(def, rule.Scholar) then
+		table.insert(out, { key = FactionCredit.Scholar, points = rule.Scholar.points })
+	end
+	if questKind(def, rule.Explorer) then
+		table.insert(out, { key = FactionCredit.Explorer, points = rule.Explorer.points })
+	end
+	return out
+end
+
+-- Applies forQuest(def) through the owner (ProgressExtrasService). Call it
+-- inside the quest's receipt claim: a refusal errors, so the claim rolls back
+-- whole (gold, XP, permits, standing). Nothing while Factions047 is off.
+function FactionCredit.applyQuest(progressExtras: any, player: Player, def: any)
+	if not (FeatureFlags.isEnabled("Factions047") and FeatureFlags.isEnabled("ProgressExtras")) then
+		return
+	end
+	for _, item in FactionCredit.forQuest(def) do
+		if not progressExtras:AddReputation(player, item.key, item.points) then
+			error(`quest standing {item.key} refused`)
+		end
 	end
 end
 

@@ -29,12 +29,21 @@ function Runtime.new(receipts: any, hooks: Hooks)
 	local runtime = {}
 
 	-- Journal rows: active instances everywhere, open quests where `near(def)`.
-	function runtime.list(player: Player, data: any, ctx: Rules.Context, near: (any) -> boolean): { any }
+	-- `turnIn(def)`: the anchor of whoever takes the finished quest (waypoint).
+	function runtime.list(
+		player: Player,
+		data: any,
+		ctx: Rules.Context,
+		near: (any) -> boolean,
+		turnIn: ((any) -> string?)?
+	): { any }
 		local out = {}
 		for _, def in Quests047.List do
 			local instance = data.Quests.Authored and data.Quests.Authored[def.id]
 			if (instance and instance.q047) or (Rules.available(def, data, ctx) and near(def)) then
-				local row = Rules.row(def, if instance and instance.q047 then instance else nil, player.UserId)
+				local active = if instance and instance.q047 then instance else nil
+				local anchor = if active and turnIn and Rules.ready(def, active) then turnIn(def) else nil
+				local row = Rules.row(def, active, player.UserId, anchor)
 				row.where = AuthoredJournal.Sites[def.district] or def.district
 				table.insert(out, row)
 			end
