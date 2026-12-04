@@ -45,4 +45,39 @@ return table.freeze({
 	-- WindowMinutes. Cadence is provisional (not final); the window id is
 	-- floor(start / cycle) so receipts can key on it.
 	Eclipse = table.freeze({ CycleMinutes = 180, WindowMinutes = 15, OffsetMinutes = 30 }),
+
+	-- 0.47 E03 district events and chains (Config/Events047, Util/DistrictEvents047,
+	-- WorldEvents047 flag). Every number is [DEFAULT] (0.47 autonomous design)
+	-- unless marked bible.
+	DistrictEvents = table.freeze({
+		EventWeight = 1, -- per district event in the Minor track (legacy minors weigh 1)
+		ChainWeight = 3, -- per chain in the Major track (legacy majors weigh 3)
+		-- targets a phase needs with one player in the run (quiet server: solo can finish)
+		BaseRequired = table.freeze({
+			rescue = 2,
+			containment = 3,
+			defense = 3,
+			traversal = 4,
+			investigation = 1,
+			restoration = 2,
+			escort = 1,
+			purification = 3,
+		}),
+		PlayersPerExtra = 2, -- one more target for every 2 more players in the run ...
+		MaxScale = 2, -- ... up to twice the solo count; investigation / escort never scale
+		RouteRestoredSeconds = 600, -- bible: eligible public route restored for 10 minutes
+		HazardSeconds = 300, -- bible: hazard zone persists 5 minutes (safe detour marked)
+		EmptyGraceSeconds = 90, -- no player in a run this long: the event fails, cleaned up at once
+		WrongInspectLockout = 12, -- seconds before the same player may inspect again
+		WindowPeriod = 10, -- seal / ward windows: every 10 s ...
+		WindowOpen = 5, -- ... open for 5 s (telegraphed by the fixture)
+		PurifyGap = 3, -- seconds between the two cleanse passes of one node
+		ProtectedRadius = 40, -- no hostile is drawn to a site this close to a waygate or spawn
+		DrawRadius = 250, -- defense draws existing living hostiles from this far
+		SiteRing = 26, -- studs: a phase without a placed site anchor uses its district route + ring
+		FixtureRing = 14, -- studs: fixtures stand on a ring around the phase site
+		EscortDistance = 36, -- studs: an escort cart travels this far from its site
+		RewardContainer = "WarehouseCrate", -- the existing container rolled with the event's district pool
+		RewardAttempts = 3, -- pool rolls per eligible contributor until one gives an item
+	}),
 })
