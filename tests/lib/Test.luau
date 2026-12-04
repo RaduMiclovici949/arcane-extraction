@@ -5,7 +5,7 @@
 
 local Test = {}
 
-type Result = { name: string, ok: boolean, message: string? }
+type Result = { name: string, ok: boolean, message: string?, seconds: number }
 local results: { Result } = {}
 local prefix: { string } = {}
 
@@ -17,8 +17,12 @@ end
 
 function Test.it(name: string, body: () -> ())
 	local full = table.concat(prefix, " > ") .. " > " .. name
+	local started = os.clock()
 	local ok, err = pcall(body)
-	table.insert(results, { name = full, ok = ok, message = if ok then nil else tostring(err) })
+	table.insert(
+		results,
+		{ name = full, ok = ok, message = if ok then nil else tostring(err), seconds = os.clock() - started }
+	)
 end
 
 local function fail(message: string)
@@ -67,16 +71,45 @@ function Test.expect(actual: any)
 	}
 end
 
--- Prints every result; returns how many failed.
-function Test.report(): number
+-- How many tests have run so far (the runner's optional timing table uses it).
+function Test.count(): number
+	return #results
+end
+
+-- The n slowest tests so far as { name, seconds } (the runner's optional timing table).
+function Test.slowest(n: number): { { name: string, seconds: number } }
+	local sorted = table.clone(results)
+	table.sort(sorted, function(a, b)
+		return a.seconds > b.seconds
+	end)
+	local out = {}
+	for i = 1, math.min(n, #sorted) do
+		table.insert(out, { name = sorted[i].name, seconds = sorted[i].seconds })
+	end
+	return out
+end
+
+-- The printed lines of results first..last (default: all), and how many of them failed.
+function Test.lines(first: number?, last: number?): ({ string }, number)
+	local out: { string } = {}
 	local failed = 0
-	for _, result in results do
+	for i = first or 1, last or #results do
+		local result = results[i]
 		if result.ok then
-			print(`  ok    {result.name}`)
+			table.insert(out, `  ok    {result.name}`)
 		else
 			failed += 1
-			print(`  FAIL  {result.name}\n        {result.message}`)
+			table.insert(out, `  FAIL  {result.name}\n        {result.message}`)
 		end
+	end
+	return out, failed
+end
+
+-- Prints every result; returns how many failed.
+function Test.report(): number
+	local lines, failed = Test.lines()
+	for _, line in lines do
+		print(line)
 	end
 	print(`\n{#results - failed} passed, {failed} failed`)
 	return failed

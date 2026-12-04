@@ -681,6 +681,43 @@ F.garden = function(c, row)
 	}
 end
 
+-- The server paths with a ProfessionService:Rank( call site (not the
+-- definition `function ProfessionService:Rank(`): the text before the call on
+-- its line (from the line start, or from the previous call on the same line)
+-- must not contain "function". The same for every profession row, so it is
+-- computed once per catalogue context, one plain-find pass per line. (Same
+-- rule as the former per-row `gmatch(text, "([^\n]-)ProfessionService:Rank%(")`,
+-- whose unanchored lazy pattern rescanned every server file for every row and
+-- took ~15 s of the spec.)
+local function rankReadersOf(c: any): { string }
+	if c.rankReaders then
+		return c.rankReaders
+	end
+	local needle = "ProfessionService:Rank("
+	local readers = {}
+	for path, text in c.server do
+		if string.find(text, needle, 1, true) then
+			for line in string.gmatch(text, "[^\n]+") do
+				local from = 1
+				while true do
+					local at = string.find(line, needle, from, true)
+					if not at then
+						break
+					end
+					local before = string.sub(line, from, at - 1)
+					if not string.find(before, "function", 1, true) and not table.find(readers, path) then
+						table.insert(readers, path)
+					end
+					from = at + #needle
+				end
+			end
+		end
+	end
+	table.sort(readers)
+	c.rankReaders = readers
+	return readers
+end
+
 F.profession = function(c, row)
 	local id = row.id
 	for _, b in c.Professions.Blocked do
@@ -705,16 +742,7 @@ F.profession = function(c, row)
 		end
 	end
 	-- a rank 3 / 4 reward is live once some server path reads the rank
-	local rankReaders = {}
-	for path, text in c.server do
-		-- a call site (not the definition `function ProfessionService:Rank(`)
-		for before in string.gmatch(text, "([^\n]-)ProfessionService:Rank%(") do
-			if not string.find(before, "function", 1, true) and not table.find(rankReaders, path) then
-				table.insert(rankReaders, path)
-			end
-		end
-	end
-	table.sort(rankReaders)
+	local rankReaders = rankReadersOf(c)
 	return {
 		present = true,
 		name = t.name,
