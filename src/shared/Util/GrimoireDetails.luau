@@ -28,6 +28,7 @@ local Spells = require(Config.Spells)
 local Events = require(Config.Events)
 local Lore = require(Config.Lore)
 local Bestiary047 = require(Config.Bestiary047)
+local Wildlife047 = require(Config.Wildlife047)
 local Text = require(Shared.Util.Text)
 local Progression03 = require(Config.Progression03)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -322,10 +323,29 @@ local function journalPage(page: Page, entry: Bestiary047.Entry)
 	table.insert(page.hints, Text.get("Grimoire.BestiaryCatalogue"))
 end
 
+-- 0.47 E seams (OB-E-05): a wildlife creature (observed = catalogued).
+local function wildlifePage(page: Page, creature: Wildlife047.Creature)
+	page.title = creature.name
+	table.insert(page.info, Text.format("Grimoire.BestiaryHabitat", { habitat = creature.habitatName }))
+	if page.state ~= "Unknown" then
+		table.insert(page.info, Text.format("Grimoire.WildlifeBehavior", { behavior = creature.behaviorText }))
+		table.insert(
+			page.info,
+			Text.format("Grimoire.WildlifeRare", { variant = Text.get(`Wildlife.Variant.{creature.rare}`) })
+		)
+	end
+	table.insert(page.hints, Text.format("Grimoire.WildlifeObserve", { habitat = creature.habitatName }))
+end
+
 local function enemyPage(page: Page, typeName: string)
 	local entry = Bestiary047.ByKey[`Enemy:{typeName}`]
 	if entry then
 		journalPage(page, entry)
+		return
+	end
+	local creature = Wildlife047.ById[typeName]
+	if creature then
+		wildlifePage(page, creature)
 		return
 	end
 	local guard = Guards[typeName]
@@ -474,7 +494,7 @@ function GrimoireDetails.title(key: string, state: string): string
 	local prefix, id = splitKey(key)
 	local def: any = nil
 	if prefix == "Enemy" then
-		def = Bestiary047.BySubject[id] or Guards[id]
+		def = Bestiary047.BySubject[id] or Wildlife047.ById[id] or Guards[id]
 		if def and def.name then
 			return def.name
 		end

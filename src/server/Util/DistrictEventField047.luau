@@ -50,6 +50,7 @@ local AuthoredWorld = require(script.Parent.AuthoredWorld)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local FieldEvents = require(script.Parent.AuthoredFieldEvents)
 
+local Guards = require(Shared.Config.Guards)
 local Tuning = World.DistrictEvents
 local EscortTuning = require(Shared.Config.Events).Escort
 
@@ -57,6 +58,8 @@ export type Hooks = {
 	emit: (eventId: string, instanceId: string, phase: number, state: string) -> (),
 	finished: (def: Events047.Def, outcome: string, instanceId: string) -> (),
 	release: (instanceId: string) -> (),
+	-- 0.47 E seams (OB-E-10): a chain's per-phase predecessor outcomes
+	origins: ((def: Events047.Def) -> { string }?)?,
 }
 type Run = {
 	def: Events047.Def,
@@ -223,6 +226,9 @@ local function guardTypeFor(def: Events047.Def, index: number): string?
 	if def.chain and def.predecessors then
 		local predecessor = Events047.ById[def.predecessors[index] or def.predecessors[1]]
 		encounter = predecessor and predecessor.encounter
+	end
+	if encounter and Guards[encounter.enemy] then
+		return encounter.enemy -- 0.47 E seams (OB-E-08): the named GDE.Enemy type itself
 	end
 	local enemy = encounter and Catalog.Enemies[encounter.enemy]
 	return enemy and AuthoredWorld.enemyTypes[enemy.mechanic]
@@ -887,10 +893,14 @@ function Field.start(def: Events047.Def, endsAt: number, services: any, hooks: H
 	folder:SetAttribute("Objective", def.phases[1].objective)
 	folder:SetAttribute("EndsAt", endsAt)
 	folder:SetAttribute("Phases", #def.phases)
+	local origins = if hooks.origins then hooks.origins(def) else nil
+	if origins then
+		folder:SetAttribute("Origins", table.concat(origins, ",")) -- chain state per phase
+	end
 	folder.Parent = root
 	local run: Run = {
 		def = def,
-		inst = Rules.start(def, guid, now, endsAt, inRunCount(services)),
+		inst = Rules.start(def, guid, now, endsAt, inRunCount(services), origins),
 		guid = guid,
 		folder = folder,
 		phaseFolder = nil,

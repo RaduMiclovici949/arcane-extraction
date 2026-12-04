@@ -66,6 +66,7 @@ export type Context = {
 	pathLevel: number?,
 	secretRevealed: ((string) -> boolean)?,
 	police: boolean?,
+	bosses047: boolean?, -- 0.47 E seams: the Bosses047 flag (boss finale branches)
 }
 
 function Rules.def(id: string): any?
@@ -95,13 +96,19 @@ end
 Rules.stepOf = stepOf
 
 -- The branches this player may take at a step. A branch with a seam (no
--- runtime enemy yet) is never offered; criminal branches only outside
+-- runtime enemy yet) is never offered; a boss branch (0.47 E seams: take
+-- part in a successful defeat of that permanent boss) only while Bosses047
+-- is on; criminal branches only outside
 -- legal-only quests and never for the Watch. A legal branch always remains:
 -- declining the criminal branch never locks the quest.
 function Rules.branches(def: any, step: any, ctx: Context?): { any }
 	local out = {}
 	for _, branch in step.branches or {} do
-		if branch.seam == nil and not (branch.path == "criminal" and (def.legalOnly or (ctx and ctx.police))) then
+		if
+			branch.seam == nil
+			and not (branch.boss and not (ctx and ctx.bosses047))
+			and not (branch.path == "criminal" and (def.legalOnly or (ctx and ctx.police)))
+		then
 			table.insert(out, branch)
 		end
 	end

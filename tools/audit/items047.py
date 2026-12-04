@@ -140,11 +140,16 @@ def sourced(repo):
     """0.47 C seams: catalogue items that have a live source, so they are not
     sourcePending. Cursed gear (Config/CursedEquipment, every entry, including
     the craft-only ones no pool names) drops from the `CursedGear` loot pool;
-    items a 0.47 vendor offer sells (Config/Shops Vendor047) are bought."""
+    items a 0.47 vendor offer sells (Config/Shops Vendor047) are bought; 0.47 E
+    seams (OB-E-12): items a supply caravan sells (Config/Caravans047 stock) are
+    bought from it."""
     cursed = set(re.findall(r'\{ "(GDE\.Equipment\.\d+)", "\w+"',
                             (repo / 'src/shared/Config/CursedEquipment.luau').read_text(encoding='utf-8')))
     shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
     vendor = set(re.findall(r'templateId = "(GDE\.[^"]+)"', shops.partition('local vendorTavern')[2]))
+    caravans = (repo / 'src/shared/Config/Caravans047.luau').read_text(encoding='utf-8')
+    for stock in re.findall(r'\{ ("GDE\.[^}]*) \},\s*"GDE\.Event', caravans):
+        vendor |= set(re.findall(r'"(GDE\.[^"]+)"', stock))
     # 0.47 D03: the district pools of the exploration batch roll at physical
     # sockets (Config/Exploration047 Districts), so their bound items are live
     explore = (repo / 'src/shared/Config/Exploration047.luau').read_text(encoding='utf-8')

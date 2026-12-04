@@ -335,7 +335,7 @@ return function(Runtime: any, Test: any)
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
 			end
 			expect(Grimoire.ById.Atlas.version).toBe(2)
-			expect(Grimoire.ById.Armory.version).toBe(3)
+			expect(Grimoire.ById.Armory.version).toBe(4) -- v4: 0.47 E seams (boss items)
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do
@@ -344,7 +344,7 @@ return function(Runtime: any, Test: any)
 					expect(live[t.id]).toBeNil()
 				end
 			end
-			expect(pending).toBe(277)
+			expect(pending).toBe(272) -- 0.47 E seams: 5 caravan stock items have a live seller
 		end)
 	end)
 

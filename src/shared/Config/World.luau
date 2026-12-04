@@ -79,5 +79,9 @@ return table.freeze({
 		EscortDistance = 36, -- studs: an escort cart travels this far from its site
 		RewardContainer = "WarehouseCrate", -- the existing container rolled with the event's district pool
 		RewardAttempts = 3, -- pool rolls per eligible contributor until one gives an item
+		-- 0.47 E seams (OB-E-10): a chain opens once both predecessors RESOLVED
+		-- (bible "success or failure"); a chain phase whose predecessor failed
+		-- needs this many more targets (the manifestation spread)
+		ChainFailedExtra = 1,
 	}),
 })

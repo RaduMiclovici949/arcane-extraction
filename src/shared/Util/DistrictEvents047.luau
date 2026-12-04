@@ -13,8 +13,12 @@
 --              EventScheduler.resolve (no second scheduler).
 --   ready      not already running, none of its sites busy; anomaly-trigger
 --              events only while their region's anomaly weather shows; a
---              chain only after BOTH predecessors succeeded on this server
---              (each success is consumed when the chain starts).
+--              chain only after BOTH predecessors RESOLVED on this server
+--              (bible trigger "success or failure"; 0.47 E seams OB-E-10;
+--              each outcome is consumed when the chain starts).
+--   origins    the chain's per-phase state = its predecessor's outcome:
+--              a phase whose predecessor failed needs ChainFailedExtra more
+--              targets (the manifestation spread there).
 --   instance   Active (phase n of m) -> Succeeded | Failed -> Ended.
 --              commit() is the only way to progress: one committed, verified
 --              target per call, each target once, phase targets in order
@@ -54,6 +58,7 @@ export type Instance = {
 	passes: { [string]: { count: number, at: number } }, -- purification nodes
 	contributions: { [number]: number }, -- userId -> committed actions
 	lockouts: { [number]: number }, -- userId -> may inspect again at
+	origins: { string }?, -- chains: predecessor outcome per phase ("success" | "failure")
 	quietSince: number?,
 	aftermathUntil: number?,
 	settled: boolean,
@@ -152,7 +157,8 @@ function DistrictEvents.ready(def: Def, ctx: ReadyContext): (boolean, string?)
 		local predecessors: { string } = def.predecessors or {}
 		for _, predecessor in predecessors do
 			local record = ctx.history[predecessor]
-			if not record or record.outcome ~= "success" or record.consumed then
+			-- resolved = a success or a failure (bible trigger), not yet used
+			if not record or (record.outcome ~= "success" and record.outcome ~= "failure") or record.consumed then
 				return false, "predecessors"
 			end
 		end
@@ -160,12 +166,36 @@ function DistrictEvents.ready(def: Def, ctx: ReadyContext): (boolean, string?)
 	return true, nil
 end
 
+-- A chain's per-phase state: the outcome of the predecessor that phase
+-- continues (phase i <- predecessors[i]). nil for a district event.
+function DistrictEvents.origins(def: Def, history: History): { string }?
+	if not def.chain then
+		return nil
+	end
+	local out: { string } = {}
+	local predecessors: { string } = def.predecessors or {}
+	for i, predecessor in predecessors do
+		local record = history[predecessor]
+		out[i] = if record and record.outcome == "failure" then "failure" else "success"
+	end
+	return out
+end
+
+-- Targets of phase `index` with the chain's origins applied.
+local function requiredAt(def: Def, index: number, players: number, origins: { string }?): number
+	local base = DistrictEvents.required(def.phases[index].verb, players)
+	if origins and origins[index] == "failure" then
+		return base + Tuning.ChainFailedExtra
+	end
+	return base
+end
+
 function DistrictEvents.recordOutcome(history: History, eventId: string, outcome: string, now: number)
 	history[eventId] = { outcome = outcome, at = now, consumed = false }
 end
 
--- A chain that starts uses up its predecessors' successes (they must
--- succeed again before the chain can run again).
+-- A chain that starts uses up its predecessors' outcomes (they must
+-- resolve again before the chain can run again).
 function DistrictEvents.consume(history: History, def: Def)
 	local predecessors: { string } = def.predecessors or {}
 	for _, predecessor in predecessors do
@@ -195,7 +225,15 @@ function DistrictEvents.verbOf(inst: Instance): string
 	return if phase then phase.verb else ""
 end
 
-function DistrictEvents.start(def: Def, instanceId: string, now: number, endsAt: number, players: number): Instance
+-- `origins` (chains): DistrictEvents.origins(def, history) read BEFORE consume().
+function DistrictEvents.start(
+	def: Def,
+	instanceId: string,
+	now: number,
+	endsAt: number,
+	players: number,
+	origins: { string }?
+): Instance
 	local count = math.max(1, players)
 	return {
 		id = instanceId,
@@ -205,12 +243,13 @@ function DistrictEvents.start(def: Def, instanceId: string, now: number, endsAt:
 		startsAt = now,
 		endsAt = endsAt,
 		players = count,
-		required = DistrictEvents.required(def.phases[1].verb, count),
+		required = requiredAt(def, 1, count, origins),
 		done = 0,
 		targets = {},
 		passes = {},
 		contributions = {},
 		lockouts = {},
+		origins = origins,
 		settled = false,
 	}
 end
@@ -299,7 +338,7 @@ function DistrictEvents.commit(
 	inst.done = 0
 	inst.targets = {}
 	inst.passes = {}
-	inst.required = DistrictEvents.required(def.phases[inst.phase].verb, inst.players)
+	inst.required = requiredAt(def, inst.phase, inst.players, inst.origins)
 	return true, "phase"
 end
 

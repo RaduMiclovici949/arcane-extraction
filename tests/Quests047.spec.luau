@@ -176,8 +176,14 @@ return function(Runtime: any, Test: any)
 							expect(Fixtures.Kinds[m.fixture] ~= nil).toBe(true)
 						elseif m.kind == "defeat" and not m.seam then
 							local enemy = Catalog.Enemies[m.encounter]
-							expect(Guards[m.enemyType] ~= nil).toBe(true)
-							expect(AuthoredWorld.enemyTypes[enemy.mechanic]).toBe(m.enemyType)
+							if enemy then
+								expect(Guards[m.enemyType] ~= nil).toBe(true)
+								expect(AuthoredWorld.enemyTypes[enemy.mechanic]).toBe(m.enemyType)
+							else
+								-- 0.47 E seams (OB-E-04): an E01 enemy is its own Guards type; a boss is itself
+								expect(m.enemyType).toBe(m.encounter)
+								expect(Guards[m.enemyType] ~= nil or m.boss == true).toBe(true)
+							end
 						end
 						expect(type(m.verb) == "string" or step.kind == "recover").toBe(true)
 						if m.id then
@@ -322,7 +328,7 @@ return function(Runtime: any, Test: any)
 			).toBe(false)
 		end)
 		it("finale branches converge on one proof; a branch without a runtime enemy is never offered", function()
-			local seams = 0
+			local seams, bosses = 0, 0
 			for _, def in Quests047.List do
 				if def.kind == "Finale" then
 					local step = def.steps[1]
@@ -334,6 +340,18 @@ return function(Runtime: any, Test: any)
 								expect(offered.id ~= branch.id).toBe(true)
 							end
 						end
+						-- OB-E-04: a boss branch is offered only while Bosses047 is on
+						if branch.boss then
+							bosses += 1
+							local off, on = false, false
+							for _, offered in Rules.branches(def, step, nil) do
+								off = off or offered.id == branch.id
+							end
+							for _, offered in Rules.branches(def, step, { bosses047 = true } :: any) do
+								on = on or offered.id == branch.id
+							end
+							expect(`{branch.id} {off} {on}`).toBe(`{branch.id} false true`)
+						end
 					end
 					-- a proof missing the convergence id is refused
 					local instance = Rules.new(4, def, "fin", 10)
@@ -343,7 +361,9 @@ return function(Runtime: any, Test: any)
 					expect(Rules.record(def, instance, proof)).toBe(false)
 				end
 			end
-			expect(seams > 0).toBe(true)
+			-- OB-E-04 closed every enemy seam: GDE enemies and bosses map to runtime types
+			expect(seams).toBe(0)
+			expect(bosses).toBe(6)
 		end)
 	end)
 

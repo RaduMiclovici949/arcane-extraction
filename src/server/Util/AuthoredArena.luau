@@ -191,7 +191,16 @@ function Arena.fixtures(center: Vector3, radius: number, name: string): Folder
 	return folder
 end
 
-function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: (boolean) -> ())
+-- 0.47 E seams (OB-E-11): optional challenge hooks. mechanic(player, phase) =
+-- that player's own verified action of the phase (a control operated, a
+-- summon defeated / diverted; a warning phase: present in the arena for every
+-- marked lane and never hit); hit(player) = a marked arena hazard hit.
+export type ChallengeHooks = {
+	mechanic: (Player, number) -> (),
+	hit: (Player) -> (),
+}
+
+function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: (boolean) -> (), hooks: ChallengeHooks?)
 	local generation = 0
 	local scenery = Instance.new("Folder")
 	scenery.Name = entry.def.displayName .. " arena"
@@ -269,6 +278,8 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 		end
 		if kind == "warning" then
 			task.spawn(function()
+				local present: { [Player]: number } = {} -- marked lanes this player stood in the arena for
+				local struck: { [Player]: boolean } = {}
 				for n = 1, rule[3] do
 					if not alive() then
 						return
@@ -293,12 +304,32 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 						local h = char and char:FindFirstChildOfClass("Humanoid")
 						if root and root:IsA("BasePart") and h then
 							local p = lane.CFrame:PointToObjectSpace(root.Position)
+							local inArena = h.Health > 0
+								and services.raid:IsInRun(player)
+								and (root.Position - entry.center).Magnitude <= entry.def.arenaRadius
+							if inArena then
+								present[player] = (present[player] or 0) + 1
+							end
 							if math.abs(p.X) < 4 and math.abs(p.Z) < 18 and math.abs(p.Y) < 10 then
 								services.combat:ApplyDamage(h, { amount = 12, cause = "an arena hazard" })
+								if inArena then
+									struck[player] = true
+									if hooks then
+										hooks.hit(player)
+									end
+								end
 							end
 						end
 					end
 					lane:Destroy()
+				end
+				-- the warning phase's receipt: present for every marked lane, never hit
+				if hooks and alive() then
+					for player, count in present do
+						if count >= rule[3] and not struck[player] and player.Parent then
+							hooks.mechanic(player, phase)
+						end
+					end
 				end
 				advance()
 			end)
@@ -321,6 +352,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 							and MovementGuard.withinRange(player, entry.center, entry.def.arenaRadius)
 						then
 							credit(player)
+							if hooks then
+								hooks.mechanic(player, phase)
+							end
 						end
 					end
 					mob.Destroying:Connect(function()
@@ -349,6 +383,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 							end
 							if clear then
 								credit(player)
+								if hooks then
+									hooks.mechanic(player, phase)
+								end
 								advance()
 								return
 							end
@@ -413,6 +450,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 					count += 1
 					part.Color = Color3.fromRGB(69, 151, 87)
 					credit(player)
+					if hooks then
+						hooks.mechanic(player, phase)
+					end
 					if match > 0 or count == total then
 						advance()
 					end
