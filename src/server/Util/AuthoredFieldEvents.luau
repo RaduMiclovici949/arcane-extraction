@@ -72,6 +72,9 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		end
 		folder:Destroy()
 		activities[instance.id] = nil
+		if services.onClosed then
+			services.onClosed(instance.id) -- 0.47 E03 lifecycle signal (WorldService)
+		end
 		if not variant.encounter then
 			Contribution.close(ledger, true)
 			local eligible = Contribution.eligible(ledger, true)

@@ -351,6 +351,16 @@ local flags: { [string]: Flag } = {
 		since = "0.47",
 		gate = "Caravans047 hazard tests + Studio hazard run (warning, ticks, exposure cap, Ghost immunity)",
 		description = "Event-only natural hazard patches with capped exposure.",
+	-- 0.47 E03: the 40 district events and 12 chains (Config/Events047) join
+	-- the existing world event scheduler (WorldService, Util/DistrictEvents047,
+	-- Util/DistrictEventField047) with verified phase objectives, success /
+	-- failure aftermath and once-per-instance contribution settlement. Needs
+	-- AuthoredWorld + LivingWorld. Off = only the 28 existing variants run.
+	WorldEvents047 = {
+		default = false,
+		since = "0.47",
+		gate = "Events047 spec + Studio run of each verb, one chain, a failure and cleanup (docs/audits/0.47/E/EVENTS.md)",
+		description = "District world events and event chains with phase objectives and world state changes.",
 	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
@@ -457,6 +467,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"Caravans047",
 		"NaturalHazards047",
 		"Enemies047",
+		"WorldEvents047",
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",
