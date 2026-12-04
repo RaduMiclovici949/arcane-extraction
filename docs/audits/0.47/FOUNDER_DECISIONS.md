@@ -191,3 +191,36 @@ Never self-accepted.
   - the `GDE.Profession.Fishing` track (`Profession_Tracks_8`).
 - Any recipe, sink or research row whose only input source is fishing is recorded with this decision as its reason. It is never given a generic substitute source (FA-0.47-02).
 - Existing retired fishing code and IDs stay as they are; no new fishing code.
+
+## FA-0.47-10: public facilities never replace property ownership (2026-12-04)
+
+**Decision (founder):** "Make sure public crafting and research facilities do not replace the need for property ownership. Some advanced recipes, research projects and services should remain exclusive to personal housing and upgraded home facilities. Preserve the existing housing progression philosophy."
+
+**Overrides:** bible F03/F04's blanket `public_fallback: "actual public station binding at the same tier; no property ownership required"` on every recipe and research row.
+
+**Preserved 0.46 philosophy:**
+- The Tavern workbench handles basic, instant crafting (M8.22).
+- Advanced crafting and research run as timed jobs at home facilities (Workshop, Cauldron, Arcane Library).
+- Facilities unlock by level and gold, gated by the neighborhood tier (M8.1, M8.17: facility level 1/2/3 supports tier ≤ 2/3/4).
+- The Community Hall regional facility (CAT.nb.5) and the property clerk relocation (FD46-01) stay.
+
+**As applied (split marked `[DEFAULT] (0.47 autonomous design)`, numbers provisional):**
+- **Public stations** (`SP.Public.<R>.Workshop/Cauldron/Research`) carry an explicit `access = "public"` list. It contains only:
+  - (a) basic content: recipes and research with station/facility tier ≤ 2;
+  - (b) anything mandatory for progression or a quest: the 21 quest craft contracts, plus any output that a mandatory quest, admission or tutorial step requires.
+  - Public stations have one job slot per player and no research queue.
+- **Home-exclusive** (`access = "home"`): everything else. This means:
+  - every tier 3–4 recipe and research project;
+  - the boss material recipes, commissions and masterwork upgrades (FA-0.47-06);
+  - spell-tome inscriptions of tier ≥ 3 spells.
+  
+  These need the player's own home facility at the required level (M8.17), and are never available at a public station.
+- **Home-only services:**
+  - Trophy Gallery displays and Greenhouse cultivation slots (the public plot allows 1 slot; the Greenhouse room scales with the home);
+  - Laboratory experiments for tier 3–4 research;
+  - research queues (0.46).
+- **Mandatory progression stays reachable without owning property:** quests, admission and tutorial never require a home-exclusive output.
+- **Tests:**
+  - No home-exclusive recipe or research is reachable at a public station.
+  - Every mandatory/quest output has a public route.
+  - The 0.46 housing tests stay unchanged.
