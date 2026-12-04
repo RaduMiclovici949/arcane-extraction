@@ -27,6 +27,8 @@ local Achievements = require(Config.Achievements)
 local Spells = require(Config.Spells)
 local Events = require(Config.Events)
 local Lore = require(Config.Lore)
+local Bestiary047 = require(Config.Bestiary047)
+local Text = require(Shared.Util.Text)
 local Progression03 = require(Config.Progression03)
 local ItemRules = require(Shared.Util.ItemRules)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
@@ -300,7 +302,32 @@ function GrimoireDetails.counter(guard: any): string
 	return "Slow or root it and fight from range."
 end
 
+-- 0.47 E01: a Bestiary journal entry (Config/Bestiary047): lore, habitat and
+-- tell once observed, the full counter notes once catalogued; never stats.
+local function journalPage(page: Page, entry: Bestiary047.Entry)
+	page.title = entry.name
+	table.insert(page.info, Text.format("Grimoire.BestiaryHabitat", { habitat = entry.habitat }))
+	if page.state ~= "Unknown" then
+		table.insert(page.info, Text.format("Grimoire.BestiaryLore", { lore = entry.lore }))
+		if entry.tell then
+			table.insert(page.info, Text.format("Grimoire.BestiaryTell", { tell = entry.tell }))
+		end
+	end
+	if page.state == "Catalogued" then
+		table.insert(page.info, Text.format("Grimoire.BestiaryCounter", { counter = entry.counter }))
+	else
+		table.insert(page.info, Text.get("Grimoire.BestiaryCounterLocked"))
+	end
+	table.insert(page.hints, Text.format("Grimoire.BestiaryDiscover", { habitat = entry.habitat }))
+	table.insert(page.hints, Text.get("Grimoire.BestiaryCatalogue"))
+end
+
 local function enemyPage(page: Page, typeName: string)
+	local entry = Bestiary047.ByKey[`Enemy:{typeName}`]
+	if entry then
+		journalPage(page, entry)
+		return
+	end
 	local guard = Guards[typeName]
 	if not guard then
 		page.title = typeName
@@ -447,7 +474,10 @@ function GrimoireDetails.title(key: string, state: string): string
 	local prefix, id = splitKey(key)
 	local def: any = nil
 	if prefix == "Enemy" then
-		def = Guards[id]
+		def = Bestiary047.BySubject[id] or Guards[id]
+		if def and def.name then
+			return def.name
+		end
 	elseif prefix == "Place" then
 		def = Regions.ById[id]
 		if not def and Secrets.ById[id] then

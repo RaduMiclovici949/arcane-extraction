@@ -317,6 +317,17 @@ local flags: { [string]: Flag } = {
 		gate = "Explore047 tests + Studio exploration run (traverse, secret, rite, lineage, sockets)",
 		description = "Explorable district sites, secrets, rites and lineage inscriptions.",
 	},
+	-- 0.47 E01: the 32 bible enemies (Config/Enemies047) at their habitats with
+	-- one action handler per behavior family (server/Enemies/Families), rare
+	-- variants, district-pool drops and Bestiary journal entries. Needs
+	-- AuthoredWorld + the region flag (sites from Exploration047 when on).
+	-- Off = none spawns (their Bestiary entries wait).
+	Enemies047 = {
+		default = false,
+		since = "0.47",
+		gate = "Enemies047 tests + Studio run (one enemy per family: tell, dodge, counter window, leash reset, rare variant, drop, Bestiary)",
+		description = "The 32 new district enemies with behavior families and rare variants.",
+	},
 	TreasureTrails = {
 		default = false,
 		since = "0.47",
@@ -425,6 +436,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Enemies047",
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",

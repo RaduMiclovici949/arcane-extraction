@@ -15,7 +15,8 @@
 -- Chapters (CC.8; no Angler's Journal: fish are not an entry anywhere):
 --   Arcana        items of kind Spell (tomes), Consumable, Material
 --   Artifacts     items of kind Valuable, Unlock, Key, Tool (not fish / quest items)
---   Bestiary      "Enemy:<Config/Guards type>"
+--   Bestiary      "Enemy:<Config/Guards type>" + "Enemy:<subject>" of the live
+--                 Config/Bestiary047 journal entries (0.47 E01: catalog enemies H.E1..)
 --   Armory        items of kind Wand, Armor, Trinket, Bag
 --   Atlas         "Place:<Config/Regions id>" + "Place:<Config/Secrets id>"
 --   Chronicles    "Quest:<Config/Quests id>" (not retired ones)
@@ -40,6 +41,7 @@ local Quests = require(Config.Quests)
 local Achievements = require(Config.Achievements)
 local Spells = require(Config.Spells)
 local Events = require(Config.Events)
+local Bestiary047 = require(Config.Bestiary047)
 
 export type ChapterId =
 	"Arcana"
@@ -120,8 +122,10 @@ local chapters: { Chapter } = {
 		id = "Bestiary",
 		displayName = "Bestiary",
 		blurb = "Every creature and guard you have faced.",
-		version = 1,
-		size = 23,
+		-- v2: + the 32 bible enemies (Guards GDE.Enemy.*) and the 32 catalog
+		-- enemies' journal entries (Enemy:H.E1 ...) (0.47 E01, Config/Bestiary047)
+		version = 2,
+		size = 87,
 		cosmetic = "GrimoireBestiaryDye",
 		title = "TitleGrimoireBestiary",
 		entries = {},
@@ -210,6 +214,12 @@ end
 for typeName in Guards do
 	add("Bestiary", `Enemy:{typeName}`)
 end
+-- 0.47 E01: journal entries with a live source that are not a Guards type
+for _, entry in Bestiary047.List do
+	if entry.live and not Guards[entry.subject] then
+		add("Bestiary", entry.key)
+	end
+end
 for _, region in Regions.List do
 	add("Atlas", `Place:{region.id}`)
 end
@@ -274,6 +284,12 @@ local habitats: { [string]: string } = {
 	Mimic = "Hides as an ordinary container anywhere.",
 	GoldenGoblin = "Appears at random and flees with its treasure.",
 }
+-- 0.47 E01: the bible enemies' habitats come from their journal entries
+for _, entry in Bestiary047.List do
+	if Guards[entry.subject] then
+		habitats[entry.subject] = entry.habitat
+	end
+end
 
 return table.freeze({
 	Version = 1,
