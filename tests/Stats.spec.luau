@@ -62,7 +62,11 @@ return function(Runtime: any, Test: any)
 	-- trait ids by slot
 	local bySlot: { [string]: { string } } = { Armor = {}, Wand = {}, Trinket = {} }
 	for id, trait in Traits do
-		table.insert(bySlot[trait.slot], id)
+		-- 0.47 F: a school-scoped crafted trait acts on its school's spells only
+		-- (Modifiers.fromGear school), which 0.2 never had; tests/Items047F covers it
+		if not trait.school then
+			table.insert(bySlot[trait.slot], id)
+		end
 	end
 	for _, list in bySlot do
 		table.sort(list)

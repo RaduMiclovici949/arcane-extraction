@@ -49,8 +49,19 @@ return function(Runtime: any, Test: any)
 	end
 
 	-- bible Items_1500 "use": "place temporary owner/squad route mark"
-	local SQUAD_CHALKS =
-		{ "GDE.Utility.0078", "GDE.Utility.0085", "GDE.Utility.0096", "GDE.Utility.0107", "GDE.Utility.0114" }
+	-- 0.47 F items: + the four F survey chalks with an owner/squad audience
+	-- (0035 / 0049 / 0053 / 0071, Config/Items/Crafted047F, tests/Items047F)
+	local SQUAD_CHALKS = {
+		"GDE.Utility.0035",
+		"GDE.Utility.0049",
+		"GDE.Utility.0053",
+		"GDE.Utility.0071",
+		"GDE.Utility.0078",
+		"GDE.Utility.0085",
+		"GDE.Utility.0096",
+		"GDE.Utility.0107",
+		"GDE.Utility.0114",
+	}
 	-- bible "private" (Harbor Signal Chalk) / contract "owner" (Canalweft Survey Chalk)
 	local OWNER_CHALKS = { "GDE.Item.HarborSignalChalk", "GDE.Utility.0017" }
 

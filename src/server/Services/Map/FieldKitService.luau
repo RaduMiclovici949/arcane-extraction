@@ -221,7 +221,8 @@ function FieldKitService:PlaceMark(player: Player, uid: string, aim: Vector3?)
 		workspace:GetServerTimeNow(),
 		def.duration or 0,
 		template.id,
-		squad
+		squad,
+		def.markCap
 	)
 	spend(player, def)
 	-- the owner, plus the squad in this run for a squad chalk (OB-E-19)
@@ -232,7 +233,11 @@ function FieldKitService:PlaceMark(player: Player, uid: string, aim: Vector3?)
 		end
 	end
 	local key = if squad then "FieldKit.MarkPlacedSquad" else "FieldKit.MarkPlaced"
-	Notify:FireClient(player, Text.format(key, { cap = FieldKit.MarkCap }), "good")
+	Notify:FireClient(
+		player,
+		Text.format(key, { cap = math.min(def.markCap or FieldKit.MarkCap, FieldKit.MarkCap) }),
+		"good"
+	)
 end
 
 -- This player's live marks (tests, Studio checks).

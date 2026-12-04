@@ -543,6 +543,10 @@ def classify(row, ob_f01):
         if row.family == 'fieldKit' and rule == 'missing':
             # a bible field-kit item whose only bible source is an F recipe (Recipes_201)
             ob = 'OB-F-03' if row.seam_owner == 'F' else ('OB-E-28' if row.craft_only else None)
+        if row.family == 'fieldKit' and row.craft_only and rule in ('expect:sourcePending', 'sources'):
+            # 0.47 F items: the template exists (Config/Items/Crafted047F) and waits
+            # for its F recipe (the recipe lane binds the source)
+            ob = 'OB-F-21'
         if row.family == 'caravan' and rule == 'stock-missing':
             missing = set(filter(None, rt.get('stockMissing', '').split(',')))
             ob = 'OB-F-01' if missing <= ob_f01 else None

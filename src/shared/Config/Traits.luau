@@ -16,6 +16,8 @@ export type Trait = {
 	tier: number,
 	mods: { [string]: any },
 	boss: string?, -- 0.47 E (FA-0.47-06): a boss piece trait (Config/BossGear047; never rerolled)
+	crafted: boolean?, -- 0.47 F: a crafted piece's fixed trait (Config/CraftedGear047F; never rerolled)
+	school: string?, -- 0.47 F: its spell modifiers act only on spells of this element (Util/Modifiers)
 }
 
 local Traits: { [string]: Trait } = {
@@ -312,6 +314,22 @@ for id, def in BossGear047.Traits do
 		tier = def.tier,
 		mods = {},
 		boss = def.boss,
+	}
+end
+
+-- 0.47 F (lane F-items): the fixed traits of the crafted equipment
+-- (Config/CraftedGear047F, bible values); never offered by a reroll.
+local CraftedGear047F = require(script.Parent.CraftedGear047F)
+for id, def in CraftedGear047F do
+	assert(Traits[id] == nil, `Crafted trait {id} collides with a gear trait`)
+	Traits[id] = {
+		displayName = def.displayName,
+		description = def.description,
+		slot = def.slot,
+		tier = def.tier,
+		mods = table.clone(def.mods),
+		crafted = true,
+		school = def.school,
 	}
 end
 

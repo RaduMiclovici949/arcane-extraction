@@ -131,6 +131,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Quests047), -- 0.47 D02 quest permits (bible GDE.Key.*)
 	require(script.Bosses047), -- 0.47 E02 boss signature pool items (bible GDE.Boss.*)
 	require(script.Special047), -- 0.47 E closure special loot (FA-0.47-05; Config/SpecialLoot047)
+	require(script.Crafted047F), -- 0.47 F crafted kit, gear and named materials (bible ids)
 	generated,
 }
 for _, part in parts do

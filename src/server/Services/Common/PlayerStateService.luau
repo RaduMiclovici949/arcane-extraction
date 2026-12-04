@@ -219,6 +219,15 @@ function PlayerStateService:SpendMana(player: Player, amount: number): boolean
 	return true
 end
 
+-- 0.47 F crafted kit: current and max mana (0, 0 = no state).
+function PlayerStateService:GetMana(player: Player): (number, number)
+	local state = states[player]
+	if not state then
+		return 0, 0
+	end
+	return state.mana, state.maxMana
+end
+
 function PlayerStateService:GiveMana(player: Player, amount: number)
 	local state = states[player]
 	if state and amount > 0 then

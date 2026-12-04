@@ -80,7 +80,7 @@ It also refuses a loot extra that names an unknown feature flag.
 | GDE.VendorBinding.HarborSignalChalk | GDE.Item.HarborSignalChalk (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 22 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
 | GDE.VendorBinding.CargoInspectionLens | GDE.Item.CargoInspectionLens (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 153 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
 | GDE.VendorBinding.AnchorAlignmentPlumb | GDE.Item.AnchorAlignmentPlumb (0.47 E closure OB-D-02) | **Wired** in the 0.47 E closure: a `Shops.Vendor047.Tavern` Vendor offer at 1350 g (docs/audits/0.47/E/ITEM_SEAMS.md). |
-| GDE.VendorBinding.ThermalWitnessStrip | no template (seam F: research records) | Missing. Owner F. |
+| GDE.VendorBinding.ThermalWitnessStrip | GDE.Item.ThermalWitnessStrip (0.47 F items) | **Wired** in 0.47 F (lane F-items): a `Shops.Vendor047.Tavern` Vendor offer at 252 g; its research use is OB-F-24 (docs/audits/0.47/F/ITEMS.md). |
 
 More on the vendor wiring:
 - The `AcquisitionSources` vendor rows stay `pending`: their trigger is the site NPC (`GDE.NPC.*`), which D / G places.

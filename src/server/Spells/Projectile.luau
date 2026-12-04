@@ -113,7 +113,7 @@ local function spawn(
 		hitAlready = {},
 		target = target,
 		reflected = reflected,
-		range = (spell.range :: number) * Gear:Get(caster, "projectileRange"),
+		range = (spell.range :: number) * Gear:Get(caster, "projectileRange", spell.element),
 		extraJumps = Gear:Get(caster, "chainJumps"),
 		hits = 0,
 		landed = false,

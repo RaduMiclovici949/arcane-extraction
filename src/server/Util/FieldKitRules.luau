@@ -76,7 +76,8 @@ function FieldKitRules.place(
 	now: number,
 	duration: number,
 	item: string,
-	squad: boolean?
+	squad: boolean?,
+	itemCap: number? -- 0.47 F: at most this many live marks of this chalk (bible marker_cap)
 ): Mark
 	FieldKitRules.prune(ledger, owner, now)
 	local marks = ledger.byOwner[owner] or {}
@@ -91,6 +92,17 @@ function FieldKitRules.place(
 		squad = squad == true,
 	}
 	table.insert(marks, mark)
+	if itemCap then
+		local same = 0
+		for i = #marks, 1, -1 do
+			if marks[i].item == item then
+				same += 1
+				if same > itemCap then
+					table.remove(marks, i) -- the oldest of this chalk gives way
+				end
+			end
+		end
+	end
 	while #marks > FieldKit.MarkCap do
 		table.remove(marks, 1) -- the oldest gives way
 	end

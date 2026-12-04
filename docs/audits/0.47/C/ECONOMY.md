@@ -29,7 +29,7 @@ All six bindings reference `GDE.Item.*` items that are **not in `Config/Items`**
 | GDE.VendorBinding.HarborSignalChalk | GDE.Item.HarborSignalChalk (22 g) | C-items seam |
 | GDE.VendorBinding.BondingLacquer | GDE.Item.BondingLacquer (44 g) | C-items seam |
 | GDE.VendorBinding.CargoInspectionLens | GDE.Item.CargoInspectionLens (153 g) | C-items seam |
-| GDE.VendorBinding.ThermalWitnessStrip | GDE.Item.ThermalWitnessStrip (252 g) | C-items seam |
+| GDE.VendorBinding.ThermalWitnessStrip | GDE.Item.ThermalWitnessStrip (252 g) | sold since 0.47 F items (Shops.Vendor047) |
 | GDE.VendorBinding.ArrivalRingCommemorativeDisc | GDE.Item.ArrivalRingCommemorativeDisc (576 g) | C-items seam |
 | GDE.VendorBinding.AnchorAlignmentPlumb | GDE.Item.AnchorAlignmentPlumb (1350 g) | C-items seam |
 

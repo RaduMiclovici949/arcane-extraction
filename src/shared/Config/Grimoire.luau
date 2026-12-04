@@ -106,8 +106,8 @@ local chapters: { Chapter } = {
 		-- v7: + 57 materials / consumables of the other 23 district pools (0.47 E OB-D-01; 3 were already v6 entries)
 		-- v8: + 21 field kit consumables: 7 Warmth Elixirs, 7 Clarity Teas, 7 chalks (0.47 E closure OB-E-15 / OB-D-02)
 		-- v9: + 16 boss Witness Seals, the boss challenge reward (0.47 E closure FA-0.47-06, OB-E-17)
-		version = 9,
-		size = 329,
+		version = 10, -- 0.47 F items: + 28 named materials with a live pool / caravan / vendor source
+		size = 357,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},

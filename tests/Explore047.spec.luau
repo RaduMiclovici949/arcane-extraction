@@ -334,7 +334,8 @@ return function(Runtime: any, Test: any)
 			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear),
 			-- + 17 field kit pool items (0.47 E closure OB-E-15 / OB-D-02)
 			-- + 25 by the 0.47 E special loot (19 brooms + 6 pool appraisal lenses)
-			expect(n).toBe(416)
+			-- + 22 named materials templated by 0.47 F items (tests/Items047F)
+			expect(n).toBe(438)
 			-- every chapter size is its entry count (versioned denominator)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
@@ -343,7 +344,7 @@ return function(Runtime: any, Test: any)
 			expect(Grimoire.ById.Armory.version).toBe(6) -- v4 E seams (boss items), v5 OB-D-01, v6 brooms
 			-- v8: the 0.47 E closure field kit (tests/ItemSeams047E); Artifacts v9: + E special loot
 			-- Arcana v9: + 16 boss Witness Seals (tests/BossGear047)
-			expect(Grimoire.ById.Arcana.version).toBe(9)
+			expect(Grimoire.ById.Arcana.version).toBe(10) -- v10: 0.47 F items named materials
 			expect(Grimoire.ById.Artifacts.version).toBe(10) -- v10: OB-E-24 puzzle-cache relics
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
