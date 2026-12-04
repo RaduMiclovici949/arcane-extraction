@@ -50,6 +50,10 @@ export type Extra = {
 	maxTier: number?,
 	flag: string?,
 }
+-- 0.47 H release (FA-0.47-16 "Gate it"): the FA-0.47-01 research-tome drops
+-- belong to the Chapter A learning change, so they roll only with
+-- SpellLearning047 (off in Release = the 0.46 tables, no RNG draw).
+local TOME_FLAG = "SpellLearning047"
 local CURSED_GEAR: Extra = { pool = "CursedGear", chance = 0.02, minTier = 1, maxTier = 1, flag = "GearProgression" }
 local RUNESTONE: Extra = { pool = "Runestone", chance = 0.02, minTier = 1, maxTier = 1, flag = "GearProgression" }
 export type Container = {
@@ -156,7 +160,7 @@ local containers: { [string]: Container } = {
 		empty = 0.2,
 		extras = {
 			{ pool = "Lore", chance = 0.06 },
-			{ pool = "ResearchTome", chance = 0.012, minTier = 1, maxTier = 1 },
+			{ pool = "ResearchTome", chance = 0.012, minTier = 1, maxTier = 1, flag = TOME_FLAG },
 		},
 	},
 	StudyDesk = {
@@ -166,7 +170,7 @@ local containers: { [string]: Container } = {
 		themes = { "Study" },
 		tiers = T1_T2,
 		empty = 0.1,
-		extras = { { pool = "ResearchTome", chance = 0.025, minTier = 1, maxTier = 1 } },
+		extras = { { pool = "ResearchTome", chance = 0.025, minTier = 1, maxTier = 1, flag = TOME_FLAG } },
 	},
 	MayorsDesk = {
 		displayName = "Mayor's Desk",
@@ -186,7 +190,7 @@ local containers: { [string]: Container } = {
 		extras = {
 			{ pool = "Tome", chance = 0.35, maxTier = 2 },
 			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
-			{ pool = "ResearchTome", chance = 0.04, minTier = 1, maxTier = 1 },
+			{ pool = "ResearchTome", chance = 0.04, minTier = 1, maxTier = 1, flag = TOME_FLAG },
 		},
 	},
 
@@ -218,7 +222,7 @@ local containers: { [string]: Container } = {
 			{ pool = "Tome", chance = 0.08, maxTier = 2 } :: Extra,
 			{ pool = "SpellScroll", chance = 0.05, maxTier = 2 },
 			{ pool = "Gear", chance = 0.04, maxTier = 2 },
-			{ pool = "ResearchTome", chance = 0.015, minTier = 1, maxTier = 1 },
+			{ pool = "ResearchTome", chance = 0.015, minTier = 1, maxTier = 1, flag = TOME_FLAG },
 			CURSED_GEAR,
 		},
 	},
@@ -243,7 +247,7 @@ local containers: { [string]: Container } = {
 		extras = {
 			{ pool = "Gear", chance = 0.08, maxTier = 2 } :: Extra,
 			{ pool = "Tome", chance = 0.05, maxTier = 2 },
-			{ pool = "ResearchTome", chance = 0.02, minTier = 2, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.02, minTier = 2, maxTier = 2, flag = TOME_FLAG },
 			RUNESTONE,
 		},
 	},
@@ -254,7 +258,7 @@ local containers: { [string]: Container } = {
 		themes = { "Bandit", "Cargo", "Treasure" },
 		tiers = T1_T2,
 		rarity = START_UNCOMMON,
-		extras = { { pool = "ResearchTome", chance = 0.015, minTier = 2, maxTier = 2 } },
+		extras = { { pool = "ResearchTome", chance = 0.015, minTier = 2, maxTier = 2, flag = TOME_FLAG } },
 	},
 	BuriedTreasure = {
 		displayName = "Buried Treasure",
@@ -265,7 +269,7 @@ local containers: { [string]: Container } = {
 		rarity = START_RARE,
 		extras = {
 			{ pool = "Gear", chance = 0.15, maxTier = 2 },
-			{ pool = "ResearchTome", chance = 0.06, minTier = 2, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.06, minTier = 2, maxTier = 2, flag = TOME_FLAG },
 		},
 	},
 
@@ -337,7 +341,7 @@ local containers: { [string]: Container } = {
 		tiers = T1_T2,
 		extras = {
 			{ id = "Key_ManorVault", chance = 0.2 } :: Extra,
-			{ pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1 },
+			{ pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1, flag = TOME_FLAG },
 		},
 	},
 	ManorGallery = {
@@ -357,7 +361,7 @@ local containers: { [string]: Container } = {
 		rarity = START_RARE,
 		extras = {
 			{ pool = "Gear", chance = 0.15, maxTier = 2 } :: Extra,
-			{ pool = "ResearchTome", chance = 0.035, minTier = 2, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.035, minTier = 2, maxTier = 2, flag = TOME_FLAG },
 			RUNESTONE,
 		},
 	},
@@ -370,7 +374,7 @@ local containers: { [string]: Container } = {
 		themes = { "Witch" },
 		tiers = T1_T2,
 		empty = 0.1,
-		extras = { { pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1 } },
+		extras = { { pool = "ResearchTome", chance = 0.03, minTier = 1, maxTier = 1, flag = TOME_FLAG } },
 	},
 	Cauldron = {
 		displayName = "Cauldron",
@@ -399,7 +403,7 @@ local containers: { [string]: Container } = {
 		rarity = START_RARE,
 		extras = {
 			{ pool = "Gear", chance = 0.2, maxTier = 2 },
-			{ pool = "ResearchTome", chance = 0.03, minTier = 2, maxTier = 2 },
+			{ pool = "ResearchTome", chance = 0.03, minTier = 2, maxTier = 2, flag = TOME_FLAG },
 		},
 	},
 

@@ -419,8 +419,10 @@ return function(Runtime: any, Test: any)
 		local modules: { [string]: any } = {
 			Net = net,
 			FeatureFlags = {
-				isEnabled = function()
-					return false
+				-- 0.47 H release: the 0.47 recipes are behind Recipes047 (on in the
+				-- Gameplay profile); every other flag stays at its Release default
+				isEnabled = function(name: string)
+					return name == "Recipes047"
 				end,
 			},
 			PlaceInfo = {

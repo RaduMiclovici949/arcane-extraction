@@ -4,6 +4,8 @@
 --   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
 --                  finished research (Config/Research)
 -- 0.46 M6.7: non-essential stock rotates every 4 h (Shared/Util/ShopRotation).
+-- 0.47 H release: offers of content a flag holds back (Shared/Util/ReleaseGates)
+-- are refused like unknown offers and left out of the preset quote.
 -- 0.47 C04: with the EconomyVendors flag on, the 0.47 vendor offers
 -- (Shops.Vendor047: sidegrades, material sinks) are on sale too; an offer
 -- with `materials` takes those crafting materials in the same transaction.
@@ -23,6 +25,7 @@ local Relocation = require(Shared.Util.Relocation)
 local ShopRotation = require(Shared.Util.ShopRotation)
 local PresetQuote = require(Shared.Util.PresetQuote)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
@@ -48,14 +51,16 @@ local function offersHere(): { [string]: Shops.Offer }?
 end
 
 -- 0.47 C04: an offer by id here: the base list, then the vendor offers
--- while the EconomyVendors flag is on.
+-- while the EconomyVendors flag is on. 0.47 H release: an offer whose item
+-- a flag still holds back (a Chapter A spell tome, Shared/Util/ReleaseGates)
+-- is no offer at all.
 local function offerHere(offerId: string): Shops.Offer?
 	local offers = offersHere()
 	if not offers then
 		return nil
 	end
 	if offers[offerId] then
-		return offers[offerId]
+		return if ReleaseGates.offerLive(offers[offerId]) then offers[offerId] else nil
 	end
 	if not FeatureFlags.isEnabled(Shops.VendorFlag) then
 		return nil
@@ -154,7 +159,7 @@ function ShopService:QuoteMissing(missing: { string }): PresetQuote.Quote?
 	if PlaceInfo.kind() ~= "Tavern" then
 		return nil
 	end
-	return PresetQuote.quote(missing, Shops.TavernById, tierOf, os.time())
+	return PresetQuote.quote(missing, ReleaseGates.liveOffersById(Shops.TavernById), tierOf, os.time())
 end
 
 -- Buys exactly the quote the player saw (same version) in one

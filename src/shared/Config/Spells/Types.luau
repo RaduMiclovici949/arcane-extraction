@@ -32,6 +32,9 @@ export type SpellDef = {
 	element: Element?,
 	tier: number, -- 1..4: tome tier, shop price, research house tier, loot tier
 	source: Source,
+	-- 0.47 H release: the Config/Features flag that releases this spell (its
+	-- tome offers, research, loot and fixtures; Shared/Util/ReleaseGates). nil = always.
+	flag: string?,
 	manaCost: number, -- per cast (Beam: per second)
 	cooldown: number, -- seconds
 	description: string,

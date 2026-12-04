@@ -35,6 +35,7 @@ local Relocation = require(Shared.Util.Relocation)
 local Placement = require(Shared.Util.Placement)
 local EstateRules = require(Shared.Util.EstateRules)
 local PropertyRooms = require(Shared.Util.PropertyRooms)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local CollectionRules = require(Shared.Util.CollectionRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -347,7 +348,8 @@ function HouseService:PushSnapshot(player: Player)
 		furniture = data.House.Furniture,
 		-- 0.47 F housing: unlocks + quest / chronicle rights + displayable items
 		ownedFurniture = DecorService:OwnedFurniture(player),
-		rooms = PropertyRooms.describe(data), -- 0.47 F: the six property rooms
+		-- 0.47 F: the six property rooms (0.47 H release: Housing047; off = none shown)
+		rooms = if FeatureFlags.isEnabled("Housing047") then PropertyRooms.describe(data) else {},
 		decor = DecorService:Describe(player),
 		businesses = BusinessService:Describe(player),
 		estate = EstateService:Describe(player),

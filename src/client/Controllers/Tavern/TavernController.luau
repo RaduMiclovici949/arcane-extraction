@@ -19,6 +19,7 @@ local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local Shops = require(Shared.Config.Shops)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Brooms = require(Shared.Config.Brooms)
 local Lore = require(Shared.Config.Lore)
 local PlayerConfig = require(Shared.Config.Player)
@@ -167,7 +168,8 @@ function TavernController:Start()
 		stationType = "Shop",
 		title = "Shop",
 		note = "Bought gear goes to your stash. It counts toward gear score and is lost on death.",
-		offers = Shops.listFor("Tavern", FeatureFlags.isEnabled(Shops.VendorFlag)), -- 0.47 C04
+		-- 0.47 C04 vendor offers; 0.47 H release: without offers a flag holds back
+		offers = ReleaseGates.liveOffers(Shops.listFor("Tavern", FeatureFlags.isEnabled(Shops.VendorFlag))),
 	})
 	addBroomRows(shopList)
 	local refreshClaims = buildQuartermaster(stations)
