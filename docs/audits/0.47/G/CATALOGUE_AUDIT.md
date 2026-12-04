@@ -14,7 +14,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 (founder FA-0.47-09 fishing: never built, no substitute, with its ACCEPTED_BLOCKED OB row). `ACCEPTED` is
 never self-issued.
 
-G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`, `G-BENCH-2_dual_lineage.md`.
+G-BENCH records read at generation: `G-BENCH-1_mastery_identity.md`, `G-BENCH-2_dual_lineage.md`, `G-BENCH-3_commissions.md`.
 
 ## Summary
 
