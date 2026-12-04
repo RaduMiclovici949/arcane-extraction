@@ -9,7 +9,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - 2026-12-04, after the overnight crash: recovery checkpoint `2969dbd` pushed. Lane worktrees removed. Rojo serves this worktree.
 - Founder directives in force: FA-0.47-02 (no fallbacks), FA-0.47-03 (full-catalogue closure per transition), FA-0.47-05 (special loot obtainable and usable; supersedes FA-0.47-04).
 - Item seams: 266 total = C 74 (OB-C-01) + F 169 (OB-F-03) + E 14 (OB-E-15) + D 9 (OB-D-02).
-- Next: E closure agents (special loot; item seams), then the catalogue audit, then the Studio E-BENCH, then F.
+- Next: E closure agents (special loot; item seams) running → then boss-gear agent (FA-0.47-06: OB-E-16..18, after the special-loot merge) → catalogue audit → Studio E-BENCH → F (incl. OB-F-01..04).
 - Resource rule: at most two agents at once; never two full Lune runs at the same time; check that a test log is non-empty before trusting it.
 
 ## Chapter status
