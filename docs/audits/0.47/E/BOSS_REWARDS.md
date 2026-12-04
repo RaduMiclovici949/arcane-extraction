@@ -363,6 +363,12 @@ Branch `feature/0.47E-telegraph`. No save change, no new flag (every cue comes f
 
 [DEFAULT] (0.47 autonomous design): range 150, steady interval 0.5 s, refresh 0.25 s, prime display 1 s, the colours, glyphs and sizes in `Config/BossTelegraph047`.
 
+**Settings (OB-E-27, branch `feature/0.47E-hudprefs`).** The cues follow the saved settings like the other HUD layers. Changes apply live through `SettingsController:Watch` / `All`, with no rejoin. Rules: `Shared/Util/BossTelegraph.gaugesShown` / `draws`. Tests: `tests/HudPrefs047E.spec.luau`.
+- **Gauge pills:** they follow the HUD toggle `Hud_Hotbar` ("Spell hotbar"), because they sit on the hotbar.
+- **Cue draws:** the only effects setting is `ReducedMotion`. [DEFAULT] (0.47 autonomous design): with it on, your own cues draw nothing, because your pill already shows them. An opponent's cue shrinks to its static glyph mark (the style's `mark` / `weights`, or one `mark` if it has neither), so the counterplay information stays readable without flashing or moving effects.
+- **Opponent glyphs:** they follow the nameplates, and no setting hides those, so the glyphs always show. They are the opponent's counterplay information.
+- **Studio:** with step 2 above running, turn off Settings > HUD > Spell hotbar: A's pills hide, and turning it back on shows them again. Turn on Reduced motion on B: B now sees only the ◎ mark, and A's own cues no longer draw for A when A uses the same setting.
+
 **Studio script (parent; Workspace `Feature_Bosses047 = true`, two clients in Map Hollowmere):**
 1. From a Server `execute_luau`, equip client A with `GDE.Boss.0001` (Third Ring). Above A's hotbar, the pill reads "Third Ring 0/3".
 2. A hits a creature twice. The pill reads "2/3: primed!" and is outlined, and client B sees the Omen mark (◎ + name) over the creature. The 3rd hit draws a gold ring and B sees it.

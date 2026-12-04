@@ -12,6 +12,11 @@
 --           compact pills just above the hotbar (touch-safe, no input)
 --   Glyph : a glyph over any other player whose gauge is primed (the same
 --           public attributes), so an opponent sees the armed proc coming
+-- Settings (OB-E-27, SettingsController, live without a rejoin): the pills
+-- follow the "Spell hotbar" HUD toggle; "Reduced motion" reduces the cues
+-- (Shared/Util/BossTelegraph.draws: yours draw nothing, an opponent's keep a
+-- static glyph mark); the glyphs follow the nameplates (no setting hides
+-- them: they are the opponent's counterplay information).
 
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -39,6 +44,7 @@ local PRIME_SECONDS = 1 -- [DEFAULT] (0.47 autonomous design) a prime fact witho
 local MAX_SEGMENTS = 5
 
 local folder: Folder
+local SettingsController: any
 
 local function fxPart(
 	name: string,
@@ -235,7 +241,8 @@ local function onCue(data: any)
 	if not fact or not style then
 		return
 	end
-	local draws: { string } = (if fact.phase == "prime" then style.prime else style.draw) or {}
+	local own = fact.source == LocalPlayer
+	local draws = BossTelegraph.draws(style, fact.phase, own, SettingsController:All())
 	local life = fact.duration or (if fact.phase == "prime" then PRIME_SECONDS else style.life)
 	local radius = fact.radius or style.radius
 	for _, kind in draws do
@@ -339,6 +346,10 @@ local function makeGauges()
 		refresh()
 	end
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	-- OB-E-27: the HUD toggle, applied live
+	SettingsController:Watch(function(prefs)
+		row.Visible = BossTelegraph.gaugesShown(prefs)
+	end)
 end
 
 ---------------------------------------------------------------------------
@@ -422,7 +433,9 @@ local function watchPlayer(player: Player)
 	refresh()
 end
 
-function BossTelegraphController:Init(_registry) end
+function BossTelegraphController:Init(registry)
+	SettingsController = registry.SettingsController
+end
 
 function BossTelegraphController:Start()
 	folder = Instance.new("Folder")
