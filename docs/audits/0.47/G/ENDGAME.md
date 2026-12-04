@@ -43,10 +43,10 @@ Admission is exactly the normal one. There is no extra power and no ladder-only 
 |---|---|
 | 1. Legal extraction with a lower-value entry snapshot | `D.Vet.LowGear.1` and `W.Vet.LowGear.3` (`ExtractRuns:LowGear`). The run must end `Extracted` and never Red, in a region of tier 2 or higher. The highest tier worn or carried during the run must be at most region tier − 1. That tier is taken from the entry snapshot when the run loads on this server, and again at every equip change, so swapping gear mid-run cannot bypass it. |
 | 2. Boss contribution without being downed | `W.Vet.BossClean.1` (`Kills:BossClean`). The player is among the `EncounterService:OnSucceeded` eligible contributors and has had no down (`Downed` attribute) or death earlier in the run. |
-| 3. Event phase action | not activated: OB-G-42 |
-| 4. Regional survey | not activated: OB-G-43 |
-| 5. Legal dispatch | not activated: OB-G-44 |
-| 6. Repair / commission | not activated: OB-G-45 |
+| 3. Event phase action | `W.Vet.Event.1` (`ExtractRuns:EventAction`, G seams, OB-G-42). An accepted phase action in a world or district event during the run, then extraction. The fact comes from `ActivityAwardService:OnTracked`, which fires only when an event runtime commits a contribution (AuthoredFieldEvents qualifying action, DistrictEventField047 phase commit). Boss encounter sources do not count (candidate 2 covers them). Passive attendance never calls Track. |
+| 4. Regional survey | `D.Vet.Survey.1` (`ExtractRuns:Survey`, OB-G-43). At least `Veteran.SurveyMinPoints` (3) [DEFAULT] distinct authored points recorded in the run, then extraction. Points: the site of every accepted trail step (`ExplorationService:OnSurveyPoint`: in a run, in order, not already known) and every authored `survey.record` anchor (`QuestService:OnAuthoredRecorded`). The permanent Atlas is not read. |
+| 5. Legal dispatch | `D.Vet.Dispatch.1` (`ExtractRuns:Dispatch`, OB-G-44). An authored `handoff.commit` step accepted with its provenance and its exact recipient (`QuestService:OnAuthoredRecorded`, e.g. CONTRACT.005 Parish Dispatch), in a run that never turned Red, then extraction. The runtime has no separate courier profession: the bible courier dispatches are these authored handoffs. |
+| 6. Repair / commission | `W.Vet.Repair.2` (`ExtractRuns:Repair`, OB-G-45). One proof in the run, then extraction: a Restore fixture made whole (`FixtureService:OnUsed`, last repair step), a site desk commission or restoration (committed `MaterialSink` / `Restoration` receipt, `LedgerEvents`), or an authored `fixture.restore` / `craft.complete` / `job.claim` step. |
 | 7. Repeated-loss recovery on the ordinary kit | not activated: OB-G-46 (needs a save field) |
 | 8. Practice | Never rewarded (bible: "no rewarded practice"). |
 | Quiet-server Watch | `D.Vet.Duty.1` and `W.Vet.Duty.3` (`ExtractRuns:Duty`): a police run that ends `Extracted` after at least 300 s. It needs no other player. |
@@ -55,7 +55,8 @@ Admission is exactly the normal one. There is no extra power and no ladder-only 
 - **Reward:** the reward of the baseline template with the same kind and cycle. The condition earns no extra payout.
 - **Board:** the variants only enter the authored Daily / Weekly pool, and only for a veteran with the flag on, so non-veterans see exactly the old board. Offer counts (3 / 5), max active (5) and the reroll rules are unchanged. The legacy (non-authored) board never offers a variant.
 - **Progress:** a conditioned template counts only its qualified fact `<kind>:<condition>`. Fact sources may only add keys that contain a colon, so the baseline facts cannot be inflated.
-- **Fail closed:** a run settled on another server has no tracker there and earns no LowGear or BossClean fact (OB-G-52).
+- **Fail closed:** a run settled on another server has no tracker there and earns no qualified fact (OB-G-52).
+- **Run records (G seams).** The tracker keeps each record as a set of distinct proof keys (event instance guid, point id, quest + item uid, fixture / receipt key), only while `RaidService:IsInRun` on this server, and resets when the run id changes. A record outside a run, in another run, or a squadmate's shared credit never counts. Police runs earn none of the four.
 
 ### Shards (OB-G-47)
 
@@ -65,21 +66,34 @@ Admission is exactly the normal one. There is no extra power and no ladder-only 
 - level 100: 15 shards;
 - 10 per Ascension rank, for 100 over ranks I–X.
 
-That is **130 per career**. `ShardsGrimoireComplete` (5) is granted nowhere (OB-G-51). Lineage tickets never roll Mythical or Divine. So Mythical (250) and Divine (500) lineages were reachable only with mock paid shards, which is a forced premium.
+That is **130 per career**. Lineage tickets never roll Mythical or Divine. So Mythical (250) and Divine (500) lineages were reachable only with mock paid shards, which is a forced premium.
+
+**Whole Grimoire (G seams, OB-G-51).** `Config/Progression.ShardsGrimoireComplete` (5) is now granted once, when every Grimoire chapter's 100 % milestone has been paid (`GrimoireRules.complete`). GrimoireService pays it right after the chapter milestones, through `ProgressionService:GrantShards("grimoire:complete", 5, ..., "Grimoire_Complete")`: one receipt `shards:grimoire:complete` plus the permanent marker in the same claim, all or nothing. A partial Grimoire never pays, and a pruned receipt can never pay twice.
 
 **New earned source [DEFAULT]:** a completed veteran contract pays 5 shards, at most 2 a week (10 a week). The receipt is `shards:vet:w<week>:<n>`, through `ProgressionService:GrantShards`.
 
+**Earnable shard sources (after G seams):**
+
+| Source | Shards | How often |
+|---|---|---|
+| Level 35 / 60 / 100 | 5 / 10 / 15 | once per character |
+| Ascension rank I–X | 10 each (100) | once per rank |
+| Whole Grimoire at 100 % | 5 | once per character |
+| Veteran contract (any of the 9 templates) | 5 | at most 2 a week |
+
 Weeks of veteran contracts needed (`EndgameRules.earnModel(10)`):
 
-| Rarity | Price | Weeks at level 60, no Ascension (15 earned) | Weeks after Ascension X (130 earned) |
-|---|---|---|---|
-| Common | 5 | 0 | 0 |
-| Uncommon | 15 | 0 | 0 |
-| Rare | 30 | 2 | 0 |
-| Epic | 60 | 5 | 0 |
-| Legendary | 120 | 11 | 0 |
-| Mythical | 250 | 24 | 12 |
-| Divine | 500 | 49 | 37 |
+| Rarity | Price | Weeks at level 60, no Ascension (15 earned) | Weeks after Ascension X (130 earned) | Also with the whole Grimoire (135 earned) |
+|---|---|---|---|---|
+| Common | 5 | 0 | 0 | 0 |
+| Uncommon | 15 | 0 | 0 | 0 |
+| Rare | 30 | 2 | 0 | 0 |
+| Epic | 60 | 5 | 0 | 0 |
+| Legendary | 120 | 11 | 0 | 0 |
+| Mythical | 250 | 24 | 12 | 12 |
+| Divine | 500 | 49 | 37 | 37 (36.5 rounded up) |
+
+**Time to Divine:** about 49 weeks of veteran contracts for a level-60 wizard with no Ascension, and 37 weeks after Ascension X (the Grimoire's 5 shards save half a week). The bound in `tests/Endgame047G` is at most 52 weeks after Ascension X. More veteran templates do not raise the weekly cap, so the time to Divine does not change.
 
 The table prices a single lineage. Redemption is deterministic: you choose the lineage and pay a fixed cost (`IdentityService` RequestRedeemLineage, unchanged). There is no purchase prompt. Paid shards stay mock (`PurchaseService`). The prices stay as the bible's provisional values.
 
@@ -121,6 +135,8 @@ That is inside the bible's 18–22 target. Veteran variants feed the same Daily 
 | Duty: at least 300 s. | `Endgame047.Veteran` |
 | Veteran template difficulty: tier 2. | `Config/Contracts` |
 | Veteran shards: 5 per contract, 2 a week. | `Endgame047.Shards` |
+| Survey: 3 distinct authored points in one run. | `Endgame047.Veteran.SurveyMinPoints` |
+| New veteran templates: `W.Vet.Event.1`, `D.Vet.Survey.1`, `D.Vet.Dispatch.1`, `W.Vet.Repair.2` (kinds, counts, cycles); every veteran template has a display title. | `Config/Contracts` |
 | Ladder modifier window = route start. | `EndgameRules.verifyLadder` |
 | Ladder loot = the final-stage container with the bible pool. | `EndgameService` |
 | Project bases, materials and gold. | `Config/GearProjects` |
@@ -136,9 +152,7 @@ That is inside the bible's 18–22 target. Veteran variants feed the same Daily 
   - `DeepExpeditionService` adds `OnRouteSettled`.
   - `tests/Gear047`: the "four projects" count pin becomes `toBeAtLeast(4)`.
   - `tests/fixtures/Catalogue047E.json` was regenerated with `tools/audit/e047_catalogue.py`. The only change: `GDE.Boss.0115` now also has a gear-project sink (projects 03, 07, 11). 1098 rows, 0 findings.
-- **Other lanes:**
-  - OB-G-51 is for G-collections.
-  - OB-G-44 and OB-G-45 need fact sources from F-correction files.
+- **G seams lane** (`feature/0.47G-seams`) closed OB-G-42..45 and OB-G-51. New hooks: `ActivityAwardService:OnTracked`, `QuestService:OnAuthoredRecorded`, `ExplorationService:OnSurveyPoint`; `ProgressionService:GrantShards` takes an optional durable marker.
 
 ## Studio test script (mock profiles only)
 Workspace attributes in Edit mode:
@@ -173,3 +187,9 @@ Workspace attributes in Edit mode:
    2. Run `RequestGearProject("Craft", "GDE.EndgameProject.07")`.
    3. Check that the same uid is now `GDE.Equipment.0075` at tier 4.
 8. **Shards.** With 15 or more earned shards (from steps 3–4), redeem an Uncommon lineage in the Identity panel (`RequestRedeemLineage`). No purchase prompt appears at any point.
+9. **G seams: veteran candidates 3-6** (`Feature_WorldEvents047`, `Feature_LivingWorld`, `Feature_Exploration047`, `Feature_Professions047` on as needed; `StudioStartingLevel = 60`). Accept each offer first: reroll the Daily / Weekly board (`RequestContractReroll`) until it appears.
+   1. **Event:** with `W.Vet.Event.1` accepted, in a Hollowmere run start an event (`ServerStorage.DebugStartEvent:Fire("<GDE.Event id>", 300, true)`), perform one phase action (its prompt), then extract: `ContractSnapshot` shows the contract complete and "+5 Aether Shards" arrives (weekly cap permitting). Stand in the event without acting, then extract: nothing.
+   2. **Survey:** with `D.Vet.Survey.1`, walk one 3-site trail (e.g. the first H.D01 secret: sites `GDE.Site.H.D01.1`, `.5`, `.6`; `DebugPromptTrigger` on its `ExploreStep` markers in order), then extract: complete. Two sites then death: nothing.
+   3. **Dispatch:** with `D.Vet.Dispatch.1` and the authored `CONTRACT.005` (Parish Dispatch) accepted, collect the parcel and hand it to its recipient anchor, then extract without turning Red: complete. The same with a crime in the run (Red): not counted.
+   4. **Repair:** with `W.Vet.Repair.2`, either cast Restore on a broken fixture until it is whole, or commission a material sink at a site desk (`RequestMaterialSink`), then extract; twice (two runs) completes it.
+10. **G seams: whole Grimoire.** In a Server `execute_luau` you cannot grant unlocks directly (a fresh require cache), so this is Lune-proven (`Seams047G` "paid once ... never on partial completion"); in Studio, check only that no "the whole Grimoire catalogued" Notify appears for a fresh profile.

@@ -167,6 +167,10 @@ out += ["}", "",
         "\t}),",
         "\t-- receipt family (Util/ReceiptLedger budgets)",
         "\tReceiptKind = \"DeepExpedition\",",
+        "\t-- 0.47 G seams: the one definition of the stage receipt key format",
+        "\t-- \"<ReceiptPrefix><runId>:<stage receipt>\" (writer Util/DeepRoute.receiptKey;",
+        "\t-- readers EndgameService, Util/CollectionRules, Util/FactionCredit)",
+        "\tReceiptPrefix = \"deep:\",",
         "})", ""]
 open(os.path.join(WT, "src/shared/Config/DeepExpeditions.luau"), "w", encoding="utf8", newline="\n").write("\n".join(out))
 

@@ -20,7 +20,7 @@ export type Template = {
 	-- the authored Daily / Weekly boards only to a veteran wizard; progress
 	-- counts the qualified fact "<kind>:<condition>" (never the plain kind)
 	veteran: boolean?,
-	condition: ("LowGear" | "BossClean" | "Duty")?,
+	condition: ("LowGear" | "BossClean" | "Duty" | "EventAction" | "Survey" | "Dispatch" | "Repair")?,
 	kind: "ExtractItems" | "ExtractRuns" | "Kills",
 	count: number,
 	tier: number,
@@ -159,10 +159,24 @@ end
 --               no down or death earlier in the run
 --   Duty      : a Watch duty run ended by extraction after 5 minutes
 --               (solo, quiet-server safe: no other player is needed)
+-- 0.47 G seams (OB-G-42..45), each from the owner's own accepted record and
+-- only for a run that ended by extraction (EndgameService run tracker):
+--   EventAction : an accepted phase action in a world / district event
+--                 (ActivityAwardService:OnTracked; attendance never counts)
+--   Survey      : Endgame047.Veteran.SurveyMinPoints distinct authored points
+--                 recorded in the run (ExplorationService:OnSurveyPoint trail
+--                 steps, authored survey.record quest steps)
+--   Dispatch    : an authored handoff.commit delivered with its provenance to
+--                 its exact recipient, in a run that never turned Red
+--   Repair      : an authored repair or commission with proof: a Restore
+--                 fixture made whole (FixtureService:OnUsed), a site desk
+--                 commission / restoration receipt (LedgerEvents), an
+--                 authored fixture.restore / craft.complete / job.claim step
 for _, row in
 	{
 		{
 			id = "D.Vet.LowGear.1",
+			title = "Veteran: low-gear extraction",
 			category = "Daily",
 			kind = "ExtractRuns",
 			condition = "LowGear",
@@ -171,6 +185,7 @@ for _, row in
 		},
 		{
 			id = "D.Vet.Duty.1",
+			title = "Veteran: Watch duty",
 			category = "Daily",
 			kind = "ExtractRuns",
 			condition = "Duty",
@@ -179,6 +194,7 @@ for _, row in
 		},
 		{
 			id = "W.Vet.LowGear.3",
+			title = "Veteran: low-gear extractions",
 			category = "Weekly",
 			kind = "ExtractRuns",
 			condition = "LowGear",
@@ -187,6 +203,7 @@ for _, row in
 		},
 		{
 			id = "W.Vet.BossClean.1",
+			title = "Veteran: clean boss contribution",
 			category = "Weekly",
 			kind = "Kills",
 			condition = "BossClean",
@@ -195,10 +212,47 @@ for _, row in
 		},
 		{
 			id = "W.Vet.Duty.3",
+			title = "Veteran: Watch duty shifts",
 			category = "Weekly",
 			kind = "ExtractRuns",
 			condition = "Duty",
 			count = 3,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.Event.1",
+			title = "Veteran: event phase action",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "EventAction",
+			count = 1,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "D.Vet.Survey.1",
+			title = "Veteran: regional survey",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Survey",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "D.Vet.Dispatch.1",
+			title = "Veteran: legal dispatch",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Dispatch",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "W.Vet.Repair.2",
+			title = "Veteran: repair and commission",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Repair",
+			count = 2,
 			base = "W.ExtractRuns.5",
 		},
 	} :: { any }
@@ -212,6 +266,7 @@ do
 	assert(base, `veteran contract {row.id}: unknown base {row.base}`)
 	table.insert(list, {
 		id = row.id,
+		title = row.title,
 		category = row.category,
 		kind = row.kind,
 		condition = row.condition,

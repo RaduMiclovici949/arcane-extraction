@@ -933,10 +933,21 @@ local function coopMates(player: Player, id: string): { CoopCredit.Mate }
 	return mates
 end
 
+-- 0.47 G seams (OB-G-43..45): OnAuthoredRecorded(fn(player, questId, proof))
+-- after an authored step proof of `player` was accepted (authored.record:
+-- active, matching, verified, no duplicate receipt). Squad shares do not fire.
+local authoredCallbacks: { (Player, string, any) -> () } = {}
+function QuestService:OnAuthoredRecorded(callback: (Player, string, any) -> ())
+	table.insert(authoredCallbacks, callback)
+end
+
 function QuestService:RecordAuthored(player: Player, id: string, proof: AuthoredQuestEvidence.Evidence): boolean
 	local data = DataService:GetData(player)
 	if not authored or not data or proof.characterId ~= player.UserId or not authored.record(data, id, proof) then
 		return false
+	end
+	for _, callback in authoredCallbacks do
+		task.spawn(callback, player, id, proof)
 	end
 	sendSnapshot(player)
 	-- Cooperative quests: eligible present squadmates who accepted the same

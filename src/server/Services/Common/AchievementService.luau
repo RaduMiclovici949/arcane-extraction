@@ -23,6 +23,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local Journal = require(Util.AuthoredJournal)
 local Prompts = require(Util.Prompts)
+local AchievementBadges = require(Util.AchievementBadges)
 
 local AchievementService = {}
 
@@ -113,16 +114,10 @@ function AchievementService:Evaluate(player: Player, data: any)
 	end
 end
 
--- Earned achievement ids (oldest first) and the count, for inspect badges.
-function AchievementService.badges(data: any): { string }
-	local list = {}
-	for _, achievement in Achievements.List do
-		if data and data.Progress and data.Progress.Achievements[achievement.id] then
-			table.insert(list, achievement.id)
-		end
-	end
-	return list
-end
+-- Earned achievement ids (oldest first), for inspect badges: baseline, then
+-- the earned collection completion achievements (0.47 G seams, OB-G-27).
+-- One rule for every reader: Util/AchievementBadges.
+AchievementService.badges = AchievementBadges.list
 
 function AchievementService:Init(registry)
 	DataService = registry.DataService

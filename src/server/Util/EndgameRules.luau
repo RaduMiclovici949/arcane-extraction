@@ -9,12 +9,17 @@
 --                                        ("<kind>:<condition>" = count)
 --   shardWeeks / earnModel            -> earned Aether Shard pacing
 --   shardKey(week, n)                 -> GrantShards key of a weekly slot
+--   isEventSource / questFact /       -> classify the owners' accepted records
+--   isRepairReceipt                      into run facts (0.47 G seams)
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Endgame = require(Shared.Config.Endgame047)
 local Identity = require(Shared.Config.Identity)
 local Progression = require(Shared.Config.Progression)
 local ModifierRules = require(Shared.Util.ModifierRules)
+local Events047 = require(Shared.Config.Events047)
+local Restoration = require(Shared.Config.Restoration047)
+local ServiceDeskRules = require(script.Parent.ServiceDeskRules)
 
 local EndgameRules = {}
 
@@ -104,7 +109,67 @@ export type Tracker = {
 	observed: boolean, -- the entry snapshot was taken on this server
 	cleanBoss: number, -- boss successes contributed to before any down / death
 	downed: boolean, -- downed or died during the run
+	-- 0.47 G seams (OB-G-42..45): accepted records of this run, each a set of
+	-- distinct proof keys so one record never counts twice
+	phaseActions: { [string]: boolean }?, -- accepted event phase actions
+	survey: { [string]: boolean }?, -- distinct authored survey points
+	dispatches: { [string]: boolean }?, -- authored handoffs (provenance + recipient)
+	repairs: { [string]: boolean }?, -- repairs / commissions with fixture or job proof
 }
+
+local function size(set: { [string]: boolean }?): number
+	local n = 0
+	if set then
+		for _ in set do
+			n += 1
+		end
+	end
+	return n
+end
+EndgameRules.size = size
+
+-- A world / district event id (the contribution sources that are events, not
+-- boss encounters): GDE.Event.* (Config/Events047) or the authored EVn.
+function EndgameRules.isEventSource(sourceId: string): boolean
+	return Events047.ById[sourceId] ~= nil or string.match(sourceId, "^EV%d+$") ~= nil
+end
+
+-- Classifies a committed authored quest step proof (QuestService
+-- OnAuthoredRecorded) into a run fact: "survey" | "dispatch" | "repair" and
+-- its distinct key, or nil. Only the proof fields the authored runtime
+-- verified count: a survey point anchor, a handoff with its provenance AND
+-- its exact recipient, a fixture with its completed revision, a job id.
+function EndgameRules.questFact(questId: string, proof: any): (string?, string?)
+	local fields = type(proof) == "table" and proof.fields or nil
+	if type(fields) ~= "table" then
+		return nil, nil
+	end
+	local source = proof.source
+	if source == "survey.record" and type(fields.surveyPointId) == "string" then
+		return "survey", fields.surveyPointId
+	elseif
+		source == "handoff.commit"
+		and type(fields.provenance) == "string"
+		and type(fields.recipientId) == "string"
+		and type(fields.itemUid) == "string"
+	then
+		return "dispatch", `{questId}:{fields.itemUid}`
+	elseif source == "fixture.restore" and type(fields.fixtureId) == "string" and fields.completedRevision then
+		return "repair", `fixture:{fields.fixtureId}:{fields.completedRevision}`
+	elseif source == "craft.complete" and type(fields.jobId) == "string" then
+		return "repair", `job:{fields.jobId}`
+	elseif source == "job.claim" and type(fields.priorReceiptId) == "string" then
+		return "repair", `job:{fields.priorReceiptId}`
+	end
+	return nil, nil
+end
+
+-- A committed receipt that proves a commission / repair at a site desk
+-- (ServiceDeskService: material sink "sink:<id>:<day>", restoration
+-- "<service>.receipt:<uid>:<grade>").
+function EndgameRules.isRepairReceipt(receiptKind: string): boolean
+	return receiptKind == ServiceDeskRules.ReceiptKind or receiptKind == Restoration.ReceiptKind
+end
 
 -- Qualified contract facts of one settled run (ContractService fact source).
 -- Only server facts: the settlement summary and this server's run tracker.
@@ -132,6 +197,22 @@ function EndgameRules.runFacts(summary: any, tracker: Tracker?, regionTier: numb
 	if mine and (tracker :: Tracker).cleanBoss > 0 then
 		facts["Kills:BossClean"] = (tracker :: Tracker).cleanBoss
 	end
+	-- 0.47 G seams: accepted records of this run, kept only by extracting
+	if mine and extracted and summary.role ~= "Police" then
+		local t = tracker :: Tracker
+		if size(t.phaseActions) > 0 then
+			facts["ExtractRuns:EventAction"] = 1
+		end
+		if size(t.survey) >= Endgame.Veteran.SurveyMinPoints then
+			facts["ExtractRuns:Survey"] = 1
+		end
+		if size(t.dispatches) > 0 and not summary.wasRed then
+			facts["ExtractRuns:Dispatch"] = 1
+		end
+		if size(t.repairs) > 0 then
+			facts["ExtractRuns:Repair"] = 1
+		end
+	end
 	return facts
 end
 
@@ -144,13 +225,15 @@ function EndgameRules.week(now: number): number
 end
 
 -- Earned shards a character collects once over a full career (level
--- milestones + every Ascension rank), from the real configs.
-function EndgameRules.fixedEarned(maxRank: number): number
+-- milestones + every Ascension rank, and the whole Grimoire at 100 % when
+-- `grimoire` is set: OB-G-51), from the real configs.
+function EndgameRules.fixedEarned(maxRank: number, grimoire: boolean?): number
 	local total = 0
 	for _, amount in Progression.ShardLevels do
 		total += amount
 	end
-	return total + Progression.ShardsPerAscension * maxRank
+	total += Progression.ShardsPerAscension * maxRank
+	return if grimoire then total + Progression.ShardsGrimoireComplete else total
 end
 
 -- Weeks of veteran contracts needed to afford `price` after `fixed` shards.
@@ -159,21 +242,30 @@ function EndgameRules.shardWeeks(price: number, fixed: number): number
 	return math.max(0, math.ceil((price - fixed) / perWeek))
 end
 
--- The earned pacing per lineage rarity: { rarity, price, weeksFresh, weeksAtX }
--- weeksFresh = no fixed source counted (a wizard reaching level 60 with no
--- Ascension), weeksAtX = after level 100 and Ascension X.
-function EndgameRules.earnModel(
-	maxRank: number
-): { { rarity: string, price: number, weeksFresh: number, weeksAtX: number } }
+-- The earned pacing per lineage rarity: { rarity, price, weeksFresh,
+-- weeksAtX, weeksComplete } weeksFresh = no fixed source counted (a wizard
+-- reaching level 60 with no Ascension), weeksAtX = after level 100 and
+-- Ascension X, weeksComplete = the same plus the whole Grimoire (OB-G-51).
+function EndgameRules.earnModel(maxRank: number): {
+	{
+		rarity: string,
+		price: number,
+		weeksFresh: number,
+		weeksAtX: number,
+		weeksComplete: number,
+	}
+}
 	local rows = {}
 	local fresh = Progression.ShardLevels[35] + Progression.ShardLevels[60]
 	local atX = EndgameRules.fixedEarned(maxRank)
+	local complete = EndgameRules.fixedEarned(maxRank, true)
 	for rarity, price in Identity.ShardCost do
 		table.insert(rows, {
 			rarity = rarity,
 			price = price,
 			weeksFresh = EndgameRules.shardWeeks(price, fresh),
 			weeksAtX = EndgameRules.shardWeeks(price, atX),
+			weeksComplete = EndgameRules.shardWeeks(price, complete),
 		})
 	end
 	table.sort(rows, function(a, b)

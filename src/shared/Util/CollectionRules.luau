@@ -40,6 +40,8 @@ local Research047 = require(Shared.Config.Research047)
 local Bosses047 = require(Shared.Config.Bosses047)
 local DeepExpeditions = require(Shared.Config.DeepExpeditions)
 local FurnitureRules = require(script.Parent.FurnitureRules)
+local GrimoireRules = require(script.Parent.GrimoireRules)
+local Text = require(script.Parent.Text)
 
 local CollectionRules = {}
 
@@ -217,8 +219,9 @@ function CollectionRules.deepCompleted(receipts: any, routeId: string): boolean
 		return false
 	end
 	local suffix = `:{final}`
+	local prefix = DeepExpeditions.ReceiptPrefix
 	for key in receipts :: { [any]: any } do
-		if type(key) == "string" and string.sub(key, 1, 5) == "deep:" and string.sub(key, -#suffix) == suffix then
+		if type(key) == "string" and string.sub(key, 1, #prefix) == prefix and string.sub(key, -#suffix) == suffix then
 			return true
 		end
 	end
@@ -394,6 +397,61 @@ function CollectionRules.entryName(entryId: string): string
 		return Exploration047.SecretById[entryId].name
 	end
 	return entryId
+end
+
+-- 0.47 G seams (OB-G-27): the completion achievements this save has earned,
+-- read from their permanent markers ("Feat047_<id>", granted only by the paid
+-- "collach:<id>" claim), in catalogue order. `at` = that receipt's time while
+-- the receipt is kept (nil after pruning). The 23 baseline achievements are
+-- not here (Progress.Achievements), so nothing is listed twice.
+function CollectionRules.earnedAchievements(data: any): { { id: string, displayName: string, at: number? } }
+	local list = {}
+	local unlocks = type(data) == "table" and data.Unlocks or nil
+	if type(unlocks) ~= "table" then
+		return list
+	end
+	local receipts = if type(data.Receipts) == "table" then data.Receipts else {}
+	for _, achievement in Collections.Achievements do
+		if not achievement.blocked and unlocks[CollectionRules.achievementMarker(achievement.id)] then
+			local receipt = receipts[CollectionRules.achievementReceipt(achievement.id)]
+			table.insert(list, {
+				id = achievement.id,
+				displayName = achievement.displayName,
+				at = if type(receipt) == "table" and type(receipt.At) == "number" then receipt.At else nil,
+			})
+		end
+	end
+	return list
+end
+
+-- 0.47 G seams (OB-G-25): the display plaques a house shows on its trophy
+-- wall, from the permanent unlocks only: a collection's "Plaque_<collection>"
+-- (100 % milestone or its completion achievement) and a Grimoire chapter's
+-- "Trophy_Grimoire<chapter>" (100 % milestone). Recognition, never an item.
+export type Plaque = { id: string, label: string, kind: "Collection" | "Grimoire" }
+function CollectionRules.displayPlaques(data: any): { Plaque }
+	local list: { Plaque } = {}
+	local unlocks = type(data) == "table" and data.Unlocks or nil
+	if type(unlocks) ~= "table" then
+		return list
+	end
+	for _, chapter in Grimoire.Chapters do
+		local id = GrimoireRules.trophyId(chapter.id)
+		if unlocks[id] then
+			table.insert(list, {
+				id = id,
+				label = Text.format("Collections.PlaqueGrimoire", { chapter = chapter.displayName }),
+				kind = "Grimoire",
+			})
+		end
+	end
+	for _, collection in Collections.Collections do
+		local id = CollectionRules.plaqueId(collection.id)
+		if not collection.blocked and unlocks[id] then
+			table.insert(list, { id = id, label = collection.name, kind = "Collection" })
+		end
+	end
+	return list
 end
 
 return CollectionRules

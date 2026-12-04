@@ -16,6 +16,8 @@
 -- settles the cleared stages. Nothing here grants anything; the service pays
 -- each cleared stage once through ReceiptService (key = DeepRoute.receiptKey).
 
+local DeepExpeditions = require(game:GetService("ReplicatedStorage").Shared.Config.DeepExpeditions)
+
 local DeepRoute = {}
 
 export type Status = "Active" | "Choice" | "Done" | "Stopped" | "Lost" | "Settled"
@@ -135,7 +137,7 @@ end
 -- The receipt that pays one cleared stage of one run. Unique per run (the run
 -- id is a server GUID) and per stage (the bible stage receipt id).
 function DeepRoute.receiptKey(runId: string, stageReceipt: string): string
-	return `deep:{runId}:{stageReceipt}`
+	return `{DeepExpeditions.ReceiptPrefix}{runId}:{stageReceipt}`
 end
 
 -- Run end. Returns the stage indexes to pay (cleared stages, in order) for an

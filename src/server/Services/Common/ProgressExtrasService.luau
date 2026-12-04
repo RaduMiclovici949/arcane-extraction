@@ -39,6 +39,7 @@ local Net = require(Shared.Net)
 local Mastery047 = require(Shared.Config.Mastery047)
 local Exploration047 = require(Shared.Config.Exploration047)
 local MasteryRules = require(Shared.Util.MasteryRules)
+local CollectionRules = require(Shared.Util.CollectionRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
@@ -421,6 +422,10 @@ function ProgressExtrasService:Start()
 				atlasTitles = atlasTitles,
 				atlas = data.Progress and data.Progress.Atlas or {},
 				achievements = data.Progress and data.Progress.Achievements or {},
+				-- 0.47 G seams (OB-G-27): earned collection completion achievements
+				collectionAchievements = if FeatureFlags.isEnabled("Collections047")
+					then CollectionRules.earnedAchievements(data)
+					else {},
 			})
 		end
 	end)

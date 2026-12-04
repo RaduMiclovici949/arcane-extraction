@@ -98,6 +98,26 @@ function GrimoireRules.trophyId(chapterId: string): string
 	return `Trophy_Grimoire{chapterId}`
 end
 
+-- 0.47 G seams (OB-G-51): the whole Grimoire is complete once every chapter's
+-- 100 % milestone has been paid (its permanent marker; nothing is revoked
+-- when a later version grows a chapter). CompleteMarker is the durable
+-- second guard of the one-time Aether Shard grant (receipt
+-- shards:grimoire:complete, ProgressionService:GrantShards).
+GrimoireRules.CompleteMarker = "Grimoire_Complete"
+GrimoireRules.CompleteShardKey = "grimoire:complete"
+
+function GrimoireRules.complete(unlocks: { [string]: any }?): boolean
+	if type(unlocks) ~= "table" or #Grimoire.Chapters == 0 then
+		return false
+	end
+	for _, chapter in Grimoire.Chapters do
+		if not unlocks[GrimoireRules.markerId(chapter.id, 100)] then
+			return false
+		end
+	end
+	return true
+end
+
 -- Milestones reached and not yet paid. `paid(markerId)` reads the permanent
 -- markers, so a milestone paid at an older version is never paid again.
 function GrimoireRules.due(

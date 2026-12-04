@@ -40,6 +40,7 @@ local Notify = Net.get("Notify")
 local bagFullNoticed: { [string]: boolean } = {}
 local terminal: { [string]: any } = {}
 local live: { [string]: boolean } = {}
+local trackedCallbacks: { (Player, string, string) -> () } = {}
 -- Pending activity claims older than this are dropped (matches the 7-day
 -- receipt retention of the Encounter / WorldEvent families).
 local PENDING_SECONDS = 7 * 24 * 3600
@@ -79,6 +80,16 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 		end
 	end
 	live[guid] = true
+	for _, callback in trackedCallbacks do
+		task.spawn(callback, player, guid, encounterId)
+	end
+end
+
+-- 0.47 G seams (OB-G-42): OnTracked(fn(player, guid, sourceId)) runs after
+-- every accepted contribution Track records (a verified event phase action,
+-- a boss phase mechanic or hit). Passive attendance never calls Track.
+function Awards:OnTracked(callback: (Player, string, string) -> ())
+	table.insert(trackedCallbacks, callback)
 end
 
 local function apply(player: Player, data: any, guid: string, result: any)

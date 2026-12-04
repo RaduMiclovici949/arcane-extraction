@@ -14,6 +14,7 @@ local Debris = game:GetService("Debris")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Achievements = require(Shared.Config.Achievements)
+local Collections047 = require(Shared.Config.Collections047)
 local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local SquadPlay = require(Shared.Config.SquadPlay)
@@ -173,7 +174,8 @@ function SocialController:Start()
 		table.insert(lines, `Gear score: {info.gearScore}`)
 		local badges = {}
 		for _, id in info.badges or {} do
-			local achievement = Achievements.ById[id]
+			-- 0.47 G seams (OB-G-27): collection completion achievements by name too
+			local achievement = Achievements.ById[id] or Collections047.AchievementById[id]
 			table.insert(badges, if achievement then achievement.displayName else id)
 		end
 		table.insert(
