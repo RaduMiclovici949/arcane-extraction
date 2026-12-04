@@ -167,3 +167,14 @@ Never self-accepted.
 - The always-identified categories above can never be flagged; a test enforces this.
 - The loot reveal shows rarity, effects and a significance teaser for unidentified items.
 - Selling or using ordinary loot is never gated by appraisal.
+
+## FA-0.47-08: 3D models belong to the 0.5 visual update (2026-12-04)
+
+**Decision (founder):** 3D models are the 0.5 visual update. A representative greybox is fine until then.
+
+**As applied:**
+- Bosses, caravan wagons and other authored bodies use a lean procedural greybox built with `server/Util/Build`.
+- Each greybox is distinct and readable: silhouette, scale, palette and an optional signature prop, so players can tell them apart and read their telegraphs.
+- Each also has an asset drop-in hook, so 0.5 can replace it without code changes.
+- Art-only obligations (e.g. the art part of OB-E-30) are owned by the 0.5 visual update and do not block 0.47 H acceptance.
+- A *shared* stand-in body for distinct authored content still counts as a generic substitute under FA-0.47-02; a distinct greybox does not.
