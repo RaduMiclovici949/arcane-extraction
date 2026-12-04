@@ -99,7 +99,10 @@ return function(Runtime, Test)
 						if Identification.spawnsUnidentified(id) then
 							count += 1
 							expect(`{id} {never[id] or "ok"}`).toBe(`{id} ok`)
-							expect(SecretCustody.secretOf(id)).toBeNil()
+							-- never a secret's own grant; a puzzle-cache relic (0.47 E closure
+							-- OB-E-24) is owed back by its cache, keyed by its trigger secret
+							local puzzle = Special.ById[id] and Special.ById[id].path == "PuzzleCache"
+							expect(SecretCustody.secretOf(id)).toBe(if puzzle then Special.ById[id].requires else nil)
 						end
 					end
 				end
@@ -567,6 +570,7 @@ return function(Runtime, Test)
 					GetData = function()
 						return data
 					end,
+					OnReleasing = function() end, -- OB-E-25: tests/Closure047E
 				},
 				InventoryService = inventory,
 				RaidService = {

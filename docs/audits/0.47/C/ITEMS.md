@@ -147,40 +147,28 @@ The 1638 union is an identity count, not a content target: the curated target st
 
 ## Live runtime after C01
 
-- Live `Config/Items` templates: **920** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
+- Live `Config/Items` templates: **1328** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
 - Every one of the 384 baseline ids is still a template with the same kind and tier (the 9 retired fish keep theme `Fish` and stay source-only).
 - Added since 0.46: 88 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
-- **C01 templates: 430** curated candidates now have a runtime template (Armor 58, Consumable 20, Material 104, Trinket 93, Valuable 62, Wand 93), all `sourcePending`.
-- **Sourced catalogue items: 18** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items) and are Grimoire entries (Armor 4, Material 1, Trinket 7, Wand 6).
-- Seams (referenced, not supported yet): 266. Candidate-only (not referenced by a live system): 540.
+- **C01 templates: 61** curated candidates now have a runtime template (Armor 4, Consumable 3, Material 21, Trinket 4, Valuable 25, Wand 4), all `sourcePending`.
+- **Sourced catalogue items: 795** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 74, Broom 19, Consumable 38, Material 116, Tool 9, Trinket 96, Valuable 332, Wand 111).
+- Seams (referenced, not supported yet): 169. Candidate-only (not referenced by a live system): 229.
 
 | Disposition | Rows |
 |---|---|
-| CANDIDATE_ONLY | 540 |
+| CANDIDATE_ONLY | 229 |
 | PRESERVED | 375 |
 | RETIRED_SOURCE_ONLY | 9 |
 | RUNTIME | 16 |
-| RUNTIME_C01 | 430 |
+| RUNTIME_C01 | 61 |
 | RUNTIME_GENERATED | 72 |
-| RUNTIME_SOURCED | 18 |
-| SEAM_C | 74 |
-| SEAM_D | 9 |
-| SEAM_E | 14 |
+| RUNTIME_SOURCED | 795 |
 | SEAM_F | 169 |
 
 ## Referenced candidates the runtime cannot support yet (seams)
 
 | Owner | Category | Reason | Items |
 |---|---|---|---|
-| C | equipment | brooms are BroomService unlocks, not bag items; a broom item slot is C02 (gear) | 19 |
-| C | flex | Mythical / Divine collectibles stay the 8 FD46-02 jackpot items; rare flex, anomaly caches and provenance are C03 (economy) / E | 48 |
-| C | utility | appraisal of unidentified collectibles belongs to C03 (economy) | 7 |
-| D | utility | cargo seal inspection needs a D quest / site interaction | 1 |
-| D | utility | maintenance anchor orientation needs a D site interaction | 1 |
-| D | utility | owner-only route marks need an exploration marker system (no runtime equivalent) | 6 |
-| D | utility | private route markers need an exploration marker system | 1 |
-| E | utility | environmental debuffs (dust, spores) are not runtime statuses yet | 7 |
-| E | utility | weather / natural cold damage is not a runtime damage type yet | 7 |
 | F | furniture | placeable furniture is F (housing: Config/Furniture + DecorService) | 136 |
 | F | material | no inherited base material fits; a named-material recipe is F (crafting) | 26 |
 | F | utility | fishing is retired (RetireFishing); bait returns with an approved fishing scope | 6 |
@@ -190,11 +178,8 @@ The 1638 union is an identity count, not a content target: the curated target st
 
 | Category | Items | Why it stays candidate-only |
 |---|---|---|
-| boss | 128 | boss rewards: E binds them to its boss encounters |
 | equipment | 33 | craft-only gear: F adds the recipes (GDE.Recipe.*) |
-| flex | 100 | collectibles with no pool / source yet (C03 rare flex, E anomaly caches) |
 | furniture | 84 | placeable furniture: F (housing) |
-| key | 83 | quest-bound permits: D binds them to its quests |
 | material | 40 | gather-node materials: D / F bind their gather nodes and recipes |
 | utility | 56 | no pool / source / kit names it; same families as the seams above |
 | valuable | 16 | no pool / source names it yet (D sites) |

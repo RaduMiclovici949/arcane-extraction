@@ -1602,6 +1602,11 @@ return table.freeze({
 		["Ui.LootReveal.AppraiseToReveal"] = "Appraise to reveal",
 		["Explore.ReclaimedThisRun"] = "You already recovered what {name} hid on this expedition.",
 		-- 0.47 E custody end
+		-- 0.47 E closure OB-E-24 puzzle caches begin
+		["PuzzleCache.Opened"] = "What {name} taught you opens a concealed compartment here.",
+		["PuzzleCache.Recovered"] = "The concealed compartment of {name} holds what you lost. Extract to keep it this time.",
+		["PuzzleCache.BagFull"] = "Something is concealed here, but your bag is full. Make room, then search again.",
+		-- 0.47 E closure OB-E-24 end
 		["Loot.GhostsCantLootBreak"] = "Ghosts can't loot. Break into the building first.",
 		["Loot.ItsAMimic"] = "It's a Mimic!",
 		["Loot.Empty"] = "Empty.",

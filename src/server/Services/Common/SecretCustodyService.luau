@@ -9,6 +9,11 @@
 --     death or arrest marks each lost secret item the account no longer holds
 --   ReservedDropService:OnReleased (Map): an owner-reserved secret item that
 --     was never picked up before the run ended is lost too
+--   DataService:OnReleasing (Map, 0.47 E closure OB-E-25): drops still lying
+--     when their owner LEAVES are released 90 s later, with no profile left
+--     to mark, so they are marked now, in the final save. If the owner comes
+--     back within the grace and picks one up, holding it clears the mark
+--     (below); while it lies there, Holds() keeps it from being re-yielded.
 --   InventoryService:OnChanged: holding the item again (Sigil restoration,
 --     a trade in) clears its mark, so nothing is owed twice
 --   SecretCustodyService:Reclaimable(player, secretId): what the secret's
@@ -73,6 +78,12 @@ function SecretCustodyService:Start()
 	if ReservedDropService then
 		ReservedDropService:OnReleased(function(player: Player, templateIds: { string })
 			SecretCustodyService:MarkLost(player, templateIds)
+		end)
+		DataService:OnReleasing(function(player: Player, data: any)
+			-- the drops themselves do not count as held: they are about to go
+			SecretCustody.markLost(data, ReservedDropService:LyingFor(player), function(itemId: string): boolean
+				return InventoryService:HoldsTemplate(player, itemId)
+			end)
 		end)
 	end
 	InventoryService:OnChanged(function(player: Player)

@@ -64,6 +64,7 @@ local BreakInService: any
 local InventoryService: any
 local GearService: any
 local TreasureMapService: any -- optional
+local PuzzleCacheService: any -- 0.47 E closure OB-E-24 (Map)
 local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
 local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
@@ -281,7 +282,16 @@ local function onSearch(state: ContainerState, player: Player)
 			table.insert(state.contents, 1, relic)
 		end
 	end
-	if #state.contents == 0 then
+	-- 0.47 E closure OB-E-24: a concealed puzzle-cache relic for a searcher
+	-- who solved its secret (PuzzleCacheService: once per account, delivered
+	-- straight to them, never left in the shared contents)
+	local found: { Found } = {}
+	if PuzzleCacheService and typeof(socketId) == "string" then
+		for _, entry in PuzzleCacheService:Search(player, socketId) or {} do
+			table.insert(found, entry)
+		end
+	end
+	if #state.contents == 0 and #found == 0 then
 		updateDisplay(state)
 		scheduleRefresh(state)
 		Notify:FireClient(player, Text.get("Loot.Empty"), "info")
@@ -290,7 +300,6 @@ local function onSearch(state: ContainerState, player: Player)
 
 	-- Take everything that fits. A 2-slot item that doesn't fit stays, but
 	-- smaller items after it can still be taken.
-	local found: { Found } = {}
 	local leftover: { string } = {}
 	local pristineBonus = GearService:Get(player, "pristineChance")
 	for _, templateId in state.contents do
@@ -399,6 +408,7 @@ function LootService:Init(registry)
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService
 	TreasureMapService = registry.TreasureMapService
+	PuzzleCacheService = registry.PuzzleCacheService
 	AIService = registry.AIService
 end
 

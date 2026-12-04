@@ -69,7 +69,7 @@ return function(Runtime, Test)
 			end
 		end)
 
-		it("190 items in six groups, each with a template, a Grimoire entry and no seam", function()
+		it("197 items in six groups, each with a template, a Grimoire entry and no seam", function()
 			local groups: { [string]: number } = {}
 			for _, row in Special.List do
 				groups[row.group] = (groups[row.group] or 0) + 1
@@ -82,11 +82,11 @@ return function(Runtime, Test)
 			end
 			expect(groups.Echo).toBe(16)
 			expect(groups.SecretRelic).toBe(40)
-			expect(groups.NamedRelic).toBe(8)
+			expect(groups.NamedRelic).toBe(15) -- 0.47 E closure OB-E-24: + 7 puzzle-cache relics
 			expect(groups.SecretReward).toBe(100)
 			expect(groups.Broom).toBe(19)
 			expect(groups.Lens).toBe(7)
-			expect(#Special.List).toBe(190)
+			expect(#Special.List).toBe(197)
 		end)
 
 		it(
@@ -105,6 +105,11 @@ return function(Runtime, Test)
 						if row.requires then
 							live = live and Exploration.SecretById[row.requires] ~= nil
 						end
+					elseif row.path == "PuzzleCache" then
+						-- 0.47 E closure OB-E-24: its site socket (or the retained legacy
+						-- container standing in for it: tests/Closure047E) + its secret
+						live = (socketExists(row.source) or row.container ~= nil)
+							and Exploration.SecretById[row.requires :: string] ~= nil
 					elseif row.path == "Event" then
 						for _, def in Events047.List do
 							if def.id == row.source then

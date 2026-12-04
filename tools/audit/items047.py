@@ -527,10 +527,17 @@ SKULL_SHARE = 1.0  # share of a GDE.Boss.07 challenger's Divine jackpot outcome
 ECHO_COLLECTION = 'Perfect Echoes'
 NAMED_COLLECTION = 'Named Relics of the Fracturing'
 LENS_VENDOR = {'GDE.Utility.0015': 'Tavern'}  # bible craft GDE.Recipe.004 (F): sold until F adds the recipe
-# The eight named relics: their B02 source (Config/AcquisitionSources, checked
+# The fifteen named relics: their B02 source (Config/AcquisitionSources, checked
 # below) adapted to a runtime path. Cache / Event: an exceptional roll at the
 # Config/Jackpots rate of `rate` for the relic's rarity; Jackpot: a share of an
 # existing jackpot outcome; Secret: granted with the secret's reward.
+# PuzzleCache (0.47 E closure OB-E-24): the bible `puzzle_cache` sources with
+# probability 1 (Special_Acquisition_80): the concealed find at the counted
+# socket `source` of the authored site, for a searcher who solved the trigger
+# secret `requires`; once per character (receipt acq:<acquisition> + durable
+# claim), spawned unidentified (Config/Unidentified047). `container` = the live
+# SocketId when the planning socket is a retained legacy container (B02
+# SOCKETS.csv MAPPED_SEMANTIC: GDE.Socket.H.D10.06 is the Manor Vault safe).
 NAMED_RELICS = {
     'GDE.Item.TheAnchoroftheFirstDawn': {'path': 'Cache', 'source': 'GDE.Socket.A.D10.02', 'rate': 'vault'},
     'GDE.Item.TheCoinWithoutaMonarch': {'path': 'Cache', 'source': 'GDE.Socket.S.D04.06', 'rate': 'vault'},
@@ -543,6 +550,20 @@ NAMED_RELICS = {
     'GDE.Item.TheLastWyrmsSkull': {'path': 'Jackpot', 'source': 'GDE.Boss.07', 'share': SKULL_SHARE,
                                    'challenge': True},
 }
+PUZZLE_CACHES = {
+    'GDE.Item.TheUnbrokenTownSeal': ('GDE.Socket.H.D02.06', 'GDE.Secret.H.D02.1', None),
+    'GDE.Item.PortraitoftheEmptyChair': ('GDE.Socket.H.D10.06', 'GDE.Secret.H.D10.1', 'H.LegacySocket.104'),
+    'GDE.Item.TheCanalThatNeverWas': ('GDE.Socket.S.D02.06', 'GDE.Secret.S.D02.1', None),
+    'GDE.Item.TheBallroominaBottle': ('GDE.Socket.S.D06.06', 'GDE.Secret.S.D06.1', None),
+    'GDE.Item.TheBookofUnwrittenFootnotes': ('GDE.Socket.M.D02.06', 'GDE.Secret.M.D02.1', None),
+    'GDE.Item.ThePetitionNeverAnswered': ('GDE.Socket.A.D02.06', 'GDE.Secret.A.D02.1', None),
+    'GDE.Item.TheLastUnbrokenMap': ('GDE.Socket.A.D07.06', 'GDE.Secret.A.D07.1', None),
+}
+for _item, (_socket, _secret, _container) in PUZZLE_CACHES.items():
+    NAMED_RELICS[_item] = {'path': 'PuzzleCache', 'source': _socket, 'requires': _secret,
+                           'acquisition': 'GDE.SpecialSource.GdeItem' + _item[len('GDE.Item.'):].capitalize()}
+    if _container:
+        NAMED_RELICS[_item]['container'] = _container
 BROOM_STATS = {'broom_speed_pct': 'speed', 'broom_turn_pct': 'turn', 'broom_acceleration_pct': 'accel',
                'broom_landing_recovery_pct': 'landing'}
 PURPOSE = {
@@ -640,6 +661,11 @@ def special047_check_sources(repo, plan, pool_refs):
             body = row.group(1)
             want = src['source']
             assert (f'socket = "{want}"' in body or f'trigger = "{want}"' in body), (item_id, want)
+            if src['path'] == 'PuzzleCache':  # the bible puzzle_cache row, exactly
+                start = acq.rfind('id = "', 0, row.start())
+                assert acq[start:].startswith(f'id = "{src["acquisition"]}"'), (item_id, src['acquisition'])
+                for want in (f'socket = "{src["source"]}"', f'trigger = "{src["requires"]}"', 'chance = 1,'):
+                    assert want in body, (item_id, want)
         elif src['path'] == 'Pool':
             assert pool_refs.get(item_id), item_id
             src['source'] = ' '.join(sorted(pool_refs[item_id]))
@@ -696,6 +722,11 @@ def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
         '--   Cache    one exceptional roll per refill at socket `source` for the',
         '--            first searcher, at the Config/Jackpots `rate` of the item\'s',
         '--            rarity; `requires` = a secret that searcher has solved',
+        '--   PuzzleCache  the concealed find at socket `source` (live SocketId',
+        '--            `container` when it differs) for a searcher who solved the',
+        '--            secret `requires`: once per account (receipt acq:<acquisition>',
+        '--            + durable claim CLAIM.<acquisition>), physical, found again once',
+        '--            per loss (Util/SecretCustody); Services/Map/PuzzleCacheService',
         '--   Event    one exceptional roll per eligible contributor of the event',
         '--            `source` (success), at the `rate` of the item\'s rarity',
         '--   Pool     a bound entry of the district pools `source` (LootTables)',
@@ -705,17 +736,19 @@ def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
         'export type Source = {',
         '\tid: string, -- Config/Items id',
         '\tgroup: string, -- Echo | SecretRelic | SecretReward | NamedRelic | Broom | Lens',
-        '\tpath: string, -- Jackpot | Secret | Cache | Event | Pool | Vendor',
+        '\tpath: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor',
         '\tsource: string,',
         '\tshare: number?,',
         '\tchallenge: boolean?,',
         '\trate: string?, -- Config/Jackpots source whose rate applies',
         '\trequires: string?, -- a secret the player must have solved',
+        '\tacquisition: string?, -- PuzzleCache: its Config/AcquisitionSources id',
+        '\tcontainer: string?, -- PuzzleCache: the live SocketId if not `source`',
         '}',
         '',
         'local list: { Source } = {',
     ]
-    keys = ['path', 'source', 'share', 'challenge', 'rate', 'requires']
+    keys = ['path', 'source', 'share', 'challenge', 'rate', 'requires', 'acquisition', 'container']
     for item_id, group, src in plan:
         parts = [f'id = {lua_str(item_id)}', f'group = {lua_str(group)}'] + \
             [f'{k} = {lua_value(src[k])}' for k in keys if k in src]
@@ -760,6 +793,11 @@ def special047_doc(repo, plan, templates):
         elif path == 'Cache':
             how = f'socket {src["source"]}' + (f' after {src["requires"]}' if src.get('requires') else '')
             weight = f'{src["rate"]} {t["rarity"]} rate per refill'
+        elif path == 'PuzzleCache':
+            how = (f'concealed find at socket {src["source"]}'
+                   + (f' (live {src["container"]})' if src.get('container') else '')
+                   + f' after {src["requires"]}, unidentified')
+            weight = '1 (once per account; found again after a loss)'
         elif path == 'Event':
             how = f'event {src["source"]} success'
             weight = f'{src["rate"]} {t["rarity"]} rate per contributor'
@@ -946,7 +984,8 @@ def audit(args):
         f'- **C01 templates: {len(c01)}** curated candidates now have a runtime template '
         f'({", ".join(f"{k} {v}" for k, v in sorted(c01_kind.items()))}), all `sourcePending`.',
         f'- **Sourced catalogue items: {len(src_rows)}** have a live source (0.47 C seams, `SEAMS.md`: cursed gear '
-        f'from the `CursedGear` loot pool, vendor-sold items) and are Grimoire entries '
+        f'from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss '
+        f'rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries '
         f'({", ".join(f"{k} {v}" for k, v in sorted(collections.Counter(r["runtime_kind"] for r in src_rows).items()))}).',
         f'- Seams (referenced, not supported yet): {len(seam_rows)}. Candidate-only (not referenced by a live '
         f'system): {len(cand_only)}.',

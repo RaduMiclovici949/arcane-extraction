@@ -96,13 +96,16 @@ Each keeps its 4 sealed-vault sockets on its district Rare pool; no procedural c
 
 | Family | Trigger | Owner | Sources |
 |---|---|---|---|
-| Boss | pending | E | 1 |
-| Cache | pending | D | 24 |
+| Boss | bound | E | 1 |
+| Cache | bound | D | 3 |
+| Cache | pending | D | 21 |
 | Commission | pending | D | 9 |
-| Event | bound | E | 1 |
-| Event | pending | E | 2 |
+| Event | bound | E | 2 |
+| Event | pending | E | 1 |
 | Gather | pending | D | 26 |
-| Secret | pending | D | 11 |
-| Vendor | pending | C | 6 |
+| Secret | bound | D | 9 |
+| Secret | pending | D | 2 |
+| Vendor | bound | C | 3 |
+| Vendor | pending | C | 3 |
 
 35 sources overlay a counted planning socket; 1 of those sockets are already live (GDE.Socket.H.D10.06 -> H.LegacySocket.104).
