@@ -459,25 +459,31 @@ function ProgressExtrasService:Start()
 	-- xp, trialDone, choiceId?) sets a spell's mastery XP and its trial, so the
 	-- equip gates can be checked without hours of casting; a live choiceId is
 	-- written directly (a Studio map run cannot carry a Tavern equip: mock
-	-- saves never persist between Studio sessions).
+	-- saves never persist between Studio sessions). An optional sixth argument
+	-- adds that much Watch reputation (Watch mastery choices, OB-G-16 bench).
 	if game:GetService("RunService"):IsStudio() then
 		local debugHook = Instance.new("BindableEvent")
 		debugHook.Name = "DebugMastery"
-		debugHook.Event:Connect(function(player: Player, spellId: string, xp: number, done: boolean?, choiceId: string?)
-			local data = DataService:GetData(player)
-			if not data or not data.Extras or not Spells[spellId] then
-				return
+		debugHook.Event:Connect(
+			function(player: Player, spellId: string, xp: number, done: boolean?, choiceId: string?, watchRep: number?)
+				local data = DataService:GetData(player)
+				if not data or not data.Extras or not Spells[spellId] then
+					return
+				end
+				data.Extras.Mastery[spellId] = math.max(0, xp)
+				player:SetAttribute(`Mastery_{spellId}`, ProgressRules.masteryRank(data.Extras.Mastery[spellId]))
+				if done then
+					UnlockService:Grant(player, MasteryRules.TrialUnlockPrefix .. spellId)
+				end
+				if choiceId and Mastery047.RecordOfChoice[choiceId] == Mastery047.BySpell[spellId] then
+					data.Extras.MasteryChoice[spellId] = if MasteryRules.isLive(choiceId) then choiceId else nil
+				end
+				if type(watchRep) == "number" and watchRep > 0 then
+					ProgressExtrasService:AddReputation(player, "Watch", watchRep)
+				end
+				replicateMastery(player, data)
 			end
-			data.Extras.Mastery[spellId] = math.max(0, xp)
-			player:SetAttribute(`Mastery_{spellId}`, ProgressRules.masteryRank(data.Extras.Mastery[spellId]))
-			if done then
-				UnlockService:Grant(player, MasteryRules.TrialUnlockPrefix .. spellId)
-			end
-			if choiceId and Mastery047.RecordOfChoice[choiceId] == Mastery047.BySpell[spellId] then
-				data.Extras.MasteryChoice[spellId] = if MasteryRules.isLive(choiceId) then choiceId else nil
-			end
-			replicateMastery(player, data)
-		end)
+		)
 		debugHook.Parent = game:GetService("ServerStorage")
 	end
 	DataService:OnLoaded(function(player: Player, data: any)
