@@ -102,9 +102,9 @@ local chapters: { Chapter } = {
 		-- v4: + Bonding Lacquer (0.47 C seams: a vendor offer sells it)
 		-- v5: + 38 materials / consumables of the 17 explored district pools (0.47 D03)
 		-- v6: + 32 boss signature materials and 5 caravan stock items (0.47 E seams OB-E-12)
-		-- v7: + 60 materials / consumables of the other 23 district pools (0.47 E OB-D-01)
+		-- v7: + 57 materials / consumables of the other 23 district pools (0.47 E OB-D-01; 3 were already v6 entries)
 		version = 7,
-		size = 295,
+		size = 292,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},

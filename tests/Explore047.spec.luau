@@ -348,7 +348,7 @@ return function(Runtime: any, Test: any)
 					expect(live[t.id]).toBeNil()
 				end
 			end
-			expect(pending).toBe(65) -- E seams: 5 caravan items sold; OB-D-01: 207 district-pool items at sockets
+			expect(pending).toBe(68) -- E seams: 5 caravan items sold; OB-D-01: 207 district-pool items at sockets (3 overlap)
 		end)
 	end)
 

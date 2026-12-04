@@ -74,3 +74,40 @@ The audit is not restricted to defects already discovered: it covers the entire 
   - no entity below `INTEGRATED` without an `OBLIGATIONS.md` row;
   - every runtime-bearing system of the chapter `RUNTIME_VERIFIED` on at least one representative path;
   - zero unexplained substitutes or unreachable rewards.
+
+## FA-0.47-04: FD46-02 stands for the 0.47 Mythical / Divine collectibles (2026-12-04): SUPERSEDED by FA-0.47-05
+
+> **Superseded** by FA-0.47-05 (same day). Kept for history only; nothing below is implemented.
+
+**Question:** The 0.47 bible names 48 Mythical / Divine collectibles with no live source: each boss signature pool's Mythical "Perfect Echo" and the secrets' `GDE.Flex.*` artifacts. FD46-02 keeps Mythical / Divine collectibles to the 8 jackpot items.
+
+**Decision (founder):** keep FD46-02. The 48 stay out of the game.
+
+**Interpretation as implemented:**
+- The boss signature pools and the secret rewards drop the 48 as **accepted-blocked** content, not as a placeholder or an unreachable reward. Perfect Echo is not rolled.
+- Secrets keep their district-pool reward.
+- The Config/Jackpots draw (1.8 % Mythical, 0.2 % Divine through the 8 FD46-02 items) is the only Mythical / Divine source from bosses and secrets.
+- `ItemSeams047` marks the 48 as `owner = "Founder"` with reason "FD46-02 / FA-0.47-04". A test checks that no live pool or reward names them.
+- OB-C-01's 48 are closed by this decision. Brooms and appraisal lenses stay open (owner H).
+
+## FA-0.47-05: Special loot must be obtainable and usable (amends FD46-02; supersedes FA-0.47-04) (2026-12-04)
+
+**Decision (founder, verbatim summary):**
+- **The eight jackpot collectibles** keep their exceptional identity, rarity and prestige, as distinct prestigious acquisitions. They are never made commonplace.
+- **The 48 additional authored special collectibles** do not stay unobtainable or disabled, and are not replaced with generic district-pool rewards. This covers Perfect Echo boss rewards, `GDE.Flex.*` secret artifacts, and other approved special acquisitions affected by the earlier restriction.
+- **For every special item:**
+  - a legitimate, meaningful acquisition path;
+  - its identity, lore and rarity kept wherever compatible with the economy;
+  - its gameplay function or meaningful collectible purpose: equipment works as equipment, artifacts fulfil their authored purpose, collectibles have collection, display or other intended value;
+  - it can be obtained, extracted, stored and interacted with;
+  - its Grimoire entry and its discovery, collection and progression connections;
+  - its binding, trading, protection and persistence rules;
+  - temporary generic reward substitutes removed.
+- **Perfect Echo** may join the existing boss jackpot mechanism without unnecessarily raising aggregate Mythical drop rates.
+- **Secret artifacts** reward their own secret and keep the excitement of finding something unique.
+- **Claude is authorized** to reconcile acquisition mechanisms, rarity classes and provisional reward weights where necessary. Each such decision is documented for founder review and 0.65 balancing.
+- A contradiction is never solved by leaving authored content permanently unreachable.
+
+**FD46-02 as amended:** the jackpot draw (Config/Jackpots: 1.8 % Mythical / 0.2 % Divine) and its 8 collectibles are unchanged. Authored special items may have their own legitimate sources, as long as those sources keep the 8 distinct and keep the aggregate Mythical / Divine rate from a source from rising unnecessarily.
+
+**Interpretation as implemented:** recorded per item in `docs/audits/0.47/E/SPECIAL_LOOT.md`: id → acquisition path → rarity class → function / purpose → Grimoire chapter → binding / trade rules → `[DEFAULT]` weights for 0.65. Ownership: E closure pass. Obligation OB-C-01 (its 48) is reopened under this decision.

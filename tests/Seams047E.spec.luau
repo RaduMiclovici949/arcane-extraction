@@ -294,8 +294,8 @@ return function(Runtime: any, Test: any)
 					expect(home ~= nil).toBe(true)
 					local flat = Vector3.new((home :: Vector3).X - site.at.X, 0, (home :: Vector3).Z - site.at.Z)
 					-- outside the site footprint, within a short walk of its door
-					expect(flat.Magnitude > Exploration.Size.Z / 2).toBe(true)
-					expect(flat.Magnitude < 40).toBe(true)
+					expect(flat.Magnitude > site.size.Z / 2).toBe(true)
+					expect(flat.Magnitude < site.size.Z / 2 + 40).toBe(true)
 					expect(WildlifeRules.observeSpot(creature) ~= nil).toBe(true)
 				else
 					missing += 1

@@ -32,7 +32,7 @@ function Rules.home(creature: Wildlife.Creature): Vector3?
 	end
 	local dir = doorDir(site.facing)
 	local side = Vector3.new(dir.Z, 0, -dir.X)
-	return site.at + dir * (Exploration.Size.Z / 2 + Wildlife.SiteGap) + side * Wildlife.SideOffset
+	return site.at + dir * (site.size.Z / 2 + Wildlife.SiteGap) + side * Wildlife.SideOffset
 end
 
 -- The observation spot (bible observation anchor), further out from the door.
