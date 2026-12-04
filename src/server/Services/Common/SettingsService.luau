@@ -59,6 +59,9 @@ local function onSetPref(player: Player, key: unknown, value: unknown)
 	if type(key) ~= "string" or Settings.Prefs[key] == nil or not canSet(player) then
 		return
 	end
+	if not SettingsRules.active(Settings.Prefs[key]) then
+		return -- 0.48: a flagged pref (e.g. Targeting048) can't be set while its flag is off
+	end
 	local stored = prefsOf(player)
 	if not stored then
 		return

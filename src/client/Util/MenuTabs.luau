@@ -100,7 +100,7 @@ function MenuTabs.settings(ctx: Ctx)
 	end
 	local names: { string } = {}
 	for key, pref in Settings.Prefs do
-		if pref.group == group then
+		if pref.group == group and SettingsRules.active(pref) then
 			table.insert(names, key)
 		end
 	end

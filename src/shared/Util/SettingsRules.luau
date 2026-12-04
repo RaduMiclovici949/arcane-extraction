@@ -8,8 +8,15 @@
 --   allowed(prefs, notifyKind) -> show this notification? (QOL.42)
 
 local Settings = require(script.Parent.Parent.Config.Settings)
+local FeatureFlags = require(script.Parent.FeatureFlags)
 
 local SettingsRules = {}
+
+-- 0.48: is this pref live? A pref with a `flag` is shown and may claim a key
+-- only while that flag is on (flag off = exactly the old settings).
+function SettingsRules.active(pref: Settings.Pref): boolean
+	return pref.flag == nil or FeatureFlags.isEnabled(pref.flag)
+end
 
 local keySet: { [string]: boolean } = {}
 for _, name in Settings.Keys do
@@ -53,7 +60,12 @@ function SettingsRules.validate(key: unknown, value: unknown, prefs: { [string]:
 		if value ~= "None" then
 			local current = SettingsRules.resolve(prefs or {})
 			for other, otherPref in Settings.Prefs do
-				if other ~= key and otherPref.kind == "key" and current[other] == value then
+				if
+					other ~= key
+					and otherPref.kind == "key"
+					and SettingsRules.active(otherPref)
+					and current[other] == value
+				then
 					return false, nil -- already bound to another action
 				end
 			end
@@ -82,7 +94,8 @@ function SettingsRules.resolve(stored: { [string]: any }): { [string]: any }
 		out[key] = if ok then value else pref.default
 	end
 	-- two stored actions on one key (old save, schema change): the later
-	-- one in name order falls back to its default or None
+	-- one in name order falls back to its default or None (0.48: live prefs
+	-- first, so a flagged pref never takes a key from a live binding)
 	local used: { [string]: string } = {}
 	local names: { string } = {}
 	for key, pref in Settings.Prefs do
@@ -90,7 +103,13 @@ function SettingsRules.resolve(stored: { [string]: any }): { [string]: any }
 			table.insert(names, key)
 		end
 	end
-	table.sort(names)
+	table.sort(names, function(a, b)
+		local liveA, liveB = SettingsRules.active(Settings.Prefs[a]), SettingsRules.active(Settings.Prefs[b])
+		if liveA ~= liveB then
+			return liveA
+		end
+		return a < b
+	end)
 	for _, key in names do
 		local value = out[key]
 		if value ~= "None" then

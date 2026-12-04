@@ -25,6 +25,7 @@ local BroomCast = require(Shared.Util.BroomCast)
 local FixtureRules = require(Shared.Util.FixtureRules)
 local Projectile = require(Shared.Util.Projectile)
 local MasteryRules = require(Shared.Util.MasteryRules)
+local CastState = require(Shared.Util.CastState)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -64,6 +65,10 @@ local lastCastId: string? = nil -- 0.47 E closure: Return Current spares the spe
 local nextSeq = 0
 local holding = false -- a held spell is being channeled by us
 local aimElapsed = 0
+-- 0.48 (PX06-06, Targeting048): when the server stopped one of our spells
+-- (a wind-up cut short, a held channel ended while still held), for the hotbar
+local interruptedAt: { [string]: number } = {}
+local holdStartedAt = 0
 
 local AIM_SEND_INTERVAL = 1 / 15
 local PREDICTED_KINDS = { Projectile = true, Status = true }
@@ -225,8 +230,51 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 		spawnAll(LocalPlayer, nextSeq, spell, origin, (aimPoint - origin).Unit, nil)
 	end
 	holding = spell.kind == "Beam"
+	holdStartedAt = now
 	RequestCast:FireServer(slot, aimPoint, nextSeq)
 	return true
+end
+
+-- 0.48 (PX06-06): the same local pre-checks TryCast makes, as hotbar facts
+-- (display only: the server still decides every cast).
+function SpellController:GetSlotFacts(slot: number): CastState.Facts
+	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
+	local baseSpell = if spellId and spellId ~= "" then Spells[spellId] else nil
+	local now = os.clock()
+	if not baseSpell then
+		return {
+			hasSpell = false,
+			blocked = false,
+			cooldown = 0,
+			mana = 0,
+			cost = 0,
+			free = false,
+			casting = false,
+			interruptedAt = nil,
+			now = now,
+		}
+	end
+	local spell = withMastery(LocalPlayer, baseSpell)
+	local channel = LocalPlayer:GetAttribute("ChannelSpell")
+	local windUp = LocalPlayer:GetAttribute("WindUpSpell")
+	local blocked = statusBlocksCasting()
+		or (channel ~= nil and channel ~= spell.id)
+		or (LocalPlayer:GetAttribute("RunState") == "Ghost" and not FeatureFlags.isEnabled("CrimePolicy") and not FixtureRules.isFixtureSpell(
+			spell
+		))
+		or (LocalPlayer:GetAttribute("Flying") == true and not BroomCast.allowed(spell))
+	local manaCost = spell.manaCost * (spell.manaScale or 1)
+	return {
+		hasSpell = true,
+		blocked = blocked,
+		cooldown = SpellController:GetCooldownRemaining(spell.id),
+		mana = (LocalPlayer:GetAttribute("Mana") :: number?) or 0,
+		cost = if spell.kind == "Beam" then manaCost * 0.25 else manaCost,
+		free = ((LocalPlayer:GetAttribute("FreeCasts") :: number?) or 0) > 0,
+		casting = channel == spell.id or windUp == spell.id,
+		interruptedAt = interruptedAt[spell.id],
+		now = now,
+	}
 end
 
 -- The cast button was released (ends held spells).
@@ -338,9 +386,42 @@ function SpellController:Start()
 	end)
 
 	-- The server ended our channel (out of mana, interrupted): stop holding
+	local lastChannel: string? = nil
 	LocalPlayer:GetAttributeChangedSignal("ChannelSpell"):Connect(function()
-		if LocalPlayer:GetAttribute("ChannelSpell") == nil then
+		local channel = LocalPlayer:GetAttribute("ChannelSpell")
+		if channel == nil then
+			-- 0.48 (PX06-06): ended while still held, before its own limit = stopped
+			local spell = if lastChannel then Spells[lastChannel] else nil
+			if
+				holding
+				and spell
+				and FeatureFlags.isEnabled("Targeting048")
+				and os.clock() - holdStartedAt < (spell.maxDuration or math.huge) - 0.2
+			then
+				interruptedAt[spell.id] = os.clock()
+			end
 			holding = false
+		end
+		lastChannel = if typeof(channel) == "string" then channel else nil
+	end)
+
+	-- 0.48 (PX06-06): a wind-up that ends before its time was cut short
+	local windUpSpell: string? = nil
+	local windUpEndsAt = 0
+	LocalPlayer:GetAttributeChangedSignal("WindUpSpell"):Connect(function()
+		local current = LocalPlayer:GetAttribute("WindUpSpell")
+		if current == nil and windUpSpell and FeatureFlags.isEnabled("Targeting048") then
+			if workspace:GetServerTimeNow() < windUpEndsAt - 0.15 then
+				interruptedAt[windUpSpell] = os.clock()
+			end
+		end
+		windUpSpell = if typeof(current) == "string" then current else nil
+		windUpEndsAt = (LocalPlayer:GetAttribute("WindUpEndsAt") :: number?) or 0
+	end)
+	LocalPlayer:GetAttributeChangedSignal("WindUpEndsAt"):Connect(function()
+		local endsAt = LocalPlayer:GetAttribute("WindUpEndsAt")
+		if typeof(endsAt) == "number" then
+			windUpEndsAt = endsAt
 		end
 	end)
 end

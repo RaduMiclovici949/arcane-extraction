@@ -20,6 +20,9 @@ export type Pref = {
 	max: number?,
 	step: number?,
 	options: { string }?,
+	-- 0.48: a Config/Features flag; while it is off the pref is hidden from the
+	-- Settings menu and its key never blocks another binding (SettingsRules.active)
+	flag: string?,
 }
 
 local Settings = {}
@@ -198,6 +201,78 @@ local prefs: { [string]: Pref } = {
 	},
 	-- Gameplay
 	QuestWaypoints = { kind = "bool", default = false, label = "Quest waypoints", group = "Gameplay" },
+	-- 0.48 Targeting (FA-0.48-02, ED-0.48-11). [DEFAULT] (0.48 autonomous design):
+	-- Assisted on every device; strength scales the aim correction (PvP stays
+	-- capped, Config/Targeting.PvpCap); Manual turns every assist off. Keys:
+	-- lock / release and switch (mouse: middle click locks; gamepad L2 / R3).
+	-- Sensitivities: camera (mouse look) and aim (while holding a beam or
+	-- placing an area spell), independent of each other (PX06-16).
+	TargetMode = {
+		kind = "enum",
+		default = "Assisted",
+		options = { "Assisted", "LockOn", "Manual" },
+		label = "Targeting mode",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	TargetStrength = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Targeting assistance strength",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	Key_TargetLock = {
+		kind = "key",
+		default = "T",
+		label = "Lock / release target",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	Key_TargetSwitch = {
+		kind = "key",
+		default = "R",
+		label = "Switch target",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	TargetHighlight = {
+		kind = "bool",
+		default = true,
+		label = "Target highlight",
+		group = "Accessibility",
+		flag = "Targeting048",
+	},
+	TargetGlyphs = {
+		kind = "bool",
+		default = true,
+		label = "Target shape markers",
+		group = "Accessibility",
+		flag = "Targeting048",
+	},
+	CameraSensitivity = {
+		kind = "number",
+		default = 1,
+		min = 0.2,
+		max = 2,
+		step = 0.1,
+		label = "Camera sensitivity",
+		group = "Camera",
+		flag = "Targeting048",
+	},
+	AimSensitivity = {
+		kind = "number",
+		default = 1,
+		min = 0.2,
+		max = 2,
+		step = 0.1,
+		label = "Aim sensitivity (held and placed spells)",
+		group = "Camera",
+		flag = "Targeting048",
+	},
 }
 for _, pref in prefs do
 	if pref.options then

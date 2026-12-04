@@ -1,44 +1,44 @@
 {
  "_comment": "0.48 WP09 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX06-01": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "Targeting lane: touch tap-to-lock (TouchTapInWorld + AimAssist.pickIndex), TouchActions Lock / Next / Cancel, tappable hotbar slots, touch strength column (Config/Targeting); TargetingController, HudController; tests/Targeting048.spec.luau. Real-device feel EXTERNAL (0.6)"
  },
  "PX06-02": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65"
  },
  "PX06-03": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "TargetSelect.eligible / hostilePlayer / hostileNpc (state, squad, duel, Watch, concealment, puzzle kind), range + LOS (camera raycast) in TargetingController; server unchanged and authoritative; tests/Targeting048.spec.luau 'eligibility'"
  },
  "PX06-04": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "Manual mode (TargetMode), release key, aiming away frees AoE placement, ground-only placement, Environment profile (fixtures, doors, containers, crossings); tests/Targeting048.spec.luau"
  },
  "PX06-05": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "hotbar slots tappable -> InputController:SelectSlot (never casts) plus existing Swap / 1-4 / scroll; HudController; tests/Targeting048.spec.luau 'selecting a slot never casts'"
  },
  "PX06-06": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "Shared/Util/CastState + SpellController:GetSlotFacts (wind-up / held channel interruption tracking) + HudController slot labels (Casting / cooldown / Low mana / Stopped / Not now); tests/Targeting048.spec.luau 'clear cast states'"
  },
  "PX06-07": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "functional: casting while moving is unchanged (wind-up slow, beam casterSpeed); area placement never roots the player (press .. release while moving). 'Comfortably' needs a human playtest on touch + PC (docs/audits/0.48/TARGETING.md \u00a77 step 7)"
  },
  "PX06-08": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "Dodge stays the first TouchActions button (order 0, nearest the right edge); new targeting buttons take orders 4-6 after Dodge / Sprint / Strike / Crouch. Reach on real phones / tablets is 0.6 device work; layout editing is the Access lane (Settings.Layout)"
  },
  "PX06-09": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "selecting / tapping / locking never casts (no TryCast in TargetingController or SelectSlot), tappable hotbar consumes the click, no cast while furniture PlacementMode is active, Ghosts and guards never auto-targeted (no accidental crime), placement cancel (right mouse / Cancel / focus loss); InputController, TargetingController; tests/Targeting048.spec.luau"
  },
  "PX06-10": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "device parity data (gear, skill, latency, encounters controlled) needs real devices (0.6) and the 0.65 balance pass; Studio comparison script docs/audits/0.48/TARGETING.md \u00a77"
  },
  "PX06-11": {
   "status": "OPEN",
@@ -61,8 +61,8 @@
   "evidence": ""
  },
  "PX06-16": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "Settings CameraSensitivity + AimSensitivity (flag Targeting048), applied as UserInputService.MouseDeltaSensitivity = camera x aim while holding / placing (TargetingController.applySensitivity); tests/Targeting048.spec.luau 'settings'. Touch camera sensitivity 0.6"
  },
  "PX06-17": {
   "status": "OPEN",
@@ -73,8 +73,8 @@
   "evidence": ""
  },
  "PX06-19": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "sensitivity (PX06-16); motion: assistance never moves the camera and ReducedMotion is untouched; shake: the runtime has no camera shake (searched), any future one must read ReducedMotion (seam to Access / Feedback lanes, TARGETING.md \u00a78)"
  },
  "PX06-20": {
   "status": "OPEN",
