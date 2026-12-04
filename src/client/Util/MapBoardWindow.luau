@@ -7,6 +7,9 @@
 -- bring, what a Restoration Sigil would restore, value at risk, warnings
 -- for empty slots / no armor / no consumables / bracket problems; D.J12,
 -- FD42.32, QOL.23/24) and only "Deploy" sends RequestJoinMap.
+-- 0.47 B01: each map's scheduled expedition modifier (Workspace
+-- ExpeditionModifier_<mapId>, set by QueueService) is shown before entry,
+-- on its row and in the deploy preview.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -17,12 +20,27 @@ local Text = require(Shared.Util.Text)
 local Expedition = require(Shared.Config.Expedition)
 local DeployPreview = require(Shared.Util.DeployPreview)
 local Regions = require(Shared.Config.Regions)
+local ExpeditionModifiers = require(Shared.Config.ExpeditionModifiers)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 
 local MapBoardWindow = {}
 
 local RequestJoinMap = Net.get("RequestJoinMap")
+
+-- The announced modifier of `mapId` as one line, or nil (none / flag off).
+local function modifierLine(mapId: string): string?
+	local id = workspace:GetAttribute("ExpeditionModifier_" .. mapId)
+	local def = if typeof(id) == "string" then ExpeditionModifiers.ById[id] else nil
+	if not def then
+		return nil
+	end
+	local endsAt = workspace:GetAttribute("ExpeditionModifierEndsAt_" .. mapId)
+	local minutes = if typeof(endsAt) == "number"
+		then math.max(1, math.ceil((endsAt - workspace:GetServerTimeNow()) / 60))
+		else math.floor(def.duration / 60)
+	return Text.format("Ui.MapBoardWindow.Modifier", { name = def.name, condition = def.condition, minutes = minutes })
+end
 
 -- Builds the window for `stationType`; returns refresh(snapshot).
 function MapBoardWindow.build(stations: any, stationType: string, title: string): (any) -> ()
@@ -53,6 +71,10 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 		line(Text.format("Ui.MapBoardWindow.DeployTo", { value = Maps.ById[mapId].displayName }), Ui.Colors.Gold)
+		local modifier = modifierLine(mapId)
+		if modifier then
+			line(modifier, Color3.fromRGB(190, 160, 255))
+		end
 		for _, warning in preview.warnings do
 			line(`! {warning}`, Ui.Colors.Bad)
 		end
@@ -122,7 +144,8 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			local requirement = if admission and region
 				then `Level {region.minLevel} · gear tier {region.tier} or below`
 				else `Gear score {map.gearScore.min}-{map.gearScore.max}`
-			local row = Ui.panel(list, UDim2.new(1, -8, 0, 64), UDim2.new())
+			local modifier = modifierLine(mapId)
+			local row = Ui.panel(list, UDim2.new(1, -8, 0, if modifier then 82 else 64), UDim2.new())
 			row.BackgroundColor3 = Ui.Colors.PanelLight
 			row.LayoutOrder = i
 			Ui.label(
@@ -143,6 +166,18 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 				12,
 				Ui.Colors.Muted
 			)
+			if modifier then
+				local tag = Ui.label(
+					row,
+					modifier,
+					UDim2.new(1, -170, 0, 18),
+					UDim2.fromOffset(10, 60),
+					12,
+					Color3.fromRGB(190, 160, 255)
+				)
+				tag.Name = "Modifier"
+				tag.TextTruncate = Enum.TextTruncate.AtEnd
+			end
 			local join = Ui.button(
 				row,
 				if allowed then Text.get("Ui.MapBoardWindow.Join") else Text.get("Ui.MapBoardWindow.Locked"),

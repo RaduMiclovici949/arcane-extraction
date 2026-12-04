@@ -86,7 +86,7 @@ end
 
 -- The piece's area on the ground (quarter turns swap its X and Z).
 function Placement.rectOf(id: string, x: number, z: number, r: number): Rect?
-	local def = Furniture.ById[id]
+	local def = Furniture.Placeable[id]
 	if not def then
 		return nil
 	end
@@ -119,12 +119,13 @@ export type Check = {
 	plotX: number,
 	plotZ: number,
 	owned: boolean, -- the player owns this furniture
+	allowance: number?, -- 0.47: copies this player may place (default Placement.MaxCopies)
 }
 
 -- Why this placement is refused (nil = valid).
 function Placement.check(input: Check): string?
 	local c = input.candidate
-	local def = Furniture.ById[c.Id]
+	local def = Furniture.Placeable[c.Id]
 	if not def then
 		return "unknown furniture"
 	end
@@ -154,12 +155,16 @@ function Placement.check(input: Check): string?
 			return "something is already there"
 		end
 	end
-	local count, copies = 0, 0
+	local count, copies, displays = 0, 0, 0
 	for index, piece in input.pieces do
 		if index ~= input.ignore then
 			count += 1
 			if piece.Id == c.Id then
 				copies += 1
+			end
+			local placed = Furniture.Placeable[piece.Id]
+			if placed and placed.display then
+				displays += 1
 			end
 			if piece.Zone == c.Zone then
 				local other = Placement.rectOf(piece.Id, piece.X, piece.Z, piece.R)
@@ -175,6 +180,12 @@ function Placement.check(input: Check): string?
 	end
 	if copies >= RULES.MaxCopies then
 		return `at most {RULES.MaxCopies} of one piece`
+	end
+	if input.allowance and copies >= input.allowance then
+		return `you own {input.allowance} of that piece`
+	end
+	if def.display and displays >= Furniture.Gallery.Capacity then
+		return `your Trophy Gallery holds {Furniture.Gallery.Capacity} displays`
 	end
 	return nil
 end

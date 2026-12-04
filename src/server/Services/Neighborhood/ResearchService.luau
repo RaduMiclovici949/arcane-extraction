@@ -12,6 +12,24 @@
 -- Config/Research.QueueLevel, +1 MOCK entitlement "ResearchQueue"). Starting
 -- research while one runs queues it (paid now, Research.Queue); it starts
 -- the moment the one before it ends, also offline (JobRules.advanceResearch).
+--
+-- 0.47 F research (docs/audits/0.47/F/RESEARCH.md; Config/Research047 rows,
+-- rules in Shared/Util/ResearchKnowledge):
+--   experiment  a knowledge project also needs its field observation (its
+--               district recorded in the Atlas), a clue study an unsolved
+--               secret, and a tier 3-4 one the home Laboratory room
+--               (PropertyRooms.laboratoryAllows). Inherited research: unchanged.
+--   home only   founder FA-0.47-11: every project runs at the player's own
+--               Arcane Library (house ownership unlocks research; the public
+--               reading room desks were removed). Queues work as in 0.46.
+--   settlement  finishing it records the knowledge under the receipt
+--               "research:<id>" (ReceiptService:Claim, kind Research) through
+--               the owners: ProgressionService (Grimoire entry), UnlockService
+--               (readable lore page). Idempotent: a refused claim is retried
+--               while the effect is missing; a duplicate changes nothing.
+-- 0.47 H release (Shared/Util/ReleaseGates): a project a flag holds back (the
+-- 0.47 knowledge research: Recipes047; a Chapter A spell: Spells047) can't be
+-- started and is not described; one already running or done still settles.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,6 +40,7 @@ local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Relocation = require(Shared.Util.Relocation)
 local JobRules = require(Shared.Util.JobRules)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -29,6 +48,7 @@ local Clock = require(Util.Clock)
 local MonetizationRules = require(Util.MonetizationRules)
 local Entitlements = require(Util.Entitlements)
 local Products = require(Shared.Config.Products)
+local ResearchKnowledge = require(Shared.Util.ResearchKnowledge)
 
 local ResearchService = {}
 
@@ -36,6 +56,9 @@ local DataService
 local InventoryService
 local BuildingService
 local HouseService
+local ReceiptService
+local ProgressionService
+local UnlockService
 
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(0.5)
@@ -66,6 +89,38 @@ function ResearchService:Queues(player: Player): number
 	return JobRules.researchQueues(data.Level or 1, owned)
 end
 
+-- Records a finished knowledge project's effect once (receipt research:<id>).
+local function settle(player: Player, def: Research.ResearchDef): string
+	local effect = ResearchKnowledge.effect(def)
+	local outcome = ReceiptService:Claim(
+		player,
+		ResearchKnowledge.receiptKey(def.id),
+		ResearchKnowledge.ReceiptKind,
+		function(_data: any)
+			if effect.discover then
+				ProgressionService:DiscoverEntry(player, effect.discover)
+			end
+			if effect.catalogue then
+				ProgressionService:CatalogueEntries(player, { effect.catalogue })
+			end
+			if effect.unlock then
+				UnlockService:Grant(player, effect.unlock)
+			end
+		end
+	)
+	return outcome
+end
+
+-- Retries knowledge whose effect is not in the save yet (a refused claim).
+local function settleMissing(player: Player, data: any)
+	for _, id in data.Research.Done do
+		local def = Research.ById[id]
+		if def and ResearchKnowledge.isKnowledge(def) and not ResearchKnowledge.applied(data, def) then
+			settle(player, def)
+		end
+	end
+end
+
 local function checkPlayer(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -73,7 +128,18 @@ local function checkPlayer(player: Player)
 	end
 	local list = completeIfDone(data)
 	for _, finished in list do
-		if finished.unlocksSpellSlots then
+		if ResearchKnowledge.isKnowledge(finished) then
+			settle(player, finished)
+			local lore = ResearchKnowledge.loreOf(finished)
+			Notify:FireClient(
+				player,
+				Text.format(
+					ResearchKnowledge.completeKey(finished),
+					{ displayName = finished.displayName, title = if lore then lore.title else "" }
+				),
+				"good"
+			)
+		elseif finished.unlocksSpellSlots then
 			InventoryService:Refresh(player) -- new spell slot is usable right away
 			Notify:FireClient(
 				player,
@@ -91,6 +157,7 @@ local function checkPlayer(player: Player)
 			)
 		end
 	end
+	settleMissing(player, data)
 	if #list > 0 then
 		HouseService:PushSnapshot(player)
 	end
@@ -106,7 +173,30 @@ export type View = {
 	active: { id: string, endsAt: number }?,
 	queue: { { id: string, seconds: number } },
 	queues: number,
+	-- 0.47 F: why a knowledge project can't start yet (experiment / Laboratory), id -> text
+	waiting: { [string]: string }?,
 }
+
+-- Why each knowledge project not done yet waits (server facts for the windows).
+local function waitingOf(data: any): { [string]: string }
+	local out: { [string]: string } = {}
+	for _, def in Research.List do
+		if
+			ResearchKnowledge.isKnowledge(def)
+			and ReleaseGates.researchLive(def)
+			and not table.find(data.Research.Done, def.id)
+		then
+			local why, args = ResearchKnowledge.prerequisite(data, def)
+			if not why then
+				why, args = ResearchKnowledge.laboratory(data, def) -- tier 3-4 only: never public
+			end
+			if why then
+				out[def.id] = Text.format(why, args)
+			end
+		end
+	end
+	return out
+end
 
 function ResearchService:Describe(player: Player): View
 	local data = DataService:GetData(player)
@@ -123,6 +213,7 @@ function ResearchService:Describe(player: Player): View
 		active = if active then { id = active.Id, endsAt = active.EndsAt } else nil,
 		queue = queue,
 		queues = ResearchService:Queues(player),
+		waiting = waitingOf(data),
 	}
 end
 
@@ -132,12 +223,23 @@ function ResearchService:IsBusy(player: Player): boolean
 	return data ~= nil and JobRules.researchLined(data.Research) > 0
 end
 
+-- Why the player's own Arcane Library can't run `def` (Strings key + args), or nil.
+local function homeBlocked(player: Player, data: any, def: Research.ResearchDef): (string?, { [string]: any }?)
+	if not BuildingService:HasKind(player, "Research") then
+		return "Research.BuildAnArcaneLibrary", nil
+	end
+	if Relocation.facilityTier(data) < def.minHouseTier then
+		return "Research.NeedsFacilityTierHouse", { minHouseTier = def.minHouseTier }
+	end
+	return ResearchKnowledge.laboratory(data, def)
+end
+
 local function onRequestStart(player: Player, researchId: unknown)
 	if typeof(researchId) ~= "string" or #(researchId :: string) > 32 then
 		return
 	end
 	local def = Research.ById[researchId :: string]
-	if not def or not canRequest(player) then
+	if not def or not ReleaseGates.researchLive(def) or not canRequest(player) then
 		return
 	end
 	local data = DataService:GetData(player)
@@ -146,22 +248,20 @@ local function onRequestStart(player: Player, researchId: unknown)
 	end
 	completeIfDone(data)
 
-	-- state -> rules
-	if not BuildingService:HasKind(player, "Research") then
-		Notify:FireClient(player, Text.get("Research.BuildAnArcaneLibrary"), "bad")
-		return
-	end
-	if Relocation.facilityTier(data) < def.minHouseTier then
-		Notify:FireClient(
-			player,
-			Text.format("Research.NeedsFacilityTierHouse", { minHouseTier = def.minHouseTier }),
-			"bad"
-		)
+	-- state -> rules: the player's own Arcane Library (FA-0.47-11)
+	local home, homeArgs = homeBlocked(player, data, def)
+	if home then
+		Notify:FireClient(player, Text.format(home, homeArgs), "bad")
 		return
 	end
 	local blocked = JobRules.researchBlocked(data.Research, def.id, ResearchService:Queues(player))
 	if blocked then
 		Notify:FireClient(player, blocked, "bad")
+		return
+	end
+	local why, args = ResearchKnowledge.prerequisite(data, def)
+	if why then
+		Notify:FireClient(player, Text.format(why, args), "bad")
 		return
 	end
 	for _, req in def.valuables do
@@ -246,6 +346,9 @@ function ResearchService:Init(registry)
 	InventoryService = registry.InventoryService
 	BuildingService = registry.BuildingService
 	HouseService = registry.HouseService
+	ReceiptService = registry.ReceiptService
+	ProgressionService = registry.ProgressionService
+	UnlockService = registry.UnlockService
 end
 
 function ResearchService:Start()

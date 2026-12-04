@@ -6,6 +6,11 @@
 --
 -- Layout: square around the origin (spawn + stations), street along -Z with
 -- PLOTS lots on both sides.
+-- 0.47 F housing: the home appraisal desk (OB-F-06: the "Appraiser" station,
+-- AppraisalService's same rules as the Tavern) and the hub's neighborhood
+-- site briefs (OB-F-02, Util/HomeSites: site row south of the square; founder
+-- FA-0.47-11 removed its public crafting / research / garden / restoration
+-- facilities: those run at the player's own home stations).
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,6 +19,8 @@ local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
+local HomeSites = require(script.Parent.Parent.Parent.Util.HomeSites)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local PlaceInfo = require(ReplicatedStorage.Shared.Util.PlaceInfo)
 local Crafting = require(ReplicatedStorage.Shared.Config.Crafting)
 
@@ -87,6 +94,28 @@ local function build()
 	station(root, "BroomShed", "BROOM SHED", Vector3.new(34, 0, 2), Color3.fromRGB(150, 120, 60))
 	station(root, "Observatory", "OBSERVATORY", Vector3.new(34, 0, 12), Color3.fromRGB(70, 90, 160))
 	station(root, "Wardrobe", "WARDROBE", Vector3.new(34, 0, 22), Color3.fromRGB(170, 90, 120))
+	-- 0.47 F OB-F-06: home appraisal desk (same AppraisalService rules as the Tavern;
+	-- 0.47 H release: built only with RareProvenance, which runs the appraiser)
+	if FeatureFlags.isEnabled("RareProvenance") then
+		station(
+			root,
+			"Appraiser",
+			Text.get("Ui.HomeSites.BoothAppraiser"),
+			Vector3.new(34, 0, -8),
+			Color3.fromRGB(200, 170, 90)
+		)
+	end
+	-- 0.47 F professions: the home Greenhouse (usable with your Greenhouse room;
+	-- 0.47 H release: built only with Professions047, which runs it)
+	if FeatureFlags.isEnabled("Professions047") then
+		station(
+			root,
+			"Greenhouse",
+			Text.get("Ui.HomeSites.BoothGreenhouse"),
+			Vector3.new(-34, 0, 32),
+			Color3.fromRGB(90, 150, 90)
+		)
+	end
 	station(root, "PracticeYard", "PRACTICE YARD", Vector3.new(-16, 0, 30), Color3.fromRGB(170, 140, 90))
 	for i = 1, 3 do
 		local stand = part(
@@ -166,6 +195,10 @@ local function build()
 				)
 			end
 		end
+	end
+	-- 0.47 F OB-F-02: the hub's site briefs (both layouts; 0.47 H release: Housing047)
+	if FeatureFlags.isEnabled("Housing047") then
+		HomeSites.build(root, PlaceInfo.neighborhoodId() or "H.HOME")
 	end
 	root.Parent = workspace
 end

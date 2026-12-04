@@ -25,7 +25,7 @@ local Watch = require(Shared.Config.Watch)
 local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local ItemRules = require(Shared.Util.ItemRules)
-local Items = require(Shared.Config.Items)
+local Identification = require(Shared.Util.Identification) -- 0.47 E OB-E-22 client copies
 local Rarity = require(Shared.Config.Rarity)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -107,13 +107,16 @@ local function onSearch(bagId: string, player: Player)
 	end
 	local found = {}
 	for _, item in taken do
-		table.insert(found, {
-			id = item.id,
-			c = item.c,
-			uid = item.uid,
-			rarity = ItemRules.rarityOf({ id = item.id }),
-			value = ItemRules.sellPrice(item :: any) or 0,
-		})
+		table.insert(
+			found,
+			Identification.card(item, {
+				id = item.id,
+				c = item.c,
+				uid = item.uid,
+				rarity = ItemRules.rarityOf({ id = item.id }),
+				value = ItemRules.sellPrice(item :: any) or 0,
+			})
+		)
 	end
 	LootFound:FireClient(player, found)
 end
@@ -183,8 +186,7 @@ function CorpseService:Drop(player: Player, uid: string): string?
 		return "that isn't in your bag"
 	end
 	local bag = Remains.add(ledger, player.UserId, { taken }, os.time(), Watch.CorpseSeconds, "drop") :: Remains.Bag
-	local template = Items[taken.id]
-	local name = if template then template.displayName else taken.id
+	local name = Identification.name(taken)
 	-- M6.12: a dropped item is a physical, recognizable object: rarity color,
 	-- a glow and its name floating above it
 	local rarity = ItemRules.rarityOf({ id = taken.id })

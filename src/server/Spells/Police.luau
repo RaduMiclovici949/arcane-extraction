@@ -55,6 +55,8 @@ local function bind(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				and (targetRoot.Position - cast.root.Position).Magnitude <= reach
 		end,
 		finish = function()
+			-- 0.47 G02 / FA-0.47-13 (OB-G-16): a completed arrest is Bind's meaningful use
+			Context.report(ctx, cast.player, spell, "control", target)
 			ctx.Combat:ApplyDamage(target, { amount = ARREST_DAMAGE, source = cast.player, unpreventable = true })
 			ctx.fx(spell.id, "Burst", { position = targetRoot.Position, radius = 4 })
 		end,
@@ -75,6 +77,7 @@ local function siren(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			and (root.Position - cast.root.Position).Magnitude <= (spell.radius or 30)
 		then
 			Context.applyStatuses(ctx, cast.player, spell, humanoid)
+			Context.report(ctx, cast.player, spell, "control", humanoid) -- 0.47 G02
 		end
 	end
 	ctx.fx(spell.id, "Burst", { position = cast.root.Position, radius = spell.radius or 30 })

@@ -20,6 +20,7 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local ReservedDrops = require(Util.ReservedDrops)
@@ -36,6 +37,7 @@ local DataService: any
 local InventoryService: any
 local RaidService: any
 local ledger = ReservedDrops.new()
+local releasedCallbacks: { (Player, { string }) -> () } = {}
 local parts: { [string]: BasePart } = {}
 local folder: Folder? = nil
 local rng = Random.new()
@@ -80,26 +82,35 @@ local function removePart(id: string)
 end
 
 local function release(owner: number, keepRun: string?)
+	local ids: { string } = {}
 	for _, drop in ReservedDrops.release(ledger, owner, keepRun) do
 		removePart(drop.id)
+		table.insert(ids, drop.item.id)
+	end
+	-- 0.47 E OB-E-21: unclaimed drops are lost loot (SecretCustodyService)
+	local player = Players:GetPlayerByUserId(owner)
+	if player and #ids > 0 then
+		for _, callback in releasedCallbacks do
+			callback(player, ids)
+		end
 	end
 end
 
 local function onPickup(drop: ReservedDrops.Drop, player: Player)
-	local name = Items[drop.item.id] and Items[drop.item.id].displayName or drop.item.id
+	local name = Identification.name(drop.item)
 	local result, item = ReservedDrops.take(ledger, drop.id, player.UserId, runIdOf(player), function(it)
 		return InventoryService:AddToBag(player, it)
 	end)
 	if result == "taken" then
 		removePart(drop.id)
 		LootFound:FireClient(player, {
-			{
+			Identification.card(item, {
 				id = item.id,
 				c = item.c,
 				uid = item.uid,
 				rarity = ItemRules.rarityOf({ id = item.id }),
 				value = ItemRules.sellPrice(item :: any) or 0,
-			},
+			}),
 		})
 	elseif result == "not_owner" then
 		Notify:FireClient(player, Text.get("ReservedDrop.ThisIsReservedFor"), "bad")
@@ -112,7 +123,6 @@ local function onPickup(drop: ReservedDrops.Drop, player: Player)
 end
 
 local function spawnPart(drop: ReservedDrops.Drop, owner: Player, at: Vector3)
-	local template = Items[drop.item.id]
 	local rarity = ItemRules.rarityOf({ id = drop.item.id })
 	local part = Build.part(
 		dropsFolder(),
@@ -125,11 +135,12 @@ local function spawnPart(drop: ReservedDrops.Drop, owner: Player, at: Vector3)
 	part.CanCollide = false
 	part:SetAttribute("ReservedDropId", drop.id)
 	part:SetAttribute("OwnerUserId", drop.owner)
-	part:SetAttribute("TemplateId", drop.item.id)
+	-- OB-E-22: an unidentified find shows only its rarity (attributes replicate)
+	part:SetAttribute("TemplateId", if Identification.isUnidentified(drop.item) then "" else drop.item.id)
 	part:SetAttribute("Rarity", rarity)
 	local prompt = Prompts.create(part, {
 		actionText = "Pick up",
-		objectText = `{template and template.displayName or drop.item.id} (reserved for {owner.DisplayName})`,
+		objectText = `{Identification.name(drop.item)} (reserved for {owner.DisplayName})`,
 		maxDistance = 10,
 		holdDuration = 0.3,
 	})
@@ -179,9 +190,37 @@ function ReservedDropService:Drop(
 		return false
 	end
 	spawnPart(drop, player, spot :: Vector3)
-	local name = Items[templateId].displayName
-	Notify:FireClient(player, Text.format("ReservedDrop.BagFullIsOn", { name = name }), "info")
+	Notify:FireClient(player, Text.format("ReservedDrop.BagFullIsOn", { name = Identification.name(item) }), "info")
 	return true
+end
+
+-- 0.47 E OB-E-21: is an item of this template lying reserved for the player?
+function ReservedDropService:Holds(player: Player, templateId: string): boolean
+	for _, drop in ledger.drops do
+		if drop.owner == player.UserId and drop.item.id == templateId then
+			return true
+		end
+	end
+	return false
+end
+
+-- 0.47 E closure OB-E-25: template ids of every drop still lying for this
+-- player (any run). SecretCustodyService marks them before the leaving
+-- owner's final save: the release 90 s later has no profile to mark.
+function ReservedDropService:LyingFor(player: Player): { string }
+	local ids: { string } = {}
+	for _, drop in ledger.drops do
+		if drop.owner == player.UserId then
+			table.insert(ids, drop.item.id)
+		end
+	end
+	return ids
+end
+
+-- 0.47 E OB-E-21: callback(player, templateIds) when drops of a player who is
+-- still here are released unclaimed (their run ended). Must not yield.
+function ReservedDropService:OnReleased(callback: (Player, { string }) -> ())
+	table.insert(releasedCallbacks, callback)
 end
 
 -- Drops still lying on the ground for a player (tests, inspection).

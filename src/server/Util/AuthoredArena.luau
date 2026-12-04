@@ -4,6 +4,7 @@ local Catalog = require(script.Parent.AuthoredCatalog)
 local Build = require(script.Parent.Build)
 local Prompts = require(script.Parent.Prompts)
 local MovementGuard = require(script.Parent.MovementGuard)
+local Text = require(game:GetService("ReplicatedStorage").Shared.Util.Text)
 local Arena = {}
 local summonsCredit: { [Humanoid]: ((Player) -> ())? } = {}
 function Arena.killed(humanoid: Humanoid, killer: Player?)
@@ -146,52 +147,77 @@ for id, quest in Catalog.QuestEncounters do
 end
 Arena.defs = defs
 
+-- 0.47 E OB-E-31: a new permanent boss's bible exit (its built exit room).
+-- direction = unit XZ vector from the arena center toward that room.
+export type Exit = { direction: Vector3, exit: string, siteName: string }
+
 -- 0.46 CAT.boss.1: every boss arena has a marked public recovery lane from
 -- the fight to an always-open gate just outside the arena radius (never
 -- inside it, never sealed). Returns the folder (destroyed with the arena).
-function Arena.fixtures(center: Vector3, radius: number, name: string): Folder
+-- The inherited bosses' bible exit is exactly that ("use the marked public
+-- recovery lane"), on the arena's +X side; a new boss passes its bible exit
+-- (OB-E-31) and the lane + gate face that exit room, the gate naming it.
+function Arena.fixtures(center: Vector3, radius: number, name: string, exit: Exit?): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = name .. " recovery"
-	local outward = Vector3.new(1, 0, 0)
+	local outward = if exit then exit.direction else Vector3.new(1, 0, 0)
+	local side = Vector3.new(-outward.Z, 0, outward.X) -- across the lane
 	local gateAt = center + outward * (radius + 6)
 	local laneLength = radius + 6 - 12
+	local laneMid = center + outward * (12 + laneLength / 2)
 	local lane = Build.part(
 		folder,
 		"RecoveryLane",
-		Vector3.new(laneLength, 0.2, 6),
-		CFrame.new(center + outward * (12 + laneLength / 2) + Vector3.new(0, 0.15, 0)),
+		Vector3.new(6, 0.2, laneLength),
+		CFrame.lookAt(laneMid, laneMid + outward) + Vector3.new(0, 0.15, 0),
 		Color3.fromRGB(120, 200, 255),
 		Enum.Material.Neon
 	)
 	lane.CanCollide = false
 	lane.Transparency = 0.55
 	lane:SetAttribute("RecoveryLane", true)
-	Build.sign(lane, "Public recovery lane", Color3.fromRGB(170, 225, 255))
-	for _, side in { -1, 1 } do
+	Build.sign(lane, Text.get("Encounter.RecoveryLane"), Color3.fromRGB(170, 225, 255))
+	for _, s in { -1, 1 } do
 		Build.part(
 			folder,
 			"GatePillar",
 			Vector3.new(2, 12, 2),
-			CFrame.new(gateAt + Vector3.new(0, 6, side * 5)),
+			CFrame.new(gateAt + side * (s * 5) + Vector3.new(0, 6, 0)),
 			Color3.fromRGB(140, 140, 150),
 			Enum.Material.Slate
 		)
 	end
+	local archAt = gateAt + Vector3.new(0, 13, 0)
 	local arch = Build.part(
 		folder,
 		"PermanentGate",
-		Vector3.new(2, 2, 12),
-		CFrame.new(gateAt + Vector3.new(0, 13, 0)),
+		Vector3.new(12, 2, 2),
+		CFrame.lookAt(archAt, archAt + outward),
 		Color3.fromRGB(140, 140, 150),
 		Enum.Material.Slate
 	)
 	arch:SetAttribute("PermanentGate", true)
-	Build.sign(arch, "Arena exit - always open", Color3.fromRGB(255, 255, 255))
+	if exit then
+		arch:SetAttribute("ExitAnchor", exit.exit)
+		lane:SetAttribute("ExitAnchor", exit.exit)
+		Build.sign(arch, Text.format("Encounter.ArenaExitTo", { site = exit.siteName }), Color3.fromRGB(255, 255, 255))
+	else
+		Build.sign(arch, Text.get("Encounter.ArenaExit"), Color3.fromRGB(255, 255, 255))
+	end
 	folder.Parent = workspace
 	return folder
 end
 
-function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: (boolean) -> ())
+-- 0.47 E seams (OB-E-11): optional challenge hooks. mechanic(player, phase) =
+-- that player's own verified action of the phase (a control operated, a
+-- summon defeated / diverted; a warning phase: present in the arena for every
+-- marked lane and never hit); hit(player) = a marked arena hazard hit.
+export type ChallengeHooks = {
+	mechanic: (Player, number) -> (),
+	hit: (Player) -> (),
+}
+
+function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: (boolean) -> (), hooks: ChallengeHooks?)
 	local generation = 0
 	local scenery = Instance.new("Folder")
 	scenery.Name = entry.def.displayName .. " arena"
@@ -269,6 +295,8 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 		end
 		if kind == "warning" then
 			task.spawn(function()
+				local present: { [Player]: number } = {} -- marked lanes this player stood in the arena for
+				local struck: { [Player]: boolean } = {}
 				for n = 1, rule[3] do
 					if not alive() then
 						return
@@ -293,12 +321,32 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 						local h = char and char:FindFirstChildOfClass("Humanoid")
 						if root and root:IsA("BasePart") and h then
 							local p = lane.CFrame:PointToObjectSpace(root.Position)
+							local inArena = h.Health > 0
+								and services.raid:IsInRun(player)
+								and (root.Position - entry.center).Magnitude <= entry.def.arenaRadius
+							if inArena then
+								present[player] = (present[player] or 0) + 1
+							end
 							if math.abs(p.X) < 4 and math.abs(p.Z) < 18 and math.abs(p.Y) < 10 then
 								services.combat:ApplyDamage(h, { amount = 12, cause = "an arena hazard" })
+								if inArena then
+									struck[player] = true
+									if hooks then
+										hooks.hit(player)
+									end
+								end
 							end
 						end
 					end
 					lane:Destroy()
+				end
+				-- the warning phase's receipt: present for every marked lane, never hit
+				if hooks and alive() then
+					for player, count in present do
+						if count >= rule[3] and not struck[player] and player.Parent then
+							hooks.mechanic(player, phase)
+						end
+					end
 				end
 				advance()
 			end)
@@ -321,6 +369,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 							and MovementGuard.withinRange(player, entry.center, entry.def.arenaRadius)
 						then
 							credit(player)
+							if hooks then
+								hooks.mechanic(player, phase)
+							end
 						end
 					end
 					mob.Destroying:Connect(function()
@@ -349,6 +400,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 							end
 							if clear then
 								credit(player)
+								if hooks then
+									hooks.mechanic(player, phase)
+								end
 								advance()
 								return
 							end
@@ -413,6 +467,9 @@ function Arena.begin(entry: any, services: any, credit: (Player) -> (), signal: 
 					count += 1
 					part.Color = Color3.fromRGB(69, 151, 87)
 					credit(player)
+					if hooks then
+						hooks.mechanic(player, phase)
+					end
 					if match > 0 or count == total then
 						advance()
 					end

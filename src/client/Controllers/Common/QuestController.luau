@@ -20,6 +20,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Quests = require(Shared.Config.Quests)
 local Text = require(Shared.Util.Text)
+local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
@@ -73,9 +74,15 @@ function QuestController:Start()
 	local markerLabel = Ui.label(marker, "", UDim2.fromScale(1, 1), UDim2.new(), 14, Ui.Colors.Gold)
 	markerLabel.TextStrokeTransparency = 0.3
 	local function anchorPart(anchorId: string): BasePart?
-		for _, part in CollectionService:GetTagged("Anchor") do
+		for _, part in CollectionService:GetTagged(MapTags.Anchor) do
 			if part:IsA("BasePart") and part:GetAttribute("Anchor") == anchorId then
 				return part
+			end
+		end
+		-- 0.47 D seams: a finished quest points at its giver NPC (NpcId)
+		for _, model in CollectionService:GetTagged(MapTags.Npc) do
+			if model:IsA("Model") and model:GetAttribute("NpcId") == anchorId and model.PrimaryPart then
+				return model.PrimaryPart
 			end
 		end
 		return nil

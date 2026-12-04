@@ -98,6 +98,22 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleAscendant8 = { displayName = "Ascendant VIII", slot = "Title" },
 	TitleAscendant9 = { displayName = "Ascendant IX", slot = "Title" },
 	TitleAscendant10 = { displayName = "Ascendant X", slot = "Title" },
+	-- 0.47 F professions: rank 5 (regional collection title) and rank 6 (Grandmaster)
+	-- of each profession track (ProfessionService; cosmetic only) [DEFAULT] names
+	TitleProfHerbalismCollector = { displayName = "Herbalism Collector", slot = "Title" },
+	TitleProfHerbalismGrandmaster = { displayName = "Herbalism Grandmaster", slot = "Title" },
+	TitleProfAlchemyCollector = { displayName = "Alchemy Collector", slot = "Title" },
+	TitleProfAlchemyGrandmaster = { displayName = "Alchemy Grandmaster", slot = "Title" },
+	TitleProfRunecraftingCollector = { displayName = "Runecrafting Collector", slot = "Title" },
+	TitleProfRunecraftingGrandmaster = { displayName = "Runecrafting Grandmaster", slot = "Title" },
+	TitleProfRestorationCollector = { displayName = "Restoration Collector", slot = "Title" },
+	TitleProfRestorationGrandmaster = { displayName = "Restoration Grandmaster", slot = "Title" },
+	TitleProfArchaeologyCollector = { displayName = "Archaeology Collector", slot = "Title" },
+	TitleProfArchaeologyGrandmaster = { displayName = "Archaeology Grandmaster", slot = "Title" },
+	TitleProfGardeningCollector = { displayName = "Gardening Collector", slot = "Title" },
+	TitleProfGardeningGrandmaster = { displayName = "Gardening Grandmaster", slot = "Title" },
+	TitleProfArcaneScholarshipCollector = { displayName = "Arcane Scholarship Collector", slot = "Title" },
+	TitleProfArcaneScholarshipGrandmaster = { displayName = "Arcane Scholarship Grandmaster", slot = "Title" },
 	TitleTrial1 = { displayName = "Trial-Proven I", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial2 = { displayName = "Trial-Proven II", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial3 = { displayName = "Trial-Proven III", slot = "Title" }, -- 0.46 FB.32 Ascension trial
@@ -108,6 +124,46 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleTrial8 = { displayName = "Trial-Proven VIII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial9 = { displayName = "Trial-Proven IX", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial10 = { displayName = "Trial-Proven X", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	-- 0.47 D04 faction / regional recognition (Config/Factions.Rewards047, Factions047 flag)
+	TitleCollegiumWitness = { displayName = "Witness of the Collegium", slot = "Title" },
+	TitleCollegiumArchivist = { displayName = "Collegium Archivist", slot = "Title" },
+	TitleFarRouteSurveyor = { displayName = "Far Route Surveyor", slot = "Title" },
+	TitleFarRoutePathmaster = { displayName = "Far Route Pathmaster", slot = "Title" },
+	TitleLocalHeroH = { displayName = "Hero of Hollowmere", slot = "Title" },
+	TitleLocalHeroS = { displayName = "Hero of Silverport", slot = "Title" },
+	TitleLocalHeroM = { displayName = "Hero of Moonspire", slot = "Title" },
+	TitleLocalHeroA = { displayName = "Hero of the Astral Dominion", slot = "Title" },
+	-- 0.47 E02 boss challenge titles (Config/Bosses047 `title`, Bosses047 flag)
+	TitleWitnessReedwheel = { displayName = "Witness of the Reedwheel", slot = "Title" },
+	TitleWitnessMournroot = { displayName = "Witness of Mournroot", slot = "Title" },
+	TitleWitnessGaleheart = { displayName = "Witness of the Galeheart", slot = "Title" },
+	TitleWitnessTempest = { displayName = "Witness of the Tempest", slot = "Title" },
+	TitleWitnessAsterion = { displayName = "Witness of Asterion", slot = "Title" },
+	TitleWitnessGatekeeper = { displayName = "Witness of the Broken Road", slot = "Title" },
+	TitleWitnessVharax = { displayName = "Witness of the Last Wyrm", slot = "Title" },
+	TitleWitnessHorizon = { displayName = "Witness of the Horizon", slot = "Title" },
+	-- 0.47 E catalogue audit: the inherited bosses' bible challenge titles (Config/Bosses047.InheritedTitles)
+	TitleWitnessBellkeeper = { displayName = "Bellkeeper Under the Weir Witness", slot = "Title" },
+	TitleWitnessBlackstoneHound = { displayName = "The Blackstone Hound Witness", slot = "Title" },
+	TitleWitnessBellDiver = { displayName = "The Bell Diver Witness", slot = "Title" },
+	TitleWitnessExchequerGolem = { displayName = "The Exchequer Golem Witness", slot = "Title" },
+	TitleWitnessErrataChoir = { displayName = "The Errata Choir Witness", slot = "Title" },
+	TitleWitnessRelayCustodian = { displayName = "Relay Custodian Witness", slot = "Title" },
+	TitleWitnessCrownsProxy = { displayName = "The Crown's Proxy Witness", slot = "Title" },
+	TitleWitnessLastAnchorage = { displayName = "Keeper of Last Anchorage Witness", slot = "Title" },
+	-- 0.47 G04 expedition ladder titles (Config/Endgame047, bible GDE.Ladder.<R>.<n> reward titles)
+	TitleLadderH1 = { displayName = "Hollowmere Trial 1 Witness", slot = "Title" },
+	TitleLadderH2 = { displayName = "Hollowmere Trial 2 Witness", slot = "Title" },
+	TitleLadderH3 = { displayName = "Hollowmere Trial 3 Witness", slot = "Title" },
+	TitleLadderS1 = { displayName = "Silverport Trial 1 Witness", slot = "Title" },
+	TitleLadderS2 = { displayName = "Silverport Trial 2 Witness", slot = "Title" },
+	TitleLadderS3 = { displayName = "Silverport Trial 3 Witness", slot = "Title" },
+	TitleLadderM1 = { displayName = "Moonspire Trial 1 Witness", slot = "Title" },
+	TitleLadderM2 = { displayName = "Moonspire Trial 2 Witness", slot = "Title" },
+	TitleLadderM3 = { displayName = "Moonspire Trial 3 Witness", slot = "Title" },
+	TitleLadderA1 = { displayName = "Astral Dominion Trial 1 Witness", slot = "Title" },
+	TitleLadderA2 = { displayName = "Astral Dominion Trial 2 Witness", slot = "Title" },
+	TitleLadderA3 = { displayName = "Astral Dominion Trial 3 Witness", slot = "Title" },
 	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
 	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
 	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },
@@ -208,6 +264,27 @@ local Cosmetics: { [string]: CosmeticDef } = {
 		paid = true,
 	},
 }
+
+-- 0.47 G03: the regional collection, completion and legendary journey titles
+-- (Config/Collections047; RegionalCollectionService grants them; no stats)
+for id, displayName in require(script.Parent.Collections047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
+
+-- 0.47 G01: the 12 Path Grandmaster titles (Config/Identity047; the Path
+-- journeys pay them once through IdentityService; no stats)
+for id, displayName in require(script.Parent.Identity047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
+
+-- 0.47 H02: the unranked cup recognition titles (Config/Social047;
+-- TournamentService grants each once; no stats)
+for id, displayName in require(script.Parent.Social047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
 
 for _, def in Cosmetics do
 	table.freeze(def)

@@ -10,6 +10,7 @@
 --   RequestEternal(uid, put)  outside a run: stash <-> Eternal Vault
 --   RequestQuickSlot(i, uid)  in a run: bind bag consumable uid to slot 1-4 ("" clears)
 --   RequestPreset(i, "Save"|"Apply")  outside a run
+--   RequestPreset(i, "Template", kitId)  0.47 B05: a Config/KitTemplates kit into slot i
 --   -> StorageSnapshot({ pouch, pouchSlots, eternal, eternalSlots, quick, presets })
 -- Arrest: settlement step "Storage" confiscates pouch items found that run.
 
@@ -17,11 +18,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Expedition = require(Shared.Config.Expedition)
+local KitTemplates = require(Shared.Config.KitTemplates)
 local Text = require(Shared.Util.Text)
 local Products = require(Shared.Config.Products)
 local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationRules)
 local Items = require(Shared.Config.Items)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Identification = require(Shared.Util.Identification) -- 0.47 E OB-E-22 client copies
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local StorageRules = require(Util.StorageRules)
@@ -50,9 +53,9 @@ end
 local function send(player: Player, data: any)
 	local storage = data.Storage
 	Snapshot:FireClient(player, {
-		pouch = storage.Pouch,
+		pouch = Identification.redactList(storage.Pouch),
 		pouchSlots = pouchSlots(data),
-		eternal = storage.Eternal,
+		eternal = Identification.redactList(storage.Eternal),
 		eternalSlots = Expedition.EternalVaultSlots,
 		quick = storage.Quick,
 		presets = storage.Presets,
@@ -200,6 +203,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			and action ~= "ApplyLast"
 			and action ~= "RefillQuote"
 			and action ~= "Refill"
+			and action ~= "Template"
 		)
 		or not canRequest(player)
 		or not enabled()
@@ -272,6 +276,22 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 				"Storage.RefilledPackedConsumableS",
 				{ packed = packed, value = if #quote.lines > 0 then ` ({quote.total} gold)` else "" }
 			),
+			"good"
+		)
+	elseif action == "Template" then
+		-- 0.47 B05: write an exploration kit template into this existing slot
+		-- (a wish list: nothing granted, Apply / Buy missing / admission as usual)
+		local template = if typeof(version) == "string" and #(version :: string) <= 32
+			then KitTemplates.ById[version :: string]
+			else nil
+		if not template then
+			return
+		end
+		data.Storage.Presets[tostring(index)] =
+			StorageRules.presetFromTemplate(template, data.Storage.Presets[tostring(index)])
+		Notify:FireClient(
+			player,
+			Text.format("Storage.TemplateWritten", { index = index, name = template.name }),
 			"good"
 		)
 	elseif action == "Name" then

@@ -17,15 +17,24 @@
 --         with the same rules; only the owner changes their own plot.
 -- Draws the placed furniture on the plot (model "DecorModel"); HouseService
 -- draws the house with the themes and sends everything in HomeSnapshot.
+-- 0.47 F housing: every Config/Furniture.Placeable piece. Ownership follows
+-- Shared/Util/FurnitureRules (unlocks, quest / chronicle rights, and for the
+-- item-backed Trophy Gallery displays the actual items in your stash: each
+-- drawn display carries the UID it shows; displays whose item left the stash
+-- are taken down). Each 0.47 piece draws its own greybox (FurnitureRules
+-- .greybox) with its name, or the drop-in Model ServerStorage
+-- .FurnitureAssets.<id> (FA-0.47-08; pivot = footprint center on the floor).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Furniture = require(Shared.Config.Furniture)
 local Text = require(Shared.Util.Text)
 local HouseThemes = require(Shared.Config.HouseThemes)
 local Placement = require(Shared.Util.Placement)
+local FurnitureRules = require(Shared.Util.FurnitureRules)
 local EstateRules = require(Shared.Util.EstateRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -37,6 +46,7 @@ local DecorService = {}
 local DataService: any
 local HouseService: any
 local UnlockService: any
+local InventoryService: any
 
 local Notify = Net.get("Notify")
 local canPlace = RateLimit.new(0.15)
@@ -44,6 +54,7 @@ local canRequest = RateLimit.new(0.4)
 
 local DECOR_MODEL = "DecorModel"
 local INTERIOR_FLOOR = 0.4 -- HouseService's floor thickness
+local ASSET_FOLDER = "FurnitureAssets" -- FA-0.47-08 drop-in art (Model named by the piece id)
 
 type Undo = { kind: "Place" | "Move" | "Remove", piece: Placement.Piece, before: Placement.Piece? }
 local undoStacks: { [Player]: { Undo } } = {}
@@ -74,6 +85,87 @@ end
 -- Drawing
 ---------------------------------------------------------------------------
 
+local function stashOf(player: Player): { FurnitureRules.StashItem }
+	return InventoryService:GetStash(player)
+end
+
+-- Displays whose item is no longer in the stash come down (the item was
+-- sold, traded or packed; nothing to give back: the item itself moved).
+local function pruneDisplays(player: Player, data: any)
+	local _, orphans = FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))
+	for _, index in orphans do
+		table.remove(data.House.Decor, index)
+	end
+	if #orphans > 0 then
+		undoStacks[player] = nil
+		Notify:FireClient(player, Text.format("Decor.DisplaysTakenDown", { count = #orphans }), "info")
+	end
+end
+
+local function material(name: string): Enum.Material
+	local ok, value = pcall(function()
+		return (Enum.Material :: any)[name]
+	end)
+	return if ok and value then value else Enum.Material.SmoothPlastic
+end
+
+-- One placed piece: drop-in art, else its greybox parts and a name label.
+local function drawPiece(model: Model, piece: Placement.Piece, base: CFrame, uid: string?)
+	local def = Furniture.Placeable[piece.Id]
+	local parts = FurnitureRules.greybox(piece.Id)
+	if not def or not parts then
+		return
+	end
+	local holder = Instance.new("Model")
+	holder.Name = def.displayName
+	holder:SetAttribute("DecorId", piece.Id)
+	if uid then
+		holder:SetAttribute("ItemUid", uid) -- the actual owned item this display shows
+	end
+	local folder = ServerStorage:FindFirstChild(ASSET_FOLDER)
+	local asset = folder and folder:FindFirstChild(piece.Id)
+	if asset and asset:IsA("Model") then
+		local skin = asset:Clone()
+		skin:PivotTo(base)
+		skin.Parent = holder
+		holder:SetAttribute("DecorBody", "asset")
+	else
+		holder:SetAttribute("DecorBody", "greybox")
+		local first: BasePart? = nil
+		for _, p in parts do
+			local at = base * CFrame.new(p.offset)
+			if p.shape == "Cylinder" then
+				at *= CFrame.Angles(0, 0, math.rad(90)) -- cylinders stand on their X axis
+			end
+			local made: BasePart
+			if p.shape == "Wedge" then
+				local wedge = Instance.new("WedgePart")
+				wedge.Name = p.name
+				wedge.Anchored = true
+				wedge.Size = p.size
+				wedge.CFrame = at
+				wedge.Color = p.color
+				wedge.Material = material(p.material)
+				wedge.Parent = holder
+				made = wedge
+			else
+				local block = Build.part(holder, p.name, p.size, at, p.color, material(p.material))
+				if p.shape == "Cylinder" then
+					block.Shape = Enum.PartType.Cylinder
+				elseif p.shape == "Ball" then
+					block.Shape = Enum.PartType.Ball
+				end
+				made = block
+			end
+			first = first or made
+		end
+		if first and def.row then
+			Build.sign(first, def.displayName, Color3.new(1, 1, 1), { width = 160, height = 28, maxDistance = 30 })
+		end
+	end
+	holder.Parent = model
+end
+
 function DecorService:Draw(player: Player)
 	local plot = HouseService:GetPlot(player)
 	if not plot then
@@ -87,23 +179,19 @@ function DecorService:Draw(player: Player)
 	if not data or data.House.Tier <= 0 then
 		return
 	end
+	pruneDisplays(player, data)
+	local shown = FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))
 	local model = Instance.new("Model")
 	model.Name = DECOR_MODEL
 	local top = plot.Size.Y / 2
-	for _, piece in data.House.Decor do
-		local def = Furniture.ById[piece.Id]
-		if def then
-			local lift = top + (if piece.Zone == "Interior" then INTERIOR_FLOOR else 0) + def.size.Y / 2
-			local part = Build.part(
-				model,
-				def.displayName,
-				def.size,
-				plot.CFrame * CFrame.new(piece.X, lift, piece.Z) * CFrame.Angles(0, math.rad(piece.R), 0),
-				def.color,
-				Enum.Material.Fabric
-			)
-			part:SetAttribute("DecorId", piece.Id)
-		end
+	for index, piece in data.House.Decor do
+		local lift = top + (if piece.Zone == "Interior" then INTERIOR_FLOOR else 0)
+		drawPiece(
+			model,
+			piece,
+			plot.CFrame * CFrame.new(piece.X, lift, piece.Z) * CFrame.Angles(0, math.rad(piece.R), 0),
+			shown[index]
+		)
 	end
 	model.Parent = plot
 end
@@ -118,7 +206,17 @@ export type View = {
 	ownedThemes: { string },
 	maxPieces: number,
 	canUndo: boolean,
+	-- 0.47 Trophy Gallery: displays placed, capacity, and which placed piece
+	-- (index into decor) shows which owned item UID
+	gallery: { count: number, capacity: number, shows: { { index: number, uid: string } } },
 }
+
+-- 0.47: every placeable piece this player owns (unlocks, quest / chronicle
+-- rights, displays of items in the stash). HomeSnapshot.ownedFurniture.
+function DecorService:OwnedFurniture(player: Player): { string }
+	local data = DataService:GetData(player)
+	return if data then FurnitureRules.ownedList(data, stashOf(player)) else {}
+end
 
 function DecorService:Describe(player: Player): View?
 	local data = DataService:GetData(player)
@@ -132,12 +230,24 @@ function DecorService:Describe(player: Player): View?
 		end
 	end
 	local tier = math.max(1, data.House.Tier)
+	local shows: { { index: number, uid: string } } = {}
+	for index, uid in (FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))) do
+		table.insert(shows, { index = index, uid = uid })
+	end
+	table.sort(shows, function(a, b)
+		return a.index < b.index
+	end)
 	return {
 		theme = { Interior = data.House.Theme.Interior, Exterior = data.House.Theme.Exterior },
 		decor = table.clone(data.House.Decor),
 		ownedThemes = owned,
 		maxPieces = Furniture.Placement.MaxPieces[math.min(tier, #Furniture.Placement.MaxPieces)],
 		canUndo = #(undoStacks[player] or {}) > 0,
+		gallery = {
+			count = FurnitureRules.galleryCount(data.House.Decor),
+			capacity = Furniture.Gallery.Capacity,
+			shows = shows,
+		},
 	}
 end
 
@@ -199,6 +309,7 @@ local function candidate(
 ): Placement.Piece?
 	local sx, sz, sr = Placement.snap(x, z, r)
 	local piece: Placement.Piece = { Id = id, Zone = zone, X = sx, Z = sz, R = sr }
+	local allowance = FurnitureRules.allowance(id, data, stashOf(player))
 	local why = Placement.check({
 		pieces = data.House.Decor,
 		candidate = piece,
@@ -206,7 +317,8 @@ local function candidate(
 		tier = data.House.Tier,
 		plotX = plot.Size.X,
 		plotZ = plot.Size.Z,
-		owned = UnlockService:Has(player, `Furniture_{id}`),
+		owned = allowance > 0,
+		allowance = allowance,
 	})
 	if why then
 		Notify:FireClient(player, Text.format("Decor.CantPlaceThat", { why = why }), "bad")
@@ -311,13 +423,15 @@ local function onUndo(player: Player)
 		end
 		decor[index] = before
 	elseif entry.kind == "Remove" then
+		local allowance = FurnitureRules.allowance(entry.piece.Id, data, stashOf(player))
 		local why = Placement.check({
 			pieces = decor,
 			candidate = entry.piece,
 			tier = data.House.Tier,
 			plotX = plot.Size.X,
 			plotZ = plot.Size.Z,
-			owned = UnlockService:Has(player, `Furniture_{entry.piece.Id}`),
+			owned = allowance > 0,
+			allowance = allowance,
 		})
 		if why then
 			Notify:FireClient(player, Text.format("Decor.CantUndo", { why = why }), "bad")
@@ -397,6 +511,7 @@ function DecorService:Init(registry)
 	DataService = registry.DataService
 	HouseService = registry.HouseService
 	UnlockService = registry.UnlockService
+	InventoryService = registry.InventoryService
 end
 
 function DecorService:Start()
@@ -406,6 +521,20 @@ function DecorService:Start()
 	Net.get("RequestUndoDecor").OnServerEvent:Connect(onUndo)
 	Net.get("RequestSetTheme").OnServerEvent:Connect(onSetTheme)
 	Net.get("RequestBuyDecor").OnServerEvent:Connect(onBuy)
+	-- 0.47 F-BENCH-1 (OB-F-08): a display whose item leaves the stash while
+	-- the owner is home (salvaged, packed, traded) comes down at once, not at
+	-- the next redraw, so the gallery never shows an item the owner lost
+	InventoryService:OnChanged(function(player: Player)
+		local data = DataService:GetData(player)
+		if not data or data.House.Tier <= 0 then
+			return
+		end
+		local _, orphans = FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))
+		if #orphans > 0 then
+			DecorService:Draw(player)
+			HouseService:PushSnapshot(player)
+		end
+	end)
 	Players.PlayerRemoving:Connect(function(player)
 		undoStacks[player] = nil
 	end)

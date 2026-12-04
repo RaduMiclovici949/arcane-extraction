@@ -23,6 +23,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification) -- 0.47 E OB-E-22 teaser names
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Catalog = require(Util.AuthoredCatalog)
@@ -39,6 +40,7 @@ local Notify = Net.get("Notify")
 local bagFullNoticed: { [string]: boolean } = {}
 local terminal: { [string]: any } = {}
 local live: { [string]: boolean } = {}
+local trackedCallbacks: { (Player, string, string) -> () } = {}
 -- Pending activity claims older than this are dropped (matches the 7-day
 -- receipt retention of the Encounter / WorldEvent families).
 local PENDING_SECONDS = 7 * 24 * 3600
@@ -78,6 +80,16 @@ function Awards:Track(player: Player, guid: string, attempt: number, encounterId
 		end
 	end
 	live[guid] = true
+	for _, callback in trackedCallbacks do
+		task.spawn(callback, player, guid, encounterId)
+	end
+end
+
+-- 0.47 G seams (OB-G-42): OnTracked(fn(player, guid, sourceId)) runs after
+-- every accepted contribution Track records (a verified event phase action,
+-- a boss phase mechanic or hit). Passive attendance never calls Track.
+function Awards:OnTracked(callback: (Player, string, string) -> ())
+	table.insert(trackedCallbacks, callback)
 end
 
 local function apply(player: Player, data: any, guid: string, result: any)
@@ -96,8 +108,13 @@ local function apply(player: Player, data: any, guid: string, result: any)
 	-- 0.46: this player's own bonus item, fixed at close (FD46-02 boss jackpot,
 	-- FD46-04 Starfall Star Shard)
 	local jackpot = if sameRun and result.bonus then result.bonus[tostring(player.UserId)] else nil
+	-- 0.47 E02: this player's boss signature roll, fixed at close, granted in
+	-- this same claim (never a second receipt)
+	local signature = if sameRun and result.signature then result.signature[tostring(player.UserId)] else nil
+	-- 0.47 E closure (OB-E-17): a boss challenger's Witness Seal, same claim
+	local seal = if sameRun and result.challenge then result.challenge[tostring(player.UserId)] else nil
 	local grants: { string } = {}
-	for _, id in { item, jackpot } do
+	for _, id in { item, jackpot, signature, seal } do
 		if id then
 			table.insert(grants, id)
 		end
@@ -167,13 +184,29 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		end
 	end)
 	if outcome == "committed" then
-		local name = result.item and Items[result.item] and Items[result.item].displayName or "reward"
+		local name = if result.item and Items[result.item] then Identification.grantName(result.item) else "reward"
 		if item and table.find(toBag, item) then
 			Notify:FireClient(player, Text.format("ActivityAward.IsInYourBag", { name = name }), "good")
 		elseif result.item and not item then
 			Notify:FireClient(player, Text.format("ActivityAward.WasLostItsExpedition", { name = name }), "info")
 		end
 		-- (a reward laid on the ground was announced by ReservedDropService)
+		if signature then
+			local def = Items[signature]
+			Notify:FireClient(
+				player,
+				Text.format("ActivityAward.Signature047", { name = def and def.displayName or signature }),
+				"good"
+			)
+		end
+		if seal then
+			local def = Items[seal]
+			Notify:FireClient(
+				player,
+				Text.format("ActivityAward.ChallengeSeal047", { name = def and def.displayName or seal }),
+				"good"
+			)
+		end
 		if jackpot then
 			local def = Items[jackpot]
 			local bonusName = def and def.displayName or jackpot
@@ -194,7 +227,7 @@ local function apply(player: Player, data: any, guid: string, result: any)
 		-- stays pending; recover() retries every minute while this run lasts
 		if not bagFullNoticed[`{player.UserId}:{guid}`] then
 			bagFullNoticed[`{player.UserId}:{guid}`] = true
-			local name = Items[grants[1]] and Items[grants[1]].displayName or "reward"
+			local name = if Items[grants[1]] then Identification.grantName(grants[1]) else "reward"
 			Notify:FireClient(player, Text.format("ActivityAward.BagFullMakeRoom", { name = name }), "info")
 		end
 	end
@@ -211,7 +244,9 @@ function Awards:Close(
 	ids: { number },
 	item: string?,
 	gold: number,
-	bonus: { [string]: string }? -- 0.46 FD46-02: userId -> jackpot template (major sources)
+	bonus: { [string]: string }?, -- 0.46 FD46-02: userId -> jackpot template (major sources)
+	signature: { [string]: string }?, -- 0.47 E02: userId -> boss signature template
+	challenge: { [string]: string }? -- 0.47 E closure: userId -> boss Witness Seal (challengers)
 )
 	local users: { [string]: boolean } = {}
 	for _, id in ids do
@@ -225,6 +260,8 @@ function Awards:Close(
 		item = item,
 		gold = gold,
 		bonus = if bonus and next(bonus) then bonus else nil,
+		signature = if signature and next(signature) then signature else nil,
+		challenge = if challenge and next(challenge) then challenge else nil,
 		at = os.time(),
 	}
 	local function commit()

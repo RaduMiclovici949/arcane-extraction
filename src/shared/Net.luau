@@ -44,10 +44,52 @@ local REMOTE_NAMES = {
 	"RequestItemMark", -- (uid: string, mark: "fav" | "lk", on: boolean)  0.46: favorite / lock a stash item
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
+	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 G commissions (Professions047 flag; ProfessionOrderService, Map)
+	"RequestProfessionOrder", -- (orderId: string)  fulfil a profession rank 3 service / rank 4 commission (Config/ProfessionOrders047) at a site service desk, or the FA-0.47-15 salvage commission at its own desk
+	"EvolutionCeremony", -- (server -> everyone in the hub: { userId, lineage, rarity, color, at: Vector3, seconds })  0.47 H OB-G-63: evolution confirmed at the Tavern School Archive
+	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
+	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
+	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices
+	"MasterySnapshot", -- (server -> owner: { enabled, safe, xp = { [spellId]: xp }, trials = { [spellId]: true }, equipped = { [spellId]: choiceId } })
+	-- 0.47 F professions (Professions047 / Gathering047 flags)
+	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now, orders = { [orderId]: true }, salvage = { [salvageId]: paidThisWeek } })  ProfessionService
+	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden
+	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService home Workshop (Neighborhood)
+	"RequestMaterialSink", -- (sinkId: string)  Map: deliver a material sink at its desk (or its NPC on duty) in reach
+	-- 0.47 G04 contracts and endgame (Endgame047 flag; EndgameService, Common)
+	"RequestEndgame", -- (action: "Status")  -> EndgameSnapshot
+	"EndgameSnapshot", -- (server -> owner: { ladders = { { id, name, region, ascensionMin, route, stagesNeeded, modifier, modifierActive, modifierNextAt?, title, state, why? } }, veteran = { eligible, minLevel, minAscension }, shards = { balance, perContract, weekUsed, weekCap, prices }, now })
+	"RequestRestore", -- (profileId: string, uid: string)  Map site bench (carried item) / Neighborhood home Workshop (stash item, FA-0.47-11)
+	"RequestGarden", -- (action: "Plant"|"Harvest"|"Restore", slot: string?, profileId: string?)  Neighborhood: home Greenhouse in reach; "Restore" = the home Workshop's restoration list (FA-0.47-11)
+	-- 0.47 E closure OB-E-26 boss trait telegraphs (Bosses047 flag; BossGearService -> BossTelegraphController)
+	"BossTraitCue", -- (server -> clients near the proc: { trait, phase: "fire"|"prime", source, at, from?, to?, target?, radius?, duration?, count? })  facts only, drawn by the client
+	-- 0.47 E closure OB-E-20 authored site counters (FieldKit047 flag, Map; SiteCounterService)
+	"RequestSiteCounterBuy", -- (counterId: string, index: number)  buy one unit at an authored site counter (or its keeper on duty) in reach
+	"SiteCounterStock", -- (server -> client: { counterId, site, keeper, offers = { index, name, price } })
+	-- 0.47 E closure field kit (FieldKit047 flag, Map)
+	"RouteMarks", -- (server -> owner only: { marks = { { id, at: Vector3, expiresAt: number? } } })  your private route marks (FieldKitService)
+	-- 0.47 E03 caravans (Caravans047 flag, Map)
+	"RequestCaravanBuy", -- (tripId: string, index: number)  buy one unit from a stopped caravan / its public fallback supply in reach
+	"CaravanStock", -- (server -> client: { tripId, name, fallback, selling, left, mine, perPlayer, offers = { index, name, price } })
+	"RequestAppraise", -- (uid: string, useLens: boolean?)  0.47 C03, RareProvenance flag, Tavern/Neighborhood: appraise a stash item for a fee (0.47 E: or with an appraisal lens, SpecialLoot047)
+	-- 0.47 G03 regional collections, achievements, legendary journeys (Collections047 flag, every place)
+	"RequestCollections", -- ()  -> CollectionSnapshot (RegionalCollectionService, owner only, rate limited)
+	"CollectionSnapshot", -- (server -> owner: { collections = { id, recorded, live, authored, pct, paid, states }, achievements, journeys = { id, steps, rewarded } })
+	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee, identified? })  0.47 C03
+	-- 0.47 C02 gear (GearProgression flag; Tavern / Neighborhood, never in a run)
+	"RequestSocket", -- (gearUid: string, runeUid: string)  RunestoneService; both in your stash
+	"RequestUnsocket", -- (gearUid: string)  RunestoneService; destroys the socketed runestone
+	"RequestPurify", -- (uid: string)  CursedGearService; a cursed wand / armor / trinket in your stash
+	"RequestGearProject", -- (action: "Status"|"Craft"|"Attune", projectId or pieceUid: string?, baseUid: string?)  GearProjectService (Attune: 0.47 E boss Witness attunement)
+	"GearProjectSnapshot", -- ({ projects = { { id, steps, base?, ready, blocked? } } })  server -> client
 	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
 	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
 	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)
 	"RequestReplacementTome", -- (spellId: string)  0.46 (A10): fixed-price replacement of a learned ordinary spell
+	"RequestStudyTome", -- (uid: string)  0.47 FA-0.47-01: study (consume) a secured stash tome to learn its spell -> SpellbookSnapshot
+	"RequestSchoolStarter", -- (school: string)  0.47A: one-time School Starter choice (Tavern) -> SpellbookSnapshot
+	"RequestStudy", -- (action: "view" | "start" | "collect", spellId: string?)  0.47A public school study (Tavern) -> StudySnapshot
 	"RequestQuestReplay", -- (questId)  0.46: replay a finished main-story scene (text, no rewards)
 	"RequestRelocate", -- (neighborhoodId: string)  0.46 FD46-01: confirmed move of the whole plot up a tier
 	"RequestBuild", -- (buildingId: string)  Neighborhood; key into Config/Buildings
@@ -90,12 +132,14 @@ local REMOTE_NAMES = {
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
 	"RequestTutorial", -- (action: "Skip"|"Step"|"Decide", arg: string?)  0.46 WP16 staged tutorial (Onboarding flag): Step = "Got it" / client-seen step id, Decide = "Legal"|"Red"
+	"RequestLineageEvolve", -- (targetId: string)  0.47 G01 (Identity047 flag): confirm the previewed same-family evolution (hub)
+	"RequestSetSecondary", -- (archiveIndex: number?)  0.47 G-dual (DualLineage047 flag): archive entry -> dual secondary; nil / 0 = clear (hub)
 	"TutorialSnapshot", -- ({ active, step, index, done, total, skipped, ackIn?, crime?, firstExpeditionSeconds?, durationSeconds?, timeline })
 	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash
 	"RequestEternal", -- (uid: string, put: boolean)  0.3, ExtraStorage; outside a run stash<->Eternal Vault
 	"RequestQuickSlot", -- (index: 1-4, uid: string)  0.3, ExtraStorage; bind a bag consumable ("" clears)
-	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill", quoteVersion or name?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
+	"RequestPreset", -- (index, action: "Save"|"Apply"|"Quote"|"Buy"|"Name"|"ApplyLast"|"RefillQuote"|"Refill"|"Template", quoteVersion or name or kit template id?)  0.3, ExtraStorage; outside a run; 0.46 buy-missing, QOL.17 names (Config/Expedition.PresetNames) + last used
 	"RequestEnhance", -- (uid: string)  0.3, Enhancement flag; Tavern; a wand / armor / trinket in your stash
 	"RequestPing", -- (position: Vector3, kind: string?)  0.3, Social; shown to your squad (or Watch Radio) only, within range
 	"RequestQuickMessage", -- (key: string)  0.45, SquadComms; a Config/Comms preset to your squad / Watch channel
@@ -104,6 +148,8 @@ local REMOTE_NAMES = {
 	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
 	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
 	"RequestTeamDuel", -- (userId: number)  0.46 M11.3, Duels; squad leader challenges another leader (2v2 / 3v3)
+	"RequestTournament", -- (cupId: string, userId: number)  0.47 H02, Social047 + Duels; cup challenge (accept = challenge back)
+	"RequestCommunity047", -- (action: "Status")  0.47 H02, Social047; community restorations -> CommunityStatus047
 	"RequestLootRequest", -- (kind: string)  0.46 FD42.54.a, Social; ask eligible teammates for a kind of loot
 	"RequestTrial", -- (kind: "Course" | "SpellTrial" | "Stop")  0.46 GC.E.4, Neighborhood Practice Yard
 	"RequestAscension", -- (action: "Preview"|"Confirm", token: string?)  0.3; Confirm needs the Ascension flag
@@ -138,6 +184,7 @@ local REMOTE_NAMES = {
 	"RequestVisitPreview", -- (ownerUserId: number)  QOL.62: what you may do there (owner: per mode + visitors)
 	"RequestVisitorControl", -- (action: "Eject")  CAT.nb.2: send visitors on your lot back to the square
 	"RequestCommunity", -- (action: "Board" | "HandIn")  CAT.nb.1 / WS.18: noticeboard, community activity
+	"RequestExhibition", -- (action: "Open"|"Close"|"List"|"Visit"|"Hide"|"Report", userId: number?, reason: string?)  0.47 H02, Social047; Neighborhood
 	"RequestPropertyDirectory", -- ()  FD42.40.b: showcased estates (Tavern / Neighborhood)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
@@ -147,6 +194,7 @@ local REMOTE_NAMES = {
 	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean, pellet: number?)
 	"CastRejected", -- (seq: number, reason: string)
 	"SpellFx", -- (spellId: string, fx: string, data: table)  visual-only facts: markers, bursts, chains, dashes (client SpellFxController)
+	"FixtureClue", -- (position: Vector3, textKey: string, seconds: number, titleKey: string?)  0.47A caster-only clue glyph / rune text (Config/Strings keys)
 	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
 	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
@@ -162,6 +210,8 @@ local REMOTE_NAMES = {
 	"VisitPreview", -- ({ ownerUserId, name, preview, modes?, visitors? })  0.46 QOL.62
 	"CommunitySnapshot", -- ({ neighborhood, notices, activity, progress, goal, handInsLeft, showcase })  0.46 CAT.nb.1
 	"PropertyDirectory", -- ({ rows = { EstateRules.DirectoryRow }, here = JobId })  0.46 FD42.40.b
+	"ExhibitionList", -- ({ rows = { ExhibitionRules.Row }, here = { [userId string] = true }, listed })  0.47 H02
+	"CommunityStatus047", -- ({ regions = { { id, name, region, total?, required?, mine?, cap?, reached?, unavailable? } }, here })  0.47 H02
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer
@@ -175,7 +225,8 @@ local REMOTE_NAMES = {
 	"HomeSnapshot", -- (snapshot: { houseTier, facilityTier, neighborhood, buildings, research, decor, businesses, estate, now })  Neighborhood state, after every change
 	"RelocationOffer", -- ({ current, options = { Relocation.Option }, previews = { [id]: Relocation.Preview }, blocked? })  0.46
 	"DirectorySnapshot", -- ({ rows = { DirectoryView.Row } })  0.46: NPC directory of the safe hubs
-	"QuestJournal", -- ({ entries = { QuestJournal.Entry } })  0.46
+	"QuestJournal", -- ({ entries = { QuestJournal.Entry }, trails = { completed, active }? })  0.46; 0.47 B05 trail progress (TreasureTrails flag)
+	"DeepExpeditionSnapshot", -- ({ active = { name, stage, stages, cleared, status, objective, district, interaction, progress, needed, carrying }? })  0.47 B01
 	"CrimeWarning", -- (category, title, text)  0.46: first crime of a kind; nothing happened yet
 	"VeiledStock", -- ({ window, closesAt, offers = { index, name, price, rare, left } })  0.46 Veiled Exchange
 	"SigilState", -- ({ enabled, credits, armed, nextCover, appraisal, cover, price, goldPending, gold })  0.46
@@ -189,7 +240,8 @@ local REMOTE_NAMES = {
 	"IdentitySnapshot", -- ({ lineage, path, paths, unowned, archive, capacity, tickets, paidRolls, shards, ... })  0.46
 	"PresetQuote", -- ({ index, quote = { lines, unavailable, total, version }? })  0.46 FD42.30.b buy-missing
 	"SeasonSnapshot", -- ({ id, endsAt, xp, level, premium, claimed, free, premiumRewards })  0.46 A22
-	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } } })  0.46
+	"SpellbookSnapshot", -- ({ learned = { spellId }, offers = { { spellId, templateId, price, name } }, starter = school | "", studyable = { { uid, spellId, name } } })  0.46/0.47A
+	"StudySnapshot", -- ({ starter, level, proven, active = { spellId, name, remaining }?, entries = { SchoolStudy.Entry } })  0.47A
 	"QuestScene", -- ({ id, title, lines = { string } })  0.46: a replayed scene
 	"SquadInvite", -- (fromUserId: number, fromName: string)  someone invited you
 	"LootFound", -- (found: { { id, c, rarity, value } })  what you just picked up (loot reveal)

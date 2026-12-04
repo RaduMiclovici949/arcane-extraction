@@ -25,7 +25,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
-local Achievements = require(Shared.Config.Achievements)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -112,17 +111,10 @@ local function onEmote(player: Player, emoteId: unknown)
 	end)
 end
 
--- Earned achievement ids for the inspect card (public facts only).
-local function AchievementBadges(data: any): { string }
-	local list = {}
-	local earned = data and data.Progress and data.Progress.Achievements
-	for _, achievement in Achievements.List do
-		if earned and earned[achievement.id] then
-			table.insert(list, achievement.id)
-		end
-	end
-	return list
-end
+-- Earned achievement ids for the inspect card (public facts only): the same
+-- rule as AchievementService.badges (Util/AchievementBadges; 0.47 G seams:
+-- it includes the earned collection completion achievements, OB-G-27).
+local AchievementBadges = require(script.Parent.Parent.Parent.Util.AchievementBadges).list
 
 -- The public card (exposed for tests).
 function SocialService.card(target: Player, data: any, gearScore: number): { [string]: any }

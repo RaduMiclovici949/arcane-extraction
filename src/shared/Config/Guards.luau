@@ -59,7 +59,11 @@ export type GuardDef = {
 	rank: number?,
 	telegraph: { windup: number?, radius: number? }?,
 	hazard: { kind: string, on: "Bomb" | "Melee" | "Ranged" | "Special" }?,
+	family: string?, -- 0.47 E01: Config/Enemies047 behavior family (server/Enemies/Families runs it)
+	enemy047: boolean?, -- 0.47 E01: a bible enemy (GDE.Enemy.*), type id = bible id
 }
+
+local Enemies047 = require(script.Parent.Enemies047)
 
 local function constable(name: string, health: number, damage: number, color: Color3, rank: number): GuardDef
 	return {
@@ -79,7 +83,7 @@ local function constable(name: string, health: number, damage: number, color: Co
 	}
 end
 
-return table.freeze({
+local guards: { [string]: GuardDef } = {
 	-- Original building guards
 	Warden = {
 		displayName = "Library Warden",
@@ -364,4 +368,30 @@ return table.freeze({
 		drops = { from = "VaultSafe", rolls = 1 },
 		rank = 1,
 	}, -- 3 Rare+ rolls
-} :: { [string]: GuardDef })
+}
+
+-- 0.47 E01: the 32 bible enemies (Config/Enemies047), one type per bible id.
+-- Numbers: the bible stats_candidate + the family's movement / ranges
+-- ([DEFAULT] 0.47 autonomous design). They spawn only with flag Enemies047.
+for _, enemy in Enemies047.List do
+	assert(not guards[enemy.id], `Duplicate enemy type {enemy.id}`)
+	local family = Enemies047.Families[enemy.family]
+	guards[enemy.id] = {
+		displayName = enemy.name,
+		health = enemy.stats.hp,
+		walkSpeed = family.walkSpeed,
+		aggroRange = family.aggro,
+		leashRange = enemy.stats.leash,
+		attackRange = family.range,
+		damage = enemy.stats.damage,
+		attackCooldown = enemy.stats.cooldown,
+		color = family.color,
+		attack = if enemy.family == "caster" then "Ranged" else "Melee",
+		rank = 1,
+		telegraph = { windup = enemy.stats.telegraph },
+		family = enemy.family,
+		enemy047 = true,
+	}
+end
+
+return table.freeze(guards)

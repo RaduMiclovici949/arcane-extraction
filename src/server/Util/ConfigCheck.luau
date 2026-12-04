@@ -20,6 +20,7 @@ export type Sources = {
 	Rarity: any,
 	LootTables: any,
 	Quests: any,
+	Quests047: any?, -- 0.47 F: gear projects name the bible chronicle (Config/Quests047)
 	Guards: any,
 	Night: any?, -- 0.46 M10.4
 	Shops: any,
@@ -43,6 +44,9 @@ export type Sources = {
 	Spells: any,
 	Grimoire: any?, -- 0.46 M9.7/M9.8/CC.8
 	Cosmetics: any?,
+	Runestones: any?, -- 0.47 C02
+	CursedEquipment: any?, -- 0.47 C02
+	GearProjects: any?, -- 0.47 C02
 }
 
 local ConfigCheck = {}
@@ -54,6 +58,7 @@ function ConfigCheck.sources(): Sources
 		Rarity = require(Config.Rarity),
 		LootTables = require(Config.LootTables),
 		Quests = require(Config.Quests),
+		Quests047 = require(Config.Quests047),
 		Guards = require(Config.Guards),
 		Night = require(Config.Night),
 		Shops = require(Config.Shops),
@@ -78,6 +83,9 @@ function ConfigCheck.sources(): Sources
 		Spells = require(Config.Spells),
 		Grimoire = require(Config.Grimoire),
 		Cosmetics = require(Config.Cosmetics),
+		Runestones = require(Config.Runestones),
+		CursedEquipment = require(Config.CursedEquipment),
+		GearProjects = require(Config.GearProjects),
 	}
 end
 
@@ -177,10 +185,39 @@ function ConfigCheck.run(src: Sources): { string }
 		end
 	end
 
+	-- 0.47 C01: district pool items are real items of the pool's region tier
+	for poolId, pool in src.LootTables.DistrictPools or {} do
+		local region = src.Regions.ById[pool.region]
+		if not finite(pool.itemChance) or pool.itemChance < 0 or pool.itemChance > 1 then
+			bad(`District pool {poolId}: itemChance must be in [0, 1]`)
+		end
+		for _, entry in pool.items or {} do
+			itemExists(`District pool {poolId}`, entry.id)
+			if not finite(entry.weight) or entry.weight <= 0 then
+				bad(`District pool {poolId}: weight of {entry.id} must be > 0`)
+			end
+			local template = src.Items[entry.id]
+			if template and region and template.tier ~= region.tier then
+				bad(`District pool {poolId}: {entry.id} is not tier {region.tier}`)
+			end
+		end
+	end
+
 	-- Feature flags referenced by other config
 	local function flagExists(where: string, flag: any)
 		if flag ~= nil and not src.Features.Flags[flag] then
 			bad(`{where}: unknown feature flag {flag}`)
+		end
+	end
+	-- 0.47 C seams: a flagged loot extra names a real flag; pools some
+	-- container (or the Common list) really rolls
+	local usedPools: { [string]: boolean } = {}
+	for _, entry in extraLists do
+		for _, extra in entry.list do
+			flagExists(entry.name, extra.flag)
+			if extra.pool then
+				usedPools[extra.pool] = true
+			end
 		end
 	end
 
@@ -222,6 +259,16 @@ function ConfigCheck.run(src: Sources): { string }
 	for _, list in { src.Shops.Tavern, src.Shops.Home } do
 		for _, offer in list do
 			itemExists("Shop offer", offer.templateId)
+		end
+	end
+	-- 0.47 C04 / C seams: vendor offers sell real, sourced, non-valuable items
+	for shop, list in (src.Shops.Vendor047 or {}) :: { [string]: any } do
+		for _, offer in list do
+			itemExists(`Vendor offer ({shop})`, offer.templateId)
+			local template = src.Items[offer.templateId]
+			if template and (template.kind == "Valuable" or template.sourcePending) then
+				bad(`Vendor offer {offer.templateId}: shops never sell valuables or sourcePending items`)
+			end
 		end
 	end
 	for claimId, claim in src.Player.FreeClaims do
@@ -535,6 +582,48 @@ function ConfigCheck.run(src: Sources): { string }
 				bad("Grimoire: milestones must rise and end at most at 100 %")
 			end
 			last = milestone.pct
+		end
+	end
+
+	-- 0.47 C02: runestones, cursed equipment, masterwork projects
+	local gearKinds = { Wand = true, Armor = true, Trinket = true }
+	for id, profile in (src.Runestones and src.Runestones.ById or {}) :: { [string]: any } do
+		local template = src.Items[id]
+		if not template or template.kind ~= "Runestone" or template.tier ~= profile.tier then
+			bad(`Runestone {id}: needs a Runestone item template of tier {profile.tier}`)
+		end
+		if not src.GearStats.Rules[profile.stat] or not finite(profile.value) then
+			bad(`Runestone {id}: bad modifier {tostring(profile.stat)}`)
+		end
+		if not finite(profile.fee) or profile.fee < 0 then
+			bad(`Runestone {id}: bad fee`)
+		end
+	end
+	for id, entry in (src.CursedEquipment and src.CursedEquipment.ByItem or {}) :: { [string]: any } do
+		-- 0.47 C seams: every entry is a real, obtainable piece of gear
+		local template = src.Items[id]
+		if not template or not gearKinds[template.kind] then
+			bad(`Cursed equipment {id}: not a wand, armor or trinket`)
+		elseif template.sourcePending or not template.dropPool or not usedPools[template.dropPool] then
+			bad(`Cursed equipment {id}: needs a live loot pool`)
+		end
+		if not src.GearStats.Rules[entry.penalty.stat] or not finite(entry.penalty.value) then
+			bad(`Cursed equipment {id}: bad penalty`)
+		end
+		if not finite(entry.purify.gold) or entry.purify.gold <= 0 then
+			bad(`Cursed equipment {id}: bad purification fee`)
+		end
+	end
+	for id, project in (src.GearProjects and src.GearProjects.ById or {}) :: { [string]: any } do
+		local base, output, trophy = src.Items[project.base], src.Items[project.output], src.Items[project.trophy]
+		if not base or not output or not gearKinds[base.kind] or base.kind ~= output.kind then
+			bad(`Gear project {id}: base and output must be gear of the same kind`)
+		elseif output.tier <= base.tier then
+			bad(`Gear project {id}: the output must be a higher tier`)
+		end
+		local quest = src.Quests.ById[project.quest] or (src.Quests047 and src.Quests047.ById[project.quest])
+		if not trophy or not quest then
+			bad(`Gear project {id}: unknown trophy or quest`)
 		end
 	end
 

@@ -116,7 +116,9 @@ local list: { BuildingDef } = {
 		id = "CauldronHut",
 		displayName = "Cauldron Hut",
 		kind = "Station",
-		minHouseTier = 2,
+		-- founder FA-0.47-12 overrides the 0.46 baseline (2): it opens at the
+		-- Cottage, so the tier-1 Cauldron recipes need no Townhouse (FA-0.47-11)
+		minHouseTier = 1,
 		description = "Brew scrolls and draughts.",
 		levels = { { cost = 3500 } },
 	},

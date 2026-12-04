@@ -8,17 +8,29 @@
 -- the facility's running job shows with its timer and a Claim button; every
 -- recipe can be tracked (QOL.13, its ingredient status shows in the row and
 -- on stash inspection). Community Hall regional facilities use it too.
+-- 0.47 E OB-E-26: `attune` lists your boss Focuses / Wardcoats in the
+-- salvage column with an Attune button (Witness attunement through
+-- RequestGearProject("Attune", uid); GearProjectService decides), so the
+-- Tavern workbench attunes like the home gear bench.
+-- 0.47 F (founder FA-0.47-11): `restore` adds a Restoration button (flag
+-- Professions047) that asks GardenService for the home Workshop's stash
+-- restoration list (RequestGarden("Restore")); ServiceDeskController shows it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local BossGear = require(Shared.Config.BossGear047)
+local BossGearRules = require(Shared.Util.BossGearRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Crafting = require(Shared.Config.Crafting)
+local Research = require(Shared.Config.Research)
 local Salvage = require(Shared.Util.Salvage)
 local JobRules = require(Shared.Util.JobRules)
 local RecipeIndex = require(Shared.Util.RecipeIndex)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -31,6 +43,8 @@ export type Options = {
 	where: { string }, -- recipe `where` values shown here
 	salvage: boolean, -- show the salvage list
 	salvageBonus: number?, -- preview bonus (Wand Workshop)
+	attune: boolean?, -- 0.47 E: boss-piece Witness attunement rows (needs `salvage`)
+	restore: boolean?, -- 0.47 F: the home Workshop's stash restoration (FA-0.47-11)
 }
 
 local function costText(recipe: Crafting.Recipe): string
@@ -46,12 +60,32 @@ local function costText(recipe: Crafting.Recipe): string
 	if recipe.gold then
 		table.insert(parts, `{recipe.gold}g`)
 	end
+	-- 0.47 F recipes: a first inscription costs more (Util/RecipeGates); a
+	-- research recipe names the research that teaches it (the server checks)
+	if recipe.inscription then
+		table.insert(parts, Text.format("Ui.CraftingWindow.FirstLearning", { gold = recipe.inscription.firstGold }))
+	end
+	if recipe.research then
+		local def = Research.ById[recipe.research]
+		table.insert(
+			parts,
+			Text.format("Ui.CraftingWindow.Research", { name = if def then def.displayName else recipe.research })
+		)
+	end
 	return table.concat(parts, " + ")
 end
 
 function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	local body = stations:window(options.stationType, options.title, Vector2.new(620, 440))
-	local materialsLabel = Ui.label(body, "", UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
+	local restore = options.restore == true and FeatureFlags.isEnabled("Professions047")
+	local materialsLabel =
+		Ui.label(body, "", UDim2.new(1, if restore then -100 else 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Gold)
+	if restore then
+		local button = Ui.button(body, Text.get("Ui.CraftingWindow.Restore"), UDim2.fromOffset(92, 26), function()
+			Net.get("RequestGarden"):FireServer("Restore")
+		end)
+		button.Position = UDim2.new(1, -92, 0, 4)
+	end
 	local jobLabel = Ui.label(body, "", UDim2.new(1, -100, 0, 26), UDim2.fromOffset(0, 36), 13, Ui.Colors.Info)
 	local claim = Ui.button(
 		body,
@@ -79,10 +113,11 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 		end
 	end)
 
-	-- Recipes don't change; list them once, sorted by output name
+	-- Recipes don't change; list them once, sorted by output name (0.47 H
+	-- release: without the recipes a flag holds back, Shared/Util/ReleaseGates)
 	local ids: { string } = {}
 	for id, recipe in Crafting.Recipes do
-		if table.find(options.where, recipe.where) then
+		if table.find(options.where, recipe.where) and ReleaseGates.recipeLive(id, recipe) then
 			table.insert(ids, id)
 		end
 	end
@@ -194,6 +229,39 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 						},
 						64
 					)
+				end
+			end
+			if options.attune and FeatureFlags.isEnabled("Bosses047") then
+				local gold = (Players.LocalPlayer:GetAttribute("Gold") :: number?) or 0
+				local attuneOrder = -100
+				for _, item in snapshot.stash do
+					local def = BossGearRules.traitOf(item)
+					if def and not def.witnessed and not item.bound then
+						attuneOrder += 1
+						local blocked = BossGearRules.attuneBlocked(item, snapshot.stash, gold)
+						local seal = Items[BossGear.Seals[def.boss]]
+						ItemUi.row(
+							list,
+							attuneOrder,
+							Text.format("Ui.CraftingWindow.AttuneRow", {
+								item = ItemUi.name(item),
+								trait = def.displayName,
+								seal = if seal then seal.displayName else "",
+								gold = BossGear.AttuneGold[def.tier],
+								status = Text.get(blocked or "Ui.CraftingWindow.AttuneReady"),
+							}),
+							ItemUi.colorOf(item),
+							{
+								{
+									text = Text.get("Ui.CraftingWindow.Attune"),
+									onClick = function()
+										Net.get("RequestGearProject"):FireServer("Attune", item.uid)
+									end,
+								},
+							},
+							64
+						)
+					end
 				end
 			end
 		end

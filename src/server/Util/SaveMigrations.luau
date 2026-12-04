@@ -10,6 +10,7 @@
 -- this, and records each version's shape.
 
 local HousingMigration = require(script.Parent.HousingMigration)
+local ItemLedger = require(script.Parent.ItemLedger)
 local Spellbook = require(script.Parent.Spellbook)
 
 export type Step = (data: any) -> ()
@@ -325,6 +326,64 @@ local Steps: { Step } = {
 					data.Cosmetics[slot] = ""
 				end
 			end
+		end
+	end,
+	-- 27 -> 28 (0.47A schools): Spellbook.Starter = "" (no school chosen, the kit
+	-- keeps Fireball) and the public study record. A wizard who already
+	-- extracted at least once counts as proven for tier 1 (no tier is
+	-- guessed beyond that). Write-if-absent.
+	function(data)
+		if type(data.Spellbook) == "table" and type(data.Spellbook.Starter) ~= "string" then
+			data.Spellbook.Starter = ""
+		end
+		if type(data.Study) ~= "table" then
+			local totals = type(data.Extras) == "table"
+				and type(data.Extras.Records) == "table"
+				and data.Extras.Records.Totals
+			local extracted = type(totals) == "table" and tonumber(totals.Extracted) or 0
+			data.Study = { Active = false, Proven = if extracted > 0 then 1 else 0 }
+		end
+	end,
+	-- 28 -> 29 (0.47 E OB-E-22): item instances may carry `u = true`
+	-- (unidentified until appraised). Every item that existed before v29 is
+	-- identified: any stray `u` is removed. Nothing else changes.
+	function(data)
+		for _, at in ItemLedger.locations(data) do
+			if type(at.item) == "table" and at.item.u ~= nil then
+				at.item.u = nil
+			end
+		end
+	end,
+	-- 29 -> 30 (0.47 F professions): the empty profession record (no xp, no crop,
+	-- no restoration yet). Nothing before v30 earned profession xp. Write-if-absent.
+	function(data)
+		if type(data.Professions) ~= "table" then
+			data.Professions = { Xp = {}, Day = 0, Daily = {}, Done = {}, Garden = {}, Restored = {} }
+		end
+	end,
+	-- 30 -> 31 (0.47 G02 spell mastery choices): the empty equipped-choice map
+	-- (nobody chose before v31, every spell keeps its base). Mastery XP is not
+	-- touched. Write-if-absent.
+	function(data)
+		if type(data.Extras) == "table" and type(data.Extras.MasteryChoice) ~= "table" then
+			data.Extras.MasteryChoice = {}
+		end
+	end,
+	-- 31 -> 32 (0.47 G-dual): no dual-identity secondary yet (nobody could choose
+	-- one before v32). Everything else in Identity is kept. Write-if-absent.
+	function(data)
+		if type(data.Identity) == "table" and type(data.Identity.Secondary) ~= "string" then
+			data.Identity.Secondary = ""
+		end
+	end,
+	-- 32 -> 33 (0.47 H OB-G-46 / OB-G-52): an empty recent-run outcome history
+	-- (no earlier run is reconstructed: nothing guessed, so no veteran recovery
+	-- streak can come from before v33). Settlement records may now carry
+	-- Evidence / LossClass / LostReal (optional; older records have none and
+	-- fail closed). Everything else in Expedition is kept. Write-if-absent.
+	function(data)
+		if type(data.Expedition) == "table" and type(data.Expedition.Recent) ~= "table" then
+			data.Expedition.Recent = {}
 		end
 	end,
 }

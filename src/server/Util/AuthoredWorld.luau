@@ -97,6 +97,13 @@ local hollowmere: { [string]: Vector3 } = {
 	["H.D09"] = Vector3.new(-201, 0, 215),
 	["H.D10"] = Vector3.new(-310, 0, -262),
 }
+-- 0.47 B02: where the overlay lays out a district's sockets and storehouse
+-- when the district center would put them inside a retained building
+-- (tests/Loot047.spec "never walled into a building"). Default: the center.
+local hollowmereYards: { [string]: Vector3 } = {
+	["H.D05"] = Vector3.new(340, 0, -176), -- clear of the Fish Market and the Harbor Office
+	["H.D08"] = Vector3.new(190, 0, -178), -- clear of the Chapel and its bell tower
+}
 local hollowmereGates: { [string]: Vector3 } = {
 	["H.G2"] = Vector3.new(23, 0, -17),
 	["H.G4"] = Vector3.new(106, 0, -116),
@@ -144,6 +151,44 @@ local function room(parent: Instance, name: string, at: Vector3, locked: boolean
 	return model
 end
 
+-- Where World.anchors puts the index-th anchor of a site (sorted by id).
+local function anchorOffset(index: number, kind: string): Vector3
+	local column = (index - 1) % 12
+	local line = math.floor((index - 1) / 12)
+	return if kind == "route" then Vector3.zero else Vector3.new(column * 3 - 36, 0, -9 - line * 3)
+end
+
+-- 0.47 B01/B05: a district's layout center and the layout position of a
+-- catalog anchor (before a model replaces it; the three secured proof anchors
+-- move into their archive room). Pure; tests validate deep-route and trail
+-- distances with them.
+function World.districtCenter(districtId: string): Vector3?
+	for regionId, def in Catalog.Regions do
+		for _, district in def.districts do
+			if district.id == districtId then
+				return if regionId == "H"
+					then hollowmere[districtId]
+					else Vector3.new(district.grid[1] * CELL, 0, district.grid[2] * CELL)
+			end
+		end
+	end
+	return nil
+end
+
+function World.anchorPosition(anchorId: string): Vector3?
+	local row = Catalog.Anchors[anchorId]
+	local center = row and World.districtCenter(row.site)
+	if not center or securedProofs[anchorId] then
+		return nil
+	end
+	for index, other in Catalog.AnchorsBySite[row.site] do
+		if other.id == anchorId then
+			return center + anchorOffset(index, other.kind)
+		end
+	end
+	return nil
+end
+
 function World.anchors(parent: Instance, site: string, center: Vector3)
 	local existing: { [string]: boolean } = {}
 	for _, part in CollectionService:GetTagged(Tags.Anchor) do
@@ -162,10 +207,7 @@ function World.anchors(parent: Instance, site: string, center: Vector3)
 	local rows: { any } = Catalog.AnchorsBySite[site] or {}
 	for index, row in rows do
 		if not existing[row.id] then
-			local column = (index - 1) % 12
-			local line = math.floor((index - 1) / 12)
-			local offset = if row.kind == "route" then Vector3.zero else Vector3.new(column * 3 - 36, 0, -9 - line * 3)
-			local marker = makePart(parent, "Anchor", center + offset, Vector3.one, STONE)
+			local marker = makePart(parent, "Anchor", center + anchorOffset(index, row.kind), Vector3.one, STONE)
 			marker.Transparency = 1
 			marker.CanCollide = false
 			marker.CanQuery = false
@@ -242,14 +284,15 @@ function World.region(regionId: string): Layout
 			end
 		end
 		local guarded: Model? = nil
+		local yard = if overlay then hollowmereYards[district.id] or center else center
 		for index, socket in district.containers do
 			-- Reserved source sockets are already live in the legacy map.
 			if not socket.reuseBaseline then
 				local column, row = (index - 1) % 5, math.floor((index - 1) / 5)
-				local at = center + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
+				local at = yard + Vector3.new(-32 + column * 5, 1, 21 + row * 5)
 				local parent: Instance = section
 				if socket.access == "guarded" or socket.access == "restricted" then
-					local store = center + Vector3.new(-40, 0, 53)
+					local store = yard + Vector3.new(-40, 0, 53)
 					guarded = guarded or room(section, district.name .. " Storehouse", store, true)
 					at = store + Vector3.new(-10 + column * 5, 1, -8 + row * 5)
 					parent = guarded :: Model

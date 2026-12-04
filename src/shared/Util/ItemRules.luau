@@ -20,8 +20,13 @@ function ItemRules.isLocked(item: any): boolean
 end
 
 -- Bag slots an item takes (big valuables take 2, everything else 1).
+-- 0.47 E OB-E-22: a client copy of an unidentified item has no real id, so
+-- it carries its slot count (`slots`, Shared/Util/Identification.redact).
 function ItemRules.slotsOf(item: ItemLike): number
 	local template = Items[item.id]
+	if not template and type((item :: any).slots) == "number" then
+		return (item :: any).slots
+	end
 	return if template and template.slots then template.slots else 1
 end
 
@@ -81,6 +86,10 @@ ItemRules.TradableValuableRarities = table.freeze({ Mythical = true, Divine = tr
 -- other non-valuable kinds keep their existing trade rules; bound items never
 -- trade.
 function ItemRules.tradeBlockReason(item: ItemLike): string?
+	-- 0.47 E OB-E-22 [DEFAULT] (0.47 autonomous design): nobody trades a mystery
+	if (item :: any).u == true then
+		return "unidentified items can't be traded (appraise it first)"
+	end
 	local template = Items[item.id]
 	if not template then
 		return "unknown item"

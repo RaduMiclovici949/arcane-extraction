@@ -4,6 +4,7 @@ local Contracts = require(Shared.Config.Contracts)
 local Regions = require(Shared.Config.Regions)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Catalog = require(script.Parent.AuthoredCatalog)
+local EndgameRules = require(script.Parent.EndgameRules)
 local FieldBoard = {}
 
 function FieldBoard.prune(data: any, now: number)
@@ -54,6 +55,15 @@ FieldBoard.categories = table.freeze({ "Daily", "Weekly", "Grand", "Career" })
 function FieldBoard.rankAllows(data: any, template: any): boolean
 	local rank = if type(data.Ascension) == "table" then data.Ascension.Rank or 0 else 0
 	return not template.minAscension or rank >= template.minAscension
+end
+
+-- 0.47 G04: a veteran variant is offered only with Endgame047 on, to a
+-- veteran wizard (Util/EndgameRules); every other template is unaffected.
+function FieldBoard.veteranAllows(data: any, template: any): boolean
+	if not template.veteran then
+		return true
+	end
+	return FeatureFlags.isEnabled("Endgame047") and EndgameRules.veteranEligible(data)
 end
 
 local function eligible(data: any, mapId: string?): boolean
@@ -114,7 +124,11 @@ function FieldBoard.board(player: Player, data: any, category: string, now: numb
 	state.FieldBoards[category] = board
 	local pool: { any } = {}
 	for _, template in Contracts.List do
-		if template.category == category and eligible(data, template.mapId) then
+		if
+			template.category == category
+			and eligible(data, template.mapId)
+			and FieldBoard.veteranAllows(data, template)
+		then
 			table.insert(pool, {
 				id = template.id,
 				title = template.title or template.id,

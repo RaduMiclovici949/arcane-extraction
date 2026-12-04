@@ -120,9 +120,15 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
+			-- FA-0.47-05: the 0.47 special items are Mythical / Divine too, but never
+			-- a container roll (no theme); the Jackpot collectibles stay eight
 			for _, template in Items do
 				if template.kind == "Valuable" and (template.rarity == "Mythical" or template.rarity == "Divine") then
-					count += 1
+					if template.theme == "Jackpot" then
+						count += 1
+					else
+						expect(template.theme).toBeNil()
+					end
 				end
 			end
 			expect(count).toBe(8)
@@ -381,6 +387,10 @@ return function(Runtime: any, Test: any)
 			save.Settings, save.Recovery, save.Social = nil, nil, nil
 			-- v27 adds four cosmetic slots inside Cosmetics (M12.9)
 			save.Cosmetics = before.Cosmetics
+			-- v28 adds the public study record (0.47A schools)
+			save.Study = nil
+			-- v30 adds the profession record (0.47 F professions)
+			save.Professions = nil
 			expect(same(before, save)).toBe(true)
 		end)
 		it("unknown fields and unknown item ids survive validation and migration", function()

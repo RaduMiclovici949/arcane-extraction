@@ -22,9 +22,21 @@ local Spells = require(Shared.Config.Spells)
 local Loadout = require(Shared.Util.Loadout)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local BroomCast = require(Shared.Util.BroomCast)
+local FixtureRules = require(Shared.Util.FixtureRules)
 local Projectile = require(Shared.Util.Projectile)
+local MasteryRules = require(Shared.Util.MasteryRules)
 
 local LocalPlayer = Players.LocalPlayer
+
+-- 0.47 G02: draw a caster's spell as their equipped mastery choice changes it
+-- (speed, range, pellets...; the server is the authority, this is the look)
+local function withMastery(caster: Player, spell: Spells.SpellDef): Spells.SpellDef
+	if not FeatureFlags.isEnabled("SpellMastery047") then
+		return spell
+	end
+	local choiceId = MasteryRules.decode(caster:GetAttribute(MasteryRules.AttributeName) :: string?)[spell.id]
+	return MasteryRules.effective(spell, choiceId, FeatureFlags.isEnabled("CombatModel"))
+end
 
 local RequestCast = Net.get("RequestCast")
 local RequestChannelAim = Net.get("RequestChannelAim")
@@ -48,6 +60,7 @@ local InputController
 
 local visuals: { [string]: Visual } = {} -- key = "userId:seq:pellet"
 local localCooldowns: { [string]: number } = {}
+local lastCastId: string? = nil -- 0.47 E closure: Return Current spares the spell that hit
 local nextSeq = 0
 local holding = false -- a held spell is being channeled by us
 local aimElapsed = 0
@@ -161,16 +174,22 @@ end
 
 -- Public API: called by InputController. Returns true if a request was sent.
 function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
-	-- 0.46: with CrimePolicy a Ghost may cast (legal hunting; crimes ask first)
-	if LocalPlayer:GetAttribute("RunState") == "Ghost" and not FeatureFlags.isEnabled("CrimePolicy") then
-		return false
-	end
 	if statusBlocksCasting() or LocalPlayer:GetAttribute("ChannelSpell") ~= nil then
 		return false
 	end
 	local spellId = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)[slot]
-	local spell = if spellId and spellId ~= "" then Spells[spellId] else nil
-	if not spell then
+	local baseSpell = if spellId and spellId ~= "" then Spells[spellId] else nil
+	if not baseSpell then
+		return false
+	end
+	local spell = withMastery(LocalPlayer, baseSpell)
+	-- 0.46: with CrimePolicy a Ghost may cast (legal hunting; crimes ask first);
+	-- 0.47A noncombat fixture spells are always legal for a Ghost
+	if
+		LocalPlayer:GetAttribute("RunState") == "Ghost"
+		and not FeatureFlags.isEnabled("CrimePolicy")
+		and not FixtureRules.isFixtureSpell(spell)
+	then
 		return false
 	end
 	if LocalPlayer:GetAttribute("Flying") == true and not BroomCast.allowed(spell) then
@@ -183,7 +202,8 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 	end
 	local mana = (LocalPlayer:GetAttribute("Mana") :: number?) or 0
 	local free = ((LocalPlayer:GetAttribute("FreeCasts") :: number?) or 0) > 0
-	local upfront = if spell.kind == "Beam" then spell.manaCost * 0.25 else spell.manaCost
+	local manaCost = spell.manaCost * (spell.manaScale or 1)
+	local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
 	if mana < upfront and not free then
 		return false
 	end
@@ -195,7 +215,8 @@ function SpellController:TryCast(slot: number, aimPoint: Vector3): boolean
 	end
 
 	nextSeq += 1
-	localCooldowns[spell.id] = now + spell.cooldown
+	localCooldowns[spell.id] = now + spell.cooldown * (spell.cooldownScale or 1)
+	lastCastId = spell.id
 	if PREDICTED_KINDS[spell.kind] then
 		local origin = Projectile.castOrigin(root)
 		if (aimPoint - origin).Magnitude < 0.01 then
@@ -249,10 +270,11 @@ end
 function SpellController:Start()
 	SpellCast.OnClientEvent:Connect(
 		function(caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)
-			local spell = Spells[spellId]
-			if not spell then
+			local baseSpell = Spells[spellId]
+			if not baseSpell then
 				return
 			end
+			local spell = withMastery(caster, baseSpell)
 			-- Our own casts are already predicted; respawning would make the orb
 			-- jump backwards by our ping. Keep the prediction, take the target.
 			if caster == LocalPlayer and visuals[key(caster, seq, if spell.pellets then 1 else nil)] then
@@ -274,6 +296,22 @@ function SpellController:Start()
 			endVisual(key(caster, seq, pellet), endPoint)
 		end
 	)
+
+	-- 0.47 E closure (Return Current, FA-0.47-06): the server cut every
+	-- running cooldown; the hotbar follows by the same number of seconds
+	local lastCut = (LocalPlayer:GetAttribute("BossCooldownCut") :: number?) or 0
+	LocalPlayer:GetAttributeChangedSignal("BossCooldownCut"):Connect(function()
+		local cut = (LocalPlayer:GetAttribute("BossCooldownCut") :: number?) or 0
+		local delta = cut - lastCut
+		lastCut = cut
+		if delta > 0 then
+			for spellId, readyAt in localCooldowns do
+				if spellId ~= lastCastId then
+					localCooldowns[spellId] = readyAt - delta
+				end
+			end
+		end
+	end)
 
 	CastRejected.OnClientEvent:Connect(function(seq: number, _reason: string)
 		-- Server said no: remove the predicted orbs and clear the fake cooldown.

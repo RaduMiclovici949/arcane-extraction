@@ -12,6 +12,22 @@
 --     Cleanup never touches claimed items. Disconnected eligible players are
 --     NOT paid yet (cross-server delivery is a follow-up; recorded).
 -- Studio only: ServerStorage.DebugStartEvent:Fire(eventId) starts one now.
+--
+-- 0.47 E03 (WorldEvents047 flag, needs AuthoredWorld): the 40 district events
+-- and 12 chains of Config/Events047 join THIS scheduler (district events in
+-- the Minor track, chains in the Major track); at start time a planned event
+-- that is not ready (Util/DistrictEvents047.ready: running, site busy, anomaly
+-- weather absent, chain predecessors not both resolved on this server) is
+-- replaced through EventScheduler.resolve. Util/DistrictEventField047 runs
+-- them. Lifecycle signal for other lanes:
+--   WorldService:OnEvent047(fn(eventId, instanceId, phase, state)) -> disconnect
+--   state: "started" | "phase" | "success" | "failure" | "ended".
+--   eventId = GDE.Event.* (district events, chains) or EVn.<region> (the 28
+--   existing variants: "started" / "ended" only). instanceId = the instance
+--   guid (receipt activity:<guid> for 0.47 events; the scheduler instance id
+--   for existing variants). Listeners run in their own thread.
+-- Studio only: DebugStartEvent:Fire(eventId, seconds?, force?) also takes a
+-- GDE.Event id; force = true skips ready() (chain predecessors, anomaly).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -38,6 +54,9 @@ local Build = require(Util.Build)
 local Catalog = require(Util.AuthoredCatalog)
 
 local FieldEvents = require(Util.AuthoredFieldEvents)
+local Events047 = require(Shared.Config.Events047)
+local DistrictEvents = require(Shared.Util.DistrictEvents047)
+local Field047 = require(Util.DistrictEventField047)
 local field: any
 local WorldService = {}
 
@@ -51,6 +70,17 @@ local Notify = Net.get("Notify")
 local seed = math.random(1, 2 ^ 30)
 local active: { [string]: { def: any, ledger: Contribution.Ledger, parts: { BasePart } } } = {}
 local huntGoals: { [Contribution.Ledger]: number } = {} -- 0.46: hunt event goal (raiders spawned)
+-- 0.47 B01: a scheduled local weather window (ExpeditionModifierService)
+local weatherOverride: { id: string, endsAt: number }? = nil
+-- 0.47 E03: district events and chains
+local enabled047 = false
+local scheduledDefs: { any } = {}
+local currentWeather: string? = nil
+local history047: DistrictEvents.History = {} -- per server: event id -> last outcome
+local running047: { [string]: { eventId: string, sites: { string } } } = {} -- instance guid ->
+local listeners047: { [number]: (string, string, number, string) -> () } = {}
+local listenerCount = 0
+local variantRuntime: { [string]: string } = {} -- scheduler instance id -> EVn.<region>
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -223,7 +253,75 @@ local function variantCenter(variant: any): Vector3?
 	return center
 end
 
-local function start(instance: EventScheduler.Instance)
+local function emit047(eventId: string, instanceId: string, phase: number, state: string)
+	for _, fn in listeners047 do
+		task.spawn(fn, eventId, instanceId, phase, state)
+	end
+end
+
+local function readyContext(): DistrictEvents.ReadyContext
+	local running: { [string]: boolean } = {}
+	local busy: { [string]: boolean } = {}
+	for _, entry in running047 do
+		running[entry.eventId] = true
+		for _, site in entry.sites do
+			busy[site] = true
+		end
+	end
+	return { history = history047, running = running, busySites = busy, weather = currentWeather }
+end
+
+local hooks047: Field047.Hooks = {
+	emit = emit047,
+	finished = function(def: Events047.Def, outcome: string, instanceId: string)
+		DistrictEvents.recordOutcome(history047, def.id, outcome, os.time())
+		-- its sites are free for the next event (a chain) once it concluded;
+		-- the event itself stays "running" until its aftermath ended
+		local entry = running047[instanceId]
+		if entry then
+			entry.sites = {}
+		end
+	end,
+	release = function(instanceId: string)
+		running047[instanceId] = nil
+	end,
+	-- 0.47 E seams (OB-E-10): read before start047 consumes the outcomes
+	origins = function(def: Events047.Def): { string }?
+		return DistrictEvents.origins(def, history047)
+	end,
+}
+
+-- Starts a district event or chain now (force skips ready()).
+local function start047(def: Events047.Def, endsAt: number, force: boolean?): string?
+	if not field or not (force or DistrictEvents.ready(def, readyContext())) then
+		return nil
+	end
+	local guid = Field047.start(def, endsAt, field, hooks047)
+	if guid then
+		running047[guid] = { eventId = def.id, sites = DistrictEvents.sitesOf(def) }
+		if def.chain then
+			DistrictEvents.consume(history047, def)
+		end
+	end
+	return guid
+end
+
+local function start(planned: EventScheduler.Instance)
+	local instance: EventScheduler.Instance? = planned
+	if enabled047 then
+		instance = EventScheduler.resolve(planned, scheduledDefs, function(candidate: any): boolean
+			local def047 = Events047.ById[candidate.id]
+			return def047 == nil or (DistrictEvents.ready(def047, readyContext()))
+		end, Random.new(seed + math.floor(planned.startsAt)))
+	end
+	if not instance then
+		return
+	end
+	local def047 = Events047.ById[instance.eventId]
+	if def047 then
+		start047(def047, instance.endsAt)
+		return
+	end
 	local def = Events.ById[instance.eventId]
 	if not def or active[instance.id] then
 		return
@@ -238,6 +336,12 @@ local function start(instance: EventScheduler.Instance)
 		end
 		if field and variant then
 			local authored = Catalog.Events["EV" .. tostring(tonumber(string.sub(def.code, 3)))]
+			-- 0.47 E03: the normalized runtime id EVn.<region> on the lifecycle signal
+			local runtimeId = DistrictEvents.runtimeId(`{authored.id}:{variant.region}`)
+			if enabled047 and runtimeId and not variantRuntime[instance.id] then
+				variantRuntime[instance.id] = runtimeId
+				emit047(runtimeId, instance.id, 1, "started")
+			end
 			FieldEvents.start(authored, variant, instance, location, field)
 			return
 		end
@@ -259,6 +363,41 @@ local function start(instance: EventScheduler.Instance)
 				break
 			end
 		end
+	end
+end
+
+-- 0.47 B01: show weather `id` (a Config/World Weather id) until `endsAt`
+-- (os.time); nil clears it. Visibility only, like every weather.
+function WorldService:SetWeatherOverride(id: string?, endsAt: number?)
+	local known = false
+	for _, weather in World.Weather do
+		known = known or weather.id == id
+	end
+	weatherOverride = if id and known and endsAt then { id = id, endsAt = endsAt } else nil
+end
+
+-- 0.47 E seams (EventLinkService047): start district event / chain `eventId`
+-- now if it is ready (the same ready() rule as the scheduler: chains need
+-- their resolved predecessors). endsAt = os.time (nil = its bible duration).
+-- Returns the instance guid, nil when not started.
+function WorldService:StartEvent047(eventId: string, endsAt: number?): string?
+	local def = if enabled047 then Events047.ById[eventId] else nil
+	if not def then
+		return nil
+	end
+	return start047(def, endsAt or (os.time() + def.seconds))
+end
+
+-- 0.47 E03: lifecycle of district events, chains and the existing variants
+-- (see the header). Returns a function that disconnects `fn`.
+function WorldService:OnEvent047(
+	fn: (eventId: string, instanceId: string, phase: number, state: string) -> ()
+): () -> ()
+	listenerCount += 1
+	local key = listenerCount
+	listeners047[key] = fn
+	return function()
+		listeners047[key] = nil
 	end
 end
 
@@ -292,9 +431,25 @@ function WorldService:Start()
 	if not FeatureFlags.isEnabled("LivingWorld") then
 		return
 	end
+	enabled047 = field ~= nil and FeatureFlags.isEnabled("WorldEvents047")
+	if enabled047 then
+		field.onClosed = function(instanceId: string)
+			local runtimeId = variantRuntime[instanceId]
+			if runtimeId then
+				variantRuntime[instanceId] = nil
+				emit047(runtimeId, instanceId, 1, "ended")
+			end
+		end
+		game:BindToClose(function()
+			Field047.closeAll() -- stop, settle only committed contributions
+		end)
+	end
 	CombatService:OnKilled(function(humanoid: Humanoid, killer: Player?)
 		if field then
 			FieldEvents.killed(humanoid, killer)
+		end
+		if enabled047 then
+			Field047.killed(humanoid, killer)
 		end
 		local ledger = huntTargets[humanoid]
 		if ledger and killer and RaidService:IsInRun(killer) then
@@ -308,9 +463,14 @@ function WorldService:Start()
 		local debugStart = Instance.new("BindableEvent")
 		debugStart.Name = "DebugStartEvent"
 		local counter = 0
-		debugStart.Event:Connect(function(eventId: string, seconds: number?)
+		debugStart.Event:Connect(function(eventId: string, seconds: number?, force: boolean?)
 			counter += 1
 			local now = os.time()
+			local def047 = if enabled047 then Events047.ById[eventId] else nil
+			if def047 then
+				start047(def047, now + (seconds or def047.seconds), force)
+				return
+			end
 			start({
 				id = `{eventId}:debug:{counter}`,
 				eventId = eventId,
@@ -322,6 +482,7 @@ function WorldService:Start()
 		debugStart.Parent = ServerStorage
 	end
 	local defs: { any } = Events.List :: any
+	scheduledDefs = defs
 	if field then
 		defs = {}
 		local region = StableIds.region(PlaceInfo.mapId() or "Map1")
@@ -333,6 +494,12 @@ function WorldService:Start()
 				table.insert(defs, candidate)
 			end
 		end
+		if enabled047 and region then
+			for _, def047 in DistrictEvents.schedulerDefs(region) do
+				table.insert(defs, def047)
+			end
+		end
+		scheduledDefs = defs
 	end
 	local planEnd = os.time() + 12 * 3600
 	local plan = EventScheduler.plan(seed, os.time(), 12 * 3600, defs)
@@ -356,8 +523,10 @@ function WorldService:Start()
 			local now = os.time()
 			Lighting.ClockTime = WorldClock.hour(now)
 			workspace:SetAttribute("WorldTime", WorldClock.hhmm(now))
-			local weather = WorldClock.weather(now, seed)
+			local override = weatherOverride
+			local weather = if override and now < override.endsAt then override.id else WorldClock.weather(now, seed)
 			workspace:SetAttribute("Weather", weather)
+			currentWeather = weather
 			showWeather(weather)
 			local eclipse = WorldClock.eclipse(now)
 			workspace:SetAttribute("EclipseOpen", eclipse.open)

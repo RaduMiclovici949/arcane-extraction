@@ -38,6 +38,7 @@ local GrimoireState = require(script.Parent.GrimoireState)
 local QuestItemState = require(script.Parent.QuestItemState)
 local Provenance = require(Shared.Util.Provenance)
 local GearScore = require(Shared.Util.GearScore)
+local SocketRules = require(Shared.Util.SocketRules)
 local UserInputService = game:GetService("UserInputService")
 local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
@@ -163,9 +164,15 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 		local template = Items[item.id]
 		local marks = (if item.fav then "Favorite. " else "") .. (if item.lk then "Locked. " else "")
-		local curse = CurseRules.text(item, Items) -- GC.D.13: no silent curses
+		-- GC.D.13 / 0.47 C02: no silent curses (valuables and equipment)
+		local curse = CurseRules.text(item, Items) or CurseRules.equipmentText(item, Items)
 		if curse then
 			marks ..= `Cursed: {curse} `
+		end
+		local rune = SocketRules.profileOf(item) -- 0.47 C02 socket
+		if rune then
+			local key, values = SocketRules.describe(rune)
+			marks ..= Text.format("Ui.StashWindow.Rune", { name = rune.displayName, effect = Text.format(key, values) })
 		end
 		detailLabel.Text = Text.format("Ui.StashWindow.TierSellsG", {
 			name = ItemUi.name(item),
@@ -530,6 +537,9 @@ function StashWindow.build(stations: any, inventory: any)
 			`Armor plates {preview.plates[1]} -> {preview.plates[2]}`,
 			`Wand power x{preview.before.wandMultiplier} -> x{preview.after.wandMultiplier}`,
 		}
+		if preview.curse then -- 0.47 C02: the curse is disclosed before equip
+			table.insert(lines, 1, Text.format("Ui.StashWindow.CursedPreview", { text = preview.curse }))
+		end
 		local keys: { string } = {}
 		local seen: { [string]: boolean } = {}
 		for key in preview.before.stats do

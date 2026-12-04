@@ -29,8 +29,10 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 27, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 33, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
+		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
+		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
 		Stash = {}, -- owner: InventoryService. Array of { uid, id, tier }
 		StashSlots = 50, -- owner: InventoryService (Personal Vault; 30 before v11, raised by the v11 migration)
 		-- owner: InventoryService. Each slot holds the item itself ({ uid, id, tier })
@@ -91,7 +93,8 @@ return table.freeze({
 		-- PathChosen = the free first choice is used. PathXP = mastery progress (WP7 sources).
 		-- v23 (0.46): Paths[pathId] = mastery XP of each other unlocked Path (M5.B1); Archive =
 		-- saved identities { Lineage, Path } (A19 Essence Archive); Tickets = earned lineage
-		-- roll tickets (A07).
+		-- roll tickets (A07). v32 (0.47 G-dual): Secondary = the dual-identity secondary
+		-- lineage id ("" = none; a saved archive entry of another family, founder A2).
 		Identity = table.freeze({
 			Lineage = "",
 			Path = "",
@@ -100,10 +103,14 @@ return table.freeze({
 			Paths = {},
 			Archive = {},
 			Tickets = 0,
+			Secondary = "",
 		}),
 		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
 		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).
-		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
+		-- v33 (0.47 H OB-G-46): Recent = the last Config/Endgame047.Recovery.HistoryKept run
+		-- outcomes, newest last: { R = run id, O = outcome, At = settled (os.time),
+		-- L = true when it was a counted loss (Util/RunHistory: no intentional death) }.
+		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0, Recent = {} }),
 		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
 		-- next run; RunId + Items = the covered run and the items brought into it.
 		-- Bought (v24, 0.46 M6.S1) = credits bought with an explicit coverage, oldest first:
@@ -145,6 +152,9 @@ return table.freeze({
 			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0, Veiled = 0, Exchange = 0 }),
 			History = {},
 			Mastery = {}, -- v23: spellId -> mastery XP (M5.B5; was cast count)
+			-- v31 (0.47 G02): spellId -> the equipped mastery choice id (Config/Mastery047);
+			-- absent = the base spell. Trials are permanent unlocks "MasteryTrial_<spellId>".
+			MasteryChoice = {},
 			-- v23 (0.46, M9.21): personal records + lifetime totals
 			Records = table.freeze({
 				BestValue = 0,
@@ -157,7 +167,17 @@ return table.freeze({
 		Conduct = table.freeze({ Confirmed = {} }),
 		-- owner: SpellbookService (v21, 0.46 A10). Learned[spellId] = when it was learned
 		-- (0 = before v21). Knowledge is permanent; only tomes are at risk (Util/Spellbook).
-		Spellbook = table.freeze({ Learned = {} }),
+		-- v28 (0.47A): Starter = the school chosen once at the School Archive ("" = not yet;
+		-- Config/SchoolStudy). The free Starter Kit's spell follows it.
+		Spellbook = table.freeze({ Learned = {}, Starter = "" }),
+		-- owner: SchoolStudyService (v28, 0.47A public school study). Active = false or
+		-- { Id, EndsAt } (one study at a time); Proven = highest region tier extracted from.
+		Study = table.freeze({ Active = false, Proven = 0 }),
+		-- owner: ProfessionService (v30, 0.47 F professions; Shared/Util/ProfessionRules).
+		-- Xp[track] lifetime profession xp (kept by Ascension); Day + Daily["<track>:<target>"]
+		-- + Done[actionKey]: today's per-target xp and credited outcomes; Garden[slot] =
+		-- { P = profileId, At = plantedAt }; Restored[profileId] = committed restorations.
+		Professions = table.freeze({ Xp = {}, Day = 0, Daily = {}, Done = {}, Garden = {}, Restored = {} }),
 		-- owner: DownedService (v20, 0.45 AE-SEC-004). BountyPairs["<officer>:<target>"] = last
 		-- bounty paid (os.time); kept in the officer's save so repeat suppression survives restarts.
 		-- v23 (0.46): WatchXP = Watch rank progress (GC B.23).

@@ -12,29 +12,12 @@ local Prompts = require(script.Parent.Prompts)
 local WorldClock = require(Shared.Util.WorldClock)
 local Escort = require(script.Parent.QuestEscort)
 local Field = {}
-local ingredients: { [string]: string } = {
-	["SIDE.007"] = "chapel wax",
-	["SIDE.014"] = "waxed cloth",
-	["SIDE.029"] = "axle sleeve blank",
-	["SIDE.035"] = "tinted harbor glass",
-	["SIDE.045"] = "insulating lens cloth",
-	["SIDE.056"] = "folio paper",
-	["SIDE.065"] = "ceramic test blank",
-	["SIDE.075"] = "anchor brass",
-	["TUTORIAL.004"] = "lesson herbs",
-	["HAND.012"] = "practice wax",
-	["MERCHANT.002"] = "clean reed tips",
-	["MERCHANT.003"] = "travel cloth",
-	["MERCHANT.007"] = "gasket stock",
-	["MERCHANT.009"] = "bridge glass",
-	["MERCHANT.011"] = "frostproof binding",
-	["MERCHANT.012"] = "frost ink",
-	["MERCHANT.016"] = "anchor brass",
-	["MERCHANT.019"] = "crown ceramic",
-	["CONTRACT.010"] = "seal ring blank",
-	["CONTRACT.021"] = "foundry blank",
-	["CONTRACT.028"] = "maintenance stock",
-}
+-- 0.47 F recipes: the quest-supplied input of each quest craft contract
+-- (bible Quest_Craft_21) is data in Config/QuestCrafts047.
+local ingredients: { [string]: string } = {}
+for _, contract in require(Shared.Config.QuestCrafts047).List do
+	ingredients[contract.quest] = contract.input
+end
 local routeEnds: { [string]: BasePart? } = {}
 local verbs: { [string]: string } = {
 	["inspection.confirm"] = "Inspect",

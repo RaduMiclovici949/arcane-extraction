@@ -27,7 +27,13 @@ for spellId, spell in Spells do
 			tier = spell.tier,
 			goldValue = TOME_VALUE[spell.tier],
 			spellId = spellId,
-			dropPool = if spell.source == "Loot" then "Tome" else nil, -- loot-only spells drop as tomes
+			-- loot-only spells drop as tomes; FA-0.47-01: every Research spell's
+			-- tome is also expedition loot (pool "ResearchTome", sources in
+			-- Config/LootTables, Chapter B); Buy tomes stay shop-only
+			dropPool = if spell.source == "Loot"
+				then "Tome"
+				elseif spell.source == "Research" then "ResearchTome"
+				else nil,
 		})
 	end
 end
@@ -94,6 +100,11 @@ for furnitureId, furniture in Furniture.ById do
 		unlockId = `Furniture_{furnitureId}`,
 	})
 end
+-- 0.47 F housing: the 220 curated furniture pieces are Unlock items with
+-- their bible id (Config/Furniture.Items047; district pools bind them)
+for _, template in Furniture.Items047 do
+	table.insert(generated, template)
+end
 
 -- Provisional regional sale values follow the inherited common-to-rare curve.
 local regionalTier: { [string]: number } = { H = 1, S = 2, M = 3, A = 4 }
@@ -120,10 +131,44 @@ local parts: { { ItemTemplate } } = {
 	require(script.Extras),
 	require(script.Fish),
 	require(script.Quest),
+	require(script.Catalog047), -- 0.47 C01 curated candidates (bible ids)
+	require(script.Runestones), -- 0.47 C02
+	require(script.Quests047), -- 0.47 D02 quest permits (bible GDE.Key.*)
+	require(script.Bosses047), -- 0.47 E02 boss signature pool items (bible GDE.Boss.*)
+	require(script.Special047), -- 0.47 E closure special loot (FA-0.47-05; Config/SpecialLoot047)
+	require(script.Crafted047F), -- 0.47 F crafted kit, gear and named materials (bible ids)
 	generated,
 }
+-- 0.47 F recipes: an item whose bible recipe is live (every input has a live
+-- source, Config/Recipes047F.LiveOutputs) has a live source now
+local CraftedLive = require(script.Parent.Recipes047F).LiveOutputs
+-- 0.47 F professions: an item a gather node or work source gives
+-- (Config/Gathering047.LiveItems) has a live source now
+local GatheredLive = require(script.Parent.Gathering047).LiveItems
+-- ... or that a restoration cache overlay gives (Config/Restoration047.CacheItems, OB-F-28)
+local CacheLive = require(script.Parent.Restoration047).CacheItems
+-- 0.47 G commissions (OB-F-50): ... or that a bound Commission source gives
+-- (Config/AcquisitionSources; its trigger quest's completion grants it)
+local CommissionLive: { [string]: boolean } = {}
+for _, source in require(script.Parent.AcquisitionSources).Sources do
+	if source.family == "Commission" and source.status == "bound" then
+		CommissionLive[source.item] = true
+	end
+end
 for _, part in parts do
 	for _, template in part do
+		if
+			template.sourcePending
+			and (
+				CraftedLive[template.id]
+				or GatheredLive[template.id]
+				or CacheLive[template.id]
+				or CommissionLive[template.id]
+			)
+		then
+			template = table.clone(template)
+			template.sourcePending = nil
+		end
 		table.insert(list, template)
 	end
 end
@@ -138,6 +183,7 @@ for _, template in list do
 		template.kind ~= "Spell" or (template.spellId and Spells[template.spellId]),
 		`{template.id} needs a valid spellId`
 	)
+	assert(template.kind ~= "Broom" or template.broom, `{template.id} needs a broom definition`)
 	byId[template.id] = table.freeze(template)
 end
 

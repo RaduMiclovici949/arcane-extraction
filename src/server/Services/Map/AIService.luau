@@ -27,6 +27,12 @@
 --     allies, flanking, kiting, cover, retreat-and-heal, hazard zones and
 --     hazard combos composed across enemies (Config/EnemyBehavior.Combos)
 -- Parts tagged "HostileZone" (the bandit camp) turn Ghosts who walk in Red.
+-- 0.47 E01 (flag Enemies047, Config/Enemies047): the 32 bible enemies spawn
+-- at their habitats (a "Enemies047" folder of EnemySpawn parts) and run
+-- their behavior family's handler (server/Enemies/Families) on this state
+-- machine: patrol, shaped telegraphs, counter windows, leash + full reset,
+-- rare variants. Every guard keeps a contribution ledger (Util/EnemyFamilies);
+-- OnDefeated / OnObserved feed the Bestiary (GrimoireService).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -45,6 +51,7 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Net = require(Shared.Net)
 local Enemies = script.Parent.Parent.Parent.Enemies
 local Body = require(Enemies.Body)
+local BossBody = require(Enemies.BossBody)
 local Attacks = require(Enemies.Attacks)
 local LootRoll = require(script.Parent.Parent.Parent.Util.LootRoll)
 local Catalog = require(script.Parent.Parent.Parent.Util.AuthoredCatalog)
@@ -56,6 +63,10 @@ local WorldClock = require(Shared.Util.WorldClock)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Behavior = require(Shared.Config.EnemyBehavior)
 local EnemyTactics = require(script.Parent.Parent.Parent.Util.EnemyTactics)
+local EnemyFamilies = require(script.Parent.Parent.Parent.Util.EnemyFamilies)
+local Families = require(Enemies.Families)
+local Enemies047 = require(Shared.Config.Enemies047)
+local Exploration047 = require(Shared.Config.Exploration047)
 
 -- 0.46 M10.4: the type an EnemySpawn of `typeName` spawns now (Config/Night).
 local function spawnTypeFor(typeName: string): (string, boolean)
@@ -72,6 +83,9 @@ export type SpawnOptions = {
 	leash: number?, -- overrides leashRange (constables)
 	lawful: boolean?, -- 0.46: Watch constables (attacking them is a crime, not a hunt)
 	elite: boolean?, -- 0.46 WS.56: an authored elite spawn is one rank higher
+	pack: Families.Pack?, -- 0.47 E01: the pack a family "pack" member hunts with
+	authored: string?, -- OB-E-29: catalog AuthoredEnemyId (its behavior binding with Enemies047)
+	body: string?, -- 0.47 E OB-E-30a: a permanent boss's own body (Config/BossBodies047 key)
 }
 
 type Guard = {
@@ -102,6 +116,8 @@ type Guard = {
 	coverUntil: number,
 	coverPoint: Vector3?,
 	lastCover: number,
+	ledger: EnemyFamilies.Ledger, -- 0.47 E01: contribution (who damaged it)
+	fam: any?, -- 0.47 E01: behavior-family state (server/Enemies/Families)
 }
 
 type Zone = { kind: string, position: Vector3, radius: number, endsAt: number, owner: Guard, def: Behavior.HazardDef }
@@ -119,6 +135,8 @@ local ConstableService: any -- optional
 local guards: { Guard } = {}
 local hazardZones: { Zone } = {} -- 0.46 WS.56 live hazard zones
 local byHumanoid: { [Humanoid]: Guard } = {} -- kept until the body is gone (drops)
+local defeatedCallbacks: { (Model, { Player }) -> () } = {}
+local observedCallbacks: { (Player, Model) -> () } = {}
 local rng = Random.new()
 
 local Notify = Net.get("Notify")
@@ -178,7 +196,14 @@ local function giveDrops(guard: Guard, killer: Player)
 	local enemy = if typeof(id) == "string" then Catalog.Enemies[id] else nil
 	local drops = guard.def.drops
 	local ids
-	if enemy then
+	local bible = Enemies047.ById[guard.typeName]
+	if bible then
+		-- 0.47 E01: the bible reward pool through the district pool path; a
+		-- rare variant rolls the richer container like catalog elites
+		local tier = Regions.ById[bible.region] and Regions.ById[bible.region].tier or 1
+		local rare = guard.model:GetAttribute("EliteProfile") ~= nil
+		ids = LootRoll.roll(if rare then "HouseChest" else "SupplyCrate", rng, 0, 0, nil, tier, bible.pool)
+	elseif enemy then
 		-- 0.46 (F-08): drops follow the enemy's region tier like containers
 		local tier = Regions.ById[enemy.region] and Regions.ById[enemy.region].tier or 1
 		ids = LootRoll.roll(
@@ -238,10 +263,20 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		return nil
 	end
 	local opts: SpawnOptions = options or {}
-	local model, humanoid, root = Body.build(
-		{ name = def.displayName, color = def.color, health = def.health, walkSpeed = def.walkSpeed, size = def.size },
-		position
-	)
+	local spec =
+		{ name = def.displayName, color = def.color, health = def.health, walkSpeed = def.walkSpeed, size = def.size }
+	local model: Model, humanoid: Humanoid, root: BasePart
+	if opts.body then
+		-- 0.47 E OB-E-30a: a permanent boss's own body; same root / Humanoid
+		-- (the stand-in type's size) so this AI runs unchanged
+		local m, h, r = BossBody.build(opts.body, spec, position)
+		if not m or not h or not r then
+			return nil
+		end
+		model, humanoid, root = m, h, r
+	else
+		model, humanoid, root = Body.build(spec, position)
+	end
 	model:SetAttribute("EnemyType", typeName)
 	-- 0.46: building guards and Watch constables are crime targets; every
 	-- other enemy (camps, habitats, events, bosses, mimics) is a legal hunt
@@ -281,7 +316,27 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		lastRetreat = -math.huge,
 		coverUntil = 0,
 		lastCover = -math.huge,
+		ledger = EnemyFamilies.ledger(),
 	}
+	if opts.body then
+		-- 0.47 E-BENCH-1: a permanent boss's fight is its authored phases
+		-- (exposure windows + thresholds). The generic rank tactics that undo
+		-- progress (RetreatHeal mends ~24 % per retreat, Cover hides it during
+		-- an exposure window) are off for it; Flank / Combo / CallAllies stay.
+		local traits = table.clone(guard.traits)
+		traits.RetreatHeal = false
+		traits.Cover = false
+		guard.traits = traits
+	end
+	if def.enemy047 then
+		Families.attach(guard, opts.pack) -- 0.47 E01 behavior family, rare variant roll
+	elseif opts.authored and FeatureFlags.isEnabled("Enemies047") then
+		-- OB-E-29: a catalog enemy runs its own binding on its Config/Guards type
+		local binding = Enemies047.CatalogById[opts.authored]
+		if binding then
+			Families.attach(guard, opts.pack, binding)
+		end
+	end
 	table.insert(guards, guard)
 	byHumanoid[humanoid] = guard
 	model.Destroying:Connect(function()
@@ -289,6 +344,9 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		byHumanoid[humanoid] = nil
 	end)
 	humanoid.Died:Connect(function()
+		if guard.fam then
+			Families.onDied(guard)
+		end
 		remove(guard)
 		task.delay(4, function()
 			model:Destroy()
@@ -316,9 +374,16 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		end)
 	end
 	if def.summons then
+		-- summons never wear the summoner's boss body (OB-E-30a)
+		local summonOpts: SpawnOptions = table.clone(opts)
+		summonOpts.body = nil
 		for i = 1, def.summons.count do
 			local angle = i / def.summons.count * math.pi * 2
-			self:Spawn(def.summons.type, position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6), opts)
+			self:Spawn(
+				def.summons.type,
+				position + Vector3.new(math.cos(angle) * 6, 0, math.sin(angle) * 6),
+				summonOpts
+			)
 		end
 	end
 	return model
@@ -376,6 +441,8 @@ local function runSpawnPoint(part: Instance)
 		return
 	end
 	local count = tonumber(part:GetAttribute("Count")) or 1
+	-- 0.47 E01: a pack spawn's members hunt together (Families "pack")
+	local pack: Families.Pack? = if part:GetAttribute("Pack") == true then { members = {} } else nil
 	-- 0.46 (GC D.4): each slot respawns on its own after 120 s (600 s elite)
 	-- once no player is within 60 studs; RespawnSeconds still overrides.
 	local elite = part:GetAttribute("AuthoredMechanic") == "elite"
@@ -393,14 +460,18 @@ local function runSpawnPoint(part: Instance)
 	local function spawnSlot(i: number): Model?
 		local offset = Vector3.new((i - (count + 1) / 2) * 4, 0, 0)
 		local spawnType, atNight = spawnTypeFor(typeName)
-		local model = AIService:Spawn(spawnType, part.Position + offset, { elite = elite })
+		local authoredId = part:GetAttribute("AuthoredEnemyId")
+		local model = AIService:Spawn(spawnType, part.Position + offset, {
+			elite = elite,
+			pack = pack,
+			authored = if typeof(authoredId) == "string" then authoredId else nil,
+		})
 		if not model then
 			return nil
 		end
 		if atNight then
 			model:SetAttribute("Night", true)
 		end
-		local authoredId = part:GetAttribute("AuthoredEnemyId")
 		local authoredName = part:GetAttribute("AuthoredEnemyName")
 		if typeof(authoredId) == "string" then
 			model:SetAttribute("AuthoredEnemyId", authoredId)
@@ -483,10 +554,10 @@ local function callAllies(guard: Guard, position: Vector3, player: Player)
 	end
 end
 
-local function acquire(guard: Guard, position: Vector3)
+local function acquire(guard: Guard, position: Vector3, range: number?)
 	local def = guard.def
 	local best: Player? = nil
-	local bestDistance = def.aggroRange
+	local bestDistance = range or def.aggroRange -- OB-E-29: a hidden ambusher's own reveal range
 	for _, player in Players:GetPlayers() do
 		if isPrey(guard, player) then
 			local root = targetRoot(player)
@@ -656,6 +727,10 @@ local function engagedAllies(guard: Guard, player: Player, at: Vector3): number
 end
 
 local function think(guard: Guard, now: number)
+	if guard.fam then
+		Families.think(guard, now) -- 0.47 E01 behavior families
+		return
+	end
 	if guard.windup then
 		setState(guard, "Telegraph")
 		return -- standing still until the telegraphed hit resolves
@@ -935,6 +1010,33 @@ function AIService:Hear(position: Vector3, radius: number, source: Instance?, cr
 	return turned
 end
 
+-- 0.47 B01: move a living enemy's post (modifier patrols and roaming elites).
+-- With no target it walks there; leash and chase rules follow the new post.
+function AIService:SetPost(model: Model, position: Vector3)
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local guard = humanoid and byHumanoid[humanoid]
+	if guard and guard.humanoid.Health > 0 then
+		guard.post = position
+		if guard.fam then
+			Families.moved(guard) -- 0.47 E01: its route anchors follow the post
+		end
+		if guard.target == nil then
+			guard.humanoid:MoveTo(position)
+		end
+	end
+end
+
+-- 0.47 E01: every defeated enemy with its verified contributors (players
+-- whose damage landed since its last full reset; the killer included).
+function AIService:OnDefeated(callback: (Model, { Player }) -> ())
+	table.insert(defeatedCallbacks, callback)
+end
+
+-- 0.47 E01: a player near an enemy saw it prepare an attack (Bestiary: observed).
+function AIService:OnObserved(callback: (Player, Model) -> ())
+	table.insert(observedCallbacks, callback)
+end
+
 function AIService:GetGuardCount(): number
 	return #guards
 end
@@ -950,11 +1052,90 @@ function AIService:CountOf(typePrefix: string): number
 	return count
 end
 
+-- 0.47 E01: the bible enemies of this map's region at their habitats, as
+-- EnemySpawn parts (individual respawn, night rules and the catalog tell
+-- board come from runSpawnPoint). Only where the authored region is built.
+local function placeEnemies047()
+	if not FeatureFlags.isEnabled("Enemies047") then
+		return
+	end
+	local region = Regions.ByMapId[PlaceInfo.mapId() or Maps.Order[1]]
+	local built = false
+	for _, child in workspace:GetChildren() do
+		if region and child:GetAttribute("AuthoredRegionId") == region.id then
+			built = true
+		end
+	end
+	if not region or not built then
+		return
+	end
+	local sitesBuilt = FeatureFlags.isEnabled("Exploration047")
+	local folder = Instance.new("Folder")
+	folder.Name = "Enemies047"
+	local unplaced: { string } = {}
+	for _, enemy in Enemies047.ByRegion[region.id] or {} do
+		local site = if sitesBuilt then Exploration047.SiteById[enemy.habitat] else nil
+		local at = EnemyFamilies.spawnPoint(site) -- the authored habitat only (OB-E-03)
+		if not at then
+			table.insert(unplaced, enemy.id)
+		end
+		if at then
+			local part = Instance.new("Part")
+			part.Name = enemy.id
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.Transparency = 1
+			part.Size = Vector3.one
+			part.Position = at
+			part:SetAttribute("EnemyType", enemy.id)
+			part:SetAttribute("AuthoredEnemyId", enemy.id)
+			part:SetAttribute("AuthoredEnemyName", enemy.name)
+			part:SetAttribute("AuthoredTelegraph", enemy.attack)
+			part:SetAttribute("AuthoredCounter", enemy.counter)
+			part:SetAttribute("AuthoredLootPool", enemy.pool)
+			part:SetAttribute("Habitat", enemy.habitat)
+			part:SetAttribute("Family", enemy.family)
+			local family = Enemies047.Families[enemy.family]
+			if family.packSize then
+				part:SetAttribute("Count", family.packSize)
+				part:SetAttribute("Pack", true)
+			end
+			part.Parent = folder
+			CollectionService:AddTag(part, MapTags.EnemySpawn)
+		end
+	end
+	if #unplaced > 0 then
+		local list = table.concat(unplaced, ", ")
+		warn(`[AIService] Enemies047 habitat sites not built here; not placed: {list}`)
+	end
+	folder.Parent = workspace
+end
+
 function AIService:Init(registry)
 	StateService = registry.StateService
 	StatusService = registry.StatusService
 	CombatService = registry.CombatService
 	CrimeConsentService = registry.CrimeConsentService
+	Families.init({
+		isPrey = isPrey,
+		targetRoot = targetRoot,
+		canSee = canSee,
+		setState = setState,
+		acquire = acquire,
+		provoked = function(guard: any, player: Player): boolean
+			local at = guard.provokers and guard.provokers[player]
+			return at ~= nil and os.clock() - at <= PROVOKED_SECONDS
+		end,
+		observed = function(player: Player, guard: any)
+			for _, callback in observedCallbacks do
+				task.spawn(callback, player, guard.model)
+			end
+		end,
+		combat = CombatService,
+		status = StatusService,
+	})
 	BreakInService = registry.BreakInService
 	InventoryService = registry.InventoryService
 	ReservedDropService = registry.ReservedDropService
@@ -963,9 +1144,36 @@ end
 
 function AIService:Start()
 	-- 0.46 (legal PvE): remember the Ghost hunters a wild creature fights back against
+	-- 0.47 E01 Families: shields, guarded fronts and exposed recovery windows
+	CombatService:AddIncomingModifier(function(humanoid: Humanoid, info: any): number
+		local guard = byHumanoid[humanoid]
+		return if guard and guard.fam then Families.damageFactor(guard, info) else 1
+	end)
+	-- OB-E-29: tether posts break on any hit and never die (no kill credit)
+	CombatService:AddDeathPreventer(function(humanoid: Humanoid): number?
+		return if Families.isMark(humanoid) then 1 else nil
+	end)
 	CombatService:OnDamaged(function(humanoid: Humanoid, info: any)
+		if Families.onMarkDamaged(humanoid) then
+			return
+		end
 		local guard = byHumanoid[humanoid]
 		local source = info.source
+		if guard and source then
+			EnemyFamilies.contribute(guard.ledger, source, info.healthLost or info.amount or 0)
+		end
+		if guard and guard.fam then
+			Families.onDamaged(guard, info)
+			-- a pack defends its member: a Ghost who hunts one is fair game for all
+			local pack = guard.fam.pack
+			if pack and guard.legal and source and StateService:IsGhost(source) then
+				for _, member in pack.members do
+					local provokers: { [Player]: number } = member.provokers or {}
+					provokers[source] = os.clock()
+					member.provokers = provokers
+				end
+			end
+		end
 		if guard and guard.legal and source and StateService:IsGhost(source) then
 			local provokers: { [Player]: number } = guard.provokers or {}
 			provokers[source] = os.clock()
@@ -986,6 +1194,7 @@ function AIService:Start()
 		end
 	end
 	BreakInService:OnReset(spawnBuilding) -- fresh guards when the building relocks
+	placeEnemies047()
 	CollectionService:GetInstanceAddedSignal(MapTags.EnemySpawn):Connect(runSpawnPoint)
 	for _, part in CollectionService:GetTagged(MapTags.EnemySpawn) do
 		runSpawnPoint(part)
@@ -994,6 +1203,20 @@ function AIService:Start()
 		local guard = byHumanoid[humanoid]
 		if guard and killer then
 			giveDrops(guard, killer)
+		end
+		if guard then
+			if killer then
+				EnemyFamilies.contribute(guard.ledger, killer, 1)
+			end
+			local contributors: { Player } = {}
+			for _, who in EnemyFamilies.commit(guard.ledger) do
+				if typeof(who) == "Instance" and who:IsA("Player") and who.Parent == Players then
+					table.insert(contributors, who)
+				end
+			end
+			for _, callback in defeatedCallbacks do
+				task.spawn(callback, guard.model, contributors)
+			end
 		end
 	end)
 

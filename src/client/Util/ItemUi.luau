@@ -8,6 +8,8 @@ local Items = require(Shared.Config.Items)
 local PlayerConfig = require(Shared.Config.Player)
 local Traits = require(Shared.Config.Traits)
 local ItemRules = require(Shared.Util.ItemRules)
+local Text = require(Shared.Util.Text)
+local Identification = require(Shared.Util.Identification)
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -22,6 +24,9 @@ function ItemUi.colorOf(item: any): Color3
 end
 
 function ItemUi.name(item: any): string
+	if item.u then
+		return Identification.name(item) -- 0.47 E OB-E-22: "Unidentified Mythical relic"
+	end
 	local template = Items[item.id]
 	local name = if template then template.displayName else item.id
 	if item.c and template and template.kind == "Valuable" then
@@ -47,9 +52,26 @@ function ItemUi.detail(templateId: string): string
 		return `+{template.bagSlots} carry slots`
 	elseif template.kind == "Consumable" and template.consumable then
 		local c = template.consumable
+		-- 0.47 E closure field kit (Config/FieldKit047)
+		if c.effect == "NaturalWard" then
+			return Text.format(
+				"Ui.ItemUi.Ward",
+				{ pct = c.amount, class = c.hazardClass or "", duration = c.duration or 0 }
+			)
+		elseif c.effect == "NaturalCleanse" then
+			return Text.format("Ui.ItemUi.Cleanse", { class = c.hazardClass or "" })
+		elseif c.effect == "RouteMark" then
+			local duration = if (c.duration or 0) > 0 then `{c.duration}s` else Text.get("Ui.ItemUi.RouteMarkRun")
+			return Text.format(
+				if c.squad then "Ui.ItemUi.RouteMarkSquad" else "Ui.ItemUi.RouteMark",
+				{ duration = duration }
+			)
+		end
 		return if c.effect == "Heal"
 			then `heals {c.amount} HP · {c.castTime}s cast`
 			else `restores {c.amount} plate · {c.castTime}s cast`
+	elseif template.kind == "Tool" and template.siteTool then
+		return Text.format("Ui.ItemUi.SiteTool", { name = template.siteTool })
 	elseif template.kind == "Spell" then
 		return "spell"
 	elseif (template.kind == "Wand" or template.kind == "Trinket") and template.trait then

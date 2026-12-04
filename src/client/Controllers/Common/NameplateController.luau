@@ -2,6 +2,8 @@
 -- Nameplates (display only): every player's name, wizard level and worn
 -- title above their head, from the server's "Level" and "CosmeticTitle"
 -- Player attributes (ProgressionService, UnlockService).
+-- 0.47 C03: a third line, the "RareFlex" attribute (RareFlexService: the
+-- rarest certified find, hubs only; the server composes the text).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,12 +36,12 @@ local function attach(player: Player, character: Model)
 	end
 	local gui = Instance.new("BillboardGui")
 	gui.Name = PLATE_NAME
-	gui.Size = UDim2.fromOffset(220, 44)
-	gui.StudsOffset = Vector3.new(0, 2.6, 0)
+	gui.Size = UDim2.fromOffset(220, 60)
+	gui.StudsOffset = Vector3.new(0, 3, 0)
 	gui.MaxDistance = 90
 	gui.Adornee = head
 	local name = Instance.new("TextLabel")
-	name.Size = UDim2.fromScale(1, 0.55)
+	name.Size = UDim2.fromScale(1, 0.4)
 	name.BackgroundTransparency = 1
 	name.Font = Enum.Font.GothamBold
 	name.TextScaled = true
@@ -47,22 +49,34 @@ local function attach(player: Player, character: Model)
 	name.TextStrokeTransparency = 0.4
 	name.Parent = gui
 	local title = Instance.new("TextLabel")
-	title.Size = UDim2.fromScale(1, 0.4)
-	title.Position = UDim2.fromScale(0, 0.58)
+	title.Size = UDim2.fromScale(1, 0.29)
+	title.Position = UDim2.fromScale(0, 0.42)
 	title.BackgroundTransparency = 1
 	title.Font = Enum.Font.GothamMedium
 	title.TextScaled = true
 	title.TextColor3 = Color3.fromRGB(255, 215, 120)
 	title.TextStrokeTransparency = 0.5
 	title.Parent = gui
+	local flex = Instance.new("TextLabel")
+	flex.Size = UDim2.fromScale(1, 0.26)
+	flex.Position = UDim2.fromScale(0, 0.73)
+	flex.BackgroundTransparency = 1
+	flex.Font = Enum.Font.GothamMedium
+	flex.TextScaled = true
+	flex.TextColor3 = Color3.fromRGB(240, 228, 66)
+	flex.TextStrokeTransparency = 0.5
+	flex.Parent = gui
 	local function refresh()
 		name.Text, title.Text = textFor(player)
+		local line = player:GetAttribute("RareFlex")
+		flex.Text = if typeof(line) == "string" then line else ""
 	end
 	refresh()
 	player:GetAttributeChangedSignal("Level"):Connect(refresh)
 	player:GetAttributeChangedSignal("CosmeticTitle"):Connect(refresh)
 	player:GetAttributeChangedSignal("RunState"):Connect(refresh)
 	player:GetAttributeChangedSignal("WatchRank"):Connect(refresh)
+	player:GetAttributeChangedSignal("RareFlex"):Connect(refresh)
 	gui.Parent = head
 end
 

@@ -53,9 +53,19 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Property = 18,
 	SettledRuns = 20,
 	Law = 20,
+	-- 0.47 H03 (OB-H-154): the v21-v23 fields were missing here, so a damaged
+	-- v21+ save without them (Recovery.Inbox holds items) was refilled with
+	-- empty template data instead of being refused.
+	Spellbook = 21,
+	Conduct = 22,
+	Settings = 23,
+	Recovery = 23,
+	Social = 23,
 	Crafting = 26,
 	Businesses = 26,
 	Estate = 26,
+	Study = 28,
+	Professions = 30,
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
@@ -221,7 +231,18 @@ SaveGuard.RECORDS = table.freeze({
 			At = "number?",
 			Attempts = "number?",
 			Stuck = "boolean?",
+			-- v33 (0.47 H OB-G-52 / OB-G-46): run evidence captured at settlement
+			-- (RaidService:OnCapture; readers validate every field and fail
+			-- closed), the death's cause class and its count of real losses
+			Evidence = "table?",
+			LossClass = "string?",
+			LostReal = "number?",
 		})),
+	},
+	-- v33 (0.47 H OB-G-46, owner ExpeditionService): bounded recent run outcomes
+	{
+		path = "Expedition.Recent",
+		check = arrayOf(record({ R = "string", O = "string", At = "number", L = "boolean?" })),
 	},
 	{ path = "SettledRuns", check = arrayOf(isString) },
 	{ path = "Receipts", check = mapOf(record({ Kind = "string", At = "number" })) },
@@ -235,6 +256,11 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Trades.Searches", check = arrayOf(record({ Query = "string", Rarity = "string?" })) }, -- v24
 	{ path = "Sigils.Bought", check = arrayOf(record({ Cover = "number", Gold = "boolean" })) }, -- v24
 	{ path = "Extras.History", check = arrayOf(record({})) },
+	{ path = "Extras.MasteryChoice", check = mapOf(isString) }, -- v31 (0.47 G02, owner ProgressExtrasService)
+	-- v32 (0.47 G-dual, owner IdentityService): a lineage id or "" (none). A
+	-- non-string refuses the save; an unknown or no longer valid id is a string
+	-- and is cleared with a notice on load (IdentityService), never applied.
+	{ path = "Identity.Secondary", check = isString },
 	-- v26 (0.46 WP11 housing)
 	{
 		path = "House.Decor",
@@ -245,7 +271,11 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Crafting.Tracked", check = arrayOf(isString) },
 	{ path = "Businesses.Owned", check = mapOf(isFinite) },
 	{ path = "Estate.Recommended", check = mapOf(isFinite) },
-	{ path = "Recovery.Inbox", check = arrayOf(record({ uid = "string", id = "string", tier = "number?" })) }, -- FB.14
+	-- FB.14; v29 (0.47 E OB-E-22): an item may carry u = true (unidentified)
+	{
+		path = "Recovery.Inbox",
+		check = arrayOf(record({ uid = "string", id = "string", tier = "number?", u = "boolean?" })),
+	},
 	-- 0.46 WP16 staged tutorial (optional; owner TutorialService, no version bump)
 	{
 		path = "Onboarding.Tutorial",
@@ -259,6 +289,24 @@ SaveGuard.RECORDS = table.freeze({
 		}),
 	},
 	{ path = "Onboarding.Tutorial.Steps", check = mapOf(isFinite) },
+	{ path = "Study", check = record({ Proven = "number" }) }, -- v28 (Active: false or { Id, EndsAt })
+	-- v30 (0.47 F professions, owner ProfessionService)
+	{
+		path = "Professions",
+		check = record({
+			Xp = "table",
+			Day = "number",
+			Daily = "table",
+			Done = "table",
+			Garden = "table",
+			Restored = "table",
+		}),
+	},
+	{ path = "Professions.Xp", check = mapOf(isFinite) },
+	{ path = "Professions.Daily", check = mapOf(isFinite) },
+	{ path = "Professions.Done", check = mapOf(isTrue) },
+	{ path = "Professions.Garden", check = mapOf(record({ P = "string", At = "number" })) },
+	{ path = "Professions.Restored", check = mapOf(isFinite) },
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any
@@ -336,7 +384,8 @@ function SaveGuard.check(data: any, template: any): (Verdict, string)
 	if #nested > 0 then
 		return "malformed", nested[1]
 	end
-	-- Item corruption (duplicate UIDs, items without uid / id) refuses the save
+	-- Item corruption (duplicate UIDs, items without uid / id, v29: a `u`
+	-- flag that is not true, ItemLedger.audit) refuses the save
 	-- BEFORE any economic operation can touch it. Retired templates are fine.
 	local audit = ItemLedger.audit(data, nil)
 	if #audit.duplicates > 0 or #audit.malformed > 0 then

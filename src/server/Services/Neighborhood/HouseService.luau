@@ -17,6 +17,8 @@
 -- placed furniture, drawn by DecorService:Draw). The plot part carries the
 -- attribute OwnerUserId so the owner's client can preview placements on it.
 -- The snapshot also carries decor, businesses and estate (their owners' Describe).
+-- 0.47 F housing: and the property rooms (Shared/Util/PropertyRooms, derived
+-- from the house + facility buildings; no save field).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -32,6 +34,9 @@ local MapTags = require(Shared.Util.MapTags)
 local Relocation = require(Shared.Util.Relocation)
 local Placement = require(Shared.Util.Placement)
 local EstateRules = require(Shared.Util.EstateRules)
+local PropertyRooms = require(Shared.Util.PropertyRooms)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local CollectionRules = require(Shared.Util.CollectionRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
@@ -226,6 +231,56 @@ local function refreshPlot(player: Player)
 			Color3.fromRGB(255, 220, 130),
 			{ width = 220, height = 110, maxDistance = 60 }
 		)
+		-- 0.47 G seams (OB-G-25): the earned display plaques (collection
+		-- Plaque_<collection>, Grimoire Trophy_Grimoire<chapter>) beside the
+		-- trophy wall: one greybox tile per plaque (gold = collection, violet =
+		-- Grimoire) on a board, labelled by one sign. Recognition from the
+		-- permanent unlocks only (Shared/Util/CollectionRules.displayPlaques),
+		-- never an item; nothing is drawn before the first plaque.
+		local plaques = CollectionRules.displayPlaques(data)
+		if #plaques > 0 then
+			local columns = 6
+			local rows = math.ceil(#plaques / columns)
+			local board = Build.part(
+				model,
+				"PlaqueWall",
+				Vector3.new(10, 1.2 + rows * 1.1, 0.6),
+				-- along the lot's side edge next to the trophy wall, facing in
+				plot.CFrame
+					* CFrame.new(plot.Size.X / 2 - 1.5, plot.Size.Y / 2 + 1 + (rows * 1.1) / 2, -plot.Size.Z / 2 + 11)
+					* CFrame.Angles(0, math.pi / 2, 0),
+				Color3.fromRGB(60, 45, 32),
+				Enum.Material.Wood
+			)
+			local names: { string } = { Text.format("House.PlaqueHeader", { count = #plaques }) }
+			for index, plaque in plaques do
+				local column = (index - 1) % columns
+				local row = math.floor((index - 1) / columns)
+				local tile = Build.part(
+					model,
+					`Plaque:{plaque.id}`,
+					Vector3.new(1.3, 0.8, 0.2),
+					board.CFrame
+						* CFrame.new(-4.1 + column * 1.6, board.Size.Y / 2 - 0.85 - row * 1.1, -board.Size.Z / 2 - 0.1),
+					if plaque.kind == "Grimoire" then Color3.fromRGB(150, 110, 210) else Color3.fromRGB(230, 190, 90),
+					Enum.Material.Metal
+				)
+				tile:SetAttribute("Plaque", plaque.id)
+				tile:SetAttribute("PlaqueLabel", plaque.label)
+				if index <= 8 then
+					table.insert(names, plaque.label)
+				end
+			end
+			if #plaques > 8 then
+				table.insert(names, Text.format("House.PlaqueMore", { count = #plaques - 8 }))
+			end
+			Build.sign(
+				board,
+				table.concat(names, "\n"),
+				Color3.fromRGB(240, 215, 150),
+				{ width = 220, height = 120, maxDistance = 60 }
+			)
+		end
 		-- Lore shelf: lore pages found
 		local pages = 0
 		for id in data.Unlocks do
@@ -291,7 +346,10 @@ function HouseService:PushSnapshot(player: Player)
 		buildings = BuildingService:Describe(player),
 		research = ResearchService:Describe(player),
 		furniture = data.House.Furniture,
-		ownedFurniture = UnlockService:List(player, "Furniture_"),
+		-- 0.47 F housing: unlocks + quest / chronicle rights + displayable items
+		ownedFurniture = DecorService:OwnedFurniture(player),
+		-- 0.47 F: the six property rooms (0.47 H release: Housing047; off = none shown)
+		rooms = if FeatureFlags.isEnabled("Housing047") then PropertyRooms.describe(data) else {},
 		decor = DecorService:Describe(player),
 		businesses = BusinessService:Describe(player),
 		estate = EstateService:Describe(player),

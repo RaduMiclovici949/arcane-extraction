@@ -24,8 +24,26 @@
 --   CAT.nb.5: Community Hall regional facilities (Config/Crafting
 --   RegionalFacilities) work only in their own neighborhood.
 --   QOL.13: RequestTrackRecipe(recipeId, on) tracks up to MaxTracked recipes.
+--   0.47 F (founder FA-0.47-11): house ownership unlocks crafting. Every
+--   0.47 recipe runs only at the player's own home Workshop / Cauldron (the
+--   public neighborhood stations were removed); the Tavern workbench keeps
+--   its legacy instant recipes and the quest crafts stay at their anchors.
 --   -> CraftJobs({ jobs = { [facility] = { recipe, endsAt } }, tracked, now })
 --   Crafted furniture blueprints are recorded as unlocks at once (FDL.R7.41).
+--   0.47 F recipes (Config/Recipes047F, bible F03 + OB-F-04 boss forges):
+--   at home they also need the facility tier (Util/Relocation.facilityTier >=
+--   recipe.facilityTier); everywhere their gates (Shared/Util/RecipeGates:
+--   research known, extraction proof, boss catalogued, quest done, spell
+--   inscription first-learning rules) and fee (first-learning vs known
+--   replacement). Settlement: inputs + fee are one InventoryService
+--   transaction; the output gets fresh UIDs; a full stash sends it to the
+--   recovery inbox (InventoryService:Deliver, `overflow` recipes only), and
+--   no output exists when the debit fails. The 36 canonical recipes keep
+--   their exact 0.46 behaviour (no gate fields, no overflow).
+--   0.47 H release (Shared/Util/ReleaseGates): a recipe a flag holds back
+--   (Recipes047F rows: Recipes047; runestones: GearProgression; a Chapter A
+--   spell's tome: Spells047) is refused like an unknown recipe and can't be
+--   tracked; a job already running still finishes and can be claimed.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -40,10 +58,18 @@ local Traits = require(Shared.Config.Traits)
 local Net = require(Shared.Net)
 local BulkQuote = require(Shared.Util.BulkQuote)
 local JobRules = require(Shared.Util.JobRules)
+local GearRarity = require(Shared.Util.GearRarity)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local RecipeGates = require(Shared.Util.RecipeGates)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
+local Relocation = require(Shared.Util.Relocation)
+local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 
 local CraftingService = {}
+CraftingService.Random = Random.new() -- 0.47 C02 secondary rerolls (tests may replace it)
+local Enchantable = table.freeze({ Wand = true, Armor = true, Trinket = true })
 local HttpService = game:GetService("HttpService")
 -- Field recipes consume one labelled, non-tradeable commission input per output.
 -- Both input and output belong to this particular accepted job.
@@ -76,6 +102,22 @@ local InventoryService: any
 local RaidService: any
 local UnlockService: any
 local BuildingService: any -- Neighborhood only
+local ProfessionService: any -- 0.47 F professions (Common)
+
+-- 0.47 F professions: a committed craft is a verified outcome: a Cauldron
+-- consumable credits Alchemy, a runestone recipe Runecrafting (once per
+-- `actionKey`, ProfessionService caps it per recipe and day).
+local function creditCraft(player: Player, recipeId: string, recipe: Crafting.Recipe, actionKey: string)
+	local output = Items[recipe.output]
+	if not ProfessionService or not output then
+		return
+	end
+	if output.kind == "Runestone" then
+		ProfessionService:Credit(player, "Rune", recipeId, actionKey)
+	elseif recipe.where == "Cauldron" and output.kind == "Consumable" then
+		ProfessionService:Credit(player, "Potion", recipeId, actionKey)
+	end
+end
 
 local Notify = Net.get("Notify")
 local CraftJobs = Net.get("CraftJobs")
@@ -115,8 +157,8 @@ local function stationLevel(player: Player, where: string): number
 	return if buildingType then BuildingService:GetLevel(player, buildingType) else 0
 end
 
--- Why this player can't use this recipe here (nil = allowed).
-local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
+-- Why this player can't use this recipe at home / its fixed place (nil = allowed).
+local function homeBlocked(player: Player, recipe: Crafting.Recipe): string?
 	local kind = PlaceInfo.kind()
 	if recipe.where == "Tavern" then
 		return if kind == "Tavern" then nil else "Craft that at the Tavern workbench."
@@ -139,7 +181,40 @@ local function recipeBlocked(player: Player, recipe: Crafting.Recipe): string?
 			then "Wand Workshop"
 			else "Cauldron Hut"}.`
 	end
+	-- 0.47 F (M8.17): the home facility must reach the recipe's tier
+	if recipe.facilityTier and Relocation.facilityTier(DataService:GetData(player)) < recipe.facilityTier then
+		return Text.format("Recipes047.NeedsFacilityTier", { tier = recipe.facilityTier })
+	end
 	return nil
+end
+
+-- 0.47 F recipes: the gates and fee of this recipe for this player.
+function CraftingService:Gate(player: Player, recipe: Crafting.Recipe): (string?, number)
+	local data = DataService:GetData(player)
+	local facts =
+		RecipeGates.facts(data, if data then data.Level or 1 else 1, if data then Spellbook.list(data) else {})
+	local why, args = RecipeGates.blocked(recipe, facts)
+	local fee = RecipeGates.fee(recipe, facts)
+	if why then
+		return if args then Text.format(why, args) else Text.get(why), fee
+	end
+	return nil, fee
+end
+
+-- 0.47 F: the owner-overflow settlement. Takes the inputs + fee in one
+-- transaction (nothing else), then delivers `count` fresh items: stash while
+-- there is room, else the recovery inbox (FB.14). No output if the debit fails.
+local function settleOverflow(player: Player, recipeId: string, recipe: Crafting.Recipe, tx: any?): boolean
+	if tx and not InventoryService:Transact(player, tx) then
+		return false
+	end
+	for _ = 1, recipe.count do
+		local item = InventoryService:CreateItem(recipe.output)
+		if item then
+			InventoryService:Deliver(player, item, `Craft {recipeId}`)
+		end
+	end
+	return true
 end
 
 local function onRequestCraft(player: Player, recipeId: unknown)
@@ -148,15 +223,25 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	end
 	local recipe = Crafting.Recipes[recipeId :: string]
 	local output = recipe and Items[recipe.output]
-	if not recipe or not output or not canRequest(player) then
+	if
+		not recipe
+		or not output
+		or not ReleaseGates.recipeLive(recipeId :: string, recipe)
+		or not canRequest(player)
+	then
 		return
 	end
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) then
 		return
 	end
-	local reason = recipeBlocked(player, recipe)
+	local reason, facility = homeBlocked(player, recipe), recipe.where
 	if reason then
 		Notify:FireClient(player, reason, "bad")
+		return
+	end
+	local gate, gold = CraftingService:Gate(player, recipe)
+	if gate then
+		Notify:FireClient(player, gate, "bad")
 		return
 	end
 	-- Stash room is decided by InventoryService:Transact (an overflowing stash
@@ -192,23 +277,21 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 		end
 		table.insert(valuables, { templateId = templateId, count = count })
 	end
-	if (recipe.gold or 0) > DataService:GetGold(player) then
-		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = recipe.gold }), "bad")
+	if gold > DataService:GetGold(player) then
+		Notify:FireClient(player, Text.format("Crafting.NeedsGold", { gold = gold }), "bad")
 		return
 	end
 	-- M8.22: advanced recipes become a timed job (paid now, claimed later)
 	if JobRules.isTimed(recipe) then
 		local crafting = jobsOf(player)
-		local busy = if crafting
-			then JobRules.facilityBusy(crafting.Jobs, recipe.where)
-			else Text.get("Crafting.NotLoaded")
+		local busy = if crafting then JobRules.facilityBusy(crafting.Jobs, facility) else Text.get("Crafting.NotLoaded")
 		if busy then
 			Notify:FireClient(player, busy, "bad")
 			return
 		end
 		local paid = InventoryService:Transact(player, {
 			reason = `CraftJob:{recipeId}`,
-			spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+			spendGold = if gold > 0 then gold else nil,
 			takeMaterials = if next(recipe.materials) then recipe.materials else nil,
 			takeFromStash = if #valuables > 0 then valuables else nil,
 		})
@@ -217,7 +300,7 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 			return
 		end
 		local seconds = JobRules.craftSeconds(recipe)
-		crafting.Jobs[recipe.where] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
+		crafting.Jobs[facility] = { Recipe = recipeId :: string, EndsAt = Clock.now() + seconds }
 		Notify:FireClient(
 			player,
 			Text.format(
@@ -232,13 +315,18 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	-- Take materials + valuables + gold and grant the output in one
 	-- all-or-nothing step (0.25 WP3; 0.2 refunded valuables as NEW items,
 	-- which changed their UIDs and conditions).
-	local ok, failure = InventoryService:Transact(player, {
+	local tx: any = {
 		reason = `Craft:{recipe.output}`,
-		spendGold = if (recipe.gold or 0) > 0 then recipe.gold else nil,
+		spendGold = if gold > 0 then gold else nil,
 		takeMaterials = if next(recipe.materials) then recipe.materials else nil,
 		takeFromStash = if #valuables > 0 then valuables else nil,
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
-	})
+	}
+	local ok, failure, result = InventoryService:Transact(player, tx)
+	if not ok and failure == "stash full" and recipe.overflow then
+		tx.grantToStash = nil
+		ok = settleOverflow(player, recipeId :: string, recipe, tx)
+	end
 	if not ok then
 		Notify:FireClient(
 			player,
@@ -259,6 +347,12 @@ local function onRequestCraft(player: Player, recipeId: unknown)
 	)
 	RaidService:CountStat(player, "Crafts") -- M9.9
 	collectUnlocks(player, output)
+	creditCraft(
+		player,
+		recipeId :: string,
+		recipe,
+		`craft:{recipeId}:{if result and result.opId then result.opId else Clock.now()}`
+	)
 end
 
 -- M8.22: claim a finished timed job into the stash (all or nothing).
@@ -288,6 +382,9 @@ local function onRequestClaim(player: Player, facility: unknown)
 		reason = `CraftClaim:{job.Recipe}`,
 		grantToStash = { { templateId = recipe.output, count = recipe.count } },
 	})
+	if not ok and recipe.overflow then
+		ok = settleOverflow(player, job.Recipe, recipe, nil) -- already paid: owner overflow
+	end
 	if not ok then
 		Notify:FireClient(player, Text.get("Crafting.YourStashIsFull2"), "bad")
 		return
@@ -301,6 +398,7 @@ local function onRequestClaim(player: Player, facility: unknown)
 	)
 	RaidService:CountStat(player, "Crafts")
 	collectUnlocks(player, output)
+	creditCraft(player, job.Recipe, recipe, `craftjob:{facility}:{job.Recipe}:{job.EndsAt}`)
 	CraftingService:PushJobs(player)
 end
 
@@ -309,7 +407,8 @@ local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
 	if typeof(recipeId) ~= "string" or #(recipeId :: string) > 40 or typeof(on) ~= "boolean" then
 		return
 	end
-	if not Crafting.Recipes[recipeId :: string] or not canRequest(player) then
+	local recipe = Crafting.Recipes[recipeId :: string]
+	if not recipe or (on and not ReleaseGates.recipeLive(recipeId :: string, recipe)) or not canRequest(player) then
 		return
 	end
 	local crafting = jobsOf(player)
@@ -333,8 +432,53 @@ local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
 	CraftingService:PushJobs(player)
 end
 
+-- 0.47 C02 (GearProgression flag): the Enchanting Table rerolls only the
+-- SECONDARY modifiers of a wand / armor / trinket that has rolled ones
+-- (Util/GearRarity: same rarity budget, same per-attribute cap). The fixed
+-- primary trait never changes (a legacy per-item trait stays as it is).
+-- Payment and the new secondaries are one InventoryService transaction.
+local function rerollSecondaries(player: Player, uid: string, item: any, template: any)
+	if not Enchantable[template.kind] then
+		Notify:FireClient(player, Text.get("Crafting.EnchantOnlyGear"), "bad")
+		return
+	end
+	local rarity = item.r
+	if type(rarity) ~= "string" or (GearRarity.Budget[rarity] or 0) <= 0 then
+		Notify:FireClient(player, Text.get("Crafting.NoSecondariesToReroll"), "info")
+		return
+	end
+	local cost = Crafting.Enchant
+	local gold = cost.goldPerTier * template.tier
+	local secondaries = GearRarity.roll(CraftingService.Random, template.kind, rarity)
+	local ok = InventoryService:Transact(player, {
+		reason = `Enchant:{uid}`,
+		spendGold = if gold > 0 then gold else nil,
+		takeMaterials = { Essence = cost.essence, Gem = cost.gem },
+		setFields = { uid = uid, fields = { s = secondaries } },
+	})
+	if not ok then
+		Notify:FireClient(
+			player,
+			Text.format("Crafting.RerollNeeds", { essence = cost.essence, gem = cost.gem, gold = gold }),
+			"bad"
+		)
+		return
+	end
+	local parts: { string } = {}
+	for attribute, points in secondaries do
+		table.insert(parts, `{attribute} +{points}`)
+	end
+	table.sort(parts)
+	Notify:FireClient(
+		player,
+		Text.format("Crafting.SecondariesNow", { name = template.displayName, list = table.concat(parts, ", ") }),
+		"good"
+	)
+end
+
 -- Enchanting Table: a new random trait of the same slot and tier for an
 -- armor or trinket in your stash. Costs Crafting.Enchant per item tier.
+-- 0.47 C02: with GearProgression on, rerollSecondaries instead.
 local function onRequestEnchant(player: Player, uid: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 or not canRequest(player) then
 		return
@@ -354,13 +498,30 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		end
 	end
 	local template = item and Items[item.id]
+	if template and FeatureFlags.isEnabled("GearProgression") then
+		rerollSecondaries(player, uid :: string, item, template)
+		return
+	end
 	if not template or (template.kind ~= "Armor" and template.kind ~= "Trinket") then
+		return
+	end
+	-- 0.47 E closure (FA-0.47-06): a boss piece keeps its boss trait
+	-- 0.47 F: so does a crafted piece (its bible fixed trait, Config/CraftedGear047F)
+	local fixed = template.trait and Traits[template.trait]
+	if fixed and (fixed.boss or fixed.crafted) then
+		Notify:FireClient(player, Text.get(if fixed.boss then "BossGear.NoReroll" else "CraftedGear.NoReroll"), "info")
 		return
 	end
 	local current = ItemRules.traitOf(item)
 	local options: { string } = {}
 	for traitId, trait in Traits do
-		if trait.slot == template.kind and trait.tier == template.tier and traitId ~= current then
+		if
+			trait.slot == template.kind
+			and trait.tier == template.tier
+			and traitId ~= current
+			and not trait.boss
+			and not trait.crafted
+		then
 			table.insert(options, traitId)
 		end
 	end
@@ -542,6 +703,7 @@ function CraftingService:Init(registry)
 	RaidService = registry.RaidService
 	UnlockService = registry.UnlockService
 	BuildingService = registry.BuildingService
+	ProfessionService = registry.ProfessionService
 end
 
 function CraftingService:Start()

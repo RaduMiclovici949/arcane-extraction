@@ -15,6 +15,9 @@ export type Trait = {
 	slot: "Wand" | "Trinket" | "Armor",
 	tier: number,
 	mods: { [string]: any },
+	boss: string?, -- 0.47 E (FA-0.47-06): a boss piece trait (Config/BossGear047; never rerolled)
+	crafted: boolean?, -- 0.47 F: a crafted piece's fixed trait (Config/CraftedGear047F; never rerolled)
+	school: string?, -- 0.47 F: its spell modifiers act only on spells of this element (Util/Modifiers)
 }
 
 local Traits: { [string]: Trait } = {
@@ -168,12 +171,15 @@ local Traits: { [string]: Trait } = {
 		tier = 2,
 		mods = { walkSpeed = 1.08 },
 	},
+	-- 0.47 C02: retuned (inert since 0.45 removed the Ghost timer). A wider
+	-- container glow than Cat's Eye; it changes nothing about Ghost or Red
+	-- time. [DEFAULT] (0.47 autonomous design)
 	GhostLantern = {
-		displayName = "Lingering",
-		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
+		displayName = "Spirit Light",
+		description = "Containers within 25 studs glow",
 		slot = "Trinket",
 		tier = 3,
-		mods = { ghostTime = 60 },
+		mods = { containerSense = 25 },
 	},
 	LuckyClover = {
 		displayName = "Fortune",
@@ -254,12 +260,16 @@ local Traits: { [string]: Trait } = {
 		tier = 3,
 		mods = { stormTaken = 0.7 },
 	},
+	-- 0.47 C02: retuned (inert since 0.45). Quieter break-ins, casts and
+	-- footsteps (NoiseService; capped by Config/StatCaps noiseReduction). It
+	-- does not shorten Red or reward idling as a Ghost. [DEFAULT] (0.47
+	-- autonomous design)
 	Nightshade = {
-		displayName = "Nightshade",
-		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
+		displayName = "Muffled",
+		description = "Your break-ins, spells and footsteps make 15% less noise",
 		slot = "Armor",
 		tier = 3,
-		mods = { ghostTime = 45 },
+		mods = { noiseReduction = 0.15 },
 	},
 	WardensPlate = {
 		displayName = "Bulwark",
@@ -290,6 +300,38 @@ local Traits: { [string]: Trait } = {
 		mods = { breakInTime = 0.7, searchTime = 0.8 },
 	},
 }
+
+-- 0.47 E closure (FA-0.47-06): the 32 boss piece traits and their Witnessed
+-- variants. Their mechanics are not stat mods: BossGearService runs them
+-- (Config/BossGear047 trigger + effects, Util/BossGearRules).
+local BossGear047 = require(script.Parent.BossGear047)
+for id, def in BossGear047.Traits do
+	assert(Traits[id] == nil, `Boss trait {id} collides with a gear trait`)
+	Traits[id] = {
+		displayName = def.displayName,
+		description = def.description,
+		slot = def.slot,
+		tier = def.tier,
+		mods = {},
+		boss = def.boss,
+	}
+end
+
+-- 0.47 F (lane F-items): the fixed traits of the crafted equipment
+-- (Config/CraftedGear047F, bible values); never offered by a reroll.
+local CraftedGear047F = require(script.Parent.CraftedGear047F)
+for id, def in CraftedGear047F do
+	assert(Traits[id] == nil, `Crafted trait {id} collides with a gear trait`)
+	Traits[id] = {
+		displayName = def.displayName,
+		description = def.description,
+		slot = def.slot,
+		tier = def.tier,
+		mods = table.clone(def.mods),
+		crafted = true,
+		school = def.school,
+	}
+end
 
 local GearStats = require(script.Parent.GearStats)
 for id, trait in Traits do

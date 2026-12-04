@@ -21,8 +21,10 @@ local Houses = require(Shared.Config.Houses)
 local Text = require(Shared.Util.Text)
 local Buildings = require(Shared.Config.Buildings)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local EstateRules = require(Shared.Util.EstateRules)
 local Research = require(Shared.Config.Research)
+local ResearchKnowledge = require(Shared.Util.ResearchKnowledge)
 local Items = require(Shared.Config.Items)
 local Shops = require(Shared.Config.Shops)
 local Net = require(Shared.Net)
@@ -373,21 +375,35 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 			table.insert(queued, q.id)
 		end
 		for i, def in Research.List do
+			if not ReleaseGates.researchLive(def) then
+				continue -- 0.47 H release: a project a flag holds back is not listed
+			end
 			local costs = { `{def.gold} g` }
 			for _, req in def.valuables do
 				local template = Items[req.templateId]
 				table.insert(costs, `{req.count}x {if template then template.displayName else req.templateId}`)
 			end
 			local text = `{def.displayName}  ·  {table.concat(costs, " + ")}  ·  {formatDuration(def.seconds)}`
+			-- 0.47 F research: what the knowledge project records, and why it waits
+			local waiting = home and home.research.waiting and home.research.waiting[def.id]
+			if ResearchKnowledge.isKnowledge(def) then
+				text ..= `  ·  {Text.get(ResearchKnowledge.kindLabel(def))}`
+			end
 			local actions: { ItemUi.Action } = {}
 			if table.find(done, def.id) then
 				text ..= "  ·  DONE"
+				local lore = ResearchKnowledge.loreOf(def)
+				if lore then
+					text ..= `  ·  {Text.format("Ui.Research.LoreDone", { title = lore.title })}`
+				end
 			elseif active and active.id == def.id then
 				text ..= "  ·  in progress"
 			elseif table.find(queued, def.id) then
 				text ..= "  ·  queued"
 			elseif home and (home.facilityTier or home.houseTier) < def.minHouseTier then
 				text ..= `  ·  needs facility tier {def.minHouseTier}`
+			elseif waiting then
+				text ..= `  ·  {waiting}`
 			else
 				table.insert(actions, {
 					text = if active then "Queue" else "Research",
@@ -430,7 +446,8 @@ function HomeController:Start()
 		stationType = "HomeShop",
 		title = "Home Shop",
 		note = "Cheaper than the Tavern. A bigger house and finished research unlock more.",
-		offers = Shops.Home,
+		-- 0.47 C04 vendor offers; 0.47 H release: without offers a flag holds back
+		offers = ReleaseGates.liveOffers(Shops.listFor("Home", FeatureFlags.isEnabled(Shops.VendorFlag))),
 		lockedReason = function(offer)
 			if not home or (home.facilityTier or home.houseTier) < (offer.houseTier or 0) then
 				return `needs facility tier {offer.houseTier}`

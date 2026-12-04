@@ -15,12 +15,12 @@ return function(Runtime: any, Test: any)
 	local Player = Runtime.require(Config .. "Player")
 
 	describe("Spells", function()
-		it("has all 62 spells", function()
+		it("has all 134 spells (62 inherited + 66 from 0.47A + 6 noncombat utility, GDE-G02)", function()
 			local count = 0
 			for _ in Spells do
 				count += 1
 			end
-			expect(count).toBe(62)
+			expect(count).toBe(134)
 		end)
 
 		it("every non-issued spell has a tome item", function()

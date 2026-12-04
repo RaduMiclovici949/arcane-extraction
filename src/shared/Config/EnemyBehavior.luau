@@ -6,7 +6,18 @@
 -- enemy in Config/Guards (`rank`, `telegraph`, `hazard`).
 -- [DEFAULT] (0.46 autonomous design) for every number and icon here.
 
-export type StateId = "Idle" | "Investigate" | "Chase" | "Telegraph" | "Attack" | "Leash" | "Flee" | "Retreat" | "Cover"
+export type StateId =
+	"Idle"
+	| "Investigate"
+	| "Chase"
+	| "Telegraph"
+	| "Attack"
+	| "Leash"
+	| "Flee"
+	| "Retreat"
+	| "Cover"
+	| "Patrol"
+	| "Recover"
 export type Shape = "Circle" | "Square" | "Diamond" | "Pill"
 export type StateLook = { icon: string, label: string, color: Color3, shape: Shape? }
 export type TelegraphKind = "Melee" | "Ranged" | "Special"
@@ -56,6 +67,9 @@ return table.freeze({
 		Flee = { icon = ">>", label = "Fleeing", color = SKY, shape = "Pill" },
 		Retreat = { icon = "+", label = "Regrouping", color = GREEN, shape = "Circle" },
 		Cover = { icon = "#", label = "Taking cover", color = PURPLE, shape = "Square" },
+		-- 0.47 E01 (Config/Enemies047 families): walking its route; the counter window
+		Patrol = { icon = "..", label = "Patrolling", color = GREY, shape = "Pill" },
+		Recover = { icon = "*", label = "Exposed", color = GREEN, shape = "Diamond" },
 	} :: { [StateId]: StateLook }),
 
 	-- WS.53: every attack waits this long after its ground marker appears.

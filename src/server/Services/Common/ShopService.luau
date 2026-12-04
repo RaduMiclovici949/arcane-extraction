@@ -4,6 +4,11 @@
 --   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
 --                  finished research (Config/Research)
 -- 0.46 M6.7: non-essential stock rotates every 4 h (Shared/Util/ShopRotation).
+-- 0.47 H release: offers of content a flag holds back (Shared/Util/ReleaseGates)
+-- are refused like unknown offers and left out of the preset quote.
+-- 0.47 C04: with the EconomyVendors flag on, the 0.47 vendor offers
+-- (Shops.Vendor047: sidegrades, material sinks) are on sale too; an offer
+-- with `materials` takes those crafting materials in the same transaction.
 --
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
 -- looks up the price, checks the gates and stash space BEFORE taking gold,
@@ -19,8 +24,11 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Relocation = require(Shared.Util.Relocation)
 local ShopRotation = require(Shared.Util.ShopRotation)
 local PresetQuote = require(Shared.Util.PresetQuote)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
 
 local ShopService = {}
 
@@ -42,13 +50,39 @@ local function offersHere(): { [string]: Shops.Offer }?
 	return nil
 end
 
+-- 0.47 C04: an offer by id here: the base list, then the vendor offers
+-- while the EconomyVendors flag is on. 0.47 H release: an offer whose item
+-- a flag still holds back (a Chapter A spell tome, Shared/Util/ReleaseGates)
+-- is no offer at all.
+local function offerHere(offerId: string): Shops.Offer?
+	local offers = offersHere()
+	if not offers then
+		return nil
+	end
+	if offers[offerId] then
+		return if ReleaseGates.offerLive(offers[offerId]) then offers[offerId] else nil
+	end
+	if not FeatureFlags.isEnabled(Shops.VendorFlag) then
+		return nil
+	end
+	local shop = if PlaceInfo.kind() == "Tavern" then "Tavern" else "Home"
+	return Shops.Vendor047ById[shop][offerId]
+end
+
 -- Why this player can't buy this offer right now (nil = allowed).
 local function gateReason(data: any, offer: Shops.Offer): string?
 	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
 		return `Needs facility tier {offer.houseTier} (house or neighborhood).`
 	end
-	if offer.research and not table.find(data.Research.Done, offer.research) then
-		return "Research it in your Arcane Library first."
+	-- FA-0.47-01: a spell learned from a studied tome counts as researched
+	-- (SpellLearning047 on; FA-0.47-16 off = the 0.46 rule: research only)
+	if offer.research then
+		local learned = if FeatureFlags.isEnabled("SpellLearning047")
+			then Spellbook.isLearned(data, offer.research)
+			else table.find(data.Research.Done, offer.research) ~= nil
+		if not learned then
+			return "Research it in your Arcane Library first."
+		end
 	end
 	return nil
 end
@@ -58,8 +92,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 	if typeof(offerId) ~= "string" or #(offerId :: string) > 64 then
 		return
 	end
-	local offers = offersHere()
-	local offer = offers and offers[offerId :: string]
+	local offer = offerHere(offerId :: string)
 	local template = offer and Items[offer.templateId]
 	if not offer or not template then
 		return
@@ -86,6 +119,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 	local ok, failure = InventoryService:Transact(player, {
 		reason = `Shop:{offer.templateId}`,
 		spendGold = offer.price,
+		takeMaterials = offer.materials,
 		grantToStash = { { templateId = offer.templateId } },
 	})
 	if not ok then
@@ -93,6 +127,11 @@ local function onRequestBuy(player: Player, offerId: unknown)
 			player,
 			if failure == "stash full"
 				then Text.get("Shop.YourStashIsFull")
+				elseif
+					failure
+					and string.sub(failure, 1, 11) == "not enough "
+					and failure ~= "not enough gold"
+				then Text.format("Shop.NotEnoughMaterials", { material = string.sub(failure, 12) })
 				elseif failure == "not enough gold" then Text.format(
 					"Shop.NotEnoughGoldNeeded",
 					{ price = offer.price }
@@ -120,7 +159,7 @@ function ShopService:QuoteMissing(missing: { string }): PresetQuote.Quote?
 	if PlaceInfo.kind() ~= "Tavern" then
 		return nil
 	end
-	return PresetQuote.quote(missing, Shops.TavernById, tierOf, os.time())
+	return PresetQuote.quote(missing, ReleaseGates.liveOffersById(Shops.TavernById), tierOf, os.time())
 end
 
 -- Buys exactly the quote the player saw (same version) in one

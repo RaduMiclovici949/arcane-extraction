@@ -32,6 +32,22 @@ local parents: { [Node]: Node } = {}
 local loaded: { [Node]: any } = {}
 local root: Node
 
+-- Optional load statistics (read by `tests/run --timing`; never changes behaviour).
+local stats = {
+	executions = 0, -- module chunks run (cached returns are not counted)
+	freshExecutions = 0, -- of those, runs under a loadFresh override set
+	jsonDecodes = 0,
+	fileReads = 0,
+	compiles = 0,
+	readSeconds = 0,
+	compileSeconds = 0,
+	perPath = {} :: { [string]: number },
+	selfSeconds = {} :: { [string]: number }, -- time running each module's own chunk, minus nested loads
+}
+-- stack: time spent in nested loads of each chunk being run (stats only; a
+-- chunk that errors leaves it unbalanced, which only skews the timing table)
+local nestedSeconds = { 0 }
+
 -- Deterministic stand-in for Roblox's Random (tests only need repeatability).
 local Random = {}
 Random.__index = Random
@@ -140,6 +156,42 @@ local function fileOf(node: Node): string?
 	return nil
 end
 
+-- Source text and compiled bytecode, once per file per run. Both are pure
+-- functions of the file (nothing writes under src/ or content/ during a run),
+-- so this only skips repeated disk reads and compiles: every load still RUNS
+-- the chunk in its own new environment, so loadFresh copies stay fresh.
+local sources: { [string]: string } = {}
+local bytecodes: { [string]: string } = {}
+
+local function sourceOf(path: string): string
+	local source = sources[path]
+	if source == nil then
+		local readStart = os.clock()
+		source = fs.readFile(path)
+		stats.fileReads += 1
+		stats.readSeconds += os.clock() - readStart
+		sources[path] = source
+	end
+	return source :: string
+end
+
+local function bytecodeOf(path: string, source: string): string
+	local bytecode = bytecodes[path]
+	if bytecode == nil then
+		local compileStart = os.clock()
+		local ok, compiled = pcall(luau.compile, source)
+		if not ok then
+			-- a syntax error: let luau.load report it with the file name, as before
+			luau.load(source, { debugName = path })
+		end
+		bytecode = compiled
+		stats.compiles += 1
+		stats.compileSeconds += os.clock() - compileStart
+		bytecodes[path] = bytecode
+	end
+	return bytecode :: string
+end
+
 function loadModule(node: Node, overrides: { [string]: any }?): any
 	if overrides == nil and loaded[node] ~= nil then
 		return loaded[node]
@@ -149,8 +201,9 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 	end
 	local path = fileOf(node)
 	assert(path, `{node.name} has no source file`)
-	local source = fs.readFile(path)
+	local source = sourceOf(path)
 	if string.sub(path, -5) == ".json" then
+		stats.jsonDecodes += 1
 		return serde.decode("json", source)
 	end
 	local gameProxy = proxyOf(root)
@@ -192,8 +245,19 @@ function loadModule(node: Node, overrides: { [string]: any }?): any
 			environment[key] = value
 		end
 	end
-	local chunk = luau.load(source, { debugName = path, environment = environment })
+	local chunk = luau.load(bytecodeOf(path, source), { debugName = path, environment = environment })
+	stats.executions += 1
+	if overrides ~= nil then
+		stats.freshExecutions += 1
+	end
+	stats.perPath[path] = (stats.perPath[path] or 0) + 1
+	table.insert(nestedSeconds, 0)
+	local runStart = os.clock()
 	local result = chunk()
+	local elapsed = os.clock() - runStart
+	local nested = table.remove(nestedSeconds) :: number
+	stats.selfSeconds[path] = (stats.selfSeconds[path] or 0) + elapsed - nested
+	nestedSeconds[#nestedSeconds] += elapsed
 	if overrides == nil then
 		loaded[node] = result
 	else
@@ -257,6 +321,8 @@ function Runtime.rootChild(name: string): any
 	end
 	return nil
 end
+
+Runtime.stats = stats
 
 Runtime.Random = Random
 Runtime.Vector3 = roblox.Vector3

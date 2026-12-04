@@ -4,18 +4,27 @@
 -- Updated by a required settlement step ("Expedition"), so it happens
 -- exactly once per run with the rest of the settlement (0.25 H01).
 -- QueueService asks :AdmissionMember for Util/Admission.
+-- 0.47 G-dual (OB-G-65): the member's power is the EffectivePower snapshot
+-- (gear score x identity, both lineages; IdentityService:GetPowerIdentity).
+-- With identities off it is exactly the gear score, as before.
+-- 0.47 H (save v33, OB-G-46): the same step keeps Expedition.Recent, the last
+-- run outcomes with their counted-loss flag (Util/RunHistory), once per run
+-- id; Watch duty runs are not part of it. :LossStreak reads it.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local EffectivePower = require(Shared.Util.EffectivePower)
 local Admission = require(script.Parent.Parent.Parent.Util.Admission)
+local RunHistory = require(script.Parent.Parent.Parent.Util.RunHistory)
 
 local ExpeditionService = {}
 
 local DataService: any
 local RaidService: any
 local InventoryService: any
+local IdentityService: any
 
 -- Admission facts for one player (nil if not loaded).
 function ExpeditionService:AdmissionMember(player: Player): Admission.Member?
@@ -43,7 +52,10 @@ function ExpeditionService:AdmissionMember(player: Player): Admission.Member?
 		equippedTiers = tiers,
 		lastMapId = if record.LastMapId ~= "" then record.LastMapId else nil,
 		lastSettledAt = if (record.LastSettledAt or 0) > 0 then record.LastSettledAt else nil,
-		power = InventoryService:GetGearScore(player),
+		power = EffectivePower.power(
+			InventoryService:GetGearScore(player),
+			IdentityService and IdentityService:GetPowerIdentity(player)
+		),
 	}
 end
 
@@ -52,10 +64,18 @@ function ExpeditionService:IsBeginner(player: Player): boolean
 	return data ~= nil and data.Expedition ~= nil and Admission.isBeginner(data.Expedition.Completed)
 end
 
+-- 0.47 H (OB-G-46): counted losses right before run `runId` (Util/RunHistory).
+function ExpeditionService:LossStreak(player: Player, runId: string?, at: number): number
+	local data = DataService:GetData(player)
+	local record = data and data.Expedition
+	return RunHistory.lossStreak(record and record.Recent, runId, at)
+end
+
 function ExpeditionService:Init(registry)
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
+	IdentityService = registry.IdentityService
 end
 
 function ExpeditionService:Start()
@@ -71,6 +91,10 @@ function ExpeditionService:Start()
 		end
 		record.LastMapId = summary.mapId
 		record.LastSettledAt = now
+		if type(record.Recent) ~= "table" then
+			record.Recent = {} -- the owner's write-if-absent (v33 migration does the same)
+		end
+		RunHistory.record(record.Recent, RunHistory.entry(summary, now))
 		player:SetAttribute("Beginner", Admission.isBeginner(record.Completed))
 		player:SetAttribute("LastMapId", summary.mapId) -- 0.46 QOL.22: the board preselects it
 	end)

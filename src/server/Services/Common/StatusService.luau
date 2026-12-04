@@ -28,6 +28,7 @@ export type ApplyOptions = {
 	magnitude: number?,
 	source: Player?,
 	element: string?, -- element of the spell that applied it (combos)
+	healTaken: number?, -- 0.47 G02 mastery: this application's healing multiplier (else the def's)
 }
 
 type Active = {
@@ -37,6 +38,7 @@ type Active = {
 	magnitude: number,
 	source: Player?,
 	element: string?,
+	healTaken: number?,
 }
 
 type Saved = { walkSpeed: number?, jumpHeight: number?, jumpPower: number?, scale: number? }
@@ -198,12 +200,19 @@ local function refresh(humanoid: Humanoid)
 			table.insert(ids, id)
 			if id == "Mark" and entry.source then
 				markedBy = entry.source.UserId
+			elseif Statuses[id] and Statuses[id].mark and entry.source then
+				humanoid:SetAttribute(`{id}By`, entry.source.UserId) -- 0.47A visible caster-specific mark
 			end
 		end
 	end
 	table.sort(ids)
 	humanoid:SetAttribute("Status", if #ids > 0 then table.concat(ids, ",") else nil)
 	humanoid:SetAttribute("MarkedBy", markedBy)
+	for id, def in Statuses do
+		if def.mark and not (list and list[id]) then
+			humanoid:SetAttribute(`{id}By`, nil)
+		end
+	end
 
 	fire(changedCallbacks, humanoid)
 end
@@ -276,6 +285,7 @@ function StatusService:Apply(humanoid: Humanoid, id: string, options: ApplyOptio
 		magnitude = magnitude,
 		source = options.source,
 		element = options.element or def.element,
+		healTaken = options.healTaken,
 	}
 	refresh(humanoid)
 	if def.interrupts then
@@ -323,10 +333,24 @@ function StatusService:Has(humanoid: Humanoid, id: string): boolean
 	return entry ~= nil and entry.expires > os.clock()
 end
 
+-- 0.47 E closure: the magnitude of an active status (nil = not active).
+function StatusService:MagnitudeOf(humanoid: Humanoid, id: string): number?
+	local list = active[humanoid]
+	local entry = list and list[id]
+	return if entry and entry.expires > os.clock() then entry.magnitude else nil
+end
+
 function StatusService:GetSource(humanoid: Humanoid, id: string): Player?
 	local list = active[humanoid]
 	local entry = list and list[id]
 	return entry and entry.source
+end
+
+-- 0.47A: element tag of an active status (Shatter Orb cashes in Frost slows only).
+function StatusService:ElementOf(humanoid: Humanoid, id: string): string?
+	local list = active[humanoid]
+	local entry = list and list[id]
+	return if entry and entry.expires > os.clock() then entry.element else nil
 end
 
 function StatusService:CanCast(humanoid: Humanoid): boolean
@@ -390,8 +414,9 @@ function StatusService:HealMultiplier(humanoid: Humanoid): number
 	local list = active[humanoid]
 	if list then
 		for _, entry in list do
-			if entry.def.healTaken then
-				multiplier *= entry.def.healTaken
+			local healTaken = entry.healTaken or entry.def.healTaken
+			if healTaken then
+				multiplier *= healTaken
 			end
 		end
 	end

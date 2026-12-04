@@ -40,4 +40,7 @@ return table.freeze({
 	AtlasSite = "AtlasSite", -- BasePart, attribute AtlasId
 	EncounterArena = "EncounterArena", -- BasePart, attribute EncounterId
 	Anchor = "Anchor", -- BasePart, attribute Anchor: exact authored world locator
+	SpellCrossing = "SpellCrossing", -- 0.47A BasePart spanning a gap/shallow water; attribute Crossing = "Ice" | "Root" (Ice Bridge, Rootbridge)
+	GlyphAnchor = "GlyphAnchor", -- 0.47A BasePart: a hidden glyph Beacon Glyph lights; attribute ClueKey (Config/Strings), optional PuzzleId
+	MagicFixture = "MagicFixture", -- 0.47A BasePart a noncombat utility spell works on; attribute Fixture (Config/Fixtures.Kinds) + kind attributes (FixtureService)
 })

@@ -86,4 +86,48 @@ function EventScheduler.plan(seed: number, from: number, horizon: number, defs: 
 	return result
 end
 
+-- 0.47 E03: decide a planned instance at its start time. The planned event
+-- runs when ready(def) says it can; otherwise a ready definition of the same
+-- size that fits the planned slot replaces it (same start, its own length,
+-- never past the planned end, so the one-major rule of plan() still holds);
+-- nil = the slot stays empty (no fake event). Planned events whose
+-- definition is missing pass through unchanged (the caller ignores them).
+function EventScheduler.resolve(instance: Instance, defs: { Def }, ready: (Def) -> boolean, rng: Random): Instance?
+	local planned: Def? = nil
+	for _, def in defs do
+		if def.id == instance.eventId then
+			planned = def
+			break
+		end
+	end
+	if planned == nil or ready(planned) then
+		return instance
+	end
+	local slot = instance.endsAt - instance.startsAt
+	local pool: { Def } = {}
+	for _, def in defs do
+		if
+			def.enabled
+			and def.size == instance.size
+			and def.id ~= instance.eventId
+			and def.minutes.min * 60 <= slot
+			and ready(def)
+		then
+			table.insert(pool, def)
+		end
+	end
+	local def = pick(pool, rng)
+	if def == nil then
+		return nil
+	end
+	local length = math.min(slot, rng:NextNumber(def.minutes.min, def.minutes.max) * 60)
+	return {
+		id = `{instance.id}>{def.id}`,
+		eventId = def.id,
+		size = instance.size,
+		startsAt = instance.startsAt,
+		endsAt = instance.startsAt + length,
+	}
+end
+
 return EventScheduler

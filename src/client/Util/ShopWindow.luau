@@ -53,6 +53,15 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 			if template then
 				local detail = ItemUi.detail(offer.templateId)
 				local text = if detail ~= "" then `{template.displayName}  ·  {detail}` else template.displayName
+				-- 0.47 C04: crafting materials an offer also takes (material sink)
+				if offer.materials then
+					local parts: { string } = {}
+					for material, count in offer.materials do
+						table.insert(parts, `{material} {count}`)
+					end
+					table.sort(parts)
+					text ..= Text.format("Ui.ShopWindow.AlsoMaterials", { materials = table.concat(parts, ", ") })
+				end
 				local locked = if options.lockedReason then options.lockedReason(offer) else nil
 				local actions: { ItemUi.Action } = {}
 				if locked then

@@ -1,0 +1,213 @@
+bible_id,name,status,runtime_id,method,kind,service,work_anchor_base,rumor
+T.N1,Bramblewick,existing,T.N1,exact id,,,,
+T.N2,Professor Elowen,existing,T.N2,exact id,,,,
+T.N3,Garrick Ironwood,existing,T.N3,exact id,,,,
+T.N4,Tilda Copperpot,existing,T.N4,exact id,,,,
+T.N5,Silas Wren,existing,T.N5,exact id,,,,
+T.N6,Captain Brann,existing,T.N6,exact id,,,,
+T.N7,Mira Ashford,existing,T.N7,exact id,,,,
+T.N8,Jasper Quill,existing,T.N8,exact id,,,,
+T.N9,Rowan Flint,existing,T.N9,exact id,,,,
+T.N10,Beatrice Hearthstone,existing,T.N10,exact id,,,,
+T.N11,Nessa Vale,existing,T.N11,exact id,,,,
+T.N12,Felix Bright,existing,T.N12,exact id,,,,
+T.N13,Archivist Weller,existing,T.N13,exact id,,,,
+H.N01,Mayor Aldous,existing,H.N01,exact id,,,,
+H.N02,Old Marta,existing,H.N02,exact id,,,,
+H.N03,Pip the Fence,existing,H.N03,exact id,,,,
+H.N04,Cedric Barley,existing,H.N04,exact id,,,,
+H.N05,Agnes Crust,existing,H.N05,exact id,,,,
+H.N06,Edmund Gilt,existing,H.N06,exact id,,,,
+H.N07,Nora Threadwell,existing,H.N07,exact id,,,,
+H.N08,Elias Reed,existing,H.N08,exact id,,,,
+H.N09,Tobin Salt,existing,H.N09,exact id,,,,
+H.N10,Mabel Lantern,existing,H.N10,exact id,,,,
+H.N11,Father Oswin,existing,H.N11,exact id,,,,
+H.N12,Corvin Dusk,existing,H.N12,exact id,,,,
+H.N13,Hilda Bramble,existing,H.N13,exact id,,,,
+H.N14,Edmund Blackstone,existing,H.N14,exact id,,,,
+H.N15,Lyra Moss,existing,H.N15,exact id,,,,
+H.N16,The Nameless Merchant,existing,H.N16,exact id,,,,
+H.N17,Sergeant Holt,existing,H.N17,exact id,,,,
+H.N18,Constable Iris Vale,existing,H.N18,exact id,,,,
+H.N19,Constable Dorian Pike,existing,H.N19,exact id,,,,
+H.N20,Constable Maeve Thorn,existing,H.N20,exact id,,,,
+H.HOME.N1,Linn Wattle,existing,H.HOME.N1,exact id,,,,
+H.HOME.N2,Toma Reed,existing,H.HOME.N2,exact id,,,,
+S.N01,Ada Keel,existing,S.N01,exact id,,,,
+S.N02,Finch Oar,existing,S.N02,exact id,,,,
+S.N03,Mera Stave,existing,S.N03,exact id,,,,
+S.N04,Selwyn Writ,existing,S.N04,exact id,,,,
+S.N05,Nima Wick,existing,S.N05,exact id,,,,
+S.N06,Vesta Gilt,existing,S.N06,exact id,,,,
+S.N07,Orrin Silt,existing,S.N07,exact id,,,,
+S.N08,Tess Nacre,existing,S.N08,exact id,,,,
+S.N09,Leif Spoke,existing,S.N09,exact id,,,,
+S.N10,Una Gale,existing,S.N10,exact id,,,,
+S.N11,Brin Ledger,existing,S.N11,exact id,,,,
+S.N12,Etta Brine,existing,S.N12,exact id,,,,
+S.N13,Jori Bale,existing,S.N13,exact id,,,,
+S.N14,Nell Coin,existing,S.N14,exact id,,,,
+S.N15,Rufus Pane,existing,S.N15,exact id,,,,
+S.N16,Sera Palm,existing,S.N16,exact id,,,,
+S.N17,Kit Lowwater,existing,S.N17,exact id,,,,
+S.N18,Harrow Fen,existing,S.N18,exact id,,,,
+S.N19,Elsin Reef,existing,S.N19,exact id,,,,
+S.N20,Moss Greaves,existing,S.N20,exact id,,,,
+S.HOME.N1,Miri Sole,existing,S.HOME.N1,exact id,,,,
+S.HOME.N2,Beck Parcel,existing,S.HOME.N2,exact id,,,,
+M.N01,Iona Chalk,existing,M.N01,exact id,,,,
+M.N02,Pella Page,existing,M.N02,exact id,,,,
+M.N03,Renn Vial,existing,M.N03,exact id,,,,
+M.N04,Kellan Cairn,existing,M.N04,exact id,,,,
+M.N05,Neri Prism,existing,M.N05,exact id,,,,
+M.N06,Sable Stitch,existing,M.N06,exact id,,,,
+M.N07,Arden Quire,existing,M.N07,exact id,,,,
+M.N08,Mina Hush,existing,M.N08,exact id,,,,
+M.N09,Fen Ice,existing,M.N09,exact id,,,,
+M.N10,Olwen Spur,existing,M.N10,exact id,,,,
+M.N11,Tavi Rule,existing,M.N11,exact id,,,,
+M.N12,Kora Margin,existing,M.N12,exact id,,,,
+M.N13,Wren Flask,existing,M.N13,exact id,,,,
+M.N14,Galen Drift,existing,M.N14,exact id,,,,
+M.N15,Cato Sight,existing,M.N15,exact id,,,,
+M.N16,Eda Folio,existing,M.N16,exact id,,,,
+M.N17,Rhea Index,existing,M.N17,exact id,,,,
+M.N18,Ivar Lock,existing,M.N18,exact id,,,,
+M.N19,Lio Cairn,existing,M.N19,exact id,,,,
+M.N20,Venn Spark,existing,M.N20,exact id,,,,
+M.HOME.N1,Una Fold,existing,M.HOME.N1,exact id,,,,
+M.HOME.N2,Jens Stair,existing,M.HOME.N2,exact id,,,,
+A.N01,Sio Arrival,existing,A.N01,exact id,,,,
+A.N02,Amal Reed,existing,A.N02,exact id,,,,
+A.N03,Pavo Bloom,existing,A.N03,exact id,,,,
+A.N04,Leta Glass,existing,A.N04,exact id,,,,
+A.N05,Ari Forge,existing,A.N05,exact id,,,,
+A.N06,Vera Sash,existing,A.N06,exact id,,,,
+A.N07,Cyr Seal,existing,A.N07,exact id,,,,
+A.N08,Dema Reach,existing,A.N08,exact id,,,,
+A.N09,Eon Reliq,existing,A.N09,exact id,,,,
+A.N10,Tamsin Far,existing,A.N10,exact id,,,,
+A.N11,Nio Span,existing,A.N11,exact id,,,,
+A.N12,Kiri Plea,existing,A.N12,exact id,,,,
+A.N13,Fara Loam,existing,A.N13,exact id,,,,
+A.N14,Juno Gleam,existing,A.N14,exact id,,,,
+A.N15,Reva Tongs,existing,A.N15,exact id,,,,
+A.N16,Tarin Hem,existing,A.N16,exact id,,,,
+A.N17,Lys Imprint,existing,A.N17,exact id,,,,
+A.N18,Orla Plane,existing,A.N18,exact id,,,,
+A.N19,Nial Relic,existing,A.N19,exact id,,,,
+A.N20,Mara Moor,existing,A.N20,exact id,,,,
+A.HOME.N1,Via Moor,existing,A.HOME.N1,exact id,,,,
+A.HOME.N2,Oss Plate,existing,A.HOME.N2,exact id,,,,
+GDE.NPC.H.D01.1,Edda Scalehand,new,GDE.NPC.H.D01.1,new (bible id kept),service,weighmaster,H.D01.public-intake,GDE.Rumor.H.D01
+GDE.NPC.H.D01.2,Perrin Rye,new,GDE.NPC.H.D01.2,new (bible id kept),service,baker,H.N02.work,
+GDE.NPC.H.D02.1,Iven Ledger,new,GDE.NPC.H.D02.1,new (bible id kept),questGiver,,H.D02.public-intake,GDE.Rumor.H.D02
+GDE.NPC.H.D02.2,Sera Well,new,GDE.NPC.H.D02.2,new (bible id kept),questGiver,,H.N01.work,
+GDE.NPC.H.D03.1,Tess Barleycart,new,GDE.NPC.H.D03.1,new (bible id kept),questGiver,,H.D03.public-intake,GDE.Rumor.H.D03
+GDE.NPC.H.D03.2,Oren Thatch,new,GDE.NPC.H.D03.2,new (bible id kept),questGiver,,H.N04.work,
+GDE.NPC.H.D04.1,Nell Sedge,new,GDE.NPC.H.D04.1,new (bible id kept),service,wright,H.D04.public-intake,GDE.Rumor.H.D04
+GDE.NPC.H.D04.2,Rusk Fen,new,GDE.NPC.H.D04.2,new (bible id kept),questGiver,,H.N08.work,
+GDE.NPC.H.D05.1,Bess Marlin,new,GDE.NPC.H.D05.1,new (bible id kept),questGiver,,H.D05.public-intake,GDE.Rumor.H.D05
+GDE.NPC.H.D05.2,Jory Pike,new,GDE.NPC.H.D05.2,new (bible id kept),questGiver,,H.N09.work,
+GDE.NPC.H.D06.1,Mina Hearth,new,GDE.NPC.H.D06.1,new (bible id kept),questGiver,,H.D06.public-intake,GDE.Rumor.H.D06
+GDE.NPC.H.D06.2,Calder Key,new,GDE.NPC.H.D06.2,new (bible id kept),questGiver,,H.N03.work,
+GDE.NPC.H.D07.1,Maud Bell,new,GDE.NPC.H.D07.1,new (bible id kept),service,chapel keeper,H.D07.public-intake,GDE.Rumor.H.D07
+GDE.NPC.H.D07.2,Ansel Rood,new,GDE.NPC.H.D07.2,new (bible id kept),questGiver,,H.N11.work,
+GDE.NPC.H.D08.1,Iris Graves,new,GDE.NPC.H.D08.1,new (bible id kept),questGiver,,H.D08.public-intake,GDE.Rumor.H.D08
+GDE.NPC.H.D08.2,Pavel Flint,new,GDE.NPC.H.D08.2,new (bible id kept),questGiver,,H.N12.work,
+GDE.NPC.H.D09.1,Fenn Alder,new,GDE.NPC.H.D09.1,new (bible id kept),questGiver,,H.D09.public-intake,GDE.Rumor.H.D09
+GDE.NPC.H.D09.2,Lark Ember,new,GDE.NPC.H.D09.2,new (bible id kept),questGiver,,H.N13.work,
+GDE.NPC.H.D10.1,Cora Vellum,new,GDE.NPC.H.D10.1,new (bible id kept),questGiver,,H.D10.public-intake,GDE.Rumor.H.D10
+GDE.NPC.H.D10.2,Bram Tallow,new,GDE.NPC.H.D10.2,new (bible id kept),service,wright,H.N14.work,
+GDE.NPC.S.D01.1,Tamsin Bale,new,GDE.NPC.S.D01.1,new (bible id kept),service,assayer,S.D01.public-intake,GDE.Rumor.S.D01
+GDE.NPC.S.D01.2,Daro Finch,new,GDE.NPC.S.D01.2,new (bible id kept),questGiver,,S.N01.work,
+GDE.NPC.S.D02.1,Eris Lock,new,GDE.NPC.S.D02.1,new (bible id kept),questGiver,,S.D02.public-intake,GDE.Rumor.S.D02
+GDE.NPC.S.D02.2,Milo Silt,new,GDE.NPC.S.D02.2,new (bible id kept),questGiver,,S.N02.work,
+GDE.NPC.S.D03.1,Vessa Coil,new,GDE.NPC.S.D03.1,new (bible id kept),questGiver,,S.D03.public-intake,GDE.Rumor.S.D03
+GDE.NPC.S.D03.2,Niko Brine,new,GDE.NPC.S.D03.2,new (bible id kept),service,cooper,S.N03.work,
+GDE.NPC.S.D04.1,Ada Tern,new,GDE.NPC.S.D04.1,new (bible id kept),questGiver,,S.D04.public-intake,GDE.Rumor.S.D04
+GDE.NPC.S.D04.2,Ronan Slate,new,GDE.NPC.S.D04.2,new (bible id kept),questGiver,,S.N04.work,
+GDE.NPC.S.D05.1,Pia Lantern,new,GDE.NPC.S.D05.1,new (bible id kept),questGiver,,S.D05.public-intake,GDE.Rumor.S.D05
+GDE.NPC.S.D05.2,Evan Reedway,new,GDE.NPC.S.D05.2,new (bible id kept),questGiver,,S.N05.work,
+GDE.NPC.S.D06.1,Elin Porcel,new,GDE.NPC.S.D06.1,new (bible id kept),service,conservator,S.D06.public-intake,GDE.Rumor.S.D06
+GDE.NPC.S.D06.2,Marek Fern,new,GDE.NPC.S.D06.2,new (bible id kept),questGiver,,S.N06.work,
+GDE.NPC.S.D07.1,Tovin Muck,new,GDE.NPC.S.D07.1,new (bible id kept),questGiver,,S.D07.public-intake,GDE.Rumor.S.D07
+GDE.NPC.S.D07.2,Rhea Cable,new,GDE.NPC.S.D07.2,new (bible id kept),questGiver,,S.N07.work,
+GDE.NPC.S.D08.1,Nadia Penn,new,GDE.NPC.S.D08.1,new (bible id kept),service,patrol supervisor,S.D08.public-intake,GDE.Rumor.S.D08
+GDE.NPC.S.D08.2,Olin Grey,new,GDE.NPC.S.D08.2,new (bible id kept),questGiver,,S.N08.work,
+GDE.NPC.S.D09.1,Ivo Pitch,new,GDE.NPC.S.D09.1,new (bible id kept),service,wright,S.D09.public-intake,GDE.Rumor.S.D09
+GDE.NPC.S.D09.2,Lena Spar,new,GDE.NPC.S.D09.2,new (bible id kept),questGiver,,S.N09.work,
+GDE.NPC.S.D10.1,Orla Gale,new,GDE.NPC.S.D10.1,new (bible id kept),questGiver,,S.D10.public-intake,GDE.Rumor.S.D10
+GDE.NPC.S.D10.2,Piers Foam,new,GDE.NPC.S.D10.2,new (bible id kept),questGiver,,S.N10.work,
+GDE.NPC.M.D01.1,Celia Prism,new,GDE.NPC.M.D01.1,new (bible id kept),questGiver,,M.D01.public-intake,GDE.Rumor.M.D01
+GDE.NPC.M.D01.2,Borin Parch,new,GDE.NPC.M.D01.2,new (bible id kept),questGiver,,M.N01.work,
+GDE.NPC.M.D02.1,Nima Folio,new,GDE.NPC.M.D02.1,new (bible id kept),service,conservator,M.D02.public-intake,GDE.Rumor.M.D02
+GDE.NPC.M.D02.2,Elias Page,new,GDE.NPC.M.D02.2,new (bible id kept),service,cataloguer,M.N02.work,
+GDE.NPC.M.D03.1,Vika Rime,new,GDE.NPC.M.D03.1,new (bible id kept),questGiver,,M.D03.public-intake,GDE.Rumor.M.D03
+GDE.NPC.M.D03.2,Kellan Salt,new,GDE.NPC.M.D03.2,new (bible id kept),service,technician,M.N03.work,
+GDE.NPC.M.D04.1,Juna Step,new,GDE.NPC.M.D04.1,new (bible id kept),questGiver,,M.D04.public-intake,GDE.Rumor.M.D04
+GDE.NPC.M.D04.2,Dain Sleet,new,GDE.NPC.M.D04.2,new (bible id kept),questGiver,,M.N04.work,
+GDE.NPC.M.D05.1,Sola Lens,new,GDE.NPC.M.D05.1,new (bible id kept),questGiver,,M.D05.public-intake,GDE.Rumor.M.D05
+GDE.NPC.M.D05.2,Nerin Orbit,new,GDE.NPC.M.D05.2,new (bible id kept),questGiver,,M.N05.work,
+GDE.NPC.M.D06.1,Rina Script,new,GDE.NPC.M.D06.1,new (bible id kept),questGiver,,M.D06.public-intake,GDE.Rumor.M.D06
+GDE.NPC.M.D06.2,Otho Thread,new,GDE.NPC.M.D06.2,new (bible id kept),questGiver,,M.N06.work,
+GDE.NPC.M.D07.1,Talia Margin,new,GDE.NPC.M.D07.1,new (bible id kept),service,record keeper,M.D07.public-intake,GDE.Rumor.M.D07
+GDE.NPC.M.D07.2,Drex Lockley,new,GDE.NPC.M.D07.2,new (bible id kept),service,technician,M.N07.work,
+GDE.NPC.M.D08.1,Hale Flintlock,new,GDE.NPC.M.D08.1,new (bible id kept),questGiver,,M.D08.public-intake,GDE.Rumor.M.D08
+GDE.NPC.M.D08.2,Mera Voss,new,GDE.NPC.M.D08.2,new (bible id kept),questGiver,,M.N08.work,
+GDE.NPC.M.D09.1,Nessa Cairn,new,GDE.NPC.M.D09.1,new (bible id kept),questGiver,,M.D09.public-intake,GDE.Rumor.M.D09
+GDE.NPC.M.D09.2,Torr Granite,new,GDE.NPC.M.D09.2,new (bible id kept),questGiver,,M.N09.work,
+GDE.NPC.M.D10.1,Soren Ping,new,GDE.NPC.M.D10.1,new (bible id kept),questGiver,,M.D10.public-intake,GDE.Rumor.M.D10
+GDE.NPC.M.D10.2,Yara Coil,new,GDE.NPC.M.D10.2,new (bible id kept),service,technician,M.N10.work,
+GDE.NPC.A.D01.1,Vela Orbit,new,GDE.NPC.A.D01.1,new (bible id kept),questGiver,,A.D01.public-intake,GDE.Rumor.A.D01
+GDE.NPC.A.D01.2,Ilan Latch,new,GDE.NPC.A.D01.2,new (bible id kept),service,technician,A.N01.work,
+GDE.NPC.A.D02.1,Amara Seal,new,GDE.NPC.A.D02.1,new (bible id kept),questGiver,,A.D02.public-intake,GDE.Rumor.A.D02
+GDE.NPC.A.D02.2,Oren Justice,new,GDE.NPC.A.D02.2,new (bible id kept),questGiver,,A.N02.work,
+GDE.NPC.A.D03.1,Iria Pollen,new,GDE.NPC.A.D03.1,new (bible id kept),questGiver,,A.D03.public-intake,GDE.Rumor.A.D03
+GDE.NPC.A.D03.2,Cato Vine,new,GDE.NPC.A.D03.2,new (bible id kept),service,technician,A.N03.work,
+GDE.NPC.A.D04.1,Neri Glass,new,GDE.NPC.A.D04.1,new (bible id kept),questGiver,,A.D04.public-intake,GDE.Rumor.A.D04
+GDE.NPC.A.D04.2,Tavian Pane,new,GDE.NPC.A.D04.2,new (bible id kept),questGiver,,A.N04.work,
+GDE.NPC.A.D05.1,Dara Anvil,new,GDE.NPC.A.D05.1,new (bible id kept),service,anchor smith,A.D05.public-intake,GDE.Rumor.A.D05
+GDE.NPC.A.D05.2,Iven Tension,new,GDE.NPC.A.D05.2,new (bible id kept),questGiver,,A.N05.work,
+GDE.NPC.A.D06.1,Sena Ivory,new,GDE.NPC.A.D06.1,new (bible id kept),service,conservator,A.D06.public-intake,GDE.Rumor.A.D06
+GDE.NPC.A.D06.2,Otho Gilt,new,GDE.NPC.A.D06.2,new (bible id kept),service,tailor,A.N06.work,
+GDE.NPC.A.D07.1,Mira Index,new,GDE.NPC.A.D07.1,new (bible id kept),service,record keeper,A.D07.public-intake,GDE.Rumor.A.D07
+GDE.NPC.A.D07.2,Seth Quire,new,GDE.NPC.A.D07.2,new (bible id kept),questGiver,,A.N07.work,
+GDE.NPC.A.D08.1,Ena Bolt,new,GDE.NPC.A.D08.1,new (bible id kept),questGiver,,A.D08.public-intake,GDE.Rumor.A.D08
+GDE.NPC.A.D08.2,Ravel Gauge,new,GDE.NPC.A.D08.2,new (bible id kept),questGiver,,A.N08.work,
+GDE.NPC.A.D09.1,Sila Relic,new,GDE.NPC.A.D09.1,new (bible id kept),service,curator,A.D09.public-intake,GDE.Rumor.A.D09
+GDE.NPC.A.D09.2,Nox Cairn,new,GDE.NPC.A.D09.2,new (bible id kept),questGiver,,A.N09.work,
+GDE.NPC.A.D10.1,Tara Moor,new,GDE.NPC.A.D10.1,new (bible id kept),questGiver,,A.D10.public-intake,GDE.Rumor.A.D10
+GDE.Wildlife.H.1,Hearthmouse,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.2,Reed Otter,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.3,Wax Moth,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.4,Bramble Fox,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.5,Barley Finch,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.6,Moss Hare,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.7,Lantern Toad,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.H.8,Ash Fawn,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.1,Canal Newt,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.2,Salt Gull,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.3,Glass Crab,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.4,Tide Cat,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.5,Dock Ferret,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.6,Fog Heron,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.7,Copper Seahorse,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.S.8,Storm Petrel,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.1,Folio Moth,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.2,Rime Hare,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.3,Lens Owl,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.4,Snow Ibex,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.5,Ink Gecko,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.6,Echo Bat,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.7,Prism Finch,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.M.8,Glacier Stoat,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.1,Star Koi,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.2,Orbit Finch,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.3,Mirror Lynx,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.4,Crown Moth,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.5,Astral Tortoise,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.6,Anchor Drake,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.7,Dawn Manta,seam,,wildlife: no ambient creature framework (E),,,,
+GDE.Wildlife.A.8,Void Pika,seam,,wildlife: no ambient creature framework (E),,,,

@@ -14,6 +14,12 @@
 --   other leader accepts by challenging back. Rules: Util/TeamDuel. Practice
 --   only: nothing is granted, saved or lost; loadouts are the owned ones or
 --   the Practice Yard's free practice loadout (never persisted).
+--   0.47 F housing (GDE.Site.<R>.HOME.10 quiet pavilion): no duel or team
+--   duel starts while a side stands in a quiet zone (Util/HomeSites).
+--   0.47 H02 cups (TournamentService): CanChallenge(player, target, answer)
+--   is the one consent / grounds / privacy check of a 1v1 challenge, and
+--   Begin(a, b, onEnd) reports each bout's authoritative result
+--   (onEnd(winnerUserId?, reason): reason "defeated" = a server knockout).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,6 +31,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local TeamDuel = require(script.Parent.Parent.Parent.Util.TeamDuel)
+local HomeSites = require(script.Parent.Parent.Parent.Util.HomeSites)
 local SquadPlay = require(Shared.Config.SquadPlay)
 
 local DuelService = {}
@@ -43,7 +50,13 @@ local canRequest = RateLimit.new(1)
 local challenges: { [Player]: Player } = {} -- challenger -> target (1v1)
 local teamChallenges: { [Player]: Player } = {} -- leader -> leader (team)
 
-type Live = { match: TeamDuel.Match, players: { Player }, center: Vector3, token: number }
+type Live = {
+	match: TeamDuel.Match,
+	players: { Player },
+	center: Vector3,
+	token: number,
+	onEnd: ((number?, string) -> ())?,
+}
 local liveOf: { [Player]: Live } = {}
 local tokens = 0
 
@@ -77,6 +90,7 @@ local function endMatch(live: Live, reason: string, winner: number?)
 		return
 	end
 	live.token = 0
+	local onEnd = live.onEnd
 	local text = if winner
 		then Text.format(
 			"Duel.WinTheDuel",
@@ -93,6 +107,11 @@ local function endMatch(live: Live, reason: string, winner: number?)
 			end
 		end
 	end
+	if onEnd then
+		-- 1v1 result for the caller (cups): the winning side's only member
+		local side = if winner then live.match.sides[winner] else nil
+		task.spawn(onEnd, if side and #side == 1 then side[1] else nil, reason)
+	end
 end
 
 -- Pure check used by CombatService: may `source` damage `victim`?
@@ -101,7 +120,7 @@ function DuelService:AreDueling(source: Player, victim: Player): boolean
 	return live ~= nil and liveOf[victim] == live and TeamDuel.opponents(live.match, source.UserId, victim.UserId)
 end
 
-local function begin(sideA: { Player }, sideB: { Player })
+local function begin(sideA: { Player }, sideB: { Player }, onEnd: ((number?, string) -> ())?)
 	local idsA, idsB = {}, {}
 	for _, p in sideA do
 		table.insert(idsA, p.UserId)
@@ -119,8 +138,13 @@ local function begin(sideA: { Player }, sideB: { Player })
 		local root = rootOf(p)
 		center += if root then root.Position else Vector3.zero
 	end
-	local live: Live =
-		{ match = TeamDuel.new(idsA, idsB), players = players, center = center / #players, token = tokens }
+	local live: Live = {
+		match = TeamDuel.new(idsA, idsB),
+		players = players,
+		center = center / #players,
+		token = tokens,
+		onEnd = onEnd,
+	}
 	for _, p in players do
 		liveOf[p] = live
 		heal(p)
@@ -144,7 +168,7 @@ end
 -- 0.46 FD46-06: the duel instructor's sparring list starts a duel between two
 -- wizards it has already placed on the grounds. Same rules as a mutual
 -- challenge (Tavern or Neighborhood, neither in a run, nobody already dueling).
-function DuelService:Begin(a: Player, b: Player): boolean
+function DuelService:Begin(a: Player, b: Player, onEnd: ((number?, string) -> ())?): boolean
 	if not enabled() or a == b or liveOf[a] or liveOf[b] then
 		return false
 	end
@@ -153,7 +177,7 @@ function DuelService:Begin(a: Player, b: Player): boolean
 		return false
 	end
 	challenges[a], challenges[b] = nil, nil
-	begin({ a }, { b })
+	begin({ a }, { b }, onEnd)
 	return true
 end
 
@@ -166,6 +190,33 @@ local function onGrounds(): boolean
 	return kind == "Tavern" or kind == "Neighborhood"
 end
 
+-- May `player` challenge `target` to a 1v1 now? (grounds, nobody dueling or
+-- in a run, in range, no quiet zone, the target's duel privacy and blocks).
+-- `answer` = this answers the target's own challenge (the privacy / block
+-- check is then skipped, as before: the target asked). Returns (ok,
+-- message?) where message is player text.
+function DuelService:CanChallenge(player: Player, target: Player, answer: boolean): (boolean, string?)
+	if not enabled() or not onGrounds() or target == player or liveOf[player] or liveOf[target] then
+		return false, nil
+	end
+	if RaidService:IsInRun(player) or RaidService:IsInRun(target) then
+		return false, nil
+	end
+	local a, b = rootOf(player), rootOf(target)
+	if not a or not b or (a.Position - b.Position).Magnitude > DuelService.ChallengeRange then
+		return false, Text.get("Duel.StandCloserToChallenge")
+	end
+	if HomeSites.inQuietZone(a.Position) or HomeSites.inQuietZone(b.Position) then
+		return false, Text.get("Duel.QuietPavilion")
+	end
+	-- 0.46 FD42.55.d / QOL.59: duel privacy and blocks (an answer to a
+	-- challenge you received is always allowed)
+	if not answer and SocialService and not SocialService:Allows(player, target, "Duels") then
+		return false, Text.format("Duel.IsntTakingDuelChallenges", { DisplayName = target.DisplayName })
+	end
+	return true, nil
+end
+
 local function onDuel(player: Player, userId: unknown)
 	if typeof(userId) ~= "number" or userId ~= userId or not canRequest(player) or not enabled() then
 		return
@@ -174,25 +225,14 @@ local function onDuel(player: Player, userId: unknown)
 		return
 	end
 	local target = Players:GetPlayerByUserId(userId :: number)
-	if not target or target == player or liveOf[player] or liveOf[target] then
+	if not target then
 		return
 	end
-	if RaidService:IsInRun(player) or RaidService:IsInRun(target) then
-		return
-	end
-	local a, b = rootOf(player), rootOf(target)
-	if not a or not b or (a.Position - b.Position).Magnitude > DuelService.ChallengeRange then
-		Notify:FireClient(player, Text.get("Duel.StandCloserToChallenge"), "bad")
-		return
-	end
-	-- 0.46 FD42.55.d / QOL.59: duel privacy and blocks (an answer to a
-	-- challenge you received is always allowed)
-	if challenges[target] ~= player and SocialService and not SocialService:Allows(player, target, "Duels") then
-		Notify:FireClient(
-			player,
-			Text.format("Duel.IsntTakingDuelChallenges", { DisplayName = target.DisplayName }),
-			"bad"
-		)
+	local ok, message = DuelService:CanChallenge(player, target, challenges[target] == player)
+	if not ok then
+		if message then
+			Notify:FireClient(player, message, "bad")
+		end
 		return
 	end
 	if challenges[target] == player then
@@ -245,6 +285,11 @@ local function onTeamDuel(player: Player, userId: unknown)
 	local mine, why = squadOf(player)
 	if not mine then
 		Notify:FireClient(player, Text.format("Duel.CantTeamDuel", { why = why }), "bad")
+		return
+	end
+	local leaderRoot = rootOf(player)
+	if leaderRoot and HomeSites.inQuietZone(leaderRoot.Position) then
+		Notify:FireClient(player, Text.get("Duel.QuietPavilion"), "bad")
 		return
 	end
 	local theirs, theirWhy = squadOf(target)

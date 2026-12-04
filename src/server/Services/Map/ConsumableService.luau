@@ -9,6 +9,12 @@
 --
 -- Replicates Player attributes "UsingEndsAt", "UsingDuration", "UsingName"
 -- while casting, for the client progress bar.
+--
+-- 0.47 E closure: the field kit effects (NaturalWard, NaturalCleanse,
+-- RouteMark; Config/FieldKit047) are decided by FieldKitService.
+-- 0.47 F: the crafted restore kit (Heal / Mana / Plate items with a bible
+-- category cooldown, Config/Items/Crafted047F) by CraftedKitService. Route marks
+-- place right away at the aim point, like spell scrolls.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,6 +38,8 @@ local PlayerStateService: any
 local CombatService
 local StatusService
 local RaidService
+local FieldKitService: any
+local CraftedKitService: any
 local casting: { [Player]: Casting } = {}
 
 local RequestUseConsumable = Net.get("RequestUseConsumable")
@@ -57,12 +65,18 @@ local function blockedReason(player: Player, def: Items.ConsumableDef): string?
 	if not humanoid then
 		return "You're dead."
 	end
+	-- 0.47 F: crafted restore kit (a Heal / Mana / Plate item with a cooldown)
+	if CraftedKitService:Handles(def) then
+		return CraftedKitService:Blocked(player, def)
+	end
 	if def.effect == "Heal" then
 		if humanoid.Health >= humanoid.MaxHealth then
 			return "Your health is already full."
 		end
 	elseif def.effect == "Mana" or def.effect == "Haste" or def.effect == "Spell" then
 		return nil
+	elseif FieldKitService:Handles(def.effect) then
+		return FieldKitService:Blocked(player, def)
 	else
 		local hp, max = CombatService:GetPlates(player)
 		if max <= 0 then
@@ -90,7 +104,11 @@ local function apply(player: Player, uid: string)
 	if not InventoryService:TakeFromBag(player, uid) then
 		return
 	end
-	if def.effect == "Heal" then
+	if CraftedKitService:Handles(def) then
+		if not CraftedKitService:Apply(player, def, (template :: Items.ItemTemplate).displayName) then
+			return
+		end
+	elseif def.effect == "Heal" then
 		local humanoid = getHumanoid(player)
 		if humanoid then
 			local amount = def.amount * GearService:Get(player, "healPower") -- Healer's Branch
@@ -108,6 +126,10 @@ local function apply(player: Player, uid: string)
 		local humanoid = getHumanoid(player)
 		if humanoid then
 			StatusService:Apply(humanoid, "Haste", { duration = def.duration or 8, magnitude = def.amount })
+		end
+	elseif FieldKitService:Handles(def.effect) then
+		if not FieldKitService:Apply(player, def) then
+			return
 		end
 	else
 		CombatService:RestorePlates(player, def.amount)
@@ -137,6 +159,12 @@ local function onRequestUse(player: Player, uid: unknown, aimPoint: unknown)
 	local template = item and Items[item.id]
 	local def = template and template.consumable
 	if not template or not def then
+		return
+	end
+	-- 0.47 E closure: a route mark goes down right away at your aim; FieldKitService
+	-- checks range -> cooldown -> state -> rules
+	if def.effect == "RouteMark" then
+		FieldKitService:PlaceMark(player, uid :: string, aimPoint :: Vector3?)
 		return
 	end
 	local reason = blockedReason(player, def)
@@ -176,6 +204,8 @@ function ConsumableService:Init(registry)
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
 	RaidService = registry.RaidService
+	FieldKitService = registry.FieldKitService
+	CraftedKitService = registry.CraftedKitService
 end
 
 function ConsumableService:Start()

@@ -44,6 +44,7 @@ local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
+local CurseRules = require(Shared.Util.CurseRules)
 local ItemRules = require(Shared.Util.ItemRules)
 local SpellSlots = require(Shared.Util.SpellSlots)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
@@ -52,6 +53,8 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Provenance = require(Shared.Util.Provenance)
 local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
+local SchoolStudy = require(Shared.Util.SchoolStudy)
+local Identification = require(Shared.Util.Identification)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
@@ -70,6 +73,7 @@ type ItemInstance = {
 	trait: string?,
 	e: number?,
 	ef: number?,
+	u: boolean?, -- 0.47 E OB-E-22 (v29): unidentified until appraised (Shared/Util/Identification)
 }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
@@ -83,8 +87,10 @@ local DataService
 local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
 local runItemsLostCallbacks: { (Player, { any }, any) -> () } = {} -- 0.46 M4.15
+local equipGuards: { (Player, any) -> string? } = {} -- 0.47 C02 (CursedGearService)
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
+local previewedCallbacks: { (Player, any) -> () } = {} -- 0.47 H01 (tutorial Compare step)
 local loadedPlayers: { [Player]: boolean } = {}
 export type JournalEntry = { opId: string, op: string, detail: string, at: number }
 local journals: { [Player]: { JournalEntry } } = {}
@@ -177,13 +183,16 @@ local function claimReadyTimes(data: any): { [string]: number }
 	return result
 end
 
+-- 0.47 E OB-E-22: an unidentified item reaches the client only as its
+-- redacted copy (Identification.redactList: the same table when none is).
 local function snapshot(data: any)
+	local redact = Identification.redactList
 	return {
-		stash = data.Stash,
+		stash = redact(data.Stash),
 		stashSlots = stashSlotsFor(data),
 		equipped = data.Equipped,
-		carried = if data.Run then data.Run.Carried else {},
-		packed = data.Packed,
+		carried = redact(if data.Run then data.Run.Carried else {}),
+		packed = redact(data.Packed),
 		bagSlots = bagSlotsFor(data),
 		gearScore = GearScore.compute(data.Equipped),
 		inRun = data.Run ~= nil,
@@ -197,7 +206,7 @@ local function snapshot(data: any)
 			then VaultRules.nextCost(data.StashSlots)
 			else nil,
 		materials = data.Materials,
-		recovery = if data.Recovery then data.Recovery.Inbox else {}, -- FB.14
+		recovery = redact(if data.Recovery then data.Recovery.Inbox else {}), -- FB.14
 	}
 end
 
@@ -282,7 +291,8 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?, condit
 	if bound then
 		item.bound = true
 	end
-	if condition and template.kind == "Valuable" then
+	-- 0.47 F professions: a gathered material carries its seeded sample quality
+	if condition and (template.kind == "Valuable" or template.kind == "Material") then
 		item.c = condition
 	end
 	return item
@@ -584,6 +594,13 @@ function InventoryService:Equip(player: Player, uid: string, kind: EquipKind, in
 	return true
 end
 
+-- 0.47 C02: a guard sees every equip REQUEST (stash or bag) with a
+-- read-only copy of the item; a returned message refuses it and is shown to
+-- the player (used to disclose a curse before the first equip).
+function InventoryService:AddEquipGuard(guard: (Player, any) -> string?)
+	table.insert(equipGuards, guard)
+end
+
 -- Puts back what the last equipment change replaced. Returns why not (nil = done).
 function InventoryService:UndoEquip(player: Player): string?
 	local change = lastChange[player]
@@ -642,6 +659,7 @@ function InventoryService:PreviewEquip(player: Player, uid: string, kind: EquipK
 		after = GearService:PreviewWith(player, after),
 		gearScore = { GearScore.compute(data.Equipped), GearScore.compute(after) },
 		plates = { platesOf(data.Equipped), platesOf(after) },
+		curse = CurseRules.equipmentText(item, Items), -- 0.47 C02: disclosed before equip
 	}
 end
 
@@ -886,6 +904,22 @@ end
 -- Public API (server only): the bag during a run (Run.Carried)
 ---------------------------------------------------------------------------
 
+-- 0.47 E OB-E-21: does the account hold an item of this template anywhere
+-- (every ItemLedger location: stash, equipped, bag, packed, recovery inbox,
+-- pouch / eternal vault, house chests, trade escrow)?
+function InventoryService:HoldsTemplate(player: Player, templateId: string): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	for _, at in ItemLedger.locations(data) do
+		if type(at.item) == "table" and at.item.id == templateId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Read-only copy (frozen) of the bag.
 function InventoryService:GetCarried(player: Player): { ItemInstance }
 	local data = getData(player)
@@ -927,6 +961,11 @@ end
 -- puts it in a bag; ReservedDropService keeps it on the ground, QA46-01).
 function InventoryService:CreateLoot(templateId: string, condition: string?): ItemInstance?
 	local item = self:CreateItem(templateId, false, condition)
+	-- 0.47 E OB-E-22 (FA-0.47-07): the few mysterious finds of
+	-- Config/Unidentified047 are found unidentified (Unidentified047 flag)
+	if item and Identification.spawnsNow(templateId) then
+		item.u = true
+	end
 	-- 0.3: found equipment rolls a rarity + secondaries (GearRarity flag)
 	local template = Items[templateId]
 	if item and template and GearRarity.Pools[template.kind] and FeatureFlags.isEnabled("GearRarity") then
@@ -1060,6 +1099,59 @@ function InventoryService:FindInBag(player: Player, uid: string): ItemInstance?
 			return ItemLedger.readOnly(item)
 		end
 	end
+	return nil
+end
+
+-- 0.47 F professions (restoration at a site bench): in ONE step, removes the
+-- carried items `takeUids` (inputs) and sets `fields` on the carried item
+-- `uid` (same UID: only ItemLedger.SettableFields, condition codes checked).
+-- All or nothing: nil on success, else why not. Never touches the stash.
+function InventoryService:TransactCarried(
+	player: Player,
+	uid: string,
+	fields: { [string]: any },
+	takeUids: { string }
+): string?
+	local data = getData(player)
+	if not data or not data.Run then
+		return "no run"
+	end
+	local target: any = nil
+	local found: { [string]: boolean } = {}
+	for _, item in data.Run.Carried do
+		if item.uid == uid then
+			target = item
+		end
+		found[item.uid] = true
+	end
+	if not target then
+		return "item not carried"
+	end
+	local seen: { [string]: boolean } = {}
+	for _, take in takeUids do
+		if take == uid or seen[take] or not found[take] then
+			return "input not carried"
+		end
+		seen[take] = true
+	end
+	for name, value in fields do
+		local kind = (ItemLedger.SettableFields :: any)[name]
+		if name ~= "c" or kind == nil or type(value) ~= kind or not ItemLedger.ConditionCodes[value] then
+			return `field {tostring(name)} can't be set`
+		end
+	end
+	local kept: { ItemInstance } = {}
+	for _, item in data.Run.Carried do
+		if not seen[item.uid] then
+			table.insert(kept, item)
+		end
+	end
+	data.Run.Carried = kept
+	for name, value in fields do
+		target[name] = value
+	end
+	record(player, "TransactCarried", `{uid} took={table.concat(takeUids, ",")}`)
+	notifyChanged(player, false)
 	return nil
 end
 
@@ -1248,14 +1340,32 @@ end
 -- Gives the items of one free claim as BOUND items, straight into their
 -- slots. Returns the names of what was given (empty = nothing fit) and starts
 -- the cooldown only if something was given. No cooldown/run checks here.
+-- 0.47A: the kit's spell follows the School Starter choice (Config/SchoolStudy).
+-- FA-0.47-16: only while SpellLearning047 is on; off = the 0.46 kit (a saved
+-- Starter stays untouched).
+local function kitSwap(data: any): { [string]: string }
+	if not FeatureFlags.isEnabled("SpellLearning047") then
+		return {}
+	end
+	local book = data.Spellbook
+	return SchoolStudy.kitSwap(if type(book) == "table" and type(book.Starter) == "string" then book.Starter else nil)
+end
+
+local function claimTemplate(swap: { [string]: string }, templateId: string): string
+	return swap[templateId] or templateId
+end
+
 local function grantClaim(data: any, claimId: string): { string }
 	local claim = PlayerConfig.FreeClaims[claimId]
 	if not claim then
 		return {}
 	end
 	normalize(data)
+	local swap = kitSwap(data)
 	local given: { string } = {}
-	for _, grant in claim.items do
+	for _, listed in claim.items do
+		local grant = table.clone(listed)
+		grant.templateId = claimTemplate(swap, listed.templateId)
 		local template = Items[grant.templateId]
 		if not template then
 			warn(`[InventoryService] FreeClaims.{claimId} references unknown item {grant.templateId}`)
@@ -1316,15 +1426,17 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 		return nil
 	end
 	local starter = PlayerConfig.FreeClaims.StarterKit
+	local swap = kitSwap(data)
 	for _, grant in starter.items do
+		local templateId = claimTemplate(swap, grant.templateId)
 		if grant.equipKind ~= "Spell" then
 			local item = data.Equipped[grant.equipKind]
-			if item and (not item.bound or item.id ~= grant.templateId) then
+			if item and (not item.bound or item.id ~= templateId) then
 				return nil
 			end
 		elseif grant.equipIndex then
 			local item = data.Equipped.Spells[grant.equipIndex]
-			if item and (not item.bound or item.id ~= grant.templateId) then
+			if item and (not item.bound or item.id ~= templateId) then
 				return nil
 			end
 		end
@@ -1332,10 +1444,11 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 	grantClaim(data, "StarterKit")
 	local found: { string } = {}
 	for _, grant in starter.items do
+		local templateId = claimTemplate(swap, grant.templateId)
 		local item
 		if grant.equipKind == "Spell" then
 			for _, spell in data.Equipped.Spells do
-				if spell and spell.bound and spell.id == grant.templateId then
+				if spell and spell.bound and spell.id == templateId then
 					item = spell
 					break
 				end
@@ -1350,6 +1463,43 @@ function InventoryService:EquipTutorialKit(player: Player): { string }?
 	end
 	notifyChanged(player, true)
 	return found
+end
+
+-- 0.47A: after the School Starter choice, the free kit tomes the player
+-- already holds (equipped, stash, packed; never in a run) become the chosen
+-- school's, in place. Bound kit copies only: bought or found tomes are never
+-- touched. Returns how many were exchanged.
+function InventoryService:RebindStarterKit(player: Player): number
+	local data = getData(player)
+	if not data or data.Run then
+		return 0
+	end
+	local swap = kitSwap(data)
+	if next(swap) == nil then
+		return 0
+	end
+	local changed = 0
+	local function exchange(list: any)
+		if type(list) ~= "table" then
+			return
+		end
+		for key, item in list do
+			if type(item) == "table" and item.bound and swap[item.id] then
+				local fresh = self:CreateItem(swap[item.id], true)
+				if fresh then
+					list[key] = fresh
+					changed += 1
+				end
+			end
+		end
+	end
+	exchange(data.Equipped.Spells)
+	exchange(data.Stash)
+	exchange(data.Packed)
+	if changed > 0 then
+		notifyChanged(player, true)
+	end
+	return changed
 end
 
 function InventoryService:GetClaimCooldown(player: Player, claimId: string): number
@@ -1439,6 +1589,24 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 		return
 	end
 	local data = getData(player)
+	if data and #equipGuards > 0 then
+		local _, item = findInStash(data, uid :: string)
+		for _, carried in (if data.Run then data.Run.Carried else {}) :: { any } do
+			if carried.uid == uid then
+				item = carried
+			end
+		end
+		if item then
+			local view = ItemLedger.readOnly(item)
+			for _, guard in equipGuards do
+				local message = guard(player, view)
+				if message then
+					Notify:FireClient(player, message, "info")
+					return
+				end
+			end
+		end
+	end
 	if data and data.Run then
 		local why = InventoryService:EquipFromBag(
 			player,
@@ -1486,7 +1654,16 @@ local function onEquipPreview(player: Player, uid: unknown, kind: unknown, index
 		preview.kind = kind
 		preview.index = if kind == "Spell" then index else nil
 		Net.get("EquipPreview"):FireClient(player, preview)
+		for _, callback in previewedCallbacks do
+			task.spawn(callback, player, preview)
+		end
 	end
+end
+
+-- 0.47 H01: callback(player, preview) after a real equip comparison of an
+-- owned stash item (RequestEquipPreview; preview.kind / preview.uid).
+function InventoryService:OnEquipPreviewed(callback: (Player, any) -> ())
+	table.insert(previewedCallbacks, callback)
 end
 
 local function onRequestItemMark(player: Player, uid: unknown, mark: unknown, on: unknown)
@@ -1732,6 +1909,49 @@ function InventoryService:Start()
 			InventoryService:Refresh(player)
 		end)
 		debug.Parent = game:GetService("ServerStorage")
+		-- 0.47 Studio only (mock saves): ServerStorage.DebugGrantItem:Fire(player,
+		-- templateId, count?) puts unbound items in the stash for a test setup.
+		-- 0.47 C02: optional `fixture` = { r?, s?, e? } gives gear a rolled
+		-- rarity, secondaries and enhancement level (reroll / project tests).
+		local grant = Instance.new("BindableEvent")
+		grant.Name = "DebugGrantItem"
+		grant.Event:Connect(function(player: Player, templateId: string, count: number?, fixture: any?)
+			local data = getData(player)
+			if not data or not DataService:IsUsingMock() then
+				return
+			end
+			-- 0.47 F-BENCH-1: a legacy crafting material name (Glass, Bone, ...)
+			-- adds to the Materials counter instead (Studio mock only)
+			if not Items[templateId] and type(data.Materials) == "table" and data.Materials[templateId] ~= nil then
+				InventoryService:AddMaterials(player, { [templateId] = math.clamp(count or 1, 1, 50) })
+				return
+			end
+			if not Items[templateId] then
+				return
+			end
+			for _ = 1, math.clamp(count or 1, 1, 20) do
+				local item: any = InventoryService:CreateItem(templateId)
+				if item then
+					if type(fixture) == "table" then
+						item.r = if type(fixture.r) == "string" then fixture.r else nil
+						item.s = if type(fixture.s) == "table" then table.clone(fixture.s) else nil
+						item.e = if type(fixture.e) == "number" then math.clamp(fixture.e, 1, 5) else nil
+						-- 0.47 F-BENCH-1: `c` sets the condition grade (restoration bench)
+						if type(fixture.c) == "string" then
+							item.c = fixture.c
+						end
+						-- 0.47 E-BENCH-1: `u = true` grants a found-unidentified copy, only
+						-- for a template that really spawns unidentified (Unidentified047)
+						if fixture.u == true and Identification.spawnsNow(templateId) then
+							item.u = true
+						end
+					end
+					table.insert(data.Stash, item)
+				end
+			end
+			notifyChanged(player, false)
+		end)
+		grant.Parent = game:GetService("ServerStorage")
 	end
 	DataService:OnLoaded(function(player, data)
 		normalize(data)

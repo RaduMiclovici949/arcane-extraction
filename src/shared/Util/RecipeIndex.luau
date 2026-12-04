@@ -6,6 +6,7 @@
 
 local Crafting = require(script.Parent.Parent.Config.Crafting)
 local Items = require(script.Parent.Parent.Config.Items)
+local ReleaseGates = require(script.Parent.ReleaseGates)
 
 export type Need = { name: string, have: number, need: number }
 export type Status = { recipeId: string, label: string, needs: { Need }, ready: boolean }
@@ -113,22 +114,25 @@ function RecipeIndex.inspect(
 	gold: number
 ): string
 	local parts: { string } = {}
-	local making = RecipeIndex.making(templateId)
-	if #making > 0 then
-		local names: { string } = {}
-		for _, id in making do
-			local recipe = Crafting.Recipes[id]
-			table.insert(names, `{id} ({Crafting.FacilityNames[recipe.where] or recipe.where})`)
+	-- 0.47 H release: recipes a flag holds back (Shared/Util/ReleaseGates) are not shown
+	local making: { string } = {}
+	for _, id in RecipeIndex.making(templateId) do
+		local recipe = Crafting.Recipes[id]
+		if ReleaseGates.recipeLive(id, recipe) then
+			table.insert(making, `{id} ({Crafting.FacilityNames[recipe.where] or recipe.where})`)
 		end
-		table.insert(parts, "Made by: " .. table.concat(names, ", "))
 	end
-	local using = RecipeIndex.using(templateId)
-	if #using > 0 then
-		local names: { string } = {}
-		for _, id in using do
-			table.insert(names, RecipeIndex.label(id))
+	if #making > 0 then
+		table.insert(parts, "Made by: " .. table.concat(making, ", "))
+	end
+	local using: { string } = {}
+	for _, id in RecipeIndex.using(templateId) do
+		if ReleaseGates.recipeLive(id, Crafting.Recipes[id]) then
+			table.insert(using, RecipeIndex.label(id))
 		end
-		table.insert(parts, "Used in: " .. table.concat(names, ", "))
+	end
+	if #using > 0 then
+		table.insert(parts, "Used in: " .. table.concat(using, ", "))
 	end
 	for _, recipeId in tracked do
 		local recipe = Crafting.Recipes[recipeId]

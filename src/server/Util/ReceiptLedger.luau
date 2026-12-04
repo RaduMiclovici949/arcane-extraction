@@ -38,6 +38,23 @@ ReceiptLedger.Budgets = table.freeze({
 	-- activity awards (ActivityAwardService, key activity:<guid>)
 	Encounter = 1000,
 	WorldEvent = 1000,
+	-- 0.47 B01: deep expedition stage payouts (key deep:<runId>:<stage receipt>)
+	DeepExpedition = 1000,
+	-- 0.47 D04 faction credit (FactionService): Faction = permanent facts (one
+	-- per research / spell / rune / Atlas entry / trail / Grimoire milestone,
+	-- bounded by content), FactionRun = run-scoped facts (run GUID keys)
+	Faction = 1000,
+	FactionRun = 1000,
+	-- 0.47 F professions: work-source instances (acqwork:<source>:<instance>) and
+	-- restoration services (<service>.receipt:<uid>:<grade>, permanent facts)
+	AcquisitionWork = 1000,
+	Restoration = 1000,
+	Garden = 1000, -- garden:<slot>:<plantedAt>: one harvest per planting
+	MaterialSink = 1000, -- sink:<id>:<UTC day>: one verified commission per server cycle
+	-- 0.47 H02 social (Config/Social047): cup:<cup> titles + cupwin:<cup>:<opponent>
+	-- (one per distinct opponent beaten), comm:<region>:<week> (one per region a week)
+	Tournament = 500,
+	Community = 200,
 } :: { [string]: number })
 ReceiptLedger.DefaultBudget = 500
 -- 0.45 R6.5: shorter retention for instance-scoped, high-frequency families.
@@ -55,6 +72,11 @@ ReceiptLedger.RetentionByKind = table.freeze({
 	Encounter = 7 * 24 * 3600,
 	WorldEvent = 7 * 24 * 3600,
 	Login = 7 * 24 * 3600,
+	DeepExpedition = 7 * 24 * 3600, -- 0.47: run-scoped keys (run GUID), settled once
+	AcquisitionWork = 7 * 24 * 3600, -- 0.47 F: server instance ids, never reused
+	MaterialSink = 7 * 24 * 3600, -- 0.47 F: day-scoped keys
+	Garden = 7 * 24 * 3600, -- 0.47 F: a planting is emptied by its harvest
+	FactionRun = 7 * 24 * 3600, -- 0.47 D04: fac:run:<runId> / fac:deep:<runId>:..., claimed once at settlement
 } :: { [string]: number })
 
 function ReceiptLedger.budget(kind: string): number

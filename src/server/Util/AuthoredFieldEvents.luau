@@ -10,6 +10,8 @@ local Build = require(script.Parent.Build)
 local MovementGuard = require(script.Parent.MovementGuard)
 local EscortControl = require(script.Parent.EscortControl)
 local EventsConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Events)
+local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags)
+local SpecialLoot = require(script.Parent.SpecialLoot047)
 local FieldEvents = {}
 local STAR_SHARD = "Val_StarShard" -- 0.46 FD46-04: Starfall (EV3) exclusive
 local activities: { [string]: any } = {}
@@ -72,6 +74,9 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 		end
 		folder:Destroy()
 		activities[instance.id] = nil
+		if services.onClosed then
+			services.onClosed(instance.id) -- 0.47 E03 lifecycle signal (WorldService)
+		end
 		if not variant.encounter then
 			Contribution.close(ledger, true)
 			local eligible = Contribution.eligible(ledger, true)
@@ -83,6 +88,19 @@ function FieldEvents.start(event: any, variant: any, instance: any, center: Vect
 					shards[tostring(userId)] = STAR_SHARD
 				end
 				bonus = shards
+			end
+			-- 0.47 E special loot (FA-0.47-05): a named relic of this event source
+			-- (the First Phoenix Feather at EV1:H) is one exceptional roll per
+			-- eligible contributor (Util/SpecialLoot047), delivered in the same claim
+			if FeatureFlags.isEnabled("SpecialLoot047") then
+				local relics = SpecialLoot.eventRelics(`{event.id}:{variant.region}`, eligible, Random.new())
+				if next(relics) then
+					local merged: { [string]: string } = bonus or {}
+					for userId, id in relics do
+						merged[userId] = id
+					end
+					bonus = merged
+				end
 			end
 			services.awards:Close(guid, 1, event.id, "WorldEvent", eligible, pool, 0, bonus)
 		end

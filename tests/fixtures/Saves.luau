@@ -288,6 +288,105 @@ local function v27(): { [string]: any }
 	return save
 end
 
+-- v28 (0.47A): School Starter choice + public study record
+local function v28(): { [string]: any }
+	local save = v27()
+	save.DataVersion = 28
+	save.Spellbook.Starter = ""
+	save.Study = { Active = false, Proven = 1 } -- v27's save had extracted once
+	return save
+end
+
+-- v29 (0.47 E OB-E-22): item instances may carry u = true (unidentified until
+-- appraised). Same template shape; this save holds one unidentified find.
+local function v29(): { [string]: any }
+	local save = v28()
+	save.DataVersion = 29
+	table.insert(
+		save.Stash,
+		{ uid = "uid-v29-mirror", id = "GDE.Item.TheMirroroftheAbsentCourt", tier = 4, c = "F", u = true }
+	)
+	return save
+end
+
+-- v30 (0.47 F professions): the profession record (ProfessionService). This
+-- save has rank xp, a crop in its public slot and one committed restoration.
+local function v30(): { [string]: any }
+	local save = v29()
+	save.DataVersion = 30
+	save.Professions = {
+		Xp = { Herbalism = 120 },
+		Day = 20720,
+		Daily = { ["Herbalism:GDE.Gather.H.D01.1"] = 20 },
+		Done = { ["gather:GDE.Gather.H.D01.1:x"] = true },
+		Garden = { public = { P = "GDE.Garden.H.D03", At = 1790200000 } },
+		Restored = { ["GDE.Restore.H.D01"] = 1 },
+	}
+	return save
+end
+
+-- v31 (0.47 G02 spell mastery choices): the equipped choice per spell
+-- (ProgressExtrasService). This save has mastery XP and one equipped choice.
+local function v31(): { [string]: any }
+	local save = v30()
+	save.DataVersion = 31
+	save.Extras.Mastery = { Fireball = 7600, FrostBolt = 250 }
+	save.Extras.MasteryChoice = { Fireball = "GDE.Mastery.Fireball.B" }
+	return save
+end
+
+-- v32 (0.47 G-dual): the dual-identity secondary (IdentityService). This
+-- save is Ascension V with a Frost lineage archived as its secondary.
+local function v32(): { [string]: any }
+	local save = v31()
+	save.DataVersion = 32
+	save.Ascension.Rank = 5
+	save.Identity.Archive = { { Lineage = "Northerner" } }
+	save.Identity.Secondary = "Northerner"
+	return save
+end
+
+-- v33 (0.47 H OB-G-46 / OB-G-52): the recent run outcome history
+-- (ExpeditionService) and a pending settlement record carrying its run
+-- evidence (RaidService:OnCapture) and death cause class. This save has two
+-- counted hostile losses after its last extraction.
+local function v33(): { [string]: any }
+	local save = v32()
+	save.DataVersion = 33
+	save.Expedition.Recent = {
+		{ R = "run-e1", O = "Extracted", At = 1790000000 },
+		{ R = "run-d1", O = "Died", At = 1790000600, L = true },
+		{ R = "run-r1", O = "Returned", At = 1790001200 },
+		{ R = "run-d2", O = "Died", At = 1790001800, L = true },
+	}
+	table.insert(save.Settlements, {
+		Id = "run-d3",
+		Outcome = "Died",
+		MapId = "Map1",
+		Reason = "Killed by Bandit",
+		Gold = 0,
+		Items = {},
+		Done = {},
+		At = 1790002400,
+		LossClass = "Hostile",
+		LostReal = 2,
+		Evidence = {
+			Endgame = {
+				RunId = "run-d3",
+				MaxTier = 1,
+				Observed = true,
+				CleanBoss = 0,
+				Downed = true,
+				phaseActions = 0,
+				survey = 0,
+				dispatches = 0,
+				repairs = 0,
+			},
+		},
+	})
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -317,6 +416,12 @@ Saves.ByVersion = {
 	v25,
 	v26,
 	v27,
+	v28,
+	v29,
+	v30,
+	v31,
+	v32,
+	v33,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

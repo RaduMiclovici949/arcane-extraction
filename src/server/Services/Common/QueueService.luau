@@ -10,6 +10,10 @@
 -- role = "Police": solo, no gear score check, issued loadout (PoliceService).
 -- 0.3 WP3: with the Admission flag on, Util/Admission replaces the gear-score
 -- bracket for wizards (region open, level, tier-compatible gear, reentry).
+-- 0.47 B01 (ExpeditionModifiers flag): announces each region's scheduled
+-- modifier before entry: Workspace ExpeditionModifier_<mapId> (id, "" = none)
+-- and ExpeditionModifierEndsAt_<mapId> (os.time), from Shared/Util/
+-- ModifierRules, the same clock rule the map server runs.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,6 +28,8 @@ local StableIds = require(Shared.Util.StableIds)
 local Admission = require(script.Parent.Parent.Parent.Util.Admission)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local LawRules = require(script.Parent.Parent.Parent.Util.LawRules)
+local Clock = require(script.Parent.Parent.Parent.Util.Clock)
+local ModifierRules = require(Shared.Util.ModifierRules)
 
 local QueueService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
@@ -203,6 +209,24 @@ function QueueService:Start()
 		workspace:SetAttribute("ExpeditionOpen_" .. mapId, regionEnabled(mapId))
 	end
 	Net.get("RequestJoinMap").OnServerEvent:Connect(onRequestJoinMap)
+	local hub = PlaceInfo.kind() == "Tavern" or PlaceInfo.kind() == "Neighborhood"
+	if hub and FeatureFlags.isEnabled("ExpeditionModifiers") then
+		task.spawn(function()
+			while true do
+				local now = Clock.now()
+				for _, mapId in Maps.Order do
+					local regionId = StableIds.region(mapId)
+					local active = if regionId then ModifierRules.activeList(regionId, now)[1] else nil
+					workspace:SetAttribute("ExpeditionModifier_" .. mapId, if active then active.id else "")
+					workspace:SetAttribute(
+						"ExpeditionModifierEndsAt_" .. mapId,
+						if active then os.time() + (active.endsAt - now) else nil
+					)
+				end
+				task.wait(5)
+			end
+		end)
+	end
 end
 
 return QueueService

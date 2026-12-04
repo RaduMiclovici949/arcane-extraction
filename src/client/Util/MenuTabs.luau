@@ -11,6 +11,11 @@
 --   Atlas     : discovered sites with dates
 --   Chronicle : personal records, lifetime totals, spell mastery ranks,
 --               achievements and the last 50 expeditions (M9.21)
+--   Professions: 0.47 F profession ranks + garden plantings (ProfessionSnapshot)
+--   Grimoire also opens the 0.47 G03 collections page (Util/CollectionView)
+--   Mastery   : 0.47 G02 spell mastery choices: rank, trial, the two choices
+--               of each spell you use (what they change on the real spell or
+--               why they are blocked) and Equip / Base (MasterySnapshot)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -18,6 +23,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared.Config.Settings)
 local Text = require(Shared.Util.Text)
+local Net = require(Shared.Net)
 local SettingsRules = require(Shared.Util.SettingsRules)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local Grimoire = require(Shared.Config.Grimoire)
@@ -27,7 +33,14 @@ local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
 local Progression03 = require(Shared.Config.Progression03)
+local Mastery047 = require(Shared.Config.Mastery047)
+local Spells = require(Shared.Config.Spells)
+local MasteryRules = require(Shared.Util.MasteryRules)
+local ProfessionOrders047 = require(Shared.Config.ProfessionOrders047)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
+local CollectionView = require(script.Parent.CollectionView)
 
 local MenuTabs = {}
 
@@ -333,6 +346,9 @@ function MenuTabs.grimoire(ctx: Ctx)
 		ctx.row("Loading...")
 		return
 	end
+	if CollectionView.draw(ctx) then -- 0.47 G03 collections page
+		return
+	end
 	if ctx.state.grimoireEntry then
 		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
 		return
@@ -358,6 +374,7 @@ function MenuTabs.grimoire(ctx: Ctx)
 			end
 		)
 	end
+	CollectionView.row(ctx) -- 0.47 G03: regional collections, achievements, journeys
 end
 
 local function date(at: any): string
@@ -384,6 +401,208 @@ function MenuTabs.atlas(ctx: Ctx)
 		ctx.row(`  {entry.name} · {date(entry.at)}`)
 	end
 	ctx.row("Open the map in an expedition (Map button / M) to see recorded sites.")
+end
+
+-- 0.47 G commissions (OB-F-51): a track's rank 3 service and rank 4
+-- commission (Config/ProfessionOrders047): what they need, what they pay,
+-- locked / done this cycle; Fulfil at a site service desk in an expedition
+-- (the server checks the desk, the rank and the proof).
+local function professionOrders(ctx: Ctx, track: any, done: { [string]: boolean })
+	local orders = ProfessionOrders047.ByTrack[track.key]
+	if not orders then
+		return
+	end
+	local inMap = PlaceInfo.kind() == "Map"
+	for _, kind in { "service", "commission" } do
+		local order = orders[kind]
+		if order then
+			local status = if (track.rank or 1) < order.rank
+				then Text.get("Ui.Professions.OrderLocked")
+				elseif done[order.id] and kind == "service" then Text.get("Ui.Professions.OrderDoneToday")
+				elseif done[order.id] then Text.get("Ui.Professions.OrderDoneWeek")
+				else ""
+			local text =
+				Text.format(if kind == "service" then "Ui.Professions.Service" else "Ui.Professions.Commission", {
+					rank = order.rank,
+					title = Text.get(`ProfessionOrder.{order.id}`),
+					need = Text.get(`ProfessionOrder.{order.id}.Need`),
+					gold = order.gold,
+					rep = order.reputation,
+					xp = order.xp,
+					status = status,
+				})
+			if status == "" and inMap then
+				ctx.row(text, Text.get("Ui.Professions.OrderButton"), function()
+					Net.get("RequestProfessionOrder"):FireServer(order.id)
+				end)
+			else
+				ctx.row(text)
+			end
+		end
+	end
+end
+
+-- 0.47 F professions: the seven profession tracks (ProfessionSnapshot,
+-- ProfessionService). Ranks follow verified outcomes only; rewards are
+-- information, service, commission or titles, never power.
+function MenuTabs.professions(ctx: Ctx)
+	local s = ctx.snapshots.ProfessionSnapshot
+	if not s or type(s.tracks) ~= "table" then
+		ctx.row(Text.get("Ui.Professions.Loading"))
+		return
+	end
+	ctx.row(Text.get("Ui.Professions.Intro"))
+	for _, track in s.tracks do
+		ctx.row(Text.format("Ui.Professions.Track", {
+			name = track.name,
+			rank = track.rank,
+			max = track.maxRank,
+			xp = track.xp,
+			next = if track.nextAt then tostring(track.nextAt) else "-",
+		}))
+		local reward = track.rewards[#track.rewards]
+		if reward then
+			ctx.row(Text.format("Ui.Professions.Reward", { reward = reward }))
+		end
+		if track.nextReward then
+			ctx.row(Text.format("Ui.Professions.NextReward", { reward = track.nextReward }))
+		end
+		professionOrders(ctx, track, s.orders or {})
+	end
+	-- FA-0.47-15: the repeatable salvage commission (no rank gate)
+	for _, entry in ProfessionOrders047.Salvage do
+		local paid = (s.salvage or {})[entry.id] or 0
+		local template = ItemsConfig[entry.item]
+		local text = Text.format("Ui.Professions.Salvage", {
+			title = Text.get(`ProfessionOrder.{entry.id}`),
+			item = if template then template.displayName else entry.item,
+			paid = paid,
+			n = entry.perWeek,
+		})
+		if paid < entry.perWeek and PlaceInfo.kind() == "Map" then
+			ctx.row(text, Text.get("Ui.Professions.OrderButton"), function()
+				Net.get("RequestProfessionOrder"):FireServer(entry.id)
+			end)
+		else
+			ctx.row(text)
+		end
+	end
+	ctx.row(Text.get("Ui.Professions.OrderWhere"))
+	for _, planting in s.garden or {} do
+		ctx.row(Text.format("Ui.Professions.Planting", {
+			slot = planting.slot,
+			name = planting.name,
+			time = if (planting.left or 0) > 0 then Ui.formatDuration(planting.left) else Text.get("Ui.Garden.Ripe"),
+		}))
+	end
+	ctx.row(Text.get("Ui.Professions.Refresh"), Text.get("Ui.Professions.RefreshButton"), function()
+		Net.get("RequestProfessionSnapshot"):FireServer()
+	end)
+end
+
+-- "range +20%, speed -15%" for a choice's applied modifiers (bible keys).
+local function modifierText(applied: { MasteryRules.Applied }): string
+	local parts: { string } = {}
+	for _, entry in applied do
+		local key = entry.key
+		if key == "behavioral_variant" then
+			table.insert(parts, Text.get("Ui.Mastery.Variant"))
+		elseif string.sub(key, -6) == "_studs" then
+			table.insert(parts, `{string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")} {entry.value}`)
+		elseif string.sub(key, -5) == "_flag" then
+			table.insert(parts, (string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")))
+		elseif key ~= "max_mana_saved_unchanged" then
+			local unit = if string.sub(key, -4) == "_pct"
+				then "%"
+				elseif string.sub(key, -3) == "_pp" then " pp"
+				elseif string.find(key, "seconds", 1, true) then " s"
+				else ""
+			local name = string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")
+			local sign = if entry.value > 0 then "+" else ""
+			table.insert(parts, `{name} {sign}{entry.value}{unit}`)
+		end
+	end
+	return table.concat(parts, ", ")
+end
+
+local function masteryRank(xp: number): number
+	local rank = 1
+	for i, need in Progression03.MasteryRanks do
+		if xp >= need then
+			rank = i
+		end
+	end
+	return rank
+end
+
+function MenuTabs.mastery(ctx: Ctx)
+	local s = ctx.snapshots.MasterySnapshot
+	if not s then
+		ctx.row(Text.get("Ui.Mastery.Loading"))
+		return
+	end
+	if not s.enabled then
+		ctx.row(Text.get("Ui.Mastery.Off"))
+		return
+	end
+	ctx.row(Text.get(if s.safe then "Ui.Mastery.IntroSafe" else "Ui.Mastery.IntroRun"))
+	local list: { { id: string, xp: number } } = {}
+	for _, record in Mastery047.Records do
+		local xp = tonumber((s.xp or {})[record.spell]) or 0
+		-- Watch records (OB-G-16) show once Watch duty earned them XP
+		if xp > 0 or (s.equipped or {})[record.spell] then
+			table.insert(list, { id = record.spell, xp = xp })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.xp > b.xp or (a.xp == b.xp and a.id < b.id)
+	end)
+	if #list == 0 then
+		ctx.row(Text.get("Ui.Mastery.None"))
+	end
+	for _, entry in list do
+		local record = Mastery047.BySpell[entry.id]
+		local spell = Spells[entry.id]
+		local rank = masteryRank(entry.xp)
+		local equipped = (s.equipped or {})[entry.id]
+		local trial = (s.trials or {})[entry.id] == true
+		ctx.row(Text.format("Ui.Mastery.Spell", {
+			spell = if spell then spell.displayName else entry.id,
+			rank = Progression03.MasteryNames[rank],
+			xp = entry.xp,
+			need = Progression03.MasteryNames[record.minRank],
+		}))
+		ctx.row(
+			if trial
+				then Text.get("Ui.Mastery.TrialDone")
+				else Text.format("Ui.Mastery.Trial", { trial = record.trial, count = record.count })
+		)
+		if equipped then
+			ctx.row(Text.get("Ui.Mastery.BackToBase"), Text.get("Ui.Mastery.BaseButton"), function()
+				Net.get("RequestMasteryChoice"):FireServer(entry.id, "")
+			end)
+		end
+		for _, choice in record.choices do
+			local applied, why = MasteryRules.resolve(choice.id)
+			local detail = if applied
+				then modifierText(applied)
+				else Text.format("Ui.Mastery.Blocked", { why = why or "" })
+			local line =
+				Text.format("Ui.Mastery.Choice", { letter = choice.letter, name = choice.name, detail = detail })
+			if equipped == choice.id then
+				ctx.row(Text.format("Ui.Mastery.Equipped", { line = line }))
+			elseif applied and s.safe and trial and rank >= record.minRank then
+				ctx.row(line, Text.get("Ui.Mastery.EquipButton"), function()
+					Net.get("RequestMasteryChoice"):FireServer(entry.id, choice.id)
+				end)
+			else
+				ctx.row(line)
+			end
+		end
+	end
+	ctx.row(Text.get("Ui.Mastery.Refresh"), Text.get("Ui.Mastery.RefreshButton"), function()
+		Net.get("RequestMasterySnapshot"):FireServer()
+	end)
 end
 
 function MenuTabs.chronicle(ctx: Ctx)
@@ -425,6 +644,14 @@ function MenuTabs.chronicle(ctx: Ctx)
 	ctx.row("Achievements")
 	for id, at in s.achievements or {} do
 		ctx.row(`  {id} · {date(at)}`)
+	end
+	-- 0.47 G seams (OB-G-27): earned collection completion achievements
+	for _, feat in s.collectionAchievements or {} do
+		ctx.row(
+			if type(feat.at) == "number"
+				then Text.format("Ui.Menu.CollectionAchievementAt", { name = feat.displayName, date = date(feat.at) })
+				else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
+		)
 	end
 	ctx.row(`Expeditions (last {#(s.history or {})})`)
 	for _, entry in s.history or {} do -- newest first

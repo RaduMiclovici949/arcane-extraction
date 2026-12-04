@@ -180,7 +180,7 @@ return function(Runtime: any, Test: any)
 		end
 
 		it("the security fields are required from v20 (current version 22 since 0.46)", function()
-			expect(Data.Template.DataVersion).toBe(27)
+			expect(Data.Template.DataVersion).toBeAtLeast(29)
 			expect(SaveGuard.REQUIRED_SINCE.SettledRuns).toBe(20)
 			expect(SaveGuard.REQUIRED_SINCE.Law).toBe(20)
 		end)
@@ -229,7 +229,7 @@ return function(Runtime: any, Test: any)
 			damaged.SettledRuns = nil
 			expect((SaveGuard.check(damaged, Data.Template))).toBe("malformed")
 			local future = Saves.ByVersion[20]()
-			future.DataVersion = 28
+			future.DataVersion = Data.Template.DataVersion + 1
 			expect((SaveGuard.check(future, Data.Template))).toBe("future")
 		end)
 
@@ -446,17 +446,24 @@ return function(Runtime: any, Test: any)
 				local before = deepCopy(save)
 				expect((SaveGuard.check(save, Data.Template))).toBe("ok")
 				expect((SaveMigrations.runAtomic(save))).toBe(true)
-				expect(save.DataVersion).toBe(27)
+				expect(save.DataVersion).toBeAtLeast(29)
 				for _, field in KEPT do
 					local value = save[field]
 					if field == "Identity" then
-						-- v23 (0.46) only adds empty Paths / Archive / Tickets
+						-- v23 (0.46) only adds empty Paths / Archive / Tickets; v32 (0.47
+						-- G-dual) only adds an empty Secondary
 						value = table.clone(value)
 						expect(value.Tickets).toBe(0)
-						value.Paths, value.Archive, value.Tickets = nil, nil, nil
+						expect(value.Secondary).toBe("")
+						value.Paths, value.Archive, value.Tickets, value.Secondary = nil, nil, nil, nil
 					end
 					expect(same(before[field], value)).toBe(true)
 				end
+				-- v33 (0.47 H OB-G-46) only adds an empty Expedition.Recent
+				local expedition = table.clone(save.Expedition)
+				expect(#expedition.Recent).toBe(0)
+				expedition.Recent = nil
+				expect(same(before.Expedition, expedition)).toBe(true)
 				expect(same(before.Stash, save.Stash)).toBe(true)
 				expect(same(before.Quests.Active, save.Quests.Active)).toBe(true)
 				expect(save.Contracts.CareerDone["C.Career.Ledger"]).toBe(true)
@@ -497,7 +504,7 @@ return function(Runtime: any, Test: any)
 			expect(same(before, save)).toBe(true)
 			expect(save.DataVersion).toBe(19)
 			expect((SaveMigrations.runAtomic(save))).toBe(true)
-			expect(save.DataVersion).toBe(27)
+			expect(save.DataVersion).toBe(Data.Template.DataVersion)
 		end)
 	end)
 

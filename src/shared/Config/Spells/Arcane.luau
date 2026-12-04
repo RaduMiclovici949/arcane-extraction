@@ -158,6 +158,82 @@ local spells: { Types.SpellDef } = {
 		mode = "Recall",
 		channelSeconds = 10,
 	},
+
+	-- 0.47A new spells (SP01-SP04; numbers from the 0.47 catalogue, adapted to the engine)
+	{
+		id = "AetherDart",
+		displayName = "Aether Dart",
+		kind = "Projectile",
+		element = "Arcane",
+		tier = 1,
+		source = "Buy",
+		flag = "Spells047", -- 0.47 H release: off in Release (FA-0.47-16 / H04)
+		manaCost = 17,
+		cooldown = 1.2,
+		description = "A straight, quick dart of raw aether: 19 damage.",
+		color = Color3.fromRGB(190, 150, 255),
+		speed = 115,
+		range = 200,
+		radius = 0.7,
+		damage = 19,
+	},
+	{
+		id = "PrismSeal",
+		displayName = "Prism Seal",
+		kind = "Shield",
+		element = "Arcane",
+		tier = 3,
+		source = "Research",
+		flag = "Spells047", -- 0.47 H release: off in Release (FA-0.47-16 / H04)
+		manaCost = 35,
+		cooldown = 18,
+		description = "For 5s, the first hostile spell projectile that hits you loses 30% of its damage, then the seal breaks.",
+		color = Color3.fromRGB(220, 190, 255),
+		duration = 5,
+		ward = { share = 0.3, count = 1 },
+	},
+	{
+		id = "AstralFracture",
+		displayName = "Astral Fracture",
+		kind = "Area",
+		element = "Arcane",
+		tier = 4,
+		source = "Research",
+		flag = "Spells047", -- 0.47 H release: off in Release (FA-0.47-16 / H04)
+		manaCost = 58,
+		cooldown = 23,
+		description = "After a 0.9s marker, three rings fracture outward 0.35s apart (0-3, 3-6, 6-9 studs): 36 damage each, at most 36 per target. Outrun the wave.",
+		color = Color3.fromRGB(170, 120, 255),
+		center = "Target",
+		castRange = 70,
+		radius = 9,
+		damage = 36,
+		perTargetCap = 36,
+		pattern = {
+			{ at = 0.9, shape = "Circle", radius = 3 },
+			{ at = 1.25, shape = "Ring", inner = 3, radius = 6 },
+			{ at = 1.6, shape = "Ring", inner = 6, radius = 9 },
+		},
+	},
+	-- 0.47A GDE-G02 noncombat utility (GDE.Utility.Levitate): marked world
+	-- fixtures only (Config/Fixtures, FixtureService). Mana / cooldown / range
+	-- are the bible's; tier 1 Buy (cheap hub tome) is [DEFAULT] (0.47 autonomous design)
+	{
+		id = "LiftFixture",
+		displayName = "Lift Fixture",
+		kind = "Utility",
+		element = "Arcane",
+		tier = 1,
+		source = "Buy",
+		flag = "Spells047", -- 0.47 H release: off in Release (FA-0.47-16 / H04)
+		manaCost = 12,
+		cooldown = 8,
+		description = "Lift a marked, unoccupied puzzle object to its next socket within 12 studs. Never moves players.",
+		color = Color3.fromRGB(190, 140, 255),
+		mode = "Fixture",
+		fixture = "Levitate",
+		range = 12,
+	},
 }
 
 return spells

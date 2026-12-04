@@ -33,6 +33,7 @@ local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local Expedition = require(Shared.Config.Expedition)
+local KitTemplates = require(Shared.Config.KitTemplates)
 local ItemRules = require(Shared.Util.ItemRules)
 local Contracts = require(Shared.Config.Contracts)
 local Housing = require(Shared.Config.Housing)
@@ -51,6 +52,7 @@ local LocalPlayer = Players.LocalPlayer
 local MenuController = {}
 
 local snapshots: { [string]: any } = {}
+local kitChoice: { [number]: number } = {} -- 0.47 B05: kit template picked per preset slot
 local SettingsController: any
 local InputController: any
 local toggleMenu: (() -> ())? = nil
@@ -182,6 +184,48 @@ function MenuController:Start()
 				row(`  {active.Title or active.Template}: {active.Progress}/{t and t.count or "?"}`)
 			end
 		end
+		-- 0.47 G04 (Endgame047): veteran contracts, earned shards and the
+		-- optional expedition ladders (server snapshot, display only)
+		local endgame = snapshots.EndgameSnapshot
+		if endgame then
+			row(Text.format("Ui.Menu.EndgameVeteran", {
+				state = Text.get(
+					if endgame.veteran.eligible then "Ui.Menu.EndgameVeteranOn" else "Ui.Menu.EndgameVeteranOff"
+				),
+				level = endgame.veteran.minLevel,
+				rank = endgame.veteran.minAscension,
+			}))
+			row(Text.format("Ui.Menu.EndgameShards", {
+				balance = endgame.shards.balance,
+				per = endgame.shards.perContract,
+				used = endgame.shards.weekUsed,
+				cap = endgame.shards.weekCap,
+			}))
+			row(Text.get("Ui.Menu.EndgameLadders"), Text.get("Ui.Menu.EndgameStatus"), function()
+				Net.get("RequestEndgame"):FireServer("Status")
+			end)
+			for _, ladder in endgame.ladders do
+				local state = if ladder.state == "done"
+					then Text.get("Ui.Menu.EndgameDone")
+					elseif ladder.state == "open" then Text.get("Ui.Menu.EndgameOpen")
+					else Text.format(
+						"Ui.Menu.EndgameLocked",
+						{ why = Text.get(ladder.why or "Endgame.WhySystemsOff") }
+					)
+				row(Text.format("Ui.Menu.EndgameLadder", { name = ladder.name, region = ladder.region, state = state }))
+				row(Text.format("Ui.Menu.EndgameLadderDetail", {
+					rank = ladder.ascensionMin,
+					route = ladder.route,
+					stages = ladder.stagesNeeded,
+					modifier = ladder.modifier or "",
+					window = if ladder.modifierActive
+						then Text.get("Ui.Menu.EndgameModifierNow")
+						else Text.format("Ui.Menu.EndgameModifierNext", {
+							time = Ui.formatDuration(math.max(0, (ladder.modifierNextAt or endgame.now) - endgame.now)),
+						}),
+				}))
+			end
+		end
 	end
 	sections.Storage = function()
 		local s = snapshots.StorageSnapshot
@@ -236,6 +280,16 @@ function MenuController:Start()
 			end
 			row("", Text.get("Ui.Menu.Apply"), function()
 				Net.get("RequestPreset"):FireServer(index, "Apply")
+			end)
+			-- 0.47 B05: exploration kit templates fill this slot's wish list
+			local kits = KitTemplates.List
+			local kit = kits[kitChoice[index] or 1]
+			row(Text.format("Ui.Menu.KitTemplate", { name = kit.name }), Text.get("Ui.Menu.KitNext"), function()
+				kitChoice[index] = (kitChoice[index] or 1) % #kits + 1
+				render()
+			end)
+			row("", Text.get("Ui.Menu.KitUse"), function()
+				Net.get("RequestPreset"):FireServer(index, "Template", kit.id)
 			end)
 			MenuSections046.presetQuote(row, snapshots, index)
 		end
@@ -351,6 +405,11 @@ function MenuController:Start()
 		local book = snapshots.SpellbookSnapshot
 		if book then
 			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
+			for _, tome in book.studyable or {} do
+				row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
+					Net.get("RequestStudyTome"):FireServer(tome.uid)
+				end)
+			end
 			for _, offer in book.offers do
 				row(
 					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),
@@ -372,6 +431,20 @@ function MenuController:Start()
 			end
 		end
 		local journal = snapshots.QuestJournal
+		-- 0.47 B05: treasure trails in the same journal (evidence, never places)
+		local trails = journal and journal.trails
+		if trails then
+			row(Text.format("Ui.Menu.TrailsCompleted", { count = #trails.completed }))
+			for _, trail in trails.completed do
+				row(Text.format("Ui.Menu.TrailDone", { name = trail.name, district = trail.district }))
+			end
+			for _, trail in trails.active do
+				row(Text.format("Ui.Menu.TrailActive", { name = trail.name, found = trail.found, total = trail.total }))
+				for _, text in trail.read do
+					row(Text.format("Ui.Menu.TrailClue", { text = text }))
+				end
+			end
+		end
 		if journal then
 			row(Text.format("Ui.Menu.FinishedQuests", { entriesCount = #journal.entries }))
 			for _, entry in journal.entries do
@@ -732,6 +805,12 @@ function MenuController:Start()
 	sections.Chronicle = function()
 		MenuTabs.chronicle(ctx())
 	end
+	sections.Professions = function() -- 0.47 F professions
+		MenuTabs.professions(ctx())
+	end
+	sections.Mastery = function() -- 0.47 G02 spell mastery choices
+		MenuTabs.mastery(ctx())
+	end
 	sections.Settings = function()
 		MenuTabs.settings(ctx())
 		local filling = LocalPlayer:GetAttribute("AutoFill") == true
@@ -770,6 +849,8 @@ function MenuController:Start()
 		"Grimoire",
 		"Atlas",
 		"Chronicle",
+		"Professions",
+		"Mastery",
 		"Contracts",
 		"Storage",
 		"Home",
@@ -795,6 +876,8 @@ function MenuController:Start()
 		Grimoire = "GrimoireSnapshot",
 		Atlas = "HistorySnapshot",
 		Chronicle = "HistorySnapshot",
+		Professions = "ProfessionSnapshot",
+		Mastery = "MasterySnapshot",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -839,6 +922,9 @@ function MenuController:Start()
 			"QuestScene",
 			"SpellbookSnapshot",
 			"QuestSnapshot",
+			"ProfessionSnapshot",
+			"EndgameSnapshot",
+			"MasterySnapshot",
 			table.unpack(MenuSections046.Remotes),
 		}
 	do

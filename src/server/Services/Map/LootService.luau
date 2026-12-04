@@ -25,6 +25,7 @@ local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Prophecy = require(Shared.Util.Prophecy)
@@ -36,6 +37,8 @@ local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ExploreRules = require(Shared.Util.ExploreRules)
+local SpecialLoot = require(Util.SpecialLoot047)
 
 type ContainerState = {
 	part: BasePart,
@@ -45,9 +48,12 @@ type ContainerState = {
 	prompt: ProximityPrompt,
 	mimic: boolean?, -- searching it wakes a Mimic (AIService)
 	refreshing: boolean?, -- 0.46 FB.8: a refresh timer is running
+	relicRolled: boolean?, -- 0.47 E special loot: this refill's relic roll is done
 }
 
-export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
+-- u: 0.47 E OB-E-22, an unidentified find (server callbacks see the real id;
+-- the client and the public announcement get Identification.card)
+export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number, u: boolean? }
 
 local LootService = {}
 
@@ -58,11 +64,14 @@ local BreakInService: any
 local InventoryService: any
 local GearService: any
 local TreasureMapService: any -- optional
+local PuzzleCacheService: any -- 0.47 E closure OB-E-24 (Map)
+local ServiceDeskService: any -- 0.47 F professions OB-F-28 (Map)
 local containers: { [BasePart]: ContainerState } = {}
 local rng = Random.new()
 local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
 local AIService: any
 local DataService: any
+local SettingsService: any -- 0.47 C03: the finder's AnnounceFinds privacy pref
 local MIMIC_CHANCE = 0.02 -- UPDATE_0.2 §7.1: 2% of containers are Mimics [DEFAULT]
 
 local Notify = Net.get("Notify")
@@ -103,19 +112,23 @@ end
 
 local function roll(state: ContainerState, luck: number): { string }
 	local pool = state.part:GetAttribute("AuthoredLootPool")
+	-- 0.47 B02: a district-site socket names its district pool (LootTables.DistrictPools)
+	local districtPool = state.part:GetAttribute("DistrictLootPool")
 	return LootRoll.roll(
 		state.tableId,
 		rng,
 		luck,
 		prophecyBonus(state.part),
 		if typeof(pool) == "string" then pool else nil,
-		regionTier(state.part)
+		regionTier(state.part),
+		if typeof(districtPool) == "string" then districtPool else nil
 	)
 end
 
 local function refill(state: ContainerState)
 	state.contents = roll(state, 0)
 	state.fresh = true
+	state.relicRolled = nil
 	local public = state.part:GetAttribute("AuthoredLootAccess") == "public"
 	state.mimic = not public and rng:NextNumber() < MIMIC_CHANCE
 	updateDisplay(state)
@@ -155,15 +168,47 @@ local function announceLegendaries(player: Player, found: { Found })
 	local finds = {}
 	for _, item in found do
 		local template = Items[item.id]
-		table.insert(finds, { name = if template then template.displayName else item.id, rarity = item.rarity })
+		local name = if item.u
+			then Identification.placeholderName({ id = item.id, r = item.rarity })
+			elseif template then template.displayName
+			else item.id
+		table.insert(finds, { name = name, rarity = item.rarity })
 	end
 	-- Legendary and above (0.3: Mythical, Divine). No location is shared.
-	local text = Announce.line(player.DisplayName, Announce.select(finds, Rarity.Order, "Legendary"), "found")
+	-- 0.47 C03: the finder's privacy pref picks the name (or no announcement)
+	local mode = if SettingsService then SettingsService:Get(player).AnnounceFinds else nil
+	local who = Announce.who(mode, player.DisplayName)
+	local text = if who then Announce.line(who, Announce.select(finds, Rarity.Order, "Legendary"), "found") else nil
 	if text then
 		for _, other in Players:GetPlayers() do
 			Notify:FireClient(other, text, "legendary")
 		end
 	end
+end
+
+-- A district permit this run or an active public commission (merchant /
+-- repair / craft authored quest) in `district`: lawful access to that
+-- district's commission sites (containers here, gather nodes: GatherService).
+function LootService:HasCommission(player: Player, district: any): boolean
+	local data = DataService:GetData(player)
+	if typeof(district) ~= "string" or not data then
+		return false
+	end
+	if data.Run ~= nil and data.Run.DistrictPermits ~= nil and data.Run.DistrictPermits[district] == true then
+		return true
+	end
+	for id, active in data.Quests.Authored or {} do
+		local quest = Catalog.Quests[id]
+		if
+			quest
+			and quest.location == district
+			and (not active.expiresAt or os.time() < active.expiresAt)
+			and (quest.category == "merchant" or quest.objective.kind == "repair" or quest.objective.kind == "craft")
+		then
+			return true
+		end
+	end
+	return false
 end
 
 local function onSearch(state: ContainerState, player: Player)
@@ -176,28 +221,7 @@ local function onSearch(state: ContainerState, player: Player)
 	local access = state.part:GetAttribute("AuthoredLootAccess")
 	local commission = false
 	if access == "permit or public commission" then
-		local data = DataService:GetData(player)
-		local district = state.part:GetAttribute("DistrictId")
-		commission = data ~= nil
-			and data.Run ~= nil
-			and data.Run.DistrictPermits ~= nil
-			and data.Run.DistrictPermits[district] == true
-		for id, active in (data and data.Quests.Authored) or {} do
-			local quest = Catalog.Quests[id]
-			if
-				quest
-				and quest.location == district
-				and (not active.expiresAt or os.time() < active.expiresAt)
-				and (
-					quest.category == "merchant"
-					or quest.objective.kind == "repair"
-					or quest.objective.kind == "craft"
-				)
-			then
-				commission = true
-				break
-			end
-		end
+		commission = LootService:HasCommission(player, state.part:GetAttribute("DistrictId"))
 	end
 	if access == "permit or public commission" and not commission then
 		Notify:FireClient(player, Text.get("Loot.ThisContainerRequiresAn"), "bad")
@@ -248,7 +272,38 @@ local function onSearch(state: ContainerState, player: Player)
 		state.contents = roll(state, luck)
 	end
 	state.fresh = false
-	if #state.contents == 0 then
+	-- 0.47 E special loot (FA-0.47-05): a named relic's socket makes one
+	-- exceptional roll per refill for its first searcher (Util/SpecialLoot047:
+	-- the Config/Jackpots rate of the relic's rarity; the Mirror needs its
+	-- secret solved). The relic is ordinary physical loot from here on.
+	local socketId = state.part:GetAttribute("SocketId")
+	if not state.relicRolled and typeof(socketId) == "string" and FeatureFlags.isEnabled("SpecialLoot047") then
+		state.relicRolled = true
+		local relic = SpecialLoot.cacheRelic(socketId, rng, function(secretId: string): boolean
+			local data = DataService:GetData(player)
+			return data ~= nil and ExploreRules.solved(data, secretId)
+		end)
+		if relic then
+			table.insert(state.contents, 1, relic)
+		end
+	end
+	-- 0.47 E closure OB-E-24: a concealed puzzle-cache relic for a searcher
+	-- who solved its secret (PuzzleCacheService: once per account, delivered
+	-- straight to them, never left in the shared contents)
+	local found: { Found } = {}
+	if PuzzleCacheService and typeof(socketId) == "string" then
+		for _, entry in PuzzleCacheService:Search(player, socketId) or {} do
+			table.insert(found, entry)
+		end
+	end
+	-- 0.47 F professions OB-F-28: a restoration cache overlay for a searcher who
+	-- committed that district's restoration service (ServiceDeskService)
+	if ServiceDeskService and typeof(socketId) == "string" then
+		for _, entry in ServiceDeskService:SearchCache(player, socketId) or {} do
+			table.insert(found, entry)
+		end
+	end
+	if #state.contents == 0 and #found == 0 then
 		updateDisplay(state)
 		scheduleRefresh(state)
 		Notify:FireClient(player, Text.get("Loot.Empty"), "info")
@@ -257,7 +312,6 @@ local function onSearch(state: ContainerState, player: Player)
 
 	-- Take everything that fits. A 2-slot item that doesn't fit stays, but
 	-- smaller items after it can still be taken.
-	local found: { Found } = {}
 	local leftover: { string } = {}
 	local pristineBonus = GearService:Get(player, "pristineChance")
 	for _, templateId in state.contents do
@@ -280,6 +334,7 @@ local function onSearch(state: ContainerState, player: Player)
 				uid = item.uid,
 				rarity = ItemRules.rarityOf({ id = templateId }),
 				value = ItemRules.sellPrice(item) or 0,
+				u = if Identification.isUnidentified(item) then true else nil,
 			})
 			if template and template.treasureMap and TreasureMapService then
 				TreasureMapService:MapFound(player)
@@ -293,8 +348,13 @@ local function onSearch(state: ContainerState, player: Player)
 	scheduleRefresh(state)
 
 	if #found > 0 then
-		LootFound:FireClient(player, found)
-		announceLegendaries(player, found)
+		-- OB-E-22: the client card of an unidentified find keeps its rarity, not its identity
+		local cards: { Found } = {}
+		for _, entry in found do
+			table.insert(cards, Identification.card(entry, entry))
+		end
+		LootFound:FireClient(player, cards)
+		announceLegendaries(player, cards)
 		for _, callback in foundCallbacks do
 			task.spawn(callback, player, found, state.part)
 		end
@@ -352,6 +412,7 @@ end
 
 function LootService:Init(registry)
 	DataService = registry.DataService
+	SettingsService = registry.SettingsService
 	StatusService = registry.StatusService
 	StateService = registry.StateService
 	CrimeConsentService = registry.CrimeConsentService
@@ -359,6 +420,8 @@ function LootService:Init(registry)
 	InventoryService = registry.InventoryService
 	GearService = registry.GearService
 	TreasureMapService = registry.TreasureMapService
+	PuzzleCacheService = registry.PuzzleCacheService
+	ServiceDeskService = registry.ServiceDeskService
 	AIService = registry.AIService
 end
 
@@ -399,7 +462,40 @@ local function registerPermit(instance: Instance)
 	end)
 end
 
+-- 0.47 Studio only (acceptance tests of real loot, never live servers):
+-- ServerStorage.DebugLootInspect:Invoke("find", pool) lists containers whose
+-- CURRENT roll holds an item of that drop pool ({ part, access, items });
+-- Invoke("reroll") rolls every container again exactly like a refresh.
+local function debugInspect(op: string, pool: string?): any
+	local out = {}
+	if op == "reroll" then
+		for _, state in containers do
+			refill(state)
+		end
+		return #out
+	end
+	for part, state in containers do
+		local match: { string } = {}
+		for _, templateId in state.contents do
+			local template = Items[templateId]
+			if template and template.dropPool == pool then
+				table.insert(match, templateId)
+			end
+		end
+		if #match > 0 then
+			table.insert(out, { part = part, access = part:GetAttribute("AuthoredLootAccess"), items = match })
+		end
+	end
+	return out
+end
+
 function LootService:Start()
+	if game:GetService("RunService"):IsStudio() then
+		local hook = Instance.new("BindableFunction")
+		hook.Name = "DebugLootInspect"
+		hook.OnInvoke = debugInspect
+		hook.Parent = game:GetService("ServerStorage")
+	end
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		CollectionService:GetInstanceAddedSignal("DistrictPermitDesk"):Connect(registerPermit)
 		for _, desk in CollectionService:GetTagged("DistrictPermitDesk") do

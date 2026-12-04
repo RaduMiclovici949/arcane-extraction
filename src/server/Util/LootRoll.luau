@@ -10,6 +10,8 @@ local Items = require(Config.Items)
 local Rarity = require(Config.Rarity)
 local Jackpots = require(Config.Jackpots)
 local ItemRules = require(game:GetService("ReplicatedStorage").Shared.Util.ItemRules)
+local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags)
+local ReleaseGates = require(game:GetService("ReplicatedStorage").Shared.Util.ReleaseGates)
 
 local Catalog = require(script.Parent.AuthoredCatalog)
 local LootRoll = {}
@@ -149,12 +151,55 @@ function LootRoll.gearCap(maxTier: number, roll: number): number
 	return maxTier
 end
 
+-- Template ids of a pool within [minTier, maxTier] (0.47: minTier for the
+-- FA-0.47-01 tome bands), in the pool's stable id order.
+function LootRoll.poolCandidates(pool: string, minTier: number, maxTier: number): { string }
+	local list: { string } = {}
+	for _, template in (pools[pool] or {}) :: { Items.ItemTemplate } do
+		if template.tier <= maxTier and template.tier >= minTier then
+			table.insert(list, template.id)
+		end
+	end
+	return list
+end
+
+-- 0.47 H release: the candidates a pool draw can give now, without items a
+-- flag holds back (a Chapter A spell's tome / scroll, Shared/Util/ReleaseGates).
+-- Equals poolCandidates whenever those flags are on (same RNG, same picks).
+function LootRoll.liveCandidates(pool: string, minTier: number, maxTier: number): { string }
+	local list: { string } = {}
+	for _, id in LootRoll.poolCandidates(pool, minTier, maxTier) do
+		if ReleaseGates.itemLive(id) then
+			table.insert(list, id)
+		end
+	end
+	return list
+end
+
 local function rollExtra(extra: LootTables.Extra, rng: Random): string?
+	-- 0.47 C seams: a flagged extra is skipped (no RNG draw) while its flag is off
+	if extra.flag and not FeatureFlags.isEnabled(extra.flag) then
+		return nil
+	end
 	if rng:NextNumber() >= extra.chance then
 		return nil
 	end
 	if extra.id then
 		return extra.id
+	end
+	if extra.items then
+		local total = 0
+		for _, entry in extra.items do
+			total += entry.weight
+		end
+		local pick = rng:NextNumber() * total
+		for _, entry in extra.items do
+			pick -= entry.weight
+			if pick <= 0 then
+				return entry.id
+			end
+		end
+		return nil
 	end
 	-- 0.46 M3.6: a very rare gear draw reaches one tier higher (T4 cap); it can
 	-- be carried and extracted but not equipped in this region (GearRules).
@@ -162,12 +207,7 @@ local function rollExtra(extra: LootTables.Extra, rng: Random): string?
 	if extra.pool == "Gear" and maxTier < 4 then
 		maxTier = LootRoll.gearCap(maxTier, rng:NextNumber())
 	end
-	local list: { string } = {}
-	for _, template in (pools[extra.pool or ""] or {}) :: { Items.ItemTemplate } do
-		if template.tier <= maxTier then
-			table.insert(list, template.id)
-		end
-	end
+	local list = LootRoll.liveCandidates(extra.pool or "", extra.minTier or 1, maxTier)
 	if #list == 0 then
 		return nil
 	end
@@ -212,7 +252,13 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 		table.insert(
 			extras,
 			if extra.pool
-				then { pool = extra.pool, chance = extra.chance, maxTier = math.min(4, (extra.maxTier or 4) + shift) }
+				then {
+					pool = extra.pool,
+					chance = extra.chance,
+					minTier = if extra.minTier then math.min(4, extra.minTier + shift) else nil,
+					maxTier = math.min(4, (extra.maxTier or 4) + shift),
+					flag = extra.flag,
+				}
 				else extra
 		)
 	end
@@ -229,21 +275,50 @@ local function forRegion(container: LootTables.Container, regionTier: number?): 
 end
 LootRoll.forRegion = forRegion
 
+-- 0.47 B02: a container of `containerType` searched at a socket that names a
+-- district pool (LootTables.DistrictPools) rolls the district's themes and
+-- the pool kind's empty chance; everything else stays the container's. An
+-- unknown or absent pool leaves the container unchanged (never empty).
+-- 0.47 C01: plus one extra pick among the pool's bound candidate items.
+local function withPool(container: LootTables.Container, districtPool: string?): LootTables.Container
+	local pool = districtPool and LootTables.DistrictPools[districtPool]
+	if not pool then
+		return container
+	end
+	local extras: { LootTables.Extra } = table.clone(container.extras or {})
+	if #pool.items > 0 then
+		table.insert(extras, { items = pool.items, chance = pool.itemChance })
+	end
+	return {
+		displayName = container.displayName,
+		rolls = container.rolls,
+		searchSeconds = container.searchSeconds,
+		themes = pool.themes,
+		tiers = container.tiers,
+		empty = pool.empty,
+		rarity = container.rarity,
+		extras = extras,
+	}
+end
+LootRoll.withPool = withPool
+
 -- regionTier: tier of the region the container is in (nil = 1, Hollowmere).
+-- districtPool: the socket's DistrictLootPool (0.47 B02), nil = none.
 function LootRoll.roll(
 	containerType: string,
 	rng: Random,
 	rareLuck: number?,
 	bonusRolls: number?,
 	regionalPool: string?,
-	regionTier: number?
+	regionTier: number?,
+	districtPool: string?
 ): { string }
 	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if not base then
 		return result
 	end
-	local container = forRegion(base, regionTier)
+	local container = forRegion(withPool(base, districtPool), regionTier)
 	for _ = 1, container.rolls + (bonusRolls or 0) do
 		if rng:NextNumber() >= (container.empty or 0) then
 			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType))
@@ -297,11 +372,11 @@ function LootRoll.rollCondition(rng: Random, pristineBonus: number?): string
 end
 
 -- Valuables this container can roll at all (for tests and tools).
-function LootRoll.possibleValuables(containerType: string, regionTier: number?): { string }
+function LootRoll.possibleValuables(containerType: string, regionTier: number?, districtPool: string?): { string }
 	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
 	if base then
-		local container = forRegion(base, regionTier)
+		local container = forRegion(withPool(base, districtPool), regionTier)
 		for _, rarity in Rarity.Order do
 			for tier in container.tiers do
 				for _, id in candidates(container, rarity, tier) do

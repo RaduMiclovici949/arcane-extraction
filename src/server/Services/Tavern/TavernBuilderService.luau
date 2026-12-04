@@ -8,6 +8,7 @@
 --   Quartermaster : free claims   -> starter kit, Frost Bolt
 --   MapBoard      : map board     -> pick a map (gear score brackets)
 --   Bounties      : Watch bounty board -> wanted counts by region + district (GC.B.18)
+--   Appraiser     : appraiser counter -> value and facts of a stash item for a fee (0.47 C03)
 --   Shop          : the bar       -> buy gear with gold
 --   DummyStand    : training dummy (tag PracticeDummy, Util/TrainingDummy)
 --
@@ -333,10 +334,40 @@ local function build()
 	)
 	station(bounties, "Bounties", "WATCH BOUNTIES", Color3.fromRGB(150, 190, 255))
 
+	-- 0.47 C03: the appraiser's counter (AppraisalService, RareProvenance flag;
+	-- 0.47 H release: built only while that flag is on)
+	if FeatureFlags.isEnabled("RareProvenance") then
+		local appraiser = part(
+			root,
+			"AppraiserCounter",
+			Vector3.new(3, 3.5, 4),
+			CFrame.new(hx - 5, 2.25, -19),
+			DARK_WOOD,
+			Enum.Material.Wood
+		)
+		station(appraiser, "Appraiser", "APPRAISER", Color3.fromRGB(240, 228, 66))
+	end
+
 	-- Lore book on a stand by the fireplace (UPDATE_0.2 §3.6)
 	local stand =
 		part(root, "LoreBook", Vector3.new(3, 3.5, 2), CFrame.new(-hx + 8, 2.25, 26), DARK_WOOD, Enum.Material.Wood)
 	station(stand, "LoreBook", "LORE BOOK", Color3.fromRGB(230, 200, 140))
+
+	-- 0.47A School Archive: choose your school once, study Research spells
+	-- without a house (SchoolStudyService); shelves behind the lectern.
+	-- FA-0.47-16: only while SpellLearning047 is on.
+	if FeatureFlags.isEnabled("SpellLearning047") then
+		part(root, "ArchiveShelves", Vector3.new(12, 10, 1.5), CFrame.new(-30, 6, -35), DARK_WOOD, Enum.Material.Wood)
+		local archive = part(
+			root,
+			"SchoolArchive",
+			Vector3.new(4, 3.5, 2.5),
+			CFrame.new(-30, 2.25, -31),
+			DARK_WOOD,
+			Enum.Material.Wood
+		)
+		station(archive, "SchoolArchive", "SCHOOL ARCHIVE", Color3.fromRGB(190, 170, 255))
+	end
 
 	-- Wardrobe: wear unlocked hats, robe dyes, titles, auras
 	local wardrobe =

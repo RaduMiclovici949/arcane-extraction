@@ -23,6 +23,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Util = script.Parent.Parent.Parent.Util
 local Journal = require(Util.AuthoredJournal)
 local Prompts = require(Util.Prompts)
+local AchievementBadges = require(Util.AchievementBadges)
 
 local AchievementService = {}
 
@@ -113,16 +114,10 @@ function AchievementService:Evaluate(player: Player, data: any)
 	end
 end
 
--- Earned achievement ids (oldest first) and the count, for inspect badges.
-function AchievementService.badges(data: any): { string }
-	local list = {}
-	for _, achievement in Achievements.List do
-		if data and data.Progress and data.Progress.Achievements[achievement.id] then
-			table.insert(list, achievement.id)
-		end
-	end
-	return list
-end
+-- Earned achievement ids (oldest first), for inspect badges: baseline, then
+-- the earned collection completion achievements (0.47 G seams, OB-G-27).
+-- One rule for every reader: Util/AchievementBadges.
+AchievementService.badges = AchievementBadges.list
 
 function AchievementService:Init(registry)
 	DataService = registry.DataService
@@ -131,6 +126,18 @@ function AchievementService:Init(registry)
 end
 
 function AchievementService:Start()
+	-- 0.47 F research, Studio only (mock saves): ServerStorage.DebugAtlasRecord
+	-- :Fire(player, atlasId) records an Atlas entry through Discover (same flags
+	-- and checks), e.g. a district's field observation for a research test in
+	-- the Neighborhood, where the district record stone is not reachable.
+	if game:GetService("RunService"):IsStudio() then
+		local record = Instance.new("BindableEvent")
+		record.Name = "DebugAtlasRecord"
+		record.Event:Connect(function(player: Player, atlasId: string)
+			AchievementService:Discover(player, atlasId)
+		end)
+		record.Parent = game:GetService("ServerStorage")
+	end
 	if enabled() and FeatureFlags.isEnabled("AuthoredWorld") then
 		local registered: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 		local function register(instance: Instance)

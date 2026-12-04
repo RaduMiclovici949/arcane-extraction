@@ -82,6 +82,25 @@ local function place(player: Player, root: BasePart, position: Vector3)
 	root.CFrame = CFrame.new(position)
 end
 
+-- 0.47 F crafted kit (CraftedKitService, Anchorforge Repair Paste "at safe
+-- hub"): is this player at the run's safe arrival point now, i.e. within
+-- ArrivalRadius of a map spawn and safe there (no hostile near, not in a
+-- hostile zone or building)? [DEFAULT] (0.47 autonomous design)
+function ArrivalService:IsAtSafeArrival(player: Player): boolean
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	for _, p in spawnPoints() do
+		if (p - root.Position).Magnitude <= Arrival.ArrivalRadius then
+			local here = { x = root.Position.X, z = root.Position.Z }
+			return SafeSpawn.isSafe(here, hostiles(), blocked(), Arrival.MinHostileDistance)
+		end
+	end
+	return false
+end
+
 local function onCharacter(player: Player, character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 	task.wait(0.3) -- let other placement (rejoin) run first

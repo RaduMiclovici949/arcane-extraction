@@ -19,6 +19,9 @@ export type Offer = {
 	price: number,
 	houseTier: number?, -- Home shop only: minimum house tier
 	research: string?, -- Home shop only: research id that must be finished
+	materials: { [string]: number }?, -- 0.47 C04: crafting materials also taken (a material sink)
+	kind: string?, -- 0.47 C04: "Sidegrade" | "MaterialSink" | "Vendor" (economy graph, Util/EconomyModel)
+	binding: string?, -- 0.47 C seams: the bible vendor binding it implements (GDE.VendorBinding.*)
 }
 
 local tavern: { Offer } = {
@@ -118,6 +121,67 @@ for i, offer in homeSpellOffers do
 	table.insert(home, i, offer)
 end
 
+-- 0.47 C04 vendor stock (EconomyVendors flag; ShopService and the shop
+-- windows add these to the lists above only while it is on). Existing item
+-- ids only.
+--   Sidegrade   : a trait item of a tier that until now came only from the
+--                 workshop or loot, sold for MORE than crafting it costs
+--                 (gold + materials at Crafting.goldPerMaterial), so the shop
+--                 never undercuts the craft route and is no buy-sell loop
+--                 (gear never sells to merchants).
+--   MaterialSink: gold + crafting materials for a consumable not sold before.
+--   Vendor      : a bible vendor binding (Vendors.json) whose GDE item is a
+--                 runtime template, at its candidate price. Sold in the Tavern
+--                 until Chapter D/G places the binding's site NPC (the three
+--                 D bindings now sell at Config/SiteCounters047); never a
+--                 Valuable (shops never sell them). docs/audits/0.47/C/SEAMS.md
+--                 lists the bindings that are still missing and why.
+-- Every number is [DEFAULT] (0.47 autonomous design), final in 0.65.
+local vendorTavern: { Offer } = {
+	{
+		templateId = "Armor_FirewovenRobe",
+		price = 1100,
+		materials = { Cloth = 4, Essence = 2 },
+		kind = "Sidegrade",
+	},
+	{
+		templateId = "Armor_FrostweaveRobe",
+		price = 1100,
+		materials = { Cloth = 4, Essence = 2 },
+		kind = "Sidegrade",
+	},
+	{ templateId = "Wand_EmberStaff", price = 850, materials = { Wood = 4, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Wand_Frostbite", price = 850, materials = { Wood = 4, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Trinket_ManaPearl", price = 900, materials = { Metal = 2, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Draught_Swiftness", price = 45, materials = { Glass = 1, Essence = 1 }, kind = "MaterialSink" },
+	-- bible price 44 g; a tier-2 material that becomes 1 Wood at home (materials never sell)
+	{
+		templateId = "GDE.Item.BondingLacquer",
+		price = 44,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.BondingLacquer",
+	},
+	-- 0.47 E closure (OB-E-20): the three D vendor bindings (Harbor Signal
+	-- Chalk, Cargo Inspection Lens, Anchor Alignment Plumb) are sold only at
+	-- their authored site counters (Config/SiteCounters047), never here.
+	-- 0.47 E closure (OB-E-15 / OB-D-02) stand-ins for crafted field kit items.
+	-- 0.47 F recipes (OB-F-05) + F professions (OB-F-33): GDE.Utility.0014-0017
+	-- are crafted from their bible recipes (GDE.Recipe.003-006); the last
+	-- stand-in offers (0014 / 0017) are gone now that their inputs Cryostatic
+	-- Salt and Canal Pearl Silt have live work sources (Config/Gathering047).
+	-- 0.47 F closure (OB-F-60): the Thermal Witness Strip is sold only at its
+	-- authored M.D03 laboratory supply counter (Config/SiteCounters047).
+}
+local vendorHome: { Offer } = {
+	{
+		templateId = "Draught_Swiftness",
+		price = 30,
+		materials = { Glass = 1, Essence = 1 },
+		houseTier = 1,
+		kind = "MaterialSink",
+	},
+}
+
 -- offerId = templateId (one offer per item per shop)
 local function index(list: { Offer }, name: string): { [string]: Offer }
 	local byId: { [string]: Offer } = {}
@@ -138,4 +202,25 @@ return table.freeze({
 	TavernById = index(tavern, "Tavern"),
 	Home = table.freeze(home),
 	HomeById = index(home, "Home"),
+
+	-- 0.47 C04 (EconomyVendors flag): extra offers per shop
+	VendorFlag = "EconomyVendors",
+	Vendor047 = table.freeze({ Tavern = table.freeze(vendorTavern), Home = table.freeze(vendorHome) }),
+	Vendor047ById = table.freeze({
+		Tavern = index(vendorTavern, "Tavern 0.47"),
+		Home = index(vendorHome, "Home 0.47"),
+	}),
+	-- The full list a shop shows: the base list, plus the 0.47 offers when on.
+	listFor = function(shop: "Tavern" | "Home", vendorsOn: boolean): { Offer }
+		local base = if shop == "Tavern" then tavern else home
+		if not vendorsOn then
+			return base
+		end
+		local out = table.clone(base)
+		local extra: { Offer } = if shop == "Tavern" then vendorTavern else vendorHome
+		for _, offer in extra do
+			table.insert(out, offer)
+		end
+		return out
+	end,
 })

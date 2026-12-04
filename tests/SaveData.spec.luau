@@ -461,6 +461,20 @@ SHAPES[26] = SHAPES[25]
 SHAPES[27] = SHAPES[26]
 	.. "\nCosmetics.CastEffect:string\nCosmetics.ExtractEffect:string"
 	.. "\nCosmetics.ImpactEffect:string\nCosmetics.WandSkin:string"
+-- v28 (0.47A): school starter + public study
+SHAPES[28] = SHAPES[27] .. "\nSpellbook.Starter:string\nStudy:table\nStudy.Active:boolean\nStudy.Proven:number"
+-- v29 (0.47 E OB-E-22): item instances may carry u (no template change)
+SHAPES[29] = SHAPES[28]
+-- v30 (0.47 F professions): the profession record
+SHAPES[30] = SHAPES[29]
+	.. "\nProfessions:table\nProfessions.Daily:table\nProfessions.Day:number\nProfessions.Done:table"
+	.. "\nProfessions.Garden:table\nProfessions.Restored:table\nProfessions.Xp:table"
+-- v31 (0.47 G02): the equipped mastery choice per spell
+SHAPES[31] = SHAPES[30] .. "\nExtras.MasteryChoice:table"
+-- v32 (0.47 G-dual): the dual-identity secondary lineage
+SHAPES[32] = SHAPES[31] .. "\nIdentity.Secondary:string"
+-- v33 (0.47 H OB-G-46): the bounded recent run outcome history
+SHAPES[33] = SHAPES[32] .. "\nExpedition.Recent:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

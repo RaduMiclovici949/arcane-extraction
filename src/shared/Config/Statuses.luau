@@ -37,6 +37,11 @@ export type StatusDef = {
 	stacking: ("Strongest" | "Refresh")?, -- default Refresh: newest replaces
 	hardCC: boolean?, -- 0.46 M5.10: diminishing returns + brief immunity (Config/CombatFeel.HardCC)
 	interrupts: boolean?, -- 0.46 M5.8: applying it interrupts casts and channels
+	-- 0.47A marks: a caster-specific debuff another spell cashes in. The
+	-- applier's next direct hit of `consumedBy.element` removes it for
+	-- `bonus` extra damage (Coalbrand, Radiance). Clients show who marked.
+	mark: boolean?,
+	consumedBy: { element: string, bonus: number }?,
 }
 
 local Statuses: { [string]: StatusDef } = {
@@ -70,6 +75,18 @@ local Statuses: { [string]: StatusDef } = {
 	Regen = { buff = true, hps = "magnitude" },
 	Reflect = { buff = true },
 	Haste = { buff = true, speed = "magnitude" },
+	-- 0.47 E closure (Config/FieldKit047): Warmth Elixir wards; magnitude =
+	-- the share of natural hazard damage of that class they stop
+	ColdWard = { buff = true },
+	WeatherWard = { buff = true },
+	-- 0.47 F crafted Warmth Elixirs: one exact natural hazard each (Config/FieldKit047)
+	TidalColdWard = { buff = true },
+	CoastalColdWard = { buff = true },
+	AstralPressureWard = { buff = true },
+	RockfallWard = { buff = true },
+	FloodWard = { buff = true },
+	MillFloodWard = { buff = true },
+	AstralLightWard = { buff = true },
 
 	-- 0.46 WP16 movement and casting (neither buff nor debuff: Dispel leaves them)
 	Sprint = { speed = "magnitude" }, -- M5.5 (MovementService)
@@ -78,6 +95,22 @@ local Statuses: { [string]: StatusDef } = {
 	WindUp = { speed = "magnitude" }, -- M5.3 powerful spells slow their caster
 	Mending = { hps = "magnitude" }, -- M5.13 heal scroll over time (moving allowed)
 	CurseWeight = { speed = "magnitude" }, -- GC.D.13 carrying the Cursed Idol (CurseService)
+
+	-- 0.47A spell mechanics
+	Coalbrand = { negative = true, mark = true, consumedBy = { element = "Fire", bonus = 9 } },
+	Radiance = { negative = true, mark = true, consumedBy = { element = "Light", bonus = 8 } },
+	Slipstream = { buff = true, speed = "magnitude", breakOnCast = true }, -- ends when you cast
+	Focus = { speed = "magnitude" }, -- slowed while channeling a beam
+	Braced = { speed = "magnitude" }, -- heavy wards slow their wearer
+	Halo = { buff = true }, -- Searing Halo retaliation window (Spells/Reactive)
+	Exchange = { buff = true }, -- Spectral Exchange window (Spells/Reactive)
+
+	-- 0.47 E closure (FA-0.47-06): boss piece trait telegraphs (BossGearService).
+	-- Omen: the next hit of a Third Ring tolls (a caster mark, shown to all).
+	-- Echo: a Mourner's Echo is pending on the wearer (neither buff nor
+	-- debuff, so no cleanse removes the deferred damage).
+	Omen = { negative = true, mark = true },
+	Echo = {},
 }
 
 for _, def in Statuses do

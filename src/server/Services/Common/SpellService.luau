@@ -36,16 +36,20 @@ local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Projectile = require(Shared.Util.Projectile)
 local BroomCast = require(Shared.Util.BroomCast)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
+local FixtureRules = require(Shared.Util.FixtureRules)
 local SpellsFolder = script.Parent.Parent.Parent.Spells
 local Context = require(SpellsFolder.Context)
 local Objects = require(SpellsFolder.Objects)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local CombatRules = require(script.Parent.Parent.Parent.Util.CombatRules)
 local CombatFeel = require(Shared.Config.CombatFeel)
+local MasteryRules = require(Shared.Util.MasteryRules)
+local MasteryUse = require(script.Parent.Parent.Parent.Util.MasteryUse)
 
 local SpellService = {}
 -- Place-specific services this one uses when they exist (nil elsewhere). Loader enforces it.
-SpellService.OptionalDependencies = { "BreakInService", "LootService", "PracticeService", "StateService" }
+SpellService.OptionalDependencies =
+	{ "BreakInService", "LootService", "NoiseService", "PracticeService", "StateService" }
 
 local PlayerStateService
 local CombatService
@@ -104,6 +108,41 @@ local windUpCounter = 0
 
 local castAcceptedCallbacks: { (Player, string) -> () } = {}
 
+-- 0.47 G02 mastery: the equipped choice's effective definition (set by
+-- ProgressExtrasService, owner of the choice) and meaningful-use facts.
+local masteryResolver: ((Player, Spells.SpellDef) -> Spells.SpellDef)? = nil
+-- 0.47 H02: an Equal Focus Cup bout (GearService:IsNormalized) casts the base
+-- spells: no mastery choice applies, like no gear stat does.
+local function resolveSpell(player: Player, spell: Spells.SpellDef): Spells.SpellDef
+	if not masteryResolver or (GearService and GearService.IsNormalized and GearService:IsNormalized(player)) then
+		return spell
+	end
+	return masteryResolver(player, spell)
+end
+local meaningfulCallbacks: { (Player, string, string, Vector3?) -> () } = {}
+local useLedger = MasteryUse.new()
+
+local function masteryOn(): boolean
+	return FeatureFlags.isEnabled("SpellMastery047")
+end
+
+-- A valid effect of `spell`'s current cast landed (hit / heal / shield /
+-- control / evade): credited once per accepted cast.
+local function meaningful(player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?)
+	if not masteryOn() then
+		return
+	end
+	if kind == "hit" then
+		MasteryUse.markThreat(useLedger, player, os.clock())
+	end
+	if not MasteryUse.credit(useLedger, player, spell.id, os.clock()) then
+		return
+	end
+	for _, callback in meaningfulCallbacks do
+		task.spawn(callback, player, spell.id, kind, at)
+	end
+end
+
 local function clearChannelAttributes(player: Player)
 	player:SetAttribute("ChannelSpell", nil)
 	player:SetAttribute("ChannelAim", nil)
@@ -161,14 +200,16 @@ end
 
 -- Can this player cast anything right now? Returns a reason if not, else
 -- their character parts. Shared by normal casts and spell scrolls.
-local function readyToCast(player: Player): (string?, Model?, Humanoid?, BasePart?)
+-- `legalUtility`: a 0.47A noncombat fixture spell (Util/FixtureRules), which
+-- a Ghost may cast: it never fights, steals or touches another player.
+local function readyToCast(player: Player, legalUtility: boolean?): (string?, Model?, Humanoid?, BasePart?)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not character or not humanoid or not root or humanoid.Health <= 0 then
 		return "Dead", nil, nil, nil
 	end
-	if StateService and not StateService:CanFight(player) then
+	if StateService and not StateService:CanFight(player) and not (legalUtility and StateService:IsGhost(player)) then
 		return "Ghost", nil, nil, nil -- ghosts can't fight (DESIGN §3)
 	end
 	if not MovementGuard.isConsistent(player) then
@@ -291,19 +332,23 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		return reject(player, seqN, "RateLimited")
 	end
 
-	-- 3/4. Alive + state
-	local notReady, character, humanoid, root = readyToCast(player)
+	-- 3/4. Alive + state (a Ghost may still cast a noncombat fixture spell)
+	local peek = PlayerStateService:GetSpellInSlot(player, slotN)
+	local legalUtility = FixtureRules.isFixtureSpell(if peek then Spells[peek] else nil)
+	local notReady, character, humanoid, root = readyToCast(player, legalUtility)
 	if notReady or not character or not humanoid or not root then
 		return reject(player, seqN, notReady or "Dead")
 	end
 
 	-- 5. Slot lookup (client can't choose an arbitrary spell id)
 	local spellId = PlayerStateService:GetSpellInSlot(player, slotN)
-	local spell = spellId and Spells[spellId]
-	local handler = spell and HANDLERS[spell.kind]
-	if not spell or not handler then
+	local baseSpell = spellId and Spells[spellId]
+	local handler = baseSpell and HANDLERS[baseSpell.kind]
+	if not baseSpell or not handler then
 		return reject(player, seqN, "EmptySlot")
 	end
+	-- 0.47 G02: the equipped mastery choice runs through this same pipeline
+	local spell: Spells.SpellDef = resolveSpell(player, baseSpell)
 	-- 0.46 M5.6: only a limited set of spells works from a broom
 	if BroomService and BroomService:IsFlying(player) and not BroomCast.allowed(spell) then
 		return reject(player, seqN, "Flying")
@@ -319,7 +364,11 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		-- 0.3 combat model: v0.1 spell balance (Config/SpellBalance) when the flag is on
 		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
 		local baseMana = if balance and balance.manaCost then balance.manaCost else spell.manaCost
-		local manaCost = if practice then 0 else baseMana * GearService:Get(player, "manaCost")
+		local manaGear = GearService:Get(player, "manaCost", spell.element)
+		if spell.manaScale then -- mastery x gear, under the same StatCaps floor
+			manaGear = MasteryRules.costMultiplier(manaGear, spell.manaScale, "manaCost")
+		end
+		local manaCost = if practice then 0 else baseMana * manaGear
 		local upfront = if spell.kind == "Beam" then manaCost * 0.25 else manaCost
 		if not PlayerStateService:HasMana(player, upfront) then
 			return "NoMana", 0
@@ -336,17 +385,37 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		if why then
 			return reject(player, seqN, why)
 		end
+		local tracked = masteryOn()
+		if tracked then
+			MasteryUse.open(useLedger, player, spell.id, os.clock())
+		end
 		local ok, reason = perform(player, c, h, r, spell, aim, seqN)
 		if not ok then
+			if tracked then
+				MasteryUse.cancel(useLedger, player, spell.id)
+			end
 			return reject(player, seqN, reason or "Failed")
 		end
 		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
 		local baseCooldown = if balance and balance.cooldown then balance.cooldown else spell.cooldown
-		local cooldown = baseCooldown * GearService:Get(player, "cooldown")
+		local cooldownGear = GearService:Get(player, "cooldown", spell.element)
+		if spell.cooldownScale then
+			cooldownGear = MasteryRules.costMultiplier(cooldownGear, spell.cooldownScale, "cooldown")
+		end
+		local cooldown = baseCooldown * cooldownGear
 		PlayerStateService:CommitCast(player, spell.id, if spell.kind == "Beam" then 0 else manaCost, cooldown)
 		-- 0.3 F07: an ACCEPTED cast (never a rejected request) breaks extraction
 		for _, callback in castAcceptedCallbacks do
 			task.spawn(callback, player, spell.id)
+		end
+		-- 0.47 G02: a self / movement spell with no target of its own is a
+		-- meaningful use only under a real threat
+		if
+			tracked
+			and MasteryUse.useClass(spell) == "threat"
+			and MasteryUse.underThreat(useLedger, player, os.clock())
+		then
+			meaningful(player, spell, "evade", r.Position)
 		end
 	end
 
@@ -368,7 +437,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 			return -- cancelled (or replaced) meanwhile
 		end
 		cancelWindUp(player, nil)
-		local stillNot, c, h, r = readyToCast(player)
+		local stillNot, c, h, r = readyToCast(player) -- fixture spells never wind up
 		if stillNot or not c or not h or not r then
 			return reject(player, seqN, stillNot or "Dead")
 		end
@@ -377,6 +446,19 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		end
 		land(c, h, r)
 	end)
+end
+
+-- 0.47 G02: the owner of the equipped mastery choice supplies the definition
+-- an accepted cast runs (base definition when nothing applies).
+function SpellService:SetMasteryResolver(resolver: (Player, Spells.SpellDef) -> Spells.SpellDef)
+	masteryResolver = resolver
+end
+
+-- 0.47 G02: callback(player, spellId, kind, at) once per accepted cast whose
+-- effect landed on a valid target (SpellMastery047 on). kind: hit / heal /
+-- shield / control / evade; at = where (target or caster), may be nil.
+function SpellService:OnMeaningfulUse(callback: (Player, string, string, Vector3?) -> ())
+	table.insert(meaningfulCallbacks, callback)
 end
 
 -- Runs callback(player, spellId) after every accepted, committed cast.
@@ -394,7 +476,9 @@ local function onRequestChannelAim(player: Player, aimPoint: unknown)
 	local channel = channels[player]
 	if channel and not channel.seconds then
 		channel.aim = aimPoint :: Vector3
-		player:SetAttribute("ChannelAim", aimPoint)
+		if not channel.spell.turnRate and not channel.spell.sweep then -- turn-limited / sweeping beams replicate their own swing
+			player:SetAttribute("ChannelAim", aimPoint)
+		end
 	end
 end
 
@@ -425,6 +509,11 @@ local function impulse(humanoid: Humanoid, velocity: Vector3)
 	end
 end
 
+-- 0.47 E closure (FA-0.47-06): a server-caused push (boss piece traits).
+function SpellService:Impulse(humanoid: Humanoid, velocity: Vector3)
+	impulse(humanoid, velocity)
+end
+
 function SpellService:Init(registry)
 	PlayerStateService = registry.PlayerStateService
 	CombatService = registry.CombatService
@@ -444,6 +533,8 @@ function SpellService:Init(registry)
 		Broom = registry.BroomService,
 		BreakIn = registry.BreakInService,
 		Loot = registry.LootService,
+		Noise = registry.NoiseService,
+		Fixtures = registry.FixtureService,
 		Inventory = registry.InventoryService,
 		Raid = registry.RaidService,
 		Squad = registry.SquadService,
@@ -461,6 +552,22 @@ function SpellService:Init(registry)
 		end,
 		objects = Objects,
 		Gear = registry.GearService,
+		BossGear = registry.BossGearService, -- 0.47 E closure: boss piece traits (FA-0.47-06)
+		meaningful = meaningful, -- 0.47 G02 mastery: a valid effect landed
+		-- FA-0.47-13 (OB-G-13 / OB-G-15): Phoenix Rebirth is never cast, so it
+		-- resolves its owner's mastery choice here and opens its own credit
+		resolve = function(player: Player, spell: Spells.SpellDef): Spells.SpellDef
+			return resolveSpell(player, spell)
+		end,
+		triggered = function(player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?)
+			if masteryOn() then
+				MasteryUse.open(useLedger, player, spell.id, os.clock())
+				meaningful(player, spell, kind, at)
+			end
+		end,
+		underThreat = function(player: Player): boolean
+			return MasteryUse.underThreat(useLedger, player, os.clock())
+		end,
 	}
 end
 
@@ -470,6 +577,9 @@ function SpellService:Start()
 	RequestChannelStop.OnServerEvent:Connect(onRequestChannelStop)
 	RunService.Heartbeat:Connect(stepChannels)
 
+	-- 0.47A shared effects (relay nodes, wards, halos, exchanges)
+	require(SpellsFolder.Effects).start(ctx)
+	require(SpellsFolder.Reactive).start(ctx)
 	local started: { [Handler]: boolean } = {}
 	for _, handler in HANDLERS do
 		if handler.start and not started[handler] then
@@ -494,13 +604,25 @@ function SpellService:Start()
 	end)
 	CombatService:OnDamaged(function(humanoid, fact)
 		local player = Players:GetPlayerFromCharacter(humanoid.Parent)
+		-- 0.47 G02: real harm from someone else (not a fall) is a threat
+		if
+			player
+			and (fact.healthLost or fact.effective or 0) > 0
+			and fact.source ~= player
+			and fact.cause ~= "a fall"
+		then
+			MasteryUse.markThreat(useLedger, player, os.clock())
+		end
 		-- 0.46 M5.8: chip damage no longer interrupts; heavy hits do
 		if not player or not CombatRules.interrupts(fact.effective, humanoid.MaxHealth, fact) then
 			return
 		end
 		cancelWindUp(player, "heavy hit")
 		local channel = channels[player]
-		if channel and channel.breakOnDamage then
+		if channel and channel.breakOnDamage and (channel.graceHits or 0) > 0 then
+			-- FA-0.47-13 Recall Quiet Circle: the circle holds through this hit
+			channel.graceHits = (channel.graceHits :: number) - 1
+		elseif channel and channel.breakOnDamage then
 			endChannel(player, false)
 			Notify:FireClient(
 				player,
@@ -522,6 +644,7 @@ function SpellService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		channels[player] = nil
 		windUps[player] = nil
+		MasteryUse.forget(useLedger, player)
 	end)
 end
 

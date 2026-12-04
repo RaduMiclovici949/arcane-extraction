@@ -120,6 +120,32 @@ function StorageRules.planPreset(
 	return plan, missing
 end
 
+-- 0.47 B05: a kit template (Config/KitTemplates) written into an existing
+-- preset slot. The template sets only what it defines (armor / bag / trinket
+-- and the consumable kit); the slot keeps its own spells and wand. It is a
+-- wish list like any saved preset: nothing is granted, applying still equips
+-- only owned items and admission still checks them. Name comes from the
+-- fixed preset name list (no free text).
+function StorageRules.presetFromTemplate(template: any, old: any?): any
+	local preset: any = {
+		Spells = if old and type(old.Spells) == "table" then table.clone(old.Spells) else {},
+		Armor = template.Armor or (old and old.Armor) or "",
+		Bag = template.Bag or (old and old.Bag) or "",
+		Wand = (old and old.Wand) or "",
+		Trinket = template.Trinket or (old and old.Trinket) or "",
+		Name = if table.find(Expedition.PresetNames, template.presetName) then template.presetName else nil,
+		LastUsed = old and old.LastUsed or nil,
+		Consumables = table.clone(template.Consumables or {}),
+	}
+	return preset
+end
+
+-- Whether `index` is one of the player's existing preset slots (templates
+-- never add slots: Expedition.Presets, +extra while the Club is active).
+function StorageRules.presetSlotValid(index: number, extraSlots: number): boolean
+	return index % 1 == 0 and index >= 1 and index <= Expedition.Presets + math.max(0, extraSlots)
+end
+
 -- 0.46 FD42.31: consumable refill for a preset's kit (`wanted` =
 -- { [templateId] = count } recorded when the preset was saved). Returns the
 -- stash uids to pack (owned first) and the template ids still to buy (one

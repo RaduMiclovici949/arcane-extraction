@@ -6,6 +6,8 @@
 --   Quartermaster      : free claims (starter kit, Frost Bolt)
 --   MapBoard           : maps with gear score brackets
 --   TravelNeighborhood : portal to your house
+--   Workbench          : shared CraftingWindow (recipes, salvage, 0.47 E
+--                        boss-piece Witness attunement)
 -- Every button only sends a Request*; the server decides. Display only.
 
 local Players = game:GetService("Players")
@@ -16,6 +18,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local Shops = require(Shared.Config.Shops)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Brooms = require(Shared.Config.Brooms)
 local Lore = require(Shared.Config.Lore)
 local PlayerConfig = require(Shared.Config.Player)
@@ -164,7 +168,8 @@ function TavernController:Start()
 		stationType = "Shop",
 		title = "Shop",
 		note = "Bought gear goes to your stash. It counts toward gear score and is lost on death.",
-		offers = Shops.Tavern,
+		-- 0.47 C04 vendor offers; 0.47 H release: without offers a flag holds back
+		offers = ReleaseGates.liveOffers(Shops.listFor("Tavern", FeatureFlags.isEnabled(Shops.VendorFlag))),
 	})
 	addBroomRows(shopList)
 	local refreshClaims = buildQuartermaster(stations)
@@ -181,6 +186,7 @@ function TavernController:Start()
 		title = "Workbench",
 		where = { "Tavern" },
 		salvage = true,
+		attune = true, -- 0.47 E OB-E-26: Witness attunement here as well as at home
 	})
 	stations:action("TravelNeighborhood", "Travel", "Your House", function()
 		RequestTravel:FireServer("Neighborhood")

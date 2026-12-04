@@ -3,7 +3,8 @@
 -- (characters are client-simulated, so the server asks; it still decides).
 --   ApplyImpulse  : knockback / pull, a short push on your character
 --   FeatherFall   : your fall speed is capped while you have the status
---   NightEyes     : containers glow through walls while you have it
+--   NightEyes     : containers glow through walls while you have it (any range;
+--                   0.47 G02 / FA-0.47-13 Long Scan: only within its scanRadius)
 --   Mark          : characters you marked (Shadow Bolt) get a marker above them
 -- Statuses come from the server's Humanoid "Status" / "MarkedBy" attributes.
 
@@ -15,6 +16,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
+local Spells = require(Shared.Config.Spells)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local MasteryRules = require(Shared.Util.MasteryRules)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -24,6 +28,16 @@ local StatusEffectsController = {}
 local PUSH_SECONDS = 0.2
 local FEATHER_FALL_SPEED = -12 -- studs/s
 local MARK_NAME = "SpellMark"
+
+-- Night Eyes glow range: unlimited, or the equipped mastery choice's limit.
+local function nightEyesRange(): number
+	if not FeatureFlags.isEnabled("SpellMastery047") then
+		return math.huge
+	end
+	local choiceId = MasteryRules.decode(LocalPlayer:GetAttribute(MasteryRules.AttributeName) :: string?).NightEyes
+	local spell = MasteryRules.effective(Spells.NightEyes, choiceId, false)
+	return spell.scanRadius or math.huge
+end
 
 local function myRoot(): BasePart?
 	local character = LocalPlayer.Character
@@ -172,7 +186,10 @@ function StatusEffectsController:Start()
 			elapsed = 0
 			local sense = LocalPlayer:GetAttribute("ContainerSense")
 			updateGlows(
-				if hasStatus(humanoid, "NightEyes") then math.huge elseif typeof(sense) == "number" then sense else nil
+				if hasStatus(humanoid, "NightEyes")
+					then nightEyesRange()
+					elseif typeof(sense) == "number" then sense
+					else nil
 			)
 			updateMarks()
 		end

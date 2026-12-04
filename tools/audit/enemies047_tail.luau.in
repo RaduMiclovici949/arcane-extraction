@@ -1,0 +1,149 @@
+
+-- One distinct action handler per family (server/Enemies/Families). [DEFAULT] (0.47 autonomous design)
+local families: { [FamilyId]: Family } = {
+	-- keeps its distance, casts a shaped pattern, then stands exposed
+	caster = {
+		walkSpeed = 12,
+		aggro = 32,
+		range = 26,
+		recover = 1.5,
+		interruptPct = 0.12,
+		color = Color3.fromRGB(110, 90, 170),
+	},
+	-- holds its post, shielded front, sweeps marked areas, then exposed
+	guardian = {
+		walkSpeed = 11,
+		aggro = 26,
+		range = 9,
+		recover = 1.6,
+		interruptPct = 0.2,
+		color = Color3.fromRGB(120, 110, 90),
+		guardRadius = 14,
+		frontal = 0.6,
+	},
+	-- closes in, strikes one marked lane / circle, retreats (exposed while it does)
+	skirmisher = {
+		walkSpeed = 17,
+		aggro = 30,
+		range = 14,
+		recover = 1.8,
+		interruptPct = 0.1,
+		color = Color3.fromRGB(150, 120, 60),
+		retreat = 14,
+	},
+	-- hidden until its tell, strikes from the ambush spot, relocates on reset
+	ambusher = {
+		walkSpeed = 14,
+		aggro = 12,
+		range = 9,
+		recover = 1.4,
+		interruptPct = 0.12,
+		color = Color3.fromRGB(80, 110, 80),
+		hidden = true,
+	},
+	-- tracks the target with a moving line, locks, then lunges along it
+	hunter = {
+		walkSpeed = 15,
+		aggro = 32,
+		range = 20,
+		recover = 1.6,
+		interruptPct = 0.15,
+		color = Color3.fromRGB(70, 90, 120),
+		trackStep = 0.3,
+	},
+	-- several members; one attacks at a time (a howl), the rest circle
+	pack = {
+		walkSpeed = 15,
+		aggro = 28,
+		range = 12,
+		recover = 1.2,
+		interruptPct = 0.1,
+		color = Color3.fromRGB(120, 80, 60),
+		packSize = 3,
+		separation = 16,
+		alone = 0.75,
+		circle = 11,
+	},
+	-- OB-E-29 (catalog "flee" role): runs from the nearest player, marks its next
+	-- perch (where it lands) and bolts there; a player on the marked catch area
+	-- when it lands catches it (exposed). Speed / sight: its Config/Guards type.
+	fleer = {
+		walkSpeed = 24,
+		aggro = 30,
+		range = 30, -- bolts while a player is this close
+		recover = 3, -- caught: exposed this long
+		interruptPct = 1,
+		color = Color3.fromRGB(255, 200, 40),
+		flees = true,
+	},
+}
+
+local byId: { [string]: Enemy } = {}
+local byRegion: { [string]: { Enemy } } = {}
+for _, enemy in enemies do
+	assert(not byId[enemy.id], `Duplicate enemy {enemy.id}`)
+	assert(families[enemy.family], `Unknown family {enemy.family}`)
+	byId[enemy.id] = enemy
+	byRegion[enemy.region] = byRegion[enemy.region] or {}
+	table.insert(byRegion[enemy.region], enemy)
+end
+local catalogById: { [string]: Binding } = {}
+for _, binding in catalog do
+	assert(not catalogById[binding.id], `Duplicate catalog binding {binding.id}`)
+	assert(families[binding.family], `Unknown family {binding.family}`)
+	catalogById[binding.id] = binding
+end
+local eliteById: { [string]: Elite } = {}
+for _, elite in elites do
+	eliteById[elite.id] = elite
+end
+
+local function deepFreeze(t: any): any
+	for _, v in t do
+		if type(v) == "table" and not table.isfrozen(v) then
+			deepFreeze(v)
+		end
+	end
+	return table.freeze(t)
+end
+
+return deepFreeze({
+	List = enemies,
+	ById = byId,
+	ByRegion = byRegion,
+	Families = families,
+	-- OB-E-29: the inherited catalog enemies' behavior bindings (by AuthoredEnemyId)
+	Catalog = catalog,
+	CatalogById = catalogById,
+	-- a catalog enemy's shaped tell lasts at least this long (its Guards windup if longer)
+	CatalogWindup = 0.85,
+	-- tether posts: size, and the health of a hittable one (any hit breaks it)
+	Tether = { size = Vector3.new(1.4, 3, 1.4), health = 10, color = Color3.fromRGB(120, 200, 120) },
+	-- fleer: seconds after the windup until it has landed on its perch
+	FleerFlight = 0.6,
+	Elites = elites,
+	EliteById = eliteById,
+	-- a spawn rolls one of the enemy's listed rare variants this often
+	EliteChance = 0.08,
+	-- Warded: damage taken while the shield is closed; open seconds after an attack
+	WardedShield = 0.25,
+	WardedOpen = 4,
+	-- Resonant: one warned pulse every `every` seconds while fighting
+	ResonantPulse = { every = 8, radius = 10, windup = 1, damage = 0.6 },
+	-- Ancient: slower, stronger attack with a longer recovery
+	Ancient = { windup = 1.4, damage = 1.2, recover = 2 },
+	-- Roving: its patrol route turns this many degrees after each attack
+	RovingTurn = 60,
+	-- Exposed (any recovery window): damage taken
+	Exposed = 1.5,
+	-- one attack hits one player for at most this many times its base damage
+	AttackCap = 2,
+	-- three authored route anchors around the habitat post, 2 s dwell (bible patrol_rule)
+	Patrol = { radius = 9, dwell = 2, arrive = 3 },
+	-- an enemy this far past its leash walks home even without a target
+	LeashSlack = 6,
+	-- habitat placement: studs outside its built site's door (no district fallback, OB-E-03)
+	SiteDoorGap = 12,
+	-- players this close see an attack being prepared (Bestiary: observed)
+	ObserveRadius = 45,
+})

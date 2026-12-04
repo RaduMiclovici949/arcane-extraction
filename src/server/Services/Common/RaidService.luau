@@ -24,6 +24,7 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local Maps = require(Shared.Config.Maps)
 local DataConfig = require(Shared.Config.Data)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -34,7 +35,9 @@ local Settlement = require(script.Parent.Parent.Parent.Util.Settlement)
 local Net = require(Shared.Net)
 
 export type Outcome = "Extracted" | "Died" | "Returned" | "Arrested"
-export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string? }
+-- u: 0.47 E OB-E-22, an unidentified find (name = its teaser; settle steps
+-- that would reveal it, e.g. the Grimoire catalogue, skip it)
+export type SummaryItem = { id: string, name: string, tier: number, c: string?, uid: string?, u: boolean? }
 export type RunSummary = {
 	outcome: Outcome,
 	runId: string?, -- stable id of the run (settlement records)
@@ -51,6 +54,15 @@ export type RunSummary = {
 	contractKills: number?,
 	settledAt: number?,
 	wasRed: boolean?, -- 0.46: the run turned Red at some point (Hollow Hand reputation)
+	-- 0.47 H (save v33, OB-G-52): evidence captured at settlement by
+	-- RaidService:OnCapture listeners, saved in the settlement record, so a
+	-- step retried on another server reads the same facts (readers validate
+	-- and fail closed). OB-G-46: a death's cause class (DeathService:
+	-- "Hostile" | "Self" | "Fall" | "Unknown"; nil = away / left while Red)
+	-- and how many lost items were not bound (free kit losses cost nothing).
+	evidence: { [string]: any }?,
+	lossClass: string?,
+	lostReal: number?,
 }
 
 local RaidService = {}
@@ -63,6 +75,7 @@ local startedCallbacks: { (Player) -> () } = {}
 local endedCallbacks: { (Player, RunSummary) -> () } = {}
 local awayDeathCheck: ((Player, string) -> boolean)? = nil
 local settleSteps: { Settlement.Step } = {}
+local captures: { { name: string, fn: (Player, any, RunSummary) -> any? } } = {}
 
 local Notify = Net.get("Notify")
 
@@ -70,12 +83,14 @@ local function toSummaryItems(items: { any }): { SummaryItem }
 	local result: { SummaryItem } = {}
 	for _, item in items do
 		local template = Items[item.id]
+		local unidentified = Identification.isUnidentified(item)
 		table.insert(result, {
 			id = item.id,
-			name = if template then template.displayName else item.id,
+			name = if unidentified then Identification.name(item) elseif template then template.displayName else item.id,
 			tier = item.tier,
 			c = item.c,
 			uid = item.uid,
+			u = if unidentified then true else nil,
 		})
 	end
 	return result
@@ -118,6 +133,9 @@ local function summaryOf(record: any): RunSummary
 		wasRed = record.WasRed,
 		settledAt = record.At,
 		legalSalvage = record.LegalSalvage,
+		evidence = record.Evidence,
+		lossClass = record.LossClass,
+		lostReal = record.LostReal,
 	} :: any
 end
 
@@ -236,9 +254,26 @@ local function settle(player: Player, data: any, summary: RunSummary, notifyObse
 		ContractKills = summary.contractKills,
 		Brought = (summary :: any).brought,
 		WasRed = summary.wasRed,
+		LossClass = summary.lossClass, -- v33 (OB-G-46)
+		LostReal = summary.lostReal,
 		Done = {},
 		At = os.time(),
 	}
+	-- v33 (0.47 H OB-G-52): this server's run evidence, saved with the record
+	-- in the same frame. A capture that errors or returns a non-table is
+	-- skipped (its readers then fail closed).
+	local evidence: { [string]: any } = {}
+	for _, capture in captures do
+		local ok, value = pcall(capture.fn, player, data, summary)
+		if ok and type(value) == "table" then
+			evidence[capture.name] = value
+		elseif not ok then
+			warn(`[RaidService] evidence capture {capture.name} failed: {value}`)
+		end
+	end
+	if next(evidence) ~= nil then
+		record.Evidence = evidence
+	end
 	if FeatureFlags.isEnabled("AuthoredWorld") then
 		ExtractionProof.capture(data, record)
 	end
@@ -371,9 +406,16 @@ local function endArrested(player: Player, data: any, reason: string): RunSummar
 	} :: any
 end
 
-local function endDied(player: Player, data: any, reason: string): RunSummary
+local function endDied(player: Player, data: any, reason: string, lossClass: string?): RunSummary
 	local run = data.Run
 	local lost = InventoryService:LoseRunItems(player)
+	-- v33 (OB-G-46): a loss of only bound free-kit items costs nothing
+	local real = 0
+	for _, item in lost do
+		if not item.bound then
+			real += 1
+		end
+	end
 	data.Run = nil
 	data.Stats.Deaths += 1
 	return {
@@ -387,6 +429,8 @@ local function endDied(player: Player, data: any, reason: string): RunSummary
 		reason = reason,
 		gold = run.CarriedGold,
 		items = toSummaryItems(lost),
+		lossClass = lossClass,
+		lostReal = real,
 	}
 end
 
@@ -588,12 +632,14 @@ end
 
 -- Death while Red loses everything at risk. Death while a Ghost (e.g. falling
 -- off the map) loses nothing: the run simply continues after respawn.
-function RaidService:Die(player: Player, reason: string): RunSummary?
+-- lossClass (0.47 H OB-G-46, optional): DeathService's cause class of the
+-- killing blow (Util/DeathCause.lossClass); nil = no known cause.
+function RaidService:Die(player: Player, reason: string, lossClass: string?): RunSummary?
 	local data: any = DataService:GetData(player)
 	if not data or not data.Run or not data.Run.IsRed then
 		return nil
 	end
-	local summary = endDied(player, data, reason)
+	local summary = endDied(player, data, reason, lossClass)
 	replicate(player, nil)
 	InventoryService:Refresh(player)
 	settle(player, data, summary, true)
@@ -653,6 +699,15 @@ end
 -- a rolled-back attempt (attributes, snapshots).
 function RaidService:OnSettle(name: string, callback: (Player, any, RunSummary) -> (), refresh: ((Player) -> ())?)
 	table.insert(settleSteps, { name = name, fn = callback, refresh = refresh })
+end
+
+-- 0.47 H (save v33, OB-G-52): callback(player, data, summary) -> table? runs
+-- once when a run's settlement record is created (on the server that ran the
+-- run). Its table is saved as record.Evidence[name] and every settlement
+-- step, on any server, reads it as summary.evidence[name]. It must not yield
+-- or change the save; it holds only facts of that run (numbers, ids, flags).
+function RaidService:OnCapture(name: string, callback: (Player, any, RunSummary) -> any?)
+	table.insert(captures, { name = name, fn = callback })
 end
 
 ---------------------------------------------------------------------------

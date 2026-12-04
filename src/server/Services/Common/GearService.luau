@@ -10,14 +10,18 @@
 --   PlayerStateService (max mana), SpellService + spell handlers (mana cost,
 --   cooldown, damage, range, chains, burn, frost, shields), CombatService
 --   (damage taken by element), StatusService (walk speed, slow resist),
---   StateService (ghost time), BroomService (speed), MerchantService (sell
+--   BroomService (speed), MerchantService (sell
 --   price), Prompts (break-in / search hold times), LootService (WP3 luck).
 -- Police use issued gear, so their own traits don't count during a police run.
+-- 0.47 H02 Equal Focus Cup: SetNormalized(player, true) makes a duelist's
+-- own gear, identity, Ascension and paid stats count for nothing (like a
+-- police run), the wand multiplier 1 and max health the base 100, until
+-- SetNormalized(player, false) (TournamentService, practice bouts only).
 -- 0.3 WP2: identity modifiers (IdentityService: lineage + Path) combine with
 -- gear here, clamped by Config/StatCaps; empty while the Identities flag is
 -- off. With the flag on, identity also sets the character's MaxHealth.
 --
--- Replicates Player attributes for the client: "BreakInTime", "SearchTime"
+-- Replicates Player attributes for the client: "BreakInTime", "SearchTime", "GatherTime"
 -- (hold-time multipliers), "ContainerSense" (studs), "Monocle" (bool).
 
 local Players = game:GetService("Players")
@@ -31,6 +35,9 @@ local Modifiers = require(Shared.Util.Modifiers)
 local GearBonuses = require(Shared.Util.GearBonuses)
 local GearRarity = require(Shared.Util.GearRarity)
 local Enhancement = require(Shared.Util.Enhancement)
+local SocketRules = require(Shared.Util.SocketRules)
+local CurseRules = require(Shared.Util.CurseRules)
+local Items = require(Shared.Config.Items)
 local StatCaps = require(Shared.Config.StatCaps)
 local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -54,9 +61,11 @@ local AMBUSH_SECONDS = 3
 
 local stats: { [Player]: { [string]: any } } = {}
 local changedCallbacks: { (Player) -> () } = {}
+local schoolStats: { [Player]: { [string]: { [string]: any } }? } = {} -- 0.47 F school -> stats
 local ambushUntil: { [Player]: number } = {}
 local lastStandUsed: { [Player]: boolean } = {}
 local lastPlateRegen: { [Player]: number } = {}
+local normalized: { [Player]: boolean? } = {} -- 0.47 H02 Equal Focus bouts
 
 local function defaultOf(rule: string): any
 	return Modifiers.default(rule :: any)
@@ -65,8 +74,10 @@ end
 -- Gear stats via the shared modifier engine (Util/Modifiers, 0.25 WP6).
 -- Same result as 0.2's per-slot loop (parity-tested in tests/Stats.spec.luau);
 -- now deterministic, and bad modifiers are reported instead of combined.
-local function combine(player: Player?, equipped: any): { [string]: any }
-	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf)
+-- 0.47 F: `school` = a spell element; school-scoped crafted traits add their
+-- spell stats only there (Modifiers.fromGear).
+local function combine(player: Player?, equipped: any, school: string?): { [string]: any }
+	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf, school)
 	-- 0.3 completion: enhanced trinkets and set bonuses (no effect on 0.25 gear:
 	-- un-enhanced items and incomplete sets add nothing)
 	GearBonuses.scaleTrinket(list, equipped)
@@ -76,6 +87,16 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 		end
 	end
 	for _, modifier in GearBonuses.setBonus(equipped) do
+		table.insert(list, modifier)
+	end
+	-- 0.47 C02: socketed runestones (Config/Runestones) and the disclosed
+	-- penalties of cursed equipment (Config/CursedEquipment); both capped below
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		for _, modifier in SocketRules.modifiers(slot, equipped and equipped[slot]) do
+			table.insert(list, modifier)
+		end
+	end
+	for _, modifier in CurseRules.equipmentModifiers(equipped, Items) do
 		table.insert(list, modifier)
 	end
 	if player and IdentityService then
@@ -114,6 +135,7 @@ end
 local function replicate(player: Player)
 	player:SetAttribute("BreakInTime", GearService:Get(player, "breakInTime"))
 	player:SetAttribute("SearchTime", GearService:Get(player, "searchTime"))
+	player:SetAttribute("GatherTime", GearService:Get(player, "gatherTime")) -- 0.47 F OB-F-23
 	local sense = GearService:Get(player, "containerSense")
 	player:SetAttribute("ContainerSense", if sense > 0 then sense else nil)
 	player:SetAttribute("Monocle", if GearService:Get(player, "monocle") then true else nil)
@@ -122,20 +144,38 @@ end
 -- Identity max health (flag on): 100 x (1 + maxHealthPct), keeping the
 -- current health fraction. Flag off leaves Roblox's default alone.
 local function applyMaxHealth(player: Player)
+	if normalized[player] then
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 and humanoid.MaxHealth ~= PlayerConfig.MaxHealth then
+			humanoid.MaxHealth = PlayerConfig.MaxHealth
+			humanoid.Health = math.min(humanoid.Health, PlayerConfig.MaxHealth)
+		end
+		return
+	end
 	local data = DataService and DataService:GetData(player)
 	local persistent = data
 		and (
 			((data.Ascension and data.Ascension.Rank or 0) > 0)
 			or next(data.Entitlements and data.Entitlements.Owned or {}) ~= nil
 		)
-	if not FeatureFlags.isEnabled("Identities") and not FeatureFlags.isEnabled("Enhancement") and not persistent then
+	local equipped = InventoryService:GetEquipped(player)
+	-- 0.47 C02: a socketed Ward runestone is persistent health too
+	local socketed = false
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		socketed = socketed or SocketRules.profileOf(equipped and equipped[slot]) ~= nil
+	end
+	if
+		not FeatureFlags.isEnabled("Identities")
+		and not FeatureFlags.isEnabled("Enhancement")
+		and not persistent
+		and not socketed
+	then
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local equipped = InventoryService:GetEquipped(player)
 	local maxHealth = PlayerConfig.MaxHealth * (1 + GearService:Get(player, "maxHealthPct"))
 		+ GearBonuses.armorBuffer(equipped) -- A04: +1 HP per plate per enhancement level
 	if math.abs(humanoid.MaxHealth - maxHealth) > 1e-6 then
@@ -146,9 +186,22 @@ local function applyMaxHealth(player: Player)
 end
 
 local function recompute(player: Player)
-	local isPolice = RaidService:IsPolice(player)
+	local isPolice = RaidService:IsPolice(player) or normalized[player] == true
 	local equipped = InventoryService:GetEquipped(player)
 	stats[player] = if equipped and not isPolice then combine(player, equipped) else {}
+	-- 0.47 F: the stats of each school an equipped crafted trait is scoped to
+	local bySchool: { [string]: { [string]: any } } = {}
+	if equipped and not isPolice then
+		for _, slot in { "Armor", "Wand", "Trinket" } do
+			local item = equipped[slot]
+			local traitId = item and ItemRules.traitOf(item)
+			local trait = traitId and Traits[traitId]
+			if trait and trait.school and not bySchool[trait.school] then
+				bySchool[trait.school] = combine(player, equipped, trait.school)
+			end
+		end
+	end
+	schoolStats[player] = if next(bySchool) then bySchool else nil
 	replicate(player)
 	applyMaxHealth(player)
 	for _, callback in changedCallbacks do
@@ -161,10 +214,13 @@ end
 ---------------------------------------------------------------------------
 
 -- Combined value of one stat (Config/GearStats) for this player's gear.
-function GearService:Get(player: Player, stat: string): any
+-- 0.47 F: `school` = the element of the spell being cast; a school-scoped
+-- crafted trait's spell stats count only for its own school.
+function GearService:Get(player: Player, stat: string, school: string?): any
 	local rule = GearStats.Rules[stat]
 	assert(rule, `Unknown gear stat {stat}`)
-	local mine = stats[player]
+	local scoped = school and schoolStats[player]
+	local mine = if scoped and scoped[school :: string] then scoped[school :: string] else stats[player]
 	local value = mine and mine[stat]
 	return if value ~= nil then value else defaultOf(rule)
 end
@@ -173,7 +229,7 @@ end
 -- x its enhancement (Config/StatCaps.WandMultiplier, Util/Enhancement).
 -- 1 with no wand or the flag off.
 function GearService:WandMultiplier(player: Player): number
-	if not FeatureFlags.isEnabled("CombatModel") then
+	if not FeatureFlags.isEnabled("CombatModel") or normalized[player] then
 		return 1
 	end
 	local equipped = InventoryService:GetEquipped(player)
@@ -183,6 +239,20 @@ function GearService:WandMultiplier(player: Player): number
 	end
 	local base = StatCaps.WandMultiplier[math.clamp(wand.tier or 1, 1, 4)]
 	return Enhancement.wandMultiplier(base, wand.e or 0)
+end
+
+-- 0.47 H02: normalized practice gear for an Equal Focus bout (on) or the
+-- player's own gear again (off). Recomputes at once (max mana / health).
+function GearService:SetNormalized(player: Player, on: boolean)
+	if (normalized[player] == true) == on then
+		return
+	end
+	normalized[player] = if on then true else nil
+	recompute(player)
+end
+
+function GearService:IsNormalized(player: Player): boolean
+	return normalized[player] == true
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).
@@ -207,7 +277,11 @@ function GearService:PreviewWith(player: Player, equipped: any): { [string]: any
 	}
 end
 
-function GearService:GetAll(player: Player): { [string]: any }
+function GearService:GetAll(player: Player, school: string?): { [string]: any }
+	local scoped = school and schoolStats[player]
+	if scoped and scoped[school :: string] then
+		return table.clone(scoped[school :: string])
+	end
 	return table.clone(stats[player] or {})
 end
 
@@ -267,6 +341,9 @@ function GearService:Init(registry)
 			return GearService:Get(player, "breakInTime")
 		elseif holdKind == "Search" then
 			return GearService:Get(player, "searchTime")
+		elseif holdKind == "Gather" then
+			-- 0.47 F professions (OB-F-23): gather nodes read the gear stat gatherTime
+			return GearService:Get(player, "gatherTime")
 		end
 		return 1
 	end)
@@ -357,9 +434,11 @@ function GearService:Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		stats[player] = nil
+		schoolStats[player] = nil
 		ambushUntil[player] = nil
 		lastStandUsed[player] = nil
 		lastPlateRegen[player] = nil
+		normalized[player] = nil
 	end)
 end
 

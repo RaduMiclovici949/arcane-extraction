@@ -1,0 +1,62 @@
+kind,bible_name,runtime_id,bible_family,runtime_family,rarity,bible_numbers,numbers,text
+lineage,Ashborn,Ashborn,Fire,Fire,Common,element 3% + Burn damage resistance 5%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Emberkin,Emberkin,Fire,Fire,Uncommon,element 5% + Burn damage resistance 8%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Cinderfolk,Cinderfolk,Fire,Fire,Rare,element 7% + Burn damage resistance 12%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Infernal,Infernal,Fire,Fire,Epic,element 9% + Burn damage resistance 16%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Drakari,Drakari,Fire,Fire,Legendary,element 12% + Burn damage resistance 20%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Solarborn,Solarborn,Fire,Fire,Mythical,element 15% + Burn damage resistance 25%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Phoenixborn,Phoenixborn,Fire,Fire,Divine,element 18% + Burn damage resistance 30%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Northerner,Northerner,Frost,Frost,Common,element 3% + Slow duration resistance 5%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Snowkin,Snowkin,Frost,Frost,Uncommon,element 5% + Slow duration resistance 8%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Icefolk,Icefolk,Frost,Frost,Rare,element 7% + Slow duration resistance 12%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Glacial Elf,GlacialElf,Frost,Frost,Epic,element 9% + Slow duration resistance 16%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Frost Wraith,FrostWraith,Frost,Frost,Legendary,element 12% + Slow duration resistance 20%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Permafrostborn,Permafrostborn,Frost,Frost,Mythical,element 15% + Slow duration resistance 25%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Winterborn,Winterborn,Frost,Frost,Divine,element 18% + Slow duration resistance 30%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Windborn,Windborn,Storm,Storm,Common,element 3% + Ground movement speed 1%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Skykin,Skykin,Storm,Storm,Uncommon,element 5% + Ground movement speed 2%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Galeborn,Galeborn,Storm,Storm,Rare,element 7% + Ground movement speed 3%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Tempest Elf,TempestElf,Storm,Storm,Epic,element 9% + Ground movement speed 4%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Thunderkin,Thunderkin,Storm,Storm,Legendary,element 12% + Ground movement speed 6%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Stormforged,Stormforged,Storm,Storm,Mythical,element 15% + Ground movement speed 8%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Storm Incarnate,StormIncarnate,Storm,Storm,Divine,element 18% + Ground movement speed 10%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Human,Human,Arcane,Arcane,Common,element 3% + Maximum mana 2%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Highborn,Highborn,Arcane,Arcane,Uncommon,element 5% + Maximum mana 4%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Runekin,Runekin,Arcane,Arcane,Rare,element 7% + Maximum mana 6%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Runeborn,Runeborn,Arcane,Arcane,Epic,element 9% + Maximum mana 8%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Astral,Astral,Arcane,Arcane,Legendary,element 12% + Maximum mana 12%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Starforged,Starforged,Arcane,Arcane,Mythical,element 15% + Maximum mana 16%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Aetherborn,Aetherborn,Arcane,Arcane,Divine,element 18% + Maximum mana 20%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Duskwalker,Duskwalker,Shadow,Shadow,Common,element 3% + Movement noise reduction 5%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Nightkin,Nightkin,Shadow,Shadow,Uncommon,element 5% + Movement noise reduction 8%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Shadeborn,Shadeborn,Shadow,Shadow,Rare,element 7% + Movement noise reduction 12%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Umbrakin,Umbrakin,Shadow,Shadow,Epic,element 9% + Movement noise reduction 16%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Voidborn,Voidborn,Shadow,Shadow,Legendary,element 12% + Movement noise reduction 20%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Abyssal,Abyssal,Shadow,Shadow,Mythical,element 15% + Movement noise reduction 25%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Eclipse,Eclipse,Shadow,Shadow,Divine,element 18% + Movement noise reduction 30%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Hillfolk,Hillfolk,Earth/Nature,Earth,Common,element 3% + Maximum health 2%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Stoneborn,Stoneborn,Earth/Nature,Earth,Uncommon,element 5% + Maximum health 4%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Mosskin,Mosskin,Earth/Nature,Earth,Rare,element 7% + Maximum health 6%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Sylvan,Sylvan,Earth/Nature,Earth,Epic,element 9% + Maximum health 8%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Ancient Entkin,AncientEntkin,Earth/Nature,Earth,Legendary,element 12% + Maximum health 12%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Elderkin,Elderkin,Earth/Nature,Earth,Mythical,element 15% + Maximum health 16%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Worldroot,Worldroot,Earth/Nature,Earth,Divine,element 18% + Maximum health 20%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Dawnfolk,Dawnfolk,Light,Light,Common,element 3% + Outgoing healing 3%; odds 45/10,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Sunborn,Sunborn,Light,Light,Uncommon,element 5% + Outgoing healing 5%; odds 30/20,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Lightkin,Lightkin,Light,Light,Rare,element 7% + Outgoing healing 8%; odds 16/30,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Radiant Elf,RadiantElf,Light,Light,Epic,element 9% + Outgoing healing 11%; odds 7/23,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Celestian,Celestian,Light,Light,Legendary,element 12% + Outgoing healing 15%; odds 2/12,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Seraphborn,Seraphborn,Light,Light,Mythical,element 15% + Outgoing healing 20%; odds 0/4,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+lineage,Seraphim,Seraphim,Light,Light,Divine,element 18% + Outgoing healing 25%; odds 0/1,MATCH (runtime kept),lore + art cue as text (Config/IdentityLore047)
+path,Pyromancer,Pyromancer,,,,Fire damage 12->20% + Burn damage 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Pyromancer
+path,Cryomancer,Cryomancer,,,,Frost damage 12->20% + Slow effectiveness 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Cryomancer
+path,Stormcaller,Stormcaller,,,,Storm damage 12->20% + Ground speed 5% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Stormcaller
+path,Arcanist,Arcanist,,,,Arcane damage 12->20% + Arcane mana discount 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Arcanist
+path,Nightweaver,Nightweaver,,,,Shadow damage 12->20% + Movement noise reduction 15% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Nightweaver
+path,Geomancer,Geomancer,,,,Earth/Nature damage 12->20% + Armor restoration 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Geomancer
+path,Lifebinder,Lifebinder,,,,Outgoing healing 12->20% + Healing mana discount 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Lifebinder
+path,Luminary,Luminary,,,,Light damage 12->20% + Shield effectiveness 15% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Luminary
+path,Trickster,Trickster,,,,Whitelisted trick effect magnitude 10->15% + Trick cooldown reduction 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Trickster
+path,Wayfarer,Wayfarer,,,,Ground speed 3->5% + Mobility mana discount 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Wayfarer
+path,Spellwarden,Spellwarden,,,,Shield effectiveness 12->20% + Defensive mana discount 10% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Spellwarden
+path,Battlemage,Battlemage,,,,Offensive damage 5->8% + Critical chance percentage points 5% at 50,MATCH (runtime kept),lore + use notes as text (Config/IdentityLore047); journey PathJourney.Battlemage

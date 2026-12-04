@@ -135,8 +135,23 @@ local function replicate(player: Player, data: any)
 end
 
 -- 0.46 M6.2: earned Aether Shards, once per character per key.
-function ProgressionService:GrantShards(player: Player, key: string, amount: number, why: string): boolean
+-- `marker` (0.47 G seams, optional): a permanent unlock granted in the same
+-- claim and refused when already owned, so a pruned receipt can never pay
+-- the same once-ever grant twice.
+function ProgressionService:GrantShards(
+	player: Player,
+	key: string,
+	amount: number,
+	why: string,
+	marker: string?
+): boolean
 	local outcome = ReceiptService:Claim(player, `shards:{key}`, "Reward", function(d: any)
+		if marker then
+			if type(d.Unlocks) ~= "table" or d.Unlocks[marker] then
+				error("shards already granted")
+			end
+			assert(UnlockService:Grant(player, marker), "shard marker refused")
+		end
 		PurchaseService.AddEarnedShards(d, amount)
 	end)
 	if outcome == "committed" then
@@ -255,7 +270,8 @@ local function onExtracted(player: Player, summary: any)
 	-- first catalogue of an item (Unknown or Discovered -> Catalogued) pays a little XP
 	local firsts = 0
 	for _, item in summary.items do
-		if GrimoireRules.catalogue(data.Grimoire, item.id) then
+		-- 0.47 E OB-E-22: an unidentified find is catalogued when appraised
+		if not item.u and GrimoireRules.catalogue(data.Grimoire, item.id) then
 			firsts += 1
 		end
 	end

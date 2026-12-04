@@ -217,6 +217,25 @@ local ADDED: { { string } } = {
 		"Cosmetics.ImpactEffect",
 		"Cosmetics.WandSkin",
 	}, -- v27 (0.46 M12.9 cosmetic slots)
+	{
+		"Spellbook.Starter",
+		"Study",
+		"Study.Active",
+		"Study.Proven",
+	}, -- v28 (0.47A school starter + public study)
+	{}, -- v29 (0.47 E OB-E-22: item instances may carry u; no template change)
+	{
+		"Professions",
+		"Professions.Daily",
+		"Professions.Day",
+		"Professions.Done",
+		"Professions.Garden",
+		"Professions.Restored",
+		"Professions.Xp",
+	}, -- v30 (0.47 F professions)
+	{ "Extras.MasteryChoice" }, -- v31 (0.47 G02 spell mastery choices)
+	{ "Identity.Secondary" }, -- v32 (0.47 G-dual dual-identity secondary)
+	{ "Expedition.Recent" }, -- v33 (0.47 H OB-G-46 recent run outcomes)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -231,6 +250,12 @@ local DATA_HOLDERS = {
 	Grimoire = true,
 	["Quests.Done"] = true,
 	Receipts = true,
+	-- v30 (0.47 F professions): id -> value maps
+	["Professions.Xp"] = true,
+	["Professions.Daily"] = true,
+	["Professions.Done"] = true,
+	["Professions.Garden"] = true,
+	["Professions.Restored"] = true,
 	["Sigils.Items"] = true,
 	["Contracts.Boards"] = true,
 	["Contracts.Active"] = true,
@@ -245,6 +270,7 @@ local DATA_HOLDERS = {
 	["Trades.Applied"] = true,
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
+	["Extras.MasteryChoice"] = true, -- v31: spellId -> choice id
 	["Law.BountyPairs"] = true,
 	["Spellbook.Learned"] = true,
 	["Conduct.Confirmed"] = true,

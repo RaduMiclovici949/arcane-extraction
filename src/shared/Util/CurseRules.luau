@@ -4,6 +4,9 @@
 -- No silent curses: a cleansed item has no penalty, and every penalty has a
 -- text shown at reveal, at pickup and in item info.
 
+local CursedEquipment = require(script.Parent.Parent.Config.CursedEquipment)
+local Text = require(script.Parent.Text)
+
 local CurseRules = {}
 
 CurseRules.PulseSeconds = 15 -- Screaming Skull [DEFAULT]
@@ -49,6 +52,38 @@ function CurseRules.active(carried: { any }, items: any): Active
 		end
 	end
 	return active
+end
+
+-- 0.47 C02: cursed EQUIPMENT (Config/CursedEquipment). Its entry while the
+-- curse still acts (nil = not cursed, cleansed, or its template isn't in
+-- the catalogue yet).
+function CurseRules.equipmentEntry(item: any, items: any): CursedEquipment.Entry?
+	if type(item) ~= "table" or item.cleansed then
+		return nil
+	end
+	local entry = CursedEquipment.ByItem[item.id]
+	return if entry and items[item.id] then entry else nil
+end
+
+-- The disclosed penalty text of a cursed gear item (nil = none).
+function CurseRules.equipmentText(item: any, items: any): string?
+	local entry = CurseRules.equipmentEntry(item, items)
+	if not entry then
+		return nil
+	end
+	return Text.format(CursedEquipment.TextKey[entry.penalty.kind], { amount = entry.penalty.amount })
+end
+
+-- Penalty modifiers (Util/Modifiers shape) of the equipped cursed gear.
+function CurseRules.equipmentModifiers(equipped: any, items: any): { { source: string, stat: string, value: number } }
+	local list = {}
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		local entry = CurseRules.equipmentEntry(equipped and equipped[slot], items)
+		if entry then
+			table.insert(list, { source = `curse:{slot}`, stat = entry.penalty.stat, value = entry.penalty.value })
+		end
+	end
+	return list
 end
 
 return CurseRules

@@ -16,6 +16,11 @@ export type Template = {
 	mapId: string?,
 	unlock: string?,
 	minAscension: number?, -- 0.46 FB.32: offered from this Ascension rank
+	-- 0.47 G04 veteran variant (Endgame047 flag, Util/EndgameRules): offered on
+	-- the authored Daily / Weekly boards only to a veteran wizard; progress
+	-- counts the qualified fact "<kind>:<condition>" (never the plain kind)
+	veteran: boolean?,
+	condition: ("LowGear" | "BossClean" | "Duty" | "EventAction" | "Survey" | "Dispatch" | "Repair")?,
 	kind: "ExtractItems" | "ExtractRuns" | "Kills",
 	count: number,
 	tier: number,
@@ -139,6 +144,149 @@ for rank = 1, 10 do
 		minAscension = rank,
 		reward = { gold = 0, xp = 0 },
 		unlock = "Cosmetic_TitleTrial" .. rank,
+	})
+end
+
+-- 0.47 G04 veteran contracts (bible R18 / D05: optional high-skill
+-- versions of existing activities; Config/Endgame047.VeteranCandidates).
+-- Existing kinds, existing board slots (offer counts unchanged) and the
+-- reward of the baseline template of the same kind and cycle (no extra
+-- payout for the condition). Conditions are server facts
+-- (Util/EndgameRules.runFacts):
+--   LowGear   : legal extraction (never Red) in a tier >= 2 region with
+--               every gear piece worn or carried at most region tier - 1
+--   BossClean : an eligible boss / encounter success contributed to with
+--               no down or death earlier in the run
+--   Duty      : a Watch duty run ended by extraction after 5 minutes
+--               (solo, quiet-server safe: no other player is needed)
+-- 0.47 G seams (OB-G-42..45), each from the owner's own accepted record and
+-- only for a run that ended by extraction (EndgameService run tracker):
+--   EventAction : an accepted phase action in a world / district event
+--                 (ActivityAwardService:OnTracked; attendance never counts)
+--   Survey      : Endgame047.Veteran.SurveyMinPoints distinct authored points
+--                 recorded in the run (ExplorationService:OnSurveyPoint trail
+--                 steps, authored survey.record quest steps)
+--   Dispatch    : an authored handoff.commit delivered with its provenance to
+--                 its exact recipient, in a run that never turned Red
+--   Repair      : an authored repair or commission with proof: a Restore
+--                 fixture made whole (FixtureService:OnUsed), a site desk
+--                 commission / restoration receipt (LedgerEvents), an
+--                 authored fixture.restore / craft.complete / job.claim step
+-- 0.47 H (save v33, OB-G-46):
+--   Recovery    : an extraction on the ordinary kit right after repeated
+--                 counted losses (Config/Endgame047.Recovery, Util/RunHistory;
+--                 intentional deaths never count)
+for _, row in
+	{
+		{
+			id = "D.Vet.LowGear.1",
+			title = "Veteran: low-gear extraction",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "LowGear",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "D.Vet.Duty.1",
+			title = "Veteran: Watch duty",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Duty",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "W.Vet.LowGear.3",
+			title = "Veteran: low-gear extractions",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "LowGear",
+			count = 3,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.BossClean.1",
+			title = "Veteran: clean boss contribution",
+			category = "Weekly",
+			kind = "Kills",
+			condition = "BossClean",
+			count = 1,
+			base = "W.Kills.30",
+		},
+		{
+			id = "W.Vet.Duty.3",
+			title = "Veteran: Watch duty shifts",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Duty",
+			count = 3,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.Event.1",
+			title = "Veteran: event phase action",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "EventAction",
+			count = 1,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "D.Vet.Survey.1",
+			title = "Veteran: regional survey",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Survey",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "D.Vet.Dispatch.1",
+			title = "Veteran: legal dispatch",
+			category = "Daily",
+			kind = "ExtractRuns",
+			condition = "Dispatch",
+			count = 1,
+			base = "D.ExtractRuns.1",
+		},
+		{
+			id = "W.Vet.Repair.2",
+			title = "Veteran: repair and commission",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Repair",
+			count = 2,
+			base = "W.ExtractRuns.5",
+		},
+		{
+			id = "W.Vet.Recovery.1",
+			title = "Veteran: recovery after losses",
+			category = "Weekly",
+			kind = "ExtractRuns",
+			condition = "Recovery",
+			count = 1,
+			base = "W.ExtractRuns.5",
+		},
+	} :: { any }
+do
+	local base: Template? = nil
+	for _, t in list do
+		if t.id == row.base then
+			base = t
+		end
+	end
+	assert(base, `veteran contract {row.id}: unknown base {row.base}`)
+	table.insert(list, {
+		id = row.id,
+		title = row.title,
+		category = row.category,
+		kind = row.kind,
+		condition = row.condition,
+		count = row.count,
+		tier = 2, -- [DEFAULT] (0.47 autonomous design): shown as Adept
+		veteran = true,
+		reward = { gold = base.reward.gold, xp = base.reward.xp },
 	})
 end
 
