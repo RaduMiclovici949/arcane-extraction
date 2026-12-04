@@ -379,7 +379,9 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
-			expect(pending > 0 and liveCount > 0).toBe(true)
+			-- 0.47 G commissions (OB-F-50) bound the last waiting input (the Resonator
+			-- Chip): every pending input above still needs its OPEN row, none may remain
+			expect(liveCount > 0 and pending >= 0).toBe(true)
 		end)
 
 		it("OB-F-24: the Thermal Witness Strip is a research specimen input (it is sold today)", function()

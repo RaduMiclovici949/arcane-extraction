@@ -903,7 +903,7 @@ GDE.Item.GravityGardenTerrarium,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,furnitu
 GDE.Item.HarborSignalChalk,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,utility,Harbor Signal Chalk,,1,Common,12,Consumable,1,Common,8,RouteMark 1,GDE.SpecialSource.GdeItemHarborsignalchalk GDE.Kit.H.1,,
 GDE.Item.HarvestPromiseToken,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,valuable,Harvest Promise Token,,1,Uncommon,22,Valuable,1,Uncommon,22,,GDE.SpecialSource.GdeItemHarvestpromisetoken,,
 GDE.Item.HonestWeightSet,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,valuable,Honest Weight Set,,1,Uncommon,34,Valuable,1,Uncommon,30,,GDE.SpecialSource.GdeItemHonestweightset,,
-GDE.Item.HorizonLockResonatorChip,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,material,Horizon Lock Resonator Chip,,4,Epic,440,Material,4,Epic,0,Essence,GDE.SpecialSource.GdeItemHorizonlockresonatorchip,,
+GDE.Item.HorizonLockResonatorChip,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,material,Horizon Lock Resonator Chip,,4,Epic,440,Material,4,Epic,0,Essence,GDE.SpecialSource.GdeItemHorizonlockresonatorchip,,
 GDE.Item.LanternInnGuestBook,CANDIDATE_ONLY,RUNTIME_C01,yes,no,no,valuable,Lantern Inn Guest Book,,1,Rare,90,Valuable,1,Rare,60,,GDE.SpecialSource.GdeItemLanterninnguestbook,,
 GDE.Item.LastAnchorageVoidglass,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,material,Last Anchorage Voidglass,,4,Epic,500,Material,4,Epic,0,Essence,GDE.SpecialSource.GdeItemLastanchoragevoidglass,,
 GDE.Item.LowwaterLumenMoss,CANDIDATE_ONLY,RUNTIME_SOURCED,yes,no,no,material,Lowwater Lumen Moss,,2,Rare,45,Material,2,Rare,0,,GDE.SpecialSource.GdeItemLowwaterlumenmoss,,

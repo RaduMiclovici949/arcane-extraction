@@ -111,6 +111,14 @@ local castAcceptedCallbacks: { (Player, string) -> () } = {}
 -- 0.47 G02 mastery: the equipped choice's effective definition (set by
 -- ProgressExtrasService, owner of the choice) and meaningful-use facts.
 local masteryResolver: ((Player, Spells.SpellDef) -> Spells.SpellDef)? = nil
+-- 0.47 H02: an Equal Focus Cup bout (GearService:IsNormalized) casts the base
+-- spells: no mastery choice applies, like no gear stat does.
+local function resolveSpell(player: Player, spell: Spells.SpellDef): Spells.SpellDef
+	if not masteryResolver or (GearService and GearService.IsNormalized and GearService:IsNormalized(player)) then
+		return spell
+	end
+	return masteryResolver(player, spell)
+end
 local meaningfulCallbacks: { (Player, string, string, Vector3?) -> () } = {}
 local useLedger = MasteryUse.new()
 
@@ -340,7 +348,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		return reject(player, seqN, "EmptySlot")
 	end
 	-- 0.47 G02: the equipped mastery choice runs through this same pipeline
-	local spell: Spells.SpellDef = if masteryResolver then masteryResolver(player, baseSpell) else baseSpell
+	local spell: Spells.SpellDef = resolveSpell(player, baseSpell)
 	-- 0.46 M5.6: only a limited set of spells works from a broom
 	if BroomService and BroomService:IsFlying(player) and not BroomCast.allowed(spell) then
 		return reject(player, seqN, "Flying")
@@ -549,7 +557,7 @@ function SpellService:Init(registry)
 		-- FA-0.47-13 (OB-G-13 / OB-G-15): Phoenix Rebirth is never cast, so it
 		-- resolves its owner's mastery choice here and opens its own credit
 		resolve = function(player: Player, spell: Spells.SpellDef): Spells.SpellDef
-			return if masteryResolver then masteryResolver(player, spell) else spell
+			return resolveSpell(player, spell)
 		end,
 		triggered = function(player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?)
 			if masteryOn() then

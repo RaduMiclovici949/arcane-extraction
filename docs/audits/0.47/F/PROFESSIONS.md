@@ -150,3 +150,27 @@ Remotes (`Shared/Net`): `ProfessionSnapshot`, `RequestProfessionSnapshot`, `Serv
    4. A second Harvest says "Nothing is growing there".
    5. A tier-4 crop is refused at facility tier 1 ("Your home's facility tier is too low for this crop.").
 7. **Restoration cache (OB-F-28).** After one restoration at `GDE.Site.S.D09.2` (Silverport), search the container at socket `GDE.Socket.S.D09.02`. The Shipwright's Half-Hull Model is in the loot, once per committed service.
+
+## G commissions: Studio script for ranks 3 / 4 and the Resonator Chip (lane G-commissions)
+
+Lane G-commissions (branch `feature/0.47G-commissions`) closed OB-F-50 (the Resonator Chip commission source, bound to quest `GDE.Quest.A.D08.4`) and OB-F-51 (the rank 3 / 4 profession orders, `Config/ProfessionOrders047`). The design is in `docs/audits/0.47/G/COMMISSIONS.md`. Not run: Studio was not used in that lane.
+
+1. **Rank 3 service.**
+   1. In Edit mode, set the Workspace attributes `Feature_Professions047`, `Feature_Gathering047`, `Feature_AuthoredWorld` and `Feature_Exploration047` to `true`, plus `PlaceKind = "Map"` and `MapId = "Map1"`. Play.
+   2. Set `data.Professions.Xp.Herbalism = 80` and carry 3 gathered samples.
+   3. At the `GDE.Site.H.D01.2` service desk, fire `RequestProfessionOrder:FireServer("Prof047.Herbalism.Service")`. It is refused with "needs Herbalism rank 3" and nothing is taken.
+   4. Set the xp to 240 and fire it again. The samples leave the bag, you get +90 gold and `Rep_RegionH` +1, and the Professions tab row reads "(done today)".
+   5. Fire it once more the same day: "done for today".
+2. **Rank 4 commission.**
+   1. Set the xp to 600 and carry a tier 3+ gathered sample with `c = "P"`.
+   2. Fire `Prof047.Herbalism.Commission`: +450 gold and +60 Herbalism xp. The row reads "(done this week)".
+3. **Away from the desk.** Fulfil anything: "Walk up to the desk first."
+4. **Resonator Chip.**
+   1. Set `Feature_Quests047 = true`. Complete `GDE.Quest.A.D08.4` (prerequisite A.D08.3 done; seal the threshold) and turn it in.
+   2. Exactly one `GDE.Item.HorizonLockResonatorChip` reaches the stash, with the receipt `acq:GDE.SpecialSource.GdeItemHorizonlockresonatorchip`.
+   3. Rejoin: still one.
+5. **Salvage commission (FA-0.47-15).** At the `GDE.Site.A.D08.2` desk, `RequestProfessionOrder:FireServer("Prof047.Salvage.HorizonLock")`:
+   1. Fire it with no A.D08 restoration this week: refused.
+   2. After one restoration there: one chip.
+   3. After three: three chips. A 4th fire reads "full this week".
+   4. Next week (`DebugTimeOffset = 604800`): a new repair is needed.

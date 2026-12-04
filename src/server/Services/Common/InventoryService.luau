@@ -90,6 +90,7 @@ local runItemsLostCallbacks: { (Player, { any }, any) -> () } = {} -- 0.46 M4.15
 local equipGuards: { (Player, any) -> string? } = {} -- 0.47 C02 (CursedGearService)
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
+local previewedCallbacks: { (Player, any) -> () } = {} -- 0.47 H01 (tutorial Compare step)
 local loadedPlayers: { [Player]: boolean } = {}
 export type JournalEntry = { opId: string, op: string, detail: string, at: number }
 local journals: { [Player]: { JournalEntry } } = {}
@@ -1648,7 +1649,16 @@ local function onEquipPreview(player: Player, uid: unknown, kind: unknown, index
 		preview.kind = kind
 		preview.index = if kind == "Spell" then index else nil
 		Net.get("EquipPreview"):FireClient(player, preview)
+		for _, callback in previewedCallbacks do
+			task.spawn(callback, player, preview)
+		end
 	end
+end
+
+-- 0.47 H01: callback(player, preview) after a real equip comparison of an
+-- owned stash item (RequestEquipPreview; preview.kind / preview.uid).
+function InventoryService:OnEquipPreviewed(callback: (Player, any) -> ())
+	table.insert(previewedCallbacks, callback)
 end
 
 local function onRequestItemMark(player: Player, uid: unknown, mark: unknown, on: unknown)

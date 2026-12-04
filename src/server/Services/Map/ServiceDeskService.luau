@@ -419,6 +419,25 @@ local function onNpc(instance: Instance)
 	end
 end
 
+-- 0.47 G commissions (OB-F-51): the site whose desk (or keeper on duty) is in
+-- reach of `player`, or nil. ProfessionOrderService serves the profession
+-- rank 3 / 4 orders at the same desks.
+function ServiceDeskService:SiteInReach(player: Player): string?
+	local sites: { [string]: boolean } = {}
+	for siteId in desks do
+		sites[siteId] = true
+	end
+	for siteId in keepers do
+		sites[siteId] = true
+	end
+	for siteId in sites do
+		if inReach(player, siteId) then
+			return siteId
+		end
+	end
+	return nil
+end
+
 -- The desks standing in this map (tests, Studio checks): site id -> desk.
 function ServiceDeskService:Desks(): { [string]: BasePart }
 	return table.clone(desks)

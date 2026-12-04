@@ -26,6 +26,9 @@ return function(Runtime, Test)
 	local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
 	local Gathering047 = Runtime.require(Shared .. "Config/Gathering047")
 	local Restoration047 = Runtime.require(Shared .. "Config/Restoration047")
+	-- 0.47 G commissions (OB-F-50): a commission source's trigger quest grants it
+	local Quests047 = Runtime.require(Shared .. "Config/Quests047")
+	local CommissionSources = Runtime.require("ServerScriptService/Server/Util/CommissionSources")
 	local ExploreRules = Runtime.require(Shared .. "Util/ExploreRules")
 	local SecretCustody = Runtime.require("ServerScriptService/Server/Util/SecretCustody")
 	local SpecialLoot = Runtime.require("ServerScriptService/Server/Util/SpecialLoot047")
@@ -408,6 +411,16 @@ return function(Runtime, Test)
 				live = live or (work ~= nil and work.source == source.id and work.item == source.item)
 				local cache = source.socket and Restoration047.CacheBySocket[source.socket]
 				live = live or (cache ~= nil and cache.source == source.id and cache.item == source.item)
+				-- 0.47 G commissions: the authored trigger quest exists and CommissionSourceService grants it
+				local grant = CommissionSources.BySource[source.id]
+				live = live
+					or (
+						source.family == "Commission"
+						and Quests047.ById[source.trigger] ~= nil
+						and grant ~= nil
+						and grant.item == source.item
+						and grant.quest == source.trigger
+					)
 				expect(`{source.id} {source.status}`).toBe(`{source.id} {if live then "bound" else "pending"}`)
 			end
 		end)

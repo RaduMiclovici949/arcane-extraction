@@ -126,31 +126,40 @@ local function onPrivacy(player: Player, mode: unknown)
 	end
 end
 
-local function onVisit(player: Player, ownerId: unknown)
-	if typeof(ownerId) ~= "number" or not canRequest(player) or not enabled() then
-		return
-	end
-	local owner = Players:GetPlayerByUserId(ownerId :: number)
-	local data = owner and DataService:GetData(owner)
-	if not owner or owner == player or not data or not data.Property then
-		return
+-- Walks `player` to `owner`'s plot when the owner's visit mode lets them in
+-- (the one visit rule; 0.47 H02 exhibitions use it too). True = moved.
+function PropertyService:Visit(player: Player, owner: Player): boolean
+	local data = DataService:GetData(owner)
+	if not enabled() or owner == player or not data or not data.Property then
+		return false
 	end
 	local mode = if EstateRules.validMode(data.Property.Visits) then data.Property.Visits else "Private"
 	local preview = EstateRules.visitPreview(mode, EstateService.RelationOf(player, owner), true)
 	if not preview.canEnter then
 		Notify:FireClient(player, preview.reason or Text.get("Property.ThatHomeIsntOpen"), "bad")
-		return
+		return false
 	end
 	local plot = HouseService:GetPlot(owner)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not plot or not root then
-		return
+		return false
 	end
 	local destination = plot.Position + Vector3.new(0, 4, 0)
 	MovementGuard.teleported(player, destination)
 	root.CFrame = CFrame.new(destination)
 	Notify:FireClient(player, Text.format("Property.VisitingSHome", { DisplayName = owner.DisplayName }), "info")
 	Notify:FireClient(owner, Text.format("Property.IsVisitingYourEstate", { DisplayName = player.DisplayName }), "info")
+	return true
+end
+
+local function onVisit(player: Player, ownerId: unknown)
+	if typeof(ownerId) ~= "number" or not canRequest(player) or not enabled() then
+		return
+	end
+	local owner = Players:GetPlayerByUserId(ownerId :: number)
+	if owner then
+		PropertyService:Visit(player, owner)
+	end
 end
 
 -- 0.46 bulk transfer / View All Storage (BulkService): the owner's chests.

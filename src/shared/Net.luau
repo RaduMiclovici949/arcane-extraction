@@ -45,12 +45,14 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 G commissions (Professions047 flag; ProfessionOrderService, Map)
+	"RequestProfessionOrder", -- (orderId: string)  fulfil a profession rank 3 service / rank 4 commission (Config/ProfessionOrders047) at a site service desk, or the FA-0.47-15 salvage commission at its own desk
 	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
 	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
 	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices
 	"MasterySnapshot", -- (server -> owner: { enabled, safe, xp = { [spellId]: xp }, trials = { [spellId]: true }, equipped = { [spellId]: choiceId } })
 	-- 0.47 F professions (Professions047 / Gathering047 flags)
-	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now })  ProfessionService
+	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now, orders = { [orderId]: true }, salvage = { [salvageId]: paidThisWeek } })  ProfessionService
 	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden
 	"ServiceDeskStock", -- (server -> client: { site, name, keeper?, sinks = { { id, item, have, need, xp, done } }, restore = { { uid, item, condition, next, fee, input, inputNeed, inputHave, why? } }, profile? })  ServiceDeskService (Map) / GardenService home Workshop (Neighborhood)
 	"RequestMaterialSink", -- (sinkId: string)  Map: deliver a material sink at its desk (or its NPC on duty) in reach
@@ -145,6 +147,8 @@ local REMOTE_NAMES = {
 	"RequestInspect", -- (userId: number)  0.3, Social; public card of a player in this server
 	"RequestDuel", -- (userId: number)  0.3, Duels; challenge (or accept by challenging back)
 	"RequestTeamDuel", -- (userId: number)  0.46 M11.3, Duels; squad leader challenges another leader (2v2 / 3v3)
+	"RequestTournament", -- (cupId: string, userId: number)  0.47 H02, Social047 + Duels; cup challenge (accept = challenge back)
+	"RequestCommunity047", -- (action: "Status")  0.47 H02, Social047; community restorations -> CommunityStatus047
 	"RequestLootRequest", -- (kind: string)  0.46 FD42.54.a, Social; ask eligible teammates for a kind of loot
 	"RequestTrial", -- (kind: "Course" | "SpellTrial" | "Stop")  0.46 GC.E.4, Neighborhood Practice Yard
 	"RequestAscension", -- (action: "Preview"|"Confirm", token: string?)  0.3; Confirm needs the Ascension flag
@@ -179,6 +183,7 @@ local REMOTE_NAMES = {
 	"RequestVisitPreview", -- (ownerUserId: number)  QOL.62: what you may do there (owner: per mode + visitors)
 	"RequestVisitorControl", -- (action: "Eject")  CAT.nb.2: send visitors on your lot back to the square
 	"RequestCommunity", -- (action: "Board" | "HandIn")  CAT.nb.1 / WS.18: noticeboard, community activity
+	"RequestExhibition", -- (action: "Open"|"Close"|"List"|"Visit"|"Hide"|"Report", userId: number?, reason: string?)  0.47 H02, Social047; Neighborhood
 	"RequestPropertyDirectory", -- ()  FD42.40.b: showcased estates (Tavern / Neighborhood)
 	-- Doors, containers, merchants and channels use ProximityPrompts (server-side
 	-- Triggered events), so they need no remotes here.
@@ -204,6 +209,8 @@ local REMOTE_NAMES = {
 	"VisitPreview", -- ({ ownerUserId, name, preview, modes?, visitors? })  0.46 QOL.62
 	"CommunitySnapshot", -- ({ neighborhood, notices, activity, progress, goal, handInsLeft, showcase })  0.46 CAT.nb.1
 	"PropertyDirectory", -- ({ rows = { EstateRules.DirectoryRow }, here = JobId })  0.46 FD42.40.b
+	"ExhibitionList", -- ({ rows = { ExhibitionRules.Row }, here = { [userId string] = true }, listed })  0.47 H02
+	"CommunityStatus047", -- ({ regions = { { id, name, region, total?, required?, mine?, cap?, reached?, unavailable? } }, here })  0.47 H02
 	"MarketResults", -- ({ { tradeId, templateId, price, seller, rarity?, expiresAt } }) cheapest first
 	"MarketHistory", -- ({ templateId?, sales = { { price, rarity?, at } }, summary?, mine = { { side, templateId, rarity?, price, net, market, at } } })  0.45, Market
 	"TradeOffer", -- ({ tradeId, from, item, price })  to the buyer

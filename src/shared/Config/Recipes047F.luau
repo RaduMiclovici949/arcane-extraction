@@ -2805,6 +2805,7 @@ for _, id in
 		"Spell_RimeDisk",
 		"Spell_ShatterOrb",
 		"Spell_SoulLeech",
+		"Spell_ThunderRelay",
 		"Spell_WindShear",
 		"Spell_Worldroot",
 	}

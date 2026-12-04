@@ -723,7 +723,11 @@ return function(Runtime: any, Test: any)
 			for _, id in { "OB-F-50", "OB-F-51", "OB-F-52" } do
 				local text = row(id) or ""
 				local cols = string.split(text, " | ")
-				expect(`{id} {cols[6]}`).toBe(`{id} OPEN`)
+				-- 0.47 G commissions closed OB-F-50 / 51 (IMPLEMENTED on their own branch);
+				-- the row stays, owned, never silently removed
+				local open = cols[6] == "OPEN"
+				local closedByG = (id == "OB-F-50" or id == "OB-F-51") and cols[6] == "IMPLEMENTED"
+				expect(`{id} {open or closedByG}`).toBe(`{id} true`)
 				expect(#cols[4] > 0).toBe(true)
 			end
 		end)

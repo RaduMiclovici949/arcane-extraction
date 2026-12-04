@@ -50,6 +50,7 @@ local InventoryService: any
 local RaidService: any
 local SpellService: any
 local StateService: any -- Map only
+local GearService: any
 
 local Notify = Net.get("Notify")
 local Cue = Net.get("BossTraitCue")
@@ -81,7 +82,12 @@ end
 
 -- The equipped boss trait in `slot` ("Wand" = Focus, "Armor" = Wardcoat).
 function BossGearService:TraitOf(player: Player, slot: string): any?
-	if not enabled() or RaidService:IsPolice(player) then
+	-- 0.47 H02: an Equal Focus Cup bout uses normalized practice gear
+	if
+		not enabled()
+		or RaidService:IsPolice(player)
+		or (GearService and GearService.IsNormalized and GearService:IsNormalized(player))
+	then
 		return nil
 	end
 	local equipped = InventoryService:GetEquipped(player)
@@ -533,6 +539,7 @@ function BossGearService:Init(registry)
 	RaidService = registry.RaidService
 	SpellService = registry.SpellService
 	StateService = registry.StateService
+	GearService = registry.GearService
 end
 
 function BossGearService:Start()

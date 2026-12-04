@@ -32,6 +32,11 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Next: merge both; G Studio pass (G-BENCH-1: mastery steps 7-10, identity §7, collections, endgame scripts); G catalogue audit (FA-0.47-03); then Chapter H.
 - Test economy (founder FA-0.47-14, 2026-12-04): targeted specs + static checks + regen for low-risk merges; full suite only for save / combat-spell / economy-settlement / security / cross-server / shared-infra changes and on the final tree before chapter acceptance; reuse full-run evidence for unchanged code; never weaken tests. Lune perf investigation in lane `perf-0.47`.
 - Resource rule (founder 2026-12-04): up to 4 agents; parallel Lune runs allowed, each to its own `$TC/lune_<lane>.log`; check a log is non-empty before trusting it.
+- G CLOSED IN CODE (2026-12-04 late): dual `e02e7f2` (save **v32**, Lune 1753/1753), perf harness `d498cd8` (`--jobs N`, `--timing`; serial 575 s -> 209 s), commissions `7b695bd` (OB-F-50/51, FA-0.47-15 repeatable chip salvage, Lune 1820/1820), G catalogue audit `7bc3bf1` (1333 rows, 0 unmapped). Features.Version 38.
+- H merged: onboarding `94f5287` (OB-H-10..21, Lune 1771/1771), social `c3f0917` (Social047, OB-H-30..36, Lune 1803/1803 --jobs 4).
+- H running (base noted per lane): H-obligations `obligations-0.47H` (base e02e7f2; save **v33**, OB-G-24/26/46/50/52/63/65, OB-H-01/02, DEFAULTS_AUDIT), H-acceptance `acceptance-0.47H` (base d498cd8; 484 SP tests crosswalk, OB-H-100..149), H-integrity `integrity-0.47H` (base d498cd8; migrations v20->latest, remote abuse, gates, OB-H-150..199). Briefs in the session scratchpad (`brief_H_*.md`).
+- Next: Studio G-BENCH-1 part 3 + H benches while lanes run; merge each lane (full suite --jobs 4 for save/security merges); then H catalogue audit; final serial full suite; founder report.
+- Merge-time full suites now use `lune run tests/run --jobs 4` (same tests, one process per spec); the final acceptance tree also gets a serial run.
 
 ## Chapter status
 | Ch | Status | Notes |
