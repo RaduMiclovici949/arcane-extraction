@@ -1502,6 +1502,10 @@ return table.freeze({
 		["Grimoire.WildlifeObserve"] = "Observe it from the marked spot near {habitat}.",
 		["DistrictQuest.BossBranch"] = "Defeat {boss} at its arena and take part in the fight.",
 		["Encounter.RecoversTryAgain"] = "{displayName} recovers. Try again.",
+		-- 0.47 E OB-E-31 / OB-E-30: arena exits, boss bodies
+		["Encounter.RecoveryLane"] = "Public recovery lane",
+		["Encounter.ArenaExit"] = "Arena exit - always open",
+		["Encounter.ArenaExitTo"] = "Arena exit to {site} - always open",
 		-- 0.47 E closure boss gear (FA-0.47-06: BossGearService, Witness attunement, challenge seals)
 		["BossGear.NoReroll"] = "A boss piece keeps its boss trait.",
 		["BossGear.SpareRelay"] = "{trait}: the spare relay held. You keep 1 HP; your mana is spent.",

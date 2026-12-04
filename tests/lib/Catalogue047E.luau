@@ -58,6 +58,7 @@ local function load(Runtime: any): any
 	c.ItemSeams = S("Config/ItemSeams047")
 	c.Shops = S("Config/Shops")
 	c.Cosmetics = S("Config/Cosmetics")
+	c.BossBodies = S("Config/BossBodies047")
 	c.Features = S("Config/Features")
 	c.BossGearRules = S("Util/BossGearRules")
 	c.Catalog = Runtime.require(SERVER .. "Util/AuthoredCatalog")
@@ -160,6 +161,18 @@ end
 
 local function siteBuilt(c: any, siteId: string?): boolean
 	return siteId ~= nil and c.Exploration.SiteById[siteId] ~= nil
+end
+
+-- "<site>.<room>" when that built site has that room, else "unresolved:<exit>"
+local function exitAnchor(c: any, exit: string?): string
+	local siteId, roomId = string.match(exit or "", "^(.+)%.([%w_]+)$")
+	local site = siteId and c.Exploration.SiteById[siteId]
+	for _, room in (site and site.rooms or {}) :: { any } do
+		if room.id == roomId then
+			return exit :: string
+		end
+	end
+	return `unresolved:{exit or ""}`
 end
 
 local function flagOn(c: any, flag: string): boolean
@@ -286,8 +299,9 @@ F.boss = function(c, row)
 		wanderLinked = wander ~= nil and c.EventLink.Wander[wander.event] == wander.id,
 		wanderChance = wander and wander.chance or "",
 		seal = c.BossGear.Seals[id] or "",
-		-- every arena's exit: Util/AuthoredArena.fixtures (a public recovery lane + gate on +X)
-		exit = "AuthoredArena.fixtures",
+		-- OB-E-30a: its own greybox body (Config/BossBodies047, Enemies/BossBody; BossAssets drop-in);
+		-- "" = still the shared Config/Guards stand-in body
+		ownBody = (c.BossBodies.ById[id] and c.BossBodies.ById[id].silhouette) or "",
 	}
 	-- the challenge title (Util/BossRules047.challengeTitle: own title, else the inherited bible title)
 	local titleId = (c.Bosses047.ById[id] and c.Bosses047.ById[id].title) or c.Bosses047.InheritedTitles[id] or ""
@@ -311,6 +325,8 @@ F.boss = function(c, row)
 		local out: { [string]: any } = {
 			present = true,
 			source = "catalog",
+			-- inherited arenas: Util/AuthoredArena.fixtures (the bible "marked public recovery lane" + gate)
+			exit = "AuthoredArena.fixtures",
 			body = string.match(body or "", '^%s*"(%w+)"') or "",
 			name = rec.name,
 			region = rec.region,
@@ -363,6 +379,9 @@ F.boss = function(c, row)
 		phasesDistinct = distinct,
 		challenge = challenge and c.Cosmetics[b.title] ~= nil,
 		encounterBound = c.Encounters.ById[id] ~= nil,
+		-- OB-E-31: the lane + gate face the bible exit room when its site is built
+		-- (Util/BossRules047.exitRoom; unbuilt = fail closed, no arena)
+		exit = exitAnchor(c, b.exit),
 		flag = "Bosses047",
 		flagOn = flagOn(c, "Bosses047") and flagOn(c, "Encounters"),
 	}

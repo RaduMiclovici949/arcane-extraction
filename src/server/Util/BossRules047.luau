@@ -21,6 +21,38 @@ Rules.FloodRadius = 32
 Rules.IslandAt = Vector3.new(20, 0, 0)
 
 ---------------------------------------------------------------------------
+-- Arena exit (0.47 E OB-E-31)
+---------------------------------------------------------------------------
+
+-- The built exit room a new boss's recovery lane and permanent gate lead
+-- toward: its bible `exit` "<site id>.<room id>" in Config/Exploration047.
+-- Returns (room center, site) or (nil, reason) when the site or its room is
+-- not built: the caller then fails closed (no arena, no start; never a
+-- default direction). Pure.
+function Rules.exitRoom(boss: Bosses047.Boss, siteById: { [string]: any }): (Vector3?, any)
+	local siteId, roomId = string.match(boss.exit or "", "^(.+)%.([%w_]+)$")
+	if not siteId or not roomId then
+		return nil, `{boss.id}: malformed exit "{tostring(boss.exit)}"`
+	end
+	local site = siteById[siteId]
+	if not site then
+		return nil, `{boss.id}: exit site {siteId} is not built`
+	end
+	for _, room in site.rooms or {} do
+		if room.id == roomId then
+			return room.at, site
+		end
+	end
+	return nil, `{boss.id}: exit site {siteId} has no "{roomId}" room`
+end
+
+-- Unit XZ direction from `center` toward `target` (nil when they coincide).
+function Rules.flatDirection(center: Vector3, target: Vector3): Vector3?
+	local flat = Vector3.new(target.X - center.X, 0, target.Z - center.Z)
+	return if flat.Magnitude > 0.5 then flat.Unit else nil
+end
+
+---------------------------------------------------------------------------
 -- Phases
 ---------------------------------------------------------------------------
 

@@ -23,7 +23,7 @@ return function(Runtime: any, Test: any)
 	-- OB id -> status column, from the register
 	local obligations: { [string]: string } = {}
 	for line in string.gmatch(fs.readFile("docs/audits/0.47/OBLIGATIONS.md"), "[^\n]+") do
-		local id = string.match(line, "^| (OB%-%u%-%d+) |")
+		local id = string.match(line, "^| (OB%-%u%-%d+%l?) |")
 		if id then
 			local cells = {}
 			for cell in string.gmatch(line, "|([^|]*)") do

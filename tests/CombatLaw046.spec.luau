@@ -204,7 +204,16 @@ return function(Runtime: any, Test: any)
 			local source = src("src/server/Util/AuthoredArena.luau")
 			expect(string.find(source, "function Arena.fixtures", 1, true) ~= nil).toBe(true)
 			expect(string.find(source, "center + outward * (radius + 6)", 1, true) ~= nil).toBe(true)
-			expect(string.find(source, "Public recovery lane", 1, true) ~= nil).toBe(true)
+			-- 0.47 E OB-E-31: the sign text moved to Config/Strings (same text)
+			expect(string.find(source, 'Text.get("Encounter.RecoveryLane")', 1, true) ~= nil).toBe(true)
+			expect(
+				string.find(
+					src("src/shared/Config/Strings.luau"),
+					'["Encounter.RecoveryLane"] = "Public recovery lane"',
+					1,
+					true
+				) ~= nil
+			).toBe(true)
 		end)
 	end)
 

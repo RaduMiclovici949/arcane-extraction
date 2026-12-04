@@ -17,7 +17,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 |---|---|---|---|---|---|---|---|
 | Enemies (32 inherited H.E1..A.E8 + 32 GDE.Enemy) | 64 | 0 | 32 | 32 | 0 | 32 | OB-E-29 |
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
-| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 16 | 0 | 0 | 24 | OB-E-30, OB-E-31 |
+| Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 16 | 0 | 0 | - |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
 | Boss reward pool entries | 128 | 0 | 60 | 68 | 0 | 60 | OB-F-04, OB-F-08 |
 | Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
@@ -34,7 +34,7 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 21 | 0 | 23 | 0 | 21 | OB-E-28 |
 | Site counters | 3 | 0 | 0 | 3 | 0 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 61 | 156 | 881 | 0 | 225 | |
+| **All** | 1098 | 61 | 140 | 897 | 0 | 201 | |
 
 Runtime records that no bible record names: 0.
 
@@ -46,8 +46,6 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
 | enemy | generic-type | 32 | runs the shared Guards type of its mechanic (8 types for 32 enemies): the bible tell and counter are a text board, not a distinct telegraphed behavior | `H.E1`, `H.E2`, `H.E3`, `H.E4`, `H.E5`, `H.E6`, `H.E7`, `H.E8`, `S.E1`, `S.E2`, `S.E3`, `S.E4` ... (+20) | OB-E-29 (OPEN) |
-| boss | stand-in-body | 16 | the body and melee attack are an existing Config/Guards stand-in type | `H.B1`, `H.B2`, `S.B1`, `S.B2`, `M.B1`, `M.B2`, `A.B1`, `A.B2`, `GDE.Boss.01`, `GDE.Boss.02`, `GDE.Boss.03`, `GDE.Boss.04` ... (+4) | OB-E-30 (OPEN) |
-| boss | exit-anchor | 8 | arena exit is the generic recovery lane, not the bible exit anchor GDE.Site.H.D04.4.exit | `GDE.Boss.01`, `GDE.Boss.02`, `GDE.Boss.03`, `GDE.Boss.04`, `GDE.Boss.05`, `GDE.Boss.06`, `GDE.Boss.07`, `GDE.Boss.08` | OB-E-31 (OPEN) |
 | bossReward | material-consumer | 28 | boss material has no consuming recipe yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
 | bossReward | diorama-display | 16 | bible furniture display; runtime is a bag Valuable with no placeable display | `GDE.Boss.0005`, `GDE.Boss.0013`, `GDE.Boss.0021`, `GDE.Boss.0029`, `GDE.Boss.0037`, `GDE.Boss.0045`, `GDE.Boss.0053`, `GDE.Boss.0061`, `GDE.Boss.0069`, `GDE.Boss.0077`, `GDE.Boss.0085`, `GDE.Boss.0093` ... (+4) | OB-F-08 (OPEN) |
 | bossReward | trophy-display | 16 | bible "challenge achievement display"; no dedicated display (only the generic value trophy wall) | `GDE.Boss.0006`, `GDE.Boss.0014`, `GDE.Boss.0022`, `GDE.Boss.0030`, `GDE.Boss.0038`, `GDE.Boss.0046`, `GDE.Boss.0054`, `GDE.Boss.0062`, `GDE.Boss.0070`, `GDE.Boss.0078`, `GDE.Boss.0086`, `GDE.Boss.0094` ... (+4) | OB-F-08 (OPEN) |
@@ -62,6 +60,7 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 Deliberate, documented adaptations of a bible field (founder authority or a recorded `[DEFAULT]`).
 They are listed so that nothing deviates silently.
 
+- **boss / body** (16): `H.B1`: own representative greybox (Config/BossBodies047) accepted until the 0.5 visual update (FA-0.47-08, OB-E-30b); a ServerStorage.BossAssets model named by the boss id replaces it; the Config/Guards type still drives the base AI; `H.B2`: own representative greybox (Config/BossBodies047) accepted until the 0.5 visual update (FA-0.47-08, OB-E-30b); a ServerStorage.BossAssets model named by the boss id replaces it; the Config/Guards type still drives the base AI; `S.B1`: own representative greybox (Config/BossBodies047) accepted until the 0.5 visual update (FA-0.47-08, OB-E-30b); a ServerStorage.BossAssets model named by the boss id replaces it; the Config/Guards type still drives the base AI; `S.B2`: own representative greybox (Config/BossBodies047) accepted until the 0.5 visual update (FA-0.47-08, OB-E-30b); a ServerStorage.BossAssets model named by the boss id replaces it; the Config/Guards type still drives the base AI; ... (+12, see the fixture `notes`)
 - **boss / title** (8): `GDE.Boss.01`: bible "The Mill's Forgotten Wheel Witness" names the pre-rename boss "The Mill's Forgotten Wheel"; runtime keeps the current name (interpretation, founder review); `GDE.Boss.02`: bible "The Duskroot Mourner Witness" names the pre-rename boss "The Duskroot Mourner"; runtime keeps the current name (interpretation, founder review); `GDE.Boss.03`: bible "The Siphon Below Silverport Witness" names the pre-rename boss "The Siphon Below Silverport"; runtime keeps the current name (interpretation, founder review); `GDE.Boss.04`: bible "The Breakwater Tempest Witness" names the pre-rename boss "The Breakwater Tempest"; runtime keeps the current name (interpretation, founder review); ... (+4, see the fixture `notes`)
 - **bossPool / echo** (16): `GDE.BossPool.H.B1`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.H.B2`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.S.B1`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; `GDE.BossPool.S.B2`: the Perfect Echo entry carries excluded = "jackpot": FA-0.47-05 path (a 0.5 share of the boss jackpot outcome, rates unchanged), never a signature weight; ... (+12, see the fixture `notes`)
 - **bossReward / trait** (32): `GDE.Boss.0001`: bible sidegrade candidate "Wand sidegrade: +8% projectile range; -5% outgoing healing" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0002`: bible sidegrade candidate "Armor sidegrade: +10% relative environmental resistance; -3% ground speed" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0009`: bible sidegrade candidate "Wand sidegrade: +8% projectile range; -5% outgoing healing" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); `GDE.Boss.0010`: bible sidegrade candidate "Armor sidegrade: +10% relative environmental resistance; -3% ground speed" is superseded by its FA-0.47-06 boss trait (E/BOSS_REWARDS.md); ... (+28, see the fixture `notes`)
@@ -101,8 +100,9 @@ They are listed so that nothing deviates silently.
 - **OB-F-08** (F): Arena Dioramas (bible furniture) and Witness Trophies (bible display) need a home display.
 - **OB-E-28** (F): 21 craft-only field-kit items (14 hazard counter recipe outputs, 7 survey chalks).
 - **OB-E-29** (E closure): the 32 inherited catalog enemies run the shared Guards type of their mechanic.
-- **OB-E-30** (H, art): stand-in boss bodies and the caravan wagon presentation.
-- **OB-E-31** (E closure): the 8 new bosses' bible exit anchors (generic recovery lane today).
+- **OB-E-30a** (E closure, code): own boss bodies + caravan road pathing (IMPLEMENTED); **OB-E-30b** (0.5 visual
+  update, FA-0.47-08): the real models (drop-in), does not block 0.47 H.
+- **OB-E-31** (E closure): the 8 new bosses' bible exit anchors (recovery lane + gate face the built exit room).
 
 ## Deliberate adaptations not counted as findings (recorded [DEFAULT]s, calibration 0.65)
 
@@ -214,22 +214,22 @@ Checked: name / region / arena (inherited) or district / habitat built / stats /
 
 | Id | Status | Findings |
 |---|---|---|
-| `H.B1` | IMPLEMENTED | stand-in-body |
-| `H.B2` | IMPLEMENTED | stand-in-body |
-| `S.B1` | IMPLEMENTED | stand-in-body |
-| `S.B2` | IMPLEMENTED | stand-in-body |
-| `M.B1` | IMPLEMENTED | stand-in-body |
-| `M.B2` | IMPLEMENTED | stand-in-body |
-| `A.B1` | IMPLEMENTED | stand-in-body |
-| `A.B2` | IMPLEMENTED | stand-in-body |
-| `GDE.Boss.01` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.02` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.03` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.04` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.05` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.06` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.07` | IMPLEMENTED | exit-anchor; stand-in-body |
-| `GDE.Boss.08` | IMPLEMENTED | exit-anchor; stand-in-body |
+| `H.B1` | INTEGRATED | - |
+| `H.B2` | INTEGRATED | - |
+| `S.B1` | INTEGRATED | - |
+| `S.B2` | INTEGRATED | - |
+| `M.B1` | INTEGRATED | - |
+| `M.B2` | INTEGRATED | - |
+| `A.B1` | INTEGRATED | - |
+| `A.B2` | INTEGRATED | - |
+| `GDE.Boss.01` | INTEGRATED | - |
+| `GDE.Boss.02` | INTEGRATED | - |
+| `GDE.Boss.03` | INTEGRATED | - |
+| `GDE.Boss.04` | INTEGRATED | - |
+| `GDE.Boss.05` | INTEGRATED | - |
+| `GDE.Boss.06` | INTEGRATED | - |
+| `GDE.Boss.07` | INTEGRATED | - |
+| `GDE.Boss.08` | INTEGRATED | - |
 
 ### Boss reward pools (16)
 
