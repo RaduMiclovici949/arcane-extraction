@@ -190,6 +190,15 @@ local vendorTavern: { Offer } = {
 	-- craft GDE.Recipe.004, its recipe is F) sold for gold + Glass (the
 	-- recipe's base material) until F adds the recipe. A Tool: never sold back.
 	{ templateId = "GDE.Utility.0015", price = 120, materials = { Glass = 2 }, kind = "MaterialSink" },
+	-- 0.47 F (lane F-items): the M.D03 laboratory supply desk's research
+	-- specimen record at its bible price; sold here until its site desk is
+	-- placed. Its research use is OB-F-24 (F research).
+	{
+		templateId = "GDE.Item.ThermalWitnessStrip",
+		price = 252,
+		kind = "Vendor",
+		binding = "GDE.VendorBinding.ThermalWitnessStrip",
+	},
 }
 local vendorHome: { Offer } = {
 	{

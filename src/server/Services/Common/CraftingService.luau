@@ -411,14 +411,22 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		return
 	end
 	-- 0.47 E closure (FA-0.47-06): a boss piece keeps its boss trait
-	if template.trait and Traits[template.trait] and Traits[template.trait].boss then
-		Notify:FireClient(player, Text.get("BossGear.NoReroll"), "info")
+	-- 0.47 F: so does a crafted piece (its bible fixed trait, Config/CraftedGear047F)
+	local fixed = template.trait and Traits[template.trait]
+	if fixed and (fixed.boss or fixed.crafted) then
+		Notify:FireClient(player, Text.get(if fixed.boss then "BossGear.NoReroll" else "CraftedGear.NoReroll"), "info")
 		return
 	end
 	local current = ItemRules.traitOf(item)
 	local options: { string } = {}
 	for traitId, trait in Traits do
-		if trait.slot == template.kind and trait.tier == template.tier and traitId ~= current and not trait.boss then
+		if
+			trait.slot == template.kind
+			and trait.tier == template.tier
+			and traitId ~= current
+			and not trait.boss
+			and not trait.crafted
+		then
 			table.insert(options, traitId)
 		end
 	end

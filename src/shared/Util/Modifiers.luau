@@ -91,7 +91,25 @@ end
 
 -- Modifiers from equipped gear: each equipped Armor / Bag / Wand / Trinket's
 -- trait (the instance's own, else its template's). Spells carry no traits.
-function Modifiers.fromGear(equipped: any, traits: { [string]: any }, traitOf: (item: any) -> string?): { Modifier }
+-- 0.47 F crafted gear: the spell stats a school-scoped trait (`school`,
+-- Config/CraftedGear047F) applies only to spells of that element.
+Modifiers.SchoolStats = table.freeze({
+	manaCost = true,
+	cooldown = true,
+	spellDamage = true,
+	projectileRange = true,
+	healPower = true,
+	critChance = true,
+})
+
+-- `school` (0.47 F): the spell element being cast, or nil for the global
+-- stats. A school-scoped trait's spell stats join only its own school.
+function Modifiers.fromGear(
+	equipped: any,
+	traits: { [string]: any },
+	traitOf: (item: any) -> string?,
+	school: string?
+): { Modifier }
 	local list: { Modifier } = {}
 	-- The slot index in the source id keeps 0.2's combine order exactly
 	-- (Armor, Bag, Wand, Trinket), so results match bit for bit.
@@ -101,7 +119,9 @@ function Modifiers.fromGear(equipped: any, traits: { [string]: any }, traitOf: (
 		local trait = traitId and traits[traitId]
 		if trait then
 			for stat, value in trait.mods do
-				table.insert(list, { source = `gear:{index}:{slot}:{traitId}`, stat = stat, value = value })
+				if trait.school == nil or not Modifiers.SchoolStats[stat] or trait.school == school then
+					table.insert(list, { source = `gear:{index}:{slot}:{traitId}`, stat = stat, value = value })
+				end
 			end
 		end
 	end

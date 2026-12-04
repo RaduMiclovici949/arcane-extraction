@@ -29,6 +29,10 @@ return table.freeze({
 		-- near them (best is about 0.85). [DEFAULT] (0.47 autonomous design)
 		manaCost = table.freeze({ min = 0.70 }),
 		cooldown = table.freeze({ min = 0.70 }),
+		-- 0.47 F crafted gear: a mantle never makes natural hazards harmless
+		-- [DEFAULT] (0.47 autonomous design)
+		hazardTaken = table.freeze({ min = 0.70 }),
+		gatherTime = table.freeze({ min = 0.70 }),
 	} :: { [string]: { min: number?, max: number? } }),
 
 	-- Sum of every additive damage bonus that applies to one hit (element +

@@ -23,18 +23,18 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
 | Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | - |
-| Natural hazards | 16 | 0 | 14 | 2 | 0 | 14 | OB-E-28 |
-| Caravans | 8 | 0 | 6 | 2 | 0 | 6 | OB-F-01 |
+| Natural hazards | 16 | 0 | 0 | 15 | 1 | 0 | - |
+| Caravans | 8 | 0 | 0 | 7 | 1 | 0 | - |
 | Wildlife | 32 | 0 | 0 | 31 | 1 | 0 | - |
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | - |
 | Buildings_280 records | 280 | 40 | 0 | 239 | 1 | 40 | OB-F-02 |
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
-| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 21 | 0 | 23 | 0 | 21 | OB-E-28 |
+| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 21 | 23 | 0 | 42 | OB-F-21 |
 | Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 61 | 108 | 905 | 24 | 169 | |
+| **All** | 1098 | 40 | 109 | 923 | 26 | 170 | |
 
 Runtime records that no bible record names: 0.
 
@@ -49,10 +49,9 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | bossReward | diorama-display | 16 | bible furniture display; runtime is a bag Valuable with no placeable display | `GDE.Boss.0005`, `GDE.Boss.0013`, `GDE.Boss.0021`, `GDE.Boss.0029`, `GDE.Boss.0037`, `GDE.Boss.0045`, `GDE.Boss.0053`, `GDE.Boss.0061`, `GDE.Boss.0069`, `GDE.Boss.0077`, `GDE.Boss.0085`, `GDE.Boss.0093` ... (+4) | OB-F-08 (OPEN) |
 | bossReward | trophy-display | 16 | bible "challenge achievement display"; no dedicated display (only the generic value trophy wall) | `GDE.Boss.0006`, `GDE.Boss.0014`, `GDE.Boss.0022`, `GDE.Boss.0030`, `GDE.Boss.0038`, `GDE.Boss.0046`, `GDE.Boss.0054`, `GDE.Boss.0062`, `GDE.Boss.0070`, `GDE.Boss.0078`, `GDE.Boss.0086`, `GDE.Boss.0094` ... (+4) | OB-F-08 (OPEN) |
 | bossMaterial | material-consumer | 28 | no consuming recipe / upgrade yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
-| hazard | counter-item | 14 | the bible counter recipe's item is not a live protection against this hazard | `SP.Hazard.tidal_cold`, `SP.Hazard.astral_disorientation`, `SP.Hazard.coastal_cold`, `SP.Hazard.memory_fog`, `SP.Hazard.astral_pressure`, `SP.Hazard.waterlogged`, `SP.Hazard.rockfall`, `SP.Hazard.crypt_miasma`, `SP.Hazard.fermentation_sickness`, `SP.Hazard.flood`, `SP.Hazard.pollen_exposure`, `SP.Hazard.mill_flood` ... (+2) | OB-E-28 (OPEN) |
-| caravan | stock-missing | 6 | not sold: GDE.Material.0078 | `GDE.Caravan.H.1`, `GDE.Caravan.H.2`, `GDE.Caravan.S.2`, `GDE.Caravan.M.1`, `GDE.Caravan.M.2`, `GDE.Caravan.A.2` | OB-F-01 (OPEN) |
 | building | missing | 40 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.1`, `GDE.Site.H.HOME.2`, `GDE.Site.H.HOME.3`, `GDE.Site.H.HOME.4`, `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.6`, `GDE.Site.H.HOME.7`, `GDE.Site.H.HOME.8`, `GDE.Site.H.HOME.9`, `GDE.Site.H.HOME.10`, `GDE.Site.S.HOME.1`, `GDE.Site.S.HOME.2` ... (+28) | OB-F-02 (OPEN) |
-| fieldKit | missing | 21 | bible / expected `runtime record`, runtime `none` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-E-28 (OPEN) |
+| fieldKit | expect:sourcePending | 21 | bible / expected `False`, runtime `True` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
+| fieldKit | sources | 21 | no live source | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
 
 ## Documented interpretations (not findings)
 
@@ -545,20 +544,20 @@ Checked: event, site (built), kind, damage / tick, tick, max exposure, speed, du
 |---|---|---|
 | `SP.Hazard.cold` | INTEGRATED | - |
 | `SP.Hazard.spore_dust` | INTEGRATED | - |
-| `SP.Hazard.tidal_cold` | IMPLEMENTED | counter-item |
-| `SP.Hazard.astral_disorientation` | IMPLEMENTED | counter-item |
-| `SP.Hazard.coastal_cold` | IMPLEMENTED | counter-item |
-| `SP.Hazard.memory_fog` | IMPLEMENTED | counter-item |
-| `SP.Hazard.astral_pressure` | IMPLEMENTED | counter-item |
-| `SP.Hazard.waterlogged` | IMPLEMENTED | counter-item |
-| `SP.Hazard.rockfall` | IMPLEMENTED | counter-item |
-| `SP.Hazard.crypt_miasma` | IMPLEMENTED | counter-item |
-| `SP.Hazard.fermentation_sickness` | IMPLEMENTED | counter-item |
-| `SP.Hazard.flood` | IMPLEMENTED | counter-item |
-| `SP.Hazard.pollen_exposure` | IMPLEMENTED | counter-item |
-| `SP.Hazard.mill_flood` | IMPLEMENTED | counter-item |
-| `SP.Hazard.starlight_glare` | IMPLEMENTED | counter-item |
-| `SP.Hazard.astral_light_heat` | IMPLEMENTED | counter-item |
+| `SP.Hazard.tidal_cold` | INTEGRATED | - |
+| `SP.Hazard.astral_disorientation` | INTEGRATED | - |
+| `SP.Hazard.coastal_cold` | RUNTIME_VERIFIED | - |
+| `SP.Hazard.memory_fog` | INTEGRATED | - |
+| `SP.Hazard.astral_pressure` | INTEGRATED | - |
+| `SP.Hazard.waterlogged` | INTEGRATED | - |
+| `SP.Hazard.rockfall` | INTEGRATED | - |
+| `SP.Hazard.crypt_miasma` | INTEGRATED | - |
+| `SP.Hazard.fermentation_sickness` | INTEGRATED | - |
+| `SP.Hazard.flood` | INTEGRATED | - |
+| `SP.Hazard.pollen_exposure` | INTEGRATED | - |
+| `SP.Hazard.mill_flood` | INTEGRATED | - |
+| `SP.Hazard.starlight_glare` | INTEGRATED | - |
+| `SP.Hazard.astral_light_heat` | INTEGRATED | - |
 
 ### Caravans (8)
 
@@ -566,14 +565,14 @@ Checked: name, route (districts exist), schedule, stock, stock cap, price bounds
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Caravan.H.1` | IMPLEMENTED | stock-missing |
-| `GDE.Caravan.H.2` | IMPLEMENTED | stock-missing |
+| `GDE.Caravan.H.1` | RUNTIME_VERIFIED | - |
+| `GDE.Caravan.H.2` | INTEGRATED | - |
 | `GDE.Caravan.S.1` | INTEGRATED | - |
-| `GDE.Caravan.S.2` | IMPLEMENTED | stock-missing |
-| `GDE.Caravan.M.1` | IMPLEMENTED | stock-missing |
-| `GDE.Caravan.M.2` | IMPLEMENTED | stock-missing |
+| `GDE.Caravan.S.2` | INTEGRATED | - |
+| `GDE.Caravan.M.1` | INTEGRATED | - |
+| `GDE.Caravan.M.2` | INTEGRATED | - |
 | `GDE.Caravan.A.1` | INTEGRATED | - |
-| `GDE.Caravan.A.2` | IMPLEMENTED | stock-missing |
+| `GDE.Caravan.A.2` | INTEGRATED | - |
 
 ### Wildlife (32)
 
@@ -1298,27 +1297,27 @@ Checked: template with bible name, a working field-kit effect or site tool, a li
 | `GDE.Utility.0014` | INTEGRATED | - |
 | `GDE.Utility.0016` | INTEGRATED | - |
 | `GDE.Utility.0017` | INTEGRATED | - |
-| `GDE.Utility.0021` | OPEN | missing |
-| `GDE.Utility.0024` | OPEN | missing |
-| `GDE.Utility.0027` | OPEN | missing |
-| `GDE.Utility.0028` | OPEN | missing |
-| `GDE.Utility.0034` | OPEN | missing |
-| `GDE.Utility.0035` | OPEN | missing |
-| `GDE.Utility.0039` | OPEN | missing |
-| `GDE.Utility.0041` | OPEN | missing |
-| `GDE.Utility.0042` | OPEN | missing |
-| `GDE.Utility.0046` | OPEN | missing |
-| `GDE.Utility.0048` | OPEN | missing |
-| `GDE.Utility.0049` | OPEN | missing |
-| `GDE.Utility.0052` | OPEN | missing |
-| `GDE.Utility.0053` | OPEN | missing |
-| `GDE.Utility.0057` | OPEN | missing |
-| `GDE.Utility.0060` | OPEN | missing |
-| `GDE.Utility.0063` | OPEN | missing |
-| `GDE.Utility.0064` | OPEN | missing |
-| `GDE.Utility.0070` | OPEN | missing |
-| `GDE.Utility.0071` | OPEN | missing |
-| `GDE.Utility.0075` | OPEN | missing |
+| `GDE.Utility.0021` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0024` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0027` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0028` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0034` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0035` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0039` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0041` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0042` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0046` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0048` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0049` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0052` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0053` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0057` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0060` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0063` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0064` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0070` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0071` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0075` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0077` | INTEGRATED | - |
 | `GDE.Utility.0078` | INTEGRATED | - |
 | `GDE.Utility.0082` | INTEGRATED | - |

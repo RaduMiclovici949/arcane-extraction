@@ -85,8 +85,68 @@ function Appraisal.fee(item: any): number
 	return math.min(Appraisal.Max, Appraisal.Base + math.ceil(value * Appraisal.Share))
 end
 
+-- 0.47 F crafted lenses (`appraiseScope`): the classes an item belongs to.
+--   Equipment : wand, armor, trinket, bag, broom, runestone
+--   Tome      : spell tomes and lore pages (manuscripts)
+--   Boss      : boss rewards (GDE.Boss.*)
+--   Relic     : collectibles (a historical `collection`) and unidentified finds
+--   Valuable  : every other valuable (everyday, non-collectible)
+--   Coinage   : a Valuable whose name names coin or worked metal
+-- [DEFAULT] (0.47 autonomous design): the classes and the coinage words.
+local EQUIPMENT = { Wand = true, Armor = true, Trinket = true, Bag = true, Broom = true, Runestone = true }
+local COINAGE_WORDS = { "Coin", "Medal", "Ingot", "Sovereign", "Crown", "Brass", "Copper", "Silver", "Gold", "Pewter" }
+Appraisal.CoinageWords = table.freeze(COINAGE_WORDS)
+
+function Appraisal.classesOf(item: any): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	local template = if type(item) == "table" then Items[item.id] else nil
+	if not template then
+		if isUnidentified(item) then
+			out.Relic = true -- a client copy of an unidentified find
+		end
+		return out
+	end
+	if string.sub(template.id, 1, 9) == "GDE.Boss." then
+		out.Boss = true
+	end
+	if EQUIPMENT[template.kind] then
+		out.Equipment = true
+	elseif template.kind == "Spell" or string.sub(template.id, 1, 5) == "Lore_" then
+		out.Tome = true
+	elseif template.kind == "Valuable" then
+		if template.collection or isUnidentified(item) then
+			out.Relic = true
+		elseif not out.Boss then
+			out.Valuable = true
+			for _, word in COINAGE_WORDS do
+				if string.find(template.displayName, word, 1, true) then
+					out.Coinage = true
+					break
+				end
+			end
+		end
+	end
+	return out
+end
+
+-- Does this lens template cover `item` by class (nil scope = any class)?
+function Appraisal.inScope(lens: any, item: any): boolean
+	local scope = lens.appraiseScope
+	if scope == nil then
+		return true
+	end
+	local classes = Appraisal.classesOf(item)
+	for _, class in scope do
+		if classes[class] then
+			return true
+		end
+	end
+	return false
+end
+
 -- 0.47 E: the stash lens that pays for appraising `item` (lowest covering
--- tier, then uid; never the item itself), or nil.
+-- tier, then uid; never the item itself), or nil. 0.47 F: a scoped lens
+-- covers only its classes (Appraisal.inScope).
 function Appraisal.lensFor(stash: { any }, item: any): any?
 	-- (a client copy of an unidentified find has no template: its own tier)
 	local tier = if Items[item.id] then Items[item.id].tier else (tonumber(item.tier) or math.huge)
@@ -98,6 +158,7 @@ function Appraisal.lensFor(stash: { any }, item: any): any?
 			and template.kind == "Tool"
 			and type(template.appraises) == "number"
 			and template.appraises >= tier
+			and Appraisal.inScope(template, item)
 			and candidate.uid ~= item.uid
 			and not candidate.lk
 		then

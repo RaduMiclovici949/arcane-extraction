@@ -108,7 +108,7 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				spell.manaCost > 0
 				and not ctx.PlayerState:SpendMana(
 					cast.player,
-					spell.manaCost * ctx.Gear:Get(cast.player, "manaCost") * step
+					spell.manaCost * ctx.Gear:Get(cast.player, "manaCost", spell.element) * step
 				)
 			then
 				ctx.notify(cast.player, Text.get("Beam.OutOfMana"), "info")

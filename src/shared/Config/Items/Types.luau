@@ -32,6 +32,16 @@ export type ItemKind =
 --                    `squad` = the owner's squad in the same run sees it too
 --                    (bible "owner/squad", OB-E-19); else the owner only
 --   `cooldown`: seconds before another of the same effect (shared category)
+-- 0.47 F crafted kit (Config/Items/Crafted047F, CraftedKitService): a Heal /
+-- Mana / Plate consumable WITH a `cooldown` follows its bible effect contract:
+--   overSeconds   : restores `amount` over this many seconds, 1 s ticks
+--                   (0 / nil = at once); always capped at what is missing
+--   breakOnDamage : hostile damage ends the rest of an over-time restore
+--   outOfCombat   : refused while you took damage in the last
+--                   CraftedKit.CombatWindow seconds
+--   plateHp       : Plate: HP mended per missing plate (`amount` plates)
+--   safeOnly      : Plate: only at the run's safe arrival point
+--   markCap       : RouteMark: at most this many live marks of this chalk
 export type ConsumableDef = {
 	effect: "Heal" | "Plate" | "Mana" | "Haste" | "Spell" | "NaturalWard" | "NaturalCleanse" | "RouteMark",
 	amount: number,
@@ -43,6 +53,12 @@ export type ConsumableDef = {
 	cooldown: number?,
 	anchorOnly: boolean?,
 	squad: boolean?,
+	overSeconds: number?,
+	breakOnDamage: boolean?,
+	outOfCombat: boolean?,
+	plateHp: number?,
+	safeOnly: boolean?,
+	markCap: number?,
 }
 
 export type ItemTemplate = {
@@ -83,6 +99,10 @@ export type ItemTemplate = {
 	-- turn rate, acceleration, landing (a fall right after a broom dismount)
 	broom: { speed: number?, turn: number?, accel: number?, landing: number? }?,
 	appraises: number?, -- kind == "Tool": an appraisal lens for items up to this tier (AppraisalService)
+	-- 0.47 F crafted lens: the item classes it may appraise (Util/Appraisal
+	-- scopeOf: "Equipment", "Valuable", "Coinage", "Relic", "Boss", "Tome");
+	-- nil = any item up to its tier (the 0.47 E lenses)
+	appraiseScope: { string }?,
 	collection: string?, -- the historical set a collectible belongs to (shown by the appraiser)
 	lore: string?, -- a collectible's bible lore (shown by the appraiser)
 }

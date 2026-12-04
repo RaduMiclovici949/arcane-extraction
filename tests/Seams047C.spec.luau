@@ -232,7 +232,8 @@ return function(Runtime: any, Test: any)
 			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131 + 19)
 			-- 0.47 E closure (tests/ItemSeams047E): v8 adds the 21 field kit consumables;
 			-- v9 adds the 16 boss Witness Seals (tests/BossGear047)
-			expect(arcana.version).toBe(9)
+			-- 0.47 F items (tests/Items047F): v10 adds the 28 live named materials
+			expect(arcana.version).toBe(10)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)
 		end)
@@ -514,9 +515,10 @@ return function(Runtime: any, Test: any)
 			-- no runtime mechanic, and the disc is a Valuable (shops never sell
 			-- valuables). The D route mark / cargo lens / anchor plumb are sold
 			-- since the 0.47 E closure (OB-D-02, tests/ItemSeams047E).
+			-- 0.47 F (lane F-items): the research strip is a template now, sold
+			-- (tests/Items047F); its research use is OB-F-24
 			expect(table.concat(missing, " ")).toBe(table.concat({
 				"GDE.VendorBinding.ArrivalRingCommemorativeDisc",
-				"GDE.VendorBinding.ThermalWitnessStrip",
 			}, " "))
 			-- the registry keeps a site-NPC trigger pending until its authored site
 			-- counter sells it (0.47 E closure OB-E-20; status refresh OB-E-23)

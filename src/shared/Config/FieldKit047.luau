@@ -56,6 +56,31 @@ local hazardClasses: { [string]: { string } } = {
 	["SP.Hazard.starlight_glare"] = environment,
 }
 
+-- 0.47 F (lane F-items): every hazard is also its own class, so the crafted
+-- Warmth Elixirs / Clarity Teas (Config/Items/Crafted047F) target exactly the
+-- bible natural_hazard_id they name (hazardClass = that id).
+for id, classes in hazardClasses do
+	local own = table.clone(classes)
+	table.insert(own, id)
+	hazardClasses[id] = own
+end
+
+-- 0.47 F: the exact-hazard ward of each crafted Warmth Elixir -> its buff
+-- status (Config/Statuses). SP.Hazard.rockfall (no class ward) gets its own.
+local hazardWards: { [string]: string } = {
+	["SP.Hazard.tidal_cold"] = "TidalColdWard",
+	["SP.Hazard.coastal_cold"] = "CoastalColdWard",
+	["SP.Hazard.astral_pressure"] = "AstralPressureWard",
+	["SP.Hazard.rockfall"] = "RockfallWard",
+	["SP.Hazard.flood"] = "FloodWard",
+	["SP.Hazard.mill_flood"] = "MillFloodWard",
+	["SP.Hazard.astral_light_heat"] = "AstralLightWard",
+}
+local wards: { [string]: string } = { cold = "ColdWard", weather = "WeatherWard" }
+for id, status in hazardWards do
+	wards[id] = status
+end
+
 local siteTools: { SiteTool } = {
 	{
 		-- bible use: "Reveal whether an eligible cargo seal is damaged; no hidden
@@ -92,7 +117,7 @@ return table.freeze({
 	Flag = "FieldKit047",
 	HazardClasses = table.freeze(hazardClasses),
 	-- ward class -> its buff status (Config/Statuses); magnitude = percent / 100
-	Wards = table.freeze({ cold = "ColdWard", weather = "WeatherWard" }),
+	Wards = table.freeze(wards),
 	-- the consumable effects this kit owns (ConsumableService delegates them)
 	Effects = table.freeze({ NaturalWard = true, NaturalCleanse = true, RouteMark = true }),
 	-- [DEFAULT] (0.47 autonomous design)

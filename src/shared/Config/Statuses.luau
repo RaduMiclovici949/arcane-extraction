@@ -79,6 +79,14 @@ local Statuses: { [string]: StatusDef } = {
 	-- the share of natural hazard damage of that class they stop
 	ColdWard = { buff = true },
 	WeatherWard = { buff = true },
+	-- 0.47 F crafted Warmth Elixirs: one exact natural hazard each (Config/FieldKit047)
+	TidalColdWard = { buff = true },
+	CoastalColdWard = { buff = true },
+	AstralPressureWard = { buff = true },
+	RockfallWard = { buff = true },
+	FloodWard = { buff = true },
+	MillFloodWard = { buff = true },
+	AstralLightWard = { buff = true },
 
 	-- 0.46 WP16 movement and casting (neither buff nor debuff: Dispel leaves them)
 	Sprint = { speed = "magnitude" }, -- M5.5 (MovementService)

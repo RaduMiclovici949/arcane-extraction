@@ -366,7 +366,8 @@ return function(Runtime: any, Test: any)
 			local kinds: { [string]: number } = {}
 			for _ = 1, runs do
 				for _, id in LootRoll.roll("TradeChest", rng, 0, 0, nil, 1, "GDE.Pool.H.D01.Trade") do
-					if catalog[id] then
+					-- 0.47 F items: the pool's named materials (Items/Crafted047F) bind too
+					if catalog[id] or allowed[id] then
 						expect(allowed[id]).toBe(true)
 						expect(Items[id].tier).toBe(1)
 						picks += 1

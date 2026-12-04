@@ -335,14 +335,14 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		end
 		-- Gear: +spell damage (Archmage's Staff), first hit after turning Red /
 		-- leaving invisibility (Shadowthorn), shields ignored (Void Scepter)
-		amount *= ctx.Gear:Get(caster, "spellDamage") * ctx.Gear:ConsumeAmbush(caster)
+		amount *= ctx.Gear:Get(caster, "spellDamage", spell.element) * ctx.Gear:ConsumeAmbush(caster)
 		-- 0.47 E closure (FA-0.47-06): a boss Focus trait's bonus on a direct
 		-- hit (Long Leash, Audit Window, Pressure Valve...; capped, 1 = none)
 		if ctx.BossGear and o.direct then
 			amount *= ctx.BossGear:Outgoing(caster, spell, humanoid)
 		end
 		-- 0.3 identity: lineage + Path additive bonuses, one shared cap (0 = flag off)
-		local gearStats = ctx.Gear:GetAll(caster)
+		local gearStats = ctx.Gear:GetAll(caster, spell.element) -- 0.47 F: school-scoped crit
 		local additive = CombatMath.additiveDamage(gearStats, spell.element)
 		if additive > 0 then
 			amount = CombatMath.damage({ base = amount, additive = additive })
@@ -432,8 +432,10 @@ function Context.applyStatuses(ctx: Ctx, caster: Player, spell: Spells.SpellDef,
 		if status.id == "Slow" and spell.element == "Frost" and magnitude then
 			magnitude = math.max(0, 1 - (1 - magnitude) * (1 + ctx.Gear:Get(caster, "frostSlowBonus")))
 		elseif status.id == "Regen" and magnitude then
-			magnitude =
-				CombatMath.healing(magnitude * ctx.Gear:Get(caster, "healPower"), ctx.Gear:Get(caster, "healBonus"))
+			magnitude = CombatMath.healing(
+				magnitude * ctx.Gear:Get(caster, "healPower", spell.element),
+				ctx.Gear:Get(caster, "healBonus")
+			)
 		end
 		ctx.Status:Apply(humanoid, status.id, {
 			duration = status.duration,

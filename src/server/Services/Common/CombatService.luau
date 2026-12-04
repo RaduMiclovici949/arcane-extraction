@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local PlayerConfig = require(ReplicatedStorage.Shared.Config.Player)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
+local CraftedKitRules = require(script.Parent.Parent.Parent.Util.CraftedKitRules)
 
 export type DamageInfo = {
 	amount: number,
@@ -487,6 +488,24 @@ function CombatService:RestorePlates(player: Player, count: number): boolean
 	replicatePlates(player, state)
 	wearPlates(player, state)
 	return true
+end
+
+-- 0.47 F crafted Repair Paste: mends up to `count` missing plates by at
+-- most `hpEach` HP each (a plate is Config/Player.PlateHealth), never above
+-- the armor's max. Returns the HP mended (0 = no armor or nothing missing).
+function CombatService:MendPlates(player: Player, count: number, hpEach: number): number
+	local state = plates[player]
+	if not state or state.max <= 0 or state.hp >= state.max then
+		return 0
+	end
+	local mended = CraftedKitRules.mendAmount(state.hp, state.max, count, hpEach, PlayerConfig.PlateHealth)
+	if mended <= 0 then
+		return 0
+	end
+	state.hp += mended
+	replicatePlates(player, state)
+	wearPlates(player, state)
+	return mended
 end
 
 -- Forces the number of armor plates regardless of equipped armor (e.g. the

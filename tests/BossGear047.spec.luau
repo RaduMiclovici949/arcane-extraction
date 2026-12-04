@@ -1001,7 +1001,7 @@ return function(Runtime: any, Test: any)
 			)
 
 			it("the 16 Witness Seals are Grimoire Arcana entries (v9)", function()
-				expect(Grimoire.ById.Arcana.version).toBe(9)
+				expect(Grimoire.ById.Arcana.version).toBeAtLeast(9) -- 0.47 F items: v10
 				for _, entry in BossGear.Bosses do
 					expect(table.find(Grimoire.ById.Arcana.entries, `BossSeal_{entry.key}`) ~= nil).toBe(true)
 				end

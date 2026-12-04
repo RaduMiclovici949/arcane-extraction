@@ -396,8 +396,13 @@ def gen(args):
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
     special = special047_ids(Path(args.bible), by_id, set(wanted))  # special047: templated in Items/Special047
+    # 0.47 F (lane F-items, tools/audit/items047f.py): templated in Items/Crafted047F
+    crafted_path = repo / 'src/shared/Config/Items/Crafted047F.luau'
+    crafted047f = set(re.findall(r'id = "([^"]+)"', crafted_path.read_text(encoding='utf-8')))         if crafted_path.exists() else set()
     for item_id in wanted:
         if item_id in existing or item_id in special:  # special047
+            continue
+        if item_id in crafted047f:  # 0.47 F items lane: templated in Items/Crafted047F
             continue
         template, seam = adapt(by_id[item_id], traits, bands)
         if template and item_id in cursed:

@@ -1684,6 +1684,17 @@ return table.freeze({
 		["World.GoldForYourHelp"] = "{displayName}: +{gold} gold for your help.",
 		["World.HasEnded"] = "{displayName} has ended.",
 		-- 0.47 E03 district events and chains (WorldService, Util/DistrictEventField047)
+		-- 0.47 F items (CraftedKitService, CraftingService)
+		["CraftedKit.Dead"] = "You're dead.",
+		["CraftedKit.Cooldown"] = "You used one of those a moment ago. Wait a little.",
+		["CraftedKit.HealthFull"] = "Your health is already full.",
+		["CraftedKit.ManaFull"] = "Your mana is already full.",
+		["CraftedKit.NoArmor"] = "You have no armor to mend.",
+		["CraftedKit.PlatesFull"] = "Your armor plates are already full.",
+		["CraftedKit.InCombat"] = "You can't use that in the middle of a fight. Get clear first.",
+		["CraftedKit.NotSafe"] = "Use that at your safe arrival point, away from danger.",
+		["CraftedKit.Interrupted"] = "{name} stopped: you took damage.",
+		["CraftedGear.NoReroll"] = "A crafted piece keeps the trait it was made with.",
 		["DistrictEvent.Started"] = "{name} has begun near {district}: {objective}",
 		["DistrictEvent.Phase"] = "{name} · stage {phase} of {phases}: {objective}",
 		["DistrictEvent.Succeeded"] = "{name} succeeded. The route through {district} is restored for a while.",

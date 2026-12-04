@@ -94,10 +94,9 @@ return function(Runtime: any, Test: any)
 				end
 			end
 			table.sort(seams)
-			expect(table.concat(seams, ",")).toBe(
-				"GDE.Material.0058,GDE.Material.0060,GDE.Material.0061,GDE.Material.0078,GDE.Material.0120,"
-					.. "GDE.Material.0138,GDE.Material.0139,GDE.Material.0140,GDE.Material.0141"
-			)
+			-- 0.47 F items (OB-F-01 IMPLEMENTED): the 9 stock materials are templates
+			-- now (Config/Items/Crafted047F, tests/Items047F), so no seam is left
+			expect(table.concat(seams, ",")).toBe("")
 		end)
 	end)
 

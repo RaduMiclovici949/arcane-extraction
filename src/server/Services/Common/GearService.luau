@@ -57,6 +57,7 @@ local AMBUSH_SECONDS = 3
 
 local stats: { [Player]: { [string]: any } } = {}
 local changedCallbacks: { (Player) -> () } = {}
+local schoolStats: { [Player]: { [string]: { [string]: any } }? } = {} -- 0.47 F school -> stats
 local ambushUntil: { [Player]: number } = {}
 local lastStandUsed: { [Player]: boolean } = {}
 local lastPlateRegen: { [Player]: number } = {}
@@ -68,8 +69,10 @@ end
 -- Gear stats via the shared modifier engine (Util/Modifiers, 0.25 WP6).
 -- Same result as 0.2's per-slot loop (parity-tested in tests/Stats.spec.luau);
 -- now deterministic, and bad modifiers are reported instead of combined.
-local function combine(player: Player?, equipped: any): { [string]: any }
-	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf)
+-- 0.47 F: `school` = a spell element; school-scoped crafted traits add their
+-- spell stats only there (Modifiers.fromGear).
+local function combine(player: Player?, equipped: any, school: string?): { [string]: any }
+	local list = Modifiers.fromGear(equipped, Traits, ItemRules.traitOf, school)
 	-- 0.3 completion: enhanced trinkets and set bonuses (no effect on 0.25 gear:
 	-- un-enhanced items and incomplete sets add nothing)
 	GearBonuses.scaleTrinket(list, equipped)
@@ -172,6 +175,19 @@ local function recompute(player: Player)
 	local isPolice = RaidService:IsPolice(player)
 	local equipped = InventoryService:GetEquipped(player)
 	stats[player] = if equipped and not isPolice then combine(player, equipped) else {}
+	-- 0.47 F: the stats of each school an equipped crafted trait is scoped to
+	local bySchool: { [string]: { [string]: any } } = {}
+	if equipped and not isPolice then
+		for _, slot in { "Armor", "Wand", "Trinket" } do
+			local item = equipped[slot]
+			local traitId = item and ItemRules.traitOf(item)
+			local trait = traitId and Traits[traitId]
+			if trait and trait.school and not bySchool[trait.school] then
+				bySchool[trait.school] = combine(player, equipped, trait.school)
+			end
+		end
+	end
+	schoolStats[player] = if next(bySchool) then bySchool else nil
 	replicate(player)
 	applyMaxHealth(player)
 	for _, callback in changedCallbacks do
@@ -184,10 +200,13 @@ end
 ---------------------------------------------------------------------------
 
 -- Combined value of one stat (Config/GearStats) for this player's gear.
-function GearService:Get(player: Player, stat: string): any
+-- 0.47 F: `school` = the element of the spell being cast; a school-scoped
+-- crafted trait's spell stats count only for its own school.
+function GearService:Get(player: Player, stat: string, school: string?): any
 	local rule = GearStats.Rules[stat]
 	assert(rule, `Unknown gear stat {stat}`)
-	local mine = stats[player]
+	local scoped = school and schoolStats[player]
+	local mine = if scoped and scoped[school :: string] then scoped[school :: string] else stats[player]
 	local value = mine and mine[stat]
 	return if value ~= nil then value else defaultOf(rule)
 end
@@ -230,7 +249,11 @@ function GearService:PreviewWith(player: Player, equipped: any): { [string]: any
 	}
 end
 
-function GearService:GetAll(player: Player): { [string]: any }
+function GearService:GetAll(player: Player, school: string?): { [string]: any }
+	local scoped = school and schoolStats[player]
+	if scoped and scoped[school :: string] then
+		return table.clone(scoped[school :: string])
+	end
 	return table.clone(stats[player] or {})
 end
 
@@ -380,6 +403,7 @@ function GearService:Start()
 
 	Players.PlayerRemoving:Connect(function(player)
 		stats[player] = nil
+		schoolStats[player] = nil
 		ambushUntil[player] = nil
 		lastStandUsed[player] = nil
 		lastPlateRegen[player] = nil

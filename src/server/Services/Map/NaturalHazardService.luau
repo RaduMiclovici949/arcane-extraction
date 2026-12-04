@@ -53,6 +53,7 @@ local RaidService: any
 local StateService: any
 local CombatService: any
 local StatusService: any
+local GearService: any -- 0.47 F: Hazard Mantles (gear stat hazardTaken)
 
 local Notify = Net.get("Notify")
 
@@ -242,6 +243,7 @@ local function affect(entry: Live, now: number)
 			local effect = HazardRules.step(contract, entry.exposure, player.UserId, now, eligible)
 			if effect then
 				local damage = HazardRules.warded(effect.damage, HazardRules.wardPct(contract, wardsOf(humanoid)))
+				damage *= GearService:Get(player, "hazardTaken") -- 0.47 F Hazard Mantle (1 = none)
 				if damage > 0 then
 					CombatService:ApplyDamage(humanoid, {
 						amount = damage,
@@ -377,6 +379,7 @@ function NaturalHazardService:Init(registry)
 	StateService = registry.StateService
 	CombatService = registry.CombatService
 	StatusService = registry.StatusService
+	GearService = registry.GearService
 end
 
 function NaturalHazardService:Start()
