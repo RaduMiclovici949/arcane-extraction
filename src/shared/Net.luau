@@ -122,6 +122,7 @@ local REMOTE_NAMES = {
 	"RequestContractReroll", -- (category: "Daily"|"Weekly")  0.3 WP7; first per cycle free, then gold
 	"RequestSkipTutorial", -- ()  0.3 WP8, Onboarding flag; skip the first-session goals for good
 	"RequestTutorial", -- (action: "Skip"|"Step"|"Decide", arg: string?)  0.46 WP16 staged tutorial (Onboarding flag): Step = "Got it" / client-seen step id, Decide = "Legal"|"Red"
+	"RequestLineageEvolve", -- (targetId: string)  0.47 G01 (Identity047 flag): confirm the previewed same-family evolution (hub)
 	"TutorialSnapshot", -- ({ active, step, index, done, total, skipped, ackIn?, crime?, firstExpeditionSeconds?, durationSeconds?, timeline })
 	"RequestSurrender", -- ()  0.3, Downed flag; Red and not hit for 5 s: go down for the Watch
 	"RequestPouch", -- (uid: string, put: boolean)  0.3, ExtraStorage; in a run bag<->pouch, outside pouch->stash

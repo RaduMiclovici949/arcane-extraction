@@ -26,6 +26,13 @@
 --   Switching lineage / Path is a mock Robux service (IdentitySwitch 19, free
 --   if already active): PurchaseService calls :CanSwitch / :Switch.
 -- A rolled lineage is saved before it is shown (same rule as the first roll).
+--
+-- 0.47 G01 (Identity047 flag, Config/Identity047; no second progression service):
+--   RequestLineageEvolve(targetId)  confirm the previewed same-family evolution
+--                                   (Util/LineageEvolution, founder A1; hub)
+--   Path journeys (Util/PathJourneys, GDE-G06): optional, read verified facts,
+--     the Grandmaster title paid once (receipt + permanent marker)
+--   IdentitySnapshot gains `evolution` and `journeys`.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -44,6 +51,12 @@ local ActionXp = require(Util.ActionXp)
 local IdentityRules = require(Util.IdentityRules)
 local IdentityConfig = require(Shared.Config.Identity)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local Identity047 = require(Shared.Config.Identity047)
+local Research047 = require(Shared.Config.Research047)
+local Quests047 = require(Shared.Config.Quests047)
+local Cosmetics = require(Shared.Config.Cosmetics)
+local LineageEvolution = require(Util.LineageEvolution)
+local PathJourneys = require(Util.PathJourneys)
 
 local IdentityService = {}
 
@@ -53,6 +66,8 @@ local ReceiptService: any
 local InventoryService: any
 local PurchaseService: any
 local ContractService: any
+local UnlockService: any
+local ProgressionService: any
 local Snapshot = Net.get("IdentitySnapshot")
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
@@ -66,6 +81,20 @@ IdentityService.SaveTimeout = 15
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Identities")
+end
+
+-- 0.47 G01: evolution and Path journeys also need Identity047
+local function enabled047(): boolean
+	return enabled() and FeatureFlags.isEnabled("Identity047")
+end
+
+-- Path journeys are re-checked after the facts they read change.
+local function evaluateSoon(player: Player)
+	task.defer(function()
+		if player.Parent == Players then
+			IdentityService:EvaluateJourneys(player)
+		end
+	end)
 end
 
 -- Path level from mastery XP (M5.B4: next level = 100 + 20 x level, max 50).
@@ -186,6 +215,8 @@ function IdentityService:Init(registry)
 	InventoryService = registry.InventoryService
 	PurchaseService = registry.PurchaseService
 	ContractService = registry.ContractService
+	UnlockService = registry.UnlockService
+	ProgressionService = registry.ProgressionService
 end
 
 ---------------------------------------------------------------------------
@@ -247,6 +278,8 @@ function IdentityService:SendSnapshot(player: Player)
 		switchCost = IdentityConfig.SwitchGoldCost,
 		shardCost = IdentityConfig.ShardCost,
 		hub = inHub(player),
+		evolution = IdentityService.EvolutionView(player, data),
+		journeys = IdentityService.JourneyView(data),
 	})
 end
 
@@ -571,6 +604,9 @@ function IdentityService:AddPathXP(player: Player, amount: number, event: string
 	if after ~= before and revealed[player] then
 		replicate(player, identity)
 		fireChanged(player)
+		if enabled047() then
+			evaluateSoon(player) -- a journey's mastery step
+		end
 		if ActionXp.PathMilestones[after] then
 			Notify:FireClient(
 				player,
@@ -582,10 +618,189 @@ function IdentityService:AddPathXP(player: Player, amount: number, event: string
 	return granted
 end
 
+---------------------------------------------------------------------------
+-- 0.47 G01: lineage evolution and Path journeys (Identity047 flag)
+---------------------------------------------------------------------------
+
+local function rankOf(data: any): number
+	return data.Ascension and data.Ascension.Rank or 0
+end
+
+-- The evolution preview the client shows (nil when off / nothing to show).
+function IdentityService.EvolutionView(player: Player, data: any): any?
+	if not enabled047() or not revealed[player] then
+		return nil
+	end
+	return LineageEvolution.preview(data.Identity, rankOf(data), data.Receipts)
+end
+
+local function stepName(step: PathJourneys.Step): string?
+	if step.kind == "research" and step.target then
+		local research = (Research047 :: any).ById[step.target]
+		return research and research.displayName
+	elseif step.kind == "quest" and step.target then
+		local quest = (Quests047 :: any).ById[step.target]
+		return quest and quest.title
+	end
+	return nil
+end
+
+-- Every Path journey with its steps (done or not) and whether it's paid.
+function IdentityService.JourneyView(data: any): { any }?
+	if not enabled047() then
+		return nil
+	end
+	local list = {}
+	for _, journey in PathJourneys.List do
+		local steps = {}
+		for _, step in journey.steps do
+			table.insert(steps, {
+				kind = step.kind,
+				level = step.level,
+				name = stepName(step),
+				done = PathJourneys.stepDone(data, journey, step),
+			})
+		end
+		table.insert(list, {
+			path = journey.path,
+			title = journey.title,
+			steps = steps,
+			paid = PathJourneys.paid(data, journey),
+		})
+	end
+	return list
+end
+
+-- Pays every completed Path journey's title once (exposed for tests).
+-- Returns how many payments committed now.
+function IdentityService:EvaluateJourneys(player: Player): number
+	local data = DataService:GetData(player)
+	if not enabled047() or not UnlockService or not data or not data.Identity or type(data.Unlocks) ~= "table" then
+		return 0
+	end
+	local paid = 0
+	for _, journey in PathJourneys.due(data) do
+		local outcome = ReceiptService:Claim(
+			player,
+			PathJourneys.receipt(journey),
+			Identity047.Journeys.ReceiptKind,
+			function()
+				UnlockService:Grant(player, `Cosmetic_{journey.title}`)
+				UnlockService:Grant(player, PathJourneys.marker(journey))
+			end
+		)
+		if outcome == "committed" then
+			paid += 1
+			local def = Cosmetics[journey.title]
+			Notify:FireClient(
+				player,
+				Text.format("Identity047.JourneyDone", {
+					path = journey.path,
+					title = if def then def.displayName else journey.title,
+				}),
+				"good"
+			)
+		end
+	end
+	return paid
+end
+
+local EVOLVE_REFUSALS: { [string]: string } = {
+	top = "Identity047.EvolveTop",
+	stale = "Identity047.EvolveStale",
+	rank = "Identity047.EvolveRank",
+	pending = "Identity047.EvolvePending",
+	used = "Identity047.EvolveUsed",
+}
+
+-- RequestLineageEvolve(targetId): types -> rate limit -> flag/hub/loaded -> rules.
+local function onEvolve(player: Player, targetId: unknown)
+	if typeof(targetId) ~= "string" or #(targetId :: string) > 40 or not canRequest(player) then
+		return
+	end
+	if not enabled047() or not inHub(player) or not revealed[player] then
+		return
+	end
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not identity then
+		return
+	end
+	local preview = LineageEvolution.preview(identity, rankOf(data), data.Receipts)
+	local why = LineageEvolution.blocked(preview, targetId :: string)
+	if why or not preview or not preview.target then
+		local target = preview and preview.target
+		Notify:FireClient(
+			player,
+			Text.format(EVOLVE_REFUSALS[why or "top"], {
+				name = if target then Lineages.ById[target].displayName else "",
+				rank = preview and preview.needRank or 0,
+			}),
+			"bad"
+		)
+		IdentityService:SendSnapshot(player)
+		return
+	end
+	local target = preview.target :: string
+	local from = identity.Lineage
+	local result = "invalid"
+	-- the free activation / the evolution and its receipt are one change; a
+	-- pending claim (full archive) or the re-grant of a discarded form takes no
+	-- receipt, so the free activation stays available for later
+	local key = LineageEvolution.receipt(target)
+	local outcome = "duplicate"
+	if not data.Receipts[key] then
+		outcome = ReceiptService:Claim(player, key, Identity047.Evolution.ReceiptKind, function(d: any)
+			result = LineageEvolution.apply(d.Identity, target, capacityOf(d))
+			if result ~= "activated" and result ~= "evolved" then
+				error(result)
+			end
+		end)
+	end
+	-- a rolled-back claim restores the save from its snapshot: use the live table
+	identity = data.Identity
+	if outcome ~= "committed" then
+		result = LineageEvolution.apply(identity, target, capacityOf(data))
+	end
+	if result == "invalid" or result == "blocked" then
+		Notify:FireClient(
+			player,
+			if result == "blocked"
+				then Text.get("Identity.ChooseWhatYourPending")
+				else Text.get("Identity047.EvolveFailed"),
+			"bad"
+		)
+		return
+	end
+	-- saved before it is announced (the same rule as every obtained lineage)
+	local saved = DataService:SaveAndWait(player, IdentityService.SaveTimeout, function(savedData)
+		return savedData.Identity ~= nil and IdentityRules.ownsLineage(savedData.Identity, target)
+	end)
+	if not saved and not RunService:IsStudio() then
+		warn(`[IdentityService] evolution for {player.UserId} not confirmed saved; shown after the next save`)
+	end
+	local lineage = Lineages.ById[target]
+	Notify:FireClient(
+		player,
+		Text.format(
+			if result == "pending"
+				then "Identity047.EvolvedPending"
+				elseif result == "activated" then "Identity047.Activated"
+				else "Identity047.Evolved",
+			{ name = lineage.displayName, rarity = lineage.rarity, from = Lineages.ById[from].displayName }
+		),
+		if result == "pending" then "info" else "good"
+	)
+	refresh(player, identity)
+end
+
 function IdentityService:Start()
 	Net.get("RequestChoosePath").OnServerEvent:Connect(onChoosePath)
 	Net.get("RequestIdentity").OnServerEvent:Connect(function(player: Player)
 		if canRequest(player) then
+			if enabled047() then
+				IdentityService:EvaluateJourneys(player)
+			end
 			IdentityService:SendSnapshot(player)
 		end
 	end)
@@ -594,6 +809,19 @@ function IdentityService:Start()
 	Net.get("RequestRedeemLineage").OnServerEvent:Connect(onRedeem)
 	Net.get("RequestArchiveResolve").OnServerEvent:Connect(onResolve)
 	Net.get("RequestIdentitySwitch").OnServerEvent:Connect(onSwitch)
+	-- 0.47 G01: evolution and Path journeys (flag read at boot like other 0.47 lanes)
+	if enabled047() then
+		Net.get("RequestLineageEvolve").OnServerEvent:Connect(onEvolve)
+		DataService:OnLoaded(function(player: Player)
+			evaluateSoon(player)
+		end)
+		if ProgressionService then
+			ProgressionService:OnGrimoireChanged(evaluateSoon) -- Field Notes, Oath catalogued
+		end
+		RaidService:OnRunEnded(function(player: Player)
+			evaluateSoon(player) -- quest steps committed by the run's settlement
+		end)
+	end
 	-- A07: weekly contracts earn at most two lineage tickets a week
 	if ContractService then
 		ContractService:OnCompleted(function(player: Player, category: string)

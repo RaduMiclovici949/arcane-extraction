@@ -259,6 +259,13 @@ for id, displayName in require(script.Parent.Collections047).Titles do
 	Cosmetics[id] = { displayName = displayName, slot = "Title" }
 end
 
+-- 0.47 G01: the 12 Path Grandmaster titles (Config/Identity047; the Path
+-- journeys pay them once through IdentityService; no stats)
+for id, displayName in require(script.Parent.Identity047).Titles do
+	assert(Cosmetics[id] == nil, `Duplicate cosmetic {id}`)
+	Cosmetics[id] = { displayName = displayName, slot = "Title" }
+end
+
 for _, def in Cosmetics do
 	table.freeze(def)
 end

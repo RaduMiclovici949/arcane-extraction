@@ -21,6 +21,7 @@ local Text = require(Shared.Util.Text)
 local IdentityStats = require(Shared.Util.IdentityStats)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
+local IdentityView047 = require(script.Parent.IdentityView047)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -444,6 +445,8 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 				end)
 			end
 		end
+		-- 0.47 G01: lore, lineage evolution and Path journeys
+		IdentityView047.rows(row, s, ctx.rerender)
 	end
 
 	sections.Social = function()

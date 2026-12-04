@@ -334,6 +334,16 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 G01 (lane G-identity): lineage evolution (same family, Ascension
+	-- I/II/III/V/VII/X, confirmed in the hub) and the 12 Path journeys (title
+	-- paid once). Needs Identities on. Off = no evolution, no journey payment,
+	-- no extra snapshot fields; saved identities untouched.
+	Identity047 = {
+		default = false,
+		since = "0.47",
+		gate = "Identity047G tests + Studio run (evolution preview/confirm/pending, journey steps, title paid once, Ascension interrupt recovery)",
+		description = "Lineage evolution and Path journeys.",
+	},
 	-- 0.47 G03 (lane G-collections): the 24 regional collections (discovery
 	-- journal, never custody), 20 live completion achievements and the 4
 	-- legendary journeys; titles + display plaque recognition paid once
@@ -540,6 +550,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Identity047",
 		"Collections047",
 		"Professions047",
 		"Gathering047",
