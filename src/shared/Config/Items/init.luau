@@ -126,6 +126,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Extras),
 	require(script.Fish),
 	require(script.Quest),
+	require(script.Runestones), -- 0.47 C02
 	generated,
 }
 for _, part in parts do

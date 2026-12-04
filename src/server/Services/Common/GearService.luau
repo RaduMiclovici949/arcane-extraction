@@ -10,7 +10,7 @@
 --   PlayerStateService (max mana), SpellService + spell handlers (mana cost,
 --   cooldown, damage, range, chains, burn, frost, shields), CombatService
 --   (damage taken by element), StatusService (walk speed, slow resist),
---   StateService (ghost time), BroomService (speed), MerchantService (sell
+--   BroomService (speed), MerchantService (sell
 --   price), Prompts (break-in / search hold times), LootService (WP3 luck).
 -- Police use issued gear, so their own traits don't count during a police run.
 -- 0.3 WP2: identity modifiers (IdentityService: lineage + Path) combine with
@@ -31,6 +31,9 @@ local Modifiers = require(Shared.Util.Modifiers)
 local GearBonuses = require(Shared.Util.GearBonuses)
 local GearRarity = require(Shared.Util.GearRarity)
 local Enhancement = require(Shared.Util.Enhancement)
+local SocketRules = require(Shared.Util.SocketRules)
+local CurseRules = require(Shared.Util.CurseRules)
+local Items = require(Shared.Config.Items)
 local StatCaps = require(Shared.Config.StatCaps)
 local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -76,6 +79,16 @@ local function combine(player: Player?, equipped: any): { [string]: any }
 		end
 	end
 	for _, modifier in GearBonuses.setBonus(equipped) do
+		table.insert(list, modifier)
+	end
+	-- 0.47 C02: socketed runestones (Config/Runestones) and the disclosed
+	-- penalties of cursed equipment (Config/CursedEquipment); both capped below
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		for _, modifier in SocketRules.modifiers(slot, equipped and equipped[slot]) do
+			table.insert(list, modifier)
+		end
+	end
+	for _, modifier in CurseRules.equipmentModifiers(equipped, Items) do
 		table.insert(list, modifier)
 	end
 	if player and IdentityService then
@@ -128,14 +141,24 @@ local function applyMaxHealth(player: Player)
 			((data.Ascension and data.Ascension.Rank or 0) > 0)
 			or next(data.Entitlements and data.Entitlements.Owned or {}) ~= nil
 		)
-	if not FeatureFlags.isEnabled("Identities") and not FeatureFlags.isEnabled("Enhancement") and not persistent then
+	local equipped = InventoryService:GetEquipped(player)
+	-- 0.47 C02: a socketed Ward runestone is persistent health too
+	local socketed = false
+	for _, slot in { "Armor", "Wand", "Trinket" } do
+		socketed = socketed or SocketRules.profileOf(equipped and equipped[slot]) ~= nil
+	end
+	if
+		not FeatureFlags.isEnabled("Identities")
+		and not FeatureFlags.isEnabled("Enhancement")
+		and not persistent
+		and not socketed
+	then
 		return
 	end
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
 		return
 	end
-	local equipped = InventoryService:GetEquipped(player)
 	local maxHealth = PlayerConfig.MaxHealth * (1 + GearService:Get(player, "maxHealthPct"))
 		+ GearBonuses.armorBuffer(equipped) -- A04: +1 HP per plate per enhancement level
 	if math.abs(humanoid.MaxHealth - maxHealth) > 1e-6 then

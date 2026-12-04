@@ -39,7 +39,7 @@ local Rules: { [string]: Rule } = {
 	-- Heists (Prompts hold times, StateService ghost time, MerchantService)
 	breakInTime = "Mult",
 	searchTime = "Mult",
-	ghostTime = "Add",
+	ghostTime = "Add", -- retired: no source since 0.47 C02 (the Ghost timer ended in 0.45)
 	sellPrice = "Mult",
 	containerSense = "Add",
 	-- Loot (LootService, WP3)

@@ -43,8 +43,20 @@ local function identityMultiplier(identity: Identity?): number
 	return math.sqrt(offense * defense)
 end
 
+-- 0.47 C02: a socketed runestone (rs) or a cleansed curse changes the key,
+-- so the server recomputes; keys of gear without either are unchanged.
 local function itemKey(item: any): string
-	return if type(item) == "table" then `{item.id}#{item.tier or 0}` else "-"
+	if type(item) ~= "table" then
+		return "-"
+	end
+	local key = `{item.id}#{item.tier or 0}`
+	if type(item.rs) == "string" then
+		key ..= `+{item.rs}`
+	end
+	if item.cleansed then
+		key ..= "~c"
+	end
+	return key
 end
 
 function EffectivePower.snapshot(equipped: GearScore.Equipped, identity: Identity?): Snapshot

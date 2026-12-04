@@ -302,6 +302,17 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 C02: runestone sockets (RunestoneService), secondary-only
+	-- Enchanting Table rerolls (primary traits stay fixed), cursed-equipment
+	-- disclosure + purification (CursedGearService) and masterwork projects
+	-- (GearProjectService). Off = the 0.46 Enchanting Table (trait reroll)
+	-- and no socket / purification / project requests.
+	GearProgression = {
+		default = false,
+		since = "0.47",
+		gate = "Gear047 tests + Studio socket / reroll / purify / masterwork run through the real remotes",
+		description = "Runestone sockets, fixed primary traits, cursed equipment and masterwork projects.",
+	},
 }
 
 for name, flag in flags do
@@ -354,6 +365,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"GearProgression",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
