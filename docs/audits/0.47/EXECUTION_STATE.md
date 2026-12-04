@@ -18,6 +18,10 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
   - Founder decisions FA-0.47-09 (fishing retired) and FA-0.47-10 (public stations never replace home ownership).
   - Wave 2 (recipes, research) is running in worktrees `recipes-0.47F` / `research-0.47F`.
   - Obligation row numbering: OB-F-32..39 recipes, OB-F-40+ research, OB-F-50+ professions.
+- F wave 2 merged and pushed at `1f2803c`: recipes (169 bible + 28 boss forges) and research (68 defs). The School Archive now teaches tiers 1-2 only (FA-0.47-10, OB-F-42).
+  - Founder: test after wave 3, before Chapter G. The full Lune run of `1f2803c` is deferred to the professions lane's final run.
+  - The test runner gained a filter (`lune run tests/run <word>`); progress pins became floors and ceilings (CODING.md §8).
+  - Wave 3 (professions, save v30) is running in `professions-0.47F`.
 - Next: Chapter F in three waves (at most 2 agents at a time). Lane briefs are in the scratchpad `brief_common_F.md` / `brief_F_*.md`.
   - Wave 1: F-items (non-furniture templates + effects, OB-E-28, OB-F-01/03/05) and F-housing (furniture, rooms, OB-F-02/06/08, finishes, public stations).
   - Wave 2: F-recipes (Recipes_201 + Quest_Craft_21 + boss sinks OB-F-04/07) and F-research (Research_100, knowledge, lore).
