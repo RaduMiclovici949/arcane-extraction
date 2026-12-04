@@ -40,6 +40,11 @@ ReceiptLedger.Budgets = table.freeze({
 	WorldEvent = 1000,
 	-- 0.47 B01: deep expedition stage payouts (key deep:<runId>:<stage receipt>)
 	DeepExpedition = 1000,
+	-- 0.47 D04 faction credit (FactionService): Faction = permanent facts (one
+	-- per research / spell / rune / Atlas entry / trail / Grimoire milestone,
+	-- bounded by content), FactionRun = run-scoped facts (run GUID keys)
+	Faction = 1000,
+	FactionRun = 1000,
 } :: { [string]: number })
 ReceiptLedger.DefaultBudget = 500
 -- 0.45 R6.5: shorter retention for instance-scoped, high-frequency families.
@@ -58,6 +63,7 @@ ReceiptLedger.RetentionByKind = table.freeze({
 	WorldEvent = 7 * 24 * 3600,
 	Login = 7 * 24 * 3600,
 	DeepExpedition = 7 * 24 * 3600, -- 0.47: run-scoped keys (run GUID), settled once
+	FactionRun = 7 * 24 * 3600, -- 0.47 D04: fac:run:<runId> / fac:deep:<runId>:..., claimed once at settlement
 } :: { [string]: number })
 
 function ReceiptLedger.budget(kind: string): number

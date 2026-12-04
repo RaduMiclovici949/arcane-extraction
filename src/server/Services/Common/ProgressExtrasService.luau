@@ -19,6 +19,7 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
+local Factions = require(Shared.Config.Factions)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
@@ -56,8 +57,15 @@ end
 function ProgressExtrasService:AddReputation(player: Player, kind: string, points: number): boolean
 	local data = DataService:GetData(player)
 	local rep = data and data.Extras and data.Extras.Reputation
-	if not enabled() or not rep or rep[kind] == nil or points <= 0 then
+	if not enabled() or not rep or points ~= points or points <= 0 then
 		return false
+	end
+	if rep[kind] == nil then
+		-- 0.47 D04: new identities / regional standing start on first credit
+		if not Factions.LazyKeys[kind] then
+			return false
+		end
+		rep[kind] = 0
 	end
 	rep[kind] += points
 	player:SetAttribute("Rep_" .. kind, rep[kind])

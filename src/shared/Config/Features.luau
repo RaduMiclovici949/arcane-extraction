@@ -332,6 +332,16 @@ local flags: { [string]: Flag } = {
 		gate = "Gear047 tests + Studio socket / reroll / purify / masterwork run through the real remotes",
 		description = "Runestone sockets, fixed primary traits, cursed equipment and masterwork projects.",
 	},
+	-- 0.47 D04: faction identities (Scholars, Explorers; Merchants alias) and
+	-- independent regional standing, credited once per verified fact through
+	-- receipts (FactionService, Util/FactionCredit). Needs ProgressExtras.
+	-- Off = the five 0.46 factions only, nothing new is credited.
+	Factions047 = {
+		default = false,
+		since = "0.47",
+		gate = "Factions047 tests + Studio credit run (Atlas record, rune read, extraction) through the real remotes",
+		description = "Scholar and Explorer identities and per-region standing with cosmetic recognition.",
+	},
 }
 
 for name, flag in flags do
@@ -384,6 +394,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Factions047",
 		"RareProvenance",
 		"EconomyVendors",
 		"GearProgression",

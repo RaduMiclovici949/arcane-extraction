@@ -108,6 +108,15 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleTrial8 = { displayName = "Trial-Proven VIII", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial9 = { displayName = "Trial-Proven IX", slot = "Title" }, -- 0.46 FB.32 Ascension trial
 	TitleTrial10 = { displayName = "Trial-Proven X", slot = "Title" }, -- 0.46 FB.32 Ascension trial
+	-- 0.47 D04 faction / regional recognition (Config/Factions.Rewards047, Factions047 flag)
+	TitleCollegiumWitness = { displayName = "Witness of the Collegium", slot = "Title" },
+	TitleCollegiumArchivist = { displayName = "Collegium Archivist", slot = "Title" },
+	TitleFarRouteSurveyor = { displayName = "Far Route Surveyor", slot = "Title" },
+	TitleFarRoutePathmaster = { displayName = "Far Route Pathmaster", slot = "Title" },
+	TitleLocalHeroH = { displayName = "Hero of Hollowmere", slot = "Title" },
+	TitleLocalHeroS = { displayName = "Hero of Silverport", slot = "Title" },
+	TitleLocalHeroM = { displayName = "Hero of Moonspire", slot = "Title" },
+	TitleLocalHeroA = { displayName = "Hero of the Astral Dominion", slot = "Title" },
 	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
 	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
 	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },

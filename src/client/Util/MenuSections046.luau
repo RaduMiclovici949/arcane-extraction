@@ -16,6 +16,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
 local Lineages = require(Shared.Config.Lineages)
 local Factions = require(Shared.Config.Factions)
+local Regions = require(Shared.Config.Regions)
+local Text = require(Shared.Util.Text)
 local IdentityStats = require(Shared.Util.IdentityStats)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
@@ -268,7 +270,58 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 	-- M9.10 / CC.6: faction standings on the Chronicle tab
 	local baseChronicle = sections.Chronicle
 	if baseChronicle then
+		-- 0.47 D04 (server attribute Factions047): seven identities, rivals
+		-- shown (never enforced), and per-region standing
+		local function repOf(key: string): number
+			local points = LocalPlayer:GetAttribute(`Rep_{key}`)
+			return if typeof(points) == "number" then points else 0
+		end
+		local function factions047()
+			row(Text.get("Ui.Factions047.Header"))
+			local all = table.clone(Factions.List)
+			for _, faction in Factions.List047 do
+				table.insert(all, faction)
+			end
+			for _, faction in all do
+				local value = repOf(faction.key)
+				local _, standing = Factions.standing(value)
+				local toNext = Factions.toNext(value)
+				row(Text.format("Ui.Factions047.Row", {
+					name = faction.displayName,
+					standing = standing,
+					points = value,
+					toNext = if toNext then Text.format("Ui.Factions047.ToNext", { points = toNext }) else "",
+					blurb = faction.blurb,
+				}))
+				local rival = Factions.Rivals[faction.id]
+				local rivalFaction = if rival then Factions.byId(rival) else nil
+				if rivalFaction then
+					row(Text.format("Ui.Factions047.Rival", { rival = rivalFaction.displayName }))
+				elseif faction.key == "Scholar" then
+					row(Text.get("Ui.Factions047.EarnScholar"))
+				elseif faction.key == "Explorer" then
+					row(Text.get("Ui.Factions047.EarnExplorer"))
+				end
+			end
+			row(Text.get("Ui.Factions047.RegionsHeader"))
+			for _, region in Regions.List do
+				local value = repOf(Factions.Regional.KeyPrefix .. region.id)
+				local _, standing = Factions.regionalStanding(value)
+				local toNext = Factions.regionalToNext(value)
+				row(Text.format("Ui.Factions047.RegionRow", {
+					region = region.displayName,
+					standing = standing,
+					points = value,
+					toNext = if toNext then Text.format("Ui.Factions047.ToNext", { points = toNext }) else "",
+				}))
+			end
+		end
 		sections.Chronicle = function()
+			if LocalPlayer:GetAttribute("Factions047") == true then
+				factions047()
+				baseChronicle()
+				return
+			end
 			row("Factions")
 			for _, faction in Factions.List do
 				local points = LocalPlayer:GetAttribute(`Rep_{faction.key}`)
