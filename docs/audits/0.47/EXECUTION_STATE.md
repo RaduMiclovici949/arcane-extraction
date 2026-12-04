@@ -11,7 +11,8 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Item seams: 266 total = C 74 (OB-C-01) + F 169 (OB-F-03) + E 14 (OB-E-15) + D 9 (OB-D-02).
 - 2026-12-04 (later): E closure merged and pushed `48f4f34`, Lune 1397/1397. Merged so far: special loot, item seams, squad marks / site counters, custody (save **v29**, FA-0.47-07 narrow appraisal), boss gear (FA-0.47-06), relic puzzle caches + generator consistency (`tools/audit/regen047.py` clean), trait telegraphs and HUD prefs. Done: OB-E-01..27 (IMPLEMENTED). Features.Version 31.
 - Catalogue audit (FA-0.47-03) merged: 1098 records (`E/CATALOGUE_AUDIT.md`, `Catalogue047E` spec re-checks the fixture; `regen047.py` regenerates it): 61 OPEN, 156 IMPLEMENTED, 881 INTEGRATED, 0 findings without an OB row. New rows: OB-E-28..31, OB-F-08 (the audit's diorama / trophy display row, renumbered from its OB-E-27 clash). Fixed: the 8 inherited bosses grant their bible challenge titles.
-- Next: E closure agent for OB-E-28 (21 field-kit templates; an F-owned item but needed for the E hazard counters), OB-E-29 (inherited enemies get their own tells/counters), OB-E-31 (authored boss exits) → Studio E-BENCH → F.
+- Closure merged `6402593` (Lune 1436/1436): OB-E-29 (32 inherited enemies with own E01 bindings), OB-E-30a (distinct greybox boss bodies + `BossAssets` drop-in; OB-E-30b art → 0.5 per FA-0.47-08), OB-E-31 (authored boss exits, fail closed), wagons on RouteNetwork. Catalogue audit: enemies and bosses 0 findings. Remaining E-listed rows owned elsewhere: OB-E-28 and OB-F-08 (F), OB-E-30b (0.5).
+- Next: Studio E-BENCH-1 through real remotes (`runtime/E-BENCH-1_*.md`; rows → RUNTIME_VERIFIED) → update CLAUDE.md and this file → push → Chapter F.
 - Resource rule: at most two agents at once; never two full Lune runs at the same time; check that a test log is non-empty before trusting it.
 
 ## Chapter status
