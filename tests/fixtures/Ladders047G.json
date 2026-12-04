@@ -1,0 +1,230 @@
+[
+  {
+    "id": "GDE.Ladder.H.1",
+    "name": "Hollowmere Trial 1",
+    "region": "H",
+    "requirements": {
+      "ascension_min": 1,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.H.1"
+    ],
+    "objective": "complete GDE.DeepRoute.H.1 with 1 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Hollowmere Trial 1 Witness",
+      "pool": "GDE.Pool.H.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.H.2",
+    "name": "Hollowmere Trial 2",
+    "region": "H",
+    "requirements": {
+      "ascension_min": 2,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.H.2"
+    ],
+    "objective": "complete GDE.DeepRoute.H.2 with 2 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Hollowmere Trial 2 Witness",
+      "pool": "GDE.Pool.H.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.H.3",
+    "name": "Hollowmere Trial 3",
+    "region": "H",
+    "requirements": {
+      "ascension_min": 3,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.H.3"
+    ],
+    "objective": "complete GDE.DeepRoute.H.3 with 3 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Hollowmere Trial 3 Witness",
+      "pool": "GDE.Pool.H.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.S.1",
+    "name": "Silverport Trial 1",
+    "region": "S",
+    "requirements": {
+      "ascension_min": 1,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.S.1"
+    ],
+    "objective": "complete GDE.DeepRoute.S.1 with 1 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Silverport Trial 1 Witness",
+      "pool": "GDE.Pool.S.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.S.2",
+    "name": "Silverport Trial 2",
+    "region": "S",
+    "requirements": {
+      "ascension_min": 2,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.S.2"
+    ],
+    "objective": "complete GDE.DeepRoute.S.2 with 2 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Silverport Trial 2 Witness",
+      "pool": "GDE.Pool.S.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.S.3",
+    "name": "Silverport Trial 3",
+    "region": "S",
+    "requirements": {
+      "ascension_min": 3,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.S.3"
+    ],
+    "objective": "complete GDE.DeepRoute.S.3 with 3 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Silverport Trial 3 Witness",
+      "pool": "GDE.Pool.S.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.M.1",
+    "name": "Moonspire Trial 1",
+    "region": "M",
+    "requirements": {
+      "ascension_min": 1,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.M.1"
+    ],
+    "objective": "complete GDE.DeepRoute.M.1 with 1 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Moonspire Trial 1 Witness",
+      "pool": "GDE.Pool.M.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.M.2",
+    "name": "Moonspire Trial 2",
+    "region": "M",
+    "requirements": {
+      "ascension_min": 2,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.M.2"
+    ],
+    "objective": "complete GDE.DeepRoute.M.2 with 2 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Moonspire Trial 2 Witness",
+      "pool": "GDE.Pool.M.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.M.3",
+    "name": "Moonspire Trial 3",
+    "region": "M",
+    "requirements": {
+      "ascension_min": 3,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.M.3"
+    ],
+    "objective": "complete GDE.DeepRoute.M.3 with 3 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Moonspire Trial 3 Witness",
+      "pool": "GDE.Pool.M.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.A.1",
+    "name": "Astral Dominion Trial 1",
+    "region": "A",
+    "requirements": {
+      "ascension_min": 1,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.A.1"
+    ],
+    "objective": "complete GDE.DeepRoute.A.1 with 1 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Astral Dominion Trial 1 Witness",
+      "pool": "GDE.Pool.A.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.A.2",
+    "name": "Astral Dominion Trial 2",
+    "region": "A",
+    "requirements": {
+      "ascension_min": 2,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.A.2"
+    ],
+    "objective": "complete GDE.DeepRoute.A.2 with 2 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Astral Dominion Trial 2 Witness",
+      "pool": "GDE.Pool.A.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  },
+  {
+    "id": "GDE.Ladder.A.3",
+    "name": "Astral Dominion Trial 3",
+    "region": "A",
+    "requirements": {
+      "ascension_min": 3,
+      "normal_level_and_gear_admission": true
+    },
+    "modifiers": [
+      "GDE.Modifier.A.3"
+    ],
+    "objective": "complete GDE.DeepRoute.A.3 with 3 distinct verified phase or control receipts and successful extraction",
+    "reward": {
+      "title": "Astral Dominion Trial 3 Witness",
+      "pool": "GDE.Pool.A.D10.Rare",
+      "additional_rolls": 1
+    },
+    "rule": "optional; no infinite power scaling, no increased player damage beyond approved balance"
+  }
+]

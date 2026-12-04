@@ -184,6 +184,48 @@ function MenuController:Start()
 				row(`  {active.Title or active.Template}: {active.Progress}/{t and t.count or "?"}`)
 			end
 		end
+		-- 0.47 G04 (Endgame047): veteran contracts, earned shards and the
+		-- optional expedition ladders (server snapshot, display only)
+		local endgame = snapshots.EndgameSnapshot
+		if endgame then
+			row(Text.format("Ui.Menu.EndgameVeteran", {
+				state = Text.get(
+					if endgame.veteran.eligible then "Ui.Menu.EndgameVeteranOn" else "Ui.Menu.EndgameVeteranOff"
+				),
+				level = endgame.veteran.minLevel,
+				rank = endgame.veteran.minAscension,
+			}))
+			row(Text.format("Ui.Menu.EndgameShards", {
+				balance = endgame.shards.balance,
+				per = endgame.shards.perContract,
+				used = endgame.shards.weekUsed,
+				cap = endgame.shards.weekCap,
+			}))
+			row(Text.get("Ui.Menu.EndgameLadders"), Text.get("Ui.Menu.EndgameStatus"), function()
+				Net.get("RequestEndgame"):FireServer("Status")
+			end)
+			for _, ladder in endgame.ladders do
+				local state = if ladder.state == "done"
+					then Text.get("Ui.Menu.EndgameDone")
+					elseif ladder.state == "open" then Text.get("Ui.Menu.EndgameOpen")
+					else Text.format(
+						"Ui.Menu.EndgameLocked",
+						{ why = Text.get(ladder.why or "Endgame.WhySystemsOff") }
+					)
+				row(Text.format("Ui.Menu.EndgameLadder", { name = ladder.name, region = ladder.region, state = state }))
+				row(Text.format("Ui.Menu.EndgameLadderDetail", {
+					rank = ladder.ascensionMin,
+					route = ladder.route,
+					stages = ladder.stagesNeeded,
+					modifier = ladder.modifier or "",
+					window = if ladder.modifierActive
+						then Text.get("Ui.Menu.EndgameModifierNow")
+						else Text.format("Ui.Menu.EndgameModifierNext", {
+							time = Ui.formatDuration(math.max(0, (ladder.modifierNextAt or endgame.now) - endgame.now)),
+						}),
+				}))
+			end
+		end
 	end
 	sections.Storage = function()
 		local s = snapshots.StorageSnapshot
@@ -876,6 +918,7 @@ function MenuController:Start()
 			"SpellbookSnapshot",
 			"QuestSnapshot",
 			"ProfessionSnapshot",
+			"EndgameSnapshot",
 			table.unpack(MenuSections046.Remotes),
 		}
 	do

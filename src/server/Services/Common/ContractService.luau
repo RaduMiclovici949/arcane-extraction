@@ -60,7 +60,7 @@ local function send(player: Player, state: any)
 end
 
 -- Pays a completed contract once. Runs inside the settlement step (no yield).
-local completedCallbacks: { (Player, string) -> () } = {}
+local completedCallbacks: { (Player, string, string) -> () } = {}
 
 local function payout(player: Player, instance: any)
 	local template = Contracts.ById[instance.Template]
@@ -86,15 +86,24 @@ local function payout(player: Player, instance: any)
 	if result == "committed" then
 		Notify:FireClient(player, Text.format("Contract.Complete", { value = template.title or template.id }), "good")
 		for _, callback in completedCallbacks do
-			task.spawn(callback, player, template.category)
+			task.spawn(callback, player, template.category, template.id)
 		end
 	end
 end
 
--- 0.46: OnCompleted(fn(player, category)) after a contract reward committed
--- (season XP, MON.8).
-function ContractService:OnCompleted(callback: (Player, string) -> ())
+-- 0.46: OnCompleted(fn(player, category, templateId)) after a contract reward
+-- committed (season XP, MON.8; 0.47 G04 veteran shards read the template id).
+function ContractService:OnCompleted(callback: (Player, string, string) -> ())
 	table.insert(completedCallbacks, callback)
+end
+
+-- 0.47 G04: extra qualified run facts ("<kind>:<condition>" = count) for
+-- conditioned (veteran) templates. A source is called inside the settlement
+-- step with (player, data, summary) and must not yield; a failing source is
+-- skipped (logged) so the ordinary facts still progress.
+local factSources: { (Player, any, any) -> { [string]: number } } = {}
+function ContractService:AddFactSource(source: (Player, any, any) -> { [string]: number })
+	table.insert(factSources, source)
 end
 
 function ContractService:Refresh(player: Player)
@@ -168,11 +177,23 @@ function ContractService:Settle(player: Player, data: any, summary: any)
 	if not enabled() or not data.Contracts then
 		return
 	end
-	local facts = {
+	local facts: { [string]: number } = {
 		ExtractRuns = if summary.outcome == "Extracted" then 1 else 0,
 		Kills = summary.contractKills or 0,
 		ExtractItems = if summary.outcome == "Extracted" then #(summary.items or {}) else 0,
 	}
+	for _, source in factSources do
+		local ok, extra = pcall(source, player, data, summary)
+		if ok and type(extra) == "table" then
+			for key, count in extra do
+				if string.find(key, ":", 1, true) and type(count) == "number" and count > 0 then
+					facts[key] = (facts[key] or 0) + count
+				end
+			end
+		elseif not ok then
+			warn(`[ContractService] fact source failed: {extra}`)
+		end
+	end
 	local now = os.time()
 	for _, instance in
 		ContractBoard.progress(data.Contracts, facts, now, if summary.role ~= "Police" then summary.mapId else nil)
