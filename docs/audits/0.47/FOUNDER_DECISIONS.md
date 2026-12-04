@@ -178,3 +178,16 @@ Never self-accepted.
 - Each also has an asset drop-in hook, so 0.5 can replace it without code changes.
 - Art-only obligations (e.g. the art part of OB-E-30) are owned by the 0.5 visual update and do not block 0.47 H acceptance.
 - A *shared* stand-in body for distinct authored content still counts as a generic substitute under FA-0.47-02; a distinct greybox does not.
+
+## FA-0.47-09: fishing stays retired (2026-12-04)
+
+**Decision (founder):** "dont build fishing its retired".
+
+**As applied:**
+- The 0.3 fishing retirement (`RetireFishing`, `Config/IdCrosswalk`) stands. Bible F04's "selectively reactivate fishing" and GDE-J fishing authorization are **not** implemented in 0.47.
+- These records are ACCEPTED_BLOCKED (retired by founder decision), not OPEN gaps, and are not built:
+  - `Data/Fishing_16_New_Species.json` (16 species);
+  - the 6 fishing-bait item seams (`Config/ItemSeams047`, OB-F-03);
+  - the `GDE.Profession.Fishing` track (`Profession_Tracks_8`).
+- Any recipe, sink or research row whose only input source is fishing is recorded with this decision as its reason. It is never given a generic substitute source (FA-0.47-02).
+- Existing retired fishing code and IDs stay as they are; no new fishing code.
