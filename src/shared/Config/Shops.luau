@@ -169,15 +169,8 @@ local vendorTavern: { Offer } = {
 	-- are crafted from their bible recipes (GDE.Recipe.003-006); the last
 	-- stand-in offers (0014 / 0017) are gone now that their inputs Cryostatic
 	-- Salt and Canal Pearl Silt have live work sources (Config/Gathering047).
-	-- 0.47 F (lane F-items): the M.D03 laboratory supply desk's research
-	-- specimen record at its bible price; sold here until its site desk is
-	-- placed. Its research use is OB-F-24 (F research).
-	{
-		templateId = "GDE.Item.ThermalWitnessStrip",
-		price = 252,
-		kind = "Vendor",
-		binding = "GDE.VendorBinding.ThermalWitnessStrip",
-	},
+	-- 0.47 F closure (OB-F-60): the Thermal Witness Strip is sold only at its
+	-- authored M.D03 laboratory supply counter (Config/SiteCounters047).
 }
 local vendorHome: { Offer } = {
 	{

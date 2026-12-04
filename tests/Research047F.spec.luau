@@ -397,6 +397,27 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
+	describe("0.47 F research | OB-F-60 specimen record source", function()
+		it("Regression | OB-F-60: the Thermal Witness Strip is sold only at its M.D03 counter", function()
+			local Counters = Runtime.require(Shared .. "Config/SiteCounters047")
+			local Shops = Runtime.require(Shared .. "Config/Shops")
+			local Sources = Runtime.require(Shared .. "Config/AcquisitionSources")
+			local strip = "GDE.Item.ThermalWitnessStrip"
+			local counter = Counters.ByItem[strip]
+			expect(counter ~= nil).toBe(true)
+			expect(`{counter.id} {counter.site} {counter.npc} {counter.stock[1].price}`).toBe(
+				"GDE.VendorBinding.ThermalWitnessStrip GDE.Site.M.D03.2 GDE.NPC.M.D03.1 252"
+			)
+			expect(Exploration.SiteById[counter.site] ~= nil).toBe(true)
+			for _, list in Shops.Vendor047 do
+				for _, offer in list do
+					expect(offer.templateId ~= strip).toBe(true)
+				end
+			end
+			expect(Sources.ById["GDE.SpecialSource.GdeItemThermalwitnessstrip"].status).toBe("bound")
+		end)
+	end)
+
 	describe("0.47 F research | home Arcane Library only (founder FA-0.47-11)", function()
 		it("Regression | FA-0.47-11: no research project has a public access field or station", function()
 			for _, def in Research.List do

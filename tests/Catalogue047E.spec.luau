@@ -70,13 +70,13 @@ return function(Runtime: any, Test: any)
 				special = 189,
 				unidentified = 8,
 				fieldKit = 44,
-				siteCounter = 3,
+				siteCounter = 4, -- 3 D field kit bindings + the OB-F-60 research strip counter
 				siteTool = 2,
 			}
 			for family, n in want do
 				expect(`{family} {counts[family]}`).toBe(`{family} {n}`)
 			end
-			expect(#rows).toBe(1098)
+			expect(#rows).toBe(1099)
 		end)
 
 		it(

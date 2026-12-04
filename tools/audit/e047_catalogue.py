@@ -503,8 +503,11 @@ def build(bible, index, repo):
         rows.append(r)
 
     # ---- site counters + site tools
+    # OB-F-60 (F closure): the M.D03 laboratory counter also sells a research
+    # specimen record through the same SiteCounterService framework
+    f_counters = {'GDE.VendorBinding.ThermalWitnessStrip'}
     for v in load(bible, C + 'Vendors.json'):
-        if v['item_id'] not in fk:
+        if v['item_id'] not in fk and v['id'] not in f_counters:
             continue
         r = Row('siteCounter', v['id'])
         r.match(site=v['site_id'], npc=v['npc_id'], stock=f"{v['item_id']}@{v['price_gold_candidate']}")

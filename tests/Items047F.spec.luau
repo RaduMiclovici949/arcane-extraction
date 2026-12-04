@@ -86,6 +86,12 @@ return function(Runtime: any, Test: any)
 			live[offer.templateId] = "Vendor047"
 		end
 	end
+	-- authored site counters (OB-E-20; OB-F-60 the research strip)
+	for _, counter in Runtime.require(Shared .. "Config/SiteCounters047").List do
+		for _, offer in counter.stock do
+			live[offer.item] = counter.id
+		end
+	end
 
 	-- the OPEN obligation rows (status column OPEN) of the register
 	local openRows: { string } = {}
@@ -347,7 +353,7 @@ return function(Runtime: any, Test: any)
 					expect(Grimoire.ChapterOf[t.id]).toBe("Arcana")
 				end
 			end
-			expect(nLive).toBeAtLeast(28) -- 22 pool + 5 caravan-only materials + the research strip (vendor)
+			expect(nLive).toBeAtLeast(28) -- 22 pool + 5 caravan-only materials + the research strip (M.D03 site counter)
 			expect(nRecipe > 0).toBe(true)
 			expect(Grimoire.ById.Arcana.version).toBeAtLeast(11) -- v11: 0.47 F recipes (tests/Recipes047F)
 			expect(#Grimoire.ById.Arcana.entries).toBe(Grimoire.ById.Arcana.size)

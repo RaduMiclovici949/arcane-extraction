@@ -56,6 +56,17 @@ local counters: { Counter } = {
 		npc = "GDE.NPC.A.D08.1",
 		stock = { { item = "GDE.Item.AnchorAlignmentPlumb", price = 1350 } },
 	},
+	{
+		-- 0.47 F closure (OB-F-60): the M.D03 laboratory supply counter's research
+		-- specimen record (bible Vendors.json; input of GDE.Research.008 / 057).
+		-- Its Tavern Vendor047 stand-in is gone (FA-0.47-02).
+		id = "GDE.VendorBinding.ThermalWitnessStrip",
+		source = "GDE.SpecialSource.GdeItemThermalwitnessstrip",
+		site = "GDE.Site.M.D03.2",
+		room = "service_gallery",
+		npc = "GDE.NPC.M.D03.1",
+		stock = { { item = "GDE.Item.ThermalWitnessStrip", price = 252 } },
+	},
 }
 
 local byId: { [string]: Counter } = {}

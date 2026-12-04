@@ -1081,7 +1081,7 @@ local Sources: { Source } = {
 		chance = 1,
 		price = 252,
 		conditions = { "legal_vendor", "stock_available", "atomic_payment" },
-		status = "pending",
+		status = "bound",
 		owner = "C",
 	},
 	{

@@ -106,7 +106,7 @@ Each keeps its 4 sealed-vault sockets on its district Rare pool; no procedural c
 | Gather | bound | F | 26 |
 | Secret | bound | D | 9 |
 | Secret | pending | D | 2 |
-| Vendor | bound | C | 3 |
-| Vendor | pending | C | 3 |
+| Vendor | bound | C | 4 |
+| Vendor | pending | C | 2 |
 
 35 sources overlay a counted planning socket; 1 of those sockets are already live (GDE.Socket.H.D10.06 -> H.LegacySocket.104).

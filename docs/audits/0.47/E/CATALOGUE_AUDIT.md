@@ -33,9 +33,9 @@ facility founder FA-0.47-11 removed, OB-F-61). `ACCEPTED` is never self-issued.
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | 0 | - |
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 0 | 44 | 0 | 0 | 0 | - |
-| Site counters | 3 | 0 | 0 | 2 | 1 | 0 | 0 | - |
+| Site counters | 4 | 0 | 0 | 3 | 1 | 0 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | 0 | - |
-| **All** | 1098 | 0 | 0 | 1056 | 26 | 16 | 16 | |
+| **All** | 1099 | 0 | 0 | 1057 | 26 | 16 | 16 | |
 
 Runtime records that no bible record names: 0.
 
@@ -1332,7 +1332,7 @@ Checked: template with bible name, a working field-kit effect or site tool, a li
 | `GDE.Utility.0118` | INTEGRATED | - |
 | `GDE.Utility.0120` | INTEGRATED | - |
 
-### Site counters (3)
+### Site counters (4)
 
 Checked: bible Vendors.json site, keeper, item and price; site and room built.
 
@@ -1340,6 +1340,7 @@ Checked: bible Vendors.json site, keeper, item and price; site and room built.
 |---|---|---|
 | `GDE.VendorBinding.HarborSignalChalk` | RUNTIME_VERIFIED | - |
 | `GDE.VendorBinding.CargoInspectionLens` | INTEGRATED | - |
+| `GDE.VendorBinding.ThermalWitnessStrip` | INTEGRATED | - |
 | `GDE.VendorBinding.AnchorAlignmentPlumb` | INTEGRATED | - |
 
 ### Site tools (2)

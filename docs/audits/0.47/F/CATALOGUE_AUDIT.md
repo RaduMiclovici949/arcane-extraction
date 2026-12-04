@@ -33,10 +33,10 @@ F-BENCH records read at generation: `F-BENCH-1_chapter_f.md`, `F-BENCH-2_house_u
 | Architectural finishes | 16 | 0 | 0 | 16 | 0 | 0 | 0 | - |
 | Public station bindings | 12 | 0 | 0 | 0 | 0 | 12 | 12 | OB-F-61 |
 | Fishing new species | 16 | 0 | 0 | 0 | 0 | 16 | 16 | OB-F-53 |
-| F item templates (Crafted047F) + F-named baits | 162 | 0 | 1 | 146 | 2 | 13 | 14 | OB-F-26, OB-F-60 |
+| F item templates (Crafted047F) + F-named baits | 162 | 0 | 0 | 147 | 2 | 13 | 13 | OB-F-26 |
 | Curated furniture (Furniture047) | 220 | 0 | 0 | 220 | 0 | 0 | 0 | - |
 | Neighborhood site briefs (HOME.1-10) | 40 | 0 | 0 | 24 | 0 | 16 | 16 | OB-F-61 |
-| **All** | 1330 | 0 | 12 | 1236 | 11 | 71 | 83 | |
+| **All** | 1330 | 0 | 11 | 1237 | 11 | 71 | 82 | |
 
 Runtime records that no catalogue row names: 0.
 
@@ -56,7 +56,6 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 | profession | rank-service | 7 | rank 3 / 4 rewards ("advanced public service", "specialist commission") unlock nothing: no server path reads the rank | `GDE.Profession.Herbalism`, `GDE.Profession.Alchemy`, `GDE.Profession.Runecrafting`, `GDE.Profession.Restoration`, `GDE.Profession.Archaeology`, `GDE.Profession.Gardening`, `GDE.Profession.ArcaneScholarship` | OB-F-51 (OPEN) |
 | publicStation | accepted-blocked | 12 | public facility removed by founder FA-0.47-11 | `SP.Public.H.Workshop`, `SP.Public.H.Cauldron`, `SP.Public.H.Research`, `SP.Public.S.Workshop`, `SP.Public.S.Cauldron`, `SP.Public.S.Research`, `SP.Public.M.Workshop`, `SP.Public.M.Cauldron`, `SP.Public.M.Research`, `SP.Public.A.Workshop`, `SP.Public.A.Cauldron`, `SP.Public.A.Research` | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 | fishing | accepted-blocked | 16 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Valuable.0195`, `GDE.Valuable.0199`, `GDE.Valuable.0203`, `GDE.Valuable.0207`, `GDE.Valuable.0196`, `GDE.Valuable.0200`, `GDE.Valuable.0204`, `GDE.Valuable.0208`, `GDE.Valuable.0197`, `GDE.Valuable.0201`, `GDE.Valuable.0205`, `GDE.Valuable.0209` ... (+4) | OB-F-53 (ACCEPTED_BLOCKED (FA-0.47-09)) |
-| item | authored-source | 1 | its bible acquisition source (Config/AcquisitionSources) is still pending: the live route is not the authored one | `GDE.Item.ThermalWitnessStrip` | OB-F-60 (OPEN) |
 | item | accepted-blocked | 13 | founder FA-0.47-09: fishing stays retired; never built, no substitute | `GDE.Utility.0019`, `GDE.Utility.0026`, `GDE.Utility.0033`, `GDE.Utility.0040`, `GDE.Utility.0051`, `GDE.Utility.0055`, `GDE.Utility.0062`, `GDE.Utility.0069`, `GDE.Utility.0076`, `GDE.Utility.0087`, `GDE.Utility.0098`, `GDE.Utility.0105` ... (+1) | OB-F-26 (ACCEPTED_BLOCKED (FA-0.47-09)) |
 | homeBrief | accepted-blocked | 16 | public facility removed by founder FA-0.47-11 | `GDE.Site.H.HOME.3`, `GDE.Site.H.HOME.4`, `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.3`, `GDE.Site.S.HOME.4`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.3`, `GDE.Site.M.HOME.4`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9` ... (+4) | OB-F-61 (ACCEPTED_BLOCKED (FA-0.47-11)) |
 
@@ -1192,7 +1191,7 @@ Checked: name, tier, rarity = bible; not sourcePending; a live source; a use (ty
 | `GDE.Item.LowwaterLumenMoss` | INTEGRATED | - |
 | `GDE.Item.MillstoneGrit` | INTEGRATED | - |
 | `GDE.Item.SuspendedGardenNectar` | INTEGRATED | - |
-| `GDE.Item.ThermalWitnessStrip` | IMPLEMENTED | authored-source |
+| `GDE.Item.ThermalWitnessStrip` | INTEGRATED | - |
 | `GDE.Material.0049` | INTEGRATED | - |
 | `GDE.Material.0052` | INTEGRATED | - |
 | `GDE.Material.0054` | INTEGRATED | - |

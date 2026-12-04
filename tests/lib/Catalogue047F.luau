@@ -83,6 +83,7 @@ local function load(Runtime: any): any
 	c.Quests047 = S("Config/Quests047")
 	c.LootTables = S("Config/LootTables")
 	c.Shops = S("Config/Shops")
+	c.SiteCounters = S("Config/SiteCounters047")
 	c.Caravans = S("Config/Caravans047")
 	c.FieldKit = S("Config/FieldKit047")
 	c.BossMaterials = S("Config/BossMaterials047")
@@ -211,6 +212,12 @@ local function load(Runtime: any): any
 			if offer.templateId then
 				source(offer.templateId, `vendor:{shop}:{offer.kind or "Buy"}`)
 			end
+		end
+	end
+	-- authored site counters (SiteCounterService; OB-E-20, OB-F-60)
+	for _, counter in c.SiteCounters.List do
+		for _, offer in counter.stock do
+			source(offer.item, `counter:{counter.site}`)
 		end
 	end
 	for _, caravan in c.Caravans.List do

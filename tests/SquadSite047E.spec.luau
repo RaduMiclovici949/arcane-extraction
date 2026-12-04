@@ -157,6 +157,14 @@ return function(Runtime: any, Test: any)
 				npc = "GDE.NPC.A.D08.1",
 				price = 1350,
 			},
+			{
+				-- OB-F-60 (F closure): the M.D03 laboratory supply counter
+				id = "GDE.VendorBinding.ThermalWitnessStrip",
+				item = "GDE.Item.ThermalWitnessStrip",
+				site = "GDE.Site.M.D03.2",
+				npc = "GDE.NPC.M.D03.1",
+				price = 252,
+			},
 		}
 
 		it("each item's offer is bound to its authored site, keeper and bible price", function()
