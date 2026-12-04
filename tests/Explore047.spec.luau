@@ -342,7 +342,8 @@ return function(Runtime: any, Test: any)
 			expect(Grimoire.ById.Atlas.version).toBe(3)
 			expect(Grimoire.ById.Armory.version).toBe(6) -- v4 E seams (boss items), v5 OB-D-01, v6 brooms
 			-- v8: the 0.47 E closure field kit (tests/ItemSeams047E); Artifacts v9: + E special loot
-			expect(Grimoire.ById.Arcana.version).toBe(8)
+			-- Arcana v9: + 16 boss Witness Seals (tests/BossGear047)
+			expect(Grimoire.ById.Arcana.version).toBe(9)
 			expect(Grimoire.ById.Artifacts.version).toBe(9)
 			-- the rest of the catalogue still waits for its source
 			local pending = 0

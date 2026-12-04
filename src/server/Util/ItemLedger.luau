@@ -59,9 +59,23 @@ ItemLedger.SettableFields = table.freeze({
 	cleansed = "boolean", -- curse lifted (cursed valuables / equipment)
 	id = "string", -- masterwork upgrade: the new template (must exist)
 	tier = "number", -- with id: the new template's tier
-	trait = "string", -- legacy per-instance trait: may only be CLEARED (primary traits stay fixed)
+	trait = "string", -- legacy per-instance trait: may only be CLEARED (primary traits stay fixed),
+	-- except a boss piece's own Witnessed variant (0.47 E closure, Witness attunement)
 })
 local CLEAR_ONLY = table.freeze({ trait = true })
+
+-- 0.47 E closure (FA-0.47-06): the only `trait` a transaction may SET is the
+-- Witnessed variant of the item template's own boss trait.
+local function witnessedOf(templates: { [string]: any }, item: any): string?
+	local template = templates[item.id]
+	local traitId = template and template.trait
+	if type(traitId) ~= "string" then
+		return nil
+	end
+	local BossGear047 = require(game:GetService("ReplicatedStorage").Shared.Config.BossGear047) :: any
+	local def = BossGear047.Traits[traitId]
+	return def and def.witnessedId
+end
 
 local function checkSetFields(data: any, set: any, templates: { [string]: any }): (number?, string?)
 	if type(set) ~= "table" or type(set.uid) ~= "string" then
@@ -82,7 +96,8 @@ local function checkSetFields(data: any, set: any, templates: { [string]: any })
 	end
 	for name, value in (set.fields or {}) :: { [string]: any } do
 		local kind = (ItemLedger.SettableFields :: any)[name]
-		if not kind or CLEAR_ONLY[name] or type(value) ~= kind then
+		local witnessed = name == "trait" and value == witnessedOf(templates, data.Stash[at :: number])
+		if not kind or (CLEAR_ONLY[name] and not witnessed) or type(value) ~= kind then
 			return nil, `field {tostring(name)} can't be set`
 		end
 		if name == "id" and templates[value] == nil then

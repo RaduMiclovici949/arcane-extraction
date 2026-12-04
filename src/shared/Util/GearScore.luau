@@ -5,9 +5,13 @@
 -- that matters from its own data; the client only uses this for display.
 -- 0.47 C02: a socketed runestone adds Config/Runestones.ScorePerSocket
 -- (Util/SocketRules.score); gear without a socket scores exactly as before.
+-- 0.47 E closure (FA-0.47-06): with Bosses047 on, a boss piece adds its
+-- trait score (Util/BossGearRules.score: +1, +1 more when Witnessed).
 
 local Items = require(script.Parent.Parent.Config.Items)
 local SocketRules = require(script.Parent.SocketRules)
+local BossGearRules = require(script.Parent.BossGearRules)
+local FeatureFlags = require(script.Parent.FeatureFlags)
 
 local GearScore = {}
 
@@ -24,7 +28,11 @@ local function tierOf(item: any): number
 		return 0
 	end
 	local template = Items[item.id]
-	return if template then template.tier + SocketRules.score(item) else 0
+	if not template then
+		return 0
+	end
+	local boss = if FeatureFlags.isEnabled("Bosses047") then BossGearRules.score(item) else 0
+	return template.tier + SocketRules.score(item) + boss
 end
 
 function GearScore.compute(equipped: Equipped): number

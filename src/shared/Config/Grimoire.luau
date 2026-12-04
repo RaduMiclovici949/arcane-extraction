@@ -105,8 +105,9 @@ local chapters: { Chapter } = {
 		-- v6: + 32 boss signature materials and 5 caravan stock items (0.47 E seams OB-E-12)
 		-- v7: + 57 materials / consumables of the other 23 district pools (0.47 E OB-D-01; 3 were already v6 entries)
 		-- v8: + 21 field kit consumables: 7 Warmth Elixirs, 7 Clarity Teas, 7 chalks (0.47 E closure OB-E-15 / OB-D-02)
-		version = 8,
-		size = 313,
+		-- v9: + 16 boss Witness Seals, the boss challenge reward (0.47 E closure FA-0.47-06, OB-E-17)
+		version = 9,
+		size = 329,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},

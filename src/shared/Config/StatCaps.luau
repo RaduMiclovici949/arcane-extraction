@@ -49,6 +49,18 @@ return table.freeze({
 		Light = "lightDamage",
 	} :: { [string]: string }),
 
+	-- 0.47 E closure (FA-0.47-06): caps on the boss piece traits
+	-- (Config/BossGear047, Util/BossGearRules), after the Witnessed scale.
+	-- [DEFAULT] (0.47 autonomous design)
+	BossTraits = table.freeze({
+		outgoing = 0.25, -- most +damage fraction one hit gains from a trait
+		incomingMin = 0.6, -- lowest continuous incoming multiplier (reduce / perPlate / calm)
+		reflect = 0.2, -- most of a hit reflected
+		heal = 0.15, -- most of a hit healed back
+		slowMin = 0.6, -- strongest trait slow (speed multiplier)
+		frailty = 0.2, -- most extra damage taken from a trait mark
+	}),
+
 	-- Wand offensive multiplier by tier (applied once per eligible hit).
 	-- Used by CombatMath; NOT applied in live combat until the combat
 	-- calibration gate (it would change every damage number).

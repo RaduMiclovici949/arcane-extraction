@@ -56,7 +56,7 @@ local REMOTE_NAMES = {
 	"RequestSocket", -- (gearUid: string, runeUid: string)  RunestoneService; both in your stash
 	"RequestUnsocket", -- (gearUid: string)  RunestoneService; destroys the socketed runestone
 	"RequestPurify", -- (uid: string)  CursedGearService; a cursed wand / armor / trinket in your stash
-	"RequestGearProject", -- (action: "Status"|"Craft", projectId: string?, baseUid: string?)  GearProjectService
+	"RequestGearProject", -- (action: "Status"|"Craft"|"Attune", projectId or pieceUid: string?, baseUid: string?)  GearProjectService (Attune: 0.47 E boss Witness attunement)
 	"GearProjectSnapshot", -- ({ projects = { { id, steps, base?, ready, blocked? } } })  server -> client
 	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
 	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach

@@ -53,6 +53,7 @@ export type Ctx = {
 	Raid: any,
 	Squad: any,
 	Gear: any,
+	BossGear: any?, -- 0.47 E closure (FA-0.47-06): BossGearService (boss piece traits)
 	fx: (spellId: string, fx: string, data: { [string]: any }) -> (),
 	impulse: (humanoid: Humanoid, velocity: Vector3) -> (),
 	notify: (player: Player, text: string, kind: string) -> (),
@@ -335,6 +336,11 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		-- Gear: +spell damage (Archmage's Staff), first hit after turning Red /
 		-- leaving invisibility (Shadowthorn), shields ignored (Void Scepter)
 		amount *= ctx.Gear:Get(caster, "spellDamage") * ctx.Gear:ConsumeAmbush(caster)
+		-- 0.47 E closure (FA-0.47-06): a boss Focus trait's bonus on a direct
+		-- hit (Long Leash, Audit Window, Pressure Valve...; capped, 1 = none)
+		if ctx.BossGear and o.direct then
+			amount *= ctx.BossGear:Outgoing(caster, spell, humanoid)
+		end
 		-- 0.3 identity: lineage + Path additive bonuses, one shared cap (0 = flag off)
 		local gearStats = ctx.Gear:GetAll(caster)
 		local additive = CombatMath.additiveDamage(gearStats, spell.element)
@@ -361,6 +367,11 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 			if casterHumanoid then
 				ctx.Combat:Heal(casterHumanoid, math.min(markHeal, dealt), caster)
 			end
+		end
+		-- 0.47 E closure: the boss Focus trait's on-hit actions (and the riders
+		-- Outgoing armed for this hit)
+		if ctx.BossGear and o.direct then
+			ctx.BossGear:AfterHit(caster, spell, humanoid, dealt)
 		end
 		if o.direct and dealt > 0 then
 			for _, hook in directHitHooks do

@@ -370,26 +370,64 @@ return function(Runtime: any, Test: any)
 			expect(#h.claims).toBe(2) -- one committed claim per player (the retry found nothing pending)
 		end)
 
-		it("EncounterService closes once with both maps; no new receipt family in the boss files", function()
-			local service = fs.readFile("src/server/Services/Map/EncounterService.luau")
-			local _, closes = string.gsub(
-				service,
-				'Awards:Close%(entry%.guid, entry%.instance%.attempt, entry%.def%.id, "Encounter", eligible, item, 0, bonus, signature%)',
-				""
-			)
-			expect(closes).toBe(1)
-			expect(string.find(service, "BossJackpot.signature(", 1, true) ~= nil).toBe(true)
-			expect(string.find(service, "LootRoll.rollJackpot", 1, true)).toBeNil()
-			for _, path in
-				{
-					"src/server/Util/BossArena047.luau",
-					"src/server/Util/BossRules047.luau",
-					"src/server/Util/BossJackpot.luau",
-				}
-			do
-				expect(string.find(fs.readFile(path), ":Claim(", 1, true)).toBeNil()
+		-- 0.47 E closure (FA-0.47-06, OB-E-17; tests/BossGear047)
+		it("a challenger's Witness Seal lands in the SAME activity claim as the signature, once on retry", function()
+			local h = harness()
+			local a = Services.player(1, h.fakes.Players)
+			local b = Services.player(2, h.fakes.Players)
+			for _, p in { a, b } do
+				h.data[p] = { Progress = {}, Quests = {}, seen = {}, Run = { StartedAt = 100, Carried = {} } }
+				h.awards:Track(p, "boss-guid", 1, "GDE.Boss.01")
 			end
+			h.awards:Close(
+				"boss-guid",
+				1,
+				"GDE.Boss.01",
+				"Encounter",
+				{ 1, 2 },
+				nil,
+				0,
+				nil,
+				{ ["1"] = "GDE.Boss.0065", ["2"] = "GDE.Boss.0067" },
+				{ ["1"] = "BossSeal_Reedwheel" }
+			)
+			h.queued[1]()
+			h.loaded(a)
+			h.loaded(b)
+			h.loaded(a) -- retry: nothing twice
+			local ids = {}
+			for _, item in h.data[a].Run.Carried do
+				table.insert(ids, item.id)
+			end
+			table.sort(ids)
+			expect(table.concat(ids, ",")).toBe("BossSeal_Reedwheel,GDE.Boss.0065")
+			expect(#h.data[b].Run.Carried).toBe(1) -- no challenge, no seal
+			expect(#h.claims).toBe(2)
 		end)
+
+		it(
+			"EncounterService closes once with both maps (+ the 0.47 E closure seals); no new receipt family in the boss files",
+			function()
+				local service = fs.readFile("src/server/Services/Map/EncounterService.luau")
+				local _, closes = string.gsub(
+					service,
+					'Awards:Close%(%s*entry%.guid,%s*entry%.instance%.attempt,%s*entry%.def%.id,%s*"Encounter",%s*eligible,%s*item,%s*0,%s*bonus,%s*signature,%s*seals%s*%)',
+					""
+				)
+				expect(closes).toBe(1)
+				expect(string.find(service, "BossJackpot.signature(", 1, true) ~= nil).toBe(true)
+				expect(string.find(service, "LootRoll.rollJackpot", 1, true)).toBeNil()
+				for _, path in
+					{
+						"src/server/Util/BossArena047.luau",
+						"src/server/Util/BossRules047.luau",
+						"src/server/Util/BossJackpot.luau",
+					}
+				do
+					expect(string.find(fs.readFile(path), ":Claim(", 1, true)).toBeNil()
+				end
+			end
+		)
 	end)
 
 	describe("E02 | challenge, phases and zones", function()
@@ -680,6 +718,7 @@ return function(Runtime: any, Test: any)
 			expect(close[5][1]).toBe(1)
 			expect(close[8]["1"] ~= nil).toBe(true) -- one jackpot draw (fixed rng: a hit)
 			expect(close[9]["1"]).toBe("GDE.Boss.0065") -- one signature roll, same close
+			expect(close[10]["1"]).toBe("BossSeal_Reedwheel") -- 0.47 E closure: the challenger's Witness Seal
 			-- every phase receipt and no hit: the title (permanent unlock) is granted
 			expect(table.concat(h.grants, ",")).toBe("1:Cosmetic_TitleWitnessReedwheel")
 		end)
@@ -699,6 +738,7 @@ return function(Runtime: any, Test: any)
 			end
 			expect(#h.closes).toBe(1)
 			expect(#h.grants).toBe(0)
+			expect(h.closes[1][10] == nil or next(h.closes[1][10]) == nil).toBe(true) -- no seal either
 		end)
 
 		it("flag off: a new boss does not bind (inherited bosses unchanged)", function()

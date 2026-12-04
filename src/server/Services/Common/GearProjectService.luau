@@ -10,6 +10,12 @@
 --     upgrades the base item IN PLACE (same UID, new tier-4 template), then
 --     a fresh snapshot. The craft needs a home Wand Workshop of the
 --     project's level (a Workshop recipe, like the other tier-3 gear).
+--   RequestGearProject("Attune", pieceUid)            -> 0.47 E closure
+--     (FA-0.47-06, OB-E-17; Bosses047 flag): Witness attunement. One
+--     Witness Seal of the piece's boss (a boss challenge reward) + gold turn
+--     a boss Focus / Wardcoat in the stash into its Witnessed variant (same
+--     UID, `trait` = the Witnessed trait; once per piece). Tavern or home,
+--     never during a run. Rules: Shared/Util/BossGearRules.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,6 +24,7 @@ local Items = require(Shared.Config.Items)
 local Crafting = require(Shared.Config.Crafting)
 local GearProjects = require(Shared.Config.GearProjects)
 local GearProjectRules = require(Shared.Util.GearProjectRules)
+local BossGearRules = require(Shared.Util.BossGearRules)
 local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -88,6 +95,38 @@ function GearProjectService:Craft(player: Player, projectId: string, baseUid: st
 	return if ok then nil else "GearProject.NeedsMaterials"
 end
 
+-- Witness attunement. nil on success, else a Config/Strings key.
+function GearProjectService:Attune(player: Player, uid: string): string?
+	local data = DataService:GetData(player)
+	if not FeatureFlags.isEnabled("Bosses047") or not data then
+		return "GearProject.NotAvailable"
+	end
+	if data.Run then
+		return "GearProject.NotDuringRun"
+	end
+	local kind = PlaceInfo.kind()
+	if kind ~= "Tavern" and kind ~= "Neighborhood" then
+		return "GearProject.NotAvailable"
+	end
+	local stash = InventoryService:GetStash(player)
+	local item: any = nil
+	for _, candidate in stash do
+		if candidate.uid == uid then
+			item = candidate
+			break
+		end
+	end
+	if not item then
+		return "BossGear.AttuneNotBossPiece"
+	end
+	local blocked = BossGearRules.attuneBlocked(item, stash, DataService:GetGold(player))
+	if blocked then
+		return blocked
+	end
+	local ok = InventoryService:Transact(player, BossGearRules.attuneTransaction(item))
+	return if ok then nil else "BossGear.AttuneNeedsSeal"
+end
+
 local function push(player: Player)
 	local list = GearProjectService:Statuses(player)
 	if list then
@@ -97,8 +136,13 @@ end
 
 local function onRequest(player: Player, action: unknown, projectId: unknown, baseUid: unknown)
 	-- types -> ranges -> rate limit -> state -> rules (CLAUDE.md rule 5)
-	if action ~= "Status" and action ~= "Craft" then
+	if action ~= "Status" and action ~= "Craft" and action ~= "Attune" then
 		return
+	end
+	if action == "Attune" then
+		if typeof(projectId) ~= "string" or #(projectId :: string) > 64 then
+			return
+		end
 	end
 	if action == "Craft" then
 		if typeof(projectId) ~= "string" or #(projectId :: string) > 64 then
@@ -111,7 +155,11 @@ local function onRequest(player: Player, action: unknown, projectId: unknown, ba
 	if not canRequest(player) then
 		return
 	end
-	if action == "Craft" then
+	if action == "Attune" then
+		-- the second argument is the piece's uid
+		local why = GearProjectService:Attune(player, projectId :: string)
+		Notify:FireClient(player, Text.get(why or "BossGear.Attuned"), if why then "bad" else "good")
+	elseif action == "Craft" then
 		local why = GearProjectService:Craft(player, projectId :: string, baseUid :: string?)
 		if why then
 			Notify:FireClient(player, Text.get(why), "bad")

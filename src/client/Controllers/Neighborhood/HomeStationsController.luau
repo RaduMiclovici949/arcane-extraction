@@ -30,6 +30,7 @@ local MapBuildings = require(Shared.Config.MapBuildings)
 local ItemRules = require(Shared.Util.ItemRules)
 local SocketRules = require(Shared.Util.SocketRules)
 local CurseRules = require(Shared.Util.CurseRules)
+local BossGearRules = require(Shared.Util.BossGearRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local GearProjects = require(Shared.Config.GearProjects)
 local Prophecy = require(Shared.Util.Prophecy)
@@ -110,8 +111,15 @@ local function buildEnchanting(stations: Stations.Manager)
 		local order = 0
 		for _, item in snapshot.stash do
 			local template = Items[item.id]
+			-- 0.47 E closure (FA-0.47-06): boss pieces can be Witness-attuned here
+			local bossPiece = FeatureFlags.isEnabled("Bosses047") and BossGearRules.traitOf(item) ~= nil
 			local fits = template
-				and (template.kind == "Armor" or template.kind == "Trinket" or (gearOn and template.kind == "Wand"))
+				and (
+					template.kind == "Armor"
+					or template.kind == "Trinket"
+					or (gearOn and template.kind == "Wand")
+					or bossPiece
+				)
 			if fits then
 				order += 1
 				local actions = {
@@ -147,6 +155,14 @@ local function buildEnchanting(stations: Stations.Manager)
 							end,
 						})
 					end
+				end
+				if bossPiece and not BossGearRules.isWitnessed(item) then
+					table.insert(actions, {
+						text = Text.get("Ui.HomeStations.Attune"),
+						onClick = function()
+							Net.get("RequestGearProject"):FireServer("Attune", item.uid)
+						end,
+					})
 				end
 				ItemUi.row(list, order, gearRowText(item, template), ItemUi.colorOf(item), actions, 64)
 			end
