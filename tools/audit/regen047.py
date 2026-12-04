@@ -19,6 +19,9 @@ This script snapshots every tracked file, then runs, in order:
                                      (FA-0.47-03 full catalogue audit; fails on an unregistered finding)
   f047_catalogue.py (+ lune)         F/CATALOGUE_AUDIT.md + tests/fixtures/Catalogue047F.json
                                      (FA-0.47-03 Chapter F catalogue audit; reads runtime/F-BENCH-*)
+  h047_acceptance.py (+ lune)        H/ACCEPTANCE.md + tests/fixtures/Acceptance047H.json
+                                     (H05 crosswalk of the 484 SP / crafting acceptance tests; after
+                                     the catalogue steps: it reads Catalogue047F.json and runtime/*-BENCH-*)
   stylua src tests
 
 and lists every file whose content changed (line endings ignored: the CSV
@@ -93,6 +96,7 @@ def main():
             py + [audit + 'collections047.py', '--bible', args.bible, '--repo', '.'],
             py + [audit + 'mastery047.py', '--bible', args.bible, '--repo', '.'],
             py + [audit + 'identity047.py', '--bible', args.bible, '--repo', '.'],
+            py + [audit + 'h047_acceptance.py', '--bible', args.bible, '--lune', lune, '--repo', '.'],
             [stylua, 'src', 'tests'],
         ]
         for step in steps:
