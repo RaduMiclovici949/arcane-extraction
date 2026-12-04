@@ -133,9 +133,15 @@
     {
      "key": "timings",
      "text": "fresh-account integrated run: offensive use, encounter and extraction; observed timings / costs",
-     "kind": "missing",
+     "kind": "runtime",
      "specific": true,
-     "ob": "OB-H-100"
+     "bench": [
+      {
+       "file": "H-BENCH-3_journey_S1.md",
+       "line": 37,
+       "term": "SP04.Fire.T1"
+      }
+     ]
     },
     {
      "key": "recovery",
@@ -188,7 +194,7 @@
    ],
    "status": "PARTIAL",
    "specific": "PARTIAL",
-   "runtimeSpecific": false
+   "runtimeSpecific": true
   },
   {
    "id": "SP04.Fire.T2",

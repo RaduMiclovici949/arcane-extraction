@@ -49,7 +49,7 @@ Record-specific clauses only (`specific`):
 | `protected` no protected-target bypass | yes | test 28 | **test:** `Law03` "every attacker/victim state pair" |
 | `admission` no admission bypass | yes | test 28 | **test:** `Expedition03` "higher-tier gear may be owned but not deployed (A03)"; `Expedition03` "wizard level gate" |
 | `build` viable measured same-budget build (four-slot comparison) | yes | missing 28 | **missing:** OB-H-102 |
-| `timings` fresh-account integrated run: offensive use, encounter and extraction; observed timings / costs | yes | missing 28 | **missing:** OB-H-100 |
+| `timings` fresh-account integrated run: offensive use, encounter and extraction; observed timings / costs | yes | missing 27, runtime 1 | **runtime:** `H-BENCH-3_journey_S1.md:37` / **missing:** OB-H-100 |
 | `recovery` recovery after loss (free starter kit, knowledge kept) | leg | test 28 | **test:** `Economy047` "the free starter kit is always there after a death"; `Completeness046` "research teaches the spell; knowledge survives losing every tome (death)" |
 | `mastery` mastery proof | leg | test 28 | **test:** `Mastery047G` "a region trial completes at rank, once, as a permanent unlock" |
 | `craftAlternative` craft alternative (inscriptions, rechecked F) | leg | test 28 | **test:** `Recipes047F` "21 tome inscriptions: first learning needs starter + lesson + proof and pays more; known = replacement"; `Recipes047F` "an inscription charges the first-learning fee, then the known-replacement fee"; +1 |
@@ -142,7 +142,7 @@ Record-specific clauses only (`specific`):
 
 ## Gap list (every PARTIAL / GAP record, by obligation)
 
-- **OB-H-100** (28 clauses, 28 records; clauses: `timings` 28)
+- **OB-H-100** (27 clauses, 27 records; clauses: `timings` 27)
 - **OB-H-101** (7 clauses, 7 records; clauses: `numbers` 7)
   - `SP04.Spell.SearingHalo`: unmatched 24 (runtime numbers 1,3,5,8,18,28)
   - `SP04.Spell.PhoenixArc`: unmatched 15,50 (runtime numbers 0.6,1.4,1.6,3,4,5,8,18,26,42,60,85,190)
@@ -176,7 +176,7 @@ Gated legs (not claimed complete): physical device (H04) (128 records).
 
 | Record | Target | Runtime | Status | Specific | Open clauses |
 |---|---|---|---|---|---|
-| `SP04.Fire.T1` | `SP.Journey.Fire` | resolved | PARTIAL | PARTIAL | build (OB-H-102); timings (OB-H-100) |
+| `SP04.Fire.T1` | `SP.Journey.Fire` | resolved · H-BENCH-3:37 | PARTIAL | PARTIAL | build (OB-H-102) |
 | `SP04.Fire.T2` | `SP.Journey.Fire` | resolved | PARTIAL | PARTIAL | build (OB-H-102); timings (OB-H-100) |
 | `SP04.Fire.T3` | `SP.Journey.Fire` | resolved | PARTIAL | PARTIAL | build (OB-H-102); timings (OB-H-100) |
 | `SP04.Fire.T4` | `SP.Journey.Fire` | resolved | PARTIAL | PARTIAL | build (OB-H-102); timings (OB-H-100) |
