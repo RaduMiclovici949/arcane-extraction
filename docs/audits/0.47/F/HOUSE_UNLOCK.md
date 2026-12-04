@@ -57,3 +57,10 @@ Setup: Edit mode, Workspace `PlaceKind = "Neighborhood"`, `NeighborhoodId = "H.H
 2. **Research needs the Library.** `RequestStartResearch:FireServer("GDE.Research.061")` → "Build an Arcane Library first.". `RequestBuild:FireServer("ArcaneLibrary")`, `game.ServerStorage.DebugAtlasRecord:Fire(player, "H.D06")`, grant `GDE.Material.0058` ×3, start again → gold −120, the 3 soot taken; `DebugTimeOffset = 400` completes it ("Lore page added ...").
 3. **Greenhouse.** `RequestBuild:FireServer("HerbGarden")`; grant `GDE.Material.0046` ×1. At the Greenhouse station, `RequestGarden:FireServer("Plant", "home1", "GDE.Garden.H.D03")` → planted; `"home2"` → "You need a free Greenhouse slot at your home for this." (tier-1 house = 1 slot); `"public"` → nothing happens. `DebugTimeOffset = 2200`, `RequestGarden:FireServer("Harvest", "home1")` → 2× `GDE.Material.0046`.
 4. **Home Workshop restoration.** Grant a stash `GDE.Valuable.0235` with `{ c = "D" }` and `GDE.Material.0038` ×2. Away from the Workshop: `RequestGarden:FireServer("Restore")` → "Walk up to the station first."; at the Workshop window press **Restoration** → the ServiceDesk panel lists the item (Willowbrook = region H); press Restore → same UID now `W`, fee 40 gold, the 2 inputs taken. A stash item of another region's profile is not listed and `RequestRestore` answers "Your home Workshop restores the items of your house's neighborhood region.".
+
+## FA-0.47-12: Cauldron Hut at the Cottage
+- The founder overrode the 0.46 baseline: `Config/Buildings` CauldronHut has `minHouseTier = 1` (it was 2).
+- A Cottage can now build every facility a tier-1 recipe needs: Wand Workshop, Cauldron Hut, Arcane Library and Herb Garden.
+- Unchanged: the build cost of 3500, the levels, recipe tiers and facility tiers (M8.17), and the neighborhood gates.
+- Pinned by `Regression | FA-0.47-12` in `HouseUnlock047F`.
+- The Chapter F Studio re-check builds a Cauldron Hut at a Cottage and crafts a tier-1 Cauldron recipe there.

@@ -596,6 +596,18 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
+		it("Regression | FA-0.47-12: the Cauldron Hut opens at the Cottage; nothing else about it changed", function()
+			local hut = Buildings.ById.CauldronHut
+			expect(hut.minHouseTier).toBe(1)
+			expect(#hut.levels).toBe(1)
+			expect(hut.levels[1].cost).toBe(3500)
+			expect((hut :: any).minHouseTierPerLevel).toBe(nil)
+			-- every home facility a tier-1 recipe needs now stands at the Cottage
+			for _, id in { "WandWorkshop", "CauldronHut", "ArcaneLibrary", "HerbGarden" } do
+				expect(`{id} {Buildings.ById[id].minHouseTier}`).toBe(`{id} 1`)
+			end
+		end)
+
 		it("Regression | FA-0.47-11: the research -> recipe chain has no cycle", function()
 			-- conservative graph: a node needs every producer of every input
 			local producers: { [string]: { string } } = {}
