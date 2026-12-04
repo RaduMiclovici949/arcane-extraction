@@ -21,12 +21,11 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - F wave 2 merged and pushed at `1f2803c`: recipes (169 bible + 28 boss forges) and research (68 defs). The School Archive now teaches tiers 1-2 only (FA-0.47-10, OB-F-42).
   - Founder: test after wave 3, before Chapter G. The full Lune run of `1f2803c` is deferred to the professions lane's final run.
   - The test runner gained a filter (`lune run tests/run <word>`); progress pins became floors and ceilings (CODING.md §8).
-  - Wave 3 (professions, save v30) is running in `professions-0.47F`.
-- Next: Chapter F in three waves (at most 2 agents at a time). Lane briefs are in the scratchpad `brief_common_F.md` / `brief_F_*.md`.
-  - Wave 1: F-items (non-furniture templates + effects, OB-E-28, OB-F-01/03/05) and F-housing (furniture, rooms, OB-F-02/06/08, finishes, public stations).
-  - Wave 2: F-recipes (Recipes_201 + Quest_Craft_21 + boss sinks OB-F-04/07) and F-research (Research_100, knowledge, lore).
-  - Wave 3: F-professions (8 tracks, gather nodes, gardening, fishing reactivation, restoration, material sinks; save v30).
-  - Then: F catalogue audit → Studio F-BENCH-1 → G.
+  - Wave 3 (professions) merged and pushed at `cf9b736`, full run Lune 1567/1567: 7 tracks (fishing retired per FA-0.47-09), 143 gather nodes + 26 work sources, 203 material sinks, 40 restorations, 6 gardens. Save **v30** (`Professions`); flags `Professions047` / `Gathering047`; Features.Version 32.
+- F-BENCH-1 (`runtime/F-BENCH-1_chapter_f.md`) pushed at `ba2537b`. Studio benched: public craft / research / garden, the home-only refusals, the Bone sink, the Meteor tome, the Trophy Gallery, the Maintenance court, the home appraiser, and gather + sink.
+  - It found and fixed two defects: displays now come down when their item leaves the stash, and the profession services use `Util/Clock`.
+- The F catalogue audit (FA-0.47-03) is running in worktree `audit-0.47F` (`f047_catalogue.py`, `Catalogue047F`). New rows start at OB-F-60.
+  - Then: merge it, run the full Lune suite, push, update the OB statuses, and start Chapter G.
 - Resource rule: at most two agents at once; never two full Lune runs at the same time; check that a test log is non-empty before trusting it.
 
 ## Chapter status
