@@ -136,6 +136,15 @@ local Recipes: { [string]: Recipe } = {
 	AnchorWardStone = recipe("Trinket_WardStone", 1, "BrassBench", { Metal = 10, Gem = 4, Essence = 4 }, 500),
 }
 
+-- 0.47 C02: one Workshop recipe per runestone (Config/Runestones), recipe
+-- id "Runestone_<region><n>" (e.g. Runestone_H1). Inputs are existing
+-- materials until the bible's socket reagents exist (OPEN seam, C01/F).
+for _, profile in require(script.Parent.Runestones).List do
+	local key = "Runestone_" .. (string.gsub(string.sub(profile.id, 15), "%.", ""))
+	assert(Recipes[key] == nil, `Duplicate recipe {key}`)
+	Recipes[key] = recipe(profile.id, 1, "Workshop", table.clone(profile.materials))
+end
+
 -- Blueprints are not gear: they craft as advanced (timed) tier-2 jobs
 for _, id in { "BookcaseBlueprint", "OakTableBlueprint", "TapestryBlueprint", "FrostLanternBlueprint" } do
 	Recipes[id].tier = 2

@@ -24,6 +24,11 @@ return table.freeze({
 		healManaDiscount = table.freeze({ min = 0, max = 0.20 }),
 		mobilityManaDiscount = table.freeze({ min = 0, max = 0.20 }),
 		defensiveManaDiscount = table.freeze({ min = 0, max = 0.20 }),
+		-- 0.47 C02: floors for the multiplicative spell stats that runestone
+		-- sockets add to (Config/Runestones). No 0.46 gear combination comes
+		-- near them (best is about 0.85). [DEFAULT] (0.47 autonomous design)
+		manaCost = table.freeze({ min = 0.70 }),
+		cooldown = table.freeze({ min = 0.70 }),
 	} :: { [string]: { min: number?, max: number? } }),
 
 	-- Sum of every additive damage bonus that applies to one hit (element +

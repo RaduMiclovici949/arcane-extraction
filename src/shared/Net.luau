@@ -47,6 +47,12 @@ local REMOTE_NAMES = {
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
 	"RequestAppraise", -- (uid: string)  0.47 C03, RareProvenance flag, Tavern/Neighborhood: appraise a stash item for a fee
 	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee })  0.47 C03
+	-- 0.47 C02 gear (GearProgression flag; Tavern / Neighborhood, never in a run)
+	"RequestSocket", -- (gearUid: string, runeUid: string)  RunestoneService; both in your stash
+	"RequestUnsocket", -- (gearUid: string)  RunestoneService; destroys the socketed runestone
+	"RequestPurify", -- (uid: string)  CursedGearService; a cursed wand / armor / trinket in your stash
+	"RequestGearProject", -- (action: "Status"|"Craft", projectId: string?, baseUid: string?)  GearProjectService
+	"GearProjectSnapshot", -- ({ projects = { { id, steps, base?, ready, blocked? } } })  server -> client
 	"RequestCrimeConsent", -- (category: string)  0.46: confirm a first crime of this kind (map run)
 	"RequestVeiledBuy", -- (window: number, index: number)  0.46 M10.19: buy one Veiled Exchange offer in reach
 	"RequestSpellbook", -- ()  0.46: learned spells + replacement offers -> SpellbookSnapshot (safe hubs)

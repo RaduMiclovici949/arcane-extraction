@@ -32,7 +32,14 @@ export type Tx = {
 	grantToStash: { Grant }?,
 	grantMaterials: { [string]: number }?,
 	force: boolean?, -- grants may exceed the stash size (rewards), like extraction
+	-- 0.47 C02: change fields of ONE stash item in the same all-or-nothing
+	-- step (runestone socket, secondary reroll, purification, masterwork
+	-- upgrade). The item keeps its UID; only ItemLedger.SettableFields may
+	-- change. Applied copy-on-write, so a rollback restores the old item.
+	setFields: SetFields?,
 }
+
+export type SetFields = { uid: string, fields: { [string]: any }?, clear: { string }? }
 
 export type Plan = {
 	stashIndices: { number }, -- stash positions to remove, descending
@@ -42,6 +49,59 @@ export type Plan = {
 export type Location = { place: string, index: number?, item: any }
 
 local ItemLedger = {}
+
+-- 0.47 C02: instance fields a transaction may set (with their Lua type) or
+-- clear. Everything else on an item (uid, bound, provenance, marks ...) is
+-- never changed this way.
+ItemLedger.SettableFields = table.freeze({
+	rs = "string", -- socketed runestone (Config/Runestones)
+	s = "table", -- rarity secondaries (Util/GearRarity)
+	cleansed = "boolean", -- curse lifted (cursed valuables / equipment)
+	id = "string", -- masterwork upgrade: the new template (must exist)
+	tier = "number", -- with id: the new template's tier
+	trait = "string", -- legacy per-instance trait: may only be CLEARED (primary traits stay fixed)
+})
+local CLEAR_ONLY = table.freeze({ trait = true })
+
+local function checkSetFields(data: any, set: any, templates: { [string]: any }): (number?, string?)
+	if type(set) ~= "table" or type(set.uid) ~= "string" then
+		return nil, "invalid item change"
+	end
+	local at: number? = nil
+	for index, item in data.Stash do
+		if item.uid == set.uid then
+			at = index
+			break
+		end
+	end
+	if not at then
+		return nil, "item not in stash"
+	end
+	if set.fields ~= nil and type(set.fields) ~= "table" then
+		return nil, "invalid item change"
+	end
+	for name, value in (set.fields or {}) :: { [string]: any } do
+		local kind = (ItemLedger.SettableFields :: any)[name]
+		if not kind or CLEAR_ONLY[name] or type(value) ~= kind then
+			return nil, `field {tostring(name)} can't be set`
+		end
+		if name == "id" and templates[value] == nil then
+			return nil, `unknown item {value}`
+		end
+		if name == "tier" and (value ~= value or value < 1 or value > 4 or value % 1 ~= 0) then
+			return nil, "invalid tier"
+		end
+	end
+	if set.clear ~= nil and type(set.clear) ~= "table" then
+		return nil, "invalid item change"
+	end
+	for _, name in (set.clear or {}) :: { string } do
+		if not (ItemLedger.SettableFields :: any)[name] then
+			return nil, `field {tostring(name)} can't be cleared`
+		end
+	end
+	return at, nil
+end
 
 local MAX_COUNT = 1_000_000
 
@@ -232,6 +292,15 @@ function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [s
 		end
 		table.insert(indices, at)
 	end
+	if tx.setFields ~= nil then
+		local at, err = checkSetFields(data, tx.setFields, templates)
+		if not at then
+			return nil, err
+		end
+		if table.find(indices, at) then
+			return nil, "item used twice"
+		end
+	end
 	table.sort(indices, function(a, b)
 		return a > b
 	end)
@@ -269,12 +338,30 @@ function ItemLedger.check(data: any, tx: Tx, stashSlots: number, templates: { [s
 	return { stashIndices = indices, grantCount = grantCount }, nil
 end
 
-export type Result = { removed: { Item }, granted: { Item } }
+export type Result = { removed: { Item }, granted: { Item }, changed: Item? }
 
 -- Performs a checked transaction (everything but gold). `mint(templateId,
 -- bound)` creates a brand-new item (genuine creation only).
 function ItemLedger.apply(data: any, tx: Tx, plan: Plan, mint: (string, boolean?) -> Item?): Result
 	local result: Result = { removed = {}, granted = {} }
+	local set = tx.setFields
+	if set then
+		-- copy-on-write before any index moves: the old table stays intact
+		for index, item in data.Stash do
+			if item.uid == set.uid then
+				local changed = table.clone(item)
+				for name, value in (set.fields or {}) :: { [string]: any } do
+					changed[name] = if type(value) == "table" then table.clone(value) else value
+				end
+				for _, name in (set.clear or {}) :: { string } do
+					changed[name] = nil
+				end
+				data.Stash[index] = changed
+				result.changed = changed
+				break
+			end
+		end
+	end
 	for _, index in plan.stashIndices do -- descending, so indices stay valid
 		table.insert(result.removed, table.remove(data.Stash, index) :: any)
 	end

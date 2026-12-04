@@ -14,6 +14,7 @@ export type ItemKind =
 	| "Key" -- opens one building type
 	| "Unlock" -- lore page / cosmetic / blueprint: becomes a permanent unlock at home (UnlockService)
 	| "Material" -- crafting material: goes into Materials at home (WP4)
+	| "Runestone" -- 0.47 C02: set into a gear socket (Config/Runestones, RunestoneService)
 
 -- What a consumable spell does when used (DESIGN §6):
 --   Heal  : restores `amount` health

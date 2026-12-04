@@ -321,6 +321,17 @@ local flags: { [string]: Flag } = {
 		gate = "Economy047 quiet-server model tests + Studio shop purchase run",
 		description = "0.47 sidegrade and material-sink vendor offers.",
 	},
+	-- 0.47 C02: runestone sockets (RunestoneService), secondary-only
+	-- Enchanting Table rerolls (primary traits stay fixed), cursed-equipment
+	-- disclosure + purification (CursedGearService) and masterwork projects
+	-- (GearProjectService). Off = the 0.46 Enchanting Table (trait reroll)
+	-- and no socket / purification / project requests.
+	GearProgression = {
+		default = false,
+		since = "0.47",
+		gate = "Gear047 tests + Studio socket / reroll / purify / masterwork run through the real remotes",
+		description = "Runestone sockets, fixed primary traits, cursed equipment and masterwork projects.",
+	},
 }
 
 for name, flag in flags do
@@ -375,6 +386,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"TreasureTrails",
 		"RareProvenance",
 		"EconomyVendors",
+		"GearProgression",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -396,7 +408,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 22,
+	Version = 23,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

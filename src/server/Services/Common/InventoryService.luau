@@ -44,6 +44,7 @@ local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local GearScore = require(Shared.Util.GearScore)
+local CurseRules = require(Shared.Util.CurseRules)
 local ItemRules = require(Shared.Util.ItemRules)
 local SpellSlots = require(Shared.Util.SpellSlots)
 local HouseBonuses = require(Shared.Util.HouseBonuses)
@@ -84,6 +85,7 @@ local DataService
 local questService: any
 local equippedChangedCallbacks: { (Player) -> () } = {}
 local runItemsLostCallbacks: { (Player, { any }, any) -> () } = {} -- 0.46 M4.15
+local equipGuards: { (Player, any) -> string? } = {} -- 0.47 C02 (CursedGearService)
 local changedCallbacks: { (Player) -> () } = {}
 local inventoryLoadedCallbacks: { (Player, any) -> () } = {}
 local loadedPlayers: { [Player]: boolean } = {}
@@ -585,6 +587,13 @@ function InventoryService:Equip(player: Player, uid: string, kind: EquipKind, in
 	return true
 end
 
+-- 0.47 C02: a guard sees every equip REQUEST (stash or bag) with a
+-- read-only copy of the item; a returned message refuses it and is shown to
+-- the player (used to disclose a curse before the first equip).
+function InventoryService:AddEquipGuard(guard: (Player, any) -> string?)
+	table.insert(equipGuards, guard)
+end
+
 -- Puts back what the last equipment change replaced. Returns why not (nil = done).
 function InventoryService:UndoEquip(player: Player): string?
 	local change = lastChange[player]
@@ -643,6 +652,7 @@ function InventoryService:PreviewEquip(player: Player, uid: string, kind: EquipK
 		after = GearService:PreviewWith(player, after),
 		gearScore = { GearScore.compute(data.Equipped), GearScore.compute(after) },
 		plates = { platesOf(data.Equipped), platesOf(after) },
+		curse = CurseRules.equipmentText(item, Items), -- 0.47 C02: disclosed before equip
 	}
 end
 
@@ -1493,6 +1503,24 @@ local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index
 		return
 	end
 	local data = getData(player)
+	if data and #equipGuards > 0 then
+		local _, item = findInStash(data, uid :: string)
+		for _, carried in (if data.Run then data.Run.Carried else {}) :: { any } do
+			if carried.uid == uid then
+				item = carried
+			end
+		end
+		if item then
+			local view = ItemLedger.readOnly(item)
+			for _, guard in equipGuards do
+				local message = guard(player, view)
+				if message then
+					Notify:FireClient(player, message, "info")
+					return
+				end
+			end
+		end
+	end
 	if data and data.Run then
 		local why = InventoryService:EquipFromBag(
 			player,
@@ -1788,16 +1816,23 @@ function InventoryService:Start()
 		debug.Parent = game:GetService("ServerStorage")
 		-- 0.47 Studio only (mock saves): ServerStorage.DebugGrantItem:Fire(player,
 		-- templateId, count?) puts unbound items in the stash for a test setup.
+		-- 0.47 C02: optional `fixture` = { r?, s?, e? } gives gear a rolled
+		-- rarity, secondaries and enhancement level (reroll / project tests).
 		local grant = Instance.new("BindableEvent")
 		grant.Name = "DebugGrantItem"
-		grant.Event:Connect(function(player: Player, templateId: string, count: number?)
+		grant.Event:Connect(function(player: Player, templateId: string, count: number?, fixture: any?)
 			local data = getData(player)
 			if not data or not DataService:IsUsingMock() or not Items[templateId] then
 				return
 			end
 			for _ = 1, math.clamp(count or 1, 1, 20) do
-				local item = InventoryService:CreateItem(templateId)
+				local item: any = InventoryService:CreateItem(templateId)
 				if item then
+					if type(fixture) == "table" then
+						item.r = if type(fixture.r) == "string" then fixture.r else nil
+						item.s = if type(fixture.s) == "table" then table.clone(fixture.s) else nil
+						item.e = if type(fixture.e) == "number" then math.clamp(fixture.e, 1, 5) else nil
+					end
 					table.insert(data.Stash, item)
 				end
 			end

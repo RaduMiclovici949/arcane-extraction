@@ -40,10 +40,14 @@ local Traits = require(Shared.Config.Traits)
 local Net = require(Shared.Net)
 local BulkQuote = require(Shared.Util.BulkQuote)
 local JobRules = require(Shared.Util.JobRules)
+local GearRarity = require(Shared.Util.GearRarity)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Clock = require(script.Parent.Parent.Parent.Util.Clock)
 
 local CraftingService = {}
+CraftingService.Random = Random.new() -- 0.47 C02 secondary rerolls (tests may replace it)
+local Enchantable = table.freeze({ Wand = true, Armor = true, Trinket = true })
 local HttpService = game:GetService("HttpService")
 -- Field recipes consume one labelled, non-tradeable commission input per output.
 -- Both input and output belong to this particular accepted job.
@@ -333,8 +337,53 @@ local function onRequestTrack(player: Player, recipeId: unknown, on: unknown)
 	CraftingService:PushJobs(player)
 end
 
+-- 0.47 C02 (GearProgression flag): the Enchanting Table rerolls only the
+-- SECONDARY modifiers of a wand / armor / trinket that has rolled ones
+-- (Util/GearRarity: same rarity budget, same per-attribute cap). The fixed
+-- primary trait never changes (a legacy per-item trait stays as it is).
+-- Payment and the new secondaries are one InventoryService transaction.
+local function rerollSecondaries(player: Player, uid: string, item: any, template: any)
+	if not Enchantable[template.kind] then
+		Notify:FireClient(player, Text.get("Crafting.EnchantOnlyGear"), "bad")
+		return
+	end
+	local rarity = item.r
+	if type(rarity) ~= "string" or (GearRarity.Budget[rarity] or 0) <= 0 then
+		Notify:FireClient(player, Text.get("Crafting.NoSecondariesToReroll"), "info")
+		return
+	end
+	local cost = Crafting.Enchant
+	local gold = cost.goldPerTier * template.tier
+	local secondaries = GearRarity.roll(CraftingService.Random, template.kind, rarity)
+	local ok = InventoryService:Transact(player, {
+		reason = `Enchant:{uid}`,
+		spendGold = if gold > 0 then gold else nil,
+		takeMaterials = { Essence = cost.essence, Gem = cost.gem },
+		setFields = { uid = uid, fields = { s = secondaries } },
+	})
+	if not ok then
+		Notify:FireClient(
+			player,
+			Text.format("Crafting.RerollNeeds", { essence = cost.essence, gem = cost.gem, gold = gold }),
+			"bad"
+		)
+		return
+	end
+	local parts: { string } = {}
+	for attribute, points in secondaries do
+		table.insert(parts, `{attribute} +{points}`)
+	end
+	table.sort(parts)
+	Notify:FireClient(
+		player,
+		Text.format("Crafting.SecondariesNow", { name = template.displayName, list = table.concat(parts, ", ") }),
+		"good"
+	)
+end
+
 -- Enchanting Table: a new random trait of the same slot and tier for an
 -- armor or trinket in your stash. Costs Crafting.Enchant per item tier.
+-- 0.47 C02: with GearProgression on, rerollSecondaries instead.
 local function onRequestEnchant(player: Player, uid: unknown)
 	if typeof(uid) ~= "string" or #(uid :: string) > 64 or not canRequest(player) then
 		return
@@ -354,6 +403,10 @@ local function onRequestEnchant(player: Player, uid: unknown)
 		end
 	end
 	local template = item and Items[item.id]
+	if template and FeatureFlags.isEnabled("GearProgression") then
+		rerollSecondaries(player, uid :: string, item, template)
+		return
+	end
 	if not template or (template.kind ~= "Armor" and template.kind ~= "Trinket") then
 		return
 	end

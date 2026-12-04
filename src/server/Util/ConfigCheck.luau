@@ -43,6 +43,9 @@ export type Sources = {
 	Spells: any,
 	Grimoire: any?, -- 0.46 M9.7/M9.8/CC.8
 	Cosmetics: any?,
+	Runestones: any?, -- 0.47 C02
+	CursedEquipment: any?, -- 0.47 C02
+	GearProjects: any?, -- 0.47 C02
 }
 
 local ConfigCheck = {}
@@ -78,6 +81,9 @@ function ConfigCheck.sources(): Sources
 		Spells = require(Config.Spells),
 		Grimoire = require(Config.Grimoire),
 		Cosmetics = require(Config.Cosmetics),
+		Runestones = require(Config.Runestones),
+		CursedEquipment = require(Config.CursedEquipment),
+		GearProjects = require(Config.GearProjects),
 	}
 end
 
@@ -553,6 +559,44 @@ function ConfigCheck.run(src: Sources): { string }
 				bad("Grimoire: milestones must rise and end at most at 100 %")
 			end
 			last = milestone.pct
+		end
+	end
+
+	-- 0.47 C02: runestones, cursed equipment, masterwork projects
+	local gearKinds = { Wand = true, Armor = true, Trinket = true }
+	for id, profile in (src.Runestones and src.Runestones.ById or {}) :: { [string]: any } do
+		local template = src.Items[id]
+		if not template or template.kind ~= "Runestone" or template.tier ~= profile.tier then
+			bad(`Runestone {id}: needs a Runestone item template of tier {profile.tier}`)
+		end
+		if not src.GearStats.Rules[profile.stat] or not finite(profile.value) then
+			bad(`Runestone {id}: bad modifier {tostring(profile.stat)}`)
+		end
+		if not finite(profile.fee) or profile.fee < 0 then
+			bad(`Runestone {id}: bad fee`)
+		end
+	end
+	for id, entry in (src.CursedEquipment and src.CursedEquipment.ByItem or {}) :: { [string]: any } do
+		local template = src.Items[id] -- missing = inert until the C01 catalogue lands
+		if template and not gearKinds[template.kind] then
+			bad(`Cursed equipment {id}: not a wand, armor or trinket`)
+		end
+		if not src.GearStats.Rules[entry.penalty.stat] or not finite(entry.penalty.value) then
+			bad(`Cursed equipment {id}: bad penalty`)
+		end
+		if not finite(entry.purify.gold) or entry.purify.gold <= 0 then
+			bad(`Cursed equipment {id}: bad purification fee`)
+		end
+	end
+	for id, project in (src.GearProjects and src.GearProjects.ById or {}) :: { [string]: any } do
+		local base, output, trophy = src.Items[project.base], src.Items[project.output], src.Items[project.trophy]
+		if not base or not output or not gearKinds[base.kind] or base.kind ~= output.kind then
+			bad(`Gear project {id}: base and output must be gear of the same kind`)
+		elseif output.tier <= base.tier then
+			bad(`Gear project {id}: the output must be a higher tier`)
+		end
+		if not trophy or not src.Quests.ById[project.quest] then
+			bad(`Gear project {id}: unknown trophy or quest`)
 		end
 	end
 

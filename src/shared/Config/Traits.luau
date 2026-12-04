@@ -168,12 +168,15 @@ local Traits: { [string]: Trait } = {
 		tier = 2,
 		mods = { walkSpeed = 1.08 },
 	},
+	-- 0.47 C02: retuned (inert since 0.45 removed the Ghost timer). A wider
+	-- container glow than Cat's Eye; it changes nothing about Ghost or Red
+	-- time. [DEFAULT] (0.47 autonomous design)
 	GhostLantern = {
-		displayName = "Lingering",
-		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
+		displayName = "Spirit Light",
+		description = "Containers within 25 studs glow",
 		slot = "Trinket",
 		tier = 3,
-		mods = { ghostTime = 60 },
+		mods = { containerSense = 25 },
 	},
 	LuckyClover = {
 		displayName = "Fortune",
@@ -254,12 +257,16 @@ local Traits: { [string]: Trait } = {
 		tier = 3,
 		mods = { stormTaken = 0.7 },
 	},
+	-- 0.47 C02: retuned (inert since 0.45). Quieter break-ins, casts and
+	-- footsteps (NoiseService; capped by Config/StatCaps noiseReduction). It
+	-- does not shorten Red or reward idling as a Ghost. [DEFAULT] (0.47
+	-- autonomous design)
 	Nightshade = {
-		displayName = "Nightshade",
-		description = "No effect since 0.45: Ghost status has no time limit (to be retuned in 0.47)",
+		displayName = "Muffled",
+		description = "Your break-ins, spells and footsteps make 15% less noise",
 		slot = "Armor",
 		tier = 3,
-		mods = { ghostTime = 45 },
+		mods = { noiseReduction = 0.15 },
 	},
 	WardensPlate = {
 		displayName = "Bulwark",

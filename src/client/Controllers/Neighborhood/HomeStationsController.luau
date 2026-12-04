@@ -4,6 +4,8 @@
 --   Workshop      : CraftingWindow (Workshop recipes + salvage, +25%)
 --   Cauldron      : CraftingWindow (Cauldron recipes)
 --   Enchanting    : reroll the trait of an armor / trinket in your stash
+--                   (0.47 C02 GearProgression: secondaries only, runestone
+--                   sockets, purification, masterwork projects)
 --   BroomShed     : WardrobeWindow (broom skin, trail)
 --   Wardrobe      : WardrobeWindow (hat, dye, title, aura)
 --   TeleportCircle: MapBoardWindow (join a map from home)
@@ -26,6 +28,10 @@ local Furniture = require(Shared.Config.Furniture)
 local PlayerConfig = require(Shared.Config.Player)
 local MapBuildings = require(Shared.Config.MapBuildings)
 local ItemRules = require(Shared.Util.ItemRules)
+local SocketRules = require(Shared.Util.SocketRules)
+local CurseRules = require(Shared.Util.CurseRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local GearProjects = require(Shared.Config.GearProjects)
 local Prophecy = require(Shared.Util.Prophecy)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -45,13 +51,51 @@ function HomeStationsController:Init(registry)
 	InventoryController = registry.InventoryController
 end
 
+-- 0.47 C02 (GearProgression flag): the Enchanting Table becomes the gear
+-- bench: reroll SECONDARY modifiers (the primary trait stays fixed), set or
+-- remove a runestone (Config/Runestones), purify cursed gear, and the
+-- masterwork projects (Config/GearProjects). Display + intent only.
+local function gearRowText(item: any, template: any): string
+	local trait = Traits[ItemRules.traitOf(item) or ""]
+	local parts = { template.displayName, if trait then trait.description else Text.get("Ui.HomeStations.NoTrait") }
+	local secondaries = {}
+	for attribute, points in (item.s or {}) :: { [string]: number } do
+		table.insert(secondaries, `{attribute} +{points}`)
+	end
+	if #secondaries > 0 then
+		table.sort(secondaries)
+		table.insert(parts, table.concat(secondaries, ", "))
+	end
+	local profile = SocketRules.profileOf(item)
+	if profile then
+		local key, values = SocketRules.describe(profile)
+		table.insert(parts, Text.format("Ui.HomeStations.Socketed", { effect = Text.format(key, values) }))
+	end
+	local curse = CurseRules.equipmentText(item, Items)
+	if curse then
+		table.insert(parts, Text.format("Ui.HomeStations.Cursed", { text = curse }))
+	end
+	return table.concat(parts, "  ·  ")
+end
+
+-- The first stash runestone that fits `item` (nil = none).
+local function fittingRune(snapshot: any, item: any): any?
+	for _, candidate in snapshot.stash do
+		if not SocketRules.canSocket(item, candidate) then
+			return candidate
+		end
+	end
+	return nil
+end
+
 local function buildEnchanting(stations: Stations.Manager)
-	local body = stations:window("Enchanting", "Enchanting Table", Vector2.new(560, 380))
+	local gearOn = FeatureFlags.isEnabled("GearProgression")
+	local body = stations:window("Enchanting", "Enchanting Table", Vector2.new(640, if gearOn then 520 else 380))
 	local cost = Crafting.Enchant
 	Ui.label(
 		body,
 		Text.format(
-			"Ui.HomeStations.RerollAnArmorsOr",
+			if gearOn then "Ui.HomeStations.GearBench" else "Ui.HomeStations.RerollAnArmorsOr",
 			{ essence = cost.essence, gem = cost.gem, goldPerTier = cost.goldPerTier }
 		),
 		UDim2.new(1, 0, 0, 34),
@@ -59,30 +103,110 @@ local function buildEnchanting(stations: Stations.Manager)
 		13,
 		Ui.Colors.Muted
 	)
-	local list = Ui.list(body, UDim2.new(1, 0, 1, -40), UDim2.fromOffset(0, 40))
+	local listHeight = if gearOn then UDim2.new(1, 0, 0.55, -40) else UDim2.new(1, 0, 1, -40)
+	local list = Ui.list(body, listHeight, UDim2.fromOffset(0, 40))
 	InventoryController:OnChanged(function(snapshot: any)
 		Ui.clearRows(list)
 		local order = 0
 		for _, item in snapshot.stash do
 			local template = Items[item.id]
-			if template and (template.kind == "Armor" or template.kind == "Trinket") then
+			local fits = template
+				and (template.kind == "Armor" or template.kind == "Trinket" or (gearOn and template.kind == "Wand"))
+			if fits then
 				order += 1
-				local trait = Traits[ItemRules.traitOf(item) or ""]
-				local text = `{template.displayName}  ·  {if trait then trait.description else "no trait"}`
-				ItemUi.row(list, order, text, ItemUi.colorOf(item), {
+				local actions = {
 					{
-						text = "Reroll",
+						text = Text.get("Ui.HomeStations.Reroll"),
 						onClick = function()
 							Net.get("RequestEnchant"):FireServer(item.uid)
 						end,
 					},
-				}, 64)
+				}
+				if gearOn then
+					local rune = fittingRune(snapshot, item)
+					if item.rs then
+						table.insert(actions, {
+							text = Text.get("Ui.HomeStations.RemoveRune"),
+							onClick = function()
+								Net.get("RequestUnsocket"):FireServer(item.uid)
+							end,
+						})
+					elseif rune then
+						table.insert(actions, {
+							text = Text.get("Ui.HomeStations.SetRune"),
+							onClick = function()
+								Net.get("RequestSocket"):FireServer(item.uid, rune.uid)
+							end,
+						})
+					end
+					if CurseRules.equipmentEntry(item, Items) then
+						table.insert(actions, {
+							text = Text.get("Ui.HomeStations.Purify"),
+							onClick = function()
+								Net.get("RequestPurify"):FireServer(item.uid)
+							end,
+						})
+					end
+				end
+				ItemUi.row(list, order, gearRowText(item, template), ItemUi.colorOf(item), actions, 64)
 			end
 		end
 		if order == 0 then
 			Ui.label(list, Text.get("Ui.HomeStations.PutAnArmorOr"), UDim2.new(1, -8, 0, 24), nil, 12, Ui.Colors.Muted)
 		end
 	end)
+	if not gearOn then
+		return
+	end
+	-- Masterwork projects (GearProjectSnapshot)
+	ItemUi.header(body, Text.get("Ui.HomeStations.Masterwork"), 0, 0, 300).Position = UDim2.new(0, 0, 0.55, -32)
+	local projects = Ui.list(body, UDim2.new(1, 0, 0.45, -4), UDim2.new(0, 0, 0.55, 4))
+	Net.get("GearProjectSnapshot").OnClientEvent:Connect(function(snapshot: any)
+		Ui.clearRows(projects)
+		for order, status in snapshot.projects or {} do
+			local project = GearProjects.ById[status.id]
+			local output = project and Items[project.output]
+			local base = project and Items[project.base]
+			if project and output and base then
+				local marks = {}
+				for _, step in status.steps do
+					if step.kind ~= "Craft" then
+						table.insert(
+							marks,
+							Text.format(`Ui.HomeStations.Step{step.kind}`, {
+								done = Text.get(
+									if step.done then "Ui.HomeStations.StepDone" else "Ui.HomeStations.StepTodo"
+								),
+								have = step.have or 0,
+								need = step.need or 0,
+							})
+						)
+					end
+				end
+				local text = Text.format("Ui.HomeStations.ProjectRow", {
+					item = output.displayName,
+					base = base.displayName,
+					steps = table.concat(marks, " "),
+					state = Text.get(status.blocked or "Ui.HomeStations.ProjectReady"),
+				})
+				ItemUi.row(projects, order, text, ItemUi.colorOf({ id = project.output }), {
+					{
+						text = Text.get("Ui.HomeStations.Craft"),
+						onClick = function()
+							Net.get("RequestGearProject"):FireServer("Craft", project.id, status.base)
+						end,
+					},
+				}, 64)
+			end
+		end
+	end)
+	local function refresh()
+		if (body.Parent :: GuiObject).Visible then
+			Net.get("RequestGearProject"):FireServer("Status")
+		end
+	end
+	(body.Parent :: GuiObject):GetPropertyChangedSignal("Visible"):Connect(refresh)
+	InventoryController:OnChanged(refresh)
 end
 
 local function buildObservatory(stations: Stations.Manager)
