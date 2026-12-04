@@ -469,6 +469,8 @@ SHAPES[29] = SHAPES[28]
 SHAPES[30] = SHAPES[29]
 	.. "\nProfessions:table\nProfessions.Daily:table\nProfessions.Day:number\nProfessions.Done:table"
 	.. "\nProfessions.Garden:table\nProfessions.Restored:table\nProfessions.Xp:table"
+-- v31 (0.47 G02): the equipped mastery choice per spell
+SHAPES[31] = SHAPES[30] .. "\nExtras.MasteryChoice:table"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

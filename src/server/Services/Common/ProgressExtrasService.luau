@@ -10,20 +10,36 @@
 --   Accepted casts inside an expedition (never training targets) give
 --     cosmetic spell mastery XP inside rolling caps (M5.B5, 6 ranks).
 --   Settlement also updates personal records + lifetime totals (M9.21).
--- Attributes: "RestedXP", "Rep_<kind>", "Mastery_<spellId>" (rank).
+--   0.47 G02 (SpellMastery047 flag): mastery XP only from MEANINGFUL use
+--     (SpellService:OnMeaningfulUse: a valid hit / heal / shield / control,
+--     or a self / movement spell under real threat), same caps and rates;
+--     verified trials (Shared/Util/MasteryRules.trialCounts) unlock a spell's
+--     choices once (UnlockService "MasteryTrial_<spellId>"); owner of
+--     Extras.MasteryChoice (v31): RequestMasteryChoice(spellId, choiceId | "")
+--     at safe preparation only; the equipped choice's effective definition
+--     runs through SpellService (SetMasteryResolver). MasterySnapshot to the owner.
+-- Attributes: "RestedXP", "Rep_<kind>", "Mastery_<spellId>" (rank),
+--   "MasteryEquip" (equipped choice ids, MasteryRules.encode).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
+local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local ItemRules = require(Shared.Util.ItemRules)
 local Factions = require(Shared.Config.Factions)
 local Secrets = require(Shared.Config.Secrets)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
+local Mastery047 = require(Shared.Config.Mastery047)
+local Exploration047 = require(Shared.Config.Exploration047)
+local MasteryRules = require(Shared.Util.MasteryRules)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
+local StableIds = require(Shared.Util.StableIds)
 local Util = script.Parent.Parent.Parent.Util
+local MasteryUse = require(Util.MasteryUse)
 local AuthoredJournal = require(Util.AuthoredJournal)
 local ProgressRules = require(Util.ProgressRules)
 local MonetizationRules = require(Util.MonetizationRules)
@@ -33,14 +49,18 @@ local ProgressExtrasService = {}
 ProgressExtrasService.OptionalDependencies = { "SpellService" }
 
 local DataService: any
+local UnlockService: any
 local RaidService: any
 local ReceiptService: any
 local SpellService: any
 local QuestService: any
 local Notify = Net.get("Notify")
 local HistorySnapshot = Net.get("HistorySnapshot")
+local MasterySnapshot = Net.get("MasterySnapshot")
 local canClaim = RateLimit.new(1)
+local canChoose = RateLimit.new(0.5)
 local masteryLogs: { [Player]: { any } } = {}
+local trialProgress: { [Player]: { [string]: number } } = {} -- this run's counted trial uses
 local REST_TICK = 30
 
 local function enabled(): boolean
@@ -178,8 +198,189 @@ function ProgressExtrasService:Settle(player: Player, data: any, summary: any)
 	replicate(player, extras)
 end
 
+---------------------------------------------------------------------------
+-- 0.47 G02 spell mastery choices
+---------------------------------------------------------------------------
+
+local function masteryOn(): boolean
+	return FeatureFlags.isEnabled("SpellMastery047")
+end
+
+-- Safe preparation: a hub (Tavern / Neighborhood) and not in a run.
+local function safePrep(player: Player): boolean
+	return PlaceInfo.kind() ~= "Map" and not RaidService:IsInRun(player)
+end
+
+local function trialDone(player: Player, spellId: string): boolean
+	return UnlockService:Has(player, MasteryRules.TrialUnlockPrefix .. spellId)
+end
+
+local function equipState(player: Player, data: any, spellId: string): MasteryRules.EquipState
+	return {
+		flag = masteryOn(),
+		safe = safePrep(player),
+		rank = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0),
+		trialDone = trialDone(player, spellId),
+	}
+end
+
+local function replicateMastery(player: Player, data: any)
+	local choices = data.Extras.MasteryChoice
+	player:SetAttribute(MasteryRules.AttributeName, if choices then MasteryRules.encode(choices) else "")
+	local trials: { [string]: boolean } = {}
+	for _, record in Mastery047.Records do
+		if trialDone(player, record.spell) then
+			trials[record.spell] = true
+		end
+	end
+	MasterySnapshot:FireClient(player, {
+		enabled = masteryOn(),
+		safe = safePrep(player),
+		xp = data.Extras.Mastery,
+		trials = trials,
+		equipped = choices or {},
+	})
+end
+
+-- Validation: types -> range -> rate limit -> state -> rules (CLAUDE.md rule 5).
+local function onRequestMasteryChoice(player: Player, spellId: unknown, choiceId: unknown)
+	if type(spellId) ~= "string" or type(choiceId) ~= "string" then
+		return
+	end
+	if #spellId > 64 or #choiceId > 96 then
+		return
+	end
+	local record = Mastery047.BySpell[spellId]
+	if not record or (choiceId ~= "" and Mastery047.RecordOfChoice[choiceId] ~= record) then
+		return
+	end
+	if not canChoose(player) then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Extras or type(data.Extras.MasteryChoice) ~= "table" then
+		return
+	end
+	local state = equipState(player, data, spellId)
+	local ok, why
+	if choiceId == "" then
+		ok, why = MasteryRules.canClear(state)
+	else
+		ok, why = MasteryRules.canEquip(choiceId, state)
+	end
+	if not ok then
+		Notify:FireClient(player, Text.get(`ProgressExtras.Mastery.{why}`), "bad")
+		replicateMastery(player, data)
+		return
+	end
+	-- at most one choice per spell: the map holds one id per spell; "" = base
+	data.Extras.MasteryChoice[spellId] = if choiceId == "" then nil else choiceId
+	local spellName = (Spells[spellId] and Spells[spellId].displayName) or spellId
+	if choiceId == "" then
+		Notify:FireClient(player, Text.format("ProgressExtras.Mastery.Cleared", { spell = spellName }), "info")
+	else
+		local choice = Mastery047.ChoiceById[choiceId]
+		Notify:FireClient(
+			player,
+			Text.format("ProgressExtras.Mastery.Equipped", { spell = spellName, choice = choice.name }),
+			"good"
+		)
+	end
+	replicateMastery(player, data)
+end
+
+-- The definition an accepted cast runs: the equipped choice's (flag on) or base.
+local function resolveSpell(player: Player, spell: any): any
+	if not masteryOn() then
+		return spell
+	end
+	local data = DataService:GetData(player)
+	local choices = data and data.Extras and data.Extras.MasteryChoice
+	local choiceId = choices and choices[spell.id]
+	if type(choiceId) ~= "string" then
+		return spell
+	end
+	return MasteryRules.effective(spell, choiceId, FeatureFlags.isEnabled("CombatModel"))
+end
+
+-- Mastery XP for one counted use (same rolling caps, rates and boosts as 0.46).
+local function grantMasteryXp(player: Player, data: any, spellId: string)
+	local log = masteryLogs[player] or {}
+	masteryLogs[player] = log
+	local gain = ProgressRules.masteryGain(log, spellId, os.clock())
+	-- M12.5 / A23: mastery boost and club (mock), added once per gain
+	local _, masteryExtra = MonetizationRules.extras(data.Entitlements, os.time())
+	gain = math.floor(gain * (1 + masteryExtra))
+	if gain <= 0 then
+		return
+	end
+	local before = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0)
+	local xp = (data.Extras.Mastery[spellId] or 0) + gain
+	data.Extras.Mastery[spellId] = xp
+	local rank = ProgressRules.masteryRank(xp)
+	player:SetAttribute(`Mastery_{spellId}`, rank)
+	if rank > before then
+		Notify:FireClient(
+			player,
+			Text.format(
+				"ProgressExtras.SpellMasteryIsNow",
+				{ spellId = spellId, masteryName = ProgressRules.masteryName(rank) }
+			),
+			"good"
+		)
+	end
+end
+
+-- A verified trial: a counted meaningful use at the record's site / region.
+local function trialUse(player: Player, data: any, spellId: string, at: Vector3?)
+	local record = Mastery047.BySpell[spellId]
+	if not record or record.watch or trialDone(player, spellId) then
+		return
+	end
+	if ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0) < record.minRank then
+		return
+	end
+	local site = record.site and Exploration047.SiteById[record.site]
+	local place: MasteryRules.TrialPlace = {
+		region = StableIds.region(PlaceInfo.mapId() or "Map1"),
+		position = at,
+		sites = FeatureFlags.isEnabled("Exploration047") and FeatureFlags.isEnabled("AuthoredWorld"),
+		site = if site then { at = site.at, size = site.size, region = site.region } else nil,
+	}
+	if not MasteryRules.trialCounts(record, place) then
+		return
+	end
+	local progress = trialProgress[player] or {}
+	trialProgress[player] = progress
+	if MasteryUse.trialStep(progress, spellId, record.count) then
+		local spellName = (Spells[spellId] and Spells[spellId].displayName) or spellId
+		UnlockService:Grant(
+			player,
+			MasteryRules.TrialUnlockPrefix .. spellId,
+			Text.format("ProgressExtras.Mastery.TrialDone", { spell = spellName })
+		)
+	end
+end
+
+-- 0.47 G02: a meaningful use (valid target) inside an expedition.
+local function onMeaningfulUse(player: Player, spellId: string, _kind: string, at: Vector3?)
+	if not masteryOn() or not enabled() then
+		return
+	end
+	if QuestService and QuestService:TrainingNearby(player) or not RaidService:IsInRun(player) then
+		return -- never training targets or practice (M5.B5)
+	end
+	local data = DataService:GetData(player)
+	if not data or not data.Extras then
+		return
+	end
+	grantMasteryXp(player, data, spellId)
+	trialUse(player, data, spellId, at)
+end
+
 function ProgressExtrasService:Init(registry)
 	QuestService = registry.QuestService
+	UnlockService = registry.UnlockService
 	DataService = registry.DataService
 	RaidService = registry.RaidService
 	ReceiptService = registry.ReceiptService
@@ -210,38 +411,61 @@ function ProgressExtrasService:Start()
 	end)
 	if SpellService then
 		SpellService:OnCastAccepted(function(player: Player, spellId: string)
+			-- 0.47 G02: with SpellMastery047 an accepted cast alone earns nothing
+			-- (the meaningful-use predicate below replaces it)
+			if masteryOn() then
+				return
+			end
 			if QuestService and QuestService:TrainingNearby(player) or not RaidService:IsInRun(player) then
 				return
 			end
 			local data = enabled() and DataService:GetData(player)
 			if data and data.Extras then
-				local log = masteryLogs[player] or {}
-				masteryLogs[player] = log
-				local gain = ProgressRules.masteryGain(log, spellId, os.clock())
-				-- M12.5 / A23: mastery boost and club (mock), added once per gain
-				local _, masteryExtra = MonetizationRules.extras(data.Entitlements, os.time())
-				gain = math.floor(gain * (1 + masteryExtra))
-				if gain > 0 then
-					local before = ProgressRules.masteryRank(data.Extras.Mastery[spellId] or 0)
-					local xp = (data.Extras.Mastery[spellId] or 0) + gain
-					data.Extras.Mastery[spellId] = xp
-					local rank = ProgressRules.masteryRank(xp)
-					player:SetAttribute(`Mastery_{spellId}`, rank)
-					if rank > before then
-						Notify:FireClient(
-							player,
-							Text.format(
-								"ProgressExtras.SpellMasteryIsNow",
-								{ spellId = spellId, masteryName = ProgressRules.masteryName(rank) }
-							),
-							"good"
-						)
-					end
-				end
+				grantMasteryXp(player, data, spellId)
 			end
 		end)
+		SpellService:OnMeaningfulUse(onMeaningfulUse)
+		SpellService:SetMasteryResolver(resolveSpell)
+	end
+	Net.get("RequestMasteryChoice").OnServerEvent:Connect(onRequestMasteryChoice)
+	Net.get("RequestMasterySnapshot").OnServerEvent:Connect(function(player: Player)
+		local data = canClaim(player) and DataService:GetData(player)
+		if data and data.Extras then
+			replicateMastery(player, data)
+		end
+	end)
+	RaidService:OnRunStarted(function(player: Player)
+		trialProgress[player] = nil -- trial counts are per run
+	end)
+	-- Studio only (mock saves): ServerStorage.DebugMastery:Fire(player, spellId,
+	-- xp, trialDone, choiceId?) sets a spell's mastery XP and its trial, so the
+	-- equip gates can be checked without hours of casting; a live choiceId is
+	-- written directly (a Studio map run cannot carry a Tavern equip: mock
+	-- saves never persist between Studio sessions).
+	if game:GetService("RunService"):IsStudio() then
+		local debugHook = Instance.new("BindableEvent")
+		debugHook.Name = "DebugMastery"
+		debugHook.Event:Connect(function(player: Player, spellId: string, xp: number, done: boolean?, choiceId: string?)
+			local data = DataService:GetData(player)
+			if not data or not data.Extras or not Spells[spellId] then
+				return
+			end
+			data.Extras.Mastery[spellId] = math.max(0, xp)
+			player:SetAttribute(`Mastery_{spellId}`, ProgressRules.masteryRank(data.Extras.Mastery[spellId]))
+			if done then
+				UnlockService:Grant(player, MasteryRules.TrialUnlockPrefix .. spellId)
+			end
+			if choiceId and Mastery047.RecordOfChoice[choiceId] == Mastery047.BySpell[spellId] then
+				data.Extras.MasteryChoice[spellId] = if MasteryRules.isLive(choiceId) then choiceId else nil
+			end
+			replicateMastery(player, data)
+		end)
+		debugHook.Parent = game:GetService("ServerStorage")
 	end
 	DataService:OnLoaded(function(player: Player, data: any)
+		if data.Extras and type(data.Extras.MasteryChoice) == "table" then
+			replicateMastery(player, data)
+		end
 		if enabled() and data.Extras then
 			local rested = data.Extras.Rested
 			rested.Pool = ProgressRules.restedAfter(rested.Pool, rested.LastSeen, os.time())
@@ -265,6 +489,7 @@ function ProgressExtrasService:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		masteryLogs[player] = nil
+		trialProgress[player] = nil
 		local data = enabled() and DataService:GetData(player)
 		if data and data.Extras then
 			data.Extras.Rested.LastSeen = os.time()

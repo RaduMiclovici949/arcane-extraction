@@ -13,6 +13,9 @@
 --               achievements and the last 50 expeditions (M9.21)
 --   Professions: 0.47 F profession ranks + garden plantings (ProfessionSnapshot)
 --   Grimoire also opens the 0.47 G03 collections page (Util/CollectionView)
+--   Mastery   : 0.47 G02 spell mastery choices: rank, trial, the two choices
+--               of each spell you use (what they change on the real spell or
+--               why they are blocked) and Equip / Base (MasterySnapshot)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -30,6 +33,9 @@ local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
 local Progression03 = require(Shared.Config.Progression03)
+local Mastery047 = require(Shared.Config.Mastery047)
+local Spells = require(Shared.Config.Spells)
+local MasteryRules = require(Shared.Util.MasteryRules)
 local Ui = require(script.Parent.Ui)
 local CollectionView = require(script.Parent.CollectionView)
 
@@ -429,6 +435,106 @@ function MenuTabs.professions(ctx: Ctx)
 	end
 	ctx.row(Text.get("Ui.Professions.Refresh"), Text.get("Ui.Professions.RefreshButton"), function()
 		Net.get("RequestProfessionSnapshot"):FireServer()
+	end)
+end
+
+-- "range +20%, speed -15%" for a choice's applied modifiers (bible keys).
+local function modifierText(applied: { MasteryRules.Applied }): string
+	local parts: { string } = {}
+	for _, entry in applied do
+		local key = entry.key
+		if key == "behavioral_variant" then
+			table.insert(parts, Text.get("Ui.Mastery.Variant"))
+		elseif key ~= "max_mana_saved_unchanged" then
+			local unit = if string.sub(key, -4) == "_pct"
+				then "%"
+				elseif string.sub(key, -3) == "_pp" then " pp"
+				elseif string.find(key, "seconds", 1, true) then " s"
+				else ""
+			local name = string.gsub(string.gsub(key, "_[%a]+$", ""), "_", " ")
+			local sign = if entry.value > 0 then "+" else ""
+			table.insert(parts, `{name} {sign}{entry.value}{unit}`)
+		end
+	end
+	return table.concat(parts, ", ")
+end
+
+local function masteryRank(xp: number): number
+	local rank = 1
+	for i, need in Progression03.MasteryRanks do
+		if xp >= need then
+			rank = i
+		end
+	end
+	return rank
+end
+
+function MenuTabs.mastery(ctx: Ctx)
+	local s = ctx.snapshots.MasterySnapshot
+	if not s then
+		ctx.row(Text.get("Ui.Mastery.Loading"))
+		return
+	end
+	if not s.enabled then
+		ctx.row(Text.get("Ui.Mastery.Off"))
+		return
+	end
+	ctx.row(Text.get(if s.safe then "Ui.Mastery.IntroSafe" else "Ui.Mastery.IntroRun"))
+	local list: { { id: string, xp: number } } = {}
+	for _, record in Mastery047.Records do
+		local xp = tonumber((s.xp or {})[record.spell]) or 0
+		if not record.watch and (xp > 0 or (s.equipped or {})[record.spell]) then
+			table.insert(list, { id = record.spell, xp = xp })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.xp > b.xp or (a.xp == b.xp and a.id < b.id)
+	end)
+	if #list == 0 then
+		ctx.row(Text.get("Ui.Mastery.None"))
+	end
+	for _, entry in list do
+		local record = Mastery047.BySpell[entry.id]
+		local spell = Spells[entry.id]
+		local rank = masteryRank(entry.xp)
+		local equipped = (s.equipped or {})[entry.id]
+		local trial = (s.trials or {})[entry.id] == true
+		ctx.row(Text.format("Ui.Mastery.Spell", {
+			spell = if spell then spell.displayName else entry.id,
+			rank = Progression03.MasteryNames[rank],
+			xp = entry.xp,
+			need = Progression03.MasteryNames[record.minRank],
+		}))
+		ctx.row(
+			if trial
+				then Text.get("Ui.Mastery.TrialDone")
+				else Text.format("Ui.Mastery.Trial", { trial = record.trial, count = record.count })
+		)
+		if equipped then
+			ctx.row(Text.get("Ui.Mastery.BackToBase"), Text.get("Ui.Mastery.BaseButton"), function()
+				Net.get("RequestMasteryChoice"):FireServer(entry.id, "")
+			end)
+		end
+		for _, choice in record.choices do
+			local applied, why = MasteryRules.resolve(choice.id)
+			local detail = if applied
+				then modifierText(applied)
+				else Text.format("Ui.Mastery.Blocked", { why = why or "" })
+			local line =
+				Text.format("Ui.Mastery.Choice", { letter = choice.letter, name = choice.name, detail = detail })
+			if equipped == choice.id then
+				ctx.row(Text.format("Ui.Mastery.Equipped", { line = line }))
+			elseif applied and s.safe and trial and rank >= record.minRank then
+				ctx.row(line, Text.get("Ui.Mastery.EquipButton"), function()
+					Net.get("RequestMasteryChoice"):FireServer(entry.id, choice.id)
+				end)
+			else
+				ctx.row(line)
+			end
+		end
+	end
+	ctx.row(Text.get("Ui.Mastery.Refresh"), Text.get("Ui.Mastery.RefreshButton"), function()
+		Net.get("RequestMasterySnapshot"):FireServer()
 	end)
 end
 

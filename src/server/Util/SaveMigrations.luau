@@ -361,6 +361,14 @@ local Steps: { Step } = {
 			data.Professions = { Xp = {}, Day = 0, Daily = {}, Done = {}, Garden = {}, Restored = {} }
 		end
 	end,
+	-- 30 -> 31 (0.47 G02 spell mastery choices): the empty equipped-choice map
+	-- (nobody chose before v31, every spell keeps its base). Mastery XP is not
+	-- touched. Write-if-absent.
+	function(data)
+		if type(data.Extras) == "table" and type(data.Extras.MasteryChoice) ~= "table" then
+			data.Extras.MasteryChoice = {}
+		end
+	end,
 }
 
 local SaveMigrations = {}

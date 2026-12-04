@@ -12,7 +12,13 @@ function CombatRules.windUp(spell: any): number
 	if type(spell) ~= "table" or CombatFeel.WindUp.InstantKinds[spell.kind] then
 		return 0
 	end
-	return CombatFeel.WindUp.ByTier[spell.tier or 1] or 0
+	local base = CombatFeel.WindUp.ByTier[spell.tier or 1] or 0
+	-- 0.47 G02 mastery scalars (only on an equipped choice's effective
+	-- definition, and only on a real wind-up: an instant spell stays instant)
+	if base > 0 and (spell.windUpScale or spell.windUpAdd) then
+		return math.max(0, base * (spell.windUpScale or 1) + (spell.windUpAdd or 0))
+	end
+	return base
 end
 
 -- M5.8: does this hit interrupt casts / channels / consumables?

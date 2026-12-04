@@ -58,7 +58,8 @@ export type SpellDef = {
 	homing: number?, -- turn rate, degrees/second
 	gravity: number?, -- studs/s² (lobbed)
 	pellets: { count: number, spread: number }?, -- spread in degrees
-	chain: { jumps: number, range: number, damage: { number } }?,
+	-- finalRange / finalScale: 0.47 G02 mastery (Storm Relay): the last jump's reach and damage
+	chain: { jumps: number, range: number, damage: { number }, finalRange: number?, finalScale: number? }?,
 	impactRadius: number?, -- damage everyone in this radius on impact
 	breach: boolean?, -- impact opens a nearby locked door (loud)
 
@@ -137,6 +138,22 @@ export type SpellDef = {
 	twin: number?, -- Wall: two segments with this gap (studs) between
 	crossing: string?, -- Utility "Crossing": which tagged crossing anchors it can bridge (Ice / Root)
 	fixture: string?, -- Utility "Fixture": which MagicFixture kind it works on (Config/Fixtures.Kinds)
+
+	-- 0.47 G02 mastery (never in Config/Spells: only on the effective definition
+	-- Shared/Util/MasteryRules.effective builds for an equipped mastery choice)
+	masteryChoice: string?, -- the equipped choice id
+	manaScale: number?, -- mana cost multiplier (with gear, under StatCaps manaCost)
+	cooldownScale: number?, -- cooldown multiplier (with gear, under StatCaps cooldown)
+	windUpScale: number?, -- wind-up multiplier (CombatRules.windUp)
+	windUpAdd: number?, -- wind-up seconds added (only to a real wind-up)
+	damageScale: number?, -- every hit of the cast (Context.hit, before gear and caps)
+	directScale: number?, -- direct hits only (projectile impact, beam)
+	wakeOn: ("Hit" | "Terrain")?, -- Projectile wake only on a target hit / only on terrain
+	curve: number?, -- Projectile homing: launch this many degrees off heading
+	arch: { radius: number, angles: { number } }?, -- Wall: segments on an arc (open center)
+	drift: { speed: number, max: number }?, -- Zone: moves along the cast direction
+	orbit: number?, -- Zone pull: onto this orbit radius instead of the center
+	sweep: { angle: number, period: number }?, -- Beam: sweeps +-angle around the aim
 }
 
 -- 0.47A lingering patch: damage / statuses per second to enemies inside.

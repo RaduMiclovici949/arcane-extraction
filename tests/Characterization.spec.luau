@@ -233,6 +233,7 @@ local ADDED: { { string } } = {
 		"Professions.Restored",
 		"Professions.Xp",
 	}, -- v30 (0.47 F professions)
+	{ "Extras.MasteryChoice" }, -- v31 (0.47 G02 spell mastery choices)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -267,6 +268,7 @@ local DATA_HOLDERS = {
 	["Trades.Applied"] = true,
 	["Trades.Open"] = true,
 	["Extras.Mastery"] = true,
+	["Extras.MasteryChoice"] = true, -- v31: spellId -> choice id
 	["Law.BountyPairs"] = true,
 	["Spellbook.Learned"] = true,
 	["Conduct.Confirmed"] = true,

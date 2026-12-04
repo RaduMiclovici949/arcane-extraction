@@ -45,6 +45,10 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
+	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
+	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices
+	"MasterySnapshot", -- (server -> owner: { enabled, safe, xp = { [spellId]: xp }, trials = { [spellId]: true }, equipped = { [spellId]: choiceId } })
 	-- 0.47 F professions (Professions047 / Gathering047 flags)
 	"ProfessionSnapshot", -- (server -> owner: { tracks = { key, name, xp, rank, maxRank, nextAt?, rewards, nextReward? }, garden = { { slot, profile, name, left } }, greenhouse, facilityTier, now })  ProfessionService
 	"RequestProfessionSnapshot", -- ()  refresh your profession ranks and garden

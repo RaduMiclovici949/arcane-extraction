@@ -54,6 +54,9 @@ export type Ctx = {
 	Squad: any,
 	Gear: any,
 	BossGear: any?, -- 0.47 E closure (FA-0.47-06): BossGearService (boss piece traits)
+	-- 0.47 G02 mastery: report a valid effect of the caster's spell (hit / heal /
+	-- shield / control / evade) at a position; SpellService credits it once per cast
+	meaningful: ((player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?) -> ())?,
 	fx: (spellId: string, fx: string, data: { [string]: any }) -> (),
 	impulse: (humanoid: Humanoid, velocity: Vector3) -> (),
 	notify: (player: Player, text: string, kind: string) -> (),
@@ -315,6 +318,9 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		baseDamage = if balance and balance.damage then balance.damage else baseDamage -- v0.1 balance
 	end
 	local amount = (o.damage or baseDamage or 0) * (o.scale or 1)
+	-- 0.47 G02 mastery: the equipped choice's damage scalars (before marks,
+	-- gear and the shared CombatMath caps; 1 = no choice)
+	amount *= (spell.damageScale or 1) * (if o.direct then spell.directScale or 1 else 1)
 	local markHeal = 0
 	if o.direct and amount > 0 then
 		local bonus
@@ -379,8 +385,24 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 			end
 		end
 	end
+	-- 0.47 G02: a hit that dealt damage is a meaningful use of the spell
+	local meaningful = ctx.meaningful
+	if meaningful and dealt > 0 then
+		local root = Context.rootOf(humanoid)
+		meaningful(caster, spell, "hit", root and root.Position)
+	end
 	if humanoid.Health <= 0 then
 		return dealt
+	end
+	-- ...and so is controlling a living valid target (statuses, push, interrupt)
+	if
+		meaningful
+		and dealt <= 0
+		and ((not o.skipStatuses and spell.statuses ~= nil) or spell.knockback or spell.knockUp or spell.interrupt)
+		and Context.canAffect(ctx, caster, humanoid)
+	then
+		local root = Context.rootOf(humanoid)
+		meaningful(caster, spell, "control", root and root.Position)
 	end
 	if not o.skipStatuses then
 		Context.applyStatuses(ctx, caster, spell, humanoid)
@@ -444,6 +466,25 @@ function Context.applyStatuses(ctx: Ctx, caster: Player, spell: Spells.SpellDef,
 			element = spell.element,
 		})
 	end
+end
+
+-- 0.47 G02: report a valid effect (heal / shield / control) of `spell` on
+-- `humanoid` (or at `at`). No-op when the mastery ledger isn't wired.
+function Context.report(ctx: Ctx, caster: Player, spell: Spells.SpellDef, kind: string, target: Humanoid?, at: Vector3?)
+	local meaningful = ctx.meaningful
+	if not meaningful then
+		return
+	end
+	local root = target and Context.rootOf(target)
+	meaningful(caster, spell, kind, if root then root.Position else at)
+end
+
+-- A heal that restored real missing health is a meaningful use.
+function Context.healed(ctx: Ctx, caster: Player, spell: Spells.SpellDef, target: Humanoid, amount: number): number
+	if amount > 0 then
+		Context.report(ctx, caster, spell, "heal", target)
+	end
+	return amount
 end
 
 -- Applies the payload to every enemy in a radius. Returns how many were hit.

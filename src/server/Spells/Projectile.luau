@@ -55,6 +55,15 @@ local reflectSeq = 0
 
 local HOMING_CONE = math.cos(math.rad(45))
 
+-- 0.47 G02: the reflecting shield spell (Mirror Shield), credited when it
+-- sends a projectile back
+local REFLECT_SPELL: Spells.SpellDef? = nil
+for _, def in Spells do
+	if def.reflect then
+		REFLECT_SPELL = def
+	end
+end
+
 local function makeParams(ignore: { Instance }): RaycastParams
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -129,6 +138,12 @@ function Projectile.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 	end
 	local direction = toAim.Unit
 	local target = if spell.homing then pickTarget(ctx, cast.player, origin, direction, spell.range :: number) else nil
+	-- 0.47 G02 Orbit Break: a homing shot with a target launches off its
+	-- heading (alternating sides) and its own homing curves it back
+	if spell.curve and target then
+		local side = if cast.seq % 2 == 0 then 1 else -1
+		direction = CFrame.Angles(0, math.rad(spell.curve * side), 0):VectorToWorldSpace(direction)
+	end
 	local ignore = { cast.character :: Instance }
 	if spell.pellets then
 		for i, pelletDirection in
@@ -160,14 +175,18 @@ local function chainFrom(ctx: Context.Ctx, p: Live, first: Humanoid)
 	local points = { (Context.rootOf(first) :: BasePart).Position }
 	local hit: { [Humanoid]: boolean } = { [first] = true }
 	local current = first
-	for jump = 1, chain.jumps + p.extraJumps do
+	local lastJump = chain.jumps + p.extraJumps
+	for jump = 1, lastJump do
 		local from = Context.rootOf(current)
 		if not from then
 			break
 		end
+		-- 0.47 G02 Storm Relay: the final jump reaches further, for less
+		local final = jump == lastJump and chain.finalRange ~= nil
+		local reach = if final then chain.finalRange :: number else chain.range
 		local nextTarget: Humanoid? = nil
-		local nearest = chain.range
-		for _, humanoid in Context.inRadius(from.Position, chain.range) do
+		local nearest = reach
+		for _, humanoid in Context.inRadius(from.Position, reach) do
 			local root = Context.rootOf(humanoid)
 			if root and not hit[humanoid] and Context.canAffect(ctx, p.caster, humanoid) then
 				local distance = (root.Position - from.Position).Magnitude
@@ -181,7 +200,11 @@ local function chainFrom(ctx: Context.Ctx, p: Live, first: Humanoid)
 			break
 		end
 		hit[nextTarget] = true
-		Context.hit(ctx, p.caster, p.spell, nextTarget, { damage = chain.damage[jump] or chain.damage[#chain.damage] })
+		local jumpDamage = chain.damage[jump] or chain.damage[#chain.damage]
+		if final then
+			jumpDamage *= chain.finalScale or 1
+		end
+		Context.hit(ctx, p.caster, p.spell, nextTarget, { damage = jumpDamage })
 		table.insert(points, (Context.rootOf(nextTarget) :: BasePart).Position)
 		current = nextTarget
 	end
@@ -220,13 +243,17 @@ local function forkFrom(ctx: Context.Ctx, p: Live, first: Humanoid)
 end
 
 -- 0.47A: what a projectile leaves where it first lands (wake patch, relay node).
-local function land(ctx: Context.Ctx, p: Live, position: Vector3)
+local function land(ctx: Context.Ctx, p: Live, position: Vector3, onTarget: boolean)
 	if p.landed then
 		return
 	end
 	p.landed = true
 	local spell = p.spell
-	if spell.wake then
+	-- 0.47 G02: Ember Wake lands only on a valid target hit, Splinter Frost only on terrain
+	local wakeHere = spell.wakeOn == nil
+		or (spell.wakeOn == "Hit" and onTarget)
+		or (spell.wakeOn == "Terrain" and not onTarget)
+	if spell.wake and wakeHere then
 		Effects.patch(ctx, p.caster, spell, position, spell.wake)
 	end
 	if spell.node then
@@ -255,6 +282,9 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 			ctx.fx(spell.id, "Reflect", { position = position })
 			spawn(victim, spell, position, back, reflectSeq, nil, { humanoid.Parent :: Instance }, nil, true)
 			SpellCast:FireAllClients(victim, spell.id, position, back, reflectSeq, nil)
+			if REFLECT_SPELL then
+				Context.report(ctx, victim, REFLECT_SPELL, "shield", humanoid) -- 0.47 G02
+			end
 			return true
 		end
 	end
@@ -291,7 +321,7 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 		chainFrom(ctx, p, humanoid)
 		forkFrom(ctx, p, humanoid)
 	end
-	land(ctx, p, position)
+	land(ctx, p, position, humanoid ~= nil and p.hitAlready[humanoid] == true)
 	if spell.breach and ctx.BreakIn then
 		ctx.BreakIn:BreachNear(p.caster, position, spell.impactRadius or 4)
 	end

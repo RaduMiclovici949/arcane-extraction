@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 30, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 31, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
 		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
@@ -147,6 +147,9 @@ return table.freeze({
 			Reputation = table.freeze({ Watch = 0, Criminal = 0, Merchant = 0, Veiled = 0, Exchange = 0 }),
 			History = {},
 			Mastery = {}, -- v23: spellId -> mastery XP (M5.B5; was cast count)
+			-- v31 (0.47 G02): spellId -> the equipped mastery choice id (Config/Mastery047);
+			-- absent = the base spell. Trials are permanent unlocks "MasteryTrial_<spellId>".
+			MasteryChoice = {},
 			-- v23 (0.46, M9.21): personal records + lifetime totals
 			Records = table.freeze({
 				BestValue = 0,
