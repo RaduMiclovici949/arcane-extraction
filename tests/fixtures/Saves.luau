@@ -325,6 +325,16 @@ local function v30(): { [string]: any }
 	return save
 end
 
+-- v31 (0.47 G02 spell mastery choices): the equipped choice per spell
+-- (ProgressExtrasService). This save has mastery XP and one equipped choice.
+local function v31(): { [string]: any }
+	local save = v30()
+	save.DataVersion = 31
+	save.Extras.Mastery = { Fireball = 7600, FrostBolt = 250 }
+	save.Extras.MasteryChoice = { Fireball = "GDE.Mastery.Fireball.B" }
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -357,6 +367,7 @@ Saves.ByVersion = {
 	v28,
 	v29,
 	v30,
+	v31,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

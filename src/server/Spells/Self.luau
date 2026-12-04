@@ -57,9 +57,17 @@ function Self.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		return false, "Cursed" -- cursed items glow; you can't hide while carrying one
 	end
 	local target = if spell.allyTarget then Context.allyTarget(ctx, cast) else cast.humanoid
+	-- 0.47 G02: healing over time on a target that is really hurt is a meaningful use
+	if target.Health < target.MaxHealth then
+		for _, status in (spell.statuses or {}) :: { any } do
+			if status.id == "Regen" then
+				Context.report(ctx, cast.player, spell, "heal", target)
+			end
+		end
+	end
 	Context.applyStatuses(ctx, cast.player, spell, target)
 	if spell.heal then
-		ctx.Combat:Heal(target, spell.heal, cast.player)
+		Context.healed(ctx, cast.player, spell, target, ctx.Combat:Heal(target, spell.heal, cast.player))
 	end
 	if spell.cleanse then
 		local targets = { target }
@@ -72,7 +80,9 @@ function Self.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		end
 		for _, humanoid in targets do
 			for _ = 1, spell.cleanse do
-				cleanseOne(ctx, humanoid)
+				if cleanseOne(ctx, humanoid) then
+					Context.report(ctx, cast.player, spell, "heal", humanoid) -- 0.47 G02
+				end
 			end
 		end
 	end

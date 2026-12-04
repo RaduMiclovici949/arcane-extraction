@@ -766,6 +766,9 @@ function MenuController:Start()
 	sections.Professions = function() -- 0.47 F professions
 		MenuTabs.professions(ctx())
 	end
+	sections.Mastery = function() -- 0.47 G02 spell mastery choices
+		MenuTabs.mastery(ctx())
+	end
 	sections.Settings = function()
 		MenuTabs.settings(ctx())
 		local filling = LocalPlayer:GetAttribute("AutoFill") == true
@@ -805,6 +808,7 @@ function MenuController:Start()
 		"Atlas",
 		"Chronicle",
 		"Professions",
+		"Mastery",
 		"Contracts",
 		"Storage",
 		"Home",
@@ -831,6 +835,7 @@ function MenuController:Start()
 		Atlas = "HistorySnapshot",
 		Chronicle = "HistorySnapshot",
 		Professions = "ProfessionSnapshot",
+		Mastery = "MasterySnapshot",
 		Ascension = nil,
 		Settings = nil,
 	}
@@ -876,6 +881,7 @@ function MenuController:Start()
 			"SpellbookSnapshot",
 			"QuestSnapshot",
 			"ProfessionSnapshot",
+			"MasterySnapshot",
 			table.unpack(MenuSections046.Remotes),
 		}
 	do

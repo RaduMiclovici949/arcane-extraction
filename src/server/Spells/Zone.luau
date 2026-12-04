@@ -140,7 +140,8 @@ local function healTick(ctx: Context.Ctx, cast: Context.Cast, center: Vector3, b
 			local amount = SpellPatterns.capped(spell.heal :: number, already, spell.perTargetCap)
 			if amount > 0 then
 				lastCircleHeal[humanoid] = now
-				budget[humanoid] = already + ctx.Combat:Heal(humanoid, amount, cast.player)
+				budget[humanoid] = already
+					+ Context.healed(ctx, cast.player, spell, humanoid, ctx.Combat:Heal(humanoid, amount, cast.player))
 			end
 		end
 	end
@@ -148,10 +149,11 @@ end
 
 function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local spell = cast.spell
-	local center, reason = Area.centerOf(cast)
-	if not center then
+	local found, reason = Area.centerOf(cast)
+	if not found then
 		return false, reason
 	end
+	local center: Vector3 = found
 	local radius = spell.radius :: number
 	local duration = spell.duration :: number
 	local isShaped = shaped(spell)
@@ -188,7 +190,7 @@ function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	end
 
 	local connection: RBXScriptConnection? = nil
-	local remove = Objects.add({
+	local entry: Objects.Entry = {
 		kind = "Zone",
 		spellId = spell.id,
 		owner = cast.player,
@@ -202,7 +204,18 @@ function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			end
 			sphere:Destroy()
 		end,
-	})
+	}
+	local remove = Objects.add(entry)
+	-- 0.47 G02 Moving Mist / Pilgrim Light: the zone drifts along the cast
+	-- direction at a capped pace (its sphere, barrier and ticks move with it)
+	local drift = spell.drift
+	local driftDirection = Vector3.zero
+	if drift then
+		local look = cast.aim - cast.root.Position
+		local flat = Vector3.new(look.X, 0, look.Z)
+		driftDirection = if flat.Magnitude > 0.01 then flat.Unit else Vector3.new(0, 0, -1)
+	end
+	local drifted = 0
 
 	local ticks = spell.damage ~= nil or spell.statuses ~= nil or spell.interrupt == true
 	local tickElapsed = 1 -- first tick right away
@@ -223,6 +236,14 @@ function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		end
 		if lived < 0 then
 			return -- still telegraphing
+		end
+		if drift and drifted < drift.max then
+			local step = math.min(drift.speed * dt, drift.max - drifted)
+			drifted += step
+			center += driftDirection * step
+			frame = SpellPatterns.frame(center, cast.aim - cast.root.Position)
+			sphere.Position = center
+			entry.position = center
 		end
 		if ticks or spell.heal then
 			tickElapsed += dt
@@ -249,8 +270,16 @@ function Zone.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 					if root and Context.canAffect(ctx, cast.player, humanoid) then
 						local toCenter = center - root.Position
 						local flat = Vector3.new(toCenter.X, 0, toCenter.Z)
-						if flat.Magnitude > 1.5 then
+						if spell.orbit and flat.Magnitude > 0.01 then
+							-- 0.47 G02 Orbit Well: around the center, drawn onto the orbit
+							local inward = flat.Unit
+							local tangent = Vector3.new(-inward.Z, 0, inward.X)
+							local correction = math.clamp((flat.Magnitude - spell.orbit) / spell.orbit, -1, 1)
+							ctx.impulse(humanoid, (tangent + inward * correction).Unit * spell.pull)
+							Context.report(ctx, cast.player, spell, "control", humanoid)
+						elseif flat.Magnitude > 1.5 then
 							ctx.impulse(humanoid, flat.Unit * spell.pull)
+							Context.report(ctx, cast.player, spell, "control", humanoid)
 						end
 					end
 				end

@@ -75,6 +75,7 @@ local function knock(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		finish = function()
 			if ctx.BreakIn and ctx.BreakIn:OpenBy(cast.player, building, "knocked open") then
 				ctx.fx(spell.id, "Burst", { position = doorPart.Position, radius = 3 })
+				Context.report(ctx, cast.player, spell, "control", nil, doorPart.Position) -- 0.47 G02
 			end
 		end,
 	})
@@ -106,6 +107,7 @@ local function telekinesis(ctx: Context.Ctx, cast: Context.Cast): (boolean, stri
 	end
 	if ctx.Loot and result.Instance:IsA("BasePart") and ctx.Loot:SearchFrom(cast.player, result.Instance) then
 		ctx.fx(spell.id, "Chain", { points = { cast.root.Position, result.Position } })
+		Context.report(ctx, cast.player, spell, "control", nil, result.Position) -- 0.47 G02: a real container
 		return true
 	end
 	return false, "NoTarget"
@@ -115,20 +117,30 @@ local function dispel(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	local spell = cast.spell
 	local radius = spell.radius or 8
 	local center = cast.root.Position
+	-- 0.47 G02: removing a hostile spell object, an enemy's shield or buff, or
+	-- one of your own debuffs is a meaningful use (nothing removed: none)
+	local removed = false
 	for _, entry in ctx.objects.near(center, radius) do
+		removed = removed or entry.owner ~= cast.player
 		entry.destroy()
 	end
 	for _, humanoid in Context.inRadius(center, radius) do
 		if humanoid ~= cast.humanoid and Context.canAffect(ctx, cast.player, humanoid) then
+			removed = removed or ctx.Combat:HasShield(humanoid)
 			ctx.Combat:ClearShields(humanoid)
 			ctx.Status:Clear(humanoid, function(_, def: Statuses.StatusDef)
+				removed = removed or def.buff == true
 				return def.buff == true
 			end)
 		end
 	end
 	ctx.Status:Clear(cast.humanoid, function(_, def: Statuses.StatusDef)
+		removed = removed or def.negative == true
 		return def.negative == true
 	end)
+	if removed then
+		Context.report(ctx, cast.player, spell, "control", nil, center)
+	end
 	ctx.fx(spell.id, "Burst", { position = center, radius = radius })
 	return true
 end
@@ -172,6 +184,7 @@ local function crossing(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?
 	deck.CanCollide = true
 	deck.CanQuery = true
 	ctx.fx(spell.id, "Burst", { position = deck.Position, radius = math.max(deck.Size.X, deck.Size.Z) / 2 })
+	Context.report(ctx, cast.player, spell, "control", nil, deck.Position) -- 0.47 G02: an authored crossing
 	task.delay(duration, function()
 		deck:Destroy()
 		if anchor:GetAttribute("BridgedUntil") == now + duration then
@@ -216,6 +229,7 @@ local function illuminate(ctx: Context.Ctx, cast: Context.Cast): (boolean, strin
 		ctx.notify(cast.player, Text.get("Spell.NothingToReveal"), "info")
 		return false, "NothingToReveal"
 	end
+	Context.report(ctx, cast.player, spell, "control", nil, cast.aim) -- 0.47 G02: a real glyph
 	return true
 end
 
@@ -258,6 +272,7 @@ local function fixture(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 		local ok, why = fixtures:Use(cast.player, target, spell.fixture :: string, spell.range)
 		if ok then
 			ctx.fx(spell.id, "Burst", { position = target.Position, radius = 2 })
+			Context.report(ctx, cast.player, spell, "control", nil, target.Position) -- 0.47 G02
 			return true
 		end
 		reason = why or "Fixture.NoTarget"

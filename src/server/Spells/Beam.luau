@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage.Shared
 local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local ProjectileMath = require(Shared.Util.Projectile)
+local MasteryRules = require(Shared.Util.MasteryRules)
 local Context = require(script.Parent.Context)
 
 local Beam = {}
@@ -104,13 +105,11 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 			end
 			local step = elapsed
 			elapsed = 0
-			if
-				spell.manaCost > 0
-				and not ctx.PlayerState:SpendMana(
-					cast.player,
-					spell.manaCost * ctx.Gear:Get(cast.player, "manaCost", spell.element) * step
-				)
-			then
+			local manaGear = ctx.Gear:Get(cast.player, "manaCost", spell.element)
+			if spell.manaScale then -- 0.47 G02 mastery x gear, under the StatCaps floor
+				manaGear = MasteryRules.costMultiplier(manaGear, spell.manaScale, "manaCost")
+			end
+			if spell.manaCost > 0 and not ctx.PlayerState:SpendMana(cast.player, spell.manaCost * manaGear * step) then
 				ctx.notify(cast.player, Text.get("Beam.OutOfMana"), "info")
 				return false
 			end
@@ -123,6 +122,13 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 				heading = ProjectileMath.steer(heading, aim - origin, spell.turnRate * step)
 				aim = origin + heading * (spell.range :: number)
 				cast.player:SetAttribute("ChannelAim", aim) -- clients draw the limited swing
+			elseif spell.sweep then
+				-- 0.47 G02 Prism Sweep: the beam sweeps +-angle around your manual
+				-- aim (no auto-aim; walls still stop it); clients draw the swing
+				local origin = ProjectileMath.castOrigin(cast.root)
+				local swing = math.sin(total / spell.sweep.period * 2 * math.pi) * spell.sweep.angle
+				aim = origin + CFrame.Angles(0, math.rad(swing), 0):VectorToWorldSpace(aim - origin)
+				cast.player:SetAttribute("ChannelAim", aim)
 			end
 			sinceDamage += step
 			if sinceDamage + 1e-6 < interval and not ending then
@@ -139,7 +145,14 @@ function Beam.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 					local already = budget[humanoid] or 0
 					local amount = math.min(spell.heal * scale, (spell.perTargetCap or math.huge) - already)
 					if amount > 0 then
-						budget[humanoid] = already + ctx.Combat:Heal(humanoid, amount, cast.player)
+						budget[humanoid] = already
+							+ Context.healed(
+								ctx,
+								cast.player,
+								spell,
+								humanoid,
+								ctx.Combat:Heal(humanoid, amount, cast.player)
+							)
 					end
 					continue
 				end

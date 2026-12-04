@@ -345,6 +345,18 @@ local flags: { [string]: Flag } = {
 		gate = "Professions047F tests + Studio run (deliver a sink, restore an item, plant + harvest, ranks panel)",
 		description = "Profession ranks, material service sinks, restoration and magical gardening.",
 	},
+	-- 0.47 G02 spell mastery choices (Config/Mastery047, Util/MasteryRules,
+	-- owner ProgressExtrasService): mastery XP only from meaningful use (a valid
+	-- hit / heal / shield / control), verified trials, one equipped choice per
+	-- spell at safe preparation, modifiers and behavioral variants through the
+	-- same SpellService pipeline. Off = 0.46 mastery (XP per accepted cast in an
+	-- expedition), every cast runs its base spell; saved choices stay untouched.
+	SpellMastery047 = {
+		default = false,
+		since = "0.47",
+		gate = "Mastery047G tests + Studio run (meaningful XP, trial at a site, equip at the Tavern, a variant cast)",
+		description = "Spell mastery choices: meaningful-use XP, verified trials, equipped sidegrades.",
+	},
 	-- 0.47 F professions: the 143 gather nodes and 26 work sources at their
 	-- authored sites (GatherService, Config/Gathering047). Needs the explored
 	-- sites (Exploration047). Off = no node is built.
@@ -529,6 +541,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"SpellMastery047",
 		"Professions047",
 		"Gathering047",
 		"Unidentified047",

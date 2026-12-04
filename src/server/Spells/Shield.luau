@@ -72,12 +72,13 @@ end
 
 local function absorbEffect(ctx: Context.Ctx, cast: Context.Cast, target: Humanoid): ((info: any, used: number) -> ())?
 	local spec = cast.spell.onProjectileAbsorb
-	if not spec then
-		return nil
-	end
 	local used = false
-	return function(info: any, _amount: number)
-		if used or not PROJECTILE_DELIVERY[info.delivery or ""] then
+	return function(info: any, amount: number)
+		-- 0.47 G02: a shield that absorbed real hostile damage was a meaningful use
+		if amount > 0 and info.source ~= cast.player and info.cause ~= "a fall" then
+			Context.report(ctx, cast.player, cast.spell, "shield", target)
+		end
+		if not spec or used or not PROJECTILE_DELIVERY[info.delivery or ""] then
 			return
 		end
 		used = true

@@ -1,0 +1,3590 @@
+[
+ {
+  "id": "GDE.Mastery.Fireball",
+  "spell": "Fireball",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.H.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Fireball.A",
+    "modifiers": {},
+    "superseded": {
+     "projectile_speed_pct": 20,
+     "hit_damage_pct": -10
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.Fireball.B",
+    "modifiers": {
+     "range_pct": 20,
+     "projectile_speed_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.EmberSpray",
+  "spell": "EmberSpray",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.S.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.EmberSpray.A",
+    "modifiers": {
+     "range_pct": 20,
+     "cone_width_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.EmberSpray.B",
+    "modifiers": {
+     "mana_per_second_pct": -15,
+     "damage_per_second_pct": -12
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FlameWall",
+  "spell": "FlameWall",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.M.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FlameWall.A",
+    "modifiers": {},
+    "superseded": {
+     "wall_length_pct": 20,
+     "duration_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.FlameWall.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "damage_per_second_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FireBomb",
+  "spell": "FireBomb",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.A.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FireBomb.A",
+    "modifiers": {
+     "blast_radius_pct": -20,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.FireBomb.B",
+    "modifiers": {
+     "blast_radius_pct": 25,
+     "warning_seconds_add": 0.35,
+     "hit_damage_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Ignite",
+  "spell": "Ignite",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.H.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Ignite.A",
+    "modifiers": {
+     "duration_pct": 20,
+     "damage_per_second_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Ignite.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "healing_reduction_pp": 5
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Meteor",
+  "spell": "Meteor",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.S.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Meteor.A",
+    "modifiers": {
+     "blast_radius_pct": -25,
+     "warning_seconds_add": -0.2
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Meteor.B",
+    "modifiers": {
+     "blast_radius_pct": 20,
+     "warning_seconds_add": 0.4,
+     "hit_damage_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.PhoenixRebirth",
+  "spell": "PhoenixRebirth",
+  "school": "Fire",
+  "minRank": 5,
+  "site": "GDE.Site.M.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.PhoenixRebirth.A",
+    "modifiers": {
+     "revive_hp_flat": -5,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.PhoenixRebirth.B",
+    "modifiers": {
+     "revive_hp_flat": 5,
+     "mana_cost_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FrostBolt",
+  "spell": "FrostBolt",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.A.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FrostBolt.A",
+    "modifiers": {},
+    "superseded": {
+     "projectile_speed_pct": 15,
+     "slow_duration_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.FrostBolt.B",
+    "modifiers": {
+     "slow_duration_pct": 20,
+     "hit_damage_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.IceShards",
+  "spell": "IceShards",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.H.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.IceShards.A",
+    "modifiers": {
+     "cone_width_pct": 20,
+     "range_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.IceShards.B",
+    "modifiers": {
+     "cone_width_pct": -25,
+     "range_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FrostNova",
+  "spell": "FrostNova",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.S.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FrostNova.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "root_duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.FrostNova.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.GlacialWard",
+  "spell": "GlacialWard",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.M.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.GlacialWard.A",
+    "modifiers": {
+     "shield_pct": 15,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.GlacialWard.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "shield_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.IceWall",
+  "spell": "IceWall",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.A.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.IceWall.A",
+    "modifiers": {},
+    "superseded": {
+     "wall_height_pct": 20,
+     "wall_length_pct": -20
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.IceWall.B",
+    "modifiers": {
+     "wall_length_pct": 20,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FrozenTomb",
+  "spell": "FrozenTomb",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.H.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FrozenTomb.A",
+    "modifiers": {
+     "duration_pct": -15,
+     "cooldown_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.FrozenTomb.B",
+    "modifiers": {
+     "duration_pct": 10,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Blizzard",
+  "spell": "Blizzard",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.S.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Blizzard.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "damage_per_second_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Blizzard.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "damage_per_second_pct": 12
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.PermafrostLance",
+  "spell": "PermafrostLance",
+  "school": "Frost",
+  "minRank": 5,
+  "site": "GDE.Site.M.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.PermafrostLance.A",
+    "modifiers": {
+     "range_pct": 20,
+     "windup_seconds_add": 0.2
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.PermafrostLance.B",
+    "modifiers": {
+     "combo_bonus_pp": 5,
+     "hit_damage_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Spark",
+  "spell": "Spark",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.A.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Spark.A",
+    "modifiers": {
+     "range_pct": 20,
+     "hit_damage_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Spark.B",
+    "modifiers": {
+     "projectile_speed_pct": 20,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Gust",
+  "spell": "Gust",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.H.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Gust.A",
+    "modifiers": {
+     "cone_width_pct": 25,
+     "knockback_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Gust.B",
+    "modifiers": {
+     "cone_width_pct": -25,
+     "knockback_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.LightningDash",
+  "spell": "LightningDash",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.S.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.LightningDash.A",
+    "modifiers": {
+     "travel_pct": -20,
+     "cooldown_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.LightningDash.B",
+    "modifiers": {
+     "travel_pct": 15,
+     "hit_damage_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.StaticField",
+  "spell": "StaticField",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.M.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.StaticField.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.StaticField.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Thunderbolt",
+  "spell": "Thunderbolt",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.A.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Thunderbolt.A",
+    "modifiers": {
+     "range_pct": 15,
+     "windup_seconds_add": 0.2
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Thunderbolt.B",
+    "modifiers": {
+     "windup_seconds_add": -0.1,
+     "hit_damage_pct": -12
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ChainLightning",
+  "spell": "ChainLightning",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.H.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ChainLightning.A",
+    "modifiers": {},
+    "superseded": {
+     "jump_range_pct": 20,
+     "secondary_damage_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.ChainLightning.B",
+    "modifiers": {
+     "jump_range_pct": -20,
+     "first_hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Overcharge",
+  "spell": "Overcharge",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.S.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Overcharge.A",
+    "modifiers": {
+     "duration_pct": 20,
+     "discount_pp": -5
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Overcharge.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "discount_pp": 5,
+     "max_mana_saved_unchanged": 1
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.StormCall",
+  "spell": "StormCall",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.M.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.StormCall.A",
+    "modifiers": {
+     "zone_radius_pct": 20,
+     "warning_seconds_add": 0.3
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.StormCall.B",
+    "modifiers": {
+     "zone_radius_pct": -20,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ArcaneWard",
+  "spell": "ArcaneWard",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.A.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ArcaneWard.A",
+    "modifiers": {
+     "shield_pct": 15,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.ArcaneWard.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "shield_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Knock",
+  "spell": "Knock",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.H.D07.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Knock.A",
+    "modifiers": {
+     "mana_cost_pct": -15,
+     "time_saved_seconds_add": -0.4
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Knock.B",
+    "modifiers": {
+     "time_saved_seconds_add": 0.4,
+     "mana_cost_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ArcaneMissile",
+  "spell": "ArcaneMissile",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.S.D07.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ArcaneMissile.A",
+    "modifiers": {},
+    "superseded": {
+     "range_pct": 20,
+     "homing_strength_pct": -20
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.ArcaneMissile.B",
+    "modifiers": {
+     "homing_strength_pct": 15,
+     "range_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Blink",
+  "spell": "Blink",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.M.D07.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Blink.A",
+    "modifiers": {
+     "travel_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Blink.B",
+    "modifiers": {
+     "travel_pct": 15,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Dispel",
+  "spell": "Dispel",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.A.D07.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Dispel.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "cooldown_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Dispel.B",
+    "modifiers": {
+     "radius_pct": -15,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ManaSiphon",
+  "spell": "ManaSiphon",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.H.D08.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ManaSiphon.A",
+    "modifiers": {
+     "range_pct": 15,
+     "steal_rate_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.ManaSiphon.B",
+    "modifiers": {
+     "range_pct": -20,
+     "damage_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Telekinesis",
+  "spell": "Telekinesis",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.S.D08.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Telekinesis.A",
+    "modifiers": {
+     "range_pct": 15,
+     "pull_distance_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Telekinesis.B",
+    "modifiers": {
+     "pull_distance_pct": 15,
+     "range_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ArcaneBarrage",
+  "spell": "ArcaneBarrage",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.M.D08.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ArcaneBarrage.A",
+    "modifiers": {
+     "spread_pct": -20,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.ArcaneBarrage.B",
+    "modifiers": {
+     "spread_pct": 20,
+     "hit_damage_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Rewind",
+  "spell": "Rewind",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.A.D08.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Rewind.A",
+    "modifiers": {
+     "history_seconds_add": -0.5,
+     "cooldown_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Rewind.B",
+    "modifiers": {
+     "history_seconds_add": 0.5,
+     "heal_cap_flat": -5
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.RecallSigil",
+  "spell": "RecallSigil",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.H.D09.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.RecallSigil.A",
+    "modifiers": {
+     "mana_cost_pct": -15,
+     "channel_seconds_add": 0.5
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.RecallSigil.B",
+    "modifiers": {
+     "channel_seconds_add": -0.25,
+     "mana_cost_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.NightEyes",
+  "spell": "NightEyes",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.S.D09.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.NightEyes.A",
+    "modifiers": {
+     "scan_radius_pct": 20,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.NightEyes.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "scan_radius_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ShadowBolt",
+  "spell": "ShadowBolt",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.M.D09.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ShadowBolt.A",
+    "modifiers": {
+     "mark_duration_pct": 20,
+     "hit_damage_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.ShadowBolt.B",
+    "modifiers": {
+     "mark_duration_pct": -20,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.MistVeil",
+  "spell": "MistVeil",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.A.D09.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.MistVeil.A",
+    "modifiers": {},
+    "superseded": {
+     "radius_pct": 20,
+     "duration_pct": -20
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.MistVeil.B",
+    "modifiers": {
+     "duration_pct": 20,
+     "radius_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.CurseOfFrailty",
+  "spell": "CurseOfFrailty",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.H.D10.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.CurseOfFrailty.A",
+    "modifiers": {
+     "duration_pct": 20,
+     "vulnerability_pp": -3
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.CurseOfFrailty.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "vulnerability_pp": 2
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.SoulLeech",
+  "spell": "SoulLeech",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.S.D10.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.SoulLeech.A",
+    "modifiers": {
+     "heal_fraction_pp": 10,
+     "hit_damage_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.SoulLeech.B",
+    "modifiers": {
+     "heal_fraction_pp": -15,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Vanish",
+  "spell": "Vanish",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.M.D10.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Vanish.A",
+    "modifiers": {
+     "duration_pct": 15,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Vanish.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Hex",
+  "spell": "Hex",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.A.D10.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Hex.A",
+    "modifiers": {
+     "range_pct": 15,
+     "duration_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Hex.B",
+    "modifiers": {
+     "range_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ShadowStep",
+  "spell": "ShadowStep",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.H.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ShadowStep.A",
+    "modifiers": {
+     "travel_pct": -20,
+     "cooldown_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.ShadowStep.B",
+    "modifiers": {
+     "travel_pct": 15,
+     "mana_cost_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.EarthSpike",
+  "spell": "EarthSpike",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.S.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.EarthSpike.A",
+    "modifiers": {},
+    "superseded": {
+     "radius_pct": 20,
+     "hit_damage_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.EarthSpike.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "warning_seconds_add": 0.2,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.StoneSkin",
+  "spell": "StoneSkin",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.M.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.StoneSkin.A",
+    "modifiers": {
+     "temporary_armor_pct": 15,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.StoneSkin.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "temporary_armor_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Entangle",
+  "spell": "Entangle",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.A.D01.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Entangle.A",
+    "modifiers": {
+     "range_pct": 15,
+     "root_duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Entangle.B",
+    "modifiers": {
+     "range_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Regrowth",
+  "spell": "Regrowth",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.H.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Regrowth.A",
+    "modifiers": {
+     "duration_pct": -20,
+     "total_heal_pct": -10
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Regrowth.B",
+    "modifiers": {
+     "duration_pct": 25,
+     "total_heal_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.ThornBarrier",
+  "spell": "ThornBarrier",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.S.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.ThornBarrier.A",
+    "modifiers": {},
+    "superseded": {
+     "wall_length_pct": 20,
+     "damage_per_second_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.ThornBarrier.B",
+    "modifiers": {
+     "wall_length_pct": -20,
+     "damage_per_second_pct": 12
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Quake",
+  "spell": "Quake",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.M.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Quake.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "hit_damage_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Quake.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "hit_damage_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.WildGrowth",
+  "spell": "WildGrowth",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.A.D02.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.WildGrowth.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "total_heal_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.WildGrowth.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "total_heal_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.RadiantBeam",
+  "spell": "RadiantBeam",
+  "school": "Light",
+  "minRank": 5,
+  "site": "GDE.Site.H.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.RadiantBeam.A",
+    "modifiers": {},
+    "superseded": {
+     "range_pct": 15,
+     "damage_per_second_pct": -15
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.RadiantBeam.B",
+    "modifiers": {
+     "range_pct": -20,
+     "damage_per_second_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Sanctuary",
+  "spell": "Sanctuary",
+  "school": "Light",
+  "minRank": 5,
+  "site": "GDE.Site.S.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Sanctuary.A",
+    "modifiers": {},
+    "superseded": {
+     "radius_pct": 20,
+     "duration_pct": -20
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.Sanctuary.B",
+    "modifiers": {
+     "duration_pct": 20,
+     "radius_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Illusion",
+  "spell": "Illusion",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.M.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Illusion.A",
+    "modifiers": {
+     "duration_pct": 25,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Illusion.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Glamour",
+  "spell": "Glamour",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.A.D03.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Glamour.A",
+    "modifiers": {
+     "duration_pct": 15,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Glamour.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.FeatherFall",
+  "spell": "FeatherFall",
+  "school": "Storm",
+  "minRank": 5,
+  "site": "GDE.Site.H.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.FeatherFall.A",
+    "modifiers": {
+     "duration_pct": 25,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.FeatherFall.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.MirrorShield",
+  "spell": "MirrorShield",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.S.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.MirrorShield.A",
+    "modifiers": {
+     "window_seconds_add": 0.2,
+     "mana_cost_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.MirrorShield.B",
+    "modifiers": {
+     "window_seconds_add": -0.2,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Silence",
+  "spell": "Silence",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": "GDE.Site.M.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Silence.A",
+    "modifiers": {
+     "range_pct": 15,
+     "duration_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Silence.B",
+    "modifiers": {
+     "range_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.GravityWell",
+  "spell": "GravityWell",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.A.D04.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.GravityWell.A",
+    "modifiers": {},
+    "superseded": {
+     "radius_pct": 20,
+     "pull_strength_pct": -20
+    },
+    "variant": true
+   },
+   {
+    "id": "GDE.Mastery.GravityWell.B",
+    "modifiers": {
+     "radius_pct": -20,
+     "pull_strength_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.CatForm",
+  "spell": "CatForm",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.H.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.CatForm.A",
+    "modifiers": {
+     "duration_pct": 20,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.CatForm.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.OwlFamiliar",
+  "spell": "OwlFamiliar",
+  "school": "Earth",
+  "minRank": 5,
+  "site": "GDE.Site.S.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.OwlFamiliar.A",
+    "modifiers": {
+     "leash_pct": 15,
+     "duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.OwlFamiliar.B",
+    "modifiers": {
+     "duration_pct": 20,
+     "leash_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.MimicTrap",
+  "spell": "MimicTrap",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.M.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.MimicTrap.A",
+    "modifiers": {
+     "duration_pct": 20,
+     "hit_damage_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.MimicTrap.B",
+    "modifiers": {
+     "duration_pct": -20,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.PhaseDoor",
+  "spell": "PhaseDoor",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": "GDE.Site.A.D05.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.PhaseDoor.A",
+    "modifiers": {
+     "range_pct": -15,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.PhaseDoor.B",
+    "modifiers": {
+     "range_pct": 15,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.Bind",
+  "spell": "Bind",
+  "school": "",
+  "minRank": 5,
+  "site": "GDE.Site.H.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.Bind.A",
+    "modifiers": {
+     "range_pct": -15,
+     "mana_cost_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.Bind.B",
+    "modifiers": {
+     "range_pct": 15,
+     "cooldown_pct": 20
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "GDE.Mastery.SirenLight",
+  "spell": "SirenLight",
+  "school": "",
+  "minRank": 5,
+  "site": "GDE.Site.S.D06.2",
+  "region": null,
+  "choices": [
+   {
+    "id": "GDE.Mastery.SirenLight.A",
+    "modifiers": {
+     "radius_pct": 20,
+     "reveal_duration_pct": -20
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "GDE.Mastery.SirenLight.B",
+    "modifiers": {
+     "reveal_duration_pct": 20,
+     "radius_pct": -15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.CinderGuard",
+  "spell": "CinderGuard",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.CinderGuard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.CinderGuard.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.CinderStep",
+  "spell": "CinderStep",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.CinderStep.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.CinderStep.B",
+    "modifiers": {
+     "distance_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Coalbrand",
+  "spell": "Coalbrand",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.Coalbrand.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Coalbrand.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.ScorchingRay",
+  "spell": "ScorchingRay",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.ScorchingRay.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.ScorchingRay.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.AshenRing",
+  "spell": "AshenRing",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.AshenRing.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.AshenRing.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Cinderfall",
+  "spell": "Cinderfall",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.Cinderfall.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Cinderfall.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.FurnaceBreath",
+  "spell": "FurnaceBreath",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.FurnaceBreath.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.FurnaceBreath.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SearingHalo",
+  "spell": "SearingHalo",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.SearingHalo.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SearingHalo.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.InfernoCrown",
+  "spell": "InfernoCrown",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.InfernoCrown.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.InfernoCrown.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.PhoenixArc",
+  "spell": "PhoenixArc",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.PhoenixArc.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.PhoenixArc.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SolarRupture",
+  "spell": "SolarRupture",
+  "school": "Fire",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.SolarRupture.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SolarRupture.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.HoarfrostMantle",
+  "spell": "HoarfrostMantle",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.HoarfrostMantle.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.HoarfrostMantle.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.IceBridge",
+  "spell": "IceBridge",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.IceBridge.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.IceBridge.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.RimeDisk",
+  "spell": "RimeDisk",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.RimeDisk.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.RimeDisk.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.IcicleRain",
+  "spell": "IcicleRain",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.IcicleRain.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.IcicleRain.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.ShatterOrb",
+  "spell": "ShatterOrb",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.ShatterOrb.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.ShatterOrb.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.WhiteoutVeil",
+  "spell": "WhiteoutVeil",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.WhiteoutVeil.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.WhiteoutVeil.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.AbsoluteZero",
+  "spell": "AbsoluteZero",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.AbsoluteZero.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.AbsoluteZero.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.CometOfWinter",
+  "spell": "CometOfWinter",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.CometOfWinter.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.CometOfWinter.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.GlacierBloom",
+  "spell": "GlacierBloom",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.GlacierBloom.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.GlacierBloom.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.GlacierSentinel",
+  "spell": "GlacierSentinel",
+  "school": "Frost",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.GlacierSentinel.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.GlacierSentinel.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Slipstream",
+  "spell": "Slipstream",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.Slipstream.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Slipstream.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Thunderclap",
+  "spell": "Thunderclap",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.Thunderclap.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Thunderclap.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.WindShear",
+  "spell": "WindShear",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.WindShear.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.WindShear.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.CycloneWard",
+  "spell": "CycloneWard",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.CycloneWard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.CycloneWard.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.ForkedJavelin",
+  "spell": "ForkedJavelin",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.ForkedJavelin.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.ForkedJavelin.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.CelestialConductor",
+  "spell": "CelestialConductor",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.CelestialConductor.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.CelestialConductor.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.EyeOfTheTempest",
+  "spell": "EyeOfTheTempest",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.EyeOfTheTempest.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.EyeOfTheTempest.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Skybreak",
+  "spell": "Skybreak",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.Skybreak.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Skybreak.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.ThunderRelay",
+  "spell": "ThunderRelay",
+  "school": "Storm",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.ThunderRelay.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.ThunderRelay.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.AetherDart",
+  "spell": "AetherDart",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.AetherDart.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.AetherDart.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.PrismSeal",
+  "spell": "PrismSeal",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.PrismSeal.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.PrismSeal.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.AstralFracture",
+  "spell": "AstralFracture",
+  "school": "Arcane",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.AstralFracture.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.AstralFracture.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.UmbralScreen",
+  "spell": "UmbralScreen",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.UmbralScreen.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.UmbralScreen.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.DuskNeedle",
+  "spell": "DuskNeedle",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.DuskNeedle.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.DuskNeedle.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.FalseFootsteps",
+  "spell": "FalseFootsteps",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.FalseFootsteps.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.FalseFootsteps.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.GraspingShade",
+  "spell": "GraspingShade",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.GraspingShade.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.GraspingShade.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.EclipseBlade",
+  "spell": "EclipseBlade",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.EclipseBlade.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.EclipseBlade.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.MoonlessScythe",
+  "spell": "MoonlessScythe",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.MoonlessScythe.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.MoonlessScythe.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.NightfallPrison",
+  "spell": "NightfallPrison",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.NightfallPrison.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.NightfallPrison.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SpectralExchange",
+  "spell": "SpectralExchange",
+  "school": "Shadow",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.SpectralExchange.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SpectralExchange.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.BarkWard",
+  "spell": "BarkWard",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.BarkWard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.BarkWard.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.StoneShard",
+  "spell": "StoneShard",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.StoneShard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.StoneShard.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.BoulderRoll",
+  "spell": "BoulderRoll",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.BoulderRoll.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.BoulderRoll.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.LivingBastion",
+  "spell": "LivingBastion",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.LivingBastion.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.LivingBastion.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Rootbridge",
+  "spell": "Rootbridge",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.Rootbridge.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Rootbridge.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.MountainHeart",
+  "spell": "MountainHeart",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.MountainHeart.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.MountainHeart.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SeismicFault",
+  "spell": "SeismicFault",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.SeismicFault.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SeismicFault.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.TitansHand",
+  "spell": "TitansHand",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.TitansHand.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.TitansHand.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Worldroot",
+  "spell": "Worldroot",
+  "school": "Earth",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.Worldroot.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Worldroot.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.LanternWard",
+  "spell": "LanternWard",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.LanternWard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.LanternWard.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.MercyTouch",
+  "spell": "MercyTouch",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.MercyTouch.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.MercyTouch.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Sunlance",
+  "spell": "Sunlance",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "H",
+  "choices": [
+   {
+    "id": "SP.Mastery.Sunlance.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Sunlance.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.BeaconGlyph",
+  "spell": "BeaconGlyph",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.BeaconGlyph.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.BeaconGlyph.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.DawnCircle",
+  "spell": "DawnCircle",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.DawnCircle.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.DawnCircle.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.GuidingStar",
+  "spell": "GuidingStar",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.GuidingStar.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.GuidingStar.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.PrismaticRay",
+  "spell": "PrismaticRay",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.PrismaticRay.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.PrismaticRay.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.PurityWave",
+  "spell": "PurityWave",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "S",
+  "choices": [
+   {
+    "id": "SP.Mastery.PurityWave.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.PurityWave.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.JudgmentRing",
+  "spell": "JudgmentRing",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.JudgmentRing.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.JudgmentRing.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.RadiantSpear",
+  "spell": "RadiantSpear",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.RadiantSpear.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.RadiantSpear.B",
+    "modifiers": {
+     "projectile_speed_pct": 15,
+     "mana_cost_pct": 10
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.RestoringThread",
+  "spell": "RestoringThread",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.RestoringThread.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.RestoringThread.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SolarAegis",
+  "spell": "SolarAegis",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "M",
+  "choices": [
+   {
+    "id": "SP.Mastery.SolarAegis.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SolarAegis.B",
+    "modifiers": {
+     "cooldown_pct": -10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.AuroraCovenant",
+  "spell": "AuroraCovenant",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.AuroraCovenant.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.AuroraCovenant.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.ConstellationWard",
+  "spell": "ConstellationWard",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.ConstellationWard.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.ConstellationWard.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.Daybreak",
+  "spell": "Daybreak",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.Daybreak.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.Daybreak.B",
+    "modifiers": {
+     "cast_range_pct": 10,
+     "mana_cost_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ },
+ {
+  "id": "SP.Mastery.SeraphicVerdict",
+  "spell": "SeraphicVerdict",
+  "school": "Light",
+  "minRank": 5,
+  "site": null,
+  "region": "A",
+  "choices": [
+   {
+    "id": "SP.Mastery.SeraphicVerdict.A",
+    "modifiers": {
+     "windup_pct": -15,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   },
+   {
+    "id": "SP.Mastery.SeraphicVerdict.B",
+    "modifiers": {
+     "range_pct": 10,
+     "mana_per_second_pct": 15
+    },
+    "superseded": {},
+    "variant": false
+   }
+  ]
+ }
+]

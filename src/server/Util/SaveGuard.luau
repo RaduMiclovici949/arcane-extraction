@@ -237,6 +237,7 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Trades.Searches", check = arrayOf(record({ Query = "string", Rarity = "string?" })) }, -- v24
 	{ path = "Sigils.Bought", check = arrayOf(record({ Cover = "number", Gold = "boolean" })) }, -- v24
 	{ path = "Extras.History", check = arrayOf(record({})) },
+	{ path = "Extras.MasteryChoice", check = mapOf(isString) }, -- v31 (0.47 G02, owner ProgressExtrasService)
 	-- v26 (0.46 WP11 housing)
 	{
 		path = "House.Decor",

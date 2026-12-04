@@ -20,7 +20,7 @@ local Context = require(script.Parent.Context)
 
 local Reactive = {}
 
-type Ward = { share: number, left: number, interval: number, nextAt: number, expires: number }
+type Ward = { share: number, left: number, interval: number, nextAt: number, expires: number, spell: Spells.SpellDef }
 type Halo = { owner: Player, spell: Spells.SpellDef, left: number, nextAt: number }
 type Exchange = { spell: Spells.SpellDef }
 
@@ -29,6 +29,7 @@ local halos: { [Humanoid]: Halo } = setmetatable({}, { __mode = "k" }) :: any
 local exchanges: { [Humanoid]: Exchange } = setmetatable({}, { __mode = "k" }) :: any
 
 local PROJECTILE_DELIVERY = { Projectile = true, Status = true }
+local reactiveCtx: Context.Ctx? = nil -- set by start (0.47 G02 mastery reports)
 
 function Reactive.addWard(humanoid: Humanoid, spell: Spells.SpellDef)
 	local spec = spell.ward :: { share: number, count: number, interval: number? }
@@ -38,6 +39,7 @@ function Reactive.addWard(humanoid: Humanoid, spell: Spells.SpellDef)
 		interval = spec.interval or 0,
 		nextAt = 0,
 		expires = os.clock() + (spell.duration :: number),
+		spell = spell,
 	}
 end
 
@@ -77,6 +79,11 @@ local function wardFactor(humanoid: Humanoid, info: any): number
 	end
 	ward.left -= 1
 	ward.nextAt = now + ward.interval
+	-- 0.47 G02: a ward that blunted a real hostile projectile was a meaningful use
+	local owner = Players:GetPlayerFromCharacter(humanoid.Parent)
+	if reactiveCtx and owner and info.source ~= owner then
+		Context.report(reactiveCtx, owner, ward.spell, "shield", humanoid)
+	end
 	if ward.left <= 0 then
 		wards[humanoid] = nil
 	end
@@ -123,12 +130,16 @@ local function onDamaged(ctx: Context.Ctx, humanoid: Humanoid, fact: any)
 				Reactive.decoy(ctx, exchange.spell, root.Position, spec.decoy)
 			end
 			local owner = Players:GetPlayerFromCharacter(humanoid.Parent)
-			ctx.Combat:Heal(humanoid, math.min(spec.max, fact.healthLost), owner)
+			local healed = ctx.Combat:Heal(humanoid, math.min(spec.max, fact.healthLost), owner)
+			if owner then
+				Context.healed(ctx, owner, exchange.spell, humanoid, healed) -- 0.47 G02
+			end
 		end
 	end
 end
 
 function Reactive.start(ctx: Context.Ctx)
+	reactiveCtx = ctx
 	ctx.Combat:AddIncomingModifier(wardFactor)
 	ctx.Combat:OnDamaged(function(humanoid, fact)
 		onDamaged(ctx, humanoid, fact)

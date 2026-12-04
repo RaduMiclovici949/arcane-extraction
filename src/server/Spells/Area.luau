@@ -39,6 +39,9 @@ local function burst(ctx: Context.Ctx, cast: Context.Cast, spell: Spells.SpellDe
 	if spell.allies then
 		for _, humanoid in Context.inRadius(center, radius) do
 			if Context.isAlly(ctx, cast.player, humanoid) then
+				if humanoid.Health < humanoid.MaxHealth then
+					Context.report(ctx, cast.player, spell, "heal", humanoid) -- 0.47 G02: a hurt ally
+				end
 				Context.applyStatuses(ctx, cast.player, spell, humanoid)
 			end
 		end

@@ -127,6 +127,7 @@ local function shadowStep(ctx: Context.Ctx, cast: Context.Cast): (boolean, strin
 	end
 	local spot = standAt(behind) or behind
 	Context.moveCharacter(cast.character, spot, best.Position - spot)
+	Context.report(ctx, cast.player, spell, "control", nil, best.Position) -- 0.47 G02: a valid enemy
 	ctx.fx(spell.id, "Teleport", { from = from, to = spot })
 	return true
 end
