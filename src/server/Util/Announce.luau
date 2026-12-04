@@ -6,10 +6,28 @@
 --     and settled (the find is committed), one message per run, and at most
 --     one per user every UniverseCooldown seconds (rate limit, collapsed).
 
+--   * 0.47 C03 privacy: the finder's AnnounceFinds pref (Config/Settings)
+--     decides the name: "Name" = display name, "Anonymous" = a fixed
+--     "A wizard", "Off" = no announcement of their finds at all (`who`).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Text = require(ReplicatedStorage.Shared.Util.Text)
+
 local Announce = {}
 
 Announce.UniverseCooldown = 300 -- [DEFAULT] (0.46 autonomous design)
 Announce.MaxNames = 3
+
+-- The name to announce a finder by, from their AnnounceFinds pref (nil =
+-- they opted out: announce nothing). Unknown values fall back to Anonymous.
+function Announce.who(mode: unknown, displayName: string): string?
+	if mode == "Off" then
+		return nil
+	elseif mode == "Name" or mode == nil then
+		return displayName
+	end
+	return Text.get("Announce.AWizard")
+end
 
 local function rank(order: any, rarity: string): number
 	return table.find(order, rarity) or 1

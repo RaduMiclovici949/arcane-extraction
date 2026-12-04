@@ -4,6 +4,9 @@
 --   Neighborhood : Shops.Home, cheaper, offers gated by house tier and by
 --                  finished research (Config/Research)
 -- 0.46 M6.7: non-essential stock rotates every 4 h (Shared/Util/ShopRotation).
+-- 0.47 C04: with the EconomyVendors flag on, the 0.47 vendor offers
+-- (Shops.Vendor047: sidegrades, material sinks) are on sale too; an offer
+-- with `materials` takes those crafting materials in the same transaction.
 --
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
 -- looks up the price, checks the gates and stash space BEFORE taking gold,
@@ -19,6 +22,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Relocation = require(Shared.Util.Relocation)
 local ShopRotation = require(Shared.Util.ShopRotation)
 local PresetQuote = require(Shared.Util.PresetQuote)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local Spellbook = require(script.Parent.Parent.Parent.Util.Spellbook)
@@ -43,6 +47,23 @@ local function offersHere(): { [string]: Shops.Offer }?
 	return nil
 end
 
+-- 0.47 C04: an offer by id here: the base list, then the vendor offers
+-- while the EconomyVendors flag is on.
+local function offerHere(offerId: string): Shops.Offer?
+	local offers = offersHere()
+	if not offers then
+		return nil
+	end
+	if offers[offerId] then
+		return offers[offerId]
+	end
+	if not FeatureFlags.isEnabled(Shops.VendorFlag) then
+		return nil
+	end
+	local shop = if PlaceInfo.kind() == "Tavern" then "Tavern" else "Home"
+	return Shops.Vendor047ById[shop][offerId]
+end
+
 -- Why this player can't buy this offer right now (nil = allowed).
 local function gateReason(data: any, offer: Shops.Offer): string?
 	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
@@ -60,8 +81,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 	if typeof(offerId) ~= "string" or #(offerId :: string) > 64 then
 		return
 	end
-	local offers = offersHere()
-	local offer = offers and offers[offerId :: string]
+	local offer = offerHere(offerId :: string)
 	local template = offer and Items[offer.templateId]
 	if not offer or not template then
 		return
@@ -88,6 +108,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 	local ok, failure = InventoryService:Transact(player, {
 		reason = `Shop:{offer.templateId}`,
 		spendGold = offer.price,
+		takeMaterials = offer.materials,
 		grantToStash = { { templateId = offer.templateId } },
 	})
 	if not ok then
@@ -95,6 +116,11 @@ local function onRequestBuy(player: Player, offerId: unknown)
 			player,
 			if failure == "stash full"
 				then Text.get("Shop.YourStashIsFull")
+				elseif
+					failure
+					and string.sub(failure, 1, 11) == "not enough "
+					and failure ~= "not enough gold"
+				then Text.format("Shop.NotEnoughMaterials", { material = string.sub(failure, 12) })
 				elseif failure == "not enough gold" then Text.format(
 					"Shop.NotEnoughGoldNeeded",
 					{ price = offer.price }
