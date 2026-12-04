@@ -223,6 +223,7 @@ local ADDED: { { string } } = {
 		"Study.Active",
 		"Study.Proven",
 	}, -- v28 (0.47A school starter + public study)
+	{}, -- v29 (0.47 E OB-E-22: item instances may carry u; no template change)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),

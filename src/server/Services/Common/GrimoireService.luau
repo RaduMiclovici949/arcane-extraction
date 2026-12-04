@@ -265,7 +265,9 @@ function GrimoireService:Start()
 	if LootService then
 		LootService:OnFound(function(player: Player, found: { any })
 			for _, entry in found do
-				discover(player, entry.id)
+				if not entry.u then -- 0.47 E OB-E-22: an unidentified find is revealed by appraisal
+					discover(player, entry.id)
+				end
 			end
 		end)
 	end

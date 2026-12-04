@@ -60,8 +60,9 @@ ItemLedger.SettableFields = table.freeze({
 	id = "string", -- masterwork upgrade: the new template (must exist)
 	tier = "number", -- with id: the new template's tier
 	trait = "string", -- legacy per-instance trait: may only be CLEARED (primary traits stay fixed)
+	u = "boolean", -- 0.47 E OB-E-22 unidentified (save v29): may only be CLEARED (appraisal)
 })
-local CLEAR_ONLY = table.freeze({ trait = true })
+local CLEAR_ONLY = table.freeze({ trait = true, u = true })
 
 local function checkSetFields(data: any, set: any, templates: { [string]: any }): (number?, string?)
 	if type(set) ~= "table" or type(set.uid) ~= "string" then
@@ -182,6 +183,9 @@ function ItemLedger.audit(data: any, templates: { [string]: any }?): Audit
 			table.insert(report.malformed, { place = place, problem = "missing uid" })
 		elseif type(item.id) ~= "string" then
 			table.insert(report.malformed, { place = place, problem = "missing id" })
+		elseif item.u ~= nil and item.u ~= true then
+			-- 0.47 E OB-E-22 (save v29): `u` is absent or true
+			table.insert(report.malformed, { place = place, problem = "bad unidentified flag" })
 		else
 			seen[item.uid] = seen[item.uid] or {}
 			table.insert(seen[item.uid], place)

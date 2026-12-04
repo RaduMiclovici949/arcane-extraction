@@ -54,7 +54,7 @@ local REMOTE_NAMES = {
 	"RequestCaravanBuy", -- (tripId: string, index: number)  buy one unit from a stopped caravan / its public fallback supply in reach
 	"CaravanStock", -- (server -> client: { tripId, name, fallback, selling, left, mine, perPlayer, offers = { index, name, price } })
 	"RequestAppraise", -- (uid: string, useLens: boolean?)  0.47 C03, RareProvenance flag, Tavern/Neighborhood: appraise a stash item for a fee (0.47 E: or with an appraisal lens, SpecialLoot047)
-	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee })  0.47 C03
+	"AppraisalReport", -- (server -> client: { uid, id, name, rarity, condition?, conditionMultiplier?, merchantValue?, tradable, curse?, certificate, fee, identified? })  0.47 C03
 	-- 0.47 C02 gear (GearProgression flag; Tavern / Neighborhood, never in a run)
 	"RequestSocket", -- (gearUid: string, runeUid: string)  RunestoneService; both in your stash
 	"RequestUnsocket", -- (gearUid: string)  RunestoneService; destroys the socketed runestone

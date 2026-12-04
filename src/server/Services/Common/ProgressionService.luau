@@ -255,7 +255,8 @@ local function onExtracted(player: Player, summary: any)
 	-- first catalogue of an item (Unknown or Discovered -> Catalogued) pays a little XP
 	local firsts = 0
 	for _, item in summary.items do
-		if GrimoireRules.catalogue(data.Grimoire, item.id) then
+		-- 0.47 E OB-E-22: an unidentified find is catalogued when appraised
+		if not item.u and GrimoireRules.catalogue(data.Grimoire, item.id) then
 			firsts += 1
 		end
 	end

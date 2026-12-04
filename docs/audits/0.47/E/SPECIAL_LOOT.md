@@ -35,7 +35,7 @@ The named relics **are not** the 8 FD46-02 jackpot items: their names, districts
 - `ExplorationService` completion grants `SpecialLoot047.secretGrants`: the reward first, then every relic bound to that secret (40 `GDE.Flex.*` relics, matched by their lore "trace of <secret>", plus the Index of Missing Names). This happens once per account under the existing receipt `discovery:<id>` and the durable claim `Quests.ItemClaims["CLAIM.<id>"]`, which survive Ascension.
 - **Custody changed to physical** (bible: extract to keep). The items go into the run bag inside the claim. What does not fit is laid as an owner-reserved drop (`ReservedDropService`, QA46-01). If neither is possible, nothing is committed, the player is told to make room (`Explore.BagFull`), and the last step can be repeated.
 - `Explore.RewardDelivered` now says "You found {item}! Extract to keep it."
-- Death or arrest loses them like any expedition loot. The secret stays solved, so the account's one find is spent. **[DEFAULT]** (0.47 autonomous design): this keeps the unique-find excitement. The founder may prefer a re-claim on loss.
+- Death or arrest loses them like any expedition loot. The secret stays solved (one Atlas credit), but a lost item is owed back once per loss (OB-E-21, see "Custody" below).
 
 **Named relics (bible sources).**
 - Caches: the Anchor at `GDE.Socket.A.D10.02`, the Coin at `S.D04.06`, the Crown at `A.D06.06`, and the Mirror at `A.D04.06` (only after `GDE.Secret.A.D04.1` is solved).
@@ -75,7 +75,7 @@ The named relics **are not** the 8 FD46-02 jackpot items: their names, districts
 | Broom handling | turnResponsiveness 25, accelRate 6 /s, landingWindow 8 s | `Config/Brooms.ItemHandling` |
 | Lens value | consumable value of its rarity × tier | `special047_template` |
 | Ringward lens vendor offer | 120 g + 2 Glass | `Config/Shops` |
-| Secret artifact lost on death after the one claim | no re-claim | `ExplorationService` |
+| Secret artifact lost before extraction | re-yielded once per loss (OB-E-21, "Custody") | `Util/SecretCustody` |
 
 ## Changed tests (the rule they pinned was amended by FA-0.47-05)
 
@@ -88,7 +88,7 @@ The named relics **are not** the 8 FD46-02 jackpot items: their names, districts
 
 ## Not done (seams)
 
-- **"Unidentified until appraised"** (bible lens text): this needs a per-instance field, which changes the save shape. The parent owns DataVersion. Lenses currently pay for appraisal and complete the report.
+- ~~"Unidentified until appraised"~~: done in "Custody" below (OB-E-22, save v29, narrowed by FA-0.47-07).
 - Item mutations and serials: G / 0.65. The home appraisal station UI is F (the appraiser exists in the Tavern and Neighborhood places).
 - `Config/AcquisitionSources` status rows are unchanged. The named relics' sources are bound through `SpecialLoot047`; a status refresh belongs to the next audit regeneration.
 - No Studio run in this lane (brief: no Studio). The script below is for the E runtime bench.
@@ -102,6 +102,59 @@ Set the Workspace attributes `Feature_SpecialLoot047 = true`, `Feature_Explorati
 3. **Full bag:** fill the bag and solve a secret. With a character present, the artifacts lie on the ground as owner-reserved drops.
 4. **Broom item:** grant `GDE.Equipment.*` into the bag (`DebugInventoryRefresh` / `CreateIntoBag`), then press V. `BroomSpeed` is the tier speed × the trait, `BroomTurn` / `BroomAccel` are set, and flight eases. Dismount above 20 studs: the fall damage is scaled by the landing trait. Die: the broom is lost.
 5. **Lens:** in the Tavern, buy `GDE.Utility.0015` (EconomyVendors on) and press "Use lens" on a tier-1 item. The fee is 0, the lens is gone, and the report says "Paid with".
+
+## Custody (OB-E-21, OB-E-22; branch `feature/0.47E-custody`)
+
+**OB-E-21: a lost secret artifact is never permanently unreachable.**
+- A secret is still solved once per account (receipt `discovery:<id>`, claim `CLAIM.<id>`); the Atlas credit is never repeated.
+- **A loss marks the item owed:** `Quests.ItemClaims["RELOST.<itemId>"] = true`, in the existing durable claim map (survives Ascension; no new save field). Two cases count as a loss:
+  - the run ends in **death or arrest** with the item in the bag (`SecretCustodyService` settlement step "SecretCustody", durable, every place);
+  - an owner-reserved drop of it is **never picked up** before the run ends (`ReservedDropService:OnReleased`).
+- An item is marked owed only when the account holds no copy anywhere: every `ItemLedger` location (stash, equipped, bag, packed, recovery inbox, pouch / eternal vault, house chests, trade escrow) plus this run's reserved drops (`InventoryService:HoldsTemplate`, `ReservedDropService:Holds`).
+- **Holding the item again clears the mark** (`InventoryService:OnChanged`), for example after a Sigil restoration or a trade.
+- A sale, trade, gift, salvage or voluntary drop is not a loss, so nothing is owed and nothing can be farmed.
+- **Re-yield:**
+  - With something owed, the solved secret's trail opens again (`Explore.ReclaimTrail`).
+  - The last step re-yields exactly the owed items that are still held nowhere, under receipt `reclaim:<secretId>:<runId>` (kind `SecretReclaim`): at most one re-yield per secret per run. The same claim clears their marks.
+  - Delivery is the same physical custody as before: bag, then a reserved drop. Extraction stays the way to keep it.
+- Limitation: a reserved drop released after its owner left the server (the 90 s leave grace) is not marked, because the profile is gone.
+
+**OB-E-22: "unidentified until appraised", narrowed by founder FA-0.47-07.**
+- **Set (`Config/Unidentified047`, 8 items):** each is marked `unidentified_at_spawn` in the bible, and its bible acquisition is a concealed, hidden or sealed find behind a puzzle or clue chain:
+  - Town Seal: sealed archive cabinet + access puzzle
+  - Portrait of the Empty Chair: concealed frame compartment
+  - The Canal That Never Was: concealed survey chamber
+  - Ballroom in a Bottle: concealed safe + clue chain
+  - Book of Unwritten Footnotes: restricted-stack clue chain
+  - The Petition Never Answered: hidden court cabinet
+  - Mirror of the Absent Court: hidden mirror-passage puzzle
+  - The Last Unbroken Map: archival compartment + evidence investigation
+- Only the Mirror has a live source (its A.D04.06 cache). The others spawn unidentified once Chapter F/G binds their sources.
+- **Always identified (the test enforces this):**
+  - equipment of any rarity
+  - boss rewards
+  - Perfect Echoes
+  - secret artifacts and relics (so OB-E-21 and OB-E-22 never interact)
+  - the FD46-02 jackpot collectibles
+  - brooms, lenses and all container / pool loot
+- **Mechanism:**
+  - `InventoryService:CreateLoot` sets `u = true` while `Unidentified047` (new, off) and `RareProvenance` are on.
+  - The client only ever gets `Identification.redact` copies (InventorySnapshot, StorageSnapshot, loot cards in LootService / ReservedDropService / CorpseService). A copy carries the uid, the placeholder id `Unidentified.Relic`, the tier, the **rarity** and the slots. It never carries the name, value, condition, lore, set or certificate.
+  - The reveal card keeps its rarity colour, sound and effects, and reads "Unidentified Mythical relic" / "Appraise to reveal". Grimoire discovery, Progression catalogue and announcements use the teaser and wait for the appraisal.
+- **Appraisal (`RequestAppraise(uid, useLens?)`, unchanged remote):**
+  - The fee is the bible `fee_candidate`, 20 × tier, the same on client and server. A lens works as before.
+  - One `Transact` takes the fee or the lens and clears `u` (`ItemLedger` setFields: `u` may only be cleared).
+  - The report has `identified = true`, and the entry is catalogued.
+- **[DEFAULT]** (0.47 autonomous design): an unidentified item sells to an expedition merchant at its normal, hidden price. It is lost or kept like any loot. It can't be traded, listed or gifted between players until it is appraised (`ItemRules.tradeBlockReason`).
+- **Save v29:** the item field `u` (absent or true). The 28 → 29 step removes any stray `u`, so every older item is identified. `ItemLedger.audit` refuses a `u` that is not `true`, and the `Recovery.Inbox` record allows `u: boolean?`. Fixture `Saves.v29`.
+- Tests: `tests/Custody047E.spec.luau` (16).
+
+**Studio script (custody).** Set `Feature_Exploration047`, `Feature_AuthoredWorld`, `Feature_SpecialLoot047`, `Feature_Unidentified047` and `Feature_RareProvenance` to true, `PlaceKind = "Map"` and `MapId = "Map1"`, then press Play.
+1. Solve `GDE.Secret.H.D01.1` (three `DebugPromptTrigger` steps). `Run.Carried` holds `GDE.Flex.0021` and `GDE.Flex.0141`, both identified.
+2. Kill the character while Red. Then `Quests.ItemClaims["RELOST.GDE.Flex.0021"] == true`.
+3. In the next run, walk the trail again. "The trail ... stirs again", the items are back in the bag, and `Progress.Atlas` is unchanged. Walk it again: "already recorded".
+4. From a Server `execute_luau`: `InventoryService:CreateIntoBag(player, "GDE.Item.TheMirroroftheAbsentCourt")`. The bag item has `u = true`, and the client `InventorySnapshot` shows `Unidentified.Relic` with rarity Mythical.
+5. Extract. At the Tavern appraiser the row reads "Unidentified Mythical relic"; appraising it costs 80 g. The report starts "Identified!", the stash item no longer has `u`, and the row shows its name.
 
 <!-- special047:generated:start -->
 

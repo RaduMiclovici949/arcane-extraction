@@ -25,6 +25,7 @@ local Items = require(Shared.Config.Items)
 local Maps = require(Shared.Config.Maps)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Prophecy = require(Shared.Util.Prophecy)
@@ -50,7 +51,9 @@ type ContainerState = {
 	relicRolled: boolean?, -- 0.47 E special loot: this refill's relic roll is done
 }
 
-export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number }
+-- u: 0.47 E OB-E-22, an unidentified find (server callbacks see the real id;
+-- the client and the public announcement get Identification.card)
+export type Found = { id: string, c: string?, uid: string?, rarity: string, value: number, u: boolean? }
 
 local LootService = {}
 
@@ -163,7 +166,11 @@ local function announceLegendaries(player: Player, found: { Found })
 	local finds = {}
 	for _, item in found do
 		local template = Items[item.id]
-		table.insert(finds, { name = if template then template.displayName else item.id, rarity = item.rarity })
+		local name = if item.u
+			then Identification.placeholderName({ id = item.id, r = item.rarity })
+			elseif template then template.displayName
+			else item.id
+		table.insert(finds, { name = name, rarity = item.rarity })
 	end
 	-- Legendary and above (0.3: Mythical, Divine). No location is shared.
 	-- 0.47 C03: the finder's privacy pref picks the name (or no announcement)
@@ -306,6 +313,7 @@ local function onSearch(state: ContainerState, player: Player)
 				uid = item.uid,
 				rarity = ItemRules.rarityOf({ id = templateId }),
 				value = ItemRules.sellPrice(item) or 0,
+				u = if Identification.isUnidentified(item) then true else nil,
 			})
 			if template and template.treasureMap and TreasureMapService then
 				TreasureMapService:MapFound(player)
@@ -319,8 +327,13 @@ local function onSearch(state: ContainerState, player: Player)
 	scheduleRefresh(state)
 
 	if #found > 0 then
-		LootFound:FireClient(player, found)
-		announceLegendaries(player, found)
+		-- OB-E-22: the client card of an unidentified find keeps its rarity, not its identity
+		local cards: { Found } = {}
+		for _, entry in found do
+			table.insert(cards, Identification.card(entry, entry))
+		end
+		LootFound:FireClient(player, cards)
+		announceLegendaries(player, cards)
 		for _, callback in foundCallbacks do
 			task.spawn(callback, player, found, state.part)
 		end

@@ -36,6 +36,7 @@ end
 function AnnounceService:Message(player: Player, summary: any, now: number): string?
 	local items = {}
 	for _, item in summary.items or {} do
+		-- 0.47 E OB-E-22: item.name of an unidentified find is its teaser
 		table.insert(items, { name = item.name or item.id, rarity = ItemRules.rarityOf({ id = item.id }) })
 	end
 	-- 0.47 C03: the finder's AnnounceFinds pref (Name / Anonymous / Off)

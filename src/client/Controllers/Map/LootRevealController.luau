@@ -19,6 +19,7 @@ local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
+local Identification = require(Shared.Util.Identification)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Captions = require(script.Parent.Parent.Parent.Util.Captions)
@@ -190,7 +191,8 @@ local function card(found: any, order: number)
 	stroke.Parent = frame
 	local name = Ui.label(
 		frame,
-		if template then template.displayName else found.id,
+		-- 0.47 E OB-E-22: a mysterious find shows its rarity teaser (FA-0.47-07)
+		if found.u then Identification.name(found) elseif template then template.displayName else found.id,
 		UDim2.new(1, -12, 0, 36),
 		UDim2.fromOffset(6, 6),
 		14
@@ -204,7 +206,9 @@ local function card(found: any, order: number)
 	local condition = if found.c then ItemRules.conditionOf({ id = found.id, c = found.c }) else nil
 	local bottom = Ui.label(
 		frame,
-		(if condition then `{condition}  ·  ` else "") .. `{found.value}g`,
+		if found.u
+			then Text.get("Ui.LootReveal.AppraiseToReveal")
+			else (if condition then `{condition}  ·  ` else "") .. `{found.value}g`,
 		UDim2.new(1, -12, 0, 18),
 		UDim2.fromOffset(6, 68),
 		13,

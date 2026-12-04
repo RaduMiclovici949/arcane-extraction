@@ -54,6 +54,7 @@ local Provenance = require(Shared.Util.Provenance)
 local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
 local SchoolStudy = require(Shared.Util.SchoolStudy)
+local Identification = require(Shared.Util.Identification)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
@@ -72,6 +73,7 @@ type ItemInstance = {
 	trait: string?,
 	e: number?,
 	ef: number?,
+	u: boolean?, -- 0.47 E OB-E-22 (v29): unidentified until appraised (Shared/Util/Identification)
 }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
@@ -180,13 +182,16 @@ local function claimReadyTimes(data: any): { [string]: number }
 	return result
 end
 
+-- 0.47 E OB-E-22: an unidentified item reaches the client only as its
+-- redacted copy (Identification.redactList: the same table when none is).
 local function snapshot(data: any)
+	local redact = Identification.redactList
 	return {
-		stash = data.Stash,
+		stash = redact(data.Stash),
 		stashSlots = stashSlotsFor(data),
 		equipped = data.Equipped,
-		carried = if data.Run then data.Run.Carried else {},
-		packed = data.Packed,
+		carried = redact(if data.Run then data.Run.Carried else {}),
+		packed = redact(data.Packed),
 		bagSlots = bagSlotsFor(data),
 		gearScore = GearScore.compute(data.Equipped),
 		inRun = data.Run ~= nil,
@@ -200,7 +205,7 @@ local function snapshot(data: any)
 			then VaultRules.nextCost(data.StashSlots)
 			else nil,
 		materials = data.Materials,
-		recovery = if data.Recovery then data.Recovery.Inbox else {}, -- FB.14
+		recovery = redact(if data.Recovery then data.Recovery.Inbox else {}), -- FB.14
 	}
 end
 
@@ -897,6 +902,22 @@ end
 -- Public API (server only): the bag during a run (Run.Carried)
 ---------------------------------------------------------------------------
 
+-- 0.47 E OB-E-21: does the account hold an item of this template anywhere
+-- (every ItemLedger location: stash, equipped, bag, packed, recovery inbox,
+-- pouch / eternal vault, house chests, trade escrow)?
+function InventoryService:HoldsTemplate(player: Player, templateId: string): boolean
+	local data = getData(player)
+	if not data then
+		return false
+	end
+	for _, at in ItemLedger.locations(data) do
+		if type(at.item) == "table" and at.item.id == templateId then
+			return true
+		end
+	end
+	return false
+end
+
 -- Read-only copy (frozen) of the bag.
 function InventoryService:GetCarried(player: Player): { ItemInstance }
 	local data = getData(player)
@@ -938,6 +959,11 @@ end
 -- puts it in a bag; ReservedDropService keeps it on the ground, QA46-01).
 function InventoryService:CreateLoot(templateId: string, condition: string?): ItemInstance?
 	local item = self:CreateItem(templateId, false, condition)
+	-- 0.47 E OB-E-22 (FA-0.47-07): the few mysterious finds of
+	-- Config/Unidentified047 are found unidentified (Unidentified047 flag)
+	if item and Identification.spawnsNow(templateId) then
+		item.u = true
+	end
 	-- 0.3: found equipment rolls a rarity + secondaries (GearRarity flag)
 	local template = Items[templateId]
 	if item and template and GearRarity.Pools[template.kind] and FeatureFlags.isEnabled("GearRarity") then

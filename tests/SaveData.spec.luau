@@ -463,6 +463,8 @@ SHAPES[27] = SHAPES[26]
 	.. "\nCosmetics.ImpactEffect:string\nCosmetics.WandSkin:string"
 -- v28 (0.47A): school starter + public study
 SHAPES[28] = SHAPES[27] .. "\nSpellbook.Starter:string\nStudy:table\nStudy.Active:boolean\nStudy.Proven:number"
+-- v29 (0.47 E OB-E-22): item instances may carry u (no template change)
+SHAPES[29] = SHAPES[28]
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do
