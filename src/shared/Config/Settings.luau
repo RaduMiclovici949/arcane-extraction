@@ -129,6 +129,18 @@ local prefs: { [string]: Pref } = {
 	Notify_Warnings = { kind = "bool", default = true, label = "Warnings and refusals", group = "Notifications" },
 	Notify_Info = { kind = "bool", default = true, label = "General information", group = "Notifications" },
 	Notify_Server = { kind = "bool", default = true, label = "Server-wide finds", group = "Notifications" },
+	-- 0.47 C03 announcement privacy: how YOUR great finds are announced to
+	-- others (Name = as before, Anonymous = "A wizard", Off = never) and
+	-- whether your rarest certified find shows on your hub nameplate.
+	-- [DEFAULT] (0.47 autonomous design)
+	AnnounceFinds = {
+		kind = "enum",
+		default = "Name",
+		options = { "Name", "Anonymous", "Off" },
+		label = "Announce my great finds",
+		group = "Notifications",
+	},
+	ShowRareFlex = { kind = "bool", default = true, label = "Show my rarest find", group = "Notifications" },
 	-- Touch layout (FD42.43.b): button centres as screen fractions, size in px
 	TouchCastX = {
 		kind = "number",

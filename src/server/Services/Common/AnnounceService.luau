@@ -22,6 +22,7 @@ local AnnounceService = {}
 local TOPIC = "AE_GreatFinds"
 
 local RaidService: any
+local SettingsService: any
 local Notify = Net.get("Notify")
 local lastAt: { [number]: number } = {}
 
@@ -37,11 +38,18 @@ function AnnounceService:Message(player: Player, summary: any, now: number): str
 	for _, item in summary.items or {} do
 		table.insert(items, { name = item.name or item.id, rarity = ItemRules.rarityOf({ id = item.id }) })
 	end
-	return Announce.universe(summary.outcome, player.DisplayName, items, Rarity.Order, now, lastAt[player.UserId])
+	-- 0.47 C03: the finder's AnnounceFinds pref (Name / Anonymous / Off)
+	local who =
+		Announce.who(if SettingsService then SettingsService:Get(player).AnnounceFinds else nil, player.DisplayName)
+	if not who then
+		return nil
+	end
+	return Announce.universe(summary.outcome, who, items, Rarity.Order, now, lastAt[player.UserId])
 end
 
 function AnnounceService:Init(registry)
 	RaidService = registry.RaidService
+	SettingsService = registry.SettingsService
 end
 
 function AnnounceService:Start()

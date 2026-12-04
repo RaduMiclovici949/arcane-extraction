@@ -430,7 +430,7 @@ function HomeController:Start()
 		stationType = "HomeShop",
 		title = "Home Shop",
 		note = "Cheaper than the Tavern. A bigger house and finished research unlock more.",
-		offers = Shops.Home,
+		offers = Shops.listFor("Home", FeatureFlags.isEnabled(Shops.VendorFlag)), -- 0.47 C04
 		lockedReason = function(offer)
 			if not home or (home.facilityTier or home.houseTier) < (offer.houseTier or 0) then
 				return `needs facility tier {offer.houseTier}`

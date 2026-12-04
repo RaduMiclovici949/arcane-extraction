@@ -302,6 +302,25 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 C03: noncombat rare flex (your rarest certified find on your
+	-- nameplate in hubs, RareFlexService) and the Tavern appraiser
+	-- (AppraisalService, a gold sink that changes nothing on the item).
+	-- Off = no flex line, the appraiser refuses.
+	RareProvenance = {
+		default = false,
+		since = "0.47",
+		gate = "Economy047 tests + Studio appraisal and nameplate flex run",
+		description = "Rare-find flex on hub nameplates and the Tavern appraiser.",
+	},
+	-- 0.47 C04: extra vendor stock in the Tavern / home shop (Config/Shops
+	-- Vendor047: sidegrade offers and material sinks through ShopService).
+	-- Off = the 0.46 shop lists.
+	EconomyVendors = {
+		default = false,
+		since = "0.47",
+		gate = "Economy047 quiet-server model tests + Studio shop purchase run",
+		description = "0.47 sidegrade and material-sink vendor offers.",
+	},
 }
 
 for name, flag in flags do
@@ -354,6 +373,8 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"RareProvenance",
+		"EconomyVendors",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",

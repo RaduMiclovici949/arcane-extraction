@@ -25,6 +25,7 @@ local Snapshot = Net.get("SettingsSnapshot")
 local canSet = RateLimit.new(0.1)
 local canPin = RateLimit.new(0.25)
 local canMark = RateLimit.new(0.25)
+local prefCallbacks: { (Player, string) -> () } = {} -- 0.47 C03: OnPrefChanged
 
 local function mapKey(): string
 	return PlaceInfo.mapId() or PlaceInfo.kind()
@@ -65,6 +66,9 @@ local function onSetPref(player: Player, key: unknown, value: unknown)
 	local ok, normalized = SettingsRules.validate(key, value, stored)
 	if ok then
 		stored[key] = if normalized == Settings.Prefs[key].default then nil else normalized
+		for _, callback in prefCallbacks do
+			task.spawn(callback, player, key)
+		end
 	end
 	send(player) -- a refused value snaps the client back to the saved one
 end
@@ -111,6 +115,11 @@ end
 function SettingsService:Get(player: Player): { [string]: any }
 	local stored = prefsOf(player)
 	return SettingsRules.resolve(stored or {})
+end
+
+-- 0.47 C03: runs after a pref was saved (player, key), e.g. RareFlexService.
+function SettingsService:OnPrefChanged(callback: (Player, string) -> ())
+	table.insert(prefCallbacks, callback)
 end
 
 function SettingsService:Init(registry)

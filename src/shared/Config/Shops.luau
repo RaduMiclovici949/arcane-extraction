@@ -19,6 +19,8 @@ export type Offer = {
 	price: number,
 	houseTier: number?, -- Home shop only: minimum house tier
 	research: string?, -- Home shop only: research id that must be finished
+	materials: { [string]: number }?, -- 0.47 C04: crafting materials also taken (a material sink)
+	kind: string?, -- 0.47 C04: "Sidegrade" | "MaterialSink" (economy graph, Util/EconomyModel)
 }
 
 local tavern: { Offer } = {
@@ -118,6 +120,45 @@ for i, offer in homeSpellOffers do
 	table.insert(home, i, offer)
 end
 
+-- 0.47 C04 vendor stock (EconomyVendors flag; ShopService and the shop
+-- windows add these to the lists above only while it is on). Existing item
+-- ids only; the candidate GDE vendor items (Vendors.json) do not exist in
+-- the catalogue yet (C-items seam, docs/audits/0.47/C/ECONOMY.md).
+--   Sidegrade   : a trait item of a tier that until now came only from the
+--                 workshop or loot, sold for MORE than crafting it costs
+--                 (gold + materials at Crafting.goldPerMaterial), so the shop
+--                 never undercuts the craft route and is no buy-sell loop
+--                 (gear never sells to merchants).
+--   MaterialSink: gold + crafting materials for a consumable not sold before.
+-- Every number is [DEFAULT] (0.47 autonomous design), final in 0.65.
+local vendorTavern: { Offer } = {
+	{
+		templateId = "Armor_FirewovenRobe",
+		price = 1100,
+		materials = { Cloth = 4, Essence = 2 },
+		kind = "Sidegrade",
+	},
+	{
+		templateId = "Armor_FrostweaveRobe",
+		price = 1100,
+		materials = { Cloth = 4, Essence = 2 },
+		kind = "Sidegrade",
+	},
+	{ templateId = "Wand_EmberStaff", price = 850, materials = { Wood = 4, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Wand_Frostbite", price = 850, materials = { Wood = 4, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Trinket_ManaPearl", price = 900, materials = { Metal = 2, Essence = 2 }, kind = "Sidegrade" },
+	{ templateId = "Draught_Swiftness", price = 45, materials = { Glass = 1, Essence = 1 }, kind = "MaterialSink" },
+}
+local vendorHome: { Offer } = {
+	{
+		templateId = "Draught_Swiftness",
+		price = 30,
+		materials = { Glass = 1, Essence = 1 },
+		houseTier = 1,
+		kind = "MaterialSink",
+	},
+}
+
 -- offerId = templateId (one offer per item per shop)
 local function index(list: { Offer }, name: string): { [string]: Offer }
 	local byId: { [string]: Offer } = {}
@@ -138,4 +179,25 @@ return table.freeze({
 	TavernById = index(tavern, "Tavern"),
 	Home = table.freeze(home),
 	HomeById = index(home, "Home"),
+
+	-- 0.47 C04 (EconomyVendors flag): extra offers per shop
+	VendorFlag = "EconomyVendors",
+	Vendor047 = table.freeze({ Tavern = table.freeze(vendorTavern), Home = table.freeze(vendorHome) }),
+	Vendor047ById = table.freeze({
+		Tavern = index(vendorTavern, "Tavern 0.47"),
+		Home = index(vendorHome, "Home 0.47"),
+	}),
+	-- The full list a shop shows: the base list, plus the 0.47 offers when on.
+	listFor = function(shop: "Tavern" | "Home", vendorsOn: boolean): { Offer }
+		local base = if shop == "Tavern" then tavern else home
+		if not vendorsOn then
+			return base
+		end
+		local out = table.clone(base)
+		local extra: { Offer } = if shop == "Tavern" then vendorTavern else vendorHome
+		for _, offer in extra do
+			table.insert(out, offer)
+		end
+		return out
+	end,
 })

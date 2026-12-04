@@ -8,6 +8,7 @@
 --   Quartermaster : free claims   -> starter kit, Frost Bolt
 --   MapBoard      : map board     -> pick a map (gear score brackets)
 --   Bounties      : Watch bounty board -> wanted counts by region + district (GC.B.18)
+--   Appraiser     : appraiser counter -> value and facts of a stash item for a fee (0.47 C03)
 --   Shop          : the bar       -> buy gear with gold
 --   DummyStand    : training dummy (tag PracticeDummy, Util/TrainingDummy)
 --
@@ -332,6 +333,17 @@ local function build()
 		Enum.Material.Wood
 	)
 	station(bounties, "Bounties", "WATCH BOUNTIES", Color3.fromRGB(150, 190, 255))
+
+	-- 0.47 C03: the appraiser's counter (AppraisalService, RareProvenance flag)
+	local appraiser = part(
+		root,
+		"AppraiserCounter",
+		Vector3.new(3, 3.5, 4),
+		CFrame.new(hx - 5, 2.25, -19),
+		DARK_WOOD,
+		Enum.Material.Wood
+	)
+	station(appraiser, "Appraiser", "APPRAISER", Color3.fromRGB(240, 228, 66))
 
 	-- Lore book on a stand by the fireplace (UPDATE_0.2 §3.6)
 	local stand =

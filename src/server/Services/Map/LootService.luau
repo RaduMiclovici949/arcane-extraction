@@ -63,6 +63,7 @@ local rng = Random.new()
 local foundCallbacks: { (Player, { Found }, BasePart) -> () } = {}
 local AIService: any
 local DataService: any
+local SettingsService: any -- 0.47 C03: the finder's AnnounceFinds privacy pref
 local MIMIC_CHANCE = 0.02 -- UPDATE_0.2 §7.1: 2% of containers are Mimics [DEFAULT]
 
 local Notify = Net.get("Notify")
@@ -161,7 +162,10 @@ local function announceLegendaries(player: Player, found: { Found })
 		table.insert(finds, { name = if template then template.displayName else item.id, rarity = item.rarity })
 	end
 	-- Legendary and above (0.3: Mythical, Divine). No location is shared.
-	local text = Announce.line(player.DisplayName, Announce.select(finds, Rarity.Order, "Legendary"), "found")
+	-- 0.47 C03: the finder's privacy pref picks the name (or no announcement)
+	local mode = if SettingsService then SettingsService:Get(player).AnnounceFinds else nil
+	local who = Announce.who(mode, player.DisplayName)
+	local text = if who then Announce.line(who, Announce.select(finds, Rarity.Order, "Legendary"), "found") else nil
 	if text then
 		for _, other in Players:GetPlayers() do
 			Notify:FireClient(other, text, "legendary")
@@ -355,6 +359,7 @@ end
 
 function LootService:Init(registry)
 	DataService = registry.DataService
+	SettingsService = registry.SettingsService
 	StatusService = registry.StatusService
 	StateService = registry.StateService
 	CrimeConsentService = registry.CrimeConsentService
