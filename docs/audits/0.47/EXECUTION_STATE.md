@@ -13,6 +13,11 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Catalogue audit (FA-0.47-03) merged: 1098 records (`E/CATALOGUE_AUDIT.md`, `Catalogue047E` spec re-checks the fixture; `regen047.py` regenerates it): 61 OPEN, 156 IMPLEMENTED, 881 INTEGRATED, 0 findings without an OB row. New rows: OB-E-28..31, OB-F-08 (the audit's diorama / trophy display row, renumbered from its OB-E-27 clash). Fixed: the 8 inherited bosses grant their bible challenge titles.
 - Closure merged `6402593` (Lune 1436/1436): OB-E-29 (32 inherited enemies with own E01 bindings), OB-E-30a (distinct greybox boss bodies + `BossAssets` drop-in; OB-E-30b art → 0.5 per FA-0.47-08), OB-E-31 (authored boss exits, fail closed), wagons on RouteNetwork. Catalogue audit: enemies and bosses 0 findings. Remaining E-listed rows owned elsewhere: OB-E-28 and OB-F-08 (F), OB-E-30b (0.5).
 - E-BENCH-1 done (`runtime/E-BENCH-1_chapter_e.md`, Lune 1437/1437). It found and fixed one defect: permanent bosses mended through rank RetreatHeal. Nine rows are now RUNTIME_VERIFIED: OB-E-10/16/17/21/22/24/29/30a/31.
+- F wave 1 merged and pushed at `909c52f` (Lune 1482/1482).
+  - Items: 149 templates. Housing: furniture, rooms, public stations.
+  - Founder decisions FA-0.47-09 (fishing retired) and FA-0.47-10 (public stations never replace home ownership).
+  - Wave 2 (recipes, research) is running in worktrees `recipes-0.47F` / `research-0.47F`.
+  - Obligation row numbering: OB-F-32..39 recipes, OB-F-40+ research, OB-F-50+ professions.
 - Next: Chapter F in three waves (at most 2 agents at a time). Lane briefs are in the scratchpad `brief_common_F.md` / `brief_F_*.md`.
   - Wave 1: F-items (non-furniture templates + effects, OB-E-28, OB-F-01/03/05) and F-housing (furniture, rooms, OB-F-02/06/08, finishes, public stations).
   - Wave 2: F-recipes (Recipes_201 + Quest_Craft_21 + boss sinks OB-F-04/07) and F-research (Research_100, knowledge, lore).
