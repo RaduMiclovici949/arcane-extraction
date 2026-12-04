@@ -225,3 +225,34 @@ Never self-accepted.
   - No home-exclusive recipe or research is reachable at a public station.
   - Every mandatory/quest output has a public route.
   - The 0.46 housing tests stay unchanged.
+
+## FA-0.47-11: house ownership unlocks crafting, gardening, research and restoration (2026-12-04)
+
+**Decision (founder, Chapter F correction):** "Remove the public neighborhood crafting, gardening, research and restoration facilities. Purchasing and upgrading a house must be what unlocks these activities and their associated facilities. Preserve the underlying implemented mechanics, profession progression, recipes, research projects and gardening systems. Retain the School Archive and essential starter services at the Wizard's Tavern. Preserve legitimate expedition-based gathering and restoration interactions. Reconcile material acquisition, quests, progression and tutorial dependencies so no content becomes inaccessible or creates circular progression requirements. Update the relevant founder decision, obligation register, configurations and tests before Chapter F acceptance. Do not defer this correction to 0.5."
+
+**Supersedes** the public half of FA-0.47-10 (and bible F03/F04 `public_station_id` / `public_fallback`).
+
+**Removed public facilities (gone from the Neighborhood):**
+- the public workshop and cauldron (`SP.Public.<R>.Workshop` / `.Cauldron`, Community workshop booths);
+- the public reading room desk (`SP.Public.<R>.Research`);
+- the public garden plot (`GDE.Site.<R>.HOME.5`);
+- the Maintenance court (`GDE.Site.<R>.HOME.9`).
+
+**Their activities move to the home:**
+- **Crafting:** every 0.47 recipe runs at the player's own home Workshop / Cauldron at its facility tier.
+- **Research:** runs at the home Arcane Library. The Laboratory still gates tier 3-4.
+- **Gardening:** happens in the home Greenhouse only.
+- **Stash restoration:** at a home facility.
+
+**Stays as it was:**
+- Every recipe, research project, garden profile, restoration profile and profession track stays, with the same ids and mechanics.
+- FA-0.47-10's home-only tiers are unchanged: tier 3-4, boss forges, Laboratory, queues.
+
+**Kept outside the home:**
+- **Tavern:** the School Archive (tier 1-2 spell study) and the Tavern workbench (legacy instant starter recipes).
+- **Expeditions:** gather nodes, work sources, material service desks, site-bench restoration of carried items, and quest-craft anchors (`Quest_Craft_21`).
+- **0.46 baseline neighborhood features stay as accepted:** relocation clerk, showroom, travel, stash kiosk.
+
+**Dependency rule:**
+- No quest, admission, tutorial or onboarding step may require output that only a home facility makes, unless the house that unlocks it is itself reachable without that output. The Cottage is 2000 gold with no other gate, so there is no circular requirement.
+- Every material keeps a live source.
