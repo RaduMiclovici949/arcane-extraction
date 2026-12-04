@@ -96,8 +96,11 @@ local function apply(player: Player, data: any, guid: string, result: any)
 	-- 0.46: this player's own bonus item, fixed at close (FD46-02 boss jackpot,
 	-- FD46-04 Starfall Star Shard)
 	local jackpot = if sameRun and result.bonus then result.bonus[tostring(player.UserId)] else nil
+	-- 0.47 E02: this player's boss signature roll, fixed at close, granted in
+	-- this same claim (never a second receipt)
+	local signature = if sameRun and result.signature then result.signature[tostring(player.UserId)] else nil
 	local grants: { string } = {}
-	for _, id in { item, jackpot } do
+	for _, id in { item, jackpot, signature } do
 		if id then
 			table.insert(grants, id)
 		end
@@ -174,6 +177,14 @@ local function apply(player: Player, data: any, guid: string, result: any)
 			Notify:FireClient(player, Text.format("ActivityAward.WasLostItsExpedition", { name = name }), "info")
 		end
 		-- (a reward laid on the ground was announced by ReservedDropService)
+		if signature then
+			local def = Items[signature]
+			Notify:FireClient(
+				player,
+				Text.format("ActivityAward.Signature047", { name = def and def.displayName or signature }),
+				"good"
+			)
+		end
 		if jackpot then
 			local def = Items[jackpot]
 			local bonusName = def and def.displayName or jackpot
@@ -211,7 +222,8 @@ function Awards:Close(
 	ids: { number },
 	item: string?,
 	gold: number,
-	bonus: { [string]: string }? -- 0.46 FD46-02: userId -> jackpot template (major sources)
+	bonus: { [string]: string }?, -- 0.46 FD46-02: userId -> jackpot template (major sources)
+	signature: { [string]: string }? -- 0.47 E02: userId -> boss signature template
 )
 	local users: { [string]: boolean } = {}
 	for _, id in ids do
@@ -225,6 +237,7 @@ function Awards:Close(
 		item = item,
 		gold = gold,
 		bonus = if bonus and next(bonus) then bonus else nil,
+		signature = if signature and next(signature) then signature else nil,
 		at = os.time(),
 	}
 	local function commit()

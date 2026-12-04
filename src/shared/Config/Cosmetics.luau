@@ -117,6 +117,15 @@ local Cosmetics: { [string]: CosmeticDef } = {
 	TitleLocalHeroS = { displayName = "Hero of Silverport", slot = "Title" },
 	TitleLocalHeroM = { displayName = "Hero of Moonspire", slot = "Title" },
 	TitleLocalHeroA = { displayName = "Hero of the Astral Dominion", slot = "Title" },
+	-- 0.47 E02 boss challenge titles (Config/Bosses047 `title`, Bosses047 flag)
+	TitleWitnessReedwheel = { displayName = "Witness of the Reedwheel", slot = "Title" },
+	TitleWitnessMournroot = { displayName = "Witness of Mournroot", slot = "Title" },
+	TitleWitnessGaleheart = { displayName = "Witness of the Galeheart", slot = "Title" },
+	TitleWitnessTempest = { displayName = "Witness of the Tempest", slot = "Title" },
+	TitleWitnessAsterion = { displayName = "Witness of Asterion", slot = "Title" },
+	TitleWitnessGatekeeper = { displayName = "Witness of the Broken Road", slot = "Title" },
+	TitleWitnessVharax = { displayName = "Witness of the Last Wyrm", slot = "Title" },
+	TitleWitnessHorizon = { displayName = "Witness of the Horizon", slot = "Title" },
 	-- 0.46 M12.9 paid cosmetics (mock), M12.10 founder bundle, A23 club aura
 	StarfallAura = { displayName = "Starfall Aura", slot = "Aura", color = Color3.fromRGB(255, 240, 180), paid = true },
 	CometTrail = { displayName = "Comet Trail", slot = "Trail", color = Color3.fromRGB(180, 220, 255), paid = true },

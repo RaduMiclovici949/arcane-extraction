@@ -323,6 +323,17 @@ local flags: { [string]: Flag } = {
 		gate = "Deep047 trail tests + Studio trail run (clues, expiry, claim, extraction)",
 		description = "Authored treasure trails with landmark riddles and puzzle clues.",
 	},
+	-- 0.47 E02: eight new permanent bosses (Config/Bosses047) with threshold
+	-- phases, challenges, summon rituals and wandering variants, and the
+	-- per-boss signature roll for all 16 permanent bosses (same activity claim
+	-- as the jackpot). Needs AuthoredWorld + Encounters. Off = the inherited
+	-- bosses exactly as before.
+	Bosses047 = {
+		default = false,
+		since = "0.47",
+		gate = "Bosses047 spec + Studio boss run (three phases solo, reward, no duplicate draw)",
+		description = "New permanent bosses, boss challenges, summons, wandering bosses and signature rewards.",
+	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
 	-- their sites (identify / fixture / route / defeat / recover branch law /
@@ -425,6 +436,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"Bosses047",
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",
