@@ -17,6 +17,9 @@
 --   Research       a committed "research:<id>" receipt (LedgerEvents)
 -- Trades, purchases, idle time, cancelled or refused actions never credit.
 -- Rank 5 / 6 give cosmetic titles (UnlockService); nothing gives power.
+-- Rank 3 / 4 unlock the profession orders (0.47 G commissions, OB-F-51:
+-- Config/ProfessionOrders047, fulfilled at a site service desk by the Map
+-- ProfessionOrderService); the snapshot says which are done this cycle.
 -- RequestProfessionSnapshot() -> ProfessionSnapshot (ranks + garden).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +29,7 @@ local Professions = require(Shared.Config.Professions047)
 local Gardening = require(Shared.Config.Gardening047)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local ProfessionRules = require(Shared.Util.ProfessionRules)
+local ProfessionOrders = require(Shared.Util.ProfessionOrders)
 local GardenRules = require(Shared.Util.GardenRules)
 local PropertyRooms = require(Shared.Util.PropertyRooms)
 local Relocation = require(Shared.Util.Relocation)
@@ -41,6 +45,7 @@ local ProfessionService = {}
 
 local DataService: any
 local UnlockService: any
+local ReceiptService: any -- 0.47 G commissions: which orders are done this cycle
 
 local Notify = Net.get("Notify")
 local Snapshot = Net.get("ProfessionSnapshot")
@@ -103,6 +108,17 @@ function ProfessionService:Push(player: Player)
 		greenhouse = PropertyRooms.greenhouseSlots(data),
 		facilityTier = Relocation.facilityTier(data),
 		now = now,
+		orders = if ReceiptService
+			then ProfessionOrders.doneMap(function(key: string): boolean
+				return ReceiptService:Has(player, key)
+			end, now)
+			else {},
+		-- FA-0.47-15: salvage chips paid this week
+		salvage = if ReceiptService
+			then ProfessionOrders.salvageView(function(key: string): boolean
+				return ReceiptService:Has(player, key)
+			end, now)
+			else {},
 	})
 end
 
@@ -237,6 +253,7 @@ end
 function ProfessionService:Init(registry)
 	DataService = registry.DataService
 	UnlockService = registry.UnlockService
+	ReceiptService = registry.ReceiptService
 end
 
 function ProfessionService:Start()

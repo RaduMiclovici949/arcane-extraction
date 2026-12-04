@@ -2936,11 +2936,9 @@
    "boss": null,
    "duration": 120,
    "gold": 600,
-   "live": false,
+   "live": true,
    "output": "Spell_ThunderRelay",
-   "pendingInputs": [
-    "GDE.Item.HorizonLockResonatorChip"
-   ],
+   "pendingInputs": [],
    "publicStation": "SP.Public.A.Workshop",
    "quest": null,
    "research": null,

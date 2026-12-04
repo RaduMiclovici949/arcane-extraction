@@ -113,8 +113,10 @@ local chapters: { Chapter } = {
 		-- v10: + 28 named materials with a live pool / caravan / vendor source (0.47 F items)
 		-- v12 (0.47 F professions): + the gathered materials and the crafted items whose
 		-- inputs are live now (Config/Gathering047, Config/Recipes047F)
-		version = 12, -- v11 0.47 F recipes: + 24 crafted consumables whose bible recipe is live
-		size = 461,
+		-- v13 (0.47 G commissions, OB-F-50): + the Horizon Lock Resonator Chip (its
+		-- commission source is bound: quest GDE.Quest.A.D08.4)
+		version = 13, -- v11 0.47 F recipes: + 24 crafted consumables whose bible recipe is live
+		size = 462,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},

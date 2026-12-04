@@ -794,9 +794,11 @@ NOTES = """
 
 - **OB-F-26 / OB-F-41 / OB-F-53** (ACCEPTED_BLOCKED, FA-0.47-09): baits, bait recipes and research, the Fishing
   track and species.
-- **OB-F-50** (G): the Horizon-Lock Resonator Chip commission source; `SP.Recipe.ThunderRelay`, research
-  `GDE.Research.024` / `072` and the chip itself wait on it.
-- **OB-F-51** (G): profession rank 3 / 4 rewards (advanced public service, specialist commission).
+- **OB-F-50** (G, IMPLEMENTED by G commissions): the Horizon-Lock Resonator Chip commission source is bound
+  (quest `GDE.Quest.A.D08.4`), so `SP.Recipe.ThunderRelay` and research `GDE.Research.024` / `072` no longer
+  wait; the rule stays mapped in case the source is ever unbound.
+- **OB-F-51** (G, IMPLEMENTED by G commissions): profession rank 3 / 4 orders (`Config/ProfessionOrders047`,
+  ProfessionOrderService reads `ProfessionService:Rank`); the rule stays mapped as the guard.
 - **OB-F-61** (ACCEPTED_BLOCKED, FA-0.47-11): the 12 public station bindings and the 16 removed public
   facility briefs (HOME.3 Community workshop, .4 Reading room, .5 Public garden, .9 Maintenance court).
 - **OB-F-60** (F, raised by this audit): the Thermal Witness Strip is live only through a Tavern `Vendor047`

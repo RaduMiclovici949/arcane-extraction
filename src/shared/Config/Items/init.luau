@@ -147,11 +147,24 @@ local CraftedLive = require(script.Parent.Recipes047F).LiveOutputs
 local GatheredLive = require(script.Parent.Gathering047).LiveItems
 -- ... or that a restoration cache overlay gives (Config/Restoration047.CacheItems, OB-F-28)
 local CacheLive = require(script.Parent.Restoration047).CacheItems
+-- 0.47 G commissions (OB-F-50): ... or that a bound Commission source gives
+-- (Config/AcquisitionSources; its trigger quest's completion grants it)
+local CommissionLive: { [string]: boolean } = {}
+for _, source in require(script.Parent.AcquisitionSources).Sources do
+	if source.family == "Commission" and source.status == "bound" then
+		CommissionLive[source.item] = true
+	end
+end
 for _, part in parts do
 	for _, template in part do
 		if
 			template.sourcePending
-			and (CraftedLive[template.id] or GatheredLive[template.id] or CacheLive[template.id])
+			and (
+				CraftedLive[template.id]
+				or GatheredLive[template.id]
+				or CacheLive[template.id]
+				or CommissionLive[template.id]
+			)
 		then
 			template = table.clone(template)
 			template.sourcePending = nil
