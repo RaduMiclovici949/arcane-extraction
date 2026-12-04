@@ -42,6 +42,8 @@ local Achievements = require(Config.Achievements)
 local Spells = require(Config.Spells)
 local Events = require(Config.Events)
 local Bestiary047 = require(Config.Bestiary047)
+local Wildlife047 = require(Config.Wildlife047)
+local Exploration047 = require(Config.Exploration047)
 
 export type ChapterId =
 	"Arcana"
@@ -99,8 +101,9 @@ local chapters: { Chapter } = {
 		-- 0.47A: +66 new spell tomes; v3: +6 noncombat utility tomes (GDE-G02);
 		-- v4: + Bonding Lacquer (0.47 C seams: a vendor offer sells it)
 		-- v5: + 38 materials / consumables of the 17 explored district pools (0.47 D03)
-		version = 5,
-		size = 198,
+		-- v6: + 32 boss signature materials and 5 caravan stock items (0.47 E seams OB-E-12)
+		version = 6,
+		size = 235,
 		cosmetic = "GrimoireArcanaTrail",
 		title = "TitleGrimoireArcana",
 		entries = {},
@@ -112,8 +115,9 @@ local chapters: { Chapter } = {
 		-- v2: + Hollow Heart (0.46 GC.D.13); v3: + 6 housing furniture blueprints/unlocks (0.46 WP11);
 		-- v4: + 5 droppable wand-skin / effect cosmetics (0.46 M12.9)
 		-- v5: + 14 valuables of the 17 explored district pools (0.47 D03 sockets)
-		version = 5,
-		size = 253,
+		-- v6: + 48 boss signature valuables (Diorama / Witness Trophy / Emblem; 0.47 E seams OB-E-12)
+		version = 6,
+		size = 301,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -124,8 +128,10 @@ local chapters: { Chapter } = {
 		blurb = "Every creature and guard you have faced.",
 		-- v2: + the 32 bible enemies (Guards GDE.Enemy.*) and the 32 catalog
 		-- enemies' journal entries (Enemy:H.E1 ...) (0.47 E01, Config/Bestiary047)
-		version = 2,
-		size = 87,
+		-- v3: + the 16 bosses (OB-E-06) and the 14 wildlife at built habitat sites
+		-- (OB-E-05; the other 18 join with their sites, OB-E-13) (0.47 E seams)
+		version = 3,
+		size = 117,
 		cosmetic = "GrimoireBestiaryDye",
 		title = "TitleGrimoireBestiary",
 		entries = {},
@@ -136,8 +142,9 @@ local chapters: { Chapter } = {
 		blurb = "Wands, armor, trinkets and bags.",
 		-- v2: + the 17 cursed wands / armors / trinkets (0.47 C seams: CursedGear loot pool)
 		-- v3: + 101 wands / armors / trinkets of the 17 explored district pools (0.47 D03 sockets)
-		version = 3,
-		size = 165,
+		-- v4: + 32 boss signature Focus wands / Wardcoats (0.47 E seams OB-E-12)
+		version = 4,
+		size = 197,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},
@@ -218,6 +225,12 @@ end
 for _, entry in Bestiary047.List do
 	if entry.live and not Guards[entry.subject] then
 		add("Bestiary", entry.key)
+	end
+end
+-- 0.47 E seams (OB-E-05): wildlife placed at a built habitat site (observation)
+for _, creature in Wildlife047.List do
+	if Exploration047.SiteById[creature.habitat] then
+		add("Bestiary", `Enemy:{creature.id}`)
 	end
 end
 for _, region in Regions.List do

@@ -44,9 +44,9 @@ No save change, no new remote, no new receipt family, no client change (the run 
   A planned event that is not ready is replaced by a ready same-size definition that fits the slot (same start,
   never past the planned end, so the one-concurrent-major rule of `plan()` still holds); none = the slot stays
   empty. Legacy definitions are always "ready" (unchanged behavior).
-- Chain history is per server (`history047`); a chain start **consumes** its predecessors' successes.
-  `[DEFAULT]`: the bible trigger text says "success or failure"; the assignment requires success, which is
-  what runs.
+- Chain history is per server (`history047`); a chain start **consumes** its predecessors' outcomes.
+  Corrected in the E seams pass (OB-E-10, `E/SEAMS.md`): a chain opens once both predecessors **resolved**
+  (success or failure, bible trigger text); a phase whose predecessor failed needs one more target.
 
 ## Phases and verbs
 
@@ -72,7 +72,8 @@ phase at its start.
 
 Encounters (`candidate_encounter_id`): catalog `X.En` as is; `GDE.Enemy.nn` -> the catalog enemy living in its
 bestiary habitat district; `flee` / `elite` roles or no habitat enemy -> the region's pressure enemy `X.E3`
-(8 catalog, 18 habitat, 14 pressure). Guard type via `AuthoredWorld.enemyTypes`. **Nothing is spawned**;
+(8 catalog, 18 habitat, 14 pressure). Superseded by the E seams pass (OB-E-08): every `GDE.Enemy.nn`
+candidate is its own Guards type. Guard type via `AuthoredWorld.enemyTypes`. **Nothing is spawned**;
 drawn hostiles return to their old post at phase end; nothing is drawn to a site within 40 studs of a waygate
 (`Channel`) or `SpawnLocation`. Chains use their predecessor's encounter per phase.
 

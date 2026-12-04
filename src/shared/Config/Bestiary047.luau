@@ -5,9 +5,9 @@
 -- key = the Grimoire entry "Enemy:<subject>" (subject = the bible encounter id:
 -- catalog enemy H.E1..A.E8 = its AuthoredEnemyId, GDE.Enemy.NN = its Config/Guards
 -- type, bosses H.B1..A.B2 / GDE.Boss.NN). live = counted in the Grimoire
--- Bestiary chapter (a runtime source exists). The 16 bosses are data-only
--- until the bosses lane calls GrimoireService:BestiaryObserved / BestiaryVerified
--- for them, flips live and bumps the chapter version (seam, docs/audits/0.47/E/ENEMIES.md).
+-- Bestiary chapter (a runtime source exists). The 16 bosses are live since the
+-- 0.47 E seams pass: EncounterService calls GrimoireService:BestiaryObserved /
+-- BestiaryVerified for them (OB-E-06; Grimoire Bestiary v3).
 -- Unlock: observed = Discovered (lore, habitat, tell); verified contribution
 -- (your own damage on a defeated one) = Catalogued (full counter notes).
 
@@ -452,7 +452,7 @@ local entries: { Entry } = {
 		habitat = "Oswin Chapel",
 		district = "H.D07",
 		counter = "Bell silhouette, damp stone and brass; make each ring, high-water mark, wheel and clapper exposure distinct.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.H.B2",
@@ -464,7 +464,7 @@ local entries: { Entry } = {
 		habitat = "Blackstone Manor",
 		district = "H.D10",
 		counter = "Anchor collar and broken gate tell the story; charge and unclipping must be unmistakable.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.S.B1",
@@ -476,7 +476,7 @@ local entries: { Entry } = {
 		habitat = "Lantern Bridge",
 		district = "S.D05",
 		counter = "Snagged weights, diving line and safe rock posts; separate water spectacle from hazard.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.S.B2",
@@ -488,7 +488,7 @@ local entries: { Entry } = {
 		habitat = "Salt Treasury",
 		district = "S.D04",
 		counter = "Serial stamp, floor seals and open audit window; readable evidence rather than arbitrary invulnerability.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.M.B1",
@@ -500,7 +500,7 @@ local entries: { Entry } = {
 		habitat = "Forbidden Archive",
 		district = "M.D07",
 		counter = "Three distinct citations, lecterns and credited shelves; audio has readable non-audio equivalent.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.M.B2",
@@ -512,7 +512,7 @@ local entries: { Entry } = {
 		habitat = "Snowline Relay",
 		district = "M.D10",
 		counter = "Marked contacts, dry isolation lever and return-light exposure; distinguish safe and live circuit.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.A.B1",
@@ -524,7 +524,7 @@ local entries: { Entry } = {
 		habitat = "Palace Walk",
 		district = "A.D06",
 		counter = "Public lecterns, restricted lanes and delegation completion; no implication of defeating all palace authority.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.A.B2",
@@ -536,7 +536,7 @@ local entries: { Entry } = {
 		habitat = "Last Anchorage",
 		district = "A.D10",
 		counter = "Berth tones, flags, counterweights and neutral-tension strike window; show public retreat.",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Enemy.01",
@@ -964,7 +964,7 @@ local entries: { Entry } = {
 		habitat = "Reed Windmill",
 		district = "H.D04",
 		counter = "ground the gear; operate two visible bypass handles; strike stalled axle",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.02",
@@ -976,7 +976,7 @@ local entries: { Entry } = {
 		habitat = "Dusk Cemetery",
 		district = "H.D08",
 		counter = "follow lit path; restore two name plaques; break exposed heart root",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.03",
@@ -988,7 +988,7 @@ local entries: { Entry } = {
 		habitat = "Lowwater Tunnels",
 		district = "S.D07",
 		counter = "vent marked valves; take the dry walkway; strike the cooling core",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.04",
@@ -1000,7 +1000,7 @@ local entries: { Entry } = {
 		habitat = "Breakwater",
 		district = "S.D10",
 		counter = "avoid wave lines; ground two rods; strike during calm eye",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.05",
@@ -1012,7 +1012,7 @@ local entries: { Entry } = {
 		habitat = "Observatory",
 		district = "M.D05",
 		counter = "follow safe wedge; align true star markers; strike darkened lens",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.06",
@@ -1024,7 +1024,7 @@ local entries: { Entry } = {
 		habitat = "Scree Ruins",
 		district = "M.D09",
 		counter = "follow survey marks; fit two loose fragments; hit exposed keystone",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.07",
@@ -1036,7 +1036,7 @@ local entries: { Entry } = {
 		habitat = "Far Reliquary",
 		district = "A.D09",
 		counter = "retreat through the marked safe lane; stabilize two relic prisms; strike exposed skull after coil",
-		live = false,
+		live = true,
 	},
 	{
 		id = "GDE.Bestiary.GDE.Boss.08",
@@ -1048,7 +1048,7 @@ local entries: { Entry } = {
 		habitat = "Horizon Lock",
 		district = "A.D08",
 		counter = "abort two test cycles; ground relay; strike during reset window",
-		live = false,
+		live = true,
 	},
 }
 

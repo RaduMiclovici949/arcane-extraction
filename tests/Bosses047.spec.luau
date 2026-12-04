@@ -188,7 +188,7 @@ return function(Runtime: any, Test: any)
 						expect(`{entry.item} {template ~= nil}`).toBe(`{entry.item} true`)
 						expect(template.tier).toBe(tier)
 						expect(template.rarity == "Mythical" or template.rarity == "Divine").toBe(false)
-						expect(template.sourcePending).toBe(true)
+						expect(template.sourcePending).toBeNil() -- 0.47 E seams (OB-E-12): live source
 					end
 				end
 			end

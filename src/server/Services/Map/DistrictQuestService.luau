@@ -26,7 +26,11 @@
 --   route     start marker, then the waypoints in order within ROUTE_SECONDS;
 --             timeout or death resets
 --   defeat    "confront" spawns the encounter (AIService, legal hunt); it
---             despawns after DEFEAT_SECONDS or when its owner dies or leaves
+--             despawns after DEFEAT_SECONDS or when its owner dies or leaves.
+--             0.47 E seams (OB-E-04): a boss branch (GDE.Boss.NN) spawns
+--             nothing: it commits when the player is an eligible contributor
+--             of a successful defeat of that permanent boss
+--             (EncounterService:OnSucceeded).
 --   recover   legal: records permit (never while Red) then the attested copy;
 --             criminal: the concealed original inside the broken-open archive
 --             while Red. Same permit item, same proof (branch law).
@@ -48,6 +52,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Rules = require(Shared.Util.QuestRules047)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
+local Bosses047 = require(Shared.Config.Bosses047)
 local Util = script.Parent.Parent.Parent.Util
 local Build = require(Util.Build)
 local Prompts = require(Util.Prompts)
@@ -62,6 +67,7 @@ local AIService: any
 local CombatService: any
 local FixtureService: any
 local RaidService: any
+local EncounterService: any
 
 local Notify = Net.get("Notify")
 
@@ -76,6 +82,7 @@ type PropSet = {
 	waypoints: { BasePart },
 	enemy: Model?,
 	spawnedAt: number?,
+	boss: { id: string, branchId: string }?, -- 0.47 E seams: a boss branch waits for its defeat
 }
 
 local regionId: string? = nil
@@ -558,6 +565,14 @@ end
 
 local function buildDefeat(player: Player, set: PropSet, base: CFrame, mechanic: any, branchId: string)
 	local entry = set.entry
+	local boss = if mechanic.boss then Bosses047.ById[mechanic.enemyType] else nil
+	if boss then
+		-- 0.47 E seams (OB-E-04): the permanent boss itself, at its own arena
+		local marker = prop(set, "BossBranch", base.Position, Vector3.new(3, 1, 3), Color3.fromRGB(150, 60, 160))
+		Build.sign(marker, Text.format("DistrictQuest.BossBranch", { boss = boss.name }), Color3.new(1, 1, 1))
+		set.boss = { id = boss.id, branchId = branchId }
+		return
+	end
 	local altar = prop(
 		set,
 		"Manifestation",
@@ -831,6 +846,28 @@ function DistrictQuestService:Init(registry)
 	CombatService = registry.CombatService
 	FixtureService = registry.FixtureService
 	RaidService = registry.RaidService
+	EncounterService = registry.EncounterService
+end
+
+-- 0.47 E seams (OB-E-04): a successful boss defeat credits each eligible
+-- contributor whose current step offers that boss's branch.
+local function onBossDefeated(userIds: { number }, encounterId: string)
+	for _, userId in userIds do
+		local player = Players:GetPlayerByUserId(userId)
+		local mine: { [string]: PropSet } = (if player then sets[player] else nil) or {}
+		for stepId, set in mine do
+			local wait = set.boss
+			local entry = if player and wait and wait.id == encounterId then stillCurrent(player, stepId) else nil
+			if player and wait and entry then
+				commit(
+					player,
+					entry,
+					{ encounterKilled = true, enemyType = encounterId },
+					if wait.branchId ~= "" then wait.branchId else nil
+				)
+			end
+		end
+	end
 end
 
 function DistrictQuestService:Start()
@@ -854,6 +891,9 @@ function DistrictQuestService:Start()
 	end
 	FixtureService:OnUsed(onFixtureUsed)
 	CombatService:OnKilled(onKilled)
+	if EncounterService then
+		EncounterService:OnSucceeded(onBossDefeated)
+	end
 	Players.PlayerRemoving:Connect(function(player: Player)
 		local stale: { string } = {}
 		local mine: { [string]: PropSet } = sets[player] or {}

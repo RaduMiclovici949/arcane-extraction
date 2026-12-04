@@ -81,9 +81,24 @@ def verb_of(action):
     return first[0].capitalize() if first else "Act"
 
 
+# 0.47 E seams (OB-E-04): the E runtime types. A GDE.Enemy.NN candidate is
+# its own Config/Guards type (Config/Enemies047); a GDE.Boss.NN candidate is
+# the permanent boss itself (Config/Bosses047): its branch is satisfied by
+# taking part in a successful defeat of that boss (EncounterService), never
+# by a stand-in spawn.
+E_ENEMIES = set(re.findall(r'id = "(GDE\.Enemy\.\d+)"', open(os.path.join(WT, "src/shared/Config/Enemies047.luau"),
+                                                            encoding="utf8").read()))
+E_BOSSES = set(re.findall(r'\tid = "(GDE\.Boss\.\d\d)"', open(os.path.join(WT, "src/shared/Config/Bosses047.luau"),
+                                                            encoding="utf8").read()))
+
+
 def encounter_type(encounter):
     enemy = enemies.get(encounter or "")
-    return ENEMY_TYPES.get(enemy["mechanic"]) if enemy else None
+    if enemy:
+        return ENEMY_TYPES.get(enemy["mechanic"])
+    if encounter in E_ENEMIES or encounter in E_BOSSES:
+        return encounter
+    return None
 
 
 def mechanic(action, encounter, allow_combat=True):
@@ -101,6 +116,8 @@ def mechanic(action, encounter, allow_combat=True):
         etype = encounter_type(encounter)
         if etype:
             out["enemyType"] = etype
+            if etype in E_BOSSES:
+                out["boss"] = True
         else:
             out["seam"] = f"E: encounter {encounter} has no runtime enemy yet"
         return out
@@ -297,11 +314,11 @@ lines = [
     "",
     "export type Branch = {",
     "	id: string, path: string, kind: string?, label: string?, verb: string?, count: number?,",
-    "	fixture: string?, decoy: boolean?, ordered: boolean?, encounter: string?, enemyType: string?, seam: string?,",
+    "	fixture: string?, decoy: boolean?, ordered: boolean?, encounter: string?, enemyType: string?, boss: boolean?, seam: string?,",
     "}",
     "export type Step = {",
     "	id: string, site: string, kind: string, label: string, verb: string, count: number?, fixture: string?,",
-    "	decoy: boolean?, ordered: boolean?, encounter: string?, enemyType: string?, seam: string?,",
+    "	decoy: boolean?, ordered: boolean?, encounter: string?, enemyType: string?, boss: boolean?, seam: string?,",
     "	evidence: string?, record: string?, branches: { Branch }?, converge: string?,",
     "}",
     "export type QuestDef = {",

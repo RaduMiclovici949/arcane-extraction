@@ -12,7 +12,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 | B | LOCAL BENCHMARK DONE; independent review pending | B-1 Research tome sources (B-BENCH-1); routes + modifiers, deep expeditions, 40 trails, kit templates, socket reconciliation + 120 district pools + acquisition registry (B-BENCH-2, fixes pinned by `BenchFixes047B`); docs `B/ROUTES.md`, `B/DEEP.md`, `B/LOOT.md`, `B/SOCKETS.md`. New flags (default off): ExtractionRoutes, ExpeditionModifiers, DeepExpeditions, TreasureTrails |
 | C | LOCAL BENCHMARK DONE (C-BENCH-1); independent review pending | C01 items (`C/ITEMS.md`: 431 catalogue templates, pool binding, 280 seams), C02 gear (`C/GEAR.md`: runestones, fixed traits + bounded reroll, cursed equipment, masterwork projects; flag GearProgression), C03-C05 economy (`C/ECONOMY.md`: appraiser, rare flex, announcement privacy, boss pool interfaces, vendor stock, quiet-server model, commercial gating; flags RareProvenance, EconomyVendors), seams (`C/SEAMS.md`: cursed gear + vendor item + runestone sources). Tests `Items047`, `Gear047`, `Economy047`, `Seams047C` |
 | D | LOCAL BENCHMARK DONE (D-BENCH-1); independent review pending | D01 NPCs (`D/NPCS.md`, flag NpcRoster047: 79 roster NPCs, anchors, rapport, rumors, essential Tavern staff), D02 quests (`D/QUESTS.md`, Quests047: 180 quests, branch law, DistrictQuestService), D03 exploration (`D/EXPLORE.md`, Exploration047: 102 sites, 409 sockets, 44 secrets, rites, lineage), D04 factions (`D/FACTIONS.md`, Factions047: Scholars, Explorers, regional standing), seams pass (`D/SEAMS.md`). Tests `Npcs047`, `Quests047`, `Explore047`, `Factions047`, `Seams047D` |
-| E | NEXT | |
+| E | IMPLEMENTED, pending parent benchmark | E01 enemies (`E/ENEMIES.md`, flag Enemies047: 32 behavior-family enemies, rare variants, Bestiary journal), E02 bosses (`E/BOSSES.md`, Bosses047: 8 new permanent bosses, challenges, signature pools, summons, wandering), E03 events (`E/EVENTS.md`, WorldEvents047: 40 district events + 12 chains), E03b caravans + hazards (`E/CARAVANS_HAZARDS.md`, Caravans047, NaturalHazards047), seams pass (`E/SEAMS.md`: event lifecycle wiring, wildlife, boss Bestiary + inherited challenges, quest boss branches, item sources). Tests `Enemies047`, `Bosses047`, `Events047`, `Caravans047`, `Seams047E` |
 | F–H | not started | |
 
 ## Chapter A decisions (autonomous design, [DEFAULT] 0.47)
@@ -42,6 +42,16 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 - Economy: appraisal is a pure gold sink (10 + 5 % of value, max 250); rare flex shows only in hubs; announcement privacy pref (Name / Anonymous / Off); vendor sidegrades cost more than crafting; shops never sell valuables; Bonding Lacquer sold in the Tavern at the bible 44 g until its site NPC exists.
 - Mutation rule not built (breaks the secondary budget / provenance / jackpot-draw invariants); boss pools are interfaces for E.
 
+## Chapter E decisions (autonomous design, [DEFAULT] 0.47)
+- Enemies: attack shapes per enemy and family numbers (guardian front 0.6x, skirmisher retreat 14, ambusher reveal 12, pack of 3 / alone 0.75x, Exposed 1.5x, per-attack cap 2x); elite chance 8 % (Warded 0.25x / open 4 s, Resonant pulse, Ancient slower but harder, Roving turns 60°); observe radius 45; rare variants roll `HouseChest`.
+- Bosses: stand-in Guards bodies; hazard damage = bible base_damage; protected until each phase's mechanic is solved, exposed 20 s; weak point 6 % HP; respawn 1800 s; arena radius 60, wipe 40 s; the Mythical "Perfect Echo" stays out of the roll (jackpot only); summon clue = a district secret else a regional one; wandering stops 240 s.
+- Events: verb per phase from the objective's first keyword (event kind forced on its work phase); solo counts per verb, +1 per 2 more players, max 2x; aftermath success 600 s / failure 300 s (bible); empty server fails after 90 s; reward = one district-pool roll per eligible contributor (success only); a chain opens once both predecessors resolved, a phase whose predecessor failed needs +1 target.
+- Caravans / hazards: dwell 60 s, legs 30 s, 4 units per player per trip, derived vendor price 2.2 x goldPerMaterial x tier; hazards rest 8 s between pulses, never hurt or slow Ghosts, exit / spawn clearance radius + 24.
+- Seams: a departure starts its escort chain only if the chain is ready, until the wagon's last stop (else no escort event); wandering rolls on the eligible chain's start; wildlife homes beside the habitat site door, rare 5 %, observation range 40; the warning phase of an inherited boss counts for the challenge when the player stood in the arena for every lane unhit; inherited bosses get no challenge title.
+
+## Chapter E open seams
+Every open E seam is a row in [`OBLIGATIONS.md`](OBLIGATIONS.md): OB-E-01 / 03 / 07 / 09 (authored sites for hazards, enemy habitats, event phases, boss arenas; integration pass), OB-E-13 (18 wildlife habitat sites), OB-E-14 (defense phases draw their named enemy), OB-F-01 (9 caravan materials). Lane notes list the remaining non-blocking follow-ups (art, calibration 0.65, multi-client checks for H).
+
 ## Chapter D decisions (autonomous design, [DEFAULT] 0.47)
 - NPCs: the 79 new bible NPCs keep their bible ids; anchors derive from real catalog anchors of the district until a part carries the id (explored sites now do); essential Tavern staff stand at their station 24 h; rapport tiers from saved facts only.
 - Quests: 220 catalog quests preserved exactly; 180 new quests on the same save records; branch law (legal permit vs criminal sealed archive, same proof and receipt, a legal branch always remains); one `quest047:<id>` receipt per quest; finales squad-creditable.
@@ -55,7 +65,7 @@ Founder decisions for 0.47: [`FOUNDER_DECISIONS.md`](FOUNDER_DECISIONS.md) (FA-0
 |---|---|
 | Finales S.D06.4 / M.D06.4 (and chronicles Region.S.2 / Region.M.2): their gate secrets are not in the explored batch, so not offered | D (next batch) |
 | 138 site briefs + 558 planned sockets, 56 secrets, 23 rites outside the 17 batch districts; 40 neighborhood briefs | D (next batch) / F-G |
-| 27 finale branches name enemies with no runtime type; 32 wildlife NPCs | E |
+| 27 finale branches name enemies with no runtime type; 32 wildlife NPCs | E (closed in the E seams pass: OB-E-04, OB-E-05) |
 | Finale furniture rewards (40), title rewards (16), `GDE.Flex.*` secret artifacts | F / G / C |
 | Faction discounts / sidegrade offers; site work verbs as NPC interactions; per-quarter commission desks | D vendors / E |
 | Route waypoint pads not collision-checked; rooftop traversal; dusk / midnight clue windows | H / E |

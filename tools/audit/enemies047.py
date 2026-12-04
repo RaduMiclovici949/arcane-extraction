@@ -355,9 +355,9 @@ b = [
     "-- key = the Grimoire entry \"Enemy:<subject>\" (subject = the bible encounter id:",
     "-- catalog enemy H.E1..A.E8 = its AuthoredEnemyId, GDE.Enemy.NN = its Config/Guards",
     "-- type, bosses H.B1..A.B2 / GDE.Boss.NN). live = counted in the Grimoire",
-    "-- Bestiary chapter (a runtime source exists). The 16 bosses are data-only",
-    "-- until the bosses lane calls GrimoireService:BestiaryObserved / BestiaryVerified",
-    "-- for them, flips live and bumps the chapter version (seam, docs/audits/0.47/E/ENEMIES.md).",
+    "-- Bestiary chapter (a runtime source exists). The 16 bosses are live since the",
+    "-- 0.47 E seams pass: EncounterService calls GrimoireService:BestiaryObserved /",
+    "-- BestiaryVerified for them (OB-E-06; Grimoire Bestiary v3).",
     "-- Unlock: observed = Discovered (lore, habitat, tell); verified contribution",
     "-- (your own damage on a defeated one) = Catalogued (full counter notes).",
     "",
@@ -391,7 +391,7 @@ for row in bestiary:
         habitat = DISTRICTS.get(district, district)
         src = enc.get("source_definition") or {}
         tell = src.get("telegraph")
-    live = kind == "enemy"
+    live = True  # 0.47 E seams (OB-E-06): enemies (AIService) and bosses (EncounterService) are hooked
     b += [
         "\t{",
         f"\t\tid = {L(row['id'])},",

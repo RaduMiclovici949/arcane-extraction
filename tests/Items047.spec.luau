@@ -323,6 +323,12 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
+			-- 0.47 E seams (OB-E-12): a supply caravan's stock has a live seller
+			for _, caravan in Runtime.require(Shared .. "Config/Caravans047").List do
+				for _, id in caravan.stock do
+					sold[id] = true
+				end
+			end
 			for _, t in Catalog do
 				if Cursed.ByItem[t.id] or sold[t.id] then
 					expect(t.sourcePending).toBeNil()

@@ -25,6 +25,14 @@
 -- (Util/BossJackpot), summon rituals (a verified regional clue, the normal
 -- scheduler) and wandering variants (TryStartWandering: one per region).
 -- Studio only: ServerStorage.DebugStartWandering:Fire(variantId).
+--
+-- 0.47 E seams: the 8 inherited permanent bosses (Util/AuthoredArena) get the
+-- same challenge (a mechanic receipt per phase on the arena's verbs + no
+-- marked-hazard hit, OB-E-11), so their challenge-only signature entry is
+-- reachable. Every boss feeds the Bestiary (OB-E-06): damage or a phase
+-- action = observed, an eligible contributor of a defeat = verified
+-- (GrimoireService:BestiaryObserved / BestiaryVerified, subject = boss id).
+-- OnSucceeded callbacks also get the encounter id (quest finale branches).
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -62,6 +70,7 @@ local Awards: any
 local QuestService: any
 local DataService: any
 local UnlockService: any
+local GrimoireService: any
 
 -- 0.47 E02: the new permanent bosses need their flag (and the authored world)
 local function bosses047On(): boolean
@@ -108,8 +117,17 @@ local counter = 0
 local defeatedAt: { [string]: number } = {}
 local jackpotRng = Random.new()
 
--- 0.46: OnSucceeded(fn(userIds)) after a successful encounter (action XP "boss").
-local succeededCallbacks: { (userIds: { number }) -> () } = {}
+-- 0.46: OnSucceeded(fn(userIds, encounterId)) after a successful encounter
+-- (action XP "boss"; 0.47 E seams: quest finale branches naming a boss).
+local succeededCallbacks: { (userIds: { number }, encounterId: string) -> () } = {}
+
+-- 0.47 E seams (OB-E-06): the Bestiary entry of a boss ("Enemy:<boss id>";
+-- GrimoireService ignores ids without an entry, e.g. event bosses).
+local function observed(player: Player, def: any)
+	if GrimoireService and not def.quest then
+		GrimoireService:BestiaryObserved(player, def.id)
+	end
+end
 
 local function notifyAll(text: string, kind: string)
 	for _, player in Players:GetPlayers() do
@@ -138,7 +156,15 @@ local function settle(entry: Running)
 		end
 		local eligible = EncounterRules.succeed(entry.instance)
 		for _, callback in succeededCallbacks do
-			task.spawn(callback, eligible)
+			task.spawn(callback, eligible, entry.def.id)
+		end
+		if GrimoireService and not entry.def.quest then
+			for _, userId in eligible do
+				local player = Players:GetPlayerByUserId(userId)
+				if player then
+					GrimoireService:BestiaryVerified(player, entry.def.id) -- 0.47 E seams (OB-E-06)
+				end
+			end
 		end
 		-- 0.46 FD46-02: one independent jackpot draw per eligible participant,
 		-- rolled once here and stored with the result (same on every retry);
@@ -197,7 +223,7 @@ local function settle(entry: Running)
 	end
 end
 
-function EncounterService:OnSucceeded(callback: (userIds: { number }) -> ())
+function EncounterService:OnSucceeded(callback: (userIds: { number }, encounterId: string) -> ())
 	table.insert(succeededCallbacks, callback)
 end
 
@@ -254,6 +280,7 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 			-- a verified phase mechanic: challenge receipt + contribution
 			mechanic = function(player: Player, phase: number)
 				Rules047.recordMechanic(challenge, player.UserId, phase)
+				observed(player, def)
 				if Contribution.record(entry.instance.ledger, player.UserId) then
 					Awards:Track(player, entry.guid, entry.instance.attempt, def.id)
 				end
@@ -272,6 +299,21 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 		Arena047.begin(entry, services, hooks)
 	end
 	if def.stages then
+		-- 0.47 E seams (OB-E-11): the inherited permanent bosses' challenge
+		local challengeHooks: Arena.ChallengeHooks? = nil
+		if bosses047On() and not def.variant and not def.quest and not event then
+			local challenge = Rules047.newChallenge()
+			entry.challenge = challenge
+			challengeHooks = {
+				mechanic = function(player: Player, phase: number)
+					Rules047.recordMechanic(challenge, player.UserId, phase)
+					observed(player, def)
+				end,
+				hit = function(player: Player)
+					Rules047.recordHit(challenge, player.UserId)
+				end,
+			}
+		end
 		Arena.begin(
 			entry,
 			{ raid = RaidService, combat = CombatService, ai = AIService, announce = notifyAll },
@@ -284,7 +326,8 @@ function EncounterService:Start_(encounterId: string, position: Vector3, event: 
 				if event and event.setGate then
 					event.setGate(open)
 				end
-			end
+			end,
+			challengeHooks
 		)
 		if event then
 			task.delay(math.max(0, event.endsAt - os.time()), function()
@@ -386,6 +429,7 @@ local function onDamaged(humanoid: Humanoid, info: any)
 		Awards:Track(info.source, entry.guid, entry.instance.attempt, entry.def.id)
 	end
 	Contribution.record(entry.instance.ledger, info.source.UserId, info.effective)
+	observed(info.source, entry.def) -- 0.47 E seams (OB-E-06)
 	rescale(entry)
 	if entry.def.bosses047 and entry.controller then
 		entry.controller.damaged() -- 0.47 E02: health thresholds end a phase
@@ -616,6 +660,7 @@ end
 function EncounterService:Init(registry)
 	DataService = registry.DataService
 	UnlockService = registry.UnlockService
+	GrimoireService = registry.GrimoireService
 	AIService = registry.AIService
 	Awards = registry.ActivityAwardService
 	QuestService = registry.QuestService

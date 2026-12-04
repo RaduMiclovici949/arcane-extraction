@@ -17,7 +17,7 @@
 -- and 12 chains of Config/Events047 join THIS scheduler (district events in
 -- the Minor track, chains in the Major track); at start time a planned event
 -- that is not ready (Util/DistrictEvents047.ready: running, site busy, anomaly
--- weather absent, chain predecessors not both succeeded on this server) is
+-- weather absent, chain predecessors not both resolved on this server) is
 -- replaced through EventScheduler.resolve. Util/DistrictEventField047 runs
 -- them. Lifecycle signal for other lanes:
 --   WorldService:OnEvent047(fn(eventId, instanceId, phase, state)) -> disconnect
@@ -285,6 +285,10 @@ local hooks047: Field047.Hooks = {
 	release = function(instanceId: string)
 		running047[instanceId] = nil
 	end,
+	-- 0.47 E seams (OB-E-10): read before start047 consumes the outcomes
+	origins = function(def: Events047.Def): { string }?
+		return DistrictEvents.origins(def, history047)
+	end,
 }
 
 -- Starts a district event or chain now (force skips ready()).
@@ -370,6 +374,18 @@ function WorldService:SetWeatherOverride(id: string?, endsAt: number?)
 		known = known or weather.id == id
 	end
 	weatherOverride = if id and known and endsAt then { id = id, endsAt = endsAt } else nil
+end
+
+-- 0.47 E seams (EventLinkService047): start district event / chain `eventId`
+-- now if it is ready (the same ready() rule as the scheduler: chains need
+-- their resolved predecessors). endsAt = os.time (nil = its bible duration).
+-- Returns the instance guid, nil when not started.
+function WorldService:StartEvent047(eventId: string, endsAt: number?): string?
+	local def = if enabled047 then Events047.ById[eventId] else nil
+	if not def then
+		return nil
+	end
+	return start047(def, endsAt or (os.time() + def.seconds))
 end
 
 -- 0.47 E03: lifecycle of district events, chains and the existing variants

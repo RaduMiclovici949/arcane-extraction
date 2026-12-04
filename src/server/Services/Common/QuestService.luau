@@ -205,6 +205,7 @@ local function context047(player: Player, data: any): any
 		pathId = if identity and identity.Path ~= "" then identity.Path else nil,
 		pathLevel = if identity then ActionXp.pathLevel(identity.PathXP or 0) else 0,
 		police = RaidService:IsPolice(player),
+		bosses047 = FeatureFlags.isEnabled("Bosses047"), -- 0.47 E seams: boss finale branches
 		-- 0.47 D seams: the exploration lane's discovery record, read through the
 		-- one shared predicate (FD46-03 once per account; no copy kept here)
 		secretRevealed = function(secretId: string): boolean

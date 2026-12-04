@@ -417,6 +417,13 @@ return function(Runtime: any, Test: any)
 		-- sourcePending: its trigger is not live) or a recorded seam with an owner
 		it("items are Chapter C candidates: a C01 template or a recorded C01 seam", function()
 			local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
+			-- 0.47 E seams (OB-E-12): or a supply caravan sells it
+			local caravanStock: { [string]: boolean } = {}
+			for _, caravan in Runtime.require(Shared .. "Config/Caravans047").List do
+				for _, id in caravan.stock do
+					caravanStock[id] = true
+				end
+			end
 			for _, source in Sources.Sources do
 				expect(string.sub(source.item, 1, 9)).toBe("GDE.Item.")
 				local template = Items[source.item]
@@ -424,7 +431,11 @@ return function(Runtime: any, Test: any)
 				if template then
 					-- 0.47 C seams: or a 0.47 vendor offer sells it (Vendor family)
 					local sold = Shops.Vendor047ById.Tavern[source.item] or Shops.Vendor047ById.Home[source.item]
-					expect(template.sourcePending == true or (sold ~= nil and source.family == "Vendor")).toBe(true)
+					expect(
+						template.sourcePending == true
+							or (sold ~= nil and source.family == "Vendor")
+							or caravanStock[source.item] == true
+					).toBe(true)
 				end
 			end
 		end)

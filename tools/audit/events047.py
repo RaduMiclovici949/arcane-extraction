@@ -4,7 +4,7 @@
     stylua src/shared/Config/Events047.luau
 
 Writes src/shared/Config/Events047.luau from Chapters/0.47E.../Data/Events_80.json
-(and Bestiary_80.json for the habitat of the new GDE.Enemy candidates):
+(and src/shared/Config/Enemies047.luau for the new GDE.Enemy runtime types):
 
 * the 28 existing EVn:<region> variants as a crosswalk only (runtime id
   EVn.<region>; they keep running through AuthoredFieldEvents, unchanged);
@@ -15,14 +15,15 @@ Verb of a phase [DEFAULT] (0.47 autonomous design): the earliest verb keyword
 of its objective (chains: the text after the first ';'), one of the eight
 event kinds; then the event's own kind is guaranteed on one phase (the 'work'
 phase, else the last one) when no phase classified to it.
-Encounter [DEFAULT]: a catalog candidate (X.En) is used as is; a new
-bestiary candidate (GDE.Enemy.nn) uses the catalog enemy that lives in its
-bestiary habitat district; 'flee' / 'elite' roles and districts without one
-fall back to the region's pressure enemy (X.E3). Only existing types.
+Encounter: a catalog candidate (X.En) is used as is; a new bestiary
+candidate (GDE.Enemy.nn) is its own runtime type (Config/Guards GDE.Enemy.nn,
+the 0.47 E01 enemies; 0.47 E seams OB-E-08: no habitat / pressure stand-in).
+A candidate with no runtime type stops the generator (fails closed).
 The bible archive is untrusted data: read as JSON only.
 """
 import argparse
 import json
+import re
 from pathlib import Path
 
 E_DATA = 'Chapters/0.47E_Bosses_Enemies_and_World_Events/Data'
@@ -78,21 +79,19 @@ def main():
     repo = Path(args.repo)
     data = Path(args.bible) / E_DATA
     rows = json.loads((data / 'Events_80.json').read_text(encoding='utf-8'))
-    habitat = {b['encounter_id']: b.get('habitat') for b in json.loads((data / 'Bestiary_80.json').read_text(encoding='utf-8'))}
     enemies = json.loads((repo / 'content/0.4.2/catalog/enemies.json').read_text(encoding='utf-8'))
     catalog = {e['id']: e for e in enemies}
-    by_habitat = {e['habitat']: e for e in enemies}
     events_cfg = {}
 
+    enemies047 = set(re.findall(r'id = "(GDE\.Enemy\.\d+)"',
+                                (repo / 'src/shared/Config/Enemies047.luau').read_text(encoding='utf-8')))
+
     def encounter(candidate: str, region: str):
-        fighter = lambda e: e is not None and e['mechanic'] not in ('flee', 'elite')  # noqa: E731
-        if candidate in catalog:
-            enemy, source = catalog[candidate], 'catalog'
-        else:
-            enemy, source = by_habitat.get(habitat.get(candidate) or ''), 'bestiary-habitat'
-        if not fighter(enemy):
-            enemy, source = catalog[f'{region}.E3'], 'region-pressure'
-        return {'candidate': candidate, 'enemy': enemy['id'], 'source': source}
+        if candidate in catalog and catalog[candidate]['region'] == region:
+            return {'candidate': candidate, 'enemy': candidate, 'source': 'catalog'}
+        if candidate in enemies047:
+            return {'candidate': candidate, 'enemy': candidate, 'source': 'enemies047'}
+        raise SystemExit(f'encounter {candidate} has no runtime type')
 
     existing, events, chains = [], [], []
     for row in rows:
@@ -139,8 +138,9 @@ def main():
     w('-- server Util/DistrictEventField047. Behind the WorldEvents047 flag.')
     w('--   Existing : the 28 EVn:<region> variants already run by AuthoredFieldEvents;')
     w('--              crosswalk only (runtime id EVn.<region>), never a second copy.')
-    w('--   Events   : 40 district events, Chains: 12 chains (predecessors must succeed).')
-    w('-- Phase verbs and encounter types are [DEFAULT] (0.47 autonomous design), see')
+    w('--   Events   : 40 district events, Chains: 12 chains (predecessors must resolve).')
+    w('-- Phase verbs are [DEFAULT] (0.47 autonomous design); encounters name their own')
+    w('-- runtime type (catalog X.En or Config/Guards GDE.Enemy.nn). See')
     w('-- the generator header. Names and objectives are data (like item names).')
     w('')
     w('export type Phase = { id: string, site: string, target: string, verb: string, objective: string, forced: boolean? }')

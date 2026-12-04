@@ -483,8 +483,9 @@ function CaravanService:OnEscortResult(eventId: string, success: boolean)
 	end
 end
 
--- The running trips (tests, Studio checks): { { caravanId, tripId, phase, left } }
-function CaravanService:Active(): { { caravanId: string, tripId: string, phase: string, left: number } }
+-- The running trips (tests, Studio checks, EventLinkService047):
+-- { { caravanId, tripId, phase, left, endsAt } }
+function CaravanService:Active(): { { caravanId: string, tripId: string, phase: string, left: number, endsAt: number } }
 	local out = {}
 	local t = now()
 	for id, entry in live do
@@ -493,6 +494,7 @@ function CaravanService:Active(): { { caravanId: string, tripId: string, phase: 
 			tripId = entry.trip.id,
 			phase = CaravanRules.position(entry.trip, t).phase,
 			left = entry.trip.left,
+			endsAt = entry.trip.endsAt,
 		})
 	end
 	return out

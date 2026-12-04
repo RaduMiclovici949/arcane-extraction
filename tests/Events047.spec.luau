@@ -119,14 +119,23 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("reward pools exist, encounters are existing same-region hostile types (no flee / elite)", function()
+		it("reward pools exist, every encounter is its named same-region runtime type (no stand-in)", function()
+			local Guards = Runtime.require(Shared .. "Config/Guards")
+			local Enemies047 = Runtime.require(Shared .. "Config/Enemies047")
 			for _, def in Events047.List do
 				expect(LootTables.DistrictPools[def.rewardPool] ~= nil).toBe(true)
 				if not def.chain then
-					local enemy = enemyById[def.encounter.enemy]
-					expect(enemy ~= nil).toBe(true)
-					expect(enemy.region).toBe(def.region)
-					expect(enemy.mechanic ~= "flee" and enemy.mechanic ~= "elite").toBe(true)
+					-- 0.47 E seams (OB-E-08): the candidate itself, never a pressure / habitat stand-in
+					expect(def.encounter.enemy).toBe(def.encounter.candidate)
+					local catalog = enemyById[def.encounter.enemy]
+					if catalog then
+						expect(catalog.region).toBe(def.region)
+						expect(def.encounter.source).toBe("catalog")
+					else
+						expect(def.encounter.source).toBe("enemies047")
+						expect(Guards[def.encounter.enemy] ~= nil and Guards[def.encounter.enemy].enemy047).toBe(true)
+						expect(Enemies047.ById[def.encounter.enemy].region).toBe(def.region)
+					end
 				end
 			end
 		end)
@@ -159,28 +168,30 @@ return function(Runtime: any, Test: any)
 			end
 		end)
 
-		it("a chain starts only after BOTH predecessors succeeded; a start consumes them", function()
-			for _, chain in Events047.List do
-				if chain.chain then
-					expect(#chain.predecessors).toBe(2)
-					local ctx = emptyCtx()
-					expect((Rules.ready(chain, ctx))).toBe(false)
-					for _, id in chain.predecessors do
-						local pred = Events047.ById[id]
-						expect(pred.region).toBe(chain.region)
-						expect(pred.chain).toBe(false)
+		it(
+			"a chain starts only after BOTH predecessors resolved (success or failure); a start consumes them",
+			function()
+				for _, chain in Events047.List do
+					if chain.chain then
+						expect(#chain.predecessors).toBe(2)
+						local ctx = emptyCtx()
+						expect((Rules.ready(chain, ctx))).toBe(false)
+						for _, id in chain.predecessors do
+							local pred = Events047.ById[id]
+							expect(pred.region).toBe(chain.region)
+							expect(pred.chain).toBe(false)
+						end
+						Rules.recordOutcome(ctx.history, chain.predecessors[1], "success", 10)
+						expect((Rules.ready(chain, ctx))).toBe(false)
+						-- 0.47 E seams (OB-E-10): a failed predecessor also resolves it
+						Rules.recordOutcome(ctx.history, chain.predecessors[2], "failure", 11)
+						expect((Rules.ready(chain, ctx))).toBe(true)
+						Rules.consume(ctx.history, chain)
+						expect((Rules.ready(chain, ctx))).toBe(false)
 					end
-					Rules.recordOutcome(ctx.history, chain.predecessors[1], "success", 10)
-					expect((Rules.ready(chain, ctx))).toBe(false)
-					Rules.recordOutcome(ctx.history, chain.predecessors[2], "failure", 11)
-					expect((Rules.ready(chain, ctx))).toBe(false)
-					Rules.recordOutcome(ctx.history, chain.predecessors[2], "success", 12)
-					expect((Rules.ready(chain, ctx))).toBe(true)
-					Rules.consume(ctx.history, chain)
-					expect((Rules.ready(chain, ctx))).toBe(false)
 				end
 			end
-		end)
+		)
 
 		it("never a duplicate: a running event or a busy site blocks a start; anomaly needs its weather", function()
 			local def = Events047.ById["GDE.Event.H.D02"]

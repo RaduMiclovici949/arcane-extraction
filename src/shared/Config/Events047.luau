@@ -6,8 +6,9 @@
 -- server Util/DistrictEventField047. Behind the WorldEvents047 flag.
 --   Existing : the 28 EVn:<region> variants already run by AuthoredFieldEvents;
 --              crosswalk only (runtime id EVn.<region>), never a second copy.
---   Events   : 40 district events, Chains: 12 chains (predecessors must succeed).
--- Phase verbs and encounter types are [DEFAULT] (0.47 autonomous design), see
+--   Events   : 40 district events, Chains: 12 chains (predecessors must resolve).
+-- Phase verbs are [DEFAULT] (0.47 autonomous design); encounters name their own
+-- runtime type (catalog X.En or Config/Guards GDE.Enemy.nn). See
 -- the generator header. Names and objectives are data (like item names).
 
 export type Phase = { id: string, site: string, target: string, verb: string, objective: string, forced: boolean? }
@@ -369,7 +370,7 @@ local list: { Def } = {
 		anomaly = "Floodline Surge",
 		seconds = 540,
 		rewardPool = "GDE.Pool.H.D03.Work",
-		encounter = { candidate = "GDE.Enemy.01", enemy = "H.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.01", enemy = "GDE.Enemy.01", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D03.1",
@@ -411,7 +412,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 720,
 		rewardPool = "GDE.Pool.H.D04.Work",
-		encounter = { candidate = "GDE.Enemy.02", enemy = "H.E5", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.02", enemy = "GDE.Enemy.02", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D04.1",
@@ -447,7 +448,7 @@ local list: { Def } = {
 		anomaly = "Floodline Surge",
 		seconds = 600,
 		rewardPool = "GDE.Pool.H.D05.Work",
-		encounter = { candidate = "GDE.Enemy.03", enemy = "H.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.03", enemy = "GDE.Enemy.03", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D05.1",
@@ -476,7 +477,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 840,
 		rewardPool = "GDE.Pool.H.D06.Work",
-		encounter = { candidate = "GDE.Enemy.04", enemy = "H.E6", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.04", enemy = "GDE.Enemy.04", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D06.1",
@@ -520,7 +521,7 @@ local list: { Def } = {
 		anomaly = "Floodline Surge",
 		seconds = 510,
 		rewardPool = "GDE.Pool.H.D07.Work",
-		encounter = { candidate = "GDE.Enemy.05", enemy = "H.E4", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.05", enemy = "GDE.Enemy.05", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D07.1",
@@ -556,7 +557,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 690,
 		rewardPool = "GDE.Pool.H.D08.Work",
-		encounter = { candidate = "GDE.Enemy.06", enemy = "H.E3", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.06", enemy = "GDE.Enemy.06", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D08.1",
@@ -599,7 +600,7 @@ local list: { Def } = {
 		anomaly = "Floodline Surge",
 		seconds = 480,
 		rewardPool = "GDE.Pool.H.D09.Work",
-		encounter = { candidate = "GDE.Enemy.07", enemy = "H.E1", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.07", enemy = "GDE.Enemy.07", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D09.1",
@@ -627,7 +628,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 660,
 		rewardPool = "GDE.Pool.H.D10.Work",
-		encounter = { candidate = "GDE.Enemy.08", enemy = "H.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.08", enemy = "GDE.Enemy.08", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.H.D10.1",
@@ -664,7 +665,7 @@ local list: { Def } = {
 		anomaly = "Saltglass Squall",
 		seconds = 540,
 		rewardPool = "GDE.Pool.S.D01.Work",
-		encounter = { candidate = "GDE.Enemy.09", enemy = "S.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.09", enemy = "GDE.Enemy.09", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D01.1",
@@ -707,7 +708,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 720,
 		rewardPool = "GDE.Pool.S.D02.Work",
-		encounter = { candidate = "GDE.Enemy.10", enemy = "S.E2", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.10", enemy = "GDE.Enemy.10", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D02.1",
@@ -743,7 +744,7 @@ local list: { Def } = {
 		anomaly = "Saltglass Squall",
 		seconds = 600,
 		rewardPool = "GDE.Pool.S.D03.Work",
-		encounter = { candidate = "GDE.Enemy.11", enemy = "S.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.11", enemy = "GDE.Enemy.11", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D03.1",
@@ -772,7 +773,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 840,
 		rewardPool = "GDE.Pool.S.D04.Work",
-		encounter = { candidate = "GDE.Enemy.12", enemy = "S.E5", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.12", enemy = "GDE.Enemy.12", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D04.1",
@@ -815,7 +816,7 @@ local list: { Def } = {
 		anomaly = "Saltglass Squall",
 		seconds = 510,
 		rewardPool = "GDE.Pool.S.D05.Work",
-		encounter = { candidate = "GDE.Enemy.13", enemy = "S.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.13", enemy = "GDE.Enemy.13", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D05.1",
@@ -894,7 +895,7 @@ local list: { Def } = {
 		anomaly = "Saltglass Squall",
 		seconds = 480,
 		rewardPool = "GDE.Pool.S.D07.Work",
-		encounter = { candidate = "GDE.Enemy.14", enemy = "S.E4", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.14", enemy = "GDE.Enemy.14", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D07.1",
@@ -958,7 +959,7 @@ local list: { Def } = {
 		anomaly = "Saltglass Squall",
 		seconds = 540,
 		rewardPool = "GDE.Pool.S.D09.Work",
-		encounter = { candidate = "GDE.Enemy.15", enemy = "S.E1", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.15", enemy = "GDE.Enemy.15", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D09.1",
@@ -1000,7 +1001,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 720,
 		rewardPool = "GDE.Pool.S.D10.Work",
-		encounter = { candidate = "GDE.Enemy.16", enemy = "S.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.16", enemy = "GDE.Enemy.16", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.S.D10.1",
@@ -1036,7 +1037,7 @@ local list: { Def } = {
 		anomaly = "Rime Meridian",
 		seconds = 600,
 		rewardPool = "GDE.Pool.M.D01.Work",
-		encounter = { candidate = "GDE.Enemy.17", enemy = "M.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.17", enemy = "GDE.Enemy.17", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D01.1",
@@ -1064,7 +1065,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 840,
 		rewardPool = "GDE.Pool.M.D02.Work",
-		encounter = { candidate = "GDE.Enemy.18", enemy = "M.E2", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.18", enemy = "GDE.Enemy.18", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D02.1",
@@ -1108,7 +1109,7 @@ local list: { Def } = {
 		anomaly = "Rime Meridian",
 		seconds = 510,
 		rewardPool = "GDE.Pool.M.D03.Work",
-		encounter = { candidate = "GDE.Enemy.19", enemy = "M.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.19", enemy = "GDE.Enemy.19", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D03.1",
@@ -1143,7 +1144,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 690,
 		rewardPool = "GDE.Pool.M.D04.Work",
-		encounter = { candidate = "GDE.Enemy.20", enemy = "M.E5", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.20", enemy = "GDE.Enemy.20", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D04.1",
@@ -1187,7 +1188,7 @@ local list: { Def } = {
 		anomaly = "Rime Meridian",
 		seconds = 480,
 		rewardPool = "GDE.Pool.M.D05.Work",
-		encounter = { candidate = "GDE.Enemy.21", enemy = "M.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.21", enemy = "GDE.Enemy.21", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D05.1",
@@ -1216,7 +1217,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 660,
 		rewardPool = "GDE.Pool.M.D06.Work",
-		encounter = { candidate = "GDE.Enemy.22", enemy = "M.E6", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.22", enemy = "GDE.Enemy.22", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D06.1",
@@ -1296,7 +1297,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 720,
 		rewardPool = "GDE.Pool.M.D08.Work",
-		encounter = { candidate = "GDE.Enemy.23", enemy = "M.E3", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.23", enemy = "GDE.Enemy.23", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D08.1",
@@ -1360,7 +1361,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 840,
 		rewardPool = "GDE.Pool.M.D10.Work",
-		encounter = { candidate = "GDE.Enemy.24", enemy = "M.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.24", enemy = "GDE.Enemy.24", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.M.D10.1",
@@ -1403,7 +1404,7 @@ local list: { Def } = {
 		anomaly = "Astral Shear",
 		seconds = 510,
 		rewardPool = "GDE.Pool.A.D01.Work",
-		encounter = { candidate = "GDE.Enemy.25", enemy = "A.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.25", enemy = "GDE.Enemy.25", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D01.1",
@@ -1439,7 +1440,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 690,
 		rewardPool = "GDE.Pool.A.D02.Work",
-		encounter = { candidate = "GDE.Enemy.26", enemy = "A.E2", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.26", enemy = "GDE.Enemy.26", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D02.1",
@@ -1483,7 +1484,7 @@ local list: { Def } = {
 		anomaly = "Astral Shear",
 		seconds = 480,
 		rewardPool = "GDE.Pool.A.D03.Work",
-		encounter = { candidate = "GDE.Enemy.27", enemy = "A.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.27", enemy = "GDE.Enemy.27", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D03.1",
@@ -1511,7 +1512,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 660,
 		rewardPool = "GDE.Pool.A.D04.Work",
-		encounter = { candidate = "GDE.Enemy.28", enemy = "A.E5", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.28", enemy = "GDE.Enemy.28", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D04.1",
@@ -1548,7 +1549,7 @@ local list: { Def } = {
 		anomaly = "Astral Shear",
 		seconds = 540,
 		rewardPool = "GDE.Pool.A.D05.Work",
-		encounter = { candidate = "GDE.Enemy.29", enemy = "A.E3", source = "region-pressure" },
+		encounter = { candidate = "GDE.Enemy.29", enemy = "GDE.Enemy.29", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D05.1",
@@ -1626,7 +1627,7 @@ local list: { Def } = {
 		anomaly = "Astral Shear",
 		seconds = 600,
 		rewardPool = "GDE.Pool.A.D07.Work",
-		encounter = { candidate = "GDE.Enemy.30", enemy = "A.E4", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.30", enemy = "GDE.Enemy.30", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D07.1",
@@ -1655,7 +1656,7 @@ local list: { Def } = {
 		trigger = "schedule",
 		seconds = 840,
 		rewardPool = "GDE.Pool.A.D08.Work",
-		encounter = { candidate = "GDE.Enemy.31", enemy = "A.E3", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.31", enemy = "GDE.Enemy.31", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D08.1",
@@ -1698,7 +1699,7 @@ local list: { Def } = {
 		anomaly = "Astral Shear",
 		seconds = 510,
 		rewardPool = "GDE.Pool.A.D09.Work",
-		encounter = { candidate = "GDE.Enemy.32", enemy = "A.E1", source = "bestiary-habitat" },
+		encounter = { candidate = "GDE.Enemy.32", enemy = "GDE.Enemy.32", source = "enemies047" },
 		phases = {
 			{
 				id = "GDE.Event.A.D09.1",

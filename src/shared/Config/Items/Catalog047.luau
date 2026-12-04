@@ -3015,7 +3015,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Item.MemorialWax",
@@ -3316,7 +3315,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Common",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0063",
@@ -3405,7 +3403,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0103",
@@ -3659,7 +3656,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Uncommon",
 		materialId = "Cloth",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0104",
@@ -3807,7 +3803,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 0,
 		rarity = "Rare",
 		materialId = "Glass",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Material.0041",
