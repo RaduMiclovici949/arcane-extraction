@@ -20,6 +20,12 @@
 --                         always available (clear = base), Watch spells are not
 --                         ordinary choices.
 --   trial facts           where and how often a verified trial counts.
+--   accounting(choiceId)  "live" (bible as authored), "adapted" (FA-0.47-13
+--                         re-design against the real spell: Config/Mastery047
+--                         `adapted`) or "blocked" (with the resolve reason).
+--   Watch choices (Bind / Siren Light, OB-G-16) resolve like any other but are
+--                         equipped only by a player who has served the Watch
+--                         and run only on a police run (ProgressExtrasService).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = ReplicatedStorage.Shared.Config
@@ -28,6 +34,7 @@ local Spells = require(Config.Spells)
 local SpellBalance = require(Config.SpellBalance)
 local StatCaps = require(Config.StatCaps)
 local CombatFeel = require(Config.CombatFeel)
+local Statuses = require(Config.Statuses)
 
 local MasteryRules = {}
 
@@ -158,6 +165,41 @@ local function statusModifier(ids: { string }): Modifier
 		end
 		return nil, `no {table.concat(ids, "/")} status`
 	end
+end
+
+-- A number inside a nested table of the spell (onBreak.damage, wake.dps...).
+local function nestedModifier(field: string, key: string, mode: "pct" | "pp" | "add"): Modifier
+	return function(d, _s, value)
+		local t = d[field]
+		if type(t) ~= "table" or type(t[key]) ~= "number" then
+			return nil, `no {field}.{key}`
+		end
+		if mode == "pct" then
+			if t[key] <= 0 then
+				return nil, `no {field}.{key}`
+			end
+			t[key] *= pct(value)
+		elseif mode == "pp" then
+			t[key] += value / 100
+		else
+			t[key] += value
+		end
+		return `{field}.{key}`, nil
+	end
+end
+
+-- Durations of the spell's mark statuses (Config/Statuses mark = true:
+-- Coalbrand, Radiance, Mark) that a later hit cashes in.
+local function markDurations(d: any, factor: number): boolean
+	local found = false
+	for _, status in d.statuses or {} do
+		local def = Statuses[status.id]
+		if def and def.mark and type(status.duration) == "number" then
+			status.duration *= factor
+			found = true
+		end
+	end
+	return found
 end
 
 local MODIFIERS: { [string]: Modifier } = {
@@ -421,20 +463,135 @@ local MODIFIERS: { [string]: Modifier } = {
 	max_mana_saved_unchanged = function(_d, _s, _value)
 		return "unchanged", nil
 	end,
-	-- No live counterpart: Overcharge grants free casts (no discount), Burn's
-	-- healing reduction is a fixed status rule, Night Eyes has no scan radius,
-	-- Rewind heals back without a cap.
+	-- No live counterpart (kept for the bible's `adapted.from` records): Overcharge
+	-- grants free casts (no discount), Night Eyes has no scan radius.
 	discount_pp = function()
 		return nil, "Overcharge has free casts, no discount"
-	end,
-	healing_reduction_pp = function()
-		return nil, "Burn's healing reduction is a fixed status rule (Config/Statuses)"
 	end,
 	scan_radius_pct = function()
 		return nil, "Night Eyes has no scan radius"
 	end,
-	heal_cap_flat = function()
-		return nil, "Rewind's heal has no cap"
+
+	-- FA-0.47-13 (OB-G-11..16): keys of the adapted choices, each a real field
+	-- its handler reads (Config/Mastery047 `adapted`; docs/audits/0.47/G/MASTERY.md).
+	-- Built: Burn's healing reduction is now a per-application value
+	-- (StatusService healTaken); a lower healTaken = less healing taken.
+	healing_reduction_pp = function(d, _s, value)
+		for _, status in d.statuses or {} do
+			if status.id == "Burn" then
+				local base = Statuses.Burn.healTaken or 1
+				status.healTaken = math.clamp(base - value / 100, 0.3, 1)
+				return "statuses Burn healTaken", nil
+			end
+		end
+		return nil, "no Burn status"
+	end,
+	-- Built: Rewind's heal back is capped at the health you return to minus this
+	heal_cap_flat = function(d, s, value)
+		if s.mode ~= "Rewind" or value >= 0 then
+			return nil, "no rewind heal to cap"
+		end
+		d.rewindHealCut = -value
+		return "rewindHealCut", nil
+	end,
+	break_damage_pct = nestedModifier("onBreak", "damage", "pct"),
+	break_slow_duration_pct = nestedModifier("onBreak", "slowSeconds", "pct"),
+	break_decoy_duration_pct = nestedModifier("onBreak", "decoy", "pct"),
+	wake_dps_pct = nestedModifier("wake", "dps", "pct"),
+	wake_duration_pct = nestedModifier("wake", "duration", "pct"),
+	retaliate_cooldown_pct = nestedModifier("retaliate", "cooldown", "pct"),
+	absorb_haste_duration_pct = nestedModifier("onProjectileAbsorb", "duration", "pct"),
+	ward_share_pp = nestedModifier("ward", "share", "pp"),
+	ward_count_add = nestedModifier("ward", "count", "add"),
+	ward_interval_pct = nestedModifier("ward", "interval", "pct"),
+	restore_pct = nestedModifier("restoreAfterHit", "max", "pct"),
+	mark_bonus_pct = nestedModifier("consumeMark", "bonus", "pct"),
+	brand_duration_pct = function(d, _s, value)
+		if markDurations(d, pct(value)) then
+			return "statuses mark duration", nil
+		end
+		return nil, "no mark status"
+	end,
+	channel_duration_pct = fieldModifier({ "maxDuration" }),
+	caster_speed_pct = function(d, _s, value)
+		if not scaleField(d, "casterSpeed", pct(value)) then
+			return nil, "no casterSpeed"
+		end
+		d.casterSpeed = math.min(d.casterSpeed, 1)
+		return "casterSpeed", nil
+	end,
+	turn_rate_pct = fieldModifier({ "turnRate" }),
+	beam_width_pct = fieldModifier({ "width" }),
+	entry_push_pct = fieldModifier({ "entryPush" }),
+	regen_pause_pct = fieldModifier({ "regenPause" }),
+	gravity_pct = fieldModifier({ "gravity" }),
+	-- a speed buff on yourself (Slipstream): +pp on its magnitude
+	haste_pp = function(d, _s, value)
+		for _, status in d.statuses or {} do
+			local def = Statuses[status.id]
+			if def and def.buff and def.speed == "magnitude" and type(status.magnitude) == "number" then
+				status.magnitude += value / 100
+				return `statuses {status.id} magnitude`, nil
+			end
+		end
+		return nil, "no speed buff"
+	end,
+	-- Braced: scales the slow amount (1 - selfSlow), never above full speed
+	brace_slow_pct = function(d, _s, value)
+		if not positive(d.selfSlow) then
+			return nil, "no selfSlow"
+		end
+		d.selfSlow = math.min(1, 1 - (1 - d.selfSlow) * pct(value))
+		return "selfSlow", nil
+	end,
+	ally_count_add = function(d, _s, value)
+		if not positive(d.allyCount) then
+			return nil, "no allyCount"
+		end
+		d.allyCount += value
+		return "allyCount", nil
+	end,
+	-- Night Eyes glows at any range; this limits the glow (client draws it)
+	glow_range_studs = function(d, _s, value)
+		for _, status in d.statuses or {} do
+			if status.id == "NightEyes" then
+				d.scanRadius = value
+				return "scanRadius", nil
+			end
+		end
+		return nil, "no Night Eyes"
+	end,
+	-- Phoenix Rebirth (SingleUse death prevention): what follows the rebirth
+	rebirth_hidden_seconds_add = function(d, s, value)
+		if s.mode ~= "Phoenix" then
+			return nil, "no rebirth"
+		end
+		d.rebirth = d.rebirth or {}
+		d.rebirth.hidden = value
+		return "rebirth.hidden", nil
+	end,
+	rebirth_revealed_seconds_add = function(d, s, value)
+		if s.mode ~= "Phoenix" then
+			return nil, "no rebirth"
+		end
+		d.rebirth = d.rebirth or {}
+		d.rebirth.revealed = value
+		return "rebirth.revealed", nil
+	end,
+	-- Recall Sigil channel: heavy hits it holds through / glowing while channeling
+	channel_grace_hits_add = function(d, s, value)
+		if s.mode ~= "Recall" then
+			return nil, "no recall channel"
+		end
+		d.graceHits = (d.graceHits or 0) + value
+		return "graceHits", nil
+	end,
+	channel_reveal_flag = function(d, s, _value)
+		if s.mode ~= "Recall" then
+			return nil, "no recall channel"
+		end
+		d.channelReveal = true
+		return "channelReveal", nil
 	end,
 }
 MasteryRules.Modifiers = MODIFIERS
@@ -614,14 +771,25 @@ function MasteryRules.resolve(choiceId: string): ({ Applied }?, string?)
 	return cached.applied, cached.reason
 end
 
--- Is this choice live (resolvable on its real spell, not a Watch choice)?
+-- Is this choice live (resolvable on its real spell)? Watch choices too:
+-- who may equip them and where they run is canEquip / the server resolver.
 function MasteryRules.isLive(choiceId: string): boolean
-	local record = Mastery047.RecordOfChoice[choiceId]
-	if not record or record.watch then
+	if not Mastery047.RecordOfChoice[choiceId] then
 		return false
 	end
 	local applied = MasteryRules.resolve(choiceId)
 	return applied ~= nil
+end
+
+-- Count reconciliation (FA-0.47-13): every bible choice ends as exactly one of
+-- live (as authored), adapted (re-designed, Config/Mastery047 `adapted`) or
+-- blocked (resolve gives the reason).
+function MasteryRules.accounting(choiceId: string): "live" | "adapted" | "blocked"
+	local choice = Mastery047.ChoiceById[choiceId]
+	if not choice or not MasteryRules.isLive(choiceId) then
+		return "blocked"
+	end
+	return if choice.adapted then "adapted" else "live"
 end
 
 -- The definition the pipeline runs for `spell` with `choiceId` equipped
@@ -662,6 +830,7 @@ export type EquipState = {
 	safe: boolean, -- a safe preparation place (Tavern / Neighborhood) and not in a run
 	rank: number, -- current mastery rank (1..6) of the choice's spell
 	trialDone: boolean, -- MasteryTrial_<spell> unlock owned
+	watchServed: boolean?, -- served the Watch (Watch reputation > 0): Watch choices only
 }
 
 -- ok, or the Strings key suffix of why not.
@@ -673,7 +842,9 @@ function MasteryRules.canEquip(choiceId: string, state: EquipState): (boolean, s
 	if not record then
 		return false, "Unknown"
 	end
-	if record.watch then
+	-- OB-G-16: Watch choices only for someone who has served the Watch; they
+	-- run only on police runs (the server resolver), never for anyone else
+	if record.watch and not state.watchServed then
 		return false, "Watch"
 	end
 	if not MasteryRules.isLive(choiceId) then

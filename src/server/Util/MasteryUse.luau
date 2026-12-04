@@ -65,6 +65,9 @@ end
 
 -- Which spells report their own valid targets ("effect") and which have none
 -- of their own and count only under a real threat ("threat").
+-- FA-0.47-13 (OB-G-15): single-use spells report themselves: a Phoenix rebirth
+-- that saved you from a hostile lethal hit, a Recall started under threat and
+-- completed (Spells/SingleUse); starting a Recall alone is not a use.
 local THREAT_TELEPORT = { Blink = true, PhaseDoor = true, Rewind = true }
 local THREAT_SUMMON = { Decoy = true, Owl = true }
 function MasteryUse.useClass(spell: any): "effect" | "threat"
@@ -78,7 +81,7 @@ function MasteryUse.useClass(spell: any): "effect" | "threat"
 	elseif kind == "Utility" then
 		return if spell.mode == "Decoy" then "threat" else "effect"
 	elseif kind == "SingleUse" then
-		return "threat"
+		return "effect"
 	elseif kind == "Wall" then
 		-- a blocking wall has no target of its own; a burning one hits
 		return if spell.touchDps then "effect" else "threat"

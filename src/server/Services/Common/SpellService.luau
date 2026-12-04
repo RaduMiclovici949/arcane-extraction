@@ -546,6 +546,20 @@ function SpellService:Init(registry)
 		Gear = registry.GearService,
 		BossGear = registry.BossGearService, -- 0.47 E closure: boss piece traits (FA-0.47-06)
 		meaningful = meaningful, -- 0.47 G02 mastery: a valid effect landed
+		-- FA-0.47-13 (OB-G-13 / OB-G-15): Phoenix Rebirth is never cast, so it
+		-- resolves its owner's mastery choice here and opens its own credit
+		resolve = function(player: Player, spell: Spells.SpellDef): Spells.SpellDef
+			return if masteryResolver then masteryResolver(player, spell) else spell
+		end,
+		triggered = function(player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?)
+			if masteryOn() then
+				MasteryUse.open(useLedger, player, spell.id, os.clock())
+				meaningful(player, spell, kind, at)
+			end
+		end,
+		underThreat = function(player: Player): boolean
+			return MasteryUse.underThreat(useLedger, player, os.clock())
+		end,
 	}
 end
 
@@ -597,7 +611,10 @@ function SpellService:Start()
 		end
 		cancelWindUp(player, "heavy hit")
 		local channel = channels[player]
-		if channel and channel.breakOnDamage then
+		if channel and channel.breakOnDamage and (channel.graceHits or 0) > 0 then
+			-- FA-0.47-13 Recall Quiet Circle: the circle holds through this hit
+			channel.graceHits = (channel.graceHits :: number) - 1
+		elseif channel and channel.breakOnDamage then
 			endChannel(player, false)
 			Notify:FireClient(
 				player,

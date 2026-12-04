@@ -34,6 +34,7 @@ export type Channel = {
 	spell: Spells.SpellDef,
 	seconds: number?, -- timed channel (Recall, Bind, Knock); nil = held until released
 	breakOnDamage: boolean?,
+	graceHits: number?, -- FA-0.47-13 Recall Quiet Circle: heavy hits it holds through first
 	tick: ((dt: number) -> boolean)?, -- return false to end the channel
 	finish: (() -> ())?, -- timed channel completed
 	cancel: (() -> ())?, -- ended early (released, interrupted, died)
@@ -57,6 +58,12 @@ export type Ctx = {
 	-- 0.47 G02 mastery: report a valid effect of the caster's spell (hit / heal /
 	-- shield / control / evade) at a position; SpellService credits it once per cast
 	meaningful: ((player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?) -> ())?,
+	-- FA-0.47-13: the caster's equipped mastery definition of a spell that is never
+	-- cast through RequestCast (Phoenix Rebirth), a meaningful use of such a spell
+	-- (opens its own credit), and whether the caster is under a real threat now
+	resolve: ((player: Player, spell: Spells.SpellDef) -> Spells.SpellDef)?,
+	triggered: ((player: Player, spell: Spells.SpellDef, kind: string, at: Vector3?) -> ())?,
+	underThreat: ((player: Player) -> boolean)?,
 	fx: (spellId: string, fx: string, data: { [string]: any }) -> (),
 	impulse: (humanoid: Humanoid, velocity: Vector3) -> (),
 	notify: (player: Player, text: string, kind: string) -> (),
@@ -464,6 +471,7 @@ function Context.applyStatuses(ctx: Ctx, caster: Player, spell: Spells.SpellDef,
 			magnitude = magnitude,
 			source = caster,
 			element = spell.element,
+			healTaken = status.healTaken,
 		})
 	end
 end

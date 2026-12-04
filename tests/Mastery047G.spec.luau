@@ -103,9 +103,11 @@ return function(Runtime: any, Test: any)
 			for _, id in watch do
 				expect(Mastery.BySpell[id].watch).toBe(true)
 				expect(Spells[id].source).toBe("Issued")
+				-- OB-G-16 (FA-0.47-13): live, but only for someone who served the Watch
 				for _, choice in Mastery.BySpell[id].choices do
-					expect(Rules.isLive(choice.id)).toBe(false)
+					expect(Rules.isLive(choice.id)).toBe(true)
 					expect(select(2, Rules.canEquip(choice.id, state()))).toBe("Watch")
+					expect(Rules.canEquip(choice.id, state({ watchServed = true }))).toBe(true)
 				end
 			end
 		end)
@@ -244,16 +246,20 @@ return function(Runtime: any, Test: any)
 			expect(CombatRules.windUp(none)).toBe(CombatRules.windUp(without))
 		end)
 
-		it("a windup choice on a spell with no live wind-up is blocked, not faked", function()
-			local blockedWindUp = 0
-			for _, choice in ordinaryChoices() do
-				local spell = Spells[Mastery.RecordOfChoice[choice.id].spell]
-				if choice.modifiers.windup_pct and Rules.baseWindUp(spell) <= 0 then
-					expect(Rules.isLive(choice.id)).toBe(false)
-					blockedWindUp += 1
+		it("a windup choice on a spell with no live wind-up is never faked: it is re-designed (FA-0.47-13)", function()
+			local adaptedWindUp = 0
+			for _, row in fixture do
+				local spell = Spells[row.spell]
+				for _, bible in row.choices do
+					if bible.modifiers.windup_pct and Rules.baseWindUp(spell) <= 0 then
+						local choice = Mastery.ChoiceById[bible.id]
+						expect(choice.adapted ~= nil).toBe(true)
+						expect(choice.modifiers.windup_pct).toBeNil()
+						adaptedWindUp += 1
+					end
 				end
 			end
-			expect(blockedWindUp).toBeAtLeast(1)
+			expect(adaptedWindUp).toBeAtLeast(1)
 		end)
 
 		it("damage scales run through the real Spells/Context hit (before gear and caps)", function()
@@ -594,6 +600,9 @@ return function(Runtime: any, Test: any)
 				IsInRun = function()
 					return h.inRun
 				end,
+				IsPolice = function()
+					return h.police == true
+				end,
 			},
 			QuestService = {
 				TrainingNearby = function()
@@ -778,6 +787,60 @@ return function(Runtime: any, Test: any)
 			expect(h.data.Extras.MasteryChoice.CinderGuard).toBeNil()
 			h.data.Extras.MasteryChoice.CinderGuard = choice
 			expect(h.cbs.resolve(h.player(), Spells.CinderGuard)).toBe(Spells.CinderGuard)
+			done()
+		end)
+	end)
+
+	describe("0.47 G02 | FA-0.47-13 through ProgressExtrasService (OB-G-15 / OB-G-16)", function()
+		it("OB-G-16: a Watch choice is refused to someone who never served the Watch", function()
+			local h = harness({ inRun = false })
+			h.data.Extras.Mastery.Bind = 15000
+			h.unlocks[Rules.TrialUnlockPrefix .. "Bind"] = true
+			h.data.Extras.Reputation.Watch = 0
+			h.choose(h.player(), "Bind", "GDE.Mastery.Bind.B")
+			expect(h.data.Extras.MasteryChoice.Bind).toBeNil()
+			expect(h.lastNotify()).toBe(Strings["ProgressExtras.Mastery.Watch"])
+			done()
+		end)
+
+		it("OB-G-16: a Watch officer equips at safe preparation; it runs only on a police run", function()
+			local h = harness({ inRun = false })
+			h.data.Extras.Mastery.Bind = 15000
+			h.unlocks[Rules.TrialUnlockPrefix .. "Bind"] = true
+			h.data.Extras.Reputation.Watch = 120
+			local p = h.player()
+			h.choose(p, "Bind", "GDE.Mastery.Bind.B")
+			expect(h.data.Extras.MasteryChoice.Bind).toBe("GDE.Mastery.Bind.B")
+			-- an ordinary run: Bind (and its choice) never runs for a non-police
+			expect(h.cbs.resolve(p, Spells.Bind)).toBe(Spells.Bind)
+			h.police = true
+			local onDuty = h.cbs.resolve(p, Spells.Bind)
+			expect(onDuty.masteryChoice).toBe("GDE.Mastery.Bind.B")
+			expect(onDuty.range).toBeAtLeast(Spells.Bind.range)
+			done()
+		end)
+
+		it("OB-G-15: one real save counts as useWeight uses, still capped per window", function()
+			local h = harness({ inRun = true })
+			local record = Mastery.BySpell.PhoenixRebirth
+			local p = h.player()
+			h.cbs.meaningful(p, "PhoenixRebirth", "heal", nil)
+			expect(h.data.Extras.Mastery.PhoenixRebirth).toBe(
+				math.min(Progression.MasterySpellCap, Progression.MasteryPerUse * record.useWeight)
+			)
+			-- a second save in the same window adds nothing (the 0.46 cap binds)
+			h.cbs.meaningful(p, "PhoenixRebirth", "heal", nil)
+			expect(h.data.Extras.Mastery.PhoenixRebirth).toBeAtMost(Progression.MasterySpellCap)
+			-- ordinary spells keep one use = MasteryPerUse
+			h.cbs.meaningful(p, "Fireball", "hit", nil)
+			expect(h.data.Extras.Mastery.Fireball).toBe(Progression.MasteryPerUse)
+			done()
+		end)
+
+		it("OB-G-15: nothing outside a run, even for a weighted spell", function()
+			local h = harness({ inRun = false })
+			h.cbs.meaningful(h.player(), "RecallSigil", "evade", nil)
+			expect(h.data.Extras.Mastery.RecallSigil).toBeNil()
 			done()
 		end)
 	end)

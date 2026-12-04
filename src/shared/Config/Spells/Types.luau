@@ -21,7 +21,9 @@ export type Kind =
 export type Source = "Buy" | "Research" | "Loot" | "Issued"
 
 -- A status to apply (Config/Statuses). magnitude meaning depends on the status.
-export type StatusApply = { id: string, duration: number, magnitude: number? }
+-- healTaken: 0.47 G02 mastery (Ignite Scorch Mark): this application's healing
+-- multiplier instead of the status default (Config/Statuses healTaken).
+export type StatusApply = { id: string, duration: number, magnitude: number?, healTaken: number? }
 
 export type SpellDef = {
 	id: string,
@@ -154,6 +156,12 @@ export type SpellDef = {
 	drift: { speed: number, max: number }?, -- Zone: moves along the cast direction
 	orbit: number?, -- Zone pull: onto this orbit radius instead of the center
 	sweep: { angle: number, period: number }?, -- Beam: sweeps +-angle around the aim
+	-- FA-0.47-13 adapted choices (OB-G-13..16)
+	rewindHealCut: number?, -- Rewind: the heal back is this much smaller
+	rebirth: { hidden: number?, revealed: number? }?, -- Phoenix: Invisible / Revealed seconds after rising
+	graceHits: number?, -- Recall: heavy hits the channel holds through
+	channelReveal: boolean?, -- Recall: Revealed while channeling
+	scanRadius: number?, -- Night Eyes: containers glow only within this range (studs)
 }
 
 -- 0.47A lingering patch: damage / statuses per second to enemies inside.
