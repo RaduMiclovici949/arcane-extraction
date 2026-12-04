@@ -12,6 +12,12 @@
 -- Fee: Base + Share of the merchant value, rounded up, capped at Max.
 -- Items with no merchant value (gear, tools) pay Base. Bound (free-kit)
 -- items can't be appraised: they have no value by rule.
+--
+-- 0.47 E special loot (FA-0.47-05): an appraisal LENS (a Tool with
+-- `appraises` = the highest item tier it covers) pays for one appraisal
+-- instead of the fee and is used up (lensFor picks the lowest tier that
+-- covers the item). A collectible's report also names its historical set
+-- (`collection`) and its lore. A lens never changes the item either.
 
 local Items = require(script.Parent.Parent.Config.Items)
 local Rarity = require(script.Parent.Parent.Config.Rarity)
@@ -37,6 +43,9 @@ export type Report = {
 	curse: string?, -- the disclosed curse text
 	certificate: { string }, -- provenance lines (empty = none)
 	fee: number,
+	collection: string?, -- 0.47 E: the historical set of a collectible
+	lore: string?, -- 0.47 E: a collectible's lore
+	lens: string?, -- 0.47 E: the lens used (display name); then fee = 0
 }
 
 -- Why this item can't be appraised (nil = it can).
@@ -53,6 +62,31 @@ end
 function Appraisal.fee(item: any): number
 	local value = ItemRules.sellPrice(item) or 0
 	return math.min(Appraisal.Max, Appraisal.Base + math.ceil(value * Appraisal.Share))
+end
+
+-- 0.47 E: the stash lens that pays for appraising `item` (lowest covering
+-- tier, then uid; never the item itself), or nil.
+function Appraisal.lensFor(stash: { any }, item: any): any?
+	local tier = Items[item.id] and Items[item.id].tier or math.huge
+	local best: any = nil
+	for _, candidate in stash do
+		local template = if type(candidate) == "table" then Items[candidate.id] else nil
+		if
+			template
+			and template.kind == "Tool"
+			and type(template.appraises) == "number"
+			and template.appraises >= tier
+			and candidate.uid ~= item.uid
+			and not candidate.lk
+		then
+			local tierOf = template.appraises :: number
+			local bestTier: number = if best then Items[best.id].appraises :: number else math.huge
+			if tierOf < bestTier or (tierOf == bestTier and candidate.uid < best.uid) then
+				best = candidate
+			end
+		end
+	end
+	return best
 end
 
 -- The report for an item (call only when refusal(item) is nil).
@@ -72,6 +106,8 @@ function Appraisal.report(item: any): Report
 		curse = CurseRules.text(item, Items),
 		certificate = Provenance.lines(item),
 		fee = Appraisal.fee(item),
+		collection = template.collection,
+		lore = template.lore,
 	}
 end
 

@@ -331,8 +331,9 @@ def gen(args):
     wanted = sorted(set(pool_refs) | set(source_refs) | set(kit_refs) | cursed)
     templates, seams = [], {}
     existing = {'H.I2', 'S.I2', 'M.I2', 'A.I2'}  # regional catalog items, already runtime
+    special = special047_ids(Path(args.bible), by_id, set(wanted))  # special047: templated in Items/Special047
     for item_id in wanted:
-        if item_id in existing:
+        if item_id in existing or item_id in special:  # special047
             continue
         template, seam = adapt(by_id[item_id], traits, bands)
         if template and item_id in cursed:
@@ -431,10 +432,299 @@ def gen(args):
     notes = collections.Counter(t['_note'].split(' (')[0] for t in templates if t['kind'] in order and
                                 t['kind'] in ('Wand', 'Trinket', 'Armor'))
     print('gear binding:', dict(notes.most_common()))
+    special047_gen(Path(args.bible), repo, by_id, bands, pool_refs, set(wanted))  # special047
+
+
+# ===========================================================================
+# special047 BEGIN: 0.47 E closure, special loot (founder FA-0.47-05, OB-C-01).
+# Its own section (another lane edits the E / D seams of this file): the
+# special items get their templates in Items/Special047 and their sources in
+# Config/SpecialLoot047, so gen() skips them (no seam row, no Catalog047 row).
+#   Echo         16 boss "Perfect Echo" (Mythical): a share of a participant's
+#                Mythical jackpot outcome at that boss (the draw's rates and
+#                the eight collectibles are unchanged)
+#   SecretRelic  40 GDE.Flex.* Fracturing Relics (Mythical / Divine): granted
+#                once per account by the secret whose trace they carry (lore)
+#   SecretReward 100 GDE.Flex.* secret rewards (Rare / Epic / Legendary): the
+#                secret's own authored reward (replaces the district-pool
+#                substitute of 0.47 D03)
+#   NamedRelic   8 GDE.Item.The* relics at their B02 sources (Cache socket,
+#                Secret, Event, Boss challenge)
+#   Broom        19 GDE.Equipment.* brooms: physical flight gear (kind Broom)
+#   Lens         7 GDE.Utility.* appraisal lenses (kind Tool, `appraises`)
+# Every number below is [DEFAULT] (0.47 autonomous design), final in 0.65.
+# ===========================================================================
+E_DATA = 'Chapters/0.47E_Bosses_Enemies_and_World_Events/Data'
+D_DATA = 'Chapters/0.47D_Quests_NPCs_and_Exploration/Data'
+SPECIAL_VALUE_SHARE = 0.6  # a special M/D is worth 60 % of the jackpot item of its tier + rarity
+SPECIAL_MAX_SLOTS = 3  # the biggest inherited valuable (Tidecaller's Crown)
+ECHO_SHARE = 0.5  # share of a Mythical jackpot outcome at the echo's boss
+SKULL_SHARE = 1.0  # share of a GDE.Boss.07 challenger's Divine jackpot outcome
+ECHO_COLLECTION = 'Perfect Echoes'
+NAMED_COLLECTION = 'Named Relics of the Fracturing'
+LENS_VENDOR = {'GDE.Utility.0015': 'Tavern'}  # bible craft GDE.Recipe.004 (F): sold until F adds the recipe
+# The eight named relics: their B02 source (Config/AcquisitionSources, checked
+# below) adapted to a runtime path. Cache / Event: an exceptional roll at the
+# Config/Jackpots rate of `rate` for the relic's rarity; Jackpot: a share of an
+# existing jackpot outcome; Secret: granted with the secret's reward.
+NAMED_RELICS = {
+    'GDE.Item.TheAnchoroftheFirstDawn': {'path': 'Cache', 'source': 'GDE.Socket.A.D10.02', 'rate': 'vault'},
+    'GDE.Item.TheCoinWithoutaMonarch': {'path': 'Cache', 'source': 'GDE.Socket.S.D04.06', 'rate': 'vault'},
+    'GDE.Item.TheShatteredSovereignsCrown': {'path': 'Cache', 'source': 'GDE.Socket.A.D06.06', 'rate': 'vault'},
+    'GDE.Item.TheMirroroftheAbsentCourt': {'path': 'Cache', 'source': 'GDE.Socket.A.D04.06', 'rate': 'vault',
+                                           'requires': 'GDE.Secret.A.D04.1'},
+    'GDE.Item.TheIndexofMissingNames': {'path': 'Secret', 'source': 'GDE.Secret.M.D07.1'},
+    'GDE.Item.TheFirstPhoenixFeather': {'path': 'Event', 'source': 'EV1:H', 'rate': 'major'},
+    'GDE.Item.TheHourglassofEternity': {'path': 'Event', 'source': 'GDE.Event.M.D05', 'rate': 'major'},
+    'GDE.Item.TheLastWyrmsSkull': {'path': 'Jackpot', 'source': 'GDE.Boss.07', 'share': SKULL_SHARE,
+                                   'challenge': True},
+}
+BROOM_STATS = {'broom_speed_pct': 'speed', 'broom_turn_pct': 'turn', 'broom_acceleration_pct': 'accel',
+               'broom_landing_recovery_pct': 'landing'}
+PURPOSE = {
+    'Echo': 'collectible: display (trophy wall, rare-flex line), certificate, appraisal set',
+    'SecretRelic': 'collectible: display (trophy wall, rare-flex line), certificate, appraisal set',
+    'SecretReward': 'collectible: display (trophy wall), appraisal set; merchant value (F02)',
+    'NamedRelic': 'collectible: display (trophy wall, rare-flex line), certificate, appraisal set',
+    'Broom': 'flight gear: fly it while it is in your bag (speed / turn / acceleration / landing)',
+    'Lens': 'one appraisal of an item up to its tier instead of the fee, then used up',
+}
+SPECIAL_START = '<!-- special047:generated:start -->'
+SPECIAL_END = '<!-- special047:generated:end -->'
+
+
+def special047_bible(bible):
+    secrets = json.loads((bible / D_DATA / 'Secrets_120.json').read_text(encoding='utf-8'))
+    pools = json.loads((bible / E_DATA / 'Boss_Reward_Pools_16.json').read_text(encoding='utf-8'))
+    return [s for s in secrets if 'reward_item' in s], pools
+
+
+def special047_plan(bible, by_id, referenced):
+    """[(item id, group, source dict)] in a stable order. Brooms and lenses: the
+    ones live systems reference (pools, kits); the others stay candidate-only."""
+    secrets, boss_pools = special047_bible(bible)
+    by_name = {s['name']: s['id'] for s in secrets}
+    plan = []
+    for pool in boss_pools:
+        echo = [e for e in pool['entries'] if by_id[e['item_id']]['name'].endswith('Perfect Echo')]
+        assert len(echo) == 1 and by_id[echo[0]['item_id']]['rarity'] == 'Mythical', pool['id']
+        plan.append((echo[0]['item_id'], 'Echo',
+                     {'path': 'Jackpot', 'source': pool['boss_id'], 'share': ECHO_SHARE}))
+    flex_relics = sorted(i for i, it in by_id.items() if i.startswith('GDE.Flex.') and
+                         it['rarity'] in ('Mythical', 'Divine'))
+    for item_id in flex_relics:
+        trace = re.search(r'trace of (.+?)\.$', by_id[item_id]['lore'])
+        assert trace and trace.group(1) in by_name, item_id
+        plan.append((item_id, 'SecretRelic', {'path': 'Secret', 'source': by_name[trace.group(1)]}))
+    for s in sorted(secrets, key=lambda s: s['id']):
+        assert by_id[s['reward_item']]['rarity'] in ('Rare', 'Epic', 'Legendary'), s['id']
+        plan.append((s['reward_item'], 'SecretReward', {'path': 'Secret', 'source': s['id']}))
+    for item_id, src in NAMED_RELICS.items():
+        plan.append((item_id, 'NamedRelic', dict(src)))
+    for item_id, it in sorted(by_id.items()):
+        if item_id not in referenced:
+            continue
+        if it['category'] == 'equipment' and (it.get('stats') or {}).get('slot') == 'Broom':
+            plan.append((item_id, 'Broom', {'path': 'Pool'}))
+        elif it['category'] == 'utility' and it['name'].endswith('Appraisal Lens'):
+            plan.append((item_id, 'Lens', {'path': 'Vendor', 'source': LENS_VENDOR[item_id]} if item_id in LENS_VENDOR
+                         else {'path': 'Pool'}))
+    ids = [p[0] for p in plan]
+    assert len(ids) == len(set(ids)), 'a special item has two paths'
+    return plan
+
+
+def special047_ids(bible, by_id, referenced):
+    return {item_id for item_id, _, _ in special047_plan(bible, by_id, referenced)}
+
+
+def special047_template(item, group, bands):
+    tier, rarity = int(item['tier']), item['rarity']
+    t = {'id': item['id'], 'displayName': item['name'], 'tier': tier, 'rarity': rarity}
+    if group == 'Broom':
+        fixed = item['stats'].get('fixed_trait') or {}
+        t.update(kind='Broom', goldValue=GEAR_VALUE[tier],
+                 broom={BROOM_STATS[k]: v for k, v in fixed.items() if k in BROOM_STATS})
+        return t
+    if group == 'Lens':
+        t.update(kind='Tool', goldValue=CONSUMABLE_VALUE[rarity] * tier, appraises=tier)
+        return t
+    if rarity in ('Mythical', 'Divine'):
+        jackpot = bands[(tier, rarity)][1]  # the one FD46-02 collectible of that tier + rarity
+        value = min(int(item['gold_value']), int(jackpot * SPECIAL_VALUE_SHARE))
+    else:
+        lo, hi = bands[(tier, rarity)]
+        value = min(hi, max(lo, int(item['gold_value'])))
+    t.update(kind='Valuable', goldValue=value)
+    slots = min(SPECIAL_MAX_SLOTS, int(item.get('inventory_slots') or 1))
+    if slots >= 2:
+        t['slots'] = slots
+    t['collection'] = item.get('collection') or (ECHO_COLLECTION if group == 'Echo' else NAMED_COLLECTION)
+    t['lore'] = item['lore']
+    if rarity in ('Mythical', 'Divine'):
+        t['glows'] = True
+    return t
+
+
+def special047_check_sources(repo, plan, pool_refs):
+    """The named relics' paths are their B02 sources; pools / vendor resolve."""
+    acq = (repo / 'src/shared/Config/AcquisitionSources.luau').read_text(encoding='utf-8')
+    for item_id, group, src in plan:
+        if group == 'NamedRelic':
+            row = re.search(r'item = "' + re.escape(item_id) + r'",(.*?)\n\t\}', acq, re.S)
+            assert row, item_id
+            body = row.group(1)
+            want = src['source']
+            assert (f'socket = "{want}"' in body or f'trigger = "{want}"' in body), (item_id, want)
+        elif src['path'] == 'Pool':
+            assert pool_refs.get(item_id), item_id
+            src['source'] = ' '.join(sorted(pool_refs[item_id]))
+    shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
+    for item_id in LENS_VENDOR:
+        assert f'templateId = "{item_id}"' in shops.partition('local vendorTavern')[2], item_id
+
+
+def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
+    plan = special047_plan(bible, by_id, referenced)
+    special047_check_sources(repo, plan, pool_refs)
+    order = ['Echo', 'SecretRelic', 'NamedRelic', 'SecretReward', 'Broom', 'Lens']
+    plan.sort(key=lambda p: (order.index(p[1]), p[0]))
+    templates = [special047_template(by_id[i], g, bands) for i, g, _ in plan]
+
+    fields = ['id', 'kind', 'displayName', 'tier', 'goldValue', 'rarity', 'slots', 'glows', 'broom', 'appraises',
+              'collection', 'lore']
+    lines = [
+        '--!strict',
+        '-- 0.47 E closure: templates of the special items (founder FA-0.47-05,',
+        '-- OB-C-01; docs/audits/0.47/E/SPECIAL_LOOT.md). GENERATED by',
+        '-- tools/audit/items047.py gen (section special047): edit the generator.',
+        '-- Ids are the bible ids (stable: they can be in saves). Every one has a',
+        '-- live source (Config/SpecialLoot047), so none is sourcePending.',
+        f'--   valuables: no theme (never a themed container roll); a Mythical / Divine',
+        f'--              one is worth {int(SPECIAL_VALUE_SHARE * 100)} % of the FD46-02 jackpot item of its tier',
+        '--              and rarity (the eight stay the top of their class), others',
+        f'--              clamp into the inherited band; at most {SPECIAL_MAX_SLOTS} bag slots',
+        '--   Broom    : flight gear carried in the bag (BroomService); `broom` = the',
+        '--              bible fixed trait in percent (speed, turn, accel, landing)',
+        '--   Tool     : an appraisal lens; `appraises` = the highest item tier it covers',
+        f'-- {DEFAULT}: every number above.',
+        '',
+        'local Types = require(script.Parent.Types)',
+        '',
+        'local items: { Types.ItemTemplate } = {',
+    ]
+    for t in templates:
+        lines.append('\t{ ' + ', '.join(f'{k} = {lua_value(t[k])}' for k in fields if k in t) + ' },')
+    lines += ['}', '', 'return items', '']
+    (repo / 'src/shared/Config/Items/Special047.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+
+    lines = [
+        '--!strict',
+        '-- 0.47 E closure: where every special item comes from (founder FA-0.47-05,',
+        '-- OB-C-01). GENERATED by tools/audit/items047.py gen (section special047).',
+        '-- Rules: server Util/SpecialLoot047 (pure). Paths:',
+        '--   Jackpot  a `share` of a participant\'s jackpot outcome of the item\'s',
+        '--            rarity at boss `source` (challengers only when `challenge`):',
+        '--            the draw (Config/Jackpots "major") is unchanged, the outcome',
+        '--            becomes this item instead of an FD46-02 collectible',
+        '--   Secret   granted once per account with the secret `source` (its reward',
+        '--            first), physical: bag, else an owner-reserved drop',
+        '--   Cache    one exceptional roll per refill at socket `source` for the',
+        '--            first searcher, at the Config/Jackpots `rate` of the item\'s',
+        '--            rarity; `requires` = a secret that searcher has solved',
+        '--   Event    one exceptional roll per eligible contributor of the event',
+        '--            `source` (success), at the `rate` of the item\'s rarity',
+        '--   Pool     a bound entry of the district pools `source` (LootTables)',
+        '--   Vendor   a Config/Shops vendor offer of shop `source`',
+        f'-- {DEFAULT}: shares and rates (final calibration 0.65).',
+        '',
+        'export type Source = {',
+        '\tid: string, -- Config/Items id',
+        '\tgroup: string, -- Echo | SecretRelic | SecretReward | NamedRelic | Broom | Lens',
+        '\tpath: string, -- Jackpot | Secret | Cache | Event | Pool | Vendor',
+        '\tsource: string,',
+        '\tshare: number?,',
+        '\tchallenge: boolean?,',
+        '\trate: string?, -- Config/Jackpots source whose rate applies',
+        '\trequires: string?, -- a secret the player must have solved',
+        '}',
+        '',
+        'local list: { Source } = {',
+    ]
+    keys = ['path', 'source', 'share', 'challenge', 'rate', 'requires']
+    for item_id, group, src in plan:
+        parts = [f'id = {lua_str(item_id)}', f'group = {lua_str(group)}'] + \
+            [f'{k} = {lua_value(src[k])}' for k in keys if k in src]
+        lines.append('\t{ ' + ', '.join(parts) + ' },')
+    lines += [
+        '}',
+        '',
+        'local byId: { [string]: Source } = {}',
+        'for _, entry in list do',
+        '\tassert(not byId[entry.id], `Duplicate special item {entry.id}`)',
+        '\tbyId[entry.id] = table.freeze(entry)',
+        'end',
+        '',
+        'return table.freeze({',
+        '\tList = table.freeze(list),',
+        '\tById = table.freeze(byId),',
+        f'\tValueShare = {SPECIAL_VALUE_SHARE},',
+        '})',
+        '',
+    ]
+    (repo / 'src/shared/Config/SpecialLoot047.luau').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+    special047_doc(repo, plan, templates)
+    print(f'special047: {len(plan)} special items {dict(collections.Counter(g for _, g, _ in plan))}')
+
+
+def special047_doc(repo, plan, templates):
+    """The per-item table of docs/audits/0.47/E/SPECIAL_LOOT.md (between markers)."""
+    chapter = {'Valuable': 'Artifacts', 'Tool': 'Artifacts', 'Broom': 'Armory'}
+    md = [SPECIAL_START, '',
+          '_Generated by `tools/audit/items047.py gen` (section special047). One row per special item._', '',
+          '| Item | Name | Group | Acquisition path | Rarity (tier) | Value | Function / purpose | Grimoire | '
+          'Binding / trade | [DEFAULT] weight (0.65) |',
+          '|---|---|---|---|---|---|---|---|---|---|']
+    for (item_id, group, src), t in zip(plan, templates):
+        path = src['path']
+        if path == 'Jackpot':
+            how = f'boss {src["source"]} jackpot{" (challengers)" if src.get("challenge") else ""}'
+            weight = f'{src["share"]:g} of a {t["rarity"]} outcome'
+        elif path == 'Secret':
+            how = f'secret {src["source"]} (once per account)'
+            weight = '1 (once per account)'
+        elif path == 'Cache':
+            how = f'socket {src["source"]}' + (f' after {src["requires"]}' if src.get('requires') else '')
+            weight = f'{src["rate"]} {t["rarity"]} rate per refill'
+        elif path == 'Event':
+            how = f'event {src["source"]} success'
+            weight = f'{src["rate"]} {t["rarity"]} rate per contributor'
+        elif path == 'Pool':
+            how = f'district pool {src["source"]}'
+            weight = 'bible pool weight'
+        else:
+            how = f'{src["source"]} vendor offer'
+            weight = 'vendor price'
+        if t['kind'] == 'Valuable':
+            trade = ('unbound; tradable + certificate (Mythical / Divine)'
+                     if t['rarity'] in ('Mythical', 'Divine') else 'unbound; merchant-only (F02)')
+        else:
+            trade = 'unbound; tradable (gear / tool rules); lost on death if carried'
+        md.append(f'| `{item_id}` | {t["displayName"]} | {group} | {how} | {t["rarity"]} (T{t["tier"]}) | '
+                  f'{t["goldValue"]} | {PURPOSE[group]} | {chapter[t["kind"]]} | {trade} | {weight} |')
+    md += ['', SPECIAL_END]
+    path = repo / 'docs/audits/0.47/E/SPECIAL_LOOT.md'
+    note = path.read_text(encoding='utf-8') if path.exists() else \
+        f'# 0.47 E closure: special loot\n\n{SPECIAL_START}\n{SPECIAL_END}\n'
+    head, _, rest = note.partition(SPECIAL_START)
+    _, _, tail = rest.partition(SPECIAL_END)
+    path.write_text(head + '\n'.join(md) + tail, encoding='utf-8', newline='\n')
+# special047 END
+# ===========================================================================
 
 
 # ---------------------------------------------------------------------------
-GENERATED = ('Spell_', 'SpellScroll_', 'Lore_', 'Cosmetic_', 'Blueprint_')
+GENERATED =('Spell_', 'SpellScroll_', 'Lore_', 'Cosmetic_', 'Blueprint_')
 START = '<!-- items047:generated:start -->'
 END = '<!-- items047:generated:end -->'
 

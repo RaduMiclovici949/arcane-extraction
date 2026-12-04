@@ -47,9 +47,11 @@ local function check(player: Player)
 		local rules = PlayerConfig.FallDamage
 		local safe = GearService:Get(player, "noFallDamage") or StatusService:Has(humanoid, "FeatherFall")
 		if height > rules.safeHeight and not safe then
+			-- 0.47 E special loot: a broom item's landing trait right after a dismount
+			local scale = BroomService:LandingScale(player)
 			CombatService:ApplyDamage(
 				humanoid,
-				{ amount = (height - rules.safeHeight) * rules.perStud, cause = "a fall" }
+				{ amount = (height - rules.safeHeight) * rules.perStud * scale, cause = "a fall" }
 			)
 		end
 		fall.peak = y

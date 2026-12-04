@@ -10,12 +10,25 @@
 -- [Later: server-side speed sanity checks against BroomSpeed.]
 --
 -- Replicates "OwnedBrooms" (comma list, incl. the free one) for the shop UI.
+--
+-- 0.47 E special loot (FA-0.47-05, SpecialLoot047 flag): broom ITEMS
+-- (Config/Items kind "Broom", found in district pools) are physical flight
+-- gear, separate from the permanent unlocks above: a broom item in your bag
+-- is the broom you fly in that run (the best one by speed if you carry
+-- several), at the expedition's risk (lost on death like any carried item,
+-- banked on extraction, tradeable). An item never becomes an unlock and an
+-- unlock never becomes an item. Its trait (template `broom`, percent): speed
+-- scales this tier's Brooms speed, turn / accel are sent to the client
+-- ("BroomTurn", "BroomAccel"), landing scales a fall right after a dismount
+-- (FallDamageService:LandingScale). Without a broom item nothing changes.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Brooms = require(Shared.Config.Brooms)
+local Items = require(Shared.Config.Items)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
@@ -33,6 +46,9 @@ local UnlockService: any
 local RaidService
 local CombatService
 local flying: { [Player]: boolean } = {}
+-- 0.47 E: the landing scale of the broom being flown, and of the last dismount
+local landing: { [Player]: number } = {}
+local landed: { [Player]: { at: number, scale: number } } = {}
 local canToggle = RateLimit.new(Brooms.SummonCooldown)
 local canBuy = RateLimit.new(0.5)
 
@@ -69,6 +85,57 @@ function BroomService:GetBestBroom(player: Player): Brooms.BroomDef
 		end
 	end
 	return best
+end
+
+export type Flight = {
+	def: Brooms.BroomDef, -- base broom (visual, tier speed)
+	speed: number, -- studs/second before gear
+	turn: number?, -- multipliers (nil = an owned broom: unchanged handling)
+	accel: number?,
+	landing: number,
+	item: string?, -- the broom item flown (template id)
+}
+
+-- The broom a player flies now: the best broom ITEM in the bag (0.47 E,
+-- SpecialLoot047 flag) or else the fastest owned broom.
+function BroomService:FlightOf(player: Player): Flight
+	local best: Flight? = nil
+	if FeatureFlags.isEnabled("SpecialLoot047") and InventoryService then
+		for _, item in InventoryService:GetCarried(player) do
+			local template = Items[item.id]
+			local trait = if template and template.kind == "Broom" then template.broom else nil
+			if template and trait then
+				local def = Brooms.List[math.clamp(template.tier, 1, #Brooms.List)]
+				local speed = def.speed * (1 + (trait.speed or 0) / 100)
+				if not best or speed > best.speed then
+					best = {
+						def = def,
+						speed = speed,
+						turn = 1 + (trait.turn or 0) / 100,
+						accel = 1 + (trait.accel or 0) / 100,
+						landing = 1 + (trait.landing or 0) / 100,
+						item = template.id,
+					}
+				end
+			end
+		end
+	end
+	if best then
+		return best
+	end
+	local def = self:GetBestBroom(player)
+	return { def = def, speed = def.speed, landing = 1 }
+end
+
+-- Fall damage scale for a fall that starts within Brooms.ItemHandling
+-- .landingWindow seconds of a dismount (1 otherwise): an item broom's
+-- landing trait (FallDamageService).
+function BroomService:LandingScale(player: Player): number
+	local last = landed[player]
+	if last and os.clock() - last.at <= Brooms.ItemHandling.landingWindow then
+		return last.scale
+	end
+	return 1
 end
 
 function BroomService:Owns(player: Player, broomId: string): boolean
@@ -148,6 +215,8 @@ function BroomService:Dismount(player: Player, reason: string?)
 		return
 	end
 	flying[player] = nil
+	landed[player] = { at = os.clock(), scale = landing[player] or 1 }
+	landing[player] = nil
 	player:SetAttribute("Flying", false)
 	removeVisual(player)
 	if reason then
@@ -170,11 +239,15 @@ function BroomService:Summon(player: Player): boolean
 		Notify:FireClient(player, Text.get("Broom.YouCantFlyWhile"), "bad")
 		return false
 	end
-	local def = self:GetBestBroom(player)
+	local flight: Flight = BroomService:FlightOf(player)
 	flying[player] = true
-	player:SetAttribute("BroomSpeed", (def.speed :: number) * GearService:Get(player, "broomSpeed")) -- Storm Bottle Charm
+	landing[player] = flight.landing
+	player:SetAttribute("BroomSpeed", flight.speed * GearService:Get(player, "broomSpeed")) -- Storm Bottle Charm
+	-- 0.47 E: handling of a broom item (nil = unchanged instant flight)
+	player:SetAttribute("BroomTurn", flight.turn)
+	player:SetAttribute("BroomAccel", flight.accel)
 	player:SetAttribute("Flying", true)
-	addVisual(player, def)
+	addVisual(player, flight.def)
 	return true
 end
 
@@ -256,6 +329,8 @@ function BroomService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		flying[player] = nil
+		landing[player] = nil
+		landed[player] = nil
 	end)
 end
 

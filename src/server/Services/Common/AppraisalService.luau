@@ -3,7 +3,10 @@
 -- hubs only (the Tavern "Appraiser" station; also answered in the
 -- Neighborhood, where a home station can be placed later).
 --
---   RequestAppraise(uid) -> AppraisalReport(report) to that player
+--   RequestAppraise(uid, useLens?) -> AppraisalReport(report) to that player
+--   0.47 E special loot (SpecialLoot047 flag): useLens = pay with an appraisal
+--   lens from the stash instead of the fee (the server picks the lens,
+--   Shared/Util/Appraisal.lensFor); the lens is used up in the same step.
 --
 -- The client names a stash item, never a price. The server looks up the
 -- item in the stash (InventoryService, owner of items), computes the fee
@@ -14,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Appraisal = require(Shared.Util.Appraisal)
+local Items = require(Shared.Config.Items)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Text = require(Shared.Util.Text)
@@ -43,7 +47,7 @@ end
 
 -- Appraises one stash item for its fee. Returns the report, or nil and the
 -- Strings key of the refusal. Server API (the remote handler and tests).
-function AppraisalService:Appraise(player: Player, uid: string): (Appraisal.Report?, string?)
+function AppraisalService:Appraise(player: Player, uid: string, useLens: boolean?): (Appraisal.Report?, string?)
 	if not FeatureFlags.isEnabled("RareProvenance") or not AppraisalService.Places[PlaceInfo.kind()] then
 		return nil, "Appraisal.NotHere"
 	end
@@ -59,6 +63,22 @@ function AppraisalService:Appraise(player: Player, uid: string): (Appraisal.Repo
 		return nil, refusal
 	end
 	local report = Appraisal.report(item)
+	if useLens then
+		if not FeatureFlags.isEnabled("SpecialLoot047") then
+			return nil, "Appraisal.NoLens"
+		end
+		local lens = Appraisal.lensFor(InventoryService:GetStash(player), item)
+		if not lens then
+			return nil, "Appraisal.NoLens"
+		end
+		local ok = InventoryService:Transact(player, { reason = `AppraiseLens:{item.id}`, takeUid = lens.uid })
+		if not ok then
+			return nil, "Appraisal.Failed"
+		end
+		report.fee = 0
+		report.lens = Items[lens.id].displayName
+		return report, nil
+	end
 	local ok, failure = InventoryService:Transact(player, {
 		reason = `Appraise:{item.id}`,
 		spendGold = report.fee,
@@ -69,21 +89,28 @@ function AppraisalService:Appraise(player: Player, uid: string): (Appraisal.Repo
 	return report, nil
 end
 
-local function onRequestAppraise(player: Player, uid: unknown)
+local function onRequestAppraise(player: Player, uid: unknown, useLens: unknown)
 	-- types -> range -> rate limit -> state/rules (Appraise)
 	if typeof(uid) ~= "string" or #(uid :: string) == 0 or #(uid :: string) > 64 then
+		return
+	end
+	if useLens ~= nil and typeof(useLens) ~= "boolean" then
 		return
 	end
 	if not canAppraise(player) then
 		return
 	end
-	local report, problem = AppraisalService:Appraise(player, uid :: string)
+	local report, problem = AppraisalService:Appraise(player, uid :: string, useLens == true)
 	if not report then
 		Notify:FireClient(player, Text.get(problem or "Appraisal.Failed"), "bad")
 		return
 	end
 	Report:FireClient(player, report)
-	Notify:FireClient(player, Text.format("Appraisal.Done", { name = report.name, fee = report.fee }), "info")
+	if report.lens then
+		Notify:FireClient(player, Text.format("Appraisal.DoneLens", { name = report.name, lens = report.lens }), "info")
+	else
+		Notify:FireClient(player, Text.format("Appraisal.Done", { name = report.name, fee = report.fee }), "info")
+	end
 end
 
 function AppraisalService:Init(registry)

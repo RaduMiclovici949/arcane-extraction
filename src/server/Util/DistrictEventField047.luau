@@ -45,6 +45,8 @@ local Build = require(script.Parent.Build)
 local MovementGuard = require(script.Parent.MovementGuard)
 local EscortControl = require(script.Parent.EscortControl)
 local EventReward = require(script.Parent.EventReward047)
+local SpecialLoot = require(script.Parent.SpecialLoot047)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local AuthoredWorld = require(script.Parent.AuthoredWorld)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local FieldEvents = require(script.Parent.AuthoredFieldEvents)
@@ -814,6 +816,14 @@ conclude = function(run: Run)
 	local bonus = if rewarded
 		then EventReward.forAll(def.rewardPool, ids, run.rng, if region then region.tier else 1)
 		else nil
+	-- 0.47 E special loot (FA-0.47-05): a named relic of this event (the
+	-- Hourglass of Eternity at GDE.Event.M.D05) is one exceptional roll per
+	-- eligible contributor; a winner gets it instead of the district item
+	if bonus and FeatureFlags.isEnabled("SpecialLoot047") then
+		for userId, id in SpecialLoot.eventRelics(def.id, ids, run.rng) do
+			bonus[userId] = id
+		end
+	end
 	run.services.awards:Close(run.guid, 1, def.id, "WorldEvent", ids, nil, 0, bonus)
 	aftermath(run)
 	run.hooks.finished(def, outcome, run.guid)

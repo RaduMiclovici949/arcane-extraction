@@ -16,6 +16,7 @@ return function(Runtime: any, Test: any)
 	local Encounters = Runtime.require(Shared .. "Config/Encounters")
 	local BossPools = Runtime.require(Shared .. "Config/BossPools")
 	local Items = Runtime.require(Shared .. "Config/Items")
+	local SpecialLoot = Runtime.require(Shared .. "Config/SpecialLoot047")
 	local Guards = Runtime.require(Shared .. "Config/Guards")
 	local Regions = Runtime.require(Shared .. "Config/Regions")
 	local Cosmetics = Runtime.require(Shared .. "Config/Cosmetics")
@@ -183,7 +184,11 @@ return function(Runtime: any, Test: any)
 					local template = Items[entry.item]
 					if entry.excluded then
 						expect(entry.excluded).toBe("jackpot")
-						expect(template).toBeNil()
+						-- 0.47 E special loot (FA-0.47-05): the Perfect Echo is a share
+						-- of the boss's jackpot outcome, never a signature roll
+						expect(template.rarity == "Mythical" or template.rarity == "Divine").toBe(true)
+						expect(SpecialLoot.ById[entry.item].path).toBe("Jackpot")
+						expect(SpecialLoot.ById[entry.item].source).toBe(pool.boss)
 					else
 						expect(`{entry.item} {template ~= nil}`).toBe(`{entry.item} true`)
 						expect(template.tier).toBe(tier)

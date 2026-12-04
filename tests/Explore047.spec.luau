@@ -90,6 +90,7 @@ return function(Runtime: any, Test: any)
 	local ExploreRules = Runtime.require(Shared .. "Util/ExploreRules")
 	local ReceiptLedger = Runtime.require("ServerScriptService/Server/Util/ReceiptLedger")
 	local Ascension = Runtime.require("ServerScriptService/Server/Util/Ascension")
+	local SpecialLoot = Runtime.require("ServerScriptService/Server/Util/SpecialLoot047")
 	local World = loadWorld(Runtime, "ExploreWorld", {})
 
 	describe("0.47 D03 | exploration sites: placed, reachable, nothing overlaps", function()
@@ -330,16 +331,17 @@ return function(Runtime: any, Test: any)
 				expect(`{id} {Items[id].sourcePending}`).toBe(`{id} nil`)
 				expect(`{id} {Grimoire.ChapterOf[id] ~= nil}`).toBe(`{id} true`)
 			end
-			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear)
-			expect(n).toBe(374)
+			-- 153 (D03) + 207 (OB-D-01) newly live, 14 already live (C seams: vendor / cursed gear),
+			-- 25 by the 0.47 E special loot (19 brooms + 6 pool appraisal lenses)
+			expect(n).toBe(399)
 			-- every chapter size is its entry count (versioned denominator)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
 			end
 			expect(Grimoire.ById.Atlas.version).toBe(3)
-			expect(Grimoire.ById.Armory.version).toBe(5) -- v4 E seams (boss items), v5 OB-D-01
+			expect(Grimoire.ById.Armory.version).toBe(6) -- v4 E seams (boss items), v5 OB-D-01, v6 brooms
 			expect(Grimoire.ById.Arcana.version).toBe(7)
-			expect(Grimoire.ById.Artifacts.version).toBe(7)
+			expect(Grimoire.ById.Artifacts.version).toBe(8) -- v8: 0.47 E special loot
 			-- the rest of the catalogue still waits for its source
 			local pending = 0
 			for _, t in Catalog do
@@ -473,7 +475,8 @@ return function(Runtime: any, Test: any)
 				Grimoire = {},
 				Unlocks = {},
 			}
-			local delivered, unlocks = 0, {}
+			-- 0.47 E special loot (FA-0.47-05): the artifacts are physical loot in the bag
+			local delivered, unlocks, free, bag = 0, {}, 0, {}
 			local usedCallback: any = nil
 			local discoveredCallback: any = nil
 			local credited: { string } = {}
@@ -499,13 +502,13 @@ return function(Runtime: any, Test: any)
 					end,
 				},
 				InventoryService = {
-					CreateItem = function(_, id)
-						return { uid = `u{delivered}`, id = id }
+					GetFreeBagSlots = function()
+						return free
 					end,
-					Deliver = function(_, _player, item)
+					CreateIntoBag = function(_, _player, id)
 						delivered += 1
-						table.insert(data.Stash, item)
-						return "Stash"
+						table.insert(bag, { uid = `u{delivered}`, id = id })
+						return true
 					end,
 				},
 				AchievementService = {
@@ -554,9 +557,19 @@ return function(Runtime: any, Test: any)
 				usedCallback(player, kind, part)
 			end
 			trigger(2)
+			-- a full bag and no ground drop: nothing is committed, the last step stays
 			trigger(3)
-			expect(delivered).toBe(1)
-			expect(data.Stash[1].id).toBe(secret.reward)
+			expect(delivered).toBe(0)
+			expect(data.Receipts[ExploreRules.receiptKey(secret.id)]).toBeNil()
+			free = 10
+			trigger(3)
+			-- the secret's own artifact, then its relic (GDE.Flex.0141), into the bag
+			local grants = SpecialLoot.secretGrants(secret.id, secret.reward)
+			expect(table.concat(grants, ",")).toBe("GDE.Flex.0021,GDE.Flex.0141")
+			expect(delivered).toBe(2)
+			expect(bag[1].id).toBe(secret.reward)
+			expect(bag[2].id).toBe("GDE.Flex.0141")
+			expect(#data.Stash).toBe(0)
 			expect(data.Receipts[ExploreRules.receiptKey(secret.id)] ~= nil).toBe(true)
 			expect(data.Quests.ItemClaims[ExploreRules.claimKey(secret.id)]).toBe(true)
 			expect(data.Progress.Atlas[secret.id] ~= nil).toBe(true)
@@ -564,7 +577,7 @@ return function(Runtime: any, Test: any)
 			for step = 1, 3 do
 				trigger(step)
 			end
-			expect(delivered).toBe(1)
+			expect(delivered).toBe(2)
 			-- Ascension keeps the receipt, the claim and the Atlas entry
 			data.Gold, data.Packed, data.Equipped, data.Level, data.XP = 0, {}, {}, 100, 0
 			data.House = { Tier = 0 }
@@ -576,7 +589,7 @@ return function(Runtime: any, Test: any)
 			for step = 1, 3 do
 				trigger(step)
 			end
-			expect(delivered).toBe(1)
+			expect(delivered).toBe(2)
 			-- lineage: only a reader of that lineage gets the journal entry
 			local inscription = Roblox.Instance.new("Part")
 			inscription.Name = "Lineage:GDE.LineageLore.Ashborn"

@@ -425,6 +425,8 @@ def main():
     with open(repo / 'docs/audits/0.47/B/SOCKETS.csv', encoding='utf-8', newline='') as f:
         planned = [r for r in csv.DictReader(f) if r['status'] == 'PLANNED' and r['district'] in DISTRICTS]
     catalog = (repo / 'src/shared/Config/Items/Catalog047.luau').read_text(encoding='utf-8')
+    # 0.47 E special loot (FA-0.47-05): the secrets' own artifacts are templated there
+    catalog += (repo / 'src/shared/Config/Items/Special047.luau').read_text(encoding='utf-8')
     kinds = dict(re.findall(r'id = "(GDE\.[^"]+)",\s*kind = "(\w+)"', catalog))
     pool_src = (repo / 'src/shared/Config/DistrictPoolItems.luau').read_text(encoding='utf-8')
     pools = {}
@@ -628,8 +630,8 @@ def write_config(repo, sites, annexes, secrets, rites, lineage, runes):
         '\tclue: string,',
         '\treveal: string,',
         '\tstory: string,',
-        '\tbibleReward: string, -- the bible artifact (Chapter C template pending)',
-        '\treward: string, -- runtime item granted once (bibleReward when templated)',
+        '\tbibleReward: string, -- the bible artifact',
+        '\treward: string, -- runtime item granted once: the bible artifact (0.47 E special loot, Items/Special047)',
         '\tsteps: { Step },',
         '}',
         'export type Fixture = { kind: string, at: Vector3 }',

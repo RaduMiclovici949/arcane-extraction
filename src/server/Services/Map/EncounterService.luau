@@ -171,17 +171,26 @@ local function settle(entry: Running)
 		-- 0.47 E02: through the C03 pool interface (Util/BossJackpot)
 		local bonus: { [string]: string } = {}
 		local pool = BossJackpot.poolForRegion(entry.def.region)
+		local challengers: { [number]: boolean } = if entry.challenge
+			then Rules047.challengers(entry.challenge, eligible)
+			else {}
 		if entry.def.major and pool then
-			bonus = BossJackpot.bonus(pool, eligible, jackpotRng)
+			-- 0.47 E closure (FA-0.47-05): a permanent boss's Perfect Echo (and the
+			-- Wyrm's Skull for GDE.Boss.07 challengers) is a share of this same
+			-- draw's outcome (Util/SpecialLoot047): rates unchanged
+			local special: BossJackpot.Special? = if FeatureFlags.isEnabled("SpecialLoot047")
+					and not entry.event
+					and not entry.def.quest
+				then { boss = entry.def.id, challengers = if bosses047On() then challengers else {} }
+				else nil
+			bonus = BossJackpot.bonus(pool, eligible, jackpotRng, special)
 		end
 		-- 0.47 E02: one personal signature roll per eligible contributor of a
 		-- permanent boss (pools in Config/BossPools.Signature), delivered in the
 		-- same activity claim; the challenge opens the challenge-only entry
 		local signature: { [string]: string }? = nil
 		if bosses047On() and not entry.event and not entry.def.quest then
-			local challengers: { [number]: boolean } = {}
 			if entry.challenge then
-				challengers = Rules047.challengers(entry.challenge, eligible)
 				local title = entry.def.boss and entry.def.boss.title
 				for userId in challengers do
 					local player = Players:GetPlayerByUserId(userId)

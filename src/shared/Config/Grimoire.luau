@@ -17,7 +17,7 @@
 --   Artifacts     items of kind Valuable, Unlock, Key, Tool (not fish / quest items)
 --   Bestiary      "Enemy:<Config/Guards type>" + "Enemy:<subject>" of the live
 --                 Config/Bestiary047 journal entries (0.47 E01: catalog enemies H.E1..)
---   Armory        items of kind Wand, Armor, Trinket, Bag
+--   Armory        items of kind Wand, Armor, Trinket, Bag, Broom (0.47 E special loot)
 --   Atlas         "Place:<Config/Regions id>" + "Place:<Config/Secrets id>"
 --   Chronicles    "Quest:<Config/Quests id>" (not retired ones)
 --   Feats         "Feat:<Config/Achievements id>"
@@ -88,6 +88,7 @@ local ITEM_KINDS: { [string]: ChapterId } = {
 	Armor = "Armory",
 	Trinket = "Armory",
 	Bag = "Armory",
+	Broom = "Armory", -- 0.47 E special loot (FA-0.47-05): broom items
 }
 -- Valuable themes that are not collectibles: fish (no Angler's Journal) and
 -- quest props (removed when their quest completes).
@@ -118,8 +119,10 @@ local chapters: { Chapter } = {
 		-- v5: + 14 valuables of the 17 explored district pools (0.47 D03 sockets)
 		-- v6: + 48 boss signature valuables (Diorama / Witness Trophy / Emblem; 0.47 E seams OB-E-12)
 		-- v7: + 16 valuables of the other 23 district pools (0.47 E OB-D-01 sockets)
-		version = 7,
-		size = 317,
+		-- v8: + 164 special collectibles (16 Perfect Echoes, 40 Fracturing Relics, 8 named
+		-- relics, 100 secret rewards) and 7 appraisal lenses (0.47 E special loot, FA-0.47-05)
+		version = 8,
+		size = 488,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},
@@ -143,13 +146,14 @@ local chapters: { Chapter } = {
 	{
 		id = "Armory",
 		displayName = "Armory",
-		blurb = "Wands, armor, trinkets and bags.",
+		blurb = "Wands, armor, trinkets, bags and brooms.",
 		-- v2: + the 17 cursed wands / armors / trinkets (0.47 C seams: CursedGear loot pool)
 		-- v3: + 101 wands / armors / trinkets of the 17 explored district pools (0.47 D03 sockets)
 		-- v4: + 32 boss signature Focus wands / Wardcoats (0.47 E seams OB-E-12)
 		-- v5: + 131 wands / armors / trinkets of the other 23 district pools (0.47 E OB-D-01 sockets)
-		version = 5,
-		size = 328,
+		-- v6: + 19 broom items (0.47 E special loot, FA-0.47-05)
+		version = 6,
+		size = 347,
 		cosmetic = "GrimoireArmoryAura",
 		title = "TitleGrimoireArmory",
 		entries = {},

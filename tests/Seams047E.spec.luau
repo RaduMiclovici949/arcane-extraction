@@ -455,8 +455,10 @@ return function(Runtime: any, Test: any)
 	describe("0.47 E seams | OB-E-12 live E sources are not sourcePending", function()
 		it("the 112 boss items and the caravan stock with a template are Grimoire entries", function()
 			local bossItems = 0
+			local SpecialLoot = Runtime.require("ReplicatedStorage/Shared/Config/SpecialLoot047")
 			for id, item in Items do
-				if string.match(id, "^GDE%.Boss%.%d%d%d%d$") then
+				-- the 16 Perfect Echoes are counted by tests/SpecialLoot047 (FA-0.47-05)
+				if string.match(id, "^GDE%.Boss%.%d%d%d%d$") and not SpecialLoot.ById[id] then
 					bossItems += 1
 					expect(`{id} {item.sourcePending}`).toBe(`{id} nil`)
 					expect(Grimoire.ChapterOf[id] ~= nil).toBe(true)

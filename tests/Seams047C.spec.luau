@@ -225,10 +225,11 @@ return function(Runtime: any, Test: any)
 			local armory, arcana = Grimoire.ById.Armory, Grimoire.ById.Arcana
 			-- 0.47 D03 (tests/Explore047): v3 / v5 add the explored district-pool items;
 			-- 0.47 E seams (tests/Seams047E): v4 adds the 32 boss Focus / Wardcoat;
-			-- 0.47 E OB-D-01: v5 adds the pool items of the other 23 districts
-			expect(armory.version).toBe(5)
+			-- 0.47 E OB-D-01: v5 adds the pool items of the other 23 districts;
+			-- 0.47 E special loot (FA-0.47-05): v6 adds the 19 brooms
+			expect(armory.version).toBe(6)
 			expect(#armory.entries).toBe(armory.size)
-			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131)
+			expect(armory.size).toBe(47 + 17 + 101 + 32 + 131 + 19)
 			expect(arcana.version).toBe(7)
 			expect(#arcana.entries).toBe(arcana.size)
 			expect(table.find(arcana.entries, "GDE.Item.BondingLacquer") ~= nil).toBe(true)

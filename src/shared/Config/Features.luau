@@ -374,6 +374,17 @@ local flags: { [string]: Flag } = {
 		gate = "Bosses047 spec + Studio boss run (three phases solo, reward, no duplicate draw)",
 		description = "New permanent bosses, boss challenges, summons, wandering bosses and signature rewards.",
 	},
+	-- 0.47 E closure special loot (founder FA-0.47-05, OB-C-01; Config/SpecialLoot047,
+	-- server Util/SpecialLoot047): Perfect Echoes / the Wyrm's Skull as a share of
+	-- a boss jackpot outcome (rates unchanged), the named relics' cache and event
+	-- rolls, broom items flown from the bag and appraisal lenses. The secrets'
+	-- own artifacts need only Exploration047 (no substitute exists any more).
+	SpecialLoot047 = {
+		default = false,
+		since = "0.47",
+		gate = "SpecialLoot047 spec + Studio: one Perfect Echo path, a secret artifact extracted, a broom item flown",
+		description = "Special loot: boss Perfect Echoes, named relics, broom items and appraisal lenses.",
+	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
 	-- their sites (identify / fixture / route / defeat / recover branch law /
@@ -476,6 +487,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"ExpeditionModifiers",
 		"DeepExpeditions",
 		"TreasureTrails",
+		"SpecialLoot047",
 		"Caravans047",
 		"NaturalHazards047",
 		"Enemies047",

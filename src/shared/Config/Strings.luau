@@ -1524,6 +1524,14 @@ return table.freeze({
 		["Ui.Appraiser.NoValue"] = "Merchants don't buy this item.",
 		["Ui.Appraiser.Tradable"] = "May be traded with other players.",
 		["Ui.Appraiser.NotTradable"] = "Can't be traded with other players.",
+		-- 0.47 E special loot (FA-0.47-05) begin
+		["Appraisal.NoLens"] = "You have no appraisal lens for an item of that tier.",
+		["Appraisal.DoneLens"] = "Appraised {name} with your {lens}.",
+		["Ui.Appraiser.LensButton"] = "Use lens",
+		["Ui.Appraiser.Collection"] = "Historical set: {collection}",
+		["Ui.Appraiser.LensUsed"] = "Paid with: {lens} (used up).",
+		["Explore.BagFull"] = "Your bag is full. Make room, then open the hidden compartment again.",
+		-- 0.47 E special loot end
 		["Loot.GhostsCantLootBreak"] = "Ghosts can't loot. Break into the building first.",
 		["Loot.ItsAMimic"] = "It's a Mimic!",
 		["Loot.Empty"] = "Empty.",
@@ -1810,7 +1818,7 @@ return table.freeze({
 		["Explore.Clue"] = "Clue: {clue}",
 		["Explore.StepFound"] = "Lead {done}/3: {action}. Next, at {site}: {nextAction}",
 		["Explore.SecretSolved"] = "Secret found: {name}. {reveal}",
-		["Explore.RewardDelivered"] = "{item} was delivered to your stash.",
+		["Explore.RewardDelivered"] = "You found {item}! Extract to keep it.",
 		["Explore.CouldNotSave"] = "The discovery could not be saved. Open the compartment again.",
 		["Explore.RiteStep"] = "{name}: {done}/3 of the rite done.",
 		["Explore.RiteReset"] = "{name} falls apart. Begin again with Read Rune.",

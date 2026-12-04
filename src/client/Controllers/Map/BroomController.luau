@@ -2,6 +2,11 @@
 -- Broom flight on the client. The server decides IF we fly ("Flying"
 -- attribute) and how fast ("BroomSpeed"); this file only moves the
 -- character, like walking does.
+-- 0.47 E special loot: a broom ITEM flown from the bag also sets "BroomAccel"
+-- and "BroomTurn" (multipliers, BroomService): velocity then eases toward the
+-- wanted one at Brooms.ItemHandling.accelRate x BroomAccel per second and the
+-- facing turns at Brooms.ItemHandling.turnResponsiveness x BroomTurn. Without
+-- them (owned brooms) flight stays as it was: instant velocity, fixed turn.
 --
 -- Controls: V = summon / dismiss (on-screen button on touch).
 -- Steering follows the camera so it works with a thumbstick: move forward
@@ -90,7 +95,7 @@ local function startFlight()
 	align.Mode = Enum.OrientationAlignmentMode.OneAttachment
 	align.Attachment0 = attachment
 	align.MaxTorque = math.huge
-	align.Responsiveness = 25
+	align.Responsiveness = Brooms.ItemHandling.turnResponsiveness
 	align.CFrame = root.CFrame
 	align.Parent = root
 
@@ -98,11 +103,15 @@ local function startFlight()
 	flight = { attachment = attachment, velocity = velocity, align = align, humanoid = humanoid }
 end
 
-local function steer()
+local function steer(dt: number)
 	local current = flight
 	if not current then
 		return
 	end
+	local accel = LocalPlayer:GetAttribute("BroomAccel")
+	local turn = LocalPlayer:GetAttribute("BroomTurn")
+	current.align.Responsiveness = Brooms.ItemHandling.turnResponsiveness
+		* (if typeof(turn) == "number" then math.clamp(turn, 0.5, 1.5) else 1)
 	local camera = workspace.CurrentCamera
 	local speed = (LocalPlayer:GetAttribute("BroomSpeed") :: number?) or 40
 	local look = camera.CFrame.LookVector
@@ -130,6 +139,11 @@ local function steer()
 	local root = current.attachment.Parent :: BasePart
 	if root.Position.Y >= Brooms.MaxAltitude and velocity.Y > 0 then
 		velocity = Vector3.new(velocity.X, 0, velocity.Z)
+	end
+	if typeof(accel) == "number" then
+		-- ease toward the wanted velocity (frame-rate independent)
+		local rate = Brooms.ItemHandling.accelRate * math.clamp(accel, 0.5, 1.5)
+		velocity = current.velocity.VectorVelocity:Lerp(velocity, 1 - math.exp(-rate * dt))
 	end
 	current.velocity.VectorVelocity = velocity
 
