@@ -22,6 +22,7 @@ export type Binding = {
 	rewardGold: number, -- candidate personal claim (run gold, secured by extracting)
 	wipeSeconds: number, -- no living contributor near the arena this long = failed attempt
 	arenaRadius: number,
+	bosses047: boolean?, -- 0.47 E02 new permanent boss (Config/Bosses047; Bosses047 flag)
 }
 
 local list: { Binding } = {
@@ -59,6 +60,31 @@ local list: { Binding } = {
 	},
 }
 
+-- 0.47 E02: the eight new permanent bosses bind here too (stand-in body,
+-- arena radius, wipe time), generated from Config/Bosses047 so ConfigCheck
+-- validates them like every other binding. They spawn only with the
+-- Bosses047 flag (EncounterService); phases / stats live in Bosses047.
+local Bosses047 = require(script.Parent.Bosses047)
+for _, boss in Bosses047.List do
+	local phases: { string } = {}
+	for _, phase in boss.phases do
+		table.insert(phases, phase.telegraph)
+	end
+	table.insert(list, {
+		id = boss.id,
+		displayName = boss.name,
+		region = boss.region,
+		arena = boss.habitat,
+		phases = phases,
+		enemy = boss.enemy,
+		healthScale = 1, -- base health is stats.hp (bible stats_candidate), not the body's
+		rewardGold = 0, -- rewards: signature roll + jackpot draw (activity award)
+		wipeSeconds = Bosses047.WipeSeconds,
+		arenaRadius = Bosses047.ArenaRadius,
+		bosses047 = true,
+	})
+end
+
 local byId: { [string]: Binding } = {}
 for _, def in list do
 	assert(not byId[def.id], `Duplicate encounter {def.id}`)
@@ -86,5 +112,14 @@ return table.freeze({
 		["M.B2"] = 1800,
 		["A.B1"] = 1800,
 		["A.B2"] = 1800,
+		-- 0.47 E02 new permanent bosses: same provisional 30 min [DEFAULT] (0.47 autonomous design)
+		["GDE.Boss.01"] = 1800,
+		["GDE.Boss.02"] = 1800,
+		["GDE.Boss.03"] = 1800,
+		["GDE.Boss.04"] = 1800,
+		["GDE.Boss.05"] = 1800,
+		["GDE.Boss.06"] = 1800,
+		["GDE.Boss.07"] = 1800,
+		["GDE.Boss.08"] = 1800,
 	} :: { [string]: number }),
 })

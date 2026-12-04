@@ -361,6 +361,16 @@ local flags: { [string]: Flag } = {
 		since = "0.47",
 		gate = "Events047 spec + Studio run of each verb, one chain, a failure and cleanup (docs/audits/0.47/E/EVENTS.md)",
 		description = "District world events and event chains with phase objectives and world state changes.",
+	-- 0.47 E02: eight new permanent bosses (Config/Bosses047) with threshold
+	-- phases, challenges, summon rituals and wandering variants, and the
+	-- per-boss signature roll for all 16 permanent bosses (same activity claim
+	-- as the jackpot). Needs AuthoredWorld + Encounters. Off = the inherited
+	-- bosses exactly as before.
+	Bosses047 = {
+		default = false,
+		since = "0.47",
+		gate = "Bosses047 spec + Studio boss run (three phases solo, reward, no duplicate draw)",
+		description = "New permanent bosses, boss challenges, summons, wandering bosses and signature rewards.",
 	},
 	-- 0.47 D02: the 180 new authored quests (Config/Quests047): QuestService
 	-- runs them on the existing quest records, DistrictQuestService builds
@@ -468,6 +478,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"NaturalHazards047",
 		"Enemies047",
 		"WorldEvents047",
+		"Bosses047",
 		"Factions047",
 		"NpcRoster047",
 		"Exploration047",
@@ -496,7 +507,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 27,
+	Version = 28,
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

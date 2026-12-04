@@ -129,6 +129,7 @@ local parts: { { ItemTemplate } } = {
 	require(script.Catalog047), -- 0.47 C01 curated candidates (bible ids)
 	require(script.Runestones), -- 0.47 C02
 	require(script.Quests047), -- 0.47 D02 quest permits (bible GDE.Key.*)
+	require(script.Bosses047), -- 0.47 E02 boss signature pool items (bible GDE.Boss.*)
 	generated,
 }
 for _, part in parts do
