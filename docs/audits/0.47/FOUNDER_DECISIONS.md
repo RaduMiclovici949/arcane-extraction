@@ -256,3 +256,9 @@ Never self-accepted.
 **Dependency rule:**
 - No quest, admission, tutorial or onboarding step may require output that only a home facility makes, unless the house that unlocks it is itself reachable without that output. The Cottage is 2000 gold with no other gate, so there is no circular requirement.
 - Every material keeps a live source.
+
+**FA-0.47-11 follow-up (founder, 2026-12-04):** "Approved. Keep the 0.46 regional Community Hall benches, provided they do not bypass house-exclusive activities. Home Workshop for stash restoration is approved. Proceed with FA-0.47-11 without expanding the scope further."
+
+- The Community Hall regional benches (CAT.nb.5) stay. They run only their 0.46 recipes. No Chapter F recipe, research project, garden profile or restoration may be offered there, and a test pins this.
+- Stash restoration runs at the home Workshop. This is a founder decision, not a `[DEFAULT]`.
+- The scope is exactly FA-0.47-11.
