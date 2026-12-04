@@ -65,3 +65,64 @@
 - Fix: `AIService:Spawn` drops `RetreatHeal` and `Cover` for a body-spawned permanent boss (only with `Bosses047`). Flank, Combo and CallAllies stay.
 - Test: `BossBody047E` "Regression | E-BENCH-1: a permanent boss never mends through the rank RetreatHeal tactic".
 - Re-verification is below.
+
+### Re-verification after the fix (`4da54a2`, fresh Play)
+**Heal log:**
+- Over the whole fight the boss "healed" only twice, and both were the intended threshold clamps: 1175 → 1190 at the 0.70 threshold and 590 → 595 at 0.35.
+- No RetreatHeal ticks.
+
+**Full solo kill, phases 1 to 3:**
+- Gear grounding: exposed.
+- Health stopped at 0.70 and phase 2 started.
+- Bypass handles: exposed.
+- Health stopped at 0.35 (595) and phase 3 started.
+- Phase 3 repeated the cycle axle → exposed → axle ("The flood rises. Strike the stalled axle!", then "...is exposed: strike now!") until the boss died.
+- Bench note: in phase 3 the tester must stand where the boss is not in the line of fire. The protected boss blocks projectiles aimed at the axle, which is intended: its body shields the weak point.
+
+**Reward, no duplicate draw:**
+- Exactly one "Signature reward: Reedwheel Wardcoat. Extract to keep it." notice and no jackpot notice.
+- `InventorySnapshot` showed `GDE.Boss.0066` (the Reedwheel Wardcoat, a FA-0.47-06 boss piece) in the bag.
+
+**Respawn / single instance:**
+- Re-triggering the arena's `Challenge` prompt gave "Reedwheel, the Riverbound Colossus was defeated recently. It returns in 30 min." No boss spawned.
+
+**Ritual stone:**
+- `GDE.Ritual.H.D04` with no explored secret gave "The ritual needs a clue: discover a secret of this region first."
+
+### Inherited enemies (OB-E-29)
+- Live with their own bindings: H.E1 Bandit (ambusher), H.E2 ManorGuard (guardian), H.E3 BanditBrute (skirmisher), H.E4 SwampWitch (caster), H.E5 MineGolem (guardian), H.E6 GuardHound (caster), H.E8 BanditChief (guardian).
+- Each carries the attributes `AuthoredEnemyId`, `BehaviorBinding`, `Family`, `Telegraph` and `Counter` from the bible.
+- H.E7 (fleer) was not spawned in this run; its spawn may be night-only. It is covered by `CatalogEnemies047E`.
+- H.E5 (attribute `Telegraph = "jerks an arm before a broad slam"`, `Counter = "hit the open axle after the slam"`) did not engage a passive Ghost in 15 s.
+- After one Fireball (400 → 375), it cycled `Telegraph > Recover` four times.
+- Each cycle sent an `EnemyTelegraph` `kind = Pattern` with 1 strike and `duration = 0.85` (the catalog's minimum tell) to the client.
+
+### Caravans (wagon on the road network)
+**Natural departures:**
+- "The Market Supply Circuit caravan sets out from Market Street." and "The Lamplark Supply Circuit caravan sets out from Lantern Inn." appeared during the boss run.
+
+**`DebugCaravan("GDE.Caravan.H.1")`:**
+- The wagon departed and dwelt 60 s at its first stop (10, 25).
+- Fast-forwarded with `DebugTimeOffset` +58 s into the 30 s leg.
+- Its heading changed from 180° to −161° to a steady −64° (path 10,25 → 2,25 → 3,19 → 6,12 → 10,5), so it bends along the road nodes rather than one straight stop-to-stop line.
+
+### World events and chains
+- **Chain gating:** `DebugStartEvent("GDE.Event.H.Chain.1")` before its predecessors started nothing.
+
+**GDE.Event.H.D01 "The Hunger Beneath the Scales: Anomaly"** (forced; rescue kind, 2 phases)
+- Start notice: "...has begun near Market Street (Hollowmere): weigh two loaves...".
+- Phase 1 (investigation):
+  - A wrong `Clue` gave "Not this one. Look for the tell and try again in a moment." and no credit.
+  - The right clue during the lockout gave "Take a moment before you inspect again." and no credit.
+  - After the lockout the right clue gave `Contributions` = 1 and phase 2.
+- Phase 2 (rescue, Required 2): `Stranded` → `SafePoint` twice gave "your part counted (2)", then (3).
+- Result: `Outcome = success`, `DistrictState_H_D01 = Restored`, "Bonus reward: Apothecary Jar. Extract to keep it.", with `Val_ApothecaryJar` in the bag, and "...succeeded. The route through Market Street (Hollowmere) is restored for a while."
+
+**GDE.Event.H.D06 "The Inn Between Midnights: Anomaly"** (restoration kind, 4 phases)
+- Phases in order: rescue → restoration → escort (the cart moved 36 studs to `Destination` with the player within 12 studs) → rescue.
+- Result: `Outcome = success`, `DistrictState_H_D06 = Restored`.
+
+**Chain `GDE.Event.H.Chain.1`**
+- With both predecessors succeeded, it started as "The Hunger Beneath the Scales → The Inn Between Midnights" with `Origins = success,success`, `Kind = chain` and its phase site in H.D01.
+- Both rescue phases were completed: `Outcome = success`, and H.D01 and H.D06 are both `Restored`.
+- Firing it again started nothing, because the predecessor successes were consumed.
