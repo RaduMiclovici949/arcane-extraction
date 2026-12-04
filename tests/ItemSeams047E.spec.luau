@@ -20,6 +20,7 @@ return function(Runtime: any, Test: any)
 	local Hazards = Runtime.require(Shared .. "Config/NaturalHazards047")
 	local Statuses = Runtime.require(Shared .. "Config/Statuses")
 	local Shops = Runtime.require(Shared .. "Config/Shops")
+	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local SiteCounters = Runtime.require(Shared .. "Config/SiteCounters047")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
@@ -78,6 +79,10 @@ return function(Runtime: any, Test: any)
 		if Shops.Vendor047ById.Tavern[id] then
 			return "shop:" .. Shops.Vendor047ById.Tavern[id].kind
 		end
+		-- 0.47 F recipes (OB-F-05): a live bible recipe is the source
+		if Recipes047F.LiveOutputs[id] then
+			return "recipe"
+		end
 		for poolId, pool in LootTables.DistrictPools do
 			if explored[pool.district] then
 				for _, entry in pool.items do
@@ -119,9 +124,12 @@ return function(Runtime: any, Test: any)
 			expect(SiteCounters.ByItem["GDE.Item.HarborSignalChalk"].stock[1].price).toBe(22)
 			expect(SiteCounters.ByItem["GDE.Item.CargoInspectionLens"].stock[1].price).toBe(153)
 			expect(SiteCounters.ByItem["GDE.Item.AnchorAlignmentPlumb"].stock[1].price).toBe(1350)
-			for _, id in { "GDE.Utility.0014", "GDE.Utility.0016", "GDE.Utility.0017" } do
+			-- 0.47 F recipes (OB-F-05): 0016 is crafted from its bible recipe; 0014 / 0017
+			-- keep their stand-in until their recipe input is live (OB-F-33)
+			for _, id in { "GDE.Utility.0014", "GDE.Utility.0017" } do
 				expect(Shops.Vendor047ById.Tavern[id].kind).toBe("MaterialSink")
 			end
+			expect(sourceOf("GDE.Utility.0016")).toBe("recipe")
 			-- the 17 loot items roll from the pool the bible names (Work pools)
 			for _, id in { "GDE.Utility.0077", "GDE.Utility.0078", "GDE.Utility.0120" } do
 				expect(string.find(sourceOf(id) or "", "%.Work$") ~= nil).toBe(true)

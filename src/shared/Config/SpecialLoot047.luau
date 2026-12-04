@@ -20,12 +20,13 @@
 --            `source` (success), at the `rate` of the item's rarity
 --   Pool     a bound entry of the district pools `source` (LootTables)
 --   Vendor   a Config/Shops vendor offer of shop `source`
+--   Recipe   the Config/Crafting recipe `source` (0.47 F recipes, live bible recipe)
 -- [DEFAULT] (0.47 autonomous design): shares and rates (final calibration 0.65).
 
 export type Source = {
 	id: string, -- Config/Items id
 	group: string, -- Echo | SecretRelic | SecretReward | NamedRelic | Broom | Lens
-	path: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor
+	path: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor | Recipe
 	source: string,
 	share: number?,
 	challenge: boolean?,
@@ -314,7 +315,7 @@ local list: { Source } = {
 	{ id = "GDE.Equipment.0331", group = "Broom", path = "Pool", source = "GDE.Pool.A.D01.Trade" },
 	{ id = "GDE.Equipment.0336", group = "Broom", path = "Pool", source = "GDE.Pool.H.D03.Trade" },
 	{ id = "GDE.Equipment.0353", group = "Broom", path = "Pool", source = "GDE.Pool.S.D07.Trade" },
-	{ id = "GDE.Utility.0015", group = "Lens", path = "Vendor", source = "Tavern" },
+	{ id = "GDE.Utility.0015", group = "Lens", path = "Recipe", source = "GDE.Recipe.004" },
 	{ id = "GDE.Utility.0083", group = "Lens", path = "Pool", source = "GDE.Pool.A.D08.Work" },
 	{ id = "GDE.Utility.0090", group = "Lens", path = "Pool", source = "GDE.Pool.M.D10.Work" },
 	{ id = "GDE.Utility.0094", group = "Lens", path = "Pool", source = "GDE.Pool.M.D01.Work" },

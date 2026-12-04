@@ -19,6 +19,8 @@ return function(Runtime, Test)
 	local Events047 = Runtime.require(Shared .. "Config/Events047")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
 	local Shops = Runtime.require(Shared .. "Config/Shops")
+	local Crafting = Runtime.require(Shared .. "Config/Crafting")
+	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local Jackpots = Runtime.require(Shared .. "Config/Jackpots")
 	local Brooms = Runtime.require(Shared .. "Config/Brooms")
 	local BossPools = Runtime.require(Shared .. "Config/BossPools")
@@ -129,6 +131,9 @@ return function(Runtime, Test)
 						end
 					elseif row.path == "Vendor" then
 						live = Shops.Vendor047ById[row.source][row.id] ~= nil
+					elseif row.path == "Recipe" then -- 0.47 F recipes: a live bible recipe
+						local recipe = Crafting.Recipes[row.source]
+						live = recipe ~= nil and recipe.output == row.id and Recipes047F.LiveOutputs[row.id] == true
 					end
 					expect(`{row.id} {row.path} {live}`).toBe(`{row.id} {row.path} true`)
 				end

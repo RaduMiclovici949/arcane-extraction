@@ -41,7 +41,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 1,
 		goldValue = 30,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0108",
@@ -1073,7 +1072,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 120,
 		rarity = "Uncommon",
 		trait = "QuickFingersRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0061",
@@ -1283,7 +1281,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 3,
 		goldValue = 400,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0074",
@@ -1503,7 +1500,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Uncommon",
 		trait = "CatsEyeRing",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0059",
@@ -1512,7 +1508,6 @@ local items: { Types.ItemTemplate } = {
 		tier = 4,
 		goldValue = 1200,
 		rarity = "Uncommon",
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0111",
@@ -1723,7 +1718,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 30,
 		rarity = "Uncommon",
 		plates = 1,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0096",
@@ -2151,7 +2145,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 1200,
 		rarity = "Uncommon",
 		plates = 4,
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Equipment.0087",
@@ -3755,7 +3748,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 8,
 		rarity = "Common",
 		consumable = { effect = "Mana", amount = 12, castTime = 0.8 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0016",
@@ -3874,7 +3866,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 16,
 		rarity = "Common",
 		consumable = { effect = "Plate", amount = 1, castTime = 3 },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0017",
@@ -4016,7 +4007,6 @@ local items: { Types.ItemTemplate } = {
 		goldValue = 24,
 		rarity = "Common",
 		consumable = { effect = "Heal", amount = 24, castTime = 0.5, overTime = true },
-		sourcePending = true,
 	},
 	{
 		id = "GDE.Utility.0078",

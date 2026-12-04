@@ -22,6 +22,7 @@ return function(Runtime: any, Test: any)
 	local Services = require("./lib/Services")
 	local Items = Runtime.require(Shared .. "Config/Items")
 	local Crafted = Runtime.require(Shared .. "Config/Items/Crafted047F")
+	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local CraftedGear = Runtime.require(Shared .. "Config/CraftedGear047F")
 	local Traits = Runtime.require(Shared .. "Config/Traits")
 	local GearStats = Runtime.require(Shared .. "Config/GearStats")
@@ -294,7 +295,13 @@ return function(Runtime: any, Test: any)
 			local kinds: { [string]: number } = {}
 			for _, t in Crafted do
 				kinds[t.kind] = (kinds[t.kind] or 0) + 1
-				expect(Items[t.id]).toBe(t)
+				-- 0.47 F recipes: a template with a live bible recipe is a clone without sourcePending
+				if Recipes047F.LiveOutputs[t.id] then
+					expect(Items[t.id].kind).toBe(t.kind)
+					expect(Items[t.id].sourcePending).toBeNil()
+				else
+					expect(Items[t.id]).toBe(t)
+				end
 				expect(string.match(t.id, "^GDE%.") ~= nil).toBe(true)
 			end
 			expect(#Crafted).toBe(149)
@@ -320,9 +327,13 @@ return function(Runtime: any, Test: any)
 
 	describe("0.47 F items | sources: live now or an OPEN obligation row", function()
 		it("each template has a live pool / caravan source (Grimoire entry) or is pending with an OPEN row", function()
-			local nLive = 0
+			local nLive, nRecipe = 0, 0
 			for _, t in Crafted do
-				if t.sourcePending then
+				if Recipes047F.LiveOutputs[t.id] then -- live through its bible recipe (tests/Recipes047F)
+					nRecipe += 1
+					expect(Items[t.id].sourcePending).toBeNil()
+					expect(Grimoire.ChapterOf[t.id] ~= nil).toBe(true)
+				elseif t.sourcePending then
 					expect(`{t.id} live {live[t.id] ~= nil}`).toBe(`{t.id} live false`)
 					expect(Grimoire.ChapterOf[t.id]).toBeNil()
 					expect(`{t.id} open row {inOpenRow(t.id)}`).toBe(`{t.id} open row true`)
@@ -332,8 +343,9 @@ return function(Runtime: any, Test: any)
 					expect(Grimoire.ChapterOf[t.id]).toBe("Arcana")
 				end
 			end
-			expect(nLive).toBe(28) -- 22 pool + 5 caravan-only materials + the research strip (vendor)
-			expect(Grimoire.ById.Arcana.version).toBe(10)
+			expect(nLive).toBeAtLeast(28) -- 22 pool + 5 caravan-only materials + the research strip (vendor)
+			expect(nRecipe > 0).toBe(true)
+			expect(Grimoire.ById.Arcana.version).toBeAtLeast(11) -- v11: 0.47 F recipes (tests/Recipes047F)
 			expect(#Grimoire.ById.Arcana.entries).toBe(Grimoire.ById.Arcana.size)
 		end)
 

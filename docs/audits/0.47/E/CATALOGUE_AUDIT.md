@@ -19,8 +19,8 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Elite profiles | 4 | 0 | 0 | 4 | 0 | 0 | - |
 | Permanent bosses (8 inherited + 8 GDE.Boss) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | Boss reward pools | 16 | 0 | 0 | 16 | 0 | 0 | - |
-| Boss reward pool entries | 128 | 0 | 28 | 98 | 2 | 28 | OB-F-04 |
-| Boss materials | 32 | 0 | 28 | 4 | 0 | 28 | OB-F-04 |
+| Boss reward pool entries | 128 | 0 | 0 | 126 | 2 | 0 | - |
+| Boss materials | 32 | 0 | 0 | 32 | 0 | 0 | - |
 | Witness Seals (FA-0.47-06 challenge incentive) | 16 | 0 | 0 | 14 | 2 | 0 | - |
 | World events (28 inherited + 40 district + 12 chains) | 80 | 0 | 0 | 76 | 4 | 0 | - |
 | Natural hazards | 16 | 0 | 0 | 15 | 1 | 0 | - |
@@ -31,10 +31,10 @@ missing and registered in `OBLIGATIONS.md`, or its flag is not in the Gameplay p
 | Buildings_280 records | 280 | 8 | 0 | 271 | 1 | 8 | OB-F-29 |
 | Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | - |
-| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 21 | 23 | 0 | 42 | OB-F-21 |
+| Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 12 | 32 | 0 | 24 | OB-F-32 |
 | Site counters | 3 | 0 | 0 | 2 | 1 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | - |
-| **All** | 1098 | 8 | 77 | 987 | 26 | 106 | |
+| **All** | 1098 | 8 | 12 | 1052 | 26 | 32 | |
 
 Runtime records that no bible record names: 0.
 
@@ -45,11 +45,9 @@ rule; the per-entity list is in "Per-family detail" and in the fixture.
 
 | Family | Rule | Count | What | Ids | OB (status) |
 |---|---|---|---|---|---|
-| bossReward | material-consumer | 28 | boss material has no consuming recipe yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
-| bossMaterial | material-consumer | 28 | no consuming recipe / upgrade yet (OB-F-04) | `GDE.Boss.0003`, `GDE.Boss.0004`, `GDE.Boss.0011`, `GDE.Boss.0012`, `GDE.Boss.0019`, `GDE.Boss.0020`, `GDE.Boss.0027`, `GDE.Boss.0028`, `GDE.Boss.0035`, `GDE.Boss.0036`, `GDE.Boss.0043`, `GDE.Boss.0044` ... (+16) | OB-F-04 (OPEN) |
 | building | missing | 8 | bible / expected `runtime record`, runtime `none` | `GDE.Site.H.HOME.5`, `GDE.Site.H.HOME.9`, `GDE.Site.S.HOME.5`, `GDE.Site.S.HOME.9`, `GDE.Site.M.HOME.5`, `GDE.Site.M.HOME.9`, `GDE.Site.A.HOME.5`, `GDE.Site.A.HOME.9` | OB-F-29 (OPEN) |
-| fieldKit | expect:sourcePending | 21 | bible / expected `False`, runtime `True` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
-| fieldKit | sources | 21 | no live source | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0034`, `GDE.Utility.0035`, `GDE.Utility.0039`, `GDE.Utility.0041`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0049` ... (+9) | OB-F-21 (OPEN) |
+| fieldKit | expect:sourcePending | 12 | bible / expected `False`, runtime `True` | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0039`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0057`, `GDE.Utility.0063`, `GDE.Utility.0070`, `GDE.Utility.0071` | OB-F-32 (OPEN) |
+| fieldKit | sources | 12 | no live source | `GDE.Utility.0021`, `GDE.Utility.0024`, `GDE.Utility.0027`, `GDE.Utility.0028`, `GDE.Utility.0039`, `GDE.Utility.0042`, `GDE.Utility.0046`, `GDE.Utility.0048`, `GDE.Utility.0057`, `GDE.Utility.0063`, `GDE.Utility.0070`, `GDE.Utility.0071` | OB-F-32 (OPEN) |
 
 ## Documented interpretations (not findings)
 
@@ -258,48 +256,48 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 |---|---|---|
 | `GDE.Boss.0001` | INTEGRATED | - |
 | `GDE.Boss.0002` | INTEGRATED | - |
-| `GDE.Boss.0003` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0004` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0003` | INTEGRATED | - |
+| `GDE.Boss.0004` | INTEGRATED | - |
 | `GDE.Boss.0005` | INTEGRATED | - |
 | `GDE.Boss.0006` | INTEGRATED | - |
 | `GDE.Boss.0007` | INTEGRATED | - |
 | `GDE.Boss.0008` | INTEGRATED | - |
 | `GDE.Boss.0009` | INTEGRATED | - |
 | `GDE.Boss.0010` | INTEGRATED | - |
-| `GDE.Boss.0011` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0012` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0011` | INTEGRATED | - |
+| `GDE.Boss.0012` | INTEGRATED | - |
 | `GDE.Boss.0013` | INTEGRATED | - |
 | `GDE.Boss.0014` | INTEGRATED | - |
 | `GDE.Boss.0015` | INTEGRATED | - |
 | `GDE.Boss.0016` | INTEGRATED | - |
 | `GDE.Boss.0017` | INTEGRATED | - |
 | `GDE.Boss.0018` | INTEGRATED | - |
-| `GDE.Boss.0019` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0020` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0019` | INTEGRATED | - |
+| `GDE.Boss.0020` | INTEGRATED | - |
 | `GDE.Boss.0021` | INTEGRATED | - |
 | `GDE.Boss.0022` | INTEGRATED | - |
 | `GDE.Boss.0023` | INTEGRATED | - |
 | `GDE.Boss.0024` | INTEGRATED | - |
 | `GDE.Boss.0025` | INTEGRATED | - |
 | `GDE.Boss.0026` | INTEGRATED | - |
-| `GDE.Boss.0027` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0028` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0027` | INTEGRATED | - |
+| `GDE.Boss.0028` | INTEGRATED | - |
 | `GDE.Boss.0029` | INTEGRATED | - |
 | `GDE.Boss.0030` | INTEGRATED | - |
 | `GDE.Boss.0031` | INTEGRATED | - |
 | `GDE.Boss.0032` | INTEGRATED | - |
 | `GDE.Boss.0033` | INTEGRATED | - |
 | `GDE.Boss.0034` | INTEGRATED | - |
-| `GDE.Boss.0035` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0036` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0035` | INTEGRATED | - |
+| `GDE.Boss.0036` | INTEGRATED | - |
 | `GDE.Boss.0037` | INTEGRATED | - |
 | `GDE.Boss.0038` | INTEGRATED | - |
 | `GDE.Boss.0039` | INTEGRATED | - |
 | `GDE.Boss.0040` | INTEGRATED | - |
 | `GDE.Boss.0041` | INTEGRATED | - |
 | `GDE.Boss.0042` | INTEGRATED | - |
-| `GDE.Boss.0043` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0044` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0043` | INTEGRATED | - |
+| `GDE.Boss.0044` | INTEGRATED | - |
 | `GDE.Boss.0045` | INTEGRATED | - |
 | `GDE.Boss.0046` | INTEGRATED | - |
 | `GDE.Boss.0047` | INTEGRATED | - |
@@ -307,7 +305,7 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0049` | INTEGRATED | - |
 | `GDE.Boss.0050` | INTEGRATED | - |
 | `GDE.Boss.0051` | INTEGRATED | - |
-| `GDE.Boss.0052` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0052` | INTEGRATED | - |
 | `GDE.Boss.0053` | INTEGRATED | - |
 | `GDE.Boss.0054` | INTEGRATED | - |
 | `GDE.Boss.0055` | INTEGRATED | - |
@@ -315,55 +313,55 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0057` | INTEGRATED | - |
 | `GDE.Boss.0058` | INTEGRATED | - |
 | `GDE.Boss.0059` | INTEGRATED | - |
-| `GDE.Boss.0060` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0060` | INTEGRATED | - |
 | `GDE.Boss.0061` | INTEGRATED | - |
 | `GDE.Boss.0062` | INTEGRATED | - |
 | `GDE.Boss.0063` | INTEGRATED | - |
 | `GDE.Boss.0064` | INTEGRATED | - |
 | `GDE.Boss.0065` | RUNTIME_VERIFIED | - |
 | `GDE.Boss.0066` | RUNTIME_VERIFIED | - |
-| `GDE.Boss.0067` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0068` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0067` | INTEGRATED | - |
+| `GDE.Boss.0068` | INTEGRATED | - |
 | `GDE.Boss.0069` | INTEGRATED | - |
 | `GDE.Boss.0070` | INTEGRATED | - |
 | `GDE.Boss.0071` | INTEGRATED | - |
 | `GDE.Boss.0072` | INTEGRATED | - |
 | `GDE.Boss.0073` | INTEGRATED | - |
 | `GDE.Boss.0074` | INTEGRATED | - |
-| `GDE.Boss.0075` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0076` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0075` | INTEGRATED | - |
+| `GDE.Boss.0076` | INTEGRATED | - |
 | `GDE.Boss.0077` | INTEGRATED | - |
 | `GDE.Boss.0078` | INTEGRATED | - |
 | `GDE.Boss.0079` | INTEGRATED | - |
 | `GDE.Boss.0080` | INTEGRATED | - |
 | `GDE.Boss.0081` | INTEGRATED | - |
 | `GDE.Boss.0082` | INTEGRATED | - |
-| `GDE.Boss.0083` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0084` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0083` | INTEGRATED | - |
+| `GDE.Boss.0084` | INTEGRATED | - |
 | `GDE.Boss.0085` | INTEGRATED | - |
 | `GDE.Boss.0086` | INTEGRATED | - |
 | `GDE.Boss.0087` | INTEGRATED | - |
 | `GDE.Boss.0088` | INTEGRATED | - |
 | `GDE.Boss.0089` | INTEGRATED | - |
 | `GDE.Boss.0090` | INTEGRATED | - |
-| `GDE.Boss.0091` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0092` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0091` | INTEGRATED | - |
+| `GDE.Boss.0092` | INTEGRATED | - |
 | `GDE.Boss.0093` | INTEGRATED | - |
 | `GDE.Boss.0094` | INTEGRATED | - |
 | `GDE.Boss.0095` | INTEGRATED | - |
 | `GDE.Boss.0096` | INTEGRATED | - |
 | `GDE.Boss.0097` | INTEGRATED | - |
 | `GDE.Boss.0098` | INTEGRATED | - |
-| `GDE.Boss.0099` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0100` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0099` | INTEGRATED | - |
+| `GDE.Boss.0100` | INTEGRATED | - |
 | `GDE.Boss.0101` | INTEGRATED | - |
 | `GDE.Boss.0102` | INTEGRATED | - |
 | `GDE.Boss.0103` | INTEGRATED | - |
 | `GDE.Boss.0104` | INTEGRATED | - |
 | `GDE.Boss.0105` | INTEGRATED | - |
 | `GDE.Boss.0106` | INTEGRATED | - |
-| `GDE.Boss.0107` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0108` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0107` | INTEGRATED | - |
+| `GDE.Boss.0108` | INTEGRATED | - |
 | `GDE.Boss.0109` | INTEGRATED | - |
 | `GDE.Boss.0110` | INTEGRATED | - |
 | `GDE.Boss.0111` | INTEGRATED | - |
@@ -371,7 +369,7 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0113` | INTEGRATED | - |
 | `GDE.Boss.0114` | INTEGRATED | - |
 | `GDE.Boss.0115` | INTEGRATED | - |
-| `GDE.Boss.0116` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0116` | INTEGRATED | - |
 | `GDE.Boss.0117` | INTEGRATED | - |
 | `GDE.Boss.0118` | INTEGRATED | - |
 | `GDE.Boss.0119` | INTEGRATED | - |
@@ -379,7 +377,7 @@ Checked: template exists with bible name / rarity / tier / kind, not sourcePendi
 | `GDE.Boss.0121` | INTEGRATED | - |
 | `GDE.Boss.0122` | INTEGRATED | - |
 | `GDE.Boss.0123` | INTEGRATED | - |
-| `GDE.Boss.0124` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0124` | INTEGRATED | - |
 | `GDE.Boss.0125` | INTEGRATED | - |
 | `GDE.Boss.0126` | INTEGRATED | - |
 | `GDE.Boss.0127` | INTEGRATED | - |
@@ -391,38 +389,38 @@ Checked: distinct Material template (no Essence / Metal alias), dropped by its b
 
 | Id | Status | Findings |
 |---|---|---|
-| `GDE.Boss.0003` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0004` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0011` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0012` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0019` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0020` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0027` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0028` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0035` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0036` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0043` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0044` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0003` | INTEGRATED | - |
+| `GDE.Boss.0004` | INTEGRATED | - |
+| `GDE.Boss.0011` | INTEGRATED | - |
+| `GDE.Boss.0012` | INTEGRATED | - |
+| `GDE.Boss.0019` | INTEGRATED | - |
+| `GDE.Boss.0020` | INTEGRATED | - |
+| `GDE.Boss.0027` | INTEGRATED | - |
+| `GDE.Boss.0028` | INTEGRATED | - |
+| `GDE.Boss.0035` | INTEGRATED | - |
+| `GDE.Boss.0036` | INTEGRATED | - |
+| `GDE.Boss.0043` | INTEGRATED | - |
+| `GDE.Boss.0044` | INTEGRATED | - |
 | `GDE.Boss.0051` | INTEGRATED | - |
-| `GDE.Boss.0052` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0052` | INTEGRATED | - |
 | `GDE.Boss.0059` | INTEGRATED | - |
-| `GDE.Boss.0060` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0067` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0068` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0075` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0076` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0083` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0084` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0091` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0092` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0099` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0100` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0107` | IMPLEMENTED | material-consumer |
-| `GDE.Boss.0108` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0060` | INTEGRATED | - |
+| `GDE.Boss.0067` | INTEGRATED | - |
+| `GDE.Boss.0068` | INTEGRATED | - |
+| `GDE.Boss.0075` | INTEGRATED | - |
+| `GDE.Boss.0076` | INTEGRATED | - |
+| `GDE.Boss.0083` | INTEGRATED | - |
+| `GDE.Boss.0084` | INTEGRATED | - |
+| `GDE.Boss.0091` | INTEGRATED | - |
+| `GDE.Boss.0092` | INTEGRATED | - |
+| `GDE.Boss.0099` | INTEGRATED | - |
+| `GDE.Boss.0100` | INTEGRATED | - |
+| `GDE.Boss.0107` | INTEGRATED | - |
+| `GDE.Boss.0108` | INTEGRATED | - |
 | `GDE.Boss.0115` | INTEGRATED | - |
-| `GDE.Boss.0116` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0116` | INTEGRATED | - |
 | `GDE.Boss.0123` | INTEGRATED | - |
-| `GDE.Boss.0124` | IMPLEMENTED | material-consumer |
+| `GDE.Boss.0124` | INTEGRATED | - |
 
 ### Witness Seals (FA-0.47-06 challenge incentive) (16)
 
@@ -1299,23 +1297,23 @@ Checked: template with bible name, a working field-kit effect or site tool, a li
 | `GDE.Utility.0024` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0027` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0028` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0034` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0035` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0034` | INTEGRATED | - |
+| `GDE.Utility.0035` | INTEGRATED | - |
 | `GDE.Utility.0039` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0041` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0041` | INTEGRATED | - |
 | `GDE.Utility.0042` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0046` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0048` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0049` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0052` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0053` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0049` | INTEGRATED | - |
+| `GDE.Utility.0052` | INTEGRATED | - |
+| `GDE.Utility.0053` | INTEGRATED | - |
 | `GDE.Utility.0057` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0060` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0060` | INTEGRATED | - |
 | `GDE.Utility.0063` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0064` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0064` | INTEGRATED | - |
 | `GDE.Utility.0070` | IMPLEMENTED | expect:sourcePending; sources |
 | `GDE.Utility.0071` | IMPLEMENTED | expect:sourcePending; sources |
-| `GDE.Utility.0075` | IMPLEMENTED | expect:sourcePending; sources |
+| `GDE.Utility.0075` | INTEGRATED | - |
 | `GDE.Utility.0077` | INTEGRATED | - |
 | `GDE.Utility.0078` | INTEGRATED | - |
 | `GDE.Utility.0082` | INTEGRATED | - |

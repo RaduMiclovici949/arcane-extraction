@@ -23,6 +23,7 @@ return function(Runtime: any, Test: any)
 	local PropertyRooms = Runtime.require(Shared .. "Util/PropertyRooms")
 	local Sites = Runtime.require(Shared .. "Config/HomeSites047")
 	local StationConfig = Runtime.require(Shared .. "Config/PublicStations047")
+	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local PublicStations = Runtime.require(Shared .. "Util/PublicStations")
 	local Crafting = Runtime.require(Shared .. "Config/Crafting")
 	local JobRules = Runtime.require(Shared .. "Util/JobRules")
@@ -103,7 +104,9 @@ return function(Runtime: any, Test: any)
 					expect(`{row.id} {template and template.kind}`).toBe(`{row.id} Unlock`)
 					expect(template.unlockId).toBe(`Furniture_{row.id}`)
 					expect(template.goldValue).toBe(0)
-					expect(`{row.id} {template.sourcePending == true}`).toBe(`{row.id} {row.pending}`)
+					-- 0.47 F recipes: a furniture piece with a live bible recipe is no longer pending
+					local pending = row.pending and not Recipes047F.LiveOutputs[row.id]
+					expect(`{row.id} {template.sourcePending == true}`).toBe(`{row.id} {pending}`)
 				end
 				if row.source == "loot" then
 					expect(`{row.id} {pooled[row.id]}`).toBe(`{row.id} {row.sourceId}`)
@@ -111,8 +114,9 @@ return function(Runtime: any, Test: any)
 					expect(Grimoire.ChapterOf[row.id]).toBe("Artifacts")
 				end
 			end
-			expect(Grimoire.ById.Artifacts.version).toBe(11)
-			expect(Grimoire.ById.Artifacts.size).toBe(625)
+			-- 0.47 F recipes: +30 crafted lenses / furniture with a live bible recipe (v12)
+			expect(Grimoire.ById.Artifacts.version).toBeAtLeast(12)
+			expect(Grimoire.ById.Artifacts.size).toBeAtLeast(655)
 		end)
 
 		it("no furniture seam is left (ItemSeams047, Quests047 reward seams)", function()
@@ -445,22 +449,29 @@ return function(Runtime: any, Test: any)
 			)
 		end)
 
-		it("no current recipe is public until wave 2 tags it; Tavern and home paths are unchanged", function()
-			for id, r in Crafting.Recipes do
-				expect(`{id} {PublicStations.accessOf(r)}`).toBe(`{id} home`)
+		it(
+			"only the wave-2 bible recipes are public (tests/Recipes047F); Tavern and home paths are unchanged",
+			function()
+				-- 0.47 F recipes (OB-F-31) tagged the basic bible recipes; every inherited one stays home
+				for id, r in Crafting.Recipes do
+					if not r.facilityTier then
+						expect(`{id} {PublicStations.accessOf(r)}`).toBe(`{id} home`)
+					end
+				end
+				for _, s in StationConfig.List do
+					local served = #PublicStations.served(s.id, Crafting.Recipes, JobRules.recipeTier)
+					expect(`{s.id} {served > 0}`).toBe(`{s.id} {s.kind ~= "Research"}`)
+				end
+				local source = fs.readFile("src/server/Services/Common/CraftingService.luau")
+				expect(string.find(source, "local function homeBlocked", 1, true) ~= nil).toBe(true)
+				expect(string.find(source, "PublicStations.blocked(stationId", 1, true) ~= nil).toBe(true)
+				expect(string.find(source, "crafting.Jobs[facility]", 1, true) ~= nil).toBe(true)
+				-- one public job slot per player, no research queue at a public station
+				expect(StationConfig.JobSlot).toBe("PublicStation")
+				-- 0.47 F research (OB-F-30): the reading room research path (one slot,
+				-- no queue, public projects only) is proven in tests/Research047F
 			end
-			for _, s in StationConfig.List do
-				expect(#PublicStations.served(s.id, Crafting.Recipes, JobRules.recipeTier)).toBe(0)
-			end
-			local source = fs.readFile("src/server/Services/Common/CraftingService.luau")
-			expect(string.find(source, "local function homeBlocked", 1, true) ~= nil).toBe(true)
-			expect(string.find(source, "PublicStations.blocked(stationId", 1, true) ~= nil).toBe(true)
-			expect(string.find(source, "crafting.Jobs[facility]", 1, true) ~= nil).toBe(true)
-			-- one public job slot per player, no research queue at a public station
-			expect(StationConfig.JobSlot).toBe("PublicStation")
-			-- 0.47 F research (OB-F-30): the reading room research path (one slot,
-			-- no queue, public projects only) is proven in tests/Research047F
-		end)
+		)
 
 		it("every refusal and label has its text", function()
 			for _, key in

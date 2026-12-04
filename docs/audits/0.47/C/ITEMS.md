@@ -150,8 +150,8 @@ The 1638 union is an identity count, not a content target: the curated target st
 - Live `Config/Items` templates: **1713** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
 - Every one of the 384 baseline ids is still a template with the same kind and tier (the 9 retired fish keep theme `Fish` and stay source-only).
 - Added since 0.46: 104 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
-- **C01 templates: 274** curated candidates now have a runtime template (Armor 11, Broom 3, Consumable 45, Material 60, Tool 7, Trinket 13, Unlock 92, Valuable 25, Wand 18), all `sourcePending`.
-- **Sourced catalogue items: 951** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 74, Broom 19, Consumable 38, Material 144, Tool 9, Trinket 96, Unlock 128, Valuable 332, Wand 111).
+- **C01 templates: 195** curated candidates now have a runtime template (Armor 5, Broom 3, Consumable 21, Material 60, Tool 4, Trinket 5, Unlock 65, Valuable 25, Wand 7), all `sourcePending`.
+- **Sourced catalogue items: 1030** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 80, Broom 19, Consumable 62, Material 144, Tool 12, Trinket 104, Unlock 155, Valuable 332, Wand 122).
 - Seams (referenced, not supported yet): 6. Candidate-only (not referenced by a live system): 23.
 
 | Disposition | Rows |
@@ -160,9 +160,9 @@ The 1638 union is an identity count, not a content target: the curated target st
 | PRESERVED | 375 |
 | RETIRED_SOURCE_ONLY | 9 |
 | RUNTIME | 32 |
-| RUNTIME_C01 | 274 |
+| RUNTIME_C01 | 195 |
 | RUNTIME_GENERATED | 72 |
-| RUNTIME_SOURCED | 951 |
+| RUNTIME_SOURCED | 1030 |
 | SEAM_F | 6 |
 
 ## Referenced candidates the runtime cannot support yet (seams)

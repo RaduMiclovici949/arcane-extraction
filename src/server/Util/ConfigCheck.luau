@@ -20,6 +20,7 @@ export type Sources = {
 	Rarity: any,
 	LootTables: any,
 	Quests: any,
+	Quests047: any?, -- 0.47 F: gear projects name the bible chronicle (Config/Quests047)
 	Guards: any,
 	Night: any?, -- 0.46 M10.4
 	Shops: any,
@@ -57,6 +58,7 @@ function ConfigCheck.sources(): Sources
 		Rarity = require(Config.Rarity),
 		LootTables = require(Config.LootTables),
 		Quests = require(Config.Quests),
+		Quests047 = require(Config.Quests047),
 		Guards = require(Config.Guards),
 		Night = require(Config.Night),
 		Shops = require(Config.Shops),
@@ -619,7 +621,8 @@ function ConfigCheck.run(src: Sources): { string }
 		elseif output.tier <= base.tier then
 			bad(`Gear project {id}: the output must be a higher tier`)
 		end
-		if not trophy or not src.Quests.ById[project.quest] then
+		local quest = src.Quests.ById[project.quest] or (src.Quests047 and src.Quests047.ById[project.quest])
+		if not trophy or not quest then
 			bad(`Gear project {id}: unknown trophy or quest`)
 		end
 	end

@@ -24,6 +24,7 @@ return function(Runtime: any, Test: any)
 	local Shared = "ReplicatedStorage/Shared/"
 	local Items = Runtime.require(Shared .. "Config/Items")
 	local Catalog = Runtime.require(Shared .. "Config/Items/Catalog047")
+	local Recipes047F = Runtime.require(Shared .. "Config/Recipes047F")
 	local Seams = Runtime.require(Shared .. "Config/ItemSeams047")
 	local PoolItems = Runtime.require(Shared .. "Config/DistrictPoolItems")
 	local LootTables = Runtime.require(Shared .. "Config/LootTables")
@@ -72,7 +73,11 @@ return function(Runtime: any, Test: any)
 			for _, template in Catalog do
 				expect(seen[template.id]).toBeNil()
 				seen[template.id] = true
-				expect(Items[template.id]).toBe(template)
+				if Recipes047F.LiveOutputs[template.id] then -- 0.47 F recipes: a clone, no longer pending
+					expect(Items[template.id].kind).toBe(template.kind)
+				else
+					expect(Items[template.id]).toBe(template)
+				end
 				expect(legacy[template.id]).toBeNil()
 				expect(string.match(template.id, "^GDE%.[%a]+%.[%w]+$") ~= nil).toBe(true)
 				expect(Seams[template.id]).toBeNil()
@@ -339,6 +344,11 @@ return function(Runtime: any, Test: any)
 			for _, t in Catalog do
 				if Cursed.ByItem[t.id] or sold[t.id] then
 					expect(t.sourcePending).toBeNil()
+					continue
+				end
+				if Recipes047F.LiveOutputs[t.id] then -- 0.47 F recipes: live through its bible recipe
+					expect(Items[t.id].sourcePending).toBeNil()
+					expect(Grimoire.ChapterOf[t.id] ~= nil).toBe(true)
 					continue
 				end
 				expect(t.sourcePending).toBe(true)

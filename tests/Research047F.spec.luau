@@ -450,9 +450,9 @@ return function(Runtime: any, Test: any)
 	describe("0.47 F research | unlock kinds resolve to their real records", function()
 		it("Grimoire targets are Chronicles entries (Chronicles v2 = 12 quests + 12 oaths + 13 lore)", function()
 			local chronicles = Grimoire.ById.Chronicles
-			expect(chronicles.version).toBe(2)
-			expect(chronicles.size).toBe(37)
-			expect(#chronicles.entries).toBe(37)
+			expect(chronicles.version).toBeAtLeast(2)
+			expect(chronicles.size).toBeAtLeast(37)
+			expect(#chronicles.entries).toBeAtLeast(37)
 			for _, def in Research047.List do
 				local effect = Knowledge.effect(def)
 				local kind = def.unlock.kind

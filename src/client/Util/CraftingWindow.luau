@@ -23,6 +23,7 @@ local BossGearRules = require(Shared.Util.BossGearRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Crafting = require(Shared.Config.Crafting)
+local Research = require(Shared.Config.Research)
 local Salvage = require(Shared.Util.Salvage)
 local JobRules = require(Shared.Util.JobRules)
 local RecipeIndex = require(Shared.Util.RecipeIndex)
@@ -58,6 +59,18 @@ local function costText(recipe: Crafting.Recipe): string
 	end
 	if recipe.gold then
 		table.insert(parts, `{recipe.gold}g`)
+	end
+	-- 0.47 F recipes: a first inscription costs more (Util/RecipeGates); a
+	-- research recipe names the research that teaches it (the server checks)
+	if recipe.inscription then
+		table.insert(parts, Text.format("Ui.CraftingWindow.FirstLearning", { gold = recipe.inscription.firstGold }))
+	end
+	if recipe.research then
+		local def = Research.ById[recipe.research]
+		table.insert(
+			parts,
+			Text.format("Ui.CraftingWindow.Research", { name = if def then def.displayName else recipe.research })
+		)
 	end
 	return table.concat(parts, " + ")
 end

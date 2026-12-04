@@ -165,6 +165,12 @@ def sourced(repo):
     for pool, body in re.findall(r'\["GDE\.Pool\.([HSMA]\.D\d\d)\.\w+"\] = \{(.*?)\n\t\}', pools, re.S):
         if pool in live:
             explored |= {i for i, c in re.findall(r'id = "([^"]+)", weight = \d+(, condition = "\w+")?', body) if not c}
+    # 0.47 F recipes: outputs of live bible recipes (Config/Recipes047F
+    # LiveOutputs; Config/Items clears their sourcePending at load) are crafted
+    recipes_path = repo / 'src/shared/Config/Recipes047F.luau'
+    if recipes_path.exists():
+        body = recipes_path.read_text(encoding='utf-8').partition('local liveOutputs')[2]
+        vendor |= set(re.findall(r'"(GDE\.[^"]+)"', body))
     return cursed, vendor, explored
 
 
@@ -535,7 +541,8 @@ ECHO_SHARE = 0.5  # share of a Mythical jackpot outcome at the echo's boss
 SKULL_SHARE = 1.0  # share of a GDE.Boss.07 challenger's Divine jackpot outcome
 ECHO_COLLECTION = 'Perfect Echoes'
 NAMED_COLLECTION = 'Named Relics of the Fracturing'
-LENS_VENDOR = {'GDE.Utility.0015': 'Tavern'}  # bible craft GDE.Recipe.004 (F): sold until F adds the recipe
+# 0.47 F recipes (OB-F-05): the Ringward lens comes from its bible recipe (Config/Recipes047F)
+LENS_RECIPE = {'GDE.Utility.0015': 'GDE.Recipe.004'}
 # The fifteen named relics: their B02 source (Config/AcquisitionSources, checked
 # below) adapted to a runtime path. Cache / Event: an exceptional roll at the
 # Config/Jackpots rate of `rate` for the relic's rarity; Jackpot: a share of an
@@ -621,7 +628,7 @@ def special047_plan(bible, by_id, referenced):
         if it['category'] == 'equipment' and (it.get('stats') or {}).get('slot') == 'Broom':
             plan.append((item_id, 'Broom', {'path': 'Pool'}))
         elif it['category'] == 'utility' and it['name'].endswith('Appraisal Lens'):
-            plan.append((item_id, 'Lens', {'path': 'Vendor', 'source': LENS_VENDOR[item_id]} if item_id in LENS_VENDOR
+            plan.append((item_id, 'Lens', {'path': 'Recipe', 'source': LENS_RECIPE[item_id]} if item_id in LENS_RECIPE
                          else {'path': 'Pool'}))
     ids = [p[0] for p in plan]
     assert len(ids) == len(set(ids)), 'a special item has two paths'
@@ -678,9 +685,9 @@ def special047_check_sources(repo, plan, pool_refs):
         elif src['path'] == 'Pool':
             assert pool_refs.get(item_id), item_id
             src['source'] = ' '.join(sorted(pool_refs[item_id]))
-    shops = (repo / 'src/shared/Config/Shops.luau').read_text(encoding='utf-8')
-    for item_id in LENS_VENDOR:
-        assert f'templateId = "{item_id}"' in shops.partition('local vendorTavern')[2], item_id
+    recipes = (repo / 'src/shared/Config/Recipes047F.luau').read_text(encoding='utf-8')
+    for item_id, recipe_id in LENS_RECIPE.items():
+        assert f'"{recipe_id}"' in recipes and f'"{item_id}"' in recipes, (item_id, recipe_id)
 
 
 def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
@@ -740,12 +747,13 @@ def special047_gen(bible, repo, by_id, bands, pool_refs, referenced):
         '--            `source` (success), at the `rate` of the item\'s rarity',
         '--   Pool     a bound entry of the district pools `source` (LootTables)',
         '--   Vendor   a Config/Shops vendor offer of shop `source`',
+        '--   Recipe   the Config/Crafting recipe `source` (0.47 F recipes, live bible recipe)',
         f'-- {DEFAULT}: shares and rates (final calibration 0.65).',
         '',
         'export type Source = {',
         '\tid: string, -- Config/Items id',
         '\tgroup: string, -- Echo | SecretRelic | SecretReward | NamedRelic | Broom | Lens',
-        '\tpath: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor',
+        '\tpath: string, -- Jackpot | Secret | Cache | PuzzleCache | Event | Pool | Vendor | Recipe',
         '\tsource: string,',
         '\tshare: number?,',
         '\tchallenge: boolean?,',

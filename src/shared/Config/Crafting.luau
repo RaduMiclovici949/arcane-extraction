@@ -37,7 +37,17 @@ export type Recipe = {
 	-- basic (tier <= 2) or `mandatory`; nil / "home" = home facility only
 	access: string?,
 	publicStation: string?,
+	publicStations: { string }?, -- 0.47 F: the same-kind stations of the other hubs
 	mandatory: boolean?,
+	-- 0.47 F recipes (Config/Recipes047F; gates in Shared/Util/RecipeGates):
+	facilityTier: number?, -- home facility tier needed (Util/Relocation.facilityTier)
+	research: string?, -- known only once this research id is done (Research.Done)
+	regionTier: number?, -- extraction proof (Study.Proven, SchoolStudy.proofTier)
+	boss: string?, -- this boss catalogued in your Grimoire (verified defeat)
+	quest: string?, -- this quest finished (Quests.Done)
+	inscription: { spell: string, starter: string, firstGold: number, knownGold: number }?,
+	forge: string?, -- boss forge: the boss material it is the exclusive sink of (OB-F-04)
+	overflow: boolean?, -- a full stash sends the output to the recovery inbox (FB.14)
 }
 
 local Materials = table.freeze({ "Cloth", "Metal", "Glass", "Wood", "Gem", "Bone", "Essence" })
@@ -149,6 +159,35 @@ for _, profile in require(script.Parent.Runestones).List do
 	local key = "Runestone_" .. (string.gsub(string.sub(profile.id, 15), "%.", ""))
 	assert(Recipes[key] == nil, `Duplicate recipe {key}`)
 	Recipes[key] = recipe(profile.id, 1, "Workshop", table.clone(profile.materials))
+end
+
+-- 0.47 F recipes (bible F03 Recipes_201 + the OB-F-04 boss forges), keyed by
+-- their bible id. Generated data (tools/audit/recipes047f.py); the 36
+-- canonical recipes above are untouched (tests/Recipes047F).
+for _, row in require(script.Parent.Recipes047F).List do
+	assert(Recipes[row.id] == nil, `Duplicate recipe {row.id}`)
+	Recipes[row.id] = {
+		output = row.output,
+		count = row.count,
+		where = row.where :: Where,
+		tier = row.tier,
+		workshopLevel = row.workshopLevel,
+		materials = table.clone(row.materials),
+		valuables = if row.valuables then table.freeze(table.clone(row.valuables)) else nil,
+		gold = row.gold,
+		access = row.access,
+		publicStation = row.publicStation,
+		publicStations = if row.publicStations then table.freeze(table.clone(row.publicStations)) else nil,
+		facilityTier = row.facilityTier,
+		research = row.research,
+		regionTier = row.regionTier,
+		boss = row.boss,
+		quest = row.quest,
+		inscription = if row.inscription then table.freeze(table.clone(row.inscription)) else nil,
+		forge = row.forge,
+		overflow = true,
+	}
+	assert(row.where == "Workshop" or row.where == "Cauldron", `Recipe {row.id}: bad station {row.where}`)
 end
 
 -- Blueprints are not gear: they craft as advanced (timed) tier-2 jobs

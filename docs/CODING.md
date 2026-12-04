@@ -88,6 +88,8 @@ Four checks run on every push and pull request (GitHub Actions, `.github/workflo
 - **What gets unit tests:** pure functions and config. Put testable logic in a pure module (`Util/LootRoll`, `Util/ItemRules`, `Util/SpellSlots`) and keep the service as a thin caller. Services that touch players, remotes or physics are tested in Studio.
 - `tests/lib/Runtime.luau` loads the real modules from Rojo's sourcemap, so specs require them by game path: `Runtime.require("ReplicatedStorage/Shared/Util/ItemRules")`.
 - Registry services stay untyped (`local CombatService: any`); type everything else.
+- **Quick runs:** `lune run tests/run <word> [<word>...]` runs only the spec files whose name contains a word (e.g. `lune run tests/run Schools047 Recipes`) and says `FILTERED RUN` at the end. Use it while iterating; run the full suite once before a merge or push.
+- **Pin invariants, not progress.** Test what must always hold: per-item rules, `chapter.size == #entries`, "every pending item has an owner row". Don't pin numbers that later content legitimately changes, such as live-item counts or Grimoire chapter versions. For those use a floor (`toBeAtLeast`) or a ceiling (`toBeAtMost`), so a regression still fails and new content doesn't. Exact counts are right only for fixed authored catalogues (16 bosses, 49 lineages, a bible fixture's row count).
 
 ## 9. Save data (can't be fixed later)
 

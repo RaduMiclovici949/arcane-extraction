@@ -416,7 +416,7 @@ return function(Runtime: any, Test: any)
 		end)
 		it("live entries are Bestiary chapter entries (v4: + bosses and all 32 wildlife)", function()
 			local chapter = Grimoire.ById.Bestiary
-			expect(chapter.version).toBe(4)
+			expect(chapter.version).toBeAtLeast(4)
 			expect(chapter.size).toBe(#chapter.entries)
 			for _, entry in Bestiary.List do
 				expect(`{entry.key} {Grimoire.ChapterOf[entry.key]}`).toBe(

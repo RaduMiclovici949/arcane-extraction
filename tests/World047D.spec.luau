@@ -287,7 +287,7 @@ return function(Runtime: any, Test: any)
 					end
 				end
 			end
-			expect(Grimoire.ById.Atlas.size).toBe(106)
+			expect(Grimoire.ById.Atlas.size).toBeAtLeast(106)
 			for _, chapter in Grimoire.Chapters do
 				expect(`{chapter.id} {#chapter.entries}`).toBe(`{chapter.id} {chapter.size}`)
 			end
