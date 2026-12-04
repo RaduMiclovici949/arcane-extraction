@@ -134,8 +134,9 @@ local chapters: { Chapter } = {
 		-- v10: + 7 puzzle-cache relics, now live at their authored sockets (0.47 E closure OB-E-24)
 		-- v11: + 128 curated furniture pieces of the district pools (0.47 F housing, Unlock items)
 		-- v12: + 30 crafted lenses and recipe furniture whose bible recipe is live (0.47 F recipes)
-		version = 13, -- 0.47 F professions: + crafted tools / furniture now live, the 2 cache pieces
-		size = 678,
+		-- v13 (0.47 F professions): + crafted tools / furniture now live, the 2 cache pieces
+		version = 14, -- 0.47 H OB-G-24: + 5 regional relics, now live at their authored sources
+		size = 683,
 		cosmetic = "GrimoireArtifactsHat",
 		title = "TitleGrimoireArtifacts",
 		entries = {},

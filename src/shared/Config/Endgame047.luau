@@ -97,7 +97,13 @@ local candidates: { Candidate } = {
 		aspiration = "authored repair / commission with fixture or job proof",
 		templates = { "W.Vet.Repair.2" },
 	},
-	{ id = 7, aspiration = "route completed after repeated-loss recovery on the ordinary kit", open = "OB-G-46" },
+	-- 0.47 H (save v33, OB-G-46): the loss streak is Expedition.Recent
+	-- (Util/RunHistory); intentional deaths never count
+	{
+		id = 7,
+		aspiration = "route completed after repeated-loss recovery on the ordinary kit",
+		templates = { "W.Vet.Recovery.1" },
+	},
 	{ id = 8, aspiration = "consensual build / practice (personal, unrewarded)", never = true },
 }
 for _, row in candidates do
@@ -134,6 +140,43 @@ return table.freeze({
 		SurveyMinPoints = 3,
 	}),
 	VeteranCandidates = table.freeze(candidates),
+
+	-- 0.47 H (save v33, OB-G-46): veteran candidate 7, "complete eligible
+	-- route after repeated-loss recovery using ordinary kit, no reward for
+	-- intentional death" (bible R18). Util/RunHistory keeps the last
+	-- HistoryKept run outcomes in Expedition.Recent (ExpeditionService). A
+	-- death is a counted loss only when it was a real loss:
+	--   * the killing blow was hostile (another player, an enemy or a hazard;
+	--     never the player's own spell, a fall, a reset or an unknown cause,
+	--     never leaving or disconnecting while Red: Util/DeathCause.lossClass);
+	--   * at least MinLossSeconds after the run started (no suicide run);
+	--   * it took at least one item that was not bound (losing only the free
+	--     kit costs nothing, so it proves nothing).
+	-- The recovery run: an extraction (not Watch duty) on the ordinary kit
+	-- (no gear worn or carried above the region's tier, tracked like LowGear)
+	-- right after at least LossesNeeded counted losses with no extraction in
+	-- between, the newest within WindowSeconds. [DEFAULT] (0.47 autonomous
+	-- design) for every number.
+	Recovery = table.freeze({
+		HistoryKept = 10,
+		MinLossSeconds = 120,
+		LossesNeeded = 2,
+		WindowSeconds = 7 * 86400,
+	}),
+
+	-- 0.47 H (OB-G-50): the Arcane Chronicle pacing model of a regular free
+	-- player, evaluated against the real Config/Season sources (no season
+	-- change): per session 1 daily contract + 3 qualifying expeditions, and
+	-- 2 weekly contracts a week, over SessionsInSeason sessions. The model
+	-- must reach level 30 inside the bible target (TargetSessions). Numbers
+	-- only, until alpha data (OB-H-51). [DEFAULT] (0.47 autonomous design)
+	ChroniclePacing = table.freeze({
+		SessionsInSeason = 20,
+		DailyPerSession = 1,
+		ExpeditionsPerSession = 3,
+		WeekliesPerWeek = 2,
+		TargetSessions = table.freeze({ 18, 22 }),
+	}),
 
 	-- Earned Aether Shards for veteran contracts (no forced premium for the
 	-- provisional Config/Identity.ShardCost: docs/audits/0.47/G/ENDGAME.md).

@@ -341,6 +341,13 @@ return function(Runtime: any, Test: any)
 			expect(Rules.stepDone(data, research)).toBe(false)
 			data.Research.Done = { research.target }
 			expect(Rules.stepDone(data, research)).toBe(true)
+			-- 0.47 H (OB-G-26): the five facts open the finale; the journey is
+			-- done only once the finale scene is performed at its site
+			expect(Rules.stepsDone(data, journey)).toBe(true)
+			expect(Rules.finaleReady(data, journey)).toBe(true)
+			expect(Rules.journeyDone(data, journey)).toBe(false)
+			data.Unlocks[Rules.finaleMarker(journey.id)] = true
+			expect(Rules.finaleReady(data, journey)).toBe(false)
 			expect(Rules.journeyDone(data, journey)).toBe(true)
 		end)
 	end)
@@ -449,6 +456,11 @@ return function(Runtime: any, Test: any)
 				end
 				expect(index >= 1).toBe(true)
 			end
+			-- 0.47 H (OB-G-26): every step done, the finale not performed: unpaid
+			Service:Evaluate(player)
+			expect(data.Unlocks[Rules.journeyMarker(journey.id)]).toBeNil()
+			expect(data.Unlocks[`Cosmetic_{journey.title}`]).toBeNil()
+			data.Unlocks[Rules.finaleMarker(journey.id)] = true
 			Service:Evaluate(player)
 			expect(data.Unlocks[Rules.journeyMarker(journey.id)]).toBe(true)
 			expect(data.Unlocks[`Cosmetic_{journey.title}`]).toBe(true)

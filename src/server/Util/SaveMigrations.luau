@@ -376,6 +376,16 @@ local Steps: { Step } = {
 			data.Identity.Secondary = ""
 		end
 	end,
+	-- 32 -> 33 (0.47 H OB-G-46 / OB-G-52): an empty recent-run outcome history
+	-- (no earlier run is reconstructed: nothing guessed, so no veteran recovery
+	-- streak can come from before v33). Settlement records may now carry
+	-- Evidence / LossClass / LostReal (optional; older records have none and
+	-- fail closed). Everything else in Expedition is kept. Write-if-absent.
+	function(data)
+		if type(data.Expedition) == "table" and type(data.Expedition.Recent) ~= "table" then
+			data.Expedition.Recent = {}
+		end
+	end,
 }
 
 local SaveMigrations = {}

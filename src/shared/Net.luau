@@ -45,6 +45,7 @@ local REMOTE_NAMES = {
 	"RequestDirectory", -- ()  0.46, Tavern / Neighborhood: the menu asks for the NPC directory
 	"RequestQuestJournal", -- ()  0.46: finished authored quests (review)
 	"RequestDeepExpedition", -- (action: "Continue"|"Stop"|"Status")  0.47 B01, DeepExpeditions flag; in a run -> DeepExpeditionSnapshot
+	"EvolutionCeremony", -- (server -> everyone in the hub: { userId, lineage, rarity, color, at: Vector3, seconds })  0.47 H OB-G-63: evolution confirmed at the Tavern School Archive
 	-- 0.47 G02 spell mastery choices (SpellMastery047 flag; owner ProgressExtrasService)
 	"RequestMasteryChoice", -- (spellId: string, choiceId: string)  equip a mastery choice ("" = back to the base spell); safe preparation only
 	"RequestMasterySnapshot", -- ()  refresh your mastery ranks, trials and equipped choices

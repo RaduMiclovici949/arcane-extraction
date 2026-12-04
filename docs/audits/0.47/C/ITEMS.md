@@ -150,8 +150,8 @@ The 1638 union is an identity count, not a content target: the curated target st
 - Live `Config/Items` templates: **1713** (200 generated: tomes, spell scrolls, lore, cosmetics, blueprints).
 - Every one of the 384 baseline ids is still a template with the same kind and tier (the 9 retired fish keep theme `Fish` and stay source-only).
 - Added since 0.46: 104 non-candidate ids, of which 72 are generated (0.47A spell tomes / scrolls); they are not curated.
-- **C01 templates: 72** curated candidates now have a runtime template (Material 1, Unlock 46, Valuable 25), all `sourcePending`.
-- **Sourced catalogue items: 1153** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 85, Broom 22, Consumable 83, Material 203, Tool 16, Trinket 109, Unlock 174, Valuable 332, Wand 129).
+- **C01 templates: 67** curated candidates now have a runtime template (Material 1, Unlock 46, Valuable 20), all `sourcePending`.
+- **Sourced catalogue items: 1158** have a live source (0.47 C seams, `SEAMS.md`: cursed gear from the `CursedGear` loot pool, vendor-sold items; D / E: district pools at built sockets, boss rewards, caravans, site counters, the E special loot of `Config/SpecialLoot047`) and are Grimoire entries (Armor 85, Broom 22, Consumable 83, Material 203, Tool 16, Trinket 109, Unlock 174, Valuable 337, Wand 129).
 - Seams (referenced, not supported yet): 6. Candidate-only (not referenced by a live system): 23.
 
 | Disposition | Rows |
@@ -160,9 +160,9 @@ The 1638 union is an identity count, not a content target: the curated target st
 | PRESERVED | 375 |
 | RETIRED_SOURCE_ONLY | 9 |
 | RUNTIME | 32 |
-| RUNTIME_C01 | 72 |
+| RUNTIME_C01 | 67 |
 | RUNTIME_GENERATED | 72 |
-| RUNTIME_SOURCED | 1153 |
+| RUNTIME_SOURCED | 1158 |
 | SEAM_F | 6 |
 
 ## Referenced candidates the runtime cannot support yet (seams)

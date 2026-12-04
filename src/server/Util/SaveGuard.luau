@@ -223,7 +223,18 @@ SaveGuard.RECORDS = table.freeze({
 			At = "number?",
 			Attempts = "number?",
 			Stuck = "boolean?",
+			-- v33 (0.47 H OB-G-52 / OB-G-46): run evidence captured at settlement
+			-- (RaidService:OnCapture; readers validate every field and fail
+			-- closed), the death's cause class and its count of real losses
+			Evidence = "table?",
+			LossClass = "string?",
+			LostReal = "number?",
 		})),
+	},
+	-- v33 (0.47 H OB-G-46, owner ExpeditionService): bounded recent run outcomes
+	{
+		path = "Expedition.Recent",
+		check = arrayOf(record({ R = "string", O = "string", At = "number", L = "boolean?" })),
 	},
 	{ path = "SettledRuns", check = arrayOf(isString) },
 	{ path = "Receipts", check = mapOf(record({ Kind = "string", At = "number" })) },

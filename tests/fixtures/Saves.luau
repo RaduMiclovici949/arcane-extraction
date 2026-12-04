@@ -346,6 +346,47 @@ local function v32(): { [string]: any }
 	return save
 end
 
+-- v33 (0.47 H OB-G-46 / OB-G-52): the recent run outcome history
+-- (ExpeditionService) and a pending settlement record carrying its run
+-- evidence (RaidService:OnCapture) and death cause class. This save has two
+-- counted hostile losses after its last extraction.
+local function v33(): { [string]: any }
+	local save = v32()
+	save.DataVersion = 33
+	save.Expedition.Recent = {
+		{ R = "run-e1", O = "Extracted", At = 1790000000 },
+		{ R = "run-d1", O = "Died", At = 1790000600, L = true },
+		{ R = "run-r1", O = "Returned", At = 1790001200 },
+		{ R = "run-d2", O = "Died", At = 1790001800, L = true },
+	}
+	table.insert(save.Settlements, {
+		Id = "run-d3",
+		Outcome = "Died",
+		MapId = "Map1",
+		Reason = "Killed by Bandit",
+		Gold = 0,
+		Items = {},
+		Done = {},
+		At = 1790002400,
+		LossClass = "Hostile",
+		LostReal = 2,
+		Evidence = {
+			Endgame = {
+				RunId = "run-d3",
+				MaxTier = 1,
+				Observed = true,
+				CleanBoss = 0,
+				Downed = true,
+				phaseActions = 0,
+				survey = 0,
+				dispatches = 0,
+				repairs = 0,
+			},
+		},
+	})
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -380,6 +421,7 @@ Saves.ByVersion = {
 	v30,
 	v31,
 	v32,
+	v33,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

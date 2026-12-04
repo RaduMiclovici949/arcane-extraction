@@ -34,7 +34,14 @@ local function onCharacter(player: Player, character: Model)
 			-- Bounty first: it's based on what the victim still carries
 			PoliceService:OnRedPlayerKilled(player, humanoid)
 			-- MapSessionService handles the trip home; the reason is the recap cause
-			RaidService:Die(player, DeathCause.describe(lastHit[player], os.clock()))
+			-- 0.47 H (OB-G-46): the cause class decides whether this loss counts
+			-- for the veteran recovery contract (never an intentional death)
+			local hit = lastHit[player]
+			RaidService:Die(
+				player,
+				DeathCause.describe(hit, os.clock()),
+				DeathCause.lossClass(hit, os.clock(), player.UserId)
+			)
 		end
 	end)
 end
@@ -55,6 +62,7 @@ function DeathService:Start()
 		local spell = if type(info.spellId) == "string" then (Spells :: any)[info.spellId] else nil
 		lastHit[victim] = {
 			sourceName = if typeof(source) == "Instance" and source:IsA("Player") then source.DisplayName else nil,
+			sourceUserId = if typeof(source) == "Instance" and source:IsA("Player") then source.UserId else nil,
 			spellName = if spell then spell.displayName else nil,
 			cause = info.cause,
 			at = os.clock(),

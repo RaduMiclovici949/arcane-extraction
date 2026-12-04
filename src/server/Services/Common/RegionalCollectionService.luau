@@ -18,7 +18,10 @@
 --     boss challenge title, collection percent, deep route final stage receipt,
 --     research done). A deep route fact is latched ("LegendStep_<id>_<n>")
 --     when seen, because route receipts are run-scoped and pruned after a week.
---     "legend:<id>" -> the journey title + marker "Legend_<id>" (journal).
+--     "legend:<id>" -> the journey title + marker "Legend_<id>" (journal),
+--     only after the journey's finale scene (0.47 H OB-G-26: the marker
+--     "LegendFinale_<id>", performed at its authored site by
+--     Services/Map/JourneyFinaleService).
 --   Rewards are titles and recognition only: no item, no power.
 --   Privacy: progress goes to its owner only; titles show only when worn
 --   (UnlockService), inspect follows the existing Social privacy rules.

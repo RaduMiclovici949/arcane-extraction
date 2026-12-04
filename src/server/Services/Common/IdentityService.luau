@@ -68,6 +68,8 @@ local Research047 = require(Shared.Config.Research047)
 local Quests047 = require(Shared.Config.Quests047)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local LineageEvolution = require(Util.LineageEvolution)
+local StationReach = require(Util.StationReach)
+local Rarity = require(Shared.Config.Rarity)
 local PathJourneys = require(Util.PathJourneys)
 local DualLineage = require(Shared.Util.DualLineage)
 local EffectivePower = require(Shared.Util.EffectivePower)
@@ -811,7 +813,8 @@ local EVOLVE_REFUSALS: { [string]: string } = {
 	used = "Identity047.EvolveUsed",
 }
 
--- RequestLineageEvolve(targetId): types -> rate limit -> flag/hub/loaded -> rules.
+-- RequestLineageEvolve(targetId): types -> rate limit -> flag/hub/loaded ->
+-- ceremony site (0.47 H OB-G-63: at the Tavern School Archive) -> rules.
 local function onEvolve(player: Player, targetId: unknown)
 	if typeof(targetId) ~= "string" or #(targetId :: string) > 40 or not canRequest(player) then
 		return
@@ -822,6 +825,18 @@ local function onEvolve(player: Player, targetId: unknown)
 	local data = DataService:GetData(player)
 	local identity = data and data.Identity
 	if not identity then
+		return
+	end
+	local ceremony = Identity047.Evolution.Ceremony
+	local site: BasePart? = nil
+	if
+		not LineageEvolution.atCeremony(PlaceInfo.kind(), function(stationType: string): boolean
+			site = StationReach.nearest(player, stationType, ceremony.Reach)
+			return site ~= nil
+		end)
+	then
+		Notify:FireClient(player, Text.get("Identity047.EvolveCeremony"), "info")
+		IdentityService:SendSnapshot(player)
 		return
 	end
 	local preview = LineageEvolution.preview(identity, rankOf(data), data.Receipts)
@@ -878,6 +893,18 @@ local function onEvolve(player: Player, targetId: unknown)
 		warn(`[IdentityService] evolution for {player.UserId} not confirmed saved; shown after the next save`)
 	end
 	local lineage = Lineages.ById[target]
+	-- 0.47 H (OB-G-63): the ceremony cue at the School Archive, seen by everyone
+	-- in the hub (greybox ring in the new form's rarity colour, FA-0.47-08)
+	if result ~= "pending" and site then
+		Net.get("EvolutionCeremony"):FireAllClients({
+			userId = player.UserId,
+			lineage = target,
+			rarity = lineage.rarity,
+			color = (Rarity.Colors :: any)[lineage.rarity],
+			at = (site :: BasePart).Position,
+			seconds = ceremony.CueSeconds,
+		})
+	end
 	Notify:FireClient(
 		player,
 		Text.format(

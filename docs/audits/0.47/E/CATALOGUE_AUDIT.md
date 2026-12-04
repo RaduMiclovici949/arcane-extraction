@@ -30,12 +30,12 @@ facility founder FA-0.47-11 removed, OB-F-61). `ACCEPTED` is never self-issued.
 | Bestiary entries | 80 | 0 | 0 | 80 | 0 | 0 | 0 | - |
 | Quest finale branches (objectives naming an encounter) | 80 | 0 | 0 | 80 | 0 | 0 | 0 | - |
 | Buildings_280 records | 280 | 0 | 0 | 263 | 1 | 16 | 16 | OB-F-61 |
-| Special items (FA-0.47-05) | 189 | 0 | 0 | 187 | 2 | 0 | 0 | - |
+| Special items (FA-0.47-05) | 194 | 0 | 0 | 192 | 2 | 0 | 0 | - |
 | Unidentified finds (FA-0.47-07) | 8 | 0 | 0 | 7 | 1 | 0 | 0 | - |
 | Field kit items (protections, route marks, site tools) and their bible kin | 44 | 0 | 0 | 44 | 0 | 0 | 0 | - |
 | Site counters | 4 | 0 | 0 | 3 | 1 | 0 | 0 | - |
 | Site tools | 2 | 0 | 0 | 2 | 0 | 0 | 0 | - |
-| **All** | 1099 | 0 | 0 | 1057 | 26 | 16 | 16 | |
+| **All** | 1104 | 0 | 0 | 1062 | 26 | 16 | 16 | |
 
 Runtime records that no bible record names: 0.
 
@@ -1070,7 +1070,7 @@ Checked: Exploration047 site with the bible footprint, floor, rooms and district
 | `GDE.Site.A.HOME.9` | ACCEPTED_BLOCKED | missing |
 | `GDE.Site.A.HOME.10` | INTEGRATED | - |
 
-### Special items (FA-0.47-05) (189)
+### Special items (FA-0.47-05) (194)
 
 Checked: template with bible name / rarity, SpecialLoot047 source that resolves (boss pool / secret / socket / event / district pool / shop), function or collectible purpose, Grimoire entry, no seam, always identified.
 
@@ -1251,13 +1251,18 @@ Checked: template with bible name / rarity, SpecialLoot047 source that resolves 
 | `GDE.Flex.0158` | INTEGRATED | - |
 | `GDE.Flex.0159` | INTEGRATED | - |
 | `GDE.Flex.0160` | INTEGRATED | - |
+| `GDE.Item.OswinsSilentClapper` | INTEGRATED | - |
 | `GDE.Item.TheAnchoroftheFirstDawn` | INTEGRATED | - |
+| `GDE.Item.TheClocklessMillDial` | INTEGRATED | - |
 | `GDE.Item.TheCoinWithoutaMonarch` | INTEGRATED | - |
 | `GDE.Item.TheFirstPhoenixFeather` | INTEGRATED | - |
 | `GDE.Item.TheHourglassofEternity` | INTEGRATED | - |
 | `GDE.Item.TheIndexofMissingNames` | INTEGRATED | - |
+| `GDE.Item.TheKeyThatOpensYesterday` | INTEGRATED | - |
+| `GDE.Item.TheLastStepofWinter` | INTEGRATED | - |
 | `GDE.Item.TheLastWyrmsSkull` | INTEGRATED | - |
 | `GDE.Item.TheShatteredSovereignsCrown` | INTEGRATED | - |
+| `GDE.Item.TheTideThatStoodStill` | INTEGRATED | - |
 | `GDE.Utility.0015` | INTEGRATED | - |
 | `GDE.Utility.0083` | INTEGRATED | - |
 | `GDE.Utility.0090` | INTEGRATED | - |

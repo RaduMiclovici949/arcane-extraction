@@ -224,6 +224,8 @@ return function(Runtime: any, Test: any)
 		Receipts:Init({ DataService = dataService })
 		local nextUid = 0
 		local runStarted: any = nil
+		local captures: { [string]: any } = {}
+		local steps: { [string]: any } = {}
 		local contract = { sources = {}, completed = {} }
 		function contract:AddFactSource(fn)
 			table.insert(self.sources, fn)
@@ -266,6 +268,13 @@ return function(Runtime: any, Test: any)
 				OnRunStarted = function(_, fn)
 					runStarted = fn
 				end,
+				-- 0.47 H (OB-G-52): evidence capture + the ladder settlement step
+				OnCapture = function(_, name: string, fn)
+					captures[name] = fn
+				end,
+				OnSettle = function(_, name: string, fn)
+					steps[name] = fn
+				end,
 			},
 			ContractService = contract,
 			ProgressionService = {
@@ -278,6 +287,9 @@ return function(Runtime: any, Test: any)
 			ExpeditionService = {
 				AdmissionMember = function()
 					return { name = "P", level = save.Level, equippedTiers = table.clone(save.TestTiers), power = 0 }
+				end,
+				LossStreak = function() -- 0.47 H (OB-G-46)
+					return save.TestStreak or 0
 				end,
 			},
 			DeepExpeditionService = deep,
@@ -293,6 +305,8 @@ return function(Runtime: any, Test: any)
 			contract = contract,
 			net = net,
 			encounter = encounter,
+			captures = captures,
+			steps = steps,
 			runStarted = function()
 				runStarted(player)
 			end,
@@ -361,6 +375,75 @@ return function(Runtime: any, Test: any)
 			expect(h.service:EvaluateRoute(h.player, info("run-d"))).toBe("Endgame.WhyAlreadyDone")
 			expect(#data.Stash).toBe(stash)
 		end)
+		-- 0.47 H (save v33, OB-G-52): the ladder is verified from the settlement
+		-- record's evidence, so any server that settles the run pays it
+		it(
+			"OB-G-52: a ladder settles from the record's evidence on another server; bad evidence pays nothing",
+			function()
+				local data = save()
+				local h = harness(data) -- a fresh server: no live tracker, no live route
+				record(h, "run-x", 2)
+				local function summary(evidence: any): any
+					return {
+						runId = "run-x",
+						outcome = "Extracted",
+						ascensionRank = 2,
+						mapId = "Silverport",
+						evidence = evidence,
+					}
+				end
+				local deep = { RunId = "run-x", Route = ladder.route, StartedAt = timeWhen(ladder, true) }
+				local tracker = {
+					RunId = "run-x",
+					MaxTier = 2,
+					Observed = true,
+					CleanBoss = 0,
+					Downed = false,
+					phaseActions = 0,
+					survey = 0,
+					dispatches = 0,
+					repairs = 0,
+				}
+				-- fail closed: nothing, another run's route, malformed route, malformed or foreign tracker
+				expect(h.service:SettleLadder(h.player, summary(nil))).toBe("Endgame.WhyRoute")
+				expect(
+					h.service:SettleLadder(
+						h.player,
+						summary({ Deep = { RunId = "run-y", Route = ladder.route, StartedAt = 1 } })
+					)
+				).toBe("Endgame.WhyRoute")
+				expect(
+					h.service:SettleLadder(h.player, summary({ Deep = { RunId = "run-x", Route = 5, StartedAt = 1 } }))
+				).toBe("Endgame.WhyRoute")
+				local foreign = table.clone(tracker)
+				foreign.RunId = "run-y"
+				expect(h.service:SettleLadder(h.player, summary({ Deep = deep, Endgame = foreign }))).toBe(
+					"Endgame.WhyRoute"
+				)
+				local huge = table.clone(tracker)
+				huge.survey = 10 ^ 6
+				expect(h.service:SettleLadder(h.player, summary({ Deep = deep, Endgame = huge }))).toBe(
+					"Endgame.WhyRoute"
+				)
+				-- the captured max tier is enforced: tier-3 gear seen during a tier-2 run
+				local overgeared = table.clone(tracker)
+				overgeared.MaxTier = 3
+				expect(h.service:SettleLadder(h.player, summary({ Deep = deep, Endgame = overgeared }))).toBe(
+					"Endgame.WhyAdmission"
+				)
+				expect(data.Unlocks[`Cosmetic_{ladder.title}`]).toBeNil()
+				-- the real evidence pays once, through the registered settle step
+				expect(h.steps.EndgameLadder ~= nil).toBe(true)
+				h.steps.EndgameLadder(h.player, data, summary({ Deep = deep, Endgame = tracker }))
+				expect(data.Unlocks[`Cosmetic_{ladder.title}`]).toBe(true)
+				expect(h.service:SettleLadder(h.player, summary({ Deep = deep, Endgame = tracker }))).toBe(
+					"Endgame.WhyAlreadyDone"
+				)
+				-- the capture of this server's tracker is numbers and flags only
+				expect(h.captures.Endgame ~= nil).toBe(true)
+				expect(h.captures.Endgame(h.player, data, { runId = "run-none" })).toBeNil()
+			end
+		)
 		it("rank, gear admission, modifier window and flags gate the service too", function()
 			local data = save()
 			data.TestTiers = { 3 } -- tier-3 gear in a tier-2 region
@@ -603,6 +686,7 @@ return function(Runtime: any, Test: any)
 						Survey = true,
 						Dispatch = true,
 						Repair = true,
+						Recovery = true, -- 0.47 H OB-G-46: the player's own run history
 					}
 					expect(`{t.id} {own[t.condition] == true}`).toBe(`{t.id} true`)
 				end

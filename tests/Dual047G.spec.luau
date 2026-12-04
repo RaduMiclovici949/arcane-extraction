@@ -142,6 +142,12 @@ return function(Runtime: any, Test: any)
 					return state.place
 				end,
 			},
+			-- 0.47 H (OB-G-63): the player stands at the Tavern School Archive
+			StationReach = {
+				nearest = function(_player, stationType: string)
+					return if stationType == "SchoolArchive" then { Position = 0 } else nil
+				end,
+			},
 		})
 		local registry: any = {
 			DataService = DataService,

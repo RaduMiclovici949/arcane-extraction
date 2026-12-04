@@ -29,7 +29,7 @@ return table.freeze({
 
 	-- What a brand-new player starts with.
 	Template = table.freeze({
-		DataVersion = 32, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
+		DataVersion = 33, -- bump + add a Util/SaveMigrations step on every template change (CODING.md §9)
 		Gold = 0, -- owner: DataService (AddGold / TrySpendGold)
 		-- v29 (0.47 E OB-E-22): an item instance may carry u = true (a mysterious find,
 		-- unidentified until appraised: Shared/Util/Identification); absent = identified.
@@ -107,7 +107,10 @@ return table.freeze({
 		}),
 		-- owner: ExpeditionService (v11, 0.3 WP3). Completed = meaningful runs (A13 beginner
 		-- protection); LastMapId / LastSettledAt = reentry cooldown (A14, os.time).
-		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0 }),
+		-- v33 (0.47 H OB-G-46): Recent = the last Config/Endgame047.Recovery.HistoryKept run
+		-- outcomes, newest last: { R = run id, O = outcome, At = settled (os.time),
+		-- L = true when it was a counted loss (Util/RunHistory: no intentional death) }.
+		Expedition = table.freeze({ Completed = 0, LastMapId = "", LastSettledAt = 0, Recent = {} }),
 		-- owner: SigilService (v11, 0.3 WP3, A11). Credits = unused sigils; Armed = use on the
 		-- next run; RunId + Items = the covered run and the items brought into it.
 		-- Bought (v24, 0.46 M6.S1) = credits bought with an explicit coverage, oldest first:

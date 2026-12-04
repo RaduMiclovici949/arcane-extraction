@@ -2,7 +2,7 @@
 -- 0.47 Chapter G04: contracts and endgame (Endgame047 flag). Owns no save
 -- data: every reward goes through the owner of its record.
 --   * Expedition ladders (Config/Endgame047, GDE.Ladder.<R>.<n>): after a
---     deep route settles (DeepExpeditionService:OnRouteSettled, Map), the
+--     deep route settles (settlement step "EndgameLadder", 0.47 H), the
 --     ladder of that route is verified (Util/EndgameRules.verifyLadder:
 --     extracted, Ascension rank of the run, normal admission, modifier
 --     window at route start, distinct stage receipts recorded by
@@ -36,6 +36,17 @@
 --     Endgame047.Shards.PerContract through ProgressionService:GrantShards,
 --     at most ContractsPerWeek a week (receipt shards:vet:w<week>:<n>). Lineage
 --     redemption itself stays IdentityService (deterministic, ShardCost).
+--   * 0.47 H (save v33, OB-G-52): this server's run facts are kept in the
+--     settlement record (RaidService:OnCapture "Endgame": the tracker as
+--     counts; DeepExpeditionService captures "Deep": route + start), so the
+--     Contracts step and the "EndgameLadder" settlement step read the SAME
+--     facts on any server that retries the record. Missing or malformed
+--     evidence fails closed (EndgameRules.readTracker / readDeep): no fact,
+--     no ladder. The ladder step runs after the "DeepExpeditions" step (it
+--     starts first: modules start in name order), so the stage receipts it
+--     verifies are the ones that step committed.
+--   * 0.47 H (save v33, OB-G-46): veteran candidate 7 (Recovery): the loss
+--     streak comes from ExpeditionService:LossStreak (Expedition.Recent).
 -- Remote: RequestEndgame("Status") -> EndgameSnapshot.
 
 local Players = game:GetService("Players")
@@ -65,7 +76,7 @@ local LedgerEvents = require(Util.LedgerEvents)
 
 local EndgameService = {}
 -- Map-only services (nil elsewhere). Loader enforces it.
-EndgameService.OptionalDependencies = { "DeepExpeditionService", "EncounterService", "ExplorationService" }
+EndgameService.OptionalDependencies = { "EncounterService", "ExplorationService" }
 
 local DataService: any
 local ReceiptService: any
@@ -75,7 +86,6 @@ local RaidService: any
 local ContractService: any
 local ProgressionService: any
 local ExpeditionService: any
-local DeepExpeditionService: any
 local EncounterService: any
 local ExplorationService: any -- Map
 local QuestService: any
@@ -185,13 +195,26 @@ local function markDowned(player: Player)
 	end
 end
 
+-- The tracker of the settled run: the settlement record's evidence when it
+-- has an "Endgame" entry (validated; malformed = nil, fail closed), else
+-- (a record from before v33) this server's live tracker.
+local function settledTracker(player: Player, summary: any): EndgameRules.Tracker?
+	local evidence = summary.evidence
+	if type(evidence) == "table" and evidence.Endgame ~= nil then
+		return EndgameRules.readTracker(evidence.Endgame, summary.runId)
+	end
+	return trackers[player]
+end
+
 -- ContractService fact source (inside the Contracts settlement step).
-local function factSource(_player: Player, _data: any, summary: any): { [string]: number }
+local function factSource(player: Player, _data: any, summary: any): { [string]: number }
 	if not enabled() then
 		return {}
 	end
 	local region = summary.mapId and Regions.ByMapId[summary.mapId]
-	return EndgameRules.runFacts(summary, trackers[_player], region and region.tier)
+	local at = if type(summary.settledAt) == "number" then summary.settledAt else os.time()
+	local streak = ExpeditionService:LossStreak(player, summary.runId, at)
+	return EndgameRules.runFacts(summary, settledTracker(player, summary), region and region.tier, streak)
 end
 
 ---------------------------------------------------------------------------
@@ -307,8 +330,11 @@ function EndgameService:EvaluateRoute(player: Player, info: any): string?
 	local member = ExpeditionService:AdmissionMember(player)
 	local admission: string? = "not loaded"
 	if member then
+		-- the settlement record's evidence (info.maxTier), else this server's tracker
 		local tracker = trackers[player]
-		if tracker and tracker.runId == info.runId then
+		if type(info.maxTier) == "number" then
+			table.insert(member.equippedTiers, info.maxTier)
+		elseif tracker and tracker.runId == info.runId then
 			table.insert(member.equippedTiers, tracker.maxTier)
 		end
 		member.lastMapId = nil
@@ -375,6 +401,35 @@ function EndgameService:EvaluateRoute(player: Player, info: any): string?
 	return "Endgame.WhyAlreadyDone"
 end
 
+-- 0.47 H (OB-G-52): settlement step "EndgameLadder". The route and its start
+-- come from the record's "Deep" evidence, the gear tier from its "Endgame"
+-- evidence; the stage receipts are durable (ReceiptService). Nothing is paid
+-- without that evidence. Returns EvaluateRoute's why key (nil = paid).
+function EndgameService:SettleLadder(player: Player, summary: any): string?
+	local evidence = summary.evidence
+	if not enabled() or type(evidence) ~= "table" then
+		return "Endgame.WhyRoute"
+	end
+	local deep = EndgameRules.readDeep(evidence.Deep, summary.runId)
+	if not deep then
+		return "Endgame.WhyRoute"
+	end
+	local tracker = if evidence.Endgame ~= nil then EndgameRules.readTracker(evidence.Endgame, summary.runId) else nil
+	if evidence.Endgame ~= nil and not tracker then
+		return "Endgame.WhyRoute" -- malformed or another run's tracker: fail closed
+	end
+	return EndgameService:EvaluateRoute(player, {
+		runId = summary.runId,
+		routeId = deep.routeId,
+		startedAt = deep.startedAt,
+		outcome = summary.outcome,
+		role = summary.role,
+		ascensionRank = summary.ascensionRank,
+		mapId = summary.mapId,
+		maxTier = tracker and tracker.maxTier,
+	})
+end
+
 ---------------------------------------------------------------------------
 -- Earned shards for veteran contracts
 ---------------------------------------------------------------------------
@@ -421,7 +476,6 @@ function EndgameService:Init(registry)
 	ContractService = registry.ContractService
 	ProgressionService = registry.ProgressionService
 	ExpeditionService = registry.ExpeditionService
-	DeepExpeditionService = registry.DeepExpeditionService
 	EncounterService = registry.EncounterService
 	ExplorationService = registry.ExplorationService
 	QuestService = registry.QuestService
@@ -473,6 +527,18 @@ end
 function EndgameService:Start()
 	Net.get("RequestEndgame").OnServerEvent:Connect(onRequest)
 	ContractService:AddFactSource(factSource)
+	-- 0.47 H (OB-G-52): the run tracker goes into the settlement record
+	RaidService:OnCapture("Endgame", function(player: Player, _data: any, summary: any): any
+		local tracker = trackers[player]
+		if tracker and tracker.runId == summary.runId then
+			return EndgameRules.captureTracker(tracker)
+		end
+		return nil
+	end)
+	-- the ladder of a settled deep route, from the record's evidence (any server)
+	RaidService:OnSettle("EndgameLadder", function(player: Player, _data: any, summary: any)
+		EndgameService:SettleLadder(player, summary)
+	end)
 	ContractService:OnCompleted(function(player: Player, _category: string, templateId: string)
 		EndgameService:OnContractCompleted(player, templateId)
 	end)
@@ -493,11 +559,6 @@ function EndgameService:Start()
 		end
 	end)
 	connectRecords()
-	if DeepExpeditionService then
-		DeepExpeditionService:OnRouteSettled(function(player: Player, info: any)
-			EndgameService:EvaluateRoute(player, info)
-		end)
-	end
 	if EncounterService then
 		EncounterService:OnSucceeded(function(userIds: { number }, _encounterId: string)
 			if not enabled() then
