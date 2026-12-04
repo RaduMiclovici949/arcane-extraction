@@ -287,6 +287,9 @@ local REMOTE_NAMES = {
 	-- must have its handler in the same commit: tests/Security.spec).
 	-- 0.48 Prologue (WP01)
 	-- 0.48 Guide (WP02, AdventureGuideService)
+	"RequestGuide", -- (action: "View"|"Refresh"|"Pin"|"Unpin"|"Highlight"|"Dismiss"|"Track"|"Prefs"|"Catalog", arg?)  Guide048
+	"GuideSnapshot", -- ({ rev, mode, status?, primary?, alternatives, all, locked, empty?, stopPoint?, ambitions, prefs })  read model, no protected metadata
+	"GuideCatalog", -- ({ kind, rows = { { key, name, tier?, state } } })  aspirational previews (GuideGoals.catalog)
 	-- 0.48 Discovery (WP03, DiscoveryService)
 	-- 0.48 Targeting (FA-0.48-02)
 	-- 0.48 Feedback (WP04)
