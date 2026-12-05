@@ -180,6 +180,14 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.46 M9.8 | chapter rewards at 25/50/75/100 %, once, never revoked", function()
+		-- 0.48 ED-0.48-01: chapters count only live entries. These cases pin the
+		-- full catalogue, so they run under the Gameplay profile (every entry
+		-- live); the Release denominator is pinned in tests/Discovery048.
+		local Profile = Runtime.require("ReplicatedStorage/Shared/Config/Features")
+		local Flags048 = Runtime.require("ReplicatedStorage/Shared/Util/FeatureFlags")
+		for name, on in Profile.Profiles.Gameplay do
+			Flags048._set(name, on)
+		end
 		local chapter = Grimoire.ById.Bestiary
 		local total = #chapter.entries
 		it("progress floors the share and milestones follow it", function()
@@ -233,6 +241,9 @@ return function(Runtime: any, Test: any)
 			end)).toBe(0)
 			expect(#Rules.paid(unlocks).Bestiary).toBe(4)
 		end)
+		for name in Profile.Flags do
+			Flags048._set(name, nil)
+		end
 	end)
 
 	describe("0.46 FD42.44 / WS.49 / FD42.28.c | entry pages and item inspection", function()

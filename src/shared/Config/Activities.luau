@@ -562,7 +562,7 @@ local list: { Activity } = {
 		key = "Grimoire.Chapter",
 		category = "Collection",
 		tags = { "Collection" },
-		source = "GrimoireService + Shared/Util/GrimoireRules.progress",
+		source = "GrimoireService + Shared/Util/GrimoireRules.progress (live denominator, ED-0.48-01)",
 		places = HUBS,
 		when = { { fact = "grimoireNear", truthy = true } },
 		at = { { place = "Any", kind = "Menu", id = "Grimoire" } },
