@@ -12,7 +12,7 @@
 -- Flag off: nothing registers and the old menu is unchanged.
 
 local ContextActionService = game:GetService("ContextActionService")
-local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -121,6 +121,9 @@ function InventoryScreenController:Start()
 		end,
 	}
 
+	-- the snapshot is sent once at load, often before this Start(): read the cached one
+	inventoryState.inventory = InventoryController:Get()
+	spellState.inventory = inventoryState.inventory
 	InventoryController:OnChanged(function(snapshot: any)
 		inventoryState.inventory = snapshot
 		spellState.inventory = snapshot
@@ -189,7 +192,7 @@ function InventoryScreenController:Start()
 
 	-- [DEFAULT] keyboard: I opens the inventory, and closes the book while it shows it
 	ContextActionService:BindAction("InventoryScreen", function(_, inputState: Enum.UserInputState)
-		if inputState ~= Enum.UserInputState.Begin or GuiService:GetFocusedTextBox() then
+		if inputState ~= Enum.UserInputState.Begin or UserInputService:GetFocusedTextBox() then
 			return Enum.ContextActionResult.Pass
 		end
 		if onScreen(shown[INVENTORY]) then
