@@ -608,7 +608,18 @@ return function(Runtime: any, Test: any)
 
 		it("keyboard: the tutorial and prologue give up selection under the book, which keeps it (founder)", function()
 			local modal = fs.readFile("src/client/Util/Modal.luau")
-			expect(string.find(modal, "function Modal.yieldSelection(root: Instance)", 1, true) ~= nil).toBe(true)
+			expect(string.find(modal, "function Modal.yieldSelection(root: Instance, own: string?)", 1, true) ~= nil).toBe(
+				true
+			)
+			-- 0.48 final acceptance: the prologue / lesson card is itself a modal and keeps its own selection
+			expect(
+				string.find(
+					fs.readFile("src/client/Controllers/Tavern/PrologueController.luau"),
+					'Modal.yieldSelection(gui, "PrologueCard")',
+					1,
+					true
+				) ~= nil
+			).toBe(true)
 			for _, path in
 				{
 					"src/client/Controllers/Common/TutorialController.luau",

@@ -1,5 +1,11 @@
 # 0.48 execution state (volatile; the single status page for 0.48)
 
+**CLOSED (2026-12-05, FA-0.48-04).**
+- 0.48 is accepted; `integration/update-0.48` is merged into `main` and tagged `v0.48`.
+- Final corrections and evidence: `docs/UPDATE_0.48.md` §B and `runtime/B16_final_acceptance.md`.
+- Baseline: `docs/BASELINE_0.48.md`. Open validation: `OUTSTANDING_VALIDATION.md`.
+- Nothing further runs in 0.48.
+
 Branch: `integration/update-0.48` (worktree `worktrees/integration-0.48`), based on `main` = `v0.47` `07373bf`.
 Bible: `reference-archives/bible048/Arcane_Extraction_048_Master_Bible` (with the original ZIP next to it).
 Decisions: `FOUNDER_DECISIONS.md`. Contracts: `CONTRACTS.md`. Lane rules: `AGENT_BRIEF_048.md`.

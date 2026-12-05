@@ -1181,6 +1181,8 @@ local en: { [string]: string } = {
 	["Sigil.YourRestorationSigilRestored"] = "Your Restoration Sigil restored {restored} item(s).",
 	-- Spell
 	["Spell.Interrupted"] = "{value} interrupted: {why}.",
+	-- 0.48 final acceptance (IndoorMagic048): a cast inside the Tavern hall
+	["SpellService.TavernNoCast"] = 'Tavern keeper: "Take your magic outside, wizard. The training corner is the only place for spells in here."',
 	["Spell.InterruptedHeavyHit"] = "{displayName} interrupted: heavy hit.",
 	-- 0.47A spell mechanics
 	["Spell.NoCrossing"] = "Nothing here to bridge. Aim at a marked crossing.",

@@ -5,7 +5,9 @@
 --     1000 gold (FB.13) or a mock Robux unlock (PathUnlock 199 / PathRandom 49,
 --     uniform over Paths you don't own). Owned Paths keep their own mastery.
 --   Essence Archive: saved lineages, 2 slots + paid ArchiveSlot + 1 at
---     Ascension ranks 2/4/6/8/10, max 12. A new lineage goes into the
+--     Ascension ranks 2/4/6/8/10, max 48 (FA-0.48-04: 1 active + 48 = 49
+--     lineage slots, one for every unique lineage; paid slots are permanent
+--     entitlements, so Ascension keeps them). A new lineage goes into the
 --     archive; when full it waits as a pending claim until you choose what it
 --     replaces (or discard it). Nothing is replaced silently.
 --   Switching the active lineage / Path: only in the Tavern or at home, for
@@ -19,9 +21,9 @@
 --   InitialRollOdds: the free initial roll of the Lineage Awakening Chamber
 --     (percent per rarity; a lineage of that rarity is then picked uniformly,
 --     Shared/Util/EntryRules). Every rarity, Divine included, can come out.
---     [DEFAULT] (0.48 founder amendment) = the premium-roll distribution
---     (Config/Lineages premiumOdds); initial-roll probabilities: pending
---     founder approval (docs/audits/0.48/FOUNDER_DECISIONS.md).
+--     FA-0.48-04 (founder, 2026-12-05): approved for private-alpha testing
+--     (10 / 20 / 30 / 23 / 12 / 4 / 1 %, the premium-roll distribution); may be
+--     reconsidered on balance evidence.
 --   CharacterSlots: slots shown in Character Selection; only
 --     CharacterSlotsUsable work (one persistent character; more in 0.6).
 --   Lineage slots = the active lineage + the Essence Archive (ArchiveBase),
@@ -31,7 +33,7 @@ return table.freeze({
 	PathGoldCost = 1000,
 	SwitchGoldCost = 250,
 	ArchiveBase = 2,
-	ArchiveMax = 12,
+	ArchiveMax = 48, -- FA-0.48-04: 49 lineage slots in all (was 12)
 	ArchiveRankSlots = table.freeze({ 2, 4, 6, 8, 10 }),
 	TicketLevels = table.freeze({ 10, 35, 60, 100 }),
 	TicketsPerWeek = 2,

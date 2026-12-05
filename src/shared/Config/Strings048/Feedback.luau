@@ -34,6 +34,7 @@ return {
 	["Ui.Feedback.Reject.Moving"] = "Hold on, finding your footing",
 	["Ui.Feedback.Reject.Ghost"] = "Ghosts can't fight here",
 	["Ui.Feedback.Reject.Dead"] = "You are down",
+	["Ui.Feedback.Reject.Indoors"] = "No spells inside the Tavern",
 	["Ui.Feedback.Reject.Other"] = "The spell fizzled",
 	["Ui.Feedback.Practice.Miss"] = "Missed: aim where the target will be",
 	-- bosses, events, hazards

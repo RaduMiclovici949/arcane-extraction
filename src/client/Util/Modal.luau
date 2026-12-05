@@ -157,7 +157,10 @@ end
 -- modal (the menu) instead of advancing the tutorial. They take it back when
 -- the modal closes. Mouse and touch still work on them. Flag off: no-op.
 -- `root` is the surface's container; buttons added later are covered too.
-function Modal.yieldSelection(root: Instance)
+-- `own` (0.48 final acceptance): the name of a modal drawn inside `root`
+-- (the prologue / lesson card); while it is the open modal, `root` keeps
+-- selection so its own buttons work by keyboard.
+function Modal.yieldSelection(root: Instance, own: string?)
 	if not enabled() then
 		return
 	end
@@ -170,8 +173,11 @@ function Modal.yieldSelection(root: Instance)
 			end
 		end
 	end
+	local function yielding(): boolean
+		return state.open ~= nil and not (own ~= nil and state.open.name == own)
+	end
 	local function apply()
-		local open = state.open ~= nil
+		local open = yielding()
 		for _, button in root:GetDescendants() do
 			set(button, open)
 		end
@@ -179,7 +185,7 @@ function Modal.yieldSelection(root: Instance)
 	apply()
 	Modal.onChanged(apply)
 	root.DescendantAdded:Connect(function(child)
-		set(child, state.open ~= nil)
+		set(child, yielding())
 	end)
 end
 

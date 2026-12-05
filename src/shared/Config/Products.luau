@@ -63,7 +63,7 @@ local list: { Product } = {
 	-- the 300-slot vault maximum (VaultRules caps the total)
 	{ sku = "VaultExpansion", kind = "Entitlement", grants = "VaultSlots25", cap = 25, displayPrice = 149 },
 	{ sku = "PouchSlot", kind = "Entitlement", grants = "PouchSlot", cap = 3, displayPrice = 199 },
-	{ sku = "ArchiveSlot", kind = "Entitlement", grants = "ArchiveSlot", cap = 10, displayPrice = 99 },
+	{ sku = "ArchiveSlot", kind = "Entitlement", grants = "ArchiveSlot", cap = 46, displayPrice = 99 }, -- FA-0.48-04: 99 per permanent slot; 3 starting + 46 = 49 lineage slots (mock only)
 	-- 0.46 A06: retired (it sold +5 % HP four times); replaced by the approved
 	-- +5 HP / +5 MP upgrades, two per stat, inside the shared +20 % cap.
 	{

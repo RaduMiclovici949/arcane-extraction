@@ -65,8 +65,8 @@ Nothing changes in play. The silent random Common lineage is rolled at load, sav
 
 ## Open founder questions
 See `FOUNDER_DECISIONS.md` → *Open questions (founder amendment, Entry lane)*:
-- OQ-ENTRY-01: initial-roll probabilities. `[DEFAULT]` is the premium distribution.
-- OQ-ENTRY-02: lineage storage expansion price. Currently the mock `ArchiveSlot` at 99.
+- OQ-ENTRY-01: initial-roll probabilities. **Approved by FA-0.48-04** for private alpha: 10 / 20 / 30 / 23 / 12 / 4 / 1 %.
+- OQ-ENTRY-02: lineage storage. **Approved by FA-0.48-04:** 3 starting slots, 99 per permanent slot (mock only), at most 49 lineage slots (`ArchiveMax` 48, `ArchiveSlot` cap 46), kept through Ascension.
 
 ## Register rows for `tools/audit/screens048.json` (lead)
 `tests/Ui048` ("every client screen ... has a register row") needs the first two keys, which name the `Ui.screen` names. Until they are added it fails with `screen:EntryMenu` / `screen:EntryBack`. The other rows document the flow.

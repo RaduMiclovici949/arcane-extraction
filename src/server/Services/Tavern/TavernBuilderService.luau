@@ -440,6 +440,21 @@ local function build()
 	)
 	CollectionService:AddTag(dummyStand, MapTags.PracticeDummy)
 
+	-- 0.48 final acceptance (IndoorMagic048): the hall is a non-casting
+	-- social space; the training corner around the stand stays a practice
+	-- zone (Shared/Util/CastZones). Invisible, never collides or blocks rays.
+	local noCast = Instance.new("Part")
+	noCast.Name = "NoCastHall"
+	noCast.Anchored = true
+	noCast.CanCollide = false
+	noCast.CanQuery = false
+	noCast.CanTouch = false
+	noCast.Transparency = 1
+	noCast.Size = Vector3.new(WIDTH, HEIGHT + 2, DEPTH)
+	noCast.CFrame = CFrame.new(0, HEIGHT / 2, 0)
+	noCast.Parent = root
+	CollectionService:AddTag(noCast, MapTags.NoCastZone)
+
 	-- Tables and lanterns for atmosphere
 	for _, position in
 		{

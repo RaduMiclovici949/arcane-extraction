@@ -1,6 +1,12 @@
 # Update 0.48: Player Experience (founder acceptance report)
 
-**State:** the founder withheld acceptance of the reassessment (2026-12-05) and added the "Character Creation, Entry Experience & Inventory Amendment". Both are implemented on `integration/update-0.48` (§A, which comes first; §0 is the earlier reassessment it builds on). **Not accepted:** acceptance is the founder's decision, or an independent evidence-based review's (PX08-58). Claude does not certify its own work. `main` stays `v0.47`. Merging and tagging `v0.48` wait for the founder's explicit acceptance.
+**State: ACCEPTED and closed (FA-0.48-04, 2026-12-05).**
+- The founder approved checkpoint `b943949` subject to final corrections and decisions. They are implemented and verified (§B).
+- `integration/update-0.48` is merged into `main` and tagged **`v0.48`**.
+- Accepted baseline for 0.49 CH00: `docs/BASELINE_0.48.md`. Outstanding validation, by version: `docs/audits/0.48/OUTSTANDING_VALIDATION.md`.
+- Not done, as instructed: no public publishing, no real purchases, 0.49 not started.
+
+§A (the amendment) and §0 (the reassessment) are the earlier rounds that §B completes.
 
 **Sources:**
 - the 0.48 Executive Final Master Bible (`reference-archives/bible048`);
@@ -10,6 +16,64 @@
 - ED-0.48-01..11 (executive decisions).
 
 All of these are in `docs/audits/0.48/FOUNDER_DECISIONS.md`.
+
+## B. Final acceptance (FA-0.48-04)
+
+### B.1 Decisions applied
+
+| Decision | In the build | Test |
+|---|---|---|
+| OQ-ENTRY-01: initial awakening odds 10 / 20 / 30 / 23 / 12 / 4 / 1 %, approved for private alpha | `Config/Identity.InitialRollOdds` (values unchanged; `[DEFAULT]` removed). The chamber now says "approved private-alpha chances, may be adjusted on balance evidence". Free roll, exact disclosure, save-before-reveal and anti-reroll are unchanged. | `tests/FinalAcceptance048`, `tests/Entry048` |
+| OQ-ENTRY-02: 3 starting slots, 99 per permanent slot, capacity up to every lineage, kept through Ascension | `ArchiveMax` 12 → 48 (1 active + 48 = **49** lineage slots); mock `ArchiveSlot` cap 10 → 46 (3 + 46 = 49); `Entitlements` is not an Ascension reset group; pending claims and ownership unchanged; `Monetization` off everywhere | `tests/FinalAcceptance048`, `tests/Progression046` |
+
+### B.2 Corrections
+
+1. **Menu input isolation.** `InputController` asks `client/Util/CastGuard` before it starts any cast (mouse, R2, extra key, touch Cast button). It refuses when:
+   - a modal surface is open (the book, a station window, a sheet);
+   - an entry screen is up (main menu, Characters, Awakening, school);
+   - the press landed on a button, text box or solid panel.
+
+   The decision is pure (`Shared/Util/CastGuardRules`). With the mouse locked to the centre (shift lock), only the modal rule applies.
+2. **No live spellcasting inside the Tavern** (flag `IndoorMagic048`, Gameplay profile):
+   - The generated hall carries an invisible `NoCastZone` volume; a hand-built tavern tags its own.
+   - `SpellService` refuses in `readyToCast`, before any mana or cooldown, with reason `Indoors`. The Tavern keeper says "Take your magic outside, wizard. The training corner is the only place for spells in here.", at most once per 12 s.
+   - The client applies the same rule (`Shared/Util/CastZones`), so no orb is ever predicted.
+   - The training corner stays a practice zone (24 studs around the dummy stand), keeping the tutorial's Attack step, the Ward lesson and the wand trial. The prologue scene, maps and the Neighborhood are unaffected.
+   - **Outdoor practice boundary:** the Tavern place has no exterior. Its functional construction is recorded for 0.49 and its environment for 0.5.
+3. **Found while verifying:**
+   - A world click behind the **main menu** cast a spell; entry screens now block casts.
+   - The **lesson board** could be drawn tangled with the book. It is now a modal sheet: one closes the other, it keeps keyboard selection of its own buttons, and its four buttons fit.
+
+### B.3 Evidence
+
+- **Studio:** `docs/audits/0.48/runtime/B16_final_acceptance.md`, with screenshots 32–34. Real mouse clicks were counted at the server:
+  - **0** requests from the main menu, the lesson board, the book (on it and beside it), the hotbar tile and the hall;
+  - **1** accepted cast at the training corner.
+
+  Raw `RequestCast` from the hall gave "Indoors" ×3 and one keeper line, mana unchanged, and no cooldown left behind.
+- **Automated:** see §B.4.
+
+### B.4 Final automated checks (integration checkpoint before the merge)
+
+- **Lune full suite (`--jobs 3`): 2631 / 2631 passed** (119 spec files). The new `tests/FinalAcceptance048` has 17 cases.
+- StyLua clean; Selene 0 errors (the 14 inherited warnings); luau-lsp strict 0 errors.
+- Audits clean:
+  - `screens048`: 149 surfaces;
+  - `handoff048`: 0.5 25, 0.6 12, 0.65 7, external 41, benchmarks 13;
+  - `reconcile048`: 540 status rows, catalogues 65/65.
+- Save v35; `Features.Version` 43.
+- **Critical regressions: none found.**
+
+### B.5 Scope accepted and handoffs
+
+- **Accepted:** §0 (reassessment and interface redesign), §A (entry, inventory, handbook, home), §B (final decisions and corrections). All of it is behind 0.48 flags in the Gameplay profile; Release stays the 0.46 game (ED-0.48-10, FA-0.48-03).
+- **Handoffs:** `docs/audits/0.48/OUTSTANDING_VALIDATION.md`:
+  - 0.49: functional verification incl. Greenhouse, furniture, housing storage, visits and the outdoor practice area;
+  - 0.495: private alpha, real players, multiplayer, teleports, persistent saves, entry continuity, platform compatibility;
+  - 0.5: presentation, with full creative authority;
+  - 0.6: optimization, devices, stress, multiple saves.
+
+  The detailed rows are in `docs/audits/0.48/HANDOFFS.md`.
 
 ## A. Amendment result (acceptance withheld + Character Creation, Entry Experience & Inventory Amendment)
 
@@ -80,7 +144,7 @@ Pages reworked from text lists into structured layouts:
 3. **The Spells › Mastery tab never went live.** Its snapshot was sent before the menu listened; it is now requested at start.
 4. **A research reason showed a district id** (`H.D03`); it now shows the district's name.
 
-### A.6 Founder questions (open, nothing invented silently)
+### A.6 Founder questions (answered by FA-0.48-04, see §B.1)
 
 - **OQ-ENTRY-01, initial-roll probabilities.** `[DEFAULT]` = the existing premium distribution (10 / 20 / 30 / 23 / 12 / 4 / 1 %), shown exactly in the chamber with "may change before release".
 - **OQ-ENTRY-02, lineage storage expansion price.** `[DEFAULT]` = the existing mock `ArchiveSlot` at 99 (cap 10); real Robux stays disabled.
@@ -437,7 +501,6 @@ Each system is behind its own flag: off in Release, on in `Gameplay` (ED-0.48-10
 - **0.6:** real devices, touch comfort, multiplayer (incl. the Social bench), Creator Hub analytics on a published place;
 - **0.65:** every `[DEFAULT]`, the targeting strengths and the notice / recap / NPC-line pacing caps.
 
-## 8. Decision requested
+## 8. Decision
 
-1. **Accept the revised 0.48** (§0) as recorded here, or name what must change first.
-2. **On acceptance:** merge `integration/update-0.48` into `main` and tag `v0.48`. Nothing is published, and no production flag or profile changes.
+**Accepted by FA-0.48-04 (2026-12-05)**, subject to the §B corrections, which are done. `integration/update-0.48` is merged into `main` and tagged `v0.48`. Nothing is published, and no production flag or profile changed.

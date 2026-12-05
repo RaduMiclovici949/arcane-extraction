@@ -66,7 +66,7 @@ return {
 	["Ui.Entry.Awaken.ChanceOneIn"] = "{percent} (1 in {n})",
 	["Ui.Entry.Awaken.ChancesHow"] = "First a rarity is chosen by its chance, then one lineage of that rarity, each equally likely.",
 	["Ui.Entry.Awaken.ChanceHead"] = "{rarity}  ·  {percent} in total  ·  {each} for each lineage",
-	["Ui.Entry.Awaken.OddsPending"] = "These chances are the current default and may change before release.",
+	["Ui.Entry.Awaken.OddsPending"] = "These are the approved private-alpha chances. They may be adjusted later based on balance evidence.",
 	["Ui.Entry.Awaken.TabChances"] = "Chances",
 	["Ui.Entry.Awaken.TabAll"] = "All 49 lineages",
 	["Ui.Entry.Awaken.TabMine"] = "Your lineage",
@@ -115,7 +115,7 @@ return {
 	["Ui.Entry.Slots.Empty"] = "Empty slot",
 	["Ui.Entry.Slots.Overview"] = "{title}\nGives: {gives}\n{slots}",
 	["Ui.Entry.Slots.MoreTitle"] = "Need more lineage slots?",
-	["Ui.Entry.Slots.MoreHow"] = "Extra lineage storage is in Items, Market and store. Ascension ranks also add slots.",
+	["Ui.Entry.Slots.MoreHow"] = "Extra lineage storage slots are permanent (Ascension keeps them) and are in Items, Market and store, up to 49 lineage slots: one for every lineage. Ascension ranks also add slots. A new lineage never replaces one you own without your choice.",
 	["Ui.Entry.Slots.PricePending"] = "The store is a preview: no real purchases are possible yet, and its prices may change.",
 	["Ui.Entry.Slots.OpenStore"] = "Open the store",
 } :: { [string]: string }

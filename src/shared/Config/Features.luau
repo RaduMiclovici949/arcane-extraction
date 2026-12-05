@@ -685,6 +685,14 @@ local flags: { [string]: Flag } = {
 		gate = "Entry048 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
 		description = "Main menu, character slots, the free Lineage Awakening roll, school selection before the prologue and the Tavern lineage station.",
 	},
+	-- 0.48 final acceptance (founder, 2026-12-05): the Tavern interior is a
+	-- non-casting social space (Shared/Util/CastZones). Off = casting as before.
+	IndoorMagic048 = {
+		default = false,
+		since = "0.48",
+		gate = "CastZones048 tests + recorded Studio check (docs/audits/0.48/runtime/B16_final_acceptance.md)",
+		description = "Refuses live spellcasting inside the Tavern hall (training corner excepted) with a Tavern keeper line; no mana or cooldown is spent.",
+	},
 }
 
 for name, flag in flags do
@@ -778,6 +786,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"Return048",
 		"Analytics048",
 		"Entry048",
+		"IndoorMagic048",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -799,7 +808,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 42, -- 0.48 founder amendment: Entry048. 41 = 0.48 WP00: the 13 Player Experience flags (Prologue048 .. Analytics048). 40 = 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
+	Version = 43, -- 0.48 final acceptance: IndoorMagic048. 42 = 0.48 founder amendment: Entry048. 41 = 0.48 WP00: the 13 Player Experience flags (Prologue048 .. Analytics048). 40 = 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

@@ -37,11 +37,11 @@ return function(Runtime: any, Test: any)
 	end
 
 	describe("0.48 Entry | flag and config", function()
-		it("Entry048 ships off in Release, on in the Gameplay profile; Features.Version 42", function()
+		it("Entry048 ships off in Release, on in the Gameplay profile; Features.Version 43", function()
 			expect(Features.Flags.Entry048 ~= nil).toBe(true)
 			expect(Features.Flags.Entry048.default).toBe(false)
 			expect(Features.Profiles.Gameplay.Entry048).toBe(true)
-			expect(Features.Version).toBe(42)
+			expect(Features.Version).toBe(43)
 			expect(FeatureFlags.isEnabled("Entry048")).toBe(false)
 		end)
 		it("the initial roll can give every rarity, Divine included, and sums to 100", function()

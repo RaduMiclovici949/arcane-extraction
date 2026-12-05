@@ -44,6 +44,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local PlayerConfig = require(ReplicatedStorage:WaitForChild("Shared").Config.Player)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local PlacementMode = require(script.Parent.Parent.Parent.Util.PlacementMode)
+local CastGuard = require(script.Parent.Parent.Parent.Util.CastGuard)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -55,6 +56,7 @@ local MenuController: any
 local MapController: any
 local TargetingController: any
 local TouchLayoutController: any
+local NotifyController: any
 
 local AIM_DISTANCE = 500
 
@@ -177,6 +179,7 @@ function InputController:Init(registry)
 	MapController = registry.MapController
 	TargetingController = registry.TargetingController
 	TouchLayoutController = registry.TouchLayoutController
+	NotifyController = registry.NotifyController
 end
 
 local function keyCode(name: any): Enum.KeyCode?
@@ -189,7 +192,7 @@ local function keyCode(name: any): Enum.KeyCode?
 	return if ok then code else nil
 end
 
-local function bind(name: string, handler: (Enum.UserInputState) -> (), inputs: { any })
+local function bind(name: string, handler: (Enum.UserInputState, InputObject?) -> (), inputs: { any })
 	ContextActionService:UnbindAction(name)
 	local list = {}
 	for _, input in inputs do
@@ -200,15 +203,20 @@ local function bind(name: string, handler: (Enum.UserInputState) -> (), inputs: 
 	if #list == 0 then
 		return
 	end
-	ContextActionService:BindAction(name, function(_, state)
-		handler(state)
+	ContextActionService:BindAction(name, function(_, state, input)
+		handler(state, input)
 		return Enum.ContextActionResult.Pass
 	end, false, table.unpack(list))
 end
 
 local placing = false -- 0.48: an area spell is being placed (press .. release)
 
-local function castState(state: Enum.UserInputState)
+local function castState(state: Enum.UserInputState, input: InputObject?)
+	-- 0.48 final acceptance: a press on the interface (or with a menu open)
+	-- never casts, and a cast inside the Tavern hall is never predicted.
+	if state == Enum.UserInputState.Begin and not CastGuard.allows(input) then
+		return
+	end
 	if targetingOn() then
 		if state == Enum.UserInputState.Begin then
 			if PlacementMode.isActive() then
@@ -506,6 +514,9 @@ function InputController:EditTouchLayout()
 end
 
 function InputController:Start()
+	CastGuard.setNotifier(function(text, kind)
+		NotifyController:Show(text, kind)
+	end)
 	buildTouch()
 	SettingsController:Watch(function(prefs)
 		bindAll(prefs)

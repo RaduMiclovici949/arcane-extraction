@@ -124,8 +124,18 @@ function PrologueController:Start()
 	layout.Padding = UDim.new(0, 8)
 	layout.Parent = buttons
 
-	local function closeCard()
+	-- 0.48 final acceptance: the card is a modal sheet, so the book and a
+	-- station window never draw over it (opening one closes the other) and no
+	-- press on it can cast (client/Util/CastGuard).
+	local function hideCard()
 		card.Visible = false
+	end
+	Modal.register("PrologueCard", "sheet", hideCard)
+	local function closeCard()
+		if card.Visible then
+			card.Visible = false
+			Modal.closed("PrologueCard")
+		end
 	end
 	local function showCard(title: string, body: string, actions: { { text: string, onClick: () -> () } })
 		for _, child in buttons:GetChildren() do
@@ -136,9 +146,12 @@ function PrologueController:Start()
 		cardTitle.Text = title
 		cardBody.Text = body
 		for _, action in actions do
-			Ui.button(buttons, action.text, UDim2.fromOffset(120, 32), action.onClick)
+			Ui.button(buttons, action.text, UDim2.fromOffset(150, 32), action.onClick)
 		end
+		-- every button fits on the card (the lesson list has four)
+		card.Size = UDim2.fromOffset(math.max(340, #actions * 158 + 12), 210)
 		card.Visible = true
+		Modal.opened("PrologueCard")
 	end
 
 	local function bellLines(value: any): string
@@ -354,7 +367,7 @@ function PrologueController:Start()
 	end)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-	Modal.yieldSelection(gui)
+	Modal.yieldSelection(gui, "PrologueCard")
 
 	-- PX08-53 (no empty panels): when Holt has nothing to say and no hint is
 	-- up, the banner shows the stage's plain goal instead of an empty box

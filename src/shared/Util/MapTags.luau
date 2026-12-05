@@ -29,6 +29,7 @@ return table.freeze({
 	HomePlot = "HomePlot",
 	FishingSpot = "FishingSpot",
 	PracticeDummy = "PracticeDummy",
+	NoCastZone = "NoCastZone", -- 0.48 final acceptance: box volume where live casting is refused (Util/CastZones)
 	EnemySpawn = "EnemySpawn", -- Part: attributes EnemyType (Config/Guards), Count, RespawnSeconds
 	HostileZone = "HostileZone", -- Part: a box; Ghosts who walk in turn Red (bandit camp). Attribute ZoneName
 	ConstablePost = "ConstablePost", -- Part: where NPC constables come out (ConstableService)

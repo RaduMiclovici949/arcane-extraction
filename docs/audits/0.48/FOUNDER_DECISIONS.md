@@ -68,11 +68,51 @@ The founder's answers to `docs/UPDATE_0.48.md` §5:
 6. **Defects:** correct genuine implementation defects only. No scope expansion and no extra optional audit phases.
 7. **Acceptance report:** present the founder acceptance report before merging into `main` and tagging `v0.48`.
 
+### FA-0.48-04: final founder acceptance (2026-12-05)
+"The revised 0.48 implementation at checkpoint `b943949` is founder-approved, subject to the following final corrections and decisions." Do not reopen the reassessment or add unrelated functionality.
+
+**Decisions:**
+1. **OQ-ENTRY-01, initial lineage awakening: approved** for private-alpha testing, and may be reconsidered on actual balance evidence. Odds: Common 10 %, Uncommon 20 %, Rare 30 %, Epic 23 %, Legendary 12 %, Mythical 4 %, Divine 1 %. Kept as they were: the genuinely free initial awakening, the exact per-outcome disclosure, authoritative persistence before reveal, and protection against repeated free rolls. In `Config/Identity.InitialRollOdds` (unchanged values; the `[DEFAULT]` marker is removed).
+2. **OQ-ENTRY-02, lineage storage: approved.**
+   - 3 starting lineage slots (1 active + 2 Essence Archive).
+   - 99 Robux per additional **permanent** slot.
+   - Maximum capacity raised so a player can own every unique lineage: 49 lineage slots in all (`Config/Identity.ArchiveMax` 12 → 48; `Config/Products` `ArchiveSlot` cap 10 → 46, so 3 + 46 = 49).
+   - Purchased capacity survives Ascension: `Entitlements` is not an Ascension reset group (`tests/FinalAcceptance048`).
+   - No silent destruction or replacement of owned lineages; pending claims and ownership rules unchanged.
+   - Real Robux transactions stay disabled (`Monetization` off in every profile; mock purchases only).
+
+**Final functional corrections:**
+- **Menu input isolation:** clicking, selecting, inspecting or managing spells in the inventory, the Spellbook or any other interface never casts.
+- **Tavern spellcasting:** the Tavern interior is a non-casting social space.
+  - Casting there is refused by authoritative server validation, with no mana or cooldown spent.
+  - The Tavern keeper gives brief feedback ("Take your magic outside, wizard."), without dialogue spam.
+  - The outdoor-practice boundary is established; if no exterior practice area exists, its functional construction goes to 0.49 and its environment to 0.5.
+  - Protected tutorial and training interactions are preserved.
+
+**Version boundaries:**
+- **0.5 keeps full creative authority** over:
+  - interface layout and navigation;
+  - contextual presentation and text reduction;
+  - HUD composition;
+  - inventory and equipment presentation, including where the expedition bag sits;
+  - main menu, character selection and awakening cinematics;
+  - school demonstrations;
+  - character models, animations, environments, effects and audio;
+  - replacing artificial ambient magic with believable environmental behaviour;
+  - removing placeholder labels, development descriptions and unneeded floating text.
+- **0.6:** multiple independent character saves.
+
+**Outstanding validation** (recorded, not claimed): see `OUTSTANDING_VALIDATION.md`.
+
+**Closure:** if the final corrections pass with no critical regression, Claude is authorized to commit and push the final integration checkpoint, merge `integration/update-0.48` into `main`, tag `v0.48`, and push `main` and the tag. "This constitutes explicit founder acceptance of 0.48 under the conditions above." Not authorized: public publishing, real purchases, starting 0.49.
+
+Implementation and evidence: `docs/UPDATE_0.48.md` §B, `runtime/B16_final_acceptance.md`.
+
 ## Escalations
 None open. The founder is asked only about material scope, core-system removal, identity change or new monetization categories (FA-0.48-01).
 
-## Open questions (founder amendment, Entry lane)
+## Open questions (founder amendment, Entry lane): both answered by FA-0.48-04
 | Id | Question | Default in the build | Where |
 |---|---|---|---|
-| OQ-ENTRY-01 | **Initial-roll probabilities: pending founder approval.** The free initial roll of the Lineage Awakening Chamber can produce every rarity, Divine included. No approved table exists. | `[DEFAULT]` = the existing premium-roll distribution: Common 10 %, Uncommon 20 %, Rare 30 %, Epic 23 %, Legendary 12 %, Mythical 4 %, Divine 1 % per rarity; each lineage = its rarity's share / 7 (Divine lineage 1 in 700). Shown exactly in the chamber. | `Config/Identity.InitialRollOdds`, `docs/audits/0.48/ENTRY.md` |
-| OQ-ENTRY-02 | **Lineage storage expansion price: pending founder approval.** A new character has 3 lineage slots (active + 2 Essence Archive slots). More capacity is the existing mock product. | The existing mock `ArchiveSlot` entitlement, display price 99 (cap 10); real Robux stays disabled. | `Config/Products`, `docs/audits/0.48/ENTRY.md` |
+| OQ-ENTRY-01 | **Initial-roll probabilities: pending founder approval.** The free initial roll of the Lineage Awakening Chamber can produce every rarity, Divine included. No approved table exists. | `[DEFAULT]` = the existing premium-roll distribution: Common 10 %, Uncommon 20 %, Rare 30 %, Epic 23 %, Legendary 12 %, Mythical 4 %, Divine 1 % per rarity; each lineage = its rarity's share / 7 (Divine lineage 1 in 700). Shown exactly in the chamber. **Answered (FA-0.48-04 §1): approved for private alpha.** | `Config/Identity.InitialRollOdds`, `docs/audits/0.48/ENTRY.md` |
+| OQ-ENTRY-02 | **Lineage storage expansion price: pending founder approval.** A new character has 3 lineage slots (active + 2 Essence Archive slots). More capacity is the existing mock product. | The existing mock `ArchiveSlot` entitlement, display price 99 (cap 10); real Robux stays disabled. **Answered (FA-0.48-04 §2): 99 per permanent slot, 49 lineage slots at most, kept through Ascension.** | `Config/Products`, `docs/audits/0.48/ENTRY.md` |
