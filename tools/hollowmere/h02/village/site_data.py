@@ -67,6 +67,7 @@ def smooth(t):
 
 class Site:
     def __init__(self, repo):
+        self.cuts = []   # (world polygon, floor_y) of built footprints
         self.repo = repo
         self.plan = json.load(open(os.path.join(repo, "docs/production/hollowmere/H02/masterplan/village_core.plan.json"), encoding="utf-8"))
         L = np.load(os.path.join(repo, "docs/production/hollowmere/H01v2/landscape.npz"), allow_pickle=True)
@@ -167,6 +168,9 @@ class Site:
         h = self.natural(x, z)
         for w, t, _, _ in self.targets(x, z):
             h = h + (t - h) * w
+        for poly, fy in self.cuts:   # building interiors: ground taken down below the floor (air-carved in Studio)
+            if inside((x, z), poly):
+                h = min(h, fy - 0.4)
         return h
 
     def surface(self, x, z):

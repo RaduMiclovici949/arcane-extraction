@@ -1050,27 +1050,35 @@ def cover(P, kind, key, seed, holes=(), tmax=None):
             s += gauge
             k += 1
     elif kind == "thatch":
-        s = -0.6
+        # long-straw coats: full-width courses with a rounded, proud nose that thins upslope, so each coat's nose stands
+        # over the one below (the banded look of a real thatch), the whole a thick soft blanket; chunks 2.4-3.6 wide
+        # undulate a little in reach and thickness
+        o0 = P.at(0, 0, 0)
+        es = (P.at(0, 1, 0) - o0).normalized()
+        ex = (P.at(1, 0, 0) - o0).normalized()
+        nrm = (P.at(0, 0, 1) - o0).normalized()
+        basis = Matrix((es, nrm, ex)).transposed()
+        gauge, L = 1.45, 3.4
+        s = -1.2
         k = 0
-        while s < t_top - 0.8:
-            length, gauge = 3.0, 1.25
-            sp_lo = _span(P.poly, max(0.0, min(s + 0.3, t_top)))
-            sp_hi = _span(P.poly, min(s + length * 0.8, t_top))
+        while s < t_top - 0.6:
+            sp_lo = _span(P.poly, max(0.0, min(s + 0.4, t_top)))
+            sp_hi = _span(P.poly, min(s + L * 0.7, t_top))
             if sp_lo and sp_hi:
-                xa, xb = max(sp_lo[0], sp_hi[0]) - (0.5 if k == 0 else 0.2), min(sp_lo[1], sp_hi[1]) + (0.5 if k == 0 else 0.2)
-                x = xa - (r.uniform(0.5, 1.5) if k % 2 else 0)
-                thick = 1.5 if k == 0 else 1.0
-                while x < xb:
-                    wdt = r.uniform(3.0, 4.6)
-                    x0, x1 = max(x, xa), min(x + wdt, xb)
-                    if x1 - x0 > 0.6 and not skipped((x0 + x1) / 2, s + length / 2, x1 - x0):
-                        hw = (x1 - x0) / 2 + 0.25
-                        nl = 6
-                        lower = [(-hw + 2 * hw * i / nl, -length / 2 + r.uniform(-0.25, 0.1) - (0.2 if 0 < i < nl else 0)) for i in range(nl + 1)]
-                        pts = lower + [(hw, length / 2), (-hw, length / 2)]
-                        tilt = Matrix.Rotation(-0.09, 3, "X")
-                        prism(key, pts, thick, P.at((x0 + x1) / 2, s + length / 2, 0.55 + thick / 2 + 0.03 * k), m @ tilt,
-                              seed=r.randrange(1 << 30))
+                ext = 0.7 if k == 0 else 0.3
+                xa, xb = max(sp_lo[0], sp_hi[0]) - ext, min(sp_lo[1], sp_hi[1]) + ext
+                x = xa
+                while x < xb - 0.3:
+                    wdt = min(r.uniform(3.6, 5.6), xb - x)
+                    if xb - (x + wdt) < 1.0:
+                        wdt = xb - x
+                    xc = x + wdt / 2
+                    if not skipped(xc, s + L / 2, wdt):
+                        th = (1.9 if k == 0 else 1.35) + r.uniform(-0.08, 0.1)
+                        ds = r.uniform(-0.06, 0.06)
+                        prof = [(0.35, 0.0), (L, 0.0), (L, th * 0.5), (1.1, th), (0.55, th * 0.96), (0.18, th * 0.78), (0.0, th * 0.45),
+                                (0.06, th * 0.15)]
+                        prism(key, prof, wdt + 0.02, P.at(xc, s + ds, 0.25), basis, seed=r.randrange(1 << 30))
                     x += wdt
             s += gauge
             k += 1
@@ -1680,3 +1688,72 @@ def newel_stair(c, r, y0, y1, a0, sweep_deg, key="Stone", post_key="Ashlar", pos
         B().collider(cc, (r - post_r, 0.8, 2 * math.sin(abs(b_ - a) / 2) * r), frame(V((math.cos(mid), 0, math.sin(mid))), YV))
     cyl(post_key, c + V((0, y0 - 0.5, 0)), c + V((0, y1 + 3.6, 0)), post_r + 0.05, sides=10)
     return a0 + da * n
+
+
+def garden_wall(p0, p1, h=5.0, t=1.4, key="Stone", gates=(), seed=9, coping="Ashlar", ground=None):
+    """a rubble boundary wall from p0 to p1 (x, z) following the ground in stepped bays: the footing runs 1.2 below
+    the lowest ground of each bay, the top steps with the ground; coping stones on top. gates: (u0, u1) openings."""
+    g = ground or B().ground
+    a, b_ = V((p0[0], 0, p0[1])), V((p1[0], 0, p1[1]))
+    L = (b_ - a).length
+    u = (b_ - a).normalized()
+    n = V((u.z, 0, -u.x))
+    w = W(a, u, n, L, t)
+    nb = max(1, round(L / 4.0))
+    bay = L / nb
+    for i in range(nb):
+        s0, s1 = i * bay, (i + 1) * bay
+        gs = [g(*_xz(wp(w, s0 + (s1 - s0) * k / 4, 0))) for k in range(5)]
+        lo, top = min(gs) - 1.2, max(gs) + h
+        holes = [(g0, g1, lo - 1, top + 2) for g0, g1 in gates if g0 < s1 and g1 > s0]
+        for r_ in wall_rects(s1, lo, top, [(max(h0, s0), min(h1, s1), v0, v1) for h0, h1, v0, v1 in holes], s0):
+            box(key + "_Core", wp(w, (r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2, 0), (r_[1] - r_[0], r_[3] - r_[2], t - 0.5), wbasis(w))
+        for side in (1, -1):
+            ws = w if side > 0 else dict(w, o=w["o"] + u * L, u=-u, n=-n)
+            ss0, ss1 = (s0, s1) if side > 0 else (L - s1, L - s0)
+            hs = [(h0, h1, v0, v1) if side > 0 else (L - h1, L - h0, v0, v1) for h0, h1, v0, v1 in holes]
+            stone_face(key, ws, t / 2, ss0, ss1, lo, top, holes=hs, seed=seed_of(seed, i, side), course=(0.7, 1.1), slen=(1.0, 2.2))
+        segs = [(s0, s1)]
+        for h0, h1, _, _ in holes:
+            segs = [(x, y) for c0, c1 in segs for x, y in ((c0, min(c1, h0)), (max(c0, h1), c1)) if y - x > 0.3]
+        for x, y in segs:
+            box(coping, wp(w, (x + y) / 2, top + 0.25, 0), (y - x + 0.05, 0.5, t + 0.4), wbasis(w), jitter=0.02, chamfer=0.08)
+            prism(coping, [(-t / 2 - 0.2, 0), (t / 2 + 0.2, 0), (0, 0.45)], y - x, wp(w, (x + y) / 2, top + 0.5, 0),
+                  Matrix((n, YV, u)).transposed())
+            B().collider(wp(w, (x + y) / 2, (lo + top) / 2, 0), (y - x, top - lo, t), wbasis(w))
+    return w
+
+
+def raised_bed(x0, x1, z0, z1, h=1.6, plants=(32, 33, 44, 47), seed=3):
+    """a stone-edged raised herb bed with planted clumps"""
+    g = B().ground
+    y0 = min(g(x0, z0), g(x1, z1), g(x0, z1), g(x1, z0)) - 0.6
+    top = max(g(x0, z0), g(x1, z1), g(x0, z1), g(x1, z0)) + h
+    for (a0, a1, b0, b1) in ((x0, x1, z0, z0 + 0.8), (x0, x1, z1 - 0.8, z1), (x0, x0 + 0.8, z0, z1), (x1 - 0.8, x1, z0, z1)):
+        box("Stone", ((a0 + a1) / 2, (y0 + top) / 2, (b0 + b1) / 2), (a1 - a0, top - y0, b1 - b0), jitter=0.03, chamfer=0.08,
+            seed=seed_of(seed, a0, b0))
+    with paint(37):
+        box("Props", ((x0 + x1) / 2, top - 0.3, (z0 + z1) / 2), (x1 - x0 - 1.6, 0.4, z1 - z0 - 1.6))
+    r = random.Random(seed)
+    nx, nz = max(1, int((x1 - x0 - 1.6) / 1.4)), max(1, int((z1 - z0 - 1.6) / 1.4))
+    for i in range(nx):
+        for j in range(nz):
+            c = V((x0 + 0.8 + (i + 0.5) * (x1 - x0 - 1.6) / nx + r.uniform(-0.2, 0.2), top - 0.1,
+                   z0 + 0.8 + (j + 0.5) * (z1 - z0 - 1.6) / nz + r.uniform(-0.2, 0.2)))
+            with paint(plants[(i + j * 2 + seed) % len(plants)]):
+                blob("Props", c + V((0, 0.4, 0)), (0.65, 0.55 + r.uniform(0, 0.3), 0.65), seg=7, rings=4, seed=r.randrange(1 << 20))
+    B().collider(((x0 + x1) / 2, (y0 + top) / 2, (z0 + z1) / 2), (x1 - x0, top - y0, z1 - z0))
+    return top
+
+
+def jars(p0, p1, n=6, seed=1, cells=(12, 13, 14, 21, 22, 29, 30, 9, 4, 31)):
+    a, b_ = V(p0), V(p1)
+    r = random.Random(seed)
+    for i in range(n):
+        q = a.lerp(b_, (i + 0.5) / n)
+        h = r.uniform(0.6, 1.1)
+        rr = r.uniform(0.22, 0.35)
+        with paint(r.choice(cells)):
+            cyl("Props", q, q + V((0, h, 0)), rr, rr * 0.8, sides=8)
+        with paint(18):
+            cyl("Props", q + V((0, h, 0)), q + V((0, h + 0.18, 0)), rr * 0.6, sides=6)

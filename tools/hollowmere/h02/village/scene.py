@@ -249,6 +249,8 @@ for pid, rec in built.items():
         ob.matrix_world = rec["M"] @ Matrix.Translation(W2B(g["c"])) @ mb.to_4x4()
 
 # ------------------------------------------------------------------ terrain + site
+for pid, rec in built.items():
+    site.cuts.append(([tuple(q) for q in rec["plot"]["building"]], rec["plot"]["floor_y"]))
 if "--no-terrain" not in args:
     site.blender_terrain(bpy, collection("Terrain"), material, S)
 SITEMOD = os.path.join(HERE, "site.py")
