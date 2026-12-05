@@ -1183,6 +1183,42 @@
    "touch": "OK (0.6 device)",
    "wp08": "Ui048: no button; menu Progression > Timers; L on PC",
    "open": ""
+  },
+  "screen:WelcomeBack": {
+   "group": "Adventure",
+   "access": "hub, after 12 h away (Return048)",
+   "label": "welcome-back recap card + Summary chip",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "non-modal card; Goal foreground layer; Play closes at once",
+   "open": "menu entry to reopen after the 120 s chip (integration seam, WP11)"
+  },
+  "screen:SocialHub": {
+   "group": "Social",
+   "access": "key U / touch button (Social048)",
+   "label": "squad readiness, cues, stories, safety",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "own window; one-modal rule in 0.5",
+   "open": "0.5: Util/Modal adoption"
+  },
+  "touch:SocialHub": {
+   "group": "Social",
+   "access": "touch bar (Social048)",
+   "label": "opens the Social window",
+   "pc": "-",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "placement by the Access layout editor"
+  },
+  "screen:SquadCues": {
+   "group": "World",
+   "access": "in a squad (Social048), key P",
+   "label": "no-chat squad pings and status markers",
+   "pc": "OK",
+   "touch": "via the Social window's Cues tab",
+   "wp08": "-",
+   "open": ""
   }
  },
  "inherited": [

@@ -72,7 +72,7 @@ Other lanes add rows and facts with `AdventureGuideService:RegisterSource(name, 
 - Row `base` weights (Activities): small tie-shaping values (recovery 15-20, study collect 25, starter 30, expeditions 10-13).
 - Dismiss window 24 h; stopping point 15 min after a safe extraction; loss streak 2; Grimoire "near" 10 %; max pins 5; alternatives 3.
 - Service: catalogue 200 previews per kind, timer cap 6 h, 1 s minimum gap between hook-driven evaluations, RequestGuide rate 0.4 s.
-- Client: beam lasts at most 120 s, arrival radius 12 studs; toggle key N.
+- Client: beam lasts at most 120 s, arrival radius 12 studs; toggle key O (integration: N is the menu key, UI.md seam 1).
 
 ## 6. Unflagged changes
 

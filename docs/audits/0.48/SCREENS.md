@@ -7,7 +7,7 @@ Columns: **access** = how a player reaches it (menu group / station / HUD / even
 functional status on each (OK = every action reachable; the 0.6 real-device pass is still owed for touch);
 **0.48** = what WP08 changed (Ui048); **open** = known issues and their owner / version.
 
-Surfaces: **130** (HUD 29, World 17, Character 4, Magic 4, Possessions 14, Adventure 15, Progression 16, Home 11, Social 5, Settings 1, System 14).
+Surfaces: **134** (HUD 29, World 18, Character 4, Magic 4, Possessions 14, Adventure 16, Progression 16, Home 11, Social 7, Settings 1, System 14).
 
 ## HUD
 
@@ -61,6 +61,7 @@ Surfaces: **130** (HUD 29, World 17, Character 4, Magic 4, Possessions 14, Adven
 | `screen:Onboarding` next-goal banner | new player | `OnboardingController.luau` | OK | OK (0.6 device) | Goal foreground layer (shares the top centre with the hint card) |  |
 | `screen:Prologue` prologue HUD | protected opening | `PrologueController.luau` | OK | OK (0.6 device) | ordinary toasts held while it runs |  |
 | `screen:ServiceDesk047` service desk lines | service desks | `ServiceDeskController.luau` | OK | OK (0.6 device) | - |  |
+| `screen:SquadCues` no-chat squad pings and status markers | in a squad (Social048), key P | `SquadCueController.luau` | OK | via the Social window's Cues tab | - |  |
 | `screen:Tutorial` tutorial panel | tutorial | `TutorialController.luau` | OK | OK (0.6 device) | Tutorial foreground layer |  |
 | `screen:VeiledExchange` Veiled Exchange | map merchant (flag) | `VeiledExchangeController.luau` | OK | OK (0.6 device) | - | future commercial screen: gated, not activated |
 | `screen:WorldMoments` world moment captions | fixtures / discoveries | `WorldAmbienceController.luau` | OK | OK (0.6 device) | - |  |
@@ -111,6 +112,7 @@ Surfaces: **130** (HUD 29, World 17, Character 4, Magic 4, Possessions 14, Adven
 | `screen:AdventureGuide` Adventure Guide card and windows | HUD card (hub) + menu Adventure | `GuideController.luau` | OK | OK (0.6 device) | card = Guide foreground layer; windows = modal sheet; menu entry | key N also opens the menu (Key_Menu default N): Access lane to pick a default |
 | `screen:Quests` quest tracker and Quests window | HUD tracker + board station | `QuestController.luau` | OK | OK (0.6 device) | - | one primary tracker: Discovery lane (WP03) |
 | `screen:RunResult` run result / recap | run end | `RunResultController.luau` | OK | OK (0.6 device) | fits a phone (Ui.fit) |  |
+| `screen:WelcomeBack` welcome-back recap card + Summary chip | hub, after 12 h away (Return048) | `ReturnController.luau` | OK | OK (0.6 device) | non-modal card; Goal foreground layer; Play closes at once | menu entry to reopen after the 120 s chip (integration seam, WP11) |
 | `tab:Atlas` Atlas | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `tab:Contracts` contracts | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `tab:Directory` NPC + estate directory | menu (hub) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | hub-only |
@@ -165,9 +167,11 @@ Surfaces: **130** (HUD 29, World 17, Character 4, Magic 4, Possessions 14, Adven
 |---|---|---|---|---|---|---|
 | `screen:Comms` squad comms | squad | `CommsController.luau` | OK | OK (0.6 device) | - | voice gates unchanged |
 | `screen:Social` social prompts | inspect / invites | `SocialController.luau` | OK | OK (0.6 device) | - |  |
+| `screen:SocialHub` squad readiness, cues, stories, safety | key U / touch button (Social048) | `SocialHubController.luau` | OK | OK (0.6 device) | own window; one-modal rule in 0.5 | 0.5: Util/Modal adoption |
 | `screen:Squad` squad panel | Tavern | `SquadController.luau` | OK | OK (0.6 device) | - |  |
 | `screen:TradeWindow` direct trade | trade invite | `TradeWindowController.luau` | OK | OK (0.6 device) | - | not under Modal yet (two-sided session) |
 | `tab:Social` privacy, recent players, inspect / invite / trade / duel | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
+| `touch:SocialHub` opens the Social window | touch bar (Social048) | `SocialHubController.luau` | - | OK (0.6 device) | - | placement by the Access layout editor |
 
 ## Settings
 

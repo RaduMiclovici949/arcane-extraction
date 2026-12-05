@@ -566,7 +566,7 @@ function GuideController:Start()
 					render()
 				end
 				return Enum.ContextActionResult.Pass
-			end, Enum.KeyCode.N)
+			end, Enum.KeyCode.O) -- [DEFAULT] O (objective): N is the menu key
 		end
 		snapshot = next
 		if way and (not next.primary or next.primary.key ~= before) then

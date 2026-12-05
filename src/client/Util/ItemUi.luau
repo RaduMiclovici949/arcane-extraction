@@ -10,6 +10,8 @@ local Traits = require(Shared.Config.Traits)
 local ItemRules = require(Shared.Util.ItemRules)
 local Text = require(Shared.Util.Text)
 local Identification = require(Shared.Util.Identification)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Rarity = require(Shared.Config.Rarity) :: any
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -84,6 +86,18 @@ function ItemUi.detail(templateId: string): string
 	return ""
 end
 
+-- 0.48 WP08 / PX06-41 (Ui048): a row coloured by rarity also names the
+-- rarity, so rarity never depends on colour alone. Returns nil when the
+-- colour is not a rarity colour (tier colours, plain text).
+function ItemUi.rarityTag(color: Color3): string?
+	for _, id in Rarity.Order do
+		if Ui.rarityColor(id) == color then
+			return id
+		end
+	end
+	return nil
+end
+
 -- A row: colored text on the left, action buttons on the right.
 function ItemUi.row(
 	list: Instance,
@@ -102,6 +116,12 @@ function ItemUi.row(
 	Instance.new("UICorner").Parent = row
 
 	local width = buttonWidth or 58
+	if typeof(tier) == "Color3" and FeatureFlags.isEnabled("Ui048") then
+		local tag = ItemUi.rarityTag(tier)
+		if tag and not string.find(text, tag, 1, true) then
+			text = `{tag} · {text}`
+		end
+	end
 	local nameLabel = Ui.label(
 		row,
 		text,
