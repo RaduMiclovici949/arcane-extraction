@@ -539,9 +539,12 @@ function GuideController:Start()
 	windowList = Ui.list(window, UDim2.new(1, -16, 1, -44), UDim2.fromOffset(8, 38))
 
 	toggle = Ui.button(gui, Text.get("Ui.GuideController.Toggle"), UDim2.fromOffset(64, 26), function()
-		open = not open
+		-- Hidden: the toggle only opens Browse and leaves the card state alone
+		-- (B03 bench: flipping it invisibly kept the card shut after Full)
 		if snapshot and snapshot.mode == "Hidden" then
 			openWindow("Browse") -- Hidden mode hides the card, never access
+		else
+			open = not open
 		end
 		render()
 	end)
@@ -559,9 +562,10 @@ function GuideController:Start()
 			bound = true
 			TouchActions.bind("Guide", Text.get("Ui.GuideController.Toggle"), 60, function(_, state)
 				if state == Enum.UserInputState.Begin and snapshot then
-					open = not open
 					if snapshot.mode == "Hidden" then
-						openWindow("Browse")
+						openWindow("Browse") -- the card state stays as it was
+					else
+						open = not open
 					end
 					render()
 				end

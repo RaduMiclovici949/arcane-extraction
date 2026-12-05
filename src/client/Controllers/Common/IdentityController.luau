@@ -25,6 +25,8 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
 local IdentityLore047 = require(Shared.Config.IdentityLore047)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -77,7 +79,17 @@ function IdentityController:Start()
 		-- card; the chooser waits while the Ward step is up (Prologue048 only:
 		-- the Ward step exists only there), so it never covers the Keep card
 		local wardStep = LocalPlayer:GetAttribute("TutorialStep") == "Ward"
-		if typeof(lineageId) ~= "string" or chosen or LocalPlayer:GetAttribute("Prologue") ~= nil or wardStep then
+		-- 0.48 WP08 (B04 bench): one modal at a time. The pending Path card
+		-- steps aside while the menu or a station window is open and returns
+		-- when it closes (the choice is still owed)
+		local covered = ui048 and Modal.current() ~= nil
+		if
+			typeof(lineageId) ~= "string"
+			or chosen
+			or LocalPlayer:GetAttribute("Prologue") ~= nil
+			or wardStep
+			or covered
+		then
 			panel.Visible = false
 			return
 		end
@@ -141,6 +153,16 @@ function IdentityController:Start()
 	LocalPlayer:GetAttributeChangedSignal("PathChosen"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("Prologue"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("TutorialStep"):Connect(refresh)
+	if ui048 then
+		local wasCovered = false
+		Foreground.onChanged(function()
+			local covered = Modal.current() ~= nil
+			if covered ~= wasCovered then
+				wasCovered = covered
+				refresh()
+			end
+		end)
+	end
 	refresh()
 end
 
