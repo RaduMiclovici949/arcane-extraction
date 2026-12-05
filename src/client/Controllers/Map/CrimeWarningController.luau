@@ -10,6 +10,8 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Handbook = require(script.Parent.Parent.Parent.Util.Handbook)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 
 local CrimeWarningController = {}
 
@@ -28,6 +30,23 @@ function CrimeWarningController:Start()
 	body.TextXAlignment = Enum.TextXAlignment.Left
 	body.TextYAlignment = Enum.TextYAlignment.Top
 	local pending: string? = nil
+	if FeatureFlags.isEnabled("Ui048") then
+		-- 0.48 Home lane: what Red means before you choose (Journal › How it works)
+		title.Size = UDim2.new(1, -150, 0, 30)
+		local help = Ui.button(panel, Text.get("Ui.Handbook.WhatIsRed"), UDim2.fromOffset(0, 26), function()
+			pending = nil
+			panel.Visible = false
+			Handbook.show("States")
+		end)
+		help.AutomaticSize = Enum.AutomaticSize.X
+		help.AnchorPoint = Vector2.new(1, 0)
+		help.Position = UDim2.new(1, -12, 0, 12)
+		help.Name = "HowItWorks"
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 8)
+		pad.PaddingRight = UDim.new(0, 8)
+		pad.Parent = help
+	end
 	local confirm = Ui.button(panel, Text.get("Ui.CrimeWarning.DoItTurnRed"), UDim2.fromOffset(180, 40), function()
 		if pending then
 			Net.get("RequestCrimeConsent"):FireServer(pending)
