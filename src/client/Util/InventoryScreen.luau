@@ -490,30 +490,33 @@ local function equipment(parent: Frame, state: State, width: number, touch: bool
 			button.Text = DisplayNames.spell(template and template.spellId)
 		end
 	end
-	local statsTop = top + 20 + cell + 24
-	local stats = Instance.new("Frame")
-	stats.Name = "Stats"
-	stats.BackgroundTransparency = 1
-	stats.Position = UDim2.fromOffset(0, statsTop)
-	stats.Size = UDim2.fromScale(1, 0)
-	stats.AutomaticSize = Enum.AutomaticSize.Y
-	stats.Parent = doll
-	vertical(stats, 2)
-	for index, text in statsText(state) do
-		line(stats, text, index, 12, if index == 1 then Ui.Colors.Text else Ui.Colors.Muted)
-	end
-	local all = Ui.button(
-		stats,
-		Text.get("Ui.Inventory.AllStats"),
-		UDim2.fromOffset(150, if touch then 34 else 28),
-		function()
-			Net.get("RequestStatSheet"):FireServer() -- the stat sheet opens (StatSheetController)
-		end
-	)
-	all.LayoutOrder = 10
-	local height = statsTop + 90
+	local height = top + 20 + cell + 24
 	doll.Size = UDim2.fromOffset(width, height)
 	return height
+end
+
+-- The numbers card at the top of the side column: gear score, health, armor,
+-- mana, bag and spell slots, readable at 13 px, with the full stat sheet.
+local function statsCard(parent: Instance)
+	local card = Instance.new("Frame")
+	card.Name = "Stats"
+	card.LayoutOrder = 1
+	card.BackgroundColor3 = Ui.Colors.PanelLight
+	card.BackgroundTransparency = 0.2
+	card.BorderSizePixel = 0
+	card.Size = UDim2.fromScale(1, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.Parent = parent
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = card
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, 10)
+	pad.PaddingRight = UDim.new(0, 10)
+	pad.PaddingTop = UDim.new(0, 8)
+	pad.PaddingBottom = UDim.new(0, 10)
+	pad.Parent = card
+	return card
 end
 
 ---------------------------------------------------------------------------
@@ -940,10 +943,35 @@ function InventoryScreen.draw(kit: MenuKit.Kit, state: State)
 	local dollHeight = equipment(holder, state, dollWidth, touch)
 	holder.Size = UDim2.fromOffset(dollWidth, dollHeight)
 	holder.AutomaticSize = Enum.AutomaticSize.None
-	if narrow then
-		inspector(canvas, state, 0, dollHeight + 10, width, touch)
-	else
-		inspector(canvas, state, dollWidth + 14, 0, width - dollWidth - 14, touch)
+	-- side column (below the doll on narrow screens): numbers, then the inspector
+	local column = Instance.new("Frame")
+	column.Name = "Side"
+	column.BackgroundTransparency = 1
+	column.Position = if narrow then UDim2.fromOffset(0, dollHeight + 10) else UDim2.fromOffset(dollWidth + 14, 0)
+	column.Size = UDim2.fromOffset(if narrow then width else width - dollWidth - 14, 0)
+	column.AutomaticSize = Enum.AutomaticSize.Y
+	column.Parent = canvas
+	vertical(column, 8)
+	local card = statsCard(column)
+	vertical(card, 3)
+	line(card, Text.get("Ui.Inventory.StatsTitle"), 1, 15, Ui.Colors.Gold, true)
+	for index, text in statsText(state) do
+		line(card, text, index + 1, 13, if index == 1 then Ui.Colors.Text else Ui.Colors.Muted)
+	end
+	line(card, Text.get("Ui.Inventory.GearScoreHow"), 8, 12, Ui.Colors.Muted)
+	local all = Ui.button(
+		card,
+		Text.get("Ui.Inventory.AllStats"),
+		UDim2.fromOffset(150, if touch then 34 else 28),
+		function()
+			Net.get("RequestStatSheet"):FireServer() -- the stat sheet opens (StatSheetController)
+		end
+	)
+	all.LayoutOrder = 10
+	inspector(column, state, 0, 0, column.Size.X.Offset, touch)
+	local panel = column:FindFirstChild("Inspector") :: GuiObject?
+	if panel then
+		panel.LayoutOrder = 2
 	end
 
 	-- the bag: carried on an expedition, packed for the next one in a hub

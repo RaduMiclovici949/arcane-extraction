@@ -31,6 +31,8 @@ return {
 	["Ui.Inventory.Slot.Locked"] = "Locked",
 	["Ui.Inventory.SpellSlots"] = "Spell slots: {open} of {max} open",
 	["Ui.Inventory.SpellSlot"] = "Slot {index}",
+	["Ui.Inventory.StatsTitle"] = "Your numbers",
+	["Ui.Inventory.GearScoreHow"] = "Gear score adds up the tiers of what you wear (free starter gear counts 0). Each map admits a range of gear scores, so you meet wizards geared like you.",
 	["Ui.Inventory.Stats.Line1"] = "Gear score {score} · Health {health} · Armor {plates} plates (+{plateHealth}) · Mana {mana}",
 	["Ui.Inventory.Stats.Line2"] = "Bag {used} / {total} slots ({base} base + {bag} from your bag) · Spell slots {open} / {max}",
 	["Ui.Inventory.AllStats"] = "All stats",
