@@ -533,12 +533,15 @@ def ashlar_face(key, w, d, u0, u1, courses, holes=(), lens=(1.4, 2.4), depth=1.0
             cuts.append(min(u, u1))
         if cuts[-1] < u1:
             cuts.append(u1)
+        vc = (v0 + v1) / 2
+        row_holes = [(h0, h1) for h0, h1, hv0, hv1 in holes if hv0 < v1 - 0.15 and hv1 > v0 + 0.15]
         for a, b in zip(cuts, cuts[1:]):
-            uc, vc = (a + b) / 2, (v0 + v1) / 2
-            if b - a < 0.3 or any(h0 - 0.1 < uc < h1 + 0.1 and hv0 - 0.1 < vc < hv1 + 0.1 for h0, h1, hv0, hv1 in holes):
-                continue
-            box(key, wp(w, uc, vc, d + proud - depth / 2), (b - a - 0.08, v1 - v0 - 0.08, depth), m, jitter=0.012,
-                seed=r.randrange(1 << 30), chamfer=chamfer, open_back=True)
+            segs = [(a, b)]
+            for h0, h1 in row_holes:   # blocks are cut to the opening, so the coursing runs tight up to every dressing
+                segs = [(x, y) for s0, s1 in segs for x, y in ((s0, min(s1, h0)), (max(s0, h1), s1)) if y - x > 0.3]
+            for x, y in segs:
+                box(key, wp(w, (x + y) / 2, vc, d + proud - depth / 2), (y - x - 0.08, v1 - v0 - 0.08, depth), m, jitter=0.012,
+                    seed=r.randrange(1 << 30), chamfer=chamfer, open_back=True)
 
 
 def panel(key, w, rects, d=0.0, depth=1.0, vofs=0.0):
@@ -1527,7 +1530,7 @@ def groin_vault(x0, x1, z0, z1, y_spring, rise=None, key="Plaster_In", rib_key="
     def y(u, v):   # u, v in [-1, 1]
         bx = rx * math.sqrt(max(0.0, 1 - u * u))
         bz = rz * math.sqrt(max(0.0, 1 - v * v))
-        return y_spring + min(bx, bz)
+        return y_spring + max(bx, bz)
     verts, faces, uvs = [], [], []
     for i in range(n + 1):
         for j in range(n + 1):
@@ -1576,15 +1579,104 @@ def cupola(c, size=3.6, h=4.2, roof_h=3.4, key="Oak", bell=True):
                 box(key, c + V((0, yy, s * (hs - 0.25))), (size - 0.9, 0.5, 0.12), Matrix.Rotation(-s * 0.5, 3, "X"))
     box(key, c + V((0, h + 0.2, 0)), (size + 0.4, 0.4, size + 0.4))
     apex = c + V((0, h + 0.4 + roof_h, 0))
-    for s, ax in ((1, 0), (-1, 0), (1, 2), (-1, 2)):
-        e0 = c + (V((s * (hs + 0.6), h + 0.4, -(hs + 0.6))) if ax == 0 else V((-(hs + 0.6), h + 0.4, s * (hs + 0.6))))
-        e1 = c + (V((s * (hs + 0.6), h + 0.4, hs + 0.6)) if ax == 0 else V((hs + 0.6, h + 0.4, s * (hs + 0.6))))
-        prism("Lead", [(0, 0), (1, 0), (0.5, 1)], 0.2, V((0, 0, 0)), Matrix((e1 - e0, apex - e0, (e1 - e0).cross(apex - e0).normalized() * 1.0)).transposed(),
-              back=True)
-        # the prism maps (0,0),(1,0),(0.5,1) onto e0, e1, apex via the basis; its origin is e0
-        ACCS[TARGET[0]]["Lead"].v[-6:] = [tuple(x) for x in ACCS[TARGET[0]]["Lead"].v[-6:]]
+    e = hs + 0.7
+    corners = [c + V((-e, h + 0.4, -e)), c + V((e, h + 0.4, -e)), c + V((e, h + 0.4, e)), c + V((-e, h + 0.4, e))]
+    verts = corners + [apex]
+    acc("Slate_Cupola").add(verts, [[0, 3, 4], [3, 2, 4], [2, 1, 4], [1, 0, 4], [0, 1, 2, 3]],
+                            [[(0, 0), (1, 0), (0.5, 1)]] * 4 + [[(0, 0), (1, 0), (1, 1), (0, 1)]])
     cyl("Iron", apex, apex + V((0, 2.6, 0)), 0.12, sides=6)
     beam("Iron", apex + V((-1.0, 2.0, 0)), apex + V((1.0, 2.0, 0)), 0.1, 0.1)
     if bell:
         cyl("Iron", c + V((0, h - 2.2, 0)), c + V((0, h - 0.6, 0)), 0.9, 0.35, sides=10)
         beam(key, c + V((-hs + 0.3, h - 0.4, 0)), c + V((hs - 0.3, h - 0.4, 0)), 0.5, 0.5)
+
+
+def arcade(w, piers, pw=1.6, spring=6.4, top=11.8, key="Ashlar", both=True, seed=7):
+    """an ashlar arcade in wall w: square piers at u = piers (centres), round arches between them, coursed
+    spandrels up to `top` (both faces dressed), a moulded string course on top"""
+    t = w["t"]
+    m = wbasis(w)
+    r = random.Random(seed)
+    cs = courses(0.0, spring, 1.1)
+    for u in piers:
+        for i, (a, b) in enumerate(zip(cs, cs[1:])):
+            box(key, wp(w, u, (a + b) / 2, 0), (pw - 0.06, b - a - 0.06, t), m, jitter=0.01, seed=r.randrange(1 << 30), chamfer=0.1)
+        box(key, wp(w, u, spring - 0.25, 0), (pw + 0.5, 0.5, t + 0.4), m, chamfer=0.1)   # impost
+    arches = []
+    for ua, ub in zip(piers, piers[1:]):
+        a, b = ua + pw / 2, ub - pw / 2
+        rad = (b - a) / 2
+        uc = (a + b) / 2
+        arches.append((uc, rad))
+        n = max(7, int(rad * 2.2) | 1)
+        for k in range(n):
+            t0, t1 = math.pi * k / n, math.pi * (k + 1) / n
+            ri, ro = rad, rad + 1.3
+            pts = [(uc - ri * math.cos(t0), spring + ri * math.sin(t0)), (uc - ri * math.cos(t1), spring + ri * math.sin(t1)),
+                   (uc - ro * math.cos(t1), spring + ro * math.sin(t1)), (uc - ro * math.cos(t0), spring + ro * math.sin(t0))]
+            gap = 0.04
+            prism(key, pts, t - 0.02, wp(w, 0, 0, 0), m, seed=r.randrange(1 << 30))
+        # soffit (under the arch): plain boards of stone following the intrados
+        pass
+    # spandrels: courses from the spring to the top, skipping the arch rings
+    sc = courses(spring, top, 1.1)
+    u_lo, u_hi = piers[0] - pw / 2, piers[-1] + pw / 2
+    for row, (a, b) in enumerate(zip(sc, sc[1:])):
+        cuts = [u_lo]
+        u = u_lo + (r.uniform(0.4, 1.0) if row % 2 else 0.0)
+        while u < u_hi - 0.5:
+            u += r.uniform(1.4, 2.4)
+            cuts.append(min(u, u_hi))
+        if cuts[-1] < u_hi:
+            cuts.append(u_hi)
+        vc = (a + b) / 2
+        for p0, p1 in zip(cuts, cuts[1:]):
+            # split the block where it meets an arch extrados
+            segs = [(p0, p1)]
+            for uc, rad in arches:
+                ro = rad + 1.3
+                if vc - spring < ro:
+                    half = math.sqrt(max(0.0, ro * ro - (vc - spring) ** 2))
+                    segs = [(x, y) for s0, s1 in segs for x, y in ((s0, min(s1, uc - half)), (max(s0, uc + half), s1)) if y - x > 0.25]
+            for x, y in segs:
+                box(key, wp(w, (x + y) / 2, vc, 0), (y - x - 0.06, b - a - 0.06, t), m, jitter=0.01, seed=r.randrange(1 << 30), chamfer=0.09)
+    string_course(w, top + 0.3, u_lo, u_hi, key=key)
+    return arches
+
+
+def grille(w, u0, u1, v0, v1, d=0.0, spacing=0.9):
+    n = max(2, int((u1 - u0) / spacing))
+    for i in range(1, n):
+        u = u0 + (u1 - u0) * i / n
+        cyl("Iron", wp(w, u, v0, d), wp(w, u, v1, d), 0.14, sides=6)
+    for v in (v0 + 0.6, (v0 + v1) / 2, v1 - 0.4):
+        beam("Iron", wp(w, u0, v, d), wp(w, u1, v, d), 0.12, 0.3)
+
+
+def newel_stair(c, r, y0, y1, a0, sweep_deg, key="Stone", post_key="Ashlar", post_r=0.6, ccw=True):
+    """a stone newel (spiral) stair round a central post: wedge treads from a0 (degrees, plan angle in x-z) through
+    sweep_deg, climbing y0 -> y1. Each tread is a solid wedge down to the previous tread (a helical stone flight).
+    Returns the plan angle (degrees) of the top tread."""
+    c = V(c)
+    n = max(3, round(sweep_deg / 30.0))
+    da = sweep_deg / n * (1 if ccw else -1)
+    rise = (y1 - y0) / n
+    for i in range(n):
+        a = math.radians(a0 + da * i)
+        b_ = math.radians(a0 + da * (i + 1.08))
+        top = y0 + rise * (i + 1)
+        pts = [(post_r * math.cos(a), post_r * math.sin(a))]
+        for k in range(4):
+            t = a + (b_ - a) * k / 3
+            pts.append((r * math.cos(t), r * math.sin(t)))
+        pts.append((post_r * math.cos(b_), post_r * math.sin(b_)))
+        if not ccw:
+            pts = pts[::-1]
+        thick = min(2.0, rise + 1.0)
+        prism(key + "_Stair", pts, thick, c + V((0, top - thick / 2, 0)), Matrix(((1, 0, 0), (0, 0, 1), (0, 1, 0))),
+              seed=seed_of("newel", i))
+        mid = (a + b_) / 2
+        cc = c + V((math.cos(mid) * (r + post_r) / 2, top - 0.4, math.sin(mid) * (r + post_r) / 2))
+        B().collider(cc, (r - post_r, 0.8, 2 * math.sin(abs(b_ - a) / 2) * r), frame(V((math.cos(mid), 0, math.sin(mid))), YV))
+    cyl(post_key, c + V((0, y0 - 0.5, 0)), c + V((0, y1 + 3.6, 0)), post_r + 0.05, sides=10)
+    return a0 + da * n

@@ -157,6 +157,8 @@ def build_target(tname, col, tint):
         ob = bpy.data.objects.new(nm, mesh_from_acc(nm, A))
         col.objects.link(ob)
         t = tint.get("Plaster_In" if key.startswith("Plaster_In") else fam) if tint else None
+        if key.endswith("_Core"):   # mortar bed behind coursed stone: darker, so the joints read
+            t = (128, 120, 108)
         ob.data.materials.append(material(fam, t))
         ob["fam"] = fam
         add_mods(ob, fam)
