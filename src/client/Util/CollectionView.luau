@@ -6,6 +6,11 @@
 -- through Shared/Util/CollectionRules. Rows are the menu's plain rows, so the
 -- page works the same on touch (tap buttons) and keyboard / mouse.
 -- No snapshot (flag off) = no entry row in the Grimoire.
+-- 0.48 WP06 (Loot048; Shared/Util/CollectionLog): ACTIVE collections only
+-- (no blocked or empty teaser rows, PX04-21), discovery vs what you hold now
+-- (PX04-22), the next milestone (PX04-23 / 24), spoiler-safe unknown entries
+-- with a regional clue (PX04-25 / 26), "Pin to Adventure Guide" through the
+-- guide's own RequestGuide (PX04-27) and neutral, no-pressure copy (PX04-30).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +20,8 @@ local Cosmetics = require(Shared.Config.Cosmetics)
 local Exploration047 = require(Shared.Config.Exploration047)
 local JourneyFinales = require(Shared.Config.JourneyFinales047)
 local CollectionRules = require(Shared.Util.CollectionRules)
+local CollectionLog = require(Shared.Util.CollectionLog)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 
@@ -60,7 +67,63 @@ local function back(ctx: Ctx, key: string)
 	end)
 end
 
+local function lootOn(): boolean
+	return FeatureFlags.isEnabled("Loot048")
+end
+
+-- 0.48 WP06: one collection, discovery vs ownership, spoiler-safe.
+local function collectionPage048(ctx: Ctx, view: any, collection: Collections.Collection)
+	ctx.row(
+		Text.format("Loot.Collections.Header", {
+			name = collection.name,
+			recorded = view.recorded or 0,
+			live = view.live or 0,
+			pct = view.pct or 0,
+			held = CollectionLog.heldCount(view),
+		}),
+		Text.get("Ui.Collections.Back"),
+		function()
+			ctx.state.collectionOpen = nil
+			ctx.render()
+		end
+	)
+	if FeatureFlags.isEnabled("Guide048") then
+		local key = `Activity:{CollectionLog.guideKey(collection.id)}`
+		ctx.row(Text.get("Loot.Collections.PinHint"), Text.get("Loot.Collections.Pin"), function()
+			Net.get("RequestGuide"):FireServer("Pin", key) -- the guide decides (limit, validity)
+		end)
+	end
+	local nextOne = CollectionLog.nextMilestone(collection, view)
+	if nextOne then
+		ctx.row(Text.format("Loot.Collections.Next", { pct = nextOne.pct, title = titleName(nextOne.title) }))
+	else
+		ctx.row(Text.get("Loot.Collections.AllMilestones"))
+	end
+	for _, milestone in collection.milestones do
+		ctx.row(Text.format("Ui.Collections.Milestone", {
+			pct = milestone.pct,
+			title = titleName(milestone.title),
+			plaque = if milestone.plaque then Text.get("Ui.Collections.Plaque") else "",
+			state = Text.get(
+				if table.find(view.paid or {}, milestone.pct) then "Ui.Collections.Earned" else "Ui.Collections.Locked"
+			),
+		}))
+	end
+	ctx.row(Text.get("Loot.Collections.Legend"))
+	for i, entryId in collection.entries do
+		local line = CollectionLog.entry(entryId, (view.states or {})[i] or 0, collection.region)
+		if line then
+			ctx.row(Text.format(line.key, line.args))
+		end
+	end
+	ctx.row(Text.get("Loot.Collections.NoPressure"))
+end
+
 local function collectionPage(ctx: Ctx, view: any, collection: Collections.Collection)
+	if lootOn() then
+		collectionPage048(ctx, view, collection)
+		return
+	end
 	ctx.row(
 		Text.format("Ui.Collections.Header", {
 			name = collection.name,
@@ -179,7 +242,31 @@ function CollectionView.draw(ctx: Ctx): boolean
 		Net.get("RequestCollections"):FireServer()
 	end)
 	local region = ""
-	for i, collection in Collections.Collections do
+	if lootOn() then
+		-- PX04-21: only collections with something to find today
+		for _, active in CollectionLog.active(s) do
+			local collection, view = active.collection, active.view
+			if collection.region ~= region then
+				region = collection.region
+				ctx.row(Text.format("Ui.Collections.Region", { region = Collections.RegionNames[region] or region }))
+			end
+			ctx.row(
+				Text.format("Loot.Collections.Row", {
+					name = collection.name,
+					recorded = view.recorded or 0,
+					live = view.live or 0,
+					pct = view.pct or 0,
+					held = CollectionLog.heldCount(view),
+				}),
+				Text.get("Ui.Collections.OpenButton"),
+				function()
+					ctx.state.collectionOpen = collection.id
+					ctx.render()
+				end
+			)
+		end
+	end
+	for i, collection in (if lootOn() then {} else Collections.Collections) :: { Collections.Collection } do
 		if collection.region ~= region then
 			region = collection.region
 			ctx.row(Text.format("Ui.Collections.Region", { region = Collections.RegionNames[region] or region }))

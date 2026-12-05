@@ -35,6 +35,8 @@ local Text = require(Shared.Util.Text)
 local HouseThemes = require(Shared.Config.HouseThemes)
 local Placement = require(Shared.Util.Placement)
 local FurnitureRules = require(Shared.Util.FurnitureRules)
+local MuseumRules = require(Shared.Util.MuseumRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local EstateRules = require(Shared.Util.EstateRules)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -47,6 +49,7 @@ local DataService: any
 local HouseService: any
 local UnlockService: any
 local InventoryService: any
+local SettingsService: any
 
 local Notify = Net.get("Notify")
 local canPlace = RateLimit.new(0.15)
@@ -110,7 +113,7 @@ local function material(name: string): Enum.Material
 end
 
 -- One placed piece: drop-in art, else its greybox parts and a name label.
-local function drawPiece(model: Model, piece: Placement.Piece, base: CFrame, uid: string?)
+local function drawPiece(model: Model, piece: Placement.Piece, base: CFrame, uid: string?, plaque: string?)
 	local def = Furniture.Placeable[piece.Id]
 	local parts = FurnitureRules.greybox(piece.Id)
 	if not def or not parts then
@@ -121,6 +124,9 @@ local function drawPiece(model: Model, piece: Placement.Piece, base: CFrame, uid
 	holder:SetAttribute("DecorId", piece.Id)
 	if uid then
 		holder:SetAttribute("ItemUid", uid) -- the actual owned item this display shows
+	end
+	if plaque then
+		holder:SetAttribute("Plaque048", plaque) -- 0.48 WP06: the visitor-safe plaque (MuseumRules)
 	end
 	local folder = ServerStorage:FindFirstChild(ASSET_FOLDER)
 	local asset = folder and folder:FindFirstChild(piece.Id)
@@ -181,6 +187,22 @@ function DecorService:Draw(player: Player)
 	end
 	pruneDisplays(player, data)
 	local shown = FurnitureRules.assignDisplays(data.House.Decor, stashOf(player))
+	-- 0.48 WP06 (Loot048, PX04-33 / 36 / 40): each display carries a plaque of
+	-- verified facts only, in the owner's chosen detail ("Full" / "NameOnly")
+	local plaques: { [number]: string } = {}
+	if FeatureFlags.isEnabled("Loot048") then
+		local byUid: { [string]: any } = {}
+		for _, item in stashOf(player) do
+			byUid[item.uid] = item
+		end
+		local prefs = if SettingsService then SettingsService:Get(player) else nil
+		local mode = if prefs then prefs.MuseumPlaques else nil
+		for index, uid in shown do
+			if byUid[uid] then
+				plaques[index] = MuseumRules.plaque(byUid[uid], mode)
+			end
+		end
+	end
 	local model = Instance.new("Model")
 	model.Name = DECOR_MODEL
 	local top = plot.Size.Y / 2
@@ -190,7 +212,8 @@ function DecorService:Draw(player: Player)
 			model,
 			piece,
 			plot.CFrame * CFrame.new(piece.X, lift, piece.Z) * CFrame.Angles(0, math.rad(piece.R), 0),
-			shown[index]
+			shown[index],
+			plaques[index]
 		)
 	end
 	model.Parent = plot
@@ -512,6 +535,7 @@ function DecorService:Init(registry)
 	HouseService = registry.HouseService
 	UnlockService = registry.UnlockService
 	InventoryService = registry.InventoryService
+	SettingsService = registry.SettingsService
 end
 
 function DecorService:Start()
@@ -538,6 +562,14 @@ function DecorService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		undoStacks[player] = nil
 	end)
+	-- 0.48 WP06 (PX04-40): a new plaque privacy choice redraws the plaques
+	if SettingsService then
+		SettingsService:OnPrefChanged(function(player: Player, key: string)
+			if key == "MuseumPlaques" and FeatureFlags.isEnabled("Loot048") then
+				DecorService:Draw(player)
+			end
+		end)
+	end
 end
 
 return DecorService

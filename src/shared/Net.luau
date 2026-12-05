@@ -298,6 +298,8 @@ local REMOTE_NAMES = {
 	"FeedbackFact", -- (server -> client: { kind = "combo"|"evade", at: Vector3, element?: string, spellId?: string })  presentation fact (FeedbackService, Feedback048); SpellEnded also carries a 6th arg `result` with the flag on
 	-- 0.48 World (WP05)
 	-- 0.48 Loot (WP06)
+	"RequestFavorite", -- (key: string?, on: boolean?)  Loot048: mark / unmark an item uid held anywhere or "Feat:<id>"; nil key = re-send (FavoriteService; marks only, never loss immunity)
+	"FavoriteSnapshot", -- ({ keys: { string } })  Loot048 the player's favorite marks
 	-- 0.48 Recovery (WP07)
 	-- 0.48 Ui (WP08)
 	-- 0.48 Access (WP09)

@@ -2,6 +2,8 @@
 -- 0.46 WP16 IP.3: the character stat sheet (display only). K (or the touch
 -- button) asks the server (RequestStatSheet); the server's snapshot is shown
 -- with the same Shared/Util/StatSheet formatting the server uses.
+-- 0.48 WP06 (Loot048, PX04-41 / 42): who you are comes before the numbers:
+-- lineage (family, rarity) and Path first, from the server's attributes.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
@@ -10,6 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Lineages = require(Shared.Config.Lineages)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -32,16 +36,28 @@ function StatSheetController:Start()
 		if type(sheet) ~= "table" then
 			return
 		end
-		summary.Text = Text.format("Ui.StatSheet.HealthManaPlatesGear", {
-			health = sheet.health,
-			maxHealth = sheet.maxHealth,
-			mana = sheet.mana,
-			maxMana = sheet.maxMana,
-			plates = sheet.plates,
-			maxPlates = sheet.maxPlates,
-			gearScore = sheet.gearScore,
-			format = string.format("%.2f", sheet.wandMultiplier or 1),
-		})
+		local identity = ""
+		if FeatureFlags.isEnabled("Loot048") then
+			local lineage = Lineages.ById[LocalPlayer:GetAttribute("Lineage") or ""]
+			local path = LocalPlayer:GetAttribute("Path")
+			identity = Text.format("Loot.Identity.Line", {
+				lineage = if lineage then lineage.displayName else Text.get("Loot.Identity.Unrevealed"),
+				family = if lineage then lineage.family else "",
+				rarity = if lineage then lineage.rarity else "",
+				path = if type(path) == "string" then path else Text.get("Loot.Identity.NoPath"),
+			}) .. "\n"
+		end
+		summary.Text = identity
+			.. Text.format("Ui.StatSheet.HealthManaPlatesGear", {
+				health = sheet.health,
+				maxHealth = sheet.maxHealth,
+				mana = sheet.mana,
+				maxMana = sheet.maxMana,
+				plates = sheet.plates,
+				maxPlates = sheet.maxPlates,
+				gearScore = sheet.gearScore,
+				format = string.format("%.2f", sheet.wandMultiplier or 1),
+			})
 		Ui.clearRows(list)
 		for index, row in sheet.rows or {} do
 			local label = Ui.label(list, `{row.key}: {row.text}`, UDim2.new(1, -8, 0, 20), nil, 12)

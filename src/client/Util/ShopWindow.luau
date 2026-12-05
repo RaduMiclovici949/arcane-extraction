@@ -4,11 +4,16 @@
 -- can't buy yet and says why; the server checks the same rules on purchase.
 -- Returns the scrolling list (so a caller can append extra rows) and a
 -- refresh function to call when the lock state may have changed.
+-- 0.48 ED-0.48-02 (both profiles): a tome of a spell you already know is
+-- labelled "Known · replacement copy" with the Spellbook's replacement quote
+-- (SpellbookSnapshot.offers: the same server quote the shop charges); a known
+-- spell whose copy you still hold says so and keeps the shop price.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Config.Items)
+local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local ShopRotation = require(Shared.Util.ShopRotation)
 local Net = require(Shared.Net)
@@ -32,11 +37,14 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 	Ui.label(body, options.note, UDim2.new(1, 0, 0, 34), UDim2.fromOffset(0, 0), 13, Ui.Colors.Muted)
 	local list = Ui.list(body, UDim2.new(1, 0, 1, -40), UDim2.fromOffset(0, 40))
 	local rows: { Frame } = {}
+	-- ED-0.48-02: spell id -> replacement quote (number) or true (known, copy held)
+	local known: { [string]: number | boolean } = {}
+	local refresh: () -> ()
 
 	local restock = Ui.label(body, "", UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, 22), 12, Ui.Colors.Muted)
 	restock.TextXAlignment = Enum.TextXAlignment.Right
 	local shownWindow = -1
-	local function refresh()
+	function refresh()
 		for _, row in rows do
 			row:Destroy()
 		end
@@ -53,6 +61,15 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 			if template then
 				local detail = ItemUi.detail(offer.templateId)
 				local text = if detail ~= "" then `{template.displayName}  ·  {detail}` else template.displayName
+				local price = offer.price
+				local spellId = template.kind == "Spell" and template.spellId or nil
+				local learned = if spellId then known[spellId] else nil
+				if typeof(learned) == "number" then
+					price = learned -- the Spellbook's replacement quote (the server charges the same)
+					text ..= `  ·  {Text.get("Ui.ShopWindow.KnownReplacement")}`
+				elseif learned == true then
+					text ..= `  ·  {Text.get("Ui.ShopWindow.KnownHeld")}`
+				end
 				-- 0.47 C04: crafting materials an offer also takes (material sink)
 				if offer.materials then
 					local parts: { string } = {}
@@ -68,7 +85,7 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 					text ..= `  ·  {locked}`
 				else
 					table.insert(actions, {
-						text = `{offer.price} g`,
+						text = `{price} g`,
 						onClick = function()
 							RequestBuy:FireServer(offer.templateId)
 						end,
@@ -79,6 +96,38 @@ function ShopWindow.build(stations: any, options: Options): (ScrollingFrame, () 
 		end
 	end
 	refresh()
+	-- ED-0.48-02: learned spells and their replacement quotes (Spellbook owner)
+	local function applySpellbook(snapshot: any)
+		if type(snapshot) ~= "table" or not list.Parent then
+			return
+		end
+		table.clear(known)
+		for _, spellId in (if type(snapshot.learned) == "table" then snapshot.learned else {}) :: { any } do
+			if type(spellId) == "string" and (Spells :: any)[spellId] then
+				known[spellId] = true
+			end
+		end
+		for _, quote in (if type(snapshot.offers) == "table" then snapshot.offers else {}) :: { any } do
+			if type(quote) == "table" and type(quote.spellId) == "string" and type(quote.price) == "number" then
+				known[quote.spellId] = quote.price
+			end
+		end
+		refresh()
+	end
+	Net.get("SpellbookSnapshot").OnClientEvent:Connect(applySpellbook)
+	local asking = false
+	Net.get("InventorySnapshot").OnClientEvent:Connect(function()
+		-- a bought / lost copy changes the replacement quotes: ask again (debounced)
+		if asking or not list.Parent then
+			return
+		end
+		asking = true
+		task.delay(0.6, function()
+			asking = false
+			Net.get("RequestSpellbook"):FireServer()
+		end)
+	end)
+	Net.get("RequestSpellbook"):FireServer()
 	task.spawn(function()
 		while list.Parent do
 			local now = workspace:GetServerTimeNow()

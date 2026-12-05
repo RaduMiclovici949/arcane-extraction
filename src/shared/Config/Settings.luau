@@ -219,6 +219,17 @@ local prefs: { [string]: Pref } = {
 		group = "Accessibility",
 		flag = "Feedback048",
 	},
+	-- 0.48 Loot (WP06, Loot048): how much a Trophy Gallery plaque tells
+	-- visitors: Full (name, rarity, region, certificate) or NameOnly.
+	-- [DEFAULT] (0.48 autonomous design) Full; never the stash or a location.
+	MuseumPlaques = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "NameOnly" },
+		label = "Trophy plaques",
+		group = "Notifications",
+		flag = "Loot048",
+	},
 	-- 0.48 Targeting (FA-0.48-02, ED-0.48-11). [DEFAULT] (0.48 autonomous design):
 	-- Assisted on every device; strength scales the aim correction (PvP stays
 	-- capped, Config/Targeting.PvpCap); Manual turns every assist off. Keys:

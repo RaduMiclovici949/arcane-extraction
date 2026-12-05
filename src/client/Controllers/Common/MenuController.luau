@@ -319,11 +319,38 @@ function MenuController:Start()
 		row(Text.get("Ui.Menu.AscensionPreviewFirstConfirming"), Text.get("Ui.Menu.Preview"), function()
 			Net.get("RequestAscension"):FireServer("Preview")
 		end)
-		if s then
+		if s and s.preview.gains then
+			-- 0.48 WP06 (Loot048, PX04-49 / 50): readable resets, what stays, the
+			-- marks and displays affected and what the next rank changes
+			local keys: { string } = {}
+			for key in s.preview.lose do
+				table.insert(keys, key)
+			end
+			table.sort(keys)
+			row(Text.get("Loot.Ascension.Resets"))
+			for _, key in keys do
+				row(Text.format("Loot.Ascension.Reset", { what = key, value = tostring(s.preview.lose[key]) }))
+			end
+			if (s.preview.favoritesReset or 0) > 0 then
+				row(Text.format("Loot.Ascension.Favorites", { count = s.preview.favoritesReset }))
+			end
+			if (s.preview.displaysReset or 0) > 0 then
+				row(Text.format("Loot.Ascension.Displays", { count = s.preview.displaysReset }))
+			end
+			row(Text.format("Loot.Ascension.Kept", { kept = table.concat(s.preview.keep, ", ") }))
+			row(Text.format("Loot.Ascension.Gains", {
+				rank = s.preview.nextRank,
+				hp = math.floor((s.preview.gains.maxHealthPct or 0) * 100 + 0.5),
+				mp = math.floor((s.preview.gains.maxManaPct or 0) * 100 + 0.5),
+				xp = math.floor((s.preview.gains.xpBonus or 0) * 100 + 0.5),
+			}))
+		elseif s then
 			for key, value in s.preview.lose do
 				row(Text.format("Ui.Menu.Lose", { key = key, value = value }))
 			end
 			row(Text.format("Ui.Menu.Keep", { concat = table.concat(s.preview.keep, ", ") }))
+		end
+		if s then
 			if s.preview.blocked then
 				row(Text.format("Ui.Menu.Blocked", { blocked = s.preview.blocked }))
 			else
