@@ -45,6 +45,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Encounters = require(Shared.Config.Encounters)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
@@ -250,6 +251,33 @@ local function settle(entry: Running)
 			end
 		end
 	end
+end
+
+-- 0.48 WP07 (read only, PX05-47): this server's bosses that are fighting now
+-- or resting after a defeat, with the seconds until they can be challenged
+-- again. Only this server's own facts: no other server's state is ever
+-- listed (no server-hop incentive; the hop fix itself is 0.65 balance).
+function EncounterService:Availability(): { { id: string, name: string, state: string, left: number? } }
+	local out: { { id: string, name: string, state: string, left: number? } } = {}
+	local fighting: { [string]: boolean } = {}
+	for _, entry in running do
+		if not entry.def.quest and not entry.event and not fighting[entry.def.id] then
+			fighting[entry.def.id] = true
+			table.insert(out, { id = entry.def.id, name = entry.def.displayName, state = "Active", left = nil })
+		end
+	end
+	local now = Clock.now()
+	for id, at in defeatedAt do
+		local def = binding(id)
+		local left = EncounterRules.respawnSeconds(Encounters, id) - (now - at)
+		if def and left > 0 and not fighting[id] then
+			table.insert(out, { id = id, name = def.displayName, state = "Resting", left = math.ceil(left) })
+		end
+	end
+	table.sort(out, function(a, b)
+		return a.id < b.id
+	end)
+	return out
 end
 
 function EncounterService:OnSucceeded(callback: (userIds: { number }, encounterId: string) -> ())
@@ -573,7 +601,7 @@ local function summon(player: Player, def: any, contract: Bosses047.Summon)
 		local wait = respawn - (Clock.now() - (last :: number))
 		Notify:FireClient(
 			player,
-			Text.format(
+			Refusal.text(
 				"Encounter.WasDefeatedRecentlyIt",
 				{ displayName = def.displayName, value = math.ceil(wait / 60) }
 			),
@@ -771,7 +799,7 @@ function EncounterService:Start()
 							local wait = respawn - (Clock.now() - (last :: number))
 							Notify:FireClient(
 								player,
-								Text.format(
+								Refusal.text(
 									"Encounter.WasDefeatedRecentlyIt",
 									{ displayName = def.displayName, value = math.ceil(wait / 60) }
 								),

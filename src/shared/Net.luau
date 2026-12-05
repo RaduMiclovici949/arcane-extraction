@@ -301,6 +301,8 @@ local REMOTE_NAMES = {
 	"RequestFavorite", -- (key: string?, on: boolean?)  Loot048: mark / unmark an item uid held anywhere or "Feat:<id>"; nil key = re-send (FavoriteService; marks only, never loss immunity)
 	"FavoriteSnapshot", -- ({ keys: { string } })  Loot048 the player's favorite marks
 	-- 0.48 Recovery (WP07)
+	"RequestRecovery", -- (action: "View"|"Seen"|"Readiness"|"Status"|"Claim", arg: string?, seq: number?)  Recovery048: recap, readiness preview, read-only timers, recovery-kit claim (InventoryService rules)
+	"RecoveryState", -- ({ kind: "Recap"|"Readiness"|"Status"|"Ack", ... })  Recovery048 read models (RecoveryRules / Readiness048); Ack = { seq, ok, key? }
 	-- 0.48 Ui (WP08)
 	-- 0.48 Access (WP09)
 	-- 0.48 Social (WP10)

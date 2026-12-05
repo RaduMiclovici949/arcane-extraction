@@ -14,6 +14,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Net = require(Shared.Net)
 
@@ -82,7 +83,7 @@ local function waitForSave(player: Player, runId: string?): boolean
 		end
 		task.wait(policy.delay)
 	end
-	Notify:FireClient(player, Text.get("MapSession.WeCouldntConfirmYour"), "bad")
+	Notify:FireClient(player, Refusal.text("MapSession.WeCouldntConfirmYour"), "bad")
 	return false
 end
 

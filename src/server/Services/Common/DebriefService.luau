@@ -10,6 +10,9 @@
 --   run-ended observer   -> settled total; split (Util/Debrief). Runs before
 --                           MapSessionService's observer (same name order),
 --                           so the summary it sends home carries the split.
+-- 0.48 WP07 (Recovery048): the split is also attached to the saved recap
+-- (RecoveryService:AttachDebrief), in the same frame, before
+-- MapSessionService's observer saves and sends the player home.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +26,7 @@ local DebriefService = {}
 
 local DataService: any
 local RaidService: any
+local RecoveryService: any
 
 local startTotals: { [Player]: number } = {}
 local pending: { [Player]: { runId: string?, endTotal: number, discoveries: number } } = {}
@@ -34,6 +38,7 @@ end
 function DebriefService:Init(registry)
 	DataService = registry.DataService
 	RaidService = registry.RaidService
+	RecoveryService = registry.RecoveryService
 end
 
 function DebriefService:Start()
@@ -63,6 +68,9 @@ function DebriefService:Start()
 		startTotals[player] = nil
 		summary.xp =
 			Debrief.split(startTotal, before.endTotal, totalOf(data), before.discoveries, Progression.Xp.firstExtract)
+		if RecoveryService then
+			RecoveryService:AttachDebrief(player, summary.runId, summary.xp)
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		startTotals[player] = nil

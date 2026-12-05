@@ -7,6 +7,10 @@
 -- starter kit, re-equip a saved preset; both work in the Tavern, GC.C.6);
 -- every run shows its XP split (summary.xp from DebriefService: action XP,
 -- extraction bonus, Grimoire discoveries; RB.4).
+-- 0.48 WP07 (Recovery048 on): the screen shows the server's recap of the
+-- AUTHORITATIVE settlement record instead (RecoveryState "Recap", Util/
+-- RecapView): the client summary (RunEnded / teleport data) is not used.
+-- With the flag off this controller behaves exactly as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +19,8 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local RecapView = require(script.Parent.Parent.Parent.Util.RecapView)
 local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -155,6 +161,27 @@ function RunResultController:Start()
 	gui = Ui.screen("RunResult", 15)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
+	if FeatureFlags.isEnabled("Recovery048") then
+		local RequestRecovery = Net.get("RequestRecovery")
+		local shown: string? = nil
+		Net.get("RecoveryState").OnClientEvent:Connect(function(message: any)
+			if typeof(message) ~= "table" then
+				return
+			end
+			if message.kind == "Recap" and typeof(message.recap) == "table" then
+				local recap = message.recap
+				shown = recap.id
+				RecapView.show(gui, recap, function()
+					if shown == recap.id then
+						RequestRecovery:FireServer("Seen")
+					end
+				end)
+			elseif message.kind == "Ack" and typeof(message.seq) == "number" then
+				RecapView.answer(message.seq, message.ok == true, message.key)
+			end
+		end)
+		return
+	end
 	Net.get("RunEnded").OnClientEvent:Connect(show)
 
 	-- Arriving in the Tavern after a teleport from a map

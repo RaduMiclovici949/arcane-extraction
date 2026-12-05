@@ -26,6 +26,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
@@ -77,7 +78,7 @@ local function cancel(player: Player, reason: string?)
 	channeling[player] = nil
 	clearAttributes(player)
 	if reason then
-		Notify:FireClient(player, Text.format("Extraction.ExtractionInterrupted", { reason = reason }), "bad")
+		Notify:FireClient(player, Refusal.text("Extraction.ExtractionInterrupted", { reason = reason }), "bad")
 	end
 end
 

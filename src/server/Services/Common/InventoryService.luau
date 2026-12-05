@@ -55,6 +55,7 @@ local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
 local SchoolStudy = require(Shared.Util.SchoolStudy)
 local Identification = require(Shared.Util.Identification)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
@@ -1587,33 +1588,49 @@ local function onRequestClaim(player: Player, claimId: unknown)
 	if not passesRateLimit(player) then
 		return
 	end
+	InventoryService:ClaimFree(player, claimId :: string)
+end
+
+-- A free claim (Config/Player.FreeClaims, not lesson-only) under the existing
+-- rules: Tavern only, no run, its cooldown, bound items in empty slots. The
+-- same notices as before (plus the 0.48 WP07 next action while Recovery048
+-- is on). Returns true when something was given, else false and the refusal
+-- key (nil = not loaded / not here: refused quietly, as before).
+-- 0.48 WP07: RecoveryService's recovery-kit claim uses it for its
+-- acknowledgement; it grants nothing of its own.
+function InventoryService:ClaimFree(player: Player, claimId: string): (boolean, string?)
+	local claim = PlayerConfig.FreeClaims[claimId]
+	if not claim or claim.lessonOnly then
+		return false, nil
+	end
 	local data = getData(player)
 	if not data or PlaceInfo.kind() ~= "Tavern" then
-		return
+		return false, nil
 	end
 	if data.Run then
-		Notify:FireClient(player, Text.get("Inventory.YouCantClaimGear"), "bad")
-		return
+		Notify:FireClient(player, Refusal.text("Inventory.YouCantClaimGear"), "bad")
+		return false, "Inventory.YouCantClaimGear"
 	end
-	local wait = InventoryService:GetClaimCooldown(player, claimId :: string)
+	local wait = InventoryService:GetClaimCooldown(player, claimId)
 	if wait > 0 then
 		Notify:FireClient(
 			player,
-			Text.format(
+			Refusal.text(
 				"Inventory.CanBeClaimedAgain",
 				{ displayName = claim.displayName, formatWait = formatWait(wait) }
 			),
 			"bad"
 		)
-		return
+		return false, "Inventory.CanBeClaimedAgain"
 	end
-	local given = grantClaim(data, claimId :: string)
+	local given = grantClaim(data, claimId)
 	if #given == 0 then
-		Notify:FireClient(player, Text.get("Inventory.NothingToClaimThose"), "info")
-		return
+		Notify:FireClient(player, Refusal.text("Inventory.NothingToClaimThose"), "info")
+		return false, "Inventory.NothingToClaimThose"
 	end
 	notifyChanged(player, true)
 	Notify:FireClient(player, Text.format("Inventory.Claimed", { concat = table.concat(given, ", ") }), "good")
+	return true, nil
 end
 
 local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index: unknown)
@@ -1745,7 +1762,7 @@ local function onPackRequest(pack: boolean)
 		end
 		if pack then
 			if not InventoryService:Pack(player, uid :: string) then
-				Notify:FireClient(player, Text.get("Inventory.YourBagIsFull"), "bad")
+				Notify:FireClient(player, Refusal.text("Inventory.YourBagIsFull"), "bad")
 			end
 		else
 			InventoryService:Unpack(player, uid :: string)
