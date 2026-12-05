@@ -48,7 +48,8 @@
   "evidence": "13 flags default false, Gameplay on (Config/Features v41)"
  },
  "ED-0.48-11": {
-  "status": "OPEN",
-  "evidence": "Config/Targeting [DEFAULT] strengths (Targeting lane)"
+  "status": "INTEGRATED",
+  "evidence": "Config/Targeting [DEFAULT] strengths + TARGETING.md §1-8; tests/Targeting048",
+  "notes": "numerical tuning carried to 0.65 (HANDOFFS.md)"
  }
 }

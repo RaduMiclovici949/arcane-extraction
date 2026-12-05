@@ -219,11 +219,10 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 
 | status | rows |
 |---|---|
-| OPEN | 16 |
-| INTEGRATED | 468 |
-| EXCLUDED | 3 |
-| DEFERRED_0.5 | 14 |
-| EXTERNAL | 39 |
+| INTEGRATED | 478 |
+| EXCLUDED | 6 |
+| DEFERRED_0.5 | 15 |
+| EXTERNAL | 41 |
 
 | id | WP | status | evidence |
 |---|---|---|---|
@@ -364,7 +363,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX03-025 | PX-WP04 | DEFERRED_0.5 | scenic aerial passages are geography / art; S/M/A are grey-box (FA-0.47-08) |
 | PX03-026 | PX-WP04 | DEFERRED_0.5 | landmark silhouettes readable from the air are 0.5 art; no secret may be revealed (World048 WP05 map layers) |
 | PX03-027 | PX-WP04 | DEFERRED_0.5 | fog / cloud / weather traversal effects are 0.5 art; visibility rules unchanged |
-| PX03-028 | PX-WP04 | OPEN | no existing flight-practice space: brooms only fly in map runs (BroomService:Summon); a hub practice would be new scope (founder / 0.5) |
+| PX03-028 | PX-WP04 | EXCLUDED | requirement is conditional on an existing eligible practice space; none exists (brooms fly only in map runs, BroomService:Summon); flight feedback applies in runs (FEEDBACK.md) |
 | PX03-029 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/TraversalFeedbackController.luau (no camera shake / FOV; streaks follow EffectIntensity / ReducedMotion), src/shared/Config/Settings.luau; tests/Feedback048.spec.luau |
 | PX03-030 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/TraversalFeedbackController.luau (sprint / jump / land / dodge / mount / land); tests/Feedback048.spec.luau |
 | PX03-031 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
@@ -403,7 +402,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX03-064 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (trait / runestone change in InventorySnapshot); tests/Feedback048.spec.luau |
 | PX03-065 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (staged AppraisalReport), FeedbackRules.appraisalSteps; tests/Feedback048.spec.luau |
 | PX03-066 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (HomeSnapshot research.done); tests/Feedback048.spec.luau |
-| PX03-067 | PX-WP04 | OPEN | fishing retired FA-0.47-09; no live feedback target |
+| PX03-067 | PX-WP04 | EXCLUDED | fishing retired by FA-0.47-09; no live target |
 | PX03-068 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (station ambience), src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Stations); tests/Feedback048.spec.luau |
 | PX03-069 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (ProfessionSnapshot rank ups); tests/Feedback048.spec.luau |
 | PX03-070 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CombatFeedbackController.luau, src/client/Controllers/Common/TraversalFeedbackController.luau, src/client/Controllers/Common/CraftFeedbackController.luau, src/client/Controllers/Map/EncounterFeedbackController.luau (no request, non-blocking UI); tests/Feedback048.spec.luau |
@@ -443,7 +442,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX04-04 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau advanced layer (provenance, origin) on demand; note docs/audits/0.48/LOOT.md |
 | PX04-05 | PX-WP06 | INTEGRATED | ItemCard origin (catalogue region / certificate place) only when known; note docs/audits/0.48/LOOT.md |
 | PX04-06 | PX-WP06 | INTEGRATED | ItemCard condition line (Rarity.ConditionByCode) + reveal value/condition; note docs/audits/0.48/LOOT.md |
-| PX04-07 | PX-WP06 | OPEN | no runtime mutation system exists (Ancient/Astral/Ethereal/Corrupted); curses are shown on cards and in comparison; needs a founder decision whether mutations are 0.5 content; note docs/audits/0.48/LOOT.md |
+| PX04-07 | PX-WP06 | EXCLUDED | "as applicable": no runtime mutation system (Ancient / Astral / Ethereal / Corrupted) exists in approved gameplay; curses are presented (LOOT.md) |
 | PX04-08 | PX-WP06 | INTEGRATED | boss gear trait (Config/BossGear047) shown as card trait + origin; Trophy Gallery plaques; note docs/audits/0.48/LOOT.md |
 | PX04-09 | PX-WP06 | INTEGRATED | Collectible purpose, Certified badge, plaques, RareFlex (0.47) - none adds combat power; note docs/audits/0.48/LOOT.md |
 | PX04-10 | PX-WP06 | INTEGRATED | ItemCard.reasons (equip, study, socket, quest, keepsake, collection, display, restore, craft, sell); tests/Loot048.spec.luau: dynamic keys; note docs/audits/0.48/LOOT.md |
@@ -475,7 +474,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX04-36 | PX-WP06 | INTEGRATED | visitors get the Plaque048 attribute only; HomeSnapshot goes to the owner only (HouseService:PushSnapshot); note docs/audits/0.48/LOOT.md |
 | PX04-37 | PX-WP06 | INTEGRATED | display = owned uid that stays in the stash (0.47 FurnitureRules); organize never duplicates; tests/Loot048.spec.luau: custody no-dup; note docs/audits/0.48/LOOT.md |
 | PX04-38 | PX-WP06 | INTEGRATED | MuseumRules.capacity (closed / space / full); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
-| PX04-39 | PX-WP06 | OPEN | achievement exhibits need a display piece per achievement (new furniture = content, not authorized in this lane); milestone plaques shown in the collection log; note docs/audits/0.48/LOOT.md |
+| PX04-39 | PX-WP06 | DEFERRED_0.5 | 0.48 part: milestone plaques in the collection log (MuseumPlaques pref, LOOT.md); per-achievement display pieces are art (FA-0.47-08) |
 | PX04-40 | PX-WP06 | INTEGRATED | Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md |
 | PX04-41 | PX-WP06 | INTEGRATED | src/shared/Util/UiRules.luau (identityLines, appearance) over Config/IdentityLore047; StatSheetController, IdentityController, src/client/Util/MenuSections046.luau + IdentityView047; tests/Ui048.spec.luau identity |
 | PX04-42 | PX-WP06 | INTEGRATED | src/shared/Util/UiRules.luau (identityLines, playstyle) over Config/IdentityLore047 Paths.use; same surfaces; tests/Ui048.spec.luau identity |
@@ -542,7 +541,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX05-43 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.waits research / craft / study / garden (read only; collecting still needs the facility); tests/Recovery048.spec.luau "waits are read-only facts; readiness ... status is read only" |
 | PX05-44 | PX-WP07 | INTEGRATED | src/shared/Util/UiRules.luau (craftActions, craftReason), src/client/Util/CraftingWindow.luau; tests/Ui048.spec.luau crafting |
 | PX05-45 | PX-WP07 | INTEGRATED | audit: MerchantService is one prompt that sells (no greeting step), BulkService 'Choose items' (0.46); seam: World lane NPC lines must not add a greeting before service; tests/Recovery048.spec.luau "(audit only; no code change) see RECOVERY.md §5" |
-| PX05-46 | PX-WP07 | OPEN | Repeated-loot feedback / acceleration lives in LootRevealController + ItemUi (Loot lane, WP06); not edited by this lane by rule. Seam recorded in RECOVERY.md. |
+| PX05-46 | PX-WP07 | INTEGRATED | Shared/Util/LootPresentation.plan: familiar finds use Reveal.repeatSeconds (<= first-time seconds) and overflow folds into "+N more"; tests/Loot048 "repeats are faster". Acceleration = the already approved search sources only, unchanged (no new acceleration; tuning 0.65) |
 | PX05-47 | PX-WP07 | INTEGRATED | EncounterService:Availability (read only, this server only, no cross-server list), src/client/Controllers/Common/RecoveryController.luau Status window, Refusal next action on Encounter.WasDefeatedRecentlyIt; hop fix 0.65; tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
 | PX05-48 | PX-WP07 | INTEGRATED | existing EventBannerController + WorldService ActiveEvent / ActiveEventGoal / EventContribution (0.46, tests/Integration045, Tutorial046); WP04 feedback lane; no change here; tests/Recovery048.spec.luau "(audit only) see RECOVERY.md §5" |
 | PX05-49 | PX-WP07 | INTEGRATED | src/client/Controllers/Common/RecoveryController.luau 'While you wait' line, Next.Cooldown / Next.BossResting next actions, recap ChangeActivity -> guide; tests/Recovery048.spec.luau "every audited refusal has its reason and a next action" |
@@ -737,16 +736,16 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX08-48 | PX-WP00 | INTEGRATED | CONTRACTS.md C-GUIDE empty state / C-PROJ stale+pending states |
 | PX08-49 | PX-WP00 | INTEGRATED | CONTRACTS.md C-OWN table |
 | PX08-50 | PX-WP00 | INTEGRATED | tools/audit/reconcile048.py + docs/audits/0.48/status/*.json + RECONCILIATION_TABLES.md |
-| PX08-51 | PX-WP13 | OPEN |  |
-| PX08-52 | PX-WP13 | OPEN |  |
-| PX08-53 | PX-WP13 | OPEN |  |
-| PX08-54 | PX-WP13 | OPEN |  |
-| PX08-55 | PX-WP13 | OPEN |  |
-| PX08-56 | PX-WP13 | OPEN |  |
-| PX08-57 | PX-WP13 | OPEN |  |
-| PX08-58 | PX-WP13 | OPEN |  |
-| PX08-59 | PX-WP13 | OPEN |  |
-| PX08-60 | PX-WP13 | OPEN |  |
+| PX08-51 | PX-WP13 | INTEGRATED | PX-G0: v0.47 07373bf accepted (FA-0.47-17); EXECUTION_STATE.md gates |
+| PX08-52 | PX-WP13 | INTEGRATED | status/*.json (540 rows) -> reconcile048.py clean -> RECONCILIATION_TABLES.md; lane notes map requirement -> file / test |
+| PX08-53 | PX-WP13 | EXTERNAL | lane tests check real-fact sourcing (Guide, Return, Analytics, Loot honest presentation); confirming no placeholder at runtime needs the independent reviewer (docs/UPDATE_0.48.md §6) |
+| PX08-54 | PX-WP13 | INTEGRATED | reconcile048.py: 65/65 catalogue files, 132 GDE rows; BIBLE_COVERAGE.md |
+| PX08-55 | PX-WP13 | INTEGRATED | all 0.48 systems flagged off in Release (tests/Release047H); full suite 2509/2509 incl. every 0.47 spec; unflagged ED-01/02 listed in docs/UPDATE_0.48.md §2 |
+| PX08-56 | PX-WP13 | INTEGRATED | docs/UPDATE_0.48.md §5 founder review list |
+| PX08-57 | PX-WP13 | INTEGRATED | docs/audits/0.48/HANDOFFS.md (tools/audit/handoff048.py) |
+| PX08-58 | PX-WP13 | EXTERNAL | independent review by founder / designated human / evidence-based ChatGPT; Claude does not self-certify |
+| PX08-59 | PX-WP13 | INTEGRATED | docs/audits/0.48/BIBLE_COVERAGE.md: 42 sections + omission / consistency checks |
+| PX08-60 | PX-WP13 | INTEGRATED | docs/UPDATE_0.48.md §6: no runtime, enjoyment, retention or launch claims |
 
 ### Decision / obligation rows
 
@@ -762,7 +761,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | ED-0.48-08 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau |
 | ED-0.48-09 | INTEGRATED | src/shared/Util/SocialRules048.luau (fixtureRoles), src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau |
 | ED-0.48-10 | INTEGRATED | 13 flags default false, Gameplay on (Config/Features v41) |
-| ED-0.48-11 | OPEN | Config/Targeting [DEFAULT] strengths (Targeting lane) |
+| ED-0.48-11 | INTEGRATED | Config/Targeting [DEFAULT] strengths + TARGETING.md §1-8; tests/Targeting048 |
 | FA-0.48-02.1 | INTEGRATED | src/shared/Util/TargetSelect.luau (score/step/lock/lockOn/switch/release/validity), src/client/Controllers/Common/TargetingController.luau; tests/Targeting048.spec.luau 'stable selection, lock / switch / release, invalidation' |
 | FA-0.48-02.2 | INTEGRATED | TargetingController (one Occluded Highlight + shape glyph, palette), TargetSelect.colorFor/glyphFor, Config/Targeting.Colors/Glyphs; tests/Targeting048.spec.luau 'highlight look', 'never through walls' |
 | FA-0.48-02.3 | INTEGRATED | TargetingController.refreshSpell (slot / Loadout change), TargetSelect.resolve; tests/Targeting048.spec.luau 'profiles follow each spell's real mechanics', 'selecting a slot never casts' |

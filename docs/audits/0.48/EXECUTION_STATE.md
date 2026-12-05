@@ -20,23 +20,18 @@ Status register: `status/*.json` → `tools/audit/reconcile048.py` → `RECONCIL
 - Reconciliation: 132 GDE rows (128 active / 4 inactive), 65 of 65 catalogue files bound to a 0.47 module or generator, and 520 + 20 status rows (`reconcile048.py` clean).
 - Full suite on the WP00 tree: 2100 passed and 4 failed. All 4 were save-history pins for v34; they were fixed and re-run green in the targeted specs.
 
-## Waves (dependency order, Registers/Work_packages_14.csv)
-| Wave | Lane (branch `feature/0.48-<lane>`) | WPs / items | State |
+## Waves (all merged on integration, 2026-12-05)
+| Wave | Lane | WPs / items | Merge |
 |---|---|---|---|
-| 1 | prologue | WP01 + ED-0.48-03..08 (OB-H-16..21) | launched |
-| 1 | targeting | FA-0.48-02 + WP09 combat input PX06-01..10, 16, 19 | launched |
-| 1 | guide | WP02 (Adventure Guide, goals) | launched |
-| 1 | feedback | WP04 (spell / encounter / event / hazard / flight / profession / extraction feedback) | launched |
-| 2 | discovery | WP03 + ED-0.48-01 (Grimoire live denominator) | waits for wave 1 merge |
-| 2 | world | WP05 (NPC lines, magical world) | waits |
-| 2 | loot | WP06 + ED-0.48-02 (replacement quote) | waits |
-| 2 | recovery | WP07 | waits |
-| 3 | ui | WP08 (menu groups, HUD, screen register) | waits |
-| 3 | access | WP09 remainder (touch layout, accessibility settings) | waits |
-| 3 | social | WP10 + ED-0.48-09 | waits |
-| 3 | return | WP11 + ED-0.48-05 recap entry | waits |
-| 4 | analytics | WP12 | waits |
-| 4 | parent | WP13 integration, Studio benchmarks, handoffs, final report | - |
+| 1 | prologue, targeting, guide, feedback | WP01, FA-0.48-02, WP02, WP04 | a7a1efd (full suite 2225/2225) |
+| 2 | discovery, world, loot, recovery | WP03 + ED-01, WP05, WP06 + ED-02, WP07 | d87bba7 (full suite 2339/2339) |
+| 3 | ui, access, social, return | WP08, WP09, WP10 + ED-09, WP11 + ED-05 | 330d190, 5985ad8, 33b35ed, df4f582 |
+| 4 | analytics | WP12 | final merge |
+| - | parent | WP13: integration seams, HANDOFFS.md, BIBLE_COVERAGE.md, docs/UPDATE_0.48.md | this branch |
+
+Integration seams fixed by the parent: arrest-confiscated pouch items in the run recap; Guide key O (N = menu); rarity named in item rows; SocialHub in the input registry; screen-register rows for late surfaces; welcome-back card waits behind the run recap (recap = modal sheet).
+
+Studio: not run. The founder must click Connect in the Rojo plugin (Rojo serves this worktree on 34872); every lane's benchmark script is listed in `HANDOFFS.md`. No row is RUNTIME_VERIFIED.
 
 ## Parent duties per merge
 1. Merge the lane, then run `stylua` / `selene` / `luau-lsp`, the targeted specs and `reconcile048.py`.

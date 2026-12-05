@@ -109,8 +109,9 @@
   "evidence": "fog / cloud / weather traversal effects are 0.5 art; visibility rules unchanged"
  },
  "PX03-028": {
-  "status": "OPEN",
-  "evidence": "no existing flight-practice space: brooms only fly in map runs (BroomService:Summon); a hub practice would be new scope (founder / 0.5)"
+  "status": "EXCLUDED",
+  "evidence": "requirement is conditional on an existing eligible practice space; none exists (brooms fly only in map runs, BroomService:Summon); flight feedback applies in runs (FEEDBACK.md)",
+  "notes": "a hub flight-practice space would be new content: carried as a 0.5 candidate in HANDOFFS.md"
  },
  "PX03-029": {
   "status": "INTEGRATED",
@@ -145,8 +146,8 @@
   "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (HomeSnapshot research.done); tests/Feedback048.spec.luau"
  },
  "PX03-067": {
-  "status": "OPEN",
-  "evidence": "fishing retired FA-0.47-09; no live feedback target"
+  "status": "EXCLUDED",
+  "evidence": "fishing retired by FA-0.47-09; no live target"
  },
  "PX03-068": {
   "status": "INTEGRATED",

@@ -105,8 +105,9 @@
   "evidence": "ItemCard condition line (Rarity.ConditionByCode) + reveal value/condition; note docs/audits/0.48/LOOT.md"
  },
  "PX04-07": {
-  "status": "OPEN",
-  "evidence": "no runtime mutation system exists (Ancient/Astral/Ethereal/Corrupted); curses are shown on cards and in comparison; needs a founder decision whether mutations are 0.5 content; note docs/audits/0.48/LOOT.md"
+  "status": "EXCLUDED",
+  "evidence": "\"as applicable\": no runtime mutation system (Ancient / Astral / Ethereal / Corrupted) exists in approved gameplay; curses are presented (LOOT.md)",
+  "notes": "if a mutation system is ever approved, the recognition rule carries (HANDOFFS.md)"
  },
  "PX04-08": {
   "status": "INTEGRATED",
@@ -233,8 +234,8 @@
   "evidence": "MuseumRules.capacity (closed / space / full); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-39": {
-  "status": "OPEN",
-  "evidence": "achievement exhibits need a display piece per achievement (new furniture = content, not authorized in this lane); milestone plaques shown in the collection log; note docs/audits/0.48/LOOT.md"
+  "status": "DEFERRED_0.5",
+  "evidence": "0.48 part: milestone plaques in the collection log (MuseumPlaques pref, LOOT.md); per-achievement display pieces are art (FA-0.47-08)"
  },
  "PX04-40": {
   "status": "INTEGRATED",

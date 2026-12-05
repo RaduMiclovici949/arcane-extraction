@@ -146,8 +146,8 @@
   "evidence": "audit: MerchantService is one prompt that sells (no greeting step), BulkService 'Choose items' (0.46); seam: World lane NPC lines must not add a greeting before service; tests/Recovery048.spec.luau \"(audit only; no code change) see RECOVERY.md §5\""
  },
  "PX05-46": {
-  "status": "OPEN",
-  "evidence": "Repeated-loot feedback / acceleration lives in LootRevealController + ItemUi (Loot lane, WP06); not edited by this lane by rule. Seam recorded in RECOVERY.md."
+  "status": "INTEGRATED",
+  "evidence": "Shared/Util/LootPresentation.plan: familiar finds use Reveal.repeatSeconds (<= first-time seconds) and overflow folds into \"+N more\"; tests/Loot048 \"repeats are faster\". Acceleration = the already approved search sources only, unchanged (no new acceleration; tuning 0.65)"
  },
  "PX05-47": {
   "status": "INTEGRATED",
