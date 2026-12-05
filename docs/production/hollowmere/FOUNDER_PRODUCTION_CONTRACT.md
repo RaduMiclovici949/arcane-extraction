@@ -219,6 +219,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | Village-core masterplan r4 proposed (`H02/masterplan/MASTERPLAN.md`): 10 plots, 4 streets, square, U01 cellar + U02 sewers; all automated plan checks pass (SET-03); Blender + Studio massing views (SET-02); occupant briefs (OCC-01..04); 98-row SET-05 crosswalk; open decisions D1 canon suggested footprints, D2 H.HOME binding, D3 Smithy occupant, D4 Pip placement. Awaiting founder approval; no batch started. |
 | 2026-12-05 | (A6) Masterplan decisions: **D1** canonical *functional* space requirements govern, not suggested dimensions; compact multi-storey approved where appropriate; authority to extend Market Street, relocate the Town Hall, expand plots, adjust terrain; masterplan dimensions are not fixed. **D2** NPC homes/workplaces bound at migration; architecture and interiors reflect each occupant. **D3** Smithy occupant at Claude's creative authority; an unstaffed forge must not read as missing content; any new inhabitant fits lore, economy and relationships without new systems. **D4** Pip: market-day pitch at the river steps, otherwise the inn. **D5** PER-03 deferred to representative settlement performance validation; no upload spent on it without a measured benefit. Final visual approval of cottage v006 and the masterplan follows founder inspection of the renders. |
 | 2026-12-05 | Masterplan r5 applies A6 (`H02/masterplan/MASTERPLAN.md`; r4 kept in `r4/`): per-building canonical room programme + automated programme ≤ usable-area check (D1); market place on the crest with the Weighhouse as island market house (open vaulted arcade = canon public hall), U01 under it (84% of canon footprint), Town Hall relocated to the east head on a podium, H01v2 east roads rerouted round it to rejoin at (201,−207); D01 adjacency chain honoured; homes bound incl. Maeve Thorn P11 and Sergeant Holt P12 (D2); **D3: one new inhabitant, Hobb Ember (smith, Lark Ember's brother; dialogue + schedule only, no shop/quest/system), making 41 named NPCs (OCC-01 count) — founder may veto**; D4 Pip; D5 PER-03 deferred. All plan checks pass. Awaiting founder visual approval. |
+| 2026-12-05 | (A7) **Cottage v006 approved** as the Hollowmere residential golden sample and architectural benchmark (construction language, not a template). **Masterplan r5 approved** as the village-core production foundation (dimensions remain refinable). Hobb Ember approved provisionally (low scope, no systems). Next: the village-core production batch as one place (square, Market Street, Market Place, Weighhouse, Bakery, Apothecary, Jeweler, Smithy, Watch Post, Mayor's House, key homes, yards, lanes, steps, retaining walls, stalls, plot boundaries), distinct building identities, underground (U01, U02, basements, tunnels) built with the surface, gameplay mapping preserved; looks before triangle optimization. |
 
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
@@ -256,7 +257,7 @@ Founder decisions D1–D5 answered 2026-12-05 (A6; decision log). Open: founder 
 
 Copied by script from the session transcript; never edit. A1 = HOLLOWMERE FIRST (message 6). A2 = H01 rejection
 (1825). A3 = H01v2 approval and H02 start (3092). A4 = H02 v005 approval + the 12-section Golden Sample Review & Scope
-Reconciliation (5635). A5 = Executive Production Decisions & Mandatory Contract Reconciliation (7027). A6 = masterplan decisions D1–D5 (after masterplan r4).
+Reconciliation (5635). A5 = Executive Production Decisions & Mandatory Contract Reconciliation (7027). A6 = masterplan decisions D1–D5 (after masterplan r4). A7 = approval of cottage v006 + masterplan r5; village-core production batch.
 
 ### A1 — HOLLOWMERE FIRST (transcript message 6)
 
@@ -2036,3 +2037,85 @@ Preserve the complete founder production contract, particularly architectural in
 Do not treat the current masterplan's dimensions as immutable constraints. Continue refining spatial composition wherever necessary.
 
 Final visual approval of the cottage and masterplan follows my inspection of the renders.
+
+### A7 — Approval of cottage v006 and masterplan r5; village-core production batch (2026-12-05)
+
+<!-- verbatim founder text below; do not edit -->
+
+Approved: cottage v006 and masterplan r5.
+
+This is the right direction. Continue.
+Approval notes
+- Cottage v006 is approved as the Hollowmere residential golden sample and architectural benchmark.
+- Masterplan r5 is approved as the village-core production foundation.
+Important execution conditions
+1. Do not turn this into isolated hero pieces.
+   The next goal is not “another nice house.”
+   The goal is to consolidate a real, believable village core with coherent streets, plots, yards, relationships, elevation changes, sightlines and occupant logic.
+2. Preserve settlement beauty over artificial compactness.
+   Room programmes, visual composition, gameplay function and believable settlement character matter more than rigid footprint minimization.
+   If a building or street needs more room to look right, function right or feel right, expand it.
+3. Do not copy-paste the cottage.
+   Use it as a construction language benchmark, not a repeated building.
+   Each building type must have its own identity:
+   - bakery
+   - apothecary
+   - jeweler
+   - linen loft
+   - watch post
+   - mayor’s house
+   - weighhouse
+   - smithy
+   - cottages / homes
+     They should feel like members of the same settlement family, not duplicates.
+4. Consolidate a real village before broad batching.
+   Build the village core as an actual place first:
+   - Village Square
+   - Market Street
+   - Market Place
+   - Weighhouse
+   - Bakery
+   - Apothecary
+   - Jeweler
+   - Smithy
+   - Watch Post
+   - Mayor’s House
+   - key homes, yards, lanes, steps, retaining walls, stalls and plot boundaries
+   I want this to read as a lived-in settlement, not scattered approved assets.
+5. Underground spaces are mandatory, not optional later decoration.
+   Preserve and integrate:
+   - Under-Market Cellar
+   - Sewers
+   - basements
+   - tunnels
+   - boss-related underground spaces
+   - hidden or explorable underground connections where canon requires them
+   Do not forget them during surface production.
+6. Follow coded gameplay content and canonical mapping.
+   The visual world must accommodate existing gameplay:
+   - content ids
+   - sites
+   - NPC homes
+   - workplaces
+   - quest locations
+   - containers
+   - underground spaces
+   - boss spaces
+   - routes and adjacencies
+   Do not make a beautiful but non-functional village.
+7. Do not sacrifice looks just to reduce triangle count.
+   Visual quality remains a priority.
+   Optimize after validating the intended look and composition.
+   Use triangle counts as a measured production concern, not as permission to make buildings visually weak.
+8. Hobb Ember is approved provisionally.
+   He is acceptable as a practical settlement inhabitant if he remains a low-scope NPC with no unnecessary systems expansion.
+Next step
+Proceed with the village-core production batch, not random building production.
+
+I want the next review to show:
+- a coherent village core,
+- multiple finished building types with distinct personalities,
+- integrated streets / plots / steps / lanes / yards,
+- visible settlement life logic,
+- and clear evidence that underground and gameplay mapping are being preserved.
+Do not merge anything to main. Continue on the production branch.
