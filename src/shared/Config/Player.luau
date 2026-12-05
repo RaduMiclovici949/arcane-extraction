@@ -4,7 +4,17 @@
 -- One item of a free claim: where it goes (equipIndex only for spells; nil =
 -- first empty spell slot).
 export type ClaimGrant = { templateId: string, equipKind: "Spell" | "Armor" | "Bag", equipIndex: number? }
-export type FreeClaim = { displayName: string, cooldown: number, onlyEmptySlots: boolean, items: { ClaimGrant } }
+-- lessonOnly / flag (0.48 WP01): granted only by its lesson
+-- (InventoryService:GrantLessonClaim), never through RequestClaim, and only
+-- while `flag` is on; not listed in ClaimOrder.
+export type FreeClaim = {
+	displayName: string,
+	cooldown: number,
+	onlyEmptySlots: boolean,
+	items: { ClaimGrant },
+	lessonOnly: boolean?,
+	flag: string?,
+}
 
 local freeClaims: { [string]: FreeClaim } = {
 	StarterKit = {
@@ -23,6 +33,20 @@ local freeClaims: { [string]: FreeClaim } = {
 		onlyEmptySlots = false,
 		items = {
 			{ templateId = "Spell_FrostBolt", equipKind = "Spell" },
+		},
+	},
+	-- 0.48 WP01 (ED-0.48-07, FE11): the Ward lesson's bound introductory
+	-- Arcane Ward (first empty spell slot, else the stash). Bound like every
+	-- claim: never sold, 0 gear score, lost on death. Cooldown as Frost Bolt
+	-- [DEFAULT] (0.48 autonomous design).
+	WardLesson = {
+		displayName = "Arcane Ward",
+		cooldown = 30 * 60,
+		onlyEmptySlots = false,
+		lessonOnly = true,
+		flag = "Prologue048",
+		items = {
+			{ templateId = "Spell_ArcaneWard", equipKind = "Spell" },
 		},
 	},
 }

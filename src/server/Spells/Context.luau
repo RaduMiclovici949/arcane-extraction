@@ -364,7 +364,7 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		end
 		-- 0.3 combat model (CombatModel flag, 1 / no crit when off): wand tier x
 		-- enhancement once per hit; a real crit roll (capped chance, x1.5)
-		amount *= ctx.Gear:WandMultiplier(caster)
+		amount *= ctx.Gear:WandMultiplier(caster, humanoid) -- 0.48 WP01: target-scoped trial loaner
 		if CombatMath.rollCrit(gearStats.critChance or 0, math.random()) then
 			amount *= CombatMath.critMultiplier()
 		end

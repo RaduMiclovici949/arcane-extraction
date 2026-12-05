@@ -39,6 +39,24 @@
 -- -> TutorialSnapshot(snapshot) and the "TutorialStep" Player attribute.
 -- The snapshot carries the MON.10 measurement (seconds from the tutorial
 -- start to the first expedition, the whole duration and a step timeline).
+--
+-- 0.48 WP01 (Prologue048 flag; off = everything above, unchanged):
+--   * Prologue (ED-0.48-03): a tutorial that STARTS in the Tavern also gets
+--     Onboarding.Tutorial.Prologue = { Stage, StartedAt, Carried? }
+--     (Shared/Util/PrologueRules; SaveGuard.RECORDS, no version bump). The
+--     world is PrologueService (Tavern); it changes the state only through
+--     :AdvancePrologue / :BankIntroBell here. The opening is no run and no
+--     admission (decision 507). :BankIntroBell pays the SAME one-time bell
+--     as the Map route (receipt tutorial:FloodBell + Steps.Bell), tagged
+--     o = "intro" (ED-0.48-04; the Map route tags it too while the flag is on).
+--   * Keepsake catch-up (ED-0.48-05): :KeepsakeEligible / :ClaimKeepsake,
+--     same receipt, so a profile gets at most one bell ever.
+--   * Optional extra steps Ward / Path (ED-0.48-07, Config/Prologue048.Extras,
+--     saved in Onboarding.Tutorial.Extra): shown in the hub after the bell,
+--     completed by their fact (:Signal "WardCaught", IdentityService Path
+--     chosen) or "Got it" after ackAfter. Never part of Config/Tutorial.Steps.
+--   * Measure points: :OnMilestone(callback(player, name, info)) for the
+--     analytics lane (WP12); Join / Skipped here, the rest from PrologueService.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +64,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Tutorial = require(Shared.Config.Tutorial)
 local TutorialSteps = require(Shared.Util.TutorialSteps)
+local Prologue = require(Shared.Config.Prologue048)
+local PrologueRules = require(Shared.Util.PrologueRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Text = require(Shared.Util.Text)
@@ -65,6 +85,7 @@ local RaidService: any
 local LootService: any -- Map only
 local ReceiptService: any
 local SpellbookService: any
+local IdentityService: any -- 0.48 WP01 (the Path extra step)
 
 local Snapshot = Net.get("TutorialSnapshot")
 local Notify = Net.get("Notify")
@@ -75,9 +96,16 @@ local canRequest = RateLimit.new(0.25)
 local shown: { [Player]: { id: string, at: number } } = {}
 local focus: { [Player]: string } = {}
 local lastCrimeNotice: { [Player]: number } = {}
+local joinedAt: { [Player]: number } = {} -- 0.48 WP01 measure points
+local milestoneCallbacks: { (Player, string, any) -> () } = {}
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Onboarding")
+end
+
+-- 0.48 WP01: the prologue, keepsake, extras and intro tag (off = 0.47 exactly)
+local function prologueOn(): boolean
+	return enabled() and FeatureFlags.isEnabled("Prologue048")
 end
 
 local function place(): string
@@ -109,6 +137,13 @@ local function viewOf(player: Player, state: TutorialSteps.State, onboarding: an
 		return nil
 	end
 	local step = TutorialSteps.view(state, place(), focus[player])
+	-- 0.48 WP01: an optional extra step (Ward / Path) comes first in the hub
+	if prologueOn() and place() == "Hub" and focus[player] == nil then
+		local prologue = (state :: any).Prologue
+		if not PrologueRules.active(prologue, true) then
+			step = PrologueRules.extraView(state, FeatureFlags.isEnabled) or step
+		end
+	end
 	local current = shown[player]
 	if step and (not current or current.id ~= step) then
 		shown[player] = { id = step, at = os.clock() }
@@ -131,7 +166,9 @@ function TutorialService:Snapshot(player: Player): any?
 	end
 	local step = viewOf(player, state, onboarding)
 	local def = if step then Tutorial.ById[step] else nil
+	local extra = if step and not def then Prologue.ExtraById[step] else nil
 	local done, total = TutorialSteps.progress(state)
+	local prologue = (state :: any).Prologue
 	return {
 		active = isActive(state, onboarding),
 		step = step,
@@ -143,6 +180,13 @@ function TutorialService:Snapshot(player: Player): any?
 				and def.signal ~= "client"
 				and def.ackAfter
 			then math.max(0, math.ceil(def.ackAfter - shownFor(player, def.id)))
+			elseif extra then math.max(0, math.ceil(extra.ackAfter - shownFor(player, extra.id)))
+			else nil,
+		-- 0.48 WP01 (nil while Prologue048 is off): the optional step flag and
+		-- the prologue stage (the step panel hides while the opening runs)
+		optional = if extra then true else nil,
+		prologue = if prologueOn() and PrologueRules.active(prologue, isActive(state, onboarding))
+			then prologue.Stage
 			else nil,
 		crime = state.Crime,
 		firstExpeditionSeconds = TutorialSteps.firstExpeditionSeconds(state),
@@ -171,6 +215,9 @@ function TutorialService:Signal(player: Player, signal: string): string?
 		return nil
 	end
 	local id = TutorialSteps.signal(state, signal, place(), Clock.now())
+	if not id and prologueOn() then
+		id = PrologueRules.extraSignal(state, signal, Clock.now()) -- 0.48 WP01 extras
+	end
 	if id then
 		if focus[player] == id then
 			focus[player] = nil
@@ -218,8 +265,165 @@ function TutorialService:Begin(_player: Player, data: any): boolean
 		TutorialSteps.noteRun(state, now)
 		TutorialSteps.signal(state, "JoinMap", place(), now)
 	end
+	-- 0.48 WP01: a tutorial that starts in the Tavern opens in the protected
+	-- forecourt (a Studio map test or a map join keeps the 0.47 Map route)
+	if prologueOn() and not data.Run and PlaceInfo.kind() == "Tavern" then
+		(state :: any).Prologue = PrologueRules.new(now)
+	end
 	data.Onboarding.Tutorial = state
 	return true
+end
+
+---------------------------------------------------------------------------
+-- 0.48 WP01: measure points, the protected prologue, the intro keepsake
+
+-- Measure points (bible 08 / FE "measure join, control, accepted cast,
+-- confirmed hit and victory separately"): callback(player, name, info) with
+-- info = { at, sinceJoin, replay? , ... }. Fire-and-forget (task.spawn);
+-- nothing here depends on a subscriber (analytics is the WP12 lane).
+function TutorialService:OnMilestone(callback: (Player, string, any) -> ())
+	table.insert(milestoneCallbacks, callback)
+end
+
+function TutorialService:Milestone(player: Player, name: string, info: { [string]: any }?)
+	if not table.find(Prologue.Milestones, name) then
+		return
+	end
+	local fact: { [string]: any } = if info then table.clone(info) else {}
+	fact.at = Clock.now()
+	local joined = joinedAt[player]
+	fact.sinceJoin = if joined then math.max(0, os.clock() - joined) else nil
+	for _, callback in milestoneCallbacks do
+		task.spawn(callback, player, name, fact)
+	end
+end
+
+-- The live prologue record of an active tutorial, or nil.
+local function prologueOf(player: Player): (any?, any?)
+	if not prologueOn() then
+		return nil, nil
+	end
+	local state, onboarding = stateOf(player)
+	if not state then
+		return nil, nil
+	end
+	local prologue = (state :: any).Prologue
+	if PrologueRules.active(prologue, isActive(state, onboarding)) then
+		return prologue, state
+	end
+	return nil, nil
+end
+
+-- The prologue stage ("Fight" | "Recess" | "Carry"), or nil when none runs.
+function TutorialService:PrologueStage(player: Player): string?
+	local prologue = prologueOf(player)
+	return if prologue then prologue.Stage else nil
+end
+
+-- A durable stage change ("Yield", "Take", "Leave"; "Bank" only through
+-- :BankIntroBell). Returns true when it changed.
+function TutorialService:AdvancePrologue(player: Player, event: string): boolean
+	if event == "Bank" then
+		return false
+	end
+	local prologue = prologueOf(player)
+	if not prologue or not PrologueRules.advance(prologue, event) then
+		return false
+	end
+	refresh(player)
+	return true
+end
+
+-- Creates the one intro Flood Bell inside a receipt claim (`d` = the save
+-- being changed) and marks the Bell step there. Errors abort the claim.
+local function payBell(player: Player, d: any, origin: string?): string
+	local bank = Tutorial.FirstBank
+	local item = InventoryService:CreateItem(bank.item, nil, nil, origin)
+	if not item then
+		error(`first-extraction keepsake {bank.item} has no template`)
+	end
+	local where = InventoryService:Deliver(player, item, Text.get("Tutorial.Bell.Source"))
+	if where == "Failed" then
+		error("first-extraction keepsake could not be delivered")
+	end
+	local tutorial = type(d.Onboarding) == "table" and d.Onboarding.Tutorial
+	if type(tutorial) == "table" and type(tutorial.Steps) == "table" then
+		TutorialSteps.signal(tutorial, "Banked", "Map", Clock.now())
+	end
+	return where
+end
+
+-- ED-0.48-03: the Town Hall Arch channel finished with the bell carried.
+-- Pays the same one-time bell as the Map route (receipt + Steps.Bell) and
+-- ends the prologue. "duplicate" ends it without a second bell; a refused
+-- claim keeps the bell carried so the player can channel again.
+-- Returns the receipt outcome and where the bell went.
+function TutorialService:BankIntroBell(player: Player): (string, string?)
+	local prologue, state = prologueOf(player)
+	if not prologue or prologue.Stage ~= "Carry" or prologue.Carried ~= true then
+		return "rejected", nil
+	end
+	local bank = Tutorial.FirstBank
+	local where: string? = nil
+	local outcome = ReceiptService:Claim(player, bank.receipt, bank.kind, function(d: any)
+		where = payBell(player, d, "intro")
+		local live = d.Onboarding.Tutorial.Prologue
+		PrologueRules.advance(live, "Bank")
+	end)
+	if outcome == "duplicate" then
+		TutorialSteps.signal(state :: any, "Banked", "Map", Clock.now()) -- paid before: no second bell
+		PrologueRules.advance(prologue, "Bank")
+	end
+	refresh(player)
+	return outcome, where
+end
+
+-- ED-0.48-05: may this profile claim the keepsake now (Tavern counter)?
+-- The Adventure Guide / return recap (WP02 / WP11) read this; nothing pushes it.
+function TutorialService:KeepsakeEligible(player: Player): boolean
+	local data = DataService:GetData(player)
+	if not data or type(data.Onboarding) ~= "table" then
+		return false
+	end
+	return PrologueRules.keepsakeEligible({
+		flagOn = prologueOn(),
+		hasReceipt = ReceiptService:Has(player, Tutorial.FirstBank.receipt),
+		tutorial = data.Onboarding.Tutorial,
+		onboardingSkipped = data.Onboarding.Skipped == true,
+		runs = type(data.Stats) == "table" and tonumber(data.Stats.Raids) or 0,
+		inRun = data.Run ~= nil,
+		hub = PlaceInfo.kind() == "Tavern",
+	})
+end
+
+-- ED-0.48-05: the opt-in catch-up claim. Same receipt as the opening, so a
+-- profile gets one bell ever. The durable second guard is Steps.Bell; a
+-- profile that predates the tutorial gets a closed tutorial record holding
+-- it (DoneAt + Keepsake: never an active tutorial). Returns the outcome.
+function TutorialService:ClaimKeepsake(player: Player): (string, string?)
+	if not TutorialService:KeepsakeEligible(player) then
+		return "rejected", nil
+	end
+	local bank = Tutorial.FirstBank
+	local where: string? = nil
+	local outcome = ReceiptService:Claim(player, bank.receipt, bank.kind, function(d: any)
+		local now = Clock.now()
+		if type(d.Onboarding.Tutorial) ~= "table" then
+			d.Onboarding.Tutorial = { StartedAt = now, Steps = {}, DoneAt = now }
+		end
+		local tutorial = d.Onboarding.Tutorial
+		where = payBell(player, d, "intro")
+		tutorial.Steps.Bell = tutorial.Steps.Bell or now
+		tutorial.Keepsake = now
+	end)
+	if outcome == "committed" then
+		Notify:FireClient(
+			player,
+			Text.get(if where == "Recovery" then "Prologue.Keepsake.ClaimedRecovery" else "Prologue.Keepsake.Claimed"),
+			"good"
+		)
+	end
+	return outcome, where
 end
 
 -- 0.47 H01: required settlement step "Tutorial" (synchronous, never yields).
@@ -240,15 +444,8 @@ function TutorialService:Settle(player: Player, data: any, summary: any)
 	local bank = Tutorial.FirstBank
 	local where: string? = nil
 	local outcome = ReceiptService:Claim(player, bank.receipt, bank.kind, function(d: any)
-		local item = InventoryService:CreateItem(bank.item)
-		if not item then
-			error(`first-extraction keepsake {bank.item} has no template`)
-		end
-		where = InventoryService:Deliver(player, item, Text.get("Tutorial.Bell.Source"))
-		if where == "Failed" then
-			error("first-extraction keepsake could not be delivered")
-		end
-		TutorialSteps.signal(d.Onboarding.Tutorial, "Banked", "Map", Clock.now())
+		-- 0.48 WP01 (ED-0.48-04): the intro origin tag while Prologue048 is on
+		where = payBell(player, d, if prologueOn() then "intro" else nil)
 	end)
 	if outcome == "duplicate" then
 		TutorialSteps.signal(state, "Banked", "Map", Clock.now()) -- paid before: no second bell
@@ -294,13 +491,28 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 	end
 	local now = Clock.now()
 	if action == "Skip" then
+		local inPrologue = TutorialService:PrologueStage(player) ~= nil
 		TutorialSteps.skip(state, now)
 		focus[player] = nil
 		OnboardingService:Skip(player) -- final; also ends the NextGoal banner
+		if inPrologue then
+			-- 0.48 WP01: skipping ends the opening; nothing is paid (the
+			-- keepsake catch-up stays available, ED-0.48-05)
+			PrologueRules.advance((state :: any).Prologue, "Leave")
+			TutorialService:Milestone(player, "Skipped")
+		end
 		refresh(player)
 	elseif action == "Step" and arg ~= nil then
 		local id = arg :: string
-		if TutorialSteps.acknowledge(state, id, place(), shownFor(player, id), now) then
+		-- 0.48 WP01: or the optional extra shown now ("Got it" after ackAfter)
+		local acknowledged = TutorialSteps.acknowledge(state, id, place(), shownFor(player, id), now)
+			or (
+				prologueOn()
+				and Prologue.ExtraById[id] ~= nil
+				and viewOf(player, state, onboarding) == id
+				and PrologueRules.extraAcknowledge(state, id, shownFor(player, id), now, FeatureFlags.isEnabled)
+			)
+		if acknowledged then
 			refresh(player)
 		end
 	elseif action == "Decide" and arg ~= nil then
@@ -349,6 +561,7 @@ function TutorialService:Init(registry)
 	LootService = registry.LootService
 	ReceiptService = registry.ReceiptService
 	SpellbookService = registry.SpellbookService
+	IdentityService = registry.IdentityService
 end
 
 function TutorialService:Start()
@@ -421,11 +634,30 @@ function TutorialService:Start()
 	OnboardingService:OnSkipped(function(player: Player)
 		local state = stateOf(player)
 		if state then
+			local inPrologue = TutorialService:PrologueStage(player) ~= nil
 			TutorialSteps.skip(state, Clock.now())
 			focus[player] = nil
+			if inPrologue then
+				PrologueRules.advance((state :: any).Prologue, "Leave")
+				TutorialService:Milestone(player, "Skipped")
+			end
 			refresh(player)
 		end
 	end)
+	-- 0.48 WP01: the Path extra completes when the free first Path is chosen
+	if IdentityService and IdentityService.OnChanged then
+		IdentityService:OnChanged(function(player: Player)
+			if player:GetAttribute("PathChosen") == true then
+				TutorialService:Signal(player, "PathChosen")
+			end
+		end)
+	end
+	Players.PlayerAdded:Connect(function(player: Player)
+		joinedAt[player] = os.clock()
+	end)
+	for _, player in Players:GetPlayers() do
+		joinedAt[player] = joinedAt[player] or os.clock()
+	end
 	DataService:OnLoaded(function(player: Player, data: any)
 		if not enabled() then
 			return
@@ -441,6 +673,9 @@ function TutorialService:Start()
 			if SpellbookService and SpellbookService:GetStarter(player) ~= "" then
 				TutorialSteps.signal(state, "School", place(), Clock.now())
 			end
+			if TutorialService:PrologueStage(player) then
+				TutorialService:Milestone(player, "Join", { stage = TutorialService:PrologueStage(player) })
+			end
 		end
 		refresh(player)
 	end)
@@ -448,6 +683,7 @@ function TutorialService:Start()
 		shown[player] = nil
 		focus[player] = nil
 		lastCrimeNotice[player] = nil
+		joinedAt[player] = nil
 	end)
 end
 

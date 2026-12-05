@@ -66,6 +66,11 @@ local ambushUntil: { [Player]: number } = {}
 local lastStandUsed: { [Player]: boolean } = {}
 local lastPlateRegen: { [Player]: number } = {}
 local normalized: { [Player]: boolean? } = {} -- 0.47 H02 Equal Focus bouts
+-- 0.48 WP01 wand trial (ED-0.48-06): a loaner wand { tier, e } that the wand
+-- multiplier uses instead of the equipped one, only against the trial dummy,
+-- while the trial runs. Never an item: nothing to sell, trade or keep.
+-- Cleared on leave / session end.
+local loaners: { [Player]: { tier: number, e: number }? } = {}
 
 local function defaultOf(rule: string): any
 	return Modifiers.default(rule :: any)
@@ -228,9 +233,17 @@ end
 -- 0.3 combat model (CombatModel flag): the equipped wand's tier multiplier
 -- x its enhancement (Config/StatCaps.WandMultiplier, Util/Enhancement).
 -- 1 with no wand or the flag off.
-function GearService:WandMultiplier(player: Player): number
+-- 0.48 WP01: `target` = the humanoid being hit; a wand-trial loaner counts
+-- only against the trial dummy (model attribute WandTrialTarget), never
+-- against anything else (duels, other targets, the stat sheet).
+function GearService:WandMultiplier(player: Player, target: Humanoid?): number
 	if not FeatureFlags.isEnabled("CombatModel") or normalized[player] then
 		return 1
+	end
+	local loaner = loaners[player]
+	local model = target and target.Parent
+	if loaner and model and model:GetAttribute("WandTrialTarget") == true then
+		return Enhancement.wandMultiplier(StatCaps.WandMultiplier[math.clamp(loaner.tier, 1, 4)], loaner.e)
 	end
 	local equipped = InventoryService:GetEquipped(player)
 	local wand = equipped and equipped.Wand
@@ -253,6 +266,21 @@ end
 
 function GearService:IsNormalized(player: Player): boolean
 	return normalized[player] == true
+end
+
+-- 0.48 WP01 (ED-0.48-06): lend a wand ({ tier, e }) for the same-target
+-- trial, or nil to end the loan. Only PracticeLessonService calls this.
+function GearService:SetLoanerWand(player: Player, wand: { tier: number, e: number }?)
+	loaners[player] = if wand then { tier = wand.tier, e = wand.e } else nil
+end
+
+-- The multiplier a wand { tier, e } gives (the same rule as the equipped
+-- one; 1 while CombatModel is off). For the trial readout.
+function GearService:WandMultiplierOf(wand: { tier: number, e: number }): number
+	if not FeatureFlags.isEnabled("CombatModel") then
+		return 1
+	end
+	return Enhancement.wandMultiplier(StatCaps.WandMultiplier[math.clamp(wand.tier, 1, 4)], wand.e)
 end
 
 -- Every combined stat of this player (read-only copy; missing = default).
@@ -439,6 +467,7 @@ function GearService:Start()
 		lastStandUsed[player] = nil
 		lastPlateRegen[player] = nil
 		normalized[player] = nil
+		loaners[player] = nil
 	end)
 end
 

@@ -286,6 +286,8 @@ local REMOTE_NAMES = {
 	-- own marker, so parallel lanes never touch the same lines (a Request* remote
 	-- must have its handler in the same commit: tests/Security.spec).
 	-- 0.48 Prologue (WP01)
+	"RequestPrologue", -- (action: "Take"|"Replay"|"Leave"|"Keepsake"|"Lessons", arg: string?)  Prologue048: take the inspected bell, replay / leave a lesson, keepsake catch-up
+	"PrologueEvent", -- ({ kind: string, ... })  Prologue048 facts for the prologue HUD (stage, hint, inspect card, carried, channel, banked, pulse, trial, lessons, offer)
 	-- 0.48 Guide (WP02, AdventureGuideService)
 	-- 0.48 Discovery (WP03, DiscoveryService)
 	-- 0.48 Targeting (FA-0.48-02)

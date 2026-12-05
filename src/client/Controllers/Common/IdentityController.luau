@@ -49,7 +49,9 @@ function IdentityController:Start()
 	local function refresh()
 		local lineageId = LocalPlayer:GetAttribute("Lineage")
 		local chosen = LocalPlayer:GetAttribute("PathChosen") == true
-		if typeof(lineageId) ~= "string" or chosen then
+		-- 0.48 WP01 (PX01-01/03): no Path choice before the first combat; the
+		-- "Prologue" attribute is set only while the protected opening runs
+		if typeof(lineageId) ~= "string" or chosen or LocalPlayer:GetAttribute("Prologue") ~= nil then
 			panel.Visible = false
 			return
 		end
@@ -86,6 +88,7 @@ function IdentityController:Start()
 
 	LocalPlayer:GetAttributeChangedSignal("Lineage"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("PathChosen"):Connect(refresh)
+	LocalPlayer:GetAttributeChangedSignal("Prologue"):Connect(refresh)
 	refresh()
 end
 

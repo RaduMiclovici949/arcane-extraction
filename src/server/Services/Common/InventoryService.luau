@@ -74,6 +74,7 @@ type ItemInstance = {
 	e: number?,
 	ef: number?,
 	u: boolean?, -- 0.47 E OB-E-22 (v29): unidentified until appraised (Shared/Util/Identification)
+	o: string?, -- 0.48 WP01: origin tag, presentation only ("intro")
 }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
@@ -277,7 +278,14 @@ end
 
 -- The ONLY way items come into existence.
 -- condition: valuables only, a Config/Rarity condition code ("P" = Pristine).
-function InventoryService:CreateItem(templateId: string, bound: boolean?, condition: string?): ItemInstance?
+-- origin: 0.48 WP01 (ED-0.48-04) presentation-only origin tag `o` (e.g.
+-- "intro" = the first expedition keepsake); changes no rule (v34 records it).
+function InventoryService:CreateItem(
+	templateId: string,
+	bound: boolean?,
+	condition: string?,
+	origin: string?
+): ItemInstance?
 	local template = Items[templateId]
 	if not template then
 		warn(`[InventoryService] Unknown item template {templateId}`)
@@ -294,6 +302,9 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?, condit
 	-- 0.47 F professions: a gathered material carries its seeded sample quality
 	if condition and (template.kind == "Valuable" or template.kind == "Material") then
 		item.c = condition
+	end
+	if origin and origin ~= "" then
+		item.o = string.sub(origin, 1, 16)
 	end
 	return item
 end
@@ -1419,6 +1430,32 @@ local function grantClaim(data: any, claimId: string): { string }
 	return given
 end
 
+-- 0.48 WP01 (ED-0.48-07): a lesson's free claim (FreeClaims entry with
+-- lessonOnly, e.g. the Ward lesson's bound Arcane Ward) under the SAME claim
+-- rules: bound, cooldown, first empty slot else stash. Tavern, no run, its
+-- flag on. Returns the names given ({} = nothing) or nil + a reason key.
+function InventoryService:GrantLessonClaim(player: Player, claimId: string): ({ string }?, string?)
+	local claim = PlayerConfig.FreeClaims[claimId]
+	local data = getData(player)
+	if not claim or not claim.lessonOnly or not data or PlaceInfo.kind() ~= "Tavern" then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if claim.flag and not FeatureFlags.isEnabled(claim.flag) then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if data.Run then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if InventoryService:GetClaimCooldown(player, claimId) > 0 then
+		return nil, "Inventory.NothingToClaimThose"
+	end
+	local given = grantClaim(data, claimId)
+	if #given > 0 then
+		notifyChanged(player, true)
+	end
+	return given, nil
+end
+
 -- Seconds until this claim can be used again (0 = ready).
 function InventoryService:EquipTutorialKit(player: Player): { string }?
 	local data = getData(player)
@@ -1542,7 +1579,7 @@ local function onRequestClaim(player: Player, claimId: unknown)
 		return
 	end
 	local claim = PlayerConfig.FreeClaims[claimId :: string]
-	if not claim then
+	if not claim or claim.lessonOnly then -- 0.48 WP01: lesson claims only through GrantLessonClaim
 		return
 	end
 	if not passesRateLimit(player) then

@@ -278,6 +278,18 @@ function CombatService:HasShield(humanoid: Humanoid): boolean
 	return shieldTotal(humanoid) > 0
 end
 
+-- 0.48 WP01 Ward lesson (ED-0.48-07, FE11): a harmless practice pulse in the
+-- Tavern lane. Only active shields take it, by their real absorb rules and
+-- hooks; health and plates are never touched and nothing else reacts (no
+-- OnDamaged fact). Returns how much the shields absorbed (0 = unshielded).
+function CombatService:AbsorbPractice(humanoid: Humanoid, info: DamageInfo): number
+	if humanoid.Health <= 0 or info.amount ~= info.amount or info.amount <= 0 then
+		return 0
+	end
+	local remaining = absorbWithShields(humanoid, info.amount, false, info)
+	return math.max(0, info.amount - remaining)
+end
+
 ---------------------------------------------------------------------------
 -- Damage and healing
 ---------------------------------------------------------------------------
