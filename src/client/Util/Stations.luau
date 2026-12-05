@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage:WaitForChild("Shared").Util.MapTags)
+local FeatureFlags = require(ReplicatedStorage:WaitForChild("Shared").Util.FeatureFlags)
 local Ui = require(script.Parent.Ui)
 local Modal = require(script.Parent.Modal)
 
@@ -73,6 +74,10 @@ function Stations.window(self: Manager, stationType: string, title: string, size
 	local frame = Ui.panel(self.gui, UDim2.fromOffset(size.X, size.Y), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	frame.Visible = false
 	Ui.fit(frame, size) -- 0.48 WP08: shrinks to a phone's safe area (Ui048)
+	if FeatureFlags.isEnabled("Ui048") then
+		-- 0.48 amendment: opaque, so world signs never show through the text
+		frame.BackgroundTransparency = 0
+	end
 	local titleLabel = Ui.label(frame, title, UDim2.new(1, -60, 0, 30), UDim2.fromOffset(12, 8), 22)
 	titleLabel.Font = Enum.Font.GothamBlack
 	local close = Ui.button(frame, "X", UDim2.fromOffset(32, 32), function()

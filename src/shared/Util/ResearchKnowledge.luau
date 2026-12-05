@@ -38,6 +38,7 @@ local Research047 = require(Config.Research047)
 local Exploration = require(Config.Exploration047)
 local ExploreRules = require(script.Parent.ExploreRules)
 local PropertyRooms = require(script.Parent.PropertyRooms)
+local DisplayNames = require(script.Parent.DisplayNames)
 
 local ResearchKnowledge = {}
 
@@ -126,7 +127,8 @@ function ResearchKnowledge.prerequisite(data: any, def: Research.ResearchDef): (
 		return "Research.ClueSolved", nil
 	end
 	if not ResearchKnowledge.observed(data, def) then
-		return "Research.NeedsObservation", { district = def.district, site = ResearchKnowledge.recordSite(def) }
+		return "Research.NeedsObservation",
+			{ district = DisplayNames.district(def.district), site = ResearchKnowledge.recordSite(def) }
 	end
 	return nil, nil
 end
