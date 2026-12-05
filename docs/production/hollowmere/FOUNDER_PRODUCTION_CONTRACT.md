@@ -246,7 +246,7 @@ Checked line by line against Appendix A4 (12 sections) and A1. **Covered** = ade
 - OPT-07 real-device mobile (founder gate);
 - founder approval of the v006 cottage and the masterplan before batches.
 
-No founder decision is currently required to proceed.
+Founder decisions now required (updated 2026-12-05 after v006 and the masterplan): PER-03 path (Box collision fidelity cannot be set through an Open Cloud GLB upload or by game scripts: a place save, or an `.rbxm` upload as upload 3 of 4); masterplan D1–D4 (`H02/masterplan/MASTERPLAN.md` §7).
 
 ---
 
