@@ -271,6 +271,8 @@ return function(Runtime: any, Test: any)
 				"(%w+ = [%w_]+%.sourceId)%f[^%w_]",
 				"(%w+ = [%w_]+%.Template)%f[^%w_]",
 				"(%w+ = templateId)%f[^%w_]",
+				"(%w+ = [%w_]+%.MapId)%f[^%w_]",
+				"(%w+ = [%w_]+%.templateId)%f[^%w_]",
 				"(id = id)%f[^%w_]",
 			}
 			-- raw id fields interpolated into backtick label text
@@ -279,6 +281,8 @@ return function(Runtime: any, Test: any)
 				"`[^`\n]-({[%w_]+%.Template})",
 				"`[^`\n]-({[%w_]+%.sourceId})",
 				"`[^`\n]-({templateId})",
+				"`[^`\n]-({[%w_]+%.MapId})",
+				"`[^`\n]-({[%w_]+%.templateId})",
 				"`[^`\n]-({sku})",
 			}
 			local function flag(path: string, match: string)

@@ -41,6 +41,9 @@ local ProfessionOrders047 = require(Shared.Config.ProfessionOrders047)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
+local MenuKit = require(script.Parent.MenuKit)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local Achievements = require(Shared.Config.Achievements)
 local CollectionView = require(script.Parent.CollectionView)
 local InputKind = require(script.Parent.InputKind)
 local AccessRules = require(Shared.Util.AccessRules)
@@ -58,6 +61,8 @@ export type Ctx = {
 	input: any,
 	state: { [string]: any },
 	close: () -> (),
+	-- 0.48 (Ui048): the page kit, for card layouts; nil = the inherited rows
+	kit: MenuKit.Kit?,
 }
 
 -- A row with several buttons (right-aligned).
@@ -656,18 +661,19 @@ end
 function MenuTabs.chronicle(ctx: Ctx)
 	local s = ctx.snapshots.HistorySnapshot
 	if not s then
-		ctx.row("Loading...")
+		ctx.row(Text.get("Ui.Chronicle.Loading"))
 		return
 	end
-	local records = s.records
-	if typeof(records) == "table" then
-		local totals = records.Totals or {}
-		ctx.row(`Best haul: {records.BestValue or 0} gold · most items: {records.MostItems or 0}`)
-		ctx.row(
-			`Lifetime: {totals.Runs or 0} runs · {totals.Extracted or 0} extracted · {totals.Died or 0} died · {totals.Arrested or 0} arrested · {totals.Gold or 0} gold`
-		)
+	local kit = ctx.kit
+	local function masteryRank(xp: number): (number, number?)
+		local rank = 1
+		for i, need in Progression03.MasteryRanks do
+			if xp >= need then
+				rank = i
+			end
+		end
+		return rank, Progression03.MasteryRanks[rank + 1]
 	end
-	ctx.row("Spell mastery")
 	local masteries: { { id: string, xp: number } } = {}
 	for spellId, xp in s.mastery or {} do
 		table.insert(masteries, { id = spellId, xp = tonumber(xp) or 0 })
@@ -675,23 +681,107 @@ function MenuTabs.chronicle(ctx: Ctx)
 	table.sort(masteries, function(a, b)
 		return a.xp > b.xp
 	end)
-	for _, entry in masteries do
-		local rank = 1
-		for i, need in Progression03.MasteryRanks do
-			if entry.xp >= need then
-				rank = i
-			end
-		end
-		local nextNeed = Progression03.MasteryRanks[rank + 1]
-		ctx.row(
-			`  {entry.id}: {Progression03.MasteryNames[rank]} · {entry.xp} XP{if nextNeed
-				then ` (next at {nextNeed})`
-				else ""}`
-		)
+	local function achievementName(id: string): string
+		local def = Achievements.ById[id]
+		return if def then def.displayName else DisplayNames.words(id)
 	end
-	ctx.row("Achievements")
+	local known = { Extracted = true, Died = true, Returned = true, Arrested = true }
+	local function outcome(value: any): string
+		return Text.get(if known[value] then `Ui.Chronicle.Outcome.{value}` else "Ui.Chronicle.Outcome.Other")
+	end
+	local records = if typeof(s.records) == "table" then s.records else nil
+	if kit then
+		-- 0.48 founder reassessment: records, mastery, achievements and the run
+		-- log as cards with bars, not one long list of lines
+		if records then
+			local totals = records.Totals or {}
+			kit.card({
+				title = Text.get("Ui.Chronicle.Records"),
+				lines = {
+					Text.format("Ui.Chronicle.Lifetime", {
+						runs = totals.Runs or 0,
+						extracted = totals.Extracted or 0,
+						died = totals.Died or 0,
+						arrested = totals.Arrested or 0,
+					}),
+					Text.format("Ui.Chronicle.GoldTotal", { gold = totals.Gold or 0 }),
+					Text.format("Ui.Chronicle.Best", { gold = records.BestValue or 0, items = records.MostItems or 0 }),
+				},
+			})
+		end
+		kit.heading(Text.get("Ui.Chronicle.Mastery"))
+		if #masteries == 0 then
+			kit.empty(Text.get("Ui.Chronicle.MasteryEmpty"))
+		end
+		for _, entry in masteries do
+			local rank, nextNeed = masteryRank(entry.xp)
+			kit.card({
+				title = DisplayNames.spell(entry.id),
+				subtitle = Progression03.MasteryNames[rank],
+				progress = if nextNeed
+					then { have = entry.xp, need = nextNeed, label = Text.get("Ui.Chronicle.ToNextRank") }
+					else nil,
+				lines = if nextNeed then nil else { Text.get("Ui.Chronicle.MaxRank") },
+			})
+		end
+		kit.heading(Text.get("Ui.Chronicle.Achievements"))
+		local any = false
+		for id, at in s.achievements or {} do
+			any = true
+			kit.row(Text.format("Ui.Chronicle.AchievementRow", { name = achievementName(id), date = date(at) }))
+		end
+		for _, feat in s.collectionAchievements or {} do
+			any = true
+			kit.row(
+				if type(feat.at) == "number"
+					then Text.format(
+						"Ui.Menu.CollectionAchievementAt",
+						{ name = feat.displayName, date = date(feat.at) }
+					)
+					else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
+			)
+		end
+		if not any then
+			kit.empty(Text.get("Ui.Chronicle.AchievementsEmpty"))
+		end
+		kit.heading(Text.format("Ui.Chronicle.Runs", { count = #(s.history or {}) }))
+		if #(s.history or {}) == 0 then
+			kit.empty(Text.get("Ui.Chronicle.RunsEmpty"))
+		end
+		for _, entry in s.history or {} do -- newest first
+			kit.row(Text.format("Ui.Chronicle.RunRow", {
+				outcome = outcome(entry.Outcome),
+				place = DisplayNames.region(entry.MapId),
+				items = entry.Items or 0,
+				gold = entry.Value or entry.Gold or 0,
+				date = date(entry.At),
+			}))
+		end
+		return
+	end
+	if records then
+		local totals = records.Totals or {}
+		ctx.row(Text.format("Ui.Chronicle.Best", { gold = records.BestValue or 0, items = records.MostItems or 0 }))
+		ctx.row(Text.format("Ui.Chronicle.Lifetime", {
+			runs = totals.Runs or 0,
+			extracted = totals.Extracted or 0,
+			died = totals.Died or 0,
+			arrested = totals.Arrested or 0,
+		}) .. " · " .. Text.format("Ui.Chronicle.GoldTotal", { gold = totals.Gold or 0 }))
+	end
+	ctx.row(Text.get("Ui.Chronicle.Mastery"))
+	for _, entry in masteries do
+		local rank, nextNeed = masteryRank(entry.xp)
+		ctx.row(Text.format(if nextNeed then "Ui.Chronicle.MasteryRowNext" else "Ui.Chronicle.MasteryRow", {
+			name = DisplayNames.spell(entry.id),
+			rank = Progression03.MasteryNames[rank],
+			xp = entry.xp,
+			next = nextNeed or 0,
+		}))
+	end
+	ctx.row(Text.get("Ui.Chronicle.Achievements"))
 	for id, at in s.achievements or {} do
-		ctx.row(`  {id} · {date(at)}`)
+		ctx.row(Text.format("Ui.Chronicle.AchievementRow", { name = achievementName(id), date = date(at) }))
 	end
 	-- 0.47 G seams (OB-G-27): earned collection completion achievements
 	for _, feat in s.collectionAchievements or {} do
@@ -701,13 +791,15 @@ function MenuTabs.chronicle(ctx: Ctx)
 				else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
 		)
 	end
-	ctx.row(`Expeditions (last {#(s.history or {})})`)
+	ctx.row(Text.format("Ui.Chronicle.Runs", { count = #(s.history or {}) }))
 	for _, entry in s.history or {} do -- newest first
-		ctx.row(
-			`  {entry.Outcome} · {entry.MapId} · {entry.Items} items · {entry.Value or entry.Gold or 0} gold · {date(
-				entry.At
-			)}`
-		)
+		ctx.row(Text.format("Ui.Chronicle.RunRow", {
+			outcome = outcome(entry.Outcome),
+			place = DisplayNames.region(entry.MapId),
+			items = entry.Items or 0,
+			gold = entry.Value or entry.Gold or 0,
+			date = date(entry.At),
+		}))
 	end
 end
 

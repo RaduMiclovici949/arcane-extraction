@@ -67,6 +67,7 @@ local GrimoireState = require(script.Parent.Parent.Parent.Util.GrimoireState)
 local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local ContractText = require(Shared.Util.ContractText)
 local DisplayNames = require(Shared.Util.DisplayNames)
+local Enhancement = require(Shared.Util.Enhancement)
 local QuestText = require(Shared.Util.QuestText)
 local Loadout = require(Shared.Util.Loadout)
 local Regions = require(Shared.Config.Regions)
@@ -83,7 +84,7 @@ local LeaderboardConfig = require(game:GetService("ReplicatedStorage").Shared.Co
 local LocalPlayer = Players.LocalPlayer
 
 local MenuController = {}
-MenuController.OptionalDependencies = { "GuideController", "RecoveryController" }
+MenuController.OptionalDependencies = { "GuideController", "RecoveryController", "InventoryController" }
 
 local snapshots: { [string]: any } = {}
 local kitChoice: { [number]: number } = {} -- 0.47 B05: kit template picked per preset slot
@@ -91,6 +92,7 @@ local SettingsController: any
 local InputController: any
 local GuideController: any
 local RecoveryController: any
+local InventoryController: any
 local toggleMenu: (() -> ())? = nil
 
 function MenuController:Init(registry)
@@ -98,6 +100,7 @@ function MenuController:Init(registry)
 	InputController = registry.InputController
 	GuideController = registry.GuideController
 	RecoveryController = registry.RecoveryController
+	InventoryController = registry.InventoryController
 end
 
 function MenuController:Toggle()
@@ -107,8 +110,7 @@ function MenuController:Toggle()
 end
 
 local function itemName(item: any): string
-	local template = Items[item.id]
-	local name = if template then template.displayName else item.id
+	local name = DisplayNames.item(item.id) -- words, never the id
 	return if item.e then `{name} +{item.e}` else name
 end
 
@@ -143,6 +145,7 @@ function MenuController:Start()
 	if ui048 then
 		-- keyboard / gamepad selection stays inside the open book (founder
 		-- reassessment: arrows and Enter never wander to the tutorial card)
+		panel.BackgroundTransparency = 0 -- the bright Tavern showed through behind the text
 		panel.SelectionGroup = true
 		panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
 		panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
@@ -674,8 +677,103 @@ function MenuController:Start()
 			MenuSections046.presetQuote(row, snapshots, index)
 		end
 	end
+	-- 0.48 founder reassessment: Items › Enhance as item cards (what it does
+	-- now and next, the chance, when it is guaranteed, the cost against what
+	-- you have), instead of one line on an empty page
+	local function enhanceCards(inventory: any)
+		local materials = inventory.materials or {}
+		local essence = materials.Essence or 0
+		local gold = LocalPlayer:GetAttribute("Gold") or 0
+		kit.heading(Text.get("Ui.Enhance.Heading"))
+		kit.text(Text.get("Ui.Enhance.How"))
+		kit.text(Text.format("Ui.Enhance.Have", { gold = gold, essence = essence }), true)
+		if PlaceInfo.kind() ~= "Tavern" then
+			kit.text(Text.get("Ui.Enhance.TavernOnly"), true)
+		end
+		local function effect(kind: string, level: number): string
+			if level <= 0 then
+				return Text.get("Ui.Enhance.EffectNone")
+			end
+			return Text.format(`Ui.Enhance.Effect.{kind}`, { level = level, percent = 2 * level })
+		end
+		local function card(item: any, equipped: boolean)
+			local template = Items[item.id]
+			local kind = template and template.kind
+			if not (kind and Enhancement.Kinds[kind]) then
+				return
+			end
+			local level = item.e or 0
+			local lines = { effect(kind, level) }
+			local actions = {}
+			if item.bound then
+				table.insert(lines, Text.get("Ui.Enhance.Bound"))
+			elseif level >= Enhancement.MaxLevel then
+				table.insert(lines, Text.get("Ui.Enhance.Maxed"))
+			else
+				local nextLevel = level + 1
+				local costGold, costEssence = Enhancement.cost(nextLevel)
+				table.insert(lines, Text.format("Ui.Enhance.Next", { next = effect(kind, nextLevel) }))
+				table.insert(
+					lines,
+					Text.format("Ui.Enhance.Chance", {
+						percent = math.floor(Enhancement.SuccessChance[nextLevel] * 100 + 0.5),
+						attempts = Enhancement.attemptsToGuarantee(nextLevel, item.ef or 0),
+					})
+				)
+				table.insert(
+					lines,
+					Text.format(
+						if gold >= costGold and essence >= costEssence
+							then "Ui.Enhance.Cost"
+							else "Ui.Enhance.CostShort",
+						{ gold = costGold, essence = costEssence }
+					)
+				)
+				if equipped then
+					table.insert(lines, Text.get("Ui.Enhance.Unequip"))
+				elseif PlaceInfo.kind() == "Tavern" then
+					table.insert(actions, {
+						text = Text.format("Ui.Enhance.Do", { level = nextLevel }),
+						onClick = function()
+							Net.get("RequestEnhance"):FireServer(item.uid)
+						end,
+					})
+				end
+			end
+			kit.card({
+				title = itemName(item),
+				subtitle = Text.get(if equipped then "Ui.Enhance.Equipped" else "Ui.Enhance.InStash"),
+				lines = lines,
+				progress = { have = level, need = Enhancement.MaxLevel, label = Text.get("Ui.Enhance.Level") },
+				actions = actions,
+			})
+		end
+		local any = false
+		for _, slot in { "Wand", "Armor", "Trinket" } do
+			local item = inventory.equipped and inventory.equipped[slot]
+			if item then
+				any = true
+				card(item, true)
+			end
+		end
+		for _, item in inventory.stash or {} do
+			local template = Items[item.id]
+			if template and Enhancement.Kinds[template.kind] then
+				any = true
+				card(item, false)
+			end
+		end
+		if not any then
+			kit.empty(Text.get("Ui.Enhance.Empty"))
+		end
+		kit.go(Text.get("Ui.Enhance.Materials"), "Journal", "Handbook")
+	end
 	sections.Enhance = function()
 		local inventory = snapshots.InventorySnapshot
+		if ui048 and inventory then
+			enhanceCards(inventory)
+			return
+		end
 		row(Text.get("Ui.Menu.EnhanceAtTheTavern"))
 		for _, item in inventory and inventory.stash or {} do
 			local template = Items[item.id]
@@ -1050,13 +1148,20 @@ function MenuController:Start()
 		end
 		local seconds = math.max(0, workspace:GetServerTimeNow() - at)
 		if seconds < 3600 then
-			return `{math.max(1, math.floor(seconds / 60))} min ago`
+			return Text.format("Ui.Market.MinAgo", { n = math.max(1, math.floor(seconds / 60)) })
 		elseif seconds < 86400 then
-			return `{math.floor(seconds / 3600)} h ago`
+			return Text.format("Ui.Market.HoursAgo", { n = math.floor(seconds / 3600) })
 		end
-		return `{math.floor(seconds / 86400)} d ago`
+		return Text.format("Ui.Market.DaysAgo", { n = math.floor(seconds / 86400) })
 	end
 	sections.Market = function()
+		if ui048 then
+			-- founder reassessment: what the market is, how to buy, how to sell
+			kit.heading(Text.get("Ui.Market.Heading"))
+			kit.text(Text.format("Ui.Market.How", {
+				level = tostring(LocalPlayer:GetAttribute("MarketListingLevel") or 5),
+			}))
+		end
 		local search = marketInput(Text.get("Ui.Menu.ItemName"), marketSearch, function(value)
 			marketSearch = value
 		end)
@@ -1099,8 +1204,10 @@ function MenuController:Start()
 			for _, entry in snapshots.MarketResults or {} do
 				if entry.templateId == templateId and entry.expiresAt > workspace:GetServerTimeNow() then
 					count += 1
-					local label =
-						Text.format("Ui.Menu.Gold2", { value = entry.rarity or "Listing", price = entry.price })
+					local label = Text.format(
+						"Ui.Menu.Gold2",
+						{ value = entry.rarity or Text.get("Ui.Market.Listing"), price = entry.price }
+					)
 					if entry.seller == LocalPlayer.UserId then
 						row(Text.format("Ui.Menu.Yours", { label = label }))
 					else
@@ -1144,9 +1251,15 @@ function MenuController:Start()
 			row(Text.get("Ui.Menu.YourRecentTrades"))
 			for index = 1, math.min(8, #mine) do
 				local trade = mine[index]
-				local name = if Items[trade.templateId] then Items[trade.templateId].displayName else trade.templateId
-				local money = if trade.side == "Sold" then `+{trade.net} gold (after tax)` else `-{trade.price} gold`
-				row(`  {trade.side} {name}{rarityTag(trade.rarity)} · {money} · {ago(trade.at)}`)
+				local name = DisplayNames.item(trade.templateId)
+				local money = if trade.side == "Sold"
+					then Text.format("Ui.Market.SoldFor", { gold = trade.net })
+					else Text.format("Ui.Market.BoughtFor", { gold = trade.price })
+				row(Text.format(if trade.side == "Sold" then "Ui.Market.SoldRow" else "Ui.Market.BoughtRow", {
+					name = name .. rarityTag(trade.rarity),
+					money = money,
+					ago = ago(trade.at),
+				}))
 			end
 		end
 		local inventory = snapshots.InventorySnapshot
@@ -1294,6 +1407,7 @@ function MenuController:Start()
 			close = function()
 				hidePanel()
 			end,
+			kit = if ui048 then kit else nil,
 		}
 	end
 	-- 0.48 redesign: Journal › Quests as cards (Shared/Util/QuestText): what
@@ -1805,6 +1919,10 @@ function MenuController:Start()
 			table.unpack(MenuSections046.Remotes),
 		}
 	do
+		if remote == "InventorySnapshot" and InventoryController then
+			-- sent once at load, often before the menu listens: InventoryController keeps it
+			snapshots.InventorySnapshot = InventoryController:Get()
+		end
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
 			snapshots[remote] = snapshot
 			if remote == "AscensionPreview" then

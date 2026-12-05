@@ -30,7 +30,7 @@ local canRequest = RateLimit.new(0.5)
 EnhancementService.Random = Random.new()
 
 function EnhancementService.cost(nextLevel: number): (number, number)
-	return 100 * nextLevel, nextLevel
+	return Enhancement.cost(nextLevel)
 end
 
 local function onEnhance(player: Player, uid: unknown)

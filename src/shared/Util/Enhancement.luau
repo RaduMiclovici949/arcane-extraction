@@ -36,6 +36,22 @@ function Enhancement.attempt(state: State, roll: number): (State, boolean)
 	return { level = level, fails = state.fails + 1 }, false
 end
 
+-- Cost of one attempt at `nextLevel` (candidate, pending the economy pass):
+-- 100 x next level gold + next level Essence. Shared so the menu shows the
+-- same price the server takes (EnhancementService).
+function Enhancement.cost(nextLevel: number): (number, number)
+	return 100 * nextLevel, nextLevel
+end
+
+-- Attempts left until `nextLevel` is guaranteed, after `fails` failures.
+function Enhancement.attemptsToGuarantee(nextLevel: number, fails: number): number
+	local at = Enhancement.GuaranteedAttempt[nextLevel]
+	if not at then
+		return 0
+	end
+	return math.max(1, at - fails)
+end
+
 -- Expected attempts to reach `nextLevel` from the level below (capped geometric).
 function Enhancement.expectedAttempts(nextLevel: number): number
 	local p = Enhancement.SuccessChance[nextLevel]

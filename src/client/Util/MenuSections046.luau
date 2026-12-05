@@ -292,7 +292,63 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			local points = LocalPlayer:GetAttribute(`Rep_{key}`)
 			return if typeof(points) == "number" then points else 0
 		end
+		-- 0.48 founder reassessment: one card per faction with a standing bar,
+		-- and a bar per region, instead of two screens of indented lines
+		local function factionCards(kit: any)
+			kit.heading(Text.get("Ui.Factions047.Header"))
+			kit.text(Text.get("Ui.Factions048.How"), true)
+			local all = table.clone(Factions.List)
+			for _, faction in Factions.List047 do
+				table.insert(all, faction)
+			end
+			for _, faction in all do
+				local value = repOf(faction.key)
+				local _, standing = Factions.standing(value)
+				local toNext = Factions.toNext(value)
+				local lines = { faction.blurb }
+				local rival = Factions.Rivals[faction.id]
+				local rivalFaction = if rival then Factions.byId(rival) else nil
+				if faction.key == "Scholar" then
+					table.insert(lines, Text.get("Ui.Factions047.EarnScholar"))
+				elseif faction.key == "Explorer" then
+					table.insert(lines, Text.get("Ui.Factions047.EarnExplorer"))
+				end
+				if rivalFaction then
+					table.insert(lines, Text.format("Ui.Factions047.Rival", { rival = rivalFaction.displayName }))
+				end
+				kit.card({
+					title = faction.displayName,
+					subtitle = standing,
+					lines = lines,
+					progress = if toNext
+						then { have = value, need = value + toNext, label = Text.get("Ui.Factions048.ToNext") }
+						else nil,
+				})
+			end
+			kit.heading(Text.get("Ui.Factions047.RegionsHeader"))
+			kit.text(Text.get("Ui.Factions048.RegionsHow"), true)
+			for _, region in Regions.List do
+				local value = repOf(Factions.Regional.KeyPrefix .. region.id)
+				local _, standing = Factions.regionalStanding(value)
+				local toNext = Factions.regionalToNext(value)
+				if toNext then
+					kit.progress(
+						Text.format("Ui.Factions048.RegionBar", { region = region.displayName, standing = standing }),
+						value,
+						value + toNext
+					)
+				else
+					kit.row(
+						Text.format("Ui.Factions048.RegionBar", { region = region.displayName, standing = standing })
+					)
+				end
+			end
+		end
 		local function factions047()
+			if FeatureFlags.isEnabled("Ui048") then
+				factionCards(ctx.kit())
+				return
+			end
 			row(Text.get("Ui.Factions047.Header"))
 			local all = table.clone(Factions.List)
 			for _, faction in Factions.List047 do
