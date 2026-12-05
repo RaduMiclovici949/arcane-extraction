@@ -24,6 +24,22 @@
 -- Toggle() opens / closes the menu (Menu button, Key_Menu, gamepad Y).
 -- The 0.4 offline selectors (Codex qol_views: filter / sort of authorized
 -- snapshots) plug into these lists at integration.
+-- 0.48 WP08 (Ui048; PX06-21..29, PX02-71/73/74; docs/audits/0.48/UI.md):
+--   * one root, eight groups (Config/MenuGroups048: Character, Magic,
+--     Possessions, Adventure, Progression, Home, Social, Settings), each with
+--     its tabs and the actions that open another surface (stat sheet,
+--     Adventure Guide, Recovery status); a tab still shows only once its
+--     snapshot arrived, so nothing new is unlocked and nothing is lost
+--   * Back (top left: the previous tab, or close) and Close (top right) in
+--     the same place as every window; the last tab per group and each tab's
+--     scroll offset come back when you return or reopen (Shared/Util/UiRules)
+--   * the menu is a modal surface (Util/Modal): opening a window or sheet
+--     closes it, and death / teleport / run end close it; a state change
+--     closes it on a tab that moves items or gold
+--   * rows wrap instead of cutting text; touch rows are 34 px tall
+--   * the spellbook (learned spells, study, replacement tomes) is its own
+--     Magic tab instead of the Journal's middle
+-- Flag off: the old single tab strip, unchanged.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,21 +61,31 @@ local Stations = require(script.Parent.Parent.Parent.Util.Stations)
 local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046)
 local MenuTabs = require(script.Parent.Parent.Parent.Util.MenuTabs)
 local GrimoireState = require(script.Parent.Parent.Parent.Util.GrimoireState)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local UiRules = require(Shared.Util.UiRules)
+local MenuGroups048 = require(Shared.Config.MenuGroups048)
+local UserInputService = game:GetService("UserInputService")
 local LeaderboardConfig = require(game:GetService("ReplicatedStorage").Shared.Config.Leaderboards)
 
 local LocalPlayer = Players.LocalPlayer
 
 local MenuController = {}
+MenuController.OptionalDependencies = { "GuideController", "RecoveryController" }
 
 local snapshots: { [string]: any } = {}
 local kitChoice: { [number]: number } = {} -- 0.47 B05: kit template picked per preset slot
 local SettingsController: any
 local InputController: any
+local GuideController: any
+local RecoveryController: any
 local toggleMenu: (() -> ())? = nil
 
 function MenuController:Init(registry)
 	SettingsController = registry.SettingsController
 	InputController = registry.InputController
+	GuideController = registry.GuideController
+	RecoveryController = registry.RecoveryController
 end
 
 function MenuController:Toggle()
@@ -98,6 +124,47 @@ function MenuController:Start()
 	tabLayout.Padding = UDim.new(0, 4)
 	tabLayout.Parent = tabs
 	local list = Ui.list(panel, UDim2.new(1, -20, 1, -52), UDim2.fromOffset(10, 44))
+	-- 0.48 WP08: groups on top, the group's tabs under them, Back / Close
+	local ui048 = FeatureFlags.isEnabled("Ui048")
+	local touch = UserInputService.TouchEnabled
+	local nav = UiRules.newNav()
+	local subTabs: ScrollingFrame? = nil
+	local hidePanel: () -> ()
+	local goBack: () -> ()
+	if ui048 then
+		panelLimit.MaxSize = Vector2.new(460, 520)
+		tabs.Position = UDim2.fromOffset(48, 8)
+		tabs.Size = UDim2.new(1, -96, 0, 34)
+		local back = Ui.button(panel, "<", UDim2.fromOffset(32, 32), function()
+			goBack()
+		end)
+		back.Name = "Back"
+		back.Position = UDim2.fromOffset(8, 8)
+		local close = Ui.button(panel, "X", UDim2.fromOffset(32, 32), function()
+			hidePanel()
+		end)
+		close.Name = "Close"
+		close.AnchorPoint = Vector2.new(1, 0)
+		close.Position = UDim2.new(1, -8, 0, 8)
+		local sub = Instance.new("ScrollingFrame")
+		sub.Name = "GroupTabs"
+		sub.BorderSizePixel = 0
+		sub.CanvasSize = UDim2.fromOffset(0, 0)
+		sub.AutomaticCanvasSize = Enum.AutomaticSize.X
+		sub.ScrollingDirection = Enum.ScrollingDirection.X
+		sub.ScrollBarThickness = 4
+		sub.BackgroundTransparency = 1
+		sub.Size = UDim2.new(1, -20, 0, 34)
+		sub.Position = UDim2.fromOffset(10, 46)
+		sub.Parent = panel
+		local subLayout = Instance.new("UIListLayout")
+		subLayout.FillDirection = Enum.FillDirection.Horizontal
+		subLayout.Padding = UDim.new(0, 4)
+		subLayout.Parent = sub
+		subTabs = sub
+		list.Position = UDim2.fromOffset(10, 86)
+		list.Size = UDim2.new(1, -20, 1, -94)
+	end
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	local current = "Settings"
@@ -123,8 +190,18 @@ function MenuController:Start()
 		)
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		label.TextTruncate = Enum.TextTruncate.AtEnd
+		local height = if ui048 and touch then 34 else 26
+		if ui048 then
+			-- 0.48 WP08 (PX02-73): wrap instead of cutting; touch-sized rows
+			frame.Size = UDim2.new(1, -8, 0, height)
+			frame.AutomaticSize = Enum.AutomaticSize.Y
+			label.Size = UDim2.new(1, if buttonText and onClick then -110 else -4, 0, height)
+			label.AutomaticSize = Enum.AutomaticSize.Y
+			label.TextTruncate = Enum.TextTruncate.None
+			label.TextYAlignment = Enum.TextYAlignment.Center
+		end
 		if buttonText and onClick then
-			local button = Ui.button(frame, buttonText, UDim2.fromOffset(100, 24), onClick)
+			local button = Ui.button(frame, buttonText, UDim2.fromOffset(100, height - 2), onClick)
 			button.Position = UDim2.new(1, -100, 0, 1)
 		end
 	end
@@ -429,23 +506,8 @@ function MenuController:Start()
 				)
 			)
 		end
-		local book = snapshots.SpellbookSnapshot
-		if book then
-			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
-			for _, tome in book.studyable or {} do
-				row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
-					Net.get("RequestStudyTome"):FireServer(tome.uid)
-				end)
-			end
-			for _, offer in book.offers do
-				row(
-					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),
-					Text.get("Ui.Menu.Buy"),
-					function()
-						Net.get("RequestReplacementTome"):FireServer(offer.spellId)
-					end
-				)
-			end
+		if not ui048 then
+			sections.Spellbook() -- 0.48 WP08: its own Magic tab with Ui048 on
 		end
 		row(Text.get("Ui.Menu.QuestJournalFinishedQuests"), Text.get("Ui.Menu.Open"), function()
 			Net.get("RequestQuestJournal"):FireServer()
@@ -497,6 +559,26 @@ function MenuController:Start()
 		end
 		row(Text.format("Ui.Menu.Reputation", { concat = table.concat(rep, ", ") }))
 		row(Text.get("Ui.Menu.GrimoireAtlasAndYour"))
+	end
+	sections.Spellbook = function()
+		local book = snapshots.SpellbookSnapshot
+		if book then
+			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
+			for _, tome in book.studyable or {} do
+				row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
+					Net.get("RequestStudyTome"):FireServer(tome.uid)
+				end)
+			end
+			for _, offer in book.offers do
+				row(
+					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),
+					Text.get("Ui.Menu.Buy"),
+					function()
+						Net.get("RequestReplacementTome"):FireServer(offer.spellId)
+					end
+				)
+			end
+		end
 	end
 	sections.Home = function()
 		local s = snapshots.PropertySnapshot
@@ -816,7 +898,7 @@ function MenuController:Start()
 			input = InputController,
 			state = tabState,
 			close = function()
-				panel.Visible = false
+				hidePanel()
 			end,
 		}
 	end
@@ -907,9 +989,150 @@ function MenuController:Start()
 		Mastery = "MasterySnapshot",
 		Ascension = nil,
 		Settings = nil,
+		Spellbook = "SpellbookSnapshot", -- 0.48 WP08 (Ui048 only; not in `order`)
 	}
 
+	-- 0.48 WP08: which tab is shown (keeps the Back stack and per-group memory)
+	local function selectTab(name: string)
+		current = name
+		if ui048 then
+			UiRules.go(nav, name)
+		end
+	end
+
+	local function available(): { [string]: boolean }
+		local out: { [string]: boolean } = {}
+		for _, group in MenuGroups048.Groups do
+			for _, tab in group.tabs do
+				local need = needs[tab]
+				if sections[tab] and (need == nil or snapshots[need] ~= nil) then
+					out[tab] = true
+				end
+			end
+		end
+		out.Stats = true
+		out.Guide = GuideController ~= nil and GuideController:Available()
+		out.Status = RecoveryController ~= nil and RecoveryController:Available()
+		return out
+	end
+
+	local function runAction(name: string)
+		if name == "Stats" then
+			Net.get("RequestStatSheet"):FireServer() -- the sheet opens and closes the menu
+		elseif name == "Guide" and GuideController then
+			GuideController:OpenBrowse()
+		elseif name == "Status" and RecoveryController then
+			RecoveryController:Toggle()
+		end
+	end
+
+	local renderedTab: string? = nil
+	local unavailableNote: string? = nil
+	local function saveScroll()
+		if renderedTab then
+			nav.scroll[renderedTab] = list.CanvasPosition.Y
+		end
+	end
+
+	local function groupButton(parent: Instance, text: string, selected: boolean, color: Color3?, onClick: () -> ())
+		local button = Ui.button(
+			parent,
+			if selected then `> {text}` else text, -- non-colour cue for the selection (PX02-73)
+			UDim2.fromOffset(0, if touch then 32 else 28),
+			onClick,
+			if selected then Ui.Colors.Good else color
+		)
+		button.AutomaticSize = Enum.AutomaticSize.X
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 8)
+		pad.PaddingRight = UDim.new(0, 8)
+		pad.Parent = button
+	end
+
+	local function renderGrouped()
+		saveScroll()
+		Ui.clearRows(list)
+		for _, frame in { tabs, subTabs :: ScrollingFrame } do
+			for _, child in frame:GetChildren() do
+				if child:IsA("GuiButton") then
+					child:Destroy()
+				end
+			end
+		end
+		local live = available()
+		if not live[current] then
+			current = "Settings"
+		end
+		local views = UiRules.groups(live)
+		local groupId = UiRules.groupOf(current) or "Settings"
+		for _, view in views do
+			groupButton(tabs, Text.get(`Ui.Menu048.Group.{view.id}`), view.id == groupId, nil, function()
+				local entry = UiRules.entryFor(nav, view)
+				if entry and UiRules.isAction(entry) then
+					runAction(entry)
+				elseif entry then
+					selectTab(entry)
+					render()
+				end
+			end)
+		end
+		for _, view in views do
+			if view.id == groupId then
+				for _, entry in view.entries do
+					local action = UiRules.isAction(entry)
+					groupButton(
+						subTabs :: ScrollingFrame,
+						Text.get(if action then `Ui.Menu048.Action.{entry}` else `Ui.Menu048.Tab.{entry}`),
+						entry == current,
+						if action then Ui.Colors.Panel else nil,
+						function()
+							if action then
+								runAction(entry)
+							else
+								selectTab(entry)
+								render()
+							end
+						end
+					)
+				end
+			end
+		end
+		-- PX06-27: a hub-only tab on an expedition says why instead of vanishing
+		if PlaceInfo.kind() == "Map" then
+			for _, tab in UiRules.hubOnlyIn(groupId) do
+				if not live[tab] then
+					local name = Text.get(`Ui.Menu048.Tab.{tab}`)
+					groupButton(
+						subTabs :: ScrollingFrame,
+						Text.format("Ui.Menu048.Unavailable", { name = name }),
+						false,
+						Ui.Colors.Panel,
+						function()
+							unavailableNote = name
+							render()
+						end
+					)
+				end
+			end
+		end
+		if unavailableNote then
+			row(Text.format("Ui.Menu048.HubOnly", { name = unavailableNote }))
+			unavailableNote = nil
+		end
+		sections[current]()
+		renderedTab = current
+		local saved = nav.scroll[current]
+		task.defer(function()
+			list.CanvasPosition =
+				Vector2.new(0, UiRules.restoreScroll(saved, list.AbsoluteCanvasSize.Y, list.AbsoluteWindowSize.Y))
+		end)
+	end
+
 	render = function()
+		if ui048 then
+			renderGrouped()
+			return
+		end
 		Ui.clearRows(list)
 		for _, child in tabs:GetChildren() do
 			if child:IsA("GuiButton") then
@@ -958,7 +1181,7 @@ function MenuController:Start()
 		Net.get(remote).OnClientEvent:Connect(function(snapshot)
 			snapshots[remote] = snapshot
 			if remote == "AscensionPreview" then
-				current = "Ascension"
+				selectTab("Ascension")
 			end
 			if panel.Visible then
 				render()
@@ -1009,15 +1232,46 @@ function MenuController:Start()
 			if required and snapshots[required] == nil then
 				return
 			end
-			current = tab
+			selectTab(tab)
 			panel.Visible = true
+			Modal.opened("Menu")
 			render()
 		end)
 	end
 	stations:start()
 
+	hidePanel = function()
+		if panel.Visible then
+			saveScroll()
+		end
+		panel.Visible = false
+		Modal.closed("Menu")
+	end
+	goBack = function()
+		local previous = UiRules.back(nav, available())
+		if previous then
+			current = previous
+			render()
+		else
+			hidePanel() -- nothing to go back to: Back closes, predictably
+		end
+	end
+	Modal.register("Menu", "menu", function()
+		if panel.Visible then
+			saveScroll()
+		end
+		panel.Visible = false
+	end, function()
+		return UiRules.transactionalTab(current)
+	end)
+
 	toggleMenu = function()
-		panel.Visible = not panel.Visible
+		if panel.Visible then
+			hidePanel()
+			return
+		end
+		panel.Visible = true
+		Modal.opened("Menu")
 		if panel.Visible then
 			Net.get("RequestQuestSnapshot"):FireServer()
 			GrimoireState.refresh()

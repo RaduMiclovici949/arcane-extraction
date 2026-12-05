@@ -112,17 +112,32 @@ function NoticeRules.push(state: State, notice: Notice, now: number): "grouped" 
 	return "queued"
 end
 
+-- Is a queued notice held back right now? Combat holds info / ambient
+-- (protected combat visibility, PX02-76); `quiet` (0.48 WP08, PX01-17: the
+-- protected opening runs, Player attribute "Prologue") holds every ordinary
+-- tier (reward / info / ambient). Critical and action notices never queue.
+local ORDINARY: { [string]: boolean } = { reward = true, info = true, ambient = true }
+local COMBAT_HELD: { [string]: boolean } = { info = true, ambient = true }
+
+function NoticeRules.held(notice: Notice, inCombat: boolean, quiet: boolean?): boolean
+	if quiet and ORDINARY[notice.tier] then
+		return true
+	end
+	return inCombat and COMBAT_HELD[notice.tier] == true
+end
+
 -- Which queued notices may appear now. `slots` = free ordinary slots (the
 -- device budget minus what is on screen); `inCombat` holds info / ambient
--- (protected combat visibility). Expired notices are dropped unshown.
-function NoticeRules.take(state: State, now: number, slots: number, inCombat: boolean): { Notice }
+-- (protected combat visibility); `quiet` holds every ordinary tier (see
+-- held). Expired notices are dropped unshown.
+function NoticeRules.take(state: State, now: number, slots: number, inCombat: boolean, quiet: boolean?): { Notice }
 	local out: { Notice } = {}
 	local keep: { Notice } = {}
 	for _, notice in state.queue do
 		if notice.expires < now then
 			continue -- stale: never shown late
 		end
-		local held = inCombat and (notice.tier == "info" or notice.tier == "ambient")
+		local held = NoticeRules.held(notice, inCombat, quiet)
 		if not held and #out < slots then
 			table.insert(out, notice)
 		else

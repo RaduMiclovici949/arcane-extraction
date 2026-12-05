@@ -12,7 +12,12 @@
 --   * Readiness (PX05-12, 21..30): a block in the map board's deploy preview
 --     filled with the server's verdict and the real rules (MapBoardWindow
 --     previewHooks); "Checking..." until the answer arrives.
+-- 0.48 WP08 (Ui048): the Status window is a modal sheet (Util/Modal) and is
+-- reached from the menu (Progression > Status) and the L key, so touch gets
+-- no extra HUD button; the session line sits under the run HUD's column
+-- (Util/HudLayout, UiRules.runLayout) and never overlaps it.
 
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -26,6 +31,8 @@ local Text = require(Shared.Util.Text)
 local Util = script.Parent.Parent.Parent.Util
 local MapBoardWindow = require(Util.MapBoardWindow)
 local TouchActions = require(Util.TouchActions)
+local Modal = require(Util.Modal)
+local HudLayout = require(Util.HudLayout)
 local Ui = require(Util.Ui)
 
 local RecoveryController = {}
@@ -129,7 +136,10 @@ local function toggleWindow()
 	if window then
 		window.Visible = not window.Visible
 		if window.Visible then
+			Modal.opened("RecoveryStatus")
 			RequestRecovery:FireServer("Status")
+		else
+			Modal.closed("RecoveryStatus")
 		end
 	end
 end
@@ -143,6 +153,7 @@ local function buildWindow()
 	title.Font = Enum.Font.GothamBlack
 	local close = Ui.button(frame, "X", UDim2.fromOffset(32, 32), function()
 		frame.Visible = false
+		Modal.closed("RecoveryStatus")
 	end)
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -8, 0, 8)
@@ -150,15 +161,26 @@ local function buildWindow()
 	local recap = Ui.button(frame, Text.get("Ui.RecoveryController.LastRecap"), UDim2.fromOffset(150, 30), function()
 		RequestRecovery:FireServer("View")
 		frame.Visible = false
+		Modal.closed("RecoveryStatus")
 	end)
 	recap.Position = UDim2.new(0, 12, 1, -42)
+	Ui.fit(frame, Vector2.new(380, 360))
 	window = frame
-	TouchActions.bind("RecoveryStatus", Text.get("Ui.RecoveryController.Toggle"), 62, function(_, state)
+	Modal.register("RecoveryStatus", "sheet", function()
+		frame.Visible = false
+	end)
+	local function onAction(_, state: Enum.UserInputState)
 		if state == Enum.UserInputState.Begin then
 			toggleWindow()
 		end
 		return Enum.ContextActionResult.Pass
-	end, Enum.KeyCode.L)
+	end
+	if FeatureFlags.isEnabled("Ui048") then
+		-- the L key only (no touch button): touch opens it from the menu
+		ContextActionService:BindAction("RecoveryStatus", onAction, false, Enum.KeyCode.L)
+	else
+		TouchActions.bind("RecoveryStatus", Text.get("Ui.RecoveryController.Toggle"), 62, onAction, Enum.KeyCode.L)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -192,6 +214,15 @@ local function buildSessionLine()
 		player:GetAttributeChangedSignal(name):Connect(update)
 	end
 	update()
+	if FeatureFlags.isEnabled("Ui048") then
+		local function place()
+			local spot = HudLayout.layout().session
+			label.Position = UDim2.fromOffset(spot.x, spot.y)
+			label.Size = UDim2.fromOffset(spot.width, 0)
+		end
+		HudLayout.onChanged(place)
+		place()
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -279,6 +310,15 @@ local function readinessHook(mapId: string, list: ScrollingFrame, layoutOrder: n
 	wrapped(block, Text.get("Ui.Readiness048.Checking"), Ui.Colors.Muted, 12, 1)
 	readinessBlocks[mapId] = block
 	RequestRecovery:FireServer("Readiness", mapId)
+end
+
+-- 0.48 WP08: the menu's Progression > Status entry (only while Recovery048 built it).
+function RecoveryController:Available(): boolean
+	return window ~= nil
+end
+
+function RecoveryController:Toggle()
+	toggleWindow()
 end
 
 function RecoveryController:Start()

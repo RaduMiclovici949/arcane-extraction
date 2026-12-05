@@ -92,7 +92,10 @@ local function pump()
 	if slots <= 0 then
 		return
 	end
-	for _, notice in NoticeRules.take(queue, os.clock(), slots, os.clock() < combatUntil) do
+	-- 0.48 WP08 (PX01-17): ordinary toasts wait while the protected opening
+	-- runs ("Prologue" attribute, set only while Prologue048 is on)
+	local quiet = Players.LocalPlayer:GetAttribute("Prologue") ~= nil
+	for _, notice in NoticeRules.take(queue, os.clock(), slots, os.clock() < combatUntil, quiet) do
 		render(NoticeRules.label(notice), notice.kind, true)
 	end
 end

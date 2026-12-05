@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -32,22 +33,33 @@ function OnboardingController:Start()
 	skip.Position = UDim2.new(1, -80, 0.5, -13)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
+	-- 0.48 WP08 (Ui048): the banner is the "Goal" foreground layer (it sits
+	-- where the discovery card does; one card at a time, Util/Foreground)
+	local wanted = false
+	local function show(visible: boolean)
+		wanted = visible
+		Foreground.want("Goal", visible)
+		panel.Visible = visible and Foreground.allowed("Goal")
+	end
+	Foreground.onChanged(function()
+		panel.Visible = wanted and Foreground.allowed("Goal")
+	end)
 	local hideTimer = 0
 	local function refresh()
 		local goal = LocalPlayer:GetAttribute("NextGoal")
 		if typeof(goal) ~= "string" or typeof(LocalPlayer:GetAttribute("TutorialStep")) == "string" then
-			panel.Visible = false
+			show(false)
 			return
 		end
 		label.Text = Text.get(`Onboarding.{goal}`)
 		skip.Visible = goal ~= "Done" and goal ~= "Skipped"
-		panel.Visible = true
+		show(true)
 		if goal == "Done" or goal == "Skipped" then
 			hideTimer += 1
 			local mine = hideTimer
 			task.delay(8, function()
 				if mine == hideTimer then
-					panel.Visible = false
+					show(false)
 				end
 			end)
 		end

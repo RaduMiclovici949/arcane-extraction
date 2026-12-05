@@ -307,6 +307,13 @@ function HudController:Start()
 				bar.Visible = prefs.Hud_Vitals ~= false
 			end
 		end
+		-- 0.48 WP08 (Ui048, PX02-67 / 75): the minimal default HUD is health,
+		-- mana, the spell bar, navigation and one objective; the level / XP
+		-- line is part of the opt-in detailed HUD (Settings HudDetail)
+		local level = gui:FindFirstChild("Level") :: GuiObject?
+		if level and FeatureFlags.isEnabled("Ui048") then
+			level.Visible = prefs.HudDetail == "Detailed"
+		end
 	end)
 
 	local function highlight(selected: number)

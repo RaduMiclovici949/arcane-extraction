@@ -1,0 +1,176 @@
+"""0.48 WP08 (PX06-30): the complete interface register, generated from code.
+
+Scans src/client for every player-facing surface:
+  screen:<Name>   Ui.screen("Name")            a ScreenGui (HUD layer, overlay, sheet)
+  window:<Type>   a Stations window (stations:window / CraftingWindow / ShopWindow /
+                  MapBoardWindow / WardrobeWindow / StashWindow / AppraiserWindow)
+  action:<Type>   a Stations instant action (travel portals, desks)
+  tab:<Name>      a main-menu tab (MenuController order + Config/MenuGroups048)
+  touch:<Name>    a TouchActions button (HUD shortcut on touch)
+and joins them with the hand-kept register data tools/audit/screens048.json
+(group, access, PC / touch status, open issues, inherited 43-screen row).
+Writes docs/audits/0.48/SCREENS.md. Exit 1 (drift) when a surface in code
+has no register row, a register row has no surface in code, or an inherited
+row maps to an unknown surface.
+
+  python -I -X utf8 tools/audit/screens048.py [--repo .] [--check]
+"""
+import json
+import os
+import re
+import sys
+
+ARGS = sys.argv[1:]
+REPO = ARGS[ARGS.index("--repo") + 1] if "--repo" in ARGS else "."
+CHECK = "--check" in ARGS
+
+CLIENT = os.path.join(REPO, "src", "client")
+DATA = os.path.join(REPO, "tools", "audit", "screens048.json")
+OUT = os.path.join(REPO, "docs", "audits", "0.48", "SCREENS.md")
+
+PATTERNS = [
+    ("screen", re.compile(r'Ui\.screen\(\s*"([^"]+)"')),
+    ("window", re.compile(r'stations:window\(\s*"([^"]+)"')),
+    ("window", re.compile(r'stationType\s*=\s*"([^"]+)"')),
+    ("window", re.compile(r'(?:MapBoardWindow|WardrobeWindow)\.build\(\s*stations\s*,\s*"([^"]+)"')),
+    ("action", re.compile(r'stations:action\(\s*"([^"]+)"')),
+    ("touch", re.compile(r'TouchActions\.bind\(\s*"([^"]+)"')),
+]
+CONST_STATION = re.compile(r'local STATION = "([^"]+)"')
+DYNAMIC = re.compile(r'stationType\s*=\s*([a-z][A-Za-z]*)\s*,')
+LIBRARY = {  # Util windows with a fixed station type
+    "StashWindow.build(": "Stash",
+    "AppraiserWindow.build(": "Appraiser",
+}
+
+
+def scan():
+    found = {}
+
+    def add(sid, path):
+        rel = os.path.relpath(path, REPO).replace("\\", "/")
+        found.setdefault(sid, set()).add(rel)
+
+    for root, _, files in os.walk(CLIENT):
+        for name in files:
+            if not name.endswith(".luau"):
+                continue
+            path = os.path.join(root, name)
+            text = open(path, encoding="utf-8").read()
+            for kind, pattern in PATTERNS:
+                for match in pattern.finditer(text):
+                    add(f"{kind}:{match.group(1)}", path)
+            const = CONST_STATION.search(text)
+            if const and "stations:window(STATION" in text:
+                add(f"window:{const.group(1)}", path)
+            for match in DYNAMIC.finditer(text):
+                if match.group(1) not in ("options",):
+                    add(f"window:<{name[:-5]}.{match.group(1)}>", path)
+            for call, station in LIBRARY.items():
+                if call in text and not name.startswith(call.split(".")[0]):
+                    add(f"window:{station}", path)
+    menu = open(os.path.join(CLIENT, "Controllers", "Common", "MenuController.luau"), encoding="utf-8").read()
+    desks = re.search(r"deskTabs[^=]*=\s*\{([^}]*)\}", menu)
+    for station in re.findall(r"([A-Za-z]+)\s*=", desks.group(1) if desks else ""):
+        add(f"action:{station}", os.path.join(CLIENT, "Controllers", "Common", "MenuController.luau"))
+    order = re.search(r"local order = \{(.*?)\}", menu, re.S)
+    for tab in re.findall(r'"([A-Za-z]+)"', order.group(1) if order else ""):
+        add(f"tab:{tab}", os.path.join(CLIENT, "Controllers", "Common", "MenuController.luau"))
+    groups = open(os.path.join(REPO, "src", "shared", "Config", "MenuGroups048.luau"), encoding="utf-8").read()
+    for block in re.findall(r"tabs = \{([^}]*)\}", groups):
+        for tab in re.findall(r'"([A-Za-z]+)"', block):
+            add(f"tab:{tab}", os.path.join(REPO, "src", "shared", "Config", "MenuGroups048.luau"))
+    return found
+
+
+def main():
+    data = json.load(open(DATA, encoding="utf-8"))
+    rows = data["surfaces"]
+    found = scan()
+    problems = []
+    for sid in sorted(found):
+        if sid not in rows:
+            problems.append(f"surface in code without a register row: {sid} ({', '.join(sorted(found[sid]))})")
+    for sid in sorted(rows):
+        if sid not in found:
+            problems.append(f"register row without a surface in code: {sid}")
+    for row in data["inherited"]:
+        for sid in row.get("surfaces", []):
+            if sid not in rows:
+                problems.append(f"inherited {row['id']} maps to unknown surface {sid}")
+    groups = data["groups"]
+    for sid, row in rows.items():
+        if row["group"] not in groups:
+            problems.append(f"{sid}: unknown group {row['group']}")
+
+    lines = []
+    out = lines.append
+    out("# 0.48 interface register (PX06-30)")
+    out("")
+    out("GENERATED by `tools/audit/screens048.py` from the client code plus `tools/audit/screens048.json`; edit those, not this file.")
+    out("It extends the inherited 43-screen review (`Registers/UI_review.csv`) to every surface the game really has.")
+    out("")
+    out("Columns: **access** = how a player reaches it (menu group / station / HUD / event / system); **PC** and **touch** = the")
+    out("functional status on each (OK = every action reachable; the 0.6 real-device pass is still owed for touch);")
+    out("**0.48** = what WP08 changed (Ui048); **open** = known issues and their owner / version.")
+    out("")
+    counts = {}
+    for row in rows.values():
+        counts[row["group"]] = counts.get(row["group"], 0) + 1
+    out(f"Surfaces: **{len(rows)}** ({', '.join(f'{g} {counts.get(g, 0)}' for g in groups)}).")
+    out("")
+    for group in groups:
+        members = sorted(sid for sid, row in rows.items() if row["group"] == group)
+        if not members:
+            continue
+        out(f"## {group}")
+        out("")
+        out("| surface | access | file(s) | PC | touch | 0.48 | open |")
+        out("|---|---|---|---|---|---|---|")
+        for sid in members:
+            row = rows[sid]
+            files = ", ".join(f"`{os.path.basename(f)}`" for f in sorted(found.get(sid, [])))
+            out(
+                f"| `{sid}` {row.get('label', '')} | {row['access']} | {files} | {row['pc']} | {row['touch']} | "
+                f"{row.get('wp08', '')} | {row.get('open', '')} |"
+            )
+        out("")
+    out("## Inherited 43-screen review (`Registers/UI_review.csv`) -> actual surfaces")
+    out("")
+    out("| inherited screen | actual surface(s) | status |")
+    out("|---|---|---|")
+    for row in data["inherited"]:
+        surfaces = ", ".join(f"`{s}`" for s in row.get("surfaces", [])) or "-"
+        out(f"| {row['id']} | {surfaces} | {row['status']} |")
+    out("")
+    out("## Executive UI routes (`Registers/Executive_UI_routes.csv`)")
+    out("")
+    out("| route | binding |")
+    out("|---|---|")
+    for row in data["routes"]:
+        out(f"| {row['route']} | {row['binding']} |")
+    out("")
+    text = "\n".join(lines)
+    if problems:
+        print("DRIFT:")
+        for p in problems:
+            print("  " + p)
+        sys.exit(1)
+    if CHECK:
+        current = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+        if current != text:
+            print("DRIFT: docs/audits/0.48/SCREENS.md is stale; run without --check")
+            sys.exit(1)
+        print("clean")
+        return
+    with open(OUT, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    print(f"clean: {len(rows)} surfaces, {len(data['inherited'])} inherited rows -> {OUT}")
+
+
+if __name__ == "__main__":
+    if "--list" in ARGS:
+        for sid, files in sorted(scan().items()):
+            print(sid, "|", ", ".join(sorted(files)))
+    else:
+        main()

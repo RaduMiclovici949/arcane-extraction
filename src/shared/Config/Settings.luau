@@ -127,6 +127,17 @@ local prefs: { [string]: Pref } = {
 	Hud_Minimap = { kind = "bool", default = true, label = "Minimap", group = "HUD" },
 	Hud_Compass = { kind = "bool", default = true, label = "Compass", group = "HUD" },
 	Hud_DamageNumbers = { kind = "bool", default = true, label = "Damage numbers", group = "HUD" },
+	-- 0.48 WP08 (Ui048, PX02-67 / 75): the minimal default HUD or the opt-in
+	-- detailed one (level / XP line, the run bag list, event details).
+	-- [DEFAULT] (0.48 autonomous design) Minimal.
+	HudDetail = {
+		kind = "enum",
+		default = "Minimal",
+		options = { "Minimal", "Detailed" },
+		label = "HUD detail",
+		group = "HUD",
+		flag = "Ui048",
+	},
 	-- Notification categories (FD42.42.c, QOL.42)
 	Notify_Rewards = { kind = "bool", default = true, label = "Rewards and progress", group = "Notifications" },
 	Notify_Warnings = { kind = "bool", default = true, label = "Warnings and refusals", group = "Notifications" },

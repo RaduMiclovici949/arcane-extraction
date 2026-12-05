@@ -241,12 +241,14 @@
   "evidence": "Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md"
  },
  "PX04-41": {
-  "status": "OPEN",
-  "evidence": "lineage name/family/rarity now shown before stats (StatSheetController); authored lineage lore/appearance text does not exist in config - needs approved copy; note docs/audits/0.48/LOOT.md"
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (identityLines, appearance) over Config/IdentityLore047; StatSheetController, IdentityController, src/client/Util/MenuSections046.luau + IdentityView047; tests/Ui048.spec.luau identity",
+  "notes": "0.48 WP08 (Ui048): lineage name / family / rarity, look and lore lead the stat sheet, the Identity tab and the reveal, before any number; design-note clauses filtered"
  },
  "PX04-42": {
-  "status": "OPEN",
-  "evidence": "Path shown before stats; playstyle text is not authored (Config/Paths has numbers only) - needs approved copy; note docs/audits/0.48/LOOT.md"
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (identityLines, playstyle) over Config/IdentityLore047 Paths.use; same surfaces; tests/Ui048.spec.luau identity",
+  "notes": "0.48 WP08 (Ui048): each Path shows its one-sentence playstyle before its numbers (reveal choice buttons, stat sheet, Identity tab)"
  },
  "PX04-43": {
   "status": "INTEGRATED",
