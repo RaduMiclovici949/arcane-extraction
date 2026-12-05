@@ -30,6 +30,8 @@ local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
 local World = require(Shared.Config.World)
+local LandscapeBuilder = require(script.Parent.Parent.Parent.Util.LandscapeBuilder)
+local RunService = game:GetService("RunService")
 
 local MapBuilderService = {}
 
@@ -1134,7 +1136,47 @@ local function build(layout: any)
 	end
 end
 
+-- Hollowmere production H01 (Studio only): Workspace LandscapePreview =
+-- "Hollowmere" builds just the generated landscape (no buildings, NPCs or
+-- enemies) so the founder can walk and fly the terrain before architecture.
+local function landscapePreview(): boolean
+	local data = (script.Parent.Parent.Parent :: any).Config.Landscape.HollowmereH01
+	local field = LandscapeBuilder.decode(require(data) :: any)
+	clearPlaceholder()
+	local root = Instance.new("Folder")
+	root.Name = "Hollowmere Landscape Preview"
+	root:SetAttribute("Revision", field.data.revision)
+	local spawnsAt = { Vector3.new(30, 0, -222), Vector3.new(-66, 0, -246), Vector3.new(132, 0, -160) }
+	for i, at in spawnsAt do
+		local spawn = Instance.new("SpawnLocation")
+		spawn.Name = `PreviewSpawn{i}`
+		spawn.Anchored = true
+		spawn.Size = Vector3.new(8, 1, 8)
+		spawn.CFrame = CFrame.new(at.X, LandscapeBuilder.heightAt(field, at.X, at.Z) + 0.6, at.Z)
+		spawn.Transparency = 1
+		spawn.Neutral = true
+		spawn.Duration = 0
+		spawn.Parent = root
+	end
+	LandscapeBuilder.bridges(field, root)
+	root.Parent = workspace
+	task.spawn(function()
+		local t = os.clock()
+		LandscapeBuilder.write(field)
+		LandscapeBuilder.trees(field, root)
+		LandscapeBuilder.landmarks(field, root)
+		print(
+			`[MapBuilderService] H01 landscape {field.data.revision} written in {math.round((os.clock() - t) * 10) / 10}s`
+		)
+	end)
+	return true
+end
+
 function MapBuilderService:Init(_registry)
+	if RunService:IsStudio() and workspace:GetAttribute("LandscapePreview") == "Hollowmere" then
+		landscapePreview()
+		return
+	end
 	if #CollectionService:GetTagged(MapTags.Building) > 0 then
 		return -- a hand-built map is already here
 	end

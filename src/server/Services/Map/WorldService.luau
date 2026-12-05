@@ -435,8 +435,35 @@ function WorldService.applyReadableLight(lighting: any)
 	lighting.OutdoorAmbient = floor.OutdoorAmbient
 end
 
+-- Hollowmere production H01: the region's base light (Config/World.RegionLight),
+-- under the weather look. Never touches Ambient / OutdoorAmbient (Readability).
+local regionAir: Color3? = nil
+function WorldService.applyRegionLight(lighting: any, regionId: string?)
+	local look = regionId and (World.RegionLight :: any)[regionId]
+	if not look then
+		return
+	end
+	lighting.ColorShift_Top = look.sunTint
+	local grade = lighting:FindFirstChild("RegionGrade") or Instance.new("ColorCorrectionEffect")
+	grade.Name = "RegionGrade"
+	grade.Brightness = look.grade.brightness
+	grade.Contrast = look.grade.contrast
+	grade.Saturation = look.grade.saturation
+	grade.TintColor = look.grade.tint
+	grade.Parent = lighting
+	local rays = lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
+	rays.Intensity = look.sunRays.intensity
+	rays.Spread = look.sunRays.spread
+	rays.Parent = lighting
+	local air = lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	air.Decay = look.decay
+	air.Parent = lighting
+	regionAir = look.airTint
+end
+
 function WorldService:Start()
 	WorldService.applyReadableLight(Lighting)
+	WorldService.applyRegionLight(Lighting, StableIds.region(PlaceInfo.mapId() or "Map1"))
 	if not FeatureFlags.isEnabled("LivingWorld") then
 		return
 	end
@@ -522,7 +549,10 @@ function WorldService:Start()
 			shownWeather = id
 			atmosphere.Density = look.density
 			atmosphere.Haze = look.haze
-			atmosphere.Color = look.tint
+			local air = regionAir
+			atmosphere.Color = if air
+				then Color3.new(look.tint.R * air.R, look.tint.G * air.G, look.tint.B * air.B)
+				else look.tint
 			Lighting.Brightness = look.brightness
 		end
 	end

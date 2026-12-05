@@ -40,6 +40,29 @@ return table.freeze({
 		Aurora = table.freeze({ density = 0.26, haze = 0.5, brightness = 1.8, tint = Color3.fromRGB(170, 255, 220) }),
 	}),
 
+	-- Hollowmere production H01: regional base light, layered under the
+	-- weather look (WorldService). VB04: warm golden sun, warm horizon, gently
+	-- graded colour; it never darkens shade (the Readability floor below wins).
+	--   sunTint: Lighting.ColorShift_Top (warms sunlit faces)
+	--   grade: ColorCorrection "RegionGrade" (brightness/contrast/saturation/tint)
+	--   sunRays: SunRays intensity/spread
+	--   airTint: multiplies the weather's Atmosphere colour; decay: Atmosphere.Decay
+	-- [DEFAULT] (Hollowmere H01 design), pending founder review.
+	RegionLight = table.freeze({
+		H = table.freeze({
+			sunTint = Color3.fromRGB(214, 186, 140),
+			grade = table.freeze({
+				brightness = 0.02,
+				contrast = 0.1,
+				saturation = 0.12,
+				tint = Color3.fromRGB(255, 246, 232),
+			}),
+			sunRays = table.freeze({ intensity = 0.06, spread = 0.55 }),
+			airTint = Color3.fromRGB(255, 238, 214),
+			decay = Color3.fromRGB(150, 128, 106),
+		}),
+	}),
+
 	-- 0.49 CH05 F16: readability floor for every map (WorldService, MapBuilderService).
 	--   Ambient: light in shadow and indoors (Lighting.Ambient); the place had
 	--     none, so a farmhouse at night was near-black. A cool moonlit grey
