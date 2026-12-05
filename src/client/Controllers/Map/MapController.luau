@@ -57,7 +57,7 @@ local mapPanel: Frame? = nil
 local seenLandmarks: { [Instance]: boolean } = {}
 local atlas: { [string]: any } = {}
 
-type Point = { position: Vector3, kind: string, label: string }
+type Point = { position: Vector3, kind: string, label: string, closed: boolean? }
 
 local COLORS: { [string]: Color3 } = {
 	Waygate = Color3.fromRGB(80, 220, 255),
@@ -150,7 +150,14 @@ local function points(all: boolean?): { Point }
 				or MapLayers.gateKnown(channel:GetAttribute("RouteProfile"), channel:GetAttribute("RouteId"), atlas)
 			)
 		then
-			table.insert(out, { position = at, kind = "Waygate", label = "Waygate" })
+			-- 0.49 CH01 D49-19: its name and whether it is open right now
+			local name = channel:GetAttribute("ChannelName")
+			table.insert(out, {
+				position = at,
+				kind = "Waygate",
+				label = if typeof(name) == "string" then name else channel.Name,
+				closed = channel:GetAttribute("Open") == false,
+			})
 		end
 	end
 	for _, landmark in CollectionService:GetTagged(MapTags.Landmark) do
@@ -198,6 +205,35 @@ local function dot(parent: Instance, color: Color3, size: number): Frame
 	corner.Parent = frame
 	frame.Parent = parent
 	return frame
+end
+
+-- 0.49 CH01 D49-18 / 19: a Waygate on the full map is a diamond with its
+-- name; a closed one is hollow and says so.
+local function waygateMark(canvas: Instance, marker: Frame, point: Point)
+	local corner = marker:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner:Destroy()
+	end
+	marker.Size = UDim2.fromOffset(11, 11)
+	marker.Rotation = 45
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = COLORS.Waygate
+	stroke.Thickness = 2
+	stroke.Parent = marker
+	if point.closed then
+		marker.BackgroundTransparency = 1
+	end
+	local label = Ui.label(
+		canvas,
+		if point.closed then Text.format("Ui.Map.GateClosed", { name = point.label }) else point.label,
+		UDim2.fromOffset(120, 14),
+		nil,
+		10,
+		if point.closed then Ui.Colors.Muted else COLORS.Waygate
+	)
+	label.AnchorPoint = Vector2.new(0.5, 0)
+	label.Position = marker.Position + UDim2.fromOffset(0, 8)
+	label.TextXAlignment = Enum.TextXAlignment.Center
 end
 
 function MapController:ToggleMap()
@@ -318,12 +354,30 @@ function MapController:Start()
 			local marker = dot(canvas, COLORS[point.kind] or Ui.Colors.Text, if point.kind == "Marker" then 12 else 9)
 			marker.Position = UDim2.fromScale(u, v)
 			marker.Name = point.kind
+			if point.kind == "Waygate" then
+				-- 0.49 CH01 D49-18 / 19: a named diamond (not colour alone);
+				-- hollow and marked when its route is closed now
+				waygateMark(canvas, marker, point)
+			end
 		end
 		if me then
+			-- 0.49 CH01 D49-18: "you" is a white ring with a label, not a
+			-- green dot that matched the merchants
 			local u, v = MapMath.toMap(b, me)
-			local you = dot(canvas, Ui.Colors.Good, 12)
+			local you = dot(canvas, Color3.new(1, 1, 1), 14)
 			you.Name = "You"
 			you.Position = UDim2.fromScale(u, v)
+			you.ZIndex = 4
+			local ring = Instance.new("UIStroke")
+			ring.Color = Color3.new(0, 0, 0)
+			ring.Thickness = 3
+			ring.Parent = you
+			local youLabel =
+				Ui.label(canvas, Text.get("Ui.Map.You"), UDim2.fromOffset(60, 16), nil, 12, Color3.new(1, 1, 1))
+			youLabel.AnchorPoint = Vector2.new(0.5, 0)
+			youLabel.Position = UDim2.new(u, 0, v, 9)
+			youLabel.TextXAlignment = Enum.TextXAlignment.Center
+			youLabel.ZIndex = 4
 		end
 		local order = 0
 		local function sideLine(text: string, color: Color3?)
@@ -361,9 +415,10 @@ function MapController:Start()
 				toggle.Position = UDim2.new(1, -60, 0, 1)
 			end
 			order += 1
-			local way = Ui.button(side, Text.get("Ui.MapLayers.WayOut"), UDim2.new(1, -6, 0, 24), function()
+			local way = Ui.button(side, Text.get("Ui.MapLayers.WayOut"), UDim2.new(1, -6, 0, 36), function()
 				MapController:WayOut()
 			end)
+			way.TextWrapped = true -- 0.49 CH01 D49-18: the label was clipped
 			way.LayoutOrder = order
 			if directory and #(directory :: { any }) > 0 then
 				sideLine(Text.get("Ui.MapLayers.Services"), Ui.Colors.Gold)

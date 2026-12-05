@@ -237,7 +237,16 @@ local function onSearch(state: ContainerState, player: Player)
 		and BreakInService:IsOpen(building0)
 		and CrimeConsentService
 	then
-		if not CrimeConsentService:Commit(player, "theft", "took from a private container") then
+		if
+			not CrimeConsentService:Commit(player, "theft", "took from a private container", function()
+				-- 0.49 D49-13: "Do it" re-runs the search with every check
+				if Prompts.inRange(player, state.prompt) then
+					onSearch(state, player)
+					return true
+				end
+				return false
+			end)
+		then
 			return
 		end
 	end

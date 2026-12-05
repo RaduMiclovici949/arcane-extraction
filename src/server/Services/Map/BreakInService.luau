@@ -17,6 +17,8 @@ local Shared = ReplicatedStorage.Shared
 local MapBuildings = require(Shared.Config.MapBuildings)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
+local Guards = require(Shared.Config.Guards)
+local Text = require(Shared.Util.Text)
 local Prompts = require(script.Parent.Parent.Parent.Util.Prompts)
 
 type BuildingState = {
@@ -33,6 +35,16 @@ local BreakInService = {}
 
 local StateService
 local CrimeConsentService: any
+
+-- 0.49 CH01 D49-14: the door names its guard ("Witch's Hut · guarded by a
+-- Swamp Witch"), so the access condition is readable before the 4 s hold.
+function BreakInService.objectText(def: any): string
+	local guard = if def.guards then (Guards :: any)[def.guards.type] else nil
+	if guard and typeof(guard.displayName) == "string" then
+		return Text.format("BreakIn.Guarded", { building = def.displayName, guard = guard.displayName })
+	end
+	return def.displayName
+end
 local RaidService
 local AchievementService
 local buildings: { [Model]: BuildingState } = {}
@@ -64,6 +76,8 @@ end
 
 -- Opens the building for this player (any entry method). Returns false if
 -- it's already open or the player may not break in.
+local onBreakIn: (BuildingState, Player) -> ()
+
 local function openBy(state: BuildingState, player: Player, how: string): boolean
 	if state.open then
 		return false
@@ -73,7 +87,15 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 	end
 	-- 0.46 (GC B.1): a Ghost confirms burglary once; Red before the door opens
 	if
-		CrimeConsentService and not CrimeConsentService:Commit(player, "burglary", `{how} a {state.def.displayName}`)
+		CrimeConsentService
+		and not CrimeConsentService:Commit(player, "burglary", `{how} a {state.def.displayName}`, function()
+			-- 0.49 D49-13: "Do it" re-runs the break-in with every check
+			if how == "broke into" and Prompts.inRange(player, state.prompt) then
+				onBreakIn(state, player)
+				return true
+			end
+			return false
+		end)
 	then
 		return false
 	end
@@ -86,7 +108,7 @@ local function openBy(state: BuildingState, player: Player, how: string): boolea
 	return true
 end
 
-local function onBreakIn(state: BuildingState, player: Player)
+function onBreakIn(state: BuildingState, player: Player)
 	if not openBy(state, player, "broke into") then
 		return
 	end
@@ -112,7 +134,7 @@ local function register(instance: Instance)
 	local promptPart: BasePart = if lever and lever:IsA("BasePart") then lever else door
 	local prompt = Prompts.create(promptPart, {
 		actionText = def.actionText or "Break in",
-		objectText = def.displayName,
+		objectText = BreakInService.objectText(def),
 		holdDuration = def.breakInSeconds,
 		holdKind = "BreakIn", -- gear makes it faster (Thief's Ring, Shadow Cloak)
 		maxDistance = Maps.InteractRange,

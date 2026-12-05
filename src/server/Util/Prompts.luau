@@ -84,6 +84,16 @@ local function distanceOk(player: Player, part: BasePart, maxDistance: number): 
 	return MovementGuard.withinRange(player, part.Position, maxDistance + 4)
 end
 
+-- 0.49 D49-13: is the player (alive) within this prompt's range right now?
+-- Used when a server-side retry re-runs a prompt action (crime consent).
+function Prompts.inRange(player: Player, prompt: ProximityPrompt): boolean
+	local part = prompt.Parent
+	if not part or not part:IsA("BasePart") then
+		return false
+	end
+	return distanceOk(player, part, prompt.MaxActivationDistance)
+end
+
 -- Connects handler(player) with all server checks applied.
 function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 	local holdStarted: { [Player]: number } = {}

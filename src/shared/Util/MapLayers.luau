@@ -32,7 +32,8 @@ MapLayers.Categories = table.freeze({
 MapLayers.DistrictRadius = 90 -- studs from a district sign that count as "in" it
 MapLayers.WayOutSeconds = 60 -- the Way out pointer clears itself
 
-export type Point = { position: Vector3, kind: string, label: string }
+-- `closed` (0.49 CH01 D49-19): a Waygate whose route is shut right now
+export type Point = { position: Vector3, kind: string, label: string, closed: boolean? }
 
 -- The atlas-shaped save view the client has (HistorySnapshot.atlas).
 local function view(atlas: { [string]: any }?): any
@@ -72,15 +73,20 @@ function MapLayers.filter(points: { Point }, hidden: { [string]: boolean }): { P
 end
 
 -- PX02-66: the nearest point of `kind` (horizontal distance), or nil.
+-- 0.49 CH01 D49-19: an open point always beats a closed one ("Way out"
+-- never sends a Red player to a shut Waygate while another is open); with
+-- every point closed, the nearest closed one is still returned.
 function MapLayers.nearest(me: Vector3, points: { Point }, kind: string): Point?
 	local best: Point? = nil
 	local bestDistance = math.huge
+	local bestClosed = true
 	for _, point in points do
 		if point.kind == kind then
 			local delta = point.position - me
 			local distance = Vector3.new(delta.X, 0, delta.Z).Magnitude
-			if distance < bestDistance then
-				best, bestDistance = point, distance
+			local closed = point.closed == true
+			if (bestClosed and not closed) or (closed == bestClosed and distance < bestDistance) then
+				best, bestDistance, bestClosed = point, distance, closed
 			end
 		end
 	end

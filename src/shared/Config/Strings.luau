@@ -432,7 +432,7 @@ local en: { [string]: string } = {
 	["Ui.RunHud.GHOST"] = "GHOST",
 	["Ui.RunHud.SafeUntilYouCommit"] = "Safe until you commit a crime (break in, steal, attack) or sell to a merchant. Hunting wild creatures is legal.",
 	["Ui.RunHud.RED"] = "RED",
-	["Ui.RunHud.YouCanBeAttacked"] = "You can be attacked. Reach a channel to extract!",
+	["Ui.RunHud.YouCanBeAttacked"] = "You can be attacked. Reach a Waygate to extract!",
 	["Ui.RunHud.POLICE"] = "POLICE",
 	["Ui.RunHud.TakeDownRedPlayers"] = "Take down Red players for bounties. Extract when you're done.",
 	["Ui.RunHud.CoinsCarried"] = "Coins: {value} (carried)",
@@ -2670,6 +2670,11 @@ local en: { [string]: string } = {
 	["Ui.Mastery.EquipButton"] = "Equip",
 	["Ui.Mastery.Refresh"] = "Refresh your spell mastery.",
 	["Ui.Mastery.RefreshButton"] = "Refresh",
+	-- 0.49 CH01 D49-14: a guarded building says so at its door
+	["BreakIn.Guarded"] = "{building} · guarded by {guard}",
+	-- 0.49 CH01 D49-18 / 19: the full map names Waygates and marks the player
+	["Ui.Map.You"] = "You",
+	["Ui.Map.GateClosed"] = "{name} (closed)",
 }
 
 local folder = script.Parent:FindFirstChild("Strings048")

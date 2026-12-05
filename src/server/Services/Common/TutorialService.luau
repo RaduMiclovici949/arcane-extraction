@@ -104,6 +104,7 @@ local focus: { [Player]: string } = {}
 local lastCrimeNotice: { [Player]: number } = {}
 local joinedAt: { [Player]: number } = {} -- 0.48 WP01 measure points
 local milestoneCallbacks: { (Player, string, any) -> () } = {}
+local decidedCallbacks: { (Player, string) -> () } = {}
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Onboarding")
@@ -287,6 +288,13 @@ end
 -- confirmed hit and victory separately"): callback(player, name, info) with
 -- info = { at, sinceJoin, replay? , ... }. Fire-and-forget (task.spawn);
 -- nothing here depends on a subscriber (analytics is the WP12 lane).
+-- 0.49 D49-13: callback(player, choice) after the Ghost-or-Red decision
+-- ("Legal" or "Red"). CrimeConsentService resumes the crime attempt that
+-- brought the decision up, so the player doesn't hold the prompt again.
+function TutorialService:OnDecided(callback: (Player, string) -> ())
+	table.insert(decidedCallbacks, callback)
+end
+
 function TutorialService:OnMilestone(callback: (Player, string, any) -> ())
 	table.insert(milestoneCallbacks, callback)
 end
@@ -526,6 +534,9 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 			focus[player] = nil
 			Notify:FireClient(player, Text.get(`Tutorial.Crime.Chose{state.Crime}`), "info")
 			refresh(player)
+			for _, callback in decidedCallbacks do
+				task.spawn(callback, player, state.Crime or "")
+			end
 		end
 	end
 end

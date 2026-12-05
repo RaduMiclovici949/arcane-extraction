@@ -30,6 +30,7 @@ local FeedbackFx = require(script.Parent.Parent.Parent.Util.FeedbackFx)
 
 local SAFE = Color3.fromRGB(0, 158, 115) -- Okabe-Ito green: step here
 local DECOY = Color3.fromRGB(190, 190, 190)
+local RESTING_PLATE_DISTANCE = 40 -- [DEFAULT] (0.49 autonomous design): studs at which a resting enemy shows its name
 
 local LocalPlayer = Players.LocalPlayer
 local EnemyIntentController = {}
@@ -147,10 +148,27 @@ local function watch(model: Instance)
 		local state = model:GetAttribute("AIState")
 		local look = if typeof(state) == "string" then (Behavior.States :: any)[state] else nil
 		if not look or look.icon == "" then
-			board.Enabled = false
+			-- 0.49 CH01 D49-14: a resting enemy still shows who it is up
+			-- close (name + rank), so a guard in the grass or behind a door
+			-- reads as a threat before the player commits
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			local name = if humanoid and humanoid.DisplayName ~= "" then humanoid.DisplayName else model.Name
+			if look and name ~= "" then
+				board.Enabled = true
+				board.MaxDistance = RESTING_PLATE_DISTANCE
+				caption(board, name, 36, 13)
+				local restingRankName = model:GetAttribute("EnemyRankName")
+				local restingRank = model:GetAttribute("EnemyRank")
+				if typeof(restingRankName) == "string" and typeof(restingRank) == "number" and restingRank > 1 then
+					caption(board, `{restingRankName} {string.rep("^", restingRank - 1)}`, 54, 11)
+				end
+			else
+				board.Enabled = false
+			end
 			return
 		end
 		board.Enabled = true
+		board.MaxDistance = 90
 		badge(board, look)
 		caption(board, look.label, 36, 14)
 		local rankName = model:GetAttribute("EnemyRankName")
