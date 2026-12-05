@@ -340,9 +340,13 @@ local function slotButton(
 	local button = Ui.button(parent, text, UDim2.fromOffset(size, size), onClick)
 	button.Position = UDim2.fromOffset(x, y + 18)
 	button.Font = Enum.Font.GothamMedium
-	button.TextSize = 11
+	-- shrink to fit whole words (never split a name mid-word), 9..12 px
+	button.TextScaled = true
 	button.TextWrapped = true
-	button.TextTruncate = Enum.TextTruncate.AtEnd
+	local fit = Instance.new("UITextSizeConstraint")
+	fit.MaxTextSize = 12
+	fit.MinTextSize = 9
+	fit.Parent = button
 	button.TextColor3 = if item then Ui.Colors.Text else Ui.Colors.Muted
 	button.BackgroundColor3 = if locked then Ui.Colors.Panel else Ui.Colors.PanelLight
 	local pad = Instance.new("UIPadding")
@@ -765,7 +769,18 @@ local function slotInspector(panel: Frame, state: State, kind: string, index: nu
 	end
 end
 
-local function inspector(parent: Frame, state: State, x: number, y: number, width: number, touch: boolean)
+-- `inline` = drawn under the grid that holds the selected item; the one beside
+-- the doll shows equipped items and slots only, so the inspector is always on
+-- screen next to what was selected
+local function inspector(
+	parent: Frame,
+	state: State,
+	x: number,
+	y: number,
+	width: number,
+	touch: boolean,
+	inline: boolean?
+)
 	local panel = Instance.new("Frame")
 	panel.Name = "Inspector"
 	panel.BackgroundColor3 = Ui.Colors.PanelLight
@@ -787,6 +802,9 @@ local function inspector(parent: Frame, state: State, x: number, y: number, widt
 	vertical(panel, 4)
 	local selection = state.selection
 	local found = selection and selection.uid and InventoryScreen.find(state, selection.uid)
+	if found and not inline and found.location ~= "Equipped" then
+		found = nil
+	end
 	if found then
 		itemInspector(panel, state, found, touch)
 	elseif selection and selection.slotKind then
@@ -821,14 +839,23 @@ local function gridSection(
 		kit.empty(Text.get("Ui.Inventory.EmptyList"))
 		return
 	end
-	local cell = if touch then 56 else 48
+	-- [DEFAULT] (0.48 amendment) cells wide enough for a two-line name at 12 px
+	local cell = if touch then 64 else 56
+	local cellWidth = if touch then 112 else 100
 	local gap = 6
-	local columns = InventoryGrid.columns(kit.width() - 8, cell, gap)
-	local grid = InventoryLayout.pack(items, if showEmpty then capacity else 0, columns, sized)
+	local columns = InventoryGrid.columns(kit.width() - 8, cellWidth, gap)
+	-- big unsized stores (stash, vault) show one spare row, not every free cell:
+	-- the heading already says how many slots are left
+	local shown = if showEmpty then capacity else 0
+	if not sized and shown > columns * 2 then
+		shown = math.min(shown, math.max(columns, math.ceil((#items + 1) / columns) * columns))
+	end
+	local grid = InventoryLayout.pack(items, shown, columns, sized)
 	local ctx = InventoryScreen.fateCtx(state)
 	local canvas = kit.canvas(InventoryGrid.height(grid.rows, { cell = cell, gap = gap }))
 	InventoryGrid.draw(canvas, grid, {
 		cell = cell,
+		cellWidth = cellWidth,
 		gap = gap,
 		name = `Grid{location}`,
 		selectedUid = state.selection and state.selection.uid,
@@ -840,6 +867,12 @@ local function gridSection(
 			choose(state, { uid = item.uid })
 		end,
 	})
+	-- the selected item's inspector opens right under its grid
+	local selection = state.selection
+	local found = selection and selection.uid and InventoryScreen.find(state, selection.uid)
+	if found and found.location == location then
+		inspector(kit.canvas(nil), state, 0, 0, kit.width() - 8, touch, true)
+	end
 end
 
 local function legend(kit: MenuKit.Kit)

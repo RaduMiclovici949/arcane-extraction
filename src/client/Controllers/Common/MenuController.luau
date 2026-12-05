@@ -230,12 +230,26 @@ function MenuController:Start()
 		subLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		subLayout.Parent = sub
 		subTabs = sub
+		-- a destination with no section tabs gives the strip's band to the page
 		local function placeList()
-			local top = 46 + math.max(34, sub.AbsoluteSize.Y) + 8
+			local tabs = false
+			for _, child in sub:GetChildren() do
+				if child:IsA("GuiButton") and child.Visible then
+					tabs = true
+					break
+				end
+			end
+			local top = if tabs then 46 + math.max(34, sub.AbsoluteSize.Y) + 8 else 50
 			list.Position = UDim2.fromOffset(left, top)
 			list.Size = UDim2.new(1, -(left + 8), 1, -(top + 8))
 		end
 		sub:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeList)
+		sub.ChildAdded:Connect(function()
+			task.defer(placeList)
+		end)
+		sub.ChildRemoved:Connect(function()
+			task.defer(placeList)
+		end)
 		placeList()
 		list.ScrollBarThickness = 8
 		local listLayout = list:FindFirstChildWhichIsA("UIListLayout")
@@ -2044,6 +2058,8 @@ function MenuController:Start()
 		end
 	end)
 	GrimoireState.get()
+	-- the mastery snapshot is sent at load, before this listens: ask once
+	Net.get("RequestMasterySnapshot"):FireServer()
 
 	-- Enhance shows once the server says the feature exists (it answers the
 	-- request with a Notify); the stash list comes from InventorySnapshot.

@@ -18,7 +18,8 @@ local ItemUi = require(script.Parent.ItemUi)
 local InventoryGrid = {}
 
 export type Options = {
-	cell: number, -- px
+	cell: number, -- px (height; also the width unless cellWidth is set)
+	cellWidth: number?, -- px
 	gap: number, -- px
 	selectedUid: string?,
 	-- the bottom strip colour of an item (nil = none)
@@ -50,10 +51,10 @@ function InventoryGrid.columns(width: number, cell: number, gap: number): number
 end
 
 local function short(name: string): string
-	if #name <= 22 then
+	if #name <= 30 then
 		return name
 	end
-	return string.sub(name, 1, 20) .. "…"
+	return string.sub(name, 1, 28) .. "…"
 end
 
 -- Draws `grid` into `parent` (positions from (0, 0)).
@@ -63,16 +64,18 @@ function InventoryGrid.draw(parent: GuiObject, grid: InventoryLayout.Grid, optio
 	holder.BackgroundTransparency = 1
 	holder.Size = UDim2.new(1, 0, 0, InventoryGrid.height(grid.rows, options))
 	holder.Parent = parent
+	local cellWidth = options.cellWidth or options.cell
 	local step = options.cell + options.gap
 	for _, cell in grid.cells do
-		local x = (cell.col - 1) * step
+		local x = (cell.col - 1) * (cellWidth + options.gap)
 		local y = (cell.row - 1) * step
-		local width = cell.w * options.cell + (cell.w - 1) * options.gap
+		local width = cell.w * cellWidth + (cell.w - 1) * options.gap
 		if cell.kind == "empty" then
 			local empty = Instance.new("Frame")
 			empty.Name = "Empty"
-			empty.BackgroundColor3 = Ui.Colors.Panel
-			empty.BackgroundTransparency = 0.45
+			-- visible against the book: free capacity must read as free space
+			empty.BackgroundColor3 = Ui.Colors.PanelLight
+			empty.BackgroundTransparency = 0.55
 			empty.BorderSizePixel = 0
 			empty.Size = UDim2.fromOffset(width, options.cell)
 			empty.Position = UDim2.fromOffset(x, y)
@@ -89,9 +92,13 @@ function InventoryGrid.draw(parent: GuiObject, grid: InventoryLayout.Grid, optio
 		end)
 		button.Position = UDim2.fromOffset(x, y)
 		button.Font = Enum.Font.GothamMedium
-		button.TextSize = if options.cell >= 56 then 11 else 10
+		-- shrink to fit whole words (never split a name mid-word)
+		button.TextScaled = true
 		button.TextWrapped = true
-		button.TextTruncate = Enum.TextTruncate.AtEnd
+		local fit = Instance.new("UITextSizeConstraint")
+		fit.MaxTextSize = if options.cell >= 64 then 13 else 12
+		fit.MinTextSize = 9
+		fit.Parent = button
 		button.TextYAlignment = Enum.TextYAlignment.Center
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0, 3)
