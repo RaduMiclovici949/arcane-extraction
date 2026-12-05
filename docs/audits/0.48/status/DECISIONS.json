@@ -39,8 +39,9 @@
   "notes": "Zero-economy replay of Forecourt / Ward / WandTrial from the training-corner board; Grimoire Lessons entry is WP03's seam (OB-H-21). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-09": {
-  "status": "OPEN",
-  "evidence": "OB-H-35 no new co-op puzzles; role cues (WP10)"
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (fixtureRoles), src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau",
+  "notes": "OB-H-35: no new co-op puzzle content. PX07-17 role cues on existing Config/Fixtures puzzles (which equipped spell opens it), game-state cues need no chat; every fixture stays solvable solo. docs/audits/0.48/SOCIAL.md."
  },
  "ED-0.48-10": {
   "status": "INTEGRATED",

@@ -126,6 +126,13 @@ local function onPrivacy(player: Player, mode: unknown)
 	end
 end
 
+-- 0.48 WP10 (Social048, HomeVisitGuardService): an extra refusal checked after
+-- the visit mode, e.g. a Roblox block. fn(visitor, owner) -> refusal text or nil.
+local visitGate: ((Player, Player) -> string?)? = nil
+function PropertyService:SetVisitGate(fn: (Player, Player) -> string?)
+	visitGate = fn
+end
+
 -- Walks `player` to `owner`'s plot when the owner's visit mode lets them in
 -- (the one visit rule; 0.47 H02 exhibitions use it too). True = moved.
 function PropertyService:Visit(player: Player, owner: Player): boolean
@@ -137,6 +144,11 @@ function PropertyService:Visit(player: Player, owner: Player): boolean
 	local preview = EstateRules.visitPreview(mode, EstateService.RelationOf(player, owner), true)
 	if not preview.canEnter then
 		Notify:FireClient(player, preview.reason or Text.get("Property.ThatHomeIsntOpen"), "bad")
+		return false
+	end
+	local refusal = visitGate and visitGate(player, owner)
+	if refusal then
+		Notify:FireClient(player, refusal, "bad")
 		return false
 	end
 	local plot = HouseService:GetPlot(owner)

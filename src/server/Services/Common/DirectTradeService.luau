@@ -46,6 +46,7 @@ local DirectTradeService = {}
 local DataService: any
 local InventoryService: any
 local SocialService: any
+local SocialSafetyService: any -- 0.48 WP10 request limits (inert while Social048 is off)
 local RaidService: any
 local ProgressExtrasService: any
 local Notify = Net.get("Notify")
@@ -266,6 +267,10 @@ local function onOpen(player: Player, targetId: unknown)
 		push(session)
 		return
 	end
+	-- 0.48 WP10 PX07-35: repeated or declined requests wait (Social048)
+	if SocialSafetyService and not SocialSafetyService:Ask(player, target, "Trade") then
+		return
+	end
 	requests[target] = requests[target] or {}
 	requests[target][player] = os.clock() + DirectTradeService.RequestSeconds
 	Net.get("TradeRequest"):FireClient(target, player.UserId, player.DisplayName)
@@ -288,6 +293,9 @@ local function onRespond(player: Player, fromId: unknown, accept: unknown)
 		onOpen(player, fromId)
 	elseif requests[player] then
 		requests[player][from] = nil
+		if SocialSafetyService then
+			SocialSafetyService:Declined(from, player, "Trade")
+		end
 		Notify:FireClient(
 			from,
 			Text.format("DirectTrade.DeclinedTheTrade", { DisplayName = player.DisplayName }),
@@ -468,6 +476,7 @@ function DirectTradeService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService
 	SocialService = registry.SocialService
+	SocialSafetyService = registry.SocialSafetyService
 	RaidService = registry.RaidService
 	ProgressExtrasService = registry.ProgressExtrasService
 	store = if RunService:IsStudio()

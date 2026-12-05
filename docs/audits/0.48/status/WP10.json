@@ -1,203 +1,253 @@
 {
  "_comment": "0.48 WP10 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX03-091": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau, src/client/Controllers/Common/SquadCueController.luau; tests/Social048.spec.luau",
+  "notes": "Discovery reaction to squad mates in range; names the kind, never a secret id."
  },
  "PX03-092": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Shared victory / two-mate extraction celebration, 2+ people, cooldown."
  },
  "PX03-093": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialSpaceService.luau, src/client/Controllers/Common/MagicPlayController.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Hub-only, never in a run, no damage / reward fields."
  },
  "PX03-094": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Social048.luau, src/server/Services/Common/SocialSpaceService.luau; tests/Social048.spec.luau",
+  "notes": "6 distinct plays; targeted plays need Emotes consent + range; viewers filter by own privacy; mute hides."
  },
  "PX03-095": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan)",
+  "notes": "Welcome on entering your own plot; client display only."
  },
  "PX03-096": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan)",
+  "notes": "Furniture glow + caption within 7 studs."
  },
  "PX03-097": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan)",
+  "notes": "Crown + caption when a new trophy display appears on your lot."
  },
  "PX03-098": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/MuseumRules.luau, src/client/Controllers/Neighborhood/MuseumController.luau, src/server/Services/Neighborhood/ExhibitionService.luau; tests/Loot048.spec.luau, tests/Social047H.spec.luau",
+  "notes": "Existing inspection surfaces (Loot lane museum plaques, opt-in exhibitions); no new code needed."
  },
  "PX03-099": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialService.luau (gearNames, inspect card), src/client/Controllers/Common/SocialController.luau; tests/Social048.spec.luau",
+  "notes": "Inspect card names visible gear; Inspect privacy unchanged."
  },
  "PX03-100": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/PlayerStoryService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Journal from saved achievements / secrets / quests only."
  },
  "PX07-01": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/SocialHubController.luau, src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau",
+  "notes": "Invite / regroup through the existing RequestSquadInvite (privacy, blocks, limits apply)."
  },
  "PX07-02": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadReadinessService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Beginner / kit-due / admission refusal in the queue's own words."
  },
  "PX07-03": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadReadinessService.luau (sharedMaps, GuideRows via AdventureGuideService:RegisterSource), src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Regions every member is admitted to; no bypass."
  },
  "PX07-04": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadReadinessService.luau, src/client/Controllers/Common/SocialHubController.luau; tests/Social048.spec.luau",
+  "notes": "Per-member rows + session Ready mark."
  },
  "PX07-05": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (creditLines), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau",
+  "notes": "Own loot / own XP / co-op range rule in words."
  },
  "PX07-06": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau, src/client/Controllers/Common/SquadCueController.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau",
+  "notes": "7 preset cues, squad only."
  },
  "PX07-07": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau",
+  "notes": "Downed / Extracting markers and fixture role boards need no chat."
  },
  "PX07-08": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau, src/server/Services/Map/DownedService.luau (OnRevived), src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Heal / revive / shield from owner hooks only; never self."
  },
  "PX07-09": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau (tellMates); tests/Social048.spec.luau",
+  "notes": "Each mate's end-of-run status is shown; nothing blocks leaving or extracting alone."
  },
  "PX07-10": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadReadinessService.luau, src/shared/Util/SocialRules048.luau (regroup); tests/Social048.spec.luau",
+  "notes": "Last-run squad mates here; guide row Social048.Regroup."
  },
  "PX07-11": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialSpaceService.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau",
+  "notes": "Three non-colliding meeting rugs clear of stations."
  },
  "PX07-12": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialSpaceService.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau",
+  "notes": "Named billboards: Hearth, Departure, Training."
  },
  "PX07-13": {
   "status": "EXCLUDED",
-  "evidence": "scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit"
+  "evidence": "tests/Social048.spec.luau (PX07-13 revoked scope)",
+  "notes": "REVOKED: verified no minigame remote, category, score or reward surface; Activities.ExcludedCategories.Minigame."
  },
  "PX07-14": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/SpectateController.luau, src/server/Services/Common/DuelService.luau, src/server/Services/Neighborhood/ExhibitionService.luau; tests/Social048.spec.luau",
+  "notes": "REVISED: squad-only spectate kept; duels consented + reward-free; exhibitions opt-in; no game spectating."
  },
  "PX07-15": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Neighborhood/ExhibitionService.luau; tests/Social047H.spec.luau, tests/Social048.spec.luau (text audit)",
+  "notes": "Existing opt-in exhibitions."
  },
  "PX07-16": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/DuelService.luau, src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/SocialService.luau; tests/Social048.spec.luau",
+  "notes": "Challenges pass privacy, Quiet and invite limits."
  },
  "PX07-17": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (fixtureRoles), src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau",
+  "notes": "ED-0.48-09: role cues on existing fixtures only; solo path unchanged."
  },
  "PX07-18": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (alternatives), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau",
+  "notes": "Solo alternatives on quiet servers."
  },
  "PX07-19": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialSafetyService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau",
+  "notes": "Quiet session, cue / celebration cooldowns, squad-scoped notices only."
  },
  "PX07-20": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "tests/Social048.spec.luau (no-grant scan)",
+  "notes": "Constraint: no 0.7 city, no social currency; recognition is session state over existing records (0.7 can read them)."
  },
  "PX07-21": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Util/Contribution.luau, src/client/Controllers/Map/EventBannerController.luau, src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau",
+  "notes": "Public event contribution without a party (existing) + credit line."
  },
  "PX07-22": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Map/EventBannerController.luau, src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau",
+  "notes": "Existing contribution banner + Credit.Events line."
  },
  "PX07-23": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (addSupport / supportLine), src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau",
+  "notes": "Run-end support tally."
  },
  "PX07-24": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/CommunityRestorationService.luau; tests/Social047H.spec.luau",
+  "notes": "Existing verified community restoration progress."
  },
  "PX07-25": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "tests/Social048.spec.luau (solo progression)",
+  "notes": "Every guide activity Solo / Either; no quest needs a squad."
  },
  "PX07-26": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau",
+  "notes": "Co-op range rule shown; nothing requires a squad."
  },
  "PX07-27": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (alternatives), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau",
+  "notes": "Tavern / home alternatives when few players are here."
  },
  "PX07-28": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (matchStatus), src/server/Services/Common/SquadService.luau (FillPoolSize), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau",
+  "notes": "Squad size, AutoFill and pool size in words."
  },
  "PX07-29": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (readiness mentoring); tests/Social048.spec.luau",
+  "notes": "Recognition line only; no currency."
  },
  "PX07-30": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "docs/audits/0.48/SOCIAL.md (anti-griefing audit), src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Neighborhood/HomeVisitGuardService.luau; tests/Social048.spec.luau",
+  "notes": "Invites, emotes, cues, visitors, beginners, obstruction, free text."
  },
  "PX07-31": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/CommsService.luau; tests/Social048.spec.luau",
+  "notes": "TextChatService:CanUserChatAsync, cached, fail closed."
  },
  "PX07-32": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/SquadCueService.luau, src/server/Services/Common/CommsService.luau; tests/Social048.spec.luau",
+  "notes": "Cues / quick messages need chat eligibility on both ends."
  },
  "PX07-33": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Features.luau; tests/Social048.spec.luau (flags case)",
+  "notes": "Voice / VoiceChannels stay off in Gameplay; no voice code added. Real-device voice eligibility is platform-side."
  },
  "PX07-34": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/SocialHubController.luau, src/client/Util/SocialMute.luau",
+  "notes": "Mute (local + comms mute), Roblox block prompt, report guidance. Client UI; no Lune test for the Roblox prompt."
  },
  "PX07-35": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/SocialRules048.luau (invite*), src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/SquadService.luau, src/server/Services/Common/DirectTradeService.luau; tests/Social048.spec.luau",
+  "notes": "Per-pair / per-target limits, declines weigh double, Quiet."
  },
  "PX07-36": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Neighborhood/HomeVisitGuardService.luau, src/server/Services/Neighborhood/PropertyService.luau; tests/Social048.spec.luau",
+  "notes": "Block or stricter mode revokes: gate + sweep."
  },
  "PX07-37": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Util/TextFilter.luau, src/server/Services/Common/TradeService.luau, src/shared/Config/Social048.luau (TextAudit); tests/Social048.spec.luau",
+  "notes": "Every Request string param classified; the saved-search name is filtered, fails closed."
  },
  "PX07-38": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/SOCIAL.md",
+  "notes": "EXTERNAL: human all-ages content review against the rating (violence, fear, humor, dialogue, spaces). New copy is neutral."
  },
  "PX07-39": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/SOCIAL.md",
+  "notes": "EXTERNAL: Roblox Kids / Select eligibility and the maturity questionnaire are platform steps; not authorized (no publishing)."
  },
  "PX07-40": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "tests/Social048.spec.luau",
+  "notes": "Safety regression spec in the Lune suite (invite limits, consent, revocation, filtering, no minigame, solo, assist facts, flag off)."
  }
 }

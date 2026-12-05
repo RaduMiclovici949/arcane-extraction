@@ -312,6 +312,16 @@ local REMOTE_NAMES = {
 	-- 0.48 Ui (WP08)
 	-- 0.48 Access (WP09)
 	-- 0.48 Social (WP10)
+	"RequestSquadReady", -- (action: "View"|"Ready", arg: mapId string | boolean)  Social048 squad readiness read model / your Ready mark (SquadReadinessService)
+	"SquadReadiness", -- ({ mapId, mapName, maps, rows, summary, mentoring?, match, alternatives, credit, regroup, ready })  Social048 read model, owner facts only
+	"RequestSquadCue", -- (key: string)  Social048 preset squad cue (Config/Social048.Cues; no user text; chat-eligible players only)
+	"SquadCue", -- ({ kind = "Cue"|"Sent"|"Roster"|"Status"|"Celebrate"|"Fixture", ... })  Social048 squad facts (SquadCueService)
+	"RequestMagicPlay", -- (playId: string, targetUserId: number?)  Social048 cosmetic wizard emote / harmless magic play in hubs (SocialSpaceService)
+	"MagicPlay", -- ({ userId, play, target? })  Social048 to viewers whose Emotes privacy allows the actor
+	"RequestSocialSafety", -- (action: "View"|"Quiet", on: boolean?)  Social048 Quiet session (asks off for now) (SocialSafetyService)
+	"SocialSafety", -- ({ quiet, presetWords })  Social048 your session safety state
+	"RequestStories", -- ()  Social048 your player-stories journal (PlayerStoryService)
+	"StoriesSnapshot", -- ({ totals, entries = { { at, text } } })  Social048 verified facts only
 	-- 0.48 Return (WP11, ReturnService)
 	-- 0.48 Analytics (WP12)
 }

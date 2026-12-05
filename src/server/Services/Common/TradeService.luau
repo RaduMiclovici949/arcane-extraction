@@ -35,6 +35,7 @@ local TradeHistory = require(Util.TradeHistory)
 local ItemRules = require(Shared.Util.ItemRules)
 local RateLimit = require(Util.RateLimit)
 local TradeRules = require(Util.TradeRules)
+local TextFilter = require(Util.TextFilter)
 local Analytics = require(Util.Analytics)
 local Shops = require(Shared.Config.Shops)
 
@@ -342,6 +343,17 @@ local function onSaveSearch(player: Player, query: unknown, rarity: unknown, rem
 	local save = DataService:GetData(player)
 	if not save then
 		return
+	end
+	-- 0.48 WP10 PX07-37: a saved search name is player text shown back later,
+	-- so it is stored filtered by Roblox for its writer; refused if Roblox can't
+	-- filter it (fail closed). Removal matches the stored, filtered name.
+	if remove ~= true and FeatureFlags.isEnabled("Social048") then
+		local clean = TextFilter.forUser(query :: string, player.UserId)
+		if not clean then
+			Net.get("Notify"):FireClient(player, Text.get("Social.Filter.Refused"), "info")
+			return
+		end
+		query = clean
 	end
 	local searches = save.Trades.Searches
 	for i = #searches, 1, -1 do
