@@ -167,27 +167,67 @@ function AwakeningController:Build(area: Frame, ctx: any)
 		end
 		local list = Ui.list(body, UDim2.fromScale(1, 1), UDim2.new())
 		local head =
-			Ui.label(list, Text.get("Ui.Entry.Awaken.ChancesHow"), UDim2.new(1, -10, 0, 0), nil, 12, Ui.Colors.Muted)
+			Ui.label(list, Text.get("Ui.Entry.Awaken.ChancesHow"), UDim2.new(1, -10, 0, 0), nil, 14, Ui.Colors.Text)
 		head.AutomaticSize = Enum.AutomaticSize.Y
+		-- one card per rarity: chance in large type, a bar for its share, the names
+		local top = 0
+		for _, row in EntryRules.rows() do
+			top = math.max(top, row.percent)
+		end
 		for _, row in EntryRules.rows() do
 			local names = {}
 			for _, id in row.ids do
 				table.insert(names, Lineages.ById[id].displayName)
 			end
-			local label = Ui.label(
-				list,
-				Text.format("Ui.Entry.Awaken.ChanceRow", {
+			local color = Ui.rarityColor(row.rarity)
+			local card = Instance.new("Frame")
+			card.Name = `Chance{row.rarity}`
+			card.BackgroundColor3 = Ui.Colors.PanelLight
+			card.BorderSizePixel = 0
+			card.Size = UDim2.new(1, -10, 0, 0)
+			card.AutomaticSize = Enum.AutomaticSize.Y
+			card.Parent = list
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 8)
+			corner.Parent = card
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 12)
+			pad.PaddingRight = UDim.new(0, 12)
+			pad.PaddingTop = UDim.new(0, 8)
+			pad.PaddingBottom = UDim.new(0, 10)
+			pad.Parent = card
+			local layout = Instance.new("UIListLayout")
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Padding = UDim.new(0, 4)
+			layout.Parent = card
+			local header = Ui.label(
+				card,
+				Text.format("Ui.Entry.Awaken.ChanceHead", {
 					rarity = row.rarity,
 					percent = EntryRules.formatPercent(row.percent),
 					each = chanceText(row.each),
-					names = table.concat(names, ", "),
 				}),
-				UDim2.new(1, -10, 0, 0),
+				UDim2.new(1, 0, 0, 22),
 				nil,
-				13,
-				Ui.rarityColor(row.rarity)
+				17,
+				color
 			)
-			label.AutomaticSize = Enum.AutomaticSize.Y
+			header.Font = Enum.Font.GothamBold
+			header.LayoutOrder = 1
+			local track = Instance.new("Frame")
+			track.BackgroundColor3 = Ui.Colors.Panel
+			track.BorderSizePixel = 0
+			track.Size = UDim2.new(1, 0, 0, 6)
+			track.LayoutOrder = 2
+			track.Parent = card
+			local fill = Instance.new("Frame")
+			fill.BackgroundColor3 = color
+			fill.BorderSizePixel = 0
+			fill.Size = UDim2.fromScale(if top > 0 then row.percent / top else 0, 1)
+			fill.Parent = track
+			local namesLabel = Ui.label(card, table.concat(names, ", "), UDim2.fromScale(1, 0), nil, 14, Ui.Colors.Text)
+			namesLabel.AutomaticSize = Enum.AutomaticSize.Y
+			namesLabel.LayoutOrder = 3
 		end
 		local pending =
 			Ui.label(list, Text.get("Ui.Entry.Awaken.OddsPending"), UDim2.new(1, -10, 0, 0), nil, 11, Ui.Colors.Muted)

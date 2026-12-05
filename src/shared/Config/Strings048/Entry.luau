@@ -65,7 +65,7 @@ return {
 	["Ui.Entry.Awaken.Chance"] = "Chance in this awakening: {chance}",
 	["Ui.Entry.Awaken.ChanceOneIn"] = "{percent} (1 in {n})",
 	["Ui.Entry.Awaken.ChancesHow"] = "First a rarity is chosen by its chance, then one lineage of that rarity, each equally likely.",
-	["Ui.Entry.Awaken.ChanceRow"] = "{rarity}: {percent} in total, {each} each. {names}",
+	["Ui.Entry.Awaken.ChanceHead"] = "{rarity}  ·  {percent} in total  ·  {each} for each lineage",
 	["Ui.Entry.Awaken.OddsPending"] = "These chances are the current default and may change before release.",
 	["Ui.Entry.Awaken.TabChances"] = "Chances",
 	["Ui.Entry.Awaken.TabAll"] = "All 49 lineages",

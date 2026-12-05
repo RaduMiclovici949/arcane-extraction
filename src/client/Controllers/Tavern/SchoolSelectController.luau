@@ -147,10 +147,10 @@ function SchoolSelectController:Build(area: Frame, ctx: any)
 					what = if spell and spell.description then spell.description else "",
 				}),
 				nil,
-				12
+				14
 			)
 		end
-		line(Text.get("Ui.Entry.School.NotAPath"), Ui.Colors.Muted, 12)
+		line(Text.get("Ui.Entry.School.NotAPath"), Ui.Colors.Muted, 13)
 	end
 
 	local function refreshConfirm()
@@ -216,7 +216,17 @@ function SchoolSelectController:Build(area: Frame, ctx: any)
 				preview(selected)
 			end
 		end)
+		-- keyboard / gamepad: moving the selection previews the same way
+		tile.SelectionGained:Connect(function()
+			if not sent then
+				preview(school.id)
+			end
+		end)
 		tiles[school.id] = tile
+	end
+	-- the panel opens on a preview (not a choice) so it is never empty
+	if SchoolStudyConfig.Schools[1] then
+		preview(SchoolStudyConfig.Schools[1].id)
 	end
 
 	cancel.Activated:Connect(function()
