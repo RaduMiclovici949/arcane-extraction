@@ -8,7 +8,10 @@
 -- new one gets the first-time line. Placeholder look (final art is 0.5).
 -- Display only: it sends nothing to the server. Tips and lore lines are
 -- Claude 0.46 text (inconsequential, no secrets). 0.48: closes by itself
--- once loaded during the protected opening (PX01-01).
+-- once loaded during the protected opening (PX01-01). 0.48 founder
+-- amendment (Entry048): when the main menu will take over (the client
+-- attribute "EntryMenu", set by MainMenuController), it also closes by
+-- itself once loaded, and the menu shows next.
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -123,7 +126,7 @@ while not closed do
 		-- 0.48 PX01-01 / PX05-58: in the protected opening (server attribute
 		-- Prologue, Prologue048 only) control comes straight after loading;
 		-- no Continue click. Returning players keep Skip / Continue (0.46).
-		if player:GetAttribute("Prologue") ~= nil then
+		if player:GetAttribute("Prologue") ~= nil or player:GetAttribute("EntryMenu") == true then
 			close()
 			break
 		end

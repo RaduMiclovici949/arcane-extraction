@@ -70,3 +70,9 @@ The founder's answers to `docs/UPDATE_0.48.md` §5:
 
 ## Escalations
 None open. The founder is asked only about material scope, core-system removal, identity change or new monetization categories (FA-0.48-01).
+
+## Open questions (founder amendment, Entry lane)
+| Id | Question | Default in the build | Where |
+|---|---|---|---|
+| OQ-ENTRY-01 | **Initial-roll probabilities: pending founder approval.** The free initial roll of the Lineage Awakening Chamber can produce every rarity, Divine included. No approved table exists. | `[DEFAULT]` = the existing premium-roll distribution: Common 10 %, Uncommon 20 %, Rare 30 %, Epic 23 %, Legendary 12 %, Mythical 4 %, Divine 1 % per rarity; each lineage = its rarity's share / 7 (Divine lineage 1 in 700). Shown exactly in the chamber. | `Config/Identity.InitialRollOdds`, `docs/audits/0.48/ENTRY.md` |
+| OQ-ENTRY-02 | **Lineage storage expansion price: pending founder approval.** A new character has 3 lineage slots (active + 2 Essence Archive slots). More capacity is the existing mock product. | The existing mock `ArchiveSlot` entitlement, display price 99 (cap 10); real Robux stays disabled. | `Config/Products`, `docs/audits/0.48/ENTRY.md` |

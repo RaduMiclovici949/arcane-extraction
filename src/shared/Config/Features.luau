@@ -675,6 +675,16 @@ local flags: { [string]: Flag } = {
 		gate = "WP12 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
 		description = "Native AnalyticsService player-experience events (no gameplay dependency).",
 	},
+	-- 0.48 founder amendment (docs/audits/0.48/ENTRY.md): Main Menu -> Character
+	-- Selection -> Lineage Awakening Chamber -> School Selection -> protected
+	-- prologue -> Tavern. Off = Release unchanged (silent random Common lineage
+	-- at load, prologue as before). Needs Identities on.
+	Entry048 = {
+		default = false,
+		since = "0.48",
+		gate = "Entry048 tests + recorded Studio benchmark (docs/audits/0.48/runtime/)",
+		description = "Main menu, character slots, the free Lineage Awakening roll, school selection before the prologue and the Tavern lineage station.",
+	},
 }
 
 for name, flag in flags do
@@ -767,6 +777,7 @@ local gameplay: { on: { string }, off: { [string]: string } } = {
 		"Social048",
 		"Return048",
 		"Analytics048",
+		"Entry048",
 	},
 	off = {
 		Monetization = "real-money products are a release gate (A24); mock purchases are a separate Studio check",
@@ -788,7 +799,7 @@ for name in flags do
 end
 
 return table.freeze({
-	Version = 41, -- 0.48 WP00: the 13 Player Experience flags (Prologue048 .. Analytics048). 40 = 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
+	Version = 42, -- 0.48 founder amendment: Entry048. 41 = 0.48 WP00: the 13 Player Experience flags (Prologue048 .. Analytics048). 40 = 0.47 G: Collections047, Endgame047, SpellMastery047, Identity047, DualLineage047; H: Social047, SpellLearning047, Spells047, Recipes047, Housing047
 	Flags = table.freeze(flags),
 	Profiles = table.freeze({ Gameplay = table.freeze(profile) }),
 	ProfileReasons = table.freeze({ Gameplay = table.freeze(gameplay.off) }),

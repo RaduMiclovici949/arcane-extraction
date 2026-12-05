@@ -420,6 +420,17 @@ local Steps: { Step } = {
 			experience.Return = { LastSeen = 0, RecapAt = 0 }
 		end
 	end,
+	-- v35 (0.48 founder amendment, Entry048): Identity.Creation. A profile that
+	-- already has a lineage finished creation long ago ("Done"); one without
+	-- a lineage never had its free initial roll ("Awaken"). Write-if-absent,
+	-- nothing is granted or rolled here.
+	function(data)
+		local identity = data.Identity
+		if type(identity) == "table" and type(identity.Creation) ~= "string" then
+			local lineage = identity.Lineage
+			identity.Creation = if type(lineage) == "string" and lineage ~= "" then "Done" else "Awaken"
+		end
+	end,
 }
 
 local SaveMigrations = {}

@@ -492,6 +492,8 @@ SHAPES[34] = SHAPES[33]
 	.. "\nExperience.Return:table"
 	.. "\nExperience.Return.LastSeen:number"
 	.. "\nExperience.Return.RecapAt:number"
+-- v35 (0.48 founder amendment, Entry048): the character creation stage
+SHAPES[35] = SHAPES[34] .. "\nIdentity.Creation:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

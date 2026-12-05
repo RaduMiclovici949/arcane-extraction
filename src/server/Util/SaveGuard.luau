@@ -262,6 +262,10 @@ SaveGuard.RECORDS = table.freeze({
 	-- non-string refuses the save; an unknown or no longer valid id is a string
 	-- and is cleared with a notice on load (IdentityService), never applied.
 	{ path = "Identity.Secondary", check = isString },
+	-- v35 (0.48 Entry048, owner IdentityService): the creation stage. An
+	-- unknown string is read as its safe stage (Shared/Util/EntryRules.stage:
+	-- a lineage means the free roll is spent), never as a new roll.
+	{ path = "Identity.Creation", check = isString },
 	-- v26 (0.46 WP11 housing)
 	{
 		path = "House.Decor",

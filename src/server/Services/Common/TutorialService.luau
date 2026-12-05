@@ -57,6 +57,12 @@
 --     chosen) or "Got it" after ackAfter. Never part of Config/Tutorial.Steps.
 --   * Measure points: :OnMilestone(callback(player, name, info)) for the
 --     analytics lane (WP12); Join / Skipped here, the rest from PrologueService.
+--
+-- 0.48 founder amendment (Entry048, IdentityService:CreationPending): a
+-- new character in the Tavern first goes through the Awakening Chamber and
+-- school selection; the tutorial (and so the protected prologue) starts
+-- only once its creation is "Done" (IdentityService:OnCreationDone), not at
+-- load. Flag off: starts at load exactly as above.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -658,10 +664,9 @@ function TutorialService:Start()
 	for _, player in Players:GetPlayers() do
 		joinedAt[player] = joinedAt[player] or os.clock()
 	end
-	DataService:OnLoaded(function(player: Player, data: any)
-		if not enabled() then
-			return
-		end
+	-- the load step below; under Entry048 it waits for a finished creation
+	local waiting: { [Player]: boolean } = {}
+	local function onReady(player: Player, data: any)
 		TutorialService:Begin(player, data)
 		local state, onboarding = stateOf(player)
 		if state and isActive(state, onboarding) then
@@ -678,12 +683,38 @@ function TutorialService:Start()
 			end
 		end
 		refresh(player)
+	end
+	local function creationPending(player: Player): boolean
+		return IdentityService ~= nil
+			and IdentityService.CreationPending ~= nil
+			and IdentityService:CreationPending(player)
+	end
+	DataService:OnLoaded(function(player: Player, data: any)
+		if not enabled() then
+			return
+		end
+		if creationPending(player) then
+			waiting[player] = true
+			return
+		end
+		onReady(player, data)
 	end)
+	-- 0.48 Entry048: the tutorial starts when the character's creation ends
+	if IdentityService and IdentityService.OnCreationDone then
+		IdentityService:OnCreationDone(function(player: Player)
+			local data = DataService:GetData(player)
+			if waiting[player] and enabled() and data and player.Parent == Players then
+				waiting[player] = nil
+				onReady(player, data)
+			end
+		end)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		shown[player] = nil
 		focus[player] = nil
 		lastCrimeNotice[player] = nil
 		joinedAt[player] = nil
+		waiting[player] = nil
 	end)
 end
 

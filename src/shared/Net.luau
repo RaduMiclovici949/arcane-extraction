@@ -328,6 +328,8 @@ local REMOTE_NAMES = {
 	"RecapSnapshot", -- ({ tier, title, sub, critical?, entries = { { id, group, text, action? } }, more, footer, empty? })  Return048 read model from owner facts only
 	-- 0.48 Analytics (WP12)
 	-- 0.48 Entry (founder amendment: main menu, characters, awakening, school)
+	"RequestEntry", -- (action: "View" | "Awaken")  Entry048 (IdentityService): View -> EntrySnapshot; Awaken = reveal the saved free initial lineage roll in the Awakening Chamber (Tavern, stage "Awaken" only; never rolls)
+	"EntrySnapshot", -- ({ stage, lineage?, awakened?, path, pathLevel, school, schoolOpen, level, gold, runs, rank, lineages, lineageSlots })  Entry048 character facts for the main menu / character selection / chamber; lineage is nil until revealed
 	-- 0.48 Inventory (founder amendment: inventory, equipment, spells screens)
 	-- 0.48 Home (founder reassessment: housing, crafting, research, professions, explainers)
 }

@@ -253,6 +253,7 @@ local ADDED: { { string } } = {
 		"Experience.Return.LastSeen",
 		"Experience.Return.RecapAt",
 	}, -- v34 (0.48 WP00 touch layout + player-experience block)
+	{ "Identity.Creation" }, -- v35 (0.48 founder amendment: Entry048 creation stage)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
