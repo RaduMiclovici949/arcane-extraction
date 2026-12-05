@@ -786,7 +786,9 @@ function TargetingController:Assist(aim: Vector3): Vector3
 	end
 	local strength, context = strengthFor(entry.class)
 	local cone = TargetSelect.aimCone(strength, selection.locked, device(), context)
-	return TargetSelect.bend(Projectile.castOrigin(root), aim, entry.part.Position, cone, strength.bend)
+	local camera = workspace.CurrentCamera
+	local eye = if camera then camera.CFrame.Position else nil
+	return TargetSelect.bend(Projectile.castOrigin(root), aim, entry.part.Position, cone, strength.bend, eye)
 end
 
 -- Press on an area spell: start placing (true), or false for any other spell.

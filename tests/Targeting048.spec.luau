@@ -390,6 +390,18 @@ return function(Runtime: any, Test: any)
 			-- a moving target: the point is where it IS, never ahead of it
 			local moved = Vector3.new(4, 0, -50)
 			expect(TargetSelect.bend(origin, aim, moved, 10, 1)).toBe(moved)
+			-- B02 bench: the cone is measured from the camera (eye), like the
+			-- selection; seen from the hand the same aim can be outside it
+			local hand = Vector3.new(0, 1.5, 0)
+			local eye = Vector3.new(0, 6, 8)
+			local dummy = Vector3.new(0, 2, -14)
+			-- the cursor 1.5 studs beside the dummy; the camera ray lands on the floor behind it
+			local beside = Vector3.new(1.5, 2, -14)
+			local raw = eye + (beside - eye) * 1.5
+			expect(TargetSelect.angleBetween(raw - hand, dummy - hand) > 6).toBe(true)
+			expect(TargetSelect.angleBetween(raw - eye, dummy - eye) <= 6).toBe(true)
+			expect(TargetSelect.bend(hand, raw, dummy, 6, 1)).toBe(raw)
+			expect(TargetSelect.bend(hand, raw, dummy, 6, 1, eye)).toBe(dummy)
 		end)
 	end)
 

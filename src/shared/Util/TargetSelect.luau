@@ -513,11 +513,22 @@ end
 TargetSelect.angleBetween = angleBetween
 
 -- The assisted aim point: when the target's CURRENT position lies within
--- `cone` degrees of the player's own aim (seen from `origin`), the aim
--- direction turns `share` of the way toward it (1 = onto it). Outside the
--- cone, or with no target, the player's aim is returned unchanged. No lead
--- prediction: a moving target still has to be led by hand.
-function TargetSelect.bend(origin: Vector3, aim: Vector3, target: Vector3?, cone: number, share: number): Vector3
+-- `cone` degrees of the player's own aim, the aim direction (from `origin`,
+-- the cast point) turns `share` of the way toward it (1 = onto it). Outside
+-- the cone, or with no target, the player's aim is returned unchanged. No
+-- lead prediction: a moving target still has to be led by hand.
+-- `eye` (B02 bench fix): where the cone is measured from = the camera, the
+-- same view the selection uses. With a third-person camera the angle seen
+-- from the hand is larger, so a highlighted target inside the cone could
+-- get no bend at all. Omitted = measured from `origin` (as before).
+function TargetSelect.bend(
+	origin: Vector3,
+	aim: Vector3,
+	target: Vector3?,
+	cone: number,
+	share: number,
+	eye: Vector3?
+): Vector3
 	if not target or cone <= 0 or share <= 0 then
 		return aim
 	end
@@ -526,7 +537,10 @@ function TargetSelect.bend(origin: Vector3, aim: Vector3, target: Vector3?, cone
 	if toAim.Magnitude < 0.01 or toTarget.Magnitude < 0.01 then
 		return aim
 	end
-	local angle = angleBetween(toAim, toTarget)
+	local from = eye or origin
+	local angle = if (aim - from).Magnitude < 0.01 or (target - from).Magnitude < 0.01
+		then angleBetween(toAim, toTarget)
+		else angleBetween(aim - from, target - from)
 	if angle > cone then
 		return aim
 	end

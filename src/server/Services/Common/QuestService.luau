@@ -1215,6 +1215,13 @@ function QuestService:Start()
 					instance.Position
 				)
 				root.Anchored = true
+				-- 0.48 FA-0.48-02 (B02 bench): the quest training dummy is a practice
+				-- target for assisted aim, like the Practice Yard dummies
+				-- (Util/TrainingDummy). Flag off: unchanged (untagged).
+				if FeatureFlags.isEnabled("Targeting048") then
+					model:SetAttribute("TrainingDummy", true)
+					CollectionService:AddTag(model, MapTags.Npc)
+				end
 				model.Parent = workspace
 				trainingDummy = model
 				humanoid.HealthChanged:Connect(function(health)
