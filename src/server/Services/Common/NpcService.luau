@@ -95,6 +95,24 @@ local network: RouteNetwork.Graph = RouteNetwork.new()
 local HEARD_SECONDS = 8 -- looks at a noise this long
 local FLEE_DISTANCE = 25
 
+-- 0.48 WP05: NpcLineService's presentation hook (World048 only; nil = 0.47
+-- behaviour). Receives the line NpcService chose; returns true when it showed
+-- a line itself. It can never change a schedule, a service or a quest.
+export type TalkHook = (
+	player: Player,
+	id: string,
+	model: Model,
+	displayName: string,
+	lines: { string },
+	line: string,
+	blocked: boolean
+) -> boolean
+local talkHook: TalkHook? = nil
+
+function NpcService:SetTalkHook(hook: TalkHook?)
+	talkHook = hook
+end
+
 -- Talk counter per player and NPC: talking again soon steps to the next line.
 local talks: { [Player]: { [string]: { n: number, at: number } } } = {}
 local TALK_MEMORY = 45
@@ -187,7 +205,7 @@ local function rosterLines(player: Player, entry: any, activity: any): { string 
 			end
 		end
 	end
-	return NpcRapport.lines(entry, facts, target, context)
+	return NpcRapport.lines(entry, facts, target, context), context
 end
 
 local function playerSees(position: Vector3, range: number): boolean
@@ -318,12 +336,14 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 	Prompts.onTriggered(prompt, function(player: Player)
 		local line = if fixtureDialogue then fixtureDialogue.greeting else "..."
 		if authored then
-			local lines = if entry
-				then rosterLines(player, entry, model:GetAttribute("Activity"))
-				else NpcDialogue.lines(
-					authored.dialogue,
-					dialogueContext(player, id, authored, model:GetAttribute("Activity"))
-				)
+			local activity = model:GetAttribute("Activity")
+			local lines: { string }, context: NpcDialogue.Context
+			if entry then
+				lines, context = rosterLines(player, entry, activity)
+			else
+				context = dialogueContext(player, id, authored, activity)
+				lines = NpcDialogue.lines(authored.dialogue, context)
+			end
 			local mine = talks[player] or {}
 			talks[player] = mine
 			local last = mine[id]
@@ -331,6 +351,18 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 			local n = if last and now - last.at <= TALK_MEMORY then last.n + 1 else 1
 			mine[id] = { n = n, at = now }
 			line = NpcDialogue.pick(lines, n)
+			-- 0.48 WP05 (World048 only; NpcLineService): presentation of the line.
+			-- Quest, danger and law lines are passed through unchanged (blocked).
+			local hook = talkHook
+			if hook then
+				local blocked = context.quest ~= nil
+					or activity == "shelter"
+					or activity == "cower"
+					or player:GetAttribute("RunState") == "Red"
+				if hook(player, id, model, displayName, lines, line, blocked) then
+					return
+				end
+			end
 		end
 		Notify:FireClient(player, `{displayName}: {line}`, "info")
 	end)

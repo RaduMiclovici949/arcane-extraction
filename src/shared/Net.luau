@@ -297,6 +297,8 @@ local REMOTE_NAMES = {
 	-- 0.48 Feedback (WP04)
 	"FeedbackFact", -- (server -> client: { kind = "combo"|"evade", at: Vector3, element?: string, spellId?: string })  presentation fact (FeedbackService, Feedback048); SpellEnded also carries a 6th arg `result` with the flag on
 	-- 0.48 World (WP05)
+	"NpcLine", -- (server -> client: model: Model?, text: string, kind: string, speaker: string, motif: string?)  World048 NPC speech bubble / talk caption (NpcLineService); presentation only
+	"WorldMoment", -- (server -> client: { kind = "Fixture"|"Discovery", fixture?, part?, id?, title?, at? })  World048 presentation fact after a valid fixture use / a new Atlas discovery (WorldMomentService)
 	-- 0.48 Loot (WP06)
 	-- 0.48 Recovery (WP07)
 	-- 0.48 Ui (WP08)
