@@ -955,10 +955,15 @@ function InventoryScreen.draw(kit: MenuKit.Kit, state: State)
 	local card = statsCard(column)
 	vertical(card, 3)
 	line(card, Text.get("Ui.Inventory.StatsTitle"), 1, 15, Ui.Colors.Gold, true)
-	for index, text in statsText(state) do
-		line(card, text, index + 1, 13, if index == 1 then Ui.Colors.Text else Ui.Colors.Muted)
+	-- one figure per line: a dot-joined line wraps mid-value in a narrow column
+	local order = 1
+	for _, text in statsText(state) do
+		for _, figure in string.split(text, " · ") do
+			order += 1
+			line(card, figure, order, 13, Ui.Colors.Text)
+		end
 	end
-	line(card, Text.get("Ui.Inventory.GearScoreHow"), 8, 12, Ui.Colors.Muted)
+	line(card, Text.get("Ui.Inventory.GearScoreHow"), 20, 12, Ui.Colors.Muted)
 	local all = Ui.button(
 		card,
 		Text.get("Ui.Inventory.AllStats"),
@@ -967,7 +972,7 @@ function InventoryScreen.draw(kit: MenuKit.Kit, state: State)
 			Net.get("RequestStatSheet"):FireServer() -- the stat sheet opens (StatSheetController)
 		end
 	)
-	all.LayoutOrder = 10
+	all.LayoutOrder = 30
 	inspector(column, state, 0, 0, column.Size.X.Offset, touch)
 	local panel = column:FindFirstChild("Inspector") :: GuiObject?
 	if panel then
