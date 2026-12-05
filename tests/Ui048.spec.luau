@@ -606,6 +606,25 @@ return function(Runtime: any, Test: any)
 			)
 		end)
 
+		it("keyboard: the tutorial and prologue give up selection under the book, which keeps it (founder)", function()
+			local modal = fs.readFile("src/client/Util/Modal.luau")
+			expect(string.find(modal, "function Modal.yieldSelection(root: Instance)", 1, true) ~= nil).toBe(true)
+			for _, path in
+				{
+					"src/client/Controllers/Common/TutorialController.luau",
+					"src/client/Controllers/Tavern/PrologueController.luau",
+				}
+			do
+				expect(string.find(fs.readFile(path), "Modal.yieldSelection(", 1, true) ~= nil).toBe(true)
+			end
+			expect(string.find(menuSource, "panel.SelectionGroup = true", 1, true) ~= nil).toBe(true)
+			-- the selection marker is multi-byte: never inside a pattern class
+			expect(string.find(menuSource, "[›", 1, true)).toBeNil()
+			expect(string.find(menuSource, "local function plainLabel(text: string): string", 1, true) ~= nil).toBe(
+				true
+			)
+		end)
+
 		it("adds no remote (presentation only)", function()
 			local net = fs.readFile("src/shared/Net.luau")
 			local block = string.match(net, "%-%- 0%.48 Ui %(WP08%)(.-)%-%- 0%.48 Access") :: string

@@ -1708,6 +1708,26 @@ function MenuController:Start()
 		end)
 	end
 
+	-- a rail / tab label without its selection marker ("›  Character" -> "Character");
+	-- "›" is three bytes, so it cannot sit in a pattern character class
+	local function plainLabel(text: string): string
+		local out = string.gsub(string.gsub(text, "^›%s+", ""), "^>%s+", "")
+		return out
+	end
+	-- the last keyboard / gamepad selection inside the book (strip name + label)
+	local lastSelection: { holder: string, label: string }? = nil
+	if ui048 then
+		local GuiService = game:GetService("GuiService")
+		GuiService:GetPropertyChangedSignal("SelectedObject"):Connect(function()
+			local selected = GuiService.SelectedObject
+			if selected and selected:IsA("TextButton") and selected:IsDescendantOf(panel) and selected.Parent then
+				lastSelection = {
+					holder = (selected.Parent :: Instance).Name,
+					label = plainLabel(selected.Text),
+				}
+			end
+		end)
+	end
 	render = function()
 		if ui048 then
 			-- a snapshot redraws the page; keyboard / gamepad selection would
@@ -1715,22 +1735,23 @@ function MenuController:Start()
 			-- strip, same label)
 			local GuiService = game:GetService("GuiService")
 			local selected = GuiService.SelectedObject
+			-- the button may already be gone (a click redraws first): fall back
+			-- to the last selection seen inside the book
 			local holder: string?, label: string? = nil, nil
 			if selected and selected:IsDescendantOf(panel) and selected:IsA("TextButton") then
 				holder = (selected.Parent :: Instance).Name
-				label = string.gsub(selected.Text, "^[›>]%s+", "")
+				label = plainLabel(selected.Text)
+			elseif selected and selected.Parent == nil and lastSelection then
+				holder, label = lastSelection.holder, lastSelection.label
 			end
 			renderGrouped()
-			if
-				holder
-				and label
-				and (GuiService.SelectedObject == nil or not GuiService.SelectedObject:IsDescendantOf(panel))
-			then
+			local now = GuiService.SelectedObject
+			if holder and label and (now == nil or now.Parent == nil or not now:IsDescendantOf(panel)) then
 				for _, child in panel:GetDescendants() do
 					if
 						child:IsA("TextButton")
 						and (child.Parent :: Instance).Name == holder
-						and string.gsub(child.Text, "^[›>]%s+", "") == label
+						and plainLabel(child.Text) == label
 					then
 						GuiService.SelectedObject = child
 						break
