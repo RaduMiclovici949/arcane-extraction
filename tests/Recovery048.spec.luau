@@ -793,5 +793,18 @@ return function(Runtime: any, Test: any)
 			h.state.streak = Activities.LossStreakRecovery
 			expect(source.facts(h.player, h.data).recoveryPractice).toBe(true)
 		end)
+
+		it("an arrest's confiscated pouch items join the recap's lost list once (WP07 seam)", function()
+			local Rules = Runtime.require("ReplicatedStorage/Shared/Util/RecoveryRules")
+			local recap: any = { Lost = {}, More = 0 }
+			local seen = {}
+			local items =
+				{ { uid = "p1", id = "Val_SilverChalice", tier = 1 }, { uid = "p1", id = "Val_SilverChalice" } }
+			Rules.addConfiscated(recap, items, seen)
+			expect(#recap.Lost).toBe(1)
+			expect(recap.Lost[1].T).toBe(1)
+			Rules.addConfiscated(recap, items, seen)
+			expect(#recap.Lost).toBe(1)
+		end)
 	end)
 end

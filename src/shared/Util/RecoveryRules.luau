@@ -161,6 +161,19 @@ local function push(list: { Row }, row: Row, state: { more: number })
 	end
 end
 
+-- 0.48 WP07: adds items an arrest confiscated from the pouch (StorageService
+-- settlement step) to a recap's lost list, once per uid. Pure.
+function RecoveryRules.addConfiscated(recap: Recap, items: { any }, seen: { [string]: boolean })
+	local state = { more = recap.More }
+	for _, item in items do
+		if type(item) == "table" and type(item.uid) == "string" and not seen[item.uid] then
+			seen[item.uid] = true
+			push(recap.Lost, { N = itemName(item), T = tier(item) }, state)
+		end
+	end
+	recap.More = state.more
+end
+
 -- The recap of ONE settlement record (summary = RaidService summaryOf(record)).
 -- owned = ownedUids(data) AFTER the settlement steps that give items back
 -- (Restoration Sigils); bound = uids of the lost items that were bound free

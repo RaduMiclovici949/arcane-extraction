@@ -54,7 +54,7 @@ local RecoveryService = {}
 -- Settlement steps run in Start order: after the Restoration Sigil step.
 RecoveryService.StartAfter = { "SigilService" }
 -- Map-only owners (nil elsewhere).
-RecoveryService.OptionalDependencies = { "EncounterService" }
+RecoveryService.OptionalDependencies = { "EncounterService", "StorageService" }
 
 local DataService: any
 local RaidService: any
@@ -65,6 +65,7 @@ local SchoolStudyService: any
 local ProfessionService: any
 local EncounterService: any
 local AdventureGuideService: any
+local StorageService: any
 
 local RecoveryState = Net.get("RecoveryState")
 local canRequest = RateLimit.new(Config.RequestSeconds)
@@ -129,6 +130,10 @@ local function push(player: Player, force: boolean)
 	RecoveryState:FireClient(player, { kind = "Recap", recap = RecoveryRules.view(last, ctxOf(player, data)) })
 end
 
+-- Pouch items an arrest confiscated (StorageService:OnConfiscated), held
+-- until this run's recap is written (step order is not guaranteed).
+local confiscated: { [Player]: { runId: string, items: { any } } } = {}
+
 -- The settlement step body. Never yields, never errors out of the step.
 local function writeRecap(player: Player, data: any, summary: any)
 	local experience = data.Experience
@@ -145,6 +150,11 @@ local function writeRecap(player: Player, data: any, summary: any)
 	end
 	local recap = RecoveryRules.recap(summary, RecoveryRules.ownedUids(data), boundLost[player])
 	boundLost[player] = nil
+	local taken = confiscated[player]
+	confiscated[player] = nil
+	if taken and taken.runId == recap.Id then
+		RecoveryRules.addConfiscated(recap, taken.items, {})
+	end
 	record.Last = recap
 	local why = recap.Why
 	if RecoveryRules.isTechnical(why) or why == "Defeated" or why == "Arrested" or why == "LeftWhileRed" then
@@ -343,12 +353,14 @@ function RecoveryService:Init(registry)
 	ProfessionService = registry.ProfessionService
 	EncounterService = registry.EncounterService
 	AdventureGuideService = registry.AdventureGuideService
+	StorageService = registry.StorageService
 end
 
 function RecoveryService:Start()
 	Net.get("RequestRecovery").OnServerEvent:Connect(onRequest)
 	Players.PlayerRemoving:Connect(function(player)
 		boundLost[player] = nil
+		confiscated[player] = nil
 	end)
 	if not enabled() then
 		return -- Release: no settlement step, no capture, no guide row
@@ -362,6 +374,19 @@ function RecoveryService:Start()
 		end
 		boundLost[player] = bound
 	end)
+	if StorageService then
+		StorageService:OnConfiscated(function(player: Player, runId: string, items: { any })
+			local data = DataService:GetData(player)
+			local record = data and type(data.Experience) == "table" and data.Experience.Recovery
+			local last = type(record) == "table" and record.Last
+			if type(last) == "table" and last.Id == runId then
+				RecoveryRules.addConfiscated(last, items, {})
+				push(player, true)
+			else
+				confiscated[player] = { runId = runId, items = items }
+			end
+		end)
+	end
 	RaidService:OnSettle("Recovery", function(player: Player, data: any, summary: any)
 		local ok, problem: any = pcall(writeRecap, player, data, summary)
 		if not ok then
