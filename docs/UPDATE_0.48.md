@@ -1,6 +1,6 @@
 # Update 0.48: Player Experience (founder acceptance report)
 
-**State:** the founder's player-experience reassessment (2026-12-05) is implemented on `integration/update-0.48` (§0). It supersedes the earlier conditional acceptance. **Not accepted:** acceptance is the founder's decision, or an independent evidence-based review's (PX08-58). Claude does not certify its own work. `main` stays `v0.47`. Merging and tagging `v0.48` wait for the founder's answer to this report.
+**State:** the founder withheld acceptance of the reassessment (2026-12-05) and added the "Character Creation, Entry Experience & Inventory Amendment". Both are implemented on `integration/update-0.48` (§A, which comes first; §0 is the earlier reassessment it builds on). **Not accepted:** acceptance is the founder's decision, or an independent evidence-based review's (PX08-58). Claude does not certify its own work. `main` stays `v0.47`. Merging and tagging `v0.48` wait for the founder's explicit acceptance.
 
 **Sources:**
 - the 0.48 Executive Final Master Bible (`reference-archives/bible048`);
@@ -10,6 +10,99 @@
 - ED-0.48-01..11 (executive decisions).
 
 All of these are in `docs/audits/0.48/FOUNDER_DECISIONS.md`.
+
+## A. Amendment result (acceptance withheld + Character Creation, Entry Experience & Inventory Amendment)
+
+Built on branch `redesign/048-amendment` (lead + three parallel lanes: Entry, Inventory, Home), merged into `integration/update-0.48`. Lane notes: `docs/audits/0.48/ENTRY.md`, `INVENTORY.md`, `HOME.md`. Studio journeys: `docs/audits/0.48/runtime/B15_reassessment_journeys.md`. Screenshots: `docs/audits/0.48/screens/after/11`–`31`.
+
+**Technical verification only.** Every row below was run by Claude in Studio on PC (1846×932), on a mock save, with the `Gameplay` profile. Human usability, touch and phones, gamepad and multiplayer have not been validated (§A.8).
+
+### A.1 Withheld items (first founder block)
+
+| Founder item | Result | Evidence |
+|---|---|---|
+| Tutorial dialogue vs menu keyboard input ("correct now") | **Fixed.** While the book is open, the tutorial and prologue cards give up keyboard selection (`Modal.yieldSelection`), and the book is a selection group with closed edges. A second bug was found and fixed: after any redraw, selection pointed at a destroyed rail button, because the multi-byte "›" sat inside a Lua pattern class. | B15 §1; `tests/Ui048` keyboard test |
+| Housing, crafting, research, profession interface reviews | **Done.** World › Property: status, next step, running jobs, facility grid with costs and lock reasons, rooms, chests and visits. The Workshop / Cauldron windows are filterable recipe cards with have / need chips. The Library uses research cards; the Greenhouse uses bed and crop cards; furniture uses spot cards; Professions uses track cards. Station windows are now opaque. | screenshots 28–31; `HOME.md`; `tests/Home048` |
+| Ghost / Red / Watch and every currency, in context | **Done.** Journal › How it works has six topics: the three states, how you become Red, wanted level and witnesses, the Arcane Watch, how a run ends, and currencies. Each currency card gives its purpose, how to earn it, what it is for, whether it can be lost, a live "You have", and an Open button. Contextual "?" entry points: the run HUD state, the Tavern gold, the crime warning ("What is Red?", which does not commit the crime), the bounty board, the home gold, crafting and the Greenhouse. The law numbers are checked against server rules in `tests/Home048`. | screenshots 24–25 |
+| Re-test spellcasting, expedition, extraction, inventory journeys | **Done.** Real-click casting hit a legal-hunt enemy (95 → 81). Searches filled the bag 4/8 → 7/8. A Waygate extraction showed the recap. Inventory equip and pack were run, and the map inventory shows the Ghost card, carried items and the actions available on a run. | B15 §2–§3; screenshots 11–12, 17–19 |
+
+### A.2 Entry experience (§1–§5)
+
+- **Main menu** (Tavern, `Entry048` flag): Play / Characters / Settings on the left and a placeholder showcase (circling Tavern camera). Settings opens the book and returns. Cinematics are 0.5.
+- **Characters:** one real character with a turnable avatar, Lineage, school, Path, level and a progress summary. Slots 2–3 are marked unavailable. There is no multi-save, deletion or slot purchase (0.6). No persistence was restructured: save **v35** only adds `Identity.Creation` (Awaken / School / Done). Existing profiles migrate to Done and are never re-rolled.
+- **Lineage Awakening Chamber:**
+  - a free initial roll over every rarity, Divine included;
+  - the roll is **saved before it is revealed**; pressing Awaken only reveals it;
+  - repeated Awaken presses, "Reroll", numbers and named lineages are all ignored (Studio: Skykin stayed Skykin), and reconnecting, Back or restarting show the same sealed result (`tests/Entry048`, 25 cases);
+  - odds are shown exactly as rarity cards, each rarity's total plus each lineage's share (1 in 700 per Divine lineage);
+  - all 49 lineages can be browsed with a rarity filter, with placeholder 3D models (turn, closer / farther).
+- **School selection:** the 7 schools in a grid. Hover, tap or keyboard / gamepad focus previews the school's identity, playstyle, characteristics and representative spells in a reusable demonstration area. Preview and confirm are separate (Choose, then "Yes, choose … for good"). The school is stated to be distinct from the Arcane Path. The chosen school spell lands on hotbar slot 1.
+- **Flow verified:** main menu → Characters → chamber → Awaken → school → protected prologue → Tavern (screenshots 20–23, 27).
+- **Post-tutorial lineage acquisition:**
+  - a Tavern "Lineage services" altar opens Character › Lineage, showing your 3 lineage slots (active + 2 archive), small lineage models, the storage card and the store link;
+  - tickets, mock premium rolls, guaranteed mock purchases, Shard redemption and pending claims (nothing replaced silently) are unchanged from B14, which verified them;
+  - real Robux stays disabled (screenshot 26).
+
+### A.3 Inventory and equipment (§7)
+
+Items › Inventory (key **I**, the dock's Items button):
+- **Status card:** at home, Ghost, Red or Watch, plus the armed-sigil line.
+- **Equipment doll:** Wand / Armor / Trinket / Bag around a turnable avatar, with the 6 spell slots (filled, empty or locked, each with its reason).
+- **Numbers card:** gear score (with what it means), health, armor, mana, bag and spell slots, plus the full stat sheet.
+- **Grids** with sizes (2-slot items span two cells): bag (packed or carried), Soulbound Pouch, stash, Eternal Vault, recovery inbox. A coloured strip shows what death or arrest would do; corner marks show unidentified, cursed, enhanced and favourite.
+- **Inspector, opened under the item you select:**
+  - rarity, condition, tier and purpose;
+  - its location, and "If you fall / If arrested";
+  - traits and restrictions;
+  - a comparison with what you wear, plus the server's full comparison;
+  - actions: equip / take off / pack / unpack / use / pouch / vault / drop (two taps, map only) / favourite.
+- No new equipment category was invented.
+- **Spells › Spellbook:** hotbar tiles, learned spells, tomes to study, replacement tomes, and spells not yet learned grouped by source; mastery stays on its tab.
+- **Studio:** equipping changed the doll and gear score 0 → 1, and packing moved a coat into the bag (4/8 → 5/8) (screenshots 17–19).
+
+### A.4 Page composition (§8)
+
+Pages reworked from text lists into structured layouts:
+- **Enhance:** item cards with the effect now and next, chance, guarantee and cost.
+- **Progress:** standing bars and record cards.
+- **Grimoire:** chapter cards with progress and the next reward.
+- **People & places:** region chips and a 2-column grid, opening on the Tavern's 13 people instead of a 101-row list.
+- **Social:** player cards first, privacy last.
+- **Market:** a how-to header.
+- **Odds:** shown as cards.
+- **Inventory:** 100×56 cells with whole-word names, visible free cells, one spare row in big stores, and a numbers card instead of 11 px lines.
+- **Book:** the panel is opaque, there is no blank band where a destination has no tabs, and titles don't repeat.
+
+### A.5 Defects found and fixed during verification
+
+1. **Load-time snapshots went to the wrong listener.** `CraftFeedbackController` (0.48 WP04) sorted first and took the load-time Inventory / Home / Profession snapshots: Roblox gives queued events to the first listener only. Symptom: no Inventory tab and an empty Enhance page until the inventory changed. It now starts after every owner; `tests/Ui048` guards this, and the guard immediately caught the new HomePagesController.
+2. **The `I` key threw.** It called `GuiService:GetFocusedTextBox` (that method is on UserInputService).
+3. **The Spells › Mastery tab never went live.** Its snapshot was sent before the menu listened; it is now requested at start.
+4. **A research reason showed a district id** (`H.D03`); it now shows the district's name.
+
+### A.6 Founder questions (open, nothing invented silently)
+
+- **OQ-ENTRY-01, initial-roll probabilities.** `[DEFAULT]` = the existing premium distribution (10 / 20 / 30 / 23 / 12 / 4 / 1 %), shown exactly in the chamber with "may change before release".
+- **OQ-ENTRY-02, lineage storage expansion price.** `[DEFAULT]` = the existing mock `ArchiveSlot` at 99 (cap 10); real Robux stays disabled.
+
+Both are in `docs/audits/0.48/FOUNDER_DECISIONS.md`.
+
+### A.7 Automated checks (final)
+
+- StyLua clean.
+- Selene: 0 errors.
+- luau-lsp strict: 0 errors.
+- Lune: **2615 / 2615**.
+- Audits clean: `screens048` (149 surfaces), `handoff048`, `reconcile048` (540 rows, catalogues 65/65).
+- `Features.Version` 42; save v35.
+
+### A.8 Still owed (not self-certified)
+
+- Human usability validation: the external playtest kit is unchanged.
+- Touch and phone layouts in the Device Simulator and on devices; gamepad.
+- Multiplayer: a squad in the inventory journey, two clients.
+- Skipping the menu after a teleport (Neighborhood → Tavern), which only a published place can show.
+- **Studio caveat:** the MCP mouse stopped reaching the game mid-session (the plugin asks for a Studio restart), so later buttons were driven by keyboard selection plus Enter, which fires the same handlers. Mouse hover previews still need a person with a mouse.
 
 ## 0. Revised result: player-experience reassessment and interface redesign
 

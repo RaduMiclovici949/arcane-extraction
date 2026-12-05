@@ -24,11 +24,11 @@ Founder directive: the game must explain itself. This is the functional foundati
 
 | Destination | Key | Sections (inherited pages) | Actions |
 |---|---|---|---|
-| Journal | dock | Goals (new: Guide + ambitions), Quests, Contracts | Browse all activities, Timers |
+| Journal | dock | Goals (new: Guide + ambitions), Quests, Contracts, How it works (amendment: Handbook) | Browse all activities, Timers |
 | Character | dock | Overview (identity, numbers, records), Lineage, Paths, Progress (Ascension, Professions, Chronicle) | Stat sheet |
-| Spells | dock | Spellbook, Mastery | |
-| Items | dock | Storage, Enhance, Market, Store | |
-| World | | Atlas, Grimoire, Directory, Home | |
+| Spells | dock | Spellbook (amendment: SpellScreen), Mastery | |
+| Items | dock, key I | Inventory (amendment), Vault & presets, Enhance, Market & store (Market + Store) | |
+| World | | Atlas, Grimoire, People & places, Property (amendment: HomePagesController) | |
 | Social | | Social | |
 | Settings | | Settings | |
 
@@ -40,6 +40,17 @@ Data: `Config/MenuGroups048` (`Groups`, `Parts`, `Landing`). Rules: `Shared/Util
 - **`Util/MenuKit.new(list, touch)`**: `heading`, `text`, `row`, `progress`, `card`, `go`, `empty`. All page code uses it.
 - **Display helpers** (Shared/Util): `StatNames` (stats), `DisplayNames` (items, spells, quests, contracts, NPCs, districts, products, factions), `ContractText` (contract title, objective, reward), `QuestText` (quest objective, progress, where). Every helper falls back to words, never to the id.
 - **Strings:** new text in `Config/Strings048/<Lane>.luau`; no inline literals in client controllers (`tests/Strings046`).
+- **`Util/MenuPages` (amendment):** a controller outside MenuController owns a book page with `MenuPages.register(id, { draw = function(kit), ready = function? })` and calls `MenuPages.changed(id)` when its data changes. Used by InventoryScreenController (Inventory, Spellbook), HomePagesController (Home, Professions) and HandbookController (Handbook). `MenuKit` adds `canvas(height?)` and `width()` for free layouts (grids, dolls).
+- **Load-time snapshots (amendment):** Roblox gives remote events fired before any listener to the FIRST connection only. A passive observer must start after the owners (`StartAfter`); `tests/Ui048` checks CraftFeedbackController against every other listener.
+
+## 3a. Entry screens (amendment, Tavern, `Entry048`)
+
+| Screen | Controller | Notes |
+|---|---|---|
+| Main menu | MainMenuController | Play / Characters / Settings, showcase camera, next-step card; Settings opens the book with "Back to the main menu" |
+| Characters | CharacterSelectController | one character (slot 1), slots 2–3 unavailable (0.6) |
+| Lineage Awakening Chamber | AwakeningController (`Util/LineageViewport`) | sealed roll revealed by Awaken; Chances / All 49 lineages / Your lineage |
+| School selection | SchoolSelectController (`Util/SchoolShowcase`) | 7 tiles, preview on hover / tap / focus, two-step confirm |
 
 ## 4. HUD
 
