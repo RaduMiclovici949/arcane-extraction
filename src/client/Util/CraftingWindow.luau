@@ -15,6 +15,12 @@
 -- 0.47 F (founder FA-0.47-11): `restore` adds a Restoration button (flag
 -- Professions047) that asks GardenService for the home Workshop's stash
 -- restoration list (RequestGarden("Restore")); ServiceDeskController shows it.
+-- 0.48 WP08 (Ui048, PX05-44 / PX06-27): a finished job offers "Claim +
+-- start again" (one click, the same two requests the player would send with
+-- two: RequestCraftClaim then RequestCraft; Shared/Util/UiRules.craftActions)
+-- and every recipe row says why it can't start yet (busy facility, first
+-- missing ingredient or gold). Recipes, costs, timers and station gates are
+-- unchanged and the server still decides every request.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -31,6 +37,7 @@ local Salvage = require(Shared.Util.Salvage)
 local JobRules = require(Shared.Util.JobRules)
 local RecipeIndex = require(Shared.Util.RecipeIndex)
 local ReleaseGates = require(Shared.Util.ReleaseGates)
+local UiRules = require(Shared.Util.UiRules)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
@@ -97,6 +104,18 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 	)
 	claim.Position = UDim2.new(1, -92, 0, 36)
 	claim.Visible = false
+	local ui048 = FeatureFlags.isEnabled("Ui048")
+	local againCalls: { UiRules.Call } = {}
+	local again = Ui.button(body, Text.get("Ui.Craft048.ClaimAgain"), UDim2.fromOffset(150, 26), function()
+		for _, call in againCalls do
+			Net.get(call.remote):FireServer(table.unpack(call.args))
+		end
+	end, Color3.fromRGB(60, 120, 70))
+	again.Position = UDim2.new(1, -248, 0, 36)
+	again.Visible = false
+	if ui048 then
+		jobLabel.Size = UDim2.new(1, -252, 0, 26)
+	end
 	local recipeList =
 		Ui.list(body, UDim2.new(if options.salvage then 0.55 else 1, -6, 1, -68), UDim2.fromOffset(0, 68))
 	local salvageList: ScrollingFrame? = nil
@@ -143,6 +162,15 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 			local text = `{if recipe.count > 1 then `{recipe.count}x ` else ""}{output.displayName}  ·  {costText(
 				recipe
 			)}{level}{timed}{trackText}`
+			if ui048 then
+				-- PX06-27: why it can't start yet (the server still decides)
+				local busy = seconds > 0 and (jobs.jobs or {})[recipe.where] ~= nil
+				local reason =
+					UiRules.craftReason(status or RecipeIndex.status(id, materials, counts, gold :: number), busy)
+				if reason then
+					text ..= `  ·  {Text.format(reason.key, reason.args)}`
+				end
+			end
 			ItemUi.row(recipeList, i, text, ItemUi.colorOf(output), {
 				{
 					text = if seconds > 0 then "Start" else "Craft",
@@ -173,10 +201,21 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 				jobLabel.Text = `{Crafting.FacilityNames[where] or where}: {JobRules.recipeLabel(job.recipe)} `
 					.. (if ready then "is ready to claim." else `ready in {Ui.formatDuration(job.endsAt - now)}.`)
 				claim.Visible = ready
+				if ui048 then
+					local actions = UiRules.craftActions(where, job, now, ids)
+					againCalls = {}
+					for _, action in actions do
+						if action.id == "ClaimAgain" then
+							againCalls = action.calls
+						end
+					end
+					again.Visible = #againCalls > 0
+				end
 				return
 			end
 		end
 		claim.Visible = false
+		again.Visible = false
 		jobLabel.Text = Text.get("Ui.CraftingWindow.AdvancedRecipesTier2")
 	end
 	Net.get("CraftJobs").OnClientEvent:Connect(function(snapshot: any)

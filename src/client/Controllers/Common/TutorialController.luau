@@ -29,6 +29,7 @@ local Prologue = require(Shared.Config.Prologue048)
 local Lineages = require(Shared.Config.Lineages)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -222,6 +223,18 @@ function TutorialController:Start()
 		end
 	end
 
+	-- 0.48 WP08 (Ui048): the panel is the "Tutorial" foreground layer (one
+	-- teaching / hint card at a time, Util/Foreground); flag off: unchanged
+	local wanted = false
+	local function show(visible: boolean)
+		wanted = visible
+		Foreground.want("Tutorial", visible)
+		panel.Visible = visible and Foreground.allowed("Tutorial")
+	end
+	Foreground.onChanged(function()
+		panel.Visible = wanted and Foreground.allowed("Tutorial")
+	end)
+
 	local function render()
 		local step: any = if snapshot
 				and snapshot.active
@@ -238,14 +251,14 @@ function TutorialController:Start()
 				body.Text = ""
 				progress.Text = ""
 				nextButton.Visible, legal.Visible, red.Visible, skip.Visible = false, false, false, false
-				panel.Visible = true
+				show(true)
 				task.delay(6, function()
 					if not (snapshot and snapshot.active) then
-						panel.Visible = false
+						show(false)
 					end
 				end)
 			else
-				panel.Visible = false
+				show(false)
 			end
 			wasActive = snapshot ~= nil and snapshot.active == true
 			return
@@ -262,7 +275,7 @@ function TutorialController:Start()
 		legal.Visible, red.Visible = deciding, deciding
 		nextButton.Visible = not deciding and snapshot.ackIn ~= nil
 		skip.Visible = true
-		panel.Visible = true
+		show(true)
 		lightUp(step)
 	end
 

@@ -12,6 +12,9 @@
 --   local body = stations:window("Shop", "Shop", Vector2.new(520, 420))
 --   stations:action("TravelNeighborhood", "Travel", "Neighborhood", function() ... end)
 --   stations:start()
+-- 0.48 WP08 (Ui048): every window is a modal surface (Util/Modal): opening
+-- one closes the menu / another window, and death, a teleport, the end of a
+-- run or a state change close it. Flag off: unchanged.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -20,6 +23,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage:WaitForChild("Shared").Util.MapTags)
 local Ui = require(script.Parent.Ui)
+local Modal = require(script.Parent.Modal)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -47,7 +51,7 @@ function Stations.new(gui: ScreenGui): Manager
 	return setmetatable({ gui = gui, handlers = {}, openName = nil }, Stations)
 end
 
-function Stations.closeAll(self: Manager)
+local function hideAll(self: Manager)
 	for _, handler in self.handlers do
 		if handler.window then
 			handler.window.frame.Visible = false
@@ -56,10 +60,19 @@ function Stations.closeAll(self: Manager)
 	self.openName = nil
 end
 
+function Stations.closeAll(self: Manager)
+	local open = self.openName
+	hideAll(self)
+	if open then
+		Modal.closed(`Station:{open}`)
+	end
+end
+
 -- Registers a window for a station type. Returns the body frame to fill.
 function Stations.window(self: Manager, stationType: string, title: string, size: Vector2): Frame
 	local frame = Ui.panel(self.gui, UDim2.fromOffset(size.X, size.Y), UDim2.fromScale(0.5, 0.5), Vector2.new(0.5, 0.5))
 	frame.Visible = false
+	Ui.fit(frame, size) -- 0.48 WP08: shrinks to a phone's safe area (Ui048)
 	local titleLabel = Ui.label(frame, title, UDim2.new(1, -60, 0, 30), UDim2.fromOffset(12, 8), 22)
 	titleLabel.Font = Enum.Font.GothamBlack
 	local close = Ui.button(frame, "X", UDim2.fromOffset(32, 32), function()
@@ -77,6 +90,11 @@ function Stations.window(self: Manager, stationType: string, title: string, size
 		objectText = title,
 		window = { frame = frame, body = body, station = nil },
 	}
+	Modal.register(`Station:{stationType}`, "station", function()
+		if self.openName == stationType then
+			hideAll(self)
+		end
+	end)
 	return body
 end
 
@@ -105,6 +123,7 @@ function Stations.open(self: Manager, stationType: string, station: BasePart)
 	window.station = station
 	window.frame.Visible = true
 	self.openName = stationType
+	Modal.opened(`Station:{stationType}`)
 end
 
 function Stations.isOpen(self: Manager, stationType: string): boolean

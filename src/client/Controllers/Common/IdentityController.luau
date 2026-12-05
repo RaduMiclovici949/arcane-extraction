@@ -8,6 +8,10 @@
 -- Shows once the server sets the "Lineage" attribute (after the roll is
 -- saved). Until "PathChosen" is true it offers the 12 Paths, recommended
 -- one first; clicking sends RequestChoosePath.
+-- 0.48 WP08 (Ui048, PX04-41 / 42): the reveal leads with who you are (the
+-- lineage's look and lore) and each Path says how it plays before its
+-- numbers (Shared/Util/UiRules over Config/IdentityLore047); the list
+-- scrolls so it fits a phone. Flag off: unchanged.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -17,6 +21,9 @@ local Net = require(Shared.Net)
 local Lineages = require(Shared.Config.Lineages)
 local Text = require(Shared.Util.Text)
 local Paths = require(Shared.Config.Paths)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local UiRules = require(Shared.Util.UiRules)
+local IdentityLore047 = require(Shared.Config.IdentityLore047)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -25,9 +32,13 @@ local IdentityController = {}
 
 local RequestChoosePath = Net.get("RequestChoosePath")
 
-local function describe(path: Paths.PathDef): string
+local function bonus(path: Paths.PathDef): string
 	local primary = path.primary.element or path.primary.stat
-	return `{path.id}  ({primary} +{math.floor(path.primary.level1 * 100 + 0.5)}%)`
+	return `{primary} +{math.floor(path.primary.level1 * 100 + 0.5)}%`
+end
+
+local function describe(path: Paths.PathDef): string
+	return `{path.id}  ({bonus(path)})`
 end
 
 function IdentityController:Start()
@@ -36,15 +47,26 @@ function IdentityController:Start()
 	panel.Visible = false
 	local title = Ui.label(panel, "", UDim2.new(1, -20, 0, 48), UDim2.fromOffset(10, 8), 16)
 	title.TextWrapped = true
-	local list = Instance.new("Frame")
-	list.BackgroundTransparency = 1
-	list.Size = UDim2.new(1, -20, 1, -70)
-	list.Position = UDim2.fromOffset(10, 62)
-	list.Parent = panel
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 4)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = list
+	local ui048 = FeatureFlags.isEnabled("Ui048")
+	local list: GuiObject
+	if ui048 then
+		panel.Size = UDim2.fromOffset(380, 460)
+		Ui.fit(panel, Vector2.new(380, 460))
+		title.Size = UDim2.new(1, -20, 0, 0)
+		title.AutomaticSize = Enum.AutomaticSize.Y
+		list = Ui.list(panel, UDim2.new(1, -20, 1, -150), UDim2.fromOffset(10, 140))
+	else
+		local frame = Instance.new("Frame")
+		frame.BackgroundTransparency = 1
+		frame.Size = UDim2.new(1, -20, 1, -70)
+		frame.Position = UDim2.fromOffset(10, 62)
+		frame.Parent = panel
+		local layout = Instance.new("UIListLayout")
+		layout.Padding = UDim.new(0, 4)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = frame
+		list = frame
+	end
 
 	local function refresh()
 		local lineageId = LocalPlayer:GetAttribute("Lineage")
@@ -66,20 +88,45 @@ function IdentityController:Start()
 				child:Destroy()
 			end
 		end
+		if ui048 then
+			-- who you are before any number: look and lore under the name
+			local lines = UiRules.identityLines(lineageId, nil)
+			local parts = { title.Text }
+			for index, line in lines do
+				if index > 1 and line.key ~= "Ui.Identity048.NoPath" then
+					table.insert(parts, Text.format(line.key, line.args))
+				end
+			end
+			title.Text = table.concat(parts, "\n")
+			title.TextSize = 13
+		end
 		for index, path in Paths.List do
 			local isRecommended = path.id == recommended
+			local label = describe(path)
+			local lore = IdentityLore047.Paths[path.id]
+			local style = if ui048 and lore then UiRules.playstyle(lore.use) else nil
+			if style then
+				label =
+					Text.format("Ui.Identity048.PathChoice", { path = path.id, style = style, numbers = bonus(path) })
+			end
 			local button = Ui.button(
 				list,
-				if isRecommended
-					then Text.format("Ui.Identity.Recommended", { describe = describe(path) })
-					else describe(path),
-				UDim2.new(1, 0, 0, 24),
+				if isRecommended then Text.format("Ui.Identity.Recommended", { describe = label }) else label,
+				UDim2.new(1, 0, 0, if style then 44 else 24),
 				function()
 					RequestChoosePath:FireServer(path.id)
 				end,
 				if isRecommended then Color3.fromRGB(70, 120, 70) else nil
 			)
 			button.LayoutOrder = if isRecommended then 0 else index
+			if style then
+				button.TextWrapped = true
+				button.TextXAlignment = Enum.TextXAlignment.Left
+				local pad = Instance.new("UIPadding")
+				pad.PaddingLeft = UDim.new(0, 6)
+				pad.PaddingRight = UDim.new(0, 6)
+				pad.Parent = button
+			end
 		end
 		panel.Visible = true
 	end

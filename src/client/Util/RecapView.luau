@@ -66,6 +66,7 @@ function RecapView.show(gui: ScreenGui, view: any, onClose: () -> ())
 	local extracted = view.outcome == "Extracted"
 	local loss = view.outcome == "Died" or view.outcome == "Arrested"
 	local panel = Ui.panel(gui, UDim2.fromOffset(440, 470), UDim2.fromScale(0.5, 0.47), Vector2.new(0.5, 0.5))
+	Ui.fit(panel, Vector2.new(440, 470)) -- 0.48 WP08: fits a phone's safe area (Ui048)
 	panel.Name = "Recap048"
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 3

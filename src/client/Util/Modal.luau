@@ -1,0 +1,137 @@
+--!strict
+-- 0.48 WP08 (Ui048; PX06-25 modal discipline, PX06-29 interruption):
+-- one modal surface (the menu, a station window, a sheet such as the stat
+-- sheet) open at a time. Opening one closes the other, and death, a
+-- teleport, the end of a run or a state change close what must not stay
+-- open (Shared/Util/UiRules.closesOn), so no button can commit on stale
+-- facts. Closing is presentation only: the server still validates every
+-- request. While a modal is open, the "Modal" foreground layer hides
+-- ordinary hint cards, the goal banner and the Guide card (Util/Foreground).
+-- Flag off: every call is a no-op (the old behaviour).
+--
+--   Modal.register(name, kind, close, transactional?)  once per surface
+--   Modal.opened(name) / Modal.closed(name)             when it shows / hides
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local UiRules = require(Shared.Util.UiRules)
+local Foreground = require(script.Parent.Foreground)
+
+local Modal = {}
+
+type Entry = { kind: UiRules.ModalKind, close: () -> (), transactional: () -> boolean }
+
+local entries: { [string]: Entry } = {}
+local state = UiRules.newModals()
+local watching = false
+
+local function enabled(): boolean
+	return FeatureFlags.isEnabled("Ui048")
+end
+
+local function sync()
+	Foreground.want("Modal", state.open ~= nil)
+end
+
+-- Closes every open surface the event invalidates.
+function Modal.interrupt(event: UiRules.Interrupt)
+	if not enabled() then
+		return
+	end
+	local open = state.open
+	if not open then
+		return
+	end
+	local entry = entries[open.name]
+	if entry and UiRules.closesOn(event, entry.kind, entry.transactional()) then
+		state.open = nil
+		entry.close()
+		sync()
+	end
+end
+
+local function watch()
+	if watching then
+		return
+	end
+	watching = true
+	local player = Players.LocalPlayer
+	local function onCharacter(character: Model)
+		local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+		if humanoid then
+			humanoid.Died:Connect(function()
+				Modal.interrupt("Death")
+			end)
+		end
+	end
+	if player.Character then
+		task.spawn(onCharacter, player.Character)
+	end
+	player.CharacterAdded:Connect(onCharacter)
+	player.OnTeleport:Connect(function(teleportState)
+		if teleportState == Enum.TeleportState.Started then
+			Modal.interrupt("Teleport")
+		end
+	end)
+	local inRun = player:GetAttribute("InRun") == true
+	player:GetAttributeChangedSignal("InRun"):Connect(function()
+		local now = player:GetAttribute("InRun") == true
+		if inRun and not now then
+			Modal.interrupt("RunEnd") -- extracted, died or arrested
+		end
+		inRun = now
+	end)
+	local runState = player:GetAttribute("RunState")
+	player:GetAttributeChangedSignal("RunState"):Connect(function()
+		local now = player:GetAttribute("RunState")
+		if runState ~= nil and now ~= runState then
+			Modal.interrupt("StateChange") -- Ghost -> Red, arrest, Watch
+		end
+		runState = now
+	end)
+end
+
+-- Registers a modal surface. `close` hides it (without calling closed()).
+function Modal.register(name: string, kind: UiRules.ModalKind, close: () -> (), transactional: (() -> boolean)?)
+	entries[name] = {
+		kind = kind,
+		close = close,
+		transactional = transactional or function()
+			return kind == "station"
+		end,
+	}
+	if enabled() then
+		watch()
+	end
+end
+
+-- `name` just became visible: the previous modal closes (one at a time).
+function Modal.opened(name: string)
+	if not enabled() or not entries[name] then
+		return
+	end
+	local entry = entries[name]
+	local previous = UiRules.openModal(state, name, entry.kind, false)
+	if previous and entries[previous] then
+		entries[previous].close()
+	end
+	sync()
+end
+
+-- `name` was hidden by its own Close / Back / walking away.
+function Modal.closed(name: string)
+	if not enabled() then
+		return
+	end
+	UiRules.closeModal(state, name)
+	sync()
+end
+
+function Modal.current(): string?
+	return if state.open then state.open.name else nil
+end
+
+return Modal

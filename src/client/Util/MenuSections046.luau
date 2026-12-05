@@ -19,6 +19,8 @@ local Factions = require(Shared.Config.Factions)
 local Regions = require(Shared.Config.Regions)
 local Text = require(Shared.Util.Text)
 local IdentityStats = require(Shared.Util.IdentityStats)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local UiRules = require(Shared.Util.UiRules)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local IdentityView047 = require(script.Parent.IdentityView047)
@@ -358,6 +360,14 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			row("Loading...")
 			return
 		end
+		-- 0.48 WP08 (Ui048, PX04-41 / 42): who you are before any number
+		local loreFirst = FeatureFlags.isEnabled("Ui048")
+		if loreFirst then
+			for _, line in UiRules.identityLines(s.lineage, if s.path ~= "" then s.path else nil) do
+				row(Text.format(line.key, line.args))
+			end
+			row(Text.get("Ui.Identity048.Numbers"))
+		end
 		local lineage = Lineages.ById[s.lineage]
 		row(
 			`Lineage: {lineage and lineage.displayName or "?"} ({lineage and lineage.rarity or "?"}) · Path: {s.path ~= "" and s.path or "none"} (mastery {s.pathLevel})`
@@ -449,7 +459,7 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			end
 		end
 		-- 0.47 G01: lore, lineage evolution and Path journeys
-		IdentityView047.rows(row, s, ctx.rerender)
+		IdentityView047.rows(row, s, ctx.rerender, loreFirst)
 	end
 
 	sections.Social = function()

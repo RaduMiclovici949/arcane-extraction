@@ -17,6 +17,9 @@
 -- Buttons are plain TextButtons (tap on touch, click on PC); no key binding,
 -- so no TouchActions button is needed. Nothing shows with Discovery048 off
 -- (no snapshot). Words: Config/Strings048/Discovery.
+-- 0.48 WP08 (Ui048): the card is the "Hint" (or "Safety") foreground layer
+-- (Util/Foreground): it waits while the tutorial panel or an open menu has
+-- the floor and its read timer only runs while it is on screen.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -33,6 +36,7 @@ local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local DiscoveryState = require(script.Parent.Parent.Parent.Util.DiscoveryState)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -47,12 +51,17 @@ local gui: ScreenGui? = nil
 local card: Frame? = nil
 local shownThisSession: { [string]: boolean } = {}
 local cardToken = 0
+local cardLayer: string? = nil
 
 local function closeCard()
 	cardToken += 1
 	if card then
 		card:Destroy()
 		card = nil
+	end
+	if cardLayer then
+		Foreground.want(cardLayer, false)
+		cardLayer = nil
 	end
 end
 
@@ -66,6 +75,10 @@ local function showCard(id: string)
 	local frame =
 		Ui.panel(gui :: ScreenGui, UDim2.fromOffset(width, 150), UDim2.new(0.5, 0, 0, 70), Vector2.new(0.5, 0))
 	card = frame
+	local layer = if feature and feature.safety then "Safety" else "Hint"
+	cardLayer = layer
+	Foreground.want(layer, true)
+	frame.Visible = Foreground.allowed(layer)
 	local heading = Text.get(`Discovery.Title.{id}`)
 	if feature and feature.safety then
 		heading = `{Text.get("Ui.Discovery.Safety")}: {heading}`
@@ -108,7 +121,14 @@ local function showCard(id: string)
 		closeCard()
 	end)
 	place(never, 170, width - 180)
-	task.delay(CARD_SECONDS, function()
+	task.spawn(function()
+		local shown = 0
+		while cardToken == token and shown < CARD_SECONDS do
+			local dt = task.wait(0.5)
+			if card and card.Visible then
+				shown += dt -- only time on screen counts (Ui048 may hold it)
+			end
+		end
 		if cardToken == token then
 			-- shown long enough to be read: counts as explained (PX02-04)
 			DiscoveryState.request("Seen", id)
@@ -191,6 +211,11 @@ end
 
 function DiscoveryController:Start()
 	gui = Ui.screen("DiscoveryHints", 6)
+	Foreground.onChanged(function()
+		if card and cardLayer then
+			card.Visible = Foreground.allowed(cardLayer)
+		end
+	end)
 	DiscoveryState.listen(function(snapshot)
 		if snapshot.hint then
 			DiscoveryController:Offer(snapshot.hint)

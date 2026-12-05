@@ -242,8 +242,12 @@ local function journeys(row: Row, s: any, rerender: () -> ())
 end
 
 -- Appends the 0.47 rows to the Identity section.
-function IdentityView047.rows(row: Row, s: any, rerender: () -> ())
-	lore(row, s)
+-- `loreShown` (0.48 WP08, Ui048): the identity tab already led with the
+-- lore (UiRules.identityLines), so it is not repeated here.
+function IdentityView047.rows(row: Row, s: any, rerender: () -> (), loreShown: boolean?)
+	if not loreShown then
+		lore(row, s)
+	end
 	evolution(row, s)
 	dual(row, s, rerender)
 	journeys(row, s, rerender)

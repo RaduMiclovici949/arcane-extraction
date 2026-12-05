@@ -1,83 +1,103 @@
 {
  "_comment": "0.48 WP08 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX02-67": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (hud Minimal), src/client/Controllers/Common/HudController.luau, src/client/Controllers/Map/RunHudController.luau, Config/Settings HudDetail default Minimal; tests/Ui048.spec.luau HUD",
+  "notes": "minimal default: vitals, spell bar, navigation, one objective; level line + bag list move to the detailed HUD / Bag button"
  },
  "PX02-68": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (hud context layer), RunHudController (minimal event line); tests/Ui048.spec.luau HUD",
+  "notes": "wanted / extraction / event lines appear only in their state; event contributions only in the detailed HUD"
  },
  "PX02-69": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/NoticeRules.luau (held / quiet), NotifyController; tests/Ui048.spec.luau notices + tests/NoticeRules048.spec.luau",
+  "notes": "extends the WP00 C-NOTE queue: one ordinary notice per slot budget, highest tier first; ordinary tiers held during the protected opening"
  },
  "PX02-70": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/NoticeRules.luau (grouping by key, WP00), NotifyController; tests/NoticeRules048.spec.luau",
+  "notes": "consolidation is the WP00 key grouping; held notices expire unshown rather than late"
  },
  "PX02-71": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/MenuGroups048.luau, src/shared/Util/UiRules.luau (groups), src/client/Controllers/Common/MenuController.luau; tests/Ui048.spec.luau menu groups",
+  "notes": "eight groups; Stats and Timers moved off the touch HUD into the menu; every tab and window stays reachable (SCREENS.md)"
  },
  "PX02-72": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Util/Ui.luau (Ui.fit), src/client/Controllers/Common/MenuController.luau (< Back top-left, X Close top-right), StatSheetController, docs/audits/0.48/SCREENS.md; tests/Ui048.spec.luau modal",
+  "notes": "one close / back placement, one panel style through Util/Ui, the register lists every surface; icons and final art are 0.5 (FA-0.47-08)"
  },
  "PX02-73": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (contrast, MIN_CONTRAST 4.5), src/client/Controllers/Common/MenuController.luau (> selection prefix); tests/Ui048.spec.luau readability",
+  "notes": "every shared text colour passes WCAG AA on its panel; menu selection has a non-colour cue; text scale and reduced motion are the Access lane's prefs (WP09), consumed not edited"
  },
  "PX02-74": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Util/HudLayout.luau, src/shared/Util/UiRules.luau (runLayout, THUMB_ZONE), StatSheetController / RecoveryController (no touch buttons with Ui048), NoticeRules.budget; tests/Ui048.spec.luau HUD",
+  "notes": "stricter touch budget: 2 fewer HUD buttons, run column never overlaps, session line moves aside on short screens; real-device check 0.6 (founder-deferred, EXTERNAL)"
  },
  "PX02-75": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Settings.luau (HudDetail, flag Ui048), HudController, RunHudController; tests/Ui048.spec.luau HUD + flag off",
+  "notes": "Detailed is opt-in in Settings > HUD"
  },
  "PX02-76": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/NoticeRules.luau (held: combat holds info / ambient; critical / action never held), NotifyController; tests/NoticeRules048.spec.luau, tests/Ui048.spec.luau",
+  "notes": "combat rule unchanged from WP00; the quiet hold adds the prologue"
  },
  "PX06-21": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/MenuGroups048.luau, src/client/Controllers/Common/MenuController.luau (renderGrouped); tests/Ui048.spec.luau menu groups",
+  "notes": "Character, Magic, Possessions, Adventure, Progression, Home, Social, Settings; Spellbook split out of the Journal"
  },
  "PX06-22": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/MenuController.luau (desk stations open their tab, group actions Stats / Guide / Timers), src/shared/Util/UiRules.luau (groups: actions only while their surface is live); tests/Ui048.spec.luau",
+  "notes": "context shortcuts: station desks, live-only group actions; no permanent HUD clutter"
  },
  "PX06-23": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (newNav / go / back, MAX_BACK), src/client/Controllers/Common/MenuController.luau (< Back, X Close, Escape via Modal); tests/Ui048.spec.luau Back",
+  "notes": "Back pops to the last available tab, else closes; Close always closes"
  },
  "PX06-24": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (entryFor, restoreScroll), src/client/Controllers/Common/MenuController.luau (nav.scroll / last per group); tests/Ui048.spec.luau context restore",
+  "notes": "a group reopens on its last tab; scroll offsets restored and clamped"
  },
  "PX06-25": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (openModal / closeModal), src/client/Util/Modal.luau, Stations.luau, Menu / StatSheet / Recovery / Guide windows, src/client/Util/Foreground.luau; tests/Ui048.spec.luau modal + foreground",
+  "notes": "one modal at a time; one foreground card (tutorial / hint / goal / guide). Bulk, Social, TradeWindow, Caravan, Trials not yet registered (open seam)"
  },
  "PX06-26": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/MenuController.luau, StatSheetController, CraftingWindow (Claim / Claim + start again beside each other), Ui.fit; tests/Ui048.spec.luau",
+  "notes": "Back top-left, Close top-right, primary job actions top-right of crafting windows"
  },
  "PX06-27": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (craftReason, hubOnlyIn), CraftingWindow, src/client/Controllers/Common/MenuController.luau (hub-only tabs on a map); tests/Ui048.spec.luau crafting + menu",
+  "notes": "each recipe row names the busy station or first missing need; hub-only tabs say why on an expedition; flag-gated features stay hidden (no teasers)"
  },
  "PX06-28": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Util/Ui.luau (Ui.fit), src/client/Controllers/Common/MenuController.luau (touch row 34 px, wrapped rows), HudLayout; tests/Ui048.spec.luau",
+  "notes": "windows fit any viewport, touch rows taller; phone / tablet device pass is 0.6 (founder-deferred, EXTERNAL)"
  },
  "PX06-29": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/UiRules.luau (closesOn, transactionalTab), src/client/Util/Modal.luau (Died, OnTeleport, InRun end, RunState); tests/Ui048.spec.luau modal",
+  "notes": "death / teleport / run end close every modal; a state change closes transactional tabs and station windows"
  },
  "PX06-30": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "tools/audit/screens048.py + tools/audit/screens048.json -> docs/audits/0.48/SCREENS.md (130 surfaces, 43 inherited rows mapped, drift = exit 1); tests/Ui048.spec.luau register",
+  "notes": "future commercial screens (Marketplace, Black Market, Season pass, VIP shop, Business) mapped as gated, not activated"
  }
 }

@@ -15,6 +15,9 @@
 --   * hidden while the tutorial panel shows a step ("TutorialStep") and on
 --     an expedition (the run HUD has the floor)
 -- Placeholder look (final art 0.5); text from Config/Strings048/Guide.
+-- 0.48 WP08 (Ui048): the card is the "Guide" foreground layer (one hint /
+-- teaching card at a time, Util/Foreground) and the windows are a modal
+-- sheet (Util/Modal); the menu's Adventure group opens Browse (OpenBrowse).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -27,6 +30,8 @@ local MapTags = require(Shared.Util.MapTags)
 local Activities = require(Shared.Config.Activities)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -143,6 +148,7 @@ local catalogKind = ""
 local function closeWindow()
 	window.Visible = false
 	windowKind = ""
+	Modal.closed("GuideWindow")
 end
 
 local function addText(text: string, size: number?, color: Color3?, order: number): TextLabel
@@ -178,6 +184,7 @@ local renderWindow: () -> ()
 local function openWindow(kind: string)
 	windowKind = kind
 	window.Visible = true
+	Modal.opened("GuideWindow")
 	renderWindow()
 end
 
@@ -387,7 +394,9 @@ local function addCardButtons(order: number, buttons: { { text: string, onClick:
 end
 
 local function render()
-	panel.Visible = not suppressed()
+	local wants = not suppressed()
+	Foreground.want("Guide", wants)
+	panel.Visible = wants and Foreground.allowed("Guide")
 	if not panel.Visible then
 		clearWay()
 		return
@@ -520,6 +529,10 @@ function GuideController:Start()
 		Vector2.new(0.5, 0.5)
 	)
 	window.Visible = false
+	Modal.register("GuideWindow", "sheet", function()
+		window.Visible = false
+		windowKind = ""
+	end)
 	windowTitle = Ui.label(window, "", UDim2.new(1, -90, 0, 24), UDim2.fromOffset(10, 6), 16)
 	local close = Ui.button(window, Text.get("Ui.GuideController.Close"), UDim2.fromOffset(70, 26), closeWindow)
 	close.Position = UDim2.new(1, -80, 0, 6)
@@ -573,7 +586,24 @@ function GuideController:Start()
 			render()
 		end
 	end)
+	Foreground.onChanged(function()
+		if panel and snapshot then
+			render()
+		end
+	end)
 	request("View")
+end
+
+-- 0.48 WP08: is the guide live here (the server sent a snapshot)?
+function GuideController:Available(): boolean
+	return snapshot ~= nil
+end
+
+-- 0.48 WP08: the menu's Adventure group opens "Browse all" (never a station).
+function GuideController:OpenBrowse()
+	if snapshot then
+		openWindow("Browse")
+	end
 end
 
 return GuideController

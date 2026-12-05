@@ -237,6 +237,22 @@ function Ui.goldPanel(gui: ScreenGui, player: Player)
 	refresh()
 end
 
+-- 0.48 WP08 (Ui048, PX06-28 responsive layouts): a fixed-size window keeps
+-- its designed size on a large screen and shrinks to the safe area (minus a
+-- margin) on a phone, instead of running off the edge. Children laid out
+-- relative to the window's edges follow. Flag off: no change.
+function Ui.fit(frame: GuiObject, maxSize: Vector2)
+	local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags) :: any
+	if not FeatureFlags.isEnabled("Ui048") then
+		return
+	end
+	frame.Size = UDim2.new(1, -16, 1, -16)
+	local limit = (frame:FindFirstChild("Fit") :: UISizeConstraint?) or Instance.new("UISizeConstraint")
+	limit.Name = "Fit"
+	limit.MaxSize = maxSize
+	limit.Parent = frame
+end
+
 function Ui.clearRows(list: Instance)
 	for _, child in list:GetChildren() do
 		if not child:IsA("UIListLayout") then

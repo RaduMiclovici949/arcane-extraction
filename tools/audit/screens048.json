@@ -1,0 +1,1545 @@
+{
+ "_comment": "0.48 WP08 interface register data (tools/audit/screens048.py joins it with the code scan). One row per surface id the scanner finds.",
+ "groups": [
+  "HUD",
+  "World",
+  "Character",
+  "Magic",
+  "Possessions",
+  "Adventure",
+  "Progression",
+  "Home",
+  "Social",
+  "Settings",
+  "System"
+ ],
+ "surfaces": {
+  "screen:Hud": {
+   "group": "HUD",
+   "access": "always",
+   "label": "vitals, mana, spell bar, level",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "level / XP line moves to the detailed HUD (HudDetail)",
+   "open": ""
+  },
+  "screen:RunHud": {
+   "group": "HUD",
+   "access": "in a run",
+   "label": "state, coins, bag, extraction bar, event line",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "minimal: bag summary + Bag button; detailed: bag list, event contributions; column layout (HudLayout)",
+   "open": "0.6: thumb-zone check on phones"
+  },
+  "screen:MapHud": {
+   "group": "HUD",
+   "access": "map place",
+   "label": "minimap, compass, full map, layers",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "minimap gives way to the Map button on touch (0.46)"
+  },
+  "screen:TouchControls": {
+   "group": "HUD",
+   "access": "touch",
+   "label": "Cast / Swap",
+   "pc": "n/a",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "layout editing: Access lane (WP09)"
+  },
+  "screen:TouchActions": {
+   "group": "HUD",
+   "access": "touch",
+   "label": "context action bar",
+   "pc": "n/a",
+   "touch": "OK (0.6 device)",
+   "wp08": "consumes setVisible only; Stats / Status no longer add buttons (menu)",
+   "open": "Access lane: relayout should skip hidden buttons"
+  },
+  "screen:Quests": {
+   "group": "Adventure",
+   "access": "HUD tracker + board station",
+   "label": "quest tracker and Quests window",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "one primary tracker: Discovery lane (WP03)"
+  },
+  "screen:AdventureGuide": {
+   "group": "Adventure",
+   "access": "HUD card (hub) + menu Adventure",
+   "label": "Adventure Guide card and windows",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "card = Guide foreground layer; windows = modal sheet; menu entry",
+   "open": "key N also opens the menu (Key_Menu default N): Access lane to pick a default"
+  },
+  "screen:Notifications": {
+   "group": "System",
+   "access": "server toasts",
+   "label": "notification queue",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "NoticeRules queue (WP00) + prologue hold (PX01-17)",
+   "open": ""
+  },
+  "screen:BossGauges": {
+   "group": "HUD",
+   "access": "boss fight",
+   "label": "boss charge gauges",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:EnemyIntent": {
+   "group": "HUD",
+   "access": "near enemies",
+   "label": "enemy telegraphs",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:SpellChannel": {
+   "group": "HUD",
+   "access": "casting",
+   "label": "channel bar",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:CombatFeel": {
+   "group": "HUD",
+   "access": "combat",
+   "label": "dodge / strike feel",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:FeedbackText": {
+   "group": "HUD",
+   "access": "feedback",
+   "label": "floating feedback text",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Consumables": {
+   "group": "HUD",
+   "access": "in a run",
+   "label": "heal / mend counters",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Lockpick": {
+   "group": "HUD",
+   "access": "entry prompts",
+   "label": "lockpick bar",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:SiteCounter": {
+   "group": "HUD",
+   "access": "expedition sites",
+   "label": "site counters",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Captions": {
+   "group": "System",
+   "access": "setting",
+   "label": "sound captions",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Spectate": {
+   "group": "HUD",
+   "access": "after death in a squad",
+   "label": "spectate bar",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:CrimeWarning": {
+   "group": "World",
+   "access": "first crime",
+   "label": "crime confirmation (critical)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "never held (critical)",
+   "open": ""
+  },
+  "screen:EventBanner": {
+   "group": "World",
+   "access": "world events",
+   "label": "event + hazard banner",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:DiscoveryHints": {
+   "group": "World",
+   "access": "first use",
+   "label": "discovery hint card",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Hint / Safety foreground layer; read timer counts only on screen",
+   "open": ""
+  },
+  "screen:Onboarding": {
+   "group": "World",
+   "access": "new player",
+   "label": "next-goal banner",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Goal foreground layer (shares the top centre with the hint card)",
+   "open": ""
+  },
+  "screen:Tutorial": {
+   "group": "World",
+   "access": "tutorial",
+   "label": "tutorial panel",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Tutorial foreground layer",
+   "open": ""
+  },
+  "screen:Prologue": {
+   "group": "World",
+   "access": "protected opening",
+   "label": "prologue HUD",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "ordinary toasts held while it runs",
+   "open": ""
+  },
+  "screen:NpcLines": {
+   "group": "World",
+   "access": "near NPCs",
+   "label": "NPC speech captions",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:WorldMoments": {
+   "group": "World",
+   "access": "fixtures / discoveries",
+   "label": "world moment captions",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:LootReveal": {
+   "group": "World",
+   "access": "searching containers",
+   "label": "search ring + item cards",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "rarity has a text label on cards (Loot lane)"
+  },
+  "screen:LootCeremony": {
+   "group": "World",
+   "access": "rare finds",
+   "label": "loot ceremony",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:AppraisalStages": {
+   "group": "World",
+   "access": "appraisal",
+   "label": "appraisal stages",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Caravan": {
+   "group": "World",
+   "access": "caravans",
+   "label": "caravan stock",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "not under Modal yet (0.5 window pass)"
+  },
+  "screen:VeiledExchange": {
+   "group": "World",
+   "access": "map merchant (flag)",
+   "label": "Veiled Exchange",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "future commercial screen: gated, not activated"
+  },
+  "screen:DeepExpedition": {
+   "group": "World",
+   "access": "deep expeditions",
+   "label": "deep route panel",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Law": {
+   "group": "World",
+   "access": "Red / Watch",
+   "label": "wanted, surrender, bribe",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Fishing": {
+   "group": "World",
+   "access": "retired (FA-0.47-09)",
+   "label": "fishing (inert)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "fishing retired; screen stays empty"
+  },
+  "screen:RunResult": {
+   "group": "Adventure",
+   "access": "run end",
+   "label": "run result / recap",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "fits a phone (Ui.fit)",
+   "open": ""
+  },
+  "screen:Recovery048": {
+   "group": "Progression",
+   "access": "L key / menu Progression > Timers; map",
+   "label": "status window, session line, loading",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal sheet; touch button removed (menu); session line under the run column (HudLayout)",
+   "open": ""
+  },
+  "screen:ServiceDesk047": {
+   "group": "World",
+   "access": "service desks",
+   "label": "service desk lines",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Identity": {
+   "group": "Character",
+   "access": "lineage reveal",
+   "label": "lineage reveal + free Path choice",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "look + lore first, each Path's playstyle before its numbers; scrolls; fits a phone",
+   "open": ""
+  },
+  "screen:StatSheet": {
+   "group": "Character",
+   "access": "K / menu Character > Stats",
+   "label": "stat sheet",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "identity first, then numbers; close top right; modal; touch via menu",
+   "open": ""
+  },
+  "tab:Identity": {
+   "group": "Character",
+   "access": "menu",
+   "label": "Lineage & Path tab",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "identity lines lead (PX04-41/42)",
+   "open": ""
+  },
+  "tab:Spellbook": {
+   "group": "Magic",
+   "access": "menu (hub)",
+   "label": "learned spells, study, replacement tomes",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "split out of the Journal (Ui048)",
+   "open": "on a map: hub-only (no snapshot)"
+  },
+  "tab:Grimoire": {
+   "group": "Magic",
+   "access": "menu",
+   "label": "Grimoire",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Mastery": {
+   "group": "Magic",
+   "access": "menu",
+   "label": "spell mastery",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Storage": {
+   "group": "Possessions",
+   "access": "menu",
+   "label": "pouch, Eternal Vault, presets",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; transactional (closes on state change)",
+   "open": ""
+  },
+  "tab:Enhance": {
+   "group": "Possessions",
+   "access": "menu",
+   "label": "enhancement",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; transactional",
+   "open": ""
+  },
+  "tab:Market": {
+   "group": "Possessions",
+   "access": "menu + MarketDesk",
+   "label": "market",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; transactional",
+   "open": "Market flag off in Release: hidden, not teased"
+  },
+  "tab:Shop": {
+   "group": "Possessions",
+   "access": "menu (mock)",
+   "label": "mock shop",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": "mock only; no real purchases (A24)"
+  },
+  "window:Stash": {
+   "group": "Possessions",
+   "access": "station (Tavern, home)",
+   "label": "stash + equipment",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Shop": {
+   "group": "Possessions",
+   "access": "station (Tavern)",
+   "label": "Tavern shop",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:HomeShop": {
+   "group": "Possessions",
+   "access": "station (home)",
+   "label": "home shop",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Appraiser": {
+   "group": "Possessions",
+   "access": "station (Tavern, home)",
+   "label": "appraiser",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Quartermaster": {
+   "group": "Possessions",
+   "access": "station (Tavern)",
+   "label": "free gear",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Wardrobe": {
+   "group": "Possessions",
+   "access": "station (Tavern, home)",
+   "label": "wardrobe",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:BroomShed": {
+   "group": "Possessions",
+   "access": "station (home)",
+   "label": "broom shed",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "screen:Bulk": {
+   "group": "Possessions",
+   "access": "sell / salvage desks",
+   "label": "bulk quotes",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "not under Modal yet"
+  },
+  "screen:Tavern": {
+   "group": "System",
+   "access": "Tavern",
+   "label": "Tavern station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Appraiser": {
+   "group": "System",
+   "access": "Tavern",
+   "label": "appraiser station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:HomeAppraiser": {
+   "group": "System",
+   "access": "home",
+   "label": "home appraiser host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "tab:Quests": {
+   "group": "Adventure",
+   "access": "menu",
+   "label": "quests you can start + active",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Journal": {
+   "group": "Adventure",
+   "access": "menu + JournalDesk",
+   "label": "journal, daily reward, leaderboards, quest journal",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; spellbook moved to Magic",
+   "open": ""
+  },
+  "tab:Atlas": {
+   "group": "Adventure",
+   "access": "menu",
+   "label": "Atlas",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Contracts": {
+   "group": "Adventure",
+   "access": "menu",
+   "label": "contracts",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Directory": {
+   "group": "Adventure",
+   "access": "menu (hub)",
+   "label": "NPC + estate directory",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": "hub-only"
+  },
+  "window:Quests": {
+   "group": "Adventure",
+   "access": "quest board station",
+   "label": "quest board",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:MapBoard": {
+   "group": "Adventure",
+   "access": "station (Tavern)",
+   "label": "map board + deploy preview",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:TeleportCircle": {
+   "group": "Adventure",
+   "access": "station (home)",
+   "label": "teleport circle",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:LoreBook": {
+   "group": "Adventure",
+   "access": "station (Tavern)",
+   "label": "lore book",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:SchoolArchive": {
+   "group": "Magic",
+   "access": "station (Tavern)",
+   "label": "School Archive",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Bounties": {
+   "group": "Adventure",
+   "access": "station (Constable Post)",
+   "label": "Watch bounties",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "screen:BountyHub": {
+   "group": "System",
+   "access": "hub",
+   "label": "bounty station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:SchoolArchive": {
+   "group": "System",
+   "access": "Tavern",
+   "label": "School Archive host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "action:MarketDesk": {
+   "group": "Possessions",
+   "access": "station shortcut",
+   "label": "opens Market tab",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "opens the menu as a modal",
+   "open": ""
+  },
+  "action:JournalDesk": {
+   "group": "Adventure",
+   "access": "station shortcut",
+   "label": "opens Journal tab",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "opens the menu as a modal",
+   "open": ""
+  },
+  "action:TravelNeighborhood": {
+   "group": "Home",
+   "access": "portal",
+   "label": "travel home",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "action:TravelTavern": {
+   "group": "Adventure",
+   "access": "portal",
+   "label": "travel to the Tavern",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "window:SigilShrine": {
+   "group": "Possessions",
+   "access": "station (Tavern)",
+   "label": "Restoration Sigils (insurance)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "screen:Sigils": {
+   "group": "System",
+   "access": "Tavern",
+   "label": "sigil shrine host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "tab:Professions": {
+   "group": "Progression",
+   "access": "menu",
+   "label": "professions",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Chronicle": {
+   "group": "Progression",
+   "access": "menu",
+   "label": "records, factions, mastery ranks",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "tab:Ascension": {
+   "group": "Progression",
+   "access": "menu",
+   "label": "Ascension preview / confirm",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; transactional",
+   "open": ""
+  },
+  "window:Workbench": {
+   "group": "Progression",
+   "access": "station (Tavern)",
+   "label": "workbench",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Workshop": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "wand workshop",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Cauldron": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "cauldron hut",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:<EstateController.facility>": {
+   "group": "Progression",
+   "access": "station (Community Hall)",
+   "label": "regional facility benches",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Enchanting": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "enchanting table",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Library": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "Arcane Library (research)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Jobs": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "crafting & research jobs",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Observatory": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "observatory",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:PracticeYard": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "practice yard",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Greenhouse": {
+   "group": "Progression",
+   "access": "station (home)",
+   "label": "greenhouse",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "screen:Trials": {
+   "group": "Progression",
+   "access": "home",
+   "label": "trials",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "not under Modal yet"
+  },
+  "tab:Home": {
+   "group": "Home",
+   "access": "menu",
+   "label": "property, chests, visits",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; transactional",
+   "open": ""
+  },
+  "window:HouseOffice": {
+   "group": "Home",
+   "access": "station (home)",
+   "label": "house office",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Builder": {
+   "group": "Home",
+   "access": "station (home)",
+   "label": "builder",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Showroom": {
+   "group": "Home",
+   "access": "station (neighborhood)",
+   "label": "house showroom",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Decor": {
+   "group": "Home",
+   "access": "station (home)",
+   "label": "decor & themes",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Furniture": {
+   "group": "Home",
+   "access": "station (home)",
+   "label": "furniture",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:Businesses": {
+   "group": "Home",
+   "access": "station (home, flag)",
+   "label": "business desk",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": "future commercial scope stays gated"
+  },
+  "window:Noticeboard": {
+   "group": "Home",
+   "access": "station (Community Hall)",
+   "label": "community hall",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "window:PropertyRow": {
+   "group": "Home",
+   "access": "station (neighborhood)",
+   "label": "property row / visits",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "open": ""
+  },
+  "screen:Museum048": {
+   "group": "Home",
+   "access": "home trophy gallery",
+   "label": "museum plaques",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Estate": {
+   "group": "System",
+   "access": "neighborhood",
+   "label": "estate station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Garden047": {
+   "group": "System",
+   "access": "home",
+   "label": "greenhouse host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:HomeStations": {
+   "group": "System",
+   "access": "home",
+   "label": "home station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Housing047": {
+   "group": "System",
+   "access": "neighborhood",
+   "label": "showroom host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Neighborhood": {
+   "group": "System",
+   "access": "neighborhood",
+   "label": "home station host",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "tab:Social": {
+   "group": "Social",
+   "access": "menu",
+   "label": "privacy, recent players, inspect / invite / trade / duel",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped",
+   "open": ""
+  },
+  "screen:Social": {
+   "group": "Social",
+   "access": "inspect / invites",
+   "label": "social prompts",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Squad": {
+   "group": "Social",
+   "access": "Tavern",
+   "label": "squad panel",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "screen:Comms": {
+   "group": "Social",
+   "access": "squad",
+   "label": "squad comms",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "voice gates unchanged"
+  },
+  "screen:TradeWindow": {
+   "group": "Social",
+   "access": "trade invite",
+   "label": "direct trade",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "not under Modal yet (two-sided session)"
+  },
+  "tab:Settings": {
+   "group": "Settings",
+   "access": "menu",
+   "label": "every saved setting",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "grouped; HUD detail pref (Ui048)",
+   "open": "accessibility prefs + touch layout: Access lane (WP09)"
+  },
+  "screen:Menu": {
+   "group": "System",
+   "access": "Menu button, N, gamepad Y",
+   "label": "menu root",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "8 groups, Back / Close, context restore, modal",
+   "open": ""
+  },
+  "touch:Sprint": {
+   "group": "HUD",
+   "access": "touch bar (always)",
+   "label": "sprint",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:Crouch": {
+   "group": "HUD",
+   "access": "touch bar (always)",
+   "label": "crouch",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:Dodge": {
+   "group": "HUD",
+   "access": "touch bar (always)",
+   "label": "dodge",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:WandStrike": {
+   "group": "HUD",
+   "access": "touch bar (always)",
+   "label": "wand strike",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:TargetLock": {
+   "group": "HUD",
+   "access": "touch bar (Targeting048)",
+   "label": "lock target",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:TargetSwitch": {
+   "group": "HUD",
+   "access": "touch bar (Targeting048)",
+   "label": "switch target",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:TargetCancel": {
+   "group": "HUD",
+   "access": "touch bar (placing an area spell)",
+   "label": "cancel placement",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:ToggleBroom": {
+   "group": "HUD",
+   "access": "touch bar (map)",
+   "label": "broom",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:UseHeal": {
+   "group": "HUD",
+   "access": "touch bar (map)",
+   "label": "heal",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:UseMend": {
+   "group": "HUD",
+   "access": "touch bar (map)",
+   "label": "mend",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:Surrender": {
+   "group": "HUD",
+   "access": "touch bar (Red only)",
+   "label": "surrender",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:Bribe": {
+   "group": "HUD",
+   "access": "touch bar (Red only)",
+   "label": "bribe",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:BountyBoard": {
+   "group": "HUD",
+   "access": "touch bar (map)",
+   "label": "bounties",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:TouchMap": {
+   "group": "HUD",
+   "access": "touch bar (map, touch)",
+   "label": "map",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:Guide": {
+   "group": "HUD",
+   "access": "touch bar (hub, Guide048)",
+   "label": "guide card",
+   "pc": "key",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:StatSheet": {
+   "group": "Character",
+   "access": "touch bar (flag off only)",
+   "label": "stats",
+   "pc": "K",
+   "touch": "OK (0.6 device)",
+   "wp08": "Ui048: no button; menu Character > Stats; K on PC",
+   "open": ""
+  },
+  "touch:RecoveryStatus": {
+   "group": "Progression",
+   "access": "touch bar (flag off only)",
+   "label": "timers",
+   "pc": "L",
+   "touch": "OK (0.6 device)",
+   "wp08": "Ui048: no button; menu Progression > Timers; L on PC",
+   "open": ""
+  }
+ },
+ "inherited": [
+  {
+   "id": "Main menu",
+   "surfaces": [
+    "screen:Menu"
+   ],
+   "status": "bound: 8 groups (Ui048)"
+  },
+  {
+   "id": "Character creation",
+   "surfaces": [
+    "screen:Identity"
+   ],
+   "status": "bound: lineage reveal + Path choice (the avatar is the Roblox avatar)"
+  },
+  {
+   "id": "Lineage reveal",
+   "surfaces": [
+    "screen:Identity"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Character panel",
+   "surfaces": [
+    "screen:StatSheet",
+    "tab:Identity"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Spellbook",
+   "surfaces": [
+    "tab:Spellbook",
+    "screen:Hud"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Inventory",
+   "surfaces": [
+    "window:Stash",
+    "screen:RunHud"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Stash",
+   "surfaces": [
+    "window:Stash"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Eternal Vault",
+   "surfaces": [
+    "tab:Storage"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Grimoire",
+   "surfaces": [
+    "tab:Grimoire"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Atlas",
+   "surfaces": [
+    "tab:Atlas",
+    "screen:MapHud"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Quest journal",
+   "surfaces": [
+    "tab:Quests",
+    "tab:Journal",
+    "window:Quests",
+    "screen:Quests"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Commission Board",
+   "surfaces": [
+    "tab:Contracts"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Marketplace",
+   "surfaces": [
+    "tab:Market"
+   ],
+   "status": "gated (Market flag off): not activated beyond scope"
+  },
+  {
+   "id": "Trade",
+   "surfaces": [
+    "screen:TradeWindow"
+   ],
+   "status": "bound (direct trade); marketplace trade stays gated"
+  },
+  {
+   "id": "Housing",
+   "surfaces": [
+    "tab:Home",
+    "window:HouseOffice",
+    "window:Builder",
+    "window:Showroom"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Research",
+   "surfaces": [
+    "window:Library",
+    "window:Jobs"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Crafting",
+   "surfaces": [
+    "window:Workbench",
+    "window:Workshop",
+    "window:Cauldron",
+    "window:<EstateController.facility>"
+   ],
+   "status": "bound (PX05-44)"
+  },
+  {
+   "id": "Enhancement",
+   "surfaces": [
+    "tab:Enhance",
+    "window:Enchanting"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Death recap",
+   "surfaces": [
+    "screen:RunResult"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Extraction recap",
+   "surfaces": [
+    "screen:RunResult",
+    "screen:Recovery048"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Settings",
+   "surfaces": [
+    "tab:Settings"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Notifications",
+   "surfaces": [
+    "screen:Notifications"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Squad",
+   "surfaces": [
+    "screen:Squad",
+    "screen:Comms"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Matchmaking",
+   "surfaces": [
+    "window:MapBoard",
+    "window:TeleportCircle"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Police desk",
+   "surfaces": [
+    "window:Bounties"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Wanted status",
+   "surfaces": [
+    "screen:RunHud",
+    "screen:Law"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Ascension",
+   "surfaces": [
+    "tab:Ascension"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Season pass",
+   "surfaces": [
+    "tab:Shop"
+   ],
+   "status": "mock only; future commercial screen stays gated"
+  },
+  {
+   "id": "VIP shop",
+   "surfaces": [
+    "tab:Shop"
+   ],
+   "status": "mock only; future commercial screen stays gated"
+  },
+  {
+   "id": "Loading",
+   "surfaces": [
+    "screen:Recovery048"
+   ],
+   "status": "bound (honest loading, WP07)"
+  },
+  {
+   "id": "Tutorial",
+   "surfaces": [
+    "screen:Tutorial",
+    "screen:Prologue",
+    "screen:Onboarding"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "HUD desktop",
+   "surfaces": [
+    "screen:Hud",
+    "screen:RunHud",
+    "screen:MapHud"
+   ],
+   "status": "bound (minimal default + detailed)"
+  },
+  {
+   "id": "HUD mobile",
+   "surfaces": [
+    "screen:TouchControls",
+    "screen:TouchActions",
+    "screen:Hud"
+   ],
+   "status": "bound; 0.6 device pass"
+  },
+  {
+   "id": "Dueling",
+   "surfaces": [
+    "tab:Social"
+   ],
+   "status": "bound (duel invite)"
+  },
+  {
+   "id": "Business overview",
+   "surfaces": [
+    "window:Businesses"
+   ],
+   "status": "gated; future commercial scope not activated"
+  },
+  {
+   "id": "Property directory",
+   "surfaces": [
+    "tab:Directory",
+    "window:PropertyRow"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Dialogue",
+   "surfaces": [
+    "screen:NpcLines",
+    "screen:ServiceDesk047"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Black Market",
+   "surfaces": [
+    "screen:VeiledExchange"
+   ],
+   "status": "gated; not activated beyond scope"
+  },
+  {
+   "id": "Loot inspection",
+   "surfaces": [
+    "screen:LootReveal",
+    "screen:LootCeremony"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Insurance",
+   "surfaces": [
+    "window:SigilShrine"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Loadout presets",
+   "surfaces": [
+    "tab:Storage"
+   ],
+   "status": "bound"
+  },
+  {
+   "id": "Accessibility",
+   "surfaces": [
+    "tab:Settings"
+   ],
+   "status": "bound; Access lane (WP09) owns the prefs"
+  },
+  {
+   "id": "Returning player summary",
+   "surfaces": [
+    "tab:Journal"
+   ],
+   "status": "bound ('since you were away'); Return lane (WP11) extends"
+  }
+ ],
+ "routes": [
+  {
+   "route": "School starter preview",
+   "binding": "`window:SchoolArchive` (optional, free; no lock or duplicate grant)"
+  },
+  {
+   "route": "Tome learning vs physical ownership",
+   "binding": "`tab:Spellbook` (learned = knowledge; tomes at risk; replacement copy, ED-0.48-02)"
+  },
+  {
+   "route": "Recipe purpose and station",
+   "binding": "crafting windows: real inputs / outputs, the station's own gates, the unavailable reason per row; no remote station access"
+  },
+  {
+   "route": "Natural hazard information",
+   "binding": "`screen:EventBanner` + run HUD context line (non-colour text)"
+  },
+  {
+   "route": "Fixed Tavern services",
+   "binding": "`tab:Directory`, `tab:Atlas`: known public anchors only"
+  },
+  {
+   "route": "Excluded features",
+   "binding": "none built: no procedural dungeon, standalone game or companion / sanctuary panel"
+  }
+ ]
+}
