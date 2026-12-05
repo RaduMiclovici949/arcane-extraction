@@ -209,6 +209,10 @@ local function snapshot(data: any)
 			else nil,
 		materials = data.Materials,
 		recovery = redact(if data.Recovery then data.Recovery.Inbox else {}), -- FB.14
+		-- 0.48 Inventory (read-only): uids brought into this run, which an
+		-- arrest keeps (RaidService endArrested); the inventory screen marks
+		-- found loot as confiscated on arrest
+		brought = if data.Run then data.Run.Brought else nil,
 	}
 end
 
