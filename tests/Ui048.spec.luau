@@ -625,6 +625,35 @@ return function(Runtime: any, Test: any)
 			)
 		end)
 
+		it("load-time snapshots reach their owners: the feedback observer starts after every other listener", function()
+			-- Roblox gives events queued before any listener to the FIRST connection
+			-- only; CraftFeedbackController sorts first, so it must StartAfter them
+			local path = "src/client/Controllers/Common/CraftFeedbackController.luau"
+			local source = fs.readFile(path)
+			local block = string.match(source, "StartAfter = (.-)\n\n") :: string
+			expect(block ~= nil).toBe(true)
+			local watched: { string } = {}
+			for remote in string.gmatch(source, 'Net%.get%("([%w_]+)"%)%.OnClientEvent:Connect') do
+				table.insert(watched, remote)
+			end
+			for _, folder in { "Common", "Tavern", "Neighborhood", "Map" } do
+				local dir = `src/client/Controllers/{folder}`
+				for _, file in fs.readDir(dir) do
+					local name = string.match(file, "^(.+)%.luau$")
+					if name and name ~= "CraftFeedbackController" then
+						local other = fs.readFile(`{dir}/{file}`)
+						for _, remote in watched do
+							if string.find(other, `Net.get("{remote}").OnClientEvent:Connect`, 1, true) then
+								expect(`{name}:{tostring(string.find(block, `"{name}"`, 1, true) ~= nil)}`).toBe(
+									`{name}:true`
+								)
+							end
+						end
+					end
+				end
+			end
+		end)
+
 		it("adds no remote (presentation only)", function()
 			local net = fs.readFile("src/shared/Net.luau")
 			local block = string.match(net, "%-%- 0%.48 Ui %(WP08%)(.-)%-%- 0%.48 Access") :: string

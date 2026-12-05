@@ -23,6 +23,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
+local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Items = require(Shared.Config.Items)
 local Crafting = require(Shared.Config.Crafting)
 local Research = require(Shared.Config.Research)
@@ -34,6 +35,22 @@ local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local LocalPlayer = Players.LocalPlayer
 
 local CraftFeedbackController = {}
+
+-- A passive observer must never be the first listener of a snapshot remote:
+-- Roblox hands events queued before any listener (the load-time snapshots) to
+-- the FIRST connection only, and "CraftFeedback" sorts before their owners.
+-- So it starts after every owner of the remotes it watches in this place.
+CraftFeedbackController.StartAfter = if PlaceInfo.kind() == "Neighborhood"
+	then {
+		"InventoryController",
+		"MenuController",
+		"EstateController",
+		"GardenController",
+		"HomeController",
+		"HomeStationsController",
+	}
+	elseif PlaceInfo.kind() == "Tavern" then { "InventoryController", "MenuController", "TradeWindowController" }
+	else { "InventoryController", "MenuController" }
 
 local SettingsController: any
 
