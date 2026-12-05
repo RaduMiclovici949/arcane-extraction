@@ -1,11 +1,11 @@
 {
  "_comment": "Executive decisions (FOUNDER_DECISIONS.md ED-0.48-*) on inherited 0.47 rows.",
  "ED-0.48-01": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "OB-H-168 Grimoire live denominator (WP03), UNFLAGGED: Shared/Util/GrimoireLive + GrimoireRules.progress/due/liveEntries, GrimoireService liveFlags, MenuTabs, GuideSources Grimoire.Chapter; tests/Discovery048 (Gameplay = 0.47 totals, Release smaller, milestones), tests/Grimoire046 M9.8 under Gameplay"
  },
  "ED-0.48-02": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "OB-H-104: src/server/Util/Spellbook.luau (quote), src/server/Services/Common/ShopService.luau (priceFor, buy + preset buy-missing), src/shared/Util/PresetQuote.luau (reprice), src/client/Util/ShopWindow.luau (\"Known · replacement copy\"); unflagged in both profiles (only lowers the price where the Spellbook sells the same replacement; first-learning price unchanged; no buy-sell loop); tests/Loot048.spec.luau: shop price = Spellbook quote for every learned spell; note docs/audits/0.48/LOOT.md"
  },
  "ED-0.48-03": {

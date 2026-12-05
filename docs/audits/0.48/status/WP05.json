@@ -1,151 +1,151 @@
 {
  "_comment": "0.48 WP05 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX03-031": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-032": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-033": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-034": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-035": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-036": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-037": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-038": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-039": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-040": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-041": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-042": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-043": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-044": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-045": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-046": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-047": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-048": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-049": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-050": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-071": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-072": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-073": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-074": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-075": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-076": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-077": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-078": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-079": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-080": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-081": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-082": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-083": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-084": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-085": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau"
  },
  "PX03-086": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-087": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-088": {
@@ -153,51 +153,51 @@
   "evidence": "scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit. Absence verified: no familiar / companion / sanctuary in the World modules, keys or Features (tests/World048.spec.luau \"PX03-088\")"
  },
  "PX03-089": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX03-090": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-31": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/RouteDensity.luau, tools/audit/route048.luau, src/shared/Config/World048.luau (Roadside); tests/World048.spec.luau"
  },
  "PX05-32": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-33": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/RouteDensity.luau, tools/audit/route048.luau, src/shared/Config/World048.luau (Roadside); tests/World048.spec.luau"
  },
  "PX05-34": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-35": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-36": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-37": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-38": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-39": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  },
  "PX05-40": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau"
  }
 }

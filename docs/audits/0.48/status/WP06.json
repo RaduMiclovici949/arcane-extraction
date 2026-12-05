@@ -1,55 +1,55 @@
 {
  "_comment": "0.48 WP06 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX02-47": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau; tests/Loot048.spec.luau: purpose for every item kind; note docs/audits/0.48/LOOT.md"
  },
  "PX02-48": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau; tests/Loot048.spec.luau: card layering hides unknowns, custody; note docs/audits/0.48/LOOT.md"
  },
  "PX02-49": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau (advanced layer on tap); tests/Loot048.spec.luau: card layering; note docs/audits/0.48/LOOT.md"
  },
  "PX02-50": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.compare + StashWindow compare popup; tests/Loot048.spec.luau: compare hides unknowns; note docs/audits/0.48/LOOT.md"
  },
  "PX02-51": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.usesOf (RecipeIndex + Research047) on the advanced card; tests/Loot048.spec.luau: dynamic keys; note docs/audits/0.48/LOOT.md"
  },
  "PX02-52": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.collectionsOf (active collections, recorded/new) + filters; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX02-53": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.warnings + ItemCardView.confirm (StashWindow, CraftingWindow salvage); tests/Loot048.spec.luau: warnings; note docs/audits/0.48/LOOT.md"
  },
  "PX02-54": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.matches + StashWindow secondary filter (purpose, tier, collection status) beside the 0.46 search; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX02-55": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard Location/Risk (equipped, carried, packed, stash, storage, displayed, recovery); tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md"
  },
  "PX02-56": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard hidden layer for u items; C-PROJ Identification.redact unchanged; tests/Loot048.spec.luau: card layering hides unknowns; note docs/audits/0.48/LOOT.md"
  },
  "PX03-051": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau (7 container families, ring colour/verb); tests/Loot048.spec.luau: every container type has a family; final art 0.5; note docs/audits/0.48/LOOT.md"
  },
  "PX03-052": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau opened caption per family; note docs/audits/0.48/LOOT.md"
  },
  "PX03-053": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau card048 (purpose, name, rarity, value/condition, carried note); tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md"
  },
  "PX03-054": {
@@ -57,15 +57,15 @@
   "evidence": "item silhouettes are art (FA-0.47-08 art = 0.5); purpose label + family colour stand in; note docs/audits/0.48/LOOT.md"
  },
  "PX03-055": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau Config.Reveal per rarity (seconds/effect/sound); tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md"
  },
  "PX03-056": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau repeatSeconds + \"+N more\"; Loot All unchanged; tests/Loot048.spec.luau: repeats faster; note docs/audits/0.48/LOOT.md"
  },
  "PX03-057": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau filters, custody wording, favorite toggle; note docs/audits/0.48/LOOT.md"
  },
  "PX03-058": {
@@ -73,11 +73,11 @@
   "evidence": "Waygate model reaction is VFX/art (0.5); the existing RunHud channel bar shows the start (ExtractEndsAt); note docs/audits/0.48/LOOT.md"
  },
  "PX03-059": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing RunHudController channel bar (ExtractEndsAt / ExtractDuration, 0.46) verified, no change; note docs/audits/0.48/LOOT.md"
  },
  "PX03-060": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/client/Util/LootCeremony.luau, src/client/Controllers/Common/LootCeremonyController.luau homecoming line after the stash snapshot proves the items arrived; tests/Loot048.spec.luau: ceremony only after settlement; note docs/audits/0.48/LOOT.md"
  },
  "PX04-01": {
@@ -89,19 +89,19 @@
   "evidence": "legendary silhouettes at distance are art (0.5); note docs/audits/0.48/LOOT.md"
  },
  "PX04-03": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau header + reasons + collections; note docs/audits/0.48/LOOT.md"
  },
  "PX04-04": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau advanced layer (provenance, origin) on demand; note docs/audits/0.48/LOOT.md"
  },
  "PX04-05": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard origin (catalogue region / certificate place) only when known; note docs/audits/0.48/LOOT.md"
  },
  "PX04-06": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard condition line (Rarity.ConditionByCode) + reveal value/condition; note docs/audits/0.48/LOOT.md"
  },
  "PX04-07": {
@@ -109,23 +109,23 @@
   "evidence": "no runtime mutation system exists (Ancient/Astral/Ethereal/Corrupted); curses are shown on cards and in comparison; needs a founder decision whether mutations are 0.5 content; note docs/audits/0.48/LOOT.md"
  },
  "PX04-08": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "boss gear trait (Config/BossGear047) shown as card trait + origin; Trophy Gallery plaques; note docs/audits/0.48/LOOT.md"
  },
  "PX04-09": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Collectible purpose, Certified badge, plaques, RareFlex (0.47) - none adds combat power; note docs/audits/0.48/LOOT.md"
  },
  "PX04-10": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard.reasons (equip, study, socket, quest, keepsake, collection, display, restore, craft, sell); tests/Loot048.spec.luau: dynamic keys; note docs/audits/0.48/LOOT.md"
  },
  "PX04-11": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "find-time reveal (LootRevealController) + settlement ceremony (LootCeremony); tests/Loot048.spec.luau: ceremony only after settlement; note docs/audits/0.48/LOOT.md"
  },
  "PX04-12": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/client/Util/LootCeremony.luau, src/client/Controllers/Common/LootCeremonyController.luau LootPresentation.ceremonies (Extracted + uid in stash + identified + Legendary+); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-13": {
@@ -137,99 +137,99 @@
   "evidence": "3D close-up is art (0.5); the ceremony panel shows verified name/rarity only, no misleading effect; note docs/audits/0.48/LOOT.md"
  },
  "PX04-15": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "LootPresentation.isFirst from the Grimoire snapshot before the server records it; tests/Loot048.spec.luau: first discovery; note docs/audits/0.48/LOOT.md"
  },
  "PX04-16": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "repeatSeconds per rarity; Continue/Skip all on the ceremony; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-17": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "LootCeremony.replay from the stash card (Epic+); note docs/audits/0.48/LOOT.md"
  },
  "PX04-18": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing LootService.announceLegendaries verified: verified finds only, AnnounceFinds pref (Name/Anonymous/Off), no location; no change; note docs/audits/0.48/LOOT.md"
  },
  "PX04-19": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "every burst through FeedbackRules.allowFlash/flashStyle; reduced motion = static; captions; closes FEEDBACK seam; note docs/audits/0.48/LOOT.md"
  },
  "PX04-20": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "plan never upgrades rarity, one step per real card, u = no first claim; tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md"
  },
  "PX04-21": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/CollectionLog.luau, src/client/Util/CollectionView.luau, src/server/Services/Common/CollectionGuideService.luau active collections only (not blocked, live > 0), no teasers; tests/Loot048.spec.luau: only active collections; note docs/audits/0.48/LOOT.md"
  },
  "PX04-22": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "CollectionLog recorded vs held now (state 2 / 3); note docs/audits/0.48/LOOT.md"
  },
  "PX04-23": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "collection header recorded/live/pct/held; note docs/audits/0.48/LOOT.md"
  },
  "PX04-24": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "CollectionLog.nextMilestone + milestone rows (0.47 approved milestones); note docs/audits/0.48/LOOT.md"
  },
  "PX04-25": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "unrecorded entry = kind + region clue, never the name; not-live entries not listed; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-26": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "CollectionLog.clue (region-level only); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-27": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "CollectionGuideService registers 20 rows via AdventureGuideService:RegisterSource; Pin through RequestGuide; tests/Loot048.spec.luau: guide rows valid; note docs/audits/0.48/LOOT.md"
  },
  "PX04-28": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard duplicates count + reasons (display, craft, sell); note docs/audits/0.48/LOOT.md"
  },
  "PX04-29": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "certified (Provenance) items carry a separate Certified badge, outside completion counts; no separate chase list (note docs/audits/0.48/LOOT.md seam)"
  },
  "PX04-30": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "no-pressure copy, rows only while pinned, no deadlines; note docs/audits/0.48/LOOT.md"
  },
  "PX04-31": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "MuseumRules.firstDisplay suggestion in the decor desk; note docs/audits/0.48/LOOT.md"
  },
  "PX04-32": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing 0.46 Util/PlacementMode ghost preview for every placeable (displays included) verified; note docs/audits/0.48/LOOT.md"
  },
  "PX04-33": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/MuseumRules.luau, src/client/Util/FurnitureView.luau, src/server/Services/Neighborhood/DecorService.luau, src/client/Controllers/Neighborhood/MuseumController.luau MuseumRules.plaque (verified name, rarity, region, certificate); tests/Loot048.spec.luau: plaques; note docs/audits/0.48/LOOT.md"
  },
  "PX04-34": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "MuseumRules.organize (Region/Rarity/Boss/Name); tests/Loot048.spec.luau: custody no-dup; note docs/audits/0.48/LOOT.md"
  },
  "PX04-35": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "MuseumRules.featured (favorite displays first); note docs/audits/0.48/LOOT.md"
  },
  "PX04-36": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "visitors get the Plaque048 attribute only; HomeSnapshot goes to the owner only (HouseService:PushSnapshot); note docs/audits/0.48/LOOT.md"
  },
  "PX04-37": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "display = owned uid that stays in the stash (0.47 FurnitureRules); organize never duplicates; tests/Loot048.spec.luau: custody no-dup; note docs/audits/0.48/LOOT.md"
  },
  "PX04-38": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "MuseumRules.capacity (closed / space / full); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX04-39": {
@@ -237,7 +237,7 @@
   "evidence": "achievement exhibits need a display piece per achievement (new furniture = content, not authorized in this lane); milestone plaques shown in the collection log; note docs/audits/0.48/LOOT.md"
  },
  "PX04-40": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md"
  },
  "PX04-41": {
@@ -249,11 +249,11 @@
   "evidence": "Path shown before stats; playstyle text is not authored (Config/Paths has numbers only) - needs approved copy; note docs/audits/0.48/LOOT.md"
  },
  "PX04-43": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "StatSheetController: Lineage/Path line + health/mana/plates/gear score; titles on the nameplate; note docs/audits/0.48/LOOT.md"
  },
  "PX04-44": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "advanced card provenance/origin (certificate finder, place, date) when the server stamped it; note docs/audits/0.48/LOOT.md"
  },
  "PX04-45": {
@@ -261,7 +261,7 @@
   "evidence": "3D gear appearance preview is art (0.5); WardrobeWindow (0.46) unchanged; note docs/audits/0.48/LOOT.md"
  },
  "PX04-46": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing nameplate CosmeticTitle + collection titles (0.47 G) verified; note docs/audits/0.48/LOOT.md"
  },
  "PX04-47": {
@@ -269,51 +269,51 @@
   "evidence": "scope exclusion (Executive_decision_crosswalk.csv); verified: no familiar collection, text or UI in the runtime (tests/Loot048.spec.luau: no familiar); no implementation credit"
  },
  "PX04-48": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "FavoriteService (Experience.Favorites) + FavoriteRules + StashWindow toggle; tests/Loot048.spec.luau: favorites cases; note docs/audits/0.48/LOOT.md"
  },
  "PX04-49": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "AscensionService.clarify + MenuController Kept list (Grimoire, quests, stats, receipts preserved); note docs/audits/0.48/LOOT.md"
  },
  "PX04-50": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "AscensionService.clarify (gains, favorites reset, displays down) + MenuController rows; note docs/audits/0.48/LOOT.md"
  },
  "PX04-51": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "favorite warns before sell/salvage; favorites are never read by death/arrest/settlement; tests/Loot048.spec.luau: no loss path reads favorites; note docs/audits/0.48/LOOT.md"
  },
  "PX04-52": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "BulkService.safeguard + MerchantService sell-valuables skip; tests/Loot048.spec.luau: bulk safeguards on/off; note docs/audits/0.48/LOOT.md"
  },
  "PX04-53": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "MuseumRules.destination + card custody lines; note docs/audits/0.48/LOOT.md"
  },
  "PX04-54": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing ReservedDropService notify (item name, owner-reserved drop) verified; no change; note docs/audits/0.48/LOOT.md"
  },
  "PX04-55": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "ItemCard risk (AtRisk / AtRiskFree / NextRun / Secure / Pending) + reveal carried note; tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md"
  },
  "PX04-56": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "BulkQuote preview + protected list + confirm dialog; note docs/audits/0.48/LOOT.md"
  },
  "PX04-57": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "existing Provenance serials stamped server-side only (InventoryService) verified; plaques show only that number; note docs/audits/0.48/LOOT.md"
  },
  "PX04-58": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "no supply, discovery counts or odds shown anywhere in the lane; note docs/audits/0.48/LOOT.md"
  },
  "PX04-59": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "no-pressure copy, no deadlines, guide rows only while pinned; note docs/audits/0.48/LOOT.md"
  },
  "PX04-60": {

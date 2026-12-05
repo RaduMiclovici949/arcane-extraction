@@ -8,140 +8,140 @@ behaviour. Behaviour evidence is the 0.47 closure (`docs/UPDATE_0.47.md`) plus t
 
 | id | scope | runtime references (first 3) | count | 0.48 treatment |
 |---|---|---|---|---|
-| GDE-A01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A11 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-A12 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-B10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-C10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-D08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-E07 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-E08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-F10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-G01 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G02 | preserved | `src/server/Services/Common/FixtureService.luau`, `src/server/Services/Map/MapBuilderService.luau`, `src/server/Spells/Utility.luau` | 22 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G03 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G04 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G05 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G06 | preserved | `src/server/Services/Common/IdentityService.luau`, `src/server/Util/PathJourneys.luau`, `src/shared/Config/Identity047.luau` | 8 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-G08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-G09 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-G10 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-H01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H05 | preserved | `src/shared/Config/Factions.luau`, `docs/audits/0.47/D/FACTIONS.md` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-H06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-H10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I03 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-I04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-I08 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J01 | preserved | `src/server/Services/Common/ProfessionService.luau`, `src/shared/Config/Features.luau`, `src/shared/Config/Professions047.luau` | 5 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-J02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J06 | preserved | `src/shared/Config/Restoration047.luau`, `src/shared/Util/RestorationRules.luau`, `tools/audit/professions047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-J07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J08 | preserved | `src/shared/Config/Gardening047.luau`, `src/shared/Util/GardenRules.luau`, `tools/audit/professions047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-J09 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-J10 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-K07 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-L01 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-L02 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-L03 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-L04 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-L05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-L06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-L07 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-L08 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-M01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-M02 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-M03 | AUTHORIZED_NA | `src/shared/Config/Activities.luau`, `tests/Guide048.spec.luau`, `tools/audit/reconcile048.py` | 3 | exclusion check only (no guide, UI, collection denominator or asset request) |
-| GDE-M04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-M05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-N01 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `tests/Guide048.spec.luau` | 2 | exclusion check only (no guide, UI, collection denominator or asset request) |
-| GDE-N02 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `tests/Guide048.spec.luau` | 2 | exclusion check only (no guide, UI, collection denominator or asset request) |
-| GDE-N03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-N04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-N05 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `tests/Guide048.spec.luau` | 2 | exclusion check only (no guide, UI, collection denominator or asset request) |
-| GDE-O01 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-O02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-O03 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-O04 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-O05 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-O06 | preserved | `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 2 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-X01 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-X02 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-X03 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-X04 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-X05 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
-| GDE-X06 | preserved | - | 0 | family binding through its catalogue (section 2); id not named in code |
+| GDE-A01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A11 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-A12 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-B10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-C10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-D08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E07 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-E08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-F10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G01 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G02 | preserved | `src/server/Services/Common/FixtureService.luau`, `src/server/Services/Map/MapBuilderService.luau`, `src/server/Spells/Utility.luau` | 23 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G03 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G04 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G05 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G06 | preserved | `src/server/Services/Common/IdentityService.luau`, `src/server/Util/PathJourneys.luau`, `src/shared/Config/Discovery.luau` | 9 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G09 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-G10 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H05 | preserved | `src/shared/Config/Discovery.luau`, `src/shared/Config/Factions.luau`, `docs/audits/0.47/D/FACTIONS.md` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-H10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I03 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-I08 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J01 | preserved | `src/server/Services/Common/ProfessionService.luau`, `src/shared/Config/Discovery.luau`, `src/shared/Config/Features.luau` | 6 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J02 | preserved | `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 2 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J06 | preserved | `src/shared/Config/Discovery.luau`, `src/shared/Config/Restoration047.luau`, `src/shared/Util/RestorationRules.luau` | 4 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J08 | preserved | `src/shared/Config/Discovery.luau`, `src/shared/Config/Gardening047.luau`, `src/shared/Util/GardenRules.luau` | 4 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J09 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-J10 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-K07 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L01 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L02 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L03 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L04 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L07 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-L08 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-M01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-M02 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-M03 | AUTHORIZED_NA | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 5 | exclusion check only (no guide, UI, collection denominator or asset request) |
+| GDE-M04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-M05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-N01 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 4 | exclusion check only (no guide, UI, collection denominator or asset request) |
+| GDE-N02 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 4 | exclusion check only (no guide, UI, collection denominator or asset request) |
+| GDE-N03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-N04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-N05 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 4 | exclusion check only (no guide, UI, collection denominator or asset request) |
+| GDE-O01 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-O02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-O03 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-O04 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-O05 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-O06 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X02 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X03 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
+| GDE-X06 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
 
-Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
+Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 
 ## 2. Active catalogue files (65)
 
@@ -219,11 +219,11 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 
 | status | rows |
 |---|---|
-| OPEN | 418 |
-| INTEGRATED | 109 |
+| OPEN | 199 |
+| INTEGRATED | 316 |
 | EXCLUDED | 3 |
-| DEFERRED_0.5 | 4 |
-| EXTERNAL | 6 |
+| DEFERRED_0.5 | 14 |
+| EXTERNAL | 8 |
 
 | id | WP | status | evidence |
 |---|---|---|---|
@@ -251,20 +251,20 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX01-22 | PX-WP02 | INTEGRATED | src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: interests, session length and a peaceful preference; note docs/audits/0.48/GUIDE.md |
 | PX01-23 | PX-WP02 | INTEGRATED | src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: Track / Pin / Dismiss / Prefs; note docs/audits/0.48/GUIDE.md |
 | PX01-24 | PX-WP02 | INTEGRATED | src/client/Controllers/Common/GuideController.luau, src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau; tests/Guide048.spec.luau: secret destinations are rejected; note docs/audits/0.48/GUIDE.md |
-| PX01-25 | PX-WP03 | OPEN |  |
-| PX01-26 | PX-WP03 | OPEN |  |
+| PX01-25 | PX-WP03 | INTEGRATED | DiscoveryService marks features on real owner facts and explains them when met (Config/Discovery, DiscoveryController); nothing unlocks differently; tests/Discovery048 |
+| PX01-26 | PX-WP03 | INTEGRATED | advanced features (Dual Lineage, Ascension, mastery, collections, standing) never shown as cards, listed only once met (DiscoveryRules.presentation / listed, KnowledgeView); tests/Discovery048 |
 | PX01-27 | PX-WP02 | INTEGRATED | src/shared/Util/GuideGoals.luau, src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: personal ambitions; expired pin; note docs/audits/0.48/GUIDE.md |
 | PX01-28 | PX-WP02 | EXTERNAL | Stopping points implemented (GuideRules.stopPoint, GuideSources justSettled; tests/Guide048.spec.luau); "15-minute sessions viable" needs a human playtest. Note docs/audits/0.48/GUIDE.md §9 |
-| PX01-29 | PX-WP07 | OPEN |  |
+| PX01-29 | PX-WP07 | INTEGRATED | src/server/Services/Common/RecoveryService.luau, src/shared/Util/RecoveryRules.luau.view/choices, src/client/Util/RecapView.luau, src/server/Util/Readiness048.luau (Ghost / loss rows); tests/Recovery048.spec.luau "a defeat: recorded reason and cause ..." |
 | PX01-30 | PX-WP12 | OPEN |  |
-| PX02-01 | PX-WP03 | OPEN |  |
-| PX02-02 | PX-WP03 | OPEN |  |
-| PX02-03 | PX-WP03 | OPEN |  |
-| PX02-04 | PX-WP03 | OPEN |  |
-| PX02-05 | PX-WP03 | OPEN |  |
-| PX02-06 | PX-WP03 | OPEN |  |
-| PX02-07 | PX-WP03 | OPEN |  |
-| PX02-08 | PX-WP03 | OPEN |  |
+| PX02-01 | PX-WP03 | INTEGRATED | Config/Discovery (38 features) + DiscoveryRules state machine unseen->encountered->explained/dismissed->used; tests/Discovery048 |
+| PX02-02 | PX-WP03 | INTEGRATED | a state only decides a hint; no module reads the record (static test); tests/Discovery048 "no gating" |
+| PX02-03 | PX-WP03 | INTEGRATED | hint card: short primary text + "More" advanced layer (DiscoveryController, Strings048/Discovery Hint/More); tests/Discovery048 |
+| PX02-04 | PX-WP03 | INTEGRATED | Experience.Discovery saved (v34, DiscoveryService owner), sanitized on load; tests/Discovery048 persistence + service harness |
+| PX02-05 | PX-WP03 | INTEGRATED | DiscoveryMode Full/Brief/Off applies at once (RequestDiscovery Mode, KnowledgeView); tests/Discovery048 |
+| PX02-06 | PX-WP03 | INTEGRATED | DiscoveryService:Struggle (falls/arrests on extraction) offers help once after StruggleAfter failures; tests/Discovery048 |
+| PX02-07 | PX-WP03 | INTEGRATED | Grimoire Knowledge page Lessons -> RequestPrologue("Replay"/"Lessons") (KnowledgeView; PrologueService API); training corner is the Prologue lane |
+| PX02-08 | PX-WP03 | INTEGRATED | "use" events mark learned without a hint (spell cast, extraction, craft, socket, purify, appraise...); tests/Discovery048 |
 | PX02-09 | PX-WP02 | INTEGRATED | src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Util/GuideSources.luau, src/server/Services/Common/QueueService.luau, src/server/Util/Admission.luau; tests/Guide048.spec.luau: not enough gear; no candidates; stale availability; note docs/audits/0.48/GUIDE.md |
 | PX02-10 | PX-WP02 | INTEGRATED | src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau; tests/Guide048.spec.luau: interests, session length and a peaceful preference; note docs/audits/0.48/GUIDE.md |
 | PX02-11 | PX-WP02 | INTEGRATED | src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: save reload; note docs/audits/0.48/GUIDE.md |
@@ -283,46 +283,46 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX02-24 | PX-WP02 | INTEGRATED | src/server/Services/Common/AdventureGuideService.luau (celebrate, NoticeRules reward meta); tests/Guide048.spec.luau: service code; Studio benchmark step 7 (not run); note docs/audits/0.48/GUIDE.md |
 | PX02-25 | PX-WP02 | INTEGRATED | src/shared/Util/GuideRules.luau (stopPoint), src/server/Util/GuideSources.luau (justSettled); tests/Guide048.spec.luau: decision rules; Studio benchmark step 10 (not run); note docs/audits/0.48/GUIDE.md |
 | PX02-26 | PX-WP02 | INTEGRATED | src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: duplicate acceptance is idempotent; pins are capped; highlight; note docs/audits/0.48/GUIDE.md |
-| PX02-27 | PX-WP03 | OPEN |  |
-| PX02-28 | PX-WP03 | OPEN |  |
-| PX02-29 | PX-WP03 | OPEN |  |
-| PX02-30 | PX-WP03 | OPEN |  |
-| PX02-31 | PX-WP03 | OPEN |  |
-| PX02-32 | PX-WP03 | OPEN |  |
-| PX02-33 | PX-WP03 | OPEN |  |
-| PX02-34 | PX-WP03 | OPEN |  |
-| PX02-35 | PX-WP03 | OPEN |  |
-| PX02-36 | PX-WP03 | OPEN |  |
-| PX02-37 | PX-WP03 | OPEN |  |
-| PX02-38 | PX-WP03 | OPEN |  |
-| PX02-39 | PX-WP03 | OPEN |  |
-| PX02-40 | PX-WP03 | OPEN |  |
-| PX02-41 | PX-WP03 | OPEN |  |
-| PX02-42 | PX-WP03 | OPEN |  |
-| PX02-43 | PX-WP03 | OPEN |  |
-| PX02-44 | PX-WP03 | OPEN |  |
-| PX02-45 | PX-WP03 | OPEN |  |
-| PX02-46 | PX-WP03 | OPEN |  |
-| PX02-47 | PX-WP06 | OPEN |  |
-| PX02-48 | PX-WP06 | OPEN |  |
-| PX02-49 | PX-WP06 | OPEN |  |
-| PX02-50 | PX-WP06 | OPEN |  |
-| PX02-51 | PX-WP06 | OPEN |  |
-| PX02-52 | PX-WP06 | OPEN |  |
-| PX02-53 | PX-WP06 | OPEN |  |
-| PX02-54 | PX-WP06 | OPEN |  |
-| PX02-55 | PX-WP06 | OPEN |  |
-| PX02-56 | PX-WP06 | OPEN |  |
-| PX02-57 | PX-WP03 | OPEN |  |
-| PX02-58 | PX-WP03 | OPEN |  |
-| PX02-59 | PX-WP03 | OPEN |  |
-| PX02-60 | PX-WP03 | OPEN |  |
-| PX02-61 | PX-WP03 | OPEN |  |
-| PX02-62 | PX-WP03 | OPEN |  |
-| PX02-63 | PX-WP03 | OPEN |  |
-| PX02-64 | PX-WP03 | OPEN |  |
-| PX02-65 | PX-WP03 | OPEN |  |
-| PX02-66 | PX-WP03 | OPEN |  |
+| PX02-27 | PX-WP03 | INTEGRATED | server Util/QuestCopy summary for all 413 quests (13 board, 220 catalogue, 180 district), shown first in QuestController; tests/Discovery048 |
+| PX02-28 | PX-WP03 | INTEGRATED | QuestCopy.story (offer / turn-in / lore) behind "Details" (QuestController); tests/Discovery048 |
+| PX02-29 | PX-WP03 | INTEGRATED | QuestCopy tier Introductory/Regional/Optional/Profession/Advanced; tests/Discovery048 |
+| PX02-30 | PX-WP03 | INTEGRATED | Shared/Util/QuestTracker.primary: tracker shows one primary + "+N more"; tests/Discovery048 |
+| PX02-31 | PX-WP03 | INTEGRATED | QuestCopy.requirements (level, region, Path, Watch, lawful, together); tests/Discovery048 |
+| PX02-32 | PX-WP03 | INTEGRATED | QuestCopy.after: missing prerequisite title + giver + place, hidden ones point only; tests/Discovery048 |
+| PX02-33 | PX-WP03 | INTEGRATED | QuestCopy.lines offer/progress/ready/done chosen by QuestTracker.state; tests/Discovery048 |
+| PX02-34 | PX-WP03 | INTEGRATED | only the primary quest waypoint shows without pins (QuestController focusId); quest layer on the map; tests/Discovery048 |
+| PX02-35 | PX-WP03 | INTEGRATED | QuestCopy.finish (automatic / hand in / return to giver or intake desk); tests/Discovery048 |
+| PX02-36 | PX-WP03 | INTEGRATED | QuestCopy.auto states what counts (stash items for hand-ins, progress from accept); no new crediting; tests/Discovery048 |
+| PX02-37 | PX-WP03 | INTEGRATED | QuestCopy.failure from task kind / catalogue recovery; tests/Discovery048 |
+| PX02-38 | PX-WP03 | INTEGRATED | secret-linked quests show a pointer clue only, behind Hint; no secret steps / reveal in copy; tests/Discovery048 spoiler test |
+| PX02-39 | PX-WP03 | INTEGRATED | LootService.OnFound -> Loot.First / Item.Unidentified / Cursed / Runestone / Provenance / Knowledge.Tome; tests/Discovery048 |
+| PX02-40 | PX-WP03 | INTEGRATED | Profession.Start (Greenhouse station), Craft.Recipe (Workbench/Workshop/Cauldron/Enchanting), RaidService Crafts stat; tests/Discovery048 |
+| PX02-41 | PX-WP03 | INTEGRATED | Config/Discovery.ByStation: first station prompt shows its hint (DiscoveryController); tests/Discovery048 |
+| PX02-42 | PX-WP03 | INTEGRATED | safety features (crime, restricted, sell as Ghost, risky entry, salvage, Ascension) explain in every mode; tests/Discovery048 |
+| PX02-43 | PX-WP03 | INTEGRATED | Knowledge page: every live topic with full text on demand + "More topics"; tests/Discovery048 |
+| PX02-44 | PX-WP03 | INTEGRATED | Grimoire Knowledge page (KnowledgeView): searchable topics + terms + lessons; tests/Discovery048 |
+| PX02-45 | PX-WP03 | INTEGRATED | one hint per feature per session, HintCooldown pacing, never once explained / dismissed, none during the tutorial; tests/Discovery048 |
+| PX02-46 | PX-WP03 | INTEGRATED | new features start unseen, existing states kept (DiscoveryRules.sanitize); tests/Discovery048 |
+| PX02-47 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau; tests/Loot048.spec.luau: purpose for every item kind; note docs/audits/0.48/LOOT.md |
+| PX02-48 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau; tests/Loot048.spec.luau: card layering hides unknowns, custody; note docs/audits/0.48/LOOT.md |
+| PX02-49 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau (advanced layer on tap); tests/Loot048.spec.luau: card layering; note docs/audits/0.48/LOOT.md |
+| PX02-50 | PX-WP06 | INTEGRATED | ItemCard.compare + StashWindow compare popup; tests/Loot048.spec.luau: compare hides unknowns; note docs/audits/0.48/LOOT.md |
+| PX02-51 | PX-WP06 | INTEGRATED | ItemCard.usesOf (RecipeIndex + Research047) on the advanced card; tests/Loot048.spec.luau: dynamic keys; note docs/audits/0.48/LOOT.md |
+| PX02-52 | PX-WP06 | INTEGRATED | ItemCard.collectionsOf (active collections, recorded/new) + filters; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX02-53 | PX-WP06 | INTEGRATED | ItemCard.warnings + ItemCardView.confirm (StashWindow, CraftingWindow salvage); tests/Loot048.spec.luau: warnings; note docs/audits/0.48/LOOT.md |
+| PX02-54 | PX-WP06 | INTEGRATED | ItemCard.matches + StashWindow secondary filter (purpose, tier, collection status) beside the 0.46 search; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX02-55 | PX-WP06 | INTEGRATED | ItemCard Location/Risk (equipped, carried, packed, stash, storage, displayed, recovery); tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md |
+| PX02-56 | PX-WP06 | INTEGRATED | ItemCard hidden layer for u items; C-PROJ Identification.redact unchanged; tests/Loot048.spec.luau: card layering hides unknowns; note docs/audits/0.48/LOOT.md |
+| PX02-57 | PX-WP03 | INTEGRATED | Shared/Util/MapLayers categories, each switchable on the full map (MapController); tests/Discovery048 |
+| PX02-58 | PX-WP03 | INTEGRATED | secret-route gates and Atlas sites only once discovered (MapLayers.gateKnown/siteKnown via ExploreRules.discovered); tests/Discovery048 |
+| PX02-59 | PX-WP03 | DEFERRED_0.5 | District architecture / environmental references are art (FA-0.47-08, 0.5). 0.48: landmark + Atlas layers and district banner (MapController). |
+| PX02-60 | PX-WP03 | INTEGRATED | district banner on entering a district (MapLayers.district, NoticeRules ambient); tests/Discovery048 |
+| PX02-61 | PX-WP03 | INTEGRATED | DiscoveryService:MapDirectory + RequestMapDirectory: region service providers on the full map (Util/NpcDirectory rows) |
+| PX02-62 | PX-WP03 | INTEGRATED | directory rows carry work hours from the NPC schedule (NpcDirectory.hours), shown on the full map |
+| PX02-63 | PX-WP03 | INTEGRATED | Restricted layer (HostileZone parts) + first-approach safety card (DiscoveryController Restricted); tests/Discovery048 |
+| PX02-64 | PX-WP03 | INTEGRATED | known extraction routes only; compass keeps the nearest known gate whatever the switches; tests/Discovery048 |
+| PX02-65 | PX-WP03 | DEFERRED_0.5 | Signs, silhouettes, lighting and architecture are environment art (FA-0.47-08, 0.5). |
+| PX02-66 | PX-WP03 | INTEGRATED | "Way out": a 60 s pointer to the nearest known Waygate, no travel (MapController, MapLayers.nearest); tests/Discovery048 |
 | PX02-67 | PX-WP08 | OPEN |  |
 | PX02-68 | PX-WP08 | OPEN |  |
 | PX02-69 | PX-WP08 | OPEN |  |
@@ -333,10 +333,10 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX02-74 | PX-WP08 | OPEN |  |
 | PX02-75 | PX-WP08 | OPEN |  |
 | PX02-76 | PX-WP08 | OPEN |  |
-| PX02-77 | PX-WP03 | OPEN |  |
-| PX02-78 | PX-WP03 | OPEN |  |
-| PX02-79 | PX-WP03 | OPEN |  |
-| PX02-80 | PX-WP03 | OPEN |  |
+| PX02-77 | PX-WP03 | INTEGRATED | docs/audits/0.48/DISCOVERY.md §5 overwhelm register (Bible §13, 12 triggers: screen, severity, fix, evidence); desk audit, Studio bench script §8 |
+| PX02-78 | PX-WP03 | INTEGRATED | Config/Discovery.Terms: 16 plain-language terms in the Knowledge page; tests/Discovery048 |
+| PX02-79 | PX-WP03 | INTEGRATED | QuestCopy.after + Knowledge "More" explain dependencies; tests/Discovery048 |
+| PX02-80 | PX-WP03 | EXTERNAL | Independent comprehension test with unfamiliar players (human playtest); script in DISCOVERY.md §8. |
 | PX03-001 | PX-WP04 | INTEGRATED | src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Schools x7 + Watch), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau |
 | PX03-002 | PX-WP04 | INTEGRATED | src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Tiers windup), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau |
 | PX03-003 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CombatFeedbackController.luau (ackEdges hollow ring; CastRejected fizzle + reason); tests/Feedback048.spec.luau; never a confirmation |
@@ -367,36 +367,36 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX03-028 | PX-WP04 | OPEN | no existing flight-practice space: brooms only fly in map runs (BroomService:Summon); a hub practice would be new scope (founder / 0.5) |
 | PX03-029 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/TraversalFeedbackController.luau (no camera shake / FOV; streaks follow EffectIntensity / ReducedMotion), src/shared/Config/Settings.luau; tests/Feedback048.spec.luau |
 | PX03-030 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/TraversalFeedbackController.luau (sprint / jump / land / dodge / mount / land); tests/Feedback048.spec.luau |
-| PX03-031 | PX-WP05 | OPEN |  |
-| PX03-032 | PX-WP05 | OPEN |  |
-| PX03-033 | PX-WP05 | OPEN |  |
-| PX03-034 | PX-WP05 | OPEN |  |
-| PX03-035 | PX-WP05 | OPEN |  |
-| PX03-036 | PX-WP05 | OPEN |  |
-| PX03-037 | PX-WP05 | OPEN |  |
-| PX03-038 | PX-WP05 | OPEN |  |
-| PX03-039 | PX-WP05 | OPEN |  |
-| PX03-040 | PX-WP05 | OPEN |  |
-| PX03-041 | PX-WP05 | OPEN |  |
-| PX03-042 | PX-WP05 | OPEN |  |
-| PX03-043 | PX-WP05 | OPEN |  |
-| PX03-044 | PX-WP05 | OPEN |  |
-| PX03-045 | PX-WP05 | OPEN |  |
-| PX03-046 | PX-WP05 | OPEN |  |
-| PX03-047 | PX-WP05 | OPEN |  |
-| PX03-048 | PX-WP05 | OPEN |  |
-| PX03-049 | PX-WP05 | OPEN |  |
-| PX03-050 | PX-WP05 | OPEN |  |
-| PX03-051 | PX-WP06 | OPEN |  |
-| PX03-052 | PX-WP06 | OPEN |  |
-| PX03-053 | PX-WP06 | OPEN |  |
-| PX03-054 | PX-WP06 | OPEN |  |
-| PX03-055 | PX-WP06 | OPEN |  |
-| PX03-056 | PX-WP06 | OPEN |  |
-| PX03-057 | PX-WP06 | OPEN |  |
-| PX03-058 | PX-WP06 | OPEN |  |
-| PX03-059 | PX-WP06 | OPEN |  |
-| PX03-060 | PX-WP06 | OPEN |  |
+| PX03-031 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-032 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-033 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-034 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-035 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-036 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-037 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-038 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-039 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-040 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-041 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-042 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-043 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-044 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-045 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-046 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-047 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-048 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-049 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-050 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-051 | PX-WP06 | INTEGRATED | src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau (7 container families, ring colour/verb); tests/Loot048.spec.luau: every container type has a family; final art 0.5; note docs/audits/0.48/LOOT.md |
+| PX03-052 | PX-WP06 | INTEGRATED | src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau opened caption per family; note docs/audits/0.48/LOOT.md |
+| PX03-053 | PX-WP06 | INTEGRATED | src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau card048 (purpose, name, rarity, value/condition, carried note); tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md |
+| PX03-054 | PX-WP06 | DEFERRED_0.5 | item silhouettes are art (FA-0.47-08 art = 0.5); purpose label + family colour stand in; note docs/audits/0.48/LOOT.md |
+| PX03-055 | PX-WP06 | INTEGRATED | src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau Config.Reveal per rarity (seconds/effect/sound); tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md |
+| PX03-056 | PX-WP06 | INTEGRATED | src/shared/Util/LootPresentation.luau, src/shared/Config/LootPresentation.luau, src/client/Controllers/Map/LootRevealController.luau repeatSeconds + "+N more"; Loot All unchanged; tests/Loot048.spec.luau: repeats faster; note docs/audits/0.48/LOOT.md |
+| PX03-057 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau filters, custody wording, favorite toggle; note docs/audits/0.48/LOOT.md |
+| PX03-058 | PX-WP06 | DEFERRED_0.5 | Waygate model reaction is VFX/art (0.5); the existing RunHud channel bar shows the start (ExtractEndsAt); note docs/audits/0.48/LOOT.md |
+| PX03-059 | PX-WP06 | INTEGRATED | existing RunHudController channel bar (ExtractEndsAt / ExtractDuration, 0.46) verified, no change; note docs/audits/0.48/LOOT.md |
+| PX03-060 | PX-WP06 | INTEGRATED | src/client/Util/LootCeremony.luau, src/client/Controllers/Common/LootCeremonyController.luau homecoming line after the stash snapshot proves the items arrived; tests/Loot048.spec.luau: ceremony only after settlement; note docs/audits/0.48/LOOT.md |
 | PX03-061 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (gather prompt rest -> material motif), src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Gather); tests/Feedback048.spec.luau |
 | PX03-062 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (Cauldron CraftJobs started/ready/collected bubbles); tests/Feedback048.spec.luau |
 | PX03-063 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (timed crafts); tests/Feedback048.spec.luau; instant Tavern crafts keep the server Notify (seam) |
@@ -407,26 +407,26 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX03-068 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (station ambience), src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Stations); tests/Feedback048.spec.luau |
 | PX03-069 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CraftFeedbackController.luau (ProfessionSnapshot rank ups); tests/Feedback048.spec.luau |
 | PX03-070 | PX-WP04 | INTEGRATED | src/client/Controllers/Common/CombatFeedbackController.luau, src/client/Controllers/Common/TraversalFeedbackController.luau, src/client/Controllers/Common/CraftFeedbackController.luau, src/client/Controllers/Map/EncounterFeedbackController.luau (no request, non-blocking UI); tests/Feedback048.spec.luau |
-| PX03-071 | PX-WP05 | OPEN |  |
-| PX03-072 | PX-WP05 | OPEN |  |
-| PX03-073 | PX-WP05 | OPEN |  |
-| PX03-074 | PX-WP05 | OPEN |  |
-| PX03-075 | PX-WP05 | OPEN |  |
-| PX03-076 | PX-WP05 | OPEN |  |
-| PX03-077 | PX-WP05 | OPEN |  |
-| PX03-078 | PX-WP05 | OPEN |  |
-| PX03-079 | PX-WP05 | OPEN |  |
-| PX03-080 | PX-WP05 | OPEN |  |
-| PX03-081 | PX-WP05 | OPEN |  |
-| PX03-082 | PX-WP05 | OPEN |  |
-| PX03-083 | PX-WP05 | OPEN |  |
-| PX03-084 | PX-WP05 | OPEN |  |
-| PX03-085 | PX-WP05 | OPEN |  |
-| PX03-086 | PX-WP05 | OPEN |  |
-| PX03-087 | PX-WP05 | OPEN |  |
-| PX03-088 | PX-WP05 | EXCLUDED | scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit |
-| PX03-089 | PX-WP05 | OPEN |  |
-| PX03-090 | PX-WP05 | OPEN |  |
+| PX03-071 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-072 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-073 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-074 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-075 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-076 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-077 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-078 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-079 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-080 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau |
+| PX03-081 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-082 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-083 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-084 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-085 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldReactionController.luau; tests/World048.spec.luau |
+| PX03-086 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-087 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-088 | PX-WP05 | EXCLUDED | scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit. Absence verified: no familiar / companion / sanctuary in the World modules, keys or Features (tests/World048.spec.luau "PX03-088") |
+| PX03-089 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX03-090 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
 | PX03-091 | PX-WP10 | OPEN |  |
 | PX03-092 | PX-WP10 | OPEN |  |
 | PX03-093 | PX-WP10 | OPEN |  |
@@ -437,126 +437,126 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 | PX03-098 | PX-WP10 | OPEN |  |
 | PX03-099 | PX-WP10 | OPEN |  |
 | PX03-100 | PX-WP10 | OPEN |  |
-| PX04-01 | PX-WP06 | OPEN |  |
-| PX04-02 | PX-WP06 | OPEN |  |
-| PX04-03 | PX-WP06 | OPEN |  |
-| PX04-04 | PX-WP06 | OPEN |  |
-| PX04-05 | PX-WP06 | OPEN |  |
-| PX04-06 | PX-WP06 | OPEN |  |
-| PX04-07 | PX-WP06 | OPEN |  |
-| PX04-08 | PX-WP06 | OPEN |  |
-| PX04-09 | PX-WP06 | OPEN |  |
-| PX04-10 | PX-WP06 | OPEN |  |
-| PX04-11 | PX-WP06 | OPEN |  |
-| PX04-12 | PX-WP06 | OPEN |  |
-| PX04-13 | PX-WP06 | OPEN |  |
-| PX04-14 | PX-WP06 | OPEN |  |
-| PX04-15 | PX-WP06 | OPEN |  |
-| PX04-16 | PX-WP06 | OPEN |  |
-| PX04-17 | PX-WP06 | OPEN |  |
-| PX04-18 | PX-WP06 | OPEN |  |
-| PX04-19 | PX-WP06 | OPEN |  |
-| PX04-20 | PX-WP06 | OPEN |  |
-| PX04-21 | PX-WP06 | OPEN |  |
-| PX04-22 | PX-WP06 | OPEN |  |
-| PX04-23 | PX-WP06 | OPEN |  |
-| PX04-24 | PX-WP06 | OPEN |  |
-| PX04-25 | PX-WP06 | OPEN |  |
-| PX04-26 | PX-WP06 | OPEN |  |
-| PX04-27 | PX-WP06 | OPEN |  |
-| PX04-28 | PX-WP06 | OPEN |  |
-| PX04-29 | PX-WP06 | OPEN |  |
-| PX04-30 | PX-WP06 | OPEN |  |
-| PX04-31 | PX-WP06 | OPEN |  |
-| PX04-32 | PX-WP06 | OPEN |  |
-| PX04-33 | PX-WP06 | OPEN |  |
-| PX04-34 | PX-WP06 | OPEN |  |
-| PX04-35 | PX-WP06 | OPEN |  |
-| PX04-36 | PX-WP06 | OPEN |  |
-| PX04-37 | PX-WP06 | OPEN |  |
-| PX04-38 | PX-WP06 | OPEN |  |
-| PX04-39 | PX-WP06 | OPEN |  |
-| PX04-40 | PX-WP06 | OPEN |  |
-| PX04-41 | PX-WP06 | OPEN |  |
-| PX04-42 | PX-WP06 | OPEN |  |
-| PX04-43 | PX-WP06 | OPEN |  |
-| PX04-44 | PX-WP06 | OPEN |  |
-| PX04-45 | PX-WP06 | OPEN |  |
-| PX04-46 | PX-WP06 | OPEN |  |
-| PX04-47 | PX-WP06 | EXCLUDED | scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit |
-| PX04-48 | PX-WP06 | OPEN |  |
-| PX04-49 | PX-WP06 | OPEN |  |
-| PX04-50 | PX-WP06 | OPEN |  |
-| PX04-51 | PX-WP06 | OPEN |  |
-| PX04-52 | PX-WP06 | OPEN |  |
-| PX04-53 | PX-WP06 | OPEN |  |
-| PX04-54 | PX-WP06 | OPEN |  |
-| PX04-55 | PX-WP06 | OPEN |  |
-| PX04-56 | PX-WP06 | OPEN |  |
-| PX04-57 | PX-WP06 | OPEN |  |
-| PX04-58 | PX-WP06 | OPEN |  |
-| PX04-59 | PX-WP06 | OPEN |  |
-| PX04-60 | PX-WP06 | OPEN |  |
-| PX05-01 | PX-WP07 | OPEN |  |
-| PX05-02 | PX-WP07 | OPEN |  |
-| PX05-03 | PX-WP07 | OPEN |  |
-| PX05-04 | PX-WP07 | OPEN |  |
-| PX05-05 | PX-WP07 | OPEN |  |
-| PX05-06 | PX-WP07 | OPEN |  |
-| PX05-07 | PX-WP07 | OPEN |  |
-| PX05-08 | PX-WP07 | OPEN |  |
-| PX05-09 | PX-WP07 | OPEN |  |
-| PX05-10 | PX-WP07 | OPEN |  |
-| PX05-11 | PX-WP07 | OPEN |  |
-| PX05-12 | PX-WP07 | OPEN |  |
-| PX05-13 | PX-WP07 | OPEN |  |
-| PX05-14 | PX-WP07 | OPEN |  |
-| PX05-15 | PX-WP07 | OPEN |  |
-| PX05-16 | PX-WP07 | OPEN |  |
-| PX05-17 | PX-WP07 | OPEN |  |
-| PX05-18 | PX-WP07 | OPEN |  |
-| PX05-19 | PX-WP07 | OPEN |  |
-| PX05-20 | PX-WP07 | OPEN |  |
-| PX05-21 | PX-WP07 | OPEN |  |
-| PX05-22 | PX-WP07 | OPEN |  |
-| PX05-23 | PX-WP07 | OPEN |  |
-| PX05-24 | PX-WP07 | OPEN |  |
-| PX05-25 | PX-WP07 | OPEN |  |
-| PX05-26 | PX-WP07 | OPEN |  |
-| PX05-27 | PX-WP07 | OPEN |  |
-| PX05-28 | PX-WP07 | OPEN |  |
-| PX05-29 | PX-WP07 | OPEN |  |
-| PX05-30 | PX-WP07 | OPEN |  |
-| PX05-31 | PX-WP05 | OPEN |  |
-| PX05-32 | PX-WP05 | OPEN |  |
-| PX05-33 | PX-WP05 | OPEN |  |
-| PX05-34 | PX-WP05 | OPEN |  |
-| PX05-35 | PX-WP05 | OPEN |  |
-| PX05-36 | PX-WP05 | OPEN |  |
-| PX05-37 | PX-WP05 | OPEN |  |
-| PX05-38 | PX-WP05 | OPEN |  |
-| PX05-39 | PX-WP05 | OPEN |  |
-| PX05-40 | PX-WP05 | OPEN |  |
-| PX05-41 | PX-WP07 | OPEN |  |
-| PX05-42 | PX-WP07 | OPEN |  |
-| PX05-43 | PX-WP07 | OPEN |  |
-| PX05-44 | PX-WP07 | OPEN |  |
-| PX05-45 | PX-WP07 | OPEN |  |
-| PX05-46 | PX-WP07 | OPEN |  |
-| PX05-47 | PX-WP07 | OPEN |  |
-| PX05-48 | PX-WP07 | OPEN |  |
-| PX05-49 | PX-WP07 | OPEN |  |
-| PX05-50 | PX-WP07 | OPEN |  |
-| PX05-51 | PX-WP07 | OPEN |  |
-| PX05-52 | PX-WP07 | OPEN |  |
-| PX05-53 | PX-WP07 | OPEN |  |
-| PX05-54 | PX-WP07 | OPEN |  |
-| PX05-55 | PX-WP07 | OPEN |  |
-| PX05-56 | PX-WP07 | OPEN |  |
-| PX05-57 | PX-WP07 | OPEN |  |
-| PX05-58 | PX-WP07 | OPEN |  |
-| PX05-59 | PX-WP07 | OPEN |  |
-| PX05-60 | PX-WP07 | OPEN |  |
+| PX04-01 | PX-WP06 | DEFERRED_0.5 | consistent visual families are art (0.5); purpose labels + container families now; note docs/audits/0.48/LOOT.md |
+| PX04-02 | PX-WP06 | DEFERRED_0.5 | legendary silhouettes at distance are art (0.5); note docs/audits/0.48/LOOT.md |
+| PX04-03 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau header + reasons + collections; note docs/audits/0.48/LOOT.md |
+| PX04-04 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau advanced layer (provenance, origin) on demand; note docs/audits/0.48/LOOT.md |
+| PX04-05 | PX-WP06 | INTEGRATED | ItemCard origin (catalogue region / certificate place) only when known; note docs/audits/0.48/LOOT.md |
+| PX04-06 | PX-WP06 | INTEGRATED | ItemCard condition line (Rarity.ConditionByCode) + reveal value/condition; note docs/audits/0.48/LOOT.md |
+| PX04-07 | PX-WP06 | OPEN | no runtime mutation system exists (Ancient/Astral/Ethereal/Corrupted); curses are shown on cards and in comparison; needs a founder decision whether mutations are 0.5 content; note docs/audits/0.48/LOOT.md |
+| PX04-08 | PX-WP06 | INTEGRATED | boss gear trait (Config/BossGear047) shown as card trait + origin; Trophy Gallery plaques; note docs/audits/0.48/LOOT.md |
+| PX04-09 | PX-WP06 | INTEGRATED | Collectible purpose, Certified badge, plaques, RareFlex (0.47) - none adds combat power; note docs/audits/0.48/LOOT.md |
+| PX04-10 | PX-WP06 | INTEGRATED | ItemCard.reasons (equip, study, socket, quest, keepsake, collection, display, restore, craft, sell); tests/Loot048.spec.luau: dynamic keys; note docs/audits/0.48/LOOT.md |
+| PX04-11 | PX-WP06 | INTEGRATED | find-time reveal (LootRevealController) + settlement ceremony (LootCeremony); tests/Loot048.spec.luau: ceremony only after settlement; note docs/audits/0.48/LOOT.md |
+| PX04-12 | PX-WP06 | INTEGRATED | src/client/Util/LootCeremony.luau, src/client/Controllers/Common/LootCeremonyController.luau LootPresentation.ceremonies (Extracted + uid in stash + identified + Legendary+); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX04-13 | PX-WP06 | DEFERRED_0.5 | sound slots in Config/LootPresentation are empty (audio assets are 0.5); captions are shown; note docs/audits/0.48/LOOT.md |
+| PX04-14 | PX-WP06 | DEFERRED_0.5 | 3D close-up is art (0.5); the ceremony panel shows verified name/rarity only, no misleading effect; note docs/audits/0.48/LOOT.md |
+| PX04-15 | PX-WP06 | INTEGRATED | LootPresentation.isFirst from the Grimoire snapshot before the server records it; tests/Loot048.spec.luau: first discovery; note docs/audits/0.48/LOOT.md |
+| PX04-16 | PX-WP06 | INTEGRATED | repeatSeconds per rarity; Continue/Skip all on the ceremony; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX04-17 | PX-WP06 | INTEGRATED | LootCeremony.replay from the stash card (Epic+); note docs/audits/0.48/LOOT.md |
+| PX04-18 | PX-WP06 | INTEGRATED | existing LootService.announceLegendaries verified: verified finds only, AnnounceFinds pref (Name/Anonymous/Off), no location; no change; note docs/audits/0.48/LOOT.md |
+| PX04-19 | PX-WP06 | INTEGRATED | every burst through FeedbackRules.allowFlash/flashStyle; reduced motion = static; captions; closes FEEDBACK seam; note docs/audits/0.48/LOOT.md |
+| PX04-20 | PX-WP06 | INTEGRATED | plan never upgrades rarity, one step per real card, u = no first claim; tests/Loot048.spec.luau: plan honest; note docs/audits/0.48/LOOT.md |
+| PX04-21 | PX-WP06 | INTEGRATED | src/shared/Util/CollectionLog.luau, src/client/Util/CollectionView.luau, src/server/Services/Common/CollectionGuideService.luau active collections only (not blocked, live > 0), no teasers; tests/Loot048.spec.luau: only active collections; note docs/audits/0.48/LOOT.md |
+| PX04-22 | PX-WP06 | INTEGRATED | CollectionLog recorded vs held now (state 2 / 3); note docs/audits/0.48/LOOT.md |
+| PX04-23 | PX-WP06 | INTEGRATED | collection header recorded/live/pct/held; note docs/audits/0.48/LOOT.md |
+| PX04-24 | PX-WP06 | INTEGRATED | CollectionLog.nextMilestone + milestone rows (0.47 approved milestones); note docs/audits/0.48/LOOT.md |
+| PX04-25 | PX-WP06 | INTEGRATED | unrecorded entry = kind + region clue, never the name; not-live entries not listed; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX04-26 | PX-WP06 | INTEGRATED | CollectionLog.clue (region-level only); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX04-27 | PX-WP06 | INTEGRATED | CollectionGuideService registers 20 rows via AdventureGuideService:RegisterSource; Pin through RequestGuide; tests/Loot048.spec.luau: guide rows valid; note docs/audits/0.48/LOOT.md |
+| PX04-28 | PX-WP06 | INTEGRATED | ItemCard duplicates count + reasons (display, craft, sell); note docs/audits/0.48/LOOT.md |
+| PX04-29 | PX-WP06 | INTEGRATED | certified (Provenance) items carry a separate Certified badge, outside completion counts; no separate chase list (note docs/audits/0.48/LOOT.md seam) |
+| PX04-30 | PX-WP06 | INTEGRATED | no-pressure copy, rows only while pinned, no deadlines; note docs/audits/0.48/LOOT.md |
+| PX04-31 | PX-WP06 | INTEGRATED | MuseumRules.firstDisplay suggestion in the decor desk; note docs/audits/0.48/LOOT.md |
+| PX04-32 | PX-WP06 | INTEGRATED | existing 0.46 Util/PlacementMode ghost preview for every placeable (displays included) verified; note docs/audits/0.48/LOOT.md |
+| PX04-33 | PX-WP06 | INTEGRATED | src/shared/Util/MuseumRules.luau, src/client/Util/FurnitureView.luau, src/server/Services/Neighborhood/DecorService.luau, src/client/Controllers/Neighborhood/MuseumController.luau MuseumRules.plaque (verified name, rarity, region, certificate); tests/Loot048.spec.luau: plaques; note docs/audits/0.48/LOOT.md |
+| PX04-34 | PX-WP06 | INTEGRATED | MuseumRules.organize (Region/Rarity/Boss/Name); tests/Loot048.spec.luau: custody no-dup; note docs/audits/0.48/LOOT.md |
+| PX04-35 | PX-WP06 | INTEGRATED | MuseumRules.featured (favorite displays first); note docs/audits/0.48/LOOT.md |
+| PX04-36 | PX-WP06 | INTEGRATED | visitors get the Plaque048 attribute only; HomeSnapshot goes to the owner only (HouseService:PushSnapshot); note docs/audits/0.48/LOOT.md |
+| PX04-37 | PX-WP06 | INTEGRATED | display = owned uid that stays in the stash (0.47 FurnitureRules); organize never duplicates; tests/Loot048.spec.luau: custody no-dup; note docs/audits/0.48/LOOT.md |
+| PX04-38 | PX-WP06 | INTEGRATED | MuseumRules.capacity (closed / space / full); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
+| PX04-39 | PX-WP06 | OPEN | achievement exhibits need a display piece per achievement (new furniture = content, not authorized in this lane); milestone plaques shown in the collection log; note docs/audits/0.48/LOOT.md |
+| PX04-40 | PX-WP06 | INTEGRATED | Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md |
+| PX04-41 | PX-WP06 | OPEN | lineage name/family/rarity now shown before stats (StatSheetController); authored lineage lore/appearance text does not exist in config - needs approved copy; note docs/audits/0.48/LOOT.md |
+| PX04-42 | PX-WP06 | OPEN | Path shown before stats; playstyle text is not authored (Config/Paths has numbers only) - needs approved copy; note docs/audits/0.48/LOOT.md |
+| PX04-43 | PX-WP06 | INTEGRATED | StatSheetController: Lineage/Path line + health/mana/plates/gear score; titles on the nameplate; note docs/audits/0.48/LOOT.md |
+| PX04-44 | PX-WP06 | INTEGRATED | advanced card provenance/origin (certificate finder, place, date) when the server stamped it; note docs/audits/0.48/LOOT.md |
+| PX04-45 | PX-WP06 | DEFERRED_0.5 | 3D gear appearance preview is art (0.5); WardrobeWindow (0.46) unchanged; note docs/audits/0.48/LOOT.md |
+| PX04-46 | PX-WP06 | INTEGRATED | existing nameplate CosmeticTitle + collection titles (0.47 G) verified; note docs/audits/0.48/LOOT.md |
+| PX04-47 | PX-WP06 | EXCLUDED | scope exclusion (Executive_decision_crosswalk.csv); verified: no familiar collection, text or UI in the runtime (tests/Loot048.spec.luau: no familiar); no implementation credit |
+| PX04-48 | PX-WP06 | INTEGRATED | FavoriteService (Experience.Favorites) + FavoriteRules + StashWindow toggle; tests/Loot048.spec.luau: favorites cases; note docs/audits/0.48/LOOT.md |
+| PX04-49 | PX-WP06 | INTEGRATED | AscensionService.clarify + MenuController Kept list (Grimoire, quests, stats, receipts preserved); note docs/audits/0.48/LOOT.md |
+| PX04-50 | PX-WP06 | INTEGRATED | AscensionService.clarify (gains, favorites reset, displays down) + MenuController rows; note docs/audits/0.48/LOOT.md |
+| PX04-51 | PX-WP06 | INTEGRATED | favorite warns before sell/salvage; favorites are never read by death/arrest/settlement; tests/Loot048.spec.luau: no loss path reads favorites; note docs/audits/0.48/LOOT.md |
+| PX04-52 | PX-WP06 | INTEGRATED | BulkService.safeguard + MerchantService sell-valuables skip; tests/Loot048.spec.luau: bulk safeguards on/off; note docs/audits/0.48/LOOT.md |
+| PX04-53 | PX-WP06 | INTEGRATED | MuseumRules.destination + card custody lines; note docs/audits/0.48/LOOT.md |
+| PX04-54 | PX-WP06 | INTEGRATED | existing ReservedDropService notify (item name, owner-reserved drop) verified; no change; note docs/audits/0.48/LOOT.md |
+| PX04-55 | PX-WP06 | INTEGRATED | ItemCard risk (AtRisk / AtRiskFree / NextRun / Secure / Pending) + reveal carried note; tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md |
+| PX04-56 | PX-WP06 | INTEGRATED | BulkQuote preview + protected list + confirm dialog; note docs/audits/0.48/LOOT.md |
+| PX04-57 | PX-WP06 | INTEGRATED | existing Provenance serials stamped server-side only (InventoryService) verified; plaques show only that number; note docs/audits/0.48/LOOT.md |
+| PX04-58 | PX-WP06 | INTEGRATED | no supply, discovery counts or odds shown anywhere in the lane; note docs/audits/0.48/LOOT.md |
+| PX04-59 | PX-WP06 | INTEGRATED | no-pressure copy, no deadlines, guide rows only while pinned; note docs/audits/0.48/LOOT.md |
+| PX04-60 | PX-WP06 | EXTERNAL | verify only: Monetization flag off, mock purchases only, no paid randomness in this lane; a current policy / commercial review is a founder / platform step before activation; note docs/audits/0.48/LOOT.md |
+| PX05-01 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.reasonClass/recap, src/shared/Config/Recovery048.luau.Reasons, src/server/Services/Common/RecoveryService.luau settle step 'Recovery'; tests/Recovery048.spec.luau "technical ends are told apart from play" |
+| PX05-02 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.recap (Lost = not owned after every settlement step incl. Restoration Sigils); tests/Recovery048.spec.luau "a defeat: recorded reason and cause, actually lost vs given back by a Sigil" |
+| PX05-03 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.recap Kept + view.retained (gold, stash, level, house, progress); tests/Recovery048.spec.luau "view: retained facts after a loss" |
+| PX05-04 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.recap Cause = recorded DeathCause text only (Defeated); tests/Recovery048.spec.luau "technical ends ... never get a cause or a tip" |
+| PX05-05 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.suggestion (lossClass Fall / Hostile / Self only); tests/Recovery048.spec.luau "long lists are capped ... a tip needs recorded evidence" |
+| PX05-06 | PX-WP07 | INTEGRATED | src/shared/Config/Strings048/Recovery.luau (neutral titles: 'Expedition lost'), src/client/Util/RecapView.luau; tests/Recovery048.spec.luau "no Recovery text sells anything" |
+| PX05-07 | PX-WP07 | INTEGRATED | src/server/Services/Common/RecoveryService.luau (recap pushed on arrival / after settlement; no new wait), MapSessionService unchanged; tests/Recovery048.spec.luau "the settlement step saves the recap of THIS record once" |
+| PX05-08 | PX-WP07 | INTEGRATED | src/client/Util/RecapView.luau Details toggle (region, run time, item counts, XP split via DebriefService:AttachDebrief); tests/Recovery048.spec.luau "the settlement step saves the recap ... AttachDebrief" |
+| PX05-09 | PX-WP07 | INTEGRATED | src/shared/Config/Recovery048.luau.Choices, src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau (no rematch button); tests/Recovery048.spec.luau "there is no rematch button" |
+| PX05-10 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau, src/server/Services/Common/RecoveryService.luau; tests/Recovery048.spec.luau "after any loss the choices are ... never a store; no recovery module can open a purchase" |
+| PX05-11 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.choices Recover (kit / inbox), src/server/Services/Common/RecoveryService.luau Claim -> InventoryService:ClaimFree; tests/Recovery048.spec.luau "recovery can't be farmed" |
+| PX05-12 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau (NoGear / NoGearKit / GearBelow / KitGap) + MapBoardWindow.previewHooks, src/client/Controllers/Common/RecoveryController.luau; tests/Recovery048.spec.luau "states loss, Ghost protection ... warns weak gear" |
+| PX05-13 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.choices ChangeActivity -> Adventure Guide (peaceful Contract / Artisan / Quest rows), src/client/Util/RecapView.luau; tests/Recovery048.spec.luau "after any loss the choices ..." |
+| PX05-14 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.view repeated (Activities.LossStreakRecovery), guide row Recovery.Practice via AdventureGuideService:RegisterSource; tests/Recovery048.spec.luau "registers a valid, flag-gated practice row; view: ... repeated failures" |
+| PX05-15 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.choices Practice (Tavern training corner, existing Util/TrainingDummy), guide row; tests/Recovery048.spec.luau "registers a valid, flag-gated practice row" |
+| PX05-16 | PX-WP07 | INTEGRATED | Strings048/Recovery KitNote / NoGearKit / Next.ClaimWait, src/server/Util/Readiness048.luau; tests/Recovery048.spec.luau "states loss ... warns weak gear" |
+| PX05-17 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.recap Free (bound lost items via InventoryService:OnRunItemsLost), KitNote text; tests/Recovery048.spec.luau "a defeat: ... free-kit count" |
+| PX05-18 | PX-WP07 | INTEGRATED | src/server/Services/Common/RecoveryService.luau (no grant path; Claim = InventoryService:ClaimFree rules only; recap once per run id); tests/Recovery048.spec.luau "recovery can't be farmed" |
+| PX05-19 | PX-WP07 | INTEGRATED | free kit always claimable (FreeClaims.StarterKit cooldown 0), src/shared/Util/RecoveryRules.luau.choices, src/server/Util/Readiness048.luau NoGearKit; tests/Recovery048.spec.luau "recovery can't be farmed; states loss ..." |
+| PX05-20 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.choices (options only, nothing automatic), guide row is dismissable; tests/Recovery048.spec.luau "after any loss the choices ..." |
+| PX05-21 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau.build (verdict + Loss / Danger rows), MapBoardWindow deploy preview block (src/client/Controllers/Common/RecoveryController.luau); tests/Recovery048.spec.luau "the verdict is Admission.verdict exactly" |
+| PX05-22 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Ghost / Loss rows, src/shared/Util/RecoveryRules.luau.session Ghost line (src/client/Controllers/Common/RecoveryController.luau); tests/Recovery048.spec.luau "states loss, Ghost protection ..." |
+| PX05-23 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Crime row; existing CrimeConsentService confirms the first crime of each kind (0.46); tests/Recovery048.spec.luau "states loss, Ghost protection, law ..." |
+| PX05-24 | PX-WP07 | DEFERRED_0.5 | Final signage / boundary art for restricted property is 0.5 art. Current: readiness 'Recovery.Ready.Crime' names restricted entry; EntryService prompts + CrimeConsent warning (0.46). |
+| PX05-25 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.session Red + RedResolve + Wanted level (src/client/Controllers/Common/RecoveryController.luau session line, Status window); tests/Recovery048.spec.luau "session: what leaving now means" |
+| PX05-26 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Danger / Boss rows, src/shared/Util/RecoveryRules.luau.suggestion Hostile tip; telegraphs are the existing EnemyTelegraph / BossTelegraph runtime (0.46 / 0.47). Visual clarity polish 0.5; tests/Recovery048.spec.luau "states loss ... honest danger" |
+| PX05-27 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Extract / Routes rows, Refusal next action on Extraction.ExtractionInterrupted; existing route fallback notices (0.47 B01); tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
+| PX05-28 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau GearBelow (allowed, warned; no win claims); tests/Recovery048.spec.luau "states loss ... never imply safety or a guaranteed win" |
+| PX05-29 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Boss row (optional, telegraphed, rests after defeat), EncounterService:Availability (this server) in the Status window; tests/Recovery048.spec.luau "states loss ... Boss" |
+| PX05-30 | PX-WP07 | INTEGRATED | src/server/Util/Readiness048.luau Danger row ('Nowhere outside the hubs is safe'), Ghost row states only real protection; tests/Recovery048.spec.luau "states loss ... never imply safety" |
+| PX05-31 | PX-WP05 | INTEGRATED | src/shared/Util/RouteDensity.luau, tools/audit/route048.luau, src/shared/Config/World048.luau (Roadside); tests/World048.spec.luau |
+| PX05-32 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-33 | PX-WP05 | INTEGRATED | src/shared/Util/RouteDensity.luau, tools/audit/route048.luau, src/shared/Config/World048.luau (Roadside); tests/World048.spec.luau |
+| PX05-34 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-35 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-36 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-37 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-38 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-39 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-40 | PX-WP05 | INTEGRATED | src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau, src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
+| PX05-41 | PX-WP07 | INTEGRATED | src/shared/Config/Recovery048.luau.Timers (16 timers, purpose class, config path, keep = true); table in docs/audits/0.48/RECOVERY.md; tests/Recovery048.spec.luau "the timer audit classifies every significant timer" |
+| PX05-42 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.waits + src/client/Controllers/Common/RecoveryController.luau Status window local countdown; tests/Recovery048.spec.luau "waits are read-only facts" |
+| PX05-43 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.waits research / craft / study / garden (read only; collecting still needs the facility); tests/Recovery048.spec.luau "waits are read-only facts; readiness ... status is read only" |
+| PX05-44 | PX-WP07 | OPEN | Audited: crafting is one click at the facility (CraftingWindow has no confirm dialog) and timers are unchanged; a full window-flow consolidation belongs with the WP08 screen register (Ui lane). No change made here. |
+| PX05-45 | PX-WP07 | INTEGRATED | audit: MerchantService is one prompt that sells (no greeting step), BulkService 'Choose items' (0.46); seam: World lane NPC lines must not add a greeting before service; tests/Recovery048.spec.luau "(audit only; no code change) see RECOVERY.md §5" |
+| PX05-46 | PX-WP07 | OPEN | Repeated-loot feedback / acceleration lives in LootRevealController + ItemUi (Loot lane, WP06); not edited by this lane by rule. Seam recorded in RECOVERY.md. |
+| PX05-47 | PX-WP07 | INTEGRATED | EncounterService:Availability (read only, this server only, no cross-server list), src/client/Controllers/Common/RecoveryController.luau Status window, Refusal next action on Encounter.WasDefeatedRecentlyIt; hop fix 0.65; tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
+| PX05-48 | PX-WP07 | INTEGRATED | existing EventBannerController + WorldService ActiveEvent / ActiveEventGoal / EventContribution (0.46, tests/Integration045, Tutorial046); WP04 feedback lane; no change here; tests/Recovery048.spec.luau "(audit only) see RECOVERY.md §5" |
+| PX05-49 | PX-WP07 | INTEGRATED | src/client/Controllers/Common/RecoveryController.luau 'While you wait' line, Next.Cooldown / Next.BossResting next actions, recap ChangeActivity -> guide; tests/Recovery048.spec.luau "every audited refusal has its reason and a next action" |
+| PX05-50 | PX-WP07 | INTEGRATED | src/shared/Config/Recovery048.luau.Timers keep = true (no timer shortened or sold), recovery modules contain no purchase path; tests/Recovery048.spec.luau "the timer audit ...; no recovery module can open a purchase" |
+| PX05-51 | PX-WP07 | INTEGRATED | src/shared/Config/Recovery048.luau.Technical, src/shared/Util/RecoveryRules.luau.reasonClass / view.technical, src/client/Util/RecapView.luau 'Connection problem' line; tests/Recovery048.spec.luau "technical ends are told apart from play" |
+| PX05-52 | PX-WP07 | INTEGRATED | recap reason classes Disconnected / FoundAway / ConnectionReturn (RaidService resolveOnLoad records), src/shared/Util/RecoveryRules.luau.session in the map; tests/Recovery048.spec.luau "technical ends are told apart from play" |
+| PX05-53 | PX-WP07 | INTEGRATED | src/shared/Util/TxAck.luau, src/client/Util/RecapView.luau kit claim (Pending -> Success / Rejected; silence = Unknown), src/server/Services/Common/RecoveryService.luau Ack; tests/Recovery048.spec.luau "only a server answer makes success or rejection; silence makes Unknown" |
+| PX05-54 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.view (Pending hides XP; state from RaidService:HasPendingSettlement), recap written by a settlement step; tests/Recovery048.spec.luau "view: ... pending hides unconfirmed rewards" |
+| PX05-55 | PX-WP07 | INTEGRATED | Refusal next actions on Inventory.YourBagIsFull / ReservedDrop.BagFullMakeRoom (existing reserved overflow, QA46-01); tests/Recovery048.spec.luau "every audited refusal has its reason and a next action" |
+| PX05-56 | PX-WP07 | INTEGRATED | src/shared/Util/Refusal.luau + src/shared/Config/Recovery048.luau.NextAction / VerdictNext at 15 audited call sites (Inventory, Queue, Raid, ReservedDrop, Extraction, Encounter, MapSession, Unstuck); tests/Recovery048.spec.luau "every audited refusal ...; the audited call sites really use the next-action helper" |
+| PX05-57 | PX-WP07 | INTEGRATED | UnstuckService refusal + Recovery.Next.Unstuck (existing 10 s channel, combat / crime locks, cooldown unchanged); tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
+| PX05-58 | PX-WP07 | INTEGRATED | src/client/Controllers/Common/RecoveryController.luau honest loading line until DataLoaded (slow-load reason after 12 s [DEFAULT]); tests/Recovery048.spec.luau "(client; Studio bench step 2)" |
+| PX05-59 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.session (Ghost / Red / Police), src/client/Controllers/Common/RecoveryController.luau map session line, readiness Leave row; tests/Recovery048.spec.luau "session: what leaving now means" |
+| PX05-60 | PX-WP07 | INTEGRATED | src/server/Services/Common/RecoveryService.luau:OnFriction(fn(player, kind, category)), src/shared/Config/Recovery048.luau.Friction; tests/Recovery048.spec.luau "friction categories keep technical problems apart from balance" |
 | PX06-01 | PX-WP09 | INTEGRATED | Targeting lane: touch tap-to-lock (TouchTapInWorld + AimAssist.pickIndex), TouchActions Lock / Next / Cancel, tappable hotbar slots, touch strength column (Config/Targeting); TargetingController, HudController; tests/Targeting048.spec.luau. Real-device feel EXTERNAL (0.6) |
 | PX06-02 | PX-WP09 | INTEGRATED | Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65 |
 | PX06-03 | PX-WP09 | INTEGRATED | TargetSelect.eligible / hostilePlayer / hostileNpc (state, squad, duel, Watch, concealment, puzzle kind), range + LOS (camera raycast) in TargetingController; server unchanged and authoritative; tests/Targeting048.spec.luau 'eligibility' |
@@ -752,8 +752,8 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 102.
 
 | id | status | evidence |
 |---|---|---|
-| ED-0.48-01 | OPEN | OB-H-168 Grimoire live denominator (WP03) |
-| ED-0.48-02 | OPEN | OB-H-104 replacement quote in shops (WP06) |
+| ED-0.48-01 | INTEGRATED | OB-H-168 Grimoire live denominator (WP03), UNFLAGGED: Shared/Util/GrimoireLive + GrimoireRules.progress/due/liveEntries, GrimoireService liveFlags, MenuTabs, GuideSources Grimoire.Chapter; tests/Discovery048 (Gameplay = 0.47 totals, Release smaller, milestones), tests/Grimoire046 M9.8 under Gameplay |
+| ED-0.48-02 | INTEGRATED | OB-H-104: src/server/Util/Spellbook.luau (quote), src/server/Services/Common/ShopService.luau (priceFor, buy + preset buy-missing), src/shared/Util/PresetQuote.luau (reprice), src/client/Util/ShopWindow.luau ("Known · replacement copy"); unflagged in both profiles (only lowers the price where the Spellbook sells the same replacement; first-learning price unchanged; no buy-sell loop); tests/Loot048.spec.luau: shop price = Spellbook quote for every learned spell; note docs/audits/0.48/LOOT.md |
 | ED-0.48-03 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau |
 | ED-0.48-04 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Common/InventoryService.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau |
 | ED-0.48-05 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau |
