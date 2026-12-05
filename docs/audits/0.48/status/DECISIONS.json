@@ -5,8 +5,8 @@
   "evidence": "OB-H-168 Grimoire live denominator (WP03)"
  },
  "ED-0.48-02": {
-  "status": "OPEN",
-  "evidence": "OB-H-104 replacement quote in shops (WP06)"
+  "status": "IMPLEMENTED",
+  "evidence": "OB-H-104: src/server/Util/Spellbook.luau (quote), src/server/Services/Common/ShopService.luau (priceFor, buy + preset buy-missing), src/shared/Util/PresetQuote.luau (reprice), src/client/Util/ShopWindow.luau (\"Known · replacement copy\"); unflagged in both profiles (only lowers the price where the Spellbook sells the same replacement; first-learning price unchanged; no buy-sell loop); tests/Loot048.spec.luau: shop price = Spellbook quote for every learned spell; note docs/audits/0.48/LOOT.md"
  },
  "ED-0.48-03": {
   "status": "INTEGRATED",

@@ -246,7 +246,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			return
 		end
 		local _, buy = StorageRules.planRefill(data.Stash, data.Packed or {}, preset.Consumables)
-		local quote = ShopService:QuoteMissing(buy)
+		local quote = ShopService:QuoteMissing(buy, player)
 		if action == "RefillQuote" then
 			Net.get("PresetQuote"):FireClient(player, { index = index, quote = quote, refill = true })
 			return
@@ -315,7 +315,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		if action == "Quote" then
 			Net.get("PresetQuote"):FireClient(player, {
 				index = index,
-				quote = ShopService:QuoteMissing(missing),
+				quote = ShopService:QuoteMissing(missing, player),
 			})
 			return
 		end
@@ -325,7 +325,8 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		local ok, problem = ShopService:BuyMissing(player, missing, version :: string)
 		if not ok then
 			bad(player, problem or Text.get("Storage.PurchaseFailed"))
-			Net.get("PresetQuote"):FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing) })
+			Net.get("PresetQuote")
+				:FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing, player) })
 			return
 		end
 		Notify:FireClient(player, Text.get("Storage.BoughtTheMissingPieces"), "good")

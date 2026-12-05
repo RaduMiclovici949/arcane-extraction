@@ -34,6 +34,7 @@ local ReleaseGates = require(Shared.Util.ReleaseGates)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
+local ItemCardView = require(script.Parent.ItemCardView)
 
 local CraftingWindow = {}
 
@@ -223,7 +224,17 @@ function CraftingWindow.build(stations: any, inventory: any, options: Options)
 							{
 								text = "Salvage",
 								onClick = function()
-									Net.get("RequestSalvage"):FireServer(item.uid)
+									-- 0.48 WP06 (PX02-53, Loot048): favorite / valuable / irreplaceable
+									-- items ask first; others salvage at once (flag off: always at once)
+									ItemCardView.confirm(
+										list.Parent or list,
+										item,
+										"Salvage",
+										ItemCardView.ctx(snapshot, "Stash"),
+										function()
+											Net.get("RequestSalvage"):FireServer(item.uid)
+										end
+									)
 								end,
 							},
 						},

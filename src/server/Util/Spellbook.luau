@@ -126,21 +126,35 @@ function Spellbook.owned(data: any): { [string]: boolean }
 	return out
 end
 
+-- 0.48 ED-0.48-02 (OB-H-104): THE replacement quote of one spell for this
+-- save: learned, ordinary, and no copy held anywhere (nil = no replacement).
+-- The Spellbook's RequestReplacementTome and every shop (ShopService
+-- RequestBuy / preset buy-missing) charge exactly this, so the two counters
+-- can never quote different prices for the same replacement copy. `owned`
+-- (Spellbook.owned) may be passed when quoting many spells at once.
+function Spellbook.quote(data: any, spellId: string, owned: { [string]: boolean }?): Offer?
+	local spell = (Spells :: any)[spellId]
+	if not spell or not Spellbook.isLearned(data, spellId) then
+		return nil
+	end
+	if (owned or Spellbook.owned(data))[spellId] then
+		return nil
+	end
+	local price = Spellbook.price(spellId)
+	if not price then
+		return nil
+	end
+	return { spellId = spellId, templateId = `Spell_{spellId}`, price = price, name = spell.displayName }
+end
+
 -- Replacement offers: learned, ordinary, and no copy held anywhere.
 function Spellbook.offers(data: any): { Offer }
 	local owned = Spellbook.owned(data)
 	local out: { Offer } = {}
-	for spellId, spell in Spells :: any do
-		if not owned[spellId] and Spellbook.isLearned(data, spellId) then
-			local price = Spellbook.price(spellId)
-			if price then
-				table.insert(out, {
-					spellId = spellId,
-					templateId = `Spell_{spellId}`,
-					price = price,
-					name = spell.displayName,
-				})
-			end
+	for spellId in Spells :: any do
+		local offer = Spellbook.quote(data, spellId, owned)
+		if offer then
+			table.insert(out, offer)
 		end
 	end
 	table.sort(out, function(a, b)

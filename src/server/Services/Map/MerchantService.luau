@@ -12,6 +12,9 @@
 --
 -- Map setup: a BasePart tagged "Merchant" (or a Model tagged "Merchant" with
 -- a PrimaryPart). One prompt sells every sellable item in the bag.
+-- 0.48 WP06 (Loot048, PX04-52): that one-prompt sale keeps favorites and
+-- irreplaceable items (certificates, the intro keepsake) in the bag and says
+-- how many it kept (Shared/Util/ItemCard.bulkProtected). Flag off = 0.46.
 
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -21,6 +24,8 @@ local ItemRules = require(Shared.Util.ItemRules)
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local BulkQuote = require(Shared.Util.BulkQuote)
+local ItemCard = require(Shared.Util.ItemCard)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local SaleRules = require(script.Parent.Parent.Parent.Util.SaleRules)
 local Maps = require(Shared.Config.Maps)
 local MapTags = require(Shared.Util.MapTags)
@@ -37,6 +42,7 @@ local InventoryService
 local QuestService: any
 local DataService: any
 local TutorialService: any
+local FavoriteService: any
 local registered: { [Instance]: boolean } = {}
 
 local Notify = Net.get("Notify")
@@ -57,7 +63,22 @@ local function onSell(player: Player): boolean
 	if not canSell(player) then
 		return false -- expedition maps only; police don't trade
 	end
-	local sold: { any } = InventoryService:TakeSellableFromBag(player)
+	local skip: ((any) -> boolean)? = nil
+	local kept = 0
+	if FeatureFlags.isEnabled("Loot048") then
+		local favorites = if FavoriteService then FavoriteService:Get(player) else {}
+		skip = function(item: any): boolean
+			if ItemRules.sellPrice(item) and ItemCard.bulkProtected(item, { favorites = favorites }) then
+				kept += 1
+				return true
+			end
+			return false
+		end
+	end
+	local sold: { any } = InventoryService:TakeSellableFromBag(player, skip)
+	if kept > 0 then
+		Notify:FireClient(player, Text.format("Merchant.KeptProtected", { count = kept }), "info")
+	end
 	return finishSale(player, sold)
 end
 
@@ -288,6 +309,7 @@ function MerchantService:Init(registry)
 	RaidService = registry.RaidService
 	InventoryService = registry.InventoryService
 	TutorialService = registry.TutorialService
+	FavoriteService = registry.FavoriteService
 end
 
 function MerchantService:Start()

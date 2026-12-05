@@ -1244,7 +1244,9 @@ end
 
 -- Removes every carried item a merchant buys (ItemRules.sellPrice: valuables
 -- and unbound spell tomes; bound items never) and returns them.
-function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
+-- 0.48 WP06 (Loot048, PX04-52): `skip(item)` = true keeps that item in the
+-- bag too (favorites / irreplaceable items, decided by the caller).
+function InventoryService:TakeSellableFromBag(player: Player, skip: ((any) -> boolean)?): { ItemInstance }
 	local data = getData(player)
 	if not data or not data.Run then
 		return {}
@@ -1252,7 +1254,7 @@ function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local sold: { ItemInstance } = {}
 	local kept: { ItemInstance } = {}
 	for _, item in data.Run.Carried do
-		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) then
+		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) and not (skip and skip(item)) then
 			table.insert(sold, item)
 		else
 			table.insert(kept, item)
