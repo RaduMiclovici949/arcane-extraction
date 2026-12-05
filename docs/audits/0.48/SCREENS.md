@@ -7,7 +7,7 @@ Columns: **access** = how a player reaches it (menu group / station / HUD / even
 functional status on each (OK = every action reachable; the 0.6 real-device pass is still owed for touch);
 **0.48** = what WP08 changed (Ui048); **open** = known issues and their owner / version.
 
-Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4, Magic 1, Possessions 10, Adventure 11, Progression 13, Home 10, Social 7, Settings 2, System 15).
+Surfaces: **149** (HUD 29, World 26, Journal 4, Character 13, Spells 2, Items 6, Magic 1, Possessions 10, Adventure 11, Progression 13, Home 10, Social 7, Settings 2, System 15).
 
 ## HUD
 
@@ -52,6 +52,8 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | `screen:CrimeWarning` crime confirmation (critical) | first crime | `CrimeWarningController.luau` | OK | OK (0.6 device) | never held (critical) |  |
 | `screen:DeepExpedition` deep route panel | deep expeditions | `DeepExpeditionController.luau` | OK | OK (0.6 device) | - |  |
 | `screen:DiscoveryHints` discovery hint card | first use | `DiscoveryController.luau` | OK | OK (0.6 device) | Hint / Safety foreground layer; read timer counts only on screen |  |
+| `screen:EntryBack` Back to the main menu, over the Settings page | Settings opened from the main menu | `MainMenuController.luau` | OK | OK (0.6 device) | 0.48 founder amendment |  |
+| `screen:EntryMenu` main menu (Play / Characters / Settings), character selection, Lineage Awakening Chamber, school selection | first entry and Characters | `MainMenuController.luau` | OK | OK (0.6 device) | 0.48 founder amendment |  |
 | `screen:EventBanner` event + hazard banner | world events | `EventBannerController.luau` | OK | OK (0.6 device) | - |  |
 | `screen:Fishing` fishing (inert) | retired (FA-0.47-09) | `FishingController.luau` | OK | OK (0.6 device) | - | fishing retired; screen stays empty |
 | `screen:Law` wanted, surrender, bribe | Red / Watch | `LawController.luau` | OK | OK (0.6 device) | - |  |
@@ -68,7 +70,7 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | `tab:Atlas` Atlas | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `tab:Directory` NPC + estate directory | menu (hub) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | hub-only |
 | `tab:Grimoire` Grimoire | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Home` property, chests, visits | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
+| `tab:Home` property, facilities, next step, running jobs, rooms, chests, visits | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional; 0.48 Home lane: HomePagesController |  |
 | `touch:BroomDown` broom descend button | touch bar while flying (Access048) | `BroomController.luau` | Ctrl | OK (0.6 device) | - |  |
 | `touch:BroomUp` broom climb button | touch bar while flying (Access048) | `BroomController.luau` | Space | OK (0.6 device) | - |  |
 
@@ -78,12 +80,14 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 |---|---|---|---|---|---|---|
 | `tab:Contracts` contracts | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `tab:Goals` Journal › Goals: the Guide recommendation and pinned ambitions as actionable cards | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
+| `tab:Handbook` Journal › How it works: Ghost / Red / Watch and every currency explained (founder reassessment) | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 founder amendment; 0.48 Home lane: HandbookController |  |
 | `tab:Quests` quests you can start + active | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 
 ## Character
 
 | surface | access | file(s) | PC | touch | 0.48 | open |
 |---|---|---|---|---|---|---|
+| `action:LineageService` lineage services altar: opens Character › Lineage | Tavern altar | `MainMenuController.luau` | OK | OK (0.6 device) | 0.48 founder amendment |  |
 | `screen:Identity` lineage reveal + free Path choice | lineage reveal | `IdentityController.luau` | OK | OK (0.6 device) | look + lore first, each Path's playstyle before its numbers; scrolls; fits a phone |  |
 | `screen:StatSheet` stat sheet | K / menu Character > Stats | `StatSheetController.luau` | OK | OK (0.6 device) | identity first, then numbers; close top right; modal; touch via menu |  |
 | `tab:Ascension` Ascension preview / confirm | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; transactional; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
@@ -93,7 +97,7 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | `tab:Lineage` Character › Lineage: pending preview, active, archive, tickets, Shards, evolution | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
 | `tab:Overview` Character › Overview: identity card, what it gives, records | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
 | `tab:Paths` Character › Paths: owned Paths with mastery and switch, learn another, journeys | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
-| `tab:Professions` professions | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Professions` professions | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab); 0.48 Home lane: HomePagesController |  |
 | `tab:Progress` Character › Progress: Ascension, Professions, Chronicle | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
 | `touch:StatSheet` stats | touch bar (flag off only) | `StatSheetController.luau` | K | OK (0.6 device) | Ui048: no button; menu Character > Stats; K on PC |  |
 
@@ -109,9 +113,11 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | surface | access | file(s) | PC | touch | 0.48 | open |
 |---|---|---|---|---|---|---|
 | `tab:Enhance` enhancement | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
-| `tab:Market` market | menu + MarketDesk | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional | Market flag off in Release: hidden, not teased |
-| `tab:Shop` mock shop | menu (mock) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | mock only; no real purchases (A24) |
+| `tab:Inventory` Items › Inventory: equipped slots, carried / stash grids, item cards, character viewport (founder amendment §7) | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 founder amendment |  |
+| `tab:Market` market | menu + MarketDesk | `MenuController.luau` | OK | OK (0.6 device) | grouped; transactional | Market flag off in Release: hidden, not teased |
+| `tab:Shop` mock shop | menu (mock) | `MenuController.luau` | OK | OK (0.6 device) | grouped | mock only; no real purchases (A24) |
 | `tab:Storage` pouch, Eternal Vault, presets | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional (closes on state change) |  |
+| `tab:Trade` Items › Market & store: the player market and the mock store as one section | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 founder amendment |  |
 
 ## Magic
 
@@ -158,15 +164,15 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | `screen:Trials` trials | home | `TrialController.luau` | OK | OK (0.6 device) | - | not under Modal yet |
 | `touch:RecoveryStatus` timers | touch bar (flag off only) | `RecoveryController.luau` | L | OK (0.6 device) | Ui048: no button; menu Progression > Timers; L on PC |  |
 | `window:<EstateController.facility>` regional facility benches | station (Community Hall) | `EstateController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
-| `window:Cauldron` cauldron hut | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
+| `window:Cauldron` cauldron hut | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048 |  |
 | `window:Enchanting` enchanting table | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
-| `window:Greenhouse` greenhouse | station (home) | `GardenController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
+| `window:Greenhouse` greenhouse | station (home) | `GardenController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048 |  |
 | `window:Jobs` crafting & research jobs | station (home) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
-| `window:Library` Arcane Library (research) | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
+| `window:Library` Arcane Library (research) | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048 |  |
 | `window:Observatory` observatory | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:PracticeYard` practice yard | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:Workbench` workbench | station (Tavern) | `TavernController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
-| `window:Workshop` wand workshop | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
+| `window:Workshop` wand workshop | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048 |  |
 
 ## Home
 
@@ -177,7 +183,7 @@ Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4,
 | `window:Builder` builder | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:Businesses` business desk | station (home, flag) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) | future commercial scope stays gated |
 | `window:Decor` decor & themes | station (home) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
-| `window:Furniture` furniture | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
+| `window:Furniture` furniture | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048 |  |
 | `window:HouseOffice` house office | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:Noticeboard` community hall | station (Community Hall) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:PropertyRow` property row / visits | station (neighborhood) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |

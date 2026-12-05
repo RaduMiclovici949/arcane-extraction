@@ -32,6 +32,7 @@ local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
 local HudLayout = require(Util.HudLayout)
+local Handbook = require(Util.Handbook)
 local AccessRules = require(Shared.Util.AccessRules)
 local Access = require(Shared.Config.Access)
 
@@ -103,6 +104,10 @@ function RunHudController:Start()
 
 	-- 0.48 WP08: minimal / detailed run HUD (Ui048)
 	local ui048 = FeatureFlags.isEnabled("Ui048")
+	if ui048 then
+		-- "?" beside GHOST / RED / WATCH: what the state means (Journal › How it works)
+		Handbook.button(panel, "States", 22).Position = UDim2.new(1, -104, 0, 10)
+	end
 	local hudMode = "Minimal"
 	local bagOpen = false
 	local function detailed(): boolean

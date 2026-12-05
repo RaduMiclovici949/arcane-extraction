@@ -716,7 +716,7 @@
    "label": "professions",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
+   "wp08": "grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab); 0.48 Home lane: HomePagesController",
    "open": ""
   },
   "tab:Chronicle": {
@@ -752,7 +752,7 @@
    "label": "wand workshop",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048",
    "open": ""
   },
   "window:Cauldron": {
@@ -761,7 +761,7 @@
    "label": "cauldron hut",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "wp08": "Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048",
    "open": ""
   },
   "window:<EstateController.facility>": {
@@ -788,7 +788,7 @@
    "label": "Arcane Library (research)",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048",
    "open": ""
   },
   "window:Jobs": {
@@ -824,7 +824,7 @@
    "label": "greenhouse",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048",
    "open": ""
   },
   "screen:Trials": {
@@ -839,10 +839,10 @@
   "tab:Home": {
    "group": "World",
    "access": "menu",
-   "label": "property, chests, visits",
+   "label": "property, facilities, next step, running jobs, rooms, chests, visits",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped; transactional",
+   "wp08": "grouped; transactional; 0.48 Home lane: HomePagesController",
    "open": ""
   },
   "window:HouseOffice": {
@@ -887,7 +887,7 @@
    "label": "furniture",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit)",
+   "wp08": "modal, fits a phone, closes on interruption (Util/Modal, Ui.fit); 0.48 Home lane: card grid with filters and pages under Ui048",
    "open": ""
   },
   "window:Businesses": {
@@ -1326,6 +1326,33 @@
    "group": "Journal",
    "access": "menu",
    "label": "Journal › How it works: Ghost / Red / Watch and every currency explained (founder reassessment)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment; 0.48 Home lane: HandbookController",
+   "open": ""
+  },
+  "screen:EntryMenu": {
+   "group": "World",
+   "access": "first entry and Characters",
+   "label": "main menu (Play / Characters / Settings), character selection, Lineage Awakening Chamber, school selection",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment",
+   "open": ""
+  },
+  "screen:EntryBack": {
+   "group": "World",
+   "access": "Settings opened from the main menu",
+   "label": "Back to the main menu, over the Settings page",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment",
+   "open": ""
+  },
+  "action:LineageService": {
+   "group": "Character",
+   "access": "Tavern altar",
+   "label": "lineage services altar: opens Character › Lineage",
    "pc": "OK",
    "touch": "OK (0.6 device)",
    "wp08": "0.48 founder amendment",

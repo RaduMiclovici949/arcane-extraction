@@ -44,13 +44,19 @@ CraftFeedbackController.StartAfter = if PlaceInfo.kind() == "Neighborhood"
 	then {
 		"InventoryController",
 		"MenuController",
+		"HomePagesController",
 		"EstateController",
 		"GardenController",
 		"HomeController",
 		"HomeStationsController",
 	}
-	elseif PlaceInfo.kind() == "Tavern" then { "InventoryController", "MenuController", "TradeWindowController" }
-	else { "InventoryController", "MenuController" }
+	elseif PlaceInfo.kind() == "Tavern" then {
+		"InventoryController",
+		"MenuController",
+		"HomePagesController",
+		"TradeWindowController",
+	}
+	else { "InventoryController", "MenuController", "HomePagesController" }
 
 local SettingsController: any
 

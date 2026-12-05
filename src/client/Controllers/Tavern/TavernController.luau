@@ -27,6 +27,7 @@ local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
+local Handbook = require(Util.Handbook)
 local Stations = require(Util.Stations)
 local StashWindow = require(Util.StashWindow)
 local ShopWindow = require(Util.ShopWindow)
@@ -161,6 +162,10 @@ end
 function TavernController:Start()
 	local gui = Ui.screen("Tavern", 6)
 	Ui.goldPanel(gui, LocalPlayer)
+	if FeatureFlags.isEnabled("Ui048") then
+		-- "?" beside the gold: every currency, how to earn it, what it is for
+		Handbook.button(gui, "Currencies", 28).Position = UDim2.fromOffset(188, 64)
+	end
 
 	local stations = Stations.new(gui)
 	StashWindow.build(stations, InventoryController)
