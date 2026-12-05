@@ -101,6 +101,10 @@ local function endMatch(live: Live, reason: string, winner: number?)
 		if liveOf[player] == live then
 			liveOf[player] = nil
 			player:SetAttribute("DuelOut", nil)
+			if FeatureFlags.isEnabled("Targeting048") then
+				player:SetAttribute("DuelMatch", nil)
+				player:SetAttribute("DuelSide", nil)
+			end
 			heal(player)
 			if player.Parent == Players then
 				Notify:FireClient(player, text, "info")
@@ -148,6 +152,12 @@ local function begin(sideA: { Player }, sideB: { Player }, onEnd: ((number?, str
 	for _, p in players do
 		liveOf[p] = live
 		heal(p)
+		if FeatureFlags.isEnabled("Targeting048") then
+			-- 0.48 targeting: who your duel opponents are (soft targeting
+			-- offers them; CombatService still decides through AreDueling)
+			p:SetAttribute("DuelMatch", live.token)
+			p:SetAttribute("DuelSide", live.match.sideOf[p.UserId])
+		end
 	end
 	local label = `{#sideA}v{#sideB}`
 	for _, p in players do

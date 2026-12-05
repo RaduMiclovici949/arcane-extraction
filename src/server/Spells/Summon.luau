@@ -14,6 +14,7 @@ local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Context = require(script.Parent.Context)
 local Objects = require(script.Parent.Objects)
 local Prompts = require(script.Parent.Parent.Util.Prompts)
@@ -47,6 +48,11 @@ local function decoy(ctx: Context.Ctx, cast: Context.Cast): (boolean, string?)
 	humanoid.MaxHealth = 30 -- [DEFAULT] pops after a hit or two
 	humanoid.Health = 30
 	CollectionService:AddTag(copy, MapTags.Npc)
+	if FeatureFlags.isEnabled("Targeting048") then
+		-- 0.48 targeting: an enemy's decoy is offered exactly like its caster
+		-- (same eligibility and look), so assistance never tells them apart
+		copy:SetAttribute("DecoyOf", cast.player.UserId)
+	end
 	copy.Parent = Objects.folder()
 	root:SetNetworkOwner(nil)
 	local look = Vector3.new(cast.aim.X - cast.root.Position.X, 0, cast.aim.Z - cast.root.Position.Z)

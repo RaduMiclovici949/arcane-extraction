@@ -1,39 +1,39 @@
 {
  "_comment": "FA-0.48-02 Adaptive Spell Targeting (docs/audits/0.48/TARGETING.md \u00a70 sections 1-9). Owner: Targeting lane.",
  "FA-0.48-02.1": {
-  "status": "OPEN",
-  "evidence": "soft targeting"
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Util/TargetSelect.luau (score/step/lock/lockOn/switch/release/validity), src/client/Controllers/Common/TargetingController.luau; tests/Targeting048.spec.luau 'stable selection, lock / switch / release, invalidation'"
  },
  "FA-0.48-02.2": {
-  "status": "OPEN",
-  "evidence": "contextual highlighting"
+  "status": "IMPLEMENTED",
+  "evidence": "TargetingController (one Occluded Highlight + shape glyph, palette), TargetSelect.colorFor/glyphFor, Config/Targeting.Colors/Glyphs; tests/Targeting048.spec.luau 'highlight look', 'never through walls'"
  },
  "FA-0.48-02.3": {
-  "status": "OPEN",
-  "evidence": "spell-aware hotbar"
+  "status": "IMPLEMENTED",
+  "evidence": "TargetingController.refreshSpell (slot / Loadout change), TargetSelect.resolve; tests/Targeting048.spec.luau 'profiles follow each spell's real mechanics', 'selecting a slot never casts'"
  },
  "FA-0.48-02.4": {
-  "status": "OPEN",
-  "evidence": "AoE placement"
+  "status": "IMPLEMENTED",
+  "evidence": "TargetSelect.place/clamp/commit/cancel, TargetingController preview, InputController press=place release=commit; tests/Targeting048.spec.luau 'area placement preview'"
  },
  "FA-0.48-02.5": {
-  "status": "OPEN",
-  "evidence": "skill and counterplay"
+  "status": "IMPLEMENTED",
+  "evidence": "TargetSelect.bend (current position, no lead, cone + share), PvP cap, ground spells never bend; tests/Targeting048.spec.luau 'the aim bends toward the CURRENT position'; feel = FA-0.48-02.9 playtest"
  },
  "FA-0.48-02.6": {
-  "status": "OPEN",
-  "evidence": "PvE/PvP/platform strengths"
+  "status": "IMPLEMENTED",
+  "evidence": "Config/Targeting.Strengths/PvpCap/LockCone [DEFAULT], Config/Settings TargetMode/TargetStrength (Manual); tests/Targeting048.spec.luau 'context strengths'; tuning DEFERRED to 0.65"
  },
  "FA-0.48-02.7": {
-  "status": "OPEN",
-  "evidence": "catalogue reconciliation"
+  "status": "IMPLEMENTED",
+  "evidence": "Config/Targeting rules (Overrides/Ally/ByMode/ByCenter/ByKind, no catch-all); tests/Targeting048.spec.luau 'every spell has a deliberate targeting profile' (134/134)"
  },
  "FA-0.48-02.8": {
-  "status": "OPEN",
-  "evidence": "security"
+  "status": "IMPLEMENTED",
+  "evidence": "no new remote, RequestCast/onRequestCast unchanged (server resolves every hit), client candidates only visible + LOS + not concealed; docs/audits/0.48/TARGETING.md \u00a75; tests/Targeting048.spec.luau 'security and flag-off parity'"
  },
  "FA-0.48-02.9": {
-  "status": "OPEN",
-  "evidence": "playtest comparison"
+  "status": "EXTERNAL",
+  "evidence": "comparative human playtest (novice / casual / experienced, PC + touch) per docs/audits/0.48/TARGETING.md \u00a77 benchmark script; numbers tuned in 0.65"
  }
 }

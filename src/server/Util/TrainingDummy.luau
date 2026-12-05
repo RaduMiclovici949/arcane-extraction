@@ -8,6 +8,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Build = require(script.Parent.Build)
 
 local TrainingDummy = {}
@@ -44,6 +45,9 @@ function TrainingDummy.spawn(stand: BasePart): Model
 	humanoid.Parent = model
 	model.PrimaryPart = root
 	CollectionService:AddTag(model, MapTags.Npc)
+	if FeatureFlags.isEnabled("Targeting048") then
+		model:SetAttribute("TrainingDummy", true) -- 0.48 targeting: always a practice target
+	end
 	model.Parent = workspace
 	Build.sign(body, "DPS: 0", Color3.new(1, 1, 1), { width = 120, height = 30, maxDistance = 70 })
 	local label = (body:FindFirstChildOfClass("BillboardGui") :: BillboardGui):FindFirstChildOfClass(

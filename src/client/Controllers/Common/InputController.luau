@@ -21,6 +21,14 @@ local CollectionService = game:GetService("CollectionService")
 -- Owns the "selected slot" state. Other controllers read it with
 -- GetSelectedSlot() or listen with OnSlotChanged(). GetAimPoint() is where
 -- the player is aiming right now (for held spells).
+--
+-- 0.48 Targeting (FA-0.48-02, flag Targeting048; off = everything above,
+-- unchanged): GetAimPoint() is the raw aim (GetRawAimPoint) passed through
+-- TargetingController:Assist, which only bends it toward the selected
+-- target's current position; area-placement spells cast on RELEASE at the
+-- previewed spot (press = place, release = commit, cancel = no cast);
+-- SelectSlot() lets the hotbar be tapped (selecting never casts); nothing
+-- casts while furniture placement is open (PX06-09).
 
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
@@ -30,6 +38,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
 
 local PlayerConfig = require(ReplicatedStorage:WaitForChild("Shared").Config.Player)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local PlacementMode = require(script.Parent.Parent.Parent.Util.PlacementMode)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -39,6 +49,7 @@ local SpellController
 local SettingsController: any
 local MenuController: any
 local MapController: any
+local TargetingController: any
 
 local AIM_DISTANCE = 500
 
@@ -52,7 +63,35 @@ local function slotCount(): number
 		else PlayerConfig.BaseSpellSlots
 end
 
+-- 0.48: the screen point the player aims with (touch: the screen centre).
+function InputController:GetAimScreenPoint(): Vector2
+	local camera = workspace.CurrentCamera
+	if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
+		return camera.ViewportSize / 2
+	end
+	return UserInputService:GetMouseLocation()
+end
+
+-- 0.48: where the aim ray lands, with no assistance at all (Manual).
+function InputController:GetRawAimPoint(): Vector3
+	local camera = workspace.CurrentCamera
+	local screenPos = InputController:GetAimScreenPoint()
+	local ray = camera:ViewportPointToRay(screenPos.X, screenPos.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { LocalPlayer.Character :: Instance, camera }
+	local result = workspace:Raycast(ray.Origin, ray.Direction * AIM_DISTANCE, params)
+	return if result then result.Position else ray.Origin + ray.Direction * AIM_DISTANCE
+end
+
+local function targetingOn(): boolean
+	return TargetingController ~= nil and FeatureFlags.isEnabled("Targeting048")
+end
+
 function InputController:GetAimPoint(): Vector3
+	if targetingOn() then
+		return TargetingController:Assist(InputController:GetRawAimPoint())
+	end
 	local camera = workspace.CurrentCamera
 	local screenPos: Vector2
 	if UserInputService.TouchEnabled and not UserInputService.MouseEnabled then
@@ -115,6 +154,13 @@ function InputController:GetSelectedSlot(): number
 	return selectedSlot
 end
 
+-- 0.48 (PX06-05): select a slot directly (hotbar tap). Never casts.
+function InputController:SelectSlot(slot: number)
+	if slot >= 1 and slot <= slotCount() then
+		selectSlot(slot)
+	end
+end
+
 function InputController:OnSlotChanged(callback: (number) -> ())
 	table.insert(slotChangedCallbacks, callback)
 end
@@ -124,6 +170,7 @@ function InputController:Init(registry)
 	SettingsController = registry.SettingsController
 	MenuController = registry.MenuController
 	MapController = registry.MapController
+	TargetingController = registry.TargetingController
 end
 
 local function keyCode(name: any): Enum.KeyCode?
@@ -153,7 +200,31 @@ local function bind(name: string, handler: (Enum.UserInputState) -> (), inputs: 
 	end, false, table.unpack(list))
 end
 
+local placing = false -- 0.48: an area spell is being placed (press .. release)
+
 local function castState(state: Enum.UserInputState)
+	if targetingOn() then
+		if state == Enum.UserInputState.Begin then
+			if PlacementMode.isActive() then
+				return -- PX06-09: a click while placing furniture never casts
+			end
+			if TargetingController:BeginPlacement(selectedSlot) then
+				placing = true
+				return
+			end
+		elseif placing and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
+			placing = false
+			local point = if state == Enum.UserInputState.End then TargetingController:CommitPlacement() else nil
+			if state ~= Enum.UserInputState.End then
+				TargetingController:CancelPlacement()
+			end
+			if point then
+				SpellController:TryCast(selectedSlot, point)
+			end
+			SpellController:Release()
+			return
+		end
+	end
 	if state == Enum.UserInputState.Begin then
 		SpellController:TryCast(selectedSlot, InputController:GetAimPoint())
 	elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then
