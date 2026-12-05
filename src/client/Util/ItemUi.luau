@@ -10,6 +10,7 @@ local Traits = require(Shared.Config.Traits)
 local ItemRules = require(Shared.Util.ItemRules)
 local Text = require(Shared.Util.Text)
 local Identification = require(Shared.Util.Identification)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Rarity = require(Shared.Config.Rarity) :: any
 local Ui = require(script.Parent.Ui)
@@ -30,7 +31,7 @@ function ItemUi.name(item: any): string
 		return Identification.name(item) -- 0.47 E OB-E-22: "Unidentified Mythical relic"
 	end
 	local template = Items[item.id]
-	local name = if template then template.displayName else item.id
+	local name = if template then template.displayName else DisplayNames.item(item.id)
 	if item.c and template and template.kind == "Valuable" then
 		name = `{ItemRules.conditionOf(item)} {name}` -- e.g. "Pristine Pocket Watch"
 	end

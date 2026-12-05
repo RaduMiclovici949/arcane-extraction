@@ -12,6 +12,7 @@
 -- branch used gets a reward-free "quest047:<id>:via:<branch>" receipt (journal).
 
 local Shared = game:GetService("ReplicatedStorage").Shared
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Rules = require(Shared.Util.QuestRules047)
 local Quests047 = require(Shared.Config.Quests047)
 local AuthoredJournal = require(script.Parent.AuthoredJournal)
@@ -44,7 +45,7 @@ function Runtime.new(receipts: any, hooks: Hooks)
 				local active = if instance and instance.q047 then instance else nil
 				local anchor = if active and turnIn and Rules.ready(def, active) then turnIn(def) else nil
 				local row = Rules.row(def, active, player.UserId, anchor)
-				row.where = AuthoredJournal.Sites[def.district] or def.district
+				row.where = AuthoredJournal.Sites[def.district] or DisplayNames.district(def.district)
 				table.insert(out, row)
 			end
 		end

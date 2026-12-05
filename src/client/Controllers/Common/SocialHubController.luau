@@ -20,6 +20,7 @@ local StarterGui = game:GetService("StarterGui")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Maps = require(Shared.Config.Maps)
@@ -87,9 +88,12 @@ local function renderSquad()
 	for _, id in Maps.Order do
 		if id ~= readiness.mapId then
 			local map = Maps.ById[id]
-			button(Text.format("Ui.SocialHub.CheckMap", { name = map and map.displayName or id }), function()
-				Net.get("RequestSquadReady"):FireServer("View", id)
-			end)
+			button(
+				Text.format("Ui.SocialHub.CheckMap", { name = map and map.displayName or DisplayNames.region(id) }),
+				function()
+					Net.get("RequestSquadReady"):FireServer("View", id)
+				end
+			)
 		end
 	end
 	if readiness.summary then

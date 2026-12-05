@@ -28,6 +28,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local MapTags = require(Shared.Util.MapTags)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Net = require(Shared.Net)
 
 local TreasureMapService = {}
@@ -206,7 +207,7 @@ local function hint(clue: any): string
 	local text = Text.format("TreasureTrail.Riddle", {
 		text = clue.text,
 		landmark = clue.landmark,
-		district = Journal.Sites[clue.district] or clue.district,
+		district = Journal.Sites[clue.district] or DisplayNames.district(clue.district),
 	})
 	if clue.puzzle == "ordered" then
 		local names = {}

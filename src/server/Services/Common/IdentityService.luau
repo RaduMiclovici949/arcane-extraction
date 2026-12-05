@@ -413,6 +413,60 @@ local function obtain(player: Player, data: any, lineageId: string, how: string)
 	return result
 end
 
+-- A08 guaranteed lineage (mock product): why this chosen lineage can't be
+-- bought now, or nil.
+function IdentityService:CanGrantLineage(player: Player, lineageId: string, rarity: string?): string?
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	local lineage = Lineages.ById[lineageId]
+	if not enabled() or not identity or not revealed[player] then
+		return Text.get("Identity.LineageNotReady")
+	end
+	if not lineage or lineage.rarity ~= rarity then
+		return Text.get("Identity.LineageWrongRarity")
+	end
+	if not inHub(player) then
+		return Text.get("Identity.LineageHubOnly")
+	end
+	if IdentityRules.ownsLineage(identity, lineageId) then
+		return Text.get("Identity.YouAlreadyHaveThat")
+	end
+	if IdentityRules.pending(identity) then
+		return Text.get("Identity.ChooseWhatYourPending")
+	end
+	return nil
+end
+
+-- Inside the purchase claim (does not yield): adds the chosen lineage to the
+-- Essence Archive (a pending claim when full). The claim's commit saves it.
+function IdentityService:GrantLineage(player: Player, lineageId: string, rarity: string?): boolean
+	if IdentityService:CanGrantLineage(player, lineageId, rarity) then
+		return false
+	end
+	local data = DataService:GetData(player)
+	local result = IdentityRules.addLineage(data.Identity, lineageId, capacityOf(data))
+	if result ~= "archived" and result ~= "pending" then
+		return false
+	end
+	local name = Lineages.ById[lineageId].displayName
+	task.defer(function()
+		Notify:FireClient(
+			player,
+			if result == "archived"
+				then Text.format(
+					"Identity.JoinsYourEssenceArchive",
+					{ how = Text.get("Identity.HowPurchase"), name = name }
+				)
+				else Text.format(
+					"Identity.IsWaitingYourArchive",
+					{ how = Text.get("Identity.HowPurchase"), name = name }
+				),
+			"good"
+		)
+	end)
+	return true
+end
+
 -- Earned lineage tickets (A07): once per key (receipt "ticket:<key>").
 function IdentityService:GrantTicket(player: Player, key: string, why: string): boolean
 	local outcome = ReceiptService:Claim(player, `ticket:{key}`, "Reward", function(d: any)

@@ -200,13 +200,17 @@ end
 
 -- The destination for this place: the first stop in this place, else the
 -- first stop anywhere ("Any" matches every place).
-function GuideRules.stop(row: Activities.Activity, place: string): Activities.Stop
-	for _, stop in row.at do
+function GuideRules.stopIn(stops: { Activities.Stop }, place: string): Activities.Stop
+	for _, stop in stops do
 		if stop.place == place or stop.place == "Any" then
 			return stop
 		end
 	end
-	return row.at[1]
+	return stops[1]
+end
+
+function GuideRules.stop(row: Activities.Activity, place: string): Activities.Stop
+	return GuideRules.stopIn(row.at, place)
 end
 
 ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # Update 0.48: Player Experience (founder acceptance report)
 
-**State:** implementation, integration and the Studio benchmark pass are complete on `integration/update-0.48`. **Not accepted:** acceptance is the founder's decision, or an independent evidence-based review's (PX08-58). Claude does not certify its own work. `main` stays `v0.47`. Merging and tagging `v0.48` wait for the founder's answer to this report.
+**State:** the founder's player-experience reassessment (2026-12-05) is implemented on `integration/update-0.48` (§0). It supersedes the earlier conditional acceptance. **Not accepted:** acceptance is the founder's decision, or an independent evidence-based review's (PX08-58). Claude does not certify its own work. `main` stays `v0.47`. Merging and tagging `v0.48` wait for the founder's answer to this report.
 
 **Sources:**
 - the 0.48 Executive Final Master Bible (`reference-archives/bible048`);
@@ -11,14 +11,197 @@
 
 All of these are in `docs/audits/0.48/FOUNDER_DECISIONS.md`.
 
+## 0. Revised result: player-experience reassessment and interface redesign
+
+Directive: "0.48 Mandatory Player Experience Reassessment & Interface Redesign". Architecture: `docs/audits/0.48/UI_ARCHITECTURE.md`. Per-system reassessment against the 11 questions: `docs/audits/0.48/COMPREHENSION.md`. Screenshots: `docs/audits/0.48/screens/before/` and `screens/after/`.
+
+### 0.1 Deficiencies found (before)
+
+| Where | Deficiency | Screenshot |
+|---|---|---|
+| Menu | 8 groups and 22 tabs in two horizontal strips that clipped ("Progres…"), and a stray selected-tab button | `before/02`, `before/03` |
+| Menu | opened on Settings: the first page a new player saw | `before/02` |
+| Identity | one 109-row page: lineage, archive, tickets, Shards, evolution, dual, Paths and journeys in identical rows | `before/05` |
+| Contracts | raw template ids ("W.Kills.60: 3/?", "D.ExtractItems.3") | `before/04` |
+| Store / notices | raw SKUs and doubled full stops ("Can't buy LineageRare: … first..", "Mock purchase Shards100: Granted") | B14 |
+| Path chooser | floating selection outline, blank band, clipped rows, raw stat ids | `before/00` |
+| Ambitions / Bestiary | percentage-only steps ("Catalogue 25% of this chapter"), no how, where or reward | B14 |
+| Spellbook | "0 spells learned" beside two spells on the hotbar, with no explanation | `after/07` caption |
+| Vault & presets | unexplained terms (Soulbound Pouch, Eternal Vault, kits) and a column of identical buttons, some unlabelled | `after/08` caption |
+| Atlas | recorded-site counts only; no answer to "where can I go" | `after/10` caption |
+| Leaks elsewhere | furniture sources (`GDE.Pool.H.D02.Work`, `GDE.Recipe.113`), Watch quarters (`NorthWest`), spell and trial ids in notices, the onboarding goal id ("ChoosePath"), a raw user id on leaderboards | §0.5 |
+| HUD | the wider Menu button covered the Emotes button | `after/01` |
+
+### 0.2 Redesigned architecture
+
+Organised by player intention, not by service:
+- **The book.** Seven destinations on a vertical rail: Journal, Character, Spells, Items, World, Social, Settings.
+  - Each has at most four sections on one row, under a where-am-I title (`Journal › Goals`) with Back and Close.
+  - The first open lands on Journal › Goals; after that it opens where you left it.
+- **Pages are cards.**
+  - `Util/MenuKit` provides headings, explained cards with progress bars and actions, empty states that say what to do, and `go` rows.
+  - `Util/Nav.open(destination, section)` is the one way into the book from anywhere: the Guide, ambitions, the dock, and cross-links between pages.
+- **HUD.** It keeps health, mana, hotbar, gold and the Guide line.
+  - A new dock (Journal · Character · Items · Spells, above Menu) gives one-tap access.
+  - The dock steps back for 6 s after you are hurt and while a station or NPC window is open.
+- **Display helpers.** `StatNames`, `DisplayNames`, `ContractText`, `QuestText` and `IdentityPreview` all fall back to words, never to the id.
+- **Release unchanged.** Everything sits behind `Ui048`; flag off = the inherited 0.46 menu (`tests/Release047H`, `tests/Ui048`).
+
+### 0.3 Navigation, before and after
+
+| Player intention | Before | After |
+|---|---|---|
+| What should I do next? | Guide key or HUD card; menu opened on Settings | menu lands on **Journal › Goals**: recommendation, ambitions, pin an ambition |
+| Who am I, what does it give me? | Character › Identity (109 rows) | **Character › Overview** (identity card, what it gives, records) |
+| Lineages | same 109-row page | **Character › Lineage** (pending preview first, active, archive, every way to get one) |
+| Paths | same page | **Character › Paths** |
+| Ascension, Professions, Chronicle | 3 tabs in 2 groups | **Character › Progress** (one page, headed parts) |
+| My spells | Magic › Spellbook (one count line) | **Spells › Spellbook** (hotbar, learned, study, replacements, how to get more) |
+| My items | Possessions › Vault & presets | **Items › Vault & presets** (explained cards) |
+| Quests and contracts | Adventure › Quests / Contracts (text rows, ids) | **Journal › Quests / Contracts** (cards) |
+| Where can I go? | Adventure › Atlas (counts) | **World › Atlas** (regions, gear tier, level, how to travel) |
+| Grimoire, Directory, Home | split across Magic / Adventure / Home | **World** |
+
+### 0.4 Corrections in this pass
+
+1. **The book:** rail, at most 4 sections, where-am-I title, landing on Goals, Back, no clipping. Keyboard / gamepad selection now survives a page redraw (it pointed at a destroyed button before; checked in Studio).
+2. **Character:** split into Overview, Lineage, Paths and Progress, and written as explained cards.
+3. **Pending lineage preview (founder item):** identity, rarity, family, lore, what it gives, a signed comparison with the active lineage, what each replace choice would lose, and Replace / Discard buttons (Studio: `after/04`).
+4. **Guaranteed lineage purchases (founder item), mock only:**
+   - 7 products, `LineageCommon` … `LineageDivine`, at 49 / 79 / 129 / 249 / 449 / 799 / 1499 R$;
+   - the store lists every lineage of that rarity with its benefits;
+   - the purchase is refused if the rarity is wrong, the lineage is already owned, a claim is pending, or you are not in the hub.
+
+   Studio: Cinderfolk and Infernal archived; Emberkin pending; a Divine purchase refused while the claim is pending. Purchases are also refused during the tutorial, with a readable reason.
+5. **Premium roll price:** corrected to 49 R$ (`LineageRoll`).
+6. **Stale Aether Shard balance:** the identity snapshot is re-sent after a granted mock purchase. Studio: `Shards100` showed 100 at once.
+7. **Journal › Goals:** the Guide's recommendation and the ambitions as cards. Show me the way closes the book so the beam is visible, and the page redraws when the Guide changes.
+8. **Ambitions, Guide and Bestiary are actionable** (guidance lane):
+   - every ambition card carries how, counts, a progress bar, the next step, where, the next entries, the reward and Open / Show the way;
+   - percentage-only steps are gone ("Catalogue 5 of 17 entries (25%): 250 gold");
+   - the Bestiary explains discover versus catalogue and names the next creatures by habitat;
+   - spoiler rules: unseen secrets are counted, never named, and bosses are suggested only once seen.
+9. **Quests and Contracts:**
+   - **Quests** are cards with the objective, progress, giver and place, the reward and a pin.
+   - **Contracts** are cards with the objective, place, reward, difficulty and progress bar, and the reroll and capacity rules.
+   - Authored contract offers now carry their player text and reward kind; before, they were blank / "No reward".
+10. **Spells › Spellbook:** where hotbar spells come from, what learning keeps, every route to a spell, and a link to pin one.
+11. **Items › Vault & presets:** what the pouch, vault and presets do and their rules. "Buy missing" and "Refill" now say which preset they serve.
+12. **World › Atlas:** the regions, their gear tier and the level they open at, and how to start an expedition.
+13. **HUD:**
+    - the contextual dock;
+    - Emotes moved clear of the wider Menu button;
+    - card buttons got their own face and outline (they blended into the card);
+    - an unsupported glyph (rendered as "▯") was replaced.
+
+### 0.5 Terminology and identifier fixes (language lane)
+
+New helpers: `Shared/Util/DisplayNames` and `ContractText`, plus `Config/Strings048/Language`. The regression test `tests/Language048` covers:
+- (a) no string contains an id-shaped token;
+- (b) every content id resolves to a readable name that is not id-shaped;
+- (c) client and server scans for ids interpolated into labels or notices. Its allowlist is now empty.
+
+| Before | After |
+|---|---|
+| "W.Kills.60: 3/?" | "Scourge of the wilds" · "Defeat 60 enemies on expeditions" · "600 gold · 400 XP" |
+| "D.ExtractItems.3 complete!" | "Small haul complete!" |
+| "Can't buy LineageRare: … first.." | "Can't buy Chosen Rare lineage: finish or skip the tutorial first." |
+| "Mock purchase Shards100: Granted" | "Mock purchase, 100 Aether Shards: granted." |
+| "district loot (GDE.Pool.H.D02.Work)" | "loot found in Hollowmere, district 2" |
+| "crafted (recipe GDE.Recipe.113)" | "crafted at your home Workshop" |
+| "NorthWest" (Watch bounty) | "north-west quarter" |
+| "Spell mastery: FrostBolt …" / "SpellTrial: 12.34 s." | "Frost Bolt" / "Spell trial: 12.34 s." |
+| "Suggested next goal: ChoosePath" | removed under Ui048 (Goals owns it); flag-off shows the goal's sentence |
+| "user 123456 - 500" (leaderboard) | "a player on another server - 500" |
+| "healBonus +12%" | "Spell healing +12%" (B14) |
+| store row "LineageRoll (Random) - 149 (mock)" | "Lineage roll · 49 Robux (mock)" |
+
+### 0.6 Lineage system against the approved design (update of §4a)
+
+These rows of the §4a table changed:
+- **Guaranteed purchase of a chosen lineage, by rarity:** now **implemented as a mock** (§0.4 item 4).
+- **Premium roll price 49 R$:** now **corrected**.
+- **Preview before replacing:** now **implemented** (§0.4 item 3).
+- **Stale Shards after a mock purchase:** **fixed**.
+
+Unchanged:
+- real Robux purchases stay **not built, by rule** (A24);
+- the PolicyService eligibility check is a fixed "allowed" mock until real purchases.
+
+`tests/StatNames048` covers the prices, the grant through IdentityService (non-yielding, inside the claim), the snapshot refresh and the readable preview.
+
+### 0.7 Replacement tome transaction (founder item), Studio
+
+| Step | Result |
+|---|---|
+| Ground Conduit, never learned | listed at 150, first purchase charged 150 |
+| Study the tome | spell learned, copy consumed |
+| Known, no copy held | replacement quote 25 |
+| Known, a copy held | full price 150 |
+| Tavern shop window | the same quote as `SpellbookSnapshot` |
+
+### 0.8 Connected Studio journeys (PC, Rojo-synced, mock save, `Gameplay` profile)
+
+From a fresh character, using ordinary interactions (dock and rail buttons, tabs, card actions):
+1. **Hub:** HUD with the dock during the opening lesson (`after/01`).
+2. **Journal:** Goals, then pin Earth Spike from "Pin an ambition", which gives an actionable card (`after/02`); then Quests (`after/05`) and Contracts (`after/06`).
+3. **Character:** Overview (`after/03`) → Lineage, empty state → mock purchases → pending preview, live redraw (`after/04`).
+4. **Spells › Spellbook** (`after/07`) → "Change equipment" → Items › Vault & presets (`after/08`). This cross-link works.
+5. **Items › Store:** guaranteed lineage rows (`after/09`).
+6. **World › Atlas:** regions (`after/10`).
+7. **Refusals:** purchases during the tutorial are refused with a readable reason.
+8. **Selection:** keyboard selection survives a redraw (a rail rebuilt by a snapshot keeps the selection on the new button).
+
+Earlier in 0.48, B01–B14 covered:
+- spellcasting (B01, B02);
+- expedition, extraction and recovery (B05, B07);
+- learning (B14).
+
+They were not re-run on the redesigned menu.
+
+**Not verified in Studio:**
+- touch layout and narrow screens (the rail narrows below 760 px; this was not driven);
+- gamepad;
+- a second resolution;
+- two-client social.
+
+**Test-tool limitation:** after any real or simulated mouse input, Roblox leaves keyboard selection mode, so a programmatic Enter no longer activates the selected button. Keyboard activation is therefore verified only where no mouse input came first.
+
+**Finding:** the tutorial dialogue also takes Enter to advance its lines, which competes with keyboard menu use. Recorded for the 0.5 input pass; not changed.
+
+### 0.9 What still needs humans, devices and multiplayer
+
+Technical verification is not usability validation. Owed:
+- a **moderated first-session playtest** with players new to the game (`PLAYTEST_KIT.md`), against `COMPREHENSION.md`;
+- **real phones and tablets**: touch targets, the dock on small screens, the narrow rail, safe areas (0.6);
+- **gamepad and keyboard-only** navigation (0.6);
+- **two or more clients**: squads, trades, visits (0.6);
+- the systems still marked **Open / Partial** in `COMPREHENSION.md`:
+  - housing, crafting, research and professions pages;
+  - Ghost / Red / Watch explainer;
+  - a currency explainer;
+  - mastery and ladder pages.
+
+### 0.10 Authority and handoff to 0.5
+
+**The 0.5 visual team keeps full creative authority to redesign layouts, the HUD, navigation, composition and presentation.** 0.48 is a functional foundation, not an immutable template.
+
+What 0.5 must preserve:
+- the gameplay semantics;
+- the accessibility outcomes (readable names, no ids, captions, one modal, touch parity);
+- the capabilities every page exposes;
+- the usability outcomes tested here.
+
+The contracts that make a redesign cheap are `Util/Nav`, `Util/MenuKit`, `Config/MenuGroups048` and the display helpers. Broken usability was fixed now, not deferred to 0.5.
+
 ## 1. Evidence at a glance
 
 | Check | Result |
 |---|---|
-| Full Lune suite, final tree (`tests/run --jobs 2`) | **2518 tests**: 2517 passed on the full run; the 1 failure (my stat-name table named the retired `ghostTime` stat) was fixed and its specs re-run green (0.47 closed at 2095) |
+| Full Lune suite, final tree (`tests/run --jobs 3`) | **2545 tests** after the reassessment: 2544 passed on the full run; the 1 failure (a `tests/Ui048` check matching a line the selection fix changed) was fixed and the spec re-run green (40/40). Before the reassessment: 2518 |
 | StyLua / Selene / luau-lsp strict | clean / 0 errors / 0 errors |
 | `tools/audit/reconcile048.py` | clean: 540 status rows; GDE 128 active / 4 inactive; 65/65 catalogues |
-| `tools/audit/screens048.py` (interface register) | clean: 138 surfaces, all 43 inherited screens mapped |
+| `tools/audit/screens048.py` (interface register) | clean: 143 surfaces (5 new book sections), all 43 inherited screens mapped |
 | `tools/audit/handoff048.py` | clean: 0.5 25, 0.6 12, 0.65 7, external 41, 13 benchmark scripts |
 | Studio benchmarks (PC, Rojo-synced, mock saves) | **12 of 13 run**: 8 in depth (the 6 founder priorities plus recovery and world), 4 partial; social not runnable (needs two clients). Records in `docs/audits/0.48/runtime/B01..B13` |
 | Defects found in Studio | **8 fixed and re-run green** (§4); final corrections 9-12 (§4a); 1 inherited item recorded, not changed |
@@ -163,5 +346,5 @@ Each system is behind its own flag: off in Release, on in `Gameplay` (ED-0.48-10
 
 ## 8. Decision requested
 
-1. **Accept 0.48** as recorded here, or name what must change first.
+1. **Accept the revised 0.48** (§0) as recorded here, or name what must change first.
 2. **On acceptance:** merge `integration/update-0.48` into `main` and tag `v0.48`. Nothing is published, and no production flag or profile changes.

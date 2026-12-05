@@ -38,6 +38,12 @@ function UiRules.groupOf(entry: string): string?
 	return nil
 end
 
+-- 0.48 redesign: the inherited pages a section is drawn from, in order
+-- (Config/MenuGroups048.Parts; default: the page of the same name).
+function UiRules.parts(section: string): { string }
+	return (MenuGroups048.Parts :: any)[section] or { section }
+end
+
 function UiRules.isAction(entry: string): boolean
 	for _, group in MenuGroups048.Groups do
 		if table.find(group.actions, entry) then

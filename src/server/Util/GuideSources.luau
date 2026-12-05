@@ -25,6 +25,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Activities = require(Shared.Config.Activities)
+local Achievements = require(Shared.Config.Achievements)
 local Contracts = require(Shared.Config.Contracts)
 local Expedition = require(Shared.Config.Expedition)
 local Grimoire = require(Shared.Config.Grimoire)
@@ -269,7 +270,24 @@ function GuideSources.view(player: Player, data: any, o: Owners, facts: { [strin
 	local level = facts.level or 1
 	local study = if o.SchoolStudyService then o.SchoolStudyService:View(player) else nil
 	local house = if type(data.House) == "table" then data.House else {}
+	-- 0.48 guidance: feat stat values and spell mastery XP (read only; the
+	-- same readers the Grimoire uses), so collection targets show numbers
+	local stats: { [string]: number } = {}
+	for _, achievement in Achievements.List do
+		if stats[achievement.stat] == nil then
+			stats[achievement.stat] = GrimoireRules.statValue(data, achievement.stat)
+		end
+	end
+	local mastery: { [string]: number } = {}
+	local extras = if type(data.Extras) == "table" then data.Extras.Mastery else nil
+	for spellId, xp in (if type(extras) == "table" then extras else {}) :: { [any]: any } do
+		if type(spellId) == "string" and type(xp) == "number" then
+			mastery[spellId] = xp
+		end
+	end
 	return {
+		stats = stats,
+		mastery = mastery,
 		learned = learned,
 		level = level,
 		starterDue = facts.starterDue == true,

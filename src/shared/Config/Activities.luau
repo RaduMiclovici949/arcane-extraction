@@ -629,6 +629,14 @@ return table.freeze({
 		Bounties = true,
 	}),
 	GuideMenus = table.freeze({ Quests = true, Contracts = true, Grimoire = true, Tutorial = true }),
+	-- 0.48 guidance pass: a Menu destination -> the book page it opens
+	-- (Util/Nav.open(destination, section); Config/MenuGroups048). A menu id
+	-- not listed (Tutorial) has no page: it is shown as text only.
+	MenuNav = table.freeze({
+		Quests = table.freeze({ destination = "Journal", section = "Quests" }),
+		Contracts = table.freeze({ destination = "Journal", section = "Contracts" }),
+		Grimoire = table.freeze({ destination = "World", section = "Grimoire" }),
+	}),
 	-- Bible executive filter: revoked / deferred scope never reaches scoring.
 	ExcludedScopes = table.freeze({
 		["GDE-C06"] = true, -- procedural micro-dungeons

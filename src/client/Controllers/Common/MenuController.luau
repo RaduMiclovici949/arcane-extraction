@@ -49,6 +49,8 @@ local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local LineageOdds = require(Shared.Util.LineageOdds)
+local IdentityPreview = require(Shared.Util.IdentityPreview)
+local Lineages = require(Shared.Config.Lineages)
 local Expedition = require(Shared.Config.Expedition)
 local KitTemplates = require(Shared.Config.KitTemplates)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -63,6 +65,14 @@ local MenuSections046 = require(script.Parent.Parent.Parent.Util.MenuSections046
 local MenuTabs = require(script.Parent.Parent.Parent.Util.MenuTabs)
 local GrimoireState = require(script.Parent.Parent.Parent.Util.GrimoireState)
 local Modal = require(script.Parent.Parent.Parent.Util.Modal)
+local ContractText = require(Shared.Util.ContractText)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local QuestText = require(Shared.Util.QuestText)
+local Loadout = require(Shared.Util.Loadout)
+local Regions = require(Shared.Config.Regions)
+local SettingsConfig = require(Shared.Config.Settings)
+local MenuKit = require(script.Parent.Parent.Parent.Util.MenuKit)
+local Nav = require(script.Parent.Parent.Parent.Util.Nav)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
 local MenuGroups048 = require(Shared.Config.MenuGroups048)
@@ -133,44 +143,96 @@ function MenuController:Start()
 	local subTabs: ScrollingFrame? = nil
 	local hidePanel: () -> ()
 	local goBack: () -> ()
+	-- 0.48 redesign (founder reassessment): a BOOK. Destinations on a vertical
+	-- rail (fixed count, never clipped), the destination's sections on one
+	-- row, a title that says where you are, Back and Close, and the page.
+	-- docs/audits/0.48/UI_ARCHITECTURE.md
+	local rail: Frame? = nil
+	local title: TextLabel? = nil
+	local railWidth = 150
 	if ui048 then
-		panelLimit.MaxSize = Vector2.new(460, 520)
-		tabs.Position = UDim2.fromOffset(48, 8)
-		tabs.Size = UDim2.new(1, -96, 0, 34)
+		panelLimit.MaxSize = Vector2.new(880, 620)
+		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
+		railWidth = if viewport.X < 760 then 112 else 150
+		tabs.Visible = false
+		local railFrame = Instance.new("Frame")
+		railFrame.Name = "Rail"
+		railFrame.BackgroundColor3 = Ui.Colors.Panel
+		railFrame.BackgroundTransparency = 0.3
+		railFrame.BorderSizePixel = 0
+		railFrame.Position = UDim2.fromOffset(8, 8)
+		railFrame.Size = UDim2.new(0, railWidth, 1, -16)
+		railFrame.Parent = panel
+		local railCorner = Instance.new("UICorner")
+		railCorner.CornerRadius = UDim.new(0, 8)
+		railCorner.Parent = railFrame
+		local railPad = Instance.new("UIPadding")
+		railPad.PaddingTop = UDim.new(0, 6)
+		railPad.PaddingLeft = UDim.new(0, 6)
+		railPad.PaddingRight = UDim.new(0, 6)
+		railPad.Parent = railFrame
+		local railLayout = Instance.new("UIListLayout")
+		railLayout.Padding = UDim.new(0, 4)
+		railLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		railLayout.Parent = railFrame
+		rail = railFrame
+		local left = railWidth + 20
+		local heading =
+			Ui.label(panel, "", UDim2.new(1, -(left + 88), 0, 32), UDim2.fromOffset(left, 8), 17, Ui.Colors.Gold)
+		heading.Name = "Where"
+		heading.Font = Enum.Font.GothamBold
+		heading.TextTruncate = Enum.TextTruncate.AtEnd
+		heading.TextWrapped = false
+		title = heading
 		local back = Ui.button(panel, "<", UDim2.fromOffset(32, 32), function()
 			goBack()
 		end)
 		back.Name = "Back"
-		back.Position = UDim2.fromOffset(8, 8)
+		back.AnchorPoint = Vector2.new(1, 0)
+		back.Position = UDim2.new(1, -46, 0, 8)
 		local close = Ui.button(panel, "X", UDim2.fromOffset(32, 32), function()
 			hidePanel()
 		end)
 		close.Name = "Close"
 		close.AnchorPoint = Vector2.new(1, 0)
 		close.Position = UDim2.new(1, -8, 0, 8)
+		-- the sections: one row that wraps (at most 4 sections + actions)
 		local sub = Instance.new("ScrollingFrame")
 		sub.Name = "GroupTabs"
+		sub.Selectable = false -- a re-render must not park keyboard selection on the strip
 		sub.BorderSizePixel = 0
 		sub.CanvasSize = UDim2.fromOffset(0, 0)
-		sub.AutomaticCanvasSize = Enum.AutomaticSize.X
-		sub.ScrollingDirection = Enum.ScrollingDirection.X
-		sub.ScrollBarThickness = 4
+		sub.ScrollingEnabled = false
+		sub.ScrollBarThickness = 0
 		sub.BackgroundTransparency = 1
-		sub.Size = UDim2.new(1, -20, 0, 34)
-		sub.Position = UDim2.fromOffset(10, 46)
+		sub.Size = UDim2.new(1, -(left + 8), 0, 34)
+		sub.AutomaticSize = Enum.AutomaticSize.Y
+		sub.Position = UDim2.fromOffset(left, 46)
 		sub.Parent = panel
 		Ui.clipSelection(sub)
 		local subLayout = Instance.new("UIListLayout")
 		subLayout.FillDirection = Enum.FillDirection.Horizontal
-		subLayout.Padding = UDim.new(0, 4)
+		subLayout.Wraps = true
+		subLayout.Padding = UDim.new(0, 6)
+		subLayout.SortOrder = Enum.SortOrder.LayoutOrder
 		subLayout.Parent = sub
 		subTabs = sub
-		list.Position = UDim2.fromOffset(10, 86)
-		list.Size = UDim2.new(1, -20, 1, -94)
+		local function placeList()
+			local top = 46 + math.max(34, sub.AbsoluteSize.Y) + 8
+			list.Position = UDim2.fromOffset(left, top)
+			list.Size = UDim2.new(1, -(left + 8), 1, -(top + 8))
+		end
+		sub:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeList)
+		placeList()
+		list.ScrollBarThickness = 8
+		local listLayout = list:FindFirstChildWhichIsA("UIListLayout")
+		if listLayout then
+			listLayout.Padding = UDim.new(0, 6)
+		end
 	end
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
-	local current = "Settings"
+	local current = if ui048 then MenuGroups048.Landing.section else "Settings"
 	local selectedChest = 1
 	local marketTemplate: string? = nil
 	local marketSearch = ""
@@ -179,7 +241,18 @@ function MenuController:Start()
 	local render: () -> ()
 	local leaderboardPeriod = "Lifetime"
 
+	-- 0.48 redesign: every page is built from Util/MenuKit (headings, cards,
+	-- progress, actions). `kit` is rebuilt for each render; `row` / `heading`
+	-- forward to it so inherited pages keep working unchanged.
+	local kit: MenuKit.Kit = MenuKit.new(list, touch)
+	local function heading(text: string)
+		kit.heading(text)
+	end
 	local function row(text: string, buttonText: string?, onClick: (() -> ())?)
+		if ui048 then
+			kit.row(text, buttonText, onClick)
+			return
+		end
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
 		frame.Size = UDim2.new(1, -8, 0, 26)
@@ -216,52 +289,145 @@ function MenuController:Start()
 	local function difficulty(tier: any): string
 		return DIFFICULTY[if typeof(tier) == "number" then math.clamp(tier, 1, 4) else 1]
 	end
-	sections.Contracts = function()
-		local s = snapshots.ContractSnapshot
+	-- 0.48 redesign: the contract board as cards (what to do, what you get,
+	-- how far along you are), active contracts first
+	local function contractCards(s: any)
+		kit.text(Text.format("Ui.Contracts.How", { max = s.max }), true)
+		kit.heading(Text.format("Ui.Contracts.Active", { n = #s.active, max = s.max }))
+		if #s.active == 0 then
+			kit.empty(Text.get("Ui.Contracts.NoneActive"))
+		end
+		for _, active in s.active do
+			local template = Contracts.ById[active.Template]
+			if active.Authored then
+				kit.card({
+					title = ContractText.title(active),
+					lines = { Text.get("Ui.Contracts.Authored") },
+					actions = {
+						{
+							text = Text.get("Ui.Contracts.OpenQuests"),
+							onClick = function()
+								Nav.open("Journal", "Quests")
+							end,
+						},
+					},
+				})
+			else
+				kit.card({
+					title = ContractText.title(active),
+					subtitle = ContractText.difficulty(active),
+					lines = {
+						ContractText.objective(active) or "",
+						Text.format("Ui.Contracts.Reward", { reward = ContractText.reward(active) }),
+					},
+					progress = if template
+						then { have = math.min(tonumber(active.Progress) or 0, template.count), need = template.count }
+						else nil,
+					accent = Ui.Colors.Gold,
+				})
+			end
+		end
 		local categories: { string } = { "Daily", "Weekly" }
 		if s.fieldBoards then
 			table.insert(categories, "Grand")
 			table.insert(categories, "Career")
 		end
+		local full = #s.active >= s.max
 		for _, category in categories do
+			kit.heading(Text.get(`Ui.Contracts.Board.{category}`))
 			if category == "Daily" or category == "Weekly" then
-				row(Text.format("Ui.Menu.Board", { category = category }), Text.get("Ui.Menu.Reroll"), function()
+				kit.row(Text.get("Ui.Contracts.RerollHow"), Text.get("Ui.Menu.Reroll"), function()
 					Net.get("RequestContractReroll"):FireServer(category)
 				end)
-			else
-				row(Text.format("Ui.Menu.Contracts", { category = category }))
 			end
+			local offers: { any } = {}
 			for _, offer in (s.fieldBoards and s.fieldBoards[category]) or {} do
-				local template = Contracts.ById[offer.id]
-				local label = if template and template.mapId
-					then Text.format("Ui.Menu.Extractions", { title = offer.title, count = template.count })
-					else offer.title
-				label ..= ` · {difficulty(offer.tier or (template and template.tier))}`
-				row(label, Text.get("Ui.Menu.Accept"), function()
-					Net.get("RequestContractAccept"):FireServer(offer.key)
-				end)
+				table.insert(offers, { subject = offer, key = offer.key })
 			end
 			for _, id in (s.boards and s.boards[category]) or {} do
-				local t = Contracts.ById[id]
-				row(
-					Text.format(
-						"Ui.Menu.Gold",
-						{ id = id, difficulty = difficulty(t and t.tier), value = t and t.reward.gold or 0 }
-					),
-					Text.get("Ui.Menu.Accept"),
-					function()
-						Net.get("RequestContractAccept"):FireServer(id)
-					end
-				)
+				table.insert(offers, { subject = id, key = id })
+			end
+			if #offers == 0 then
+				kit.empty(Text.get("Ui.Contracts.NoOffers"))
+			end
+			for _, offer in offers do
+				kit.card({
+					title = ContractText.title(offer.subject),
+					subtitle = ContractText.difficulty(offer.subject),
+					lines = {
+						ContractText.objective(offer.subject) or "",
+						Text.format("Ui.Contracts.Reward", { reward = ContractText.reward(offer.subject) }),
+					},
+					actions = if full
+						then nil
+						else {
+							{
+								text = Text.get("Ui.Menu.Accept"),
+								onClick = function()
+									Net.get("RequestContractAccept"):FireServer(offer.key)
+								end,
+							},
+						},
+				})
+			end
+			if full and #offers > 0 then
+				kit.text(Text.get("Ui.Contracts.Full"), true)
 			end
 		end
-		row(Text.format("Ui.Menu.Active", { activeCount = #s.active, max = s.max }))
-		for _, active in s.active do
-			local t = Contracts.ById[active.Template]
-			if active.Authored then
-				row(Text.format("Ui.Menu.TrackInQuests", { Title = active.Title }))
-			else
-				row(`  {active.Title or active.Template}: {active.Progress}/{t and t.count or "?"}`)
+	end
+
+	sections.Contracts = function()
+		local s = snapshots.ContractSnapshot
+		if ui048 then
+			contractCards(s)
+		end
+		if not ui048 then
+			local categories: { string } = { "Daily", "Weekly" }
+			if s.fieldBoards then
+				table.insert(categories, "Grand")
+				table.insert(categories, "Career")
+			end
+			for _, category in categories do
+				if category == "Daily" or category == "Weekly" then
+					row(Text.format("Ui.Menu.Board", { category = category }), Text.get("Ui.Menu.Reroll"), function()
+						Net.get("RequestContractReroll"):FireServer(category)
+					end)
+				else
+					row(Text.format("Ui.Menu.Contracts", { category = category }))
+				end
+				for _, offer in (s.fieldBoards and s.fieldBoards[category]) or {} do
+					local template = Contracts.ById[offer.id]
+					local label = if template and template.mapId
+						then Text.format("Ui.Menu.Extractions", { title = offer.title, count = template.count })
+						else offer.title
+					label ..= ` · {difficulty(offer.tier or (template and template.tier))}`
+					row(label, Text.get("Ui.Menu.Accept"), function()
+						Net.get("RequestContractAccept"):FireServer(offer.key)
+					end)
+				end
+				for _, id in (s.boards and s.boards[category]) or {} do
+					local t = Contracts.ById[id]
+					row(
+						Text.format("Ui.Menu.Gold", {
+							id = ContractText.title(id),
+							difficulty = difficulty(t and t.tier),
+							value = t and t.reward.gold or 0,
+						}),
+						Text.get("Ui.Menu.Accept"),
+						function()
+							Net.get("RequestContractAccept"):FireServer(id)
+						end
+					)
+				end
+			end
+			row(Text.format("Ui.Menu.Active", { activeCount = #s.active, max = s.max }))
+			for _, active in s.active do
+				local t = Contracts.ById[active.Template]
+				if active.Authored then
+					row(Text.format("Ui.Menu.TrackInQuests", { Title = active.Title }))
+				else
+					row(`  {ContractText.progress(active)}`)
+				end
 			end
 		end
 		-- 0.47 G04 (Endgame047): veteran contracts, earned shards and the
@@ -307,8 +473,132 @@ function MenuController:Start()
 			end
 		end
 	end
+	-- 0.48 redesign: Items › Vault & presets as explained cards
+	local vaultPicker = false
+	local function storageCards(s: any)
+		kit.text(Text.get("Ui.Storage.How"), true)
+		kit.card({
+			title = Text.format("Ui.Menu.SoulboundPouch", { pouchCount = #s.pouch, pouchSlots = s.pouchSlots }),
+			lines = { Text.get("Ui.Storage.PouchHow") },
+		})
+		for _, item in s.pouch do
+			kit.row(`  {itemName(item)}`, Text.get("Ui.Menu.TakeOut"), function()
+				Net.get("RequestPouch"):FireServer(item.uid, false)
+			end)
+		end
+		kit.card({
+			title = Text.format("Ui.Menu.EternalVault", { eternalCount = #s.eternal, eternalSlots = s.eternalSlots }),
+			lines = { Text.get("Ui.Storage.VaultHow") },
+			actions = {
+				{
+					text = Text.get(if vaultPicker then "Ui.Storage.HidePicker" else "Ui.Storage.ShowPicker"),
+					onClick = function()
+						vaultPicker = not vaultPicker
+						render()
+					end,
+				},
+			},
+		})
+		for _, item in s.eternal do
+			kit.row(`  {itemName(item)}`, Text.get("Ui.Menu.ToStash"), function()
+				Net.get("RequestEternal"):FireServer(item.uid, false)
+			end)
+		end
+		if vaultPicker then
+			local inventory = snapshots.InventorySnapshot
+			local any = false
+			for _, item in inventory and inventory.stash or {} do
+				if not item.bound then
+					any = true
+					kit.row(
+						Text.format("Ui.Menu.Stash", { itemName = itemName(item) }),
+						Text.get("Ui.Menu.ToVault"),
+						function()
+							Net.get("RequestEternal"):FireServer(item.uid, true)
+						end
+					)
+				end
+			end
+			if not any then
+				kit.empty(Text.get("Ui.Storage.NothingToProtect"))
+			end
+		end
+		kit.heading(Text.get("Ui.Storage.Presets"))
+		kit.text(Text.get("Ui.Storage.PresetsHow"), true)
+		local lastAt, lastIndex = -1, nil
+		for key, preset in s.presets or {} do
+			if (tonumber(preset.LastUsed) or -1) > lastAt then
+				lastAt, lastIndex = tonumber(preset.LastUsed) or -1, tonumber(key)
+			end
+		end
+		for index = 1, s.presetSlots or 3 do
+			local preset = (s.presets or {})[tostring(index)]
+			local kits = KitTemplates.List
+			local template = kits[kitChoice[index] or 1]
+			local actions = {
+				{
+					text = Text.get("Ui.Storage.SaveCurrent"),
+					onClick = function()
+						Net.get("RequestPreset"):FireServer(index, "Save")
+					end,
+				},
+			}
+			if preset then
+				table.insert(actions, {
+					text = Text.get("Ui.Menu.Apply"),
+					onClick = function()
+						Net.get("RequestPreset"):FireServer(index, "Apply")
+					end,
+				})
+				table.insert(actions, {
+					text = Text.get("Ui.Menu.Name"),
+					onClick = function()
+						local names = Expedition.PresetNames
+						local at = table.find(names, preset.Name or "") or 0
+						Net.get("RequestPreset"):FireServer(index, "Name", names[at % #names + 1])
+					end,
+				})
+			end
+			table.insert(actions, {
+				text = Text.get("Ui.Menu.KitNext"),
+				onClick = function()
+					kitChoice[index] = (kitChoice[index] or 1) % #kits + 1
+					render()
+				end,
+			})
+			table.insert(actions, {
+				text = Text.get("Ui.Menu.KitUse"),
+				onClick = function()
+					Net.get("RequestPreset"):FireServer(index, "Template", template.id)
+				end,
+			})
+			kit.card({
+				title = Text.format("Ui.Storage.PresetTitle", {
+					index = index,
+					name = if preset and preset.Name then preset.Name else Text.get("Ui.Storage.PresetEmpty"),
+				}),
+				subtitle = if index == lastIndex then Text.get("Ui.Storage.LastUsed") else nil,
+				lines = { Text.format("Ui.Menu.KitTemplate", { name = template.name }) },
+				actions = actions,
+				accent = if index == lastIndex then Ui.Colors.Gold else nil,
+			})
+			-- the quote rows (buy missing / refill) say which preset they serve
+			MenuSections046.presetQuote(function(text: string, buttonText: string?, onClick: (() -> ())?)
+				kit.row(
+					if text == "" then Text.format("Ui.Storage.ForPreset", { index = index }) else text,
+					buttonText,
+					onClick
+				)
+			end, snapshots, index)
+		end
+	end
+
 	sections.Storage = function()
 		local s = snapshots.StorageSnapshot
+		if ui048 then
+			storageCards(s)
+			return
+		end
 		row(Text.format("Ui.Menu.SoulboundPouch", { pouchCount = #s.pouch, pouchSlots = s.pouchSlots }))
 		for _, item in s.pouch do
 			row(`  {itemName(item)}`, Text.get("Ui.Menu.TakeOut"), function()
@@ -363,13 +653,13 @@ function MenuController:Start()
 			end)
 			-- 0.47 B05: exploration kit templates fill this slot's wish list
 			local kits = KitTemplates.List
-			local kit = kits[kitChoice[index] or 1]
-			row(Text.format("Ui.Menu.KitTemplate", { name = kit.name }), Text.get("Ui.Menu.KitNext"), function()
+			local template = kits[kitChoice[index] or 1]
+			row(Text.format("Ui.Menu.KitTemplate", { name = template.name }), Text.get("Ui.Menu.KitNext"), function()
 				kitChoice[index] = (kitChoice[index] or 1) % #kits + 1
 				render()
 			end)
 			row("", Text.get("Ui.Menu.KitUse"), function()
-				Net.get("RequestPreset"):FireServer(index, "Template", kit.id)
+				Net.get("RequestPreset"):FireServer(index, "Template", template.id)
 			end)
 			MenuSections046.presetQuote(row, snapshots, index)
 		end
@@ -482,13 +772,19 @@ function MenuController:Start()
 				row(
 					`  {board.category} ({board.period or "Lifetime"}) #{rank}: {if who
 						then who.DisplayName
-						else `user {entry.userId}`} - {entry.value}`
+						else Text.get("Ui.Menu048.AnotherPlayer")} - {entry.value}`
 				)
 			end
 		end
+		-- the onboarding goal id is a key, never shown as is; under Ui048 the
+		-- Journal › Goals page owns the recommendation
 		local goal = LocalPlayer:GetAttribute("NextGoal")
-		if typeof(goal) == "string" and goal ~= "" then
-			row(Text.format("Ui.Menu.SuggestedNextGoal", { goal = goal }))
+		if not ui048 and typeof(goal) == "string" and goal ~= "" then
+			local key = `Onboarding.{goal}`
+			local said = Text.get(key)
+			if said ~= key then
+				row(Text.format("Ui.Menu.SuggestedNextGoal", { goal = said }))
+			end
 		end
 		if s and #s.history > 0 then
 			local extracted, died, arrested, gold = 0, 0, 0, 0
@@ -563,9 +859,71 @@ function MenuController:Start()
 		row(Text.format("Ui.Menu.Reputation", { concat = table.concat(rep, ", ") }))
 		row(Text.get("Ui.Menu.GrimoireAtlasAndYour"))
 	end
+	-- 0.48 redesign: Spells › Spellbook says where the hotbar spells come
+	-- from, what learning means, and what to do next
+	local function spellbookCards(book: any)
+		kit.text(Text.get("Ui.Spells.How"), true)
+		kit.heading(Text.get("Ui.Spells.Hotbar"))
+		local equipped = Loadout.decode(LocalPlayer:GetAttribute("Loadout") :: string?)
+		local names = {}
+		for _, spellId in equipped do
+			if spellId ~= "" then
+				table.insert(names, DisplayNames.spell(spellId))
+			end
+		end
+		kit.card({
+			title = if #names > 0 then table.concat(names, " · ") else Text.get("Ui.Spells.HotbarEmpty"),
+			lines = { Text.get("Ui.Spells.HotbarHow") },
+			actions = {
+				{
+					text = Text.get("Ui.Spells.ChangeGear"),
+					onClick = function()
+						Nav.open("Items", "Storage")
+					end,
+				},
+			},
+		})
+		kit.heading(Text.format("Ui.Spells.Learned", { n = #book.learned }))
+		if #book.learned == 0 then
+			kit.empty(Text.get("Ui.Spells.LearnedNone"))
+		else
+			local learned = {}
+			for _, spellId in book.learned do
+				table.insert(learned, DisplayNames.spell(spellId))
+			end
+			kit.text(table.concat(learned, ", "))
+		end
+		if book.studyable and #book.studyable > 0 then
+			kit.heading(Text.get("Ui.Spells.Study"))
+			for _, tome in book.studyable do
+				kit.row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
+					Net.get("RequestStudyTome"):FireServer(tome.uid)
+				end)
+			end
+		end
+		if #book.offers > 0 then
+			kit.heading(Text.get("Ui.Spells.Replacements"))
+			kit.text(Text.get("Ui.Spells.ReplacementsHow"), true)
+			for _, offer in book.offers do
+				kit.row(
+					Text.format("Ui.Menu.ReplacementTomeGold", { name = offer.name, price = offer.price }),
+					Text.get("Ui.Menu.Buy"),
+					function()
+						Net.get("RequestReplacementTome"):FireServer(offer.spellId)
+					end
+				)
+			end
+		end
+		kit.heading(Text.get("Ui.Spells.GetMore"))
+		kit.text(Text.get("Ui.Spells.GetMoreHow"), true)
+		kit.go(Text.get("Ui.Spells.PinSpell"), "Journal", "Goals")
+	end
+
 	sections.Spellbook = function()
 		local book = snapshots.SpellbookSnapshot
-		if book then
+		if book and ui048 then
+			spellbookCards(book)
+		elseif book then
 			row(Text.format("Ui.Menu.SpellbookSpellsLearnedKnowledge", { learnedCount = #book.learned }))
 			for _, tome in book.studyable or {} do
 				row(Text.format("Ui.Menu.StudyTome", { name = tome.name }), Text.get("Ui.Menu.Study"), function()
@@ -813,10 +1171,32 @@ function MenuController:Start()
 		row(Text.get("Ui.Menu.MOCKShopStudioOnly"))
 		local Products = require(Shared.Config.Products)
 		for _, product in Products.List do
+			if product.grants == "LineageGuaranteed" then
+				-- A08 guaranteed purchase: pick the exact lineage, see what it gives
+				row(Text.format("Ui.IdentityPreview.BuyHeader", {
+					price = product.displayPrice,
+					rarity = product.rarity or "",
+				}))
+				for _, lineage in Lineages.List do
+					if lineage.rarity == product.rarity then
+						row(
+							Text.format("Ui.IdentityPreview.BuyRow", {
+								title = IdentityPreview.title(lineage.id),
+								list = IdentityPreview.describe(lineage.id),
+							}),
+							Text.get("Ui.Menu.MockBuy"),
+							function()
+								Net.get("RequestMockPurchase"):FireServer(product.sku, { lineageId = lineage.id })
+							end
+						)
+					end
+				end
+				continue
+			end
 			row(
 				Text.format(
 					"Ui.Menu.Mock",
-					{ sku = product.sku, kind = product.kind, displayPrice = product.displayPrice }
+					{ sku = DisplayNames.product(product.sku), displayPrice = product.displayPrice }
 				),
 				Text.get("Ui.Menu.MockBuy"),
 				function()
@@ -906,13 +1286,121 @@ function MenuController:Start()
 			end,
 		}
 	end
+	-- 0.48 redesign: Journal › Quests as cards (Shared/Util/QuestText): what
+	-- to do now, progress, who gives it and where, the reward when known
+	local questsShown = 12
+	local function questCards()
+		local snapshot = snapshots.QuestSnapshot
+		if not snapshot then
+			kit.empty(Text.get("Ui.Quests.Loading"))
+			return
+		end
+		local pins = SettingsController and SettingsController:Pins() or {}
+		local maxPins = SettingsConfig.MaxPins
+		kit.text(Text.format("Ui.Quests.How", { n = #pins, max = maxPins }), true)
+		local active: { QuestText.Info }, open: { QuestText.Info } = {}, {}
+		for _, info in QuestText.list(snapshot) do
+			table.insert(if info.active then active else open, info)
+		end
+		local function card(info: QuestText.Info)
+			local lines = { info.objective }
+			if info.progress then
+				table.insert(lines, info.progress)
+			end
+			table.insert(lines, Text.format("Ui.Quests.Where", { where = info.where }))
+			if info.reward then
+				table.insert(lines, Text.format("Ui.Contracts.Reward", { reward = info.reward }))
+			end
+			if info.context then
+				table.insert(lines, info.context)
+			end
+			local pinned = table.find(pins, info.id) ~= nil
+			kit.card({
+				title = info.title,
+				subtitle = if info.ready then Text.get("Ui.Quests.Ready") else nil,
+				lines = lines,
+				accent = if info.ready then Ui.Colors.Good elseif pinned then Ui.Colors.Gold else nil,
+				actions = if info.active and SettingsController
+					then {
+						{
+							text = Text.get(if pinned then "Ui.Quests.Unpin" else "Ui.Quests.Pin"),
+							onClick = function()
+								SettingsController:SetPin(info.id, not pinned)
+								render()
+							end,
+						},
+					}
+					else nil,
+			})
+		end
+		kit.heading(Text.format("Ui.Quests.Active", { n = #active }))
+		if #active == 0 then
+			kit.empty(Text.get("Ui.Quests.NoneActive"))
+		end
+		for _, info in active do
+			card(info)
+		end
+		kit.heading(Text.format("Ui.Quests.Open", { n = #open }))
+		if #open == 0 then
+			kit.empty(Text.get("Ui.Quests.NoneOpen"))
+		end
+		for index, info in open do
+			if index > questsShown then
+				kit.row(
+					Text.format("Ui.Quests.More", { n = #open - questsShown }),
+					Text.get("Ui.Quests.ShowMore"),
+					function()
+						questsShown += 12
+						render()
+					end
+				)
+				break
+			end
+			card(info)
+		end
+	end
 	sections.Quests = function()
-		MenuTabs.quests(ctx())
+		if ui048 then
+			questCards()
+		else
+			MenuTabs.quests(ctx())
+		end
+	end
+	-- 0.48 redesign: Journal › Goals = the Adventure Guide's recommendation and
+	-- the pinned ambitions, as actionable cards (GuideController owns them)
+	sections.Goals = function()
+		if GuideController and GuideController.MenuGoals then
+			GuideController:MenuGoals(kit)
+		else
+			kit.empty(Text.get("Ui.Menu048.GoalsLoading"))
+		end
 	end
 	sections.Grimoire = function()
 		MenuTabs.grimoire(ctx())
 	end
 	sections.Atlas = function()
+		if ui048 then
+			-- 0.48 redesign: where you can go, before what you have recorded
+			kit.heading(Text.get("Ui.Atlas.Regions"))
+			kit.text(Text.get("Ui.Atlas.RegionsHow"), true)
+			local level = tonumber(LocalPlayer:GetAttribute("Level")) or 1
+			for _, region in Regions.List do
+				if not region.flag or FeatureFlags.isEnabled(region.flag) then
+					local open = level >= region.minLevel
+					kit.card({
+						title = region.displayName,
+						subtitle = Text.format("Ui.Atlas.Tier", { tier = region.tier }),
+						lines = {
+							if open
+								then Text.get("Ui.Atlas.Open")
+								else Text.format("Ui.Atlas.Locked", { level = region.minLevel }),
+						},
+						accent = if open then Ui.Colors.Good else nil,
+					})
+				end
+			end
+			kit.heading(Text.get("Ui.Atlas.Recorded"))
+		end
 		MenuTabs.atlas(ctx())
 	end
 	sections.Chronicle = function()
@@ -955,6 +1443,9 @@ function MenuController:Start()
 			return marketPrice
 		end,
 		list = list,
+		kit = function(): MenuKit.Kit
+			return kit
+		end,
 	})
 	local order = {
 		"Journal",
@@ -996,6 +1487,21 @@ function MenuController:Start()
 		Spellbook = "SpellbookSnapshot", -- 0.48 WP08 (Ui048 only; not in `order`)
 	}
 
+	-- the inherited pages that make up a section, in order, that are live now
+	local function liveParts(section: string): { string }
+		local out: { string } = {}
+		for _, part in UiRules.parts(section) do
+			local need = needs[part]
+			local ready = if part == "Goals"
+				then GuideController ~= nil and GuideController:Available()
+				else need == nil or snapshots[need] ~= nil
+			if sections[part] and ready then
+				table.insert(out, part)
+			end
+		end
+		return out
+	end
+
 	-- 0.48 WP08: which tab is shown (keeps the Back stack and per-group memory)
 	local function selectTab(name: string)
 		current = name
@@ -1008,8 +1514,7 @@ function MenuController:Start()
 		local out: { [string]: boolean } = {}
 		for _, group in MenuGroups048.Groups do
 			for _, tab in group.tabs do
-				local need = needs[tab]
-				if sections[tab] and (need == nil or snapshots[need] ~= nil) then
+				if #liveParts(tab) > 0 then
 					out[tab] = true
 				end
 			end
@@ -1038,7 +1543,14 @@ function MenuController:Start()
 		end
 	end
 
-	local function groupButton(parent: Instance, text: string, selected: boolean, color: Color3?, onClick: () -> ())
+	local function groupButton(
+		parent: Instance,
+		text: string,
+		selected: boolean,
+		color: Color3?,
+		onClick: () -> (),
+		order: number?
+	)
 		local button = Ui.button(
 			parent,
 			if selected then `> {text}` else text, -- non-colour cue for the selection (PX02-73)
@@ -1047,16 +1559,41 @@ function MenuController:Start()
 			if selected then Ui.Colors.Good else color
 		)
 		button.AutomaticSize = Enum.AutomaticSize.X
+		button.LayoutOrder = order or 0
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0, 8)
 		pad.PaddingRight = UDim.new(0, 8)
 		pad.Parent = button
 	end
 
+	local function railButton(text: string, selected: boolean, order: number, onClick: () -> ())
+		local button = Ui.button(
+			rail :: Frame,
+			if selected then `›  {text}` else text, -- non-colour cue for the selection (PX02-73)
+			UDim2.new(1, 0, 0, if touch then 44 else 38),
+			onClick,
+			if selected then Ui.Colors.Good else nil
+		)
+		button.LayoutOrder = order
+		button.TextXAlignment = Enum.TextXAlignment.Left
+		button.TextSize = 14
+		local pad = Instance.new("UIPadding")
+		pad.PaddingLeft = UDim.new(0, 10)
+		pad.Parent = button
+	end
+
 	local function renderGrouped()
 		saveScroll()
 		Ui.clearRows(list)
-		for _, frame in { tabs, subTabs :: ScrollingFrame } do
+		kit = MenuKit.new(list, touch)
+		local holders: { Instance } = {}
+		if rail then
+			table.insert(holders, rail)
+		end
+		if subTabs then
+			table.insert(holders, subTabs)
+		end
+		for _, frame in holders do
 			for _, child in frame:GetChildren() do
 				if child:IsA("GuiButton") then
 					child:Destroy()
@@ -1065,12 +1602,13 @@ function MenuController:Start()
 		end
 		local live = available()
 		if not live[current] then
-			current = "Settings"
+			local landing = MenuGroups048.Landing.section
+			current = if live[landing] then landing else "Settings"
 		end
 		local views = UiRules.groups(live)
 		local groupId = UiRules.groupOf(current) or "Settings"
-		for _, view in views do
-			groupButton(tabs, Text.get(`Ui.Menu048.Group.{view.id}`), view.id == groupId, nil, function()
+		for index, view in views do
+			railButton(Text.get(`Ui.Menu048.Group.{view.id}`), view.id == groupId, index, function()
 				local entry = UiRules.entryFor(nav, view)
 				if entry and UiRules.isAction(entry) then
 					runAction(entry)
@@ -1080,28 +1618,38 @@ function MenuController:Start()
 				end
 			end)
 		end
+		if title then
+			title.Text = Text.format("Ui.Menu048.Where", {
+				group = Text.get(`Ui.Menu048.Group.{groupId}`),
+				section = Text.get(`Ui.Menu048.Tab.{current}`),
+			})
+		end
 		for _, view in views do
 			if view.id == groupId then
-				for _, entry in view.entries do
+				local onlyOne = #view.entries == 1
+				for index, entry in view.entries do
 					local action = UiRules.isAction(entry)
-					groupButton(
-						subTabs :: ScrollingFrame,
-						Text.get(if action then `Ui.Menu048.Action.{entry}` else `Ui.Menu048.Tab.{entry}`),
-						entry == current,
-						if action then Ui.Colors.Panel else nil,
-						function()
-							if action then
-								runAction(entry)
-							else
-								selectTab(entry)
-								render()
-							end
-						end
-					)
+					if not (onlyOne and not action) then
+						groupButton(
+							subTabs :: ScrollingFrame,
+							Text.get(if action then `Ui.Menu048.Action.{entry}` else `Ui.Menu048.Tab.{entry}`),
+							entry == current,
+							if action then Ui.Colors.Panel else nil,
+							function()
+								if action then
+									runAction(entry)
+								else
+									selectTab(entry)
+									render()
+								end
+							end,
+							index
+						)
+					end
 				end
 			end
 		end
-		-- PX06-27: a hub-only tab on an expedition says why instead of vanishing
+		-- PX06-27: a hub-only section on an expedition says why instead of vanishing
 		if PlaceInfo.kind() == "Map" then
 			for _, tab in UiRules.hubOnlyIn(groupId) do
 				if not live[tab] then
@@ -1114,16 +1662,23 @@ function MenuController:Start()
 						function()
 							unavailableNote = name
 							render()
-						end
+						end,
+						50
 					)
 				end
 			end
 		end
 		if unavailableNote then
-			row(Text.format("Ui.Menu048.HubOnly", { name = unavailableNote }))
+			kit.text(Text.format("Ui.Menu048.HubOnly", { name = unavailableNote }), true)
 			unavailableNote = nil
 		end
-		sections[current]()
+		local parts = liveParts(current)
+		for _, part in parts do
+			if #parts > 1 then
+				heading(Text.get(`Ui.Menu048.Part.{part}`))
+			end
+			sections[part]()
+		end
 		renderedTab = current
 		local saved = nav.scroll[current]
 		task.defer(function()
@@ -1134,7 +1689,33 @@ function MenuController:Start()
 
 	render = function()
 		if ui048 then
+			-- a snapshot redraws the page; keyboard / gamepad selection would
+			-- point at a destroyed button, so re-select its replacement (same
+			-- strip, same label)
+			local GuiService = game:GetService("GuiService")
+			local selected = GuiService.SelectedObject
+			local holder: string?, label: string? = nil, nil
+			if selected and selected:IsDescendantOf(panel) and selected:IsA("TextButton") then
+				holder = (selected.Parent :: Instance).Name
+				label = string.gsub(selected.Text, "^[›>]%s+", "")
+			end
 			renderGrouped()
+			if
+				holder
+				and label
+				and (GuiService.SelectedObject == nil or not GuiService.SelectedObject:IsDescendantOf(panel))
+			then
+				for _, child in panel:GetDescendants() do
+					if
+						child:IsA("TextButton")
+						and (child.Parent :: Instance).Name == holder
+						and string.gsub(child.Text, "^[›>]%s+", "") == label
+					then
+						GuiService.SelectedObject = child
+						break
+					end
+				end
+			end
 			return
 		end
 		Ui.clearRows(list)
@@ -1269,11 +1850,7 @@ function MenuController:Start()
 		return UiRules.transactionalTab(current)
 	end)
 
-	toggleMenu = function()
-		if panel.Visible then
-			hidePanel()
-			return
-		end
+	local function openPanel()
 		panel.Visible = true
 		Modal.opened("Menu")
 		if panel.Visible then
@@ -1295,7 +1872,119 @@ function MenuController:Start()
 			render()
 		end
 	end
+	toggleMenu = function()
+		if panel.Visible then
+			hidePanel()
+			return
+		end
+		openPanel()
+	end
 	toggle.MouseButton1Click:Connect(toggleMenu :: () -> ())
+
+	-- 0.48 redesign: any controller can send the player to a page of the book
+	-- (Guide, ambitions, notices, the HUD dock): Util/Nav.open(destination, section)
+	Nav.setCloser(function()
+		if panel.Visible then
+			hidePanel()
+		end
+	end)
+	-- the Goals page follows the Guide (a new snapshot or catalogue)
+	if GuideController and GuideController.OnChanged then
+		GuideController:OnChanged(function()
+			if panel.Visible and current == "Goals" then
+				render()
+			end
+		end)
+	end
+	Nav.setHandler(function(destination: string, section: string?)
+		if not ui048 then
+			if not panel.Visible then
+				openPanel()
+			end
+			return
+		end
+		local live = available()
+		local target: string? = if section and live[section] then section else nil
+		if not target then
+			for _, view in UiRules.groups(live) do
+				if view.id == destination then
+					target = UiRules.entryFor(nav, view)
+				end
+			end
+		end
+		if target and not UiRules.isAction(target) then
+			selectTab(target)
+		end
+		if panel.Visible then
+			render()
+		else
+			openPanel()
+		end
+	end)
+
+	-- 0.48 redesign: the HUD dock, one tap to the four most used destinations
+	-- (the Menu button under it opens the book where you left it)
+	if ui048 then
+		local dock = Instance.new("Frame")
+		dock.Name = "Dock"
+		dock.BackgroundTransparency = 1
+		dock.AnchorPoint = Vector2.new(0, 1)
+		dock.Position = UDim2.new(0, 10, 1, -46)
+		dock.Size = UDim2.fromOffset(if touch then 110 else 96, 0)
+		dock.AutomaticSize = Enum.AutomaticSize.Y
+		dock.Parent = gui
+		local dockLayout = Instance.new("UIListLayout")
+		dockLayout.Padding = UDim.new(0, 4)
+		dockLayout.SortOrder = Enum.SortOrder.LayoutOrder
+		dockLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		dockLayout.Parent = dock
+		for index, destination in { "Journal", "Character", "Items", "Spells" } do
+			local button = Ui.button(
+				dock,
+				Text.get(`Ui.Dock.{destination}`),
+				UDim2.new(1, 0, 0, if touch then 36 else 28),
+				function()
+					if panel.Visible and UiRules.groupOf(current) == destination then
+						hidePanel()
+					else
+						Nav.open(destination)
+					end
+				end
+			)
+			button.Name = `Dock{destination}`
+			button.LayoutOrder = index
+		end
+		-- context: the dock steps back in a fight (6 s after you were hurt) and
+		-- while a station or NPC window is the one modal; the Menu button stays
+		local hurtUntil = 0
+		local function refreshDock()
+			local other = Modal.current()
+			dock.Visible = os.clock() >= hurtUntil and (other == nil or other == "Menu")
+		end
+		local function watch(character: Model)
+			local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+			if not humanoid then
+				return
+			end
+			local last = humanoid.Health
+			humanoid.HealthChanged:Connect(function(health)
+				if health < last then
+					hurtUntil = os.clock() + 6
+					refreshDock()
+					task.delay(6.1, refreshDock)
+				end
+				last = health
+			end)
+		end
+		if LocalPlayer.Character then
+			task.spawn(watch, LocalPlayer.Character)
+		end
+		LocalPlayer.CharacterAdded:Connect(watch)
+		Modal.onChanged(refreshDock)
+		toggle.Text = Text.get("Ui.Dock.Menu")
+		toggle.Size = UDim2.fromOffset(if touch then 110 else 96, if touch then 36 else 30)
+		toggle.Position = UDim2.new(0, 10, 1, if touch then -44 else -40)
+	end
 end
 
 return MenuController

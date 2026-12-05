@@ -12,7 +12,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Furniture = require(Shared.Config.Furniture)
 local Furniture047 = require(Shared.Config.Furniture047)
-local Quests047 = require(Shared.Config.Quests047)
+local Recipes047F = require(Shared.Config.Recipes047F)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Text = require(Shared.Util.Text)
 local FurnitureRules = require(Shared.Util.FurnitureRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
@@ -86,20 +87,31 @@ local function museumRows(list: Instance, nextOrder: () -> number, home: any, ga
 end
 
 local function questTitle(id: string): string
-	local quest = Quests047.ById[id]
-	return if quest then quest.title else id
+	return DisplayNames.quest(id)
+end
+
+-- The home station a furniture recipe is made at (Config/Recipes047F).
+local recipeStation: { [string]: string } = {}
+for _, recipe in Recipes047F.List :: { any } do
+	recipeStation[recipe.id] = recipe.where
 end
 
 -- Where a curated piece comes from (one line).
 function FurnitureView.sourceText(row: Furniture047.Row): string
 	if row.source == "loot" then
-		return Text.format("Ui.Housing.SourceLoot", { pool = row.sourceId })
+		local district = string.match(row.sourceId, "%.(%u%.D%d+)")
+		return if district
+			then Text.format("Language.Housing.SourceLoot", { district = DisplayNames.district(district) })
+			else Text.get("Language.Housing.SourceLootAny")
 	elseif row.source == "quest" then
 		return Text.format("Ui.Housing.SourceQuest", { quest = questTitle(row.sourceId) })
 	elseif row.source == "chronicle" then
 		return Text.format("Ui.Housing.SourceChronicle", { quest = questTitle(row.sourceId) })
 	elseif row.source == "craft" then
-		return Text.format("Ui.Housing.SourceCraft", { recipe = row.sourceId })
+		local station = recipeStation[row.sourceId]
+		return if station
+			then Text.format("Language.Housing.SourceCraft", { station = station })
+			else Text.get("Language.Housing.SourceCraftAny")
 	elseif row.source == "display" then
 		return Text.get("Ui.Housing.SourceDisplay")
 	end
@@ -107,7 +119,7 @@ function FurnitureView.sourceText(row: Furniture047.Row): string
 	if quest then
 		return Text.format("Ui.Housing.SourceCommission", { quest = questTitle(quest) })
 	end
-	return Text.format("Ui.Housing.SourceSpecial", { source = row.sourceId })
+	return Text.get("Language.Housing.SourceSpecial")
 end
 
 -- One-line description of a curated piece (showroom).
@@ -115,7 +127,7 @@ function FurnitureView.describe(id: string): string
 	local def = Furniture.Placeable[id]
 	local row = def and def.row
 	if not def or not row then
-		return id
+		return DisplayNames.safe(id, "Thing")
 	end
 	return Text.format("Ui.Housing.PieceLine", {
 		name = def.displayName,

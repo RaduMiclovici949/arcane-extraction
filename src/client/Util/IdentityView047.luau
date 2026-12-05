@@ -16,6 +16,7 @@ local Lineages = require(Shared.Config.Lineages)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local IdentityLore047 = require(Shared.Config.IdentityLore047)
 local Text = require(Shared.Util.Text)
+local StatNames = require(Shared.Util.StatNames)
 local Net = require(Shared.Net)
 local DualLineage = require(Shared.Util.DualLineage)
 local EffectivePower = require(Shared.Util.EffectivePower)
@@ -64,7 +65,7 @@ local function evolution(row: Row, s: any)
 	}))
 	for _, d in e.delta do
 		row(Text.format("Ui.Identity047.EvolveDelta", {
-			stat = d.stat,
+			stat = StatNames.label(d.stat),
 			before = pct(d.before),
 			after = pct(d.after),
 			cap = if d.cap then pct(d.cap) else "-",
@@ -102,7 +103,7 @@ end
 local function previewRows(row: Row, rows: { any })
 	for _, r in rows do
 		row(Text.format(if r.cap then "Ui.Identity047Dual.PreviewRowCap" else "Ui.Identity047Dual.PreviewRow", {
-			stat = r.stat,
+			stat = StatNames.label(r.stat),
 			primary = pct(r.primary),
 			secondary = pct(r.secondary),
 			combined = pct(r.combined),
@@ -239,6 +240,17 @@ local function journeys(row: Row, s: any, rerender: () -> ())
 			end
 		end
 	end
+end
+
+-- 0.48 redesign: the lineage page's evolution and secondary-lineage parts,
+-- and the Path page's journeys, drawn separately.
+function IdentityView047.lineageRows(row: Row, s: any, rerender: () -> ())
+	evolution(row, s)
+	dual(row, s, rerender)
+end
+
+function IdentityView047.pathRows(row: Row, s: any, rerender: () -> ())
+	journeys(row, s, rerender)
 end
 
 -- Appends the 0.47 rows to the Identity section.

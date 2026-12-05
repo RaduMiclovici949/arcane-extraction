@@ -52,6 +52,7 @@ export type Product = {
 	seconds: number?, -- Boost active time
 	contents: { string }?, -- Bundle contents (cosmetic ids), shown before purchase
 	available: boolean?, -- false = listed but not sold yet (founder bundle: after beta)
+	rarity: string?, -- LineageGuaranteed: the rarity of lineage this product buys
 	retired: boolean?, -- no longer sold (MON.1: a new meaning needs a new SKU); grants already owned still count
 }
 
@@ -83,7 +84,30 @@ local list: { Product } = {
 	{ sku = "SigilBand3", kind = "Consumable", grants = "SigilBand", amount = 1, cover = 2000, displayPrice = 199 },
 	{ sku = "SigilBand4", kind = "Consumable", grants = "SigilBand", amount = 1, cover = 6000, displayPrice = 549 },
 	{ sku = "Shards100", kind = "Consumable", grants = "AetherShards", amount = 100, displayPrice = 99 },
-	{ sku = "LineageRoll", kind = "Random", grants = "LineageRoll", displayPrice = 149 },
+	-- A08 premium roll: 49 R$ (0.3 v1.1 MONETIZATION_AND_LAUNCH; was a 149 placeholder)
+	{ sku = "LineageRoll", kind = "Random", grants = "LineageRoll", displayPrice = 49 },
+	-- A08 guaranteed purchase of ONE chosen lineage of the product's rarity
+	-- (0.3 v1.1 prices 49/79/129/249/449/799/1499; MOCK only until A24).
+	-- A full archive holds it as a pending claim, as every other source does.
+	{ sku = "LineageCommon", kind = "Service", grants = "LineageGuaranteed", rarity = "Common", displayPrice = 49 },
+	{ sku = "LineageUncommon", kind = "Service", grants = "LineageGuaranteed", rarity = "Uncommon", displayPrice = 79 },
+	{ sku = "LineageRare", kind = "Service", grants = "LineageGuaranteed", rarity = "Rare", displayPrice = 129 },
+	{ sku = "LineageEpic", kind = "Service", grants = "LineageGuaranteed", rarity = "Epic", displayPrice = 249 },
+	{
+		sku = "LineageLegendary",
+		kind = "Service",
+		grants = "LineageGuaranteed",
+		rarity = "Legendary",
+		displayPrice = 449,
+	},
+	{
+		sku = "LineageMythical",
+		kind = "Service",
+		grants = "LineageGuaranteed",
+		rarity = "Mythical",
+		displayPrice = 799,
+	},
+	{ sku = "LineageDivine", kind = "Service", grants = "LineageGuaranteed", rarity = "Divine", displayPrice = 1499 },
 	{ sku = "ArchmageClub", kind = "Subscription", grants = "ArchmageClub", days = 30, displayPrice = 499 },
 	-- 0.46 M6.G2: extra market listings (3 free + levels + these, never above 10)
 	{ sku = "MarketSlot", kind = "Entitlement", grants = "MarketSlot", cap = 3, displayPrice = 99 },

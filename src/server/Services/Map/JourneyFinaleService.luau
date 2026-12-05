@@ -29,6 +29,7 @@ local CollectionRules = require(Shared.Util.CollectionRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Build = require(Util.Build)
@@ -174,7 +175,11 @@ local function onTriggered(player: Player, journeyId: string)
 	local why = JourneyFinaleService:Perform(player, journeyId)
 	if why then
 		local journey = Collections.JourneyById[journeyId]
-		Notify:FireClient(player, Text.format(why, { name = journey and journey.name or journeyId }), "info")
+		Notify:FireClient(
+			player,
+			Text.format(why, { name = journey and journey.name or DisplayNames.safe(journeyId) }),
+			"info"
+		)
 	end
 end
 

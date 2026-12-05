@@ -3,7 +3,10 @@
  "groups": [
   "HUD",
   "World",
+  "Journal",
   "Character",
+  "Spells",
+  "Items",
   "Magic",
   "Possessions",
   "Adventure",
@@ -371,11 +374,11 @@
    "label": "Lineage & Path tab",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "identity lines lead (PX04-41/42)",
+   "wp08": "identity lines lead (PX04-41/42); 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
    "open": ""
   },
   "tab:Spellbook": {
-   "group": "Magic",
+   "group": "Spells",
    "access": "menu (hub)",
    "label": "learned spells, study, replacement tomes",
    "pc": "OK",
@@ -384,7 +387,7 @@
    "open": "on a map: hub-only (no snapshot)"
   },
   "tab:Grimoire": {
-   "group": "Magic",
+   "group": "World",
    "access": "menu",
    "label": "Grimoire",
    "pc": "OK",
@@ -393,7 +396,7 @@
    "open": ""
   },
   "tab:Mastery": {
-   "group": "Magic",
+   "group": "Spells",
    "access": "menu",
    "label": "spell mastery",
    "pc": "OK",
@@ -402,7 +405,7 @@
    "open": ""
   },
   "tab:Storage": {
-   "group": "Possessions",
+   "group": "Items",
    "access": "menu",
    "label": "pouch, Eternal Vault, presets",
    "pc": "OK",
@@ -411,7 +414,7 @@
    "open": ""
   },
   "tab:Enhance": {
-   "group": "Possessions",
+   "group": "Items",
    "access": "menu",
    "label": "enhancement",
    "pc": "OK",
@@ -420,7 +423,7 @@
    "open": ""
   },
   "tab:Market": {
-   "group": "Possessions",
+   "group": "Items",
    "access": "menu + MarketDesk",
    "label": "market",
    "pc": "OK",
@@ -429,7 +432,7 @@
    "open": "Market flag off in Release: hidden, not teased"
   },
   "tab:Shop": {
-   "group": "Possessions",
+   "group": "Items",
    "access": "menu (mock)",
    "label": "mock shop",
    "pc": "OK",
@@ -537,7 +540,7 @@
    "open": ""
   },
   "tab:Quests": {
-   "group": "Adventure",
+   "group": "Journal",
    "access": "menu",
    "label": "quests you can start + active",
    "pc": "OK",
@@ -546,16 +549,16 @@
    "open": ""
   },
   "tab:Journal": {
-   "group": "Adventure",
+   "group": "Character",
    "access": "menu + JournalDesk",
    "label": "journal, daily reward, leaderboards, quest journal",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped; spellbook moved to Magic",
+   "wp08": "grouped; spellbook moved to Magic; 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
    "open": ""
   },
   "tab:Atlas": {
-   "group": "Adventure",
+   "group": "World",
    "access": "menu",
    "label": "Atlas",
    "pc": "OK",
@@ -564,7 +567,7 @@
    "open": ""
   },
   "tab:Contracts": {
-   "group": "Adventure",
+   "group": "Journal",
    "access": "menu",
    "label": "contracts",
    "pc": "OK",
@@ -573,7 +576,7 @@
    "open": ""
   },
   "tab:Directory": {
-   "group": "Adventure",
+   "group": "World",
    "access": "menu (hub)",
    "label": "NPC + estate directory",
    "pc": "OK",
@@ -708,30 +711,30 @@
    "open": ""
   },
   "tab:Professions": {
-   "group": "Progression",
+   "group": "Character",
    "access": "menu",
    "label": "professions",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped",
+   "wp08": "grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
    "open": ""
   },
   "tab:Chronicle": {
-   "group": "Progression",
+   "group": "Character",
    "access": "menu",
    "label": "records, factions, mastery ranks",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped",
+   "wp08": "grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
    "open": ""
   },
   "tab:Ascension": {
-   "group": "Progression",
+   "group": "Character",
    "access": "menu",
    "label": "Ascension preview / confirm",
    "pc": "OK",
    "touch": "OK (0.6 device)",
-   "wp08": "grouped; transactional",
+   "wp08": "grouped; transactional; 0.48 redesign: a part of a Character section (flag-off build keeps the tab)",
    "open": ""
   },
   "window:Workbench": {
@@ -834,7 +837,7 @@
    "open": "not under Modal yet"
   },
   "tab:Home": {
-   "group": "Home",
+   "group": "World",
    "access": "menu",
    "label": "property, chests, visits",
    "pc": "OK",
@@ -1254,6 +1257,51 @@
    "pc": "Ctrl",
    "touch": "OK (0.6 device)",
    "wp08": "-",
+   "open": ""
+  },
+  "tab:Goals": {
+   "group": "Journal",
+   "access": "menu",
+   "label": "Journal › Goals: the Guide recommendation and pinned ambitions as actionable cards",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 redesign (book)",
+   "open": ""
+  },
+  "tab:Overview": {
+   "group": "Character",
+   "access": "menu",
+   "label": "Character › Overview: identity card, what it gives, records",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 redesign (book)",
+   "open": ""
+  },
+  "tab:Lineage": {
+   "group": "Character",
+   "access": "menu",
+   "label": "Character › Lineage: pending preview, active, archive, tickets, Shards, evolution",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 redesign (book)",
+   "open": ""
+  },
+  "tab:Paths": {
+   "group": "Character",
+   "access": "menu",
+   "label": "Character › Paths: owned Paths with mastery and switch, learn another, journeys",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 redesign (book)",
+   "open": ""
+  },
+  "tab:Progress": {
+   "group": "Character",
+   "access": "menu",
+   "label": "Character › Progress: Ascension, Professions, Chronicle",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 redesign (book)",
    "open": ""
   }
  },

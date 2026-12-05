@@ -28,6 +28,7 @@ local Items = require(script.Parent.Parent.Config.Items)
 local Unidentified = require(script.Parent.Parent.Config.Unidentified047)
 local FeatureFlags = require(script.Parent.FeatureFlags)
 local Text = require(script.Parent.Text)
+local DisplayNames = require(script.Parent.DisplayNames)
 
 local Identification = {}
 
@@ -90,7 +91,7 @@ function Identification.name(item: any): string
 		return Identification.placeholderName(item)
 	end
 	local template = Items[item.id]
-	return if template then template.displayName else tostring(item.id)
+	return if template then template.displayName else DisplayNames.item(tostring(item.id))
 end
 
 -- Display name of a template a server is about to grant (notifications
@@ -101,7 +102,7 @@ function Identification.grantName(templateId: string): string
 		return Identification.placeholderName({ id = templateId, r = template and template.rarity })
 	end
 	local template = Items[templateId]
-	return if template then template.displayName else templateId
+	return if template then template.displayName else DisplayNames.item(templateId)
 end
 
 -- The client copy of one item (see header). Identified items pass through.

@@ -12,6 +12,8 @@
 export type Template = {
 	id: string,
 	category: "Daily" | "Weekly" | "Grand" | "Career",
+	-- 0.48: the readable title every board shows (Shared/Util/ContractText);
+	-- required, so no template id ever reaches the screen (tests/Language048)
 	title: string?,
 	mapId: string?,
 	unlock: string?,
@@ -30,6 +32,7 @@ export type Template = {
 local list: { Template } = {
 	{
 		id = "D.ExtractItems.3",
+		title = "Small haul",
 		category = "Daily",
 		kind = "ExtractItems",
 		count = 3,
@@ -38,15 +41,25 @@ local list: { Template } = {
 	},
 	{
 		id = "D.ExtractRuns.1",
+		title = "Safe return",
 		category = "Daily",
 		kind = "ExtractRuns",
 		count = 1,
 		tier = 1,
 		reward = { gold = 50, xp = 30 },
 	},
-	{ id = "D.Kills.5", category = "Daily", kind = "Kills", count = 5, tier = 1, reward = { gold = 60, xp = 40 } },
+	{
+		id = "D.Kills.5",
+		title = "Clear the path",
+		category = "Daily",
+		kind = "Kills",
+		count = 5,
+		tier = 1,
+		reward = { gold = 60, xp = 40 },
+	},
 	{
 		id = "D.ExtractItems.6",
+		title = "Full satchel",
 		category = "Daily",
 		kind = "ExtractItems",
 		count = 6,
@@ -55,6 +68,7 @@ local list: { Template } = {
 	},
 	{
 		id = "W.ExtractRuns.5",
+		title = "Seasoned traveller",
 		category = "Weekly",
 		kind = "ExtractRuns",
 		count = 5,
@@ -63,15 +77,25 @@ local list: { Template } = {
 	},
 	{
 		id = "W.ExtractItems.20",
+		title = "Treasure hauler",
 		category = "Weekly",
 		kind = "ExtractItems",
 		count = 20,
 		tier = 1,
 		reward = { gold = 350, xp = 220 },
 	},
-	{ id = "W.Kills.30", category = "Weekly", kind = "Kills", count = 30, tier = 1, reward = { gold = 350, xp = 220 } },
+	{
+		id = "W.Kills.30",
+		title = "Monster hunter",
+		category = "Weekly",
+		kind = "Kills",
+		count = 30,
+		tier = 1,
+		reward = { gold = 350, xp = 220 },
+	},
 	{
 		id = "W.ExtractRuns.10",
+		title = "Waygate regular",
 		category = "Weekly",
 		kind = "ExtractRuns",
 		count = 10,
@@ -80,13 +104,22 @@ local list: { Template } = {
 	},
 	{
 		id = "W.ExtractItems.40",
+		title = "Master scavenger",
 		category = "Weekly",
 		kind = "ExtractItems",
 		count = 40,
 		tier = 1,
 		reward = { gold = 600, xp = 400 },
 	},
-	{ id = "W.Kills.60", category = "Weekly", kind = "Kills", count = 60, tier = 1, reward = { gold = 600, xp = 400 } },
+	{
+		id = "W.Kills.60",
+		title = "Scourge of the wilds",
+		category = "Weekly",
+		kind = "Kills",
+		count = 60,
+		tier = 1,
+		reward = { gold = 600, xp = 400 },
+	},
 }
 
 -- Provisional 30-day Grand cycle, 10–20 extractions, and permanent regional
@@ -293,6 +326,7 @@ end
 local byId: { [string]: Template } = {}
 for _, t in list do
 	assert(not byId[t.id], `Duplicate contract template {t.id}`)
+	assert(t.title and t.title ~= "", `contract template {t.id} needs a title`)
 	byId[t.id] = table.freeze(t)
 end
 

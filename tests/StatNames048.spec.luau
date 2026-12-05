@@ -56,6 +56,52 @@ return function(Runtime: any, Test: any)
 		end)
 	end)
 
+	local Products = Runtime.require(Shared .. "Config/Products")
+	local IdentityPreview = Runtime.require(Shared .. "Util/IdentityPreview")
+
+	describe("0.48 final corrections | lineage purchases and pending preview (A08, founder 2026-12-05)", function()
+		it("premium roll 49 R$; one guaranteed product per rarity at 49/79/129/249/449/799/1499", function()
+			expect(Products.BySku.LineageRoll.displayPrice).toBe(49)
+			local prices = {}
+			for _, rarity in { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythical", "Divine" } do
+				local product = Products.BySku[`Lineage{rarity}`]
+				expect(product.grants).toBe("LineageGuaranteed")
+				expect(product.rarity).toBe(rarity)
+				expect(product.random).toBeNil()
+				table.insert(prices, tostring(product.displayPrice))
+			end
+			expect(table.concat(prices, "/")).toBe("49/79/129/249/449/799/1499")
+		end)
+		it("the purchase is checked and granted by IdentityService inside the claim; mock only", function()
+			local purchase = fs.readFile("src/server/Services/Common/PurchaseService.luau")
+			expect(
+				string.find(purchase, "IdentityService:CanGrantLineage(player, lineageId, product.rarity)", 1, true)
+					~= nil
+			).toBe(true)
+			expect(
+				string.find(purchase, "IdentityService:GrantLineage(player, args.lineageId, product.rarity)", 1, true)
+					~= nil
+			).toBe(true)
+			-- every granted mock purchase refreshes the identity snapshot (stale Shards fix)
+			expect(string.find(purchase, 'if result == "Granted" and IdentityService then', 1, true) ~= nil).toBe(true)
+			local identity = fs.readFile("src/server/Services/Common/IdentityService.luau")
+			local from = string.find(identity, "function IdentityService:GrantLineage", 1, true) :: number
+			local grant = string.sub(identity, from, (string.find(identity, "-- Earned lineage tickets", from, true)))
+			expect(string.find(grant, "IdentityRules.addLineage", 1, true) ~= nil).toBe(true)
+			expect(string.find(grant, "SaveAndWait", 1, true)).toBeNil() -- no yield inside the claim
+		end)
+		it("the preview names identity, rarity, benefits and the comparison in readable words", function()
+			expect(IdentityPreview.title("Emberkin")).toBe("Emberkin · Uncommon · Fire family")
+			local gives = IdentityPreview.describe("Emberkin")
+			expect(string.find(gives, "Fire damage +", 1, true) ~= nil).toBe(true)
+			expect(string.find(gives, "%l%u")).toBeNil()
+			expect(IdentityPreview.compare("Emberkin", "Emberkin")).toBe("the same bonuses")
+			local diff = IdentityPreview.compare("Emberkin", "Ashborn")
+			expect(string.find(diff, "%l%u")).toBeNil()
+			expect(diff ~= "the same bonuses").toBe(true)
+		end)
+	end)
+
 	describe("0.48 final corrections | readable stat names", function()
 		it("every GearStats key has an authored name that is not the key", function()
 			for key in GearStats.Rules do

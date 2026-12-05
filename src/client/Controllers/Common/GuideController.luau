@@ -18,6 +18,13 @@
 -- 0.48 WP08 (Ui048): the card is the "Guide" foreground layer (one hint /
 -- teaching card at a time, Util/Foreground) and the windows are a modal
 -- sheet (Util/Modal); the menu's Adventure group opens Browse (OpenBrowse).
+-- 0.48 guidance pass: the HUD card shows the goal, where and ONE primary
+-- action (Show me the way / Open the page); why, facts, alternatives and the
+-- rest sit behind "More" (Minimal / Hidden modes unchanged).
+-- :MenuGoals(kit, compact?) draws Journal > Goals with Util/MenuKit: the
+-- recommended goal, the pinned ambitions (how it works, numbers, next step,
+-- where, next entries, reward, Go via Util/Nav) and "Pin an ambition".
+-- :OnChanged(fn) tells the menu to redraw (new snapshot or catalogue).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -32,6 +39,8 @@ local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 local Modal = require(script.Parent.Parent.Parent.Util.Modal)
+local MenuKit = require(script.Parent.Parent.Parent.Util.MenuKit)
+local Nav = require(script.Parent.Parent.Parent.Util.Nav)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -44,8 +53,18 @@ local ARRIVE_STUDS = 12
 
 local snapshot: any = nil
 local bound = false
-local collapsed = false
+local expanded = false -- the HUD card's "More" (details behind one toggle)
 local open = true
+local changedListeners: { () -> () } = {}
+local menuCatalogKind = ""
+local menuCatalog: any = nil
+local MENU_CATALOG_ROWS = 30 -- [DEFAULT] (0.48 autonomous design) previews listed on the Goals page
+
+local function changed()
+	for _, listener in changedListeners do
+		task.spawn(listener)
+	end
+end
 local way: { beam: Beam, a0: Attachment, a1: Attachment, marker: BillboardGui, id: string, started: number }? = nil
 
 local function request(action: string, arg: any?)
@@ -90,6 +109,8 @@ local function showWay(id: string): boolean
 	if not station or not root or not root:IsA("BasePart") then
 		return false
 	end
+	-- 0.48 redesign: the way is drawn in the world, so the book steps aside
+	Nav.close()
 	local a0 = Instance.new("Attachment")
 	a0.Name = "GuideWayFrom"
 	a0.Parent = root
@@ -138,6 +159,8 @@ end
 -- Windows (Browse all / Ambitions / Preferences)
 ---------------------------------------------------------------------------
 
+local ambitionLines: (goal: any, compact: boolean) -> { string }
+
 local gui: ScreenGui
 local window: Frame
 local windowTitle: TextLabel
@@ -181,6 +204,35 @@ end
 
 local renderWindow: () -> ()
 
+-- The readable lines of one pinned ambition (snapshot.ambitions row).
+function ambitionLines(goal: any, compact: boolean): { string }
+	local lines: { string } = {}
+	if goal.state == "expired" then
+		return lines
+	end
+	if goal.how and not compact then
+		table.insert(lines, goal.how)
+	end
+	if goal.counts then
+		table.insert(lines, goal.counts)
+	end
+	if goal.nextStep then
+		table.insert(lines, Text.format("Ui.GuideController.Next", { step = goal.nextStep }))
+	end
+	if goal.where then
+		table.insert(lines, Text.format("Ui.GuideController.Where", { where = goal.where }))
+	end
+	if not compact then
+		for _, target in goal.targets or {} do
+			table.insert(lines, Text.format("Ui.GuideController.Target", { text = target }))
+		end
+	end
+	if goal.reward and (not compact or goal.state == "done") then
+		table.insert(lines, Text.format("Ui.GuideController.Reward", { reward = goal.reward }))
+	end
+	return lines
+end
+
 local function openWindow(kind: string)
 	windowKind = kind
 	window.Visible = true
@@ -188,14 +240,26 @@ local function openWindow(kind: string)
 	renderWindow()
 end
 
-local function cardLines(card: any): string
+local function whereText(card: any): string
 	local where = card.destination.label
 	if not card.destination.here then
-		where = `{card.destination.placeLabel}: {where}`
+		where = Text.format("Ui.GuideController.PlaceWhere", { place = card.destination.placeLabel, where = where })
 	end
 	return Text.format("Ui.GuideController.Where", { where = where })
-		.. "\n"
-		.. Text.format("Ui.GuideController.Facts", { duration = card.duration, risk = card.risk, reward = card.reward })
+end
+
+local function factsText(card: any): string
+	return Text.format("Ui.GuideController.Facts", { duration = card.duration, risk = card.risk, reward = card.reward })
+end
+
+local function cardLines(card: any): string
+	return whereText(card) .. "\n" .. factsText(card)
+end
+
+local function openPage(nav: any)
+	if type(nav) == "table" and type(nav.destination) == "string" then
+		Nav.open(nav.destination, nav.section)
+	end
 end
 
 function renderWindow()
@@ -248,8 +312,11 @@ function renderWindow()
 			if goal.why then
 				addText(goal.why, 12, Ui.Colors.Muted, nextOrder())
 			end
+			for _, text in ambitionLines(goal, false) do
+				addText(text, 12, nil, nextOrder())
+			end
 			for _, step in goal.steps do
-				addText(`{if step.done then "[x]" else "[ ]"} {step.text}`, 12, nil, nextOrder())
+				addText(`{if step.done then "[x]" else "[ ]"} {step.text}`, 12, Ui.Colors.Muted, nextOrder())
 			end
 			local buttons = {
 				{
@@ -393,6 +460,33 @@ local function addCardButtons(order: number, buttons: { { text: string, onClick:
 	end
 end
 
+-- The one action that takes the player to the primary goal: a beam to a
+-- known station here, else the book page a menu destination opens.
+local function primaryAction(primary: any, after: () -> ()): { text: string, onClick: () -> () }?
+	if primary.destination.kind == "Station" and primary.destination.here and findStation(primary.destination.id) then
+		local showing = way ~= nil and way.id == primary.destination.id
+		return {
+			text = Text.get(if showing then "Ui.GuideController.HideWay" else "Ui.GuideController.ShowWay"),
+			onClick = function()
+				if showing then
+					clearWay()
+				else
+					showWay(primary.destination.id)
+				end
+				after()
+			end,
+		}
+	elseif primary.nav then
+		return {
+			text = Text.get("Ui.GuideController.Open"),
+			onClick = function()
+				openPage(primary.nav)
+			end,
+		}
+	end
+	return nil
+end
+
 local function render()
 	local wants = not suppressed()
 	Foreground.want("Guide", wants)
@@ -407,28 +501,17 @@ local function render()
 		order += 1
 		return order
 	end
-	local minimal = collapsed or snapshot.mode == "Minimal"
+	local minimal = snapshot.mode == "Minimal"
 	local primary = snapshot.primary
-	addCardButtons(nextOrder(), {
-		{
-			text = Text.get(if minimal then "Ui.GuideController.Expand" else "Ui.GuideController.Minimize"),
-			onClick = function()
-				collapsed = not minimal
-				if snapshot.mode == "Minimal" and not collapsed then
-					request("Prefs", { mode = "Full" })
-				end
-				render()
-			end,
-		},
-		{
-			text = Text.get("Ui.GuideController.Browse"),
-			onClick = function()
-				openWindow("Browse")
-			end,
-		},
-	})
+	local browse = {
+		text = Text.get("Ui.GuideController.Browse"),
+		onClick = function()
+			openWindow("Browse")
+		end,
+	}
 	if snapshot.status then
 		addCardText(snapshot.status, 14, Ui.Colors.Info, nextOrder())
+		addCardButtons(nextOrder(), { browse })
 		return
 	end
 	if snapshot.stopPoint and not minimal then
@@ -436,13 +519,39 @@ local function render()
 	end
 	if not primary then
 		addCardText(snapshot.empty or Text.get("Guide.Empty"), 14, nil, nextOrder())
+		addCardButtons(nextOrder(), { browse })
 		return
 	end
 	addCardText(primary.title, 15, Ui.Colors.Gold, nextOrder())
 	if minimal then
+		-- Minimal (a saved preference): the goal's title only; More goes back to Full
+		addCardButtons(nextOrder(), {
+			{
+				text = Text.get("Ui.GuideController.Expand"),
+				onClick = function()
+					expanded = false
+					request("Prefs", { mode = "Full" })
+				end,
+			},
+		})
 		return
 	end
-	addCardText(cardLines(primary), 12, Ui.Colors.Muted, nextOrder())
+	-- Full, by default: what, where and the one action that gets you there
+	addCardText(whereText(primary), 12, Ui.Colors.Muted, nextOrder())
+	local main = primaryAction(primary, render)
+	local toggleMore = {
+		text = Text.get(if expanded then "Ui.GuideController.Minimize" else "Ui.GuideController.Expand"),
+		onClick = function()
+			expanded = not expanded
+			render()
+		end,
+	}
+	addCardButtons(nextOrder(), if main then { main, toggleMore } else { toggleMore })
+	if not expanded then
+		return
+	end
+	-- More: why, the facts, needs, the alternatives and the other windows
+	addCardText(factsText(primary), 12, Ui.Colors.Muted, nextOrder())
 	if primary.why then
 		addCardText(Text.format("Ui.GuideController.Why", { why = primary.why }), 12, nil, nextOrder())
 	end
@@ -454,34 +563,20 @@ local function render()
 			nextOrder()
 		)
 	end
-	local buttons = {}
-	if primary.destination.kind == "Station" and primary.destination.here and findStation(primary.destination.id) then
-		local showing = way ~= nil and way.id == primary.destination.id
-		table.insert(buttons, {
-			text = Text.get(if showing then "Ui.GuideController.HideWay" else "Ui.GuideController.ShowWay"),
+	addCardButtons(nextOrder(), {
+		{
+			text = Text.get("Ui.GuideController.Refresh"),
 			onClick = function()
-				if showing then
-					clearWay()
-				else
-					showWay(primary.destination.id)
-				end
-				render()
+				request("Refresh")
 			end,
-		})
-	end
-	table.insert(buttons, {
-		text = Text.get("Ui.GuideController.Refresh"),
-		onClick = function()
-			request("Refresh")
-		end,
+		},
+		{
+			text = Text.get("Ui.GuideController.Dismiss"),
+			onClick = function()
+				request("Dismiss", primary.key)
+			end,
+		},
 	})
-	table.insert(buttons, {
-		text = Text.get("Ui.GuideController.Dismiss"),
-		onClick = function()
-			request("Dismiss", primary.key)
-		end,
-	})
-	addCardButtons(nextOrder(), buttons)
 	if #snapshot.alternatives > 0 then
 		addCardText(Text.get("Ui.GuideController.OrTry"), 12, Ui.Colors.Muted, nextOrder())
 		for _, alternative in snapshot.alternatives do
@@ -509,6 +604,7 @@ local function render()
 			end,
 		},
 	})
+	addCardButtons(nextOrder(), { browse })
 end
 
 function GuideController:Start()
@@ -579,10 +675,18 @@ function GuideController:Start()
 		toggle.Visible = next.place ~= "Map"
 		render()
 		renderWindow()
+		changed()
 	end)
 	Net.get("GuideCatalog").OnClientEvent:Connect(function(catalog: any)
-		if type(catalog) == "table" and catalog.kind == catalogKind and type(catalog.rows) == "table" then
+		if type(catalog) ~= "table" or type(catalog.rows) ~= "table" then
+			return
+		end
+		if catalog.kind == catalogKind then
 			renderCatalog(catalog.rows)
+		end
+		if catalog.kind == menuCatalogKind then
+			menuCatalog = catalog
+			changed()
 		end
 	end)
 	LocalPlayer:GetAttributeChangedSignal("TutorialStep"):Connect(function()
@@ -607,6 +711,181 @@ end
 function GuideController:OpenBrowse()
 	if snapshot then
 		openWindow("Browse")
+	end
+end
+
+-- 0.48 guidance: the menu redraws Journal > Goals when this fires (a new
+-- GuideSnapshot or a catalogue for the Goals page arrived).
+function GuideController:OnChanged(callback: () -> ())
+	table.insert(changedListeners, callback)
+end
+
+-- One pinned ambition as a MenuKit card: how it works, the numbers, the next
+-- step, where to go, the next entries, what it gives, and its actions.
+local function ambitionCard(goal: any, compact: boolean): MenuKit.CardSpec
+	local lines = ambitionLines(goal, compact)
+	if goal.why then
+		table.insert(lines, 1, goal.why)
+	end
+	local actions: { MenuKit.CardAction } = {}
+	if goal.state == "active" and goal.station and findStation(goal.station) then
+		table.insert(actions, {
+			text = Text.get("Ui.GuideController.ShowWay"),
+			onClick = function()
+				showWay(goal.station)
+			end,
+		})
+	end
+	if goal.nav then
+		table.insert(actions, {
+			text = Text.get("Ui.GuideController.Open"),
+			onClick = function()
+				openPage(goal.nav)
+			end,
+		})
+	end
+	if not compact then
+		if goal.state == "active" and not goal.highlighted then
+			table.insert(actions, {
+				text = Text.get("Ui.GuideController.Highlight"),
+				onClick = function()
+					request("Highlight", goal.key)
+				end,
+			})
+		end
+		table.insert(actions, {
+			text = Text.get("Ui.GuideController.Unpin"),
+			onClick = function()
+				request("Unpin", goal.key)
+			end,
+		})
+	end
+	local progress = goal.progress
+	return {
+		title = goal.name,
+		subtitle = Text.format("Ui.GuideController.KindState", { kind = goal.kindLabel, state = goal.stateLabel }),
+		lines = lines,
+		progress = if type(progress) == "table"
+				and type(progress.need) == "number"
+				and progress.need > 0
+			then { have = progress.have, need = progress.need, label = progress.label }
+			else nil,
+		actions = actions,
+		accent = if goal.state == "done" then Ui.Colors.Good elseif goal.highlighted then Ui.Colors.Gold else nil,
+	}
+end
+
+-- 0.48 guidance: Journal > Goals (MenuController sections.Goals). `compact`
+-- = the short form (no alternatives, no how-it-works lines, no catalogue).
+function GuideController:MenuGoals(kit: MenuKit.Kit, compact: boolean?)
+	local short = compact == true
+	if not snapshot then
+		kit.empty(Text.get("Ui.GuideController.Unavailable"))
+		return
+	end
+	kit.heading(Text.get("Ui.GuideController.NextHeading"))
+	local primary = snapshot.primary
+	if snapshot.status then
+		kit.card({ title = snapshot.status, accent = Ui.Colors.Info })
+	elseif primary then
+		local lines = { whereText(primary) }
+		if not short then
+			table.insert(lines, factsText(primary))
+			if #primary.requires > 0 then
+				table.insert(
+					lines,
+					Text.format("Ui.GuideController.Needs", { needs = table.concat(primary.requires, ", ") })
+				)
+			end
+		end
+		local actions: { MenuKit.CardAction } = {}
+		local main = primaryAction(primary, changed)
+		if main then
+			table.insert(actions, main)
+		end
+		table.insert(actions, {
+			text = Text.get("Ui.GuideController.Refresh"),
+			onClick = function()
+				request("Refresh")
+			end,
+		})
+		table.insert(actions, {
+			text = Text.get("Ui.GuideController.Dismiss"),
+			onClick = function()
+				request("Dismiss", primary.key)
+			end,
+		})
+		kit.card({
+			title = primary.title,
+			subtitle = if primary.why then Text.format("Ui.GuideController.Why", { why = primary.why }) else nil,
+			lines = lines,
+			actions = actions,
+			accent = Ui.Colors.Gold,
+		})
+	else
+		kit.empty(snapshot.empty or Text.get("Guide.Empty"))
+	end
+	if snapshot.stopPoint then
+		kit.text(snapshot.stopPoint, true)
+	end
+	if not short then
+		if #snapshot.alternatives > 0 then
+			kit.text(Text.get("Ui.GuideController.OrTry"), true)
+			for _, alternative in snapshot.alternatives do
+				kit.row(alternative.title, Text.get("Ui.GuideController.Follow"), function()
+					request("Track", alternative.key)
+				end)
+			end
+		end
+		kit.row(Text.get("Ui.GuideController.Browse"), Text.get("Ui.GuideController.Open"), function()
+			openWindow("Browse")
+		end)
+	end
+	kit.heading(Text.get("Ui.GuideController.AmbitionsHeading"))
+	if #snapshot.ambitions == 0 then
+		kit.empty(Text.get("Ui.GuideController.NoAmbitions"))
+	end
+	for _, goal in snapshot.ambitions do
+		kit.card(ambitionCard(goal, short))
+	end
+	if short then
+		return
+	end
+	kit.heading(Text.get("Ui.GuideController.PinHeading"))
+	kit.text(Text.get("Ui.GuideController.PinHelp"), true)
+	for _, kind in Activities.GoalKinds do
+		if kind ~= "Activity" then
+			kit.row(Text.get(`Guide.Kind.{kind}`), Text.get("Ui.GuideController.ShowList"), function()
+				menuCatalogKind = kind
+				menuCatalog = nil
+				request("Catalog", kind)
+			end)
+		end
+	end
+	local catalog = menuCatalog
+	if catalog and catalog.kind == menuCatalogKind then
+		kit.heading(Text.get(`Guide.Kind.{catalog.kind}`))
+		local shown = 0
+		local open = 0
+		for _, row in catalog.rows do
+			if row.state == "active" then
+				open += 1
+				if shown < MENU_CATALOG_ROWS then
+					shown += 1
+					local label = if row.tier
+						then Text.format("Ui.GuideController.Tier", { name = row.name, tier = row.tier })
+						else row.name
+					kit.row(label, Text.get("Ui.GuideController.Pin"), function()
+						request("Pin", row.key)
+					end)
+				end
+			end
+		end
+		if open == 0 then
+			kit.empty(Text.get("Ui.GuideController.CatalogEmpty"))
+		elseif open > shown then
+			kit.text(Text.format("Ui.GuideController.CatalogMore", { count = open - shown }), true)
+		end
 	end
 end
 

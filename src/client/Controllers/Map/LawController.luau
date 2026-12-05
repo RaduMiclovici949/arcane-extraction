@@ -18,6 +18,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -141,7 +142,10 @@ function LawController:Start()
 		for index, row in list do
 			local label = Ui.label(
 				rows,
-				Text.format("Ui.Law.WantedLevel", { district = row.district, count = row.count, level = row.level }),
+				Text.format(
+					"Ui.Law.WantedLevel",
+					{ district = DisplayNames.district(row.district), count = row.count, level = row.level }
+				),
 				UDim2.new(1, -8, 0, 20),
 				nil,
 				12
@@ -236,7 +240,7 @@ function LawController:Start()
 					) :: TextLabel
 				label.Text = Text.format(
 					"Ui.Law.LastSeen",
-					{ district = if typeof(district) == "string" then district else "?" }
+					{ district = DisplayNames.district(if typeof(district) == "string" then district else nil) }
 				)
 			elseif marker then
 				marker:Destroy()

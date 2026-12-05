@@ -860,6 +860,32 @@ return function(Runtime: any, Test: any)
 			expect(#last("GuideCatalog").rows).toBeAtLeast(5)
 		end)
 
+		it(
+			"0.48 guidance: a pinned ambition says how, numbers, next step, where, page, reward, next entries",
+			function()
+				local _, data, _, _, _, fire, last, load = harness()
+				data.Experience.Guide.Pins = { "Collection:Bestiary", "Item:Armor_BattlemageCoat" }
+				load()
+				fire("View")
+				local snapshot = last("GuideSnapshot")
+				local bestiary, coat = snapshot.ambitions[1], snapshot.ambitions[2]
+				expect(string.find(bestiary.how, "help defeat one", 1, true) ~= nil).toBe(true)
+				expect(string.find(bestiary.counts, "catalogued", 1, true) ~= nil).toBe(true)
+				expect(string.find(bestiary.nextStep, "Catalogue ", 1, true)).toBe(1)
+				expect(string.find(bestiary.nextStep, "%", 1, true) ~= nil).toBe(true) -- the share is still shown...
+				expect(string.find(bestiary.nextStep, " of ", 1, true) ~= nil).toBe(true) -- ...next to the counts
+				expect(bestiary.where).toBe("the Map Board") -- the next expedition, Tavern
+				expect(`{bestiary.nav.destination}/{bestiary.nav.section}`).toBe("World/Grimoire")
+				expect(bestiary.progress.need >= 1 and bestiary.progress.have == 0).toBe(true)
+				expect(#bestiary.targets).toBeAtLeast(1)
+				expect(string.find(bestiary.reward, "gold", 1, true) ~= nil).toBe(true)
+				expect(coat.where).toBe("the Tavern shop")
+				expect(coat.station).toBe("Shop")
+				expect(coat.how).toBe("Sold at the Tavern shop for gold.")
+				expect(coat.nextStep).toBe("Buy it at the Tavern shop")
+			end
+		)
+
 		it("a failed transaction (profile not loaded) changes nothing and answers nothing", function()
 			local _, data, _, state, net, fire, _, load = harness()
 			load()

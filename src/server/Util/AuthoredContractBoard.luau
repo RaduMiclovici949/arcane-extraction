@@ -3,6 +3,9 @@ local Shared = game:GetService("ReplicatedStorage").Shared
 local Contracts = require(Shared.Config.Contracts)
 local Regions = require(Shared.Config.Regions)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local ContractText = require(Shared.Util.ContractText)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local Text = require(Shared.Util.Text)
 local Catalog = require(script.Parent.AuthoredCatalog)
 local EndgameRules = require(script.Parent.EndgameRules)
 local FieldBoard = {}
@@ -131,7 +134,7 @@ function FieldBoard.board(player: Player, data: any, category: string, now: numb
 		then
 			table.insert(pool, {
 				id = template.id,
-				title = template.title or template.id,
+				title = ContractText.title(template),
 				gold = template.reward.gold,
 				tier = template.tier,
 			})
@@ -153,9 +156,18 @@ function FieldBoard.board(player: Player, data: any, category: string, now: numb
 				for _, req in def.objective.requirements do
 					targets[req.bindings.targetId] = true
 				end
+				-- 0.48 reassessment: what the card says (the authored player text,
+				-- where, and the reward kind; amounts are server-owned)
+				local reward = def.reward or {}
 				table.insert(pool, {
 					id = id,
 					title = def.title,
+					objective = if typeof(def.playerText) == "string" then def.playerText else nil,
+					where = DisplayNames.district(def.location),
+					rewardText = if reward.item
+						then Text.format("Language.Contract.RewardXPItem", { item = DisplayNames.item(reward.item) })
+						elseif reward.progress then Text.get("Language.Contract.RewardXPOnly")
+						else nil,
 					targets = targets,
 					site = def.location,
 					event = event,

@@ -7,7 +7,7 @@ Columns: **access** = how a player reaches it (menu group / station / HUD / even
 functional status on each (OK = every action reachable; the 0.6 real-device pass is still owed for touch);
 **0.48** = what WP08 changed (Ui048); **open** = known issues and their owner / version.
 
-Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adventure 16, Progression 16, Home 11, Social 7, Settings 2, System 15).
+Surfaces: **143** (HUD 29, World 24, Journal 3, Character 12, Spells 2, Items 4, Magic 1, Possessions 10, Adventure 11, Progression 13, Home 10, Social 7, Settings 2, System 15).
 
 ## HUD
 
@@ -65,8 +65,20 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 | `screen:Tutorial` tutorial panel | tutorial | `TutorialController.luau` | OK | OK (0.6 device) | Tutorial foreground layer |  |
 | `screen:VeiledExchange` Veiled Exchange | map merchant (flag) | `VeiledExchangeController.luau` | OK | OK (0.6 device) | - | future commercial screen: gated, not activated |
 | `screen:WorldMoments` world moment captions | fixtures / discoveries | `WorldAmbienceController.luau` | OK | OK (0.6 device) | - |  |
+| `tab:Atlas` Atlas | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
+| `tab:Directory` NPC + estate directory | menu (hub) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | hub-only |
+| `tab:Grimoire` Grimoire | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
+| `tab:Home` property, chests, visits | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
 | `touch:BroomDown` broom descend button | touch bar while flying (Access048) | `BroomController.luau` | Ctrl | OK (0.6 device) | - |  |
 | `touch:BroomUp` broom climb button | touch bar while flying (Access048) | `BroomController.luau` | Space | OK (0.6 device) | - |  |
+
+## Journal
+
+| surface | access | file(s) | PC | touch | 0.48 | open |
+|---|---|---|---|---|---|---|
+| `tab:Contracts` contracts | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
+| `tab:Goals` Journal › Goals: the Guide recommendation and pinned ambitions as actionable cards | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
+| `tab:Quests` quests you can start + active | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 
 ## Character
 
@@ -74,16 +86,37 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 |---|---|---|---|---|---|---|
 | `screen:Identity` lineage reveal + free Path choice | lineage reveal | `IdentityController.luau` | OK | OK (0.6 device) | look + lore first, each Path's playstyle before its numbers; scrolls; fits a phone |  |
 | `screen:StatSheet` stat sheet | K / menu Character > Stats | `StatSheetController.luau` | OK | OK (0.6 device) | identity first, then numbers; close top right; modal; touch via menu |  |
-| `tab:Identity` Lineage & Path tab | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | identity lines lead (PX04-41/42) |  |
+| `tab:Ascension` Ascension preview / confirm | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; transactional; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Chronicle` records, factions, mastery ranks | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Identity` Lineage & Path tab | menu | `MenuController.luau` | OK | OK (0.6 device) | identity lines lead (PX04-41/42); 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Journal` journal, daily reward, leaderboards, quest journal | menu + JournalDesk | `MenuController.luau` | OK | OK (0.6 device) | grouped; spellbook moved to Magic; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Lineage` Character › Lineage: pending preview, active, archive, tickets, Shards, evolution | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
+| `tab:Overview` Character › Overview: identity card, what it gives, records | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
+| `tab:Paths` Character › Paths: owned Paths with mastery and switch, learn another, journeys | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
+| `tab:Professions` professions | menu | `MenuController.luau` | OK | OK (0.6 device) | grouped; 0.48 redesign: a part of a Character section (flag-off build keeps the tab) |  |
+| `tab:Progress` Character › Progress: Ascension, Professions, Chronicle | menu | `MenuGroups048.luau` | OK | OK (0.6 device) | 0.48 redesign (book) |  |
 | `touch:StatSheet` stats | touch bar (flag off only) | `StatSheetController.luau` | K | OK (0.6 device) | Ui048: no button; menu Character > Stats; K on PC |  |
+
+## Spells
+
+| surface | access | file(s) | PC | touch | 0.48 | open |
+|---|---|---|---|---|---|---|
+| `tab:Mastery` spell mastery | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
+| `tab:Spellbook` learned spells, study, replacement tomes | menu (hub) | `MenuGroups048.luau` | OK | OK (0.6 device) | split out of the Journal (Ui048) | on a map: hub-only (no snapshot) |
+
+## Items
+
+| surface | access | file(s) | PC | touch | 0.48 | open |
+|---|---|---|---|---|---|---|
+| `tab:Enhance` enhancement | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
+| `tab:Market` market | menu + MarketDesk | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional | Market flag off in Release: hidden, not teased |
+| `tab:Shop` mock shop | menu (mock) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | mock only; no real purchases (A24) |
+| `tab:Storage` pouch, Eternal Vault, presets | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional (closes on state change) |  |
 
 ## Magic
 
 | surface | access | file(s) | PC | touch | 0.48 | open |
 |---|---|---|---|---|---|---|
-| `tab:Grimoire` Grimoire | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Mastery` spell mastery | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Spellbook` learned spells, study, replacement tomes | menu (hub) | `MenuGroups048.luau` | OK | OK (0.6 device) | split out of the Journal (Ui048) | on a map: hub-only (no snapshot) |
 | `window:SchoolArchive` School Archive | station (Tavern) | `SchoolArchiveController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 
 ## Possessions
@@ -92,10 +125,6 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 |---|---|---|---|---|---|---|
 | `action:MarketDesk` opens Market tab | station shortcut | `MenuController.luau` | OK | OK (0.6 device) | opens the menu as a modal |  |
 | `screen:Bulk` bulk quotes | sell / salvage desks | `BulkController.luau` | OK | OK (0.6 device) | - | not under Modal yet |
-| `tab:Enhance` enhancement | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
-| `tab:Market` market | menu + MarketDesk | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional | Market flag off in Release: hidden, not teased |
-| `tab:Shop` mock shop | menu (mock) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | mock only; no real purchases (A24) |
-| `tab:Storage` pouch, Eternal Vault, presets | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional (closes on state change) |  |
 | `window:Appraiser` appraiser | station (Tavern, home) | `HomeAppraiserController.luau`, `AppraiserController.luau`, `AppraiserWindow.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:BroomShed` broom shed | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:HomeShop` home shop | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
@@ -115,11 +144,6 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 | `screen:Quests` quest tracker and Quests window | HUD tracker + board station | `QuestController.luau` | OK | OK (0.6 device) | - | one primary tracker: Discovery lane (WP03) |
 | `screen:RunResult` run result / recap | run end | `RunResultController.luau` | OK | OK (0.6 device) | fits a phone (Ui.fit) |  |
 | `screen:WelcomeBack` welcome-back recap card + Summary chip | hub, after 12 h away (Return048) | `ReturnController.luau` | OK | OK (0.6 device) | non-modal card; Goal foreground layer; Play closes at once | menu entry to reopen after the 120 s chip (integration seam, WP11) |
-| `tab:Atlas` Atlas | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Contracts` contracts | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Directory` NPC + estate directory | menu (hub) | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped | hub-only |
-| `tab:Journal` journal, daily reward, leaderboards, quest journal | menu + JournalDesk | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; spellbook moved to Magic |  |
-| `tab:Quests` quests you can start + active | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `window:Bounties` Watch bounties | station (Constable Post) | `BountyHubController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:LoreBook` lore book | station (Tavern) | `TavernController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:MapBoard` map board + deploy preview | station (Tavern) | `TavernController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
@@ -132,9 +156,6 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 |---|---|---|---|---|---|---|
 | `screen:Recovery048` status window, session line, loading | L key / menu Progression > Timers; map | `RecoveryController.luau` | OK | OK (0.6 device) | modal sheet; touch button removed (menu); session line under the run column (HudLayout) |  |
 | `screen:Trials` trials | home | `TrialController.luau` | OK | OK (0.6 device) | - | not under Modal yet |
-| `tab:Ascension` Ascension preview / confirm | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
-| `tab:Chronicle` records, factions, mastery ranks | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
-| `tab:Professions` professions | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped |  |
 | `touch:RecoveryStatus` timers | touch bar (flag off only) | `RecoveryController.luau` | L | OK (0.6 device) | Ui048: no button; menu Progression > Timers; L on PC |  |
 | `window:<EstateController.facility>` regional facility benches | station (Community Hall) | `EstateController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:Cauldron` cauldron hut | station (home) | `HomeStationsController.luau` | OK | OK (0.6 device) | Claim + start again; unavailable reasons; modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
@@ -153,7 +174,6 @@ Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adven
 |---|---|---|---|---|---|---|
 | `action:TravelNeighborhood` travel home | portal | `TavernController.luau`, `Stations.luau` | OK | OK (0.6 device) | - |  |
 | `screen:Museum048` museum plaques | home trophy gallery | `MuseumController.luau` | OK | OK (0.6 device) | - |  |
-| `tab:Home` property, chests, visits | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; transactional |  |
 | `window:Builder` builder | station (home) | `HomeController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |
 | `window:Businesses` business desk | station (home, flag) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) | future commercial scope stays gated |
 | `window:Decor` decor & themes | station (home) | `EstateController.luau` | OK | OK (0.6 device) | modal, fits a phone, closes on interruption (Util/Modal, Ui.fit) |  |

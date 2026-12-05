@@ -181,6 +181,11 @@ local function argsOf(row: Activities.Activity, f: { [string]: any }): { [string
 	return args
 end
 
+-- 0.48 guidance: a Menu stop -> { destination, section } (Config/MenuGroups048).
+local function navOf(stop: Activities.Stop): any
+	return if stop.kind == "Menu" then (Activities.MenuNav :: any)[stop.id] else nil
+end
+
 local function card(row: Activities.Activity, pick: GuideRules.Pick?, f: { [string]: any }, place: string): any
 	local stop = GuideRules.stop(row, place)
 	local requires: { string } = {}
@@ -201,6 +206,7 @@ local function card(row: Activities.Activity, pick: GuideRules.Pick?, f: { [stri
 			label = Text.get(`Guide.Dest.{stop.kind}.{stop.id}`),
 			placeLabel = Text.get(`Guide.Place.{stop.place}`),
 		},
+		nav = navOf(stop), -- 0.48 guidance: the book page a Menu destination opens (Util/Nav)
 		duration = Text.get(`Guide.Duration.{row.duration or "Unknown"}`),
 		risk = Text.get(`Guide.Risk.{row.risk}`),
 		reward = Text.get(`Guide.Reward.{row.reward or "None"}`),
@@ -215,15 +221,45 @@ local function stepText(step: GuideGoals.Step): string
 	return if step.args then Text.format(step.text, step.args) else Text.get(step.text)
 end
 
-local function ambitionView(goal: GuideGoals.Goal, index: number): any
+local function textOf(step: GuideGoals.Step?): string?
+	return if step then stepText(step) else nil
+end
+
+-- 0.48 guidance (founder: percentages alone are not guidance): every pinned
+-- ambition says how it works, where it stands in numbers, the next step,
+-- where to go (a known public stop; "Show me the way" when it is a station
+-- here), the book page that shows it, what it gives, and for a collection the
+-- next entries that may be shown (GuideGoals spoiler rules).
+local function ambitionView(goal: GuideGoals.Goal, index: number, place: string): any
 	local steps = {}
+	local open: GuideGoals.Step? = nil
 	for _, step in goal.steps do
 		table.insert(steps, { text = stepText(step), done = step.done })
+		if not step.done and not open then
+			open = step
+		end
 	end
 	local nextRow = if goal.next then rowOf(goal.next) else nil
 	local name = goal.name
 	if goal.kind == "Activity" and nextRow then
 		name = Text.format(`Guide.Act.{nextRow.key}.Title`, {})
+	end
+	local where, station, nav = nil, nil, goal.nav
+	local stops = (open and open.at) or (nextRow and nextRow.at)
+	if goal.state == "active" and stops and #stops > 0 then
+		local stop = GuideRules.stopIn(stops, place)
+		local here = stop.place == place or stop.place == "Any"
+		where = Text.get(`Guide.Dest.{stop.kind}.{stop.id}`)
+		if not here then
+			where = `{Text.get(`Guide.Place.{stop.place}`)}: {where}`
+		end
+		station = if stop.kind == "Station" and here then stop.id else nil
+		nav = nav or navOf(stop)
+	end
+	local targets: { string } = {}
+	local goalTargets: { GuideGoals.Step } = goal.targets or {}
+	for _, target in goalTargets do
+		table.insert(targets, stepText(target))
 	end
 	return {
 		key = goal.key,
@@ -237,6 +273,15 @@ local function ambitionView(goal: GuideGoals.Goal, index: number): any
 		highlighted = index == 1,
 		steps = steps,
 		next = if nextRow then Text.format(`Guide.Act.{nextRow.key}.Title`, {}) else nil,
+		how = textOf(goal.how),
+		counts = textOf(goal.counts),
+		progress = goal.progress,
+		nextStep = if goal.state == "active" and open then stepText(open) else nil,
+		where = where,
+		station = station, -- a known public station in this place (Show me the way)
+		nav = nav, -- { destination, section } for Util/Nav
+		reward = textOf(goal.reward),
+		targets = targets,
 	}
 end
 
@@ -372,7 +417,7 @@ local function evaluate(player: Player, refresh: boolean?): any?
 		table.insert(locked, entry)
 	end
 	for index, goal in goals do
-		table.insert(ambitions, ambitionView(goal, index))
+		table.insert(ambitions, ambitionView(goal, index, place))
 	end
 	revs[player] = (revs[player] or 0) + 1
 	local empty = decision.status == nil and decision.primary == nil

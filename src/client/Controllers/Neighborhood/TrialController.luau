@@ -11,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Trials = require(Shared.Config.Trials)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local MapTags = require(Shared.Util.MapTags)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -57,9 +58,17 @@ function TrialController:Start()
 	local function bestText(): string
 		local parts = {}
 		for kind, time in state.best or {} do
-			table.insert(parts, `{kind} {string.format("%.2f", time)} s`)
+			table.insert(
+				parts,
+				Text.format(
+					"Language.Trial.BestPart",
+					{ trial = DisplayNames.trial(kind), seconds = string.format("%.2f", time) }
+				)
+			)
 		end
-		return if #parts > 0 then "Best: " .. table.concat(parts, " · ") else "No best time yet"
+		return if #parts > 0
+			then Text.format("Language.Trial.Best", { list = table.concat(parts, " · ") })
+			else Text.get("Language.Trial.NoBest")
 	end
 	Net.get("TrialState").OnClientEvent:Connect(function(s: any)
 		state = s
@@ -74,7 +83,7 @@ function TrialController:Start()
 			if running then
 				local left = math.max(0, (state.endsAt or 0) - workspace:GetServerTimeNow())
 				status.Text = Text.format("Ui.Trial.SLeft", {
-					kind = state.kind,
+					kind = DisplayNames.trial(state.kind),
 					progress = state.progress,
 					goal = state.goal,
 					format = string.format("%.1f", left),

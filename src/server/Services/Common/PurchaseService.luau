@@ -25,6 +25,7 @@ local MonetizationRules = require(script.Parent.Parent.Parent.Util.MonetizationR
 local Players = game:GetService("Players")
 local Net = require(ReplicatedStorage.Shared.Net)
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local DisplayNames = require(ReplicatedStorage.Shared.Util.DisplayNames)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 local canMockBuy = RateLimit.new(1)
 
@@ -51,10 +52,10 @@ function PurchaseService:Precheck(player: Player, sku: string, args: any?): stri
 	local data = DataService:GetData(player)
 	local product = Products.BySku[sku]
 	if not data or not data.Entitlements or not product then
-		return "unknown product"
+		return Text.get("Language.Purchase.Unknown")
 	end
 	if product.available == false then
-		return "not on sale yet"
+		return Text.get("Language.Purchase.NotYet")
 	end
 	-- MON.10 (0.46 WP16): no store during the staged tutorial
 	if
@@ -68,44 +69,55 @@ function PurchaseService:Precheck(player: Player, sku: string, args: any?): stri
 	local limit = data.Entitlements.Balances.SpendLimit or 0
 	local spent = MonetizationRules.spentLast30(data.Entitlements.History, os.time())
 	if not MonetizationRules.spendAllowed(limit, spent, product.displayPrice) then
-		return `this would pass your 30-day spending limit ({limit})`
+		return Text.format("Language.Purchase.SpendLimit", { limit = limit })
 	end
 	if product.kind == "Gold" and not MonetizationRules.goldPackAllowed(data.Entitlements.History, os.time(), sku) then
-		return `paid gold is limited to {Products.PaidGoldPerWeek} per 7 days`
+		return Text.format("Language.Purchase.GoldLimit", { amount = Products.PaidGoldPerWeek })
 	end
 	if product.kind == "Boost" and (data.Entitlements.Balances[product.grants] or 0) > 0 then
-		return "that boost is already running"
+		return Text.get("Language.Purchase.BoostRunning")
 	end
 	if product.grants == "IdentitySwitch" then
 		local why = IdentityService and IdentityService:CanSwitch(player, args)
 		if why or not IdentityService then
-			return why or "identities are off"
+			return why or Text.get("Language.Purchase.IdentitiesOff")
 		end
 	end
 	if product.grants == "PathUnlock" or product.grants == "PathRandom" then
 		local pathId = if product.grants == "PathUnlock" and type(args) == "table" then args.path else nil
 		if product.grants == "PathUnlock" and type(pathId) ~= "string" then
-			return "choose a Path"
+			return Text.get("Language.Purchase.ChoosePath")
 		end
 		local why = IdentityService and IdentityService:CanUnlockPaid(player, pathId)
 		if why or not IdentityService then
-			return why or "identities are off"
+			return why or Text.get("Language.Purchase.IdentitiesOff")
+		end
+	end
+	-- A08 guaranteed lineage (MOCK): one chosen lineage of the product's rarity
+	if product.grants == "LineageGuaranteed" then
+		local lineageId = if type(args) == "table" then args.lineageId else nil
+		if type(lineageId) ~= "string" then
+			return Text.get("Purchase.ChooseALineage")
+		end
+		local why = IdentityService and IdentityService:CanGrantLineage(player, lineageId, product.rarity)
+		if why or not IdentityService then
+			return why or Text.get("Language.Purchase.IdentitiesOff")
 		end
 	end
 	-- 0.47 G-dual (founder A3, MOCK): early access to the dual secondary
 	if product.grants == "DualEarlyAccess" then
 		local why = IdentityService and IdentityService:CanBuyEarlyAccess(player)
 		if why or not IdentityService then
-			return why or "identities are off"
+			return why or Text.get("Language.Purchase.IdentitiesOff")
 		end
 	end
 	if product.grants == "ResearchInstant" and not (ResearchService and ResearchService:CanFinishNow(player)) then
-		return "start a research at home first"
+		return Text.get("Language.Purchase.StartResearch")
 	end
 	if product.grants == "ForgeRank" then
 		local uid = type(args) == "table" and args.uid
 		if type(uid) ~= "string" then
-			return "choose an item"
+			return Text.get("Language.Purchase.ChooseItem")
 		end
 		local ok, reason = EnhancementService:CanForge(player, uid)
 		if not ok then
@@ -151,6 +163,10 @@ local function deliver(player: Player, d: any, product: any, args: any?)
 	elseif product.grants == "PathRandom" then
 		if not IdentityService:GrantPath(player, nil) then
 			error("path refused")
+		end
+	elseif product.grants == "LineageGuaranteed" then
+		if not IdentityService:GrantLineage(player, args.lineageId, product.rarity) then
+			error("lineage refused")
 		end
 	end
 end
@@ -228,8 +244,11 @@ function PurchaseService:MockPurchase(
 		return "Rejected"
 	end
 	player:SetAttribute("SpellSlotsPaid", Entitlements.count(data.Entitlements, "ExtraSpellSlot"))
-	if result == "Granted" and product and product.grants == "DualEarlyAccess" and IdentityService then
-		IdentityService:SendSnapshot(player) -- the secondary picker opens (0.47 G-dual)
+	if result == "Granted" and IdentityService then
+		-- every identity-facing balance (rolls, Aether Shards, lineages, the
+		-- 0.47 G-dual picker) is shown fresh at once, never stale until the
+		-- next unrelated identity change (0.48 final corrections)
+		IdentityService:SendSnapshot(player)
 	end
 	return result
 end
@@ -356,13 +375,22 @@ function PurchaseService:Start()
 						clean = { uid = raw.uid }
 					elseif typeof(raw.path) == "string" and #raw.path <= 40 then
 						clean = { path = raw.path }
+					elseif typeof(raw.lineageId) == "string" and #raw.lineageId <= 40 then
+						clean = { lineageId = raw.lineageId }
 					elseif typeof(raw.lineage) == "number" and raw.lineage == raw.lineage and raw.lineage % 1 == 0 then
 						clean = { lineage = raw.lineage }
 					end
 				end
 				local why = PurchaseService:Precheck(player, sku, clean)
 				if why then
-					Net.get("Notify"):FireClient(player, `Can't buy {sku}: {why}.`, "bad")
+					Net.get("Notify"):FireClient(
+						player,
+						Text.format(
+							"Language.Purchase.CantBuy",
+							{ product = DisplayNames.product(sku), why = DisplayNames.reason(why) }
+						),
+						"bad"
+					)
 					return
 				end
 				counter += 1
@@ -373,7 +401,14 @@ function PurchaseService:Start()
 					nil,
 					clean
 				)
-				Net.get("Notify"):FireClient(player, `Mock purchase {sku}: {result}`, "info")
+				Net.get("Notify"):FireClient(
+					player,
+					Text.format("Language.Purchase.Done", {
+						product = DisplayNames.product(sku),
+						result = Text.get(`Language.Purchase.Result.{result}`),
+					}),
+					"info"
+				)
 				sendHistory(player)
 			end
 		end)

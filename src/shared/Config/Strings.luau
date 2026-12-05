@@ -26,6 +26,7 @@ local LANES = {
 	"Social",
 	"Return",
 	"Analytics",
+	"Language",
 }
 
 local en: { [string]: string } = {
@@ -340,7 +341,7 @@ local en: { [string]: string } = {
 	["Ui.Menu.List"] = "List",
 	["Ui.Menu.EnterAPositiveWhole"] = "Enter a positive whole number",
 	["Ui.Menu.MOCKShopStudioOnly"] = "MOCK shop (Studio only): no real money, nothing live",
-	["Ui.Menu.Mock"] = "{sku} ({kind}) - {displayPrice} (mock)",
+	["Ui.Menu.Mock"] = "{sku} · {displayPrice} Robux (mock)",
 	["Ui.Menu.MockBuy"] = "Mock buy",
 	["Ui.Menu.Odds"] = "    odds {rarity}: {premiumOdds}%",
 	["Ui.Menu.SearchNameJobPlace"] = "Search name, job, place or service",

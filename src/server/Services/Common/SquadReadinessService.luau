@@ -22,6 +22,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Maps = require(Shared.Config.Maps)
@@ -221,14 +222,14 @@ function SquadReadinessService:View(player: Player): any?
 	local shared = {}
 	for _, id in SocialRules.sharedMaps(Maps.Order, verdicts) do
 		local map = Maps.ById[id]
-		table.insert(shared, { id = id, name = map and map.displayName or id })
+		table.insert(shared, { id = id, name = map and map.displayName or DisplayNames.region(id) })
 	end
 	local regroup = regroupRows(player, members)
 	local here = #Players:GetPlayers()
 	local map = Maps.ById[mapId]
 	return {
 		mapId = mapId,
-		mapName = map and map.displayName or mapId,
+		mapName = map and map.displayName or DisplayNames.region(mapId),
 		maps = shared,
 		rows = rows,
 		summary = lines({ readiness.summary })[1],

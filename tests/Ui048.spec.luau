@@ -55,35 +55,57 @@ return function(Runtime: any, Test: any)
 		return out
 	end
 
-	describe("0.48 WP08 | menu groups (PX06-21, PX02-71)", function()
-		it("has the eight Bible groups in order", function()
+	describe("0.48 WP08 + redesign | the menu book (PX06-21, PX02-71; founder reassessment)", function()
+		it("has seven destinations in order, each with at most four sections", function()
 			local ids = {}
 			for _, group in MenuGroups.Groups do
 				table.insert(ids, group.id)
+				expect(#group.tabs <= 4).toBe(true)
 			end
-			expect(table.concat(ids, ",")).toBe(
-				"Character,Magic,Possessions,Adventure,Progression,Home,Social,Settings"
-			)
+			expect(table.concat(ids, ",")).toBe("Journal,Character,Spells,Items,World,Social,Settings")
+			expect(MenuGroups.Landing.destination).toBe("Journal")
+			expect(MenuGroups.Landing.section).toBe("Goals")
 		end)
 
-		it("every existing menu tab is in exactly one group, and every group tab exists", function()
+		it("every inherited page is drawn by exactly one section, and every part exists", function()
+			local UiRules = Runtime.require(Shared .. "Util/UiRules")
 			local order = menuOrder()
 			expect(#order >= 18).toBe(true)
-			for _, tab in order do
-				local hits = 0
-				for _, group in MenuGroups.Groups do
-					if table.find(group.tabs, tab) then
-						hits += 1
-					end
-				end
-				expect(`{tab}:{hits}`).toBe(`{tab}:1`)
-			end
+			local drawn: { [string]: number } = {}
 			for _, group in MenuGroups.Groups do
 				for _, tab in group.tabs do
-					local defined = string.find(sectionsSource, `sections.{tab} = function`, 1, true) ~= nil
-					expect(`{tab}:{defined}`).toBe(`{tab}:true`)
+					for _, part in UiRules.parts(tab) do
+						drawn[part] = (drawn[part] or 0) + 1
+						local defined = string.find(sectionsSource, `sections.{part} = function`, 1, true) ~= nil
+						expect(`{part}:{defined}`).toBe(`{part}:true`)
+					end
 				end
 			end
+			-- the inherited Identity page is drawn as Overview / Lineage / Paths
+			drawn.Identity = if drawn.IdentityOverview and drawn.IdentityLineage and drawn.IdentityPaths then 1 else 0
+			for _, tab in order do
+				expect(`{tab}:{drawn[tab] or 0}`).toBe(`{tab}:1`)
+			end
+		end)
+
+		it("a section made of several pages heads each part", function()
+			for section, parts in MenuGroups.Parts do
+				if #parts > 1 then
+					for _, part in parts do
+						expect(`{section}.{part}:{Strings.en[`Ui.Menu048.Part.{part}`] ~= nil}`).toBe(
+							`{section}.{part}:true`
+						)
+					end
+				end
+			end
+		end)
+
+		it("the book draws a rail, a where-am-I title and kit pages; Nav opens any page", function()
+			expect(string.find(menuSource, 'railFrame.Name = "Rail"', 1, true) ~= nil).toBe(true)
+			expect(string.find(menuSource, '"Ui.Menu048.Where"', 1, true) ~= nil).toBe(true)
+			expect(string.find(menuSource, "kit = MenuKit.new(list, touch)", 1, true) ~= nil).toBe(true)
+			expect(string.find(menuSource, "Nav.setHandler(", 1, true) ~= nil).toBe(true)
+			expect(string.find(menuSource, "GuideController:MenuGoals(kit)", 1, true) ~= nil).toBe(true)
 		end)
 
 		it("every group, tab and action has player text", function()
@@ -104,20 +126,21 @@ return function(Runtime: any, Test: any)
 			for _, view in views do
 				table.insert(ids, view.id)
 			end
-			expect(table.concat(ids, ",")).toBe("Magic,Adventure,Settings")
-			expect(UiRules.groupOf("Grimoire")).toBe("Magic")
+			expect(table.concat(ids, ",")).toBe("Journal,World,Settings")
+			expect(UiRules.groupOf("Grimoire")).toBe("World")
 			expect(UiRules.groupOf("Stats")).toBe("Character")
 			expect(UiRules.groupOf("Nope")).toBe(nil)
 			local withGuide = UiRules.groups({ Quests = true, Guide = true })
+			-- Goals comes first when live; here only Quests and the Guide action
 			expect(table.concat(withGuide[1].entries, ",")).toBe("Quests,Guide")
 			expect(UiRules.isAction("Guide")).toBe(true)
 			expect(UiRules.isAction("Quests")).toBe(false)
 		end)
 
 		it("hub-only tabs say why on an expedition; flag-gated features are never teased", function()
-			expect(table.concat(UiRules.hubOnlyIn("Magic"), ",")).toBe("Spellbook")
-			expect(table.concat(UiRules.hubOnlyIn("Adventure"), ",")).toBe("Directory")
-			expect(#UiRules.hubOnlyIn("Possessions")).toBe(0) -- Market / Shop are flag-gated: hidden
+			expect(table.concat(UiRules.hubOnlyIn("Spells"), ",")).toBe("Spellbook")
+			expect(table.concat(UiRules.hubOnlyIn("World"), ",")).toBe("Directory")
+			expect(#UiRules.hubOnlyIn("Items")).toBe(0) -- Market / Shop are flag-gated: hidden
 			expect(Strings.en["Ui.Menu048.HubOnly"] ~= nil and Strings.en["Ui.Menu048.Unavailable"] ~= nil).toBe(true)
 			expect(string.find(menuSource, 'PlaceInfo.kind() == "Map"', 1, true) ~= nil).toBe(true)
 		end)
@@ -200,11 +223,11 @@ return function(Runtime: any, Test: any)
 			UiRules.go(nav, "Atlas")
 			UiRules.go(nav, "Grimoire")
 			local views = UiRules.groups({ Quests = true, Atlas = true, Grimoire = true })
-			local adventure = views[2]
-			expect(adventure.id).toBe("Adventure")
-			expect(UiRules.entryFor(nav, adventure)).toBe("Atlas")
-			local withoutAtlas = UiRules.groups({ Quests = true })[1]
-			expect(UiRules.entryFor(nav, withoutAtlas)).toBe("Quests")
+			local world = views[2]
+			expect(world.id).toBe("World")
+			expect(UiRules.entryFor(nav, world)).toBe("Grimoire")
+			local withoutGrimoire = UiRules.groups({ Atlas = true })[1]
+			expect(UiRules.entryFor(nav, withoutGrimoire)).toBe("Atlas")
 		end)
 
 		it("restores the scroll offset, clamped to the list's current length", function()
@@ -563,7 +586,12 @@ return function(Runtime: any, Test: any)
 				string.find(sheet, 'TouchActions.bind("StatSheet", "Stats", 40, onAction, Enum.KeyCode.K)', 1, true)
 					~= nil
 			).toBe(true)
-			expect(string.find(menuSource, "if ui048 then\n\t\t\trenderGrouped()", 1, true) ~= nil).toBe(true)
+			-- render draws the book only under Ui048 (the flag-off path keeps the old strip)
+			local renderBody =
+				string.match(menuSource, "\trender = function%(%)\n\t\tif ui048 then(.-)\n\t\t\treturn\n\t\tend")
+			expect(renderBody ~= nil and string.find(renderBody :: string, "renderGrouped()", 1, true) ~= nil).toBe(
+				true
+			)
 		end)
 
 		it("adds no remote (presentation only)", function()

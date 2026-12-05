@@ -21,6 +21,11 @@ local Text = require(Shared.Util.Text)
 local IdentityStats = require(Shared.Util.IdentityStats)
 local StatNames = require(Shared.Util.StatNames)
 local LineageOdds = require(Shared.Util.LineageOdds)
+local IdentityPreview = require(Shared.Util.IdentityPreview)
+local IdentityLore047 = require(Shared.Config.IdentityLore047)
+local Nav = require(script.Parent.Nav)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local MenuKit = require(script.Parent.MenuKit)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
 local Net = require(Shared.Net)
@@ -40,6 +45,7 @@ export type Context = {
 	marketSearch: () -> string,
 	priceText: () -> string,
 	list: ScrollingFrame,
+	kit: () -> MenuKit.Kit, -- 0.48 redesign: the current page's building blocks
 }
 
 MenuSections046.Remotes = {
@@ -270,7 +276,9 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 		row("Purchase history (mock)")
 		for i = 1, math.min(10, #history.rows) do
 			local entry = history.rows[i]
-			row(`  {entry.sku} · {entry.result} · {entry.price}`)
+			row(
+				`  {DisplayNames.product(entry.sku)} · {Text.get("Language.Purchase.Result." .. tostring(entry.result))} · {entry.price}`
+			)
 		end
 		baseShop()
 	end
@@ -414,15 +422,56 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 			end
 		end
 		row(`Essence Archive ({saved}/{s.capacity})`)
-		local pendingIndex = nil
+		local pendingId = nil
+		for _, entry in s.archive do
+			if entry.pending then
+				pendingId = entry.lineage
+			end
+		end
+		if pendingId then
+			-- 0.48 final corrections: a full preview before choosing what the
+			-- new lineage replaces (who it is, what it gives, how it compares)
+			local lore = IdentityLore047.Lineages[pendingId]
+			row(Text.format("Ui.IdentityPreview.Waiting", { title = IdentityPreview.title(pendingId) }))
+			if lore then
+				row(Text.format("Ui.Identity048.Lore", { text = lore.lore }))
+			end
+			row(Text.format("Ui.IdentityPreview.Gives", { list = IdentityPreview.describe(pendingId) }))
+			local active = Lineages.ById[s.lineage]
+			row(Text.format("Ui.IdentityPreview.VsActive", {
+				name = active and active.displayName or "",
+				list = IdentityPreview.compare(pendingId, s.lineage),
+			}))
+			row(Text.get("Ui.IdentityPreview.HowItWorks"))
+			for index, entry in s.archive do
+				if not entry.pending then
+					local old = Lineages.ById[entry.lineage]
+					row(
+						Text.format("Ui.IdentityPreview.ReplaceRow", {
+							name = old and old.displayName or "",
+							rarity = old and old.rarity or "",
+							lose = IdentityPreview.describe(entry.lineage),
+						}),
+						Text.get("Ui.IdentityPreview.Replace"),
+						function()
+							Net.get("RequestArchiveResolve"):FireServer(index)
+						end
+					)
+				end
+			end
+			row(
+				Text.format("Ui.IdentityPreview.DiscardRow", { name = IdentityPreview.title(pendingId) }),
+				Text.get("Ui.IdentityPreview.Discard"),
+				function()
+					Net.get("RequestArchiveResolve"):FireServer(0)
+				end
+			)
+		end
 		for index, entry in s.archive do
 			local l = Lineages.ById[entry.lineage]
 			local label = `  {l and l.displayName or entry.lineage} ({l and l.rarity or "?"})`
 			if entry.pending then
-				pendingIndex = index
-				row(label .. " · PENDING: choose a slot it replaces, or discard it", "Discard", function()
-					Net.get("RequestArchiveResolve"):FireServer(0)
-				end)
+				continue
 			else
 				row(
 					`{label} · {statLine(entry.lineage, if s.path ~= "" then s.path else nil, s.pathLevel)}`,
@@ -431,15 +480,6 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 						Net.get("RequestIdentitySwitch"):FireServer({ lineage = index })
 					end
 				)
-			end
-		end
-		if pendingIndex then
-			for index, entry in s.archive do
-				if not entry.pending then
-					row(`  Replace {entry.lineage} with the pending lineage`, "Replace", function()
-						Net.get("RequestArchiveResolve"):FireServer(index)
-					end)
-				end
 			end
 		end
 		-- tickets, paid rolls, shards
@@ -471,6 +511,352 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 		end
 		-- 0.47 G01: lore, lineage evolution and Path journeys
 		IdentityView047.rows(row, s, ctx.rerender, loreFirst)
+	end
+
+	-- 0.48 redesign (Ui048): Character › Overview / Lineage / Paths. The same
+	-- identity snapshot and remotes as the inherited Identity page (kept for
+	-- the flag-off build), laid out as headed cards that say what each thing
+	-- is, what it gives and what you can do with it now.
+	local function identity(): any?
+		local s = snapshots.IdentitySnapshot
+		if not s then
+			if not asked.Identity then
+				asked.Identity = true
+				Net.get("RequestIdentity"):FireServer()
+			end
+			ctx.kit().empty(Text.get("Ui.Character.Loading"))
+		end
+		return s
+	end
+	local function pathOf(s: any): string?
+		return if s.path ~= "" then s.path else nil
+	end
+	local function gold(n: number): string
+		return Text.format("Ui.Character.Gold", { n = n })
+	end
+	local open: { [string]: true? } = {}
+
+	sections.IdentityOverview = function()
+		local s = identity()
+		if not s then
+			return
+		end
+		local kit = ctx.kit()
+		local lines = {}
+		for index, line in UiRules.identityLines(s.lineage, pathOf(s)) do
+			if index > 1 then
+				table.insert(lines, Text.format(line.key, line.args))
+			end
+		end
+		kit.card({
+			title = IdentityPreview.title(s.lineage),
+			lines = lines,
+			accent = Ui.Colors.Gold,
+			actions = {
+				{
+					text = Text.get("Ui.Character.SeeLineage"),
+					onClick = function()
+						Nav.open("Character", "Lineage")
+					end,
+				},
+				{
+					text = Text.get("Ui.Character.SeePaths"),
+					onClick = function()
+						Nav.open("Character", "Paths")
+					end,
+				},
+			},
+		})
+		kit.card({
+			title = Text.get("Ui.Character.GivesTitle"),
+			lines = {
+				statLine(s.lineage, pathOf(s), s.pathLevel),
+				if pathOf(s)
+					then Text.format("Ui.Character.PathMastery", { path = s.path, level = s.pathLevel })
+					else Text.get("Ui.Character.NoPathYet"),
+			},
+			actions = {
+				{
+					text = Text.get("Ui.Character.FullSheet"),
+					onClick = function()
+						Net.get("RequestStatSheet"):FireServer()
+					end,
+				},
+			},
+		})
+		if not s.hub then
+			kit.text(Text.get("Ui.Character.HubOnly"), true)
+		end
+	end
+
+	sections.IdentityLineage = function()
+		local s = identity()
+		if not s then
+			return
+		end
+		local kit = ctx.kit()
+		kit.text(Text.get("Ui.Character.LineageHow"), true)
+		-- a new lineage waiting for a slot comes first: it blocks other gains
+		local pendingId = nil
+		for _, entry in s.archive do
+			if entry.pending then
+				pendingId = entry.lineage
+			end
+		end
+		local active = Lineages.ById[s.lineage]
+		if pendingId then
+			local lore = IdentityLore047.Lineages[pendingId]
+			local lines = {
+				Text.format("Ui.IdentityPreview.Gives", { list = IdentityPreview.describe(pendingId) }),
+				Text.format("Ui.IdentityPreview.VsActive", {
+					name = active and active.displayName or "",
+					list = IdentityPreview.compare(pendingId, s.lineage),
+				}),
+				Text.get("Ui.IdentityPreview.HowItWorks"),
+			}
+			if lore then
+				table.insert(lines, 1, lore.lore)
+			end
+			local actions = {}
+			for index, entry in s.archive do
+				if not entry.pending then
+					local old = Lineages.ById[entry.lineage]
+					table.insert(actions, {
+						text = Text.format("Ui.Character.ReplaceName", { name = old and old.displayName or "" }),
+						onClick = function()
+							Net.get("RequestArchiveResolve"):FireServer(index)
+						end,
+					})
+				end
+			end
+			table.insert(actions, {
+				text = Text.get("Ui.IdentityPreview.Discard"),
+				onClick = function()
+					Net.get("RequestArchiveResolve"):FireServer(0)
+				end,
+			})
+			kit.card({
+				title = Text.format("Ui.IdentityPreview.Waiting", { title = IdentityPreview.title(pendingId) }),
+				lines = lines,
+				accent = Ui.Colors.Gold,
+				actions = actions,
+			})
+			for _, entry in s.archive do
+				if not entry.pending then
+					kit.text(
+						Text.format("Ui.IdentityPreview.ReplaceRow", {
+							name = Lineages.ById[entry.lineage] and Lineages.ById[entry.lineage].displayName or "",
+							rarity = Lineages.ById[entry.lineage] and Lineages.ById[entry.lineage].rarity or "",
+							lose = IdentityPreview.describe(entry.lineage),
+						}),
+						true
+					)
+				end
+			end
+		end
+		kit.heading(Text.get("Ui.Character.ActiveLineage"))
+		kit.card({
+			title = IdentityPreview.title(s.lineage),
+			lines = { Text.format("Ui.IdentityPreview.Gives", { list = IdentityPreview.describe(s.lineage) }) },
+		})
+		local saved = 0
+		for _, entry in s.archive do
+			if not entry.pending then
+				saved += 1
+			end
+		end
+		kit.heading(Text.format("Ui.Character.Archive", { saved = saved, capacity = s.capacity }))
+		if saved == 0 then
+			kit.empty(Text.get("Ui.Character.ArchiveEmpty"))
+		end
+		for index, entry in s.archive do
+			if not entry.pending then
+				kit.card({
+					title = IdentityPreview.title(entry.lineage),
+					lines = {
+						Text.format("Ui.IdentityPreview.Gives", { list = IdentityPreview.describe(entry.lineage) }),
+						Text.format("Ui.Character.SwitchChanges", {
+							list = IdentityPreview.compare(entry.lineage, s.lineage),
+						}),
+					},
+					actions = if s.hub
+						then {
+							{
+								text = Text.format("Ui.Character.SwitchFor", { cost = gold(s.switchCost) }),
+								onClick = function()
+									Net.get("RequestIdentitySwitch"):FireServer({ lineage = index })
+								end,
+							},
+						}
+						else nil,
+				})
+			end
+		end
+		kit.heading(Text.get("Ui.Character.GetLineage"))
+		local ticketActions = if s.tickets > 0
+			then {
+				{
+					text = Text.get("Ui.Character.RollTicket"),
+					onClick = function()
+						Net.get("RequestLineageRoll"):FireServer(false)
+					end,
+				},
+			}
+			else {}
+		table.insert(ticketActions, {
+			text = Text.get(if open.ticketOdds then "Ui.Character.HideOdds" else "Ui.Character.ShowOdds"),
+			onClick = function()
+				open.ticketOdds = not open.ticketOdds or nil
+				ctx.rerender()
+			end,
+		})
+		kit.card({
+			title = Text.format("Ui.Character.Tickets", { n = s.tickets }),
+			lines = if s.tickets == 0
+				then {
+					Text.get("Ui.Character.TicketsHow"),
+					Text.get("Ui.Character.TicketsChances"),
+					Text.get("Ui.Character.TicketsNone"),
+				}
+				else { Text.get("Ui.Character.TicketsHow"), Text.get("Ui.Character.TicketsChances") },
+			actions = ticketActions,
+		})
+		if open.ticketOdds then
+			for _, odds in LineageOdds.rows(false) do
+				kit.text(
+					Text.format("Ui.Menu.OddsEach", {
+						rarity = odds.rarity,
+						percent = odds.percent,
+						each = LineageOdds.format(odds.each),
+						names = table.concat(odds.names, ", "),
+					}),
+					true
+				)
+			end
+		end
+		if s.paidRolls > 0 then
+			kit.card({
+				title = Text.format("Ui.Character.PaidRolls", { n = s.paidRolls }),
+				lines = { Text.get("Ui.Character.PaidRollsHow") },
+				actions = {
+					{
+						text = Text.get("Ui.Character.RollPaid"),
+						onClick = function()
+							Net.get("RequestLineageRoll"):FireServer(true)
+						end,
+					},
+				},
+			})
+		end
+		local costs = {}
+		for _, rarity in { "Uncommon", "Rare", "Epic", "Legendary", "Mythical", "Divine" } do
+			if s.shardCost[rarity] then
+				table.insert(costs, `{rarity} {s.shardCost[rarity]}`)
+			end
+		end
+		kit.card({
+			title = Text.format("Ui.Character.Shards", { n = s.shards }),
+			lines = {
+				Text.get("Ui.Character.ShardsHow"),
+				Text.format("Ui.Character.ShardsCosts", { list = table.concat(costs, " · ") }),
+			},
+			actions = {
+				{
+					text = Text.get(if open.shards then "Ui.Character.HideChoices" else "Ui.Character.ChooseLineage"),
+					onClick = function()
+						open.shards = not open.shards or nil
+						ctx.rerender()
+					end,
+				},
+			},
+		})
+		if open.shards then
+			local any = false
+			for _, l in Lineages.List do
+				local cost = s.shardCost[l.rarity]
+				if cost and l.rarity ~= "Common" and s.shards >= cost then
+					any = true
+					kit.row(
+						Text.format(
+							"Ui.Character.RedeemRow",
+							{ title = IdentityPreview.title(l.id), list = IdentityPreview.describe(l.id), cost = cost }
+						),
+						Text.get("Ui.Character.Redeem"),
+						function()
+							Net.get("RequestRedeemLineage"):FireServer(l.id)
+						end
+					)
+				end
+			end
+			if not any then
+				kit.empty(Text.get("Ui.Character.ShardsShort"))
+			end
+		end
+		kit.heading(Text.get("Ui.Character.Evolution"))
+		IdentityView047.lineageRows(row, s, ctx.rerender)
+	end
+
+	sections.IdentityPaths = function()
+		local s = identity()
+		if not s then
+			return
+		end
+		local kit = ctx.kit()
+		kit.text(Text.format("Ui.Character.PathsHow", { cost = gold(s.pathCost) }), true)
+		if not s.pathChosen then
+			kit.card({
+				title = Text.get("Ui.Character.FirstPathTitle"),
+				lines = { Text.get("Ui.Character.FirstPathHow") },
+				accent = Ui.Colors.Gold,
+			})
+		end
+		kit.heading(Text.get("Ui.Character.YourPaths"))
+		local owned = {}
+		for pathId in s.paths do
+			table.insert(owned, pathId)
+		end
+		table.sort(owned)
+		if #owned == 0 then
+			kit.empty(Text.get("Ui.Character.NoPaths"))
+		end
+		for _, pathId in owned do
+			local level = s.paths[pathId]
+			local isActive = pathId == s.path
+			local lore = IdentityLore047.Paths[pathId]
+			kit.card({
+				title = Text.format("Ui.Character.PathTitle", { path = pathId, level = level }),
+				subtitle = if isActive then Text.get("Ui.Character.ActivePath") else nil,
+				lines = {
+					if lore then (UiRules.playstyle(lore.use) or lore.use) else "",
+					Text.format("Ui.IdentityPreview.Gives", { list = statLine(nil, pathId, level) }),
+				},
+				accent = if isActive then Ui.Colors.Good else nil,
+				actions = if not isActive and s.hub
+					then {
+						{
+							text = Text.format("Ui.Character.SwitchFor", { cost = gold(s.switchCost) }),
+							onClick = function()
+								Net.get("RequestIdentitySwitch"):FireServer({ path = pathId })
+							end,
+						},
+					}
+					else nil,
+			})
+		end
+		if s.pathChosen and #s.unowned > 0 then
+			kit.heading(Text.format("Ui.Character.LearnPath", { cost = gold(s.pathCost) }))
+			for _, pathId in s.unowned do
+				kit.row(
+					Text.format("Ui.Character.UnownedPath", { path = pathId, list = statLine(nil, pathId, 1) }),
+					Text.format("Ui.Character.Unlock", { cost = gold(s.pathCost) }),
+					function()
+						Net.get("RequestUnlockPath"):FireServer(pathId)
+					end
+				)
+			end
+		end
+		kit.heading(Text.get("Ui.Character.Journeys"))
+		IdentityView047.pathRows(row, s, ctx.rerender)
 	end
 
 	sections.Social = function()
