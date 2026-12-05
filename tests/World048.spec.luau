@@ -161,8 +161,13 @@ return function(Runtime: any, Test: any)
 					expect(has(key)).toBe(true)
 				end
 			end
-			for _, key in Lines.Lineage do
-				expect(has(key)).toBe(true)
+			for _, entry in Lines.Lineage do
+				for _, key in entry do
+					expect(has(key)).toBe(true)
+				end
+			end
+			for _, lineage in Lineages.List do
+				expect(has(`World.Family.{lineage.family}`)).toBe(true)
 			end
 		end)
 		it("the 46 vignettes stand at real catalog anchors and have a title", function()
@@ -509,26 +514,57 @@ return function(Runtime: any, Test: any)
 	end)
 
 	describe("0.48 WP05 | lineage reactions: reviewed, respectful, opt-in by NPC (PX03-074)", function()
-		it("only the reviewed NPCs speak about lineage, with lineage-agnostic templates", function()
+		it("only the reviewed NPCs speak about lineage, each with its own lines (founder 2026-12-05)", function()
 			local reviewed = { "T.N2", "T.N5", "T.N13", "M.N02", "M.N07", "M.N17", "A.N07", "A.N19" }
 			local flagged = {}
 			for id, set in Lines.Sets do
 				if set.lineage then
 					table.insert(flagged, id)
+					expect(Lines.Lineage[id] ~= nil).toBe(true)
 				end
 			end
 			table.sort(flagged)
 			table.sort(reviewed)
 			expect(table.concat(flagged, ",")).toBe(table.concat(reviewed, ","))
-			expect(#Lines.Lineage).toBe(4)
-			for _, key in Lines.Lineage do
-				local text = Strings[key]
-				expect(string.find(text, "{lineage}", 1, true) ~= nil).toBe(true)
-				-- the same sentence for every lineage: no lineage or family is singled out
-				for _, lineage in Lineages.List do
-					expect(string.find(text, lineage.displayName, 1, true)).toBeNil()
+			local seen: { [string]: string } = {}
+			for id, entry in Lines.Lineage do
+				for context, key in entry do
+					local text = Strings[key]
+					expect(string.find(text, "{lineage}", 1, true) ~= nil).toBe(true)
+					-- Family speaks before a Path is chosen; Match / Cross name the Path
+					expect(string.find(text, "{path}", 1, true) ~= nil).toBe(context ~= "Family")
+					-- no lineage is named or singled out: the player's own name is filled in
+					for _, lineage in Lineages.List do
+						expect(string.find(text, lineage.displayName, 1, true)).toBeNil()
+					end
+					-- NPC-specific: no two NPCs share a sentence
+					expect(seen[text]).toBeNil()
+					seen[text] = id
 				end
 			end
+		end)
+		it("the context picks the line: no Path = Family, same element = Match, other = Cross", function()
+			local entry = Lines.Lineage["T.N5"]
+			local function first(f: any): any
+				local s = Rules.newSession()
+				local now = 0
+				for _ = 1, 30 do
+					now += Rules.Caps.NpcGap
+					local p = Rules.ambient(Lines, "T.N5", facts(f), context(), s, now)
+					if p and p.kind == "lineage" then
+						return p
+					end
+				end
+				return nil
+			end
+			local none = first({ lineage = "Ashborn", element = "fire" })
+			expect(none.key).toBe(entry.Family)
+			expect(none.values.element).toBe("fire")
+			local match = first({ lineage = "Ashborn", element = "fire", path = "Pyromancer", pathMatch = true })
+			expect(match.key).toBe(entry.Match)
+			expect(match.values.path).toBe("Pyromancer")
+			local cross = first({ lineage = "Ashborn", element = "fire", path = "Cryomancer", pathMatch = false })
+			expect(cross.key).toBe(entry.Cross)
 		end)
 		it("a lineage line plays at most once per NPC per session, only when the player has a lineage", function()
 			local s = Rules.newSession()

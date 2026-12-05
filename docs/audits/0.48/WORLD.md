@@ -112,7 +112,7 @@ Tests: `tests/World048.spec.luau` (32 cases).
   - 79 GDE routine candidates that repeated the 0.47 roster lines word for word;
   - 79 success lines that would spoil quest outcomes (already `NpcRoster.<id>.Success`).
 - Voices: field 41, craft 38, scholar 34, trade 20, hearth 14, civic 13, watch 11, solemn 6, mentor 3. Solemn and watch NPCs are **dignified**: no jokes, mishaps or rivalries.
-- **Lineage review list (PX03-074):** T.N2, T.N5, T.N13, M.N02, M.N07, M.N17, A.N07, A.N19. The 4 templates are the same sentence for every lineage. `{lineage}` is filled in, and no lineage or family is singled out (test). The lines are curious and kind. Founder / 0.65 review before Release.
+- **Lineage lines (PX03-074, FA-0.48-03):** T.N2 Elowen, T.N5 Silas Wren, T.N13 Weller, M.N02 Pella Page, M.N07 Arden Quire, M.N17 Rhea Index, A.N07 Cyr Seal and A.N19 Nial Relic each have their own three lines, written in their voice about their own trade. Family plays before a Path is chosen, Match when the Path's element is the lineage family, Cross otherwise. `{lineage}`, `{element}` and `{path}` are filled in; no line says what a lineage's people are like (test). Each NPC still says one at most once a session.
 
 ## 5. [DEFAULT] (0.48 autonomous design) values
 - `NpcLineRules.Caps`: RevisitSeconds 300, PlayerGap 40, NpcGap 150, TalkQuiet 12, JokeGap 600, MishapGap 600, RivalryGap 900, SessionMax 80, Radius 24, PartnerRadius 30.

@@ -187,16 +187,58 @@ ROLE_VOICE = {
 DIGNIFIED_VOICES = {"solemn", "watch"}
 DIGNIFIED_IDS = {"T.N13", "M.N07", "M.N08", "A.N07", "GDE.NPC.M.D07.1", "GDE.NPC.A.D07.1"}
 
-# Lineage-aware lines (PX03-074): only these NPCs, and only these
-# lineage-agnostic templates ({lineage} = the display name). No template says
-# anything about what a lineage is like (review list in WORLD.md).
+# Lineage-aware lines (PX03-074; founder 2026-12-05: NPC-specific). Each
+# reviewed NPC speaks in its own voice about its own trade, with one line per
+# context: "Family" (no Path chosen yet), "Match" (the Path's element is the
+# lineage family) and "Cross" (a different Path). Placeholders: {lineage}
+# (display name), {element} (World.Family.<family> word), {path} (Path id).
+# No line says what a lineage's people are like, and no lineage is named.
 LINEAGE_NPCS = ["T.N2", "T.N5", "T.N13", "M.N02", "M.N07", "M.N17", "A.N07", "A.N19"]
-LINEAGE_LINES = [
-    "{lineage}? A good name to hear in here. What you write after it is up to you.",
-    "The {lineage} pages in the family registers could use a new chapter. Yours, perhaps.",
-    "{lineage}. Names tell me where a family has been, never where you will go.",
-    "A {lineage} wizard. Welcome. Wands care about practice, not family names.",
-]
+LINEAGE = {
+    "T.N2": {  # Professor Elowen, researcher (bubbling experiments)
+        "Family": "{lineage}, of the {element} family! Splendid. I have a cupboard of {element} notes waiting for a fresh opinion.",
+        "Match": "{lineage}, and the {path} Path! Your family and your Path agree. Most of my experiments never manage that.",
+        "Cross": "{lineage} by birth, {path} by choice. Mixing {element} with something new? That is how I made my best mistakes.",
+    },
+    "T.N5": {  # Silas Wren, wandmaker (dry)
+        "Family": "{lineage}, eh? I keep a few cores that hum near {element} hands. The rest is practice, same as anyone.",
+        "Match": "{lineage}, walking the {path} Path. The core will like you. Your aim is still your own problem.",
+        "Cross": "{lineage}, on the {path} Path. Good. A wand learns whatever you keep asking of it.",
+    },
+    "T.N13": {  # Archivist Weller, Watch archivist (formal)
+        "Family": "{lineage}. The Watch registers note the family and nothing more. Your record starts blank.",
+        "Match": "{lineage}, entered under the {path} Path. Consistent. I appreciate a tidy line in the ledger.",
+        "Cross": "{lineage}, entered under the {path} Path. The registers allow it, and so do I. Families do not choose Paths; people do.",
+    },
+    "M.N02": {  # Pella Page, librarian (wry)
+        "Family": "{lineage}? The {element} shelves are on the left. Return the books in the order you found them, please.",
+        "Match": "{lineage}, reading for the {path} Path. You will want the {element} section. Take the second copy; the first one is sulking.",
+        "Cross": "{lineage}, reading for the {path} Path. Cross-shelving. My favourite kind of reader, and my least favourite to catalogue.",
+    },
+    "M.N07": {  # Arden Quire, archivist (dignified)
+        "Family": "{lineage}. Moonspire keeps older {element} records than most. You may read them; you need not live by them.",
+        "Match": "{lineage}, on the {path} Path. The old records would call that expected. I prefer to call it chosen.",
+        "Cross": "{lineage}, on the {path} Path. The archive has a folder for that. It is thinner than it should be. Add to it.",
+    },
+    "M.N17": {  # Rhea Index, registrar (wry, verification first)
+        "Family": "{lineage}, {element} family. Registered. Everything else about you is still unverified, which is the fun part.",
+        "Match": "{lineage}, Path: {path}. Both fields filled, both stamped. Do try to make the rest of the form interesting.",
+        "Cross": "{lineage} with the {path} Path? Some clerks raise an eyebrow. I raise a stamp. Registered.",
+    },
+    "A.N07": {  # Cyr Seal, record keeper (civic, dignified)
+        "Family": "{lineage}. The Dominion seals record a family once. What you earn here gets its own seal.",
+        "Match": "{lineage}, {path} Path. Recorded under both. The Dominion values a plain record.",
+        "Cross": "{lineage}, {path} Path. Recorded. A lineage is where a record starts, not where it ends.",
+    },
+    "A.N19": {  # Nial Relic, registrar (generous collector)
+        "Family": "{lineage}! There is an old {element} trinket on my third shelf that has been waiting for company. Ask if you would like to see it.",
+        "Match": "{lineage}, on the {path} Path! Then this {element} relic will feel like home. Mind the chip on the left side.",
+        "Cross": "{lineage}, and the {path} Path besides! My shelves love a visitor who does not fit one label.",
+    },
+}
+# {element} words per lineage family (Config/Lineages family ids).
+FAMILY_WORDS = {"Fire": "fire", "Frost": "frost", "Storm": "storm", "Earth": "earth",
+                "Light": "light-magic", "Shadow": "shadow", "Arcane": "arcane"}
 
 # Rewrites of weak or teasing candidate routine lines (all ages, no shaming).
 ROUTINE_REWRITES = {
@@ -590,8 +632,11 @@ def main():
     for region, lines in AMBIENT.items():
         for name, text in lines.items():
             strings[f"World.Ambient.{region}.{name}"] = text
-    for i, text in enumerate(LINEAGE_LINES, 1):
-        strings[f"World.Lineage.{i}"] = text
+    for nid, contexts in LINEAGE.items():
+        for ctx, text in contexts.items():
+            strings[f"World.Lineage.{key_id(nid)}.{ctx}"] = text
+    for family, word in FAMILY_WORDS.items():
+        strings[f"World.Family.{family}"] = word
 
     # moments
     moment_rows = []
@@ -630,7 +675,7 @@ def main():
     w("\troutine: string, -- Strings key: occupational ambience")
     w("\tsuccess: string?, -- Strings key: its own finished quest")
     w("\tdignified: boolean, -- chapel / Watch / archive: no jokes, mishaps or rivalries")
-    w("\tlineage: boolean, -- may remark on the player's lineage (Lineage templates)")
+    w("\tlineage: boolean, -- may remark on the player's lineage (Lineage[id] lines)")
     w("\tjoke: boolean, -- has a running joke (Jokes)")
     w("\tmishap: string?, -- Config/Feedback.Motifs of its harmless mishap (Mishaps)")
     w("}")
@@ -691,9 +736,14 @@ def main():
         w("\t},")
     w("}")
     w("")
-    w("local lineage: { string } = {")
-    for i in range(1, len(LINEAGE_LINES) + 1):
-        w(f'\t"World.Lineage.{i}",')
+    w("-- lineage lines per reviewed NPC: Family (no Path yet) / Match / Cross")
+    w("local lineage: { [string]: { Family: string, Match: string, Cross: string } } = {")
+    for nid in LINEAGE_NPCS:
+        k = key_id(nid)
+        w(f'\t["{nid}"] = table.freeze({{')
+        for ctx in ("Family", "Match", "Cross"):
+            w(f'\t\t{ctx} = "World.Lineage.{k}.{ctx}",')
+        w("\t}),")
     w("}")
     w("")
     w("for _, set in sets do")

@@ -29,6 +29,7 @@ local Net = require(Shared.Net)
 local NpcLines = require(Shared.Config.NpcLines048)
 local NpcLineRules = require(Shared.Util.NpcLineRules)
 local Lineages = require(Shared.Config.Lineages)
+local Paths = require(Shared.Config.Paths)
 local LegacyQuests = require(Shared.Config.Quests)
 local Quests047 = require(Shared.Config.Quests047)
 local WorldClock = require(Shared.Util.WorldClock)
@@ -107,6 +108,7 @@ local function factsFor(player: Player, id: string): NpcLineRules.Facts?
 	local stats = type(data.Stats) == "table" and data.Stats or {}
 	local identity = type(data.Identity) == "table" and data.Identity or {}
 	local lineage = Lineages.ById[identity.Lineage]
+	local path = if identity.PathChosen then Paths.ById[identity.Path] else nil
 	return {
 		quest = quest,
 		district = local_,
@@ -115,6 +117,9 @@ local function factsFor(player: Player, id: string): NpcLineRules.Facts?
 		discovery = count(type(data.Progress) == "table" and data.Progress.Atlas or nil),
 		grimoire = count(data.Grimoire, true),
 		lineage = if lineage then lineage.displayName else nil,
+		element = if lineage then Text.get(`World.Family.{lineage.family}`) else nil,
+		path = if lineage and path then path.id else nil,
+		pathMatch = if lineage and path then path.primary.element == lineage.family else nil,
 	}
 end
 

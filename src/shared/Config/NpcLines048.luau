@@ -19,7 +19,7 @@ export type Set = {
 	routine: string, -- Strings key: occupational ambience
 	success: string?, -- Strings key: its own finished quest
 	dignified: boolean, -- chapel / Watch / archive: no jokes, mishaps or rivalries
-	lineage: boolean, -- may remark on the player's lineage (Lineage templates)
+	lineage: boolean, -- may remark on the player's lineage (Lineage[id] lines)
 	joke: boolean, -- has a running joke (Jokes)
 	mishap: string?, -- Config/Feedback.Motifs of its harmless mishap (Mishaps)
 }
@@ -1921,11 +1921,48 @@ local ambient: { [string]: { [string]: string } } = {
 	},
 }
 
-local lineage: { string } = {
-	"World.Lineage.1",
-	"World.Lineage.2",
-	"World.Lineage.3",
-	"World.Lineage.4",
+-- lineage lines per reviewed NPC: Family (no Path yet) / Match / Cross
+local lineage: { [string]: { Family: string, Match: string, Cross: string } } = {
+	["T.N2"] = table.freeze({
+		Family = "World.Lineage.T.N2.Family",
+		Match = "World.Lineage.T.N2.Match",
+		Cross = "World.Lineage.T.N2.Cross",
+	}),
+	["T.N5"] = table.freeze({
+		Family = "World.Lineage.T.N5.Family",
+		Match = "World.Lineage.T.N5.Match",
+		Cross = "World.Lineage.T.N5.Cross",
+	}),
+	["T.N13"] = table.freeze({
+		Family = "World.Lineage.T.N13.Family",
+		Match = "World.Lineage.T.N13.Match",
+		Cross = "World.Lineage.T.N13.Cross",
+	}),
+	["M.N02"] = table.freeze({
+		Family = "World.Lineage.M.N02.Family",
+		Match = "World.Lineage.M.N02.Match",
+		Cross = "World.Lineage.M.N02.Cross",
+	}),
+	["M.N07"] = table.freeze({
+		Family = "World.Lineage.M.N07.Family",
+		Match = "World.Lineage.M.N07.Match",
+		Cross = "World.Lineage.M.N07.Cross",
+	}),
+	["M.N17"] = table.freeze({
+		Family = "World.Lineage.M.N17.Family",
+		Match = "World.Lineage.M.N17.Match",
+		Cross = "World.Lineage.M.N17.Cross",
+	}),
+	["A.N07"] = table.freeze({
+		Family = "World.Lineage.A.N07.Family",
+		Match = "World.Lineage.A.N07.Match",
+		Cross = "World.Lineage.A.N07.Cross",
+	}),
+	["A.N19"] = table.freeze({
+		Family = "World.Lineage.A.N19.Family",
+		Match = "World.Lineage.A.N19.Match",
+		Cross = "World.Lineage.A.N19.Cross",
+	}),
 }
 
 for _, set in sets do

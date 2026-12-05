@@ -56,5 +56,17 @@ Founder text, summarized; the full text is kept in `TARGETING.md` §0. It is int
 | ED-0.48-10 | Release profile for 0.48 systems | Every 0.48 system ships behind its own flag: `default = false` in Release, on in the Gameplay profile. This is the 0.47 precedent: Release stays the 0.46 game until runtime gates pass. Pure presentation fixes to existing screens may apply in both profiles when they change no rule. | all | Founder chooses to enable 0.48 in Release. |
 | ED-0.48-11 | Targeting defaults | `[DEFAULT]` strengths, to be tuned in 0.65 by the comparative playtest: Assisted is the default mode on every device. The PvP cap is lower than PvE. Touch gets a wider acquisition cone than mouse. Manual mode turns all assistance off. Values live in `Config/Targeting`. | Targeting lane | 0.65 playtest data. |
 
+## Founder review answers
+
+### FA-0.48-03 (2026-12-05)
+The founder's answers to `docs/UPDATE_0.48.md` §5:
+1. **Release flags:** every 0.48 flag stays disabled in Release (ED-0.48-10 confirmed).
+2. **ED-0.48-01 and ED-0.48-02 approved in both profiles:** the Grimoire live denominator and the replacement tome quote stay unflagged.
+3. **All three exclusions approved:** PX03-028, PX03-067 and PX04-07. The hub flight-practice space stays a 0.5 candidate (`HANDOFFS.md`).
+4. **Lineage greetings:** replace the eight generic greetings with NPC-specific personalities and contextual reactions. Done in `tools/audit/world048.py`: each reviewed NPC has its own Family / Match / Cross lines, chosen by whether a Path is chosen and whether its element matches the lineage family; tested in `tests/World048`.
+5. **Studio benchmarks:** restart Rojo after a memory check and run the 13 benchmarks. Priority order: protected opening, adaptive targeting, Adventure Guide, unified UI, loot reveals, accessibility.
+6. **Defects:** correct genuine implementation defects only. No scope expansion and no extra optional audit phases.
+7. **Acceptance report:** present the founder acceptance report before merging into `main` and tagging `v0.48`.
+
 ## Escalations
-None so far. The founder is asked only about material scope, core-system removal, identity change or new monetization categories (FA-0.48-01).
+None open. The founder is asked only about material scope, core-system removal, identity change or new monetization categories (FA-0.48-01).

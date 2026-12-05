@@ -49,6 +49,9 @@ export type Facts = {
 	extraction: number, -- Stats.Extractions
 	grimoire: number, -- catalogued Grimoire entries
 	lineage: string?, -- the player's lineage display name
+	element: string?, -- the lineage family's word (World.Family.<family>)
+	path: string?, -- the chosen Path id (nil = no Path chosen yet)
+	pathMatch: boolean?, -- the Path's element is the lineage family
 }
 
 export type NpcMemory = {
@@ -291,9 +294,17 @@ function NpcLineRules.ambient(
 	if pick == nil then
 		-- rotation over the ordinary lines
 		local options: { Pick } = {}
-		if set.lineage and facts.lineage and not m.lineageDone and #lines.Lineage > 0 then
-			local key = lines.Lineage[NpcLineRules.hash(id) % #lines.Lineage + 1]
-			table.insert(options, { kind = "lineage", npc = id, key = key, values = { lineage = facts.lineage } })
+		-- founder 2026-12-05: each reviewed NPC has its own lines; the context
+		-- picks Family (no Path yet), Match (Path element = family) or Cross
+		local entry = lines.Lineage[id]
+		if set.lineage and facts.lineage and not m.lineageDone and entry then
+			local key = if facts.path == nil then entry.Family elseif facts.pathMatch then entry.Match else entry.Cross
+			table.insert(options, {
+				kind = "lineage",
+				npc = id,
+				key = key,
+				values = { lineage = facts.lineage, element = facts.element or "", path = facts.path or "" },
+			})
 		end
 		local steps = lines.Jokes[id]
 		if
