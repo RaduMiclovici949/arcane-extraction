@@ -5,6 +5,7 @@ Plan and contract: docs/production/hollowmere/H02/cottage/BRIEF.md (studs, build
 """
 import math
 import random
+import zlib  # stable seeds: str hash() changes per Python process
 
 import bpy
 from mathutils import Matrix, Vector
@@ -248,7 +249,7 @@ def plinth():
         "left": (V((-HX - 0.2, 0, -HZ - 0.2)), (0, 0, 1), (-1, 0, 0), 2 * HZ + 0.4, ()),
         "right": (V((HX + 0.2, 0, HZ + 0.2)), (0, 0, -1), (1, 0, 0), 2 * HZ + 0.4, ()),
     }.items():
-        stone_face("Stone_Plinth", o, u_dir, n_dir, Ln, -3.0, SOLE[0], depth=1.3, holes=holes, seed=hash(w) & 0xFFFF)
+        stone_face("Stone_Plinth", o, u_dir, n_dir, Ln, -3.0, SOLE[0], depth=1.3, holes=holes, seed=zlib.crc32(w.encode()) & 0xFFFF)
     # threshold and door step
     box("Stone_Plinth", V((0, -0.25, HZ - 0.4)), (2 * DOOR[0] + 0.6, 0.5, T + 0.4), jitter=0.05)
     box("Stone_Plinth", V((0, -0.55, HZ + 1.3)), (2 * DOOR[0] + 1.6, 0.5, 2.0), jitter=0.08)

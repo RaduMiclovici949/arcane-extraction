@@ -18,8 +18,12 @@ for k in ("PAL_N", "PALETTE"):
 S = G["S"] if "S" in G else 0.28
 S = 0.28
 
-scene = bpy.data.scenes.get("Hollowmere_H02_Cottage") or bpy.data.scenes.new("Hollowmere_H02_Cottage")
-bpy.context.window.scene = scene
+if bpy.context.window:  # live Blender (MCP): a scene of its own
+    scene = bpy.data.scenes.get("Hollowmere_H02_Cottage") or bpy.data.scenes.new("Hollowmere_H02_Cottage")
+    bpy.context.window.scene = scene
+else:  # background (rebuild.py): no window, build in the startup scene
+    scene = bpy.context.scene
+    scene.name = "Hollowmere_H02_Cottage"
 
 # ------------------------------------------------------------------ materials
 BASE = {  # sRGB placeholders until the texture sets exist (MAT-09 Hollowmere)
@@ -110,7 +114,9 @@ def material(name):
 
 
 MATS = {k: material(k) for k in BASE}
-BEVELS = {"Stone": 0.12, "Oak": 0.07, "Boards": 0.03, "Furniture": 0.05, "Door": 0.04, "Plaster": 0.05, "Props": 0.03}
+# no bevel on Props: the small props are already rounded, and a bevel there sextupled their triangles
+# (v002-v005 were built with this, applied as a source patch at run time; now part of the recipe)
+BEVELS = {"Stone": 0.12, "Oak": 0.07, "Boards": 0.03, "Furniture": 0.05, "Door": 0.04, "Plaster": 0.05}
 
 # objects into this scene
 col_name = "H02_Cottage"

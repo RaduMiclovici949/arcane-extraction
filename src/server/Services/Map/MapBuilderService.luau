@@ -30,6 +30,7 @@ local StableIds = require(Shared.Util.StableIds)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local ExploreWorld = require(script.Parent.Parent.Parent.Util.ExploreWorld)
+local ArtAssembly = require(script.Parent.Parent.Parent.Util.ArtAssembly)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
@@ -1166,6 +1167,7 @@ local PREVIEW_COTTAGE = { x = 70, z = -182, floorY = 36, faceTo = Vector3.new(40
 local PAD_DROP = 4
 
 local function previewCottage(root: Instance, buildings: { any })
+	ArtAssembly.ensure("Cottage") -- from the uploaded asset when this place doesn't hold it yet
 	local assets = ServerStorage:FindFirstChild("MapAssets")
 	if not (assets and assets:FindFirstChild("Cottage")) then
 		return

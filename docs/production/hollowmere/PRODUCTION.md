@@ -10,8 +10,8 @@ Branch `development/hollowmere-production` (worktree `worktrees/hollowmere-produ
 | Stage | **H02 architecture**: one representative cottage (exterior, materials, furnished interior), then founder approval before scaling |
 | H01 | **H01v2 approved as the geographical foundation** (founder, 2026-12-05). Not final art acceptance of placeholder trees, vegetation, bridges, falls, rocks, materials or lighting; terrain refinement stays authorized; H01 weaknesses carry into later stages |
 | Revision | H01v2-r1 (generator `tools/hollowmere/hollow.py`, replaces `terrain.py`'s method; `terrain.py` kept) |
-| H02 | Representative cottage **v005 presented** (Blender renders + Studio, asset `82746184324906`); waiting for founder approval before any further architecture |
-| Next action | Founder reviews the cottage (renders, Studio walk) → revision or approval → scale architecture |
+| H02 | Cottage **v005 approved as the architectural/technical quality foundation** (founder, 2026-12-05), subject to refinements; not approval of the settlement layout or of duplicating it. Scope reconciliation: [`RECONCILIATION.md`](RECONCILIATION.md) (stage definitions H01-H10, underground audit, crosswalk gap, settlement method, budgets). Persistence: `Util/ArtAssembly` + `Config/ArtAssets` rebuild the art from the asset; `tools/hollowmere/h02/rebuild.py` rebuilds the source headless |
+| Next action | Founder reviews `RECONCILIATION.md` → v006 golden-sample refinements → settlement masterplan (Village Square + Market Street) for approval → crosswalk → building batches |
 | Not started | H03-H10, Tavern; H02 beyond the first cottage |
 
 ## 0.49 reconciliation (concise)
