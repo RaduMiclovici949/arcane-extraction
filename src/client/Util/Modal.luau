@@ -32,8 +32,18 @@ local function enabled(): boolean
 	return FeatureFlags.isEnabled("Ui048")
 end
 
+local listeners: { () -> () } = {}
+local lastOpen: string? = nil
+
 local function sync()
 	Foreground.want("Modal", state.open ~= nil)
+	local now = if state.open then state.open.name else nil
+	if now ~= lastOpen then
+		lastOpen = now
+		for _, listener in listeners do
+			task.defer(listener)
+		end
+	end
 end
 
 -- Closes every open surface the event invalidates.
@@ -128,6 +138,13 @@ function Modal.closed(name: string)
 	end
 	UiRules.closeModal(state, name)
 	sync()
+end
+
+-- Runs `listener` (deferred) whenever the open modal changes (opened,
+-- replaced or closed). Foreground.onChanged only fires when the top layer
+-- changes, which a tutorial card above the Modal layer would hide.
+function Modal.onChanged(listener: () -> ())
+	table.insert(listeners, listener)
 end
 
 function Modal.current(): string?

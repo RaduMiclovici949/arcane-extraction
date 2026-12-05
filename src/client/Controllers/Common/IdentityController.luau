@@ -26,7 +26,6 @@ local UiRules = require(Shared.Util.UiRules)
 local IdentityLore047 = require(Shared.Config.IdentityLore047)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Modal = require(script.Parent.Parent.Parent.Util.Modal)
-local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -155,7 +154,7 @@ function IdentityController:Start()
 	LocalPlayer:GetAttributeChangedSignal("TutorialStep"):Connect(refresh)
 	if ui048 then
 		local wasCovered = false
-		Foreground.onChanged(function()
+		Modal.onChanged(function()
 			local covered = Modal.current() ~= nil
 			if covered ~= wasCovered then
 				wasCovered = covered
