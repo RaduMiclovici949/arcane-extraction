@@ -1,167 +1,167 @@
 {
  "_comment": "0.48 WP12 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX01-30": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §2 unassisted, §3 mobile, §4 safeguarded younger-player protocols (human tests + real devices); no measured result claimed"
  },
  "PX08-01": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: native AnalyticsService wrapper (onboarding / funnel / custom APIs, pcall, Studio-silent)"
  },
  "PX08-02": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: first-session funnel: onboarding steps 1-14 with legitimate branches"
  },
  "PX08-03": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: elapsed / sinceControl buckets for move, spell, hit, victory, loot, gate, extraction (authoritative)"
  },
  "PX08-04": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: TutorialStageLeft: last milestone / stage on leave"
  },
  "PX08-05": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: GuideEvent, GoalSelected, IndependentActivityStarted/Completed (Guided vs Independent)"
  },
  "PX08-06": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FeatureUse Encountered -> Used, HintShown (DiscoveryService:OnMarked)"
  },
  "PX08-07": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FrustrationClassified Technical / Unclear / IntendedDifficulty / Choice (AnalyticsRules.classify)"
  },
  "PX08-08": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: RecoveryOffered -> RecoverySucceeded (loss streak)"
  },
  "PX08-09": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: UIActionFailed Single / Repeated (RecoveryService:OnFriction rule kinds, guide stale, gate left)"
  },
  "PX08-10": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: Return048 funnel RecapShown -> RecapClaimed -> ReturnResumed"
  },
  "PX08-11": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §12: controlling 0.47 D1/D7/D30 not found in repo (carried); needs mature live cohorts; no measured result claimed"
  },
  "PX08-12": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §12 Creator Hub comparables (needs a published place); no measured result claimed"
  },
  "PX08-13": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: denominator per event (Config/Analytics048, AnalyticsRules.denominator)"
  },
  "PX08-14": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.matureAt / isMature (window + buffer)"
  },
  "PX08-15": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: cohort + branch fields; Creator Hub platform split (no server device fact: seam)"
  },
  "PX08-16": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §6 scorecard separate from playtime / retention (human sessions); no measured result claimed"
  },
  "PX08-17": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: SessionEnd SafeStop / ServerClose / Unknown (short voluntary stop counted positive)"
  },
  "PX08-18": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.rate (Wilson 95 %, descriptive below MinSample); PLAYTEST_KIT.md §11"
  },
  "PX08-19": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §13 ethical guardrails (live experiments); no measured result claimed"
  },
  "PX08-20": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §11 evidence-based target revision (measured data); no measured result claimed"
  },
  "PX08-21": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §6 enjoyment scorecard (human sessions); no measured result claimed"
  },
  "PX08-22": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §6 PXI / GUESS-18 / Fun Toolkit (human sessions); no measured result claimed"
  },
  "PX08-23": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §4 age-appropriate method (safeguarded sessions); no measured result claimed"
  },
  "PX08-24": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §8 observation codes (human sessions); no measured result claimed"
  },
  "PX08-25": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §7 memorable-moment recall (debrief); no measured result claimed"
  },
  "PX08-26": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §6 intrinsic enjoyment check (human sessions); no measured result claimed"
  },
  "PX08-27": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §7 objective comprehension (debrief); no measured result claimed"
  },
  "PX08-28": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §7 optional external frustration debrief (not a game feature); no measured result claimed"
  },
  "PX08-29": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §7 non-leading questions; no measured result claimed"
  },
  "PX08-30": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §9 privacy / consent (+ in-game whitelist, tests/Analytics048); no measured result claimed"
  },
  "PX08-31": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §2 unassisted first-time testing; no measured result claimed"
  },
  "PX08-32": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §1 / §15 iterative small cycles; no measured result claimed"
  },
  "PX08-33": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §5 twelve persona sheets (not executed); no measured result claimed"
  },
  "PX08-34": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §4 / §5 child, teen, adult coverage; no measured result claimed"
  },
  "PX08-35": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §3 physical mobile + desktop (0.6 devices); no measured result claimed"
  },
  "PX08-36": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §10 no-chat / no-audio; no measured result claimed"
  },
  "PX08-37": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §10 returning-player states; no measured result claimed"
  },
  "PX08-38": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §10 multiplayer scenarios (0.6); no measured result claimed"
  },
  "PX08-39": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §13 controlled experiments; no measured result claimed"
  },
  "PX08-40": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "EXTERNAL",
+  "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §15 regression checklist; no measured result claimed"
  }
 }

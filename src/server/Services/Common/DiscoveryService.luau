@@ -29,6 +29,10 @@
 --   AppraisalService:OnAppraised / CursedGearService:OnPurified /
 --   RunestoneService:OnSocketed       Item.* used (0.48 hooks on those owners)
 -- Other services may call :Mark(player, featureId, event) for their own facts.
+-- 0.48 WP12: :OnMarked(fn(player, featureId, event)) for the analytics lane:
+-- "encounter" / "use" when a server mark changed the state, "hint" when a
+-- first-use hint was pushed, "help" when help was offered after struggle.
+-- Client Seen / Dismiss are not forwarded. Fire-and-forget (task.spawn).
 --
 -- Remote RequestDiscovery(action, arg) (validated, rate limited, flag-checked):
 --   Seen(featureId)    a hint the client actually showed -> explained
@@ -99,6 +103,18 @@ type Session = {
 	lastHint: number,
 }
 local sessions: { [Player]: Session } = {}
+local markedCallbacks: { (Player, string, string) -> () } = {}
+
+local function marked(player: Player, featureId: string, event: string)
+	for _, callback in markedCallbacks do
+		task.spawn(callback, player, featureId, event)
+	end
+end
+
+-- WP12 hook (see the header). Fire-and-forget.
+function DiscoveryService:OnMarked(callback: (Player, string, string) -> ())
+	table.insert(markedCallbacks, callback)
+end
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled(FLAG)
@@ -216,6 +232,12 @@ function DiscoveryService:Mark(player: Player, featureId: string, event: Discove
 		end
 	end
 	send(player, if hint then { hint = hint } else nil)
+	if event == "encounter" or event == "use" then
+		marked(player, featureId, event)
+	end
+	if hint then
+		marked(player, featureId, "hint")
+	end
 	return true
 end
 
@@ -240,6 +262,7 @@ function DiscoveryService:Struggle(player: Player, featureId: string): boolean
 	end
 	s.helped[featureId] = true
 	send(player, { help = featureId })
+	marked(player, featureId, "help")
 	Notify:FireClient(
 		player,
 		Text.format("Discovery.HelpOffer", { title = Text.get(`Discovery.Title.{featureId}`) }),
