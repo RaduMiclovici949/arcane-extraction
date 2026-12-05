@@ -21,6 +21,7 @@ local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local RecapView = require(script.Parent.Parent.Parent.Util.RecapView)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -165,6 +166,15 @@ function RunResultController:Start()
 	if FeatureFlags.isEnabled("Recovery048") then
 		local RequestRecovery = Net.get("RequestRecovery")
 		local shown: string? = nil
+		-- Integration (WP07 x WP08): the recap is a modal sheet, so the
+		-- welcome-back card, hints and the Guide card wait until it closes.
+		-- An interruption only hides it (not "Seen": it comes back next load).
+		Modal.register("RunRecap", "sheet", function()
+			local panel = gui:FindFirstChild("Recap048")
+			if panel then
+				panel:Destroy()
+			end
+		end)
 		Net.get("RecoveryState").OnClientEvent:Connect(function(message: any)
 			if typeof(message) ~= "table" then
 				return
@@ -172,7 +182,9 @@ function RunResultController:Start()
 			if message.kind == "Recap" and typeof(message.recap) == "table" then
 				local recap = message.recap
 				shown = recap.id
+				Modal.opened("RunRecap")
 				RecapView.show(gui, recap, function()
+					Modal.closed("RunRecap")
 					if shown == recap.id then
 						RequestRecovery:FireServer("Seen")
 					end

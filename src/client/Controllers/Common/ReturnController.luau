@@ -24,6 +24,8 @@ local Text = require(Shared.Util.Text)
 local Config = require(Shared.Config.Return048)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
+local UiRules = require(Shared.Util.UiRules)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -134,8 +136,16 @@ local function addEntry(entry: any, order: () -> number)
 	end
 end
 
+-- Integration (WP08 x WP11): the card waits while a modal (the run recap,
+-- a window), the tutorial or a safety notice holds the foreground, and comes
+-- back by itself (Foreground.onChanged). Ui048 off: always allowed.
+local function foregroundFree(): boolean
+	local top = Foreground.top()
+	return top == nil or (UiRules.LAYERS[top] or 0) <= UiRules.LAYERS.Goal
+end
+
 function render()
-	panel.Visible = open and recap ~= nil and not suppressed()
+	panel.Visible = open and recap ~= nil and not suppressed() and foregroundFree()
 	if not panel.Visible or not recap then
 		return
 	end
@@ -211,6 +221,11 @@ function ReturnController:Start()
 		recap = next
 		open = true
 		render()
+	end)
+	Foreground.onChanged(function()
+		if open then
+			render()
+		end
 	end)
 	for _, attribute in { "Prologue", "TutorialStep" } do
 		LocalPlayer:GetAttributeChangedSignal(attribute):Connect(function()
