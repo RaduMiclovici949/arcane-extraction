@@ -19,6 +19,7 @@ local Players = game:GetService("Players")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local ItemRules = require(Shared.Util.ItemRules)
 local Identification = require(Shared.Util.Identification)
 local Net = require(Shared.Net)
@@ -113,9 +114,9 @@ local function onPickup(drop: ReservedDrops.Drop, player: Player)
 			}),
 		})
 	elseif result == "not_owner" then
-		Notify:FireClient(player, Text.get("ReservedDrop.ThisIsReservedFor"), "bad")
+		Notify:FireClient(player, Refusal.text("ReservedDrop.ThisIsReservedFor"), "bad")
 	elseif result == "no_room" then
-		Notify:FireClient(player, Text.format("ReservedDrop.BagFullMakeRoom", { name = name }), "info")
+		Notify:FireClient(player, Refusal.text("ReservedDrop.BagFullMakeRoom", { name = name }), "info")
 	elseif result == "other_run" then
 		-- its run is over: it is not loot any more
 		release(drop.owner, runIdOf(player))

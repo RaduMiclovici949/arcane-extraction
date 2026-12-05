@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config.Unstuck)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -86,7 +87,11 @@ local function onRequest(player: Player)
 		cooldownUntil = cooldownUntil[player] or 0,
 	})
 	if reason or not root then
-		Notify:FireClient(player, reason or Text.get("Unstuck.YouCantDoThat"), "bad")
+		Notify:FireClient(
+			player,
+			Refusal.append(reason or Text.get("Unstuck.YouCantDoThat"), "Recovery.Next.Unstuck"),
+			"bad"
+		)
 		return
 	end
 	channeling[player] = true

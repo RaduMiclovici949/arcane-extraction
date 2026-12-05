@@ -20,6 +20,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
+local RecoveryConfig = require(Shared.Config.Recovery048)
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Regions = require(Shared.Config.Regions)
@@ -85,11 +87,6 @@ local function blockedWhy(member: Player, map: Maps.MapDef): (string?, string?)
 	return nil, nil
 end
 
-local function blockedReason(member: Player, map: Maps.MapDef): string?
-	local text = blockedWhy(member, map)
-	return text
-end
-
 -- 0.48 WP02 (read only, changes nothing): would this player be admitted to
 -- `mapId` now? nil = yes; else (the same text the queue shows, its kind).
 -- A region that isn't live (flag / AuthoredWorld) is "Closed".
@@ -147,7 +144,7 @@ local function joinAsPolice(player: Player, map: Maps.MapDef)
 	end
 	local teleporting = TravelService:ToMap(player, map.id, function()
 		RaidService:CancelRun(player)
-		Notify:FireClient(player, Text.get("Queue.CouldntReachTheMap"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
 		Notify:FireClient(player, Text.format("Queue.ReportingForDutyIn", { displayName = map.displayName }), "info")
@@ -170,13 +167,13 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 		return
 	end
 	if not regionEnabled(map.id) then
-		Notify:FireClient(player, Text.get("Queue.ThatRegionIsntOpen"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.ThatRegionIsntOpen"), "bad")
 		return
 	end
 	-- From the Tavern map board, or your house's Teleport Circle (UPDATE_0.2 §5)
 	local kind = PlaceInfo.kind()
 	if kind == "Neighborhood" and (not BuildingService or BuildingService:GetLevel(player, "TeleportCircle") <= 0) then
-		Notify:FireClient(player, Text.get("Queue.BuildATeleportCircle"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.BuildATeleportCircle"), "bad")
 		return
 	elseif kind ~= "Tavern" and kind ~= "Neighborhood" then
 		return
@@ -188,13 +185,14 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local members = SquadService:GetMembers(player) or { player }
 	if not SquadService:IsLeader(player) then
-		Notify:FireClient(player, Text.get("Queue.OnlyTheSquadLeader"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.OnlyTheSquadLeader"), "bad")
 		return
 	end
 	for _, member in members do
-		local reason = blockedReason(member, map)
+		local reason, why = blockedWhy(member, map)
 		if reason then
-			notifyAll(members, reason, "bad")
+			-- 0.48 WP07 (Recovery048): the refusal plus its next legitimate action
+			notifyAll(members, Refusal.append(reason, if why then RecoveryConfig.VerdictNext[why] else nil), "bad")
 			return
 		end
 	end
@@ -214,7 +212,7 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local teleporting = TravelService:ToMapTogether(started, map.id, function()
 		cancelAll()
-		notifyAll(started, Text.get("Queue.CouldntReachTheMap"), "bad")
+		notifyAll(started, Refusal.text("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
 		notifyAll(started, Text.format("Queue.TravellingTo", { displayName = map.displayName }), "info")

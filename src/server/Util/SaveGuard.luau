@@ -335,6 +335,25 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Experience.Guide.Dismissed", check = mapOf(isFinite) },
 	{ path = "Experience.Favorites", check = mapOf(isTrue) },
 	{ path = "Experience.Return", check = record({ LastSeen = "number", RecapAt = "number" }) },
+	-- 0.48 WP07 (optional, lazily created; owner RecoveryService, no version
+	-- bump): the last expedition recap, a projection of its settlement record
+	{ path = "Experience.Recovery", check = record({ Last = "table?" }) },
+	{
+		path = "Experience.Recovery.Last",
+		check = record({
+			Id = "string",
+			O = "string",
+			Why = "string",
+			Map = "string",
+			At = "number",
+			Gold = "number",
+			Lost = "table",
+			Back = "table",
+			Kept = "table",
+			More = "number",
+			Free = "number",
+		}),
+	},
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

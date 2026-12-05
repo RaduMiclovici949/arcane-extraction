@@ -299,6 +299,8 @@ local REMOTE_NAMES = {
 	-- 0.48 World (WP05)
 	-- 0.48 Loot (WP06)
 	-- 0.48 Recovery (WP07)
+	"RequestRecovery", -- (action: "View"|"Seen"|"Readiness"|"Status"|"Claim", arg: string?, seq: number?)  Recovery048: recap, readiness preview, read-only timers, recovery-kit claim (InventoryService rules)
+	"RecoveryState", -- ({ kind: "Recap"|"Readiness"|"Status"|"Ack", ... })  Recovery048 read models (RecoveryRules / Readiness048); Ack = { seq, ok, key? }
 	-- 0.48 Ui (WP08)
 	-- 0.48 Access (WP09)
 	-- 0.48 Social (WP10)
