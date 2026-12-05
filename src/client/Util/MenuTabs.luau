@@ -426,7 +426,8 @@ function MenuTabs.grimoire(ctx: Ctx)
 					break
 				end
 			end
-			local lines = { chapter.blurb, GrimoireDetails.chapterHow(chapter.id) }
+			local how = GrimoireDetails.chapterHow(chapter.id)
+			local lines = { if how ~= "" then how else chapter.blurb }
 			table.insert(
 				lines,
 				if nextPct
