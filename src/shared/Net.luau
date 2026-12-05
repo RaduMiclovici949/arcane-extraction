@@ -311,6 +311,7 @@ local REMOTE_NAMES = {
 	"RecoveryState", -- ({ kind: "Recap"|"Readiness"|"Status"|"Ack", ... })  Recovery048 read models (RecoveryRules / Readiness048); Ack = { seq, ok, key? }
 	-- 0.48 Ui (WP08)
 	-- 0.48 Access (WP09)
+	"RequestTouchLayout", -- (action: "Set"|"Reset", layout: { [controlId]: { X, Y, S? } }?, seq: number?)  Access048: save / reset the custom touch layout (SettingsService; SettingsRules.validateLayout); answered by SettingsSnapshot.layout + layoutAck { seq, ok }
 	-- 0.48 Social (WP10)
 	-- 0.48 Return (WP11, ReturnService)
 	-- 0.48 Analytics (WP12)

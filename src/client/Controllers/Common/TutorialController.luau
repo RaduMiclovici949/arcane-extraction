@@ -29,6 +29,8 @@ local Prologue = require(Shared.Config.Prologue048)
 local Lineages = require(Shared.Config.Lineages)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local InputKind = require(script.Parent.Parent.Parent.Util.InputKind)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -40,6 +42,9 @@ local WIDTH, HEIGHT = 300, 104
 local BOTTOM = 150 -- above the hotbar, health / mana bars
 
 local function touchText(): boolean
+	if FeatureFlags.isEnabled("Access048") then
+		return InputKind.current() == "Touch" -- 0.48 Access: the input in use (PX06-62)
+	end
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
 

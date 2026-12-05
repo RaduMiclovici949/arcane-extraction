@@ -23,7 +23,12 @@ export type Pref = {
 	-- 0.48: a Config/Features flag; while it is off the pref is hidden from the
 	-- Settings menu and its key never blocks another binding (SettingsRules.active)
 	flag: string?,
+	-- 0.48 Access: while this flag is on the pref is hidden and can't be set
+	-- (its job moved elsewhere; the saved value is still read, never lost)
+	supersededBy: string?,
 }
+
+local Access = require(script.Parent.Access)
 
 local Settings = {}
 
@@ -69,7 +74,9 @@ Settings.Keys = table.freeze({
 	"CapsLock",
 })
 
-Settings.Groups = table.freeze({ "Accessibility", "Controls", "Camera", "HUD", "Notifications", "Touch", "Gameplay" })
+-- 0.48 Access: "Audio" (a group with no live pref is not shown, MenuTabs)
+Settings.Groups =
+	table.freeze({ "Accessibility", "Controls", "Camera", "HUD", "Notifications", "Touch", "Gameplay", "Audio" })
 
 local prefs: { [string]: Pref } = {
 	-- Accessibility
@@ -153,6 +160,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Cast X",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchCastY = {
 		kind = "number",
@@ -162,6 +170,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Cast Y",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchCastSize = {
 		kind = "number",
@@ -171,6 +180,7 @@ local prefs: { [string]: Pref } = {
 		step = 5,
 		label = "Cast size",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapX = {
 		kind = "number",
@@ -180,6 +190,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Swap X",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapY = {
 		kind = "number",
@@ -189,6 +200,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Swap Y",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapSize = {
 		kind = "number",
@@ -198,6 +210,7 @@ local prefs: { [string]: Pref } = {
 		step = 5,
 		label = "Swap size",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	-- Gameplay
 	QuestWaypoints = { kind = "bool", default = false, label = "Quest waypoints", group = "Gameplay" },
@@ -302,9 +315,145 @@ local prefs: { [string]: Pref } = {
 		group = "Camera",
 		flag = "Targeting048",
 	},
+	-- 0.48 Access (WP09, Access048; Config/Access, docs/audits/0.48/ACCESS.md).
+	-- [DEFAULT] (0.48 autonomous design) values. The touch layout itself is
+	-- Settings.Layout (Shared/Util/TouchLayoutRules); TouchHand mirrors it.
+	TouchHand = {
+		kind = "enum",
+		default = "Right",
+		options = { "Right", "Left" },
+		label = "Touch controls hand",
+		group = "Touch",
+		flag = "Access048",
+	},
+	SprintMode = {
+		kind = "enum",
+		default = "Hold",
+		options = { "Hold", "Toggle" },
+		label = "Sprint input",
+		group = "Controls",
+		flag = "Access048",
+	},
+	Volume_Music = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Music volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_Ambience = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Ambience volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_Combat = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Combat volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_UI = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Interface volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	HighContrast = {
+		kind = "bool",
+		default = false,
+		label = "High contrast text and panels",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	ReadingPace = {
+		kind = "enum",
+		default = "Standard",
+		options = { "Standard", "Relaxed", "Extended" },
+		label = "Reading time for timed text",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	DeviceTextSize = {
+		kind = "bool",
+		default = true,
+		label = "Follow the device text size",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	AutoEffects = {
+		kind = "bool",
+		default = true,
+		label = "Adapt effects to this device",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	QuickSlot1 = {
+		kind = "enum",
+		default = "Heal",
+		options = Access.QuickEffects,
+		label = "Item quick slot 1",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot2 = {
+		kind = "enum",
+		default = "Plate",
+		options = Access.QuickEffects,
+		label = "Item quick slot 2",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot3 = {
+		kind = "enum",
+		default = "Mana",
+		options = Access.QuickEffects,
+		label = "Item quick slot 3",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot4 = {
+		kind = "enum",
+		default = "Haste",
+		options = Access.QuickEffects,
+		label = "Item quick slot 4",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	Key_Quick1 = { kind = "key", default = "F", label = "Item quick slot 1", group = "Controls", flag = "Access048" },
+	Key_Quick2 = { kind = "key", default = "G", label = "Item quick slot 2", group = "Controls", flag = "Access048" },
+	Key_Quick3 = {
+		kind = "key",
+		default = "None",
+		label = "Item quick slot 3",
+		group = "Controls",
+		flag = "Access048",
+	},
+	Key_Quick4 = {
+		kind = "key",
+		default = "None",
+		label = "Item quick slot 4",
+		group = "Controls",
+		flag = "Access048",
+	},
 }
 for _, pref in prefs do
-	if pref.options then
+	if pref.options and not table.isfrozen(pref.options) then
 		table.freeze(pref.options)
 	end
 	table.freeze(pref)

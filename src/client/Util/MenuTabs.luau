@@ -42,6 +42,9 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
 local CollectionView = require(script.Parent.CollectionView)
+local InputKind = require(script.Parent.InputKind)
+local AccessRules = require(Shared.Util.AccessRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local KnowledgeView = require(script.Parent.KnowledgeView)
 
 local MenuTabs = {}
@@ -95,6 +98,17 @@ function MenuTabs.settings(ctx: Ctx)
 	grid.CellPadding = UDim2.fromOffset(4, 4)
 	grid.Parent = frame
 	for _, name in Settings.Groups do
+		-- 0.48: a group with no live setting (e.g. Audio while Access048 is off) is not shown
+		local live = false
+		for _, pref in Settings.Prefs do
+			if pref.group == name and SettingsRules.active(pref) then
+				live = true
+				break
+			end
+		end
+		if not live then
+			continue
+		end
 		Ui.button(frame, name, UDim2.fromOffset(92, 24), function()
 			ctx.state.settingsGroup = name
 			ctx.render()
@@ -184,13 +198,35 @@ function MenuTabs.settings(ctx: Ctx)
 	if ctx.state.settingsNote then
 		ctx.row(ctx.state.settingsNote)
 	end
-	if group == "Touch" then
+	local access = FeatureFlags.isEnabled("Access048")
+	if group == "Touch" and access then
+		-- 0.48 Access: the full layout editor (every control, buttons or drag)
+		ctx.row(Text.get("Access.Menu.EditLayout"), Text.get("Access.Menu.Edit"), function()
+			ctx.close()
+			ctx.input:EditTouchLayout()
+		end)
+		ctx.state.resetConfirm = ctx.state.resetConfirm or AccessRules.newConfirm()
+		local armed = AccessRules.armed(ctx.state.resetConfirm, "layout", os.clock())
+		ctx.row(
+			Text.get(if armed then "Access.Menu.ResetConfirm" else "Access.Menu.ResetLayout"),
+			Text.get("Access.Menu.Reset"),
+			function()
+				if AccessRules.confirmTap(ctx.state.resetConfirm, "layout", os.clock()) then
+					Net.get("RequestTouchLayout"):FireServer("Reset", nil, 0)
+				end
+				ctx.render()
+			end
+		)
+	elseif group == "Touch" then
 		ctx.row("Move and resize the Cast / Swap buttons", "Edit layout", function()
 			ctx.close()
 			ctx.input:EditTouchLayout()
 		end)
 	end
-	if group == "Controls" then
+	if group == "Controls" and access then
+		ctx.row(Text.get(`Access.Menu.Input{InputKind.current()}`))
+		ctx.row(Text.get("Access.Menu.Gamepad"))
+	elseif group == "Controls" then
 		ctx.row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
 		ctx.row("Gamepad: R2 cast · R1/L1 next/previous spell · D-pad slots 1-4 · Y menu · L3 map")
 	end

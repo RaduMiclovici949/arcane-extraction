@@ -2,8 +2,14 @@
 -- Sound captions (0.46 WP16, QOL.45, FDL R12.55). Shows a short caption for
 -- every client sound cue (Util/Captions) while the "Sound captions" setting
 -- is on: bottom-centre, above the hotbar, newest last, each for 3 s.
+-- 0.48 Access (Access048, PX06-55): each caption stays for the player's
+-- reading pace (AccessRules.readSeconds: longer text and "Relaxed" /
+-- "Extended" stay longer); the line box grows with long text (PX06-57).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local AccessRules = require(ReplicatedStorage:WaitForChild("Shared").Util.AccessRules)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
@@ -59,7 +65,13 @@ function CaptionController:Start()
 		for i = 1, #lines - MAX_LINES do
 			lines[i]:Destroy()
 		end
-		task.delay(LIFETIME, function()
+		local lifetime = LIFETIME
+		if FeatureFlags.isEnabled("Access048") then
+			lifetime = AccessRules.readSeconds(LIFETIME, text, SettingsController:Get("ReadingPace"))
+			line.Size = UDim2.fromOffset(420, 0)
+			line.AutomaticSize = Enum.AutomaticSize.Y
+		end
+		task.delay(lifetime, function()
 			line:Destroy()
 		end)
 	end)

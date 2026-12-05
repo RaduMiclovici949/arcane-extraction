@@ -5,6 +5,12 @@
 -- On touch devices these become on-screen buttons. Shows a cast bar while
 -- the server says we're casting ("UsingEndsAt"/"UsingDuration"/"UsingName").
 -- The server checks the scroll is really in our bag and applies the effect.
+-- 0.48 Access (WP09, Access048; PX06-34): four item quick slots, separate
+-- from spell slots. Each holds a consumable effect (Settings QuickSlot1-4,
+-- keys Key_Quick1-4: F / G / unbound / unbound); pressing one uses the
+-- weakest matching scroll in the bag exactly like Heal / Mend did (the
+-- server checks everything). Nothing is equipped or granted by a quick slot.
+-- Flag off: the 0.46 Heal (F) / Mend (G) pair.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
@@ -16,17 +22,22 @@ local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local Net = require(Shared.Net)
+local AccessRules = require(Shared.Util.AccessRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Access = require(Shared.Config.Access)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
 
 local ConsumableController = {}
 local InventoryController
+local SettingsController: any
 
 local RequestUseConsumable = Net.get("RequestUseConsumable")
 
 function ConsumableController:Init(registry)
 	InventoryController = registry.InventoryController
+	SettingsController = registry.SettingsController
 end
 
 -- Scrolls in the bag with this effect, weakest first (save the big ones).
@@ -57,6 +68,53 @@ local function use(effect: string)
 	end
 end
 
+local function keyCode(name: any): Enum.KeyCode?
+	if typeof(name) ~= "string" or name == "None" then
+		return nil
+	end
+	local ok, code = pcall(function()
+		return (Enum.KeyCode :: any)[name]
+	end)
+	return if ok then code else nil
+end
+
+-- 0.48 Access: the four quick slots (bound and re-bound from the settings).
+local function quickSlots(refreshCounts: () -> ())
+	local function bindAll(prefs: { [string]: any })
+		for slot = 1, Access.QuickSlots do
+			local name = `Quick{slot}`
+			local key = keyCode(prefs[`Key_Quick{slot}`])
+			local handler = function(_: string, state: Enum.UserInputState): Enum.ContextActionResult?
+				local effect = AccessRules.quickEffect(SettingsController:All(), slot)
+				if state == Enum.UserInputState.Begin and effect then
+					use(effect)
+				end
+				return Enum.ContextActionResult.Pass
+			end
+			game:GetService("ContextActionService"):UnbindAction(name)
+			if key then
+				TouchActions.bind(name, name, 9 + slot, handler, key)
+			else
+				TouchActions.bind(name, name, 9 + slot, handler)
+			end
+			TouchActions.setVisible(name, AccessRules.quickEffect(prefs, slot) ~= nil)
+		end
+		-- the tutorial still points at "Heal" / "Mend": the quick slot holding it
+		local legacyNames: { [string]: string } = { Heal = "UseHeal", Plate = "UseMend" }
+		for effect, legacy in legacyNames do
+			local holder: string? = nil
+			for slot = Access.QuickSlots, 1, -1 do
+				if AccessRules.quickEffect(prefs, slot) == effect then
+					holder = `Quick{slot}`
+				end
+			end
+			TouchActions.alias(legacy, holder)
+		end
+		refreshCounts()
+	end
+	SettingsController:Watch(bindAll)
+end
+
 function ConsumableController:Start()
 	local gui = Ui.screen("Consumables", 5)
 
@@ -85,15 +143,53 @@ function ConsumableController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
+	local quick = FeatureFlags.isEnabled("Access048")
 	local function refreshCounts()
 		healLabel.Text = Text.format("Ui.Consumable.FHealX", { value = #scrollsFor("Heal") })
 		mendLabel.Text = Text.format("Ui.Consumable.GMendX", { value = #scrollsFor("Plate") })
 		TouchActions.setTitle("UseHeal", `Heal {#scrollsFor("Heal")}`)
 		TouchActions.setTitle("UseMend", `Mend {#scrollsFor("Plate")}`)
+		if quick then
+			-- PC panel: one line per filled quick slot; touch: the count on its button
+			local lines = {}
+			for slot = 1, Access.QuickSlots do
+				local effect = AccessRules.quickEffect(SettingsController:All(), slot)
+				if effect then
+					local label = Text.format("Access.Quick.Label", {
+						name = Text.get(`Access.Quick.{effect}`),
+						count = #scrollsFor(effect),
+					})
+					TouchActions.setTitle(`Quick{slot}`, label)
+					local key = SettingsController:Get(`Key_Quick{slot}`)
+					table.insert(
+						lines,
+						Text.format("Access.Quick.Line", { key = if key == "None" then "-" else key, label = label })
+					)
+				end
+			end
+			healLabel.Text = table.concat(lines, string.char(10))
+			mendLabel.Text = ""
+		end
 	end
 	InventoryController:OnChanged(refreshCounts)
 	refreshCounts()
+	if quick then
+		panel.Size = UDim2.fromOffset(170, 0)
+		panel.AutomaticSize = Enum.AutomaticSize.Y
+		healLabel.Size = UDim2.new(1, -16, 0, 0)
+		healLabel.AutomaticSize = Enum.AutomaticSize.Y
+		quickSlots(refreshCounts)
+	end
 
+	if quick then
+		RunService.RenderStepped:Connect(function()
+			if Ui.updateTimedBar(castBar, LocalPlayer, "UsingEndsAt", "UsingDuration") then
+				castBar.text.Text =
+					Text.format("Ui.Consumable.Casting", { value = LocalPlayer:GetAttribute("UsingName") or "" })
+			end
+		end)
+		return
+	end
 	TouchActions.bind("UseHeal", "Heal", 10, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			use("Heal")

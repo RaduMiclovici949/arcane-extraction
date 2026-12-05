@@ -5,6 +5,9 @@
 -- ExtractEndsAt, ExtractDuration) and the inventory snapshot.
 -- 0.46 WP16: an "Unstuck" button (RequestUnstuck, server UnstuckService
 -- decides; FD42.41) with its channel bar (UnstuckEndsAt / UnstuckDuration).
+-- 0.48 Access (WP09, Access048; PX06-36): Drop needs a second tap within a
+-- few seconds ("Tap again to drop"), so a stray tap never throws an item on
+-- the ground. Off = one tap, as before.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -21,6 +24,9 @@ local RequestDropItem = require(Shared.Net).get("RequestDropItem")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
+local AccessRules = require(Shared.Util.AccessRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Access = require(Shared.Config.Access)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -86,7 +92,9 @@ function RunHudController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
-	local function refreshBag(snapshot: any)
+	local dropConfirm = AccessRules.newConfirm()
+	local refreshBag: (any) -> ()
+	refreshBag = function(snapshot: any)
 		Ui.clearRows(bagList)
 		local carried = snapshot.carried or {}
 		local value = 0
@@ -129,9 +137,19 @@ function RunHudController:Start()
 				})
 			end
 			if not item.bound then
+				local guarded = FeatureFlags.isEnabled("Access048")
 				table.insert(actions, {
-					text = "Drop",
+					text = if guarded and AccessRules.armed(dropConfirm, item.uid, os.clock())
+						then Text.get("Access.Drop.Confirm")
+						else "Drop",
 					onClick = function()
+						if guarded and not AccessRules.confirmTap(dropConfirm, item.uid, os.clock()) then
+							refreshBag(snapshot) -- shows "Tap again to drop"
+							task.delay(Access.ConfirmWindow + 0.1, function()
+								refreshBag(InventoryController:Get() or snapshot)
+							end)
+							return
+						end
 						RequestDropItem:FireServer(item.uid) -- M7.3 (anyone can pick it up)
 					end,
 				})

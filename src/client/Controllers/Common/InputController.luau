@@ -29,6 +29,10 @@ local CollectionService = game:GetService("CollectionService")
 -- previewed spot (press = place, release = commit, cancel = no cast);
 -- SelectSlot() lets the hotbar be tapped (selecting never casts); nothing
 -- casts while furniture placement is open (PX06-09).
+--
+-- 0.48 Access (WP09, flag Access048): the Cast / Swap buttons are placed by
+-- TouchLayoutController from Settings.Layout (placeTouch steps aside) and
+-- EditTouchLayout() opens its editor. Off = the 0.46 editor below.
 
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
@@ -44,12 +48,13 @@ local PlacementMode = require(script.Parent.Parent.Parent.Util.PlacementMode)
 local LocalPlayer = Players.LocalPlayer
 
 local InputController = {}
-InputController.OptionalDependencies = { "MapController" }
+InputController.OptionalDependencies = { "MapController", "TouchLayoutController" }
 local SpellController
 local SettingsController: any
 local MenuController: any
 local MapController: any
 local TargetingController: any
+local TouchLayoutController: any
 
 local AIM_DISTANCE = 500
 
@@ -171,6 +176,7 @@ function InputController:Init(registry)
 	MenuController = registry.MenuController
 	MapController = registry.MapController
 	TargetingController = registry.TargetingController
+	TouchLayoutController = registry.TouchLayoutController
 end
 
 local function keyCode(name: any): Enum.KeyCode?
@@ -298,6 +304,9 @@ local touchButtons: { [string]: TextButton } = {}
 local editing = false
 
 local function placeTouch(prefs: { [string]: any })
+	if TouchLayoutController and FeatureFlags.isEnabled("Access048") then
+		return -- 0.48 Access: TouchLayoutController places them (Settings.Layout)
+	end
 	for name, button in touchButtons do
 		local size = prefs[`Touch{name}Size`]
 		button.Size = UDim2.fromOffset(size, size)
@@ -370,6 +379,10 @@ end
 -- Touch layout editor (Settings tab): drag the buttons, resize them, then
 -- Save (saved settings) or Cancel. Works with a mouse too for testing.
 function InputController:EditTouchLayout()
+	if TouchLayoutController and FeatureFlags.isEnabled("Access048") then
+		TouchLayoutController:Edit()
+		return
+	end
 	if editing then
 		return
 	end
