@@ -226,3 +226,11 @@ b.socket("P13.HenHouse", (hx, hy, hz), "fixture")
 fence((67.0, -241.0), (80.0, -241.0))
 fence((80.0, -241.0), (80.0, -233.0))
 fence((81.0, -245.5), (96.0, -245.5))
+
+# ---- Market Street: the quest mark on the footway; the roof ladders in the Back Lane yards (north frontage), the
+#      thieves' way up onto the roofs over Market Street (CONTENT_T1 traversal)
+q = V((82.0, 0, -202.4))
+b.socket("GDE.Quest.H.D01.2", (q.x, g(q.x, q.z), q.z), "quest")
+for k, (bx, bz, top, tz) in enumerate(((72.0, -227.2, 37.0 + 21.0, -224.0), (86.0, -234.6, 37.5 + 16.0, -231.4))):
+    ladder((bx, g(bx, bz) - 0.2, bz), (bx, top, tz), width=2.2)
+    b.socket(f"MarketStreetRoofLadders.{k + 1}", (bx, g(bx, bz), bz), "traversal", n=(0, 0, 1))

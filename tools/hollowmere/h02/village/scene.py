@@ -109,6 +109,8 @@ def material(fam, tint=None):
 
 
 BEVELS = {"Oak": 0.07, "Boards": 0.03, "Furniture": 0.05, "Door": 0.04, "Plaster": 0.05}
+if opt("--bevel") is not None:   # budget runs: bevel only the listed families
+    BEVELS = {k: v for k, v in BEVELS.items() if k in opt("--bevel").split(",")}
 
 
 def collection(name, parent=None):
@@ -187,6 +189,8 @@ BCOL = collection("Buildings")
 REV = collection("Review")
 built = {}
 stats = {}
+SITE_ANCHORS = {"P01": "GDE.Site.H.D01.1", "P04": "GDE.Site.H.D01.2", "P08": "GDE.Site.H.D01.3", "P06": "GDE.Site.H.D01.4",
+                "P05": "GDE.Site.H.D01.5"}   # D01.6 = U01 (under.py)
 order = [p["id"] for p in site.plan["plots"]]
 for pid in order:
     path = os.path.join(HERE, f"b_{pid}.py")
@@ -207,6 +211,10 @@ for pid in order:
     ns.update(PLOT=plot, b=b, SITE=site)
     with K["target"](pid):
         exec(compile(open(path, encoding="utf-8").read(), f"b_{pid}.py", "exec"), ns)
+    if pid in SITE_ANCHORS:   # the 0.47 GDE.Site anchor frame (DistrictQuestService props): at the street door
+        sid = SITE_ANCHORS[pid]
+        b.socket(sid, (0.0, 0.0, plot["d"] / 2 + 1.5), "site_anchor", n=(0, 0, 1))
+        b.socket(sid + ".entry", (0.0, 0.0, plot["d"] / 2 + 0.5), "site_entry", n=(0, 0, 1))
     tint = ns.get("TINT", {})
     col = collection(f"B_{pid}", BCOL)
     root = bpy.data.objects.new(f"ROOT_{pid}", None)
@@ -369,4 +377,6 @@ if "--blend" in args:
 json.dump({pid: dict(sockets=r["b"].sockets, doors=r["b"].doors, lights=r["b"].lights, glass=len(r["b"].glass),
                      inst=len(r["b"].inst)) for pid, r in built.items()}, open(os.path.join(OUT, "layout_preview.json"), "w"),
           default=list, indent=1)
+if opt("--export", ""):
+    exec(compile(open(os.path.join(HERE, "village_export.py"), encoding="utf-8").read(), "village_export.py", "exec"))
 print("SCENE_DONE", OUT)

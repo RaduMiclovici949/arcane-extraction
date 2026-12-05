@@ -119,6 +119,8 @@ def bread_stalactites(x0, x1, z0, z1, y_top, n=12, seed=3):
 Y = U01_Y
 room(119.0, 127.0, -207.0, -199.0, Y, 9.0, holes={"n": [(2.4, 5.6, 0.0, 6.6)], "e": [(1.5, 6.5, 0.0, 7.6)]}, axis="z", seed=301)
 b.socket("U01.Vestibule", (123.0, Y, -203.0), "room")
+b.socket("GDE.Site.H.D01.6", (123.0, Y, -203.0), "site_anchor", n=(0, 0, 1))
+b.socket("GDE.Site.H.D01.6.entry", (123.0, Y, -206.0), "site_entry", n=(0, 0, 1))
 # the descent: a stepped passage east, down 2 studs to the lower rooms
 Y2 = Y - 4.0   # the lower rooms: 11 studs of headroom for the third-person camera, 3+ studs of cover kept
 passage((127.0, -203.0), (134.0, -203.0), Y, Y2, width=5.0, h=9.0, steps=6, seed=302)
