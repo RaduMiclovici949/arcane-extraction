@@ -28,6 +28,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
+local MoveInput = require(script.Parent.Parent.Parent.Util.MoveInput)
 local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local EntryRules = require(Shared.Util.EntryRules)
@@ -197,24 +198,10 @@ function MainMenuController:Start()
 		table.clear(hidden)
 	end
 
-	local controls: any = nil
+	-- 0.49 F1: Util/MoveInput freezes walking with or without a PlayerModule
+	-- (the old lookup waited 10 s for a module this place doesn't have)
 	local function setControls(enabled: boolean)
-		if not controls then
-			local module = LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)
-			if module then
-				local ok, result = pcall(function()
-					return (require(module :: ModuleScript) :: any):GetControls()
-				end)
-				controls = if ok then result else nil
-			end
-		end
-		if controls then
-			if enabled then
-				controls:Enable()
-			else
-				controls:Disable()
-			end
-		end
+		MoveInput.setEnabled(enabled)
 	end
 
 	local cameraConnection: RBXScriptConnection? = nil

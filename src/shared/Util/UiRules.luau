@@ -229,6 +229,9 @@ end
 -- ordinary hints, the next-goal banner and the Adventure Guide card until it
 -- closes. [DEFAULT] (0.48 autonomous design) order.
 UiRules.LAYERS = table.freeze({
+	-- 0.49 D49-20: a running timed action (8 s extraction, unstuck) is never
+	-- covered by a teaching card; the card comes back when the bar ends
+	Action = 7,
 	Safety = 6,
 	Tutorial = 5,
 	Modal = 4,

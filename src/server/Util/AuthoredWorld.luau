@@ -29,6 +29,7 @@ local GROUND = Color3.fromRGB(105, 124, 96)
 local STONE = Color3.fromRGB(145, 138, 126)
 local WALL = Color3.fromRGB(175, 171, 160)
 local WOOD = Color3.fromRGB(123, 92, 63)
+local PAPER = Color3.fromRGB(235, 225, 190)
 
 -- Use the inherited combat state machine for each authored role.
 local enemyTypes: { [string]: string } = {
@@ -115,13 +116,42 @@ local function makePart(parent: Instance, name: string, at: Vector3, size: Vecto
 	return Build.part(parent, name, size, CFrame.new(at), color)
 end
 
+-- 0.49 CH05 F15: a place name stands on a short wooden signpost (a
+-- physical cue) and its small label reads only near it (Build.sign rule);
+-- the map and the Guide name the place from afar (AtlasSite).
 local function label(parent: Instance, name: string, at: Vector3, text: string): Part
-	local part = makePart(parent, name, at, Vector3.new(1, 1, 1), STONE)
+	local base = at.Y - 0.5
+	local part = makePart(parent, name, Vector3.new(at.X, base + 2, at.Z), Vector3.new(0.5, 4, 0.5), WOOD)
 	part.CanCollide = false
 	part.CanQuery = false
 	part.CanTouch = false
-	Build.sign(part, text, Color3.new(1, 1, 1))
+	local board = makePart(part, "Board", Vector3.new(at.X, base + 3.4, at.Z), Vector3.new(2.6, 1, 0.2), WOOD)
+	board.CanCollide, board.CanQuery, board.CanTouch = false, false, false
+	Build.sign(part, text, Color3.new(1, 1, 1), { maxDistance = 40 })
 	return part
+end
+
+-- 0.49 CH05 F12: the permit desk is a physical desk with an open ledger, no
+-- floating advert; its prompt (LootService) says what a permit opens and
+-- what it costs, and a sealed crate's refusal says where to get one.
+local function permitDesk(parent: Instance, district: any, at: Vector3): Part
+	local base = at.Y - 1
+	local desk = makePart(parent, "Loot permit desk", Vector3.new(at.X, base + 1.5, at.Z), Vector3.new(4, 3, 2), WOOD)
+	desk.CanCollide, desk.CanQuery, desk.CanTouch = false, false, false
+	local ledger = makePart(desk, "Ledger", Vector3.new(at.X, base + 3.1, at.Z), Vector3.new(2, 0.2, 1.4), PAPER)
+	ledger.CanCollide, ledger.CanQuery, ledger.CanTouch = false, false, false
+	local seal = makePart(
+		desk,
+		"PermitSeal",
+		Vector3.new(at.X, base + 3.25, at.Z),
+		Vector3.new(0.6, 0.1, 0.6),
+		Build.PERMIT_SEAL
+	)
+	seal.CanCollide, seal.CanQuery, seal.CanTouch = false, false, false
+	desk:SetAttribute("DistrictId", district.id)
+	desk:SetAttribute("DistrictName", district.name)
+	CollectionService:AddTag(desk, "DistrictPermitDesk")
+	return desk
 end
 
 local function road(parent: Instance, a: Vector3, b: Vector3)
@@ -271,9 +301,7 @@ function World.region(regionId: string): Layout
 		local sign = label(section, "District sign", center + Vector3.new(8, 0.5, 8), district.name)
 		sign:SetAttribute("AtlasId", district.id)
 		CollectionService:AddTag(sign, Tags.AtlasSite)
-		local permits = label(section, "Loot permit desk", center + Vector3.new(12, 1, 16), "District permits")
-		permits:SetAttribute("DistrictId", district.id)
-		CollectionService:AddTag(permits, "DistrictPermitDesk")
+		permitDesk(section, district, center + Vector3.new(12, 1, 16))
 		World.anchors(section, district.id, center)
 		for index, site in district.sites do
 			if not overlay then
@@ -306,6 +334,10 @@ function World.region(regionId: string): Layout
 				chest:SetAttribute("RefillSeconds", cooldowns[socket.cooldownKey])
 				chest:SetAttribute("ContainerType", socketTypes[socket.id])
 				chest:SetAttribute("RegionTier", Regions.ById[regionId].tier)
+				if socket.access == "permit or public commission" then
+					chest:SetAttribute("DistrictName", district.name)
+					Build.permitSeal(chest)
+				end
 				CollectionService:AddTag(chest, Tags.Container)
 			end
 		end

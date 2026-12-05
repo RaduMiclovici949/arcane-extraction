@@ -361,6 +361,28 @@ function CombatService:CrimeOf(source: Player, humanoid: Humanoid): string?
 	return "npc"
 end
 
+-- 0.49 CH02 FA-0.49-02 F5: a Ghost's spell struck something it may hurt
+-- only as a crime (a site's guard, a townsperson). The spell no longer lands
+-- silently for nothing: the first-crime question is asked (CrimeConsent-
+-- Service throttles it per kind). Nothing is damaged and nobody turns Red.
+function CombatService:OfferCrime(source: Player, humanoid: Humanoid)
+	if not (StateService and CrimeConsentService) or humanoid.Health <= 0 then
+		return
+	end
+	if not StateService:IsGhost(source) or not StateService:CanFight(source) then
+		return
+	end
+	local category = self:CrimeOf(source, humanoid)
+	if category == nil or category == "none" or CrimeConsentService:IsConfirmed(source, category) then
+		return
+	end
+	CrimeConsentService:Commit(
+		source,
+		category,
+		if category == "attack" then "attacked a wizard" else "attacked a townsperson"
+	)
+end
+
 function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 	if humanoid.Health <= 0 or info.amount ~= info.amount then
 		return 0

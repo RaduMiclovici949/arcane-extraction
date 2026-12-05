@@ -387,12 +387,14 @@ end
 function Rules.row(def: any, instance: any?, userId: number, turnInAnchor: string?): any
 	local remaining: { [string]: string } = {}
 	local nextLabel, nextAnchor = nil, nil
+	local stepId: string? = nil -- 0.49: the current step (QuestText writes its action)
 	local progress, required = 0, #def.steps
 	if instance then
 		progress = Rules.progress(def, instance)
 		local _, step = Rules.current(def, instance)
 		if step then
 			remaining[step.id] = step.label
+			stepId = step.id
 			nextLabel = step.label
 			nextAnchor = `{step.id}@{userId}`
 		elseif turnInAnchor then
@@ -413,6 +415,7 @@ function Rules.row(def: any, instance: any?, userId: number, turnInAnchor: strin
 		where = def.district,
 		detail = def.offer,
 		remaining = remaining,
+		stepId = stepId,
 		nextLabel = nextLabel,
 		nextAnchor = nextAnchor,
 		prerequisites = prerequisites,

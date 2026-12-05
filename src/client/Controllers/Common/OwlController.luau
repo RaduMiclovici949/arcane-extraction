@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Spells = require(ReplicatedStorage:WaitForChild("Shared").Config.Spells)
+local MoveInput = require(script.Parent.Parent.Parent.Util.MoveInput)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -19,18 +20,11 @@ local OwlController = {}
 
 local OWL_SPEED = Spells.OwlFamiliar.speed or 40
 
-local controls: any = nil
 local owl: BasePart? = nil
 local velocity: LinearVelocity? = nil
 
 local function moveVector(): Vector3
-	if RunService:IsStudio() then
-		local debugMove = LocalPlayer:GetAttribute("DebugMoveVector")
-		if typeof(debugMove) == "Vector3" then
-			return debugMove
-		end
-	end
-	return if controls then controls:GetMoveVector() else Vector3.zero
+	return MoveInput.vector() -- 0.49 F1: works without a PlayerModule
 end
 
 local function release()
@@ -67,13 +61,6 @@ local function take(part: BasePart)
 end
 
 function OwlController:Start()
-	task.spawn(function()
-		local playerModule = LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)
-		if playerModule then
-			controls = (require(playerModule :: ModuleScript) :: any):GetControls()
-		end
-	end)
-
 	local myName = `Owl_{LocalPlayer.UserId}`
 	workspace.DescendantAdded:Connect(function(descendant)
 		if descendant.Name == myName and descendant:IsA("BasePart") then

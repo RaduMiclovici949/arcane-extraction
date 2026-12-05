@@ -20,6 +20,8 @@ local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local Spells = require(Shared.Config.Spells)
+local SpellTiming = require(Shared.Util.SpellTiming)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlayerConfig = require(Shared.Config.Player)
 local Progression03 = require(Shared.Config.Progression03)
 local InventoryLayout = require(Shared.Util.InventoryLayout)
@@ -303,8 +305,8 @@ local function spellCard(kit: MenuKit.Kit, state: State, f: Facts, spellId: stri
 		Text.format("Ui.Inventory.Spells.Facts", {
 			element = elementName(spell),
 			tier = spell.tier,
-			mana = spell.manaCost,
-			cooldown = spell.cooldown,
+			mana = SpellTiming.manaCost(spell, FeatureFlags.isEnabled("CombatModel")), -- 0.49 F6
+			cooldown = SpellTiming.cooldown(spell, FeatureFlags.isEnabled("CombatModel")),
 		}),
 		spell.description,
 		Text.get(`Ui.Inventory.Spells.State.{s.state}`),

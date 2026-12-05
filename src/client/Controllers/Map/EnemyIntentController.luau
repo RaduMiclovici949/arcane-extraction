@@ -11,17 +11,26 @@
 --   * 0.47 E01 "Pattern" facts (Config/Enemies047 families): the shaped
 --     strikes drawn with Util/ShapeFx from the same SpellPatterns geometry
 --     the server hits with, safe areas in green, decoy silhouettes faint.
+--   * 0.49 F14 (EnemyBehavior.Stack): ONE overhead stack per enemy that
+--     grows upward from above the head (clear of the damage numbers):
+--     health, name + rank, state word, badge, then instructions ("Tell: ...",
+--     "Counter: ...", the rare variant's tell) only while it winds up or
+--     stands exposed. Roblox's own name is off (AIService); the server's
+--     second "Tell" / "EliteBoard" boards are gone. A hidden ambusher shows
+--     nothing. Ground tell labels lie on the marker, not on the body.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local TextService = game:GetService("TextService")
 local Debris = game:GetService("Debris")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Behavior = require(Shared.Config.EnemyBehavior)
+local Enemies047 = require(Shared.Config.Enemies047)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local ShapeFx = require(script.Parent.Parent.Parent.Util.ShapeFx)
 local Text = require(Shared.Util.Text)
@@ -31,6 +40,9 @@ local FeedbackFx = require(script.Parent.Parent.Parent.Util.FeedbackFx)
 local SAFE = Color3.fromRGB(0, 158, 115) -- Okabe-Ito green: step here
 local DECOY = Color3.fromRGB(190, 190, 190)
 local RESTING_PLATE_DISTANCE = 40 -- [DEFAULT] (0.49 autonomous design): studs at which a resting enemy shows its name
+local TELL_COLOR = Color3.fromRGB(255, 225, 150)
+local HEALTH_COLOR = Color3.fromRGB(213, 94, 0)
+local TELL_TEXT_HEIGHT = 0.8 -- 0.49 F14: ground tell labels lie on the marker (not on the body / stack)
 
 local LocalPlayer = Players.LocalPlayer
 local EnemyIntentController = {}
@@ -124,7 +136,56 @@ local function caption(parent: Instance, text: string, y: number, size: number):
 	return label
 end
 
--- The state board over one enemy, rebuilt on every state change.
+-- 0.49 F14: one row of the stack (wrapped text; its height fits the text).
+local function row(parent: Instance, text: string, size: number, color: Color3?): TextLabel
+	local width = Behavior.Stack.width
+	local bounds = TextService:GetTextSize(text, size, Enum.Font.GothamBold, Vector2.new(width, 200))
+	local label = caption(parent, text, 0, size)
+	label.Size = UDim2.fromOffset(width, bounds.Y + 4)
+	label.TextWrapped = true
+	if color then
+		label.TextColor3 = color
+	end
+	return label
+end
+
+-- The instruction lines a state shows (EnemyBehavior.Stack.Instructions).
+local function instructions(model: Model, state: string): { { text: string, color: Color3 } }
+	local out = {}
+	local kinds: { string } = Behavior.Stack.Instructions[state] or {}
+	for _, kind in kinds do
+		if kind == "Tell" then
+			local tell = model:GetAttribute("Telegraph")
+			if typeof(tell) == "string" and tell ~= "" then
+				table.insert(out, { text = Text.format("Ui.EnemyIntent.Tell", { tell = tell }), color = TELL_COLOR })
+			end
+		elseif kind == "Counter" then
+			local counter = model:GetAttribute("Counter")
+			if typeof(counter) == "string" and counter ~= "" then
+				table.insert(
+					out,
+					{ text = Text.format("Ui.EnemyIntent.Counter", { counter = counter }), color = TELL_COLOR }
+				)
+			end
+		elseif kind == "Elite" then
+			local profile = model:GetAttribute("EliteProfile")
+			local elite = if typeof(profile) == "string" then Enemies047.EliteById[profile] else nil
+			if elite then
+				table.insert(out, {
+					text = Text.format("AI.Enemy047EliteTell", {
+						profile = Text.get(`AI.Enemy047Elite.{elite.key}`),
+						telegraph = elite.telegraph,
+						counter = elite.counter,
+					}),
+					color = elite.color,
+				})
+			end
+		end
+	end
+	return out
+end
+
+-- The overhead stack of one enemy, rebuilt on every state change.
 local function watch(model: Instance)
 	if not model:IsA("Model") then
 		return
@@ -133,63 +194,112 @@ local function watch(model: Instance)
 	if not head or not head:IsA("BasePart") then
 		return
 	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local stack = Behavior.Stack
 	local board = Instance.new("BillboardGui")
 	board.Name = "Intent"
 	board.Adornee = head
-	board.Size = UDim2.fromOffset(120, 72)
-	board.StudsOffset = Vector3.new(0, 5.5, 0)
+	board.Size = UDim2.fromOffset(stack.width, 72)
+	-- bottom edge headGap studs above the head; it grows upward
+	board.StudsOffsetWorldSpace = Vector3.new(0, stack.headGap, 0)
+	board.SizeOffset = Vector2.new(0, 0.5)
 	board.AlwaysOnTop = true
 	board.MaxDistance = 90
 	board.Parent = guiFolder
+	local fill: Frame? = nil
+	local function health(): number
+		return if humanoid and humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 1
+	end
 	local function refresh()
 		for _, child in board:GetChildren() do
 			child:Destroy()
 		end
+		fill = nil
 		local state = model:GetAttribute("AIState")
 		local look = if typeof(state) == "string" then (Behavior.States :: any)[state] else nil
-		if not look or look.icon == "" then
+		if not look or model:GetAttribute("Hidden") == true then
+			board.Enabled = false -- unknown, or an ambusher still hidden
+			return
+		end
+		local active = look.icon ~= ""
+		local list = Instance.new("UIListLayout")
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		list.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		list.Padding = UDim.new(0, 1)
+		list.Parent = board
+		local order, height = 0, 0
+		local function add(item: GuiObject)
+			order += 1
+			item.LayoutOrder = order
+			height += item.Size.Y.Offset + list.Padding.Offset
+		end
+		if active then
+			board.MaxDistance = 90
+			for _, line in instructions(model, state :: string) do
+				add(row(board, line.text, 13, line.color))
+			end
+			add(badge(board, look))
+			add(row(board, look.label, 14))
+			if feedbackOn then
+				-- 0.48 WP04 PX03-013: the personality the canon gives it
+				local info = FeedbackRules.encounter({
+					EnemyType = model:GetAttribute("EnemyType"),
+					AuthoredEnemyId = model:GetAttribute("AuthoredEnemyId"),
+					EncounterId = model:GetAttribute("EncounterId"),
+				})
+				if info then
+					add(row(board, Text.get(`Ui.Feedback.Personality.{info.personality}`), 11))
+				end
+			end
+		else
 			-- 0.49 CH01 D49-14: a resting enemy still shows who it is up
 			-- close (name + rank), so a guard in the grass or behind a door
 			-- reads as a threat before the player commits
-			local humanoid = model:FindFirstChildOfClass("Humanoid")
-			local name = if humanoid and humanoid.DisplayName ~= "" then humanoid.DisplayName else model.Name
-			if look and name ~= "" then
-				board.Enabled = true
-				board.MaxDistance = RESTING_PLATE_DISTANCE
-				caption(board, name, 36, 13)
-				local restingRankName = model:GetAttribute("EnemyRankName")
-				local restingRank = model:GetAttribute("EnemyRank")
-				if typeof(restingRankName) == "string" and typeof(restingRank) == "number" and restingRank > 1 then
-					caption(board, `{restingRankName} {string.rep("^", restingRank - 1)}`, 54, 11)
-				end
-			else
-				board.Enabled = false
-			end
-			return
+			board.MaxDistance = RESTING_PLATE_DISTANCE
 		end
-		board.Enabled = true
-		board.MaxDistance = 90
-		badge(board, look)
-		caption(board, look.label, 36, 14)
+		local name = if humanoid and humanoid.DisplayName ~= "" then humanoid.DisplayName else model.Name
+		if name ~= "" then
+			add(row(board, name, 13))
+		end
 		local rankName = model:GetAttribute("EnemyRankName")
 		local rank = model:GetAttribute("EnemyRank")
 		if typeof(rankName) == "string" and typeof(rank) == "number" and rank > 1 then
-			caption(board, `{rankName} {string.rep("^", rank - 1)}`, 54, 11)
+			add(row(board, `{rankName} {string.rep("^", rank - 1)}`, 11))
 		end
-		if feedbackOn then
-			-- 0.48 WP04 PX03-013: the personality the canon gives it
-			local info = FeedbackRules.encounter({
-				EnemyType = model:GetAttribute("EnemyType"),
-				AuthoredEnemyId = model:GetAttribute("AuthoredEnemyId"),
-				EncounterId = model:GetAttribute("EncounterId"),
-			})
-			if info then
-				board.Size = UDim2.fromOffset(140, 84)
-				caption(board, Text.get(`Ui.Feedback.Personality.{info.personality}`), 68, 11)
-			end
+		if active or health() < 1 then
+			-- the health bar (Roblox's own is off for enemies)
+			local back = Instance.new("Frame")
+			back.Size = UDim2.fromOffset(90, 7)
+			back.BackgroundColor3 = Color3.new(0, 0, 0)
+			back.BackgroundTransparency = 0.35
+			back.BorderSizePixel = 0
+			back.Parent = board
+			local bar = Instance.new("Frame")
+			bar.Size = UDim2.fromScale(health(), 1)
+			bar.BackgroundColor3 = HEALTH_COLOR
+			bar.BorderSizePixel = 0
+			bar.Parent = back
+			fill = bar
+			add(back)
 		end
+		board.Size = UDim2.fromOffset(stack.width, math.max(height, 1))
+		board.Enabled = true
 	end
-	model:GetAttributeChangedSignal("AIState"):Connect(refresh)
+	for _, attribute in { "AIState", "Hidden", "Telegraph", "Counter", "EliteProfile" } do
+		model:GetAttributeChangedSignal(attribute):Connect(refresh)
+	end
+	if humanoid then
+		humanoid.HealthChanged:Connect(function()
+			local bar = fill
+			if bar and bar.Parent then
+				bar.Size = UDim2.fromScale(health(), 1)
+			elseif health() < 1 then
+				refresh() -- first damage: the bar appears
+			end
+		end)
+		humanoid:GetPropertyChangedSignal("DisplayName"):Connect(refresh)
+	end
 	model.Destroying:Connect(function()
 		board:Destroy()
 	end)
@@ -244,9 +354,9 @@ local function disc(
 	return part
 end
 
-local function floatingText(at: Vector3, text: string, color: Color3, seconds: number)
+local function floatingText(at: Vector3, text: string, color: Color3, seconds: number, height: number?)
 	local anchor = Instance.new("Attachment")
-	anchor.WorldPosition = at + Vector3.new(0, 3, 0)
+	anchor.WorldPosition = at + Vector3.new(0, height or 3, 0)
 	anchor.Parent = workspace.Terrain
 	local board = Instance.new("BillboardGui")
 	board.Adornee = anchor
@@ -284,11 +394,11 @@ local function onTelegraph(data: any)
 		if feedbackOn then
 			local cue = tellCue("Pattern", data.model)
 			local label = if type(data.label) == "string" then `{cue.glyph} {data.label}` else cue.glyph
-			floatingText(frame.Position, label, color, duration)
+			floatingText(frame.Position, label, color, duration, TELL_TEXT_HEIGHT)
 			familyTell(data.model)
 			tellCaption(cue)
 		elseif type(data.label) == "string" then
-			floatingText(frame.Position, data.label, color, duration)
+			floatingText(frame.Position, data.label, color, duration, TELL_TEXT_HEIGHT)
 		end
 		return
 	end
@@ -312,6 +422,7 @@ local function onTelegraph(data: any)
 		return
 	end
 	local color = Behavior.MarkerColors[kind] or Behavior.MarkerColors.Melee
+	local onEnemy = kind == "Melee" and typeof(data.model) == "Instance"
 	-- outer ring = where it will hit; the inner disc fills up until it lands
 	local ring = disc("TellRing", at, radius, color, 0.55, Enum.Material.Neon)
 	local fill = disc("TellFill", at, 0.2, color, 0.25, Enum.Material.Neon)
@@ -327,11 +438,14 @@ local function onTelegraph(data: any)
 			local outline = FeedbackFx.ring(at, radius + (i - 1) * 0.5, color, duration, 0.5, cue.pulseHz)
 			Debris:AddItem(outline, duration + 0.1)
 		end
-		floatingText(at, cue.glyph, color, duration)
+		-- a melee marker lies under the enemy, whose stack already says "!!"
+		if not onEnemy then
+			floatingText(at, cue.glyph, color, duration, TELL_TEXT_HEIGHT)
+		end
 		familyTell(data.model)
 		tellCaption(cue)
-	else
-		floatingText(at, "!!", color, duration)
+	elseif not onEnemy then
+		floatingText(at, "!!", color, duration, TELL_TEXT_HEIGHT)
 	end
 end
 

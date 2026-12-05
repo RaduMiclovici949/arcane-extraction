@@ -33,6 +33,17 @@
 -- machine: patrol, shaped telegraphs, counter windows, leash + full reset,
 -- rare variants. Every guard keeps a contribution ledger (Util/EnemyFamilies);
 -- OnDefeated / OnObserved feed the Bestiary (GrimoireService).
+-- 0.49 F7 / F19 / F14 (rules: Util/EnemyTactics, data: EnemyBehavior.Commit;
+-- tests/Enemies049.spec.luau):
+--   * the replicated "AIState" changes only on real transitions (setState ->
+--     EnemyTactics.commit: events and reactions at once, flips held 1 s)
+--   * a target out of reach is kept targetGrace seconds and may stand
+--     leashMargin studs past the leash; "in range" has hysteresis
+--   * movement goals and blinks stay inside the leash (no drift -> no reset)
+--   * a hit from a prey player inside the leash makes the enemy fight back
+--   * RetreatHeal mends at most 15 % once per fight, nothing while being hit
+--   * one overhead stack, drawn by the client (EnemyIntentController): this
+--     service only sets the facts (AIState, Telegraph, Counter, EnemyRank)
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -118,6 +129,13 @@ type Guard = {
 	lastCover: number,
 	ledger: EnemyFamilies.Ledger, -- 0.47 E01: contribution (who damaged it)
 	fam: any?, -- 0.47 E01: behavior-family state (server/Enemies/Families)
+	-- 0.49 F7 / F19
+	stateSince: number, -- os.clock() when the replicated state last changed
+	lostSince: number?, -- the target has been out of reach since (grace)
+	inRange: boolean, -- attack range with hysteresis
+	home: boolean, -- at its post, with hysteresis
+	lastHurt: number, -- os.clock() of the last damage taken
+	retreats: number, -- RetreatHeal retreats in this fight
 }
 
 type Zone = { kind: string, position: Vector3, radius: number, endsAt: number, owner: Guard, def: Behavior.HazardDef }
@@ -286,6 +304,9 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 	model:SetAttribute("EnemyRank", rank)
 	model:SetAttribute("EnemyRankName", EnemyTactics.rankName(rank))
 	model:SetAttribute("AIState", "Idle")
+	-- 0.49 F14: the client draws name, health and state in one stack
+	-- (EnemyIntentController), so Roblox's own overhead name is off
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	if def.slowImmune then
 		model:SetAttribute("SlowImmune", true)
 	end
@@ -310,6 +331,11 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		legal = legal,
 		traits = EnemyTactics.traits(def, opts.elite),
 		state = "Idle",
+		stateSince = os.clock(),
+		inRange = false,
+		home = true,
+		lastHurt = -math.huge,
+		retreats = 0,
 		windup = false,
 		side = if rng:NextNumber() < 0.5 then 1 else -1,
 		retreatUntil = 0,
@@ -360,7 +386,10 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 				guard.lastBlink = now
 				local angle = rng:NextNumber(0, math.pi * 2)
 				local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * (def.blinkOnHit :: number)
-				model:PivotTo(model:GetPivot() + offset)
+				-- 0.49 F7: never out of its leash (that walked it home to a full reset)
+				local from = model:GetPivot().Position
+				local to = EnemyTactics.clampToLeash(guard.post, from + offset, guard.leash)
+				model:PivotTo(model:GetPivot() + (to - from))
 			end
 			last = health
 		end)
@@ -377,6 +406,9 @@ function AIService:Spawn(typeName: string, position: Vector3, options: SpawnOpti
 		-- summons never wear the summoner's boss body (OB-E-30a)
 		local summonOpts: SpawnOptions = table.clone(opts)
 		summonOpts.body = nil
+		-- 0.49 F14: summons are plain summons, never the summoner's catalog
+		-- binding (toads ran the Mire Hexer's curse pattern)
+		summonOpts.authored = nil
 		for i = 1, def.summons.count do
 			local angle = i / def.summons.count * math.pi * 2
 			self:Spawn(
@@ -480,27 +512,14 @@ local function runSpawnPoint(part: Instance)
 		if typeof(authoredName) == "string" and humanoid then
 			humanoid.DisplayName = authoredName
 		end
-		-- 0.46 (CAT.en.2): the catalog tell and counter, readable over the enemy
+		-- 0.46 (CAT.en.2): the catalog tell and counter, readable over the enemy.
+		-- 0.49 F14: facts only; the client shows them in the enemy's one
+		-- overhead stack while it winds up or stands exposed (was a second,
+		-- always-on board that overlapped the state badge)
 		local tell, counter = part:GetAttribute("AuthoredTelegraph"), part:GetAttribute("AuthoredCounter")
-		local head = model:FindFirstChild("Head") or model.PrimaryPart
-		if typeof(tell) == "string" and typeof(counter) == "string" and head then
+		if typeof(tell) == "string" and typeof(counter) == "string" then
 			model:SetAttribute("Telegraph", tell)
 			model:SetAttribute("Counter", counter)
-			local board = Instance.new("BillboardGui")
-			board.Name = "Tell"
-			board.Size = UDim2.fromOffset(220, 36)
-			board.StudsOffset = Vector3.new(0, 3.5, 0)
-			board.MaxDistance = 45
-			board.Adornee = head :: BasePart
-			local text = Instance.new("TextLabel")
-			text.Size = UDim2.fromScale(1, 1)
-			text.BackgroundTransparency = 1
-			text.TextScaled = true
-			text.TextColor3 = Color3.fromRGB(255, 225, 150)
-			text.TextStrokeTransparency = 0.4
-			text.Text = `Tell: {tell}. Counter: {counter}.`
-			text.Parent = board
-			board.Parent = model
 		end
 		return model
 	end
@@ -530,9 +549,14 @@ local function runSpawnPoint(part: Instance)
 end
 
 -- 0.46 WS.53: replicate the shared state machine's state (on change only).
+-- 0.49 F19: only real transitions (EnemyTactics.commit): an event or a
+-- reaction changes it at once; a flip between calm / engaged states waits
+-- until the current one was held Commit.holdSeconds (the next tick applies it).
 local function setState(guard: Guard, state: string)
-	if guard.state ~= state then
+	local now = os.clock()
+	if EnemyTactics.commit(guard.state, guard.stateSince, state, now) then
 		guard.state = state
+		guard.stateSince = now
 		guard.model:SetAttribute("AIState", state)
 	end
 end
@@ -586,6 +610,7 @@ local function acquire(guard: Guard, position: Vector3, range: number?)
 		end
 	end
 	guard.target = best
+	guard.lostSince = nil
 end
 
 -- 0.46 WS.56: a hazard zone left by `guard` (Hazard trait + Config/Guards `hazard`).
@@ -763,12 +788,15 @@ local function think(guard: Guard, now: number)
 		return
 	end
 
-	-- 0.46 WS.56 RetreatHeal: fall back towards the post and mend
+	-- 0.46 WS.56 RetreatHeal: fall back towards the post and mend. 0.49 F7:
+	-- no mend while it is being hit (EnemyTactics.retreatHeal)
 	if now < guard.retreatUntil then
 		setState(guard, "Retreat")
 		guard.humanoid:MoveTo(guard.post)
-		local p = Behavior.Traits.RetreatHeal
-		CombatService:Heal(guard.humanoid, guard.humanoid.MaxHealth * p.healPerSecond * TICK)
+		CombatService:Heal(
+			guard.humanoid,
+			EnemyTactics.retreatHeal(guard.humanoid.MaxHealth, TICK, now, guard.lastHurt)
+		)
 		return
 	end
 	-- 0.46 WS.56 Cover: hold a spot out of the target's sight
@@ -778,18 +806,25 @@ local function think(guard: Guard, now: number)
 		return
 	end
 
-	-- Keep the current target only while it's still valid and reachable
+	-- Keep the current target only while it's still valid and reachable.
+	-- 0.49 F7 / F19: death, hiding, leaving or the law end the chase at once;
+	-- out of reach (past the leash margin, or far out of sight range) ends it
+	-- only after Commit.targetGrace (a step back in keeps the fight going)
 	local target = guard.target
 	if target then
 		local root = targetRoot(target)
-		if
-			not root
-			or target.Parent ~= Players
-			or not isPrey(guard, target)
-			or (root.Position - guard.post).Magnitude > guard.leash
-			or (root.Position - position).Magnitude > def.aggroRange * 1.5
-		then
+		if not root or target.Parent ~= Players or not isPrey(guard, target) then
 			guard.target = nil
+			guard.lostSince = nil
+		else
+			local outside = EnemyTactics.pastLeash(guard.post, root.Position, guard.leash)
+				or (root.Position - position).Magnitude > def.aggroRange * 1.5
+			local keep, since = EnemyTactics.holdTarget(outside, guard.lostSince, now)
+			guard.lostSince = since
+			if not keep then
+				guard.target = nil
+				guard.lostSince = nil
+			end
 		end
 	end
 	if not guard.target then
@@ -810,8 +845,9 @@ local function think(guard: Guard, now: number)
 			}
 			local distance = (root.Position - position).Magnitude
 			local health = guard.humanoid.Health / math.max(guard.humanoid.MaxHealth, 1)
-			if EnemyTactics.shouldRetreat(guard.traits, health, now, guard.lastRetreat) then
+			if EnemyTactics.shouldRetreat(guard.traits, health, now, guard.lastRetreat, guard.retreats) then
 				guard.lastRetreat = now
+				guard.retreats += 1
 				guard.retreatUntil = now + Behavior.Traits.RetreatHeal.seconds
 				setState(guard, "Retreat")
 				return
@@ -827,10 +863,9 @@ local function think(guard: Guard, now: number)
 					return
 				end
 			end
-			setState(
-				guard,
-				EnemyTactics.state({ hasTarget = true, inRange = def.attack ~= "None" and distance <= def.attackRange })
-			)
+			-- 0.49 F19: "Fighting" holds until the target is rangeExit x away
+			guard.inRange = def.attack ~= "None" and EnemyTactics.inRange(guard.inRange, distance, def.attackRange)
+			setState(guard, EnemyTactics.state({ hasTarget = true, inRange = guard.inRange }))
 			local special = def.hex or def.entangle
 			if
 				special
@@ -892,11 +927,16 @@ local function think(guard: Guard, now: number)
 	end
 
 	-- No target: return to post
-	-- horizontal: the root stands above the post's ground point (hip height)
-	local offset = position - guard.post
-	local away = Vector3.new(offset.X, 0, offset.Z).Magnitude > 3
-	setState(guard, EnemyTactics.state({ awayFromPost = away }))
-	if away then
+	-- horizontal: the root stands above the post's ground point (hip height).
+	-- 0.49 F19: home with hysteresis (no Idle <-> Leash flicker at the post);
+	-- back home, the next fight may retreat again
+	guard.inRange = false
+	guard.home = EnemyTactics.atHome(guard.home, guard.post, position)
+	if guard.home then
+		guard.retreats = 0
+	end
+	setState(guard, EnemyTactics.state({ awayFromPost = not guard.home }))
+	if not guard.home then
 		guard.humanoid:MoveTo(guard.post)
 	end
 end
@@ -1162,6 +1202,35 @@ function AIService:Start()
 		if guard and source then
 			EnemyFamilies.contribute(guard.ledger, source, info.healthLost or info.amount or 0)
 		end
+		if guard and (info.healthLost or info.amount or 0) > 0 then
+			guard.lastHurt = os.clock() -- 0.49 F7: no RetreatHeal mend while being hit
+		end
+		-- 0.49 F19: a hit from a player it hunts, standing inside its leash,
+		-- is a sighting (it fights back instead of standing idle or walking home)
+		if
+			guard
+			and not guard.target
+			and not guard.def.flees
+			and typeof(source) == "Instance"
+			and source:IsA("Player")
+			and isPrey(guard, source)
+		then
+			local root = targetRoot(source)
+			if root and (root.Position - guard.post).Magnitude <= guard.leash then
+				guard.target = source
+				guard.lostSince = nil
+			end
+		end
+		-- 0.46 (legal PvE): a wild creature fights back against a Ghost who hit
+		-- it (0.49: recorded first, so a homeward family enemy turns back too)
+		if guard and guard.legal and source and StateService:IsGhost(source) then
+			local provokers: { [Player]: number } = guard.provokers or {}
+			provokers[source] = os.clock()
+			guard.provokers = provokers
+			if not guard.target then
+				guard.target = source
+			end
+		end
 		if guard and guard.fam then
 			Families.onDamaged(guard, info)
 			-- a pack defends its member: a Ghost who hunts one is fair game for all
@@ -1172,14 +1241,6 @@ function AIService:Start()
 					provokers[source] = os.clock()
 					member.provokers = provokers
 				end
-			end
-		end
-		if guard and guard.legal and source and StateService:IsGhost(source) then
-			local provokers: { [Player]: number } = guard.provokers or {}
-			provokers[source] = os.clock()
-			guard.provokers = provokers
-			if not guard.target then
-				guard.target = source
 			end
 		end
 	end)

@@ -47,6 +47,7 @@ type Live = {
 	hits: number, -- 0.47A: targets hit so far (falloff, firstStatusesOnly)
 	landed: boolean, -- 0.47A: wake / node already placed
 	result: string?, -- 0.48 WP04: how the last impact ended (FeedbackRules.outcome)
+	levelAt: number?, -- 0.49 F5: a downward shot flies level past its aim point
 }
 
 local Projectile = {}
@@ -107,9 +108,11 @@ local function spawn(
 	pellet: number?,
 	ignore: { Instance },
 	target: Humanoid?,
-	reflected: boolean
+	reflected: boolean,
+	levelAt: number?
 )
 	table.insert(live, {
+		levelAt = levelAt,
 		caster = caster,
 		spell = spell,
 		origin = origin,
@@ -147,16 +150,25 @@ function Projectile.cast(ctx: Context.Ctx, cast: Context.Cast): (boolean, string
 		direction = CFrame.Angles(0, math.rad(spell.curve * side), 0):VectorToWorldSpace(direction)
 	end
 	local ignore = { cast.character :: Instance }
+	local levelAt = if spell.gravity or spell.homing then nil else ProjectileMath.levelDistance(origin, cast.aim)
 	if spell.pellets then
 		for i, pelletDirection in
 			ProjectileMath.pelletDirections(direction, spell.pellets.count, spell.pellets.spread, cast.seq)
 		do
-			spawn(cast.player, spell, origin, pelletDirection, cast.seq, i, ignore, target, false)
+			spawn(cast.player, spell, origin, pelletDirection, cast.seq, i, ignore, target, false, levelAt)
 		end
 	else
-		spawn(cast.player, spell, origin, direction, cast.seq, nil, ignore, target, false)
+		spawn(cast.player, spell, origin, direction, cast.seq, nil, ignore, target, false, levelAt)
 	end
-	SpellCast:FireAllClients(cast.player, spell.id, origin, direction, cast.seq, if target then target.Parent else nil)
+	SpellCast:FireAllClients(
+		cast.player,
+		spell.id,
+		origin,
+		direction,
+		cast.seq,
+		if target then target.Parent else nil,
+		levelAt
+	)
 	return true
 end
 
@@ -166,7 +178,7 @@ local function pathPosition(p: Live, elapsed: number): Vector3
 	if spell.gravity then
 		return ProjectileMath.arcPositionAt(p.origin, p.direction, spell.speed :: number, spell.gravity, elapsed)
 	end
-	return ProjectileMath.positionAt(p.origin, p.direction, spell.speed :: number, elapsed)
+	return ProjectileMath.positionAt(p.origin, p.direction, spell.speed :: number, elapsed, p.levelAt)
 end
 
 local function chainFrom(ctx: Context.Ctx, p: Live, first: Humanoid)
@@ -325,6 +337,8 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 		})
 		chainFrom(ctx, p, humanoid)
 		forkFrom(ctx, p, humanoid)
+	elseif humanoid and not p.hitAlready[humanoid] then
+		Context.offerCrime(ctx, p.caster, humanoid) -- 0.49 F5: ask, don't fizzle silently
 	end
 	land(ctx, p, position, humanoid ~= nil and p.hitAlready[humanoid] == true)
 	if spell.breach and ctx.BreakIn then

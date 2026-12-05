@@ -489,7 +489,7 @@ local function bibleShell(model: Model, site: Site, locked: boolean)
 		Build.part(model, "Entrance", Vector3.new(1, 1, 1), base * CFrame.new(0, DOOR_HEIGHT + 2, d / 2 + 0.5), STONE)
 	entrance.Transparency = 1
 	entrance.CanCollide, entrance.CanQuery, entrance.CanTouch = false, false, false
-	Build.sign(entrance, site.name, SIGN)
+	Build.sign(entrance, site.name, SIGN, { maxDistance = 40 })
 	for _, room in site.rooms do
 		local zone = Build.part(
 			model,
@@ -544,6 +544,9 @@ local function socketPart(parent: Instance, site: Site, socket: Exploration.Sock
 	chest:SetAttribute("RegionTier", Regions.ById[site.region].tier)
 	chest:SetAttribute("DistrictId", site.district)
 	chest:SetAttribute("ExploreSiteId", site.id)
+	if archetype.access == "permit or public commission" then
+		Build.permitSeal(chest) -- 0.49 CH05 F12
+	end
 	CollectionService:AddTag(chest, Tags.Container)
 end
 

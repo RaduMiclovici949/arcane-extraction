@@ -21,6 +21,15 @@
 --   * WS.28: only villagers near players simulate (Util/NpcSimulation);
 --     dormant ones hop between network points out of every player's view
 --     and never witness. Attribute "Simulated".
+-- 0.49 (founder F18 / F20; rules Util/NpcPlacement, live side Util/NpcGround):
+--   * F18: spawns spread over the waypoints, every place a villager stops
+--     (wander goal, shelter, report post, noise) is a claimed spot (rings
+--     around shared points, never on top of another villager), walkers keep
+--     a personal lane on intermediate nodes, and bodies are in the Npc
+--     collision group (they pass through each other, never stand on one).
+--   * F20: waypoints inside an opening move to its rim, paths treat
+--     openings as no-go, the walk probes the ground ahead, and a villager
+--     that falls anyway (or loses its body) is put back on its route.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -43,6 +52,8 @@ local NpcSimulation = require(Util.NpcSimulation)
 local RouteNetwork = require(Util.RouteNetwork)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 local Navigator = require(script.Parent.Parent.Parent.Enemies.Navigator)
+local NpcGround = require(Util.NpcGround)
+local NpcPlacement = require(Util.NpcPlacement)
 local Net = require(Shared.Net)
 
 local Notify = Net.get("Notify")
@@ -73,6 +84,12 @@ local COLORS = {
 }
 
 type Villager = {
+	index: number,
+	owner: string, -- claim owner key (Util/NpcGround)
+	lane: Vector3, -- personal offset on intermediate nodes
+	watch: NpcGround.Watch,
+	spotFor: Vector3?, -- the point the current claim was made for
+	spot: Vector3?, -- the claimed spot itself
 	model: Model,
 	humanoid: Humanoid,
 	root: BasePart,
@@ -122,9 +139,10 @@ local network: RouteNetwork.Graph = RouteNetwork.new()
 local rng = Random.new()
 
 local function collectPoints()
+	NpcGround.install() -- 0.49 F20: openings are no-go before anyone walks
 	for _, part in CollectionService:GetTagged(MapTags.Waypoint) do
 		if part:IsA("BasePart") then
-			table.insert(points, part.Position)
+			table.insert(points, NpcGround.clear(part.Position)) -- a waypoint never sits in a shaft
 		end
 	end
 	for _, building in CollectionService:GetTagged(MapTags.Building) do
@@ -137,7 +155,7 @@ local function collectPoints()
 		for _, building in CollectionService:GetTagged(MapTags.Building) do
 			if building:IsA("Model") then
 				local pivot = building:GetPivot()
-				table.insert(points, pivot.Position + pivot.LookVector * 12)
+				table.insert(points, NpcGround.clear(pivot.Position + pivot.LookVector * 12))
 			end
 		end
 	end
@@ -151,7 +169,24 @@ local function awayFrom(villager: Villager, from: Vector3, distance: number): Ve
 end
 
 local function flee(villager: Villager, from: Vector3)
-	Navigator.go(villager.nav, awayFrom(villager, from, 25))
+	Navigator.go(villager.nav, NpcGround.clear(awayFrom(villager, from, 25)))
+end
+
+-- 0.49 F18: the villager's own spot near `point` (claimed once per point).
+local function spotNear(villager: Villager, point: Vector3): Vector3
+	local before = villager.spotFor
+	if before and villager.spot and (before - point).Magnitude < 1 then
+		return villager.spot :: Vector3
+	end
+	villager.spotFor = point
+	local spot = NpcGround.claim(villager.owner, point)
+	villager.spot = spot
+	return spot
+end
+
+-- Walks to the villager's own spot near `point`.
+local function goNear(villager: Villager, point: Vector3)
+	Navigator.go(villager.nav, spotNear(villager, point))
 end
 
 local function nearestOf(list: { Vector3 }, position: Vector3): Vector3?
@@ -168,12 +203,18 @@ end
 local function wander(villager: Villager, now: number)
 	local path = villager.path
 	if path and villager.pathIndex <= #path then
-		local node = network.nodes[path[villager.pathIndex]]
+		-- 0.49 F18: the last node is the villager's claimed spot; the ones on
+		-- the way get its lane offset (kept off openings)
+		local function target(index: number): Vector3
+			local node = network.nodes[path[index]]
+			return if index == #path then spotNear(villager, node) else NpcGround.clear(node + villager.lane)
+		end
+		local node = target(villager.pathIndex)
 		-- reached it, or blocked: recovery skips to the next node (another edge)
 		if (villager.root.Position - node).Magnitude <= 5 or villager.nav.status == "blocked" then
 			villager.pathIndex += 1
 			if villager.pathIndex <= #path then
-				Navigator.go(villager.nav, network.nodes[path[villager.pathIndex]])
+				Navigator.go(villager.nav, target(villager.pathIndex))
 			end
 		else
 			Navigator.go(villager.nav, node)
@@ -196,7 +237,10 @@ local function wander(villager: Villager, now: number)
 end
 
 local function spawnVillager(index: number)
-	local position = points[rng:NextInteger(1, #points)]
+	-- 0.49 F18: one per waypoint first, then rings around them (never stacked)
+	local owner = `town:{index}`
+	local base = points[(index - 1) % #points + 1]
+	local position = NpcGround.claim(owner, base)
 	local identity = AmbientRoster.identity(roster, index)
 	local model, humanoid, root = Body.build({
 		name = identity.name,
@@ -211,9 +255,16 @@ local function spawnVillager(index: number)
 	model:SetAttribute("Profession", identity.profession)
 	model:SetAttribute("Trait", identity.trait)
 	CollectionService:AddTag(model, MapTags.Npc) -- spells hit them (bonk)
+	NpcGround.setBody(model) -- 0.49 F18: villagers never stand on each other
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
 	local villager: Villager = {
+		index = index,
+		owner = owner,
+		lane = NpcPlacement.lane(index),
+		watch = { safe = position },
+		spotFor = base,
+		spot = position,
 		model = model,
 		humanoid = humanoid,
 		root = root,
@@ -221,7 +272,7 @@ local function spawnVillager(index: number)
 		identity = identity,
 		talks = 0,
 		greetedAt = 0,
-		nav = Navigator.new(humanoid, root),
+		nav = Navigator.new(humanoid, root, { probe = true }),
 		mode = "Active",
 		response = "Routine",
 		lastHeard = -math.huge,
@@ -338,7 +389,7 @@ local function act(villager: Villager, now: number)
 		local from = threat :: Vector3
 		local shelter = nearestOf(shelters, villager.root.Position)
 		if response.action == "Shelter" and shelter and (shelter - from).Magnitude > SAFE_DISTANCE then
-			Navigator.go(villager.nav, shelter)
+			goNear(villager, shelter) -- 0.49 F18: a spot of its own at the door
 		else
 			flee(villager, from)
 		end
@@ -357,9 +408,9 @@ local function act(villager: Villager, now: number)
 				"bad"
 			)
 		end
-		Navigator.go(villager.nav, post)
+		goNear(villager, post)
 		local started = witnessing.reportStarted :: number
-		if (villager.root.Position - post).Magnitude <= 6 or now - started >= REPORT_TIMEOUT then
+		if (villager.root.Position - post).Magnitude <= 6 + NpcPlacement.Spacing or now - started >= REPORT_TIMEOUT then
 			ConstableService:Alarm(witnessing.position, witnessing.player, "a villager saw a crime")
 			villager.witness = nil
 			villager.busy = false
@@ -370,8 +421,8 @@ local function act(villager: Villager, now: number)
 			bubble(villager, "?", Color3.fromRGB(240, 228, 66), 2)
 		end
 		villager.path = nil
-		Navigator.go(villager.nav, heard.position)
-		if (villager.root.Position - heard.position).Magnitude <= 6 then
+		goNear(villager, heard.position)
+		if (villager.root.Position - heard.position).Magnitude <= 6 + NpcPlacement.Spacing then
 			villager.heard = nil -- looked: nothing there
 		end
 	else
@@ -387,10 +438,25 @@ local function dormantStep(villager: Villager, now: number, players: { Vector3 }
 		return
 	end
 	villager.nextHop = now + DORMANT_HOP * rng:NextNumber(0.5, 1.5)
-	local spot = NpcSimulation.logicalStep(villager.root.Position, points[rng:NextInteger(1, #points)], players)
-	if spot then
+	local point = points[rng:NextInteger(1, #points)]
+	if NpcSimulation.logicalStep(villager.root.Position, point, players) then
+		local spot = spotNear(villager, point) -- 0.49 F18: its own spot, never on another
 		Navigator.snap(villager.nav, spot)
+		villager.watch.safe = spot
 	end
+end
+
+-- 0.49 F20: a villager that fell (or lost its body) goes back on its route.
+local function recover(villager: Villager): boolean
+	local state = NpcGround.watch(villager.watch, villager.humanoid, villager.root)
+	if state == "fell" then
+		local back = NpcGround.recoverTo(villager.watch, villager.spot or points[1])
+		Navigator.snap(villager.nav, back)
+		villager.watch.safe = back
+		villager.path = nil
+		villager.idleUntil = 0
+	end
+	return state ~= "lost"
 end
 
 -- WS.29: a noise (NoiseService) makes nearby simulated villagers look.
@@ -453,7 +519,12 @@ function TownsfolkService:Start()
 			if greet then
 				greetEvery = 0
 			end
+			local lost: { Villager } = {}
 			for _, villager in villagers do
+				if not recover(villager) then
+					table.insert(lost, villager)
+					continue
+				end
 				local previous: NpcSimulation.Mode = villager.mode :: any
 				villager.mode = NpcSimulation.mode(villager.root.Position, players, previous)
 				local mode = villager.mode
@@ -489,6 +560,16 @@ function TownsfolkService:Start()
 						end
 					end
 				end
+			end
+			-- 0.49 F20: a body that fell out of the world comes back on the route
+			for _, villager in lost do
+				local at = table.find(villagers, villager)
+				if at then
+					table.remove(villagers, at)
+				end
+				villager.model:Destroy()
+				NpcGround.release(villager.owner)
+				spawnVillager(villager.index)
 			end
 		end
 	end)

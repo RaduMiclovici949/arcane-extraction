@@ -190,9 +190,9 @@ local REMOTE_NAMES = {
 	-- Triggered events), so they need no remotes here.
 
 	-- server -> client
-	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?)  pellets derive from seq; target = homing target
+	"SpellCast", -- (caster: Player, spellId: string, origin: Vector3, direction: Vector3, seq: number, target: Model?, levelAt: number?) 0.49 F5  pellets derive from seq; target = homing target
 	"SpellEnded", -- (caster: Player, seq: number, endPoint: Vector3, hit: boolean, pellet: number?)
-	"CastRejected", -- (seq: number, reason: string)
+	"CastRejected", -- (seq: number, reason: string, remaining: number?) 0.49 F6
 	"SpellFx", -- (spellId: string, fx: string, data: table)  visual-only facts: markers, bursts, chains, dashes (client SpellFxController)
 	"FixtureClue", -- (position: Vector3, textKey: string, seconds: number, titleKey: string?)  0.47A caster-only clue glyph / rune text (Config/Strings keys)
 	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)

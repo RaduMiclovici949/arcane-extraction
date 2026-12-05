@@ -9,6 +9,10 @@
 --   Key      : "Unlock" on a door, needs that building type's key: instant,
 --              silent, uses the key.
 --   Window   : parts named "Window" in a building: hold 4s to climb in, quiet.
+--              0.49 CH01 F13: the climb puts you inside (just past the wall,
+--              facing in) with the building open, so its containers work
+--              under the same crime rules as a door break-in; a first-time
+--              Ghost confirms burglary and "Do it" finishes the climb.
 -- Every method counts as breaking in (BreakInService:OpenBy: turns you Red).
 -- The client hides prompts you can't use (EntryController); the server
 -- checks the bag every time.
@@ -24,6 +28,7 @@ local MovementGuard = require(script.Parent.Parent.Parent.Util.MovementGuard)
 
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
+local MapBuildings = require(Shared.Config.MapBuildings)
 local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
@@ -38,6 +43,7 @@ local InventoryService: any
 local AIService: any
 local ConstableService: any
 local RaidService: any
+local CrimeConsentService: any
 
 local Notify = Net.get("Notify")
 local canPress = RateLimit.new(0.15)
@@ -48,6 +54,8 @@ local SWEET_SPOT = 0.16 -- share of the bar
 local LATENCY = 0.08 -- extra grace (bar share) for ping
 local MAX_MISSES = 3
 local WINDOW_SECONDS = 4
+local WINDOW_INSIDE = 3.5 -- studs past the window into the room (clear of a 1-stud wall)
+local WINDOW_DROP = 1.5 -- the root lands this far below the window centre (window at 5, root at ~3.5)
 local LOUD_RADIUS = 60
 
 type Picking = { building: Model, door: BasePart, startedAt: number, target: number, misses: number }
@@ -201,6 +209,74 @@ local function addDoorPrompts(building: Model, door: BasePart)
 	sync()
 end
 
+-- 0.49 CH01 F13: where a climb through a window lands. The window's thinnest
+-- axis is the wall normal; the landing is WINDOW_INSIDE studs along it on
+-- the side of `center` (the building's floor), facing into the room. Pure.
+function EntryService.windowLanding(windowCFrame: CFrame, windowSize: Vector3, center: Vector3): CFrame
+	local axis = windowCFrame.RightVector
+	local thinnest = windowSize.X
+	if windowSize.Y < thinnest then
+		axis, thinnest = windowCFrame.UpVector, windowSize.Y
+	end
+	if windowSize.Z < thinnest then
+		axis = windowCFrame.LookVector
+	end
+	local flat = Vector3.new(axis.X, 0, axis.Z)
+	if flat.Magnitude < 1e-3 then
+		flat = Vector3.new(center.X - windowCFrame.Position.X, 0, center.Z - windowCFrame.Position.Z)
+	end
+	local inward = flat.Unit
+	local toCenter = Vector3.new(center.X - windowCFrame.Position.X, 0, center.Z - windowCFrame.Position.Z)
+	if inward:Dot(toCenter) < 0 then
+		inward = -inward
+	end
+	local landing = windowCFrame.Position + inward * WINDOW_INSIDE - Vector3.new(0, WINDOW_DROP, 0)
+	return CFrame.lookAt(landing, landing + inward)
+end
+
+-- The building's floor centre (its Floor part, else the model's box).
+local function floorCenter(building: Model): Vector3
+	local floor = building:FindFirstChild("Floor")
+	if floor and floor:IsA("BasePart") then
+		return floor.CFrame.Position
+	end
+	return building:GetBoundingBox().Position
+end
+
+-- The climb: consent (a Ghost's first burglary), open the building, land
+-- inside. True when the player is in. `prompt` (when given) re-checks range
+-- for a consent retry.
+local function climbIn(player: Player, building: Model, window: BasePart, prompt: ProximityPrompt?): boolean
+	if not canEnter(player, building) then
+		return false
+	end
+	local typeName = building:GetAttribute("BuildingType")
+	local def = if typeof(typeName) == "string" then (MapBuildings :: any)[typeName] else nil
+	local name = if def and typeof(def.displayName) == "string" then def.displayName else building.Name
+	if
+		CrimeConsentService
+		and not CrimeConsentService:Commit(player, "burglary", `climbed into a {name}`, function()
+			if prompt and not Prompts.inRange(player, prompt) then
+				return false
+			end
+			return climbIn(player, building, window, prompt)
+		end)
+	then
+		return false
+	end
+	if not BreakInService:OpenBy(player, building, "climbed into") then
+		return false
+	end
+	local character = player.Character
+	if character and character:FindFirstChild("HumanoidRootPart") then
+		local landing = EntryService.windowLanding(window.CFrame, window.Size, floorCenter(building))
+		MovementGuard.teleported(player, landing.Position)
+		character:PivotTo(landing)
+	end
+	return true
+end
+EntryService._climbIn = climbIn -- tests only
+
 local function addWindow(building: Model, window: BasePart)
 	local prompt = Prompts.create(window, {
 		actionText = "Climb in",
@@ -210,13 +286,13 @@ local function addWindow(building: Model, window: BasePart)
 		maxDistance = Maps.InteractRange,
 	})
 	Prompts.onTriggered(prompt, function(player)
-		if canEnter(player, building) then
-			BreakInService:OpenBy(player, building, "climbed into")
-		end
+		climbIn(player, building, window, prompt)
 	end)
-	building:GetAttributeChangedSignal("Open"):Connect(function()
+	local function sync()
 		prompt.Enabled = building:GetAttribute("Open") ~= true
-	end)
+	end
+	building:GetAttributeChangedSignal("Open"):Connect(sync)
+	sync()
 end
 
 local function register(instance: Instance)
@@ -240,6 +316,7 @@ function EntryService:Init(registry)
 	AIService = registry.AIService
 	ConstableService = registry.ConstableService
 	RaidService = registry.RaidService
+	CrimeConsentService = registry.CrimeConsentService
 end
 
 function EntryService:Start()

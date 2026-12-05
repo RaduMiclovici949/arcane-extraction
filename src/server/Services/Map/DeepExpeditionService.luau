@@ -23,7 +23,14 @@
 --     (InventoryService:Deliver). Death, arrest or a safe return lose the
 --     uncashed credit.
 --
--- Remotes: RequestDeepExpedition(action) -> DeepExpeditionSnapshot.
+-- 0.49 (FA-0.49-02 F9 / F10): holding the first site starts the route and
+-- counts as its first action; every prompt says what it does (Repair /
+-- Search / Pick up / Hand in); the snapshot carries one action line, its
+-- place and the site anchor (client pointer); "Stop" pauses (DeepRoute
+-- resume: "Resume" or acting at the route's site); a lost route sends no
+-- panel.
+-- Remotes: RequestDeepExpedition(action: Continue | Stop | Resume | Status)
+-- -> DeepExpeditionSnapshot.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -92,14 +99,54 @@ local function districtName(id: string): string
 	return Journal.Sites[id] or DisplayNames.district(id)
 end
 
+-- 0.49 (F9): the prompt verb of each stage interaction (one word the player
+-- also reads in the panel: "Hold Repair at the purple marker").
+local PROMPT_KEY: { [string]: string } = {
+	repair = "DeepRoute049.Prompt.Repair",
+	search = "DeepRoute049.Prompt.Search",
+	take = "DeepRoute049.Prompt.Take",
+	deliver = "DeepRoute049.Prompt.Deliver",
+	defeat = "DeepRoute049.Prompt.Defeat",
+}
+local ACT_KEY: { [string]: string } = {
+	repair = "DeepRoute049.Act.Repair",
+	search = "DeepRoute049.Act.Search",
+	take = "DeepRoute049.Act.Take",
+	deliver = "DeepRoute049.Act.Deliver",
+	defeat = "DeepRoute049.Act.Defeat",
+}
+
+-- 0.49 (F9): the next thing to do on this route as one line, where, and the
+-- anchor of the site the client's pointer marks (nil = nothing to do now).
+local function nextStep(state: Live): (string?, string?, string?, string?)
+	local route = routeOf(state)
+	local kind, anchor, index = DeepRoute.nextAction(state, route)
+	if not kind then
+		return nil, nil, nil, nil
+	end
+	local stage = route.stages[index] or stageOf(state)
+	local action: string
+	if kind == "next" then
+		local verb = if stage.interaction == "deliver" then "take" else stage.interaction
+		action = Text.format("DeepRoute049.Act.Next", { verb = Text.get(PROMPT_KEY[verb] or PROMPT_KEY.search) })
+	else
+		action = Text.format(ACT_KEY[kind], { done = state.progress, needed = Config.RepairHolds })
+	end
+	local site = if anchor then (Catalog.Anchors[anchor] or {}).site else nil
+	return action, districtName(site or stage.district), anchor, kind
+end
+
 local function snapshot(player: Player)
 	local state = states[player]
 	local active = nil
-	if state then
+	-- a lost or settled route has nothing left to show (0.49 F10: no stale panel)
+	if state and state.status ~= "Lost" and state.status ~= "Settled" then
 		local route = routeOf(state)
 		local stage = stageOf(state)
+		local action, place, anchor, kind = nextStep(state)
 		active = {
 			name = route.name,
+			routeId = route.id,
 			stage = state.stage,
 			stages = #route.stages,
 			cleared = state.cleared,
@@ -113,6 +160,11 @@ local function snapshot(player: Player)
 			deliverTo = if stage.deliverTo
 				then districtName((Catalog.Anchors[stage.deliverTo] or {}).site or stage.district)
 				else nil,
+			-- 0.49 (F9): one action line, its place and the site to point at
+			action = action,
+			place = place,
+			anchor = anchor,
+			kind = kind,
 		}
 	end
 	Net.get("DeepExpeditionSnapshot"):FireClient(player, { active = active })
@@ -149,6 +201,7 @@ local function startHazard(player: Player, state: Live)
 	part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 	part:SetAttribute("OwnerUserId", player.UserId)
 	part:SetAttribute("DeepStage", state.stage)
+	CollectionService:AddTag(part, "DeepHazard") -- 0.49: the owner's "step off" cue
 	hazards[player] = part
 	local stage = state.stage
 	task.spawn(function()
@@ -190,17 +243,17 @@ local function finishStage(player: Player, state: Live)
 	if state.status == "Done" then
 		Notify:FireClient(
 			player,
-			Text.format("DeepExpedition.RouteDone", { name = route.name, count = state.cleared }),
+			Text.format("DeepRoute049.Complete", { name = route.name, count = state.cleared }),
 			"good"
 		)
 	else
 		local nextStage = route.stages[state.stage + 1]
 		Notify:FireClient(
 			player,
-			Text.format("DeepExpedition.StageCleared", {
+			Text.format("DeepRoute049.Cleared", {
 				stage = state.stage,
 				count = state.cleared,
-				district = districtName(nextStage.district),
+				place = districtName(nextStage.district),
 			}),
 			"good"
 		)
@@ -235,13 +288,14 @@ local function goDeeper(player: Player, state: Live): boolean
 	if not DeepRoute.advance(state, routeOf(state)) then
 		return false
 	end
-	local stage = stageOf(state)
+	local action, place = nextStep(state)
 	Notify:FireClient(
 		player,
-		Text.format("DeepExpedition.Deeper", {
+		Text.format("DeepRoute049.Deeper", {
 			stage = state.stage,
-			district = districtName(stage.district),
-			objective = stage.objective,
+			stages = #routeOf(state).stages,
+			action = action or "",
+			place = place or "",
 		}),
 		"info"
 	)
@@ -250,7 +304,9 @@ local function goDeeper(player: Player, state: Live): boolean
 	return true
 end
 
-local function begin(player: Player, routeId: string)
+-- 0.49 (F9): holding the first site's prompt starts the route AND counts as
+-- its first action (no second, unexplained hold at the same marker).
+local function begin(player: Player, routeId: string, firstAction: DeepRoute.Action?)
 	local route = Config.ById[routeId]
 	local data = DataService:GetData(player)
 	local runId = data and data.Run and data.Run.Id
@@ -277,18 +333,37 @@ local function begin(player: Player, routeId: string)
 	state.runId = runId :: string
 	states[player] = state
 	startedRun[player] = runId :: string
-	local stage = stageOf(state)
+	local completed = firstAction ~= nil and DeepRoute.act(state, route, firstAction, Config.RepairHolds)
+	if completed then
+		finishStage(player, state) -- "Stage 1 cleared ..." says it started and what's next
+		return
+	end
+	local action = nextStep(state)
 	Notify:FireClient(
 		player,
-		Text.format("DeepExpedition.Started", {
+		Text.format("DeepRoute049.Started", {
 			name = route.name,
 			stages = #route.stages,
-			objective = stage.objective,
+			action = action or "",
 		}),
 		"good"
 	)
 	startHazard(player, state)
 	snapshot(player)
+end
+
+-- 0.49 (F10): Stopped -> back where it was paused (hazard again if a stage is under way).
+local function resumeRoute(player: Player, state: Live): boolean
+	if not DeepRoute.resume(state) then
+		return false
+	end
+	if state.status == "Active" then
+		startHazard(player, state)
+	end
+	local action = nextStep(state)
+	Notify:FireClient(player, Text.format("DeepRoute049.Resumed", { action = action or "" }), "info")
+	snapshot(player)
+	return true
 end
 
 local function actionFor(stage: any, role: Role): DeepRoute.Action?
@@ -310,6 +385,10 @@ local function onSite(player: Player, anchorId: string)
 	end
 	local state = states[player]
 	for _, role in roles[anchorId] or ({} :: { Role }) do
+		-- 0.49 (F10): a paused route picks up again by acting at its site
+		if state and state.routeId == role.routeId and state.status == "Stopped" then
+			resumeRoute(player, state)
+		end
 		if state and state.routeId == role.routeId then
 			if state.status == "Choice" and role.kind == "stage" and role.stage == state.stage + 1 then
 				goDeeper(player, state) -- acting at the next site = choosing to continue
@@ -329,7 +408,8 @@ local function onSite(player: Player, anchorId: string)
 				return
 			end
 		elseif not state and role.stage == 1 and role.kind == "stage" then
-			begin(player, role.routeId)
+			local first = Config.ById[role.routeId].stages[1]
+			begin(player, role.routeId, actionFor(first, role))
 			return
 		end
 	end
@@ -368,9 +448,15 @@ local function placeMarker(anchor: BasePart, anchorId: string)
 		Build.sign(marker, Text.format("DeepExpedition.Sign", { name = route.name }), Color3.new(1, 1, 1))
 	end
 	markers[anchorId] = marker
+	-- 0.49 (F9): the prompt says what holding it does here ("Repair",
+	-- "Search", "Pick up", "Hand in") and names the route
+	local verb = if first.kind == "deliverTo"
+		then "deliver"
+		elseif stage.interaction == "deliver" then "take"
+		else stage.interaction
 	local prompt = Prompts.create(marker, {
-		actionText = Text.get("DeepExpedition.PromptAction"),
-		objectText = Text.get("DeepExpedition.PromptObject"),
+		actionText = Text.get(PROMPT_KEY[verb] or "DeepExpedition.PromptAction"),
+		objectText = route.name,
 		holdDuration = hold,
 		maxDistance = 10,
 	})
@@ -502,9 +588,13 @@ local function onRequest(player: Player, action: unknown)
 	elseif action == "Stop" and state then
 		if DeepRoute.abandon(state) then
 			stopHazard(player)
-			Notify:FireClient(player, Text.format("DeepExpedition.Stopped", { count = state.cleared }), "info")
+			Notify:FireClient(player, Text.format("DeepRoute049.Paused", { count = state.cleared }), "info")
 		end
 		snapshot(player)
+	elseif action == "Resume" and state then
+		if not resumeRoute(player, state) then
+			snapshot(player)
+		end
 	elseif action == "Status" then
 		snapshot(player)
 	end

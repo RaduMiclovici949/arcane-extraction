@@ -67,6 +67,12 @@ return function(Runtime: any, Test: any)
 			for _, name in fs.readDir("src/shared/Config/Strings048") do
 				source ..= "\n" .. fs.readFile(`src/shared/Config/Strings048/{name}`)
 			end
+			-- 0.49 (FA-0.49-02): and the 0.49 lane files (Config/Strings049)
+			if fs.isDir("src/shared/Config/Strings049") then
+				for _, name in fs.readDir("src/shared/Config/Strings049") do
+					source ..= "\n" .. fs.readFile(`src/shared/Config/Strings049/{name}`)
+				end
+			end
 			local seen, duplicates, count = {}, {}, 0
 			for key in string.gmatch(source, '%["([^"]+)"%]%s*=') do
 				count += 1

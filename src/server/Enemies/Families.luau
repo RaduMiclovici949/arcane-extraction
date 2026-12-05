@@ -33,6 +33,14 @@
 -- visible ("Leash"), and arriving home is a full reset (health, shield,
 -- uncommitted contribution; settled claims are never touched).
 -- Rare variants (Enemies047.Elites, only the enemy's listed ones) roll on spawn.
+--
+-- 0.49 F7 / F19 (tests/Enemies049.spec.luau): the walk home (and its full
+-- reset) starts only after a target stayed out of reach for
+-- EnemyBehavior.Commit.targetGrace (a target may stand leashMargin studs past
+-- the leash); every movement goal stays inside the leash, so kiting, retreats
+-- and lunges never carry it out; a hit from a prey player inside the leash
+-- while it walks home turns it back into the fight. F14: the rare variant's
+-- tell is a fact (EliteProfile) the client shows only while it attacks.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -112,10 +120,12 @@ local function stopNav(fam: Fam)
 	end
 end
 
+-- 0.49 F7: every goal stays inside the leash (drifting out walked it home
+-- to a full reset mid-fight).
 local function walk(guard: any, destination: Vector3)
 	local fam = famOf(guard)
 	stopNav(fam)
-	guard.humanoid:MoveTo(destination)
+	guard.humanoid:MoveTo(EnemyTactics.clampToLeash(guard.post, destination, guard.leash))
 end
 
 -- Turn to face a point (its front arc / attack frame follow the target).
@@ -155,14 +165,15 @@ local function setHidden(guard: any, hidden: boolean)
 			part.Enabled = not hidden
 		end
 	end
-	guard.humanoid.DisplayDistanceType = if hidden
-		then Enum.HumanoidDisplayDistanceType.None
-		else Enum.HumanoidDisplayDistanceType.Viewer
+	-- 0.49 F14: the client's overhead stack hides itself on "Hidden" (Roblox's
+	-- own name stays off: AIService:Spawn)
 	guard.model:SetAttribute("Hidden", hidden)
 end
 
--- The rare variant's visible telegraph: an outline in its color, the
--- variant's tell + counter over the enemy; Ancient turns to aged stone.
+-- The rare variant's visible telegraph: an outline in its color; Ancient
+-- turns to aged stone. 0.49 F14: its tell + counter are no longer a second
+-- always-on board; the client shows them in the enemy's one overhead stack
+-- (from the EliteProfile attribute) while it attacks or stands exposed.
 local function eliteLook(guard: any, elite: Enemies047.Elite)
 	local highlight = Instance.new("Highlight")
 	highlight.Name = "EliteTell"
@@ -171,25 +182,6 @@ local function eliteLook(guard: any, elite: Enemies047.Elite)
 	highlight.FillTransparency = if elite.key == "Warded" then 0.55 else 1
 	highlight.DepthMode = Enum.HighlightDepthMode.Occluded
 	highlight.Parent = guard.model
-	local head = guard.model:FindFirstChild("Head") or guard.root
-	local board = Instance.new("BillboardGui")
-	board.Name = "EliteBoard"
-	board.Size = UDim2.fromOffset(240, 34)
-	board.StudsOffset = Vector3.new(0, 4.6, 0)
-	board.MaxDistance = 50
-	board.Adornee = head :: BasePart
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.TextScaled = true
-	label.TextColor3 = elite.color
-	label.TextStrokeTransparency = 0.3
-	label.Text = Text.format(
-		"AI.Enemy047EliteTell",
-		{ profile = Text.get(`AI.Enemy047Elite.{elite.key}`), telegraph = elite.telegraph, counter = elite.counter }
-	)
-	label.Parent = board
-	board.Parent = guard.model
 	if elite.key == "Ancient" then
 		for _, part in guard.model:GetDescendants() do
 			if part:IsA("BasePart") and part ~= guard.root then
@@ -282,6 +274,8 @@ local function reset(guard: any)
 	fam.seq += 1
 	Rules.reset(guard.ledger)
 	guard.target = nil
+	guard.lostSince = nil
+	guard.inRange = false
 	guard.provokers = nil
 	guard.diversion = nil
 	api.combat:Heal(guard.humanoid, guard.humanoid.MaxHealth)
@@ -304,6 +298,8 @@ local function startReturn(guard: any)
 	fam.seq += 1
 	fam.phase = "Return"
 	guard.target = nil
+	guard.lostSince = nil
+	guard.inRange = false
 	guard.humanoid.WalkSpeed = fam.walkSpeed
 	api.setState(guard, "Leash")
 end
@@ -860,15 +856,25 @@ function Families.think(guard: any, now: number)
 		end
 	end
 
-	-- the current target stays only while it is valid and inside the leash
+	-- the current target stays only while it is valid and inside the leash.
+	-- 0.49 F7 / F19: death, hiding, leaving or the law drop it at once; out of
+	-- reach (it past leash + slack, or the target past leash + leashMargin)
+	-- starts the walk home only after Commit.targetGrace
 	local target = guard.target
 	if target then
 		local root = api.targetRoot(target)
 		if not root or target.Parent ~= Players or not api.isPrey(guard, target) then
 			guard.target = nil
-		elseif Rules.outOfLeash(guard.post, position, root.Position, guard.leash) then
-			startReturn(guard)
-			return
+			guard.lostSince = nil
+		else
+			local outside = Rules.outOfLeash(guard.post, position, nil, guard.leash)
+				or EnemyTactics.pastLeash(guard.post, root.Position, guard.leash)
+			local keep, since = EnemyTactics.holdTarget(outside, guard.lostSince, now)
+			guard.lostSince = since
+			if not keep then
+				startReturn(guard)
+				return
+			end
 		end
 	elseif Rules.outOfLeash(guard.post, position, nil, guard.leash) then
 		startReturn(guard)
@@ -908,10 +914,9 @@ function Families.think(guard: any, now: number)
 				pulse(guard, now)
 			end
 			local distance = (flat(root.Position) - flat(position)).Magnitude
-			api.setState(
-				guard,
-				Rules.state({ phase = fam.phase, hasTarget = true, inRange = distance <= fam.family.range })
-			)
+			-- 0.49 F19: "Fighting" holds until the target is rangeExit x away
+			guard.inRange = EnemyTactics.inRange(guard.inRange == true, distance, fam.family.range)
+			api.setState(guard, Rules.state({ phase = fam.phase, hasTarget = true, inRange = guard.inRange }))
 			local handler = (Families.Handlers :: any)[fam.enemy.family]
 			handler(fam, { guard = guard, player = player, root = root, distance = distance, now = now })
 			return
@@ -969,9 +974,24 @@ function Families.damageFactor(guard: any, info: any): number
 	})
 end
 
--- After damage landed: reveal a hidden ambusher, interrupt a tell.
+-- After damage landed: reveal a hidden ambusher, interrupt a tell; 0.49 F7:
+-- a hit from a prey player inside the leash turns a homeward enemy back into
+-- the fight (it no longer walks home to a full reset while being fought).
 function Families.onDamaged(guard: any, info: any)
 	local fam = famOf(guard)
+	local source = info.source
+	if fam.phase == "Return" then
+		if typeof(source) == "Instance" and source:IsA("Player") and api.isPrey(guard, source) then
+			local root = api.targetRoot(source)
+			if root and (flat(root.Position) - flat(guard.post)).Magnitude <= guard.leash then
+				fam.phase = "Engage"
+				guard.target = source
+				guard.lostSince = nil
+				api.setState(guard, "Chase")
+			end
+		end
+		return
+	end
 	if fam.phase == "Hidden" then
 		setHidden(guard, false)
 		fam.phase = "Engage"

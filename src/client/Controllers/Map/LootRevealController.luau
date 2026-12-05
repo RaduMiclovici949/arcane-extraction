@@ -50,6 +50,10 @@ local LootRevealController = {}
 
 local DOTS = 16
 local CARD_SECONDS = 3.5
+-- 0.49 F4 [DEFAULT] (0.49 autonomous design): the shortest beat between two
+-- find cards (Config/LootPresentation staggers Commons at 0.12 s, which runs
+-- a bigger haul together)
+local MIN_STAGGER = 0.22
 
 local gui: ScreenGui
 local cards: Frame
@@ -140,7 +144,9 @@ local function startSearch(prompt: ProximityPrompt)
 	end
 	board.Parent = gui
 	ring = board
-	local topRarity = adornee:GetAttribute("TopRarity")
+	-- 0.49 F3: the ring only tells the best rarity inside to a Collector's
+	-- Monocle wearer (its gear trait); everyone else finds out at the reveal
+	local topRarity = if LocalPlayer:GetAttribute("Monocle") == true then adornee:GetAttribute("TopRarity") else nil
 	local color = Ui.rarityColor(if typeof(topRarity) == "string" then topRarity else "Common")
 		or Color3.fromRGB(255, 230, 150)
 	local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
@@ -413,7 +419,8 @@ local function reveal048(found: { any })
 		end
 		for i, step in plan.steps do
 			card048(step, i)
-			task.wait(step.stagger)
+			-- 0.49 F4: a 3-5 item haul still reads one card at a time
+			task.wait(math.max(step.stagger, MIN_STAGGER))
 		end
 	end)
 end

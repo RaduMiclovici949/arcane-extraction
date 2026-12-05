@@ -313,6 +313,15 @@ function Context.canAffect(ctx: Ctx, caster: Player, humanoid: Humanoid): boolea
 	return humanoid.Health > 0 and ctx.Combat:CanDamage(caster, humanoid)
 end
 
+-- 0.49 F5: a spell really struck this humanoid but may not affect it: if it
+-- is a crime the Ghost hasn't confirmed, ask (CombatService:OfferCrime).
+-- Call only at real impacts, never from target searches.
+function Context.offerCrime(ctx: Ctx, caster: Player, humanoid: Humanoid)
+	if ctx.Combat.OfferCrime then
+		ctx.Combat:OfferCrime(caster, humanoid)
+	end
+end
+
 -- Applies the spell's payload to one humanoid (caller checked canAffect).
 -- Returns the damage dealt.
 function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid: Humanoid, options: HitOptions?): number
@@ -514,6 +523,8 @@ function Context.hitRadius(
 		if Context.canAffect(ctx, caster, humanoid) then
 			Context.hit(ctx, caster, spell, humanoid, o)
 			count += 1
+		else
+			Context.offerCrime(ctx, caster, humanoid) -- 0.49 F5
 		end
 	end
 	return count

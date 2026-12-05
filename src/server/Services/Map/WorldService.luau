@@ -427,7 +427,16 @@ function WorldService:Init(registry)
 	CombatService = registry.CombatService
 end
 
+-- 0.49 CH05 F16: the readability floor (Config/World.Readability): shadow
+-- and interiors never go near-black at night, with or without LivingWorld.
+function WorldService.applyReadableLight(lighting: any)
+	local floor = World.Readability
+	lighting.Ambient = floor.Ambient
+	lighting.OutdoorAmbient = floor.OutdoorAmbient
+end
+
 function WorldService:Start()
+	WorldService.applyReadableLight(Lighting)
 	if not FeatureFlags.isEnabled("LivingWorld") then
 		return
 	end

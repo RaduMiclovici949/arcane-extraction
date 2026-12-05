@@ -110,7 +110,62 @@ return table.freeze({
 		Flank = { angle = 55, engagedWithin = 10 }, -- approach from the side while an ally holds the front
 		Kite = { min = 0.45, max = 0.85, strafe = 8 }, -- hold a band of attackRange and strafe between shots
 		Cover = { below = 0.5, radius = 14, seconds = 3, cooldown = 12, samples = 8 }, -- break line of sight when hurt
-		RetreatHeal = { below = 0.35, seconds = 4, healPerSecond = 0.06, cooldown = 25 }, -- fraction of max health
+		-- fraction of max health. 0.49 F7 (D49-E1) [DEFAULT] (0.49 autonomous design):
+		-- was 6 %/s for 4 s every 25 s (24 % a retreat, 18 HP/s on a 300 HP chief,
+		-- more than a starter's sustained 10 DPS). Now at most 15 % once per fight,
+		-- and nothing while it is being hit (hurtPause): pressure stops the mend.
+		RetreatHeal = { below = 0.35, seconds = 3, healPerSecond = 0.05, cooldown = 30, hurtPause = 1.5, perFight = 1 },
+	}),
+
+	-- 0.49 F19 (D49-E2): commitment and hysteresis, so the replicated "AIState"
+	-- changes only on real transitions. [DEFAULT] (0.49 autonomous design).
+	--   holdSeconds : a calm or engaged state stays at least this long before it
+	--                 gives way to another calm / engaged one (Chase <-> Attack,
+	--                 Idle <-> Patrol ...). Events and reactions never wait:
+	--                 HardStates either side, or calm -> engaged / Investigate.
+	--   rangeExit   : "in range" (Attack) holds until the target is this many
+	--                 times the attack range away (enter at 1x)
+	--   targetGrace : a target that stands out of reach (past the leash margin,
+	--                 or far out of sight range) is kept this long before the
+	--                 enemy gives up (it may step back in)
+	--   leashMargin : studs past the leash a target it already fights may stand
+	--                 (it is still noticed only inside the leash). The Hollowmere
+	--                 bible enemies have a 34-stud leash and see 26-32 studs: a
+	--                 player one step back fully reset them before
+	--   homeEnter / homeExit : studs from its post; at home within homeEnter,
+	--                 away again only past homeExit
+	Commit = table.freeze({
+		holdSeconds = 1,
+		rangeExit = 1.3,
+		targetGrace = 2.5,
+		leashMargin = 12,
+		homeEnter = 3,
+		homeExit = 6,
+	}),
+	HardStates = table.freeze({
+		Telegraph = true,
+		Recover = true,
+		Retreat = true,
+		Cover = true,
+		Flee = true,
+		Leash = true,
+	} :: { [string]: boolean }),
+	EngagedStates = table.freeze({ Chase = true, Attack = true } :: { [string]: boolean }),
+
+	-- 0.49 F14 (D49-E3): one overhead stack per enemy, drawn by the client
+	-- (EnemyIntentController), bottom up: health, name + rank, state word,
+	-- badge, then the instructions. Instructions show only in the states that
+	-- need them: the wind-up (what to watch, how to counter) and the exposed
+	-- window (the counter). The stack starts headGap studs above the head
+	-- (clear of the rising damage numbers) and grows upward.
+	-- [DEFAULT] (0.49 autonomous design)
+	Stack = table.freeze({
+		headGap = 3.6,
+		width = 240,
+		Instructions = table.freeze({
+			Telegraph = table.freeze({ "Tell", "Counter", "Elite" }),
+			Recover = table.freeze({ "Counter", "Elite" }),
+		} :: { [string]: { string } }),
 	}),
 
 	-- WS.56 hazard zones an enemy with the Hazard trait leaves (Config/Guards

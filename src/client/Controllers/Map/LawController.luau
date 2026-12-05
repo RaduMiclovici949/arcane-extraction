@@ -49,6 +49,36 @@ local function nearestOfficer(): Player?
 	return best
 end
 
+-- 0.49 F15: a restricted zone's outline and sign show only near its edge
+-- (a red wire cube seen across the map read as a dev marker); far away the
+-- map and the entry warning still tell you
+local ZONE_SHOW_DISTANCE = 45 -- [DEFAULT] (0.49 autonomous design): studs from the zone's box
+local zoneMarks: { [BasePart]: { box: SelectionBox, sign: BillboardGui } } = {}
+
+local function distanceToZone(part: BasePart, point: Vector3): number
+	local localPoint = part.CFrame:PointToObjectSpace(point)
+	local half = part.Size / 2
+	local outside = Vector3.new(
+		math.max(math.abs(localPoint.X) - half.X, 0),
+		math.max(math.abs(localPoint.Y) - half.Y, 0),
+		math.max(math.abs(localPoint.Z) - half.Z, 0)
+	)
+	return outside.Magnitude
+end
+
+local function updateZoneMarks()
+	local root = rootOf(LocalPlayer)
+	for part, mark in zoneMarks do
+		if not part.Parent then
+			zoneMarks[part] = nil
+			continue
+		end
+		local near = root ~= nil and distanceToZone(part, root.Position) <= ZONE_SHOW_DISTANCE
+		mark.box.Visible = near
+		mark.sign.Enabled = near
+	end
+end
+
 local function markZone(part: Instance)
 	if not part:IsA("BasePart") or part:FindFirstChild("ZoneOutline") then
 		return
@@ -75,10 +105,14 @@ local function markZone(part: Instance)
 	label.TextScaled = true
 	label.TextColor3 = Color3.fromRGB(255, 120, 120)
 	label.TextStrokeTransparency = 0.3
+	label.Font = Enum.Font.GothamBold
 	label.Text =
 		Text.format("Ui.Law.RESTRICTEDEnteringIsA", { value = if typeof(name) == "string" then ": " .. name else "" })
 	label.Parent = sign
 	sign.Parent = part
+	zoneMarks[part] = { box = box, sign = sign }
+	box.Visible = false
+	sign.Enabled = false
 end
 
 function LawController:Start()
@@ -204,7 +238,13 @@ function LawController:Start()
 
 	-- last-seen markers for the on-duty Watch (client-only parts)
 	local markers: { [Player]: Part } = {}
-	RunService.Heartbeat:Connect(function()
+	local zoneCheck = 0
+	RunService.Heartbeat:Connect(function(dt)
+		zoneCheck += dt
+		if zoneCheck >= 0.25 then
+			zoneCheck = 0
+			updateZoneMarks()
+		end
 		Ui.updateTimedBar(surrenderBar, LocalPlayer, "SurrenderEndsAt", "SurrenderDuration")
 		if surrenderBar.frame.Visible then
 			surrenderBar.text.Text = Text.get("Ui.Law.SurrenderingHandsUp")

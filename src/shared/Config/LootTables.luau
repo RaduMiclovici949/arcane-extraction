@@ -645,7 +645,120 @@ for _, container in containers do
 	freeze(container)
 end
 
+-- 0.49 F4 (docs/audits/0.49/LOOT_AUDIT.md) [DEFAULT] (0.49 autonomous design):
+-- what a PLACED world container (LootService) holds. Only placed containers
+-- use it: enemy drops, endgame ladders, deep-expedition and event caches roll
+-- the tables above unchanged. Behind `Flag` (on in the Studio Gameplay
+-- profile, off in Release, so Release keeps the 0.46 tables and RNG).
+--   Classes  how many valuable rolls a container makes (uniform in
+--            minRolls..rolls, so `rolls` stays the maximum) and the most its
+--            per-roll `empty` chance can be. Small furniture 1-2, chests /
+--            wardrobes / desks 2-3, strongboxes, safes and vaults 3-5.
+--   ByType   container type -> class. A type with no class keeps its table
+--            (the 0.47 district sockets: legal public salvage, one roll).
+--   SiteRisk building type -> risk. Guarded = guards or hostile enemies at
+--            the site; Secured = vault-grade locks (keys, long break-ins).
+--   Sites    what a risk does to every roll there: the container's rarity
+--            weights are multiplied (Mythical / Divine stay the source's
+--            Config/Jackpots rates, FD46-02) and `empty` caps the per-roll
+--            empty chance. Ordinary = every other building and outdoor
+--            container: more finds than 0.46, but humbler ones, so the extra
+--            count does not inflate an unguarded house's gold and the value
+--            sits where the risk is.
+-- A placed roll also never comes up dead: if the rolled rarity has nothing
+-- at or below it in the container's themes, the nearest rarity above it (up
+-- to Legendary) is used, so only `empty` empties a roll (0.46 market
+-- counters, offering boxes and bandit chests lost ~60 % of their rolls).
+export type CapacityClass = { minRolls: number, rolls: number, maxEmpty: number }
+export type SiteProfile = { rarity: { [string]: number }, empty: number? }
+local Capacity049 = {
+	Flag = "Loot048",
+	Classes = {
+		Small = { minRolls = 1, rolls = 2, maxEmpty = 0.2 },
+		Chest = { minRolls = 2, rolls = 3, maxEmpty = 0.1 },
+		Secure = { minRolls = 3, rolls = 5, maxEmpty = 0 },
+	} :: { [string]: CapacityClass },
+	ByType = {
+		-- small furniture: 1-2
+		Cupboard = "Small",
+		GrainSack = "Small",
+		BarnCrate = "Small",
+		SupplyCrate = "Small",
+		MarketCounter = "Small",
+		OfferingBox = "Small",
+		BlacksmithRack = "Small",
+		Bookshelf = "Small",
+		Lectern = "Small",
+		ApothecaryShelf = "Small",
+		WarehouseCrate = "Small",
+		HarborDesk = "Small",
+		ForemansDesk = "Small",
+		ManorGallery = "Small",
+		WitchShelf = "Small",
+		OreCart = "Small",
+		SewerNook = "Small",
+		-- chests, wardrobes, desks, reliquaries: 2-3
+		HouseChest = "Chest",
+		Wardrobe = "Chest",
+		InnRoom = "Chest",
+		StudyDesk = "Chest",
+		MayorsDesk = "Chest",
+		ManorStudy = "Chest",
+		ChapelReliquary = "Chest",
+		Sarcophagus = "Chest",
+		BanditChest = "Chest",
+		Cauldron = "Chest",
+		Lockbox = "Chest",
+		JewelCase = "Chest",
+		SmugglersLockbox = "Chest",
+		-- strongboxes, safes, vaults, buried treasure: 3-5
+		Safe = "Secure",
+		VaultSafe = "Secure",
+		ChiefStrongbox = "Secure",
+		BuriedTreasure = "Secure",
+	} :: { [string]: string },
+	SiteRisk = {
+		Library = "Guarded", -- Warden
+		Crypt = "Guarded", -- Restless Bones
+		Manor = "Guarded", -- Manor Guards, hounds, Patrol Captain
+		WitchHut = "Guarded", -- Swamp Witch + toads
+		MineGate = "Guarded", -- Mine Golem
+		BanditTent = "Guarded", -- the bandit camp (hostile zone)
+		BanditStrongbox = "Guarded",
+		Sewer = "Guarded", -- Giant Rats
+		Strongroom = "Secured", -- Vault Keepers, 8 s break-in
+		ManorVault = "Secured", -- key, 9 s break-in
+		Jeweler = "Secured", -- secure building, 5 s break-in
+	} :: { [string]: string },
+	Sites = {
+		Ordinary = {
+			rarity = { Common = 1.3, Uncommon = 0.85, Rare = 0.7, Epic = 0.7, Legendary = 0.7 },
+		},
+		Guarded = {
+			rarity = { Common = 0.5, Uncommon = 1.25, Rare = 1.75, Epic = 2, Legendary = 2 },
+			empty = 0,
+		},
+		Secured = {
+			rarity = { Common = 0.25, Uncommon = 1, Rare = 2, Epic = 2.5, Legendary = 2.5 },
+			empty = 0,
+		},
+	} :: { [string]: SiteProfile },
+}
+for _, class in Capacity049.Classes do
+	table.freeze(class)
+end
+for _, site in Capacity049.Sites do
+	table.freeze(site.rarity)
+	table.freeze(site)
+end
+table.freeze(Capacity049.Classes)
+table.freeze(Capacity049.ByType)
+table.freeze(Capacity049.SiteRisk)
+table.freeze(Capacity049.Sites)
+table.freeze(Capacity049)
+
 return table.freeze({
+	Capacity049 = Capacity049,
 	-- 0.46 FB.8: a depleted container refreshes on its own timer: public
 	-- ("legal") 180 s, inside a home 300 s, inside a secure building 600 s.
 	-- Never refilled by a building reset. [DEFAULT] secure list (0.46 autonomous design)

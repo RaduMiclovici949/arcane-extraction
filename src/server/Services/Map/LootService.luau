@@ -10,9 +10,14 @@
 --
 -- Searching: Red only, building must be broken open, bag must have space.
 -- Whatever doesn't fit stays in the container.
--- Replicates container attributes "Remaining" (items left) and "TopRarity"
--- (best rarity inside, shown to Collector's Monocle wearers), and sends
--- LootFound (what was picked up) for the loot reveal (WP9).
+-- Replicates container attributes "Remaining" (items left, only once someone
+-- has searched since the last roll) and "TopRarity" (best rarity inside,
+-- shown to Collector's Monocle wearers), and sends LootFound (what was picked
+-- up) for the loot reveal (WP9).
+-- 0.49 F3: until it is searched, a container's prompt names the container
+-- only (no count, no "empty"): the reveal is the search. 0.49 F4: a placed
+-- container rolls its capacity class and its building's risk
+-- (LootTables.Capacity049, Util/LootRoll).
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -37,6 +42,7 @@ local LootRoll = require(Util.LootRoll)
 local Catalog = require(Util.AuthoredCatalog)
 local Regions = require(Shared.Config.Regions)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local ExploreRules = require(Shared.Util.ExploreRules)
 local SpecialLoot = require(Util.SpecialLoot047)
 
@@ -79,14 +85,18 @@ local LootFound = Net.get("LootFound")
 
 local function updateDisplay(state: ContainerState)
 	local count = #state.contents
-	state.part:SetAttribute("Remaining", count)
+	-- 0.49 F3: nothing about the contents before a search (count or "empty")
+	state.part:SetAttribute("Remaining", if state.fresh then nil else count)
 	local best = 0
 	for _, id in state.contents do
 		best = math.max(best, table.find(Rarity.Order, ItemRules.rarityOf({ id = id })) or 1)
 	end
 	state.part:SetAttribute("TopRarity", if count > 0 then Rarity.Order[best] else nil)
 	local name = LootTables.Containers[state.tableId].displayName
-	state.prompt.ObjectText = if count > 0 then `{name} · {count} item(s)` else `{name} · empty`
+	state.prompt.ObjectText = if state.fresh
+		then name
+		elseif count > 0 then Text.format("Loot.Container.Left", { name = name })
+		else Text.format("Loot.Container.Empty", { name = name })
 end
 
 -- Observatory prophecy (Util/Prophecy): today's blessed building type on
@@ -114,6 +124,9 @@ local function roll(state: ContainerState, luck: number): { string }
 	local pool = state.part:GetAttribute("AuthoredLootPool")
 	-- 0.47 B02: a district-site socket names its district pool (LootTables.DistrictPools)
 	local districtPool = state.part:GetAttribute("DistrictLootPool")
+	-- 0.49 F4: a placed container; its building's risk (guarded / secured) pays more
+	local building = BreakInService:GetBuildingOf(state.part)
+	local buildingType = building and building:GetAttribute("BuildingType")
 	return LootRoll.roll(
 		state.tableId,
 		rng,
@@ -121,7 +134,8 @@ local function roll(state: ContainerState, luck: number): { string }
 		prophecyBonus(state.part),
 		if typeof(pool) == "string" then pool else nil,
 		regionTier(state.part),
-		if typeof(districtPool) == "string" then districtPool else nil
+		if typeof(districtPool) == "string" then districtPool else nil,
+		{ site = LootRoll.siteRisk(if typeof(buildingType) == "string" then buildingType else nil) }
 	)
 end
 
@@ -186,6 +200,20 @@ local function announceLegendaries(player: Player, found: { Found })
 	end
 end
 
+-- 0.49 CH05 F12: a district permit's price (gold, per expedition and
+-- district; provisional 15 x region tier) and the district's name. nil for
+-- an unknown district.
+function LootService.permitPrice(district: any): number?
+	local region = if typeof(district) == "string" then Regions.ById[string.sub(district, 1, 1)] else nil
+	return if region then 15 * region.tier else nil
+end
+
+local function districtName(part: Instance): string
+	local name = part:GetAttribute("DistrictName")
+	local id = part:GetAttribute("DistrictId")
+	return if typeof(name) == "string" then name else DisplayNames.district(if typeof(id) == "string" then id else nil)
+end
+
 -- A district permit this run or an active public commission (merchant /
 -- repair / craft authored quest) in `district`: lawful access to that
 -- district's commission sites (containers here, gather nodes: GatherService).
@@ -224,7 +252,15 @@ local function onSearch(state: ContainerState, player: Player)
 		commission = LootService:HasCommission(player, state.part:GetAttribute("DistrictId"))
 	end
 	if access == "permit or public commission" and not commission then
-		Notify:FireClient(player, Text.get("Loot.ThisContainerRequiresAn"), "bad")
+		-- 0.49 CH05 F12: the refusal says how to get access, at the crate
+		local price = LootService.permitPrice(state.part:GetAttribute("DistrictId"))
+		Notify:FireClient(
+			player,
+			if price
+				then Text.format("World.Permit.Locked", { district = districtName(state.part), price = price })
+				else Text.get("Loot.ThisContainerRequiresAn"),
+			"bad"
+		)
 		return
 	end
 	-- 0.46 (GC B.8): a Ghost at a private container in an open building
@@ -446,10 +482,11 @@ local function registerPermit(instance: Instance)
 	if not region then
 		return
 	end
-	local price = 15 * region.tier -- provisional, per expedition and district
+	local price = LootService.permitPrice(district) :: number
+	-- 0.49 CH05 F12: the prompt names what the permit opens and its cost
 	local prompt = Prompts.create(instance, {
-		actionText = "Buy permit",
-		objectText = tostring(price) .. " gold · this expedition",
+		actionText = Text.get("World.Permit.Action"),
+		objectText = Text.format("World.Permit.Object", { district = districtName(instance), price = price }),
 		maxDistance = 8,
 		holdDuration = 0.7,
 	})
@@ -464,7 +501,7 @@ local function registerPermit(instance: Instance)
 			Notify:FireClient(player, Text.get("Loot.YouAlreadyHoldThis"), "info")
 		elseif DataService:TrySpendGold(player, price) then
 			run.DistrictPermits[district] = true
-			Notify:FireClient(player, Text.get("Loot.PermitIssuedForThis"), "good")
+			Notify:FireClient(player, Text.format("World.Permit.Issued", { district = districtName(instance) }), "good")
 		else
 			Notify:FireClient(player, Text.format("Loot.YouNeedGoldFor", { price = price }), "bad")
 		end

@@ -29,6 +29,8 @@ export type State = {
 	progress: number, -- repair holds done on the current stage
 	carrying: boolean, -- deliver: the piece has been picked up
 	startedAt: number,
+	-- 0.49 (F10): the status a paused route returns to ("Active" | "Choice")
+	resumeTo: Status?,
 }
 -- Config/DeepExpeditions routes (only these fields are read here).
 export type RouteDef = { id: string, region: string, stages: { any } }
@@ -124,14 +126,52 @@ end
 
 -- Stop going deeper. The current stage's partial progress is dropped; cleared
 -- stages stay as credit that a successful extraction pays.
+-- 0.49 (F10): a stop is a pause: `resume` takes the route back up where it
+-- stood (the stage's partial progress stays dropped). Still one route per run.
 function DeepRoute.abandon(state: State): boolean
 	if state.status ~= "Active" and state.status ~= "Choice" then
 		return false
 	end
+	state.resumeTo = state.status
 	state.status = "Stopped"
 	state.progress = 0
 	state.carrying = false
 	return true
+end
+
+-- 0.49 (F10): Stopped -> the status it was paused from. Returns true if it resumed.
+function DeepRoute.resume(state: State): boolean
+	if state.status ~= "Stopped" then
+		return false
+	end
+	state.status = state.resumeTo or "Active"
+	state.resumeTo = nil
+	return true
+end
+
+-- 0.49 (F9): what the player does next on this route, for the panel and the
+-- pointer. kind = "repair" | "search" | "take" | "deliver" | "defeat" |
+-- "next" (go deeper: the next stage's site) | nil (nothing to do: done /
+-- stopped / settled). `anchor` = the catalog anchor of that site.
+function DeepRoute.nextAction(state: State, route: { stages: { any } }): (string?, string?, number)
+	local stage = route.stages[state.stage]
+	if not stage then
+		return nil, nil, state.stage
+	end
+	if state.status == "Choice" then
+		local nextStage = route.stages[state.stage + 1]
+		return if nextStage then "next" else nil, if nextStage then nextStage.anchor else nil, state.stage + 1
+	elseif state.status ~= "Active" then
+		return nil, nil, state.stage
+	end
+	local kind = stage.interaction
+	if kind == "deliver" then
+		if state.carrying then
+			return "deliver", stage.deliverTo, state.stage
+		end
+		return "take", stage.anchor, state.stage
+	end
+	return kind, if kind == "defeat" then nil else stage.anchor, state.stage
 end
 
 -- The receipt that pays one cleared stage of one run. Unique per run (the run

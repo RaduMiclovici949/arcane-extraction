@@ -108,7 +108,8 @@ local function candidates(): { Vector3 }
 	local function near(position: Vector3)
 		local angle = rng:NextNumber() * math.pi * 2
 		local spot = ground(position + Vector3.new(math.cos(angle) * 7, 0, math.sin(angle) * 7))
-		if spot then
+		-- 0.49 F20: never a clue at the bottom of a shaft or a descent well
+		if spot and spot.Y >= position.Y - 5 then
 			table.insert(out, spot)
 		end
 	end

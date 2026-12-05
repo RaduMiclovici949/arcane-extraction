@@ -23,17 +23,39 @@ return table.freeze({
 	}),
 	WeatherMinutes = table.freeze({ min = 4, max = 8 }),
 	-- How each weather looks (Lighting.Atmosphere density/haze, brightness, tint).
+	-- 0.49 CH05 F16 (founder: fog materially reduced readability): the mood
+	-- stays (fog still reads as fog) but enemies and loot stay readable at
+	-- gameplay distances (~60-100 studs). Before: Fog 0.62 / haze 3, Rain
+	-- 0.4 / 1.5, Thunderstorm 0.5 / 2. tests/World049.spec pins the caps.
 	WeatherLook = table.freeze({
-		Clear = table.freeze({ density = 0.25, haze = 0, brightness = 2, tint = Color3.fromRGB(255, 255, 255) }),
-		Rain = table.freeze({ density = 0.4, haze = 1.5, brightness = 1.4, tint = Color3.fromRGB(190, 200, 215) }),
-		Fog = table.freeze({ density = 0.62, haze = 3, brightness = 1.5, tint = Color3.fromRGB(210, 210, 210) }),
+		Clear = table.freeze({ density = 0.22, haze = 0, brightness = 2, tint = Color3.fromRGB(255, 255, 255) }),
+		Rain = table.freeze({ density = 0.3, haze = 1, brightness = 1.6, tint = Color3.fromRGB(190, 200, 215) }),
+		Fog = table.freeze({ density = 0.38, haze = 1.5, brightness = 1.7, tint = Color3.fromRGB(210, 210, 210) }),
 		Thunderstorm = table.freeze({
-			density = 0.5,
-			haze = 2,
-			brightness = 1,
+			density = 0.34,
+			haze = 1.2,
+			brightness = 1.3,
 			tint = Color3.fromRGB(160, 165, 190),
 		}),
-		Aurora = table.freeze({ density = 0.3, haze = 0.5, brightness = 1.8, tint = Color3.fromRGB(170, 255, 220) }),
+		Aurora = table.freeze({ density = 0.26, haze = 0.5, brightness = 1.8, tint = Color3.fromRGB(170, 255, 220) }),
+	}),
+
+	-- 0.49 CH05 F16: readability floor for every map (WorldService, MapBuilderService).
+	--   Ambient: light in shadow and indoors (Lighting.Ambient); the place had
+	--     none, so a farmhouse at night was near-black. A cool moonlit grey
+	--     keeps night dark outside but interiors and their containers readable.
+	--   OutdoorAmbient: open-air fill light (night stays dim, never black).
+	--   Ground: the playable ground's terrain material. Terrain "Grass" grows
+	--     animated grass blades (Terrain.Decoration, not scriptable) that hide
+	--     loot, containers and low enemies; "LeafyGrass" keeps the green look
+	--     without blades. BorderGround keeps the blades outside the playable
+	--     area (forest ring), so the mood stays where nobody plays.
+	-- [DEFAULT] (0.49 autonomous design) values; final lighting is 0.5 art.
+	Readability = table.freeze({
+		Ambient = Color3.fromRGB(105, 105, 120),
+		OutdoorAmbient = Color3.fromRGB(130, 130, 140),
+		Ground = "LeafyGrass",
+		BorderGround = "Grass",
 	}),
 
 	-- Event scheduler (approved candidate cadence)

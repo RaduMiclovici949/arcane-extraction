@@ -30,6 +30,15 @@
 --   Util/NpcRapport (relationship tier + rumors from saved facts only).
 --   Essential Tavern staff stay at their workstation all day (no wander, no
 --   noise investigation). Attributes "NpcKind", "DistrictId", "Essential".
+-- 0.49 (founder F18 / F20; rules Util/NpcPlacement, live side Util/NpcGround):
+--   * F18: an NPC never stops on the exact point another uses. Shared
+--     anchors (district shelters, site entries, the route hub, the Tavern
+--     shelter) hand out claimed spots in rings; intermediate route / network
+--     nodes get a personal lane offset; bodies are in the Npc collision
+--     group (they pass through each other, never stand on one).
+--   * F20: openings are no-go for paths (PathfindingModifier volumes), the
+--     walk probes the ground ahead, a spot is never claimed in an opening,
+--     and an NPC that falls (or loses its body) is put back on its route.
 
 local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
@@ -64,6 +73,8 @@ local Exploration047 = require(Shared.Config.Exploration047)
 local Secrets = require(Shared.Config.Secrets)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 local Navigator = require(script.Parent.Parent.Parent.Enemies.Navigator)
+local NpcGround = require(Util.NpcGround)
+local NpcPlacement = require(Util.NpcPlacement)
 
 local NpcService = {}
 NpcService.OptionalDependencies = { "MerchantService", "VeiledExchangeService" }
@@ -89,6 +100,11 @@ type Npc = {
 	netPath: { string }?,
 	netIndex: number,
 	essential: boolean, -- 0.47 D01: anchored Tavern staff (no noise investigation)
+	owner: string, -- 0.49: claim owner key (Util/NpcGround)
+	lane: Vector3, -- 0.49: personal offset on intermediate nodes
+	watch: NpcGround.Watch, -- 0.49 F20: last safe ground
+	spotFor: Vector3?, -- 0.49 F18: the point the current claim was made for
+	spot: Vector3?,
 }
 
 local network: RouteNetwork.Graph = RouteNetwork.new()
@@ -284,6 +300,18 @@ local function networkStep(npc: Npc, goal: string): Vector3?
 	return network.nodes[path[npc.netIndex]]
 end
 
+-- 0.49 F18: the NPC's own spot near `point` (claimed once per point).
+local function spotNear(npc: Npc, point: Vector3): Vector3
+	local before = npc.spotFor
+	if before and npc.spot and (before - point).Magnitude < 1 then
+		return npc.spot :: Vector3
+	end
+	npc.spotFor = point
+	local spot = NpcGround.claim(npc.owner, point)
+	npc.spot = spot
+	return spot
+end
+
 local function startPosition(
 	record: AuthoredNpcContent.Record,
 	row: Schedule.Row,
@@ -301,7 +329,9 @@ local function startPosition(
 	return bound[route[1]]
 end
 
-local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcContent.Record?)
+local function spawnNpc(id: string, anchorAt: Vector3, authored: AuthoredNpcContent.Record?)
+	local owner = `npc:{id}`
+	local position = NpcGround.claim(owner, anchorAt) -- 0.49 F18: never spawned on another NPC
 	local displayName = if authored then authored.name else id
 	local model, humanoid, root = Body.build({
 		name = displayName,
@@ -325,6 +355,7 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 		CollectionService:AddTag(root, MapTags.Station)
 		CollectionService:AddTag(model, MapTags.Npc)
 	end
+	NpcGround.setBody(model) -- 0.49 F18: NPCs never stand on each other
 	model.Parent = workspace
 	root:SetNetworkOwner(nil)
 	if authored and FeatureFlags.isEnabled("AuthoredWorld") then
@@ -374,10 +405,15 @@ local function spawnNpc(id: string, position: Vector3, authored: AuthoredNpcCont
 		authored = authored,
 		waypoint = 1,
 		stuck = 0,
-		nav = Navigator.new(humanoid, root),
+		nav = Navigator.new(humanoid, root, { probe = true }),
 		mode = "Active",
 		netIndex = 1,
 		essential = essential,
+		owner = owner,
+		lane = NpcPlacement.lane(NpcPlacement.hash(id)),
+		watch = { safe = position },
+		spotFor = anchorAt,
+		spot = position,
 	}
 end
 
@@ -400,7 +436,23 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 	end
 	local players = playerPositions()
 	local now = os.clock()
-	for _, npc in npcs do
+	for id, npc in npcs do
+		-- 0.49 F20: a lost body respawns next step; a fallen one goes back
+		local ground = NpcGround.watch(npc.watch, npc.humanoid, npc.root)
+		if ground == "lost" then
+			npc.model:Destroy()
+			npcs[id] = nil
+			NpcGround.release(npc.owner)
+			continue
+		elseif ground == "fell" then
+			local back = NpcGround.recoverTo(npc.watch, npc.spot or npc.root.Position)
+			Navigator.snap(npc.nav, back)
+			npc.watch.safe = back
+			npc.netTarget = nil
+			npc.netPath = nil
+			npc.stuck = 0
+			npc.lastPosition = nil
+		end
 		local authored = npc.authored
 		local rows = if authored then authored.schedule else NpcSchedules.ByNpc[npc.id]
 		local shelter = if authored then authored.shelter else NpcSchedules.Shelters and NpcSchedules.Shelters[npc.id]
@@ -451,10 +503,12 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 		npc.model:SetAttribute("Activity", decision.activity)
 		if npc.mode == "Dormant" then
 			-- WS.28: no walking or observing; the schedule advances logically
-			local scheduled = if occupying then bound[occupying] else nil
+			local anchorAt = if occupying then bound[occupying] else nil
+			local scheduled = if anchorAt then spotNear(npc, anchorAt) else nil -- 0.49 F18
 			local snap = NpcSimulation.logicalStep(npc.root.Position, scheduled, players)
 			if snap then
 				Navigator.snap(npc.nav, snap)
+				npc.watch.safe = snap
 				if route then
 					npc.waypoint = #route
 				end
@@ -464,20 +518,35 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 			npc.model:SetAttribute("Response", "Routine")
 			continue
 		end
+		local fleeing = false
 		if response.action == "Flee" and threat then
 			local away = Vector3.new(npc.root.Position.X - threat.X, 0, npc.root.Position.Z - threat.Z)
 			destination = npc.root.Position
 				+ (if away.Magnitude > 0.01 then away.Unit else Vector3.xAxis) * FLEE_DISTANCE
 			goal = nil
+			fleeing = true
 		elseif response.action == "Investigate" and heard then
 			destination = heard.position
 			goal = nil
 		end
+		-- 0.49 F18 / F20: stop on a claimed spot of its own; pass intermediate
+		-- nodes on a personal lane; never aim into an opening
 		if goal and destination then
-			destination = networkStep(npc, goal) or destination -- FD42.14: over the route network
+			local final = destination
+			local node = networkStep(npc, goal) -- FD42.14: over the route network
+			destination = if node and (node - final).Magnitude > 0.5
+				then NpcGround.clear(node + npc.lane)
+				else spotNear(npc, final)
 		else
 			npc.netTarget = nil
 			npc.netPath = nil
+			if destination and fleeing then
+				destination = NpcGround.clear(destination)
+			elseif destination and route and not danger and npc.waypoint < #route then
+				destination = NpcGround.clear(destination + npc.lane)
+			elseif destination then
+				destination = spotNear(npc, destination)
+			end
 		end
 		local recovery = NpcRoutine.recovery(npc.stuck, npc.lastPosition, npc.root.Position, destination)
 		npc.stuck = recovery.stuck
@@ -486,15 +555,17 @@ local function step(bound: { [string]: Vector3 }, localRecords: { [string]: Auth
 			local netPath = npc.netPath
 			if route and npc.waypoint < #route then
 				npc.waypoint += 1 -- the next authored point: another edge around the blockage
-				destination = bound[route[npc.waypoint]]
+				destination = NpcGround.clear(bound[route[npc.waypoint]] + npc.lane)
 			elseif netPath and npc.netIndex < #netPath then
 				npc.netIndex += 1 -- the next network node
-				destination = network.nodes[netPath[npc.netIndex]]
+				destination = NpcGround.clear(network.nodes[netPath[npc.netIndex]] + npc.lane)
 			end
 		elseif recovery.action == "reset" and not playerSees(npc.root.Position, NpcRoutine.ResetHiddenRange) then
-			local safe = destination or (if authored then bound[authored.home] or bound[authored.workAnchor] else nil)
+			local home = if authored then bound[authored.home] or bound[authored.workAnchor] else nil
+			local safe = destination or (if home then spotNear(npc, home) else nil)
 			if safe then
 				Navigator.snap(npc.nav, safe)
+				npc.watch.safe = safe
 			end
 			npc.stuck = 0
 		end
@@ -539,6 +610,7 @@ function NpcService:Start()
 	if not FeatureFlags.isEnabled("LivingNpcs") then
 		return
 	end
+	NpcGround.install() -- 0.49 F20: openings are no-go before anyone walks
 	local bound = anchors()
 	local roster = FeatureFlags.isEnabled("NpcRoster047")
 	local records: { [string]: AuthoredNpcContent.Record } = {}

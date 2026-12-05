@@ -406,7 +406,7 @@ local en: { [string]: string } = {
 	["Ui.Entry.Cancel"] = "Cancel",
 	["Ui.Entry.Misses3"] = "Misses: {value} / 3",
 	-- Ui.Law
-	["Ui.Law.RESTRICTEDEnteringIsA"] = "RESTRICTED{value} - entering is a crime",
+	["Ui.Law.RESTRICTEDEnteringIsA"] = "Restricted{value} · entering is a crime",
 	["Ui.Law.TakeItCorrupt"] = "Take it (corrupt)",
 	["Ui.Law.Refuse"] = "Refuse",
 	["Ui.Law.OffersYouGoldTo"] = "{fromName} offers you {amount} gold to look away.",
@@ -2683,6 +2683,19 @@ for _, lane in LANES do
 	if module then
 		for key, value in require(module) :: any do
 			assert(en[key] == nil, `Config/Strings: key {key} defined twice (Strings048/{lane})`)
+			en[key] = value
+		end
+	end
+end
+
+-- 0.49 (FA-0.49-02): lane text in Config/Strings049/<Lane>.luau, same rules
+local LANES049 = { "Movement", "Combat", "Enemies", "Npcs", "Quests", "Loot", "World", "Guide" }
+local folder049 = script.Parent:FindFirstChild("Strings049")
+for _, lane in LANES049 do
+	local module = folder049 and folder049:FindFirstChild(lane)
+	if module then
+		for key, value in require(module) :: any do
+			assert(en[key] == nil, `Config/Strings: key {key} defined twice (Strings049/{lane})`)
 			en[key] = value
 		end
 	end

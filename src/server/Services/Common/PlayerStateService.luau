@@ -198,6 +198,13 @@ function PlayerStateService:IsOnCooldown(player: Player, spellId: string): boole
 	return readyAt ~= nil and os.clock() < readyAt
 end
 
+-- 0.49 F6: seconds until a spell is ready (0 = ready)
+function PlayerStateService:CooldownRemaining(player: Player, spellId: string): number
+	local state = states[player]
+	local readyAt = state and state.cooldowns[spellId]
+	return if readyAt then math.max(0, readyAt - os.clock()) else 0
+end
+
 function PlayerStateService:HasMana(player: Player, amount: number): boolean
 	local state = states[player]
 	return state ~= nil and (state.freeCasts > 0 or state.mana >= amount)

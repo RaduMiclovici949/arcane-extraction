@@ -155,20 +155,25 @@ function ConsumableController:Start()
 			for slot = 1, Access.QuickSlots do
 				local effect = AccessRules.quickEffect(SettingsController:All(), slot)
 				if effect then
+					local count = #scrollsFor(effect)
 					local label = Text.format("Access.Quick.Label", {
 						name = Text.get(`Access.Quick.{effect}`),
-						count = #scrollsFor(effect),
+						count = count,
 					})
 					TouchActions.setTitle(`Quick{slot}`, label)
 					local key = SettingsController:Get(`Key_Quick{slot}`)
-					table.insert(
-						lines,
-						Text.format("Access.Quick.Line", { key = if key == "None" then "-" else key, label = label })
-					)
+					-- 0.49 D49-11: an unbound slot shows only while you carry some
+					-- ("-: Mana 0" rows were noise); a bound one always shows its key
+					if key ~= "None" then
+						table.insert(lines, Text.format("Access.Quick.Line", { key = key, label = label }))
+					elseif count > 0 then
+						table.insert(lines, label)
+					end
 				end
 			end
 			healLabel.Text = table.concat(lines, string.char(10))
 			mendLabel.Text = ""
+			panel.Visible = #lines > 0 and not TouchActions.enabled()
 		end
 	end
 	InventoryController:OnChanged(refreshCounts)

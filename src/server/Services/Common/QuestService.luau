@@ -44,6 +44,9 @@ local FactionCredit = require(Util.FactionCredit)
 local Regions = require(Shared.Config.Regions)
 local ActionXp = require(Util.ActionXp)
 local QuestCopy = require(Util.QuestCopy)
+local QuestJournal = require(Util.QuestJournal)
+local AuthoredJournal = require(Util.AuthoredJournal)
+local QuestText = require(Shared.Util.QuestText)
 local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
@@ -336,6 +339,108 @@ local function copyFor(player: Player, ids: { string }): { [string]: QuestCopy.C
 	return out
 end
 
+-- 0.49 (F11): the region whose open quests the journal lists even away from
+-- their giver: the map's region, or Hollowmere (the first region) in a hub.
+local function journalRegion(): string?
+	if PlaceInfo.kind() == "Map" then
+		local region = Regions.ByMapId[PlaceInfo.mapId() or ""]
+		return region and region.id
+	end
+	return Regions.List[1] and Regions.List[1].id
+end
+
+-- 0.49 (F8): a catalogue anchor id -> the district's name ("H.D05.goal..." ->
+-- the district name; Tavern anchors read as the Tavern on the client).
+local function anchorPlace(anchorId: any): string?
+	local district = if typeof(anchorId) == "string" then string.match(anchorId, "^(%u%.D%d+)") else nil
+	return if district then AuthoredJournal.Sites[district] else nil
+end
+
+-- 0.49 (F11): who offers a catalogue quest in THIS place (an NPC on the
+-- server, or its intake desk), for the journal's pointer; nil = not here.
+local rawIntake: { [string]: (Player, any) -> boolean } = {}
+local function catalogProviderHere(data: any, def: any): string?
+	local service = def.service or {}
+	local issuingInTavern = service.tavernActivationNpc ~= nil
+	local npcId = if issuingInTavern then service.tavernActivationNpc else service.primary
+	local actor = npcId and providerActors[npcId]
+	if actor and actor:IsDescendantOf(workspace) and actor.PrimaryPart then
+		return npcId
+	end
+	local fallback = if issuingInTavern then "TAVERN.public-intake" else service.fallback
+	local provider = fallback and Catalog.ProvidersByAnchor[fallback]
+	if provider and provider.kind == "restricted" and not data.Quests.Done["HAND.001"] then
+		return nil
+	end
+	local anchor = fallback and providerParts[fallback]
+	return if anchor and anchor:IsDescendantOf(workspace) then fallback else nil
+end
+
+-- 0.49 (F8 / F11): catalogue rows carry the evidence source of the next
+-- requirement (QuestText picks the verb) and its place; open quests whose
+-- giver works in this place are listed too (`here` = can be accepted now).
+local function enrichCatalog(player: Player, data: any, rows: { any })
+	local listed: { [string]: boolean } = {}
+	for _, row in rows do
+		listed[row.id] = true
+		local def = Catalog.Quests[row.id]
+		if def then
+			for _, requirement in def.objective.requirements do
+				if requirement.anchorId == row.nextAnchor and requirement.label == row.nextLabel then
+					row.nextSource = requirement.source
+					break
+				end
+			end
+			row.stepPlace = anchorPlace(row.nextAnchor)
+			if not row.active then
+				row.here = true
+				row.startAnchor = catalogProviderHere(data, def)
+			end
+		end
+	end
+	local authoredState = data.Quests.Authored or {}
+	for id, intake in rawIntake do
+		local def = Catalog.Quests[id]
+		if
+			def
+			and not listed[id]
+			and not authoredState[id]
+			and AuthoredQuestEvidence.available(
+				def,
+				data.Quests.Done,
+				data.Level or 1,
+				(data.Ascension and data.Ascension.Rank) or 0
+			)
+			and intake(player, data)
+		then
+			local start = catalogProviderHere(data, def)
+			if start then
+				local requirement = def.objective.requirements[1]
+				local giverName, where = QuestJournal.giverOf(def)
+				table.insert(rows, {
+					id = id,
+					title = def.title,
+					category = def.category,
+					giver = giverName,
+					where = where,
+					detail = def.playerText,
+					remaining = {},
+					nextLabel = requirement and requirement.label,
+					nextSource = requirement and requirement.source,
+					stepPlace = requirement and anchorPlace(requirement.anchorId),
+					prerequisites = {},
+					hint = def.hint,
+					active = false,
+					progress = 0,
+					required = #def.objective.requirements,
+					here = false,
+					startAnchor = start,
+				})
+			end
+		end
+	end
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -354,11 +459,14 @@ local function sendSnapshot(player: Player)
 		task.defer(callback, player)
 	end
 	local authoredRows = if authored then authored.list(player, data) else nil
+	if authoredRows then
+		enrichCatalog(player, data, authoredRows)
+	end
 	if authoredRows and quests047 then
 		for _, row in
 			quests047.list(player, data, context047(player, data), function(def)
 				return near047(player, def)
-			end, turnInAnchor047)
+			end, turnInAnchor047, journalRegion())
 		do
 			table.insert(authoredRows, row)
 		end
@@ -510,9 +618,10 @@ local function accept047(player: Player, data: any, questId: string)
 		return
 	end
 	if quests47Issue(player, data, questId) then
+		-- 0.49 (F8): the first thing to do, not the giver's whole speech (kept in Details)
 		Notify:FireClient(
 			player,
-			Text.format("Quest.Quest047Accepted", { title = def.title, offer = def.offer }),
+			Text.format("Quest049.Accepted", { title = def.title, action = QuestText.step047(def, def.steps[1]) }),
 			"good"
 		)
 		sendSnapshot(player)
@@ -915,6 +1024,7 @@ end
 function QuestService:BindAuthored(id: string, binding: AuthoredQuestRuntime.Binding)
 	if authored then
 		local def = assert(Catalog.Quests[id], "Unknown authored quest")
+		rawIntake[id] = binding.intake -- 0.49: listed where its giver works, even from afar
 		authored.bind(id, {
 			intake = function(player, data)
 				return nearAuthoredProvider(player, def) and binding.intake(player, data)

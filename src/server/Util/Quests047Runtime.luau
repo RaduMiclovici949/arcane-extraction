@@ -31,21 +31,48 @@ function Runtime.new(receipts: any, hooks: Hooks)
 
 	-- Journal rows: active instances everywhere, open quests where `near(def)`.
 	-- `turnIn(def)`: the anchor of whoever takes the finished quest (waypoint).
+	-- 0.49 (F11): with `region`, every open quest of that region is listed too
+	-- (not only the one whose giver stands next to you), marked `here` when it
+	-- can be accepted where the player stands, with `startAnchor` = whoever
+	-- offers it (the giver NPC's id or the intake desk) for the pointer.
+	-- `options` = the branch ids this player is offered at the current step.
 	function runtime.list(
 		player: Player,
 		data: any,
 		ctx: Rules.Context,
 		near: (any) -> boolean,
-		turnIn: ((any) -> string?)?
+		turnIn: ((any) -> string?)?,
+		region: string?
 	): { any }
 		local out = {}
 		for _, def in Quests047.List do
 			local instance = data.Quests.Authored and data.Quests.Authored[def.id]
-			if (instance and instance.q047) or (Rules.available(def, data, ctx) and near(def)) then
-				local active = if instance and instance.q047 then instance else nil
+			local active = if instance and instance.q047 then instance else nil
+			local here = false
+			local listed = active ~= nil
+			if not active and Rules.available(def, data, ctx) then
+				here = near(def)
+				listed = here or (region ~= nil and def.region == region)
+			end
+			if listed then
 				local anchor = if active and turnIn and Rules.ready(def, active) then turnIn(def) else nil
 				local row = Rules.row(def, active, player.UserId, anchor)
 				row.where = AuthoredJournal.Sites[def.district] or DisplayNames.district(def.district)
+				if active then
+					local _, step = Rules.current(def, active)
+					if step then
+						local options = {}
+						for _, branch in Rules.branches(def, step, ctx) do
+							table.insert(options, branch.id)
+						end
+						row.options = options
+						local district = Rules.districtOfSite(step.site or "")
+						row.stepPlace = if district then AuthoredJournal.Sites[district] else nil
+					end
+				else
+					row.here = here
+					row.startAnchor = if turnIn then turnIn(def) else nil
+				end
 				table.insert(out, row)
 			end
 		end

@@ -17,6 +17,8 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local MovementGuard = require(script.Parent.MovementGuard)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PromptSight = require(ReplicatedStorage.Shared.Util.PromptSight)
 
 local Prompts = {}
 
@@ -42,6 +44,7 @@ export type Options = {
 	-- "BreakIn" / "Search": the hold time scales per player with their gear
 	-- (setHoldMultiplier). The client shows the scaled time (PromptController).
 	holdKind: string?,
+	seeThrough: boolean?, -- 0.49 F2: skip the line-of-sight rule (default false)
 }
 
 local holdMultiplier: (Player, string) -> number = function(_player: Player, _holdKind: string): number
@@ -62,7 +65,16 @@ function Prompts.create(part: BasePart, options: Options): ProximityPrompt
 	prompt.ObjectText = options.objectText or ""
 	prompt.HoldDuration = options.holdDuration or 0
 	prompt.MaxActivationDistance = options.maxDistance
+	-- 0.49 F2: no prompt through a wall. Roblox's own RequiresLineOfSight is
+	-- not used: it aims at the part's centre, so a marker sunk into the ground
+	-- (deep expedition pads, quest props) was hidden even when stood on. The
+	-- client hides out-of-sight prompts with Shared/Util/PromptSight
+	-- (PromptSightController) and the server re-checks it (inSight).
+	-- `seeThrough` only for prompts meant to be used from any side.
 	prompt.RequiresLineOfSight = false
+	if options.seeThrough then
+		prompt:SetAttribute("SeeThrough", true)
+	end
 	prompt.KeyboardKeyCode = options.keyCode or Enum.KeyCode.E
 	if options.holdKind then
 		prompt:SetAttribute("HoldKind", options.holdKind)
@@ -84,6 +96,30 @@ local function distanceOk(player: Player, part: BasePart, maxDistance: number): 
 	return MovementGuard.withinRange(player, part.Position, maxDistance + 4)
 end
 
+-- 0.49 F2: the player can see the prompt's part from their head (no wall
+-- between). Characters are ignored. Prompts marked SeeThrough always pass.
+function Prompts.inSight(player: Player, prompt: ProximityPrompt): boolean
+	local part = prompt.Parent
+	if not part or not part:IsA("BasePart") then
+		return false
+	end
+	if prompt:GetAttribute("SeeThrough") == true then
+		return true
+	end
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head") :: BasePart?
+	if not character or not head then
+		return false
+	end
+	local exclude: { Instance } = {}
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(exclude, other.Character)
+		end
+	end
+	return PromptSight.clear(head.Position, part, exclude)
+end
+
 -- 0.49 D49-13: is the player (alive) within this prompt's range right now?
 -- Used when a server-side retry re-runs a prompt action (crime consent).
 function Prompts.inRange(player: Player, prompt: ProximityPrompt): boolean
@@ -91,7 +127,7 @@ function Prompts.inRange(player: Player, prompt: ProximityPrompt): boolean
 	if not part or not part:IsA("BasePart") then
 		return false
 	end
-	return distanceOk(player, part, prompt.MaxActivationDistance)
+	return distanceOk(player, part, prompt.MaxActivationDistance) and Prompts.inSight(player, prompt)
 end
 
 -- Connects handler(player) with all server checks applied.
@@ -122,6 +158,9 @@ function Prompts.onTriggered(prompt: ProximityPrompt, handler: (Player) -> ())
 		end
 		if not distanceOk(player, part, prompt.MaxActivationDistance) then
 			return
+		end
+		if not Prompts.inSight(player, prompt) then
+			return -- 0.49 F2: not through a wall
 		end
 		if prompt.HoldDuration > 0 then
 			local started = holdStarted[player]

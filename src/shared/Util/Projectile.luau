@@ -6,8 +6,41 @@
 local Projectile = {}
 
 -- Position of a straight-line projectile after `elapsed` seconds.
-function Projectile.positionAt(origin: Vector3, direction: Vector3, speed: number, elapsed: number): Vector3
-	return origin + direction * (speed * elapsed)
+-- 0.49 F5: `levelAt` (studs, see levelDistance): a downward shot flies level
+-- once it has passed the point it was aimed at, at the same speed, instead
+-- of diving into the grass right behind a target that stepped aside.
+function Projectile.positionAt(
+	origin: Vector3,
+	direction: Vector3,
+	speed: number,
+	elapsed: number,
+	levelAt: number?
+): Vector3
+	local travelled = speed * elapsed
+	if levelAt and travelled > levelAt then
+		local flat = Vector3.new(direction.X, 0, direction.Z)
+		if flat.Magnitude > 1e-3 then
+			return origin + direction * levelAt + flat.Unit * (travelled - levelAt)
+		end
+	end
+	return origin + direction * travelled
+end
+
+-- 0.49 F5: where a shot from `origin` toward `aim` levels off: the aim
+-- distance for a downward shot that is not steep, else nil (straight on).
+-- A steep shot (more than 50° down: from a broom, a roof) keeps its line.
+Projectile.LEVEL_MAX_DROP = math.sin(math.rad(50)) -- [DEFAULT] (0.49 autonomous design)
+function Projectile.levelDistance(origin: Vector3, aim: Vector3): number?
+	local toAim = aim - origin
+	local distance = toAim.Magnitude
+	if distance < 0.01 then
+		return nil
+	end
+	local drop = -toAim.Y / distance
+	if drop <= 0.01 or drop > Projectile.LEVEL_MAX_DROP then
+		return nil
+	end
+	return distance
 end
 
 -- Position of a lobbed projectile (constant gravity, studs/s²).

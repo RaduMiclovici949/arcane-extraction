@@ -148,7 +148,7 @@ local function addPrompt(self: Manager, instance: Instance)
 	prompt.ActionText = handler.actionText
 	prompt.ObjectText = handler.objectText
 	prompt.MaxActivationDistance = PROMPT_DISTANCE
-	prompt.RequiresLineOfSight = false
+	prompt.RequiresLineOfSight = false -- 0.49 F2: sight is PromptSightController's rule
 	prompt.Parent = instance
 	if instance:GetAttribute("ScheduledService") then
 		local function update()

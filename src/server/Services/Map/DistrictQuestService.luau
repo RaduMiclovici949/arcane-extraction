@@ -50,6 +50,7 @@ local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Rules = require(Shared.Util.QuestRules047)
+local QuestText = require(Shared.Util.QuestText)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Bosses047 = require(Shared.Config.Bosses047)
@@ -268,7 +269,21 @@ local function commit(player: Player, entry: Entry, fields: { [string]: any }, b
 		end
 		return false
 	end
-	tell(player, "DistrictQuest.StepDone", { label = step.label }, "good")
+	-- 0.49 (F8): say what to do next (the mechanic, QuestText), not the step's lore
+	local def = Rules.def(entry.questId)
+	local nextStep: any = nil
+	for _, other in QuestService:Quest047Steps(player) do
+		if other.questId == entry.questId then
+			nextStep = other.step
+		end
+	end
+	if def and nextStep then
+		tell(player, "Quest049.StepDone", { action = QuestText.step047(def, nextStep) }, "good")
+	elseif def then
+		tell(player, "Quest049.AllDone", { giver = def.giverName, title = def.title }, "good")
+	else
+		tell(player, "DistrictQuest.StepDone", { label = step.label }, "good")
+	end
 	despawn(player, step.id)
 	return true
 end

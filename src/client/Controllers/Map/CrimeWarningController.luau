@@ -32,7 +32,14 @@ function CrimeWarningController:Start()
 	local pending: string? = nil
 	if FeatureFlags.isEnabled("Ui048") then
 		-- 0.48 Home lane: what Red means before you choose (Journal › How it works)
-		title.Size = UDim2.new(1, -150, 0, 30)
+		-- 0.49 CH02: the title wraps beside the button instead of being cut
+		-- ("Attack a townsperson or" lost "guard?")
+		title.Size = UDim2.new(1, -150, 0, 48)
+		title.TextWrapped = true
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.TextYAlignment = Enum.TextYAlignment.Top
+		body.Position = UDim2.fromOffset(12, 64)
+		panel.Size = UDim2.fromOffset(420, 210)
 		local help = Ui.button(panel, Text.get("Ui.Handbook.WhatIsRed"), UDim2.fromOffset(0, 26), function()
 			pending = nil
 			panel.Visible = false

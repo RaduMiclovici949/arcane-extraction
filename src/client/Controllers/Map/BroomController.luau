@@ -17,6 +17,7 @@
 -- LeftControl; the server still decides IF we fly.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local MoveInput = require(script.Parent.Parent.Parent.Util.MoveInput)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -29,6 +30,7 @@ local Text = require(Shared.Util.Text)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local LocalPlayer = Players.LocalPlayer
+local PITCH_DEADZONE = math.rad(30) -- [DEFAULT] (0.49 autonomous design): camera tilt that still flies level
 
 local BroomController = {}
 
@@ -42,23 +44,14 @@ type Flight = {
 }
 
 local flight: Flight? = nil
-local controls: any = nil -- Roblox PlayerModule controls (keyboard, thumbstick, gamepad)
 local touchVertical = 0 -- 0.48 Access: Climb (+1) / Descend (-1) buttons held
 
 -- Raw move input, camera-relative (-Z = forward), from Roblox's control
 -- module. In Studio, a "DebugMoveVector" Player attribute overrides it so
 -- automated tests can steer (the control module can't be driven by tests).
+-- 0.49 F1: Util/MoveInput (works without a PlayerModule).
 local function getMoveVector(): Vector3
-	if RunService:IsStudio() then
-		local debugMove = LocalPlayer:GetAttribute("DebugMoveVector")
-		if typeof(debugMove) == "Vector3" then
-			return debugMove
-		end
-	end
-	if controls then
-		return controls:GetMoveVector()
-	end
-	return Vector3.zero
+	return MoveInput.vector()
 end
 
 local function stopFlight()
@@ -129,9 +122,22 @@ local function steer(dt: number)
 	-- flies where the camera looks, pitch included (touch players climb/dive
 	-- by tilting the camera).
 	local input = getMoveVector()
-	local direction = camera.CFrame:VectorToWorldSpace(input)
+	-- 0.49 F1: steer on the camera's heading; the camera's own tilt (it
+	-- looks down at the wizard by default) no longer dives the broom. Only a
+	-- deliberate look beyond PITCH_DEADZONE climbs or dives, plus Space/Ctrl.
+	local heading = CFrame.lookAt(Vector3.zero, flatLook)
+	local direction = heading:VectorToWorldSpace(input)
 	if direction.Magnitude > 1 then
 		direction = direction.Unit
+	end
+	local pitch = math.asin(math.clamp(look.Y, -1, 1))
+	local forward = math.max(0, -input.Z)
+	if math.abs(pitch) > PITCH_DEADZONE and forward > 0 then
+		local beyond = (math.abs(pitch) - PITCH_DEADZONE) / (math.pi / 2 - PITCH_DEADZONE)
+		direction += Vector3.new(0, math.sign(pitch) * math.clamp(beyond * 2, 0, 1) * forward, 0)
+		if direction.Magnitude > 1 then
+			direction = direction.Unit
+		end
 	end
 	local move = Vector3.new(direction.X, 0, direction.Z)
 	local vertical = 0
@@ -161,13 +167,6 @@ local function steer(dt: number)
 end
 
 function BroomController:Start()
-	task.spawn(function()
-		local playerModule = LocalPlayer:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule", 10)
-		if playerModule then
-			controls = (require(playerModule :: ModuleScript) :: any):GetControls()
-		end
-	end)
-
 	TouchActions.bind("ToggleBroom", "Broom", 20, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			RequestBroom:FireServer(not LocalPlayer:GetAttribute("Flying"))

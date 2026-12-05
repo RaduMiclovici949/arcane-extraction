@@ -1073,7 +1073,10 @@ return function(Runtime: any, Test: any)
 				expect(string.find(world, 'SetAttribute("AuthoredTelegraph", enemy.telegraph)', 1, true) ~= nil).toBe(
 					true
 				)
-				expect(string.find(ai, "Tell: {tell}. Counter: {counter}.", 1, true) ~= nil).toBe(true)
+				-- 0.49 F14: AIService sets the tell + counter; the client's overhead stack shows them
+				expect(string.find(ai, 'model:SetAttribute("Counter", counter)', 1, true) ~= nil).toBe(true)
+				local client = fs.readFile("src/client/Controllers/Map/EnemyIntentController.luau")
+				expect(string.find(client, '"Ui.EnemyIntent.Counter"', 1, true) ~= nil).toBe(true)
 			end
 		)
 	end)

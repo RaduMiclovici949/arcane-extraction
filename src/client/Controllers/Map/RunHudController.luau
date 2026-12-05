@@ -30,6 +30,7 @@ local RequestEquip = require(Shared.Net).get("RequestEquip")
 local RequestDropItem = require(Shared.Net).get("RequestDropItem")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
+local Foreground = require(Util.Foreground)
 local ItemUi = require(Util.ItemUi)
 local HudLayout = require(Util.HudLayout)
 local Handbook = require(Util.Handbook)
@@ -282,8 +283,9 @@ function RunHudController:Start()
 		end
 		coinsLabel.Text =
 			Text.format("Ui.RunHud.CoinsCarried", { value = LocalPlayer:GetAttribute("CarriedGold") or 0 })
-		Ui.updateTimedBar(channelBar, LocalPlayer, "ExtractEndsAt", "ExtractDuration")
-		Ui.updateTimedBar(unstuckBar, LocalPlayer, "UnstuckEndsAt", "UnstuckDuration")
+		local extracting = Ui.updateTimedBar(channelBar, LocalPlayer, "ExtractEndsAt", "ExtractDuration")
+		local unsticking = Ui.updateTimedBar(unstuckBar, LocalPlayer, "UnstuckEndsAt", "UnstuckDuration")
+		Foreground.want("Action", extracting or unsticking) -- 0.49 D49-20 (no-op when unchanged)
 	end)
 end
 

@@ -31,7 +31,7 @@ local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
 local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
-local SpellBalance = require(ReplicatedStorage.Shared.Config.SpellBalance)
+local SpellTiming = require(ReplicatedStorage.Shared.Util.SpellTiming)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
 local Projectile = require(Shared.Util.Projectile)
 local BroomCast = require(Shared.Util.BroomCast)
@@ -199,8 +199,8 @@ end
 -- 0.48 final acceptance: one Tavern keeper line per KeeperEvery seconds.
 local keeperSaid: { [Player]: number } = {}
 
-local function reject(player: Player, seq: number, reason: string)
-	CastRejected:FireClient(player, seq, reason)
+local function reject(player: Player, seq: number, reason: string, remaining: number?)
+	CastRejected:FireClient(player, seq, reason, remaining) -- 0.49 F6: remaining cooldown
 	if reason == "Indoors" then
 		local now = os.clock()
 		if now - (keeperSaid[player] or -math.huge) >= CastZoneConfig.KeeperEvery then
@@ -379,8 +379,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 		-- Practice Yard loadout: casting is free at home
 		local practice = PracticeService and PracticeService:IsPracticing(player)
 		-- 0.3 combat model: v0.1 spell balance (Config/SpellBalance) when the flag is on
-		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
-		local baseMana = if balance and balance.manaCost then balance.manaCost else spell.manaCost
+		local baseMana = SpellTiming.manaCost(spell, FeatureFlags.isEnabled("CombatModel"))
 		local manaGear = GearService:Get(player, "manaCost", spell.element)
 		if spell.manaScale then -- mastery x gear, under the same StatCaps floor
 			manaGear = MasteryRules.costMultiplier(manaGear, spell.manaScale, "manaCost")
@@ -394,7 +393,8 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 	end
 	local blocked = costs()
 	if blocked then
-		return reject(player, seqN, blocked)
+		local remaining = if blocked == "Cooldown" then PlayerStateService:CooldownRemaining(player, spell.id) else nil
+		return reject(player, seqN, blocked, remaining)
 	end
 
 	local function land(c: Model, h: Humanoid, r: BasePart)
@@ -413,8 +413,7 @@ local function onRequestCast(player: Player, slot: unknown, aimPoint: unknown, s
 			end
 			return reject(player, seqN, reason or "Failed")
 		end
-		local balance = if FeatureFlags.isEnabled("CombatModel") then SpellBalance.ById[spell.id] else nil
-		local baseCooldown = if balance and balance.cooldown then balance.cooldown else spell.cooldown
+		local baseCooldown = SpellTiming.cooldown(spell, FeatureFlags.isEnabled("CombatModel"))
 		local cooldownGear = GearService:Get(player, "cooldown", spell.element)
 		if spell.cooldownScale then
 			cooldownGear = MasteryRules.costMultiplier(cooldownGear, spell.cooldownScale, "cooldown")

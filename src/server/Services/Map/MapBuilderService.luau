@@ -29,6 +29,7 @@ local ExploreWorld = require(script.Parent.Parent.Parent.Util.ExploreWorld)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
+local World = require(Shared.Config.World)
 
 local MapBuilderService = {}
 
@@ -166,7 +167,20 @@ local rng = Random.new(1337) -- fixed seed: the same layout builds the same scen
 
 local function terrain(layout: any)
 	local g = layout.groundSize
-	Terrain:FillBlock(CFrame.new(0, -8, 0), Vector3.new(g, 16, g), Enum.Material.Grass)
+	-- 0.49 CH05 F16: no grass blades where anyone plays (Config/World
+	-- Readability.Ground); the forest ring past the playable edge keeps them
+	local ground: Enum.Material = (Enum.Material :: any)[World.Readability.Ground]
+	Terrain:FillBlock(CFrame.new(0, -8, 0), Vector3.new(g, 16, g), ground)
+	local inner = layout.playableHalf + 4
+	local ring = g / 2 - inner
+	if ring > 0 then
+		local border: Enum.Material = (Enum.Material :: any)[World.Readability.BorderGround]
+		for _, side in { -1, 1 } do
+			local offset = side * (inner + ring / 2)
+			Terrain:FillBlock(CFrame.new(0, -2, offset), Vector3.new(g, 4, ring), border)
+			Terrain:FillBlock(CFrame.new(offset, -2, 0), Vector3.new(ring, 4, g), border)
+		end
+	end
 
 	-- Roads and the square: repaint the top layer of the ground. Terrain is
 	-- stored in 4-stud voxels, so the repaint must cover a whole voxel layer
@@ -187,7 +201,7 @@ local function terrain(layout: any)
 
 	-- Watchtower Hill
 	local hill = layout.hill
-	Terrain:FillBall(Vector3.new(hill.at.X, hill.height - hill.radius, hill.at.Z), hill.radius, Enum.Material.Grass)
+	Terrain:FillBall(Vector3.new(hill.at.X, hill.height - hill.radius, hill.at.Z), hill.radius, ground)
 
 	-- Swamp: shallow water with a dry island in the middle (the witch's hut)
 	local swamp = layout.swamp
@@ -202,11 +216,7 @@ local function terrain(layout: any)
 			Vector3.new(swamp.size, 2, swamp.size),
 			Enum.Material.Water
 		)
-		Terrain:FillBlock(
-			CFrame.new(swamp.at.X, -2, swamp.at.Z),
-			Vector3.new(swamp.island, 4, swamp.island),
-			Enum.Material.Grass
-		)
+		Terrain:FillBlock(CFrame.new(swamp.at.X, -2, swamp.at.Z), Vector3.new(swamp.island, 4, swamp.island), ground)
 	end
 
 	-- River along the east
@@ -610,7 +620,7 @@ local function inn(parent: Instance, spec: any)
 		Color3.fromRGB(90, 60, 40),
 		Enum.Material.Wood
 	)
-	Build.sign(signPart, "THE CROOKED INN", Color3.fromRGB(255, 220, 150), { maxDistance = 140, alwaysOnTop = true })
+	Build.sign(signPart, Text.get("World.Sign.Inn"), Color3.fromRGB(255, 220, 150), { maxDistance = 60 })
 	model.Parent = parent
 end
 
@@ -648,7 +658,7 @@ local function landmarks(parent: Instance, layout: any)
 		Color3.fromRGB(110, 80, 50),
 		Enum.Material.Wood
 	)
-	Build.sign(board, "NOTICE BOARD", Color3.fromRGB(240, 230, 200), { maxDistance = 60 })
+	Build.sign(board, Text.get("World.Sign.NoticeBoard"), Color3.fromRGB(240, 230, 200), { maxDistance = 35 })
 	tagLandmark(board, "Notice Board")
 	tagLandmark(well, "The Well")
 
@@ -660,7 +670,7 @@ local function landmarks(parent: Instance, layout: any)
 		Color3.fromRGB(70, 90, 140),
 		Enum.Material.Brick
 	)
-	Build.sign(post, "CONSTABLE POST", Color3.fromRGB(150, 190, 255), { maxDistance = 120 })
+	Build.sign(post, Text.get("World.Sign.ConstablePost"), Color3.fromRGB(150, 190, 255), { maxDistance = 60 })
 	CollectionService:AddTag(post, MapTags.ConstablePost)
 
 	-- Watchtower on the hill: a climbable tower with a lookout platform
@@ -748,11 +758,12 @@ local function channels(parent: Instance, list: { any })
 			pad:SetAttribute("OpenFor", spec.openFor)
 		end
 		if not spec.hidden then
+			-- a far marker: the way out stays findable (the map shows open ones too)
 			Build.sign(
 				pad,
-				string.upper(spec.name),
+				spec.name,
 				Color3.fromRGB(120, 230, 255),
-				{ width = 200, height = 40, maxDistance = 220, alwaysOnTop = true }
+				{ width = 180, height = 32, maxDistance = 160, alwaysOnTop = true }
 			)
 		end
 		CollectionService:AddTag(pad, MapTags.Channel)
@@ -785,12 +796,7 @@ local function merchants(parent: Instance, layout: any)
 			Color3.fromRGB(110, 60, 140),
 			Enum.Material.Fabric
 		)
-		Build.sign(
-			fence,
-			string.upper(spec.name),
-			Color3.fromRGB(230, 180, 255),
-			{ maxDistance = 160, alwaysOnTop = true }
-		)
+		Build.sign(fence, spec.name, Color3.fromRGB(230, 180, 255), { maxDistance = 60 })
 		CollectionService:AddTag(fence, MapTags.Merchant)
 	end
 end
@@ -1087,7 +1093,7 @@ local function fixtures(parent: Instance, layout: any)
 				fixtureCache(model, spec.cache, false)
 			end
 		end
-		Build.sign(fixture, Text.get(kind.sign), FIXTURE_SIGN, { maxDistance = 60 })
+		Build.sign(fixture, Text.get(kind.sign), FIXTURE_SIGN, { maxDistance = 30 })
 		CollectionService:AddTag(fixture, MapTags.MagicFixture)
 	end
 end

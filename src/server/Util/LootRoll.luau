@@ -60,6 +60,8 @@ for _, list in pools do
 	end)
 end
 
+local LEGENDARY = table.find(Rarity.Order, "Legendary") :: number
+
 local function pickWeighted(weights: { [string]: number } | { [number]: number }, keys: { any }, rng: Random): any
 	local total = 0
 	for _, key in keys do
@@ -98,9 +100,17 @@ local function rollValuable(
 	container: LootTables.Container,
 	rng: Random,
 	rareLuck: number,
-	source: Jackpots.Source
+	source: Jackpots.Source,
+	site: LootTables.SiteProfile?,
+	walkUp: boolean?
 ): string?
 	local weights = table.clone(container.rarity or Rarity.Weights) :: { [string]: number }
+	-- 0.49 F4: a guarded / secured site shifts the container's own weights
+	if site then
+		for rarity, factor in site.rarity do
+			weights[rarity] = (weights[rarity] or 0) * factor
+		end
+	end
 	-- 0.46 FD46-02: Mythical / Divine by the source's risk (not raised by luck)
 	weights.Mythical = Jackpots.Rates[source].Mythical
 	weights.Divine = Jackpots.Rates[source].Divine
@@ -109,9 +119,19 @@ local function rollValuable(
 		weights.Legendary = (weights.Legendary or 0) * (1 + rareLuck)
 	end
 	local rarity = pickWeighted(weights, Rarity.Order, rng)
-	-- Walk down the rarities until this container has something
+	-- Walk down the rarities until this container has something; a placed
+	-- 0.49 roll then walks up (never past Legendary) instead of coming up dead
 	local start = table.find(Rarity.Order, rarity) or 1
+	local order: { number } = {}
 	for index = start, 1, -1 do
+		table.insert(order, index)
+	end
+	if walkUp then
+		for index = start + 1, LEGENDARY do
+			table.insert(order, index)
+		end
+	end
+	for _, index in order do
 		local wanted = Rarity.Order[index]
 		local tiers: { number } = {}
 		for tier in container.tiers do
@@ -302,8 +322,27 @@ local function withPool(container: LootTables.Container, districtPool: string?):
 end
 LootRoll.withPool = withPool
 
+-- 0.49 F4: a placed world container's capacity and site (LootTables.Capacity049).
+-- `site` is the building's risk (LootRoll.siteRisk), nil = an ordinary site
+-- (Capacity049.Sites.Ordinary).
+export type Placed = { site: string? }
+
+-- The risk of a building type (LootTables.Capacity049.SiteRisk), or nil.
+function LootRoll.siteRisk(buildingType: string?): string?
+	return if buildingType then LootTables.Capacity049.SiteRisk[buildingType] else nil
+end
+
+-- The 0.49 capacity class of a container type (nil = keeps its own table).
+function LootRoll.capacityOf(containerType: string): LootTables.CapacityClass?
+	local class = LootTables.Capacity049.ByType[containerType]
+	return if class then LootTables.Capacity049.Classes[class] else nil
+end
+
 -- regionTier: tier of the region the container is in (nil = 1, Hollowmere).
 -- districtPool: the socket's DistrictLootPool (0.47 B02), nil = none.
+-- placed: a container placed in the world (LootService, 0.49 F4); while
+-- Capacity049.Flag is on it rolls its class's count and its site's rarity.
+-- Every other caller (enemy drops, ladders, caches) leaves it nil: unchanged.
 function LootRoll.roll(
 	containerType: string,
 	rng: Random,
@@ -311,7 +350,8 @@ function LootRoll.roll(
 	bonusRolls: number?,
 	regionalPool: string?,
 	regionTier: number?,
-	districtPool: string?
+	districtPool: string?,
+	placed: Placed?
 ): { string }
 	local base = LootTables.Containers[containerType]
 	local result: { string } = {}
@@ -319,9 +359,27 @@ function LootRoll.roll(
 		return result
 	end
 	local container = forRegion(withPool(base, districtPool), regionTier)
-	for _ = 1, container.rolls + (bonusRolls or 0) do
-		if rng:NextNumber() >= (container.empty or 0) then
-			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType))
+	local rolls, empty = container.rolls, container.empty or 0
+	local site: LootTables.SiteProfile? = nil
+	local walkUp = false
+	if placed and FeatureFlags.isEnabled(LootTables.Capacity049.Flag) then
+		walkUp = true
+		local class = LootRoll.capacityOf(containerType)
+		if class then
+			rolls = class.minRolls
+			if class.rolls > class.minRolls then
+				rolls += math.floor(rng:NextNumber() * (class.rolls - class.minRolls + 1))
+			end
+			empty = math.min(empty, class.maxEmpty)
+		end
+		site = LootTables.Capacity049.Sites[placed.site or "Ordinary"]
+		if site and site.empty then
+			empty = math.min(empty, site.empty)
+		end
+	end
+	for _ = 1, rolls + (bonusRolls or 0) do
+		if rng:NextNumber() >= empty then
+			local id = rollValuable(container, rng, rareLuck or 0, Jackpots.sourceOf(containerType), site, walkUp)
 			if id then
 				table.insert(result, id)
 			end
