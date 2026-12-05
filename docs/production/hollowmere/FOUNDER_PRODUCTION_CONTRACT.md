@@ -40,7 +40,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | GOV-07 | Design the game, not the test scenario (Appendix A1 §8). Don't fix readability with text, interface conflicts by moving panels, navigation with markers, balance by cutting enemy health, or complexity by deleting functionality. Never keep a bad implementation because its tests pass. | all | Design rationale recorded for significant decisions. |
 | GOV-08 | Testing efficiency: targeted tests while iterating; full suite at integration checkpoints and stage boundaries; never weaken tests; preserve security, persistence and economy protection; minimal administrative documentation. | all | Full suite at end of H02 (migration) and H10. |
 | GOV-09 | Continuity: `PRODUCTION.md` holds branch/commit, stage, accepted work, founder feedback, art decisions, reusable methods, dependencies, deficiencies, next action. Commit coherent checkpoints. Never lose or silently override a founder decision. | all | Updated at each commit that changes state. |
-| GOV-10 | Uploads: total 1–4 Open Cloud uploads, to user 7663381864 only, from `art/export` (approved). Never re-upload to dodge moderation. 1 used (v005 → 82746184324906). Inspect and refine locally before uploading. | H02 | Upload count recorded in `PRODUCTION.md`. |
+| GOV-10 | Uploads (A8 supersedes the 1–4 limit): additional Open Cloud uploads as reasonably necessary throughout H02 (corrections, refinements, settlement batches), to user 7663381864 only, from `art/export`. Never re-upload to dodge moderation. Inspect and refine locally before uploading. Split assets logically where necessary; never sacrifice visual quality to fit an upload count or file size. Avoid unnecessary duplicate uploads. | H02 | Every upload recorded in `ASSET_REGISTER.md` (id, version, purpose, superseded assets). |
 | GOV-11 | No Chrome/browser automation or paid external generation services. Audit third-party skill scripts before running them. | all | — |
 | GOV-12 | Production principle: quality, personality, gameplay depth, geographic coherence and artistic identity before speed or asset count. Rebuild inadequate work rather than preserving it for sunk cost. | all | — |
 
@@ -221,6 +221,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | Masterplan r5 applies A6 (`H02/masterplan/MASTERPLAN.md`; r4 kept in `r4/`): per-building canonical room programme + automated programme ≤ usable-area check (D1); market place on the crest with the Weighhouse as island market house (open vaulted arcade = canon public hall), U01 under it (84% of canon footprint), Town Hall relocated to the east head on a podium, H01v2 east roads rerouted round it to rejoin at (201,−207); D01 adjacency chain honoured; homes bound incl. Maeve Thorn P11 and Sergeant Holt P12 (D2); **D3: one new inhabitant, Hobb Ember (smith, Lark Ember's brother; dialogue + schedule only, no shop/quest/system), making 41 named NPCs (OCC-01 count) — founder may veto**; D4 Pip; D5 PER-03 deferred. All plan checks pass. Awaiting founder visual approval. |
 | 2026-12-05 | (A7) **Cottage v006 approved** as the Hollowmere residential golden sample and architectural benchmark (construction language, not a template). **Masterplan r5 approved** as the village-core production foundation (dimensions remain refinable). Hobb Ember approved provisionally (low scope, no systems). Next: the village-core production batch as one place (square, Market Street, Market Place, Weighhouse, Bakery, Apothecary, Jeweler, Smithy, Watch Post, Mayor's House, key homes, yards, lanes, steps, retaining walls, stalls, plot boundaries), distinct building identities, underground (U01, U02, basements, tunnels) built with the surface, gameplay mapping preserved; looks before triangle optimization. |
 
+| 2026-12-06 | (A8) **Option C approved** (village-core upload decision, `REVIEW_VC1.md` §6): additional uploads as reasonably necessary throughout H02; the four-upload limit is no longer binding; no visual-quality sacrifice to fit an upload count or file size; logical splits; asset register required; full-quality village-core Studio integration (terrain grading, underground carving, colliders, traversal, gameplay marker validation); refinement/optimization stays possible after representative performance testing. No merge to main, tag or publish without explicit approval. |
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
 Checked line by line against Appendix A4 (12 sections) and A1. **Covered** = adequately in `RECONCILIATION.md`;
@@ -2119,3 +2120,19 @@ I want the next review to show:
 - visible settlement life logic,
 - and clear evidence that underground and gameplay mapping are being preserved.
 Do not merge anything to main. Continue on the production branch.
+
+### A8 — Upload authority extended; village-core Studio integration (2026-12-06, reply to REVIEW_VC1 §6)
+
+Option C approved.
+
+You are authorized to perform additional asset uploads as reasonably necessary throughout H02, including subsequent corrections, refinements and settlement production batches.
+
+The original four-upload limit is no longer a binding production constraint. Do not sacrifice visual quality to fit an arbitrary upload count or file size. Split assets logically where necessary.
+
+Maintain an asset register with upload IDs, versions, purposes and superseded assets. Avoid unnecessary duplicate uploads.
+
+Proceed with full-quality village-core integration into Studio, including terrain grading, underground carving, colliders, traversal and gameplay marker validation.
+
+Preserve the ability to refine and optimize assets after representative performance testing.
+
+Do not merge to main, tag or publish the game without my explicit approval.
