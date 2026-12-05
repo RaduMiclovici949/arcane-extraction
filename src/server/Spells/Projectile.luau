@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Net = require(Shared.Net)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Spells = require(Shared.Config.Spells)
 local ProjectileMath = require(Shared.Util.Projectile)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
@@ -45,6 +46,7 @@ type Live = {
 	extraJumps: number, -- gear chain jumps (Stormcaller Rod)
 	hits: number, -- 0.47A: targets hit so far (falloff, firstStatusesOnly)
 	landed: boolean, -- 0.47A: wake / node already placed
+	result: string?, -- 0.48 WP04: how the last impact ended (FeedbackRules.outcome)
 }
 
 local Projectile = {}
@@ -280,6 +282,7 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 			reflectSeq -= 1
 			local back = -p.direction
 			ctx.fx(spell.id, "Reflect", { position = position })
+			p.result = "reflect"
 			spawn(victim, spell, position, back, reflectSeq, nil, { humanoid.Parent :: Instance }, nil, true)
 			SpellCast:FireAllClients(victim, spell.id, position, back, reflectSeq, nil)
 			if REFLECT_SPELL then
@@ -291,6 +294,7 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 	if not humanoid then
 		chipStructure(instance, spell)
 	end
+	p.result = if spell.impactRadius then "blast" elseif humanoid then "blocked" else "surface"
 	if spell.impactRadius then
 		Context.hitRadius(ctx, p.caster, spell, position, spell.impactRadius)
 		ctx.fx(spell.id, "Burst", { position = position, radius = spell.impactRadius })
@@ -312,6 +316,7 @@ local function impact(ctx: Context.Ctx, p: Live, position: Vector3, humanoid: Hu
 	elseif humanoid and not p.hitAlready[humanoid] and Context.canAffect(ctx, p.caster, humanoid) then
 		p.hitAlready[humanoid] = true
 		p.hits += 1
+		p.result = "hit"
 		local falloff = spell.falloff
 		Context.hit(ctx, p.caster, spell, humanoid, {
 			damage = if falloff then falloff[p.hits] or falloff[#falloff] else nil,
@@ -360,6 +365,7 @@ local function step(ctx: Context.Ctx, dt: number)
 		if Objects.crossesBarrier(from, to) then
 			finished = true
 			endPoint = from
+			p.result = "barrier"
 		else
 			local result = workspace:Spherecast(from, spell.radius :: number, to - from, p.params)
 			if result then
@@ -374,12 +380,16 @@ local function step(ctx: Context.Ctx, dt: number)
 		p.elapsed = nextElapsed
 		if not finished and nextElapsed >= range / speed then
 			finished = true
+			p.result = if spell.impactRadius then "blast" else "expire"
 			if spell.impactRadius then
 				impact(ctx, p, to, nil) -- bombs go off where they land
 			end
 		end
 		if finished then
-			SpellEnded:FireAllClients(p.caster, p.seq, endPoint, hitSomething, p.pellet)
+			-- 0.48 WP04 (Feedback048): a 6th fact, how it ended (hit = the target was
+			-- really affected), so the client never draws a false hit
+			local result = if FeatureFlags.isEnabled("Feedback048") then p.result else nil
+			SpellEnded:FireAllClients(p.caster, p.seq, endPoint, hitSomething, p.pellet, result)
 			table.remove(live, i)
 		end
 	end

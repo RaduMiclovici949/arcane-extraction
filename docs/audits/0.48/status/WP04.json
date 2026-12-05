@@ -1,163 +1,163 @@
 {
  "_comment": "0.48 WP04 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX03-001": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Schools x7 + Watch), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-002": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Tiers windup), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-003": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau (ackEdges hollow ring; CastRejected fizzle + reason); tests/Feedback048.spec.luau; never a confirmation"
  },
  "PX03-004": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Schools impact), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-005": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Spells/Projectile.luau (SpellEnded result), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-006": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Spells/Projectile.luau, src/client/Controllers/Common/CombatFeedbackController.luau (school miss mark / fizzle); tests/Feedback048.spec.luau"
  },
  "PX03-007": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Tiers scale/ring/double), src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-008": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau (ShieldHP absorb); tests/Feedback048.spec.luau"
  },
  "PX03-009": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Services/Common/CombatService.luau (OnEvaded), src/server/Services/Common/FeedbackService.luau, src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-010": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/server/Spells/Context.luau (DamageInfo.combo), src/server/Services/Common/FeedbackService.luau, src/client/Controllers/Common/CombatFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-011": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Families tell), src/client/Controllers/Map/EnemyIntentController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-012": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Families reaction), src/client/Controllers/Map/EncounterFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-013": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Personalities, LegacyGuards), src/client/Controllers/Map/EnemyIntentController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-014": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau (nearMiss); tests/Feedback048.spec.luau"
  },
  "PX03-015": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau (school identity for every caster, duels included); tests/Feedback048.spec.luau; final duel art 0.5"
  },
  "PX03-016": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "DEFERRED_0.5",
+  "evidence": "WP04 adds only the cover-stop cue (SpellEnded barrier/surface marks, src/client/Controllers/Common/CombatFeedbackController.luau); door / elevation / escape readability is level art (0.5) with World048 WP05"
  },
  "PX03-017": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Levels, TelegraphBase), FeedbackRules.tellLevel/cue, src/client/Controllers/Map/EnemyIntentController.luau, src/client/Controllers/Map/EncounterFeedbackController.luau (hazards); tests/Feedback048.spec.luau"
  },
  "PX03-018": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Map/EncounterFeedbackController.luau (EncounterPhase up -> banner/ring/motif); tests/Feedback048.spec.luau"
  },
  "PX03-019": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (BossDefeats 16 + 4 event bosses), src/client/Controllers/Map/EncounterFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-020": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau (practice miss advice near PracticeDummy, refusal reasons incl. mana/cooldown); tests/Feedback048.spec.luau"
  },
  "PX03-021": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/TraversalFeedbackController.luau (Flying mount/dismount), src/server/Services/Common/BroomService.luau (BroomId); tests/Feedback048.spec.luau"
  },
  "PX03-022": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/TraversalFeedbackController.luau (flight streaks); tests/Feedback048.spec.luau; banking pose = 0.5 art"
  },
  "PX03-023": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Brooms trails), src/client/Controllers/Common/TraversalFeedbackController.luau; tests/Feedback048.spec.luau"
  },
  "PX03-024": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/TraversalFeedbackController.luau (landing ring), FeedbackRules.landing; tests/Feedback048.spec.luau"
  },
  "PX03-025": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "DEFERRED_0.5",
+  "evidence": "scenic aerial passages are geography / art; S/M/A are grey-box (FA-0.47-08)"
  },
  "PX03-026": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "DEFERRED_0.5",
+  "evidence": "landmark silhouettes readable from the air are 0.5 art; no secret may be revealed (World048 WP05 map layers)"
  },
  "PX03-027": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "DEFERRED_0.5",
+  "evidence": "fog / cloud / weather traversal effects are 0.5 art; visibility rules unchanged"
  },
  "PX03-028": {
   "status": "OPEN",
-  "evidence": ""
+  "evidence": "no existing flight-practice space: brooms only fly in map runs (BroomService:Summon); a hub practice would be new scope (founder / 0.5)"
  },
  "PX03-029": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/TraversalFeedbackController.luau (no camera shake / FOV; streaks follow EffectIntensity / ReducedMotion), src/shared/Config/Settings.luau; tests/Feedback048.spec.luau"
  },
  "PX03-030": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/TraversalFeedbackController.luau (sprint / jump / land / dodge / mount / land); tests/Feedback048.spec.luau"
  },
  "PX03-061": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (gather prompt rest -> material motif), src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Gather); tests/Feedback048.spec.luau"
  },
  "PX03-062": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (Cauldron CraftJobs started/ready/collected bubbles); tests/Feedback048.spec.luau"
  },
  "PX03-063": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (timed crafts); tests/Feedback048.spec.luau; instant Tavern crafts keep the server Notify (seam)"
  },
  "PX03-064": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (trait / runestone change in InventorySnapshot); tests/Feedback048.spec.luau"
  },
  "PX03-065": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (staged AppraisalReport), FeedbackRules.appraisalSteps; tests/Feedback048.spec.luau"
  },
  "PX03-066": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (HomeSnapshot research.done); tests/Feedback048.spec.luau"
  },
  "PX03-067": {
   "status": "OPEN",
-  "evidence": ""
+  "evidence": "fishing retired FA-0.47-09; no live feedback target"
  },
  "PX03-068": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (station ambience), src/shared/Config/Feedback.luau, src/shared/Util/FeedbackRules.luau, src/client/Util/FeedbackFx.luau (Stations); tests/Feedback048.spec.luau"
  },
  "PX03-069": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CraftFeedbackController.luau (ProfessionSnapshot rank ups); tests/Feedback048.spec.luau"
  },
  "PX03-070": {
-  "status": "OPEN",
-  "evidence": ""
+  "status": "IMPLEMENTED",
+  "evidence": "src/client/Controllers/Common/CombatFeedbackController.luau, src/client/Controllers/Common/TraversalFeedbackController.luau, src/client/Controllers/Common/CraftFeedbackController.luau, src/client/Controllers/Map/EncounterFeedbackController.luau (no request, non-blocking UI); tests/Feedback048.spec.luau"
  }
 }

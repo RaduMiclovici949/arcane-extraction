@@ -198,6 +198,22 @@ local prefs: { [string]: Pref } = {
 	},
 	-- Gameplay
 	QuestWaypoints = { kind = "bool", default = false, label = "Quest waypoints", group = "Gameplay" },
+	-- 0.48 Feedback (WP04, Feedback048): decorative effect amount (critical
+	-- telegraphs and warnings are never reduced) and photosensitivity safe mode
+	-- (at most one soft flash a second, never white). Config/Feedback.
+	EffectIntensity = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "Reduced", "Minimal" },
+		label = "Effect intensity",
+		group = "Accessibility",
+	},
+	PhotosensitiveSafe = {
+		kind = "bool",
+		default = false,
+		label = "Photosensitivity safe mode",
+		group = "Accessibility",
+	},
 }
 for _, pref in prefs do
 	if pref.options then

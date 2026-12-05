@@ -24,6 +24,7 @@ local Text = require(Shared.Util.Text)
 local Projectile = require(Shared.Util.Projectile)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local ShapeFx = require(script.Parent.Parent.Parent.Util.ShapeFx)
+local FeedbackFx = require(script.Parent.Parent.Parent.Util.FeedbackFx)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -69,13 +70,31 @@ local function fade(part: BasePart, life: number)
 	end)
 end
 
-local function line(a: Vector3, b: Vector3, width: number, color: Color3, life: number)
+local function line(a: Vector3, b: Vector3, width: number, color: Color3, life: number, transparency: number?)
 	local length = (b - a).Magnitude
 	if length < 0.05 then
 		return
 	end
-	local part = fxPart("Line", Vector3.new(width, width, length), CFrame.lookAt((a + b) / 2, b), color, 0.2, life)
+	local part = fxPart(
+		"Line",
+		Vector3.new(width, width, length),
+		CFrame.lookAt((a + b) / 2, b),
+		color,
+		transparency or 0.2,
+		life
+	)
 	fade(part, life)
+end
+
+-- 0.48 WP04 photosensitivity audit (Feedback048 only): lightning chains and
+-- the Mirror Shield flash go through the shared flash gate (at most 3 a
+-- second, 1 and never white in safe mode); a refused flash stays visible as
+-- a soft line / ball, so nothing about the spell is hidden. Flag off = 0.47.
+local function flashLook(): { white: boolean, transparency: number }?
+	if not FeedbackFx.enabled() then
+		return nil
+	end
+	return FeedbackFx.flashStyle(os.clock())
 end
 
 local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
@@ -102,8 +121,10 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 	end,
 	Chain = function(spell, data)
 		local points = data.points :: { Vector3 }
+		local look = flashLook()
+		local transparency = if look then math.max(0.2, look.transparency) else nil
 		for i = 1, #points - 1 do
-			line(points[i], points[i + 1], 0.4 * (spell.size or 1), spell.color, 0.25)
+			line(points[i], points[i + 1], 0.4 * (spell.size or 1), spell.color, 0.25, transparency)
 		end
 	end,
 	Dash = function(spell, data)
@@ -126,9 +147,11 @@ local HANDLERS: { [string]: (Spells.SpellDef, { [string]: any }) -> () } = {
 			ShapeFx.zone(folder, data, spell.color)
 		end
 	end,
-	Reflect = function(_spell, data)
-		local ball =
-			fxPart("Reflect", Vector3.one * 4, CFrame.new(data.position :: Vector3), Color3.new(1, 1, 1), 0.2, 0.25)
+	Reflect = function(spell, data)
+		local look = flashLook()
+		local color = if look and not look.white then spell.color else Color3.new(1, 1, 1)
+		local transparency = if look then math.max(0.2, look.transparency) else 0.2
+		local ball = fxPart("Reflect", Vector3.one * 4, CFrame.new(data.position :: Vector3), color, transparency, 0.25)
 		ball.Shape = Enum.PartType.Ball
 		fade(ball, 0.25)
 	end,

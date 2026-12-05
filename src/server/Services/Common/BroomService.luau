@@ -247,6 +247,8 @@ function BroomService:Summon(player: Player): boolean
 	player:SetAttribute("BroomTurn", flight.turn)
 	player:SetAttribute("BroomAccel", flight.accel)
 	player:SetAttribute("Flying", true)
+	-- 0.48 WP04 (Feedback048): which broom, for its cosmetic trail (no stats)
+	player:SetAttribute("BroomId", if FeatureFlags.isEnabled("Feedback048") then flight.def.id else nil)
 	addVisual(player, flight.def)
 	return true
 end

@@ -290,6 +290,7 @@ local REMOTE_NAMES = {
 	-- 0.48 Discovery (WP03, DiscoveryService)
 	-- 0.48 Targeting (FA-0.48-02)
 	-- 0.48 Feedback (WP04)
+	"FeedbackFact", -- (server -> client: { kind = "combo"|"evade", at: Vector3, element?: string, spellId?: string })  presentation fact (FeedbackService, Feedback048); SpellEnded also carries a 6th arg `result` with the flag on
 	-- 0.48 World (WP05)
 	-- 0.48 Loot (WP06)
 	-- 0.48 Recovery (WP07)
