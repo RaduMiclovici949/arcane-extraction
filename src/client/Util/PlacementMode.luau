@@ -7,6 +7,10 @@
 -- (RequestPlaceDecor, or RequestMoveDecor when moving a placed piece);
 -- Cancel / Escape leaves without changes. The zone (Interior / Garden) is
 -- picked from where the ghost stands. The server re-checks everything.
+-- 0.48 Access (WP09, Access048; PX06-32 / 38 / 40): button alternatives to
+-- precise aiming: "Hold spot" freezes the ghost where it is (camera moves no
+-- longer drag it) and four arrows move it one grid step relative to the
+-- camera. Off = the 0.46 panel.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -20,6 +24,7 @@ local Text = require(Shared.Util.Text)
 local Placement = require(Shared.Util.Placement)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Ui = require(script.Parent.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -79,7 +84,18 @@ function PlacementMode.start(gui: ScreenGui, options: Options): string?
 	ghost.Size = def.size
 	ghost.Parent = workspace
 
-	local panel = Ui.panel(gui, UDim2.fromOffset(420, 92), UDim2.new(0.5, 0, 1, -110), Vector2.new(0.5, 0))
+	local access = FeatureFlags.isEnabled("Access048")
+	local panel = Ui.panel(
+		gui,
+		UDim2.fromOffset(420, if access then 132 else 92),
+		UDim2.new(0.5, 0, 1, if access then -150 else -110),
+		Vector2.new(0.5, 0)
+	)
+	local held: Vector3? = nil -- 0.48 Access: "Hold spot" point
+	local nudge = Vector3.zero -- 0.48 Access: arrow offset (studs, world)
+	local aimPointRef: () -> Vector3? = function()
+		return nil
+	end
 	local status = Ui.label(panel, "", UDim2.new(1, -16, 0, 40), UDim2.fromOffset(8, 4), 13)
 	local current: { zone: string, x: number, z: number, r: number, ok: boolean }? = nil
 	local connections: { RBXScriptConnection } = {}
@@ -119,6 +135,43 @@ function PlacementMode.start(gui: ScreenGui, options: Options): string?
 		local button = Ui.button(panel, spec.text, UDim2.fromOffset(128, 34), spec.onClick, spec.color)
 		button.Position = UDim2.fromOffset(8 + (i - 1) * 136, 50)
 	end
+	if access then
+		local function step(dx: number, dz: number)
+			return function()
+				local camera = workspace.CurrentCamera
+				if not camera then
+					return
+				end
+				local look = camera.CFrame.LookVector
+				local flat = Vector3.new(look.X, 0, look.Z)
+				flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+				local right = Vector3.new(-flat.Z, 0, flat.X)
+				local grid = Furniture.Placement.Grid
+				nudge += (right * dx + flat * dz) * grid
+			end
+		end
+		local holdButton: TextButton
+		holdButton = Ui.button(panel, Text.get("Access.Place.Hold"), UDim2.fromOffset(128, 30), function()
+			if held then
+				held, nudge = nil, Vector3.zero
+				holdButton.Text = Text.get("Access.Place.Hold")
+			else
+				held = aimPointRef()
+				holdButton.Text = Text.get("Access.Place.Release")
+			end
+		end)
+		holdButton.Position = UDim2.fromOffset(8, 92)
+		local arrows = {
+			{ key = "Access.Editor.Left", fn = step(-1, 0) },
+			{ key = "Access.Editor.Up", fn = step(0, 1) },
+			{ key = "Access.Editor.Down", fn = step(0, -1) },
+			{ key = "Access.Editor.Right", fn = step(1, 0) },
+		}
+		for i, arrow in arrows do
+			local button = Ui.button(panel, Text.get(arrow.key), UDim2.fromOffset(62, 30), arrow.fn)
+			button.Position = UDim2.fromOffset(144 + (i - 1) * 68, 92)
+		end
+	end
 
 	local function aimPoint(): Vector3?
 		local camera = workspace.CurrentCamera
@@ -145,11 +198,13 @@ function PlacementMode.start(gui: ScreenGui, options: Options): string?
 		return if t > 0 then ray.Origin + ray.Direction * t else nil
 	end
 
+	aimPointRef = aimPoint
 	local function update()
-		local point = aimPoint()
+		local point = if held then held else aimPoint()
 		if not point then
 			return
 		end
+		point += nudge
 		local localPoint = plot.CFrame:PointToObjectSpace(point)
 		local x, z, r = Placement.snap(localPoint.X, localPoint.Z, rotation)
 		local zones = Placement.zones(options.tier, plot.Size.X, plot.Size.Z)

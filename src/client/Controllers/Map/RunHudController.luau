@@ -10,6 +10,9 @@
 -- or always with the opt-in detailed HUD (Settings HudDetail), which also
 -- shows event contributions. The column layout (panel, district line, the
 -- Recovery session line) comes from Util/HudLayout. Flag off: unchanged.
+-- 0.48 Access (WP09, Access048; PX06-36): Drop needs a second tap within a
+-- few seconds ("Tap again to drop"), so a stray tap never throws an item on
+-- the ground. Off = one tap, as before.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -29,6 +32,8 @@ local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
 local HudLayout = require(Util.HudLayout)
+local AccessRules = require(Shared.Util.AccessRules)
+local Access = require(Shared.Config.Access)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -136,7 +141,9 @@ function RunHudController:Start()
 		apply()
 	end
 
-	local function refreshBag(snapshot: any)
+	local dropConfirm = AccessRules.newConfirm()
+	local refreshBag: (any) -> ()
+	refreshBag = function(snapshot: any)
 		Ui.clearRows(bagList)
 		local carried = snapshot.carried or {}
 		local value = 0
@@ -179,9 +186,19 @@ function RunHudController:Start()
 				})
 			end
 			if not item.bound then
+				local guarded = FeatureFlags.isEnabled("Access048")
 				table.insert(actions, {
-					text = "Drop",
+					text = if guarded and AccessRules.armed(dropConfirm, item.uid, os.clock())
+						then Text.get("Access.Drop.Confirm")
+						else "Drop",
 					onClick = function()
+						if guarded and not AccessRules.confirmTap(dropConfirm, item.uid, os.clock()) then
+							refreshBag(snapshot) -- shows "Tap again to drop"
+							task.delay(Access.ConfirmWindow + 0.1, function()
+								refreshBag(InventoryController:Get() or snapshot)
+							end)
+							return
+						end
 						RequestDropItem:FireServer(item.uid) -- M7.3 (anyone can pick it up)
 					end,
 				})

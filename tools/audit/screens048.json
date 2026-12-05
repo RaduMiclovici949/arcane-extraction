@@ -1219,6 +1219,42 @@
    "touch": "via the Social window's Cues tab",
    "wp08": "-",
    "open": ""
+  },
+  "screen:TouchLayoutEditor": {
+   "group": "Settings",
+   "access": "Settings > Touch > Edit layout (Access048)",
+   "label": "touch layout editor: move, resize, left hand, reset",
+   "pc": "-",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": "0.6 device comfort pass"
+  },
+  "screen:TouchLayoutProbe": {
+   "group": "System",
+   "access": "internal (Access048)",
+   "label": "invisible probe that measures the safe area",
+   "pc": "-",
+   "touch": "-",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:BroomUp": {
+   "group": "World",
+   "access": "touch bar while flying (Access048)",
+   "label": "broom climb button",
+   "pc": "Space",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
+  },
+  "touch:BroomDown": {
+   "group": "World",
+   "access": "touch bar while flying (Access048)",
+   "label": "broom descend button",
+   "pc": "Ctrl",
+   "touch": "OK (0.6 device)",
+   "wp08": "-",
+   "open": ""
   }
  },
  "inherited": [

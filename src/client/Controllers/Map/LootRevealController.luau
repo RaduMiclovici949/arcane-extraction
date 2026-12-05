@@ -36,6 +36,7 @@ local Identification = require(Shared.Util.Identification)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Captions = require(script.Parent.Parent.Parent.Util.Captions)
+local AudioGroups = require(script.Parent.Parent.Parent.Util.AudioGroups)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local LootPresentation = require(Shared.Util.LootPresentation)
 local LootConfig = require(Shared.Config.LootPresentation)
@@ -64,6 +65,7 @@ local function play(rarity: string)
 	sound.SoundId = reveal.sound
 	sound.Volume = reveal.volume
 	sound.PlaybackSpeed = reveal.pitch
+	AudioGroups.assign(sound, "UI") -- 0.48 Access: volume group (PX06-49)
 	sound.Parent = SoundService
 	sound:Play()
 	Captions.cue(`[{rarity} find chime]`)

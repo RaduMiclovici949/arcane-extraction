@@ -7,7 +7,7 @@ Columns: **access** = how a player reaches it (menu group / station / HUD / even
 functional status on each (OK = every action reachable; the 0.6 real-device pass is still owed for touch);
 **0.48** = what WP08 changed (Ui048); **open** = known issues and their owner / version.
 
-Surfaces: **134** (HUD 29, World 18, Character 4, Magic 4, Possessions 14, Adventure 16, Progression 16, Home 11, Social 7, Settings 1, System 14).
+Surfaces: **138** (HUD 29, World 20, Character 4, Magic 4, Possessions 14, Adventure 16, Progression 16, Home 11, Social 7, Settings 2, System 15).
 
 ## HUD
 
@@ -65,6 +65,8 @@ Surfaces: **134** (HUD 29, World 18, Character 4, Magic 4, Possessions 14, Adven
 | `screen:Tutorial` tutorial panel | tutorial | `TutorialController.luau` | OK | OK (0.6 device) | Tutorial foreground layer |  |
 | `screen:VeiledExchange` Veiled Exchange | map merchant (flag) | `VeiledExchangeController.luau` | OK | OK (0.6 device) | - | future commercial screen: gated, not activated |
 | `screen:WorldMoments` world moment captions | fixtures / discoveries | `WorldAmbienceController.luau` | OK | OK (0.6 device) | - |  |
+| `touch:BroomDown` broom descend button | touch bar while flying (Access048) | `BroomController.luau` | Ctrl | OK (0.6 device) | - |  |
+| `touch:BroomUp` broom climb button | touch bar while flying (Access048) | `BroomController.luau` | Space | OK (0.6 device) | - |  |
 
 ## Character
 
@@ -177,6 +179,7 @@ Surfaces: **134** (HUD 29, World 18, Character 4, Magic 4, Possessions 14, Adven
 
 | surface | access | file(s) | PC | touch | 0.48 | open |
 |---|---|---|---|---|---|---|
+| `screen:TouchLayoutEditor` touch layout editor: move, resize, left hand, reset | Settings > Touch > Edit layout (Access048) | `TouchLayoutController.luau` | - | OK (0.6 device) | - | 0.6 device comfort pass |
 | `tab:Settings` every saved setting | menu | `MenuController.luau`, `MenuGroups048.luau` | OK | OK (0.6 device) | grouped; HUD detail pref (Ui048) | accessibility prefs + touch layout: Access lane (WP09) |
 
 ## System
@@ -197,6 +200,7 @@ Surfaces: **134** (HUD 29, World 18, Character 4, Magic 4, Possessions 14, Adven
 | `screen:SchoolArchive` School Archive host | Tavern | `SchoolArchiveController.luau` | OK | OK (0.6 device) | - |  |
 | `screen:Sigils` sigil shrine host | Tavern | `SigilController.luau` | OK | OK (0.6 device) | - |  |
 | `screen:Tavern` Tavern station host | Tavern | `TavernController.luau` | OK | OK (0.6 device) | - |  |
+| `screen:TouchLayoutProbe` invisible probe that measures the safe area | internal (Access048) | `TouchLayoutController.luau` | - | - | - |  |
 
 ## Inherited 43-screen review (`Registers/UI_review.csv`) -> actual surfaces
 

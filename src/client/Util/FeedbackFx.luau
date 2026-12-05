@@ -20,6 +20,8 @@ local FeedbackRules = require(Shared.Util.FeedbackRules)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Captions = require(script.Parent.Captions)
 local Ui = require(script.Parent.Ui)
+local AudioGroups = require(script.Parent.AudioGroups)
+local AccessRules = require(Shared.Util.AccessRules)
 
 local FeedbackFx = {}
 
@@ -33,8 +35,11 @@ function FeedbackFx.enabled(): boolean
 end
 
 -- Called by the Feedback controllers from SettingsController:Watch.
+-- 0.48 Access: on a low-end device decorative intensity steps down one level
+-- (AccessRules.effectPrefs; critical cues are never reduced).
 function FeedbackFx.setPrefs(prefs: { [string]: any })
-	fx = FeedbackRules.effects(prefs)
+	local quality = (UserSettings():GetService("UserGameSettings") :: any).SavedQualityLevel.Value
+	fx = FeedbackRules.effects(AccessRules.effectPrefs(prefs, quality, FeatureFlags.isEnabled("Access048")))
 end
 
 function FeedbackFx.fx(): FeedbackRules.Fx
@@ -274,6 +279,7 @@ function FeedbackFx.cue(slot: string, caption: string?)
 	if id and id ~= "" then
 		local sound = Instance.new("Sound")
 		sound.SoundId = id
+		AudioGroups.assignSlot(sound, slot) -- 0.48 Access: volume group (PX06-49)
 		sound.Parent = root()
 		sound:Play()
 		Debris:AddItem(sound, 5)

@@ -7,6 +7,11 @@
 -- Applied here: UI / text scale and colorblind palette (Util/Ui); the old
 -- session attributes ReducedMotion / AimAssist / QuestWaypoints are mirrored
 -- from the saved prefs so their readers keep working.
+-- 0.48 Access (Access048): the saved touch layout (Settings.Layout, from the
+-- snapshot) for TouchLayoutController: Layout() / OnLayout(fn(layout, ack))
+-- where ack = { seq, ok } answers a RequestTouchLayout; the UI scale also
+-- follows the device's preferred text size when "Follow the device text
+-- size" is on (AccessRules.textScale, never smaller than the setting).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +20,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Settings = require(Shared.Config.Settings)
 local SettingsRules = require(Shared.Util.SettingsRules)
 local Net = require(Shared.Net)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local AccessRules = require(Shared.Util.AccessRules)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -26,9 +33,27 @@ local pins: { string } = {}
 local markers: { SettingsRules.Marker } = {}
 local watchers: { ({ [string]: any }) -> () } = {}
 local MIRRORED = { "ReducedMotion", "AimAssist", "QuestWaypoints" }
+local layout: { [string]: any } = {}
+local layoutCallbacks: { ({ [string]: any }, any) -> () } = {}
+
+-- The platform's preferred text size name ("Medium" .. "Largest"), if the
+-- engine exposes it on this client.
+local function platformTextSize(): string?
+	local ok, value = pcall(function()
+		return (game:GetService("GuiService") :: any).PreferredTextSize
+	end)
+	return if ok and typeof(value) == "EnumItem" then (value :: EnumItem).Name else nil
+end
+
+local function textScale(): number
+	if FeatureFlags.isEnabled("Access048") and prefs.DeviceTextSize ~= false then
+		return AccessRules.textScale(prefs.TextScale, platformTextSize())
+	end
+	return prefs.TextScale
+end
 
 local function apply()
-	Ui.setScale(prefs.TextScale)
+	Ui.setScale(textScale())
 	Ui.setPalette(SettingsRules.palette(prefs.Colorblind))
 	for _, key in MIRRORED do
 		LocalPlayer:SetAttribute(key, prefs[key])
@@ -62,6 +87,15 @@ function SettingsController:Set(key: string, value: any)
 	apply()
 	Net.get("RequestSetPref"):FireServer(key, normalized)
 	return true
+end
+
+-- 0.48 Access: the saved touch layout (validated again by TouchLayoutRules).
+function SettingsController:Layout(): { [string]: any }
+	return layout
+end
+
+function SettingsController:OnLayout(callback: ({ [string]: any }, any) -> ())
+	table.insert(layoutCallbacks, callback)
 end
 
 function SettingsController:Pins(): { string }
@@ -100,6 +134,13 @@ function SettingsController:Start()
 		pins = SettingsRules.pinsOf({ Pins = snapshot.pins })
 		local mapId = if typeof(snapshot.mapId) == "string" then snapshot.mapId else "?"
 		markers = SettingsRules.markersOf({ Markers = { [mapId] = snapshot.markers } }, mapId)
+		if typeof(snapshot.layout) == "table" then
+			layout = SettingsRules.layoutOf({ Layout = snapshot.layout })
+			local ack = if typeof(snapshot.layoutAck) == "table" then snapshot.layoutAck else nil
+			for _, callback in layoutCallbacks do
+				task.spawn(callback, layout, ack)
+			end
+		end
 		apply()
 	end)
 	apply()
