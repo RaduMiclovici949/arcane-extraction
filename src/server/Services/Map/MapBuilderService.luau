@@ -9,6 +9,10 @@
 -- ServerStorage.MapAssets first. Asset convention: the model's pivot is the
 -- center of its floor, the door side faces the model's +Z (front), and it has
 -- an open doorway (the Door part and containers still come from the layout).
+-- H02: an asset may carry its own BasePart "Door" (art door leaf, optional
+-- fitting parts as its children); it is used instead of the layout's box door.
+-- An asset with attribute ArtContainers = true furnishes its own dresser /
+-- chest, so the layout's container parts stay (prompts, loot) but are hidden.
 -- Without an asset it builds greybox walls, so the map is always playable.
 --
 -- Builds in Init (no yields), before other services look for tags.
@@ -284,7 +288,7 @@ end
 -- Buildings
 ---------------------------------------------------------------------------
 
-local function containerPart(parent: Instance, base: CFrame, spec: any, index: number)
+local function containerPart(parent: Instance, base: CFrame, spec: any, index: number, hidden: boolean?)
 	local look = CONTAINER_LOOKS[spec.type] or CONTAINER_LOOKS.HouseChest
 	local chest = part(
 		parent,
@@ -294,6 +298,11 @@ local function containerPart(parent: Instance, base: CFrame, spec: any, index: n
 		look.color,
 		look.material
 	)
+	if hidden then -- the art asset's own furniture shows the container
+		chest.Transparency = 1
+		chest.CanCollide = false
+		chest.CastShadow = false
+	end
 	chest:SetAttribute("ContainerType", spec.type)
 	chest:SetAttribute("SocketId", spec.socketId)
 	-- 0.45: the catalog alias of a retained legacy container (identity only;
@@ -547,37 +556,46 @@ local function buildBuilding(parent: Instance, spec: any, all: { any })
 	model:SetAttribute("SwitchDiscovery", spec.switchDiscovery)
 
 	local base: CFrame
+	local artContainers = false
 	if spec.shape == "underground" then
 		undergroundShell(model, spec, style)
 		base = CFrame.new(spec.at.X, spec.at.Y, spec.at.Z)
 	else
 		local floorY = spec.floorY or spec.at.Y
-		base = CFrame.new(spec.at.X, floorY, spec.at.Z) * CFrame.Angles(0, math.rad(FACING_YAW[spec.facing] or 0), 0)
+		local yaw = if typeof(spec.yaw) == "number" then spec.yaw else FACING_YAW[spec.facing] or 0 -- degrees
+		base = CFrame.new(spec.at.X, floorY, spec.at.Z) * CFrame.Angles(0, math.rad(yaw), 0)
 		local assets = ServerStorage:FindFirstChild("MapAssets")
 		local asset = assets and spec.asset and assets:FindFirstChild(spec.asset)
+		local artDoor: Instance? = nil
 		if asset and asset:IsA("Model") then
 			local shell = asset:Clone()
 			shell.Name = "Shell"
 			shell:PivotTo(base)
+			artDoor = shell:FindFirstChild("Door", true)
+			artContainers = shell:GetAttribute("ArtContainers") == true
 			shell.Parent = model
 		else
 			houseShell(model, base, spec.size, style, not hasHatchInside(spec, all))
 		end
-		part(
-			model,
-			"Door",
-			Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, WALL * 0.6),
-			base * CFrame.new(0, DOOR_HEIGHT / 2, spec.size.Z / 2),
-			Color3.fromRGB(110, 70, 35),
-			Enum.Material.Wood
-		)
+		if artDoor and artDoor:IsA("BasePart") then
+			artDoor.Parent = model -- BreakInService expects the Door as a direct child
+		else
+			part(
+				model,
+				"Door",
+				Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, WALL * 0.6),
+				base * CFrame.new(0, DOOR_HEIGHT / 2, spec.size.Z / 2),
+				Color3.fromRGB(110, 70, 35),
+				Enum.Material.Wood
+			)
+		end
 	end
 
 	if spec.lever then
 		lever(model, spec)
 	end
 	for i, container in spec.containers do
-		containerPart(model, base, container, i)
+		containerPart(model, base, container, i, artContainers)
 	end
 	for _, at in spec.guardPosts or {} do
 		guardPost(model, base, at)
@@ -1136,6 +1154,68 @@ local function build(layout: any)
 	end
 end
 
+-- Hollowmere production H02 (Studio preview only): the golden-sample cottage
+-- (ServerStorage.MapAssets.Cottage, H02 art) stands on a levelled pad east of
+-- the Village Square, facing it, as a full gameplay building (door break-in,
+-- window climb, the layout's two containers). The H01 massing blocks under
+-- it are hidden. Nothing happens until that asset exists.
+local PREVIEW_COTTAGE = { x = 70, z = -182, floorY = 36, faceTo = Vector3.new(40, 0, -192) }
+-- floorY - PAD_DROP is a terrain voxel boundary (4 studs). A filled voxel's
+-- surface renders ~2 studs above it, so the ground settles ~2 below the boards,
+-- inside the plinth's 3-stud skirt, instead of rounding up through the floor.
+local PAD_DROP = 4
+
+local function previewCottage(root: Instance, buildings: { any })
+	local assets = ServerStorage:FindFirstChild("MapAssets")
+	if not (assets and assets:FindFirstChild("Cottage")) then
+		return
+	end
+	local template: any = nil
+	for _, spec in buildings do
+		if spec.type == "Cottage" and spec.asset == "Cottage" then
+			template = spec
+			break
+		end
+	end
+	if not template then
+		return
+	end
+	local c = PREVIEW_COTTAGE
+	local dir = (c.faceTo - Vector3.new(c.x, 0, c.z)).Unit
+	local yaw = math.deg(math.atan2(dir.X, dir.Z))
+	local base = CFrame.new(c.x, c.floorY, c.z) * CFrame.Angles(0, math.rad(yaw), 0)
+	local size = template.size
+	local ground = workspace.Terrain
+	-- pad cut on a voxel boundary PAD_DROP below the floor (the plinth hides the
+	-- step): clear above, solid ground below, a cobbled apron at the door
+	local d = PAD_DROP
+	ground:FillBlock(base * CFrame.new(-1, 20 - d, 0.5), Vector3.new(size.X + 10, 40, size.Z + 8), Enum.Material.Air)
+	ground:FillBlock(base * CFrame.new(-1, -6 - d, 0.5), Vector3.new(size.X + 10, 12, size.Z + 8), Enum.Material.Ground)
+	ground:FillBlock(
+		base * CFrame.new(0, -1.25 - d, size.Z / 2 + 4.5),
+		Vector3.new(12, 5.5, 7),
+		Enum.Material.Cobblestone
+	)
+	local massing = root:FindFirstChild("H01Massing")
+	local blocks: { Instance } = if massing then massing:GetChildren() else {}
+	for _, p in blocks do
+		if p:IsA("BasePart") then
+			local l = base:PointToObjectSpace(p.Position)
+			if math.abs(l.X) < size.X / 2 + 9 and math.abs(l.Z) < size.Z / 2 + 8 then
+				p.Transparency = 1
+				p.CanCollide = false
+				p.CanQuery = false
+			end
+		end
+	end
+	local spec = table.clone(template)
+	spec.name = "Cottage H02 (preview)"
+	spec.at = Vector3.new(c.x, c.floorY, c.z)
+	spec.floorY = c.floorY
+	spec.yaw = yaw
+	buildBuilding(root, spec, {})
+end
+
 -- Hollowmere production H01 (Studio only): Workspace LandscapePreview =
 -- "Hollowmere" builds just the generated landscape (no buildings, NPCs or
 -- enemies) so the founder can walk and fly the terrain before architecture.
@@ -1172,6 +1252,7 @@ local function landscapePreview(): boolean
 	task.spawn(function()
 		local t = os.clock()
 		LandscapeBuilder.write(field)
+		previewCottage(root, (require(Shared.Config.Layouts.Hollowmere) :: any).buildings)
 		local trees = LandscapeBuilder.trees(field, root)
 		print(
 			`[MapBuilderService] H01 landscape {field.data.revision}: terrain + {trees} trees in {math.round(

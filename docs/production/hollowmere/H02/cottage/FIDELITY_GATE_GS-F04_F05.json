@@ -1,0 +1,337 @@
+{
+  "protocol_version": "1.2",
+  "spatial_protocol_version": "1.3",
+  "scope": "Hollowmere H02 representative cottage v005; GS-F04 + GS-F05 ledger entries only; technical/visual stay BLOCKED until device measurements and founder review",
+  "allowed_check_status": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "N/A"
+  ],
+  "mass_production_authorized": false,
+  "samples": [
+    {
+      "id": "GS-F04",
+      "category": "Hollowmere building exterior",
+      "canonical_id": "Hollowmere Cottage (Config/MapBuildings.Cottage, Layouts/Hollowmere cottage(), MapAssets.Cottage)",
+      "runtime_commit": "this commit on development/hollowmere-production",
+      "reference_ids": [
+        "MAT-09-R01",
+        "MAT-01-R01",
+        "MAT-03-R01",
+        "VB08-R01",
+        "VB04-R01",
+        "VB01-R02"
+      ],
+      "recipe_version": "H02 cottage v005",
+      "generator_version": "tools/hollowmere/h02 (cottage.py sha256:6a53621c)",
+      "evidence": {
+        "source_asset": "tools/hollowmere/h02/*.py -> art/source/hollowmere/cottage/H02_Cottage_v005.blend (local, untracked, reproducible)",
+        "export": "art/export/H02_Cottage_v005.glb (local, untracked) + art/export/H02_Cottage_v005.layout.json",
+        "studio_import": "Roblox model asset 82746184324906 -> ServerStorage.MapAssets.Cottage (assembled by tools/hollowmere/h02/studio_assemble.py)",
+        "device_measurements": [],
+        "commands": [
+          "Blender 5.3 MCP: exec cottage.py (STAGE v005) + cottage_scene.py + cottage_export.py",
+          "python -X utf8 tools/hollowmere/h02/textures.py art/textures/hollowmere/cottage",
+          "python -X utf8 tools/hollowmere/h02/studio_assemble.py art/export/H02_Cottage_v005.layout.json",
+          "lune run tests/run World049 World048 Loot046 Loot047 Loot049 Integration045 Readable049 Npcs049 Completeness046 Consent049 Routes047 World047D Explore047 Seams047D Housing046 Closure047E Release047H UtilityMagic047 --jobs 4  (385 passed, 0 failed; filtered run)"
+        ],
+        "hashes": {
+          "H02_Cottage_v005.glb": "sha256:2db51a172ded2bf8a1d5fd9559ed74590b92cd81c85557338a65b7d8f686f893",
+          "H02_Cottage_v005.layout.json": "sha256:b1a9802ebd58f52ec30a67688a3c2442558f09db4b579685178682c657e2562d",
+          "H02_Cottage_v005.blend": "sha256:22d0b62c6f6aaf4eecb631b4172825b28afbd9026022ac6d2f32dfd21c3ecf5f"
+        },
+        "spatial_review_manifest": "docs/production/hollowmere/H02/cottage/BRIEF.md (SC01 functional brief, SC02 plan, rooms, sockets, connections)",
+        "matched_renders": [
+          "docs/production/hollowmere/H02/cottage/renders/v004_01_front_three_quarter.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_02_front.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_03_back_three_quarter.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_04_chimney_gable.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_05_aerial.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_06_lane_player_eye.png",
+          "docs/production/hollowmere/H02/cottage/renders/v005_01_front_three_quarter.png",
+          "docs/production/hollowmere/H02/cottage/renders/v005_02_front.png"
+        ],
+        "gameplay_views": [
+          "docs/production/hollowmere/H02/cottage/screens/01_village_three_quarter_hud.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/02_front_player_height.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/03_east_gable_climb_window.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/04_chimney_gable.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/15_door_broken_in_swung_open.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/20_night_village.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/23_auto_built_preview_dusk.jpg"
+        ]
+      },
+      "review": {
+        "reviewer": "Claude (builder)",
+        "method": "separate_self_review (builder's own critique pass against renders and Studio views; no independent reviewer)",
+        "criteria": {
+          "source_and_style": {
+            "status": "PASS",
+            "rationale": "Timber-framed lime-plaster cottage, fieldstone plinth and chimney, blue slate, carved bargeboards per MAT-09/VB08",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/renders/v004_01_front_three_quarter.png"
+            ]
+          },
+          "silhouette_and_proportions": {
+            "status": "PASS",
+            "rationale": "1 stud = 0.28 m; 30 x 22 footprint, 50 deg roof, dormer, external chimney; door 6 x 9",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/02_front_player_height.jpg"
+            ]
+          },
+          "construction_hierarchy": {
+            "status": "PASS",
+            "rationale": "Plinth -> sole plate -> posts/rails/braces -> plaster panels; rafters, sarking, coursed slates, ridge",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/renders/v004_12_hall_roof.png"
+            ]
+          },
+          "craftsmanship_and_joins": {
+            "status": "FAIL",
+            "rationale": "Dormer valley slate edges and apex vertices inside the main roof (known defect)",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/renders/v005_12_hall_roof.png"
+            ]
+          },
+          "surface_and_materials": {
+            "status": "PASS",
+            "rationale": "7 tiling PBR sets + palette atlas, SurfaceAppearance in Studio; plaster clean (noted)",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/02_front_player_height.jpg"
+            ]
+          },
+          "identity_and_variation": {
+            "status": "BLOCKED",
+            "rationale": "One representative sample; variation across cottages is the next stage",
+            "evidence": []
+          },
+          "gameplay_readability": {
+            "status": "PASS",
+            "rationale": "Door, lantern and windows read at player height day and night",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/20_night_village.jpg"
+            ]
+          },
+          "function_and_compatibility": {
+            "status": "PASS",
+            "rationale": "Break-in swings the door inward and back on reset; window climb lands inside; MapAssets hook, sockets keyed on legacy ids",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/15_door_broken_in_swung_open.jpg"
+            ]
+          },
+          "engine_fidelity": {
+            "status": "PASS",
+            "rationale": "Studio import matches Blender scale and orientation (door centre (0, 4.48, 10.20), chimney x -14.03)",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/01_village_three_quarter_hud.jpg"
+            ]
+          },
+          "pc_mobile_accessibility": {
+            "status": "BLOCKED",
+            "rationale": "No device / mobile measurement taken",
+            "evidence": []
+          },
+          "performance_and_integrity": {
+            "status": "BLOCKED",
+            "rationale": "87,562 tris in 15 meshes (max 14,432 < 20k), box colliders; no measured frame time or memory yet",
+            "evidence": []
+          },
+          "context_and_routes": {
+            "status": "BLOCKED",
+            "rationale": "Placed on a preview pad by the Village Square; the street and neighbours are still H01 massing",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/23_auto_built_preview_dusk.jpg"
+            ]
+          },
+          "reproducibility_and_revision": {
+            "status": "PASS",
+            "rationale": "Fully scripted Blender builder + texture generator + export + Studio assembly; hashes recorded",
+            "evidence": []
+          },
+          "design_coherence": {
+            "status": "PASS",
+            "rationale": "SC01/SC02 brief: door to the lane, hall and chamber, two exits, window entry on the quiet gable",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/BRIEF.md"
+            ]
+          }
+        },
+        "defects": [
+          "Slate edges visible at the dormer valley from inside; 4 dormer slate vertices at the apex inside the main roof",
+          "Back roof slope plain; plaster very clean (no weathering)",
+          "Only one building uses the art; the rest of the village is H01 massing / legacy greybox (no organic street context yet)"
+        ],
+        "revisions": [
+          "v001 shell blockout",
+          "v002 furnished interior",
+          "v003-v005 review fixes: slates along the ridge, collars inside the roof, dormer valley clip, upright door planks and partition posts, herbs, roof notch, subfloor, clean export",
+          "Studio: light levels lowered for the region grade; east wall collider split around the climbable window; preview pad voxel-aligned"
+        ]
+      },
+      "technical_status": "BLOCKED",
+      "visual_status": "BLOCKED",
+      "founder_decision": {
+        "status": "PENDING",
+        "evidence": null
+      }
+    },
+    {
+      "id": "GS-F05",
+      "category": "Complete furnished interior",
+      "canonical_id": "Hollowmere Cottage (Config/MapBuildings.Cottage, Layouts/Hollowmere cottage(), MapAssets.Cottage)",
+      "runtime_commit": "this commit on development/hollowmere-production",
+      "reference_ids": [
+        "MAT-09-R01",
+        "MAT-01-R01",
+        "MAT-03-R01",
+        "VB08-R01",
+        "VB04-R01",
+        "VB01-R02"
+      ],
+      "recipe_version": "H02 cottage v005",
+      "generator_version": "tools/hollowmere/h02 (cottage_furniture.py sha256:64ce5adb)",
+      "evidence": {
+        "source_asset": "tools/hollowmere/h02/*.py -> art/source/hollowmere/cottage/H02_Cottage_v005.blend (local, untracked, reproducible)",
+        "export": "art/export/H02_Cottage_v005.glb (local, untracked) + art/export/H02_Cottage_v005.layout.json",
+        "studio_import": "Roblox model asset 82746184324906 -> ServerStorage.MapAssets.Cottage (assembled by tools/hollowmere/h02/studio_assemble.py)",
+        "device_measurements": [],
+        "commands": [
+          "Blender 5.3 MCP: exec cottage.py (STAGE v005) + cottage_scene.py + cottage_export.py",
+          "python -X utf8 tools/hollowmere/h02/textures.py art/textures/hollowmere/cottage",
+          "python -X utf8 tools/hollowmere/h02/studio_assemble.py art/export/H02_Cottage_v005.layout.json",
+          "lune run tests/run World049 World048 Loot046 Loot047 Loot049 Integration045 Readable049 Npcs049 Completeness046 Consent049 Routes047 World047D Explore047 Seams047D Housing046 Closure047E Release047H UtilityMagic047 --jobs 4  (385 passed, 0 failed; filtered run)"
+        ],
+        "hashes": {
+          "H02_Cottage_v005.glb": "sha256:2db51a172ded2bf8a1d5fd9559ed74590b92cd81c85557338a65b7d8f686f893",
+          "H02_Cottage_v005.layout.json": "sha256:b1a9802ebd58f52ec30a67688a3c2442558f09db4b579685178682c657e2562d",
+          "H02_Cottage_v005.blend": "sha256:22d0b62c6f6aaf4eecb631b4172825b28afbd9026022ac6d2f32dfd21c3ecf5f"
+        },
+        "spatial_review_manifest": "docs/production/hollowmere/H02/cottage/BRIEF.md (SC01 functional brief, SC02 plan, rooms, sockets, connections)",
+        "matched_renders": [
+          "docs/production/hollowmere/H02/cottage/renders/v004_10_hall_to_hearth.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_11_hall_to_door.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_12_hall_roof.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_13_chamber.png",
+          "docs/production/hollowmere/H02/cottage/renders/v004_14_door_entering.png",
+          "docs/production/hollowmere/H02/cottage/renders/v005_12_hall_roof.png"
+        ],
+        "gameplay_views": [
+          "docs/production/hollowmere/H02/cottage/screens/10_hall_to_hearth.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/13_bed_chamber.jpg",
+          "docs/production/hollowmere/H02/cottage/screens/16_player_walked_in.jpg"
+        ]
+      },
+      "review": {
+        "reviewer": "Claude (builder)",
+        "method": "separate_self_review (builder's own critique pass against renders and Studio views; no independent reviewer)",
+        "criteria": {
+          "source_and_style": {
+            "status": "PASS",
+            "rationale": "Hearth-centred hall (inglenook, dresser, trestle table, armchair, herbs) and bed chamber, VB08 cozy benchmark",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/10_hall_to_hearth.jpg"
+            ]
+          },
+          "silhouette_and_proportions": {
+            "status": "PASS",
+            "rationale": "Table 2.75, benches 1.65, bed 2.8, doorways >= 4.5 x 8 studs; open roof",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/renders/v004_10_hall_to_hearth.png"
+            ]
+          },
+          "construction_hierarchy": {
+            "status": "PASS",
+            "rationale": "Floor boards on subfloor, close studding partition, trusses with collars, tie beams",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/renders/v004_12_hall_roof.png"
+            ]
+          },
+          "craftsmanship_and_joins": {
+            "status": "FAIL",
+            "rationale": "Hearth stones jumbled; dormer slates visible from inside (known defects)",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/10_hall_to_hearth.jpg"
+            ]
+          },
+          "surface_and_materials": {
+            "status": "PASS",
+            "rationale": "Boards, oak, fabric tartan, palette props; warm cast under hearth light (noted)",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/13_bed_chamber.jpg"
+            ]
+          },
+          "identity_and_variation": {
+            "status": "BLOCKED",
+            "rationale": "One representative interior",
+            "evidence": []
+          },
+          "gameplay_readability": {
+            "status": "PASS",
+            "rationale": "Cupboard at the dresser and chest at the bed's foot read as searchable furniture",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/13_bed_chamber.jpg"
+            ]
+          },
+          "function_and_compatibility": {
+            "status": "PASS",
+            "rationale": "Cupboard search (after theft consent) returned 2 items and refreshed; HouseChest search ran; theft consent and Red state behave as in 0.49",
+            "evidence": []
+          },
+          "engine_fidelity": {
+            "status": "PASS",
+            "rationale": "Interior lights, SurfaceAppearance and colliders verified in Studio",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/10_hall_to_hearth.jpg"
+            ]
+          },
+          "pc_mobile_accessibility": {
+            "status": "BLOCKED",
+            "rationale": "No device / mobile camera check inside",
+            "evidence": []
+          },
+          "performance_and_integrity": {
+            "status": "BLOCKED",
+            "rationale": "4 point lights (1 shadowed) + 1 Fire; not measured on device",
+            "evidence": []
+          },
+          "context_and_routes": {
+            "status": "PASS",
+            "rationale": "character_navigation walked in through the doorway; window climb lands in the chamber; circulation >= 4 studs",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/screens/16_player_walked_in.jpg"
+            ]
+          },
+          "reproducibility_and_revision": {
+            "status": "PASS",
+            "rationale": "Scripted furniture builder; sockets from the layout",
+            "evidence": []
+          },
+          "design_coherence": {
+            "status": "PASS",
+            "rationale": "Room adjacency door -> hall -> chamber; containers where a household keeps things",
+            "evidence": [
+              "docs/production/hollowmere/H02/cottage/BRIEF.md"
+            ]
+          }
+        },
+        "defects": [
+          "Hearth stones somewhat jumbled; herbs and flowers are stylized palette props",
+          "Interior reads warm-orange under hearth light + region grade (lowered once)"
+        ],
+        "revisions": [
+          "v001 shell blockout",
+          "v002 furnished interior",
+          "v003-v005 review fixes: slates along the ridge, collars inside the roof, dormer valley clip, upright door planks and partition posts, herbs, roof notch, subfloor, clean export",
+          "Studio: light levels lowered for the region grade; east wall collider split around the climbable window; preview pad voxel-aligned"
+        ]
+      },
+      "technical_status": "BLOCKED",
+      "visual_status": "BLOCKED",
+      "founder_decision": {
+        "status": "PENDING",
+        "evidence": null
+      }
+    }
+  ]
+}

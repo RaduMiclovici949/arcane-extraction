@@ -7,10 +7,12 @@ Branch `development/hollowmere-production` (worktree `worktrees/hollowmere-produ
 
 | | |
 |---|---|
-| Stage | **H01 geography / terrain / world composition**: H01-r9 **rejected** by the founder; H01v2 presented, awaiting review |
+| Stage | **H02 architecture**: one representative cottage (exterior, materials, furnished interior), then founder approval before scaling |
+| H01 | **H01v2 approved as the geographical foundation** (founder, 2026-12-05). Not final art acceptance of placeholder trees, vegetation, bridges, falls, rocks, materials or lighting; terrain refinement stays authorized; H01 weaknesses carry into later stages |
 | Revision | H01v2-r1 (generator `tools/hollowmere/hollow.py`, replaces `terrain.py`'s method; `terrain.py` kept) |
-| Next action | Founder walks H01v2 in Studio, gives feedback → H01v2 revision or approval → H02 (not started) |
-| Not started | H02-H10, Tavern |
+| H02 | Representative cottage **v005 presented** (Blender renders + Studio, asset `82746184324906`); waiting for founder approval before any further architecture |
+| Next action | Founder reviews the cottage (renders, Studio walk) → revision or approval → scale architecture |
+| Not started | H03-H10, Tavern; H02 beyond the first cottage |
 
 ## 0.49 reconciliation (concise)
 
@@ -100,9 +102,44 @@ ramps, contour streaks, strata balance, harbour cove, narrower beaches, open sea
 - `character_navigation` and MoveTo walks succeeded; two legs needed re-routing (inn terrace edge, a tier ramp corner).
 - Landscape remains a Studio preview path (`LandscapePreview`), not the runtime map build.
 
+## H02: the representative cottage
+
+Brief, plan, materials, budgets and the v005 result: `H02/cottage/BRIEF.md`. Evidence: Blender `H02/cottage/renders/`
+(`v004_*` = the full 11-camera set, `v005_*` = the final exterior / roof re-renders), Studio `H02/cottage/screens/`.
+
+Revisions: v001 shell blockout (walls, frame, plinth, chimney, roof) → v002 furnished interior → v003-v005 review
+fixes: roof slates laid along the ridge, truss / gable collars kept inside the roof, dormer slates clipped at the
+valley, door planks upright, partition posts upright (they were floating beams), herbs as stems and leaves, roof
+notch beside the dormer closed, subfloor under the boards, export with clean names and tangents.
+
+Studio integration (code): `MapBuilderService` uses the art door and the `ArtContainers` flag of a
+`MapAssets` model; `BreakInService` swings a Door with `SwingDegrees` + `HingeOffset`; `Layouts/Hollowmere`
+cottage = 30 × 12 × 22 with the new sockets, stable ids keyed on `legacyAt`; the landscape preview places one cottage
+on a levelled pad east of the Village Square (`PREVIEW_COTTAGE`). Studio light levels are lower than Blender's
+(`studio_assemble.py` `STUDIO_LIGHT`: the region grade adds saturation and a warm tint).
+
+Verified in Studio (playtest, Map1 landscape preview): asset scale and orientation match Blender (door centre
+(0, 4.48, 10.20), chimney x −14.03); break-in → door swings inward, passable, swings back shut after the 300 s reset;
+`character_navigation` walked in through the doorway; Cupboard search (after the theft consent) gave 2 items and
+refreshed; HouseChest search ran (empty roll); window climb (4 s) landed at (11.0, 3.1, 4.0) in the bed chamber.
+No new console errors. Targeted specs 385 / 0 (filtered run, not the full suite).
+
+### Known deficiencies (H02 v005)
+
+- From inside, slate edges show at the dormer valley; 4 dormer slate vertices sit at the apex inside the main roof.
+- Hearth stones are somewhat jumbled; herbs and window-box flowers are stylized palette props.
+- Back roof slope is plain (no dormer or chimney there); plaster is very clean (no weathering or staining yet).
+- Interior is warm-orange under the hearth light + region grade; light levels were lowered once, may want another pass.
+- Only one cottage uses the art; the 6 legacy cottages in the old layout and the H01 massing blocks in the village are
+  unchanged (the preview hides the massing under the new cottage only).
+- The preview pad sits on a voxel-aligned cut; the ground meets the plinth ~2 studs below the floor (hidden by the skirt).
+- `ServerStorage.MapAssets.Cottage` lives in the open Studio session and is not saved to the place file yet; rebuild it
+  with `studio_assemble.py` from the asset id if lost.
+
 ## Walk it in Studio
 
 Workspace attributes `PlaceKind = "Map"`, `MapId = "Map1"`, `LandscapePreview = "Hollowmere"`, Rojo serving this
-worktree, press Play. Spawns: village square, Lantern Inn, Town Hall. The build takes ~8 s after Play (terrain + trees stream in). Remove `LandscapePreview` to get the legacy map back.
+worktree, press Play. Spawns: village square, Lantern Inn, Town Hall. The build takes ~8 s after Play (terrain + trees stream in). Remove `LandscapePreview` to get the legacy map back. H02: with `ServerStorage.MapAssets.Cottage` present, the cottage
+stands east of the square ("Cottage H02 (preview)"), a full gameplay building.
 
 r9 evidence (rejected): `H01/plan_A.png`, `H01/plan_B.png`, `H01/oblique_*.png` (Blender), `H01/screens/*.jpg` (Studio).

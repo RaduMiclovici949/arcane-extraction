@@ -23,7 +23,9 @@
 --
 -- Every number here is [DEFAULT]: tune freely, no code changes needed.
 
-export type ContainerSpec = { type: string, at: Vector3, socketId: string? }
+-- legacyAt: where a socket stood when its stable id was bound (the id table
+-- below is keyed by that position); set it when art moves a socket.
+export type ContainerSpec = { type: string, at: Vector3, socketId: string?, legacyAt: Vector3? }
 export type PropSpec = {
 	kind: string,
 	name: string,
@@ -86,11 +88,14 @@ local function cottage(name: string, x: number, z: number, facing: string): Buil
 		asset = "Cottage",
 		style = "cottage",
 		at = V(x, 0, z),
-		size = V(20, 11, 16),
+		-- H02 golden-sample cottage (docs/production/hollowmere/H02/cottage/BRIEF.md):
+		-- 30 x 22 walls; the Cupboard is the hall dresser, the HouseChest the
+		-- chest at the foot of the bed (was 20 x 11 x 16, sockets (-6,0,-5) / (6,0,-5)).
+		size = V(30, 12, 22),
 		facing = facing,
 		containers = {
-			{ type = "Cupboard", at = V(-6, 0, -5) },
-			{ type = "HouseChest", at = V(6, 0, -5) },
+			{ type = "Cupboard", at = V(-8, 0, -8.6), legacyAt = V(-6, 0, -5) },
+			{ type = "HouseChest", at = V(11, 0, -1.4), legacyAt = V(6, 0, -5) },
 		},
 	}
 end
@@ -679,7 +684,7 @@ end
 local used: { [string]: boolean } = {}
 for _, building in buildings do
 	for _, socket in building.containers do
-		local key = locator(building.at) .. "/" .. locator(socket.at)
+		local key = locator(building.at) .. "/" .. locator(socket.legacyAt or socket.at)
 		local id = legacySocketIds[key]
 		assert(id and not used[id], `Missing or duplicate Hollowmere socket binding at {key}`)
 		used[id] = true

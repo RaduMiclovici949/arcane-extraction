@@ -7,6 +7,9 @@
 -- Optional BasePart "Lever" anywhere in the model: the prompt goes there
 -- instead (secret rooms); opening still opens the Door part.
 -- Replicates the Model attribute "Open" (bool) for clients.
+-- H02 art doors: a Door with number attribute SwingDegrees and Vector3
+-- HingeOffset (door-local) swings open about that hinge, carrying its child
+-- BaseParts (iron fittings), instead of turning see-through.
 -- Other entry methods call OpenBy / BreachNear (Knock, Fire Bomb). [Later:
 -- lockpick, keys, windows per UPDATE_0.2 §3.7.]
 
@@ -29,6 +32,7 @@ type BuildingState = {
 	open: boolean,
 	resetToken: number,
 	doorTransparency: number,
+	swing: { hinge: CFrame, angle: number, parts: { { part: BasePart, rel: CFrame } } }?,
 }
 
 local BreakInService = {}
@@ -56,7 +60,16 @@ local function setOpen(state: BuildingState, open: boolean)
 	state.model:SetAttribute("Open", open)
 	state.door.CanCollide = not open
 	state.door.CanQuery = not open -- an open door mustn't block spells or guard line of sight
-	state.door.Transparency = if open then 0.85 else state.doorTransparency
+	local swing = state.swing
+	if swing then
+		local pose = if open then swing.hinge * CFrame.Angles(0, swing.angle, 0) else swing.hinge
+		for _, entry in swing.parts do
+			entry.part.CFrame = pose * entry.rel
+			entry.part.CanCollide = (not open) and entry.part == state.door
+		end
+	else
+		state.door.Transparency = if open then 0.85 else state.doorTransparency
+	end
 	state.prompt.Enabled = not open
 end
 
@@ -147,7 +160,20 @@ local function register(instance: Instance)
 		open = false,
 		resetToken = 0,
 		doorTransparency = door.Transparency,
+		swing = nil,
 	}
+	local degrees = door:GetAttribute("SwingDegrees")
+	local hingeOffset = door:GetAttribute("HingeOffset")
+	if typeof(degrees) == "number" and typeof(hingeOffset) == "Vector3" then
+		local hinge = door.CFrame * CFrame.new(hingeOffset)
+		local parts = { { part = door, rel = hinge:ToObjectSpace(door.CFrame) } }
+		for _, d in door:GetDescendants() do
+			if d:IsA("BasePart") then
+				table.insert(parts, { part = d, rel = hinge:ToObjectSpace(d.CFrame) })
+			end
+		end
+		state.swing = { hinge = hinge, angle = math.rad(degrees), parts = parts }
+	end
 	buildings[instance] = state
 	setOpen(state, false)
 	Prompts.onTriggered(prompt, function(player)
