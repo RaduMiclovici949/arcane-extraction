@@ -1,79 +1,79 @@
 {
  "_comment": "0.48 WP11 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
  "PX07-41": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Common/ReturnService.luau, src/shared/Util/ReturnRules.luau.build/entries, src/client/Controllers/Common/ReturnController.luau; tests/Return048.spec.luau \"built only from facts\", \"a returning player gets one recap from real facts\""
  },
  "PX07-42": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ReturnRules.luau.goal (highlighted pin or the saved Experience.Guide.Primary vs AdventureGuideService:Snapshot), src/server/Services/Common/ReturnService.luau goalOf; tests/Return048.spec.luau \"restores the pinned goal ...\" (rules + service), \"restores the previous guide primary\""
  },
  "PX07-43": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ReturnRules.luau.entries (Claim group first; settlement = critical), src/server/Services/Common/ReturnService.luau factsOf (RaidService:HasPendingSettlement, Recovery.Inbox, ProgressRules.login, TutorialService:KeepsakeEligible); tests/Return048.spec.luau \"pending claims come before ...\""
  },
  "PX07-44": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Common/ReturnService.luau factsOf via src/server/Util/GuideSources.luau (Crafting jobs, Research, ProfessionService:Garden, SchoolStudyService:View, Contracts) + BusinessRules.pending; tests/Return048.spec.luau \"a returning player gets one recap\" (Craft.Workshop)"
  },
  "PX07-45": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Refresher entry -> RequestPrologue(\"Lessons\") (WP01 lesson replay) or the Tavern training dummy; src/client/Controllers/Common/ReturnController.luau device controls line (PC / touch); tests/Return048.spec.luau \"absence tiers adapt\""
  },
  "PX07-46": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/UpdateNotes048.luau, src/shared/Util/ReturnRules.luau.notes/noteFacts/liveNotes, Experience.Return.Notes (src/server/Util/SaveGuard.luau); tests/Return048.spec.luau \"update notes: live, relevant, unseen\", \"update notes show once\", \"brand-new profile\""
  },
  "PX07-47": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/ReturnRules.luau.readiness over src/server/Util/Readiness048.luau (Recovery's rules) for the highest admitted region; tests/Return048.spec.luau \"equipment readiness reuses Recovery's readiness model\""
  },
  "PX07-48": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Return048.luau Tiers/Show, Settings pref ReturnRecap (src/shared/Config/Settings.luau); tests/Return048.spec.luau \"absence tiers adapt\", \"the preference: Brief ... Off\""
  },
  "PX07-49": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "One card, no Notify on load, MinAbsence 12 h, notes once, more on demand (src/shared/Util/ReturnRules.luau.build); tests/Return048.spec.luau \"no notice storm\", \"quick rejoin\", \"update notes show once\""
  },
  "PX07-50": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/client/Controllers/Common/ReturnController.luau non-modal card, Play dismisses at once, hidden during Prologue / TutorialStep; nothing is gated; tests/Return048.spec.luau \"Dismiss stamps RecapAt\""
  },
  "PX07-51": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Verified, no fix needed: src/server/Util/ProgressRules.luau login (index = cycle % 7 + 1, missed days never reset); recap login line; tests/Return048.spec.luau \"the login cycle is seven days and pauses\""
  },
  "PX07-52": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Return.Status.Rested copy (first player-facing rested text; drains only while playing, never expires); tests/Return048.spec.luau \"rested XP fills while away\""
  },
  "PX07-53": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Audit of existing SeasonService / Config/Season (MON.8: contracts + settled expeditions, no paid skip; Monetization flag, mock); tests/Return048.spec.luau \"season progress comes from ordinary play\""
  },
  "PX07-54": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Audit of ContractBoard.prune (expiry = no penalty), recap contracts line; tests/Return048.spec.luau \"contracts are optional\""
  },
  "PX07-55": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Adventure Guide ambitions (WP02) restored by the recap, no obligation or timer; src/shared/Util/ReturnRules.luau.goal; tests/Return048.spec.luau pin restore tests"
  },
  "PX07-56": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Config/Return048.BannedPhrases + src/shared/Util/ReturnRules.luau.urgent over every Config/Strings value; src/shared/Config/Strings048/Return.luau; tests/Return048.spec.luau \"no player text pressures\""
  },
  "PX07-57": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Recap footer (PX-COPY-28 adapted) + existing Guide stopPoint (WP02) and Recovery \"Done for now\" (WP07); tests/Return048.spec.luau strings audit; docs/audits/0.48/RETURN.md"
  },
  "PX07-58": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Strings urgency audit (all strings, 0 offenders) + timer audit docs/audits/0.48/RECOVERY.md §4; recap shows only owner deadlines; tests/Return048.spec.luau \"no player text pressures\""
  },
  "PX07-59": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "Config/Return048.Motivations, src/shared/Util/ReturnRules.luau.motivations (live features only); tests/Return048.spec.luau \"veteran ways to play\""
  },
  "PX07-60": {

@@ -137,7 +137,7 @@
   "evidence": "src/shared/Util/RecoveryRules.luau.waits research / craft / study / garden (read only; collecting still needs the facility); tests/Recovery048.spec.luau \"waits are read-only facts; readiness ... status is read only\""
  },
  "PX05-44": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Util/UiRules.luau (craftActions, craftReason), src/client/Util/CraftingWindow.luau; tests/Ui048.spec.luau crafting",
   "notes": "0.48 WP08 (Ui048): 'Claim + start again' sends exactly RequestCraftClaim(facility) then RequestCraft(recipe) (the old two clicks); recipes, costs, timers, ReleaseGates and station gates unchanged; no remote, no station bypass"
  },

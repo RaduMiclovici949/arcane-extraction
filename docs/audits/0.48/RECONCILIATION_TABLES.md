@@ -120,7 +120,7 @@ behaviour. Behaviour evidence is the 0.47 closure (`docs/UPDATE_0.47.md`) plus t
 | GDE-L08 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
 | GDE-M01 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
 | GDE-M02 | preserved | `src/shared/Config/Discovery.luau`, `docs/audits/0.47/evidence/evidence_047.json`, `tools/audit/evidence047.py` | 3 | exposure rules: Bible §12 + WP03 discovery |
-| GDE-M03 | AUTHORIZED_NA | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 5 | exclusion check only (no guide, UI, collection denominator or asset request) |
+| GDE-M03 | AUTHORIZED_NA | `src/server/Services/Common/SocialSpaceService.luau`, `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau` | 6 | exclusion check only (no guide, UI, collection denominator or asset request) |
 | GDE-M04 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
 | GDE-M05 | preserved | `src/shared/Config/Discovery.luau` | 1 | exposure rules: Bible §12 + WP03 discovery |
 | GDE-N01 | AUTHORIZED_DEFERRED | `src/shared/Config/Activities.luau`, `src/shared/Config/Discovery.luau`, `tests/Discovery048.spec.luau` | 4 | exclusion check only (no guide, UI, collection denominator or asset request) |
@@ -219,11 +219,11 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 
 | status | rows |
 |---|---|
-| OPEN | 199 |
-| INTEGRATED | 316 |
+| OPEN | 16 |
+| INTEGRATED | 468 |
 | EXCLUDED | 3 |
 | DEFERRED_0.5 | 14 |
-| EXTERNAL | 8 |
+| EXTERNAL | 39 |
 
 | id | WP | status | evidence |
 |---|---|---|---|
@@ -243,7 +243,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX01-14 | PX-WP01 | INTEGRATED | src/client/Controllers/Tavern/PrologueController.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau |
 | PX01-15 | PX-WP01 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau |
 | PX01-16 | PX-WP01 | INTEGRATED | src/shared/Config/Strings048/Prologue.luau, src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau |
-| PX01-17 | PX-WP01 | OPEN | src/client/Controllers/Common/TutorialController.luau, src/client/Controllers/Common/IdentityController.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau |
+| PX01-17 | PX-WP01 | INTEGRATED | src/client/Controllers/Common/TutorialController.luau, src/client/Controllers/Common/IdentityController.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau; src/shared/Util/NoticeRules.luau (held quiet), src/client/Controllers/Common/NotifyController.luau; tests/Ui048.spec.luau notices |
 | PX01-18 | PX-WP01 | INTEGRATED | src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Player.luau, src/server/Services/Common/InventoryService.luau, src/server/Services/Common/GearService.luau; tests/Prologue048.spec.luau |
 | PX01-19 | PX-WP02 | INTEGRATED | src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Util/GuideSources.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: decision order; is deterministic; note docs/audits/0.48/GUIDE.md |
 | PX01-20 | PX-WP02 | INTEGRATED | src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: alternatives distinct and never padded; note docs/audits/0.48/GUIDE.md |
@@ -256,7 +256,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX01-27 | PX-WP02 | INTEGRATED | src/shared/Util/GuideGoals.luau, src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: personal ambitions; expired pin; note docs/audits/0.48/GUIDE.md |
 | PX01-28 | PX-WP02 | EXTERNAL | Stopping points implemented (GuideRules.stopPoint, GuideSources justSettled; tests/Guide048.spec.luau); "15-minute sessions viable" needs a human playtest. Note docs/audits/0.48/GUIDE.md §9 |
 | PX01-29 | PX-WP07 | INTEGRATED | src/server/Services/Common/RecoveryService.luau, src/shared/Util/RecoveryRules.luau.view/choices, src/client/Util/RecapView.luau, src/server/Util/Readiness048.luau (Ghost / loss rows); tests/Recovery048.spec.luau "a defeat: recorded reason and cause ..." |
-| PX01-30 | PX-WP12 | OPEN |  |
+| PX01-30 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §2 unassisted, §3 mobile, §4 safeguarded younger-player protocols (human tests + real devices); no measured result claimed |
 | PX02-01 | PX-WP03 | INTEGRATED | Config/Discovery (38 features) + DiscoveryRules state machine unseen->encountered->explained/dismissed->used; tests/Discovery048 |
 | PX02-02 | PX-WP03 | INTEGRATED | a state only decides a hint; no module reads the record (static test); tests/Discovery048 "no gating" |
 | PX02-03 | PX-WP03 | INTEGRATED | hint card: short primary text + "More" advanced layer (DiscoveryController, Strings048/Discovery Hint/More); tests/Discovery048 |
@@ -323,16 +323,16 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX02-64 | PX-WP03 | INTEGRATED | known extraction routes only; compass keeps the nearest known gate whatever the switches; tests/Discovery048 |
 | PX02-65 | PX-WP03 | DEFERRED_0.5 | Signs, silhouettes, lighting and architecture are environment art (FA-0.47-08, 0.5). |
 | PX02-66 | PX-WP03 | INTEGRATED | "Way out": a 60 s pointer to the nearest known Waygate, no travel (MapController, MapLayers.nearest); tests/Discovery048 |
-| PX02-67 | PX-WP08 | OPEN |  |
-| PX02-68 | PX-WP08 | OPEN |  |
-| PX02-69 | PX-WP08 | OPEN |  |
-| PX02-70 | PX-WP08 | OPEN |  |
-| PX02-71 | PX-WP08 | OPEN |  |
-| PX02-72 | PX-WP08 | OPEN |  |
-| PX02-73 | PX-WP08 | OPEN |  |
-| PX02-74 | PX-WP08 | OPEN |  |
-| PX02-75 | PX-WP08 | OPEN |  |
-| PX02-76 | PX-WP08 | OPEN |  |
+| PX02-67 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (hud Minimal), src/client/Controllers/Common/HudController.luau, src/client/Controllers/Map/RunHudController.luau, Config/Settings HudDetail default Minimal; tests/Ui048.spec.luau HUD |
+| PX02-68 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (hud context layer), RunHudController (minimal event line); tests/Ui048.spec.luau HUD |
+| PX02-69 | PX-WP08 | INTEGRATED | src/shared/Util/NoticeRules.luau (held / quiet), NotifyController; tests/Ui048.spec.luau notices + tests/NoticeRules048.spec.luau |
+| PX02-70 | PX-WP08 | INTEGRATED | src/shared/Util/NoticeRules.luau (grouping by key, WP00), NotifyController; tests/NoticeRules048.spec.luau |
+| PX02-71 | PX-WP08 | INTEGRATED | src/shared/Config/MenuGroups048.luau, src/shared/Util/UiRules.luau (groups), src/client/Controllers/Common/MenuController.luau; tests/Ui048.spec.luau menu groups |
+| PX02-72 | PX-WP08 | INTEGRATED | src/client/Util/Ui.luau (Ui.fit), src/client/Controllers/Common/MenuController.luau (< Back top-left, X Close top-right), StatSheetController, docs/audits/0.48/SCREENS.md; tests/Ui048.spec.luau modal |
+| PX02-73 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (contrast, MIN_CONTRAST 4.5), src/client/Controllers/Common/MenuController.luau (> selection prefix); tests/Ui048.spec.luau readability |
+| PX02-74 | PX-WP08 | INTEGRATED | src/client/Util/HudLayout.luau, src/shared/Util/UiRules.luau (runLayout, THUMB_ZONE), StatSheetController / RecoveryController (no touch buttons with Ui048), NoticeRules.budget; tests/Ui048.spec.luau HUD |
+| PX02-75 | PX-WP08 | INTEGRATED | src/shared/Config/Settings.luau (HudDetail, flag Ui048), HudController, RunHudController; tests/Ui048.spec.luau HUD + flag off |
+| PX02-76 | PX-WP08 | INTEGRATED | src/shared/Util/NoticeRules.luau (held: combat holds info / ambient; critical / action never held), NotifyController; tests/NoticeRules048.spec.luau, tests/Ui048.spec.luau |
 | PX02-77 | PX-WP03 | INTEGRATED | docs/audits/0.48/DISCOVERY.md §5 overwhelm register (Bible §13, 12 triggers: screen, severity, fix, evidence); desk audit, Studio bench script §8 |
 | PX02-78 | PX-WP03 | INTEGRATED | Config/Discovery.Terms: 16 plain-language terms in the Knowledge page; tests/Discovery048 |
 | PX02-79 | PX-WP03 | INTEGRATED | QuestCopy.after + Knowledge "More" explain dependencies; tests/Discovery048 |
@@ -427,16 +427,16 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX03-088 | PX-WP05 | EXCLUDED | scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit. Absence verified: no familiar / companion / sanctuary in the World modules, keys or Features (tests/World048.spec.luau "PX03-088") |
 | PX03-089 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
 | PX03-090 | PX-WP05 | INTEGRATED | src/shared/Config/World048.luau, src/shared/Config/WorldMoments048.luau, src/shared/Util/WorldRules.luau, src/server/Services/Common/WorldMomentService.luau, src/client/Controllers/Common/WorldAmbienceController.luau; tests/World048.spec.luau |
-| PX03-091 | PX-WP10 | OPEN |  |
-| PX03-092 | PX-WP10 | OPEN |  |
-| PX03-093 | PX-WP10 | OPEN |  |
-| PX03-094 | PX-WP10 | OPEN |  |
-| PX03-095 | PX-WP10 | OPEN |  |
-| PX03-096 | PX-WP10 | OPEN |  |
-| PX03-097 | PX-WP10 | OPEN |  |
-| PX03-098 | PX-WP10 | OPEN |  |
-| PX03-099 | PX-WP10 | OPEN |  |
-| PX03-100 | PX-WP10 | OPEN |  |
+| PX03-091 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau, src/client/Controllers/Common/SquadCueController.luau; tests/Social048.spec.luau |
+| PX03-092 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX03-093 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialSpaceService.luau, src/client/Controllers/Common/MagicPlayController.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX03-094 | PX-WP10 | INTEGRATED | src/shared/Config/Social048.luau, src/server/Services/Common/SocialSpaceService.luau; tests/Social048.spec.luau |
+| PX03-095 | PX-WP10 | INTEGRATED | src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan) |
+| PX03-096 | PX-WP10 | INTEGRATED | src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan) |
+| PX03-097 | PX-WP10 | INTEGRATED | src/client/Controllers/Neighborhood/HomeFeelController.luau; tests/Social048.spec.luau (flag-off scan) |
+| PX03-098 | PX-WP10 | INTEGRATED | src/shared/Util/MuseumRules.luau, src/client/Controllers/Neighborhood/MuseumController.luau, src/server/Services/Neighborhood/ExhibitionService.luau; tests/Loot048.spec.luau, tests/Social047H.spec.luau |
+| PX03-099 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialService.luau (gearNames, inspect card), src/client/Controllers/Common/SocialController.luau; tests/Social048.spec.luau |
+| PX03-100 | PX-WP10 | INTEGRATED | src/server/Services/Common/PlayerStoryService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
 | PX04-01 | PX-WP06 | DEFERRED_0.5 | consistent visual families are art (0.5); purpose labels + container families now; note docs/audits/0.48/LOOT.md |
 | PX04-02 | PX-WP06 | DEFERRED_0.5 | legendary silhouettes at distance are art (0.5); note docs/audits/0.48/LOOT.md |
 | PX04-03 | PX-WP06 | INTEGRATED | src/shared/Util/ItemCard.luau, src/client/Util/ItemCardView.luau, src/client/Util/StashWindow.luau header + reasons + collections; note docs/audits/0.48/LOOT.md |
@@ -477,8 +477,8 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX04-38 | PX-WP06 | INTEGRATED | MuseumRules.capacity (closed / space / full); tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md |
 | PX04-39 | PX-WP06 | OPEN | achievement exhibits need a display piece per achievement (new furniture = content, not authorized in this lane); milestone plaques shown in the collection log; note docs/audits/0.48/LOOT.md |
 | PX04-40 | PX-WP06 | INTEGRATED | Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md |
-| PX04-41 | PX-WP06 | OPEN | lineage name/family/rarity now shown before stats (StatSheetController); authored lineage lore/appearance text does not exist in config - needs approved copy; note docs/audits/0.48/LOOT.md |
-| PX04-42 | PX-WP06 | OPEN | Path shown before stats; playstyle text is not authored (Config/Paths has numbers only) - needs approved copy; note docs/audits/0.48/LOOT.md |
+| PX04-41 | PX-WP06 | INTEGRATED | src/shared/Util/UiRules.luau (identityLines, appearance) over Config/IdentityLore047; StatSheetController, IdentityController, src/client/Util/MenuSections046.luau + IdentityView047; tests/Ui048.spec.luau identity |
+| PX04-42 | PX-WP06 | INTEGRATED | src/shared/Util/UiRules.luau (identityLines, playstyle) over Config/IdentityLore047 Paths.use; same surfaces; tests/Ui048.spec.luau identity |
 | PX04-43 | PX-WP06 | INTEGRATED | StatSheetController: Lineage/Path line + health/mana/plates/gear score; titles on the nameplate; note docs/audits/0.48/LOOT.md |
 | PX04-44 | PX-WP06 | INTEGRATED | advanced card provenance/origin (certificate finder, place, date) when the server stamped it; note docs/audits/0.48/LOOT.md |
 | PX04-45 | PX-WP06 | DEFERRED_0.5 | 3D gear appearance preview is art (0.5); WardrobeWindow (0.46) unchanged; note docs/audits/0.48/LOOT.md |
@@ -540,7 +540,7 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX05-41 | PX-WP07 | INTEGRATED | src/shared/Config/Recovery048.luau.Timers (16 timers, purpose class, config path, keep = true); table in docs/audits/0.48/RECOVERY.md; tests/Recovery048.spec.luau "the timer audit classifies every significant timer" |
 | PX05-42 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.waits + src/client/Controllers/Common/RecoveryController.luau Status window local countdown; tests/Recovery048.spec.luau "waits are read-only facts" |
 | PX05-43 | PX-WP07 | INTEGRATED | src/shared/Util/RecoveryRules.luau.waits research / craft / study / garden (read only; collecting still needs the facility); tests/Recovery048.spec.luau "waits are read-only facts; readiness ... status is read only" |
-| PX05-44 | PX-WP07 | OPEN | Audited: crafting is one click at the facility (CraftingWindow has no confirm dialog) and timers are unchanged; a full window-flow consolidation belongs with the WP08 screen register (Ui lane). No change made here. |
+| PX05-44 | PX-WP07 | INTEGRATED | src/shared/Util/UiRules.luau (craftActions, craftReason), src/client/Util/CraftingWindow.luau; tests/Ui048.spec.luau crafting |
 | PX05-45 | PX-WP07 | INTEGRATED | audit: MerchantService is one prompt that sells (no greeting step), BulkService 'Choose items' (0.46); seam: World lane NPC lines must not add a greeting before service; tests/Recovery048.spec.luau "(audit only; no code change) see RECOVERY.md §5" |
 | PX05-46 | PX-WP07 | OPEN | Repeated-loot feedback / acceleration lives in LootRevealController + ItemUi (Loot lane, WP06); not edited by this lane by rule. Seam recorded in RECOVERY.md. |
 | PX05-47 | PX-WP07 | INTEGRATED | EncounterService:Availability (read only, this server only, no cross-server list), src/client/Controllers/Common/RecoveryController.luau Status window, Refusal next action on Encounter.WasDefeatedRecentlyIt; hop fix 0.65; tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
@@ -567,166 +567,166 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | PX06-08 | PX-WP09 | EXTERNAL | Dodge stays the first TouchActions button (order 0, nearest the right edge); new targeting buttons take orders 4-6 after Dodge / Sprint / Strike / Crouch. Reach on real phones / tablets is 0.6 device work; layout editing is the Access lane (Settings.Layout) |
 | PX06-09 | PX-WP09 | INTEGRATED | selecting / tapping / locking never casts (no TryCast in TargetingController or SelectSlot), tappable hotbar consumes the click, no cast while furniture PlacementMode is active, Ghosts and guards never auto-targeted (no accidental crime), placement cancel (right mouse / Cancel / focus loss); InputController, TargetingController; tests/Targeting048.spec.luau |
 | PX06-10 | PX-WP09 | EXTERNAL | device parity data (gear, skill, latency, encounters controlled) needs real devices (0.6) and the 0.65 balance pass; Studio comparison script docs/audits/0.48/TARGETING.md §7 |
-| PX06-11 | PX-WP09 | OPEN |  |
-| PX06-12 | PX-WP09 | OPEN |  |
-| PX06-13 | PX-WP09 | OPEN |  |
-| PX06-14 | PX-WP09 | OPEN |  |
-| PX06-15 | PX-WP09 | OPEN |  |
+| PX06-11 | PX-WP09 | INTEGRATED | Roblox thumbstick / jump / WASD untouched, reserved zones; "defaults fit every reference screen", "a spot on ... jump / stick is never kept"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-12 | PX-WP09 | INTEGRATED | TouchLayoutRules, TouchLayoutController editor, SettingsService; "layout validation", "edges are clamped", "SettingsService ... remote"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-13 | PX-WP09 | INTEGRATED | S 0.75-1.5, 44 px floor, no overlap; "crowded small screen ... shrink only to 44 px"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-14 | PX-WP09 | INTEGRATED | TouchHand pref, `mirror`, `mirrorX`, entries stay right-handed (per-control adjustments = the exceptions); "left-handed preset" tests; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-15 | PX-WP09 | INTEGRATED | editor Reset all, Settings > Touch Reset (two taps), `RequestTouchLayout("Reset")`; "reset ... restores the tested default exactly"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
 | PX06-16 | PX-WP09 | INTEGRATED | Settings CameraSensitivity + AimSensitivity (flag Targeting048), applied as UserInputService.MouseDeltaSensitivity = camera x aim while holding / placing (TargetingController.applySensitivity); tests/Targeting048.spec.luau 'settings'. Touch camera sensitivity 0.6 |
-| PX06-17 | PX-WP09 | OPEN |  |
-| PX06-18 | PX-WP09 | OPEN |  |
+| PX06-17 | PX-WP09 | INTEGRATED | SprintMode Hold / Toggle (MovementController, `AccessRules.sprint`); "sprint hold and toggle"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-18 | PX-WP09 | INTEGRATED | Flight context + BroomUp / BroomDown; "flight swaps ground-only actions"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
 | PX06-19 | PX-WP09 | INTEGRATED | sensitivity (PX06-16); motion: assistance never moves the camera and ReducedMotion is untouched; shake: the runtime has no camera shake (searched), any future one must read ReducedMotion (seam to Access / Feedback lanes, TARGETING.md §8) |
-| PX06-20 | PX-WP09 | OPEN |  |
-| PX06-21 | PX-WP08 | OPEN |  |
-| PX06-22 | PX-WP08 | OPEN |  |
-| PX06-23 | PX-WP08 | OPEN |  |
-| PX06-24 | PX-WP08 | OPEN |  |
-| PX06-25 | PX-WP08 | OPEN |  |
-| PX06-26 | PX-WP08 | OPEN |  |
-| PX06-27 | PX-WP08 | OPEN |  |
-| PX06-28 | PX-WP08 | OPEN |  |
-| PX06-29 | PX-WP08 | OPEN |  |
-| PX06-30 | PX-WP08 | OPEN |  |
-| PX06-31 | PX-WP09 | OPEN |  |
-| PX06-32 | PX-WP09 | OPEN |  |
-| PX06-33 | PX-WP09 | OPEN |  |
-| PX06-34 | PX-WP09 | OPEN |  |
-| PX06-35 | PX-WP09 | OPEN |  |
-| PX06-36 | PX-WP09 | OPEN |  |
-| PX06-37 | PX-WP09 | OPEN |  |
-| PX06-38 | PX-WP09 | OPEN |  |
-| PX06-39 | PX-WP09 | OPEN |  |
-| PX06-40 | PX-WP09 | OPEN |  |
-| PX06-41 | PX-WP09 | OPEN |  |
-| PX06-42 | PX-WP09 | OPEN |  |
-| PX06-43 | PX-WP09 | OPEN |  |
-| PX06-44 | PX-WP09 | OPEN |  |
-| PX06-45 | PX-WP09 | OPEN |  |
-| PX06-46 | PX-WP09 | OPEN |  |
-| PX06-47 | PX-WP09 | OPEN |  |
-| PX06-48 | PX-WP09 | OPEN |  |
-| PX06-49 | PX-WP09 | OPEN |  |
-| PX06-50 | PX-WP09 | OPEN |  |
-| PX06-51 | PX-WP09 | OPEN |  |
-| PX06-52 | PX-WP09 | OPEN |  |
-| PX06-53 | PX-WP09 | OPEN |  |
-| PX06-54 | PX-WP09 | OPEN |  |
-| PX06-55 | PX-WP09 | OPEN |  |
-| PX06-56 | PX-WP09 | OPEN |  |
-| PX06-57 | PX-WP09 | OPEN |  |
-| PX06-58 | PX-WP09 | OPEN |  |
-| PX06-59 | PX-WP09 | OPEN |  |
-| PX06-60 | PX-WP09 | OPEN |  |
-| PX06-61 | PX-WP09 | OPEN |  |
-| PX06-62 | PX-WP09 | OPEN |  |
-| PX06-63 | PX-WP09 | OPEN |  |
-| PX06-64 | PX-WP09 | OPEN |  |
-| PX06-65 | PX-WP09 | OPEN |  |
-| PX06-66 | PX-WP09 | OPEN |  |
-| PX06-67 | PX-WP09 | OPEN |  |
-| PX06-68 | PX-WP09 | OPEN |  |
-| PX06-69 | PX-WP09 | OPEN |  |
-| PX06-70 | PX-WP09 | OPEN |  |
-| PX07-01 | PX-WP10 | OPEN |  |
-| PX07-02 | PX-WP10 | OPEN |  |
-| PX07-03 | PX-WP10 | OPEN |  |
-| PX07-04 | PX-WP10 | OPEN |  |
-| PX07-05 | PX-WP10 | OPEN |  |
-| PX07-06 | PX-WP10 | OPEN |  |
-| PX07-07 | PX-WP10 | OPEN |  |
-| PX07-08 | PX-WP10 | OPEN |  |
-| PX07-09 | PX-WP10 | OPEN |  |
-| PX07-10 | PX-WP10 | OPEN |  |
-| PX07-11 | PX-WP10 | OPEN |  |
-| PX07-12 | PX-WP10 | OPEN |  |
-| PX07-13 | PX-WP10 | EXCLUDED | scope exclusion check only (Executive_decision_crosswalk.csv); no implementation credit |
-| PX07-14 | PX-WP10 | OPEN |  |
-| PX07-15 | PX-WP10 | OPEN |  |
-| PX07-16 | PX-WP10 | OPEN |  |
-| PX07-17 | PX-WP10 | OPEN |  |
-| PX07-18 | PX-WP10 | OPEN |  |
-| PX07-19 | PX-WP10 | OPEN |  |
-| PX07-20 | PX-WP10 | OPEN |  |
-| PX07-21 | PX-WP10 | OPEN |  |
-| PX07-22 | PX-WP10 | OPEN |  |
-| PX07-23 | PX-WP10 | OPEN |  |
-| PX07-24 | PX-WP10 | OPEN |  |
-| PX07-25 | PX-WP10 | OPEN |  |
-| PX07-26 | PX-WP10 | OPEN |  |
-| PX07-27 | PX-WP10 | OPEN |  |
-| PX07-28 | PX-WP10 | OPEN |  |
-| PX07-29 | PX-WP10 | OPEN |  |
-| PX07-30 | PX-WP10 | OPEN |  |
-| PX07-31 | PX-WP10 | OPEN |  |
-| PX07-32 | PX-WP10 | OPEN |  |
-| PX07-33 | PX-WP10 | OPEN |  |
-| PX07-34 | PX-WP10 | OPEN |  |
-| PX07-35 | PX-WP10 | OPEN |  |
-| PX07-36 | PX-WP10 | OPEN |  |
-| PX07-37 | PX-WP10 | OPEN |  |
-| PX07-38 | PX-WP10 | OPEN |  |
-| PX07-39 | PX-WP10 | OPEN |  |
-| PX07-40 | PX-WP10 | OPEN |  |
-| PX07-41 | PX-WP11 | OPEN |  |
-| PX07-42 | PX-WP11 | OPEN |  |
-| PX07-43 | PX-WP11 | OPEN |  |
-| PX07-44 | PX-WP11 | OPEN |  |
-| PX07-45 | PX-WP11 | OPEN |  |
-| PX07-46 | PX-WP11 | OPEN |  |
-| PX07-47 | PX-WP11 | OPEN |  |
-| PX07-48 | PX-WP11 | OPEN |  |
-| PX07-49 | PX-WP11 | OPEN |  |
-| PX07-50 | PX-WP11 | OPEN |  |
-| PX07-51 | PX-WP11 | OPEN |  |
-| PX07-52 | PX-WP11 | OPEN |  |
-| PX07-53 | PX-WP11 | OPEN |  |
-| PX07-54 | PX-WP11 | OPEN |  |
-| PX07-55 | PX-WP11 | OPEN |  |
-| PX07-56 | PX-WP11 | OPEN |  |
-| PX07-57 | PX-WP11 | OPEN |  |
-| PX07-58 | PX-WP11 | OPEN |  |
-| PX07-59 | PX-WP11 | OPEN |  |
-| PX07-60 | PX-WP11 | OPEN |  |
-| PX08-01 | PX-WP12 | OPEN |  |
-| PX08-02 | PX-WP12 | OPEN |  |
-| PX08-03 | PX-WP12 | OPEN |  |
-| PX08-04 | PX-WP12 | OPEN |  |
-| PX08-05 | PX-WP12 | OPEN |  |
-| PX08-06 | PX-WP12 | OPEN |  |
-| PX08-07 | PX-WP12 | OPEN |  |
-| PX08-08 | PX-WP12 | OPEN |  |
-| PX08-09 | PX-WP12 | OPEN |  |
-| PX08-10 | PX-WP12 | OPEN |  |
-| PX08-11 | PX-WP12 | OPEN |  |
-| PX08-12 | PX-WP12 | OPEN |  |
-| PX08-13 | PX-WP12 | OPEN |  |
-| PX08-14 | PX-WP12 | OPEN |  |
-| PX08-15 | PX-WP12 | OPEN |  |
-| PX08-16 | PX-WP12 | OPEN |  |
-| PX08-17 | PX-WP12 | OPEN |  |
-| PX08-18 | PX-WP12 | OPEN |  |
-| PX08-19 | PX-WP12 | OPEN |  |
-| PX08-20 | PX-WP12 | OPEN |  |
-| PX08-21 | PX-WP12 | OPEN |  |
-| PX08-22 | PX-WP12 | OPEN |  |
-| PX08-23 | PX-WP12 | OPEN |  |
-| PX08-24 | PX-WP12 | OPEN |  |
-| PX08-25 | PX-WP12 | OPEN |  |
-| PX08-26 | PX-WP12 | OPEN |  |
-| PX08-27 | PX-WP12 | OPEN |  |
-| PX08-28 | PX-WP12 | OPEN |  |
-| PX08-29 | PX-WP12 | OPEN |  |
-| PX08-30 | PX-WP12 | OPEN |  |
-| PX08-31 | PX-WP12 | OPEN |  |
-| PX08-32 | PX-WP12 | OPEN |  |
-| PX08-33 | PX-WP12 | OPEN |  |
-| PX08-34 | PX-WP12 | OPEN |  |
-| PX08-35 | PX-WP12 | OPEN |  |
-| PX08-36 | PX-WP12 | OPEN |  |
-| PX08-37 | PX-WP12 | OPEN |  |
-| PX08-38 | PX-WP12 | OPEN |  |
-| PX08-39 | PX-WP12 | OPEN |  |
-| PX08-40 | PX-WP12 | OPEN |  |
+| PX06-20 | PX-WP09 | INTEGRATED | Settings.Layout (v34) + prefs; per-device `resolve`; legacy prefs kept; "a corrupt saved entry is dropped ... never erased", "0.46 Cast / Swap prefs become the layout"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-21 | PX-WP08 | INTEGRATED | src/shared/Config/MenuGroups048.luau, src/client/Controllers/Common/MenuController.luau (renderGrouped); tests/Ui048.spec.luau menu groups |
+| PX06-22 | PX-WP08 | INTEGRATED | src/client/Controllers/Common/MenuController.luau (desk stations open their tab, group actions Stats / Guide / Timers), src/shared/Util/UiRules.luau (groups: actions only while their surface is live); tests/Ui048.spec.luau |
+| PX06-23 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (newNav / go / back, MAX_BACK), src/client/Controllers/Common/MenuController.luau (< Back, X Close, Escape via Modal); tests/Ui048.spec.luau Back |
+| PX06-24 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (entryFor, restoreScroll), src/client/Controllers/Common/MenuController.luau (nav.scroll / last per group); tests/Ui048.spec.luau context restore |
+| PX06-25 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (openModal / closeModal), src/client/Util/Modal.luau, Stations.luau, Menu / StatSheet / Recovery / Guide windows, src/client/Util/Foreground.luau; tests/Ui048.spec.luau modal + foreground |
+| PX06-26 | PX-WP08 | INTEGRATED | src/client/Controllers/Common/MenuController.luau, StatSheetController, CraftingWindow (Claim / Claim + start again beside each other), Ui.fit; tests/Ui048.spec.luau |
+| PX06-27 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (craftReason, hubOnlyIn), CraftingWindow, src/client/Controllers/Common/MenuController.luau (hub-only tabs on a map); tests/Ui048.spec.luau crafting + menu |
+| PX06-28 | PX-WP08 | INTEGRATED | src/client/Util/Ui.luau (Ui.fit), src/client/Controllers/Common/MenuController.luau (touch row 34 px, wrapped rows), HudLayout; tests/Ui048.spec.luau |
+| PX06-29 | PX-WP08 | INTEGRATED | src/shared/Util/UiRules.luau (closesOn, transactionalTab), src/client/Util/Modal.luau (Died, OnTeleport, InRun end, RunState); tests/Ui048.spec.luau modal |
+| PX06-30 | PX-WP08 | INTEGRATED | tools/audit/screens048.py + tools/audit/screens048.json -> docs/audits/0.48/SCREENS.md (130 surfaces, 43 inherited rows mapped, drift = exit 1); tests/Ui048.spec.luau register |
+| PX06-31 | PX-WP09 | INTEGRATED | every item action is a button (ItemUi rows, StashWindow, ItemCardView); "no essential action needs a gesture or a drag"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-32 | PX-WP09 | INTEGRATED | PlacementMode ghost (green / red + reason, 0.46) + Hold spot / arrows; same test + tests/Housing046; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-33 | PX-WP09 | INTEGRATED | StashWindow compare popup (M5.E4) + ItemCardView basic / advanced layers (Loot lane, tests/Loot048); phone readability EXTERNAL (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-34 | PX-WP09 | INTEGRATED | ConsumableController Quick1-4 (QuickSlot / Key_Quick prefs); "four item quick slots"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-35 | PX-WP09 | EXTERNAL | prompts are single taps, Loot All unchanged (Loot lane); "comfortable" needs real phones (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-36 | PX-WP09 | INTEGRATED | Drop two-tap (RunHudController), editor Close / Reset guards, existing ItemCardView.confirm / crime consent / tutorial Skip; "a consequential tap needs a second tap"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-37 | PX-WP09 | INTEGRATED | BulkService / BulkController versioned quotes (0.46, tests/Inventory046): one tap per batch, no repeated precision; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-38 | PX-WP09 | INTEGRATED | Rotate / Place / Cancel buttons (0.46) + Hold spot + arrows (1 grid step, camera-relative); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-39 | PX-WP09 | INTEGRATED | the full map fits one screen (no pan / zoom needed); tap = a personal marker with a Remove list; no gesture handlers (test); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-40 | PX-WP09 | INTEGRATED | editor buttons, placement arrows, Climb / Descend; "no essential action needs a gesture or a drag"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-41 | PX-WP09 | INTEGRATED | GHOST / RED words, target shapes (Targeting), colourblind palettes, editor selection = thick outline + text; "state is never colour-only"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-42 | PX-WP09 | INTEGRATED | Gotham family only; "only readable fonts"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-43 | PX-WP09 | INTEGRATED | TextScale + DeviceTextSize (`GuiService.PreferredTextSize`, `AccessRules.textScale`); "text scale follows ..."; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-44 | PX-WP09 | INTEGRATED | HighContrast (text outline 0.2, panels 0.08 transparency; restored when off); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-45 | PX-WP09 | INTEGRATED | ReducedMotion read by Feedback / Loot / DamageNumber / NpcLine / Prologue; fixture clue fade removed; no camera shake / FOV anywhere; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-46 | PX-WP09 | INTEGRATED | reuses the Feedback flash gate (FeedbackRules, LootCeremony burst; tests/Feedback048); final-art re-audit 0.5; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-47 | PX-WP09 | INTEGRATED | EffectIntensity (Feedback) + AutoEffects low-end step-down; critical cues never reduced; "low-end devices step ..."; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-48 | PX-WP09 | INTEGRATED | every cue has a caption (Feedback / Captions); captions now follow reading pace; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-49 | PX-WP09 | INTEGRATED | AudioGroups + Volume_*; FeedbackFx / LootReveal sounds assigned; "audio groups"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-50 | PX-WP09 | INTEGRATED | LootCeremony / Prologue keep text and captions with motion / effects reduced (FeedbackRules.effects); Studio step 9; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-51 | PX-WP09 | INTEGRATED | Access text is action-first; whole-game copy pass = Ui lane seam; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-52 | PX-WP09 | INTEGRATED | `Config/Access.Glossary` + `AccessRules.glossary` over every string; "one term per mechanic"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-53 | PX-WP09 | INTEGRATED | every touch button is a text button; "every control and input action has a short label"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-54 | PX-WP09 | INTEGRATED | tutorial steps complete by doing (signals = actions, tests/Tutorial046), training dummy, lesson replay (Prologue lane); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-55 | PX-WP09 | INTEGRATED | ReadingPace for captions / fixture clues; tutorial panel never auto-dismisses; "reading pace ..."; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-56 | PX-WP09 | INTEGRATED | Discovery advanced text / help (tests/Discovery048), item card advanced layer (tests/Loot048); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-57 | PX-WP09 | INTEGRATED | text centralized (tests/Strings046); Access UI uses AutomaticSize + wrapped buttons, short-label test; older fixed-width windows = Ui lane seam; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-58 | PX-WP09 | INTEGRATED | Settings tab drawn unconditionally, Menu button in every place; "settings are reachable before any risk"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-59 | PX-WP09 | INTEGRATED | no chat / voice step; voice flags off by default; same test; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-60 | PX-WP09 | INTEGRATED | sprint toggle, Climb / Descend, lockpick = one timed press with key / breach / window alternatives; "every held / precision input has ... alternative"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-61 | PX-WP09 | INTEGRATED | `Config/InputActions` (inspected, not migrated); "every TouchActions action in src is in the shared registry"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-62 | PX-WP09 | INTEGRATED | `Util/InputKind`, `InputKind` attribute, tutorial text + Settings row switch; "input kind ..."; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-63 | PX-WP09 | INTEGRATED | every Ui.screen = DeviceSafeInsets (0.46) + reserved zones + margin; "safe-area math", "defaults fit ..."; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-64 | PX-WP09 | INTEGRATED | gamepad bindings in the registry, `Hint` pad prompts, the editor is fully button-driven (gamepad selection); no console launch; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-65 | PX-WP09 | INTEGRATED | AutoEffects (quality <= 3 steps decor down one level); real performance 0.6; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-66 | PX-WP09 | INTEGRATED | layout save: Saving... -> Saved / Not saved / Not confirmed (TxAck; Unknown is never a rejection); prefs show at once and the snapshot confirms or reverts (0.46); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-67 | PX-WP09 | INTEGRATED | focus lost: held buttons get Cancel, a held beam releases, a toggled sprint stops; orientation flip releases held buttons and re-places the layout; the editor keeps its draft; real calls / backgrounding EXTERNAL (plan §6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-68 | PX-WP09 | INTEGRATED | `AccessController:OnFriction(fn(kind, category))`, kinds LayoutConflict / LayoutFallback / LayoutRejected / PlatformMirrorUnavailable / InputInterrupted, once a minute per kind, category only; WP12 subscribes (no analytics here); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-69 | PX-WP09 | EXTERNAL | plan §6 (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX06-70 | PX-WP09 | INTEGRATED | checklist §7; the automated half is tests/Access048; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md |
+| PX07-01 | PX-WP10 | INTEGRATED | src/client/Controllers/Common/SocialHubController.luau, src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau |
+| PX07-02 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadReadinessService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX07-03 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadReadinessService.luau (sharedMaps, GuideRows via AdventureGuideService:RegisterSource), src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX07-04 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadReadinessService.luau, src/client/Controllers/Common/SocialHubController.luau; tests/Social048.spec.luau |
+| PX07-05 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (creditLines), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau |
+| PX07-06 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau, src/client/Controllers/Common/SquadCueController.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau |
+| PX07-07 | PX-WP10 | INTEGRATED | src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau |
+| PX07-08 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau, src/server/Services/Map/DownedService.luau (OnRevived), src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX07-09 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau (tellMates); tests/Social048.spec.luau |
+| PX07-10 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadReadinessService.luau, src/shared/Util/SocialRules048.luau (regroup); tests/Social048.spec.luau |
+| PX07-11 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialSpaceService.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau |
+| PX07-12 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialSpaceService.luau, src/shared/Config/Social048.luau; tests/Social048.spec.luau |
+| PX07-13 | PX-WP10 | EXCLUDED | tests/Social048.spec.luau (PX07-13 revoked scope) |
+| PX07-14 | PX-WP10 | INTEGRATED | src/client/Controllers/Common/SpectateController.luau, src/server/Services/Common/DuelService.luau, src/server/Services/Neighborhood/ExhibitionService.luau; tests/Social048.spec.luau |
+| PX07-15 | PX-WP10 | INTEGRATED | src/server/Services/Neighborhood/ExhibitionService.luau; tests/Social047H.spec.luau, tests/Social048.spec.luau (text audit) |
+| PX07-16 | PX-WP10 | INTEGRATED | src/server/Services/Common/DuelService.luau, src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/SocialService.luau; tests/Social048.spec.luau |
+| PX07-17 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (fixtureRoles), src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau |
+| PX07-18 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (alternatives), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau |
+| PX07-19 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialSafetyService.luau, src/shared/Util/SocialRules048.luau; tests/Social048.spec.luau |
+| PX07-20 | PX-WP10 | INTEGRATED | tests/Social048.spec.luau (no-grant scan) |
+| PX07-21 | PX-WP10 | INTEGRATED | src/server/Util/Contribution.luau, src/client/Controllers/Map/EventBannerController.luau, src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau |
+| PX07-22 | PX-WP10 | INTEGRATED | src/client/Controllers/Map/EventBannerController.luau, src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau |
+| PX07-23 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (addSupport / supportLine), src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau |
+| PX07-24 | PX-WP10 | INTEGRATED | src/server/Services/Common/CommunityRestorationService.luau; tests/Social047H.spec.luau |
+| PX07-25 | PX-WP10 | INTEGRATED | tests/Social048.spec.luau (solo progression) |
+| PX07-26 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (creditLines); tests/Social048.spec.luau |
+| PX07-27 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (alternatives), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau |
+| PX07-28 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (matchStatus), src/server/Services/Common/SquadService.luau (FillPoolSize), src/server/Services/Common/SquadReadinessService.luau; tests/Social048.spec.luau |
+| PX07-29 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (readiness mentoring); tests/Social048.spec.luau |
+| PX07-30 | PX-WP10 | INTEGRATED | docs/audits/0.48/SOCIAL.md (anti-griefing audit), src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Neighborhood/HomeVisitGuardService.luau; tests/Social048.spec.luau |
+| PX07-31 | PX-WP10 | INTEGRATED | src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/CommsService.luau; tests/Social048.spec.luau |
+| PX07-32 | PX-WP10 | INTEGRATED | src/server/Services/Common/SquadCueService.luau, src/server/Services/Common/CommsService.luau; tests/Social048.spec.luau |
+| PX07-33 | PX-WP10 | INTEGRATED | src/shared/Config/Features.luau; tests/Social048.spec.luau (flags case) |
+| PX07-34 | PX-WP10 | INTEGRATED | src/client/Controllers/Common/SocialHubController.luau, src/client/Util/SocialMute.luau |
+| PX07-35 | PX-WP10 | INTEGRATED | src/shared/Util/SocialRules048.luau (invite*), src/server/Services/Common/SocialSafetyService.luau, src/server/Services/Common/SquadService.luau, src/server/Services/Common/DirectTradeService.luau; tests/Social048.spec.luau |
+| PX07-36 | PX-WP10 | INTEGRATED | src/server/Services/Neighborhood/HomeVisitGuardService.luau, src/server/Services/Neighborhood/PropertyService.luau; tests/Social048.spec.luau |
+| PX07-37 | PX-WP10 | INTEGRATED | src/server/Util/TextFilter.luau, src/server/Services/Common/TradeService.luau, src/shared/Config/Social048.luau (TextAudit); tests/Social048.spec.luau |
+| PX07-38 | PX-WP10 | EXTERNAL | docs/audits/0.48/SOCIAL.md |
+| PX07-39 | PX-WP10 | EXTERNAL | docs/audits/0.48/SOCIAL.md |
+| PX07-40 | PX-WP10 | INTEGRATED | tests/Social048.spec.luau |
+| PX07-41 | PX-WP11 | INTEGRATED | src/server/Services/Common/ReturnService.luau, src/shared/Util/ReturnRules.luau.build/entries, src/client/Controllers/Common/ReturnController.luau; tests/Return048.spec.luau "built only from facts", "a returning player gets one recap from real facts" |
+| PX07-42 | PX-WP11 | INTEGRATED | src/shared/Util/ReturnRules.luau.goal (highlighted pin or the saved Experience.Guide.Primary vs AdventureGuideService:Snapshot), src/server/Services/Common/ReturnService.luau goalOf; tests/Return048.spec.luau "restores the pinned goal ..." (rules + service), "restores the previous guide primary" |
+| PX07-43 | PX-WP11 | INTEGRATED | src/shared/Util/ReturnRules.luau.entries (Claim group first; settlement = critical), src/server/Services/Common/ReturnService.luau factsOf (RaidService:HasPendingSettlement, Recovery.Inbox, ProgressRules.login, TutorialService:KeepsakeEligible); tests/Return048.spec.luau "pending claims come before ..." |
+| PX07-44 | PX-WP11 | INTEGRATED | src/server/Services/Common/ReturnService.luau factsOf via src/server/Util/GuideSources.luau (Crafting jobs, Research, ProfessionService:Garden, SchoolStudyService:View, Contracts) + BusinessRules.pending; tests/Return048.spec.luau "a returning player gets one recap" (Craft.Workshop) |
+| PX07-45 | PX-WP11 | INTEGRATED | Refresher entry -> RequestPrologue("Lessons") (WP01 lesson replay) or the Tavern training dummy; src/client/Controllers/Common/ReturnController.luau device controls line (PC / touch); tests/Return048.spec.luau "absence tiers adapt" |
+| PX07-46 | PX-WP11 | INTEGRATED | src/shared/Config/UpdateNotes048.luau, src/shared/Util/ReturnRules.luau.notes/noteFacts/liveNotes, Experience.Return.Notes (src/server/Util/SaveGuard.luau); tests/Return048.spec.luau "update notes: live, relevant, unseen", "update notes show once", "brand-new profile" |
+| PX07-47 | PX-WP11 | INTEGRATED | src/shared/Util/ReturnRules.luau.readiness over src/server/Util/Readiness048.luau (Recovery's rules) for the highest admitted region; tests/Return048.spec.luau "equipment readiness reuses Recovery's readiness model" |
+| PX07-48 | PX-WP11 | INTEGRATED | src/shared/Config/Return048.luau Tiers/Show, Settings pref ReturnRecap (src/shared/Config/Settings.luau); tests/Return048.spec.luau "absence tiers adapt", "the preference: Brief ... Off" |
+| PX07-49 | PX-WP11 | INTEGRATED | One card, no Notify on load, MinAbsence 12 h, notes once, more on demand (src/shared/Util/ReturnRules.luau.build); tests/Return048.spec.luau "no notice storm", "quick rejoin", "update notes show once" |
+| PX07-50 | PX-WP11 | INTEGRATED | src/client/Controllers/Common/ReturnController.luau non-modal card, Play dismisses at once, hidden during Prologue / TutorialStep; nothing is gated; tests/Return048.spec.luau "Dismiss stamps RecapAt" |
+| PX07-51 | PX-WP11 | INTEGRATED | Verified, no fix needed: src/server/Util/ProgressRules.luau login (index = cycle % 7 + 1, missed days never reset); recap login line; tests/Return048.spec.luau "the login cycle is seven days and pauses" |
+| PX07-52 | PX-WP11 | INTEGRATED | Return.Status.Rested copy (first player-facing rested text; drains only while playing, never expires); tests/Return048.spec.luau "rested XP fills while away" |
+| PX07-53 | PX-WP11 | INTEGRATED | Audit of existing SeasonService / Config/Season (MON.8: contracts + settled expeditions, no paid skip; Monetization flag, mock); tests/Return048.spec.luau "season progress comes from ordinary play" |
+| PX07-54 | PX-WP11 | INTEGRATED | Audit of ContractBoard.prune (expiry = no penalty), recap contracts line; tests/Return048.spec.luau "contracts are optional" |
+| PX07-55 | PX-WP11 | INTEGRATED | Adventure Guide ambitions (WP02) restored by the recap, no obligation or timer; src/shared/Util/ReturnRules.luau.goal; tests/Return048.spec.luau pin restore tests |
+| PX07-56 | PX-WP11 | INTEGRATED | Config/Return048.BannedPhrases + src/shared/Util/ReturnRules.luau.urgent over every Config/Strings value; src/shared/Config/Strings048/Return.luau; tests/Return048.spec.luau "no player text pressures" |
+| PX07-57 | PX-WP11 | INTEGRATED | Recap footer (PX-COPY-28 adapted) + existing Guide stopPoint (WP02) and Recovery "Done for now" (WP07); tests/Return048.spec.luau strings audit; docs/audits/0.48/RETURN.md |
+| PX07-58 | PX-WP11 | INTEGRATED | Strings urgency audit (all strings, 0 offenders) + timer audit docs/audits/0.48/RECOVERY.md §4; recap shows only owner deadlines; tests/Return048.spec.luau "no player text pressures" |
+| PX07-59 | PX-WP11 | INTEGRATED | Config/Return048.Motivations, src/shared/Util/ReturnRules.luau.motivations (live features only); tests/Return048.spec.luau "veteran ways to play" |
+| PX07-60 | PX-WP11 | EXTERNAL | Enjoyment-based retention validation needs human playtests (satisfaction, autonomy, return willingness) plus WP12 analytics metrics; no automated evidence possible |
+| PX08-01 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: native AnalyticsService wrapper (onboarding / funnel / custom APIs, pcall, Studio-silent) |
+| PX08-02 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: first-session funnel: onboarding steps 1-14 with legitimate branches |
+| PX08-03 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: elapsed / sinceControl buckets for move, spell, hit, victory, loot, gate, extraction (authoritative) |
+| PX08-04 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: TutorialStageLeft: last milestone / stage on leave |
+| PX08-05 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: GuideEvent, GoalSelected, IndependentActivityStarted/Completed (Guided vs Independent) |
+| PX08-06 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FeatureUse Encountered -> Used, HintShown (DiscoveryService:OnMarked) |
+| PX08-07 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FrustrationClassified Technical / Unclear / IntendedDifficulty / Choice (AnalyticsRules.classify) |
+| PX08-08 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: RecoveryOffered -> RecoverySucceeded (loss streak) |
+| PX08-09 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: UIActionFailed Single / Repeated (RecoveryService:OnFriction rule kinds, guide stale, gate left) |
+| PX08-10 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: Return048 funnel RecapShown -> RecapClaimed -> ReturnResumed |
+| PX08-11 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §12: controlling 0.47 D1/D7/D30 not found in repo (carried); needs mature live cohorts; no measured result claimed |
+| PX08-12 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §12 Creator Hub comparables (needs a published place); no measured result claimed |
+| PX08-13 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: denominator per event (Config/Analytics048, AnalyticsRules.denominator) |
+| PX08-14 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.matureAt / isMature (window + buffer) |
+| PX08-15 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: cohort + branch fields; Creator Hub platform split (no server device fact: seam) |
+| PX08-16 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §6 scorecard separate from playtime / retention (human sessions); no measured result claimed |
+| PX08-17 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: SessionEnd SafeStop / ServerClose / Unknown (short voluntary stop counted positive) |
+| PX08-18 | PX-WP12 | INTEGRATED | src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.rate (Wilson 95 %, descriptive below MinSample); PLAYTEST_KIT.md §11 |
+| PX08-19 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §13 ethical guardrails (live experiments); no measured result claimed |
+| PX08-20 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §11 evidence-based target revision (measured data); no measured result claimed |
+| PX08-21 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §6 enjoyment scorecard (human sessions); no measured result claimed |
+| PX08-22 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §6 PXI / GUESS-18 / Fun Toolkit (human sessions); no measured result claimed |
+| PX08-23 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §4 age-appropriate method (safeguarded sessions); no measured result claimed |
+| PX08-24 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §8 observation codes (human sessions); no measured result claimed |
+| PX08-25 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §7 memorable-moment recall (debrief); no measured result claimed |
+| PX08-26 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §6 intrinsic enjoyment check (human sessions); no measured result claimed |
+| PX08-27 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §7 objective comprehension (debrief); no measured result claimed |
+| PX08-28 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §7 optional external frustration debrief (not a game feature); no measured result claimed |
+| PX08-29 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §7 non-leading questions; no measured result claimed |
+| PX08-30 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §9 privacy / consent (+ in-game whitelist, tests/Analytics048); no measured result claimed |
+| PX08-31 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §2 unassisted first-time testing; no measured result claimed |
+| PX08-32 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §1 / §15 iterative small cycles; no measured result claimed |
+| PX08-33 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §5 twelve persona sheets (not executed); no measured result claimed |
+| PX08-34 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §4 / §5 child, teen, adult coverage; no measured result claimed |
+| PX08-35 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §3 physical mobile + desktop (0.6 devices); no measured result claimed |
+| PX08-36 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §10 no-chat / no-audio; no measured result claimed |
+| PX08-37 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §10 returning-player states; no measured result claimed |
+| PX08-38 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §10 multiplayer scenarios (0.6); no measured result claimed |
+| PX08-39 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §13 controlled experiments; no measured result claimed |
+| PX08-40 | PX-WP12 | EXTERNAL | docs/audits/0.48/PLAYTEST_KIT.md §15 regression checklist; no measured result claimed |
 | PX08-41 | PX-WP00 | INTEGRATED | CONTRACTS.md C-OWN (one owner per 0.48 responsibility; module names fixed) |
 | PX08-42 | PX-WP00 | INTEGRATED | CONTRACTS.md C-OWN/C-TGT (extend Settings/Tutorial/Inventory/AimAssist; no rewrites) |
 | PX08-43 | PX-WP00 | INTEGRATED | CONTRACTS.md C-NET/C-PROJ/C-TGT (intent-only remotes, server outcomes) |
@@ -756,11 +756,11 @@ Active 128, inactive 4, active rows not named anywhere in the runtime tree: 0.
 | ED-0.48-02 | INTEGRATED | OB-H-104: src/server/Util/Spellbook.luau (quote), src/server/Services/Common/ShopService.luau (priceFor, buy + preset buy-missing), src/shared/Util/PresetQuote.luau (reprice), src/client/Util/ShopWindow.luau ("Known · replacement copy"); unflagged in both profiles (only lowers the price where the Spellbook sells the same replacement; first-learning price unchanged; no buy-sell loop); tests/Loot048.spec.luau: shop price = Spellbook quote for every learned spell; note docs/audits/0.48/LOOT.md |
 | ED-0.48-03 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau |
 | ED-0.48-04 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Common/InventoryService.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau |
-| ED-0.48-05 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau |
+| ED-0.48-05 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau; WP11: src/server/Services/Common/ReturnService.luau (recap Claim entry + RequestRecap("Keepsake") -> TutorialService:ClaimKeepsake, Adventure Guide row Return.Keepsake via RegisterSource); tests/Return048.spec.luau "the keepsake is offered only when eligible and claimed once", "registers a valid keepsake row" |
 | ED-0.48-06 | INTEGRATED | src/server/Services/Tavern/PracticeLessonService.luau, src/server/Services/Common/GearService.luau, src/server/Spells/Context.luau; tests/Prologue048.spec.luau |
 | ED-0.48-07 | INTEGRATED | src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Prologue048.luau, src/server/Services/Common/CombatService.luau, src/client/Controllers/Common/TutorialController.luau; tests/Prologue048.spec.luau |
 | ED-0.48-08 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau |
-| ED-0.48-09 | OPEN | OB-H-35 no new co-op puzzles; role cues (WP10) |
+| ED-0.48-09 | INTEGRATED | src/shared/Util/SocialRules048.luau (fixtureRoles), src/client/Controllers/Common/SquadCueController.luau, src/server/Services/Common/SquadCueService.luau; tests/Social048.spec.luau |
 | ED-0.48-10 | INTEGRATED | 13 flags default false, Gameplay on (Config/Features v41) |
 | ED-0.48-11 | OPEN | Config/Targeting [DEFAULT] strengths (Targeting lane) |
 | FA-0.48-02.1 | INTEGRATED | src/shared/Util/TargetSelect.luau (score/step/lock/lockOn/switch/release/validity), src/client/Controllers/Common/TargetingController.luau; tests/Targeting048.spec.luau 'stable selection, lock / switch / release, invalidation' |

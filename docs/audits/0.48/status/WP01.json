@@ -81,7 +81,7 @@
   "notes": "Holt (canon guide) contextual lines: arrive, miss, first hit, pennant, sweep, yield, bell, gate. Design note docs/audits/0.48/PROLOGUE.md."
  },
  "PX01-17": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/client/Controllers/Common/TutorialController.luau, src/client/Controllers/Common/IdentityController.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau; src/shared/Util/NoticeRules.luau (held quiet), src/client/Controllers/Common/NotifyController.luau; tests/Ui048.spec.luau notices",
   "notes": "Tutorial + Path panels hidden and the scene is private; 0.48 WP08: ordinary toasts (reward / info / ambient) are held while the Player attribute Prologue is set, critical and action still show, expired ones are dropped (unflagged: Prologue is set only by the flagged prologue)"
  },

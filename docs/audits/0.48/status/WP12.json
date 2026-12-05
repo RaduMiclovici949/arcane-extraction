@@ -5,43 +5,43 @@
   "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §2 unassisted, §3 mobile, §4 safeguarded younger-player protocols (human tests + real devices); no measured result claimed"
  },
  "PX08-01": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: native AnalyticsService wrapper (onboarding / funnel / custom APIs, pcall, Studio-silent)"
  },
  "PX08-02": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: first-session funnel: onboarding steps 1-14 with legitimate branches"
  },
  "PX08-03": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: elapsed / sinceControl buckets for move, spell, hit, victory, loot, gate, extraction (authoritative)"
  },
  "PX08-04": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: TutorialStageLeft: last milestone / stage on leave"
  },
  "PX08-05": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: GuideEvent, GoalSelected, IndependentActivityStarted/Completed (Guided vs Independent)"
  },
  "PX08-06": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FeatureUse Encountered -> Used, HintShown (DiscoveryService:OnMarked)"
  },
  "PX08-07": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: FrustrationClassified Technical / Unclear / IntendedDifficulty / Choice (AnalyticsRules.classify)"
  },
  "PX08-08": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: RecoveryOffered -> RecoverySucceeded (loss streak)"
  },
  "PX08-09": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: UIActionFailed Single / Repeated (RecoveryService:OnFriction rule kinds, guide stale, gate left)"
  },
  "PX08-10": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: Return048 funnel RecapShown -> RecapClaimed -> ReturnResumed"
  },
  "PX08-11": {
@@ -53,15 +53,15 @@
   "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §12 Creator Hub comparables (needs a published place); no measured result claimed"
  },
  "PX08-13": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: denominator per event (Config/Analytics048, AnalyticsRules.denominator)"
  },
  "PX08-14": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.matureAt / isMature (window + buffer)"
  },
  "PX08-15": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: cohort + branch fields; Creator Hub platform split (no server device fact: seam)"
  },
  "PX08-16": {
@@ -69,11 +69,11 @@
   "evidence": "docs/audits/0.48/PLAYTEST_KIT.md §6 scorecard separate from playtime / retention (human sessions); no measured result claimed"
  },
  "PX08-17": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: SessionEnd SafeStop / ServerClose / Unknown (short voluntary stop counted positive)"
  },
  "PX08-18": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/shared/Config/Analytics048.luau, src/shared/Util/AnalyticsRules.luau, src/server/Services/Common/ExperienceAnalyticsService.luau (+ hooks AdventureGuideService:OnGuideEvent, DiscoveryService:OnMarked, ReturnService:OnRecap); tests/Analytics048.spec.luau; docs/audits/0.48/ANALYTICS.md: AnalyticsRules.rate (Wilson 95 %, descriptive below MinSample); PLAYTEST_KIT.md §11"
  },
  "PX08-19": {
