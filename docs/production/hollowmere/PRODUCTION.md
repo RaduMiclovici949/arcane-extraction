@@ -11,13 +11,13 @@ state only; it never overrides the contract.
 
 | | |
 |---|---|
-| Stage | **H02 architecture**: one representative cottage (exterior, materials, furnished interior), then founder approval before scaling |
+| Stage | **H02 village core, A9 spatial redesign** (v002 integrated in Studio as the architectural reference; layout to be expanded) |
 | H01 | **H01v2 approved as the geographical foundation** (founder, 2026-12-05). Not final art acceptance of placeholder trees, vegetation, bridges, falls, rocks, materials or lighting; terrain refinement stays authorized; H01 weaknesses carry into later stages |
 | Revision | H01v2-r1 (generator `tools/hollowmere/hollow.py`, replaces `terrain.py`'s method; `terrain.py` kept) |
 | H02 | Cottage **v005 approved as the architectural/technical quality foundation** (founder, 2026-12-05), subject to refinements; not approval of the settlement layout or of duplicating it. Scope reconciliation: [`RECONCILIATION.md`](RECONCILIATION.md) (stage definitions H01-H10, underground audit, crosswalk gap, settlement method, budgets). Persistence: `Util/ArtAssembly` + `Config/ArtAssets` rebuild the art from the asset; `tools/hollowmere/h02/rebuild.py` rebuilds the source headless |
 | Decisions 2026-12-05 | Contract §D: migration onto H01v2 at end of H02; Willowbrook after the Tavern, before spell production; no private mobile test place yet (device validation = open H10 gate OPT-07); triangle figures are investigation targets, not caps (OPT-01..05); knockdown deferred (DBG-01, Studio-only death-cause log in `DeathService`) |
-| Uploads | 2 of 1–4 used (v005 → 82746184324906; v006 → 114541267185009) |
-| Next action | Founder review of the village-core batch VC1 (`H02/village_core/REVIEW_VC1.md`: 12 buildings + site works + U01/U02 underground in Blender, crosswalk 101/101) and the **upload decision** in its §6 (the core is 27.8 MB as one GLB; the 20 MB limit means a split into uploads 3 + 4, or optimisation, or more upload authority) → Studio integration → settlement batches → end-of-H02 migration (GPL-03) |
+| Uploads | A8: as needed in H02; register `ASSET_REGISTER.md` (6 so far: cottage v005, v006; village core v001 A + B, superseded by v002 A + B; one failed processing attempt recorded) |
+| Next action | **A9 spatial correction (binding, contract §C SPA, Appendix A9):** the village-core architecture is approved, its spatial density is rejected. In order: diagnosis with the real avatar and camera (done: `H02/spatial/DIAGNOSIS.md`), standards from playable tests (`H02/spatial/STANDARDS.md`), expanded settlement blockout, validation of representative spaces, **founder review**; only then adapt the detailed buildings. Navigation fixes on the v002 layout are stopped. |
 | Not started | H03-H10, Tavern; H02 beyond the first cottage |
 
 ## 0.49 reconciliation (concise)

@@ -39,6 +39,11 @@ export type Field = {
 local Y_MIN = -40 -- bottom of the written block (multiple of 4)
 local DRY = -1000
 local BUDGET = 1 / 45 -- seconds of work between yields
+-- Roblox's mesher draws a partly filled voxel's surface ~2 studs above its
+-- occupancy height (measured H02 village core, 2026-12-06: +1.8..+2.2 at five
+-- graded points). Writing the occupancy that much lower puts the rendered and
+-- colliding ground on the data heights the buildings, floors and sockets use.
+local SURFACE_RISE = 2
 
 local function decoder(alphabet: string): { [number]: number }
 	local map = {}
@@ -170,7 +175,7 @@ function LandscapeBuilder.write(field: Field)
 					local exposed = relief > 5 or STONE[name] == true
 					for y = 1, layers do
 						local y0 = Y_MIN + (y - 1) * 4
-						local solid = math.clamp((g - y0) / 4, 0, 1)
+						local solid = math.clamp((g - SURFACE_RISE - y0) / 4, 0, 1)
 						if solid > 0 then
 							local depth = g - y0
 							-- soft ground keeps its surface material deep enough that voxel
@@ -184,9 +189,9 @@ function LandscapeBuilder.write(field: Field)
 								mx[y][z] = Enum.Material.Ground
 							end
 							ox[y][z] = solid
-						elseif wl > y0 then
+						elseif wl - SURFACE_RISE > y0 then
 							mx[y][z] = Enum.Material.Water
-							ox[y][z] = math.clamp((wl - y0) / 4, 0, 1)
+							ox[y][z] = math.clamp((wl - SURFACE_RISE - y0) / 4, 0, 1)
 						else
 							mx[y][z] = Enum.Material.Air
 							ox[y][z] = 0
@@ -307,7 +312,8 @@ local function tree(parent: Instance, field: Field, x: number, z: number, s: num
 	end
 end
 
-function LandscapeBuilder.trees(field: Field, parent: Instance)
+-- skip(x, z): true where something else now stands (the H02 village core)
+function LandscapeBuilder.trees(field: Field, parent: Instance, skip: ((number, number) -> boolean)?)
 	local folder = Instance.new("Folder")
 	folder.Name = "H01Vegetation"
 	folder.Parent = parent
@@ -315,7 +321,7 @@ function LandscapeBuilder.trees(field: Field, parent: Instance)
 	local count = 0
 	for entry in string.gmatch(field.data.trees, "[^;]+") do
 		local x, z, s, k = string.match(entry, "^(-?%d+),(-?%d+),([%d%.]+),(%d+)$")
-		if x and z and s and k then
+		if x and z and s and k and not (skip and skip(tonumber(x) :: number, tonumber(z) :: number)) then
 			tree(
 				batch,
 				field,
@@ -336,7 +342,7 @@ function LandscapeBuilder.trees(field: Field, parent: Instance)
 	return count
 end
 
-function LandscapeBuilder.blocks(field: Field, parent: Instance)
+function LandscapeBuilder.blocks(field: Field, parent: Instance, skip: ((number, number) -> boolean)?)
 	local folder = Instance.new("Folder")
 	folder.Name = "H01Massing"
 	folder:SetAttribute("H01Massing", true) -- placeholder silhouettes; architecture is H02
@@ -346,6 +352,9 @@ function LandscapeBuilder.blocks(field: Field, parent: Instance)
 		local n = table.create(10)
 		for k = 2, 11 do
 			n[k - 1] = tonumber(v[k]) :: number
+		end
+		if skip and skip(n[1], n[3]) then
+			continue
 		end
 		local cf = CFrame.new(n[1], n[2], n[3]) * CFrame.Angles(0, n[7], 0) * CFrame.Angles(0, 0, n[9])
 		part(folder, v[1], Vector3.new(n[4], n[5], n[6]), cf, palette[n[8] + 1], n[10] == 1)

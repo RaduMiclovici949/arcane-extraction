@@ -85,6 +85,7 @@ for k in range(7):
     box("Iron", hc + V((-1.5 + k * 0.5, 0.18, 0)), (0.18, 0.2, 3.2))
 box("Iron", hc + V((0, 0.2, 0)), (3.4, 0.22, 0.3))
 b.socket("U02.Hatch", tuple(hc), "underground_entry", lock="breach")
+b.doors.append(dict(id="U02.Hatch", c=list(hc + V((0, -0.1, 0))), size=[4.4, 0.6, 4.4], n=[0.0, 1.0, 0.0], lock="breach"))
 
 # ---- Market Street: a sett gutter down the crown, a stepped footway on its north side where it is steep
 ms = [V((x, 0, z)) for x, z in next(s for s in SITE.plan["streets"] if s["id"] == "MarketStreet")["pts"]]
@@ -163,6 +164,7 @@ box("Ashlar", sh + V((0, -0.1, 0)), (4.0, 0.5, 4.0), chamfer=0.08)
 for k in range(6):
     box("Iron", sh + V((-1.25 + k * 0.5, 0.18, 0)), (0.18, 0.2, 3.0))
 b.socket("U02.Shaft.TownHall", tuple(sh), "underground_entry")
+b.doors.append(dict(id="U02.Shaft.TownHall", c=list(sh + V((0, -0.1, 0))), size=[4.0, 0.6, 4.0], n=[0.0, 1.0, 0.0], lock="none"))
 b.socket("H.G2 Town Hall Arch", (cx - TH["d"] / 2, fy, cz), "fixture")
 
 

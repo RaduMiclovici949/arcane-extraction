@@ -308,6 +308,7 @@ class Bld:
     def __init__(self, bid, label):
         self.id, self.label = bid, label
         self.sockets, self.glass, self.lights, self.fx, self.colliders, self.doors, self.inst = [], [], [], [], [], [], []
+        self.ladders = []   # climbable runs for Studio (TrussParts): p0 foot, p1 head, width
         self.skip = []          # roof covering skipped inside these (x0, x1, z0, z1, ymin): chimney stacks
         self.ground = lambda x, z: -3.0
         self.tint = {}
@@ -415,12 +416,22 @@ def brace(w, a, b, bow=0.6, width=0.55, key="Oak"):
     sweep(key, pts, w["t"] * 0.92, width, up=w["n"])
 
 
+def wall_colliders(w, v0, v1, holes, a=0.0, b=None):
+    """invisible gameplay walls (Studio): one box per solid rectangle; every opening stays open (doors walk through,
+    windows are closed by their glass pane colliders)"""
+    b = w["L"] if b is None else b
+    for r_ in wall_rects(b, v0, v1, holes, a):
+        if r_[1] - r_[0] > 0.05 and r_[3] - r_[2] > 0.05:
+            B().collider(wp(w, (r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2), (r_[1] - r_[0], r_[3] - r_[2], w["t"]), wbasis(w))
+
+
 def frame_storey(w, v0, v1, ops=(), close=False, trim=(0.0, 0.0), rail=0.42, spacing=6.0, braces=True, sole=True,
                  key="Oak", pkey="Plaster", plate=True, posts_extra=()):
     """a timber-framed storey from v0 (sole underside) to v1 (plate top). ops: openings dicts (u0,u1,v0,v1,kind)."""
     a, b = trim[0], w["L"] - trim[1]
     holes = [(o["u0"], o["u1"], o["v0"], o["v1"]) for o in ops]
     plaster(w, [r for r in wall_rects(b, v0, v1, holes, a)], key=pkey)
+    wall_colliders(w, v0, v1, holes, a, b)
     sv = (v0, v0 + 0.8)
     pv = (v1 - 0.8, v1)
     if sole:
@@ -590,6 +601,7 @@ def stone_storey(w, v0, v1, ops=(), style="rubble", key="Stone", dkey="Ashlar", 
         quoin = (False, False)
     a, b = trim[0], w["L"] - trim[1]
     holes = [(o["u0"], o["u1"], o["v0"], o["v1"]) for o in ops]
+    wall_colliders(w, v0, v1, holes, a, b)
     for r_ in wall_rects(b, v0, v1, holes, a):
         box("Stone_Core" if key == "Stone" else key + "_Core", wp(w, (r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2, -0.15),
             (r_[1] - r_[0], r_[3] - r_[2], t - 0.6), wbasis(w))
@@ -1168,6 +1180,11 @@ def roof(x0, x1, z0, z1, y, pitch=50.0, axis="x", eave=1.8, verge=1.4, cover_kin
             ex = D((0, 0, 1 if sgn < 0 else -1))
             planes.append((end, Plane(E0, ex, es, [(-wdt, 0.0), (wdt, 0.0), (0.0, wdt / cp)])))
     hl = holes or {}
+    for name, P in planes:   # a walkable slab under each roof plane (roof ladders, chases over the roofs)
+        xs, ts = [q[0] for q in P.poly], [q[1] for q in P.poly]
+        nrm = P.n if P.n.y > 0 else -P.n
+        B().collider(P.at((min(xs) + max(xs)) / 2, (min(ts) + max(ts)) / 2) - nrm * 0.4, (max(xs) - min(xs), max(ts) - min(ts), 0.8),
+                     Matrix((P.ex, P.es, P.ex.cross(P.es))).transposed())
     for name, P in planes:
         if deckit:
             deck(P, seed=seed_of(seed, name), rafters=cover_kind != "thatch" or True)
@@ -1508,8 +1525,17 @@ def dome_oven(c, r=3.2, yaw=0.0, mouth=(1.8, 1.6), key="Brick_Oven"):
     B().collider(c + V((0, 2.8, 0)), (2 * r + 1.4, 5.6, 2 * r + 1.4), m)
 
 
+def climb(p0, p1, width):
+    """record a climbable run (Studio builds an invisible TrussPart along it)"""
+    p0, p1 = V(p0), V(p1)
+    if XF[0] is not None:
+        p0, p1 = XF[0] @ p0, XF[0] @ p1
+    B().ladders.append(dict(p0=list(p0), p1=list(p1), width=width))
+
+
 def ladder(p0, p1, width=2.2, key="Oak"):
     p0, p1 = V(p0), V(p1)
+    climb(p0, p1, width)
     d = (p1 - p0)
     side = d.cross(YV).normalized() if abs(d.normalized().y) < 0.99 else V((1, 0, 0))
     for s in (-1, 1):

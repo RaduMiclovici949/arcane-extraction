@@ -4,7 +4,7 @@
 and for every delegated agent. It consolidates every founder directive given for Hollowmere production. Each
 requirement has an id, a stage and an acceptance obligation. Appendix A holds the founder's directives
 **verbatim**: they were recovered from the session transcript (`e1c0fe8f…jsonl`, user messages 6, 1825, 3092, 5635,
-7027), and every message was complete, none truncated. Where this summary and Appendix A differ, **Appendix A
+7027; A6–A9 recorded as given), and every message was complete, none truncated. Where this summary and Appendix A differ, **Appendix A
 governs**.
 
 - **Delegation:** a delegated agent receives the requirement ids and sections relevant to its task, copied from this
@@ -206,6 +206,22 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | ACC-03 | Plus: every open 0.49 `CHECKPOINT.md` item resolved or explicitly re-decided; crosswalk regression; full test suite; OPT-07 device gate; Contract 07 golden gates and Contract 08 SC08 evidence. |
 | ACC-04 | Hollowmere is complete only when the founder explicitly accepts it. The Tavern starts only with founder authorization. |
 
+### SPA — spatial quality and playability (A9; every settlement, building, interior and underground space from H02 on, the Tavern, Willowbrook and later regions)
+
+Spatial quality and gameplay usability rank **equal to** artistic quality. The numeric standards live in
+`H02/spatial/STANDARDS.md` and are set by playable tests with the real avatar and camera, not by assumption.
+
+| Id | Requirement | Stage | Acceptance |
+|---|---|---|---|
+| SPA-01 | Preserve the approved architectural language, identities, materials, construction detail, storytelling, furniture quality and occupant design. Never fix crowding by simplifying buildings or by a uniform scale multiplier; doors, windows and furniture keep believable proportions while the spaces around them grow. | all | Side-by-side before/after views. |
+| SPA-02 | Design for the game: actual avatar size, third-person camera distance, rotation and obstruction, walking, sprinting, jumping, turning, three-player squads passing each other, combat, spellcasting, dodging and escape, NPC routes and schedules, container use and burglary, mobile controls and camera, readability and orientation. Historical references set the look, not the dimensions. | all | Studio walk + camera captures with the real avatar. |
+| SPA-03 | Intentional negative space: open communal spaces, comfortable circulation, generous interior walkways, readable entrances, spacious commercial interiors, real gardens and courtyards, clear sightlines, transitions between dense and open. Narrow alleys only as deliberate, named exceptions. | all | Plan shows each exception and why. |
+| SPA-04 | Method, in order: (1) diagnose with the real avatar and camera; (2) standards from playable tests; (3) expanded blockout; (4) validate representative commercial and residential interiors, stairs, streets, yards and underground; (5) **founder review**; (6) only then adapt the detailed architecture. | H02 + every later settlement | Founder approves the spatial direction before detailed rebuilds. |
+| SPA-05 | Four separate bars, all required: technically reachable, comfortably navigable, visually readable, enjoyable. Validate with real player movement and camera, not only pathfinding, overlap checks, area sums or automated tests. | all | Walk evidence per representative space. |
+| SPA-06 | The underground (U01 cellar, sewers, basements, strongrooms, connections) meets the same standards. | all | Studio walk + captures. |
+| SPA-07 | Content stays: canonical content, stable ids, occupants, containers, quests, extraction points, NPC activities, underground spaces, gameplay dependencies; the 101-row crosswalk stays binding. Spatial redesign is authorized, silent removal is not. | all | Crosswalk re-run after each layout change. |
+| SPA-08 | Looks-first stays binding: no quality cut for triangles, file size or upload count (A8 uploads continue). Optimize after the visual and spatial quality is set. | all | — |
+
 ## D. Founder decision log
 
 | Date | Decision |
@@ -222,6 +238,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | (A7) **Cottage v006 approved** as the Hollowmere residential golden sample and architectural benchmark (construction language, not a template). **Masterplan r5 approved** as the village-core production foundation (dimensions remain refinable). Hobb Ember approved provisionally (low scope, no systems). Next: the village-core production batch as one place (square, Market Street, Market Place, Weighhouse, Bakery, Apothecary, Jeweler, Smithy, Watch Post, Mayor's House, key homes, yards, lanes, steps, retaining walls, stalls, plot boundaries), distinct building identities, underground (U01, U02, basements, tunnels) built with the surface, gameplay mapping preserved; looks before triangle optimization. |
 
 | 2026-12-06 | (A8) **Option C approved** (village-core upload decision, `REVIEW_VC1.md` §6): additional uploads as reasonably necessary throughout H02; the four-upload limit is no longer binding; no visual-quality sacrifice to fit an upload count or file size; logical splits; asset register required; full-quality village-core Studio integration (terrain grading, underground carving, colliders, traversal, gameplay marker validation); refinement/optimization stays possible after representative performance testing. No merge to main, tag or publish without explicit approval. |
+| 2026-12-06 | (A9) **Mandatory spatial design correction** after the founder's Studio inspection of village core v002: the buildings' architecture, identities, materials and detail are approved and must be preserved; the settlement and the interiors are rejected as overcrowded. Full authority to expand the core geographically, enlarge footprints, rooms, streets, square, market place, yards and underground; r5 plots and current dimensions are not binding. Design for the third-person Roblox avatar, camera, squad of three, combat, NPCs, burglary and mobile; intentional negative space; narrow alleys only as deliberate exceptions. Method: diagnose with the real avatar and camera → standards from playable tests → expanded blockout → validate representative spaces → **founder review** → only then adapt the detailed architecture (no uniform scale multiplier). Navigation fixes on layouts to be redesigned are stopped. Crosswalk (101 rows) and all canonical content stay binding. Applies to every later settlement, building, interior, underground, the Tavern, Willowbrook and other regions (§C SPA). |
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
 Checked line by line against Appendix A4 (12 sections) and A1. **Covered** = adequately in `RECONCILIATION.md`;
@@ -2136,3 +2153,167 @@ Proceed with full-quality village-core integration into Studio, including terrai
 Preserve the ability to refine and optimize assets after representative performance testing.
 
 Do not merge to main, tag or publish the game without my explicit approval.
+
+### A9 — Mandatory founder spatial design correction (2026-12-06, after the founder's Studio inspection of the village core v002)
+
+# H02 — Mandatory Founder Spatial Design Correction
+
+Stop the current navigation remediation temporarily and review this founder feedback before proceeding.
+
+I have personally inspected the village core in Studio.
+
+**The buildings look incredible. The architectural quality, individuality, materials and attention to detail are exactly the direction I want. However, the settlement is extremely overcrowded, both inside and outside the buildings. This is a major level-design problem.**
+
+I am not rejecting the architectural direction. I am rejecting the current spatial proportions and density.
+
+## 1. Preserve the artistic quality
+
+Preserve the existing architectural language, building identities, materials, construction details, environmental storytelling, furniture quality and occupant-specific designs.
+
+Do not solve overcrowding by making buildings visually simplistic, removing their personalities or reverting to generic boxes.
+
+The architectural work is valuable and should be reused wherever possible.
+
+## 2. Redesign the settlement spatially
+
+You have full creative authority to:
+
+- Expand the entire village core geographically.
+- Increase building footprints and room dimensions.
+- Relocate, rotate and reposition buildings.
+- Extend and widen streets.
+- Enlarge the Village Square and Market Place.
+- Increase separation between buildings.
+- Expand gardens, courtyards, working yards and residential plots.
+- Reshape local terrain, elevations and road connections.
+- Reconsider floor counts and internal layouts.
+- Reposition furniture and decorative objects.
+- Expand underground rooms, corridors and entrances.
+
+Do not treat masterplan r5, existing plot boundaries or current building dimensions as immutable constraints.
+
+If the settlement needs significantly more land, use more land. Do not compress it artificially.
+
+## 3. Design for a video game, not historical architectural realism
+
+Arcane Extraction is a third-person Roblox extraction RPG, not a medieval architectural simulator.
+
+Historical references should inform the aesthetics, not dictate restrictive spatial dimensions.
+
+Account for:
+
+- Actual player avatar dimensions.
+- Third-person camera distance, rotation and obstruction.
+- Comfortable walking, sprinting, jumping and turning.
+- Three-player squad movement.
+- Players passing one another comfortably.
+- Combat, spellcasting, dodging and escape routes where applicable.
+- NPC navigation and daily schedules.
+- Container interaction and burglary.
+- Mobile controls and camera limitations.
+- Clear visual readability and environmental orientation.
+
+A room is not acceptable merely because its furniture mathematically fits or because one player can technically enter it.
+
+Spaces must feel comfortable, natural and enjoyable to use.
+
+## 4. Introduce intentional negative space
+
+The village currently feels excessively dense.
+
+Not every available square stud needs to contain furniture, props, buildings, fences or decorations.
+
+Create intentional breathing room through:
+
+- Open communal spaces.
+- Comfortable circulation areas.
+- Generous interior walkways.
+- Visually readable entrances.
+- Spacious commercial interiors.
+- Believable gardens and courtyards.
+- Clear sightlines.
+- Natural transitions between dense and open areas.
+
+Some narrow medieval alleys are desirable for atmosphere and gameplay variety, but they must be deliberate exceptions rather than the dominant experience.
+
+## 5. Correct the production methodology
+
+The existing construction pipeline has demonstrated that it can produce beautiful architecture.
+
+The missing discipline is gameplay-oriented level design and spatial validation.
+
+Review your installed skills and identify any relevant level-design, environmental composition, Roblox world-building and game-design guidance. Research professional third-person game level-design methodologies, player-scale spatial design, camera clearance and playable settlement design where necessary.
+
+Translate that research into actionable production rules.
+
+Do not simply generate another extensive theoretical document.
+
+Before rebuilding all twelve buildings:
+
+1. Diagnose the existing spatial problems using the actual Roblox avatar and camera.
+2. Establish appropriate spatial standards through playable tests rather than arbitrary numerical assumptions.
+3. Produce an expanded settlement blockout.
+4. Validate representative commercial interiors, residential interiors, stairs, streets, yards and underground spaces.
+5. Present the revised spatial direction for founder review.
+6. Only then adapt the existing detailed architecture to the validated spatial layout.
+
+Reuse the existing procedural construction kit and assets intelligently.
+
+Do not blindly apply a uniform scale multiplier to every object. Preserve believable proportions for furniture, doors, windows and decorative elements while redesigning the spaces around them.
+
+## 6. Navigation is necessary but insufficient
+
+The current pathfinder result of 29 reachable targets out of 114 is concerning.
+
+However, resolving pathfinding failures alone will not satisfy this correction.
+
+Distinguish between:
+
+- Technically reachable.
+- Comfortably navigable.
+- Visually readable.
+- Enjoyable to explore and play within.
+
+All four matter.
+
+Validate using actual player movement and camera behavior, not exclusively pathfinding, geometric overlap checks, room-area calculations or automated tests.
+
+Do not waste time individually correcting navigation defects in layouts that will subsequently be redesigned.
+
+## 7. Preserve gameplay and underground content
+
+Preserve all canonical content, stable IDs, occupant assignments, loot containers, quest locations, extraction points, NPC activities, underground spaces and gameplay dependencies.
+
+The existing 101-row crosswalk remains binding.
+
+Spatial redesign is authorized; silent content removal is not.
+
+Apply the same spatial quality requirements to the Under-Market Cellar, sewers, basements, strongrooms and underground connections.
+
+## 8. Performance and asset production
+
+The existing looks-first directive remains binding.
+
+Do not reduce artistic quality solely to meet triangle targets, file-size limits or upload counts.
+
+Additional reasonable asset uploads remain authorized under A8.
+
+Measure performance and optimize intelligently after the intended visual and spatial quality has been established.
+
+## 9. Permanent production requirement
+
+Record this entire founder message verbatim in the permanent FOUNDER_PRODUCTION_CONTRACT.md and update the relevant production instructions.
+
+This correction applies not only to the village core but to every subsequent Hollowmere settlement, building, interior, underground environment, the Wizard's Tavern, Willowbrook and future regional production.
+
+Do not lose these requirements during context compaction.
+
+## Final direction
+
+The buildings themselves are incredible. Preserve that achievement.
+
+But I want a beautiful, spacious, immersive and genuinely playable world — not an overcrowded architectural exhibition.
+
+Treat spatial quality and gameplay usability as equally important as artistic quality.
+
+Continue on the existing Hollowmere production branch. Do not merge, tag or publish without my approval.

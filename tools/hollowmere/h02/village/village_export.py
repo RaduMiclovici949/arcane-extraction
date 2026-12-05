@@ -36,6 +36,8 @@ for ob in list(bpy.data.objects):
 # ---- the export collections: one GLB per group (`--groups P01,P04|P03,SITE,UNDER`; default: everything in one)
 GROUPS = [g.split(",") for g in opt("--groups", "").split("|")] if opt("--groups") else [None]  # noqa: F821
 files = []
+if "--no-glb" in args:  # noqa: F821  (layout-only run: the meshes are already exported and uploaded)
+    GROUPS = []
 for gi, grp in enumerate(GROUPS):
     EX = bpy.data.collections.new(f"VillageCore_Export_{gi}")
     scene.collection.children.link(EX)  # noqa: F821
@@ -101,17 +103,25 @@ for pid, rec in built.items():  # noqa: F821
     R, t = to_world(rec)
     P = lambda p: rnd(R @ Vector(p) + t)
     N = lambda n: rnd(R @ Vector(n), 4)
+    plot = rec.get("plot")
+    air = [dict(c=P(a["c"]), size=rnd(a["size"]), basis=[N(x) for x in a["basis"]]) for a in getattr(b, "air", [])]
+    if plot:   # the building's interior above the floor, and its basements (CARVES), are cut out of the terrain
+        hw, hd = plot["w"] / 2, plot["d"] / 2
+        air.append(dict(c=P((0.0, 15.0 - 0.3, 0.0)), size=[plot["w"] - 0.6, 30.0, plot["d"] - 0.6], basis=[N(x) for x in Matrix.Identity(3).col]))
+        for x0, x1, z0, z1, y in rec.get("carves", []):
+            air.append(dict(c=P(((x0 + x1) / 2, y / 2 - 0.5, (z0 + z1) / 2)), size=[x1 - x0, -y + 1.0, z1 - z0],
+                            basis=[N(x) for x in Matrix.Identity(3).col]))
     out["targets"][pid] = dict(
         label=b.label,
-        floor_y=rec["plot"]["floor_y"] if rec.get("plot") else None,
+        floor_y=plot["floor_y"] if plot else None,
         colliders=[dict(c=P(c["c"]), size=rnd(c["size"]), basis=[N(x) for x in c["basis"]]) for c in b.colliders],
         sockets=[dict(s, p=P(s["p"]), n=N(s["n"])) for s in b.sockets],
         lights=[dict(l, p=P(l["p"])) for l in b.lights],
-        fx=[dict(f, **({"p": P(f["p"])} if "p" in f else {})) for f in b.fx],
-        doors=b.doors,
-        glass=[dict(g, **({"c": P(g["c"])} if "c" in g else {})) for g in b.glass],
-        carves=[dict(poly=[P((x, 0.0, z))[0::2] for x, z in ((c[0], c[2]), (c[1], c[2]), (c[1], c[3]), (c[0], c[3]))],
-                     y=rnd([t.y + c[4]])[0]) for c in rec.get("carves", [])],
+        fx=[dict(f, p=P(f["p"]), n=N(f.get("n", (0, 1, 0)))) for f in b.fx],
+        doors=[dict(d, c=P(d["c"]), n=N(d["n"])) for d in b.doors],
+        ladders=[dict(p0=P(l["p0"]), p1=P(l["p1"]), width=l["width"]) for l in getattr(b, "ladders", [])],
+        glass=[dict(g, c=P(g["c"]), basis=[N(x) for x in g["basis"]]) for g in b.glass],
+        air=air,
     )
 json.dump(out, open(STEM + ".layout.json", "w", encoding="utf-8"), indent=1, default=list)
 print("LAYOUT", STEM + ".layout.json", {k: len(v["colliders"]) for k, v in out["targets"].items()})

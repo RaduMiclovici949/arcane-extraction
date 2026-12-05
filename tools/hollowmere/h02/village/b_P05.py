@@ -127,11 +127,12 @@ for z in (landing_z0, -7.2, 1.0):
 balustrade((gx - 1.2, 13.0, landing_z0), (gx - 1.2, 13.0, -7.2))
 
 # ---- floor 2: Edmund's rooms
-place("Bed", bed_unit, (2.6, 25.0, -3.0), Matrix.Identity(3))
-table((-2.0, 25.0, 3.0), L=4.4, Wd=2.6, h=3.4)
-bench((-2.0, 25.0, 5.0), L=4.0)
-b.socket("H.N06.home", (-1.0, 25.0, 1.0), "npc_home")
-b.socket("H.N06.bed", (2.6, 25.0, -3.0), "npc_rest")
+# free floor: x -1.2..4.2 (the stairwell takes the west third), z -5.7..5.7; the stair head lands at the front-west
+# corner, so a 2-stud landing stays clear there; the bed runs along the east side, a small table by the hearth
+place("Bed", bed_unit, (1.8, 25.0, -1.6), Matrix.Identity(3))
+table((2.0, 25.0, 4.6), L=2.4, Wd=1.8, h=3.0)
+b.socket("H.N06.home", (0.2, 25.0, 3.0), "npc_home", n=(1, 0, 0))
+b.socket("H.N06.bed", (1.8, 25.0, -1.6), "npc_rest")
 hearth(SW["right"], 4.0, width=3.4, height=3.8, depth=1.4)
 
 # ---- roof: steep slate, ridge parallel to the market; crow-stepped coped side gables; chimney on the west gable

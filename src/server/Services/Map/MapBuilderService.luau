@@ -31,6 +31,7 @@ local Build = require(script.Parent.Parent.Parent.Util.Build)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local ExploreWorld = require(script.Parent.Parent.Parent.Util.ExploreWorld)
 local ArtAssembly = require(script.Parent.Parent.Parent.Util.ArtAssembly)
+local VillageAssembly = require(script.Parent.Parent.Parent.Util.VillageAssembly)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
@@ -1221,13 +1222,35 @@ end
 -- Hollowmere production H01 (Studio only): Workspace LandscapePreview =
 -- "Hollowmere" builds just the generated landscape (no buildings, NPCs or
 -- enemies) so the founder can walk and fly the terrain before architecture.
-local function landscapePreview(): boolean
+-- H02 (A8): LandscapePreview = "HollowmereVillage" adds the village core: the
+-- graded terrain layer, the two uploaded village-core models with their
+-- colliders, glass, lights, doors (standing open for the review walk) and
+-- gameplay sockets, and the interiors, cellar and sewer carved out of the
+-- terrain. Review only: nothing here is saved into the place.
+local VILLAGE_SPAWN = Vector3.new(84, 0, -212) -- the upper square, facing up Market Street
+local function landscapePreview(village: boolean): boolean
 	local config = (script.Parent.Parent.Parent :: any).Config.Landscape
 	local field = LandscapeBuilder.decode(
 		require(config.HollowmereLandscape) :: any,
 		{ require(config.HollowmereHeightsA) :: any, require(config.HollowmereHeightsB) :: any },
 		require(config.HollowmereSurface) :: any
 	)
+	local layer = if village then require(config.HollowmereVillageCore) :: any else nil
+	local graded = if layer then VillageAssembly.grade(field, layer) else 0
+	local skip = if layer then VillageAssembly.clearance(layer, 6) else nil
+	-- H01 placeholder massing gives way across the whole village-core window,
+	-- except the river bridges (placeholders standing over water)
+	local massSkip = if layer
+		then function(x: number, z: number): boolean
+			if not VillageAssembly.inWindow(layer, x, z) then
+				return false
+			end
+			local d = field.data
+			local i = math.clamp(math.round((z + d.extent) / d.cell) + 1, 1, d.size)
+			local j = math.clamp(math.round((x + d.extent) / d.cell) + 1, 1, d.size)
+			return field.w[i][j] < -500
+		end
+		else nil
 	clearPlaceholder()
 	local root = Instance.new("Folder")
 	root.Name = "Hollowmere Landscape Preview"
@@ -1240,7 +1263,9 @@ local function landscapePreview(): boolean
 			spawn.Name = `PreviewSpawn{i}`
 			spawn.Anchored = true
 			spawn.Size = Vector3.new(8, 1, 8)
-			local at = site.at + if i == 1 then Vector3.zero else Vector3.new(0, 0, 18) -- in front of the building
+			local at = if village and i == 1
+				then VILLAGE_SPAWN
+				else site.at + if i == 1 then Vector3.zero else Vector3.new(0, 0, 18) -- in front of the building
 			spawn.CFrame = CFrame.new(at.X, LandscapeBuilder.heightAt(field, at.X, at.Z) + 0.6, at.Z)
 			spawn.Transparency = 1
 			spawn.Neutral = true
@@ -1248,14 +1273,33 @@ local function landscapePreview(): boolean
 			spawn.Parent = root
 		end
 	end
-	LandscapeBuilder.blocks(field, root)
+	LandscapeBuilder.blocks(field, root, massSkip)
 	LandscapeBuilder.falls(field, root)
 	root.Parent = workspace
 	task.spawn(function()
 		local t = os.clock()
 		LandscapeBuilder.write(field)
-		previewCottage(root, (require(Shared.Config.Layouts.Hollowmere) :: any).buildings)
-		local trees = LandscapeBuilder.trees(field, root)
+		if village then
+			local carved = VillageAssembly.carve(function(x: number, z: number): number
+				return LandscapeBuilder.heightAt(field, x, z)
+			end)
+			local core = VillageAssembly.place(root, true)
+			local checked, findings = 0, {} :: { VillageAssembly.Finding }
+			if core then
+				checked, findings = VillageAssembly.validate(core)
+			end
+			for _, f in findings do
+				warn(`[MapBuilderService] village socket {f.id} ({f.kind}, {f.target}): {f.problem}`)
+			end
+			print(
+				`[MapBuilderService] H02 village core: {graded} graded samples, {carved} air volumes, {if core
+					then "placed"
+					else "NOT placed"}, sockets {checked - #findings}/{checked} valid`
+			)
+		else
+			previewCottage(root, (require(Shared.Config.Layouts.Hollowmere) :: any).buildings)
+		end
+		local trees = LandscapeBuilder.trees(field, root, skip)
 		print(
 			`[MapBuilderService] H01 landscape {field.data.revision}: terrain + {trees} trees in {math.round(
 				(os.clock() - t) * 10
@@ -1266,8 +1310,9 @@ local function landscapePreview(): boolean
 end
 
 function MapBuilderService:Init(_registry)
-	if RunService:IsStudio() and workspace:GetAttribute("LandscapePreview") == "Hollowmere" then
-		landscapePreview()
+	local preview = workspace:GetAttribute("LandscapePreview")
+	if RunService:IsStudio() and (preview == "Hollowmere" or preview == "HollowmereVillage") then
+		landscapePreview(preview == "HollowmereVillage")
 		return
 	end
 	if #CollectionService:GetTagged(MapTags.Building) > 0 then
