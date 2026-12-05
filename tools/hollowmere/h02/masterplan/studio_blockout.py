@@ -31,12 +31,18 @@ def roof(c, y0, w, d, yaw, pitch, m, along_front=True, over=1.2):
 for p in plan["plots"]:
     c, yaw, w, d, y0, pid = p["centre"], p["yaw"], p["w"], p["d"], p["floor_y"], p["id"]
     box(c, y0 - 2 - p["fill_studs"], w + 0.6, 2 + p["fill_studs"], d + 0.6, yaw, STONE)
-    if pid == "P01":
-        for k in range(5):
-            box(loc(c, yaw, -w / 2 + 1 + k * (w - 2) / 4, d / 2 - 1), y0, 1.4, 8, 1.4, yaw, STONE)
-        box(loc(c, yaw, 0, -2), y0, w - 2, 8, d - 6, yaw, STONE)
-        box(c, y0 + 8, w, 8, d, yaw, PLASTER)
-        roof(c, y0 + 16, w, d, yaw, 52, SLATE)
+    if pid == "P01":  # island hall: arcade on all four sides, core, vault slab, hall above, hipped roof, balcony
+        for sn in (-1, 1):
+            for k in range(5):
+                box(loc(c, yaw, -w / 2 + 1 + k * (w - 2) / 4, sn * (d / 2 - 0.7)), y0, 1.4, 8, 1.4, yaw, STONE)
+        for su in (-1, 1):
+            for k in range(1, 6):
+                box(loc(c, yaw, su * (w / 2 - 0.7), -d / 2 + 0.7 + k * (d - 1.4) / 6), y0, 1.4, 8, 1.4, yaw, STONE)
+        box(c, y0, w - 8, 8, d - 10, yaw, STONE)
+        box(c, y0 + 7.4, w, 1.2, d, yaw, STONE)
+        box(c, y0 + 8.6, w - 1, 8, d - 1, yaw, PLASTER)
+        roof(c, y0 + 16.6, w - 1, d - 1, yaw, 48, SLATE, along_front=False)
+        box(loc(c, yaw, 0, -d / 2 - 1.2), y0 + 9, 8, 0.6, 2.4, yaw, TIMBER)
     elif pid == "P02":
         box(c, y0, w, 18, d, yaw, STONE)
         roof(c, y0 + 18, w, d, yaw, 40, SLATE)
@@ -78,17 +84,39 @@ for p in plan["plots"]:
         box(c, y0, w, 9, d, yaw, PLASTER)
         roof(c, y0 + 9, w, d, yaw, 50, SLATE)
         box(loc(c, yaw, -w / 2 - 1, 0), y0, 2.6, 22, 5, yaw, STONE)
+    elif pid in ("P11", "P12"):
+        box(c, y0, w, STOREY, d, yaw, STONE)
+        box(loc(c, yaw, 0, 0.6), y0 + STOREY, w, STOREY - 1, d + 1.2, yaw, PLASTER)
+        roof(loc(c, yaw, 0, 0.6), y0 + 2 * STOREY - 1, w, d + 1.2, yaw, 52, SLATE if pid == "P12" else TILE,
+             along_front=pid == "P12")
+        box(loc(c, yaw, w / 2 - 1.5, -d / 4), y0, 2, 22, 2, yaw, STONE)
+    elif pid == "P13":
+        box(c, y0, w, 2 * STOREY - 2, d, yaw, STONE)
+        roof(c, y0 + 2 * STOREY - 2, w, d, yaw, 56, TILE, along_front=False)
     elif pid == "P10":
         box(c, y0, w, 18, d, yaw, STONE)
         roof(c, y0 + 18, w, d, yaw, 45, SLATE)
         t = loc(c, yaw, 0, d / 2 - 3)
         box(t, y0, 6, 34, 6, yaw, STONE)
         roof(t, y0 + 34, 6, 6, yaw, 68, SLATE, over=0.4)
+    if p.get("base") == "undercroft":
+        box(loc(c, yaw, 0, -d / 4), y0 - STOREY, w, STOREY, d / 2, yaw, STONE)
+    if p.get("base") == "podium":
+        box(c, y0 - 2 - p["fill_studs"], w + 8, 2 + p["fill_studs"], d + 8, yaw, STONE)
+        box(loc(c, yaw, 0, d / 2 + 6), y0 - 1.2, w - 6, 1.2, 4, yaw, STONE)
 for mk in plan["marks"]:
     x, z = mk["at"]
     if mk["label"] == "well":
         P.append(("b", x, 34.7, z, 3.4, 2.4, 3.4, 0.0, (150, 146, 138), "Slate"))
         P.append(("b", x, 39.3, z, 4.4, 0.6, 4.4, 0.4, (78, 84, 98), "Slate"))
+        for dx in (-1.4, 1.4):
+            P.append(("b", x + dx, 37.5, z, 0.4, 3.2, 0.4, 0.0, (92, 72, 56), "Wood"))
+    elif mk["label"] == "market stalls":
+        for r, dz in enumerate((-7, 0, 7)):
+            for k in range(3):  # between the Weighhouse arcade (x 128) and the Town Hall steps (x 148)
+                sx, sz = x - 5 + k * 5.5 + (r % 2) * 1.5, z + dz + (k - 1) * 0.6
+                P.append(("b", sx, 40.5 + 4.2, sz, 4.4, 0.4, 3.2, 0.08 * (k - r), (150, 84, 64) if (r + k) % 2 else (222, 212, 190), "Fabric"))
+                P.append(("b", sx, 40.5 + 0.5, sz, 3.8, 1.0, 1.4, 0.08 * (k - r), (92, 72, 56), "Wood"))
 
 out = ["local items = {"]
 for e in P:
@@ -145,7 +173,7 @@ if root then
 		for _, b in m:GetDescendants() do
 			if b:IsA("BasePart") then
 				local q = b.Position
-				if q.X > 20 and q.X < 160 and q.Z > -260 and q.Z < -150 then
+				if q.X > 20 and q.X < 185 and q.Z > -275 and q.Z < -150 then
 					b.Transparency = 1
 					b.CanCollide = false
 					hidden += 1

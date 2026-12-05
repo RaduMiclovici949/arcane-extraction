@@ -105,7 +105,7 @@ for j in range(len(zs) - 1):
         faces.append((idx[(i, j)], idx[(i + 1, j)], idx[(i + 1, j + 1)], idx[(i, j + 1)]))
         cx, cz = xs[i] + STEP / 2, zs[j] + STEP / 2
         k = 0
-        if inside((cx, cz), sq["poly"]):
+        if any(inside((cx, cz), o["poly"]) for o in plan.get("open", [sq])):
             k = 1
         else:
             for st in plan["streets"]:
@@ -171,14 +171,22 @@ for p in plan["plots"]:
     fl = p["floors"]
     pid = p["id"]
     plinth = box(f"{pid}_plinth", c, (w + 0.6, 2.0 + p["fill_studs"], d + 0.6), yaw, M["stone"], y0 - 2.0 - p["fill_studs"] + 0.6)
-    if pid == "P01":  # Weighhouse: open stone arcade ground floor + timber hall above, steep slate roof, lantern
-        for k in range(5):
-            u = -w / 2 + 1 + k * (w - 2) / 4
-            box(f"{pid}_pier{k}", local(c, yaw, u, d / 2 - 1), (1.4, 8, 1.4), yaw, M["stone"], y0)
-        box(f"{pid}_core", local(c, yaw, 0, -2), (w - 2, 8, d - 6), yaw, M["stone"], y0)
-        box(f"{pid}_hall", c, (w, 8, d), yaw, M["plaster"], y0 + 8)
-        gable(f"{pid}_roof", c, w, d, yaw, y0 + 16, 52, M["slate"])
-        box(f"{pid}_lantern", c, (3, 4, 3), yaw, M["timber"], y0 + 16 + (d / 2 + 1.2) * math.tan(math.radians(52)) - 1.5)
+    if pid == "P01":  # Weighhouse island: vaulted stone arcade all round a core, timber-framed hall above, hipped
+        # slate roof with a lantern, balcony over the stalls (east). w runs along the door face (west front).
+        for side_n in (-1, 1):  # front and back arcades
+            for k in range(5):
+                u = -w / 2 + 1 + k * (w - 2) / 4
+                box(f"{pid}_pier{side_n}{k}", local(c, yaw, u, side_n * (d / 2 - 0.7)), (1.4, 8, 1.4), yaw, M["stone"], y0)
+        for side_u in (-1, 1):  # the long flanks
+            for k in range(1, 6):
+                n = -d / 2 + 0.7 + k * (d - 1.4) / 6
+                box(f"{pid}_pierL{side_u}{k}", local(c, yaw, side_u * (w / 2 - 0.7), n), (1.4, 8, 1.4), yaw, M["stone"], y0)
+        box(f"{pid}_core", c, (w - 8, 8, d - 10), yaw, M["stone"], y0)
+        box(f"{pid}_vault", c, (w, 1.2, d), yaw, M["stone"], y0 + 7.4)
+        box(f"{pid}_hall", c, (w - 1, 8, d - 1), yaw, M["plaster"], y0 + 8.6)
+        gable(f"{pid}_roof", c, w - 1, d - 1, yaw, y0 + 16.6, 48, M["slate"], ridge_along_front=False, hip=True)
+        box(f"{pid}_lantern", c, (3.4, 5, 3.4), yaw, M["timber"], y0 + 16.6 + (w / 2) * math.tan(math.radians(48)) - 2.5)
+        box(f"{pid}_balcony", local(c, yaw, 0, -d / 2 - 1.2), (8, 0.6, 2.4), yaw, M["timber"], y0 + 9)
     elif pid == "P02":  # Mayor's House: symmetric stone house, hipped roof, two chimneys, walled garden behind
         box(f"{pid}_body", c, (w, 2 * STOREY, d), yaw, M["stone"], y0)
         gable(f"{pid}_roof", c, w, d, yaw, y0 + 18, 40, M["slate"], hip=True)
@@ -226,12 +234,27 @@ for p in plan["plots"]:
         gable(f"{pid}_roof", c, w, d, yaw, y0 + 9, 50, M["slate"])
         box(f"{pid}_chim", local(c, yaw, -w / 2 - 1, 0), (2.6, 22, 5), yaw, M["stone"], y0)
         box(f"{pid}_dormer", local(c, yaw, 0, d / 2 - 1), (5, 5, 4), yaw, M["timber"], y0 + 9)
+    elif pid in ("P11", "P12"):  # narrow townhouses: stone ground storey, plastered jetty above, gable to the street
+        box(f"{pid}_ground", c, (w, STOREY, d), yaw, M["stone"], y0)
+        box(f"{pid}_upper", local(c, yaw, 0, 0.6), (w, STOREY - 1, d + 1.2), yaw, M["plaster"], y0 + STOREY)
+        gable(f"{pid}_roof", local(c, yaw, 0, 0.6), w, d + 1.2, yaw, y0 + 2 * STOREY - 1, 52,
+              M["slate"] if pid == "P12" else M["tile"], ridge_along_front=pid == "P12")
+        box(f"{pid}_chim", local(c, yaw, w / 2 - 1.5, -d / 4), (2, 22, 2), yaw, M["stone"], y0)
+    elif pid == "P13":  # bakery granary: blind stone walls, steep roof, hoist beam to the street
+        box(f"{pid}_body", c, (w, 2 * STOREY - 2, d), yaw, M["stone"], y0)
+        gable(f"{pid}_roof", c, w, d, yaw, y0 + 2 * STOREY - 2, 56, M["tile"], ridge_along_front=False)
+        box(f"{pid}_hoist", local(c, yaw, 0, d / 2 + 1.5), (0.8, 0.8, 3), yaw, M["timber"], y0 + 2 * STOREY - 3)
     elif pid == "P10":  # Town Hall: long stone hall + the Clock Stair tower (D02.5) on the street axis
         box(f"{pid}_body", c, (w, 2 * STOREY, d), yaw, M["stone"], y0)
         gable(f"{pid}_roof", c, w, d, yaw, y0 + 18, 45, M["slate"])
         t = local(c, yaw, 0, d / 2 - 3)
         box(f"{pid}_tower", t, (6, 34, 6), yaw, M["stone"], y0)
         gable(f"{pid}_spire", t, 6, 6, yaw, y0 + 34, 68, M["slate"], over=0.4, hip=True)
+    if p.get("base") == "undercroft":  # a lower storey at the back where the ground falls away
+        box(f"{pid}_undercroft", local(c, yaw, 0, -d / 4), (w, STOREY, d / 2), yaw, M["stone"], y0 - STOREY)
+    if p.get("base") == "podium":  # a stone terrace with steps down to the open space in front of the door
+        box(f"{pid}_podium", c, (w + 8, 2.0 + p["fill_studs"], d + 8), yaw, M["stone"], y0 - 2.0 - p["fill_studs"])
+        box(f"{pid}_steps", local(c, yaw, 0, d / 2 + 6), (w - 6, 1.2, 4), yaw, M["stone"], y0 - 1.2)
 # marks: well, noticeboard, stalls
 for mk in plan["marks"]:
     x, z = mk["at"]
@@ -245,8 +268,12 @@ for mk in plan["marks"]:
         for k, (dx, dz) in enumerate(((-1.4, 0), (1.4, 0))):
             box(f"well_post{k}", (x + dx, z + dz), (0.4, 2.8, 0.4), 0, M["timber"], y + 2.4)
     elif lab.startswith("market stalls"):
-        for k in range(3):
-            box(f"stall{k}", (x - 6 + k * 6, z), (4, 0.4, 3), 0.1 * k, M["tile"], y + 4)
+        for r, dz in enumerate((-7, 0, 7)):  # three loose rows of awnings on posts, not a grid
+            for k in range(3):  # between the Weighhouse arcade (x 128) and the Town Hall steps (x 148)
+                sx, sz = x - 5 + k * 5.5 + (r % 2) * 1.5, z + dz + (k - 1) * 0.6
+                yy = hgt(sx, sz)
+                box(f"stall{r}{k}", (sx, sz), (4.4, 0.4, 3.2), 0.08 * (k - r), M["tile"] if (r + k) % 2 else M["plaster"], yy + 4)
+                box(f"stallc{r}{k}", (sx, sz), (3.8, 1.0, 1.4), 0.08 * (k - r), M["timber"], yy)
 # the existing Village Bridge (H01v2) for context
 box("bridge", (13, -186.5), (42, 1.5, 9), math.radians(-6), M["stone"], 31.0)
 
@@ -259,7 +286,7 @@ bpy.context.collection.objects.link(so)
 w = bpy.data.worlds.new("W")
 bpy.context.scene.world = w
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.72, 0.85, 1)
-w.node_tree.nodes["Background"].inputs[1].default_value = 0.35
+w.node_tree.nodes["Background"].inputs[1].default_value = 0.7
 sc = bpy.context.scene
 try:
     sc.render.engine = "BLENDER_EEVEE"
@@ -268,14 +295,14 @@ except TypeError:
 sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
 sc.view_settings.view_transform = "Standard"
 VIEWS = {
-    "aerial_sw": ((-60, 150, -110), (82, 36, -205), 42),
-    "aerial_ne": ((210, 140, -310), (75, 36, -200), 42),
-    "plan_top": ((80, 260, -200.1), (80, 30, -200), 40),
-    "street_bridge": ((14, 37.5, -186), (60, 37, -198), 68),
-    "street_square_to_market": ((46, 39.5, -188), (100, 42, -212), 68),
-    "street_market_up": ((72, 42.5, -202), (124, 46, -218), 68),
-    "street_townhall_down": ((115, 47.5, -216), (55, 37, -195), 68),
-    "backlane": ((56, 43, -239), (110, 45, -249), 68),
+    "aerial_sw": ((-50, 150, -90), (105, 38, -212), 42),
+    "aerial_ne": ((230, 150, -320), (95, 38, -205), 42),
+    "street_bridge": ((14, 37.5, -186), (70, 38, -203), 68),
+    "street_square_to_market": ((47, 39.5, -201), (112, 46, -212), 64),
+    "market_nw_corner": ((99, 45, -226), (160, 47, -212), 66),
+    "market_townhall_steps": ((156, 51, -212), (100, 42, -212), 64),
+    "market_ne_to_bakery": ((152, 46.5, -227), (104, 45, -222), 66),
+    "belvedere": ((150, 44.5, -191), (104, 43, -218), 64),
 }
 cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
 bpy.context.collection.objects.link(cam)

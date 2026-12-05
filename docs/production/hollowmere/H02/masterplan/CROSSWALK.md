@@ -66,18 +66,21 @@
 | 0.47 socket | `GDE.Socket.H.D01.12` | sealed vault | U01 Under-Market Cellar | planned |
 | 0.47 socket | `GDE.Socket.H.D01.18` | sealed vault | U01 Under-Market Cellar | planned |
 | 0.47 socket | `GDE.Socket.H.D01.24` | sealed vault | U01 Under-Market Cellar | planned |
-| npc | `H.N05` | Agnes Crust (baker): work + [P] home | P04 Bakery | planned |
-| npc | `GDE.NPC.H.D01.2` | Perrin Rye (apprentice): work + garret | P04 Bakery | planned |
-| npc | `H.N06` | Edmund Gilt (jeweler): work + [P] home | P05 Jeweler | planned |
-| npc | `H.N07` | Nora Threadwell (tailor): work + [P] home | P08 Linen Loft | planned |
-| npc | `H.N02` | Old Marta (herbalist): work + [P] home | P06 Apothecary | planned |
+| npc | `H.N05` | Agnes Crust (baker): work + home over the shop (A6 D2); granary P13 | P04 Bakery | planned |
+| npc | `GDE.NPC.H.D01.2` | Perrin Rye (apprentice): work + garret over the oven house (private_rest) | P04 Bakery | planned |
+| npc | `H.N06` | Edmund Gilt (jeweler): work + home on floor 2 (A6 D2) | P05 Jeweler | planned |
+| npc | `H.N07` | Nora Threadwell (tailor): work + home (A6 D2) | P08 Linen Loft | planned |
+| npc | `H.N02` | Old Marta (herbalist): work + home behind the shop (A6 D2) | P06 Apothecary | planned |
 | npc | `GDE.NPC.H.D01.1` | Edda Scalehand: work | P01 Weighhouse | planned |
 | npc | `GDE.NPC.H.D01.1.private_rest` | Edda Scalehand: home | P09 Scalehand Cottage | planned |
 | npc | `H.N20` | Constable Maeve Thorn (market patrol) | P03 Watch Post | planned |
 | npc | `Brann` | Captain Brann (Watch quest giver: BookEm, HotPursuit, WatchRemediation) | P03 Watch Post | planned |
-| npc | `H.N01` | Mayor Aldous: [P] residence (work stays H.D02 Town Hall) | P02 Mayor's House | planned |
+| npc | `H.N01` | Mayor Aldous: residence (A6 D2; work stays H.D02 Town Hall, now P10) | P02 Mayor's House | planned |
 | npc | `Mayor (giver)` | FishingForDinner quest giver | P02 Mayor's House | planned |
-| npc | `H.N03` | Pip the Fence: legacy merchant + giver 'on the square' -> river steps (work H.D06 inn) [P] | square | planned |
+| npc | `H.N03` | Pip the Fence: legacy merchant + giver 'on the square' -> market-day pitch at the river steps, otherwise the H.D06 inn (A6 D4) | square | planned |
+| npc | `H.N20.home` | Constable Maeve Thorn: residence (A6 D2) | P11 Thorn House | planned |
+| npc | `H.N17.home` | Sergeant Holt: residence (A6 D2) | P12 Holt House | planned |
+| npc | `Hobb Ember` | smith, new inhabitant (A6 D3): Lark Ember's (GDE.NPC.H.D09.2) brother; work + loft | P07 Smithy | planned |
 | quest target | `SIDE.001` |  | P06 Apothecary | planned |
 | quest target | `SIDE.012` |  | P01 Weighhouse | planned |
 | quest target | `SIDE.013` |  | P04 Bakery | planned |
@@ -92,9 +95,9 @@
 | quest target | `GDE.Quest.H.D01.3` |  | P08 Linen Loft | planned |
 | quest target | `GDE.Quest.H.D01.4` |  | U01 Under-Market Cellar | planned |
 | fixture | `well` | Village Watch landmark | square | planned |
-| fixture | `noticeBoard` | Village Watch landmark; D01 tagged-goods exchange | P01 arcade | planned |
+| fixture | `noticeBoard` | Village Watch landmark; D01 tagged-goods exchange | P01 west arcade | planned |
 | fixture | `constablePost` | ConstableService spawn | P03 Watch Post | planned |
 | fixture | `H.G2 Town Hall Arch` | extraction channel | P10 (D02) | planned |
 | fixture | `H.LegacyGate.SewerOutfall` | hidden extraction channel | U02 west-bank outfall | planned |
 | fixture | `GiantRat x8` | enemy spawns in the sewers | U02 Sewers | planned |
-| fixture | `Market Street roof ladders` | CONTENT_T1 traversal | back-lane ladders [P] | planned |
+| fixture | `Market Street roof ladders` | CONTENT_T1 traversal | Back Lane yards (north frontage) [P] | planned |

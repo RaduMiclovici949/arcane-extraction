@@ -72,10 +72,12 @@ for b in BLOCKS:
 if plan:
     for s in plan.get("streets", []):
         d.line([to_px(*p) for p in s["pts"]], fill=(232, 222, 198), width=int(2 * s["half"] * PX))
-    sq = plan.get("square")
-    if sq:
+    for sq in plan.get("open") or [plan.get("square")]:
+        if not sq:
+            continue
         d.polygon([to_px(*q) for q in sq["poly"]], fill=(226, 214, 186), outline=(120, 100, 80), width=2)
-        d.line([to_px(*q) for q in sq["quay_edge"]], fill=(110, 100, 90), width=5)
+        if "quay_edge" in sq:
+            d.line([to_px(*q) for q in sq["quay_edge"]], fill=(110, 100, 90), width=5)
     for u in plan.get("underground", []):
         if "poly" in u:
             d.polygon([to_px(*q) for q in u["poly"]], outline=(130, 40, 160), width=3)

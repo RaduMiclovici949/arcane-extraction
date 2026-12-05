@@ -1,0 +1,1052 @@
+{
+ "revision": "MP-village-core-r1",
+ "landscape": "H01v2-r1",
+ "streets": [
+  {
+   "id": "MarketStreet",
+   "kind": "high street (cobble)",
+   "half": 7.0,
+   "pts": [
+    [
+     64,
+     -199
+    ],
+    [
+     76,
+     -204
+    ],
+    [
+     87,
+     -209
+    ],
+    [
+     99,
+     -214
+    ],
+    [
+     111,
+     -217.5
+    ],
+    [
+     124,
+     -219
+    ]
+   ]
+  },
+  {
+   "id": "MillLane",
+   "kind": "lane (cobble)",
+   "half": 3.0,
+   "pts": [
+    [
+     47,
+     -213
+    ],
+    [
+     50,
+     -222
+    ],
+    [
+     51.5,
+     -232
+    ],
+    [
+     51,
+     -243
+    ]
+   ]
+  },
+  {
+   "id": "BackLane",
+   "kind": "back lane (packed earth)",
+   "half": 2.5,
+   "pts": [
+    [
+     51.5,
+     -238
+    ],
+    [
+     66,
+     -243
+    ],
+    [
+     84,
+     -246
+    ],
+    [
+     101,
+     -247.5
+    ],
+    [
+     110,
+     -251
+    ]
+   ]
+  },
+  {
+   "id": "BakeryPassage",
+   "kind": "alley (cobble)",
+   "half": 1.75,
+   "pts": [
+    [
+     91.80795756283578,
+     -218.04498231784825
+    ],
+    [
+     87.73200141361737,
+     -243.72350605792428
+    ]
+   ]
+  }
+ ],
+ "square": {
+  "id": "VillageSquare",
+  "level_quay": 31.0,
+  "level_upper": 33.5,
+  "poly": [
+   [
+    32,
+    -210
+   ],
+   [
+    46,
+    -214
+   ],
+   [
+    58,
+    -215.5
+   ],
+   [
+    66,
+    -214.5
+   ],
+   [
+    70,
+    -207
+   ],
+   [
+    68,
+    -194
+   ],
+   [
+    64,
+    -180
+   ],
+   [
+    50,
+    -176
+   ],
+   [
+    36,
+    -177
+   ]
+  ],
+  "quay_edge": [
+   [
+    43,
+    -213
+   ],
+   [
+    41,
+    -178
+   ]
+  ]
+ },
+ "plots": [
+  {
+   "id": "P01",
+   "label": "Weighhouse",
+   "type": "civic hall (vaulted, arcade)",
+   "floors": 2,
+   "yaw_deg": 4,
+   "w": 18,
+   "d": 17,
+   "fill": [
+    214,
+    200,
+    150
+   ],
+   "canon": "GDE.Site.H.D01.1 Market Weighhouse; D01 'noticeboard and public scale'",
+   "occupant": "GDE.NPC.H.D01.1 Edda Scalehand (weights inspector, work)",
+   "legacy": "noticeBoard (V(14,0,-20) legacy square)",
+   "poly": [
+    [
+     55.61485357448665,
+     -234.10710269090563
+    ],
+    [
+     73.57100647916347,
+     -232.8514861635114
+    ],
+    [
+     72.38514642551335,
+     -215.89289730909437
+    ],
+    [
+     54.42899352083652,
+     -217.1485138364886
+    ]
+   ],
+   "building": [
+    [
+     55.61485357448665,
+     -234.10710269090563
+    ],
+    [
+     73.57100647916347,
+     -232.8514861635114
+    ],
+    [
+     72.38514642551335,
+     -215.89289730909437
+    ],
+    [
+     54.42899352083652,
+     -217.1485138364886
+    ]
+   ],
+   "door": [
+    63.407069973174934,
+    -216.52070557279148
+   ],
+   "centre": [
+    64.0,
+    -225.0
+   ],
+   "yaw": 0.06981317007977318,
+   "floor_y": 37.0,
+   "fill_studs": 1.7,
+   "cut_studs": 0.1,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 306
+  },
+  {
+   "id": "P02",
+   "label": "Mayor's House",
+   "type": "wealthy residence (stone, symmetric)",
+   "floors": 2,
+   "yaw_deg": 180,
+   "w": 22,
+   "d": 16,
+   "fill": [
+    200,
+    190,
+    210
+   ],
+   "canon": "legacy Mayor's House 'on the square' (MayorsHouse: wardrobe, 2 house chests, MayorsDesk)",
+   "occupant": "H.N01 Mayor Aldous (methodical; work H.D02) [P residence]",
+   "legacy": "Mayor's House @ V(44,0,-26)",
+   "poly": [
+    [
+     64.0,
+     -158.0
+    ],
+    [
+     42.0,
+     -158.0
+    ],
+    [
+     42.0,
+     -174.0
+    ],
+    [
+     64.0,
+     -174.0
+    ]
+   ],
+   "building": [
+    [
+     64.0,
+     -158.0
+    ],
+    [
+     42.0,
+     -158.0
+    ],
+    [
+     42.0,
+     -174.0
+    ],
+    [
+     64.0,
+     -174.0
+    ]
+   ],
+   "door": [
+    53.0,
+    -174.0
+   ],
+   "centre": [
+    53.0,
+    -166.0
+   ],
+   "yaw": 3.141592653589793,
+   "floor_y": 35.0,
+   "fill_studs": 2.2,
+   "cut_studs": 0.5,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 352
+  },
+  {
+   "id": "P03",
+   "label": "Watch Post",
+   "type": "Watch lock-up (stone, small)",
+   "floors": 1,
+   "yaw_deg": 192,
+   "w": 9,
+   "d": 8,
+   "fill": [
+    170,
+    170,
+    190
+   ],
+   "canon": "legacy constablePost (ConstableService), Brann's Watch quests (BookEm, HotPursuit, WatchRemediation)",
+   "occupant": "H.N20 Constable Maeve Thorn (market patrol, work H.D01); Brann (Watch quest giver)",
+   "legacy": "constablePost V(-78,0,6); questGiver Brann V(-68,0,16)",
+   "poly": [
+    [
+     38.57001744003109,
+     -166.15180698838486
+    ],
+    [
+     29.766689033426836,
+     -168.0230122057447
+    ],
+    [
+     31.429982559968913,
+     -175.84819301161514
+    ],
+    [
+     40.233310966573164,
+     -173.9769877942553
+    ]
+   ],
+   "building": [
+    [
+     38.57001744003109,
+     -166.15180698838486
+    ],
+    [
+     29.766689033426836,
+     -168.0230122057447
+    ],
+    [
+     31.429982559968913,
+     -175.84819301161514
+    ],
+    [
+     40.233310966573164,
+     -173.9769877942553
+    ]
+   ],
+   "door": [
+    35.83164676327104,
+    -174.91259040293522
+   ],
+   "centre": [
+    35.0,
+    -171.0
+   ],
+   "yaw": 3.351032163829113,
+   "floor_y": 33.5,
+   "fill_studs": 1.2,
+   "cut_studs": 1.4,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 72
+  },
+  {
+   "id": "P04",
+   "label": "Bakery",
+   "type": "shop + dwelling (crooked, jettied, oven house behind)",
+   "floors": 2,
+   "street": "MarketStreet",
+   "s": 25.0,
+   "side": 1,
+   "w": 13,
+   "d": 16,
+   "set": 2.8,
+   "align": 0.6,
+   "fill": [
+    232,
+    196,
+    150
+   ],
+   "canon": "GDE.Site.H.D01.2 Market Bread Oven + legacy Bakery (MarketCounter, Cupboard, GrainSack)",
+   "occupant": "H.N05 Agnes Crust (baker) + GDE.NPC.H.D01.2 Perrin Rye (apprentice, garret) [P rooms above]",
+   "legacy": "Bakery @ V(30,0,-224)",
+   "poly": [
+    [
+     73.75563189106983,
+     -232.55672484976088
+    ],
+    [
+     86.56819211668797,
+     -234.75633855787152
+    ],
+    [
+     89.27540898820872,
+     -218.98703366480305
+    ],
+    [
+     76.46284876259058,
+     -216.78741995669242
+    ]
+   ],
+   "building": [
+    [
+     73.75563189106983,
+     -232.55672484976088
+    ],
+    [
+     86.56819211668797,
+     -234.75633855787152
+    ],
+    [
+     89.27540898820872,
+     -218.98703366480305
+    ],
+    [
+     76.46284876259058,
+     -216.78741995669242
+    ]
+   ],
+   "door": [
+    82.86912887539965,
+    -217.88722681074773
+   ],
+   "centre": [
+    81.51552043963927,
+    -225.77187925728197
+   ],
+   "yaw": -0.17001897902052673,
+   "floor_y": 37.5,
+   "fill_studs": 0.5,
+   "cut_studs": 0.3,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 208
+  },
+  {
+   "id": "P05",
+   "label": "Jeweler",
+   "type": "narrow townhouse, stone ground floor, upper booth (external stair)",
+   "floors": 3,
+   "street": "MarketStreet",
+   "s": 41.5,
+   "side": 1,
+   "w": 12,
+   "d": 15,
+   "set": 2.3,
+   "align": 0.6,
+   "fill": [
+    190,
+    210,
+    230
+   ],
+   "canon": "GDE.Site.H.D01.5 Market Coin Repair Booth (floor 1) + legacy Jeweler (3 Lockbox, JewelCase)",
+   "occupant": "H.N06 Edmund Gilt (jeweler, methodical; wealth shown in the house)",
+   "legacy": "Jeweler @ V(94,0,-224)",
+   "poly": [
+    [
+     92.01840399182446,
+     -238.1099711456183
+    ],
+    [
+     103.94141969364146,
+     -239.46706236371128
+    ],
+    [
+     105.63778371625772,
+     -224.56329273644005
+    ],
+    [
+     93.71476801444071,
+     -223.20620151834706
+    ]
+   ],
+   "building": [
+    [
+     92.01840399182446,
+     -238.1099711456183
+    ],
+    [
+     103.94141969364146,
+     -239.46706236371128
+    ],
+    [
+     105.63778371625772,
+     -224.56329273644005
+    ],
+    [
+     93.71476801444071,
+     -223.20620151834706
+    ]
+   ],
+   "door": [
+    99.67627586534921,
+    -223.88474712739355
+   ],
+   "centre": [
+    98.82809385404109,
+    -231.33663194102917
+   ],
+   "yaw": -0.11333339676540394,
+   "floor_y": 39.5,
+   "fill_studs": 1.4,
+   "cut_studs": 1.6,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 180
+  },
+  {
+   "id": "P06",
+   "label": "Apothecary",
+   "type": "shop on a walled herb courtyard",
+   "floors": 2,
+   "street": "MarketStreet",
+   "s": 54.0,
+   "side": 1,
+   "w": 12,
+   "d": 12,
+   "set": 2.5,
+   "align": 0.6,
+   "fill": [
+    170,
+    210,
+    160
+   ],
+   "canon": "GDE.Site.H.D01.4 Market Herbal Courtyard + legacy Apothecary (3 ApothecaryShelf, MarketCounter)",
+   "occupant": "H.N02 Old Marta (herbalist, wry: 'pick above the floodline')",
+   "legacy": "Apothecary @ V(126,0,-224)",
+   "poly": [
+    [
+     106.7607654422998,
+     -239.0408562909561
+    ],
+    [
+     118.74810559465513,
+     -239.5919244099119
+    ],
+    [
+     119.29917371361091,
+     -227.60458425755658
+    ],
+    [
+     107.31183356125558,
+     -227.05351613860077
+    ]
+   ],
+   "building": [
+    [
+     106.7607654422998,
+     -239.0408562909561
+    ],
+    [
+     118.74810559465513,
+     -239.5919244099119
+    ],
+    [
+     119.29917371361091,
+     -227.60458425755658
+    ],
+    [
+     107.31183356125558,
+     -227.05351613860077
+    ]
+   ],
+   "door": [
+    113.30550363743325,
+    -227.32905019807868
+   ],
+   "centre": [
+    113.02996957795536,
+    -233.32272027425634
+   ],
+   "yaw": -0.045938499227290895,
+   "floor_y": 41.5,
+   "fill_studs": 0.9,
+   "cut_studs": 0.6,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 144
+  },
+  {
+   "id": "P07",
+   "label": "Smithy",
+   "type": "workshop with open forge yard",
+   "floors": 1,
+   "street": "MarketStreet",
+   "s": 9.0,
+   "side": -1,
+   "w": 16,
+   "d": 14,
+   "set": 1.0,
+   "fill": [
+    150,
+    130,
+    120
+   ],
+   "canon": "legacy Blacksmith (3 BlacksmithRack, SupplyCrate); D01 'work bay' socket",
+   "occupant": "no canonical smith: unstaffed forge, H06 assigns [P]",
+   "legacy": "Blacksmith @ V(60,0,-176) facing N",
+   "poly": [
+    [
+     88.15384615384616,
+     -185.23076923076923
+    ],
+    [
+     73.38461538461539,
+     -179.0769230769231
+    ],
+    [
+     68.0,
+     -192.0
+    ],
+    [
+     82.76923076923077,
+     -198.15384615384613
+    ]
+   ],
+   "building": [
+    [
+     88.15384615384616,
+     -185.23076923076923
+    ],
+    [
+     73.38461538461539,
+     -179.0769230769231
+    ],
+    [
+     68.0,
+     -192.0
+    ],
+    [
+     82.76923076923077,
+     -198.15384615384613
+    ]
+   ],
+   "door": [
+    75.38461538461539,
+    -195.07692307692307
+   ],
+   "centre": [
+    78.07692307692308,
+    -188.6153846153846
+   ],
+   "yaw": 2.746801533890032,
+   "floor_y": 37.0,
+   "fill_studs": 1.0,
+   "cut_studs": 0.1,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 224
+  },
+  {
+   "id": "P08",
+   "label": "Linen Loft",
+   "type": "tall house with drying loft and hoist",
+   "floors": 3,
+   "street": "MarketStreet",
+   "s": 27.0,
+   "side": -1,
+   "w": 15,
+   "d": 16,
+   "set": 1.0,
+   "fill": [
+    220,
+    180,
+    190
+   ],
+   "canon": "GDE.Site.H.D01.3 Market Linen Loft + legacy Tailor (MarketCounter, 2 Wardrobe)",
+   "occupant": "H.N07 Nora Threadwell (tailor, wry)",
+   "legacy": "Tailor @ V(62,0,-224)",
+   "poly": [
+    [
+     104.9233421782204,
+     -190.46805924092516
+    ],
+    [
+     91.07718833206656,
+     -184.69882847169438
+    ],
+    [
+     84.9233421782204,
+     -199.46805924092516
+    ],
+    [
+     98.76949602437423,
+     -205.23729001015593
+    ]
+   ],
+   "building": [
+    [
+     104.9233421782204,
+     -190.46805924092516
+    ],
+    [
+     91.07718833206656,
+     -184.69882847169438
+    ],
+    [
+     84.9233421782204,
+     -199.46805924092516
+    ],
+    [
+     98.76949602437423,
+     -205.23729001015593
+    ]
+   ],
+   "door": [
+    91.84641910129731,
+    -202.35267462554054
+   ],
+   "centre": [
+    94.9233421782204,
+    -194.96805924092516
+   ],
+   "yaw": 2.746801533890032,
+   "floor_y": 37.0,
+   "fill_studs": 1.1,
+   "cut_studs": 0.6,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 240
+  },
+  {
+   "id": "P09",
+   "label": "Scalehand Cottage",
+   "type": "small cottage (H02 golden sample, occupant variant)",
+   "floors": 1.5,
+   "street": "MarketStreet",
+   "s": 46.0,
+   "side": -1,
+   "w": 17,
+   "d": 12.5,
+   "set": 2.0,
+   "fill": [
+    236,
+    226,
+    200
+   ],
+   "canon": "GDE.NPC.H.D01.1.private_rest (roster home anchor); H02 cottage typology (Cottage: Cupboard, HouseChest)",
+   "occupant": "GDE.NPC.H.D01.1 Edda Scalehand (duplicate measurements; father's honest scale) [P]",
+   "legacy": "the H02 preview cottage (now east of the square at V(70,36,-182))",
+   "poly": [
+    [
+     120.7802758653492,
+     -197.95674712739353
+    ],
+    [
+     104.4602758653492,
+     -193.19674712739354
+    ],
+    [
+     100.9602758653492,
+     -205.19674712739354
+    ],
+    [
+     117.2802758653492,
+     -209.95674712739353
+    ]
+   ],
+   "building": [
+    [
+     120.7802758653492,
+     -197.95674712739353
+    ],
+    [
+     104.4602758653492,
+     -193.19674712739354
+    ],
+    [
+     100.9602758653492,
+     -205.19674712739354
+    ],
+    [
+     117.2802758653492,
+     -209.95674712739353
+    ]
+   ],
+   "door": [
+    109.1202758653492,
+    -207.57674712739353
+   ],
+   "centre": [
+    110.8702758653492,
+    -201.57674712739353
+   ],
+   "yaw": 2.8577985443814655,
+   "floor_y": 40.5,
+   "fill_studs": 3.7,
+   "cut_studs": 0.4,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 212.5
+  },
+  {
+   "id": "P10",
+   "label": "Town Hall (D02)",
+   "type": "Watch + administrative hall (terminus landmark)",
+   "floors": 2,
+   "yaw_deg": 90,
+   "w": 26,
+   "d": 20,
+   "fill": [
+    205,
+    205,
+    205
+   ],
+   "canon": "H.D02 Town Hall sites D02.1-D02.6 (Aldermark); designed in the D02 masterplan",
+   "occupant": "H.N01 Mayor Aldous (work), H.N17 Sergeant Holt",
+   "legacy": "H01v2 site Town Hall @ (128,-218)",
+   "poly": [
+    [
+     152.0,
+     -234.0
+    ],
+    [
+     152.0,
+     -208.0
+    ],
+    [
+     132.0,
+     -208.0
+    ],
+    [
+     132.0,
+     -234.0
+    ]
+   ],
+   "building": [
+    [
+     152.0,
+     -234.0
+    ],
+    [
+     152.0,
+     -208.0
+    ],
+    [
+     132.0,
+     -208.0
+    ],
+    [
+     132.0,
+     -234.0
+    ]
+   ],
+   "door": [
+    132.0,
+    -221.0
+   ],
+   "centre": [
+    142.0,
+    -221.0
+   ],
+   "yaw": 1.5707963267948966,
+   "floor_y": 41.0,
+   "fill_studs": 1.3,
+   "cut_studs": 4.6,
+   "street_hits": [],
+   "square_cells": 0,
+   "wet_cells": 0,
+   "approach": true,
+   "area": 520
+  }
+ ],
+ "marks": [
+  {
+   "label": "well",
+   "at": [
+    55,
+    -194
+   ]
+  },
+  {
+   "label": "noticeboard + public scale (arcade)",
+   "at": [
+    57,
+    -214
+   ]
+  },
+  {
+   "label": "bridge (H01v2 Village Bridge)",
+   "at": [
+    30,
+    -186
+   ]
+  },
+  {
+   "label": "river steps: Pip's corner [P]",
+   "at": [
+    38,
+    -179
+   ]
+  },
+  {
+   "label": "sewer hatch (break-in)",
+   "at": [
+    44,
+    -205
+   ]
+  },
+  {
+   "label": "Watch Post lock-up",
+   "at": [
+    39,
+    -176
+   ]
+  },
+  {
+   "label": "market stalls [P]",
+   "at": [
+    52,
+    -203
+   ]
+  },
+  {
+   "label": "forge yard",
+   "at": [
+    66,
+    -187
+   ]
+  },
+  {
+   "label": "bakery woodstore",
+   "at": [
+    83,
+    -239
+   ]
+  },
+  {
+   "label": "herb courtyard",
+   "at": [
+    114,
+    -244
+   ]
+  },
+  {
+   "label": "Town Hall forecourt + sewer shaft",
+   "at": [
+    123,
+    -214
+   ]
+  }
+ ],
+ "underground": [
+  {
+   "id": "U01",
+   "label": "Under-Market Cellar (GDE.Site.H.D01.6, H.D01.6)",
+   "host": "P01",
+   "floor_y": 22.0,
+   "height": 7,
+   "poly": [
+    [
+     48,
+     -240
+    ],
+    [
+     72,
+     -244
+    ],
+    [
+     75,
+     -214
+    ],
+    [
+     51,
+     -210
+    ]
+   ],
+   "access": "restricted stair from the Weighhouse storage room; bricked arch to the sewer (quest-opened) [P]"
+  },
+  {
+   "id": "U02",
+   "label": "Sewers (legacy Sewers: 6 nooks incl. 2 SmugglersLockbox, 3 shafts, rats)",
+   "host": "street",
+   "floor_y": 12.0,
+   "height": 6,
+   "line": [
+    [
+     -14,
+     -200
+    ],
+    [
+     30,
+     -196
+    ],
+    [
+     44,
+     -205
+    ],
+    [
+     64,
+     -200
+    ],
+    [
+     87,
+     -210
+    ],
+    [
+     111,
+     -219
+    ],
+    [
+     123,
+     -215
+    ]
+   ],
+   "half": 3.5,
+   "access": "hatch on the square (break-in) + open shaft at the Town Hall forecourt + outfall shaft on the west bank past the bridge (passes under the river; hidden Sewer Outfall extraction) [P]"
+  }
+ ],
+ "under_checks": [
+  {
+   "id": "U01",
+   "label": "Under-Market Cellar (GDE.Site.H.D01.6, H.D01.6)",
+   "floor_y": 22.0,
+   "top_y": 29.0,
+   "min_cover": 5.6,
+   "under_water_cells": 0,
+   "solid": true
+  },
+  {
+   "id": "U02",
+   "label": "Sewers (legacy Sewers: 6 nooks incl. 2 SmugglersLockbox, 3 shafts, rats)",
+   "floor_y": 12.0,
+   "top_y": 18.0,
+   "min_cover": 1.8,
+   "under_water_cells": 14,
+   "solid": true
+  },
+  {
+   "id": "U02-river",
+   "label": "sewer under the river",
+   "riverbed_min": 21.7,
+   "crown": 18.0,
+   "clearance": 3.7
+  }
+ ],
+ "failures": []
+}

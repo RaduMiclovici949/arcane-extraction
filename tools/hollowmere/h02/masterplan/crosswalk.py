@@ -52,14 +52,16 @@ for site, plot in SITES.items():
         rows.append(("0.47 socket", sock, arch, plot))
 # 3. people, quests, fixtures
 PEOPLE = [
-    ("H.N05", "Agnes Crust (baker): work + [P] home", "P04"), ("GDE.NPC.H.D01.2", "Perrin Rye (apprentice): work + garret", "P04"),
-    ("H.N06", "Edmund Gilt (jeweler): work + [P] home", "P05"), ("H.N07", "Nora Threadwell (tailor): work + [P] home", "P08"),
-    ("H.N02", "Old Marta (herbalist): work + [P] home", "P06"), ("GDE.NPC.H.D01.1", "Edda Scalehand: work", "P01"),
+    ("H.N05", "Agnes Crust (baker): work + home over the shop (A6 D2); granary P13", "P04"), ("GDE.NPC.H.D01.2", "Perrin Rye (apprentice): work + garret over the oven house (private_rest)", "P04"),
+    ("H.N06", "Edmund Gilt (jeweler): work + home on floor 2 (A6 D2)", "P05"), ("H.N07", "Nora Threadwell (tailor): work + home (A6 D2)", "P08"),
+    ("H.N02", "Old Marta (herbalist): work + home behind the shop (A6 D2)", "P06"), ("GDE.NPC.H.D01.1", "Edda Scalehand: work", "P01"),
     ("GDE.NPC.H.D01.1.private_rest", "Edda Scalehand: home", "P09"), ("H.N20", "Constable Maeve Thorn (market patrol)", "P03"),
     ("Brann", "Captain Brann (Watch quest giver: BookEm, HotPursuit, WatchRemediation)", "P03"),
-    ("H.N01", "Mayor Aldous: [P] residence (work stays H.D02 Town Hall)", "P02"),
+    ("H.N01", "Mayor Aldous: residence (A6 D2; work stays H.D02 Town Hall, now P10)", "P02"),
     ("Mayor (giver)", "FishingForDinner quest giver", "P02"),
-    ("H.N03", "Pip the Fence: legacy merchant + giver 'on the square' -> river steps (work H.D06 inn) [P]", "square"),
+    ("H.N03", "Pip the Fence: legacy merchant + giver 'on the square' -> market-day pitch at the river steps, otherwise the H.D06 inn (A6 D4)", "square"),
+    ("H.N20.home", "Constable Maeve Thorn: residence (A6 D2)", "P11"), ("H.N17.home", "Sergeant Holt: residence (A6 D2)", "P12"),
+    ("Hobb Ember", "smith, new inhabitant (A6 D3): Lark Ember's (GDE.NPC.H.D09.2) brother; work + loft", "P07"),
 ]
 for sid, what, plot in PEOPLE:
     rows.append(("npc", sid, what, plot))
@@ -69,10 +71,10 @@ QUESTS = [("SIDE.001", "P06"), ("SIDE.012", "P01"), ("SIDE.013", "P04"), ("SIDE.
           ("GDE.Quest.H.D01.4", "U01")]
 for q, plot in QUESTS:
     rows.append(("quest target", q, "", plot))
-FIXTURES = [("well", "Village Watch landmark", "square"), ("noticeBoard", "Village Watch landmark; D01 tagged-goods exchange", "P01 arcade"),
+FIXTURES = [("well", "Village Watch landmark", "square"), ("noticeBoard", "Village Watch landmark; D01 tagged-goods exchange", "P01 west arcade"),
             ("constablePost", "ConstableService spawn", "P03"), ("H.G2 Town Hall Arch", "extraction channel", "P10 (D02)"),
             ("H.LegacyGate.SewerOutfall", "hidden extraction channel", "U02 west-bank outfall"),
-            ("GiantRat x8", "enemy spawns in the sewers", "U02"), ("Market Street roof ladders", "CONTENT_T1 traversal", "back-lane ladders [P]")]
+            ("GiantRat x8", "enemy spawns in the sewers", "U02"), ("Market Street roof ladders", "CONTENT_T1 traversal", "Back Lane yards (north frontage) [P]")]
 for f, what, plot in FIXTURES:
     rows.append(("fixture", f, what, plot))
 

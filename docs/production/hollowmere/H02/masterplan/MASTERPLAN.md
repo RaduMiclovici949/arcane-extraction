@@ -1,210 +1,203 @@
-# H02 masterplan: Village Square + Market Street (village core), r4, for founder review
+# H02 masterplan: Village Square, Market Street and the Market Place (village core), r5, for founder review
 
-Status: **proposed**. Nothing is built or re-bound. Batches start only after founder approval. Gameplay binding moves at the end-of-H02 migration (GPL-03). Requirement ids are from `../../FOUNDER_PRODUCTION_CONTRACT.md` (SET-*, ARC-*, OCC-*, UND-*). The method is `RECONCILIATION.md` §8 (SET-07): inventory → streets → plots → assignment → checks → evidence → review.
+**Status: proposed.** Nothing is built or re-bound. Batches start only after founder approval. Gameplay binding moves at the end-of-H02 migration (GPL-03).
 
-`[P]` = proposal or enrichment where canon is silent (OCC-04). Everything else is cited.
+r5 applies the founder's masterplan decisions (contract A6, D1–D5). Requirement ids are from `../../FOUNDER_PRODUCTION_CONTRACT.md`. Method: `RECONCILIATION.md` §8 (SET-07).
+
+`[P]` = proposal or enrichment where canon is silent (OCC-04). r4 is kept in `r4/` for comparison.
 
 ## Evidence
 
 | What | File |
 |---|---|
-| Site plan on H01v2 terrain (2-stud contours, water, plan streets, square, plots, doors, underground outlines in purple) | `village_core_siteplan.png` |
-| Plan data (single source for every check and render) | `village_core.plan.json` |
-| Blender massing on the terrain: 2 aerial + 4 street-level views | `renders/mp_*.jpg` |
-| Studio playtest, massing on the live H01v2 preview (review folder, not saved to the place) | `screens/mp_studio_01_aerial.jpg`, `_02_square_to_market.jpg`, `_03_market_street_up.jpg` |
-| SET-05 crosswalk, 98 rows | `CROSSWALK.md` |
+| Site plan on the H01v2 terrain (2-stud contours, water, streets, open spaces, plots, doors in red, underground in purple) | `village_core_siteplan.png` |
+| Plan data: the single source for checks, renders and Studio massing | `village_core.plan.json` |
+| Studio playtest, massing on the live H01v2 preview (review folder, not saved to the place) | `screens/mp5_studio_01_aerial.jpg`, `_02_market_from_townhall_steps.jpg`, `_03_market_from_belvedere.jpg`, `_04_square_up_market_street.jpg` |
+| Blender massing on the terrain | `renders/mp_*.jpg` (2 aerials, bridge, square → Market Street, 3 market-place views, belvedere) |
+| SET-05 crosswalk, 101 rows | `CROSSWALK.md` |
 | Generators | `tools/hollowmere/h02/masterplan/{masterplan,siteplan,blockout,studio_blockout,crosswalk}.py` |
 
-Regenerate: `python -I -X utf8 tools/hollowmere/h02/masterplan/masterplan.py <out>` prints the checks. `siteplan.py <png> 20 -255 160 -150 <plan.json>` draws the plan. `blockout.py` (Blender, headless) renders the views.
+The massing shows footprint, height, roof form and annexes per building type. It is not the architecture: each building gets the H02 cottage-level treatment in its batch.
 
-Massing communicates footprint, height, roof form and annexes per typology. It is not the architecture. Each building gets the H02 cottage treatment in its batch.
+## 1. What changed from r4, and why (A6)
 
-## 1. Structure
+**D1: canonical function governs, not suggested dimensions.** Each building now carries a room programme: its canonical site rooms from `Buildings_280.json`, its legacy containers, and the occupant's household rooms [P]. A new automated check requires the programme to fit the usable floor area (82% of gross per storey).
 
-- **The square is the hinge between the bridge and the high street.** The Village Bridge (H01v2, kept) lands on a riverside quay at 31. The square rises in two levels: a lower quay at 31 and an upper square at 33.5, divided by the quay edge (steps, the river-steps corner). Market Street leaves the upper square's north-east corner.
-- **Market Street climbs gently east** from 33 to 41 studs over about 64 studs (1 in 8, walkable). It is 14 studs wide, cobbled, on a slight bend.
-- **The Town Hall closes the view.** Its Clock Stair tower (D02) stands on the axis (`screens/mp_studio_03`). The street reads as an enclosed medieval high street with jettied upper floors.
-- **Burgage plots** (narrow fronts, deep yards) line the north side: Bakery, Jeweler, Apothecary. On a bend, their axes are blended 60% toward north so the plots run parallel instead of fanning.
-- **The south side** is workshops and houses: the Smithy's forge yard faces the square, then the Linen Loft and Scalehand Cottage.
-- **The Weighhouse** (D01.1) stands at the square's north edge as a civic building. Its open stone arcade faces the square and holds the noticeboard and public scale. The Under-Market Cellar (D01.6) lies beneath it.
-- **The Mayor's House** faces the square from the south, behind a walled garden. The Watch Post lock-up stands at the bridgehead.
+**The composition was redesigned.** I used the authority to extend the street, relocate the Town Hall and expand plots:
+- **A real market place on the crest.** H01v2 has a level crest at 40–41 studs (x 100–155). In r4 Market Street ran over it as a plain street. Now the street climbs from the square for about 30 studs and opens into a lens-shaped market place about 58 × 40.
+- **The Weighhouse is an island market house** in the market place, the canon's "vaulted weighhouse". Its open stone arcade is the canonical public hall, and the weighing room and weigh-master's room sit above. Seen from the square, its arcade closes the view up Market Street (`screens/mp5_studio_04`).
+  - At 26 × 20 it filled the market place: lanes only, no place.
+  - As a market house it is 22 × 16, still fits the full canon programme (534 of 577 usable) and leaves 12–15-stud lanes on both sides and a stall area east.
+- **The Under-Market Cellar is literally under the market.** U01 grew to 1,252 studs², 84% of the canon footprint (r4: 49%).
+- **The Town Hall moves to the east head** of the market place on a stone podium with steps, its clock tower on the axis.
+  - The three H01v2 roads east (Watchtower Hill, Old Mine, Barley Fields) share one line along z −212, which now passes through the Town Hall's site. The East Road takes them round its south side and rejoins the line at (201, −207).
+  - No other H01v2 site moves.
+- **The D01 sites follow their canonical adjacency chain** (`adjacency` in `Buildings_280.json`): Weighhouse (D01.1) faces the Bakery (D01.2) → Linen Loft (D01.3) → Herbal Courtyard (D01.4), along the sunny north frontage. The Coin Repair Booth (D01.5) is across the place, its lookout over the market.
 
-| Street | Kind | Half-width | Notes |
-|---|---|---|---|
-| Market Street | high street, cobble | 7 | square → Town Hall forecourt |
-| Mill Lane | lane, cobble | 3 | square → Mill Footbridge (H01v2) |
-| Back Lane | back lane, packed earth | 2.5 | service access to the north-side yards (bakery woodstore, herb courtyard); roof-ladder route [P] |
-| Bakery Passage | alley, cobble | 1.75 | between Bakery and Jeweler, Market Street ↔ Back Lane; the shortcut and escape route a burglary needs (SET-02 "meaningful alleys") |
+**D2: homes bound to buildings at migration.** Beyond r4's bindings: Maeve Thorn and Sergeant Holt get houses on lower Market Street, between the Watch Post and the Town Hall. Holt's workplace is the Town Hall.
 
-The H01v2 road traces through this area are superseded by these streets. The site plan shows them as thin lines only.
+**D3: the Smithy gets a smith.** A forge that is always unstaffed reads as missing content, and none of the 40 canonical NPCs is a smith. Re-tasking a canonical NPC would contradict their canonical workplace. So I add one inhabitant, kept deliberately small (§3).
 
-## 2. Plots and checks
+**D4:** Pip keeps a market-day pitch at the river steps and is at the inn otherwise.
 
-All checks pass (`masterplan.py`: **ALL CHECKS PASS**):
-- footprint × street (half-width + 0.25);
-- footprint × footprint (0.75 sampling);
+**D5:** PER-03 is deferred to representative settlement performance validation.
+
+## 2. Structure and checks
+
+**Path through the core:** bridge → riverside quay (31) → upper square (33.5) → Market Street (12 wide, climbing about 1 in 8) → Market Place on the crest (40–41) → Town Hall podium → East Road. Behind the north frontage, a Back Lane (packed earth) serves the yards, woodstore, herb-court gate and roof ladders. The Oven Passage alley links the market place to the Back Lane between the Granary and the Bakery: a shortcut and an escape route.
+
+| Street | Kind | Half-width |
+|---|---|---|
+| Market Street | high street, cobble | 6 |
+| Mill Lane | lane, cobble | 3 |
+| Back Lane | back lane, packed earth | 2.5 |
+| Oven Passage | alley, cobble | 1.75 |
+| East Road | road, packed earth (the H01v2 routes east) | 3.5 |
+
+**Open spaces:** the Village Square (two levels, quay edge with steps) and the Market Place (graded to the crest).
+
+**`masterplan.py`: ALL CHECKS PASS.** The checks:
+- footprint × street;
+- footprint × open space (the island must lie inside its open space);
+- footprint × footprint;
 - not over water;
-- door approach: 3 studs out lands on a street or the square;
-- fill/cut flagged above 4 studs;
-- underground cover ≥ 2, no water above except the sewer;
+- door approach lands on a street or an open space;
+- fill limit by declared base: plinth ≤ 4, podium ≤ 6, back undercroft storey ≤ 9;
+- **programme ≤ usable floor area** (new);
+- underground cover ≥ 2 and away from water;
 - riverbed above the sewer crown ≥ 2.
 
-| Plot | Building (typology, ARC-02) | Size w×d, floors | Floor y | Fill / cut | Hosts |
-|---|---|---|---|---|---|
-| P01 | Weighhouse: civic hall over an open arcade | 18×17, 2 | 37.0 | 1.7 / 0.1 | D01.1 Market Weighhouse; noticeboard + public scale; stair to U01 |
-| P02 | Mayor's House: wealthy symmetric stone house, walled garden | 22×16, 2 | 35.0 | 2.2 / 0.5 | legacy MayorsHouse; Aldous residence [P] |
-| P03 | Watch Post: squat stone lock-up | 9×8, 1 | 33.5 | 1.2 / 1.4 | legacy constablePost; Maeve, Brann |
-| P04 | Bakery: crooked jettied shop-house + brick oven house | 13×16, 2 | 37.5 | 0.5 / 0.3 | D01.2 Market Bread Oven + legacy Bakery |
-| P05 | Jeweler: tall narrow townhouse, external stair to a first-floor booth | 12×15, 3 | 39.5 | 1.4 / 1.6 | D01.5 Market Coin Repair Booth (canon floor 1) + legacy Jeweler |
-| P06 | Apothecary: thatched shop + walled herb courtyard | 12×12, 2 | 41.5 | 0.9 / 0.6 | D01.4 Market Herbal Courtyard + legacy Apothecary |
-| P07 | Smithy: low stone workshop, open forge shelter on the yard | 16×14, 1 | 37.0 | 1.0 / 0.1 | legacy Blacksmith |
-| P08 | Linen Loft: three-storey jettied house, hoist gable | 15×16, 3 | 37.0 | 1.1 / 0.6 | D01.3 Market Linen Loft + legacy Tailor |
-| P09 | Scalehand Cottage: H02 cottage typology, varied | 17×12.5, 1½ | 40.5 | 3.7 / 0.4 | Edda's `private_rest` [P] |
-| P10 | Town Hall (D02, placement only; built in its own district batch) | 26×20, 2 | 41.0 | 1.3 / 4.6 | H.G2 Town Hall Arch channel; sewer shaft |
+No H01v2 tree stands in a footprint, street or open space (checked against `landscape.npz`).
 
-**Footprint versus canon.** The 0.47 site designs give *suggested* footprints that are larger than these buildings. Measured as gross floor area (all storeys plus annexes or courts):
+| Plot | Building | w × d, floors | Floor y | Base | Programme / usable | Occupant |
+|---|---|---|---|---|---|---|
+| P01 | Weighhouse: island market house, vaulted arcade below, timber hall above, hipped roof + lantern, balcony over the stalls | 22 × 16, 2 | 40.5 | plinth | 534 / 577 | Edda Scalehand (work) |
+| P02 | Mayor's House: symmetric stone, hipped roof, walled garden | 22 × 16, 2 | 35.0 | plinth | 404 / 577 | Aldous (home) |
+| P03 | Watch Post: lock-up at the bridgehead | 10 × 9, 1 | 33.5 | plinth | 66 / 74 | Maeve, Brann (work) |
+| P04 | Bakery: crooked jettied shop-house + brick oven house in the yard | 16 × 18, 2 | 41.5 | plinth | 376 / 472 | Agnes (work + home), Perrin (garret) |
+| P05 | Jeweler: tall narrow townhouse, external stair to the floor-1 booth, strongroom undercroft | 12 × 15, 3 | 36.0 | undercroft | 388 / 443 | Edmund Gilt (work + home) |
+| P06 | Apothecary: thatched shop on a walled herb courtyard | 15 × 14, 2 | 45.5 | plinth | 331 / 344 | Old Marta (work + home) |
+| P07 | Smithy: stone forge, open shelter onto the yard, smith's loft | 16 × 14, 1½ | 37.0 | plinth | 210 / 276 | Hobb Ember [P] |
+| P08 | Linen Loft: three storeys, jetty, hoist gable | 15 × 18, 3 | 43.5 | plinth | 492 / 664 | Nora Threadwell (work + home) |
+| P09 | Scalehand Cottage: H02 cottage type, faces the Weighhouse across the market | 17 × 12.5, 1½ | 36.0 | plinth | 147 / 261 | Edda (home) |
+| P10 | Town Hall (D02): podium + steps, clock tower on the axis (placement and mass only) | 24 × 20, 2 | 39.5 | podium | D02 masterplan | Aldous, Holt (work) |
+| P11 | Thorn House: small, Watch-neat | 12 × 12, 2 | 37.0 | plinth | 116 / 236 | Maeve Thorn (home) |
+| P12 | Holt House: narrow townhouse | 13 × 12, 2 | 37.0 | plinth | 121 / 256 | Sergeant Holt (home) |
+| P13 | Bakery Granary: blind stone walls, flour loft, hoist | 12 × 16, 2 | 37.5 | plinth | 280 / 315 | Agnes (bakery annex) |
 
-| Site | Canon footprint | This plan |
-|---|---|---|
-| Weighhouse | 36×28 | 61% |
-| Bread Oven | 28×24 | 70% |
-| Linen Loft | 32×30 | 75% |
-| Herbal Courtyard | 32×26 | 49% |
-| Coin Repair Booth | 18×24 | 125% |
-| Under-Market Cellar | 44×34 | 49% |
+The programme rooms per building are listed in `masterplan.py` (`programme=`). Outdoor rooms (court, yard, balcony, walled garden) are marked `ext` and not counted against floor area.
 
-A single-storey 36×28 hall would not fit Market Street's frontage next to the four other D01 sites. **Decision D1** below.
+## 3. Occupant briefs (OCC-01..04, A6 D2)
 
-## 3. Occupant briefs (OCC-01..04)
-
-Each brief: canon (source), then what the building must say. `H.N*` = `content/0.4.2/catalog/npcs.json`; `GDE.NPC.*` = bible `NPCs_180.json`; quests = `catalog/quests.json`; sites = `Buildings_280.json`.
-
-**Agnes Crust, baker (H.N05) + Perrin Rye, apprentice (GDE.NPC.H.D01.2) → P04 Bakery.**
+**Agnes Crust, baker (H.N05) + Perrin Rye, apprentice (GDE.NPC.H.D01.2): P04 Bakery, P13 Granary.**
 - **Canon:**
-  - Agnes is skeptical: "My shift as baker usually ends after the last inspection"; "Someone changed the route and forgot to change the rota."
-  - Her quests: SIDE.002 The Missing Delivery (flour sack under the ferry steps), SIDE.006 Crust for the Late Shift (bread for the night watch), SIDE.013 The Cold Oven (repair the draft rune). MERCHANT.001 The Honest Merchant is bound here.
+  - Agnes is skeptical: "Someone changed the route and forgot to change the rota."
+  - Her quests: SIDE.002 The Missing Delivery, SIDE.006 Crust for the Late Shift, SIDE.013 The Cold Oven. MERCHANT.001 The Honest Merchant is bound here.
   - Perrin: "If the oven starts singing, don't harmonize"; he "wants to feed night workers without hiding the flour debt".
-  - Site D01.2 rooms: entry, work, service gallery, storage, cooling niche, exit. Architectural direction "a crooked bakery with floating flour".
+  - D01.2 rooms: entry, work, service gallery, storage, cooling niche, exit. Architectural direction: "a crooked bakery with floating flour".
 - **Building:**
-  - A crooked, leaning jetty (the upper floor is rotated 1.7° in the massing).
-  - A brick oven house in the yard with a tall flue; the draft rune sits on the flue (SIDE.013).
-  - A cooling niche to the passage, and a side hatch where night-shift bread is handed out (SIDE.006).
-  - The flour debt is chalked on a slate by the counter.
-  - Agnes lives upstairs [P] (catalog home is the generic `H.HOME`, decision D2). Perrin sleeps in the garret over the oven house [P] (his canon `private_rest`).
-  - Woodstore on the Back Lane.
+  - A visibly crooked jetty (the upper storey is rotated) facing the Weighhouse: the loaf and the scale stare at each other across the market.
+  - The brick oven house in the yard carries the draft rune on its flue (SIDE.013). Perrin's garret sits over it, warm and cramped (his canon `private_rest`).
+  - The cooling niche opens onto the Oven Passage, with a hatch for the night shift's bread (SIDE.006).
+  - The Granary down on Market Street holds the grain floor and flour loft, with the flour debt chalked on its door [P]. It is a small, honest echo of the story's "impossible grain vault".
+  - Agnes lives over the shop: a tidy parlour, the rota pinned up and crossed out [P].
 
-**Edda Scalehand, weights inspector (GDE.NPC.H.D01.1) → P01 Weighhouse (work), P09 Scalehand Cottage (home).**
+**Edda Scalehand, weights inspector (GDE.NPC.H.D01.1): P01 Weighhouse (work), P09 Scalehand Cottage (home).**
 - **Canon:**
   - "Her father's honest scale was blamed for a shortage; she keeps duplicate measurements."
-  - "Put a loaf on that scale and watch which shadow gets heavier."
   - D01.1 rooms: entry, public hall, work (weigh two loaves, find the oversized shadow), storage, balcony, exit.
   - Story: a hungry brass spirit steals weight from bread to feed an impossible grain vault.
-  - SIDE.012 One Honest Measure (the market weight with a hollow base) is bound here.
+  - SIDE.012 One Honest Measure is bound here.
 - **Buildings:**
-  - **Weighhouse:** the public scale under the arcade, where anyone can watch. The first-floor hall has the balcony over the square. A stair from storage leads down to U01.
-  - **Cottage:** small, scrupulously kept. Her father's old scale stands on the parlour table. Shelves of duplicate ledgers [P]. A modest wealth tier [P].
+  - **Weighhouse:** the public scale and the noticeboard stand in the open west arcade, where anyone can watch a weighing. The work room and weigh-master's room upstairs open onto the balcony over the stalls. The stair core also hides the restricted stair down to U01.
+  - **Cottage:** directly across the market from the Weighhouse, so she can see its doors from her window [P]. Small and scrupulously kept: her father's scale on the hall table, a press of duplicate ledgers.
 
-**Edmund Gilt, jeweler (H.N06) → P05 Jeweler + Coin Repair Booth.**
-- **Canon:** methodical; "I keep an extra copy. The last time I trusted a single record, we lost a season." No quests. Legacy Jeweler: 3 Lockbox + JewelCase. D01.5 is on floor 1 (stairs, work, lookout).
+**Edmund Gilt, jeweler (H.N06): P05 Jeweler + Coin Repair Booth.**
+- **Canon:** methodical; "I keep an extra copy. The last time I trusted a single record, we lost a season." Legacy Jeweler: 3 Lockbox + JewelCase. D01.5 is on floor 1: stairs, work, lookout, storage.
 - **Building:**
-  - The tallest, narrowest and best-secured house on the street, with barred ground-floor windows.
-  - An external timber stair up to the first-floor repair booth, which overhangs the street as a lookout.
-  - Living quarters on the second floor [P].
-  - The lockboxes sit in a strongroom behind the counter. The duplicate ledgers echo Edda's habit [P]: they are allies.
+  - The tallest, narrowest, best-secured house in the core. An external timber stair climbs to the booth, whose lookout overhangs the market.
+  - The ground falls south, so the lockboxes sit in a strongroom undercroft that is reachable only from inside [P].
+  - Edmund lives on the second floor.
 
-**Old Marta, herbalist (H.N02) → P06 Apothecary + Herbal Courtyard.**
+**Old Marta, herbalist (H.N02): P06 Apothecary + Herbal Courtyard.**
 - **Canon:**
   - Wry: "Pick above the floodline. A clean leaf and a clean root are different things."
   - Quests: SIDE.001 Marta's Remedy, TUTORIAL.006 Go and Come Back, MERCHANT.002 A Better Salve.
-  - Legacy Apothecary: 3 ApothecaryShelf + MarketCounter. D01.4 rooms: shelter, work, storage, open court.
+  - D01.4 rooms: shelter, work, storage, open court.
 - **Building:**
-  - A thatched shop, the only thatch on the street (old, poor, stubborn [P]).
-  - A walled herb courtyard behind it, with raised beds above flood height and a drying shed.
-  - Floodline marks are scratched on the courtyard wall.
-  - She lives behind the shop [P].
-- **Note:** CONTENT_T1 lists her legacy giver spot at the witch's hut. The catalog puts her work in D01, so the Apothecary is her workplace and the hut stays the Swamp Witch's [P].
+  - The highest plot on the market, its thatch the only one in the core (old, poor and stubborn [P]).
+  - The walled courtyard climbs behind, with raised beds above flood height and a drying shelter. The court gate opens onto the Back Lane (canon exit).
+  - She lives behind the shop.
 
-**Nora Threadwell, tailor (H.N07) → P08 Linen Loft.**
-- **Canon:** wry; "People call it quiet here because nobody asks about the night shift." SIDE.014 A Hem for Rain and MERCHANT.003 Soft Thread. Legacy Tailor: MarketCounter + 2 Wardrobe. D01.3 rooms: entry, archive, work, storage, hidden alcove, reading loft.
+**Nora Threadwell, tailor (H.N07): P08 Linen Loft.**
+- **Canon:** wry; "People call it quiet here because nobody asks about the night shift." SIDE.014 A Hem for Rain, MERCHANT.003 Soft Thread. D01.3 rooms: archive, work, storage, hidden alcove, reading loft.
 - **Building:**
-  - Three storeys: shop on the ground floor, workroom on the first, the reading loft with a hoist gable to the street above.
-  - The canonical hidden alcove sits behind the linen presses.
-  - Bolts of waxed cloth hang to dry from the hoist.
-  - She lives on the first floor [P].
+  - Three storeys between the Bakery and the Apothecary: shop and archive on the ground floor, workroom on the first, the reading loft under the hoist gable.
+  - The hidden alcove sits behind the linen presses.
+  - Waxed cloth dries from the hoist over the market.
 
-**Constable Maeve Thorn (H.N20) + Captain Brann (legacy giver) → P03 Watch Post.**
-- **Canon:**
-  - Maeve is skeptical; market patrol: "Someone changed the route and forgot to change the rota."
-  - SIDE.012 lists her. WATCH.002 Quiet Before Opening (record the market patrol relief points).
-  - Brann gives BookEm, HotPursuit and WatchRemediation at the legacy constablePost.
-- **Building:**
-  - A squat stone lock-up at the bridgehead, the one place that sees both the bridge and the square.
-  - A rota board by the door; the relief points are marked around the square (WATCH.002).
-  - A cell, a desk and a weapon rack.
-  - Not a residence: Maeve's home is outside this core [P].
+**Constable Maeve Thorn (H.N20) + Captain Brann: P03 Watch Post (work), P11 Thorn House (home).**
+- **Canon:** skeptical market patrol: "Someone changed the route and forgot to change the rota." WATCH.002 Quiet Before Opening (record the market patrol relief points). Brann's BookEm / HotPursuit / WatchRemediation at the legacy constablePost.
+- **Buildings:**
+  - **Watch Post:** at the bridgehead, the one spot that sees both the bridge and the square. Rota board, cell, kit store.
+  - **Thorn House:** a minute from both her post and the market. Spare, orderly, a duplicate rota on the kitchen wall [P].
 
-**Mayor Aldous (H.N01) → P02 Mayor's House (residence) [P].**
-- **Canon:**
-  - Methodical: "There is a public copy of the minutes. I am less certain there is a complete one."
-  - Work: H.D02 Town Hall. SIDE.011 The Council Copy is at D02.
-  - Legacy MayorsHouse: Wardrobe, 2 HouseChest, MayorsDesk; giver for FishingForDinner.
-- **Building:**
-  - The wealthiest house in the core: symmetrical stone, hipped slate roof, two chimneys, a walled garden.
-  - A private study with the MayorsDesk and copies of the minutes. Ledgers are filed in triplicate [P].
+**Sergeant Holt, patrol supervisor (H.N17): P12 Holt House (home).** He works at the Town Hall (D02). His house sits between his post and the Watch Post [P]; its interior is designed with D02.
 
-**Smithy (P07): no canonical smith in Hollowmere.**
-- The legacy Blacksmith building, with 3 BlacksmithRack + SupplyCrate, has no named occupant in the 40-NPC set.
-- Proposal: an unstaffed but working forge, built and furnished. Its containers stay. The occupant waits for founder canon. **Decision D3.**
+**Mayor Aldous (H.N01): P02 Mayor's House (home).**
+- **Canon:** methodical: "There is a public copy of the minutes. I am less certain there is a complete one." SIDE.011 The Council Copy is at the Town Hall. Legacy MayorsHouse: Wardrobe, 2 HouseChest, MayorsDesk; FishingForDinner giver.
+- **Building:** the wealthiest house in the core, on the square behind its walled garden. The study holds the MayorsDesk and private copies of the minutes, filed in triplicate [P].
 
-**Pip the Fence (H.N03).**
-- Legacy merchant and giver "on the square". Catalog work is at the H.D06 Lantern Inn.
-- Proposal: he keeps a pitch on the river-steps corner of the square on market days and works the inn otherwise [P]. **Decision D4.**
+**Hobb Ember, smith: P07 Smithy. New inhabitant, A6 D3 [P].**
+- **Why him:** none of the 40 named NPCs is a smith, and an always-unstaffed forge reads as missing content.
+- **Lore and relationships:**
+  - The elder brother of Lark Ember (GDE.NPC.H.D09.2, charcoal burner): he buys her charcoal, so the woods and the market are connected by trade.
+  - He casts and stamps the market weights that Edda tests. That ties him into the D01 story without changing any quest: he swears the hollow-based weight of SIDE.012 is not his casting [P, dialogue only].
+- **Scope:**
+  - No shop, no quests, no new system: dialogue lines, a schedule, and a home loft over the forge.
+  - The legacy BlacksmithRack and SupplyCrate containers stay as they are (burglary targets).
+  - He shoes travellers' horses in the forge yard by the bridge road.
+- **Contract change:** this would make 41 named Hollowmere NPCs (OCC-01 currently says 40). It is recorded as an A6 D3 decision, and **the founder can veto it** at review.
+
+**Pip the Fence (H.N03):** market-day pitch at the river steps, otherwise at the H.D06 Lantern Inn (A6 D4).
 
 ## 4. Underground (UND-01, UND-03)
 
 | Id | Space | Floor y / height | Host and access | Checks |
 |---|---|---|---|---|
-| U01 | Under-Market Cellar (D01.6) | 22 / 7 | Under P01 and the square's north edge. Restricted stair from the Weighhouse storage (canon access: permit or existing crime flow). Bricked arch to the sewer. Bread-shaped stalactites (canon direction) | min. cover 5.6 studs, no water above |
-| U02 | Sewers (legacy: 6 nooks incl. 2 SmugglersLockbox, 3 shafts, Giant Rats) | 12 / 6 | Hatch on the square (the break-in entry), shaft at the Town Hall forecourt. Runs under the river to the hidden Sewer Outfall on the west bank (channel `H.LegacyGate.SewerOutfall`) | riverbed 21.7 vs crown 18.0 = 3.7 clearance |
-
-Terrain is solid to −40 (UND-03), so both spaces are physically inside the ground.
+| U01 | Under-Market Cellar (D01.6) | 28 / 7, 1,252 studs² (84% of canon 44 × 34) | Under the market place and the Weighhouse. Canon rooms: entry (foot of the restricted stair in the Weighhouse stair core), descent, work, branch chamber, storage, retreat, exit (a bricked arch, then a stair down to the sewer). Canon access: permit or existing crime flow. Bread-shaped stalactites (canon direction) | min cover 3.0 |
+| U02 | Sewers (legacy: 6 nooks incl. 2 SmugglersLockbox, 3 shafts, Giant Rats) | 12 / 6 | Hatch on the square (break-in), shaft at the Town Hall steps. Runs under Market Street and the market place, and under the river to the hidden Sewer Outfall on the west bank | riverbed 21.7 vs crown 18.0 = 3.7 |
 
 ## 5. Crosswalk (SET-05)
 
-`CROSSWALK.md` maps 98 stable ids, every row "planned":
+`CROSSWALK.md` has 101 rows, all "planned":
 
 | Kind | Rows |
 |---|---|
-| Legacy container sockets (`H.LegacySocket.*`) | 28 |
+| Legacy container sockets | 28 |
 | Legacy buildings with container types | 7 |
 | 0.47 sites (D01.1–6) | 6 |
 | 0.47 sockets | 25 |
-| NPC bindings | 12 |
-| Quest targets (SIDE.001/012/013/014, TUTORIAL.006, WATCH.002, MERCHANT.001–003, GDE.Quest.H.D01.1–4) | 13 |
-| Fixtures (well, noticeBoard, constablePost, H.G2, Sewer Outfall, rats, roof ladders) | 7 |
+| NPC bindings, incl. the D2 homes and the D3 smith | 15 |
+| Quest targets | 13 |
+| Fixtures | 7 |
 
-No id is dropped or duplicated. Containers keep their ids and move with their building.
-
-Not in this core (later district batches):
-- Library (legacy): D02/D07 batch.
-- Lantern Inn: D06, the Tavern stage.
-- The other Hollowmere districts.
+No id is dropped or duplicated; containers move with their building. Deferred to later batches: the Library (legacy; D02/D07), the Lantern Inn (D06, Tavern stage), the D02 interior design of the Town Hall.
 
 ## 6. What the review views show (honest)
 
-- **The Studio aerial** shows the core as a compact cluster on the bank, with the bridge landing in the square.
-- **Market Street at eye level** (`screens/mp_studio_03`) reads as an enclosed, climbing high street with the Town Hall closing the view. This is the intended character.
-- **Not yet done** (batch work, not plan defects):
-  - **Terrain:** the Studio terrain is not regraded yet, so it shows H01v2's dirt traces and grass where the square and street will be paved.
-  - **Weighhouse arcade:** its floor sits about 3.5 studs above the upper square. It needs steps across the frontage (batch P01).
-  - **Trees:** one H01v2 tree stands inside a footprint, P01 at (59.9, −232). It must be cleared locally (SET-04). No tree is on a plan street or the square (checked against `landscape.npz`).
-  - **Well:** the Studio massing draws only the well's plinth and roof (the posts are Blender only).
+- **Studio, from the Town Hall steps** (`screens/mp5_studio_02`): a real market place. Stalls in front of the Weighhouse's east arcade and balcony, shop frontages on both sides.
+- **Studio, from the square** (`screens/mp5_studio_04`): Market Street climbs to the Weighhouse arcade, which closes the view.
+- **The aerial** reads as a compact market town on the bank, with roofs stepping up the slope.
+- **Still batch work, not plan defects:**
+  - The terrain is not regraded or paved yet, so the views show H01v2 grass and dirt traces where cobbles will be.
+  - The stall awnings have no posts in the Studio massing.
+  - Close-range Blender views of the market are dim on the shaded side.
+  - The Studio massing (which removed the H01v2 placeholder blocks in the window) existed only during the playtest.
 
-## 7. Decisions needed
+## 7. Open for the founder
 
-| # | Decision | Recommendation |
-|---|---|---|
-| D1 | Canonical *suggested* footprints are larger than the plan (49–75% of canon floor area, Jeweler 125%) | Keep compact multi-storey buildings with their yards and courts. Treat the canon number as the site area. Alternative: lengthen Market Street eastward, which pushes the Town Hall back and adds about 40 studs of climb |
-| D2 | Catalog homes point at the generic `H.HOME` | Bind homes to these buildings (Agnes, Edmund, Nora and Marta above or behind their shops; Edda at P09; Aldous at P02) at the H02 migration |
-| D3 | The Smithy has no canonical smith | Unstaffed working forge until the founder adds an occupant |
-| D4 | Pip's legacy spot is on the square, his catalog work is at the inn | Market-day pitch at the river steps, otherwise at the inn |
+- Visual approval of the masterplan (and of cottage v006) after inspecting the renders, per A6.
+- Optional veto of the new inhabitant Hobb Ember (A6 D3, above).
+
+No other decision is needed to continue. After approval, the next step is the settlement batches (one batch per group of plots, each at golden-sample quality), then the end-of-H02 migration.

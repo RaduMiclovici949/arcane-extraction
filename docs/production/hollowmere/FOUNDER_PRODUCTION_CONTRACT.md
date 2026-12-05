@@ -94,7 +94,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 |---|---|---|---|
 | PER-01 | Finished architecture never depends on an open Studio session or irreplaceable untracked files. | all | Studio build from asset with no session model (done for v005). |
 | PER-02 | Preserve the reproducible pipeline: source scripts, textures (regenerable), uploaded asset references (`Config/ArtAssets`), reconstruction (`Util/ArtAssembly`, `tools/hollowmere/h02/rebuild.py`). Never build with an uncommitted run-time patch; seeds must be deterministic. | all | `rebuild.py` reproduces layout and GLB content. |
-| PER-03 | Collision fidelity is set at import (game scripts cannot write it). | H02 | v006 asset carries Box fidelity. |
+| PER-03 | Collision fidelity is set at import (game scripts cannot write it). | H02 → deferred (A6 D5) | Decided at representative settlement performance validation; no upload solely for it without a measured benefit. |
 
 ### SET — settlements (H02)
 
@@ -217,6 +217,8 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | (A5) Migration onto H01v2 at end of H02; Willowbrook after the Tavern and before spell production; no private mobile test place yet; v006 then masterplan, approval before batches; reusable construction, shared assets, optimization and streaming approved within quality rules; knockdown not investigated further; persistence preserved; this contract created. |
 | 2026-12-05 | v006 built, uploaded (114541267185009, upload 2 of 4) and validated in Studio: GS-02..GS-11 addressed at asset level, GS-10 door / window / both containers pass, GS-11 9 FX sockets, OPT-04 sheets from matching cameras. PER-03 still open (Box fidelity not settable via GLB upload). Awaiting founder approval of v006. |
 | 2026-12-05 | Village-core masterplan r4 proposed (`H02/masterplan/MASTERPLAN.md`): 10 plots, 4 streets, square, U01 cellar + U02 sewers; all automated plan checks pass (SET-03); Blender + Studio massing views (SET-02); occupant briefs (OCC-01..04); 98-row SET-05 crosswalk; open decisions D1 canon suggested footprints, D2 H.HOME binding, D3 Smithy occupant, D4 Pip placement. Awaiting founder approval; no batch started. |
+| 2026-12-05 | (A6) Masterplan decisions: **D1** canonical *functional* space requirements govern, not suggested dimensions; compact multi-storey approved where appropriate; authority to extend Market Street, relocate the Town Hall, expand plots, adjust terrain; masterplan dimensions are not fixed. **D2** NPC homes/workplaces bound at migration; architecture and interiors reflect each occupant. **D3** Smithy occupant at Claude's creative authority; an unstaffed forge must not read as missing content; any new inhabitant fits lore, economy and relationships without new systems. **D4** Pip: market-day pitch at the river steps, otherwise the inn. **D5** PER-03 deferred to representative settlement performance validation; no upload spent on it without a measured benefit. Final visual approval of cottage v006 and the masterplan follows founder inspection of the renders. |
+| 2026-12-05 | Masterplan r5 applies A6 (`H02/masterplan/MASTERPLAN.md`; r4 kept in `r4/`): per-building canonical room programme + automated programme ≤ usable-area check (D1); market place on the crest with the Weighhouse as island market house (open vaulted arcade = canon public hall), U01 under it (84% of canon footprint), Town Hall relocated to the east head on a podium, H01v2 east roads rerouted round it to rejoin at (201,−207); D01 adjacency chain honoured; homes bound incl. Maeve Thorn P11 and Sergeant Holt P12 (D2); **D3: one new inhabitant, Hobb Ember (smith, Lark Ember's brother; dialogue + schedule only, no shop/quest/system), making 41 named NPCs (OCC-01 count) — founder may veto**; D4 Pip; D5 PER-03 deferred. All plan checks pass. Awaiting founder visual approval. |
 
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
@@ -246,7 +248,7 @@ Checked line by line against Appendix A4 (12 sections) and A1. **Covered** = ade
 - OPT-07 real-device mobile (founder gate);
 - founder approval of the v006 cottage and the masterplan before batches.
 
-Founder decisions now required (updated 2026-12-05 after v006 and the masterplan): PER-03 path (Box collision fidelity cannot be set through an Open Cloud GLB upload or by game scripts: a place save, or an `.rbxm` upload as upload 3 of 4); masterplan D1–D4 (`H02/masterplan/MASTERPLAN.md` §7).
+Founder decisions D1–D5 answered 2026-12-05 (A6; decision log). Open: founder visual approval of cottage v006 and the masterplan (renders); PER-03 deferred to settlement performance validation (D5).
 
 ---
 
@@ -254,7 +256,7 @@ Founder decisions now required (updated 2026-12-05 after v006 and the masterplan
 
 Copied by script from the session transcript; never edit. A1 = HOLLOWMERE FIRST (message 6). A2 = H01 rejection
 (1825). A3 = H01v2 approval and H02 start (3092). A4 = H02 v005 approval + the 12-section Golden Sample Review & Scope
-Reconciliation (5635). A5 = Executive Production Decisions & Mandatory Contract Reconciliation (7027).
+Reconciliation (5635). A5 = Executive Production Decisions & Mandatory Contract Reconciliation (7027). A6 = masterplan decisions D1–D5 (after masterplan r4).
 
 ### A1 — HOLLOWMERE FIRST (transcript message 6)
 
@@ -2012,3 +2014,25 @@ Quality, personality, gameplay depth, geographical coherence and artistic identi
 Optimization exists to make that world playable. It must not be used as an excuse to make that world ugly.
 
 Preserve these requirements permanently in the repository and proceed.
+
+### A6 — Masterplan decisions D1–D5 (2026-12-05, after masterplan r4)
+
+<!-- verbatim founder text below; do not edit -->
+
+The masterplan direction is promising. My decisions are:
+
+1. Building sizes: do not sacrifice architectural quality, meaningful interiors, gameplay functionality or exploration depth merely to fit the current street arrangement. Compact multi-storey buildings are approved where appropriate, but you retain authority to extend Market Street, relocate the Town Hall, expand plots and adjust local terrain. Choose the most beautiful and believable settlement composition. Preserve canonical functional space requirements rather than blindly enforcing or reducing suggested dimensions.
+
+2. NPC homes: approved. Bind canonical NPCs to appropriate physical homes and workplaces during migration. Ensure their architectural and interior designs reflect their individual personalities and circumstances.
+
+3. Smithy: use your existing creative authority to determine whether an appropriate blacksmith NPC is necessary. A permanently unstaffed working forge should not feel like missing content. Any new inhabitant must fit existing lore, economy and NPC relationships without creating unnecessary gameplay systems.
+
+4. Pip: approve the proposed market-day pitch and normal activity at the inn.
+
+5. Collision fidelity: defer until representative settlement performance validation. Do not spend another upload solely on this unless a meaningful measured benefit justifies it.
+
+Preserve the complete founder production contract, particularly architectural individuality, occupant-driven environmental storytelling, coherent settlement composition and artistic quality.
+
+Do not treat the current masterplan's dimensions as immutable constraints. Continue refining spatial composition wherever necessary.
+
+Final visual approval of the cottage and masterplan follows my inspection of the renders.
