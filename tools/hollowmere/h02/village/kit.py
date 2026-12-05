@@ -522,7 +522,7 @@ def stone_face(key, w, d, u0, u1, v0, v1, holes=(), course=(0.8, 1.25), slen=(1.
         row += 1
 
 
-def ashlar_face(key, w, d, u0, u1, courses, holes=(), lens=(1.4, 2.4), depth=1.0, proud=0.05, seed=1, chamfer=0.1):
+def ashlar_face(key, w, d, u0, u1, courses, holes=(), lens=(1.6, 2.8), depth=1.0, proud=0.05, seed=1, chamfer=0.06):
     r = random.Random(seed)
     m = wbasis(w)
     for row, (v0, v1) in enumerate(zip(courses, courses[1:])):
@@ -540,7 +540,7 @@ def ashlar_face(key, w, d, u0, u1, courses, holes=(), lens=(1.4, 2.4), depth=1.0
             for h0, h1 in row_holes:   # blocks are cut to the opening, so the coursing runs tight up to every dressing
                 segs = [(x, y) for s0, s1 in segs for x, y in ((s0, min(s1, h0)), (max(s0, h1), s1)) if y - x > 0.3]
             for x, y in segs:
-                box(key, wp(w, (x + y) / 2, vc, d + proud - depth / 2), (y - x - 0.08, v1 - v0 - 0.08, depth), m, jitter=0.012,
+                box(key, wp(w, (x + y) / 2, vc, d + proud - depth / 2), (y - x - 0.05, v1 - v0 - 0.05, depth), m, jitter=0.008,
                     seed=r.randrange(1 << 30), chamfer=chamfer, open_back=True)
 
 
@@ -586,6 +586,8 @@ def stone_storey(w, v0, v1, ops=(), style="rubble", key="Stone", dkey="Ashlar", 
                  phase=0, inner="Plaster_In", seed=1, dress=True, course=(0.8, 1.25), slen=(1.3, 2.8)):
     """a masonry storey: mortar core, coursed outer face, dressed quoins and opening surrounds, plastered inside"""
     t = w["t"]
+    if style == "ashlar":   # an ashlar wall is its own dressing: no proud quoins
+        quoin = (False, False)
     a, b = trim[0], w["L"] - trim[1]
     holes = [(o["u0"], o["u1"], o["v0"], o["v1"]) for o in ops]
     for r_ in wall_rects(b, v0, v1, holes, a):
@@ -610,6 +612,9 @@ def stone_storey(w, v0, v1, ops=(), style="rubble", key="Stone", dkey="Ashlar", 
         ashlar_face(key, w, t / 2, a + q0 - 0.2, b - q1 + 0.2, courses(v0, v1, 1.2), holes=dholes, seed=seed)
     elif style == "brick":
         panel(key, w, wall_rects(b, v0, v1, holes, a), d=t / 2 - 0.3, depth=0.6)
+    elif style == "render":   # limewashed render over rubble: a smooth coat between the dressed quoins and surrounds
+        panel("Plaster", w, wall_rects(b - q1 + 0.1, max(v0, -0.6), v1, dholes, a + q0 - 0.1), d=t / 2 - 0.2, depth=0.5)
+        stone_face(key, w, t / 2 - 0.25, a, b, v0, -0.4, seed=seed, course=course, slen=slen) if v0 < -0.4 else None
     else:
         stone_face(key, w, t / 2, a + q0 - 0.2, b - q1 + 0.2, v0, v1, holes=dholes, seed=seed, course=course, slen=slen)
 
@@ -1757,3 +1762,37 @@ def jars(p0, p1, n=6, seed=1, cells=(12, 13, 14, 21, 22, 29, 30, 9, 4, 31)):
             cyl("Props", q, q + V((0, h, 0)), rr, rr * 0.8, sides=8)
         with paint(18):
             cyl("Props", q + V((0, h, 0)), q + V((0, h + 0.18, 0)), rr * 0.6, sides=6)
+
+
+def dormer(xc, z_face, y0, width=4.4, depth=5.6, h=5.4, pitch=50.0, cover_kind="slate", seed=1, lights=2):
+    """a small gabled dormer facing +z, its window wall at z_face, sill y0; the roof's back end runs into the main roof.
+    Call before the main roof() so the main cover skips the dormer hole."""
+    x0, x1 = xc - width / 2, xc + width / 2
+    B().skip.append((x0 - 0.2, x1 + 0.2, z_face - depth - 0.5, z_face + 0.6, y0 - 1.0))
+    fw = W((x0, 0, z_face - 0.4), (1, 0, 0), (0, 0, 1), width, 0.8)
+    win = dict(u0=0.9, u1=width - 0.9, v0=y0 + 0.6, v1=y0 + h - 0.8)
+    plaster(fw, wall_rects(width, y0, y0 + h, [(win["u0"], win["u1"], win["v0"], win["v1"])]))
+    for u in (0.0, width - 0.7):
+        timber(fw, u, u + 0.7, y0, y0 + h, d=0.1)
+    timber(fw, 0.0, width, y0 - 0.4, y0 + 0.4, d=0.1)
+    timber(fw, 0.0, width, y0 + h - 0.6, y0 + h, d=0.1)
+    window(fw, win["u0"], win["u1"], win["v0"], win["v1"], lights=lights)
+    for x in (x0 + 0.3, x1 - 0.3):   # cheeks
+        cw = W((x, 0, z_face - depth), (0, 0, 1), (1 if x > xc else -1, 0, 0), depth, 0.6)
+        box("Plaster", (x, y0 + h / 2 - 0.6, z_face - depth / 2), (0.6, h + 1.2, depth), jitter=0.0)
+    roof(x0, x1, z_face - depth, z_face, y0 + h, pitch=pitch, axis="z", eave=0.6, verge=0.5, cover_kind=cover_kind,
+         gable=(None, "plaster"), seed=seed, deckit=False)
+
+
+def mullion_window(w, u0, u1, v0, v1, lights=2, transom=True):
+    """a stone mullion-and-transom window: dressed surround, stone mullions in front of leaded lights"""
+    n = max(1, lights)
+    window(w, u0, u1, v0, v1, lights=1)
+    m = wbasis(w)
+    d = w["t"] / 2 - 0.15
+    for i in range(1, n):
+        u = u0 + (u1 - u0) * i / n
+        box("Ashlar", wp(w, u, (v0 + v1) / 2, d), (0.55, v1 - v0, 0.7), m, chamfer=0.08)
+    if transom and v1 - v0 > 4.0:
+        box("Ashlar", wp(w, (u0 + u1) / 2, v0 + (v1 - v0) * 0.68, d), (u1 - u0, 0.5, 0.7), m, chamfer=0.08)
+    box("Ashlar", wp(w, (u0 + u1) / 2, v1 + 0.9, w["t"] / 2 + 0.2), (u1 - u0 + 1.4, 0.4, 0.5), m, chamfer=0.06)   # hood mould

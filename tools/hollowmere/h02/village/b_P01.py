@@ -84,7 +84,7 @@ NC = V((0.0, 0.0, -6.0))
 NR = 3.1
 HOLE = (-3.3, 3.3, -9.2, -2.8)
 flags(-6.2, 6.2, -9.2, CORE_Z, 0.0, seed=20, holes=[HOLE])
-newel_stair(NC, NR, -12.0, 0.0, -360.0, 450.0)           # 15 treads, bottom tread at plan angle 0 (+x), top at 90 (+z, the door)
+newel_stair(NC, NR, -12.5, 0.0, -360.0, 450.0)           # 15 treads to U01 (floor world 28.0), bottom tread at plan angle 0 (+x), top at 90 (+z, the door)
 newel_stair(NC, NR, 0.0, 13.0, 90.0, 480.0)              # 16 treads to the hall, leaving at 210 degrees onto the hall floor
 UP_HOLE = HOLE
 SH = {  # shaft walls below the ground floor, each facing into the shaft
@@ -94,15 +94,15 @@ SH = {  # shaft walls below the ground floor, each facing into the shaft
     "n": W((3.3, 0, -2.5), (-1, 0, 0), (0, 0, -1), 6.6, 0.6),
 }
 for k, w_ in SH.items():
-    hole = [(1.6, 4.8, -12.0, -3.8)] if k == "e" else []     # the arch out to U01 (+x), centred on z -6.0
-    for r_ in wall_rects(w_["L"], -12.8, -0.3, hole):
+    hole = [(1.6, 4.8, -12.5, -5.9)] if k == "e" else []     # the arch out to U01 (+x), centred on z -6.0
+    for r_ in wall_rects(w_["L"], -13.3, -0.3, hole):
         box("Stone_Core", wp(w_, (r_[0] + r_[1]) / 2, (r_[2] + r_[3]) / 2, -0.1), (r_[1] - r_[0], r_[3] - r_[2], 0.6), wbasis(w_))
-    stone_face("Stone", w_, 0.3, 0, w_["L"], -12.8, -0.3, holes=hole, seed=seed_of(21, k), course=(0.7, 1.0))
-box("Stone_Core", (0.0, -12.9, -6.0), (8.0, 1.2, 8.0))
-flags(-3.3, 3.3, -9.2, -2.8, -12.0, seed=25)
+    stone_face("Stone", w_, 0.3, 0, w_["L"], -13.3, -0.3, holes=hole, seed=seed_of(21, k), course=(0.7, 1.0))
+box("Stone_Core", (0.0, -13.4, -6.0), (8.0, 1.2, 8.0))
+flags(-3.3, 3.3, -9.2, -2.8, -12.5, seed=25)
 b.socket("U01.Entry.Stair", (0.0, 0.0, -2.4), "underground_entry", restricted=True)
-b.socket("U01.Entry.Door", (3.9, -12.0, -6.0), "door", n=(1, 0, 0), lock="lockpick")
-b.socket("GDE.Quest.H.D01.1", (2.0, -12.0, -6.0), "quest")
+b.socket("U01.Entry.Door", (3.9, -12.5, -6.0), "door", n=(1, 0, 0), lock="lockpick")
+b.socket("GDE.Quest.H.D01.1", (2.0, -12.5, -6.0), "quest")
 # the iron gate across the flight just below the landing (radial, at plan angle 60 degrees)
 ga = math.radians(60.0)
 gw = W(NC + V((math.cos(ga) * 0.7, 0, math.sin(ga) * 0.7)), (math.cos(ga), 0, math.sin(ga)), (math.sin(ga), 0, -math.cos(ga)), NR - 0.7, 0.2)

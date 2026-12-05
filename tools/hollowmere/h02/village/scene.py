@@ -158,7 +158,7 @@ def build_target(tname, col, tint):
         col.objects.link(ob)
         t = tint.get("Plaster_In" if key.startswith("Plaster_In") else fam) if tint else None
         if key.endswith("_Core"):   # mortar bed behind coursed stone: darker, so the joints read
-            t = (128, 120, 108)
+            t = (172, 164, 150)
         ob.data.materials.append(material(fam, t))
         ob["fam"] = fam
         add_mods(ob, fam)
@@ -253,31 +253,33 @@ for pid, rec in built.items():
     site.cuts.append(([tuple(q) for q in rec["plot"]["building"]], rec["plot"]["floor_y"]))
 if "--no-terrain" not in args:
     site.blender_terrain(bpy, collection("Terrain"), material, S)
-SITEMOD = os.path.join(HERE, "site.py")
-if os.path.exists(SITEMOD) and "--no-site" not in args:
-    sb = K["Bld"]("SITE", "site works")
+for TNAME, MOD in (("SITE", "site.py"), ("UNDER", "under.py")):
+    SITEMOD = os.path.join(HERE, MOD)
+    if not os.path.exists(SITEMOD) or ("--no-site" in args and TNAME == "SITE") or ("--no-under" in args and TNAME == "UNDER"):
+        continue
+    sb = K["Bld"](TNAME, MOD)
     sb.ground = lambda x, z: site.height(x, z)
     K["CUR"][0] = sb
     ns = dict(K)
     ns.update(b=sb, SITE=site)
-    with K["target"]("SITE"):
-        exec(compile(open(SITEMOD, encoding="utf-8").read(), "site.py", "exec"), ns)
-    col = collection("Site")
-    for ob in build_target("SITE", col, ns.get("TINT", {})):
+    with K["target"](TNAME):
+        exec(compile(open(SITEMOD, encoding="utf-8").read(), MOD, "exec"), ns)
+    col = collection(TNAME.title())
+    for ob in build_target(TNAME, col, ns.get("TINT", {})):
         pass
     for i, inst in enumerate(sb.inst):
         m = Matrix(inst["m"])
         mb = C_AX.to_4x4() @ m @ C_AX.inverted().to_4x4()
         mb = Matrix.Translation(mb.translation * S) @ mb.to_3x3().to_4x4()
         for src in unit_objs.get(inst["unit"]) or build_target("KIT_" + inst["unit"], KITCOL, None):
-            ob = bpy.data.objects.new(f"{src.name}@SITE_{i}", src.data)
+            ob = bpy.data.objects.new(f"{src.name}@{TNAME}_{i}", src.data)
             col.objects.link(ob)
             ob.matrix_world = mb
-    built["SITE"] = dict(b=sb)
+    built[TNAME] = dict(b=sb)
 
 # ------------------------------------------------------------------ stats
 dg = bpy.context.evaluated_depsgraph_get()
-for c in [BCOL, KITCOL] + ([bpy.data.collections["Site"]] if "Site" in bpy.data.collections else []):
+for c in [BCOL, KITCOL] + [bpy.data.collections[n] for n in ("Site", "Under") if n in bpy.data.collections]:
     for ob in c.all_objects:
         if ob.type != "MESH" or "@" in ob.name:
             continue
@@ -332,7 +334,7 @@ for name, v in VIEWS.items():
     if VIEWS_SEL and name not in VIEWS_SEL:
         continue
     eye, at, fov = v[:3]
-    if len(v) > 3 and v[3] in built:   # building-local view: (eye, at) in building space
+    if len(v) > 3 and isinstance(v[3], str) and v[3] in built:   # building-local view: (eye, at) in building space
         M = built[v[3]]["M"]
         e, a = M @ W2B(eye), M @ W2B(at)
     else:
@@ -340,8 +342,28 @@ for name, v in VIEWS.items():
     cam.location = e
     cam.rotation_euler = (a - e).to_track_quat("-Z", "Y").to_euler()
     cam.data.angle = math.radians(fov)
+    vo = v[4] if len(v) > 4 else (v[3] if len(v) > 3 and isinstance(v[3], dict) else {})
+    hidden = []
+    for cname in vo.get("hide", ()):   # section views: hide the terrain (and anything else named)
+        c = bpy.data.collections.get(cname)
+        if c is not None and not c.hide_render:
+            c.hide_render = True
+            hidden.append(c)
+    lamp = None
+    if vo.get("lamp"):   # underground views: a lantern carried at the eye
+        ld = bpy.data.lights.new("Lamp", "POINT")
+        ld.energy = vo["lamp"]
+        ld.color = (1.0, 0.8, 0.55)
+        ld.shadow_soft_size = 0.3
+        lamp = bpy.data.objects.new("Lamp", ld)
+        lamp.location = e + (a - e).normalized() * 0.6
+        scene.collection.objects.link(lamp)
     scene.render.filepath = os.path.join(OUT, f"vc_{name}.png")
     bpy.ops.render.render(write_still=True)
+    for c in hidden:
+        c.hide_render = False
+    if lamp is not None:
+        bpy.data.objects.remove(lamp)
 if "--blend" in args:
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "village_core.blend"))
 json.dump({pid: dict(sockets=r["b"].sockets, doors=r["b"].doors, lights=r["b"].lights, glass=len(r["b"].glass),
