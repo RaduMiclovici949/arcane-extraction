@@ -353,7 +353,7 @@ return function(Runtime: any, Test: any)
 			expect(SaveGuard.check(save, Data.Template)).toBe("ok")
 			save.Experience.Return.Notes = { Guide = "yes" }
 			expect(SaveGuard.check(save, Data.Template)).toBe("malformed")
-			expect(Data.Template.DataVersion).toBe(34)
+			expect(Data.Template.DataVersion).toBeAtLeast(34) -- Notes added no version (v35 = Entry048)
 		end)
 	end)
 

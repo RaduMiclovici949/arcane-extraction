@@ -1,5 +1,121 @@
 --!strict
 -- 0.48 founder amendment, Entry lane: main menu, character management, Lineage Awakening Chamber, school selection, Tavern lineage service.
 -- Keys: Ui.Entry.* (client) and Entry.* (server). Loaded by Config/Strings (LANES).
+-- [DEFAULT] (0.48 founder amendment) wording, school playstyles and characteristics.
 
-return {} :: { [string]: string }
+return {
+	-- server (IdentityService, TavernBuilderService)
+	["Entry.AwakenNotSaved"] = "Your awakening is sealed but not yet safely stored. Try again in a moment; it will be the same lineage.",
+	["Entry.StationSign"] = "LINEAGE SERVICES",
+
+	-- the Tavern lineage service station
+	["Ui.Entry.Station.Action"] = "Lineages",
+	["Ui.Entry.Station.Object"] = "Lineage services",
+
+	-- main menu (MainMenuController)
+	["Ui.Entry.Menu.Title"] = "Arcane Extraction",
+	["Ui.Entry.Menu.Tagline"] = "Magic comes at a price.",
+	["Ui.Entry.Menu.Footer"] = "A placeholder view of the Tavern. The full showcase arrives in a later update.",
+	["Ui.Entry.Menu.Play"] = "Play",
+	["Ui.Entry.Menu.Create"] = "Continue creation",
+	["Ui.Entry.Menu.Characters"] = "Characters",
+	["Ui.Entry.Menu.Settings"] = "Settings",
+	["Ui.Entry.Menu.BackToMenu"] = "Back to the main menu",
+	["Ui.Entry.Menu.Welcome"] = "Welcome back, {name}",
+	["Ui.Entry.Menu.Ready"] = "Level {level} wizard, {gold} gold. Press Play to step into the Tavern.",
+	["Ui.Entry.Menu.Loading"] = "Reading your character...",
+	["Ui.Entry.Menu.NewWizard"] = "A new wizard awaits",
+	["Ui.Entry.Menu.NextAwaken"] = "Next: awaken your lineage in the Awakening Chamber. It is free.",
+	["Ui.Entry.Menu.NextSchool"] = "Next: choose your school of magic.",
+	["Ui.Entry.Back"] = "Back",
+	["Ui.Entry.Continue"] = "Continue",
+
+	-- the 3D stage (Util/LineageViewport)
+	["Ui.Entry.Viewport.Left"] = "Turn left",
+	["Ui.Entry.Viewport.Right"] = "Turn right",
+	["Ui.Entry.Viewport.Closer"] = "Closer",
+	["Ui.Entry.Viewport.Farther"] = "Farther",
+
+	-- character selection (CharacterSelectController)
+	["Ui.Entry.Char.Title"] = "Characters",
+	["Ui.Entry.Char.Slot"] = "{name}\nLevel {level}",
+	["Ui.Entry.Char.LockedSlot"] = "Slot {n}: unavailable. More characters arrive in a later update.",
+	["Ui.Entry.Char.OneCharacter"] = "One character per account for now. Characters cannot be deleted, and extra slots cannot be bought.",
+	["Ui.Entry.Char.Lineage"] = "Lineage: {title}",
+	["Ui.Entry.Char.LineageSealed"] = "Lineage: still sealed. It awakens in the Awakening Chamber.",
+	["Ui.Entry.Char.School"] = "School: {school}",
+	["Ui.Entry.Char.NoSchool"] = "School: not chosen yet",
+	["Ui.Entry.Char.Path"] = "Arcane Path: {path} (mastery {level})",
+	["Ui.Entry.Char.NoPath"] = "Arcane Path: not chosen yet. You choose one later in the Tavern.",
+	["Ui.Entry.Char.Level"] = "Level {level}",
+	["Ui.Entry.Char.Progress"] = "Progress",
+	["Ui.Entry.Char.Runs"] = "Expeditions completed: {n}",
+	["Ui.Entry.Char.Rank"] = "Ascension rank: {n}",
+	["Ui.Entry.Char.Gold"] = "Gold: {n}",
+	["Ui.Entry.Char.LineageSlots"] = "Lineages owned: {used} of {total} lineage slots",
+
+	-- the Lineage Awakening Chamber (AwakeningController)
+	["Ui.Entry.Awaken.Title"] = "Lineage Awakening Chamber",
+	["Ui.Entry.Awaken.Intro"] = "Your lineage is the magic in your blood. The awakening is free and happens once. Your result is already sealed for you: pressing Awaken reveals it, and it never changes.",
+	["Ui.Entry.Awaken.Press"] = "Awaken",
+	["Ui.Entry.Awaken.Pressing"] = "Awakening...",
+	["Ui.Entry.Awaken.TryAgain"] = "The chamber is still sealing your result. Press Awaken again in a moment.",
+	["Ui.Entry.Awaken.Sealed"] = "Your sealed lineage",
+	["Ui.Entry.Awaken.SealedHow"] = "Any of the 49 lineages can awaken, from Common to Divine. Browse them and their exact chances on the right.",
+	["Ui.Entry.Awaken.Chance"] = "Chance in this awakening: {chance}",
+	["Ui.Entry.Awaken.ChanceOneIn"] = "{percent} (1 in {n})",
+	["Ui.Entry.Awaken.ChancesHow"] = "First a rarity is chosen by its chance, then one lineage of that rarity, each equally likely.",
+	["Ui.Entry.Awaken.ChanceRow"] = "{rarity}: {percent} in total, {each} each. {names}",
+	["Ui.Entry.Awaken.OddsPending"] = "These chances are the current default and may change before release.",
+	["Ui.Entry.Awaken.TabChances"] = "Chances",
+	["Ui.Entry.Awaken.TabAll"] = "All 49 lineages",
+	["Ui.Entry.Awaken.TabMine"] = "Your lineage",
+	["Ui.Entry.Awaken.FilterAll"] = "All",
+	["Ui.Entry.Awaken.Tile"] = "{name}\n{family}",
+	["Ui.Entry.Awaken.Result"] = "You awakened as {title}",
+	["Ui.Entry.Awaken.ResultIntro"] = "This lineage is yours. More lineages can be earned later at the Tavern's lineage services.",
+	["Ui.Entry.Awaken.AlreadyAwake"] = "Your lineage has already awakened. Continue to the next step.",
+
+	-- school selection (SchoolSelectController)
+	["Ui.Entry.School.Title"] = "Choose your school of magic",
+	["Ui.Entry.School.Intro"] = "Your school is the family of your first spell. It is not your Arcane Path: a Path is chosen later and shapes how you grow. You can learn spells of other schools over time.",
+	["Ui.Entry.School.HowToPreview"] = "Point at a school (or tap it) to see what it is like. Choosing is a separate step.",
+	["Ui.Entry.School.NotAPath"] = "A school is not a Path. Your Arcane Path comes later, in the Tavern.",
+	["Ui.Entry.School.Tile"] = "{school}",
+	["Ui.Entry.School.Name"] = "The {school} school",
+	["Ui.Entry.School.Spells"] = "Representative spells",
+	["Ui.Entry.School.StarterSpell"] = "{name} (your first spell): {what}",
+	["Ui.Entry.School.Spell"] = "{name}: {what}",
+	["Ui.Entry.School.PickFirst"] = "Pick a school first",
+	["Ui.Entry.School.Confirm"] = "Choose {school}",
+	["Ui.Entry.School.Sure"] = "Yes, choose {school} for good",
+	["Ui.Entry.School.NotYet"] = "Not yet",
+	["Ui.Entry.School.Sending"] = "Choosing...",
+	["Ui.Entry.School.TryAgain"] = "The choice did not go through. Try again.",
+	["Ui.Entry.School.Fire.Playstyle"] = "Playstyle: aggressive. Press the attack and keep enemies burning.",
+	["Ui.Entry.School.Fire.Traits"] = "Characteristics: high damage, damage over time, area flames; little defence.",
+	["Ui.Entry.School.Frost.Playstyle"] = "Playstyle: controlling. Slow enemies down and fight on your terms.",
+	["Ui.Entry.School.Frost.Traits"] = "Characteristics: slows, walls and freezing; steady, safe damage.",
+	["Ui.Entry.School.Storm.Playstyle"] = "Playstyle: fast. Strike first, chain between targets, keep moving.",
+	["Ui.Entry.School.Storm.Traits"] = "Characteristics: quick bolts, chaining hits and mobility; rewards good aim.",
+	["Ui.Entry.School.Arcane.Playstyle"] = "Playstyle: precise. Measured shots and clever protection.",
+	["Ui.Entry.School.Arcane.Traits"] = "Characteristics: accurate darts, wards and utility; flexible in any fight.",
+	["Ui.Entry.School.Shadow.Playstyle"] = "Playstyle: sly. Mark your target, mislead it and strike unseen.",
+	["Ui.Entry.School.Shadow.Traits"] = "Characteristics: marks, decoys and stealthy repositioning; strong for thieves.",
+	["Ui.Entry.School.Earth.Playstyle"] = "Playstyle: steady. Hold the line and outlast the fight.",
+	["Ui.Entry.School.Earth.Traits"] = "Characteristics: sturdy wards, roots and walls; slower but very safe.",
+	["Ui.Entry.School.Light.Playstyle"] = "Playstyle: supportive. Keep yourself and your squad standing.",
+	["Ui.Entry.School.Light.Traits"] = "Characteristics: healing, radiant marks and protection; great in a squad.",
+
+	-- lineage slots (Character > Overview / Lineage, MenuSections046)
+	["Ui.Entry.Slots.Heading"] = "Your {total} lineage slots",
+	["Ui.Entry.Slots.Line"] = "{used} of {total} lineage slots used: one for your active lineage and {saved} in the Essence Archive.",
+	["Ui.Entry.Slots.Active"] = "Active: {name}\n{rarity}",
+	["Ui.Entry.Slots.Saved"] = "Saved: {name}\n{rarity}",
+	["Ui.Entry.Slots.Empty"] = "Empty slot",
+	["Ui.Entry.Slots.Overview"] = "{title}\nGives: {gives}\n{slots}",
+	["Ui.Entry.Slots.MoreTitle"] = "Need more lineage slots?",
+	["Ui.Entry.Slots.MoreHow"] = "Extra lineage storage is in Items, Market and store. Ascension ranks also add slots.",
+	["Ui.Entry.Slots.PricePending"] = "The store is a preview: no real purchases are possible yet, and its prices may change.",
+	["Ui.Entry.Slots.OpenStore"] = "Open the store",
+} :: { [string]: string }

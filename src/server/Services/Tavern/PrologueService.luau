@@ -1163,6 +1163,10 @@ function PrologueService:Start()
 		local scene = scenes[player]
 		if name == "Skipped" and scene and not scene.replay then
 			endScene(scene, "skipped")
+		elseif name == "Join" and not scene then
+			-- 0.48 Entry048: a tutorial that starts after character creation
+			-- (not at load) opens its forecourt now; idempotent at load
+			task.defer(beginFor, player)
 		end
 	end)
 	DataService:OnLoaded(function(player: Player)

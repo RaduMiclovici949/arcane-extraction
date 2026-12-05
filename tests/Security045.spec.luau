@@ -451,11 +451,14 @@ return function(Runtime: any, Test: any)
 					local value = save[field]
 					if field == "Identity" then
 						-- v23 (0.46) only adds empty Paths / Archive / Tickets; v32 (0.47
-						-- G-dual) only adds an empty Secondary
+						-- G-dual) only adds an empty Secondary; v35 (0.48 Entry048) marks a
+						-- character with a lineage as created (Creation = "Done")
 						value = table.clone(value)
 						expect(value.Tickets).toBe(0)
 						expect(value.Secondary).toBe("")
-						value.Paths, value.Archive, value.Tickets, value.Secondary = nil, nil, nil, nil
+						expect(value.Creation).toBe(if before.Identity.Lineage ~= "" then "Done" else "Awaken")
+						value.Paths, value.Archive, value.Tickets, value.Secondary, value.Creation =
+							nil, nil, nil, nil, nil
 					end
 					expect(same(before[field], value)).toBe(true)
 				end

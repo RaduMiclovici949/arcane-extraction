@@ -45,6 +45,27 @@
 --   a notice, never replaced by another. GetModifiers adds the secondary's
 --   x0.5 effects once (GearService caps them); GetPowerIdentity feeds
 --   EffectivePower for the admission power. IdentitySnapshot gains `dual`.
+--
+-- 0.48 founder amendment (Entry048 flag, needs Identities; save v35
+-- Identity.Creation; rules Shared/Util/EntryRules; docs/audits/0.48/ENTRY.md):
+--   The silent random Common is replaced by the Lineage Awakening Chamber.
+--   The free initial roll (Config/Identity.InitialRollOdds, every rarity incl.
+--   Divine) is decided on the server at the first load of a profile with no
+--   lineage and SAVED before anything is revealed, exactly like the old
+--   starting roll; the result is withheld from the client (no "Lineage"
+--   attribute, no snapshot field, no modifiers) until the chamber press:
+--   RequestEntry("Awaken") only reveals the saved roll, it never rolls. A
+--   saved-but-unseen roll is re-shown after a reconnect; an unconfirmed save
+--   is retried on the press and never revealed unconfirmed.
+--   Stages: Awaken -> School (the one-time School Starter, SpellbookService
+--   :OnSchoolChosen) -> Done. :CreationPending / :OnCreationDone let the
+--   prologue wait (TutorialService). Outside the Tavern nothing waits: the
+--   saved roll is revealed as before (Studio map tests).
+--   RequestEntry("View") -> EntrySnapshot (character facts for the menu).
+--   Player attributes: "Creation" (stage), "EntryArrival" ("Teleport" when
+--   this server was reached by a teleport from our own universe, else "Join").
+--   Flag off: the 0.46 / 0.47 behaviour above, plus Creation = "Done" once a
+--   lineage is revealed (so turning Entry048 on later never re-runs creation).
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -73,6 +94,7 @@ local Rarity = require(Shared.Config.Rarity)
 local PathJourneys = require(Util.PathJourneys)
 local DualLineage = require(Shared.Util.DualLineage)
 local EffectivePower = require(Shared.Util.EffectivePower)
+local EntryRules = require(Shared.Util.EntryRules)
 
 local IdentityService = {}
 
@@ -85,12 +107,19 @@ local ContractService: any
 local UnlockService: any
 local ProgressionService: any
 local TravelService: any
+local SpellbookService: any -- 0.48 Entry048: the school step
 local Snapshot = Net.get("IdentitySnapshot")
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
 local changedCallbacks: { (Player) -> () } = {}
 local revealed: { [Player]: boolean } = {}
 local masteryLogs: { [Player]: ActionXp.Log } = {}
+-- 0.48 Entry048
+local EntrySnapshot = Net.get("EntrySnapshot")
+local canEntry = RateLimit.new(0.5)
+local confirmed: { [Player]: boolean } = {} -- the free initial roll is confirmed saved
+local awakening: { [Player]: boolean } = {} -- a chamber press is being handled
+local creationCallbacks: { (Player) -> () } = {}
 
 -- Tests can replace the RNG and the save timeout.
 IdentityService.Random = Random.new()
@@ -98,6 +127,11 @@ IdentityService.SaveTimeout = 15
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Identities")
+end
+
+-- 0.48 founder amendment: the new character flow also needs Entry048
+local function entryOn(): boolean
+	return enabled() and FeatureFlags.isEnabled("Entry048")
 end
 
 -- 0.47 G01: evolution and Path journeys also need Identity047
@@ -199,15 +233,108 @@ function IdentityService:EnsureLineage(player: Player): string?
 	end
 	local identity = data.Identity
 	if identity.Lineage == "" then
-		local pool = Lineages.Commons
-		identity.Lineage = pool[IdentityService.Random:NextInteger(1, #pool)]
+		if entryOn() then
+			-- 0.48 Entry048: the free initial roll (every rarity, incl. Divine)
+			identity.Lineage = EntryRules.roll(IdentityService.Random, IdentityConfig.InitialRollOdds)
+		else
+			local pool = Lineages.Commons
+			identity.Lineage = pool[IdentityService.Random:NextInteger(1, #pool)]
+		end
 	end
 	return identity.Lineage
+end
+
+-- 0.48 Entry048: the roll is saved before it can be revealed (Studio's mock
+-- store has no real writes to confirm). Returns true when confirmed.
+local function saveRoll(player: Player, identity: any): boolean
+	local rolled = identity.Lineage
+	local saved = DataService:SaveAndWait(player, IdentityService.SaveTimeout, function(savedData)
+		return savedData.Identity ~= nil and savedData.Identity.Lineage == rolled
+	end)
+	return saved or RunService:IsStudio()
+end
+
+local function reveal(player: Player, data: any)
+	revealed[player] = true
+	checkSecondary(player, data) -- 0.47 G-dual: an unknown / invalid saved id is cleared
+	replicate(player, data.Identity)
+	fireChanged(player)
+end
+
+-- Is the one-time school step still open for this player?
+local function schoolOpen(player: Player, data: any): boolean
+	if not FeatureFlags.isEnabled("SpellLearning047") then
+		return false
+	end
+	if SpellbookService and SpellbookService.GetStarter then
+		return SpellbookService:GetStarter(player) == ""
+	end
+	local starter = type(data.Spellbook) == "table" and data.Spellbook.Starter
+	return type(starter) ~= "string" or starter == ""
+end
+
+local function arrival(player: Player): string
+	local ok, teleported = pcall(function()
+		local join = (player :: any):GetJoinData()
+		local source = type(join) == "table" and join.SourceGameId or nil
+		return source ~= nil and source ~= 0 and source == game.GameId
+	end)
+	return if ok and teleported == true then "Teleport" else "Join"
+end
+
+local function fireCreationDone(player: Player)
+	for _, callback in creationCallbacks do
+		task.spawn(callback, player)
+	end
+end
+
+-- 0.48 Entry048 load: roll the free initial lineage if this profile never
+-- had one, save it, and reveal it only after the chamber press (Tavern).
+local function onLoadedEntry(player: Player, data: any)
+	local identity = data.Identity
+	if EntryRules.needsRoll(identity) then
+		IdentityService:EnsureLineage(player)
+		identity.Creation = "Awaken"
+		confirmed[player] = saveRoll(player, identity)
+		if not confirmed[player] then
+			warn(`[IdentityService] initial lineage roll for {player.UserId} not confirmed saved; not revealed`)
+		end
+	else
+		confirmed[player] = true
+	end
+	if player.Parent ~= Players then
+		return
+	end
+	local stage = EntryRules.stage(identity)
+	identity.Creation = stage
+	player:SetAttribute("EntryArrival", arrival(player))
+	if stage == "Awaken" and PlaceInfo.kind() == "Tavern" then
+		-- withheld: the Awakening Chamber reveals it (RequestEntry "Awaken")
+		player:SetAttribute("Creation", stage)
+		IdentityService:SendEntry(player)
+		return
+	end
+	if not confirmed[player] then
+		return
+	end
+	if stage == "School" and not schoolOpen(player, data) then
+		identity.Creation = EntryRules.advance(stage, "SchoolGone")
+	end
+	reveal(player, data)
+	player:SetAttribute("Creation", identity.Creation)
+	IdentityService:SendEntry(player)
+	if stage ~= "Done" and identity.Creation == "Done" then
+		fireCreationDone(player)
+	end
 end
 
 -- Load: roll if needed, save, and only then reveal.
 local function onLoaded(player: Player, data: any)
 	if not enabled() or not data.Identity then
+		return
+	end
+	if entryOn() then
+		onLoadedEntry(player, data)
 		return
 	end
 	local identity = data.Identity
@@ -227,10 +354,12 @@ local function onLoaded(player: Player, data: any)
 	if player.Parent ~= Players then
 		return
 	end
-	revealed[player] = true
-	checkSecondary(player, data) -- 0.47 G-dual: an unknown / invalid saved id is cleared
-	replicate(player, identity)
-	fireChanged(player)
+	reveal(player, data)
+	-- 0.48: a revealed lineage means creation is over (Entry048 off = the
+	-- silent roll; turning the flag on later never re-runs creation)
+	if identity.Creation ~= "Done" then
+		identity.Creation = "Done"
+	end
 end
 
 -- Validation order: types -> rate limit -> loaded/flag -> game rules
@@ -316,6 +445,7 @@ function IdentityService:Init(registry)
 	UnlockService = registry.UnlockService
 	ProgressionService = registry.ProgressionService
 	TravelService = registry.TravelService
+	SpellbookService = registry.SpellbookService
 end
 
 ---------------------------------------------------------------------------
@@ -1098,6 +1228,120 @@ local function onSetSecondary(player: Player, index: unknown)
 	refresh(player, identity)
 end
 
+---------------------------------------------------------------------------
+-- 0.48 founder amendment (Entry048): the new character flow
+---------------------------------------------------------------------------
+
+-- True while the prologue must wait: Entry048 on, in the Tavern, and the
+-- character's creation is not finished (TutorialService).
+function IdentityService:CreationPending(player: Player): boolean
+	if not entryOn() or PlaceInfo.kind() ~= "Tavern" then
+		return false
+	end
+	local data = DataService:GetData(player)
+	return data ~= nil and data.Identity ~= nil and EntryRules.stage(data.Identity) ~= "Done"
+end
+
+-- callback(player) once a character's creation finishes in this session.
+function IdentityService:OnCreationDone(callback: (Player) -> ())
+	table.insert(creationCallbacks, callback)
+end
+
+-- The character facts the main menu shows. The lineage stays nil until it
+-- is revealed (`awakened` = this snapshot answers the chamber press).
+function IdentityService:SendEntry(player: Player, awakened: boolean?)
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not entryOn() or not identity then
+		return
+	end
+	local saved = 0
+	for _, entry in identity.Archive or {} do
+		if not entry.Pending then
+			saved += 1
+		end
+	end
+	local shown = revealed[player] == true and identity.Lineage ~= ""
+	EntrySnapshot:FireClient(player, {
+		stage = EntryRules.stage(identity),
+		lineage = if shown then identity.Lineage else nil,
+		awakened = awakened == true,
+		path = if shown then identity.Path else "",
+		pathLevel = IdentityService.levelOf(identity.PathXP or 0),
+		school = if SpellbookService and SpellbookService.GetStarter then SpellbookService:GetStarter(player) else "",
+		schoolOpen = schoolOpen(player, data),
+		level = data.Level or 1,
+		gold = data.Gold or 0,
+		runs = type(data.Expedition) == "table" and data.Expedition.Completed or 0,
+		rank = rankOf(data),
+		lineages = if shown then 1 + saved else 0,
+		lineageSlots = EntryRules.lineageSlots(capacityOf(data)),
+	})
+end
+
+-- RequestEntry(action): types -> range -> rate limit -> state -> rules.
+local function onRequestEntry(player: Player, action: unknown)
+	if typeof(action) ~= "string" or (action ~= "View" and action ~= "Awaken") then
+		return
+	end
+	if not canEntry(player) or not entryOn() then
+		return
+	end
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not identity then
+		return
+	end
+	if action == "View" then
+		IdentityService:SendEntry(player)
+		return
+	end
+	-- Awaken: the Tavern chamber only, once, and only an already saved roll
+	if PlaceInfo.kind() ~= "Tavern" or awakening[player] then
+		return
+	end
+	if EntryRules.stage(identity) ~= "Awaken" or EntryRules.needsRoll(identity) then
+		IdentityService:SendEntry(player)
+		return
+	end
+	awakening[player] = true
+	if not confirmed[player] then
+		confirmed[player] = saveRoll(player, identity) -- retry the save; never a new roll
+	end
+	awakening[player] = nil
+	if player.Parent ~= Players then
+		return
+	end
+	if not confirmed[player] then
+		Notify:FireClient(player, Text.get("Entry.AwakenNotSaved"), "bad")
+		IdentityService:SendEntry(player)
+		return
+	end
+	identity.Creation = EntryRules.advance("Awaken", "Awaken", schoolOpen(player, data))
+	reveal(player, data)
+	player:SetAttribute("Creation", identity.Creation)
+	IdentityService:SendEntry(player, true)
+	if identity.Creation == "Done" then
+		fireCreationDone(player)
+	end
+end
+
+-- The one-time School Starter closes the school step.
+local function onSchoolChosen(player: Player)
+	if not entryOn() then
+		return
+	end
+	local data = DataService:GetData(player)
+	local identity = data and data.Identity
+	if not identity or EntryRules.stage(identity) ~= "School" then
+		return
+	end
+	identity.Creation = EntryRules.advance("School", "School")
+	player:SetAttribute("Creation", identity.Creation)
+	IdentityService:SendEntry(player)
+	fireCreationDone(player)
+end
+
 function IdentityService:Start()
 	Net.get("RequestChoosePath").OnServerEvent:Connect(onChoosePath)
 	Net.get("RequestIdentity").OnServerEvent:Connect(function(player: Player)
@@ -1138,10 +1382,19 @@ function IdentityService:Start()
 			end
 		end)
 	end
+	-- 0.48 Entry048 (flag read at boot like the 0.47 lanes)
+	if entryOn() then
+		Net.get("RequestEntry").OnServerEvent:Connect(onRequestEntry)
+		if SpellbookService and SpellbookService.OnSchoolChosen then
+			SpellbookService:OnSchoolChosen(onSchoolChosen)
+		end
+	end
 	DataService:OnLoaded(onLoaded)
 	Players.PlayerRemoving:Connect(function(player)
 		revealed[player] = nil
 		masteryLogs[player] = nil
+		confirmed[player] = nil
+		awakening[player] = nil
 	end)
 end
 

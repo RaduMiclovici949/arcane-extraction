@@ -411,6 +411,15 @@ local function v34(): { [string]: any }
 	return save
 end
 
+-- v35 (0.48 founder amendment, Entry048): Identity.Creation. This save has a
+-- lineage, so creation is long finished.
+local function v35(): { [string]: any }
+	local save = v34()
+	save.DataVersion = 35
+	save.Identity.Creation = "Done"
+	return save
+end
+
 -- Fresh copies (tests mutate them).
 Saves.ByVersion = {
 	v1,
@@ -447,6 +456,7 @@ Saves.ByVersion = {
 	v32,
 	v33,
 	v34,
+	v35,
 } :: { () -> { [string]: any } }
 
 -- The OTHER historical v19 (fix/update-0.45-security before integration,

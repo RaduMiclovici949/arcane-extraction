@@ -32,6 +32,8 @@ local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 local IdentityView047 = require(script.Parent.IdentityView047)
 local SocialView047 = require(script.Parent.SocialView047)
+local LineageViewport = require(script.Parent.LineageViewport)
+local EntryRules = require(Shared.Util.EntryRules)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -597,12 +599,96 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 	end
 	local open: { [string]: true? } = {}
 
+	-- 0.48 founder amendment (Entry048, Entry lane): lineage slots = the
+	-- active lineage + the Essence Archive (3 for a new character), each
+	-- owned lineage shown on a small stage (Util/LineageViewport).
+	local function entryOn(): boolean
+		return FeatureFlags.isEnabled("Entry048") and FeatureFlags.isEnabled("Identities")
+	end
+	local function ownedLineages(s: any): { string }
+		local owned = {}
+		if s.lineage ~= "" then
+			table.insert(owned, s.lineage)
+		end
+		for _, entry in s.archive do
+			if not entry.pending then
+				table.insert(owned, entry.lineage)
+			end
+		end
+		return owned
+	end
+	local function slotLine(s: any): string
+		local owned = #ownedLineages(s)
+		return Text.format("Ui.Entry.Slots.Line", {
+			used = owned,
+			total = EntryRules.lineageSlots(s.capacity),
+			saved = s.capacity,
+		})
+	end
+	-- a strip of lineage slots: owned ones on a small stage, then empty ones
+	local function slotStrip(kit: MenuKit.Kit, s: any)
+		local total = EntryRules.lineageSlots(s.capacity)
+		local owned = ownedLineages(s)
+		local tile = if kit.width() < 420 then 104 else 124
+		local perRow = math.max(1, math.floor(kit.width() / (tile + 8)))
+		local rows = math.ceil(total / perRow)
+		local canvas = kit.canvas(rows * (tile + 44) + 4)
+		for index = 1, total do
+			local column = (index - 1) % perRow
+			local rowIndex = math.floor((index - 1) / perRow)
+			local x, y = column * (tile + 8), rowIndex * (tile + 44)
+			local id = owned[index]
+			if id then
+				local view = LineageViewport.new(canvas, UDim2.fromOffset(tile, tile), UDim2.fromOffset(x, y), nil)
+				view.showLineage(id)
+				local lineage = Lineages.ById[id]
+				local caption = Ui.label(
+					canvas,
+					Text.format(if index == 1 then "Ui.Entry.Slots.Active" else "Ui.Entry.Slots.Saved", {
+						name = lineage and lineage.displayName or "",
+						rarity = lineage and lineage.rarity or "",
+					}),
+					UDim2.fromOffset(tile, 40),
+					UDim2.fromOffset(x, y + tile + 2),
+					11,
+					lineage and Ui.rarityColor(lineage.rarity) or nil
+				)
+				caption.TextXAlignment = Enum.TextXAlignment.Center
+				caption.TextYAlignment = Enum.TextYAlignment.Top
+			else
+				local empty = Ui.panel(canvas, UDim2.fromOffset(tile, tile), UDim2.fromOffset(x, y), nil)
+				empty.BackgroundColor3 = Ui.Colors.PanelLight
+				local label =
+					Ui.label(empty, Text.get("Ui.Entry.Slots.Empty"), UDim2.fromScale(1, 1), nil, 12, Ui.Colors.Muted)
+				label.TextXAlignment = Enum.TextXAlignment.Center
+			end
+		end
+	end
+
 	sections.IdentityOverview = function()
 		local s = identity()
 		if not s then
 			return
 		end
 		local kit = ctx.kit()
+		if entryOn() and s.lineage ~= "" then
+			-- 0.48 founder amendment: the active lineage on a stage, the slot count
+			local canvas = kit.canvas(190)
+			local view = LineageViewport.new(canvas, UDim2.fromOffset(150, 190), UDim2.new(), { spin = true })
+			view.showLineage(s.lineage)
+			local about = Ui.label(
+				canvas,
+				Text.format("Ui.Entry.Slots.Overview", {
+					title = IdentityPreview.title(s.lineage),
+					gives = IdentityPreview.describe(s.lineage),
+					slots = slotLine(s),
+				}),
+				UDim2.new(1, -162, 1, 0),
+				UDim2.fromOffset(162, 0),
+				14
+			)
+			about.TextYAlignment = Enum.TextYAlignment.Top
+		end
 		local lines = {}
 		for index, line in UiRules.identityLines(s.lineage, pathOf(s)) do
 			if index > 1 then
@@ -657,6 +743,25 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 		end
 		local kit = ctx.kit()
 		kit.text(Text.get("Ui.Character.LineageHow"), true)
+		if entryOn() then
+			-- 0.48 founder amendment: the lineage slots, each owned lineage's look,
+			-- and where more lineages and more slots come from
+			kit.heading(Text.format("Ui.Entry.Slots.Heading", { total = EntryRules.lineageSlots(s.capacity) }))
+			kit.text(slotLine(s), true)
+			slotStrip(kit, s)
+			kit.card({
+				title = Text.get("Ui.Entry.Slots.MoreTitle"),
+				lines = { Text.get("Ui.Entry.Slots.MoreHow"), Text.get("Ui.Entry.Slots.PricePending") },
+				actions = {
+					{
+						text = Text.get("Ui.Entry.Slots.OpenStore"),
+						onClick = function()
+							Nav.open("Items", "Trade")
+						end,
+					},
+				},
+			})
+		end
 		-- a new lineage waiting for a slot comes first: it blocks other gains
 		local pendingId = nil
 		for _, entry in s.archive do
