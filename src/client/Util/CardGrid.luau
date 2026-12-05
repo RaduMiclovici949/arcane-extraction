@@ -72,7 +72,7 @@ end
 local function flow(parent: Instance, order: number): Frame
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
-	frame.Size = UDim2.new(1, 0, 0, 0)
+	frame.Size = UDim2.fromScale(1, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.LayoutOrder = order
 	frame.Parent = parent
@@ -92,7 +92,7 @@ local function chip(parent: Instance, spec: Chip, index: number)
 end
 
 local function wrapped(parent: Instance, text: string, size: number, color: Color3?, order: number): TextLabel
-	local label = Ui.label(parent, text, UDim2.new(1, 0, 0, 0), nil, size, color)
+	local label = Ui.label(parent, text, UDim2.fromScale(1, 0), nil, size, color)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.TextWrapped = true
 	label.TextYAlignment = Enum.TextYAlignment.Top
@@ -127,7 +127,7 @@ function CardGrid.card(parent: Instance, spec: Card, order: number?): Frame
 	card.BackgroundColor3 = Ui.Colors.PanelLight
 	card.BackgroundTransparency = if spec.muted then 0.45 else 0.15
 	card.BorderSizePixel = 0
-	card.Size = UDim2.new(1, 0, 0, 0)
+	card.Size = UDim2.fromScale(1, 0)
 	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.LayoutOrder = order or 0
 	card.Parent = parent
@@ -144,7 +144,7 @@ function CardGrid.card(parent: Instance, spec: Card, order: number?): Frame
 	-- title row: name on the left, state badge on the right
 	local head = Instance.new("Frame")
 	head.BackgroundTransparency = 1
-	head.Size = UDim2.new(1, 0, 0, 0)
+	head.Size = UDim2.fromScale(1, 0)
 	head.AutomaticSize = Enum.AutomaticSize.Y
 	head.LayoutOrder = 1
 	head.Parent = card
@@ -210,7 +210,7 @@ function CardGrid.render(parent: Instance, cards: { Card }, options: Options?): 
 	local holder = Instance.new("Frame")
 	holder.Name = "CardGrid"
 	holder.BackgroundTransparency = 1
-	holder.Size = UDim2.new(1, 0, 0, 0)
+	holder.Size = UDim2.fromScale(1, 0)
 	holder.AutomaticSize = Enum.AutomaticSize.Y
 	holder.LayoutOrder = opts.order or 0
 	holder.Parent = parent
@@ -230,7 +230,7 @@ function CardGrid.render(parent: Instance, cards: { Card }, options: Options?): 
 		if column == 0 then
 			local newRow = Instance.new("Frame")
 			newRow.BackgroundTransparency = 1
-			newRow.Size = UDim2.new(1, 0, 0, 0)
+			newRow.Size = UDim2.fromScale(1, 0)
 			newRow.AutomaticSize = Enum.AutomaticSize.Y
 			newRow.LayoutOrder = index
 			newRow.Parent = holder

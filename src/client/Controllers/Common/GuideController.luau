@@ -866,10 +866,10 @@ function GuideController:MenuGoals(kit: MenuKit.Kit, compact: boolean?)
 	if catalog and catalog.kind == menuCatalogKind then
 		kit.heading(Text.get(`Guide.Kind.{catalog.kind}`))
 		local shown = 0
-		local open = 0
+		local activeCount = 0
 		for _, row in catalog.rows do
 			if row.state == "active" then
-				open += 1
+				activeCount += 1
 				if shown < MENU_CATALOG_ROWS then
 					shown += 1
 					local label = if row.tier
@@ -881,10 +881,10 @@ function GuideController:MenuGoals(kit: MenuKit.Kit, compact: boolean?)
 				end
 			end
 		end
-		if open == 0 then
+		if activeCount == 0 then
 			kit.empty(Text.get("Ui.GuideController.CatalogEmpty"))
-		elseif open > shown then
-			kit.text(Text.format("Ui.GuideController.CatalogMore", { count = open - shown }), true)
+		elseif activeCount > shown then
+			kit.text(Text.format("Ui.GuideController.CatalogMore", { count = activeCount - shown }), true)
 		end
 	end
 end

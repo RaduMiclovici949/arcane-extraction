@@ -152,7 +152,7 @@ Planning estimate: **about 12–16 slices ≈ 25–35 % of 0.47**. That is at th
 
 ## 9. Escalations
 
-None blocks CH01.
+**All four were approved by the founder (FA-0.49-01, `FOUNDER_DECISIONS.md`).**
 
 | ID | Topic | Default taken until the founder says otherwise |
 |---|---|---|
@@ -161,10 +161,19 @@ None blocks CH01.
 | E-3 | Gardener assistant ownership through Ascension (G17) | The prototype stays off; its reset rule is proposed for founder review before admission |
 | E-4 | Original time-management / Wizard Baron amendment wording (G18) | Use the EN29 / EN30 / EN33 text; supply the original if it differs materially |
 
+## 10a. First fixes (after the baseline lock)
+
+| ID | Change | Evidence |
+|---|---|---|
+| D49-00 | Renamed 6 shadowed / unused locals in `GuideController`, `MenuController` and `MenuTabs`; 8 `UDim2.new` calls → `fromScale` / `fromOffset` (`CardGrid`, `MenuKit`). No behaviour change | Selene 0 warnings |
+| D49-01 | `CameraController` frames the camera behind the character after an arrival: a one-frame move ≥ 40 studs, or the camera handed back to `Custom` (menu showcase release). Rules live in `Shared/Util/CameraRules` | `tests/Camera049.spec.luau` (4 tests). Studio replay of the same entry (fresh save, real clicks): before, the camera faced the back wall with the sentry behind it (`screens/ch00_D49-01_before_prologue_arrival.jpg`); after, the sentry and pennant are straight ahead with no camera input (`screens/ch00_D49-01_after_prologue_arrival.jpg`). Output clean |
+
+The same arrival rule covers Tavern returns and map arrivals. Those are checked again in CH01's expedition run.
+
 ## 10. Checkpoint
 
 - **Done:** CH00 source lock, crosswalk, bindings, baseline run, defects D49-00..09.
-- **Next exact step:** first 0.49 commit with D49-00 (Selene) and D49-01 (arrival camera), checked by `tools/check.ps1` and a Studio replay of the same prologue entry. Then CH01 starts with a baseline expedition run in Hollowmere: Tavern → Map Board → Ghost → break in → loot → extract, plus a failure run.
+- **Next exact step:** CH01 starts with a baseline expedition run in Hollowmere: Tavern → Map Board → Ghost → break in → loot → extract, plus a failure run. Use the Map place (`PlaceKind = "Map"`, `MapId = "Map1"`, Gameplay profile) with real input, and record each loop's first-minute / five-minute experience against the WP01 deficiency hypotheses (`ch00/WP01_*.csv`).
 - **Regression command:** `powershell -File tools/check.ps1 -ToolDir "<root>/shared-toolchain"`; `python -I -X utf8 tools/audit/bind049.py --check`; `python -I -X utf8 tools/audit/crosswalk049.py --check`.
 - **Evidence types:**
   - technical: §1;

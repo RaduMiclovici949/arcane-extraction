@@ -232,14 +232,14 @@ function MenuController:Start()
 		subTabs = sub
 		-- a destination with no section tabs gives the strip's band to the page
 		local function placeList()
-			local tabs = false
+			local hasTabs = false
 			for _, child in sub:GetChildren() do
 				if child:IsA("GuiButton") and child.Visible then
-					tabs = true
+					hasTabs = true
 					break
 				end
 			end
-			local top = if tabs then 46 + math.max(34, sub.AbsoluteSize.Y) + 8 else 50
+			local top = if hasTabs then 46 + math.max(34, sub.AbsoluteSize.Y) + 8 else 50
 			list.Position = UDim2.fromOffset(left, top)
 			list.Size = UDim2.new(1, -(left + 8), 1, -(top + 8))
 		end
@@ -449,7 +449,6 @@ function MenuController:Start()
 			end
 			row(Text.format("Ui.Menu.Active", { activeCount = #s.active, max = s.max }))
 			for _, active in s.active do
-				local t = Contracts.ById[active.Template]
 				if active.Authored then
 					row(Text.format("Ui.Menu.TrackInQuests", { Title = active.Title }))
 				else
@@ -1794,7 +1793,7 @@ function MenuController:Start()
 		selected: boolean,
 		color: Color3?,
 		onClick: () -> (),
-		order: number?
+		layoutOrder: number?
 	)
 		local button = Ui.button(
 			parent,
@@ -1804,14 +1803,14 @@ function MenuController:Start()
 			if selected then Ui.Colors.Good else color
 		)
 		button.AutomaticSize = Enum.AutomaticSize.X
-		button.LayoutOrder = order or 0
+		button.LayoutOrder = layoutOrder or 0
 		local pad = Instance.new("UIPadding")
 		pad.PaddingLeft = UDim.new(0, 8)
 		pad.PaddingRight = UDim.new(0, 8)
 		pad.Parent = button
 	end
 
-	local function railButton(text: string, selected: boolean, order: number, onClick: () -> ())
+	local function railButton(text: string, selected: boolean, layoutOrder: number, onClick: () -> ())
 		local button = Ui.button(
 			rail :: Frame,
 			if selected then `›  {text}` else text, -- non-colour cue for the selection (PX02-73)
@@ -1819,7 +1818,7 @@ function MenuController:Start()
 			onClick,
 			if selected then Ui.Colors.Good else nil
 		)
-		button.LayoutOrder = order
+		button.LayoutOrder = layoutOrder
 		button.TextXAlignment = Enum.TextXAlignment.Left
 		button.TextSize = 14
 		local pad = Instance.new("UIPadding")

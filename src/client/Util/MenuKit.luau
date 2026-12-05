@@ -62,7 +62,7 @@ local function vertical(parent: Instance, gap: number)
 end
 
 local function wrapped(parent: Instance, text: string, size: number, color: Color3?, bold: boolean?): TextLabel
-	local label = Ui.label(parent, text, UDim2.new(1, 0, 0, 0), nil, size, color)
+	local label = Ui.label(parent, text, UDim2.fromScale(1, 0), nil, size, color)
 	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.TextWrapped = true
 	label.TextYAlignment = Enum.TextYAlignment.Top
@@ -211,7 +211,7 @@ function MenuKit.new(list: ScrollingFrame, touch: boolean): Kit
 			actions.LayoutOrder = 200
 			actions.Parent = card
 			local layout = Instance.new("UIGridLayout")
-			layout.CellSize = UDim2.new(0, 150, 0, buttonHeight)
+			layout.CellSize = UDim2.fromOffset(150, buttonHeight)
 			layout.CellPadding = UDim2.fromOffset(6, 6)
 			layout.SortOrder = Enum.SortOrder.LayoutOrder
 			layout.Parent = actions

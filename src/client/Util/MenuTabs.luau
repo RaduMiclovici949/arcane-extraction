@@ -727,7 +727,7 @@ function MenuTabs.chronicle(ctx: Ctx)
 		return
 	end
 	local kit = ctx.kit
-	local function masteryRank(xp: number): (number, number?)
+	local function masteryRankNext(xp: number): (number, number?)
 		local rank = 1
 		for i, need in Progression03.MasteryRanks do
 			if xp >= need then
@@ -776,7 +776,7 @@ function MenuTabs.chronicle(ctx: Ctx)
 			kit.empty(Text.get("Ui.Chronicle.MasteryEmpty"))
 		end
 		for _, entry in masteries do
-			local rank, nextNeed = masteryRank(entry.xp)
+			local rank, nextNeed = masteryRankNext(entry.xp)
 			kit.card({
 				title = DisplayNames.spell(entry.id),
 				subtitle = Progression03.MasteryNames[rank],
@@ -833,7 +833,7 @@ function MenuTabs.chronicle(ctx: Ctx)
 	end
 	ctx.row(Text.get("Ui.Chronicle.Mastery"))
 	for _, entry in masteries do
-		local rank, nextNeed = masteryRank(entry.xp)
+		local rank, nextNeed = masteryRankNext(entry.xp)
 		ctx.row(Text.format(if nextNeed then "Ui.Chronicle.MasteryRowNext" else "Ui.Chronicle.MasteryRow", {
 			name = DisplayNames.spell(entry.id),
 			rank = Progression03.MasteryNames[rank],
