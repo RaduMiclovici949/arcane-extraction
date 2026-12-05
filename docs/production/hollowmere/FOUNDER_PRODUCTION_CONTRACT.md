@@ -216,6 +216,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | H02 cottage v005 approved as quality foundation; 12-section scope reconciliation required (A4). |
 | 2026-12-05 | (A5) Migration onto H01v2 at end of H02; Willowbrook after the Tavern and before spell production; no private mobile test place yet; v006 then masterplan, approval before batches; reusable construction, shared assets, optimization and streaming approved within quality rules; knockdown not investigated further; persistence preserved; this contract created. |
 | 2026-12-05 | v006 built, uploaded (114541267185009, upload 2 of 4) and validated in Studio: GS-02..GS-11 addressed at asset level, GS-10 door / window / both containers pass, GS-11 9 FX sockets, OPT-04 sheets from matching cameras. PER-03 still open (Box fidelity not settable via GLB upload). Awaiting founder approval of v006. |
+| 2026-12-05 | Village-core masterplan r4 proposed (`H02/masterplan/MASTERPLAN.md`): 10 plots, 4 streets, square, U01 cellar + U02 sewers; all automated plan checks pass (SET-03); Blender + Studio massing views (SET-02); occupant briefs (OCC-01..04); 98-row SET-05 crosswalk; open decisions D1 canon suggested footprints, D2 H.HOME binding, D3 Smithy occupant, D4 Pip placement. Awaiting founder approval; no batch started. |
 
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
