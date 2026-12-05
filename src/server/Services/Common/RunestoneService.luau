@@ -70,6 +70,12 @@ local function stashItem(player: Player, uid: string): any?
 	return nil
 end
 
+-- 0.48 WP03 hook: a committed socketing (DiscoveryService "used").
+local socketedCallbacks: { (Player, string) -> () } = {}
+function RunestoneService:OnSocketed(callback: (Player, string) -> ())
+	table.insert(socketedCallbacks, callback)
+end
+
 -- Sets `runeUid` into `gearUid`. Returns nil on success, else a Strings key.
 function RunestoneService:Socket(player: Player, gearUid: string, runeUid: string): string?
 	local blocked = self:Blocked(player)
@@ -94,6 +100,11 @@ function RunestoneService:Socket(player: Player, gearUid: string, runeUid: strin
 	-- 0.47 F professions: a verified rune attach credits Runecrafting
 	if ok and ProfessionService then
 		ProfessionService:Credit(player, "Rune", profile.id, `socket:{gearUid}:{runeUid}`)
+	end
+	if ok then
+		for _, callback in socketedCallbacks do
+			task.spawn(callback, player, profile.id)
+		end
 	end
 	return if ok then nil else "Runestone.CantPay"
 end

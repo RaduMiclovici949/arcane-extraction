@@ -52,6 +52,13 @@ local function findInStash(player: Player, uid: string): any?
 	return nil
 end
 
+-- 0.48 WP03 hook: a committed appraisal (DiscoveryService marks the topic
+-- "used"; discover by doing). Fires after the transaction, never before.
+local appraisedCallbacks: { (Player, string) -> () } = {}
+function AppraisalService:OnAppraised(callback: (Player, string) -> ())
+	table.insert(appraisedCallbacks, callback)
+end
+
 -- Appraises one stash item for its fee. Returns the report, or nil and the
 -- Strings key of the refusal. Server API (the remote handler and tests).
 function AppraisalService:Appraise(player: Player, uid: string, useLens: boolean?): (Appraisal.Report?, string?)
@@ -104,6 +111,9 @@ function AppraisalService:Appraise(player: Player, uid: string, useLens: boolean
 	end
 	if reveal and ProgressionService then
 		ProgressionService:CatalogueEntries(player, { item.id })
+	end
+	for _, callback in appraisedCallbacks do
+		task.spawn(callback, player, item.id)
 	end
 	return report, nil
 end

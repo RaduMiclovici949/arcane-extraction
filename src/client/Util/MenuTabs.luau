@@ -29,6 +29,7 @@ local Cosmetics = require(Shared.Config.Cosmetics)
 local Grimoire = require(Shared.Config.Grimoire)
 local Lineages = require(Shared.Config.Lineages)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
+local GrimoireLive = require(Shared.Util.GrimoireLive)
 local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
@@ -41,6 +42,7 @@ local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
 local CollectionView = require(script.Parent.CollectionView)
+local KnowledgeView = require(script.Parent.KnowledgeView)
 
 local MenuTabs = {}
 
@@ -299,7 +301,9 @@ end
 
 local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
 	local entries = s.entries or {}
-	local progress = GrimoireRules.progress(entries, chapter)
+	-- 0.48 ED-0.48-01: only live entries are listed and counted (the server's flag values)
+	local isOn = GrimoireLive.fromTable(s.liveFlags)
+	local progress = GrimoireRules.progress(entries, chapter, isOn)
 	ctx.row(
 		`{chapter.displayName}: {progress.catalogued}/{progress.total} catalogued ({progress.pct}%) · {progress.discovered} discovered`,
 		"Back",
@@ -324,7 +328,7 @@ local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
 		ctx.render()
 	end)
 	local shown = 0
-	for _, key in chapter.entries do
+	for _, key in GrimoireRules.liveEntries(chapter, isOn) do
 		local state = GrimoireRules.state(entries, key)
 		if not (missingOnly and state == "Catalogued") then
 			shown += 1
@@ -349,6 +353,9 @@ function MenuTabs.grimoire(ctx: Ctx)
 	if CollectionView.draw(ctx) then -- 0.47 G03 collections page
 		return
 	end
+	if KnowledgeView.draw(ctx) then -- 0.48 WP03 knowledge / lessons pages (Discovery048)
+		return
+	end
 	if ctx.state.grimoireEntry then
 		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
 		return
@@ -361,8 +368,12 @@ function MenuTabs.grimoire(ctx: Ctx)
 	local lineage = Lineages.ById[s.lineage or ""]
 	ctx.row(`Level {s.level or 1}{if lineage then ` · {lineage.displayName} lineage` else ""}`)
 	ctx.row("[C] catalogued (extracted, defeated, completed) · [D] discovered · [  ] unknown")
+	local isOn = GrimoireLive.fromTable(s.liveFlags)
 	for _, chapter in Grimoire.Chapters do
-		local progress = GrimoireRules.progress(s.entries, chapter)
+		local progress = GrimoireRules.progress(s.entries, chapter, isOn)
+		if progress.total == 0 then
+			continue -- ED-0.48-01: a chapter with no live entry is not shown
+		end
 		local paid = (s.paid and s.paid[chapter.id]) or {}
 		ctx.row(
 			`{chapter.displayName}: {progress.catalogued}/{progress.total} ({progress.pct}%) · rewards {#paid}/{#Grimoire.Milestones}`,
@@ -375,6 +386,7 @@ function MenuTabs.grimoire(ctx: Ctx)
 		)
 	end
 	CollectionView.row(ctx) -- 0.47 G03: regional collections, achievements, journeys
+	KnowledgeView.row(ctx) -- 0.48 WP03: searchable knowledge + lesson replay (Discovery048)
 end
 
 local function date(at: any): string

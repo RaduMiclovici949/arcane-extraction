@@ -57,6 +57,12 @@ function CursedGearService:Guard(player: Player, item: any): string?
 	return Text.format("CursedGear.Disclose", { name = template and template.displayName or "?", text = text })
 end
 
+-- 0.48 WP03 hook: a committed purification (DiscoveryService "used").
+local purifiedCallbacks: { (Player, string) -> () } = {}
+function CursedGearService:OnPurified(callback: (Player, string) -> ())
+	table.insert(purifiedCallbacks, callback)
+end
+
 -- Purifies the cursed gear `uid` in the stash. nil on success, else a Strings key.
 function CursedGearService:Purify(player: Player, uid: string): string?
 	if not FeatureFlags.isEnabled("GearProgression") then
@@ -93,6 +99,11 @@ function CursedGearService:Purify(player: Player, uid: string): string?
 		takeMaterials = table.clone(entry.purify.materials),
 		setFields = { uid = uid, fields = { cleansed = true } },
 	})
+	if ok then
+		for _, callback in purifiedCallbacks do
+			task.spawn(callback, player, item.id)
+		end
+	end
 	return if ok then nil else "CursedGear.CantPay"
 end
 

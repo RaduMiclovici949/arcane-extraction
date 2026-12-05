@@ -14,6 +14,8 @@ local Grimoire = require(Config.Grimoire)
 local Progression03 = require(Config.Progression03)
 local Regions = require(Config.Regions)
 local Achievements = require(Config.Achievements)
+local FeatureFlags = require(script.Parent.FeatureFlags)
+local GrimoireLive = require(script.Parent.GrimoireLive)
 
 export type State = "Unknown" | "Discovered" | "Catalogued"
 export type Entries = { [string]: boolean }
@@ -60,11 +62,38 @@ function GrimoireRules.merge(entries: Entries, derived: Entries): number
 	return changed
 end
 
--- How far a chapter is. pct is floored (24.9 % is not 25 %); an empty
--- chapter is 0 %.
-function GrimoireRules.progress(entries: Entries?, chapter: Grimoire.Chapter): Progress
-	local catalogued, discovered = 0, 0
+-- 0.48 ED-0.48-01: the flag reader the live denominator uses (server: the
+-- real flags; client: GrimoireLive.fromTable(snapshot.liveFlags)).
+export type IsOn = GrimoireLive.IsOn
+
+local function serverFlags(flag: string): boolean
+	return FeatureFlags.isEnabled(flag)
+end
+
+-- The chapter's live entries under `isOn` (ED-0.48-01): an entry whose every
+-- acquisition source is gated off is neither listed nor counted. Order kept.
+function GrimoireRules.liveEntries(chapter: Grimoire.Chapter, isOn: IsOn?): { string }
+	local read = GrimoireLive.reader(isOn or serverFlags)
+	local out: { string } = {}
 	for _, key in chapter.entries do
+		if GrimoireLive.live(key, read) then
+			table.insert(out, key)
+		end
+	end
+	return out
+end
+
+-- Is this one entry live (listed / counted) under `isOn`?
+function GrimoireRules.isLive(key: string, isOn: IsOn?): boolean
+	return GrimoireLive.live(key, isOn or serverFlags)
+end
+
+-- How far a chapter is, over its LIVE entries (ED-0.48-01). pct is floored
+-- (24.9 % is not 25 %); a chapter with no live entry is 0 % (never due).
+function GrimoireRules.progress(entries: Entries?, chapter: Grimoire.Chapter, isOn: IsOn?): Progress
+	local catalogued, discovered = 0, 0
+	local live = GrimoireRules.liveEntries(chapter, isOn)
+	for _, key in live do
 		local value = entries and entries[key]
 		if value == true then
 			catalogued += 1
@@ -72,7 +101,7 @@ function GrimoireRules.progress(entries: Entries?, chapter: Grimoire.Chapter): P
 			discovered += 1
 		end
 	end
-	local total = #chapter.entries
+	local total = #live
 	return {
 		catalogued = catalogued,
 		discovered = discovered,
@@ -120,12 +149,15 @@ end
 
 -- Milestones reached and not yet paid. `paid(markerId)` reads the permanent
 -- markers, so a milestone paid at an older version is never paid again.
+-- 0.48 ED-0.48-01: judged on the live denominator; a milestone already paid
+-- (its marker) is never paid again, whatever the denominator does later.
 function GrimoireRules.due(
 	chapter: Grimoire.Chapter,
 	entries: Entries?,
-	paid: (markerId: string) -> boolean
+	paid: (markerId: string) -> boolean,
+	isOn: IsOn?
 ): { Grimoire.Milestone }
-	local pct = GrimoireRules.progress(entries, chapter).pct
+	local pct = GrimoireRules.progress(entries, chapter, isOn).pct
 	local result: { Grimoire.Milestone } = {}
 	for _, milestone in Grimoire.Milestones do
 		if pct >= milestone.pct and not paid(GrimoireRules.markerId(chapter.id, milestone.pct)) then

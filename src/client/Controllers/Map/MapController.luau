@@ -11,6 +11,15 @@
 -- once you came within LANDMARK_SEEN studs this session, Atlas sites once
 -- recorded in your Atlas (HistorySnapshot). Nothing hidden is revealed.
 -- HUD settings "Minimap" / "Compass" hide them.
+-- 0.48 WP03 map layers (Discovery048; PX02-57..66, Shared/Util/MapLayers):
+-- with the flag on (a DiscoverySnapshot arrived) the map adds quest givers
+-- and the tracked quest's next place, merchants, service providers (with
+-- the region's service directory and work hours, RequestMapDirectory),
+-- restricted areas; every category can be switched off on the full map; a
+-- secret-route Waygate shows only once its clue is discovered (THE secret
+-- predicate, ExploreRules.discovered); "Way out" points at the nearest known
+-- Waygate for a minute (a pointer, never travel); entering a district shows
+-- a quiet banner (NoticeRules ambient, never a modal). Flag off: unchanged.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local CollectionService = game:GetService("CollectionService")
@@ -23,13 +32,24 @@ local MapTags = require(Shared.Util.MapTags)
 local Text = require(Shared.Util.Text)
 local Net = require(Shared.Net)
 local MapMath = require(Shared.Util.MapMath)
+local MapLayers = require(Shared.Util.MapLayers)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local DiscoveryState = require(script.Parent.Parent.Parent.Util.DiscoveryState)
 
 local LocalPlayer = Players.LocalPlayer
 
 local MapController = {}
+MapController.OptionalDependencies = { "DiscoveryController", "NotifyController" }
 
 local SettingsController: any
+local DiscoveryController: any
+local NotifyController: any
+-- 0.48 WP03 layers (used only while DiscoveryState.on())
+local hiddenLayers: { [string]: boolean } = {}
+local questAnchors: { string } = {}
+local directory: { any }? = nil
+local directoryAsked = false
+local WAY_ARRIVE = 14
 local MINI_SIZE = 170
 local MINI_RANGE = 160 -- studs from you to the minimap edge
 local LANDMARK_SEEN = 60
@@ -45,6 +65,10 @@ local COLORS: { [string]: Color3 } = {
 	Atlas = Color3.fromRGB(200, 140, 255),
 	Ping = Color3.fromRGB(255, 160, 60),
 	Marker = Color3.fromRGB(255, 90, 200),
+	Quest = Color3.fromRGB(255, 205, 80), -- 0.48 WP03 layers
+	Merchant = Color3.fromRGB(120, 230, 140),
+	Service = Color3.fromRGB(150, 200, 255),
+	Restricted = Color3.fromRGB(255, 70, 70),
 }
 
 local function positionOf(inst: Instance): Vector3?
@@ -56,12 +80,76 @@ local function positionOf(inst: Instance): Vector3?
 	return nil
 end
 
--- Everything this player may see on the map right now.
-local function points(): { Point }
+local function anchorPosition(anchorId: string): Vector3?
+	for _, part in CollectionService:GetTagged(MapTags.Anchor) do
+		if part:IsA("BasePart") and part:GetAttribute("Anchor") == anchorId then
+			return part.Position
+		end
+	end
+	return nil
+end
+
+-- 0.48 WP03: the extra public layers (quest, merchant, service, restricted).
+local function layerPoints(out: { Point })
+	for _, giver in CollectionService:GetTagged(MapTags.QuestGiver) do
+		local at = positionOf(giver)
+		if at then
+			table.insert(out, { position = at, kind = "Quest", label = Text.get("Ui.MapLayers.Kind.Quest") })
+		end
+	end
+	for _, anchorId in questAnchors do
+		local at = anchorPosition(anchorId)
+		if at then
+			table.insert(out, { position = at, kind = "Quest", label = Text.get("Ui.MapLayers.QuestNext") })
+		end
+	end
+	for _, merchant in CollectionService:GetTagged(MapTags.Merchant) do
+		local at = positionOf(merchant)
+		if at then
+			table.insert(out, { position = at, kind = "Merchant", label = Text.get("Ui.MapLayers.Kind.Merchant") })
+		end
+	end
+	if directory then
+		local byId: { [string]: any } = {}
+		for _, row in directory :: { any } do
+			byId[row.id] = row
+		end
+		for _, model in CollectionService:GetTagged(MapTags.Npc) do
+			local id = model:GetAttribute("NpcId")
+			local row = typeof(id) == "string" and byId[id]
+			local at = row and positionOf(model)
+			if at then
+				table.insert(out, { position = at, kind = "Service", label = row.name })
+			end
+		end
+	end
+	for _, zone in CollectionService:GetTagged(MapTags.HostileZone) do
+		local at = positionOf(zone)
+		if at then
+			local name = zone:GetAttribute("ZoneName")
+			table.insert(out, {
+				position = at,
+				kind = "Restricted",
+				label = if typeof(name) == "string" then name else Text.get("Ui.MapLayers.Kind.Restricted"),
+			})
+		end
+	end
+end
+
+-- Everything this player may see on the map right now (`all` = ignore the
+-- player's layer switches, for the compass and Way out).
+local function points(all: boolean?): { Point }
 	local out: { Point } = {}
+	local layered = DiscoveryState.on()
 	for _, channel in CollectionService:GetTagged(MapTags.Channel) do
 		local at = positionOf(channel)
-		if at then
+		if
+			at
+			and (
+				not layered
+				or MapLayers.gateKnown(channel:GetAttribute("RouteProfile"), channel:GetAttribute("RouteId"), atlas)
+			)
+		then
 			table.insert(out, { position = at, kind = "Waygate", label = "Waygate" })
 		end
 	end
@@ -78,7 +166,7 @@ local function points(): { Point }
 	for _, site in CollectionService:GetTagged(MapTags.AtlasSite) do
 		local id = site:GetAttribute("AtlasId")
 		local at = positionOf(site)
-		if at and typeof(id) == "string" and atlas[id] then
+		if at and typeof(id) == "string" and atlas[id] and (not layered or MapLayers.siteKnown(id, atlas)) then
 			table.insert(out, { position = at, kind = "Atlas", label = "Atlas site" })
 		end
 	end
@@ -89,6 +177,12 @@ local function points(): { Point }
 	end
 	for index, marker in SettingsController:Markers() do
 		table.insert(out, { position = Vector3.new(marker.x, 0, marker.z), kind = "Marker", label = `Marker {index}` })
+	end
+	if layered then
+		layerPoints(out)
+		if not all then
+			return MapLayers.filter(out, hiddenLayers)
+		end
 	end
 	return out
 end
@@ -110,11 +204,24 @@ function MapController:ToggleMap()
 	local panel = mapPanel
 	if panel then
 		panel.Visible = not panel.Visible
+		if panel.Visible and DiscoveryController then
+			DiscoveryController:Trigger("MapOpen") -- 0.48 WP03 first-use hint
+		end
+	end
+end
+
+-- 0.48 WP03 (PX02-66): point at the nearest known Waygate for a minute.
+local wayOutImpl: (() -> ())? = nil
+function MapController:WayOut()
+	if wayOutImpl then
+		wayOutImpl()
 	end
 end
 
 function MapController:Init(registry)
 	SettingsController = registry.SettingsController
+	DiscoveryController = registry.DiscoveryController
+	NotifyController = registry.NotifyController
 end
 
 function MapController:Start()
@@ -224,8 +331,64 @@ function MapController:Start()
 			Ui.label(side, text, UDim2.new(1, -6, 0, 18), nil, 12, color).LayoutOrder = order
 		end
 		sideLine(Text.get("Ui.Map.Legend"), Ui.Colors.Gold)
-		for _, kind in { "Waygate", "Landmark", "Atlas", "Ping", "Marker" } do
-			sideLine(`● {kind}`, COLORS[kind])
+		if DiscoveryState.on() then
+			-- 0.48 WP03: every category can be switched off (PX02-57)
+			for _, kind in MapLayers.Categories do
+				order += 1
+				local row = Instance.new("Frame")
+				row.BackgroundTransparency = 1
+				row.Size = UDim2.new(1, -6, 0, 22)
+				row.LayoutOrder = order
+				row.Parent = side
+				local shown = MapLayers.shown(hiddenLayers, kind)
+				Ui.label(
+					row,
+					Text.format("Ui.MapLayers.LegendRow", { name = Text.get(`Ui.MapLayers.Kind.{kind}`) }),
+					UDim2.new(1, -64, 1, 0),
+					UDim2.new(),
+					12,
+					if shown then COLORS[kind] else Ui.Colors.Muted
+				)
+				local toggle = Ui.button(
+					row,
+					Text.get(if shown then "Ui.MapLayers.Hide" else "Ui.MapLayers.Show"),
+					UDim2.fromOffset(60, 20),
+					function()
+						hiddenLayers[kind] = shown
+						refreshFull()
+					end
+				)
+				toggle.Position = UDim2.new(1, -60, 0, 1)
+			end
+			order += 1
+			local way = Ui.button(side, Text.get("Ui.MapLayers.WayOut"), UDim2.new(1, -6, 0, 24), function()
+				MapController:WayOut()
+			end)
+			way.LayoutOrder = order
+			if directory and #(directory :: { any }) > 0 then
+				sideLine(Text.get("Ui.MapLayers.Services"), Ui.Colors.Gold)
+				for _, row in directory :: { any } do
+					order += 1
+					local line = Ui.label(
+						side,
+						Text.format("Ui.MapLayers.ServiceRow", {
+							name = row.name,
+							role = row.role,
+							site = row.site,
+							hours = row.hours,
+						}),
+						UDim2.new(1, -6, 0, 30),
+						nil,
+						11,
+						COLORS.Service
+					)
+					line.LayoutOrder = order
+				end
+			end
+		else
+			for _, kind in { "Waygate", "Landmark", "Atlas", "Ping", "Marker" } do
+				sideLine(`● {kind}`, COLORS[kind])
+			end
 		end
 		sideLine(Text.get("Ui.Map.YourMarkers"), Ui.Colors.Gold)
 		for index, marker in SettingsController:Markers() do
@@ -264,9 +427,102 @@ function MapController:Start()
 	end)
 	panel:GetPropertyChangedSignal("Visible"):Connect(function()
 		if panel.Visible then
+			if DiscoveryState.on() and not directoryAsked then
+				directoryAsked = true
+				Net.get("RequestMapDirectory"):FireServer()
+			end
 			refreshFull()
 		end
 	end)
+	-- 0.48 WP03 layer data: the service directory and the tracked quest's next place
+	Net.get("MapDirectory").OnClientEvent:Connect(function(payload: any)
+		if typeof(payload) == "table" and typeof(payload.rows) == "table" then
+			directory = payload.rows
+			if panel.Visible then
+				refreshFull()
+			end
+		end
+	end)
+	Net.get("QuestSnapshot").OnClientEvent:Connect(function(snapshot: any)
+		table.clear(questAnchors)
+		if typeof(snapshot) == "table" and typeof(snapshot.authored) == "table" then
+			for _, entry in snapshot.authored do
+				if entry.active and typeof(entry.nextAnchor) == "string" then
+					table.insert(questAnchors, entry.nextAnchor)
+				end
+			end
+		end
+	end)
+	-- 0.48 WP03 Way out (PX02-66): a marker on the nearest KNOWN Waygate
+	local wayPin = Instance.new("Part")
+	wayPin.Name = "WayOutPin"
+	wayPin.Size = Vector3.one
+	wayPin.Anchored = true
+	wayPin.CanCollide, wayPin.CanTouch, wayPin.CanQuery = false, false, false
+	wayPin.Transparency = 1
+	local wayMarker = Instance.new("BillboardGui")
+	wayMarker.Name = "WayOutMarker"
+	wayMarker.Size = UDim2.fromOffset(170, 30)
+	wayMarker.AlwaysOnTop = true
+	wayMarker.StudsOffset = Vector3.new(0, 6, 0)
+	local wayLabel = Ui.label(wayMarker, "", UDim2.fromScale(1, 1), nil, 14, COLORS.Waygate)
+	wayLabel.TextXAlignment = Enum.TextXAlignment.Center
+	wayLabel.TextStrokeTransparency = 0.3
+	local wayUntil = 0
+	wayOutImpl = function()
+		local character = LocalPlayer.Character
+		local me = character and character:GetPivot().Position
+		local gate = me and MapLayers.nearest(me, points(true), "Waygate")
+		if not gate then
+			if NotifyController then
+				NotifyController:Show(Text.get("Ui.MapLayers.NoWay"), "info", { priority = "info", key = "map:wayout" })
+			end
+			return
+		end
+		wayPin.Position = gate.position + Vector3.yAxis * 4
+		wayPin.Parent = workspace
+		wayMarker.Adornee = wayPin
+		wayMarker.Parent = gui
+		wayUntil = os.clock() + MapLayers.WayOutSeconds
+		panel.Visible = false
+	end
+	local function updateWay(me: Vector3)
+		if wayMarker.Parent == nil then
+			return
+		end
+		local distance = (wayPin.Position - me).Magnitude
+		if os.clock() > wayUntil or distance <= WAY_ARRIVE then
+			wayMarker.Parent = nil
+			wayPin.Parent = nil
+			return
+		end
+		wayLabel.Text = Text.format("Ui.MapLayers.WayMarker", { distance = math.floor(distance) })
+	end
+	-- 0.48 WP03 district banner (PX02-60): quiet, once per district change
+	local currentDistrict: string? = nil
+	local districtTick = 0
+	local function updateDistrict(me: Vector3)
+		local signs: { MapLayers.Sign } = {}
+		for _, site in CollectionService:GetTagged(MapTags.AtlasSite) do
+			local parent = site.Parent
+			local name = parent and parent:GetAttribute("DistrictName")
+			local id = site:GetAttribute("AtlasId")
+			if site:IsA("BasePart") and typeof(name) == "string" and typeof(id) == "string" then
+				table.insert(signs, { id = id, name = name, position = site.Position })
+			end
+		end
+		local here = MapLayers.district(me, signs)
+		if here and here.id ~= currentDistrict then
+			currentDistrict = here.id
+			if NotifyController then
+				NotifyController:Show(
+					Text.format("Ui.MapLayers.District", { name = here.name }),
+					"info",
+					{ priority = "ambient", key = "map:district", ttl = 4 }
+				)
+			end
+		end
+	end
 	Net.get("SettingsSnapshot").OnClientEvent:Connect(function()
 		task.defer(function()
 			if panel.Visible then
@@ -299,6 +555,14 @@ function MapController:Start()
 			return
 		end
 		local me = character:GetPivot().Position
+		if DiscoveryState.on() then
+			updateWay(me)
+			districtTick += 1
+			if districtTick >= 10 then -- once a second
+				districtTick = 0
+				updateDistrict(me)
+			end
+		end
 		for _, landmark in CollectionService:GetTagged(MapTags.Landmark) do
 			local at = positionOf(landmark)
 			if at and not seenLandmarks[landmark] and (at - me).Magnitude <= LANDMARK_SEEN then
@@ -343,7 +607,8 @@ function MapController:Start()
 			end
 		end
 		local nearestGate: Point? = nil
-		for _, point in all do
+		-- 0.48 WP03: the compass always knows the nearest KNOWN gate, whatever the layer switches
+		for _, point in if DiscoveryState.on() then points(true) else all do
 			if
 				point.kind == "Waygate"
 				and (

@@ -293,6 +293,10 @@ local REMOTE_NAMES = {
 	"GuideSnapshot", -- ({ rev, mode, status?, primary?, alternatives, all, locked, empty?, stopPoint?, ambitions, prefs })  read model, no protected metadata
 	"GuideCatalog", -- ({ kind, rows = { { key, name, tier?, state } } })  aspirational previews (GuideGoals.catalog)
 	-- 0.48 Discovery (WP03, DiscoveryService)
+	"RequestDiscovery", -- (action: "Seen"|"Dismiss"|"Mode"|"Reset"|"View", arg: string?)  Discovery048: report a hint actually shown / dismissed, hint mode, reset hints
+	"DiscoverySnapshot", -- ({ rev, mode, states, live, hint?, help? })  Discovery048 read model: states of live features only, a hint to explain now
+	"RequestMapDirectory", -- ()  Discovery048 map service directory: the public service providers of this region with known hours
+	"MapDirectory", -- ({ rows = { { id, name, role, site, hours, services } } })  public facts only (Util/NpcDirectory)
 	-- 0.48 Targeting (FA-0.48-02)
 	-- 0.48 Feedback (WP04)
 	"FeedbackFact", -- (server -> client: { kind = "combo"|"evade", at: Vector3, element?: string, spellId?: string })  presentation fact (FeedbackService, Feedback048); SpellEnded also carries a 6th arg `result` with the flag on

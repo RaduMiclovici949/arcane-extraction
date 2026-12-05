@@ -17,6 +17,9 @@
 --   spell            cast on an expedition        mastery rank >= SpellCatalogueRank (derived)
 --   world event      it runs during your run      you contributed to it
 --
+-- 0.48 ED-0.48-01 (unflagged correctness fix): chapter % and milestones count
+-- only LIVE entries (Shared/Util/GrimoireLive); the snapshot carries the flag
+-- values (`liveFlags`) so the client lists and counts the same set.
 -- Milestones (25/50/75/100 % catalogued): ReceiptService:Claim with key
 -- "grimoire:<chapter>:<pct>:v<version>"; apply grants the reward and the
 -- permanent "Grimoire_<chapter>_<pct>" unlock, which is what stops any later
@@ -40,6 +43,8 @@ local Text = require(Shared.Util.Text)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local Progression = require(Shared.Config.Progression)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
+local GrimoireLive = require(Shared.Util.GrimoireLive)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local StableIds = require(Shared.Util.StableIds)
 local Net = require(Shared.Net)
@@ -211,8 +216,19 @@ local function payComplete(player: Player, data: any): boolean
 	)
 end
 
+-- 0.48 ED-0.48-01: the flag values the live denominator reads, so the client
+-- lists and counts exactly the entries the server pays milestones on.
+local function liveFlags(): { [string]: boolean }
+	local values: { [string]: boolean } = {}
+	for _, flag in GrimoireLive.flags() do
+		values[flag] = FeatureFlags.isEnabled(flag)
+	end
+	return values
+end
+
 local function send(player: Player, data: any)
 	Snapshot:FireClient(player, {
+		liveFlags = liveFlags(),
 		entries = data.Grimoire,
 		dates = GrimoireRules.dates(data),
 		paid = GrimoireRules.paid(data.Unlocks),

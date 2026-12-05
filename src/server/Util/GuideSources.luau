@@ -205,10 +205,14 @@ function GuideSources.collect(player: Player, data: any, o: Owners): { [string]:
 		f.gardenReady = ready
 		f.gardenFree = math.max(0, PropertyRooms.greenhouseSlots(data) - planted)
 	end
-	-- the Grimoire: a chapter close to its next milestone (a reachable goal)
+	-- the Grimoire: a chapter close to its next milestone (a reachable goal),
+	-- on the LIVE denominator (0.48 ED-0.48-01: only reachable entries count)
 	local entries = grimoireEntries(data)
+	local liveFlags = function(flag: string): boolean
+		return FeatureFlags.isEnabled(flag)
+	end
 	for _, chapter in Grimoire.Chapters do
-		local progress = GrimoireRules.progress(entries, chapter)
+		local progress = GrimoireRules.progress(entries, chapter, liveFlags)
 		if progress.total > 0 then
 			for _, milestone in Grimoire.Milestones do
 				if progress.pct < milestone.pct then

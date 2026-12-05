@@ -43,6 +43,7 @@ local ExploreRules = require(Shared.Util.ExploreRules)
 local FactionCredit = require(Util.FactionCredit)
 local Regions = require(Shared.Config.Regions)
 local ActionXp = require(Util.ActionXp)
+local QuestCopy = require(Util.QuestCopy)
 local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
@@ -315,6 +316,26 @@ function QuestService:OnChanged(callback: (Player) -> ())
 	table.insert(changedCallbacks, callback)
 end
 
+-- 0.48 WP03 (Discovery048): plain-language copy (Util/QuestCopy) for the
+-- quests in this snapshot, each id sent once per session (the client keeps it).
+local copySent: { [Player]: { [string]: boolean } } = {}
+local function copyFor(player: Player, ids: { string }): { [string]: QuestCopy.Copy }?
+	if not FeatureFlags.isEnabled("Discovery048") then
+		return nil
+	end
+	local sent = copySent[player] or {}
+	copySent[player] = sent
+	local out: { [string]: QuestCopy.Copy } = {}
+	for _, id in ids do
+		local copy = if sent[id] then nil else QuestCopy.of(id)
+		if copy then
+			sent[id] = true
+			out[id] = copy
+		end
+	end
+	return out
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -342,12 +363,20 @@ local function sendSnapshot(player: Player)
 			table.insert(authoredRows, row)
 		end
 	end
+	local shown: { string } = table.clone(available)
+	for _, entry in active do
+		table.insert(shown, entry.id)
+	end
+	for _, row in (authoredRows or {}) :: { any } do
+		table.insert(shown, row.id)
+	end
 	QuestSnapshot:FireClient(player, {
 		active = active,
 		available = available,
 		max = Quests.MaxActive,
 		authored = authoredRows,
 		itemQuests = itemRelevance(data), -- FD42.28.b
+		copy = copyFor(player, shown), -- 0.48 WP03 (nil with Discovery048 off)
 	})
 end
 
@@ -1260,6 +1289,7 @@ function QuestService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		runs[player] = nil
+		copySent[player] = nil
 	end)
 	spawnGivers()
 	-- Required settlement step (0.25 WP4)
