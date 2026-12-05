@@ -36,6 +36,7 @@ local Text = require(Shared.Util.Text)
 local Progression03 = require(Config.Progression03)
 local ItemRules = require(Shared.Util.ItemRules)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
+local StatNames = require(Shared.Util.StatNames)
 
 export type Extra = {
 	dates: { [string]: number }?, -- GrimoireRules.dates
@@ -479,11 +480,11 @@ local function featPage(page: Page, id: string)
 		return
 	end
 	page.title = feat.displayName
-	table.insert(page.info, `{feat.category} feat · reach {feat.count} ({feat.stat})`)
+	table.insert(page.info, `{feat.category} feat · reach {feat.count} {StatNames.feat(feat.stat)}`)
 	if feat.title then
 		table.insert(page.info, "Rewards a title.")
 	end
-	table.insert(page.hints, `Discover it: make a start ({feat.stat}).`)
+	table.insert(page.hints, `Discover it: make a start ({StatNames.feat(feat.stat)}).`)
 	table.insert(page.hints, "Catalogue it: earn it.")
 end
 

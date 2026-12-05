@@ -11,7 +11,7 @@ Setup: Gameplay profile, Tavern, fresh mock profile, prologue skipped. Buttons d
 
 **Defect found and fixed:** the free Path chooser (IdentityController) was not under `Util/Modal`. The menu and the Stash window opened on top of it and both showed at once, with its text bleeding through the menu. With Ui048 on, the pending Path card now steps aside while any modal is open and returns when it closes (verified after a replay: menu open = card hidden; menu closed = card back).
 
-**Pre-existing (0.46, not changed):** the stat sheet's gear-trait rows print the raw stat key ("healBonus: +3%"). Carried to the 0.5 copy pass with the wording list (`ACCESS.md` §5).
+**Pre-existing (0.46):** the stat sheet's gear-trait rows printed the raw stat key ("healBonus: +3%"). Fixed in the final corrections (founder 2026-12-05): `Shared/Util/StatNames`, record `B14_final_corrections.md`.
 
 Not run: 3 (interruptions on a map), 4 (touch), 5 / 6 (foreground with tutorial / prologue toasts; `tests/Ui048`), 7 (home Workshop), 9 (map menu), 10 (flag off: `tests/Ui048`, `tests/Release047H`).
 

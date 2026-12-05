@@ -19,6 +19,8 @@ local Factions = require(Shared.Config.Factions)
 local Regions = require(Shared.Config.Regions)
 local Text = require(Shared.Util.Text)
 local IdentityStats = require(Shared.Util.IdentityStats)
+local StatNames = require(Shared.Util.StatNames)
+local LineageOdds = require(Shared.Util.LineageOdds)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
 local Net = require(Shared.Net)
@@ -346,7 +348,7 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 	local function statLine(lineageId: string?, pathId: string?, level: number): string
 		local parts = {}
 		for _, modifier in IdentityStats.modifiers(lineageId, pathId, level) do
-			table.insert(parts, `{modifier.stat} +{math.floor(modifier.value * 1000 + 0.5) / 10}%`)
+			table.insert(parts, `{StatNames.label(modifier.stat)} +{math.floor(modifier.value * 1000 + 0.5) / 10}%`)
 		end
 		return if #parts > 0 then table.concat(parts, ", ") else "no bonuses"
 	end
@@ -444,6 +446,15 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 		row(`Lineage tickets: {s.tickets} (weekly contracts, levels 10/35/60/100, Ascension)`, "Roll", function()
 			Net.get("RequestLineageRoll"):FireServer(false)
 		end)
+		-- the chances of a ticket roll, shown with the button (A07)
+		for _, odds in LineageOdds.rows(false) do
+			row(Text.format("Ui.Menu.OddsEach", {
+				rarity = odds.rarity,
+				percent = odds.percent,
+				each = LineageOdds.format(odds.each),
+				names = table.concat(odds.names, ", "),
+			}))
+		end
 		if s.paidRolls > 0 then
 			row(`Paid lineage rolls (mock): {s.paidRolls}`, "Roll", function()
 				Net.get("RequestLineageRoll"):FireServer(true)

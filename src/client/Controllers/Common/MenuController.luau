@@ -48,6 +48,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Items = require(Shared.Config.Items)
 local Text = require(Shared.Util.Text)
+local LineageOdds = require(Shared.Util.LineageOdds)
 local Expedition = require(Shared.Config.Expedition)
 local KitTemplates = require(Shared.Config.KitTemplates)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -119,6 +120,7 @@ function MenuController:Start()
 	tabs.Size = UDim2.new(1, -20, 0, 34)
 	tabs.Position = UDim2.fromOffset(10, 8)
 	tabs.Parent = panel
+	Ui.clipSelection(tabs)
 	local tabLayout = Instance.new("UIListLayout")
 	tabLayout.FillDirection = Enum.FillDirection.Horizontal
 	tabLayout.Padding = UDim.new(0, 4)
@@ -157,6 +159,7 @@ function MenuController:Start()
 		sub.Size = UDim2.new(1, -20, 0, 34)
 		sub.Position = UDim2.fromOffset(10, 46)
 		sub.Parent = panel
+		Ui.clipSelection(sub)
 		local subLayout = Instance.new("UIListLayout")
 		subLayout.FillDirection = Enum.FillDirection.Horizontal
 		subLayout.Padding = UDim.new(0, 4)
@@ -809,7 +812,6 @@ function MenuController:Start()
 	sections.Shop = function()
 		row(Text.get("Ui.Menu.MOCKShopStudioOnly"))
 		local Products = require(Shared.Config.Products)
-		local Lineages = require(Shared.Config.Lineages)
 		for _, product in Products.List do
 			row(
 				Text.format(
@@ -822,12 +824,14 @@ function MenuController:Start()
 				end
 			)
 			if product.kind == "Random" then
-				local seen = {}
-				for _, lineage in Lineages.List do
-					if not seen[lineage.rarity] then
-						seen[lineage.rarity] = true
-						row(Text.format("Ui.Menu.Odds", { rarity = lineage.rarity, premiumOdds = lineage.premiumOdds }))
-					end
+				-- every outcome's exact chance before buying (A08 / M12.3)
+				for _, odds in LineageOdds.rows(true) do
+					row(Text.format("Ui.Menu.OddsEach", {
+						rarity = odds.rarity,
+						percent = odds.percent,
+						each = LineageOdds.format(odds.each),
+						names = table.concat(odds.names, ", "),
+					}))
 				end
 			end
 		end

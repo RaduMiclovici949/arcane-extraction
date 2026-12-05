@@ -24,6 +24,8 @@ local Paths = require(Shared.Config.Paths)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
 local IdentityLore047 = require(Shared.Config.IdentityLore047)
+local StatCaps = require(Shared.Config.StatCaps)
+local StatNames = require(Shared.Util.StatNames)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 
@@ -34,7 +36,9 @@ local IdentityController = {}
 local RequestChoosePath = Net.get("RequestChoosePath")
 
 local function bonus(path: Paths.PathDef): string
-	local primary = path.primary.element or path.primary.stat
+	-- readable names, never a raw stat key (0.48 final corrections)
+	local stat = if path.primary.element then StatCaps.ElementStat[path.primary.element] else path.primary.stat
+	local primary = if stat then StatNames.label(stat) else tostring(path.primary.element)
 	return `{primary} +{math.floor(path.primary.level1 * 100 + 0.5)}%`
 end
 
@@ -56,6 +60,15 @@ function IdentityController:Start()
 		title.Size = UDim2.new(1, -20, 0, 0)
 		title.AutomaticSize = Enum.AutomaticSize.Y
 		list = Ui.list(panel, UDim2.new(1, -20, 1, -150), UDim2.fromOffset(10, 140))
+		-- the list starts right under the lineage text, however long it is
+		-- (a fixed offset left a blank band or overlapped the text)
+		local function placeList()
+			local top = title.Position.Y.Offset + title.AbsoluteSize.Y + 8
+			list.Position = UDim2.fromOffset(10, top)
+			list.Size = UDim2.new(1, -20, 1, -(top + 10))
+		end
+		title:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeList)
+		placeList()
 	else
 		local frame = Instance.new("Frame")
 		frame.BackgroundTransparency = 1
@@ -127,7 +140,7 @@ function IdentityController:Start()
 			local button = Ui.button(
 				list,
 				if isRecommended then Text.format("Ui.Identity.Recommended", { describe = label }) else label,
-				UDim2.new(1, 0, 0, if style then 44 else 24),
+				UDim2.new(1, -8, 0, if style then 44 else 24),
 				function()
 					RequestChoosePath:FireServer(path.id)
 				end,
@@ -137,6 +150,12 @@ function IdentityController:Start()
 			if style then
 				button.TextWrapped = true
 				button.TextXAlignment = Enum.TextXAlignment.Left
+				-- grow with the text: long Path lines wrapped past 44 px and were clipped
+				button.AutomaticSize = Enum.AutomaticSize.Y
+				local pad0 = Instance.new("UIPadding")
+				pad0.PaddingTop = UDim.new(0, 6)
+				pad0.PaddingBottom = UDim.new(0, 6)
+				pad0.Parent = button
 				local pad = Instance.new("UIPadding")
 				pad.PaddingLeft = UDim.new(0, 6)
 				pad.PaddingRight = UDim.new(0, 6)

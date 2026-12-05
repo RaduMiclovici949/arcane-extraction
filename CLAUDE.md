@@ -9,7 +9,7 @@ Read this section, then only the docs your task needs. Volatile branch status li
 
 | Checkpoint | Branch (worktree) | Owner | What it is | Evidence |
 |---|---|---|---|---|
-| **0.48 integration (awaiting review)** | `integration/update-0.48` (`integration-0.48`) | Claude | all 14 WPs merged; benches B01-B13; full suite 2510/2510; save v34; Features.Version 41 | `docs/UPDATE_0.48.md`, `docs/audits/0.48/` |
+| **0.48 integration (awaiting review)** | `integration/update-0.48` (`integration-0.48`) | Claude | all 14 WPs merged; benches B01-B13; full suite 2518 (final corrections, B14); save v34; Features.Version 41 | `docs/UPDATE_0.48.md`, `docs/audits/0.48/` |
 | **0.47 = main (current)** | `main` @ tag `v0.47` (main checkout `Desktop/arcane-extraction`) | founder | 0.47 closed (FA-0.47-17); save **v33**; Features.Version 40; Release profile = 0.46 behaviour | `docs/UPDATE_0.47.md`, `docs/audits/0.47/` |
 | 0.47 integration | `integration/update-0.47` (`integration-0.47`) | Claude | merged into main; keep for history | same |
 | 0.46 | tag `v0.46` (`b7544cb`) | founder | accepted 0.46 (save v27, 808 tests) | `docs/UPDATE_0.46.md`, `docs/BASELINE_0.46/` |

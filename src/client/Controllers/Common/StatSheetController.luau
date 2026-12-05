@@ -23,6 +23,7 @@ local Net = require(Shared.Net)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Lineages = require(Shared.Config.Lineages)
 local UiRules = require(Shared.Util.UiRules)
+local StatNames = require(Shared.Util.StatNames)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -107,7 +108,7 @@ function StatSheetController:Start()
 			wrappedRow(numbers, -9)
 		end
 		for index, row in sheet.rows or {} do
-			local label = Ui.label(list, `{row.key}: {row.text}`, UDim2.new(1, -8, 0, 20), nil, 12)
+			local label = Ui.label(list, StatNames.line(row.key, row.text), UDim2.new(1, -8, 0, 20), nil, 12)
 			label.LayoutOrder = index
 		end
 		panel.Visible = true

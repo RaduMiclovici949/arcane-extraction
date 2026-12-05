@@ -15,13 +15,13 @@ All of these are in `docs/audits/0.48/FOUNDER_DECISIONS.md`.
 
 | Check | Result |
 |---|---|
-| Full Lune suite, final tree (`tests/run --jobs 2`) | **2510 passed, 0 failed** (0.47 closed at 2095) |
+| Full Lune suite, final tree (`tests/run --jobs 2`) | **2518 tests**: 2517 passed on the full run; the 1 failure (my stat-name table named the retired `ghostTime` stat) was fixed and its specs re-run green (0.47 closed at 2095) |
 | StyLua / Selene / luau-lsp strict | clean / 0 errors / 0 errors |
 | `tools/audit/reconcile048.py` | clean: 540 status rows; GDE 128 active / 4 inactive; 65/65 catalogues |
 | `tools/audit/screens048.py` (interface register) | clean: 138 surfaces, all 43 inherited screens mapped |
 | `tools/audit/handoff048.py` | clean: 0.5 25, 0.6 12, 0.65 7, external 41, 13 benchmark scripts |
 | Studio benchmarks (PC, Rojo-synced, mock saves) | **12 of 13 run**: 8 in depth (the 6 founder priorities plus recovery and world), 4 partial; social not runnable (needs two clients). Records in `docs/audits/0.48/runtime/B01..B13` |
-| Defects found in Studio | **8 fixed and re-run green** (§4); 2 inherited items recorded, not changed |
+| Defects found in Studio | **8 fixed and re-run green** (§4); final corrections 9-12 (§4a); 1 inherited item recorded, not changed |
 
 **Requirement status** (520 Bible ids plus FA / ED rows, `status/*.json`):
 
@@ -95,8 +95,36 @@ Total 540. Meanings:
 8. **Recovery (B07):** the same Path card stayed behind the run recap whenever a tutorial card held the foreground. New `Modal.onChanged` signal.
 
 **Recorded, not changed (no scope expansion):**
-- the stat sheet prints raw gear-trait keys, e.g. "healBonus: +3%". This dates from 0.46 and is carried to the 0.5 copy pass;
 - ambient NPC lines come from the single nearest NPC, so in a crowded Tavern that NPC's 150 s gap sets the pace. This is a `[DEFAULT]` for 0.65 tuning.
+
+## 4a. Final corrections (founder conditional acceptance, 2026-12-05)
+
+Record: `docs/audits/0.48/runtime/B14_final_corrections.md`. Test: `tests/StatNames048`.
+
+9. **Path chooser, floating selection outline:** Roblox's default selection image is drawn over a scrolling list, not clipped by it, so a selected row scrolled out of view left its outline floating above the panel. Buttons in every `Ui.list` and both menu tab strips now draw their own selection stroke, clipped with the row (`Ui.clipSelection`, Ui048).
+10. **Path chooser, blank band and clipped rows:** the list now starts right under the lineage text, and rows grow to fit their text.
+11. **Raw stat identifiers:** one readable-name table (`Shared/Util/StatNames`) for the Path chooser, stat sheet, identity tab, equip preview and Grimoire feat pages. Every stat key and achievement counter has a name; an unknown future key reads as words, never as the key.
+12. **Lineage roll odds:** the store listed premium odds per rarity only. It now lists every one of the 49 outcomes with its exact share, and the identity tab shows the ticket-roll odds next to the Roll button (A08, M12.3).
+
+### Lineage acquisition against the approved design
+
+Sources: A07-A09, A19 and `MONETIZATION_AND_LAUNCH.md` (0.3 v1.1), plus D.J02 and M5.B2.
+
+| Approved rule | State | Evidence |
+|---|---|---|
+| First lineage: uniformly random among the 7 Commons, once per profile, saved before reveal, no reroll on reconnect | **Implemented** | `IdentityService` load path; `tests/Identity03`; B14 |
+| Free rolls use earned-only tickets (weekly contracts max 2, levels 10/35/60/100, Ascension); odds 45/30/16/7/2, never Mythical / Divine | **Implemented** | `IdentityRules.rollLineage`; `tests/Progression046`; B14 refusal with 0 tickets |
+| Premium random roll: odds 10/20/30/23/12/4/1, split evenly across the 7 families, every outcome shown before buying | **Implemented as a mock**; odds display fixed here | `LineageRoll` mock product, roll and archive in B14 |
+| Premium roll eligibility (PolicyService) | **Rule implemented, live check missing**: the refusal path exists and is tested, but the policy facts are a fixed "allowed" mock until real purchases (A24) | `Entitlements.fulfil` refusal, `PurchaseService` `DEFAULT_POLICY` |
+| Earned Aether Shards redeem a chosen lineage, incl. Mythical / Divine (5 to 500 Shards) | **Implemented** | B14: Solarborn for 250; Divine refused below 500 |
+| Essence Archive: 2 slots, up to 12; a full archive holds a pending claim, nothing replaced silently | **Implemented** | B14: pending Emberkin, replace by choice |
+| Switch active lineage in the hub for a small fee | **Implemented** (250 gold, or the mock 19 R$ `IdentitySwitch`) | B14 switch |
+| Guaranteed purchase of a chosen lineage for Robux, 49/79/129/249/449/799/1499 by rarity | **Missing**: no product exists, not even as a mock. Today the only deterministic route is Shards, and the only Robux route to Shards is the mock `Shards100` pack | `Config/Products` |
+| Premium roll price 49 R$ | **Differs**: the mock says 149 (set in 0.3 WP9, never revisited; prices are provisional) | `Config/Products` |
+| "Preview before replacing" on a pending claim | **Partial**: the archive shows the pending lineage's name and rarity, but its stat line appears only after it is saved | identity tab |
+| Real Robux purchases, receipts, live products | **Not built, by rule** (A24): every purchase above is a Studio mock; no purchase prompt or receipt callback exists in `src` | `tests/Monetization03` |
+
+Guaranteed purchases, the 49 R$ price and the pending-claim preview are listed for your decision, not changed: adding a product is new monetization scope.
 
 ## 5. What 0.48 adds
 

@@ -50,6 +50,7 @@ local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
 local BulkController = require(script.Parent.Parent.Controllers.Common.BulkController)
 local ItemCard = require(Shared.Util.ItemCard)
+local StatNames = require(Shared.Util.StatNames)
 local ItemCardView = require(script.Parent.ItemCardView)
 local LootCeremony = require(script.Parent.LootCeremony)
 
@@ -647,7 +648,7 @@ function StashWindow.build(stations: any, inventory: any)
 		for _, key in keys do
 			local a, b = preview.before.stats[key], preview.after.stats[key]
 			if a ~= b then
-				table.insert(lines, `{key}: {tostring(a or 0)} -> {tostring(b or 0)}`)
+				table.insert(lines, `{StatNames.label(key)}: {tostring(a or 0)} -> {tostring(b or 0)}`)
 			end
 		end
 		-- 0.48 WP06 (PX02-50): trade-offs beyond gear score
