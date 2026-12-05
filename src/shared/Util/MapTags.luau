@@ -43,4 +43,6 @@ return table.freeze({
 	SpellCrossing = "SpellCrossing", -- 0.47A BasePart spanning a gap/shallow water; attribute Crossing = "Ice" | "Root" (Ice Bridge, Rootbridge)
 	GlyphAnchor = "GlyphAnchor", -- 0.47A BasePart: a hidden glyph Beacon Glyph lights; attribute ClueKey (Config/Strings), optional PuzzleId
 	MagicFixture = "MagicFixture", -- 0.47A BasePart a noncombat utility spell works on; attribute Fixture (Config/Fixtures.Kinds) + kind attributes (FixtureService)
+	WorldReactive = "WorldReactive", -- 0.48 WP05 cosmetic BasePart; attribute React (Config/World048.Reactions); presentation only (World048)
+	WorldVignette = "WorldVignette", -- 0.48 WP05 cosmetic BasePart; attribute MomentId (Config/WorldMoments048); presentation only (World048)
 })
