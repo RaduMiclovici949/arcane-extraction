@@ -334,7 +334,10 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Experience.Guide.Interests", check = arrayOf(isString) },
 	{ path = "Experience.Guide.Dismissed", check = mapOf(isFinite) },
 	{ path = "Experience.Favorites", check = mapOf(isTrue) },
-	{ path = "Experience.Return", check = record({ LastSeen = "number", RecapAt = "number" }) },
+	{ path = "Experience.Return", check = record({ LastSeen = "number", RecapAt = "number", Notes = "table?" }) },
+	-- 0.48 WP11 (optional, lazily created; owner ReturnService, no version
+	-- bump): Config/UpdateNotes048 ids already shown to this profile
+	{ path = "Experience.Return.Notes", check = mapOf(isTrue) },
 	-- 0.48 WP07 (optional, lazily created; owner RecoveryService, no version
 	-- bump): the last expedition recap, a projection of its settlement record
 	{ path = "Experience.Recovery", check = record({ Last = "table?" }) },

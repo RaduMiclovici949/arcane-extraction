@@ -230,6 +230,17 @@ local prefs: { [string]: Pref } = {
 		group = "Notifications",
 		flag = "Loot048",
 	},
+	-- 0.48 Return (WP11, Return048, PX07-48): the welcome-back summary after
+	-- time away. Full (adapted to the absence), Brief (pending claims and the
+	-- goal only) or Off (no card). [DEFAULT] (0.48 autonomous design) Full.
+	ReturnRecap = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "Brief", "Off" },
+		label = "Welcome-back summary",
+		group = "Notifications",
+		flag = "Return048",
+	},
 	-- 0.48 Targeting (FA-0.48-02, ED-0.48-11). [DEFAULT] (0.48 autonomous design):
 	-- Assisted on every device; strength scales the aim correction (PvP stays
 	-- capped, Config/Targeting.PvpCap); Manual turns every assist off. Keys:

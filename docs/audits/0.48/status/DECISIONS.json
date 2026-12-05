@@ -20,8 +20,8 @@
  },
  "ED-0.48-05": {
   "status": "INTEGRATED",
-  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau",
-  "notes": "Opt-in keepsake from the Tavern counter ledger, same receipt + closed-record guard (OB-H-18); Adventure Guide / recap offer is WP02/WP11's seam. Design note docs/audits/0.48/PROLOGUE.md."
+  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau; WP11: src/server/Services/Common/ReturnService.luau (recap Claim entry + RequestRecap(\"Keepsake\") -> TutorialService:ClaimKeepsake, Adventure Guide row Return.Keepsake via RegisterSource); tests/Return048.spec.luau \"the keepsake is offered only when eligible and claimed once\", \"registers a valid keepsake row\"",
+  "notes": "Opt-in keepsake from the Tavern counter ledger, same receipt + closed-record guard (OB-H-18). WP11 (feature/0.48-return, IMPLEMENTED, not yet merged): offered in the welcome-back recap and among the Adventure Guide alternatives, never as a modal. Design notes docs/audits/0.48/PROLOGUE.md, RETURN.md."
  },
  "ED-0.48-06": {
   "status": "INTEGRATED",

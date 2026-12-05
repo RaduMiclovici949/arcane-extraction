@@ -313,6 +313,8 @@ local REMOTE_NAMES = {
 	-- 0.48 Access (WP09)
 	-- 0.48 Social (WP10)
 	-- 0.48 Return (WP11, ReturnService)
+	"RequestRecap", -- (action: "Open"|"Dismiss"|"Keepsake")  Return048: re-open / dismiss the welcome-back recap; opt-in keepsake claim (ED-0.48-05, TutorialService:ClaimKeepsake)
+	"RecapSnapshot", -- ({ tier, title, sub, critical?, entries = { { id, group, text, action? } }, more, footer, empty? })  Return048 read model from owner facts only
 	-- 0.48 Analytics (WP12)
 }
 
