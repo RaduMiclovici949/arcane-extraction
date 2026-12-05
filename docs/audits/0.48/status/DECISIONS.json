@@ -9,33 +9,33 @@
   "evidence": "OB-H-104: src/server/Util/Spellbook.luau (quote), src/server/Services/Common/ShopService.luau (priceFor, buy + preset buy-missing), src/shared/Util/PresetQuote.luau (reprice), src/client/Util/ShopWindow.luau (\"Known · replacement copy\"); unflagged in both profiles (only lowers the price where the Spellbook sells the same replacement; first-learning price unchanged; no buy-sell loop); tests/Loot048.spec.luau: shop price = Spellbook quote for every learned spell; note docs/audits/0.48/LOOT.md"
  },
  "ED-0.48-03": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "Protected Hollowmere opening FE01-FE09 (OB-H-16); no admission consumed; art/audio 0.5. Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-04": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Common/InventoryService.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Common/InventoryService.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "o = \"intro\" on the arch bell, keepsake and Map-route bank (flag on); no retro-tagging (OB-H-17). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-05": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau; WP11: src/server/Services/Common/ReturnService.luau (recap Claim entry + RequestRecap(\"Keepsake\") -> TutorialService:ClaimKeepsake, Adventure Guide row Return.Keepsake via RegisterSource); tests/Return048.spec.luau \"the keepsake is offered only when eligible and claimed once\", \"registers a valid keepsake row\"",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau; WP11: src/server/Services/Common/ReturnService.luau (recap Claim entry + RequestRecap(\"Keepsake\") -> TutorialService:ClaimKeepsake, Adventure Guide row Return.Keepsake via RegisterSource); tests/Return048.spec.luau \"the keepsake is offered only when eligible and claimed once\", \"registers a valid keepsake row\"; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "Opt-in keepsake from the Tavern counter ledger, same receipt + closed-record guard (OB-H-18). WP11 (feature/0.48-return, IMPLEMENTED, not yet merged): offered in the welcome-back recap and among the Adventure Guide alternatives, never as a modal. Design notes docs/audits/0.48/PROLOGUE.md, RETURN.md."
  },
  "ED-0.48-06": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Tavern/PracticeLessonService.luau, src/server/Services/Common/GearService.luau, src/server/Spells/Context.luau; tests/Prologue048.spec.luau",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Tavern/PracticeLessonService.luau, src/server/Services/Common/GearService.luau, src/server/Spells/Context.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "Same-target Oak / Oak +1 loaners (not items) scoped to the trial dummy; real server damage readout (OB-H-19). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-07": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Prologue048.luau, src/server/Services/Common/CombatService.luau, src/client/Controllers/Common/TutorialController.luau; tests/Prologue048.spec.luau",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Prologue048.luau, src/server/Services/Common/CombatService.luau, src/client/Controllers/Common/TutorialController.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "Optional Ward (bound claim + shield-caught pulse) and Path recommendation extras with Got it countdowns (OB-H-20). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-08": {
-  "status": "INTEGRATED",
-  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05)",
   "notes": "Zero-economy replay of Forecourt / Ward / WandTrial from the training-corner board; Grimoire Lessons entry is WP03's seam (OB-H-21). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-09": {

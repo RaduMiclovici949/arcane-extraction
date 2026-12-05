@@ -33,8 +33,8 @@
   "evidence": "ItemCard.matches + StashWindow secondary filter (purpose, tier, collection status) beside the 0.46 search; tests/Loot048.spec.luau; note docs/audits/0.48/LOOT.md"
  },
  "PX02-55": {
-  "status": "INTEGRATED",
-  "evidence": "ItemCard Location/Risk (equipped, carried, packed, stash, storage, displayed, recovery); tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "ItemCard Location/Risk (equipped, carried, packed, stash, storage, displayed, recovery); tests/Loot048.spec.luau: custody; note docs/audits/0.48/LOOT.md; runtime: docs/audits/0.48/runtime/B05_loot.md (Studio PC, 2026-12-05)"
  },
  "PX02-56": {
   "status": "INTEGRATED",
@@ -242,8 +242,8 @@
   "evidence": "Settings.MuseumPlaques Full/NameOnly (flag Loot048) redraws plaques; tests/Loot048.spec.luau: NameOnly hides certificate; note docs/audits/0.48/LOOT.md"
  },
  "PX04-41": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/UiRules.luau (identityLines, appearance) over Config/IdentityLore047; StatSheetController, IdentityController, src/client/Util/MenuSections046.luau + IdentityView047; tests/Ui048.spec.luau identity",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/UiRules.luau (identityLines, appearance) over Config/IdentityLore047; StatSheetController, IdentityController, src/client/Util/MenuSections046.luau + IdentityView047; tests/Ui048.spec.luau identity; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "0.48 WP08 (Ui048): lineage name / family / rarity, look and lore lead the stat sheet, the Identity tab and the reveal, before any number; design-note clauses filtered"
  },
  "PX04-42": {
@@ -252,8 +252,8 @@
   "notes": "0.48 WP08 (Ui048): each Path shows its one-sentence playstyle before its numbers (reveal choice buttons, stat sheet, Identity tab)"
  },
  "PX04-43": {
-  "status": "INTEGRATED",
-  "evidence": "StatSheetController: Lineage/Path line + health/mana/plates/gear score; titles on the nameplate; note docs/audits/0.48/LOOT.md"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "StatSheetController: Lineage/Path line + health/mana/plates/gear score; titles on the nameplate; note docs/audits/0.48/LOOT.md; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)"
  },
  "PX04-44": {
   "status": "INTEGRATED",

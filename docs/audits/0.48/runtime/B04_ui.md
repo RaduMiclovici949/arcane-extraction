@@ -14,3 +14,5 @@ Setup: Gameplay profile, Tavern, fresh mock profile, prologue skipped. Buttons d
 **Pre-existing (0.46, not changed):** the stat sheet's gear-trait rows print the raw stat key ("healBonus: +3%"). Carried to the 0.5 copy pass with the wording list (`ACCESS.md` §5).
 
 Not run: 3 (interruptions on a map), 4 (touch), 5 / 6 (foreground with tutorial / prologue toasts; `tests/Ui048`), 7 (home Workshop), 9 (map menu), 10 (flag off: `tests/Ui048`, `tests/Release047H`).
+
+Follow-up (`B07_recovery.md`): the run recap opened while a tutorial card held the foreground, so the Path card did not hide. It now listens to `Modal.onChanged`.

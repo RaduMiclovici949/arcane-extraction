@@ -93,8 +93,8 @@
   "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
  },
  "PX03-074": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/NpcLines048.luau, src/shared/Util/NpcLineRules.luau, src/server/Services/Common/NpcLineService.luau, src/client/Controllers/Common/NpcLineController.luau; tests/World048.spec.luau; runtime: docs/audits/0.48/runtime/B08_world.md (Studio PC, 2026-12-05)"
  },
  "PX03-075": {
   "status": "INTEGRATED",

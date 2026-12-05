@@ -5,8 +5,8 @@
   "evidence": "src/shared/Util/TargetSelect.luau (score/step/lock/lockOn/switch/release/validity), src/client/Controllers/Common/TargetingController.luau; tests/Targeting048.spec.luau 'stable selection, lock / switch / release, invalidation'"
  },
  "FA-0.48-02.2": {
-  "status": "INTEGRATED",
-  "evidence": "TargetingController (one Occluded Highlight + shape glyph, palette), TargetSelect.colorFor/glyphFor, Config/Targeting.Colors/Glyphs; tests/Targeting048.spec.luau 'highlight look', 'never through walls'"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "TargetingController (one Occluded Highlight + shape glyph, palette), TargetSelect.colorFor/glyphFor, Config/Targeting.Colors/Glyphs; tests/Targeting048.spec.luau 'highlight look', 'never through walls'; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
  },
  "FA-0.48-02.3": {
   "status": "INTEGRATED",
@@ -17,8 +17,8 @@
   "evidence": "TargetSelect.place/clamp/commit/cancel, TargetingController preview, InputController press=place release=commit; tests/Targeting048.spec.luau 'area placement preview'"
  },
  "FA-0.48-02.5": {
-  "status": "INTEGRATED",
-  "evidence": "TargetSelect.bend (current position, no lead, cone + share), PvP cap, ground spells never bend; tests/Targeting048.spec.luau 'the aim bends toward the CURRENT position'; feel = FA-0.48-02.9 playtest"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "TargetSelect.bend (current position, no lead, cone + share), PvP cap, ground spells never bend; tests/Targeting048.spec.luau 'the aim bends toward the CURRENT position'; feel = FA-0.48-02.9 playtest; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
  },
  "FA-0.48-02.6": {
   "status": "INTEGRATED",
@@ -29,8 +29,8 @@
   "evidence": "Config/Targeting rules (Overrides/Ally/ByMode/ByCenter/ByKind, no catch-all); tests/Targeting048.spec.luau 'every spell has a deliberate targeting profile' (134/134)"
  },
  "FA-0.48-02.8": {
-  "status": "INTEGRATED",
-  "evidence": "no new remote, RequestCast/onRequestCast unchanged (server resolves every hit), client candidates only visible + LOS + not concealed; docs/audits/0.48/TARGETING.md §5; tests/Targeting048.spec.luau 'security and flag-off parity'"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "no new remote, RequestCast/onRequestCast unchanged (server resolves every hit), client candidates only visible + LOS + not concealed; docs/audits/0.48/TARGETING.md §5; tests/Targeting048.spec.luau 'security and flag-off parity'; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
  },
  "FA-0.48-02.9": {
   "status": "EXTERNAL",

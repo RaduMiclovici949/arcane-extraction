@@ -41,3 +41,6 @@ Studio: not run. The founder must click Connect in the Rojo plugin (Rojo serves 
 
 ## Founder-deferred / external (carried, not passed)
 - Every 0.47 §9 row stays carried. 0.48 EXTERNAL rows are human playtests (WP12 PX08-21..40), real devices (PX06-69, PX08-35) and platform policy (PX07-38/39); they are listed in the final report and never marked passed.
+
+## Studio benchmarks (FA-0.48-03, 2026-12-05)
+Run on PC in Studio (Rojo-synced, mock saves): B01-B12 recorded in `runtime/` (8 in depth, 4 partial); B13 social not runnable (two clients). 8 defects fixed and re-run green; 31 rows RUNTIME_VERIFIED. Full suite 2510/2510. Founder acceptance report: `docs/UPDATE_0.48.md`. Merge + tag wait for the founder.

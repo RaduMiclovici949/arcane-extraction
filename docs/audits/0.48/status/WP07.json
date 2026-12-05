@@ -5,16 +5,16 @@
   "evidence": "src/server/Services/Common/RecoveryService.luau, src/shared/Util/RecoveryRules.luau.view/choices, src/client/Util/RecapView.luau, src/server/Util/Readiness048.luau (Ghost / loss rows); tests/Recovery048.spec.luau \"a defeat: recorded reason and cause ...\""
  },
  "PX05-01": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/RecoveryRules.luau.reasonClass/recap, src/shared/Config/Recovery048.luau.Reasons, src/server/Services/Common/RecoveryService.luau settle step 'Recovery'; tests/Recovery048.spec.luau \"technical ends are told apart from play\""
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.reasonClass/recap, src/shared/Config/Recovery048.luau.Reasons, src/server/Services/Common/RecoveryService.luau settle step 'Recovery'; tests/Recovery048.spec.luau \"technical ends are told apart from play\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
  },
  "PX05-02": {
   "status": "INTEGRATED",
   "evidence": "src/shared/Util/RecoveryRules.luau.recap (Lost = not owned after every settlement step incl. Restoration Sigils); tests/Recovery048.spec.luau \"a defeat: recorded reason and cause, actually lost vs given back by a Sigil\""
  },
  "PX05-03": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/RecoveryRules.luau.recap Kept + view.retained (gold, stash, level, house, progress); tests/Recovery048.spec.luau \"view: retained facts after a loss\""
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.recap Kept + view.retained (gold, stash, level, house, progress); tests/Recovery048.spec.luau \"view: retained facts after a loss\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
  },
  "PX05-04": {
   "status": "INTEGRATED",
@@ -37,8 +37,8 @@
   "evidence": "src/client/Util/RecapView.luau Details toggle (region, run time, item counts, XP split via DebriefService:AttachDebrief); tests/Recovery048.spec.luau \"the settlement step saves the recap ... AttachDebrief\""
  },
  "PX05-09": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Config/Recovery048.luau.Choices, src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau (no rematch button); tests/Recovery048.spec.luau \"there is no rematch button\""
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/Recovery048.luau.Choices, src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau (no rematch button); tests/Recovery048.spec.luau \"there is no rematch button\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
  },
  "PX05-10": {
   "status": "INTEGRATED",

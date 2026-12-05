@@ -5,16 +5,16 @@
   "evidence": "Targeting lane: touch tap-to-lock (TouchTapInWorld + AimAssist.pickIndex), TouchActions Lock / Next / Cancel, tappable hotbar slots, touch strength column (Config/Targeting); TargetingController, HudController; tests/Targeting048.spec.luau. Real-device feel EXTERNAL (0.6)"
  },
  "PX06-02": {
-  "status": "INTEGRATED",
-  "evidence": "Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
  },
  "PX06-03": {
   "status": "INTEGRATED",
   "evidence": "TargetSelect.eligible / hostilePlayer / hostileNpc (state, squad, duel, Watch, concealment, puzzle kind), range + LOS (camera raycast) in TargetingController; server unchanged and authoritative; tests/Targeting048.spec.luau 'eligibility'"
  },
  "PX06-04": {
-  "status": "INTEGRATED",
-  "evidence": "Manual mode (TargetMode), release key, aiming away frees AoE placement, ground-only placement, Environment profile (fixtures, doors, containers, crossings); tests/Targeting048.spec.luau"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "Manual mode (TargetMode), release key, aiming away frees AoE placement, ground-only placement, Environment profile (fixtures, doors, containers, crossings); tests/Targeting048.spec.luau; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
  },
  "PX06-05": {
   "status": "INTEGRATED",
@@ -65,8 +65,8 @@
   "evidence": "Settings CameraSensitivity + AimSensitivity (flag Targeting048), applied as UserInputService.MouseDeltaSensitivity = camera x aim while holding / placing (TargetingController.applySensitivity); tests/Targeting048.spec.luau 'settings'. Touch camera sensitivity 0.6"
  },
  "PX06-17": {
-  "status": "INTEGRATED",
-  "evidence": "SprintMode Hold / Toggle (MovementController, `AccessRules.sprint`); \"sprint hold and toggle\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "SprintMode Hold / Toggle (MovementController, `AccessRules.sprint`); \"sprint hold and toggle\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md; runtime: docs/audits/0.48/runtime/B06_access.md (Studio PC, 2026-12-05)"
  },
  "PX06-18": {
   "status": "INTEGRATED",

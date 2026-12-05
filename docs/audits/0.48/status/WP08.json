@@ -21,8 +21,8 @@
   "notes": "consolidation is the WP00 key grouping; held notices expire unshown rather than late"
  },
  "PX02-71": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Config/MenuGroups048.luau, src/shared/Util/UiRules.luau (groups), src/client/Controllers/Common/MenuController.luau; tests/Ui048.spec.luau menu groups",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/MenuGroups048.luau, src/shared/Util/UiRules.luau (groups), src/client/Controllers/Common/MenuController.luau; tests/Ui048.spec.luau menu groups; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "eight groups; Stats and Timers moved off the touch HUD into the menu; every tab and window stays reachable (SCREENS.md)"
  },
  "PX02-72": {
@@ -51,8 +51,8 @@
   "notes": "combat rule unchanged from WP00; the quiet hold adds the prologue"
  },
  "PX06-21": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Config/MenuGroups048.luau, src/client/Controllers/Common/MenuController.luau (renderGrouped); tests/Ui048.spec.luau menu groups",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/MenuGroups048.luau, src/client/Controllers/Common/MenuController.luau (renderGrouped); tests/Ui048.spec.luau menu groups; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "Character, Magic, Possessions, Adventure, Progression, Home, Social, Settings; Spellbook split out of the Journal"
  },
  "PX06-22": {
@@ -61,18 +61,18 @@
   "notes": "context shortcuts: station desks, live-only group actions; no permanent HUD clutter"
  },
  "PX06-23": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/UiRules.luau (newNav / go / back, MAX_BACK), src/client/Controllers/Common/MenuController.luau (< Back, X Close, Escape via Modal); tests/Ui048.spec.luau Back",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/UiRules.luau (newNav / go / back, MAX_BACK), src/client/Controllers/Common/MenuController.luau (< Back, X Close, Escape via Modal); tests/Ui048.spec.luau Back; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "Back pops to the last available tab, else closes; Close always closes"
  },
  "PX06-24": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/UiRules.luau (entryFor, restoreScroll), src/client/Controllers/Common/MenuController.luau (nav.scroll / last per group); tests/Ui048.spec.luau context restore",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/UiRules.luau (entryFor, restoreScroll), src/client/Controllers/Common/MenuController.luau (nav.scroll / last per group); tests/Ui048.spec.luau context restore; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "a group reopens on its last tab; scroll offsets restored and clamped"
  },
  "PX06-25": {
-  "status": "INTEGRATED",
-  "evidence": "src/shared/Util/UiRules.luau (openModal / closeModal), src/client/Util/Modal.luau, Stations.luau, Menu / StatSheet / Recovery / Guide windows, src/client/Util/Foreground.luau; tests/Ui048.spec.luau modal + foreground",
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/UiRules.luau (openModal / closeModal), src/client/Util/Modal.luau, Stations.luau, Menu / StatSheet / Recovery / Guide windows, src/client/Util/Foreground.luau; tests/Ui048.spec.luau modal + foreground; runtime: docs/audits/0.48/runtime/B04_ui.md (Studio PC, 2026-12-05)",
   "notes": "one modal at a time; one foreground card (tutorial / hint / goal / guide). Bulk, Social, TradeWindow, Caravan, Trials not yet registered (open seam)"
  },
  "PX06-26": {

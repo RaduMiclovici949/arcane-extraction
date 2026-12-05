@@ -10,7 +10,7 @@ vignette staging without changing rules; the lane notes list the exact asset req
 
 | id | WP | status | evidence / carried note |
 |---|---|---|---|
-| ED-0.48-03 | DECISIONS | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau Protected Hollowmere opening FE01-FE09 (OB-H-16); no admission consumed; art/audio 0.5. Design note docs/audits/0.48/PROLOGUE.md. |
+| ED-0.48-03 | DECISIONS | RUNTIME_VERIFIED | src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau; runtime: docs/audits/0.48/runtime/B01_prologue.md (Studio PC, 2026-12-05) Protected Hollowmere opening FE01-FE09 (OB-H-16); no admission consumed; art/audio 0.5. Design note docs/audits/0.48/PROLOGUE.md. |
 | PX01-02 | WP01 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau Greybox H.D02 Town Hall forecourt + warded arch; final art 0.5. Design note docs/audits/0.48/PROLOGUE.md. |
 | PX01-15 | WP01 | INTEGRATED | src/server/Services/Tavern/PrologueService.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau Greeting, the same bell on the Tavern counter, welcome toast; animated objects / final art DEFERRED to 0.5. Design note docs/audits/0.48/PROLOGUE.md. |
 | PX02-59 | WP03 | DEFERRED_0.5 | District architecture / environmental references are art (FA-0.47-08, 0.5). 0.48: landmark + Atlas layers and district banner (MapController). |
@@ -85,7 +85,7 @@ Rows that name 0.65:
 | FA-0.48-02.9 | TARGETING | EXTERNAL | comparative human playtest (novice / casual / experienced, PC + touch) per docs/audits/0.48/TARGETING.md §7 benchmark script; numbers tuned in 0.65 |
 | PX05-46 | WP07 | INTEGRATED | Shared/Util/LootPresentation.plan: familiar finds use Reveal.repeatSeconds (<= first-time seconds) and overflow folds into "+N more"; tests/Loot048 "repeats are faster". Acceleration = the already approved search sources only, unchanged (no new acceleration; tuning 0.65) |
 | PX05-47 | WP07 | INTEGRATED | EncounterService:Availability (read only, this server only, no cross-server list), src/client/Controllers/Common/RecoveryController.luau Status window, Refusal next action on Encounter.WasDefeatedRecentlyIt; hop fix 0.65; tests/Recovery048.spec.luau "the audited call sites really use the next-action helper" |
-| PX06-02 | WP09 | INTEGRATED | Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65 |
+| PX06-02 | WP09 | RUNTIME_VERIFIED | Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05) |
 | PX06-10 | WP09 | EXTERNAL | device parity data (gear, skill, latency, encounters controlled) needs real devices (0.6) and the 0.65 balance pass; Studio comparison script docs/audits/0.48/TARGETING.md §7 |
 
 ## EXTERNAL: human, device and policy evidence
