@@ -1,0 +1,14 @@
+id,disposition,actual_source,actual_ids,evidence,deficiency_to_check,blocker,notes
+E10,PARTIAL,docs/audits/0.48/OUTSTANDING_VALIDATION.md,,,Content questionnaire not re-audited since 0.48,Truthful maturity questionnaire is a publishing step (0.495),Audit content at CH07; classify at 0.495 publish
+E11,PARTIAL,src/server/Services/Common/ReturnService.luau src/server/Services/Common/ExpeditionService.luau,,tests/Return048.spec.luau,Hypothesis: no streak or absence penalty exists; verify no session-end pressure,,Check stopping points per chapter
+E12,PROCESS,docs/audits/0.48/PLAYTEST_KIT.md,,,,Human sample unavailable in 0.49,Targets carried to 0.495 human tests
+E129,PARTIAL,src/server/Services/Common/TutorialService.luau src/server/Services/Common/AdventureGuideService.luau,,tests/Prologue048.spec.luau tests/Guide048.spec.luau,Hypothesis: three permanent identity choices before first play (lineage/school/Path) front-load decisions,,See CH00 §5 D49-05
+E130,PARTIAL,docs/audits/0.48/OUTSTANDING_VALIDATION.md,,,Not audited,,CH07 content audit
+E131,PARTIAL,src/client/Controllers/Common/AccessController.luau src/shared/Util/SettingsRules.luau,,tests/Access048.spec.luau,Reduced motion and colour-independent cues exist (0.48 WP09); touch untested on hardware,Touch hardware = 0.6,
+E132,PARTIAL,src/server/Services/Common/SocialSafetyService.luau src/server/Services/Common/PurchaseService.luau,,tests/Social048.spec.luau,Monetization off; chat permission checks fail closed,,
+E133,PROCESS,docs/audits/0.49/registers,J01-J20 (Bible journey_register.csv),,,,Connected journeys run in CH07; J20 = 0.7
+E134,PROCESS,docs/audits/0.49/registers/loop_register.csv,72 loops,ch00/WP0x_loops.csv,,,Per-loop baseline play in its chapter
+E135,PROCESS,,,,,Needs human testers,0.495 scenario
+E136,PROCESS,,,,,Needs human testers,0.495 scenario
+E137,PROCESS,docs/audits/0.48/PLAYTEST_KIT.md,,,,Needs human testers,0.495
+E138,PARTIAL,src/server/Services/Common/ExperienceAnalyticsService.luau,,tests/Analytics048.spec.luau,Analytics records facts only; verify enjoyment signals (replay/abandon) are covered,,

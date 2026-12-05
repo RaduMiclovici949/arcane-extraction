@@ -1,0 +1,15 @@
+id,disposition,actual_source,actual_ids,evidence,deficiency_to_check,blocker,notes
+E01,PROCESS,docs/audits/0.49/CH00_BASELINE.md,,CH00 Studio walkthrough (this record §5),Hypothesis: several activities are reward-driven (identity choices are stat lists); judged per loop in CH01-CH06,,Applied as the per-chapter baseline-play standard; reduced-reward tests are human tests (0.495)
+E139,PROCESS,docs/audits/0.49/CH00_BASELINE.md,,CH00 §8 scope estimate,,,Estimate in CH00 §8; escalate if exceeded
+E140,PROCESS,tools/audit/bind049.py docs/audits/0.49/ch00/BINDING_BRIEF.md,214 decisions + 72 loops bound,docs/audits/0.49/ch00/WP0x_*.csv,,,Every decision/loop bound to v0.48 source before work; satisfied work is verified not rebuilt
+E141,PROCESS,docs/audits/0.49/CH00_BASELINE.md,E13 E34 E47 E50 E54 E98 (+EN29/30 gardener),WP01-WP05 binding rows marked PROTOTYPE,,,Prototype gates kept; flags off in both profiles until a prototype is admitted
+E142,PROCESS,docs/audits/0.48/OUTSTANDING_VALIDATION.md,,CH00 §2,,,0.495 alpha / 0.5 art / 0.6 MP+devices+multi-save / 0.65 balance / 0.7 commerce
+E143,PROCESS,docs/CODING.md tools/check.ps1,,2631/2631 Lune at v0.48,,,Vertical-slice rule applied per change
+E144,PROCESS,docs/audits/0.49/registers/chapter_progress.csv,CH00-CH07,,,,Eight Bible chapters = the work packages
+E145,PROCESS,CLAUDE.md,,,,,Accepted
+E146,PROCESS,docs/audits/0.49/CH00_BASELINE.md,,,,,Material changes escalated in CH00 §9
+E147,PROCESS,docs/audits/0.49/CH00_BASELINE.md,,,,,Before/after replay of the same scenario per change
+E148,SATISFIED,docs/BASELINE_0.48.md docs/audits/0.49/CH00_BASELINE.md tools/audit/crosswalk049.py,v0.48 bacf326; 212 remediation rows,docs/audits/0.49/REMEDIATION_212.csv; check run 2631/2631,,,Source lock recorded in CH00 §1
+E149,SATISFIED,docs/audits/0.49/registers,,R4 package SHA-256 in CH00 §1,,,Bible registers copied into the repo and maintained there
+E150,PROCESS,tools/audit/bind049.py,,bind049.py --check,,,Re-run at CH07
+E151,PROCESS,docs/audits/0.49/CH00_BASELINE.md,,,,,Evidence kept in four separate columns; founder acceptance required before merge/tag
