@@ -3,6 +3,10 @@
 Branch `development/hollowmere-production` (worktree `worktrees/hollowmere-production`), from
 `integration-0.49` @ `b8245b3`. Never merged to main without founder approval; no tags, no publish.
 
+**Mandatory first read: [`FOUNDER_PRODUCTION_CONTRACT.md`](FOUNDER_PRODUCTION_CONTRACT.md)**: every founder requirement
+with id, stage and acceptance obligation, plus the founder directives verbatim (Appendix A governs). This file is live
+state only; it never overrides the contract.
+
 ## Continuity
 
 | | |
@@ -11,7 +15,9 @@ Branch `development/hollowmere-production` (worktree `worktrees/hollowmere-produ
 | H01 | **H01v2 approved as the geographical foundation** (founder, 2026-12-05). Not final art acceptance of placeholder trees, vegetation, bridges, falls, rocks, materials or lighting; terrain refinement stays authorized; H01 weaknesses carry into later stages |
 | Revision | H01v2-r1 (generator `tools/hollowmere/hollow.py`, replaces `terrain.py`'s method; `terrain.py` kept) |
 | H02 | Cottage **v005 approved as the architectural/technical quality foundation** (founder, 2026-12-05), subject to refinements; not approval of the settlement layout or of duplicating it. Scope reconciliation: [`RECONCILIATION.md`](RECONCILIATION.md) (stage definitions H01-H10, underground audit, crosswalk gap, settlement method, budgets). Persistence: `Util/ArtAssembly` + `Config/ArtAssets` rebuild the art from the asset; `tools/hollowmere/h02/rebuild.py` rebuilds the source headless |
-| Next action | Founder reviews `RECONCILIATION.md` → v006 golden-sample refinements → settlement masterplan (Village Square + Market Street) for approval → crosswalk → building batches |
+| Decisions 2026-12-05 | Contract §D: migration onto H01v2 at end of H02; Willowbrook after the Tavern, before spell production; no private mobile test place yet (device validation = open H10 gate OPT-07); triangle figures are investigation targets, not caps (OPT-01..05); knockdown deferred (DBG-01, Studio-only death-cause log in `DeathService`) |
+| Uploads | 1 of 1–4 used (v005 → 82746184324906) |
+| Next action | v006 refinements (GS-01..12) → visual + targeted functional validation → Village Square + Market Street masterplan with occupant briefs (SET-*, OCC-*) → founder approval → settlement batches → end-of-H02 migration (GPL-03) |
 | Not started | H03-H10, Tavern; H02 beyond the first cottage |
 
 ## 0.49 reconciliation (concise)

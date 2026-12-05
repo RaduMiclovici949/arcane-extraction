@@ -11,6 +11,7 @@
 -- before the final save so it can't be dodged by quitting.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Spells = require(ReplicatedStorage.Shared.Config.Spells)
@@ -67,6 +68,13 @@ function DeathService:Start()
 			cause = info.cause,
 			at = os.clock(),
 		}
+		-- Hollowmere production (Studio only): name the source of any hit that
+		-- downs or kills a player, so an unexplained knockdown is never untraced
+		if RunService:IsStudio() and humanoid.Health <= 1 then
+			print(
+				`[DeathService] {victim.Name} down/dead: cause={info.cause} source={source} spell={info.spellId} hp={humanoid.Health}`
+			)
+		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastHit[player] = nil

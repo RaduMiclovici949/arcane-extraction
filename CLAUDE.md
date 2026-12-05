@@ -3,6 +3,8 @@
 ## Start here
 Read this section, then only the docs your task needs. Volatile branch status lives **here only**. `docs/DESIGN.md` holds the rules, not status.
 
+**Active: Hollowmere production** on `development/hollowmere-production` (worktree `hollowmere-production`). **Before any Hollowmere work, read `docs/production/hollowmere/FOUNDER_PRODUCTION_CONTRACT.md`** (the authoritative founder contract: requirement ids, stages, acceptance; Appendix A = verbatim founder directives, which govern), then `docs/production/hollowmere/PRODUCTION.md` (live state, next action). Delegated agents get the relevant contract sections. Nothing is merged to main, tagged or published, and no private mobile test place is created, without explicit founder authorization.
+
 **Suspended: Update 0.49** (The Aetheria Experience, R4) on `integration/update-0.49` (worktree `integration-0.49`), stopped by the founder 2026-12-05 at checkpoint `48aed5e` (record `docs/audits/0.49/CHECKPOINT.md`; findings `docs/audits/0.49/FA02_FINDINGS.md`). The CH01–CH07 roadmap is suspended. Next: collaborative Hollowmere production (0.49 gameplay fixes + 0.5 visuals) in a fresh session. No merge into main, no v0.49 tag without founder acceptance.
 - **Records:**
   - report `docs/UPDATE_0.48.md` (§B final acceptance, §A amendment, §0 reassessment);

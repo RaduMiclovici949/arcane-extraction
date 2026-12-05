@@ -1,5 +1,9 @@
 # Hollowmere — golden-sample review and production scope reconciliation
 
+> **Superseded as the requirement source by [`FOUNDER_PRODUCTION_CONTRACT.md`](FOUNDER_PRODUCTION_CONTRACT.md)** (2026-12-05).
+> This file stays as the evidence and audit behind it. Corrections in the contract: 40 named NPCs (not 22),
+> triangle figures are investigation targets (OPT-01), and §8 typology and §9 refinements are expanded (ARC-02, GS-07/09).
+
 Answer to the founder's "Golden Sample Review & Complete Production Scope Reconciliation" (2026-12-05).
 Verified against the repository at `development/hollowmere-production`, the 0.5 Bible v1.3
 (`reference-archives/05_bible_v1.3/ae05_bible`: Contracts 06/07/08, Chapters 06/07, `QA/OPEN_GATES.md`),
@@ -113,7 +117,8 @@ H08 quests/secrets; H09 extraction/Watch. The 0.49 open items in `CHECKPOINT.md`
    are tested in the real world. The alternative (legacy runtime until H09) means re-testing everything twice.
 3. **v006 golden-sample refinements (§9)** and Box collision fidelity set at import. Game scripts cannot write
    `CollisionFidelity`; the v005 meshes run at Default with collisions off.
-4. **Per-type budgets (§10)**: v005 is 87.6k triangles. Fine for one hero cottage; too heavy for about 95 buildings.
+4. **Per-type complexity allocation (§10)**: v005 is 87.6k triangles. Whether that is too heavy at settlement scale is a
+   measurement question, not a count rule (founder 2026-12-05: contract OPT-01..05).
 5. **The knockdown.** Not reproduced in two traced replays (Red after burglary + theft; teleport and real walk; 65 s
    Red at the window), with a server health trace and every remote logged. Facts:
    - the original "You're down!" came within 4 s of a window hold while the prompt was disabled, so no climb code ran;
@@ -224,7 +229,11 @@ v006 refines v005 in Blender (same scripts). It does not rebuild it.
 
 - **Measured now:** v005 is 87,562 triangles in 15 meshes. The heaviest are Stone_Chimney 14.4k, Props 12.2k,
   Stone_Plinth 11.7k and Furniture 10.5k. Textures: 15 at 1024², 7 at 512², 1 at 256², shared by material.
-- **Budgets:** a cottage-class building ≤ 35k triangles (exterior ≤ 20k, interior ≤ 15k); landmarks individually set.
+- **Investigation targets, not caps** (founder 2026-12-05, contract OPT-01): ~35k triangles is a figure to
+  *investigate* for a cottage-class building (where invisible or redundant geometry can go), never a cap that overrides
+  artistic quality. No detail, furnishing, silhouette or material is cut to reach it; a low count is not success. Every
+  substantial optimization gets the OPT-04 before/after comparison. Complexity is allocated by importance, prominence,
+  interior access, reuse and *measured* whole-scene cost (OPT-05/06).
   Get there by:
   - merging or normal-mapping individual stones on chimney and plinth;
   - shared kit meshes (windows, doors, props, furniture) reused by MeshId so Roblox deduplicates them;
