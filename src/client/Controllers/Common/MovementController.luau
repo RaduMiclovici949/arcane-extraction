@@ -5,24 +5,33 @@
 --   B = wand strike (only works out of mana). Touch gets buttons for each.
 --   Shows the wind-up bar ("WindUpEndsAt"/"WindUpDuration") of powerful
 --   spells (M5.3) and the dodge cooldown.
+-- 0.48 Access (WP09, Access048): "Sprint input" Hold (as before) or Toggle
+-- (press once to sprint, again to walk) for every sprint input, same
+-- mechanics (AccessRules.sprint); an interruption (Cancel, respawn, focus
+-- lost) always stops a sprint. Off = hold only, as before.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local AccessRules = require(ReplicatedStorage.Shared.Util.AccessRules)
+local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
 local MovementController = {}
+local SettingsController: any
 
 local RequestMoveMode = Net.get("RequestMoveMode")
 local RequestDodge = Net.get("RequestDodge")
 local RequestWandStrike = Net.get("RequestWandStrike")
 
 local crouching = false
+local sprinting = false -- 0.48 Access: the sprint state the toggle flips
 
 local function rootPart(): BasePart?
 	local character = LocalPlayer.Character
@@ -39,8 +48,28 @@ local function aimPoint(): Vector3?
 	return root.Position + Vector3.new(look.X, 0, look.Z) * 5
 end
 
+function MovementController:Init(registry)
+	SettingsController = registry.SettingsController
+end
+
+local function walkMode(): string
+	return if crouching then "Crouch" else "Walk"
+end
+
 function MovementController:Start()
 	TouchActions.bind("Sprint", "Sprint", 1, function(_, state)
+		if FeatureFlags.isEnabled("Access048") then
+			local mode = SettingsController and SettingsController:Get("SprintMode")
+			local next, request = AccessRules.sprint(mode, sprinting, state.Name)
+			sprinting = next
+			if request == "Sprint" then
+				crouching = false
+				RequestMoveMode:FireServer("Sprint")
+			elseif request == "Walk" then
+				RequestMoveMode:FireServer(walkMode())
+			end
+			return Enum.ContextActionResult.Pass
+		end
 		if state == Enum.UserInputState.Begin then
 			crouching = false
 			RequestMoveMode:FireServer("Sprint")
@@ -53,6 +82,7 @@ function MovementController:Start()
 	TouchActions.bind("Crouch", "Crouch", 3, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			crouching = not crouching
+			sprinting = false
 			RequestMoveMode:FireServer(if crouching then "Crouch" else "Walk")
 		end
 		return Enum.ContextActionResult.Pass
@@ -86,6 +116,13 @@ function MovementController:Start()
 
 	LocalPlayer.CharacterAdded:Connect(function()
 		crouching = false
+		sprinting = false
+	end)
+	UserInputService.WindowFocusReleased:Connect(function()
+		if sprinting and FeatureFlags.isEnabled("Access048") then
+			sprinting = false -- a toggled sprint never sticks after backgrounding
+			RequestMoveMode:FireServer(walkMode())
+		end
 	end)
 
 	local gui = Ui.screen("CombatFeel", 6)

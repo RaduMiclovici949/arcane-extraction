@@ -1,0 +1,243 @@
+{
+ "_comment": "0.48 WP09 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX06-01": {
+  "status": "INTEGRATED",
+  "evidence": "Targeting lane: touch tap-to-lock (TouchTapInWorld + AimAssist.pickIndex), TouchActions Lock / Next / Cancel, tappable hotbar slots, touch strength column (Config/Targeting); TargetingController, HudController; tests/Targeting048.spec.luau. Real-device feel EXTERNAL (0.6)"
+ },
+ "PX06-02": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "Config/Targeting.Strengths (touch widest, PvP cap), Settings TargetMode / TargetStrength validated by SettingsRules; TargetSelect.strength; tests/Targeting048.spec.luau 'context strengths', 'settings'. Tuning 0.65; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
+ },
+ "PX06-03": {
+  "status": "INTEGRATED",
+  "evidence": "TargetSelect.eligible / hostilePlayer / hostileNpc (state, squad, duel, Watch, concealment, puzzle kind), range + LOS (camera raycast) in TargetingController; server unchanged and authoritative; tests/Targeting048.spec.luau 'eligibility'"
+ },
+ "PX06-04": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "Manual mode (TargetMode), release key, aiming away frees AoE placement, ground-only placement, Environment profile (fixtures, doors, containers, crossings); tests/Targeting048.spec.luau; runtime: docs/audits/0.48/runtime/B02_targeting.md (Studio PC, 2026-12-05)"
+ },
+ "PX06-05": {
+  "status": "INTEGRATED",
+  "evidence": "hotbar slots tappable -> InputController:SelectSlot (never casts) plus existing Swap / 1-4 / scroll; HudController; tests/Targeting048.spec.luau 'selecting a slot never casts'"
+ },
+ "PX06-06": {
+  "status": "INTEGRATED",
+  "evidence": "Shared/Util/CastState + SpellController:GetSlotFacts (wind-up / held channel interruption tracking) + HudController slot labels (Casting / cooldown / Low mana / Stopped / Not now); tests/Targeting048.spec.luau 'clear cast states'"
+ },
+ "PX06-07": {
+  "status": "EXTERNAL",
+  "evidence": "functional: casting while moving is unchanged (wind-up slow, beam casterSpeed); area placement never roots the player (press .. release while moving). 'Comfortably' needs a human playtest on touch + PC (docs/audits/0.48/TARGETING.md §7 step 7)"
+ },
+ "PX06-08": {
+  "status": "EXTERNAL",
+  "evidence": "Dodge stays the first TouchActions button (order 0, nearest the right edge); new targeting buttons take orders 4-6 after Dodge / Sprint / Strike / Crouch. Reach on real phones / tablets is 0.6 device work; layout editing is the Access lane (Settings.Layout)"
+ },
+ "PX06-09": {
+  "status": "INTEGRATED",
+  "evidence": "selecting / tapping / locking never casts (no TryCast in TargetingController or SelectSlot), tappable hotbar consumes the click, no cast while furniture PlacementMode is active, Ghosts and guards never auto-targeted (no accidental crime), placement cancel (right mouse / Cancel / focus loss); InputController, TargetingController; tests/Targeting048.spec.luau"
+ },
+ "PX06-10": {
+  "status": "EXTERNAL",
+  "evidence": "device parity data (gear, skill, latency, encounters controlled) needs real devices (0.6) and the 0.65 balance pass; Studio comparison script docs/audits/0.48/TARGETING.md §7"
+ },
+ "PX06-11": {
+  "status": "INTEGRATED",
+  "evidence": "Roblox thumbstick / jump / WASD untouched, reserved zones; \"defaults fit every reference screen\", \"a spot on ... jump / stick is never kept\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-12": {
+  "status": "INTEGRATED",
+  "evidence": "TouchLayoutRules, TouchLayoutController editor, SettingsService; \"layout validation\", \"edges are clamped\", \"SettingsService ... remote\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-13": {
+  "status": "INTEGRATED",
+  "evidence": "S 0.75-1.5, 44 px floor, no overlap; \"crowded small screen ... shrink only to 44 px\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-14": {
+  "status": "INTEGRATED",
+  "evidence": "TouchHand pref, `mirror`, `mirrorX`, entries stay right-handed (per-control adjustments = the exceptions); \"left-handed preset\" tests; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-15": {
+  "status": "INTEGRATED",
+  "evidence": "editor Reset all, Settings > Touch Reset (two taps), `RequestTouchLayout(\"Reset\")`; \"reset ... restores the tested default exactly\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-16": {
+  "status": "INTEGRATED",
+  "evidence": "Settings CameraSensitivity + AimSensitivity (flag Targeting048), applied as UserInputService.MouseDeltaSensitivity = camera x aim while holding / placing (TargetingController.applySensitivity); tests/Targeting048.spec.luau 'settings'. Touch camera sensitivity 0.6"
+ },
+ "PX06-17": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "SprintMode Hold / Toggle (MovementController, `AccessRules.sprint`); \"sprint hold and toggle\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md; runtime: docs/audits/0.48/runtime/B06_access.md (Studio PC, 2026-12-05)"
+ },
+ "PX06-18": {
+  "status": "INTEGRATED",
+  "evidence": "Flight context + BroomUp / BroomDown; \"flight swaps ground-only actions\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-19": {
+  "status": "INTEGRATED",
+  "evidence": "sensitivity (PX06-16); motion: assistance never moves the camera and ReducedMotion is untouched; shake: the runtime has no camera shake (searched), any future one must read ReducedMotion (seam to Access / Feedback lanes, TARGETING.md §8)"
+ },
+ "PX06-20": {
+  "status": "INTEGRATED",
+  "evidence": "Settings.Layout (v34) + prefs; per-device `resolve`; legacy prefs kept; \"a corrupt saved entry is dropped ... never erased\", \"0.46 Cast / Swap prefs become the layout\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-31": {
+  "status": "INTEGRATED",
+  "evidence": "every item action is a button (ItemUi rows, StashWindow, ItemCardView); \"no essential action needs a gesture or a drag\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-32": {
+  "status": "INTEGRATED",
+  "evidence": "PlacementMode ghost (green / red + reason, 0.46) + Hold spot / arrows; same test + tests/Housing046; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-33": {
+  "status": "INTEGRATED",
+  "evidence": "StashWindow compare popup (M5.E4) + ItemCardView basic / advanced layers (Loot lane, tests/Loot048); phone readability EXTERNAL (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-34": {
+  "status": "INTEGRATED",
+  "evidence": "ConsumableController Quick1-4 (QuickSlot / Key_Quick prefs); \"four item quick slots\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-35": {
+  "status": "EXTERNAL",
+  "evidence": "prompts are single taps, Loot All unchanged (Loot lane); \"comfortable\" needs real phones (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-36": {
+  "status": "INTEGRATED",
+  "evidence": "Drop two-tap (RunHudController), editor Close / Reset guards, existing ItemCardView.confirm / crime consent / tutorial Skip; \"a consequential tap needs a second tap\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-37": {
+  "status": "INTEGRATED",
+  "evidence": "BulkService / BulkController versioned quotes (0.46, tests/Inventory046): one tap per batch, no repeated precision; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-38": {
+  "status": "INTEGRATED",
+  "evidence": "Rotate / Place / Cancel buttons (0.46) + Hold spot + arrows (1 grid step, camera-relative); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-39": {
+  "status": "INTEGRATED",
+  "evidence": "the full map fits one screen (no pan / zoom needed); tap = a personal marker with a Remove list; no gesture handlers (test); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-40": {
+  "status": "INTEGRATED",
+  "evidence": "editor buttons, placement arrows, Climb / Descend; \"no essential action needs a gesture or a drag\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-41": {
+  "status": "INTEGRATED",
+  "evidence": "GHOST / RED words, target shapes (Targeting), colourblind palettes, editor selection = thick outline + text; \"state is never colour-only\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-42": {
+  "status": "INTEGRATED",
+  "evidence": "Gotham family only; \"only readable fonts\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-43": {
+  "status": "INTEGRATED",
+  "evidence": "TextScale + DeviceTextSize (`GuiService.PreferredTextSize`, `AccessRules.textScale`); \"text scale follows ...\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-44": {
+  "status": "INTEGRATED",
+  "evidence": "HighContrast (text outline 0.2, panels 0.08 transparency; restored when off); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-45": {
+  "status": "INTEGRATED",
+  "evidence": "ReducedMotion read by Feedback / Loot / DamageNumber / NpcLine / Prologue; fixture clue fade removed; no camera shake / FOV anywhere; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-46": {
+  "status": "INTEGRATED",
+  "evidence": "reuses the Feedback flash gate (FeedbackRules, LootCeremony burst; tests/Feedback048); final-art re-audit 0.5; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-47": {
+  "status": "INTEGRATED",
+  "evidence": "EffectIntensity (Feedback) + AutoEffects low-end step-down; critical cues never reduced; \"low-end devices step ...\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-48": {
+  "status": "INTEGRATED",
+  "evidence": "every cue has a caption (Feedback / Captions); captions now follow reading pace; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-49": {
+  "status": "INTEGRATED",
+  "evidence": "AudioGroups + Volume_*; FeedbackFx / LootReveal sounds assigned; \"audio groups\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-50": {
+  "status": "INTEGRATED",
+  "evidence": "LootCeremony / Prologue keep text and captions with motion / effects reduced (FeedbackRules.effects); Studio step 9; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-51": {
+  "status": "INTEGRATED",
+  "evidence": "Access text is action-first; whole-game copy pass = Ui lane seam; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-52": {
+  "status": "INTEGRATED",
+  "evidence": "`Config/Access.Glossary` + `AccessRules.glossary` over every string; \"one term per mechanic\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-53": {
+  "status": "INTEGRATED",
+  "evidence": "every touch button is a text button; \"every control and input action has a short label\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-54": {
+  "status": "INTEGRATED",
+  "evidence": "tutorial steps complete by doing (signals = actions, tests/Tutorial046), training dummy, lesson replay (Prologue lane); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-55": {
+  "status": "INTEGRATED",
+  "evidence": "ReadingPace for captions / fixture clues; tutorial panel never auto-dismisses; \"reading pace ...\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-56": {
+  "status": "INTEGRATED",
+  "evidence": "Discovery advanced text / help (tests/Discovery048), item card advanced layer (tests/Loot048); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-57": {
+  "status": "INTEGRATED",
+  "evidence": "text centralized (tests/Strings046); Access UI uses AutomaticSize + wrapped buttons, short-label test; older fixed-width windows = Ui lane seam; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-58": {
+  "status": "INTEGRATED",
+  "evidence": "Settings tab drawn unconditionally, Menu button in every place; \"settings are reachable before any risk\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-59": {
+  "status": "INTEGRATED",
+  "evidence": "no chat / voice step; voice flags off by default; same test; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-60": {
+  "status": "INTEGRATED",
+  "evidence": "sprint toggle, Climb / Descend, lockpick = one timed press with key / breach / window alternatives; \"every held / precision input has ... alternative\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-61": {
+  "status": "INTEGRATED",
+  "evidence": "`Config/InputActions` (inspected, not migrated); \"every TouchActions action in src is in the shared registry\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-62": {
+  "status": "INTEGRATED",
+  "evidence": "`Util/InputKind`, `InputKind` attribute, tutorial text + Settings row switch; \"input kind ...\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-63": {
+  "status": "INTEGRATED",
+  "evidence": "every Ui.screen = DeviceSafeInsets (0.46) + reserved zones + margin; \"safe-area math\", \"defaults fit ...\"; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-64": {
+  "status": "INTEGRATED",
+  "evidence": "gamepad bindings in the registry, `Hint` pad prompts, the editor is fully button-driven (gamepad selection); no console launch; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-65": {
+  "status": "INTEGRATED",
+  "evidence": "AutoEffects (quality <= 3 steps decor down one level); real performance 0.6; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-66": {
+  "status": "INTEGRATED",
+  "evidence": "layout save: Saving... -> Saved / Not saved / Not confirmed (TxAck; Unknown is never a rejection); prefs show at once and the snapshot confirms or reverts (0.46); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-67": {
+  "status": "INTEGRATED",
+  "evidence": "focus lost: held buttons get Cancel, a held beam releases, a toggled sprint stops; orientation flip releases held buttons and re-places the layout; the editor keeps its draft; real calls / backgrounding EXTERNAL (plan §6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-68": {
+  "status": "INTEGRATED",
+  "evidence": "`AccessController:OnFriction(fn(kind, category))`, kinds LayoutConflict / LayoutFallback / LayoutRejected / PlatformMirrorUnavailable / InputInterrupted, once a minute per kind, category only; WP12 subscribes (no analytics here); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-69": {
+  "status": "EXTERNAL",
+  "evidence": "plan §6 (0.6); tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ },
+ "PX06-70": {
+  "status": "INTEGRATED",
+  "evidence": "checklist §7; the automated half is tests/Access048; tests/Access048.spec.luau; note docs/audits/0.48/ACCESS.md"
+ }
+}

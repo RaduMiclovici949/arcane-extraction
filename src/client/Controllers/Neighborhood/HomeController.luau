@@ -35,6 +35,11 @@ local Stations = require(Util.Stations)
 local StashWindow = require(Util.StashWindow)
 local ShopWindow = require(Util.ShopWindow)
 local PlacementMode = require(Util.PlacementMode)
+local CardGrid = require(Util.CardGrid)
+local HomeState = require(Util.HomeState)
+local Handbook = require(Util.Handbook)
+local RecipeCards = require(Shared.Util.RecipeCards)
+local RecipeIndex = require(Shared.Util.RecipeIndex)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -434,14 +439,230 @@ local function buildLibrary(stations: Stations.Manager): (() -> (), () -> ())
 	return refresh, tick
 end
 
+-- 0.48 founder amendment (Home lane, Ui048): the Arcane Library as research
+-- cards: what each project costs with have / need, its facility tier, how
+-- long it takes, what it opens (shop items, spell slots, recipes, knowledge)
+-- and why it waits; the running project with its time bar and the queue.
+-- Filters by state, a page at a time. Same RequestStartResearch as before.
+local RESEARCH_FILTERS = { "All", "Ready", "Missing", "Running", "Waiting", "Locked", "Done" }
+
+local function buildLibraryCards(stations: Stations.Manager): (() -> (), () -> ())
+	local body = stations:window("Library", "Arcane Library", Vector2.new(880, 580))
+	local status = Ui.label(body, "", UDim2.new(1, -40, 0, 40), UDim2.fromOffset(0, 0), 14, Ui.Colors.Info)
+	status.TextYAlignment = Enum.TextYAlignment.Top
+	Handbook.button(body, "Currencies", 28).Position = UDim2.new(1, -28, 0, 0)
+	local list = Ui.list(body, UDim2.new(1, 0, 1, -46), UDim2.fromOffset(0, 46))
+	local filter = "All"
+	local page = 1
+	local latest: any = nil
+
+	local function stateColor(state: string): Color3
+		return if state == "Ready" or state == "Done"
+			then Ui.Colors.Good
+			elseif state == "Active" or state == "Queued" then Ui.Colors.Info
+			elseif state == "Missing" or state == "Waiting" then Ui.Colors.Gold
+			else Ui.Colors.Muted
+	end
+
+	local refresh: () -> ()
+	refresh = function()
+		Ui.clearRows(list)
+		if not home then
+			return
+		end
+		local hasLibrary = false
+		for _, view in home.buildings or {} do
+			if view.kind == "Research" then
+				hasLibrary = true
+			end
+		end
+		local facts: RecipeCards.ResearchFacts = {
+			facilityTier = home.facilityTier or home.houseTier,
+			hasLibrary = hasLibrary,
+			gold = (LocalPlayer:GetAttribute("Gold") or 0) :: number,
+			counts = if latest then RecipeIndex.counts(latest.stash) else {},
+			now = HomeState.homeNow(),
+		}
+		local offers = Shops.listFor("Home", FeatureFlags.isEnabled(Shops.VendorFlag))
+		local cards: { RecipeCards.ResearchCard } = {}
+		for _, def in Research.List do
+			if ReleaseGates.researchLive(def) then
+				table.insert(cards, RecipeCards.research(def, home.research, facts, offers))
+			end
+		end
+		RecipeCards.sortResearch(cards)
+		local counts: { [string]: number } = { All = #cards, Running = 0 }
+		for _, card in cards do
+			local key = if card.state == "Active" or card.state == "Queued" then "Running" else card.state
+			counts[key] = (counts[key] or 0) + 1
+		end
+		local options: { { id: string, text: string } } = {}
+		for _, id in RESEARCH_FILTERS do
+			if id == "All" or (counts[id] or 0) > 0 then
+				table.insert(options, {
+					id = id :: string,
+					text = Text.format(
+						"Ui.Home.Filter.Count",
+						{ name = Text.get(`Ui.Home.Filter.{id}`), n = counts[id] or 0 }
+					),
+				})
+			end
+		end
+		CardGrid.tabs(list, options, filter, function(id: string)
+			filter = id
+			page = 1
+			refresh()
+		end, 1)
+		local shown: { RecipeCards.ResearchCard } = {}
+		for _, card in cards do
+			local key = if card.state == "Active" or card.state == "Queued" then "Running" else card.state
+			if filter == "All" or key == filter then
+				table.insert(shown, card)
+			end
+		end
+		local pageCards, index, pages = RecipeCards.page(shown, page, 12)
+		page = index
+		local specs: { CardGrid.Card } = {}
+		for _, card in pageCards do
+			local chips: { CardGrid.Chip } = {}
+			for _, need in card.needs do
+				table.insert(chips, {
+					text = if need.gold
+						then Text.format("Ui.Home.Chip.GoldNeed", { need = need.need })
+						else Text.format(
+							"Ui.Home.Chip.Need",
+							{ name = need.name, have = need.have, need = need.need }
+						),
+					good = if card.state == "Done" then nil else need.met,
+				})
+			end
+			if card.tier > 1 then
+				table.insert(chips, {
+					text = Text.format("Ui.Home.Gate.FacilityTier", { tier = card.tier }),
+					good = facts.facilityTier >= card.tier,
+				})
+			end
+			local lines: { string } = {}
+			for _, unlock in card.unlocks do
+				table.insert(
+					lines,
+					Text.format("Ui.Home.Research.Opens", { text = Text.format(unlock.key, unlock.args) })
+				)
+			end
+			if card.waiting then
+				table.insert(lines, Text.format("Ui.Home.Craft.Why", { reason = card.waiting }))
+			elseif card.reason then
+				table.insert(
+					lines,
+					Text.format("Ui.Home.Craft.Why", { reason = Text.format(card.reason.key, card.reason.args) })
+				)
+			end
+			local actions: { CardGrid.Action }? = nil
+			if card.state == "Ready" or card.state == "Missing" then
+				local id = card.id
+				actions = {
+					{
+						text = Text.get(
+							if home.research.active then "Ui.Home.Research.Queue" else "Ui.Home.Research.Start"
+						),
+						primary = card.state == "Ready",
+						onClick = function()
+							Net.get("RequestStartResearch"):FireServer(id)
+						end,
+					},
+				}
+			end
+			table.insert(specs, {
+				title = card.title,
+				subtitle = Text.format("Ui.Home.Research.Meta", {
+					kind = Text.get(card.kind or "Ui.Home.Research.Kind"),
+					time = formatDuration(card.seconds),
+				}),
+				badge = Text.get(`Ui.Home.State.{card.state}`),
+				accent = stateColor(card.state),
+				muted = card.state == "Done" or card.state == "Locked",
+				chips = chips,
+				lines = lines,
+				bar = if card.remaining
+					then {
+						share = 1 - card.remaining / math.max(card.seconds, 1),
+						text = Text.format("Ui.Home.Run.Left", { time = formatDuration(card.remaining) }),
+					}
+					else nil,
+				actions = actions,
+			})
+		end
+		CardGrid.render(list, specs, { minWidth = 260, order = 2 })
+		if pages > 1 then
+			CardGrid.tabs(
+				list,
+				{
+					{ id = "Prev", text = Text.get("Ui.Home.Page.Previous") },
+					{ id = "Page", text = Text.format("Ui.Home.Page.PageOf", { page = index, pages = pages }) },
+					{ id = "Next", text = Text.get("Ui.Home.Page.Next") },
+				},
+				"Page",
+				function(id: string)
+					if id == "Prev" then
+						page = math.max(1, page - 1)
+					elseif id == "Next" then
+						page = math.min(pages, page + 1)
+					end
+					refresh()
+				end,
+				3
+			)
+		end
+	end
+	if InventoryController then
+		InventoryController:OnChanged(function(snapshot: any)
+			latest = snapshot
+			if (body.Parent :: GuiObject).Visible then
+				refresh()
+			end
+		end)
+	end
+	(body.Parent :: GuiObject):GetPropertyChangedSignal("Visible"):Connect(function()
+		if (body.Parent :: GuiObject).Visible then
+			refresh()
+		end
+	end)
+	local function tick()
+		local research = home and home.research
+		local active = research and research.active
+		if active then
+			local def = Research.ById[active.id]
+			status.Text = Text.format("Ui.Home.Research.Status", {
+				name = if def then def.displayName else Text.get("Ui.Home.Run.Research"),
+				time = formatDuration(active.endsAt - HomeState.homeNow()),
+				n = 1 + #(research.queue or {}),
+				queues = research.queues or 1,
+			})
+		else
+			status.Text =
+				Text.format("Ui.Home.Research.Idle", { queues = if research then research.queues or 1 else 1 })
+		end
+	end
+	return refresh, tick
+end
+
 function HomeController:Start()
 	local gui = Ui.screen("Neighborhood", 6)
 	Ui.goldPanel(gui, LocalPlayer)
+	if FeatureFlags.isEnabled("Ui048") then
+		-- 0.48 Home lane: what gold is for, from the gold display itself
+		Handbook.button(gui, "Currencies", 28).Position = UDim2.fromOffset(188, 64)
+	end
 
 	local stations = Stations.new(gui)
 	local refreshOffice = buildHouseOffice(stations)
 	local refreshBuilder, tickBuilder = buildBuilder(stations)
-	local refreshLibrary, tickLibrary = buildLibrary(stations)
+	local refreshLibrary, tickLibrary
+	if FeatureFlags.isEnabled("Ui048") then
+		refreshLibrary, tickLibrary = buildLibraryCards(stations)
+	else
+		refreshLibrary, tickLibrary = buildLibrary(stations)
+	end
 	local _, refreshShop = ShopWindow.build(stations, {
 		stationType = "HomeShop",
 		title = "Home Shop",
@@ -469,6 +690,7 @@ function HomeController:Start()
 	Net.get("HomeSnapshot").OnClientEvent:Connect(function(snapshot)
 		home = snapshot
 		receivedAt = os.clock()
+		HomeState.setHome(snapshot) -- 0.48: the book's World › Home page reads it
 		refreshOffice()
 		refreshBuilder()
 		refreshLibrary()

@@ -17,7 +17,10 @@ function PresetQuote.quote(
 	missing: { string },
 	offersById: { [string]: any },
 	tierOf: (string) -> number?,
-	now: number
+	now: number,
+	-- 0.48 ED-0.48-02: the price this player pays for a template at that
+	-- offer price (a known spell's replacement quote); nil = the offer price
+	reprice: ((templateId: string, price: number) -> number)?
 ): Quote
 	local cheapest: { [string]: any } = {}
 	for offerId, offer in offersById do
@@ -32,8 +35,9 @@ function PresetQuote.quote(
 	for _, templateId in missing do
 		local offer = cheapest[templateId]
 		if offer and ShopRotation.available(templateId, tierOf(templateId), now) then
-			table.insert(lines, { templateId = templateId, offerId = offer.id, price = offer.price })
-			total += offer.price
+			local price = if reprice then reprice(templateId, offer.price) else offer.price
+			table.insert(lines, { templateId = templateId, offerId = offer.id, price = price })
+			total += price
 		else
 			table.insert(unavailable, templateId)
 		end

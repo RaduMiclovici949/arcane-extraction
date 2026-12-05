@@ -3,6 +3,9 @@
 -- server (Detect Resonance clue glyphs, Read Rune texts) floats a glyph with
 -- its text above the fixture for a few seconds. Only the caster receives it.
 -- Text is a Config/Strings key; a missing key shows nothing.
+-- 0.48 Access (Access048, PX06-55): the clue stays for the player's reading
+-- pace (AccessRules.readSeconds), and under Reduced motion it vanishes
+-- without a fade.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -11,9 +14,16 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local Strings = require(Shared.Config.Strings)
 local Text = require(Shared.Util.Text)
+local AccessRules = require(Shared.Util.AccessRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local FixtureController = {}
+local SettingsController: any
+
+function FixtureController:Init(registry)
+	SettingsController = registry.SettingsController
+end
 
 local MAX_SECONDS = 30
 local GLYPH_COLOR = Color3.fromRGB(190, 160, 255)
@@ -49,9 +59,15 @@ local function show(position: Vector3, textKey: string, seconds: number, titleKe
 	body.TextYAlignment = Enum.TextYAlignment.Top
 	body.TextStrokeTransparency = 0.4
 	anchor.Parent = workspace
-	local fade = math.min(1, seconds / 4)
+	if FeatureFlags.isEnabled("Access048") then
+		seconds = AccessRules.readSeconds(seconds, body.Text, SettingsController:Get("ReadingPace"))
+	end
+	local fade = if FeatureFlags.isEnabled("Access048") and SettingsController:Get("ReducedMotion") == true
+		then 0
+		else math.min(1, seconds / 4)
 	task.delay(seconds - fade, function()
-		for _, label in { title, body } do
+		local labels: { TextLabel } = if fade > 0 then { title, body } else {}
+		for _, label in labels do
 			TweenService:Create(label, TweenInfo.new(fade), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 		end
 		task.delay(fade, function()

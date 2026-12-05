@@ -43,6 +43,7 @@ local ExploreRules = require(Shared.Util.ExploreRules)
 local FactionCredit = require(Util.FactionCredit)
 local Regions = require(Shared.Config.Regions)
 local ActionXp = require(Util.ActionXp)
+local QuestCopy = require(Util.QuestCopy)
 local SquadPlay = require(ReplicatedStorage.Shared.Config.SquadPlay)
 local Body = require(script.Parent.Parent.Parent.Enemies.Body)
 
@@ -262,6 +263,79 @@ local function refuse047(player: Player, def: any)
 	Notify:FireClient(player, Text.format(key, { name = def.giverName }), "bad")
 end
 
+-- The board quests this player may accept now (the snapshot's `available`).
+local function availableIds(data: any, now: number): { string }
+	local available = {}
+	for _, def in Quests.List do
+		local done = data.Quests.Done[def.id]
+		if
+			not activeEntry(data, def.id)
+			and offerable(def, data)
+			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
+		then
+			table.insert(available, def.id)
+		end
+	end
+	return available
+end
+
+-- 0.48 WP02 (Adventure Guide, read only): the counts the guide ranks on and
+-- the first active quest's title. Never a quest the player can't see.
+local changedCallbacks: { (Player) -> () } = {}
+function QuestService:GuideSummary(player: Player): any?
+	local data = DataService:GetData(player)
+	if not data then
+		return nil
+	end
+	local title: string? = nil
+	local active = 0
+	for _, entry in data.Quests.Active do
+		local def = Quests.ById[entry.Id]
+		if def then
+			active += 1
+			title = title or def.displayName
+		end
+	end
+	local active047 = 0
+	for id, state in (data.Quests.Authored or {}) :: { [string]: any } do
+		if state and Quests047.ById[id] and not data.Quests.Done[id] then
+			active047 += 1
+		end
+	end
+	return {
+		active = active,
+		title = title,
+		available = #availableIds(data, os.time()),
+		slots = math.max(0, Quests.MaxActive - #data.Quests.Active),
+		active047 = active047,
+	}
+end
+
+-- 0.48 WP02: called after every quest snapshot (accept, progress, turn-in, abandon).
+function QuestService:OnChanged(callback: (Player) -> ())
+	table.insert(changedCallbacks, callback)
+end
+
+-- 0.48 WP03 (Discovery048): plain-language copy (Util/QuestCopy) for the
+-- quests in this snapshot, each id sent once per session (the client keeps it).
+local copySent: { [Player]: { [string]: boolean } } = {}
+local function copyFor(player: Player, ids: { string }): { [string]: QuestCopy.Copy }?
+	if not FeatureFlags.isEnabled("Discovery048") then
+		return nil
+	end
+	local sent = copySent[player] or {}
+	copySent[player] = sent
+	local out: { [string]: QuestCopy.Copy } = {}
+	for _, id in ids do
+		local copy = if sent[id] then nil else QuestCopy.of(id)
+		if copy then
+			sent[id] = true
+			out[id] = copy
+		end
+	end
+	return out
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -275,16 +349,9 @@ local function sendSnapshot(player: Player)
 			table.insert(active, { id = entry.Id, progress = entry.Progress, count = target(def) })
 		end
 	end
-	local available = {}
-	for _, def in Quests.List do
-		local done = data.Quests.Done[def.id]
-		if
-			not activeEntry(data, def.id)
-			and offerable(def, data)
-			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
-		then
-			table.insert(available, def.id)
-		end
+	local available = availableIds(data, now)
+	for _, callback in changedCallbacks do
+		task.defer(callback, player)
 	end
 	local authoredRows = if authored then authored.list(player, data) else nil
 	if authoredRows and quests047 then
@@ -296,12 +363,20 @@ local function sendSnapshot(player: Player)
 			table.insert(authoredRows, row)
 		end
 	end
+	local shown: { string } = table.clone(available)
+	for _, entry in active do
+		table.insert(shown, entry.id)
+	end
+	for _, row in (authoredRows or {}) :: { any } do
+		table.insert(shown, row.id)
+	end
 	QuestSnapshot:FireClient(player, {
 		active = active,
 		available = available,
 		max = Quests.MaxActive,
 		authored = authoredRows,
 		itemQuests = itemRelevance(data), -- FD42.28.b
+		copy = copyFor(player, shown), -- 0.48 WP03 (nil with Discovery048 off)
 	})
 end
 
@@ -1140,6 +1215,13 @@ function QuestService:Start()
 					instance.Position
 				)
 				root.Anchored = true
+				-- 0.48 FA-0.48-02 (B02 bench): the quest training dummy is a practice
+				-- target for assisted aim, like the Practice Yard dummies
+				-- (Util/TrainingDummy). Flag off: unchanged (untagged).
+				if FeatureFlags.isEnabled("Targeting048") then
+					model:SetAttribute("TrainingDummy", true)
+					CollectionService:AddTag(model, MapTags.Npc)
+				end
 				model.Parent = workspace
 				trainingDummy = model
 				humanoid.HealthChanged:Connect(function(health)
@@ -1214,6 +1296,7 @@ function QuestService:Start()
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		runs[player] = nil
+		copySent[player] = nil
 	end)
 	spawnGivers()
 	-- Required settlement step (0.25 WP4)

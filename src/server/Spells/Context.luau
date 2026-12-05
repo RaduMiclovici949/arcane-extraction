@@ -340,8 +340,10 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		o.budget[humanoid] = already + amount
 	end
 	if amount > 0 then
+		local combo: string? = nil
 		if spell.combo and ctx.Status:HasElement(humanoid, spell.combo.element) then
 			amount *= spell.combo.multiplier
+			combo = spell.combo.element -- 0.48 WP04: presentation fact (FeedbackService)
 		end
 		if spell.vsNpcMultiplier and isNpc then
 			amount *= spell.vsNpcMultiplier
@@ -362,7 +364,7 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 		end
 		-- 0.3 combat model (CombatModel flag, 1 / no crit when off): wand tier x
 		-- enhancement once per hit; a real crit roll (capped chance, x1.5)
-		amount *= ctx.Gear:WandMultiplier(caster)
+		amount *= ctx.Gear:WandMultiplier(caster, humanoid) -- 0.48 WP01: target-scoped trial loaner
 		if CombatMath.rollCrit(gearStats.critChance or 0, math.random()) then
 			amount *= CombatMath.critMultiplier()
 		end
@@ -374,6 +376,7 @@ function Context.hit(ctx: Ctx, caster: Player, spell: Spells.SpellDef, humanoid:
 			ignoreShield = ctx.Gear:Get(caster, "ignoreShield"),
 			delivery = spell.kind,
 			direct = o.direct,
+			combo = combo,
 		})
 		if markHeal > 0 and dealt > 0 then
 			local casterHumanoid = caster.Character and caster.Character:FindFirstChildOfClass("Humanoid")

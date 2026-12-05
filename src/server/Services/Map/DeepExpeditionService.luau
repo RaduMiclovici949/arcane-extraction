@@ -38,6 +38,7 @@ local FeatureFlags = require(Shared.Util.FeatureFlags)
 local MapTags = require(Shared.Util.MapTags)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
 local Build = require(Util.Build)
@@ -88,7 +89,7 @@ local function stageOf(state: Live): any
 end
 
 local function districtName(id: string): string
-	return Journal.Sites[id] or id
+	return Journal.Sites[id] or DisplayNames.district(id)
 end
 
 local function snapshot(player: Player)

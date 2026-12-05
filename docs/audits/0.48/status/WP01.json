@@ -1,0 +1,93 @@
+{
+ "_comment": "0.48 WP01 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX01-01": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Config/Prologue048.luau; tests/Prologue048.spec.luau",
+  "notes": "Forecourt on load with the equipped starter wand/spells; no cinematic; Control + CastAccepted milestones with sinceJoin. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-02": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau",
+  "notes": "Greybox H.D02 Town Hall forecourt + warded arch; final art 0.5. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-03": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Controllers/Tavern/PrologueController.luau, src/client/Controllers/Common/IdentityController.luau; tests/Prologue048.spec.luau",
+  "notes": "Lineage + family line on arrival, no numbers; Path panel deferred until after the opening (optional Path extra). Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-04": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau",
+  "notes": "First miss scorches the facade; first hit singes the pennant (PX-MOM-002). Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-05": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau",
+  "notes": "Vista spire/tower beyond the arch; no store prompt. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-06": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau; tests/Prologue048.spec.luau",
+  "notes": "Protected forecourt (no admission, no run), physical Flood Bell, 8 s arch, Tavern return; one bell via receipt tutorial:FloodBell. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-07": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau; tests/Prologue048.spec.luau",
+  "notes": "Target sentry, H.E2 telegraphed sweep, mana by use, arch channel; contextual Holt lines. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-08": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/PrologueRules.luau, src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau",
+  "notes": "One hint at a time; none for a competent player; clearer after misses / sweep hits; idle nudges. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-09": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau",
+  "notes": "Pennant tell + painted cone, hit reactions, yield after hits + one sweep; no damage in the Tavern. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-10": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/client/Controllers/Tavern/PrologueController.luau, src/server/Services/Common/TutorialService.luau; tests/Prologue048.spec.luau",
+  "notes": "Inspect card with story; Carried chip (not an item) vs Banked at the arch; full bag cannot block (recovery inbox). Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-11": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/client/Controllers/Tavern/PrologueController.luau, src/shared/Config/Prologue048.luau; tests/Prologue048.spec.luau",
+  "notes": "Full 8 s channel, 8 rim/HUD segments, warm Tavern counter transition. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-12": {
+  "status": "EXTERNAL",
+  "evidence": "src/server/Services/Common/TutorialService.luau (OnMilestone Join..GateComplete with sinceJoin); tests/Prologue048.spec.luau",
+  "notes": "Five-minute majority target needs a human playtest; measure points are fired for WP12."
+ },
+ "PX01-13": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau",
+  "notes": "No MarketplaceService / purchase prompt in the opening (static test). Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-14": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Controllers/Tavern/PrologueController.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau",
+  "notes": "Keep card with value from ItemRules.sellPrice and where it sells (expedition merchants); no forced sale. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-15": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PrologueService.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau",
+  "notes": "Greeting, the same bell on the Tavern counter, welcome toast; animated objects / final art DEFERRED to 0.5. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-16": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Strings048/Prologue.luau, src/server/Services/Tavern/PrologueService.luau; tests/Prologue048.spec.luau",
+  "notes": "Holt (canon guide) contextual lines: arrive, miss, first hit, pennant, sweep, yield, bell, gate. Design note docs/audits/0.48/PROLOGUE.md."
+ },
+ "PX01-17": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Controllers/Common/TutorialController.luau, src/client/Controllers/Common/IdentityController.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau; src/shared/Util/NoticeRules.luau (held quiet), src/client/Controllers/Common/NotifyController.luau; tests/Ui048.spec.luau notices",
+  "notes": "Tutorial + Path panels hidden and the scene is private; 0.48 WP08: ordinary toasts (reward / info / ambient) are held while the Player attribute Prologue is set, critical and action still show, expired ones are dropped (unflagged: Prologue is set only by the flagged prologue)"
+ },
+ "PX01-18": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Player.luau, src/server/Services/Common/InventoryService.luau, src/server/Services/Common/GearService.luau; tests/Prologue048.spec.luau",
+  "notes": "Bound Arcane Ward through the claim rules (WardLesson) + free offensive demo (wand trial loaners); no Flood Bell sale prerequisite. Design note docs/audits/0.48/PROLOGUE.md."
+ }
+}

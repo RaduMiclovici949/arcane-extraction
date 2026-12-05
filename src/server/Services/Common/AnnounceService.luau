@@ -12,6 +12,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Net = require(Shared.Net)
 local Rarity = require(Shared.Config.Rarity)
 local ItemRules = require(Shared.Util.ItemRules)
@@ -37,7 +38,10 @@ function AnnounceService:Message(player: Player, summary: any, now: number): str
 	local items = {}
 	for _, item in summary.items or {} do
 		-- 0.47 E OB-E-22: item.name of an unidentified find is its teaser
-		table.insert(items, { name = item.name or item.id, rarity = ItemRules.rarityOf({ id = item.id }) })
+		table.insert(
+			items,
+			{ name = item.name or DisplayNames.item(item.id), rarity = ItemRules.rarityOf({ id = item.id }) }
+		)
 	end
 	-- 0.47 C03: the finder's AnnounceFinds pref (Name / Anonymous / Off)
 	local who =

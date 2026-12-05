@@ -10,6 +10,9 @@
 -- 0.47 B01: each map's scheduled expedition modifier (Workspace
 -- ExpeditionModifier_<mapId>, set by QueueService) is shown before entry,
 -- on its row and in the deploy preview.
+-- 0.48 WP07 (Recovery048): `previewHooks` lets RecoveryController add the
+-- server's readiness / risk preview to the deploy preview (one block right
+-- under the destination line); with no hook the preview is unchanged.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -25,6 +28,9 @@ local Net = require(Shared.Net)
 local Ui = require(script.Parent.Ui)
 
 local MapBoardWindow = {}
+
+-- 0.48 WP07: fn(mapId, previewList, layoutOrder) adds one block to the preview.
+MapBoardWindow.previewHooks = {} :: { (string, ScrollingFrame, number) -> () }
 
 local RequestJoinMap = Net.get("RequestJoinMap")
 
@@ -71,6 +77,10 @@ function MapBoardWindow.build(stations: any, stationType: string, title: string)
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 		line(Text.format("Ui.MapBoardWindow.DeployTo", { value = Maps.ById[mapId].displayName }), Ui.Colors.Gold)
+		for _, hook in MapBoardWindow.previewHooks do
+			order += 1
+			hook(mapId, previewList, order)
+		end
 		local modifier = modifierLine(mapId)
 		if modifier then
 			line(modifier, Color3.fromRGB(190, 160, 255))

@@ -29,6 +29,7 @@ local Cosmetics = require(Shared.Config.Cosmetics)
 local Grimoire = require(Shared.Config.Grimoire)
 local Lineages = require(Shared.Config.Lineages)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
+local GrimoireLive = require(Shared.Util.GrimoireLive)
 local GrimoireDetails = require(Shared.Util.GrimoireDetails)
 local Quests = require(Shared.Config.Quests)
 local Secrets = require(Shared.Config.Secrets)
@@ -40,7 +41,14 @@ local ProfessionOrders047 = require(Shared.Config.ProfessionOrders047)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local ItemsConfig = require(Shared.Config.Items) :: any
 local Ui = require(script.Parent.Ui)
+local MenuKit = require(script.Parent.MenuKit)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local Achievements = require(Shared.Config.Achievements)
 local CollectionView = require(script.Parent.CollectionView)
+local InputKind = require(script.Parent.InputKind)
+local AccessRules = require(Shared.Util.AccessRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local KnowledgeView = require(script.Parent.KnowledgeView)
 
 local MenuTabs = {}
 
@@ -53,6 +61,8 @@ export type Ctx = {
 	input: any,
 	state: { [string]: any },
 	close: () -> (),
+	-- 0.48 (Ui048): the page kit, for card layouts; nil = the inherited rows
+	kit: MenuKit.Kit?,
 }
 
 -- A row with several buttons (right-aligned).
@@ -93,6 +103,17 @@ function MenuTabs.settings(ctx: Ctx)
 	grid.CellPadding = UDim2.fromOffset(4, 4)
 	grid.Parent = frame
 	for _, name in Settings.Groups do
+		-- 0.48: a group with no live setting (e.g. Audio while Access048 is off) is not shown
+		local live = false
+		for _, pref in Settings.Prefs do
+			if pref.group == name and SettingsRules.active(pref) then
+				live = true
+				break
+			end
+		end
+		if not live then
+			continue
+		end
 		Ui.button(frame, name, UDim2.fromOffset(92, 24), function()
 			ctx.state.settingsGroup = name
 			ctx.render()
@@ -100,7 +121,7 @@ function MenuTabs.settings(ctx: Ctx)
 	end
 	local names: { string } = {}
 	for key, pref in Settings.Prefs do
-		if pref.group == group then
+		if pref.group == group and SettingsRules.active(pref) then
 			table.insert(names, key)
 		end
 	end
@@ -182,13 +203,35 @@ function MenuTabs.settings(ctx: Ctx)
 	if ctx.state.settingsNote then
 		ctx.row(ctx.state.settingsNote)
 	end
-	if group == "Touch" then
+	local access = FeatureFlags.isEnabled("Access048")
+	if group == "Touch" and access then
+		-- 0.48 Access: the full layout editor (every control, buttons or drag)
+		ctx.row(Text.get("Access.Menu.EditLayout"), Text.get("Access.Menu.Edit"), function()
+			ctx.close()
+			ctx.input:EditTouchLayout()
+		end)
+		ctx.state.resetConfirm = ctx.state.resetConfirm or AccessRules.newConfirm()
+		local armed = AccessRules.armed(ctx.state.resetConfirm, "layout", os.clock())
+		ctx.row(
+			Text.get(if armed then "Access.Menu.ResetConfirm" else "Access.Menu.ResetLayout"),
+			Text.get("Access.Menu.Reset"),
+			function()
+				if AccessRules.confirmTap(ctx.state.resetConfirm, "layout", os.clock()) then
+					Net.get("RequestTouchLayout"):FireServer("Reset", nil, 0)
+				end
+				ctx.render()
+			end
+		)
+	elseif group == "Touch" then
 		ctx.row("Move and resize the Cast / Swap buttons", "Edit layout", function()
 			ctx.close()
 			ctx.input:EditTouchLayout()
 		end)
 	end
-	if group == "Controls" then
+	if group == "Controls" and access then
+		ctx.row(Text.get(`Access.Menu.Input{InputKind.current()}`))
+		ctx.row(Text.get("Access.Menu.Gamepad"))
+	elseif group == "Controls" then
 		ctx.row(`Input: {if UserInputService.TouchEnabled then "touch" else "keyboard + mouse"}`)
 		ctx.row("Gamepad: R2 cast · R1/L1 next/previous spell · D-pad slots 1-4 · Y menu · L3 map")
 	end
@@ -299,7 +342,9 @@ end
 
 local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
 	local entries = s.entries or {}
-	local progress = GrimoireRules.progress(entries, chapter)
+	-- 0.48 ED-0.48-01: only live entries are listed and counted (the server's flag values)
+	local isOn = GrimoireLive.fromTable(s.liveFlags)
+	local progress = GrimoireRules.progress(entries, chapter, isOn)
 	ctx.row(
 		`{chapter.displayName}: {progress.catalogued}/{progress.total} catalogued ({progress.pct}%) · {progress.discovered} discovered`,
 		"Back",
@@ -324,7 +369,7 @@ local function grimoireChapter(ctx: Ctx, s: any, chapter: Grimoire.Chapter)
 		ctx.render()
 	end)
 	local shown = 0
-	for _, key in chapter.entries do
+	for _, key in GrimoireRules.liveEntries(chapter, isOn) do
 		local state = GrimoireRules.state(entries, key)
 		if not (missingOnly and state == "Catalogued") then
 			shown += 1
@@ -349,6 +394,9 @@ function MenuTabs.grimoire(ctx: Ctx)
 	if CollectionView.draw(ctx) then -- 0.47 G03 collections page
 		return
 	end
+	if KnowledgeView.draw(ctx) then -- 0.48 WP03 knowledge / lessons pages (Discovery048)
+		return
+	end
 	if ctx.state.grimoireEntry then
 		grimoireEntry(ctx, s, ctx.state.grimoireEntry)
 		return
@@ -358,11 +406,77 @@ function MenuTabs.grimoire(ctx: Ctx)
 		grimoireChapter(ctx, s, open)
 		return
 	end
+	local kit = ctx.kit
+	if kit then
+		-- 0.48 founder reassessment: chapters as cards (what each holds, how it
+		-- fills, the bar, the next reward), not a column of identical Open rows
+		kit.heading(Text.get("Ui.Grimoire048.Heading"))
+		kit.text(Text.get("Ui.Grimoire048.How"))
+		local isOnCards = GrimoireLive.fromTable(s.liveFlags)
+		for _, chapter in Grimoire.Chapters do
+			local progress = GrimoireRules.progress(s.entries, chapter, isOnCards)
+			if progress.total == 0 then
+				continue -- ED-0.48-01: a chapter with no live entry is not shown
+			end
+			local paid = (s.paid and s.paid[chapter.id]) or {}
+			local nextPct: number? = nil
+			for _, milestone in Grimoire.Milestones do
+				if progress.pct < milestone.pct then
+					nextPct = milestone.pct
+					break
+				end
+			end
+			local how = GrimoireDetails.chapterHow(chapter.id)
+			local lines = { if how ~= "" then how else chapter.blurb }
+			table.insert(
+				lines,
+				if nextPct
+					then Text.format("Ui.Grimoire048.NextReward", {
+						pct = nextPct,
+						count = math.ceil(progress.total * nextPct / 100),
+						claimed = #paid,
+						all = #Grimoire.Milestones,
+					})
+					else Text.get("Ui.Grimoire048.AllRewards")
+			)
+			kit.card({
+				title = chapter.displayName,
+				subtitle = Text.format(
+					"Ui.Grimoire048.Counts",
+					{ catalogued = progress.catalogued, discovered = progress.discovered, total = progress.total }
+				),
+				lines = lines,
+				progress = {
+					have = progress.catalogued,
+					need = progress.total,
+					label = Text.get("Ui.Grimoire048.Catalogued"),
+				},
+				actions = {
+					{
+						text = Text.get("Ui.Grimoire048.Open"),
+						onClick = function()
+							ctx.state.grimoireChapter = chapter.id
+							ctx.state.grimoireMissing = nil
+							ctx.render()
+						end,
+					},
+				},
+			})
+		end
+		kit.heading(Text.get("Ui.Grimoire048.More"))
+		CollectionView.row(ctx)
+		KnowledgeView.row(ctx)
+		return
+	end
 	local lineage = Lineages.ById[s.lineage or ""]
 	ctx.row(`Level {s.level or 1}{if lineage then ` · {lineage.displayName} lineage` else ""}`)
 	ctx.row("[C] catalogued (extracted, defeated, completed) · [D] discovered · [  ] unknown")
+	local isOn = GrimoireLive.fromTable(s.liveFlags)
 	for _, chapter in Grimoire.Chapters do
-		local progress = GrimoireRules.progress(s.entries, chapter)
+		local progress = GrimoireRules.progress(s.entries, chapter, isOn)
+		if progress.total == 0 then
+			continue -- ED-0.48-01: a chapter with no live entry is not shown
+		end
 		local paid = (s.paid and s.paid[chapter.id]) or {}
 		ctx.row(
 			`{chapter.displayName}: {progress.catalogued}/{progress.total} ({progress.pct}%) · rewards {#paid}/{#Grimoire.Milestones}`,
@@ -375,6 +489,7 @@ function MenuTabs.grimoire(ctx: Ctx)
 		)
 	end
 	CollectionView.row(ctx) -- 0.47 G03: regional collections, achievements, journeys
+	KnowledgeView.row(ctx) -- 0.48 WP03: searchable knowledge + lesson replay (Discovery048)
 end
 
 local function date(at: any): string
@@ -608,18 +723,19 @@ end
 function MenuTabs.chronicle(ctx: Ctx)
 	local s = ctx.snapshots.HistorySnapshot
 	if not s then
-		ctx.row("Loading...")
+		ctx.row(Text.get("Ui.Chronicle.Loading"))
 		return
 	end
-	local records = s.records
-	if typeof(records) == "table" then
-		local totals = records.Totals or {}
-		ctx.row(`Best haul: {records.BestValue or 0} gold · most items: {records.MostItems or 0}`)
-		ctx.row(
-			`Lifetime: {totals.Runs or 0} runs · {totals.Extracted or 0} extracted · {totals.Died or 0} died · {totals.Arrested or 0} arrested · {totals.Gold or 0} gold`
-		)
+	local kit = ctx.kit
+	local function masteryRank(xp: number): (number, number?)
+		local rank = 1
+		for i, need in Progression03.MasteryRanks do
+			if xp >= need then
+				rank = i
+			end
+		end
+		return rank, Progression03.MasteryRanks[rank + 1]
 	end
-	ctx.row("Spell mastery")
 	local masteries: { { id: string, xp: number } } = {}
 	for spellId, xp in s.mastery or {} do
 		table.insert(masteries, { id = spellId, xp = tonumber(xp) or 0 })
@@ -627,23 +743,107 @@ function MenuTabs.chronicle(ctx: Ctx)
 	table.sort(masteries, function(a, b)
 		return a.xp > b.xp
 	end)
-	for _, entry in masteries do
-		local rank = 1
-		for i, need in Progression03.MasteryRanks do
-			if entry.xp >= need then
-				rank = i
-			end
-		end
-		local nextNeed = Progression03.MasteryRanks[rank + 1]
-		ctx.row(
-			`  {entry.id}: {Progression03.MasteryNames[rank]} · {entry.xp} XP{if nextNeed
-				then ` (next at {nextNeed})`
-				else ""}`
-		)
+	local function achievementName(id: string): string
+		local def = Achievements.ById[id]
+		return if def then def.displayName else DisplayNames.words(id)
 	end
-	ctx.row("Achievements")
+	local known = { Extracted = true, Died = true, Returned = true, Arrested = true }
+	local function outcome(value: any): string
+		return Text.get(if known[value] then `Ui.Chronicle.Outcome.{value}` else "Ui.Chronicle.Outcome.Other")
+	end
+	local records = if typeof(s.records) == "table" then s.records else nil
+	if kit then
+		-- 0.48 founder reassessment: records, mastery, achievements and the run
+		-- log as cards with bars, not one long list of lines
+		if records then
+			local totals = records.Totals or {}
+			kit.card({
+				title = Text.get("Ui.Chronicle.Records"),
+				lines = {
+					Text.format("Ui.Chronicle.Lifetime", {
+						runs = totals.Runs or 0,
+						extracted = totals.Extracted or 0,
+						died = totals.Died or 0,
+						arrested = totals.Arrested or 0,
+					}),
+					Text.format("Ui.Chronicle.GoldTotal", { gold = totals.Gold or 0 }),
+					Text.format("Ui.Chronicle.Best", { gold = records.BestValue or 0, items = records.MostItems or 0 }),
+				},
+			})
+		end
+		kit.heading(Text.get("Ui.Chronicle.Mastery"))
+		if #masteries == 0 then
+			kit.empty(Text.get("Ui.Chronicle.MasteryEmpty"))
+		end
+		for _, entry in masteries do
+			local rank, nextNeed = masteryRank(entry.xp)
+			kit.card({
+				title = DisplayNames.spell(entry.id),
+				subtitle = Progression03.MasteryNames[rank],
+				progress = if nextNeed
+					then { have = entry.xp, need = nextNeed, label = Text.get("Ui.Chronicle.ToNextRank") }
+					else nil,
+				lines = if nextNeed then nil else { Text.get("Ui.Chronicle.MaxRank") },
+			})
+		end
+		kit.heading(Text.get("Ui.Chronicle.Achievements"))
+		local any = false
+		for id, at in s.achievements or {} do
+			any = true
+			kit.row(Text.format("Ui.Chronicle.AchievementRow", { name = achievementName(id), date = date(at) }))
+		end
+		for _, feat in s.collectionAchievements or {} do
+			any = true
+			kit.row(
+				if type(feat.at) == "number"
+					then Text.format(
+						"Ui.Menu.CollectionAchievementAt",
+						{ name = feat.displayName, date = date(feat.at) }
+					)
+					else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
+			)
+		end
+		if not any then
+			kit.empty(Text.get("Ui.Chronicle.AchievementsEmpty"))
+		end
+		kit.heading(Text.format("Ui.Chronicle.Runs", { count = #(s.history or {}) }))
+		if #(s.history or {}) == 0 then
+			kit.empty(Text.get("Ui.Chronicle.RunsEmpty"))
+		end
+		for _, entry in s.history or {} do -- newest first
+			kit.row(Text.format("Ui.Chronicle.RunRow", {
+				outcome = outcome(entry.Outcome),
+				place = DisplayNames.region(entry.MapId),
+				items = entry.Items or 0,
+				gold = entry.Value or entry.Gold or 0,
+				date = date(entry.At),
+			}))
+		end
+		return
+	end
+	if records then
+		local totals = records.Totals or {}
+		ctx.row(Text.format("Ui.Chronicle.Best", { gold = records.BestValue or 0, items = records.MostItems or 0 }))
+		ctx.row(Text.format("Ui.Chronicle.Lifetime", {
+			runs = totals.Runs or 0,
+			extracted = totals.Extracted or 0,
+			died = totals.Died or 0,
+			arrested = totals.Arrested or 0,
+		}) .. " · " .. Text.format("Ui.Chronicle.GoldTotal", { gold = totals.Gold or 0 }))
+	end
+	ctx.row(Text.get("Ui.Chronicle.Mastery"))
+	for _, entry in masteries do
+		local rank, nextNeed = masteryRank(entry.xp)
+		ctx.row(Text.format(if nextNeed then "Ui.Chronicle.MasteryRowNext" else "Ui.Chronicle.MasteryRow", {
+			name = DisplayNames.spell(entry.id),
+			rank = Progression03.MasteryNames[rank],
+			xp = entry.xp,
+			next = nextNeed or 0,
+		}))
+	end
+	ctx.row(Text.get("Ui.Chronicle.Achievements"))
 	for id, at in s.achievements or {} do
-		ctx.row(`  {id} · {date(at)}`)
+		ctx.row(Text.format("Ui.Chronicle.AchievementRow", { name = achievementName(id), date = date(at) }))
 	end
 	-- 0.47 G seams (OB-G-27): earned collection completion achievements
 	for _, feat in s.collectionAchievements or {} do
@@ -653,13 +853,15 @@ function MenuTabs.chronicle(ctx: Ctx)
 				else Text.format("Ui.Menu.CollectionAchievement", { name = feat.displayName })
 		)
 	end
-	ctx.row(`Expeditions (last {#(s.history or {})})`)
+	ctx.row(Text.format("Ui.Chronicle.Runs", { count = #(s.history or {}) }))
 	for _, entry in s.history or {} do -- newest first
-		ctx.row(
-			`  {entry.Outcome} · {entry.MapId} · {entry.Items} items · {entry.Value or entry.Gold or 0} gold · {date(
-				entry.At
-			)}`
-		)
+		ctx.row(Text.format("Ui.Chronicle.RunRow", {
+			outcome = outcome(entry.Outcome),
+			place = DisplayNames.region(entry.MapId),
+			items = entry.Items or 0,
+			gold = entry.Value or entry.Gold or 0,
+			date = date(entry.At),
+		}))
 	end
 end
 

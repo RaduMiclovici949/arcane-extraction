@@ -5,6 +5,14 @@
 -- ExtractEndsAt, ExtractDuration) and the inventory snapshot.
 -- 0.46 WP16: an "Unstuck" button (RequestUnstuck, server UnstuckService
 -- decides; FD42.41) with its channel bar (UnstuckEndsAt / UnstuckDuration).
+-- 0.48 WP08 (Ui048, PX02-67/68/75): the minimal default keeps the state,
+-- coins and a one-line bag summary; the bag list opens on "Bag" (this run)
+-- or always with the opt-in detailed HUD (Settings HudDetail), which also
+-- shows event contributions. The column layout (panel, district line, the
+-- Recovery session line) comes from Util/HudLayout. Flag off: unchanged.
+-- 0.48 Access (WP09, Access048; PX06-36): Drop needs a second tap within a
+-- few seconds ("Tap again to drop"), so a stray tap never throws an item on
+-- the ground. Off = one tap, as before.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -12,6 +20,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local ItemRules = require(Shared.Util.ItemRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local UiRules = require(Shared.Util.UiRules)
 local Text = require(Shared.Util.Text)
 local Items = require(Shared.Config.Items)
 local RequestUseConsumable = require(Shared.Net).get("RequestUseConsumable")
@@ -21,14 +31,20 @@ local RequestDropItem = require(Shared.Net).get("RequestDropItem")
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
+local HudLayout = require(Util.HudLayout)
+local Handbook = require(Util.Handbook)
+local AccessRules = require(Shared.Util.AccessRules)
+local Access = require(Shared.Config.Access)
 
 local LocalPlayer = Players.LocalPlayer
 
 local RunHudController = {}
 local InventoryController
+local SettingsController: any
 
 function RunHudController:Init(registry)
 	InventoryController = registry.InventoryController
+	SettingsController = registry.SettingsController
 end
 
 -- Where the screen center points (aim for spell scrolls used from the bag)
@@ -86,7 +102,53 @@ function RunHudController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
-	local function refreshBag(snapshot: any)
+	-- 0.48 WP08: minimal / detailed run HUD (Ui048)
+	local ui048 = FeatureFlags.isEnabled("Ui048")
+	if ui048 then
+		-- "?" beside GHOST / RED / WATCH: what the state means (Journal › How it works)
+		Handbook.button(panel, "States", 22).Position = UDim2.new(1, -104, 0, 10)
+	end
+	local hudMode = "Minimal"
+	local bagOpen = false
+	local function detailed(): boolean
+		return ui048 and hudMode == "Detailed"
+	end
+	if ui048 then
+		local bagToggle: TextButton
+		local function apply()
+			local view = UiRules.hud(hudMode, {
+				inRun = true,
+				extracting = false,
+				red = false,
+				event = false,
+				expanded = bagOpen,
+			})
+			HudLayout.setShowBag(view.BagList)
+			local layout = HudLayout.layout()
+			panel.Size = UDim2.fromOffset(UiRules.RUN_PANEL.width, layout.panelHeight)
+			bagList.Visible = view.BagList
+			districtLabel.Position = UDim2.fromOffset(UiRules.RUN_PANEL.x, layout.districtY)
+			bagToggle.Visible = hudMode ~= "Detailed"
+			bagToggle.Text = Text.get(if bagOpen then "Ui.RunHud048.HideBag" else "Ui.RunHud048.ShowBag")
+		end
+		bagToggle = Ui.button(panel, Text.get("Ui.RunHud048.ShowBag"), UDim2.fromOffset(70, 22), function()
+			bagOpen = not bagOpen
+			apply()
+		end)
+		bagToggle.Name = "BagToggle"
+		bagToggle.Position = UDim2.new(1, -78, 0, 90)
+		bagLabel.Size = UDim2.new(1, -100, 0, 20)
+		SettingsController:Watch(function(prefs)
+			hudMode = if prefs.HudDetail == "Detailed" then "Detailed" else "Minimal"
+			apply()
+		end)
+		HudLayout.onChanged(apply)
+		apply()
+	end
+
+	local dropConfirm = AccessRules.newConfirm()
+	local refreshBag: (any) -> ()
+	refreshBag = function(snapshot: any)
 		Ui.clearRows(bagList)
 		local carried = snapshot.carried or {}
 		local value = 0
@@ -129,9 +191,19 @@ function RunHudController:Start()
 				})
 			end
 			if not item.bound then
+				local guarded = FeatureFlags.isEnabled("Access048")
 				table.insert(actions, {
-					text = "Drop",
+					text = if guarded and AccessRules.armed(dropConfirm, item.uid, os.clock())
+						then Text.get("Access.Drop.Confirm")
+						else "Drop",
 					onClick = function()
+						if guarded and not AccessRules.confirmTap(dropConfirm, item.uid, os.clock()) then
+							refreshBag(snapshot) -- shows "Tap again to drop"
+							task.delay(Access.ConfirmWindow + 0.1, function()
+								refreshBag(InventoryController:Get() or snapshot)
+							end)
+							return
+						end
 						RequestDropItem:FireServer(item.uid) -- M7.3 (anyone can pick it up)
 					end,
 				})
@@ -152,6 +224,11 @@ function RunHudController:Start()
 				for _, event in root:GetChildren() do
 					local endsAt = tonumber(event:GetAttribute("EndsAt")) or now
 					local progress = event:GetAttribute("Contributions_" .. LocalPlayer.UserId) or 0
+					if ui048 and not detailed() then
+						-- minimal: which event and how long (details are opt-in)
+						table.insert(lines, `{event.Name} ({Ui.formatDuration(endsAt - now)})`)
+						continue
+					end
 					table.insert(
 						lines,
 						`{event.Name} ({Ui.formatDuration(endsAt - now)}) · {event:GetAttribute("VariantAction")} · {progress} contributions`

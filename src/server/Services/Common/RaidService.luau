@@ -22,7 +22,7 @@ local HttpService = game:GetService("HttpService")
 
 local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
-local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local ItemRules = require(Shared.Util.ItemRules)
 local Identification = require(Shared.Util.Identification)
 local Maps = require(Shared.Config.Maps)
@@ -761,7 +761,7 @@ local function resolveOnLoad(player: Player, data: any)
 			RaidService:StartRun(player, hereMapId, nil, RaidService:GetStudioRole())
 		else
 			-- Joined a map without queueing (e.g. followed a friend): back to the Tavern.
-			Notify:FireClient(player, Text.get("Raid.JoinMapsFromThe"), "bad")
+			Notify:FireClient(player, Refusal.text("Raid.JoinMapsFromThe"), "bad")
 			TravelService:ToTavern(player, nil)
 		end
 	end

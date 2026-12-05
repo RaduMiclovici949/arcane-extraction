@@ -23,6 +23,7 @@ local Text = require(ReplicatedStorage.Shared.Util.Text)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Progression = require(ReplicatedStorage.Shared.Config.Progression)
 local Cosmetics = require(ReplicatedStorage.Shared.Config.Cosmetics)
+local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Ascension = require(script.Parent.Parent.Parent.Util.Ascension)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -58,6 +59,52 @@ function AscensionService.openTrades(data: any): number
 	return n
 end
 
+-- 0.48 WP06 (Loot048, PX04-49 / 50): what the preview adds so the change is
+-- clear before commitment: the next rank's bonuses, how many favorite marks
+-- sit on items that reset (a favorite never protects an item) and how many
+-- Trophy Gallery displays come down because their item resets. Read-only.
+function AscensionService.clarify(preview: any, data: any)
+	preview.gains = Ascension.bonuses(preview.nextRank)
+	local favorites = type(data.Experience) == "table"
+			and type(data.Experience.Favorites) == "table"
+			and data.Experience.Favorites
+		or {}
+	local resetUids: { [string]: boolean } = {}
+	local function scan(list: any)
+		for _, item in (if type(list) == "table" then list else {}) :: { any } do
+			if type(item) == "table" and type(item.uid) == "string" then
+				resetUids[item.uid] = true
+			end
+		end
+	end
+	scan(data.Stash)
+	scan(data.Packed)
+	scan(type(data.Recovery) == "table" and data.Recovery.Inbox or nil)
+	if type(data.Equipped) == "table" then
+		scan(data.Equipped.Spells)
+		for key, slot in data.Equipped do
+			if key ~= "Spells" and type(slot) == "table" then
+				scan({ slot })
+			end
+		end
+	end
+	local favoritesReset, displays = 0, 0
+	for uid in resetUids do
+		if favorites[uid] then
+			favoritesReset += 1
+		end
+	end
+	local house = type(data.House) == "table" and data.House or nil
+	for _, piece in (house and type(house.Decor) == "table" and house.Decor or {}) :: { any } do
+		local def = type(piece) == "table" and Furniture.Placeable[piece.Id]
+		if def and (def :: any).display then
+			displays += 1
+		end
+	end
+	preview.favoritesReset = favoritesReset
+	preview.displaysReset = displays
+end
+
 local function onRequest(player: Player, action: unknown, token: unknown)
 	if (action ~= "Preview" and action ~= "Confirm") or not canRequest(player) then
 		return
@@ -69,6 +116,9 @@ local function onRequest(player: Player, action: unknown, token: unknown)
 	if action == "Preview" then
 		local preview: any = Ascension.preview(data)
 		preview.blocked = Ascension.blocked(data, AscensionService.openTrades(data))
+		if FeatureFlags.isEnabled("Loot048") then
+			AscensionService.clarify(preview, data)
+		end
 		local issued = HttpService:GenerateGUID(false)
 		tokens[player] = { token = issued, at = os.clock() }
 		PreviewRemote:FireClient(player, { preview = preview, token = issued })

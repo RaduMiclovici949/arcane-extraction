@@ -6,10 +6,26 @@
 --   pin / addMarker / removeMarker   structured prefs (quest pins, map markers)
 --   palette(mode)   colorblind-safe state + rarity colors (FDL R12.55)
 --   allowed(prefs, notifyKind) -> show this notification? (QOL.42)
+--   0.48 Access (contract C-OWN): validateLayout(layout) -> ok, normalized
+--   (a request: all entries valid or refused) and layoutOf(settings) -> the
+--   saved Settings.Layout cleaned (a bad entry falls back to its default).
 
 local Settings = require(script.Parent.Parent.Config.Settings)
+local FeatureFlags = require(script.Parent.FeatureFlags)
+local TouchLayoutRules = require(script.Parent.TouchLayoutRules)
 
 local SettingsRules = {}
+
+-- 0.48: is this pref live? A pref with a `flag` is shown and may claim a key
+-- only while that flag is on (flag off = exactly the old settings).
+-- 0.48 Access: a pref `supersededBy` a flag is hidden (and can't be set)
+-- while that flag is on; its saved value stays readable.
+function SettingsRules.active(pref: Settings.Pref): boolean
+	if pref.supersededBy ~= nil and FeatureFlags.isEnabled(pref.supersededBy) then
+		return false
+	end
+	return pref.flag == nil or FeatureFlags.isEnabled(pref.flag)
+end
 
 local keySet: { [string]: boolean } = {}
 for _, name in Settings.Keys do
@@ -53,7 +69,12 @@ function SettingsRules.validate(key: unknown, value: unknown, prefs: { [string]:
 		if value ~= "None" then
 			local current = SettingsRules.resolve(prefs or {})
 			for other, otherPref in Settings.Prefs do
-				if other ~= key and otherPref.kind == "key" and current[other] == value then
+				if
+					other ~= key
+					and otherPref.kind == "key"
+					and SettingsRules.active(otherPref)
+					and current[other] == value
+				then
 					return false, nil -- already bound to another action
 				end
 			end
@@ -82,7 +103,8 @@ function SettingsRules.resolve(stored: { [string]: any }): { [string]: any }
 		out[key] = if ok then value else pref.default
 	end
 	-- two stored actions on one key (old save, schema change): the later
-	-- one in name order falls back to its default or None
+	-- one in name order falls back to its default or None (0.48: live prefs
+	-- first, so a flagged pref never takes a key from a live binding)
 	local used: { [string]: string } = {}
 	local names: { string } = {}
 	for key, pref in Settings.Prefs do
@@ -90,7 +112,13 @@ function SettingsRules.resolve(stored: { [string]: any }): { [string]: any }
 			table.insert(names, key)
 		end
 	end
-	table.sort(names)
+	table.sort(names, function(a, b)
+		local liveA, liveB = SettingsRules.active(Settings.Prefs[a]), SettingsRules.active(Settings.Prefs[b])
+		if liveA ~= liveB then
+			return liveA
+		end
+		return a < b
+	end)
 	for _, key in names do
 		local value = out[key]
 		if value ~= "None" then
@@ -102,6 +130,21 @@ function SettingsRules.resolve(stored: { [string]: any }): { [string]: any }
 		end
 	end
 	return out
+end
+
+-- 0.48 Access: a whole touch layout from RequestTouchLayout. Every entry is
+-- a known control with finite X / Y in 0..1 and S in the size range, or the
+-- request is refused and the saved layout stays as it was.
+function SettingsRules.validateLayout(layout: unknown): (boolean, TouchLayoutRules.Layout?)
+	return TouchLayoutRules.validate(layout)
+end
+
+-- 0.48 Access: the saved Settings.Layout, cleaned (never trusted as stored).
+function SettingsRules.layoutOf(settings: unknown): TouchLayoutRules.Layout
+	if type(settings) ~= "table" then
+		return {}
+	end
+	return TouchLayoutRules.clean((settings :: any).Layout)
 end
 
 -- Quest pins (FD42.21.b): pinned ids in pin order, at most MaxPins.

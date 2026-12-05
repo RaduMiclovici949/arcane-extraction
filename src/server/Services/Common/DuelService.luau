@@ -43,6 +43,7 @@ DuelService.MaxSeconds = 120
 local CombatService: any
 local RaidService: any
 local SocialService: any
+local SocialSafetyService: any -- 0.48 WP10 challenge limits (inert while Social048 is off)
 local SquadService: any
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
@@ -101,6 +102,10 @@ local function endMatch(live: Live, reason: string, winner: number?)
 		if liveOf[player] == live then
 			liveOf[player] = nil
 			player:SetAttribute("DuelOut", nil)
+			if FeatureFlags.isEnabled("Targeting048") then
+				player:SetAttribute("DuelMatch", nil)
+				player:SetAttribute("DuelSide", nil)
+			end
 			heal(player)
 			if player.Parent == Players then
 				Notify:FireClient(player, text, "info")
@@ -148,6 +153,12 @@ local function begin(sideA: { Player }, sideB: { Player }, onEnd: ((number?, str
 	for _, p in players do
 		liveOf[p] = live
 		heal(p)
+		if FeatureFlags.isEnabled("Targeting048") then
+			-- 0.48 targeting: who your duel opponents are (soft targeting
+			-- offers them; CombatService still decides through AreDueling)
+			p:SetAttribute("DuelMatch", live.token)
+			p:SetAttribute("DuelSide", live.match.sideOf[p.UserId])
+		end
 	end
 	local label = `{#sideA}v{#sideB}`
 	for _, p in players do
@@ -242,6 +253,10 @@ local function onDuel(player: Player, userId: unknown)
 		end
 		begin({ player }, { target })
 	else
+		-- 0.48 WP10 PX07-35: repeated challenges to the same player wait (Social048)
+		if SocialSafetyService and not SocialSafetyService:Ask(player, target, "Duel") then
+			return
+		end
 		challenges[player] = target
 		Notify:FireClient(target, Text.format("Duel.ChallengesYouToA", { DisplayName = player.DisplayName }), "info")
 		Notify:FireClient(player, Text.get("Duel.ChallengeSent"), "info")
@@ -354,6 +369,7 @@ function DuelService:Init(registry)
 	CombatService = registry.CombatService
 	RaidService = registry.RaidService
 	SocialService = registry.SocialService
+	SocialSafetyService = registry.SocialSafetyService
 	SquadService = registry.SquadService
 end
 

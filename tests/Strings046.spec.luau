@@ -63,6 +63,10 @@ return function(Runtime: any, Test: any)
 
 		it("keys are unique, namespaced and every value is English text with well-formed placeholders", function()
 			local source = fs.readFile("src/shared/Config/Strings.luau")
+			-- 0.48 WP00: lane text files merged into Config/Strings
+			for _, name in fs.readDir("src/shared/Config/Strings048") do
+				source ..= "\n" .. fs.readFile(`src/shared/Config/Strings048/{name}`)
+			end
 			local seen, duplicates, count = {}, {}, 0
 			for key in string.gmatch(source, '%["([^"]+)"%]%s*=') do
 				count += 1

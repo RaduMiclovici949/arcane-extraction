@@ -13,6 +13,8 @@ local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
 local PlayerConfig = require(Shared.Config.Player)
 local Loadout = require(Shared.Util.Loadout)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local CastState = require(Shared.Util.CastState)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -305,6 +307,13 @@ function HudController:Start()
 				bar.Visible = prefs.Hud_Vitals ~= false
 			end
 		end
+		-- 0.48 WP08 (Ui048, PX02-67 / 75): the minimal default HUD is health,
+		-- mana, the spell bar, navigation and one objective; the level / XP
+		-- line is part of the opt-in detailed HUD (Settings HudDetail)
+		local level = gui:FindFirstChild("Level") :: GuiObject?
+		if level and FeatureFlags.isEnabled("Ui048") then
+			level.Visible = prefs.HudDetail == "Detailed"
+		end
 	end)
 
 	local function highlight(selected: number)
@@ -316,12 +325,53 @@ function HudController:Start()
 	InputController:OnSlotChanged(highlight)
 	highlight(InputController:GetSelectedSlot())
 
+	-- 0.48 Targeting048 (PX06-05 / PX06-06): tap a slot to select it (never
+	-- casts) and see why a spell can't go right now. Flag off: no change.
+	local states: { TextLabel } = {}
+	if FeatureFlags.isEnabled("Targeting048") then
+		for i, slot in slots do
+			local tap = Instance.new("TextButton")
+			tap.Name = "Select"
+			tap.Text = ""
+			tap.BackgroundTransparency = 1
+			tap.Size = UDim2.fromScale(1, 1)
+			tap.ZIndex = 5
+			tap.Parent = slot.box
+			tap.Activated:Connect(function()
+				InputController:SelectSlot(i)
+			end)
+			local label = Instance.new("TextLabel")
+			label.Name = "CastState"
+			label.BackgroundTransparency = 1
+			label.Position = UDim2.fromOffset(0, 2)
+			label.Size = UDim2.new(1, 0, 0, 14)
+			label.Font = Enum.Font.GothamBold
+			label.TextSize = 11
+			label.TextColor3 = Color3.fromRGB(255, 220, 140)
+			label.TextStrokeTransparency = 0.4
+			label.ZIndex = 4
+			label.Visible = false
+			label.Parent = slot.box
+			states[i] = label
+		end
+	end
+
 	RunService.RenderStepped:Connect(function()
-		for _, slot in slots do
+		for i, slot in slots do
 			local remaining = if slot.spellId ~= "" then SpellController:GetCooldownRemaining(slot.spellId) else 0
 			slot.cooldown.Visible = remaining > 0
 			if remaining > 0 then
 				slot.cooldown.Text = string.format("%.1f", remaining)
+			end
+			local label = states[i]
+			if label then
+				local state = CastState.of(SpellController:GetSlotFacts(i))
+				local key = CastState.labelKey(state)
+				label.Visible = key ~= nil
+				if key then
+					label.Text = Text.get(key)
+				end
+				slot.swatch.BackgroundTransparency = if state == "NoMana" or state == "Unavailable" then 0.6 else 0
 			end
 		end
 	end)

@@ -156,6 +156,57 @@ function Ui.button(parent: Instance, text: string, size: UDim2, onClick: () -> (
 	return button
 end
 
+-- 0.48 final corrections (Ui048): keyboard / gamepad selection inside a
+-- scrolling frame. Roblox draws the default selection outline as an overlay
+-- that the scrolling frame does not clip, so a selected row scrolled out of
+-- view left its outline floating over the window. Each button inside gets an
+-- invisible selection image plus its own UIStroke, clipped with the row.
+local blankSelection: Frame? = nil
+
+local function clippedSelection(button: GuiButton)
+	if button:GetAttribute("ClippedSelection") then
+		return
+	end
+	button:SetAttribute("ClippedSelection", true)
+	local blank: Frame = blankSelection or Instance.new("Frame")
+	if not blankSelection then
+		blank.BackgroundTransparency = 1
+		blank.Size = UDim2.fromScale(1, 1)
+		blankSelection = blank
+	end
+	button.SelectionImageObject = blank
+	local stroke = Instance.new("UIStroke")
+	stroke.Name = "SelectionStroke"
+	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	stroke.Color = Color3.fromRGB(120, 200, 255)
+	stroke.Thickness = 2
+	stroke.Enabled = false
+	stroke.Parent = button
+	button.SelectionGained:Connect(function()
+		stroke.Enabled = true
+	end)
+	button.SelectionLost:Connect(function()
+		stroke.Enabled = false
+	end)
+end
+
+function Ui.clipSelection(scroll: ScrollingFrame)
+	local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags) :: any
+	if not FeatureFlags.isEnabled("Ui048") then
+		return
+	end
+	for _, item in scroll:GetDescendants() do
+		if item:IsA("GuiButton") then
+			clippedSelection(item)
+		end
+	end
+	scroll.DescendantAdded:Connect(function(item)
+		if item:IsA("GuiButton") then
+			clippedSelection(item)
+		end
+	end)
+end
+
 -- Vertical scrolling list. Returns the scrolling frame; add rows as children.
 function Ui.list(parent: Instance, size: UDim2, position: UDim2): ScrollingFrame
 	local scroll = Instance.new("ScrollingFrame")
@@ -171,6 +222,7 @@ function Ui.list(parent: Instance, size: UDim2, position: UDim2): ScrollingFrame
 	layout.Padding = UDim.new(0, 4)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = scroll
+	Ui.clipSelection(scroll)
 	return scroll
 end
 
@@ -235,6 +287,22 @@ function Ui.goldPanel(gui: ScreenGui, player: Player)
 	end
 	player:GetAttributeChangedSignal("Gold"):Connect(refresh)
 	refresh()
+end
+
+-- 0.48 WP08 (Ui048, PX06-28 responsive layouts): a fixed-size window keeps
+-- its designed size on a large screen and shrinks to the safe area (minus a
+-- margin) on a phone, instead of running off the edge. Children laid out
+-- relative to the window's edges follow. Flag off: no change.
+function Ui.fit(frame: GuiObject, maxSize: Vector2)
+	local FeatureFlags = require(game:GetService("ReplicatedStorage").Shared.Util.FeatureFlags) :: any
+	if not FeatureFlags.isEnabled("Ui048") then
+		return
+	end
+	frame.Size = UDim2.new(1, -16, 1, -16)
+	local limit = (frame:FindFirstChild("Fit") :: UISizeConstraint?) or Instance.new("UISizeConstraint")
+	limit.Name = "Fit"
+	limit.MaxSize = maxSize
+	limit.Parent = frame
 end
 
 function Ui.clearRows(list: Instance)

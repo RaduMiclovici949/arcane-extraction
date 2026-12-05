@@ -55,6 +55,7 @@ local Regions = require(Shared.Config.Regions)
 local DataConfig = require(Shared.Config.Data)
 local SchoolStudy = require(Shared.Util.SchoolStudy)
 local Identification = require(Shared.Util.Identification)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
 local Util = script.Parent.Parent.Parent.Util
 local RateLimit = require(Util.RateLimit)
 local Clock = require(Util.Clock)
@@ -74,6 +75,7 @@ type ItemInstance = {
 	e: number?,
 	ef: number?,
 	u: boolean?, -- 0.47 E OB-E-22 (v29): unidentified until appraised (Shared/Util/Identification)
+	o: string?, -- 0.48 WP01: origin tag, presentation only ("intro")
 }
 type EquipKind = "Spell" | "Armor" | "Bag" | "Wand" | "Trinket"
 
@@ -207,6 +209,10 @@ local function snapshot(data: any)
 			else nil,
 		materials = data.Materials,
 		recovery = redact(if data.Recovery then data.Recovery.Inbox else {}), -- FB.14
+		-- 0.48 Inventory (read-only): uids brought into this run, which an
+		-- arrest keeps (RaidService endArrested); the inventory screen marks
+		-- found loot as confiscated on arrest
+		brought = if data.Run then data.Run.Brought else nil,
 	}
 end
 
@@ -277,7 +283,14 @@ end
 
 -- The ONLY way items come into existence.
 -- condition: valuables only, a Config/Rarity condition code ("P" = Pristine).
-function InventoryService:CreateItem(templateId: string, bound: boolean?, condition: string?): ItemInstance?
+-- origin: 0.48 WP01 (ED-0.48-04) presentation-only origin tag `o` (e.g.
+-- "intro" = the first expedition keepsake); changes no rule (v34 records it).
+function InventoryService:CreateItem(
+	templateId: string,
+	bound: boolean?,
+	condition: string?,
+	origin: string?
+): ItemInstance?
 	local template = Items[templateId]
 	if not template then
 		warn(`[InventoryService] Unknown item template {templateId}`)
@@ -294,6 +307,9 @@ function InventoryService:CreateItem(templateId: string, bound: boolean?, condit
 	-- 0.47 F professions: a gathered material carries its seeded sample quality
 	if condition and (template.kind == "Valuable" or template.kind == "Material") then
 		item.c = condition
+	end
+	if origin and origin ~= "" then
+		item.o = string.sub(origin, 1, 16)
 	end
 	return item
 end
@@ -1233,7 +1249,9 @@ end
 
 -- Removes every carried item a merchant buys (ItemRules.sellPrice: valuables
 -- and unbound spell tomes; bound items never) and returns them.
-function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
+-- 0.48 WP06 (Loot048, PX04-52): `skip(item)` = true keeps that item in the
+-- bag too (favorites / irreplaceable items, decided by the caller).
+function InventoryService:TakeSellableFromBag(player: Player, skip: ((any) -> boolean)?): { ItemInstance }
 	local data = getData(player)
 	if not data or not data.Run then
 		return {}
@@ -1241,7 +1259,7 @@ function InventoryService:TakeSellableFromBag(player: Player): { ItemInstance }
 	local sold: { ItemInstance } = {}
 	local kept: { ItemInstance } = {}
 	for _, item in data.Run.Carried do
-		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) then
+		if ItemRules.sellPrice(item) and not ItemRules.isLocked(item) and not (skip and skip(item)) then
 			table.insert(sold, item)
 		else
 			table.insert(kept, item)
@@ -1419,6 +1437,32 @@ local function grantClaim(data: any, claimId: string): { string }
 	return given
 end
 
+-- 0.48 WP01 (ED-0.48-07): a lesson's free claim (FreeClaims entry with
+-- lessonOnly, e.g. the Ward lesson's bound Arcane Ward) under the SAME claim
+-- rules: bound, cooldown, first empty slot else stash. Tavern, no run, its
+-- flag on. Returns the names given ({} = nothing) or nil + a reason key.
+function InventoryService:GrantLessonClaim(player: Player, claimId: string): ({ string }?, string?)
+	local claim = PlayerConfig.FreeClaims[claimId]
+	local data = getData(player)
+	if not claim or not claim.lessonOnly or not data or PlaceInfo.kind() ~= "Tavern" then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if claim.flag and not FeatureFlags.isEnabled(claim.flag) then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if data.Run then
+		return nil, "Inventory.YouCantClaimGear"
+	end
+	if InventoryService:GetClaimCooldown(player, claimId) > 0 then
+		return nil, "Inventory.NothingToClaimThose"
+	end
+	local given = grantClaim(data, claimId)
+	if #given > 0 then
+		notifyChanged(player, true)
+	end
+	return given, nil
+end
+
 -- Seconds until this claim can be used again (0 = ready).
 function InventoryService:EquipTutorialKit(player: Player): { string }?
 	local data = getData(player)
@@ -1542,39 +1586,55 @@ local function onRequestClaim(player: Player, claimId: unknown)
 		return
 	end
 	local claim = PlayerConfig.FreeClaims[claimId :: string]
-	if not claim then
+	if not claim or claim.lessonOnly then -- 0.48 WP01: lesson claims only through GrantLessonClaim
 		return
 	end
 	if not passesRateLimit(player) then
 		return
 	end
+	InventoryService:ClaimFree(player, claimId :: string)
+end
+
+-- A free claim (Config/Player.FreeClaims, not lesson-only) under the existing
+-- rules: Tavern only, no run, its cooldown, bound items in empty slots. The
+-- same notices as before (plus the 0.48 WP07 next action while Recovery048
+-- is on). Returns true when something was given, else false and the refusal
+-- key (nil = not loaded / not here: refused quietly, as before).
+-- 0.48 WP07: RecoveryService's recovery-kit claim uses it for its
+-- acknowledgement; it grants nothing of its own.
+function InventoryService:ClaimFree(player: Player, claimId: string): (boolean, string?)
+	local claim = PlayerConfig.FreeClaims[claimId]
+	if not claim or claim.lessonOnly then
+		return false, nil
+	end
 	local data = getData(player)
 	if not data or PlaceInfo.kind() ~= "Tavern" then
-		return
+		return false, nil
 	end
 	if data.Run then
-		Notify:FireClient(player, Text.get("Inventory.YouCantClaimGear"), "bad")
-		return
+		Notify:FireClient(player, Refusal.text("Inventory.YouCantClaimGear"), "bad")
+		return false, "Inventory.YouCantClaimGear"
 	end
-	local wait = InventoryService:GetClaimCooldown(player, claimId :: string)
+	local wait = InventoryService:GetClaimCooldown(player, claimId)
 	if wait > 0 then
 		Notify:FireClient(
 			player,
-			Text.format(
+			Refusal.text(
 				"Inventory.CanBeClaimedAgain",
 				{ displayName = claim.displayName, formatWait = formatWait(wait) }
 			),
 			"bad"
 		)
-		return
+		return false, "Inventory.CanBeClaimedAgain"
 	end
-	local given = grantClaim(data, claimId :: string)
+	local given = grantClaim(data, claimId)
 	if #given == 0 then
-		Notify:FireClient(player, Text.get("Inventory.NothingToClaimThose"), "info")
-		return
+		Notify:FireClient(player, Refusal.text("Inventory.NothingToClaimThose"), "info")
+		return false, "Inventory.NothingToClaimThose"
 	end
 	notifyChanged(player, true)
 	Notify:FireClient(player, Text.format("Inventory.Claimed", { concat = table.concat(given, ", ") }), "good")
+	return true, nil
 end
 
 local function onRequestEquip(player: Player, uid: unknown, kind: unknown, index: unknown)
@@ -1706,7 +1766,7 @@ local function onPackRequest(pack: boolean)
 		end
 		if pack then
 			if not InventoryService:Pack(player, uid :: string) then
-				Notify:FireClient(player, Text.get("Inventory.YourBagIsFull"), "bad")
+				Notify:FireClient(player, Refusal.text("Inventory.YourBagIsFull"), "bad")
 			end
 		else
 			InventoryService:Unpack(player, uid :: string)

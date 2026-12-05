@@ -13,7 +13,8 @@ local IdentityConfig = require(game:GetService("ReplicatedStorage").Shared.Confi
 
 local IdentityRules = {}
 
--- Archive slots: 2 + paid slots + 1 at Ascension ranks 2/4/6/8/10, max 12.
+-- Archive slots: 2 + paid slots + 1 at Ascension ranks 2/4/6/8/10, max 48
+-- (FA-0.48-04: with the active lineage, 49 = every unique lineage).
 function IdentityRules.archiveCapacity(paidSlots: number, rank: number): number
 	local slots = IdentityConfig.ArchiveBase + math.max(0, paidSlots)
 	for _, at in IdentityConfig.ArchiveRankSlots do

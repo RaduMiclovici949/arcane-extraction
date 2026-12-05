@@ -20,7 +20,15 @@ export type Pref = {
 	max: number?,
 	step: number?,
 	options: { string }?,
+	-- 0.48: a Config/Features flag; while it is off the pref is hidden from the
+	-- Settings menu and its key never blocks another binding (SettingsRules.active)
+	flag: string?,
+	-- 0.48 Access: while this flag is on the pref is hidden and can't be set
+	-- (its job moved elsewhere; the saved value is still read, never lost)
+	supersededBy: string?,
 }
+
+local Access = require(script.Parent.Access)
 
 local Settings = {}
 
@@ -66,7 +74,9 @@ Settings.Keys = table.freeze({
 	"CapsLock",
 })
 
-Settings.Groups = table.freeze({ "Accessibility", "Controls", "Camera", "HUD", "Notifications", "Touch", "Gameplay" })
+-- 0.48 Access: "Audio" (a group with no live pref is not shown, MenuTabs)
+Settings.Groups =
+	table.freeze({ "Accessibility", "Controls", "Camera", "HUD", "Notifications", "Touch", "Gameplay", "Audio" })
 
 local prefs: { [string]: Pref } = {
 	-- Accessibility
@@ -124,6 +134,17 @@ local prefs: { [string]: Pref } = {
 	Hud_Minimap = { kind = "bool", default = true, label = "Minimap", group = "HUD" },
 	Hud_Compass = { kind = "bool", default = true, label = "Compass", group = "HUD" },
 	Hud_DamageNumbers = { kind = "bool", default = true, label = "Damage numbers", group = "HUD" },
+	-- 0.48 WP08 (Ui048, PX02-67 / 75): the minimal default HUD or the opt-in
+	-- detailed one (level / XP line, the run bag list, event details).
+	-- [DEFAULT] (0.48 autonomous design) Minimal.
+	HudDetail = {
+		kind = "enum",
+		default = "Minimal",
+		options = { "Minimal", "Detailed" },
+		label = "HUD detail",
+		group = "HUD",
+		flag = "Ui048",
+	},
 	-- Notification categories (FD42.42.c, QOL.42)
 	Notify_Rewards = { kind = "bool", default = true, label = "Rewards and progress", group = "Notifications" },
 	Notify_Warnings = { kind = "bool", default = true, label = "Warnings and refusals", group = "Notifications" },
@@ -150,6 +171,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Cast X",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchCastY = {
 		kind = "number",
@@ -159,6 +181,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Cast Y",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchCastSize = {
 		kind = "number",
@@ -168,6 +191,7 @@ local prefs: { [string]: Pref } = {
 		step = 5,
 		label = "Cast size",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapX = {
 		kind = "number",
@@ -177,6 +201,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Swap X",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapY = {
 		kind = "number",
@@ -186,6 +211,7 @@ local prefs: { [string]: Pref } = {
 		step = 0.01,
 		label = "Swap Y",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	TouchSwapSize = {
 		kind = "number",
@@ -195,12 +221,261 @@ local prefs: { [string]: Pref } = {
 		step = 5,
 		label = "Swap size",
 		group = "Touch",
+		supersededBy = "Access048", -- 0.48: Settings.Layout (Cast / Swap entries)
 	},
 	-- Gameplay
 	QuestWaypoints = { kind = "bool", default = false, label = "Quest waypoints", group = "Gameplay" },
+	-- 0.48 Feedback (WP04, Feedback048): decorative effect amount (critical
+	-- telegraphs and warnings are never reduced) and photosensitivity safe mode
+	-- (at most one soft flash a second, never white). Config/Feedback.
+	EffectIntensity = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "Reduced", "Minimal" },
+		label = "Effect intensity",
+		group = "Accessibility",
+		flag = "Feedback048",
+	},
+	PhotosensitiveSafe = {
+		kind = "bool",
+		default = false,
+		label = "Photosensitivity safe mode",
+		group = "Accessibility",
+		flag = "Feedback048",
+	},
+	-- 0.48 Loot (WP06, Loot048): how much a Trophy Gallery plaque tells
+	-- visitors: Full (name, rarity, region, certificate) or NameOnly.
+	-- [DEFAULT] (0.48 autonomous design) Full; never the stash or a location.
+	MuseumPlaques = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "NameOnly" },
+		label = "Trophy plaques",
+		group = "Notifications",
+		flag = "Loot048",
+	},
+	-- 0.48 Return (WP11, Return048, PX07-48): the welcome-back summary after
+	-- time away. Full (adapted to the absence), Brief (pending claims and the
+	-- goal only) or Off (no card). [DEFAULT] (0.48 autonomous design) Full.
+	ReturnRecap = {
+		kind = "enum",
+		default = "Full",
+		options = { "Full", "Brief", "Off" },
+		label = "Welcome-back summary",
+		group = "Notifications",
+		flag = "Return048",
+	},
+	-- 0.48 Targeting (FA-0.48-02, ED-0.48-11). [DEFAULT] (0.48 autonomous design):
+	-- Assisted on every device; strength scales the aim correction (PvP stays
+	-- capped, Config/Targeting.PvpCap); Manual turns every assist off. Keys:
+	-- lock / release and switch (mouse: middle click locks; gamepad L2 / R3).
+	-- Sensitivities: camera (mouse look) and aim (while holding a beam or
+	-- placing an area spell), independent of each other (PX06-16).
+	TargetMode = {
+		kind = "enum",
+		default = "Assisted",
+		options = { "Assisted", "LockOn", "Manual" },
+		label = "Targeting mode",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	TargetStrength = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Targeting assistance strength",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	Key_TargetLock = {
+		kind = "key",
+		default = "T",
+		label = "Lock / release target",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	Key_TargetSwitch = {
+		kind = "key",
+		default = "R",
+		label = "Switch target",
+		group = "Controls",
+		flag = "Targeting048",
+	},
+	TargetHighlight = {
+		kind = "bool",
+		default = true,
+		label = "Target highlight",
+		group = "Accessibility",
+		flag = "Targeting048",
+	},
+	TargetGlyphs = {
+		kind = "bool",
+		default = true,
+		label = "Target shape markers",
+		group = "Accessibility",
+		flag = "Targeting048",
+	},
+	CameraSensitivity = {
+		kind = "number",
+		default = 1,
+		min = 0.2,
+		max = 2,
+		step = 0.1,
+		label = "Camera sensitivity",
+		group = "Camera",
+		flag = "Targeting048",
+	},
+	AimSensitivity = {
+		kind = "number",
+		default = 1,
+		min = 0.2,
+		max = 2,
+		step = 0.1,
+		label = "Aim sensitivity (held and placed spells)",
+		group = "Camera",
+		flag = "Targeting048",
+	},
+	-- 0.48 Access (WP09, Access048; Config/Access, docs/audits/0.48/ACCESS.md).
+	-- [DEFAULT] (0.48 autonomous design) values. The touch layout itself is
+	-- Settings.Layout (Shared/Util/TouchLayoutRules); TouchHand mirrors it.
+	TouchHand = {
+		kind = "enum",
+		default = "Right",
+		options = { "Right", "Left" },
+		label = "Touch controls hand",
+		group = "Touch",
+		flag = "Access048",
+	},
+	SprintMode = {
+		kind = "enum",
+		default = "Hold",
+		options = { "Hold", "Toggle" },
+		label = "Sprint input",
+		group = "Controls",
+		flag = "Access048",
+	},
+	Volume_Music = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Music volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_Ambience = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Ambience volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_Combat = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Combat volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	Volume_UI = {
+		kind = "number",
+		default = 1,
+		min = 0,
+		max = 1,
+		step = 0.1,
+		label = "Interface volume",
+		group = "Audio",
+		flag = "Access048",
+	},
+	HighContrast = {
+		kind = "bool",
+		default = false,
+		label = "High contrast text and panels",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	ReadingPace = {
+		kind = "enum",
+		default = "Standard",
+		options = { "Standard", "Relaxed", "Extended" },
+		label = "Reading time for timed text",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	DeviceTextSize = {
+		kind = "bool",
+		default = true,
+		label = "Follow the device text size",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	AutoEffects = {
+		kind = "bool",
+		default = true,
+		label = "Adapt effects to this device",
+		group = "Accessibility",
+		flag = "Access048",
+	},
+	QuickSlot1 = {
+		kind = "enum",
+		default = "Heal",
+		options = Access.QuickEffects,
+		label = "Item quick slot 1",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot2 = {
+		kind = "enum",
+		default = "Plate",
+		options = Access.QuickEffects,
+		label = "Item quick slot 2",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot3 = {
+		kind = "enum",
+		default = "Mana",
+		options = Access.QuickEffects,
+		label = "Item quick slot 3",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	QuickSlot4 = {
+		kind = "enum",
+		default = "Haste",
+		options = Access.QuickEffects,
+		label = "Item quick slot 4",
+		group = "Gameplay",
+		flag = "Access048",
+	},
+	Key_Quick1 = { kind = "key", default = "F", label = "Item quick slot 1", group = "Controls", flag = "Access048" },
+	Key_Quick2 = { kind = "key", default = "G", label = "Item quick slot 2", group = "Controls", flag = "Access048" },
+	Key_Quick3 = {
+		kind = "key",
+		default = "None",
+		label = "Item quick slot 3",
+		group = "Controls",
+		flag = "Access048",
+	},
+	Key_Quick4 = {
+		kind = "key",
+		default = "None",
+		label = "Item quick slot 4",
+		group = "Controls",
+		flag = "Access048",
+	},
 }
 for _, pref in prefs do
-	if pref.options then
+	if pref.options and not table.isfrozen(pref.options) then
 		table.freeze(pref.options)
 	end
 	table.freeze(pref)

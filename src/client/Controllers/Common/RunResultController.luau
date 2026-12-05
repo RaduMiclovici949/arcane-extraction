@@ -7,6 +7,10 @@
 -- starter kit, re-equip a saved preset; both work in the Tavern, GC.C.6);
 -- every run shows its XP split (summary.xp from DebriefService: action XP,
 -- extraction bonus, Grimoire discoveries; RB.4).
+-- 0.48 WP07 (Recovery048 on): the screen shows the server's recap of the
+-- AUTHORITATIVE settlement record instead (RecoveryState "Recap", Util/
+-- RecapView): the client summary (RunEnded / teleport data) is not used.
+-- With the flag off this controller behaves exactly as before.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +19,9 @@ local TeleportService = game:GetService("TeleportService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local RecapView = require(script.Parent.Parent.Parent.Util.RecapView)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local Text = require(Shared.Util.Text)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -34,6 +41,7 @@ local function show(summary: any)
 	local extracted = summary.outcome == "Extracted"
 	local died = summary.outcome == "Died"
 	local panel = Ui.panel(gui, UDim2.fromOffset(400, 400), UDim2.fromScale(0.5, 0.45), Vector2.new(0.5, 0.5))
+	Ui.fit(panel, Vector2.new(400, 400)) -- 0.48 WP08: fits a phone's safe area (Ui048)
 	panel.Name = "Result"
 	local stroke = Instance.new("UIStroke")
 	stroke.Thickness = 3
@@ -155,6 +163,38 @@ function RunResultController:Start()
 	gui = Ui.screen("RunResult", 15)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
+	if FeatureFlags.isEnabled("Recovery048") then
+		local RequestRecovery = Net.get("RequestRecovery")
+		local shown: string? = nil
+		-- Integration (WP07 x WP08): the recap is a modal sheet, so the
+		-- welcome-back card, hints and the Guide card wait until it closes.
+		-- An interruption only hides it (not "Seen": it comes back next load).
+		Modal.register("RunRecap", "sheet", function()
+			local panel = gui:FindFirstChild("Recap048")
+			if panel then
+				panel:Destroy()
+			end
+		end)
+		Net.get("RecoveryState").OnClientEvent:Connect(function(message: any)
+			if typeof(message) ~= "table" then
+				return
+			end
+			if message.kind == "Recap" and typeof(message.recap) == "table" then
+				local recap = message.recap
+				shown = recap.id
+				Modal.opened("RunRecap")
+				RecapView.show(gui, recap, function()
+					Modal.closed("RunRecap")
+					if shown == recap.id then
+						RequestRecovery:FireServer("Seen")
+					end
+				end)
+			elseif message.kind == "Ack" and typeof(message.seq) == "number" then
+				RecapView.answer(message.seq, message.ok == true, message.key)
+			end
+		end)
+		return
+	end
 	Net.get("RunEnded").OnClientEvent:Connect(show)
 
 	-- Arriving in the Tavern after a teleport from a map

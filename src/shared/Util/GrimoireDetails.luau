@@ -36,6 +36,7 @@ local Text = require(Shared.Util.Text)
 local Progression03 = require(Config.Progression03)
 local ItemRules = require(Shared.Util.ItemRules)
 local GrimoireRules = require(Shared.Util.GrimoireRules)
+local StatNames = require(Shared.Util.StatNames)
 
 export type Extra = {
 	dates: { [string]: number }?, -- GrimoireRules.dates
@@ -202,6 +203,18 @@ function GrimoireDetails.itemUses(id: string): { string }
 	return uses
 end
 
+-- 0.48 guidance: how an item of this kind is catalogued (GrimoireService:
+-- extracted with it, gear also when extracted wearing it).
+local CATALOGUE_HINT: { [string]: string } = {
+	Spell = "Grimoire.Hint.TomeExtract",
+	Consumable = "Grimoire.Hint.ConsumableExtract",
+	Wand = "Grimoire.Hint.GearExtract",
+	Armor = "Grimoire.Hint.GearExtract",
+	Trinket = "Grimoire.Hint.GearExtract",
+	Bag = "Grimoire.Hint.GearExtract",
+	Broom = "Grimoire.Hint.GearExtract",
+}
+
 local function itemPage(page: Page, id: string)
 	local template = Items[id]
 	if not template then
@@ -237,10 +250,11 @@ local function itemPage(page: Page, id: string)
 	for _, use in GrimoireDetails.itemUses(id) do
 		table.insert(page.info, use)
 	end
+	table.insert(page.hints, Text.get("Grimoire.Hint.ItemPickUp"))
 	for _, hint in GrimoireDetails.itemSources(id) do
 		table.insert(page.hints, hint)
 	end
-	table.insert(page.hints, "Catalogue it: extract with it from an expedition (or survive one wearing it).")
+	table.insert(page.hints, Text.get(CATALOGUE_HINT[template.kind] or "Grimoire.Hint.ItemExtract"))
 end
 
 ---------------------------------------------------------------------------
@@ -375,8 +389,18 @@ local function enemyPage(page: Page, typeName: string)
 			`Drops: {guard.drops.rolls} roll(s) of {if from then from.displayName else guard.drops.from}.`
 		)
 	end
-	table.insert(page.hints, `Discover it: fight one. {habitat or ""}`)
-	table.insert(page.hints, "Catalogue it: defeat one.")
+	local where: string? = nil
+	if habitat then
+		local short = string.gsub(habitat, "%.$", "")
+		where = string.lower(string.sub(short, 1, 1)) .. string.sub(short, 2)
+	elseif #homes > 0 then
+		where = join(homes)
+	end
+	table.insert(
+		page.hints,
+		Text.format("Grimoire.Hint.GuardDiscover", { where = where or Regions.List[1].displayName })
+	)
+	table.insert(page.hints, Text.get("Grimoire.Hint.GuardCatalogue"))
 end
 
 ---------------------------------------------------------------------------
@@ -388,8 +412,11 @@ local function placePage(page: Page, id: string)
 	if region then
 		page.title = region.displayName
 		table.insert(page.info, `Tier {region.tier} region · from level {region.minLevel}`)
-		table.insert(page.hints, "Discover it: enter it on an expedition.")
-		table.insert(page.hints, "Catalogue it: extract from it.")
+		table.insert(
+			page.hints,
+			Text.format("Grimoire.Hint.RegionDiscover", { region = region.displayName, level = region.minLevel })
+		)
+		table.insert(page.hints, Text.format("Grimoire.Hint.RegionCatalogue", { region = region.displayName }))
 		return
 	end
 	local secret = Secrets.ById[id]
@@ -468,8 +495,11 @@ local function questPage(page: Page, id: string)
 		page.info,
 		`Giver: {if giver then giver.displayName else quest.giver} · reward {quest.reward.gold or 0} gold, {quest.reward.xp} XP`
 	)
-	table.insert(page.hints, "Discover it: accept it from its giver in the Tavern.")
-	table.insert(page.hints, "Catalogue it: complete it.")
+	table.insert(
+		page.hints,
+		Text.format("Grimoire.Hint.QuestDiscover", { giver = if giver then giver.displayName else quest.giver })
+	)
+	table.insert(page.hints, Text.format("Grimoire.Hint.QuestCatalogue", { task = quest.description }))
 end
 
 local function featPage(page: Page, id: string)
@@ -479,12 +509,13 @@ local function featPage(page: Page, id: string)
 		return
 	end
 	page.title = feat.displayName
-	table.insert(page.info, `{feat.category} feat · reach {feat.count} ({feat.stat})`)
+	table.insert(page.info, `{feat.category} feat · reach {feat.count} {StatNames.feat(feat.stat)}`)
 	if feat.title then
 		table.insert(page.info, "Rewards a title.")
 	end
-	table.insert(page.hints, `Discover it: make a start ({feat.stat}).`)
-	table.insert(page.hints, "Catalogue it: earn it.")
+	local stat = StatNames.feat(feat.stat)
+	table.insert(page.hints, Text.format("Grimoire.Hint.FeatDiscover", { stat = stat }))
+	table.insert(page.hints, Text.format("Grimoire.Hint.FeatCatalogue", { count = feat.count, stat = stat }))
 end
 
 local SOURCE_TEXT = {
@@ -509,7 +540,12 @@ local function spellPage(page: Page, id: string, extra: Extra?)
 	local xp = extra and extra.mastery and extra.mastery[id] or 0
 	local rank = GrimoireRules.masteryRank(xp)
 	table.insert(page.info, `Mastery: {Progression03.MasteryNames[rank]} ({xp} XP)`)
-	table.insert(page.hints, "Discover it: cast it on an expedition.")
+	local how = (SOURCE_TEXT :: any)[spell.source]
+	if how then
+		table.insert(page.hints, Text.format("Grimoire.Hint.SpellLearn", { source = how }))
+	else
+		table.insert(page.hints, Text.get("Grimoire.Hint.SpellCast"))
+	end
 	local need = Progression03.MasteryRanks[Grimoire.SpellCatalogueRank]
 	table.insert(
 		page.hints,
@@ -533,8 +569,18 @@ local function eventPage(page: Page, id: string)
 	if event.reward then
 		table.insert(page.info, `Helpers earn {event.reward.gold} gold.`)
 	end
-	table.insert(page.hints, "Discover it: be on an expedition while it runs.")
-	table.insert(page.hints, "Catalogue it: take part (gather, hunt or help) before it ends.")
+	table.insert(page.hints, Text.format("Grimoire.Hint.EventDiscover", { name = event.displayName }))
+	table.insert(page.hints, Text.format("Grimoire.Hint.EventCatalogue", { name = event.displayName }))
+end
+
+-- 0.48 guidance: how a chapter progresses, in one line (the Guide's
+-- collection ambitions use the same text).
+function GrimoireDetails.chapterHow(chapterId: string): string
+	local rank = Grimoire.SpellCatalogueRank
+	return Text.format(
+		`Guide.How.Chapter.{chapterId}`,
+		{ rank = Progression03.MasteryNames[rank], xp = Progression03.MasteryRanks[rank] }
+	)
 end
 
 -- The entry's name for lists (cheap; an unsolved secret stays hidden).

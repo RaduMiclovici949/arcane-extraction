@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
+local DisplayNames = require(Shared.Util.DisplayNames)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -48,7 +49,7 @@ local function trailRows(player: Player): any?
 			table.insert(completed, {
 				id = trail.id,
 				name = trail.name,
-				district = AuthoredJournal.Sites[trail.home] or trail.home,
+				district = AuthoredJournal.Sites[trail.home] or DisplayNames.district(trail.home),
 			})
 		end
 	end

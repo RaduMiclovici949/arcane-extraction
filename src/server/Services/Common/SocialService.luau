@@ -39,6 +39,7 @@ local InventoryService: any
 local DataService: any
 local CommsService: any
 local RaidService: any
+local SocialSafetyService: any -- 0.48 WP10 Quiet session (inert while Social048 is off)
 local SquadPing = Net.get("SquadPing")
 local InspectCard = Net.get("InspectCard")
 
@@ -132,6 +133,24 @@ function SocialService.card(target: Player, data: any, gearScore: number): { [st
 	}
 end
 
+-- 0.48 WP10 PX03-099: display names of the equipped wand, robe, trinket and
+-- bag (what others can already see on the character); spells stay private.
+local Items = require(Shared.Config.Items)
+function SocialService.gearNames(equipped: any): { string }
+	local out: { string } = {}
+	if type(equipped) ~= "table" then
+		return out
+	end
+	for _, kind in { "Wand", "Armor", "Trinket", "Bag" } do
+		local item = equipped[kind]
+		local template: any = if type(item) == "table" then Items[item.id] else nil
+		if template and type(template.displayName) == "string" then
+			table.insert(out, template.displayName)
+		end
+	end
+	return out
+end
+
 -- 0.46: may `actor` do `key` ("Invites" | "Trades" | "Duels" | "Inspect" |
 -- "Emotes") to `target`? Blocks (either way) refuse; then target's setting.
 -- May yield (Roblox friendship check) when the setting is "Friends".
@@ -140,6 +159,10 @@ function SocialService:Allows(actor: Player, target: Player, key: string): boole
 		return true
 	end
 	if CommsService and CommsService:Blocks(actor.UserId, target.UserId) then
+		return false
+	end
+	-- 0.48 WP10 PX07-35: the target's Quiet session turns asks off for now
+	if SocialSafetyService and SocialSafetyService:Quiet(target, key) then
 		return false
 	end
 	local data = DataService:GetData(target)
@@ -233,10 +256,12 @@ local function onInspect(player: Player, userId: unknown)
 		Net.get("Notify"):FireClient(player, `{target.DisplayName} keeps their card private.`, "info")
 		return
 	end
-	InspectCard:FireClient(
-		player,
-		SocialService.card(target, DataService:GetData(target), InventoryService:GetGearScore(target))
-	)
+	local card = SocialService.card(target, DataService:GetData(target), InventoryService:GetGearScore(target))
+	if FeatureFlags.isEnabled("Social048") then
+		-- 0.48 WP10 PX03-099: names of what the player visibly wears (public)
+		card.gear = SocialService.gearNames(InventoryService:GetEquipped(target))
+	end
+	InspectCard:FireClient(player, card)
 end
 
 function SocialService:Init(registry)
@@ -245,6 +270,7 @@ function SocialService:Init(registry)
 	DataService = registry.DataService
 	CommsService = registry.CommsService
 	RaidService = registry.RaidService
+	SocialSafetyService = registry.SocialSafetyService
 end
 
 function SocialService:Start()

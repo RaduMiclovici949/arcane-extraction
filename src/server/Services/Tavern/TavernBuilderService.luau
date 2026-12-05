@@ -11,6 +11,7 @@
 --   Appraiser     : appraiser counter -> value and facts of a stash item for a fee (0.47 C03)
 --   Shop          : the bar       -> buy gear with gold
 --   DummyStand    : training dummy (tag PracticeDummy, Util/TrainingDummy)
+--   LineageService: lineage service altar -> Character > Lineage (0.48 Entry048)
 --
 -- Layout (top-down, entrance at +Z): hall 96 x 72 centered on the origin,
 -- bar along the back wall, fireplace on the left, map board on the right.
@@ -20,6 +21,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local MapTags = require(ReplicatedStorage.Shared.Util.MapTags)
 local FeatureFlags = require(ReplicatedStorage.Shared.Util.FeatureFlags)
+local Text = require(ReplicatedStorage.Shared.Util.Text)
 local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local Build = require(script.Parent.Parent.Parent.Util.Build)
 local TrainingDummy = require(script.Parent.Parent.Parent.Util.TrainingDummy)
@@ -369,6 +371,31 @@ local function build()
 		station(archive, "SchoolArchive", "SCHOOL ARCHIVE", Color3.fromRGB(190, 170, 255))
 	end
 
+	-- 0.48 founder amendment (Entry048): the lineage service across from the
+	-- School Archive. After the prologue, more lineages are acquired here
+	-- (tickets, the premium roll, guaranteed purchases, Aether Shards); the
+	-- prompt opens Character > Lineage (MainMenuController).
+	if FeatureFlags.isEnabled("Entry048") and FeatureFlags.isEnabled("Identities") then
+		local altar = part(
+			root,
+			"LineageService",
+			Vector3.new(4, 3.5, 2.5),
+			CFrame.new(30, 2.25, -31),
+			DARK_WOOD,
+			Enum.Material.Wood
+		)
+		local crystal = part(
+			root,
+			"LineageCrystal",
+			Vector3.new(1.4, 2.6, 1.4),
+			CFrame.new(30, 5.3, -31) * CFrame.Angles(0, math.rad(45), 0),
+			Color3.fromRGB(150, 220, 255),
+			Enum.Material.Neon
+		)
+		crystal.CanCollide = false
+		station(altar, "LineageService", Text.get("Entry.StationSign"), Color3.fromRGB(150, 220, 255))
+	end
+
 	-- Wardrobe: wear unlocked hats, robe dyes, titles, auras
 	local wardrobe =
 		part(root, "Wardrobe", Vector3.new(4, 8, 2), CFrame.new(-hx + 3, 5, -22), DARK_WOOD, Enum.Material.Wood)
@@ -412,6 +439,21 @@ local function build()
 		Enum.Material.Wood
 	)
 	CollectionService:AddTag(dummyStand, MapTags.PracticeDummy)
+
+	-- 0.48 final acceptance (IndoorMagic048): the hall is a non-casting
+	-- social space; the training corner around the stand stays a practice
+	-- zone (Shared/Util/CastZones). Invisible, never collides or blocks rays.
+	local noCast = Instance.new("Part")
+	noCast.Name = "NoCastHall"
+	noCast.Anchored = true
+	noCast.CanCollide = false
+	noCast.CanQuery = false
+	noCast.CanTouch = false
+	noCast.Transparency = 1
+	noCast.Size = Vector3.new(WIDTH, HEIGHT + 2, DEPTH)
+	noCast.CFrame = CFrame.new(0, HEIGHT / 2, 0)
+	noCast.Parent = root
+	CollectionService:AddTag(noCast, MapTags.NoCastZone)
 
 	-- Tables and lanterns for atmosphere
 	for _, position in

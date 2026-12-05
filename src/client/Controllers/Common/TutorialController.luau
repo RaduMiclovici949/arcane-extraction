@@ -10,6 +10,10 @@
 -- Sits bottom-center above the hotbar; on touch screens it moves left of
 -- the top-right touch bar if they would overlap (Cast / Swap stay clear).
 -- Text scale follows Settings (Ui.screen). Placeholder look (final art 0.5).
+-- 0.48 WP01 (Prologue048; nil fields while off): hidden while the protected
+-- opening runs (snapshot.prologue; PrologueController shows that HUD), and
+-- renders the optional extra steps (Config/Prologue048.Extras: Ward, Path)
+-- with "Optional" instead of n/N.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -21,8 +25,14 @@ local Net = require(Shared.Net)
 local Text = require(Shared.Util.Text)
 local MapTags = require(Shared.Util.MapTags)
 local Tutorial = require(Shared.Config.Tutorial)
+local Prologue = require(Shared.Config.Prologue048)
+local Lineages = require(Shared.Config.Lineages)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
+local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
+local InputKind = require(script.Parent.Parent.Parent.Util.InputKind)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -34,6 +44,9 @@ local WIDTH, HEIGHT = 300, 104
 local BOTTOM = 150 -- above the hotbar, health / mana bars
 
 local function touchText(): boolean
+	if FeatureFlags.isEnabled("Access048") then
+		return InputKind.current() == "Touch" -- 0.48 Access: the input in use (PX06-62)
+	end
 	return UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
 end
 
@@ -61,7 +74,7 @@ local function nearest(tag: string, range: number, accept: ((BasePart) -> boolea
 	return best
 end
 
-local function targetFor(step: Tutorial.Step): Instance?
+local function targetFor(step: { station: string?, target: string? }): Instance?
 	if step.station then
 		for _, part in CollectionService:GetTagged(MapTags.Station) do
 			if part:GetAttribute("Station") == step.station and part:IsDescendantOf(workspace) then
@@ -76,8 +89,22 @@ local function targetFor(step: Tutorial.Step): Instance?
 		end)
 	elseif step.target == "Channel" then
 		return nearest(MapTags.Channel, 2000)
+	elseif step.target == "WardLane" then
+		return workspace:FindFirstChild("WardLane", true)
 	end
 	return nil
+end
+
+-- 0.48 WP01: the Path extra names the persisted family and the suggestion
+local function pathText(key: string): string
+	local lineageId = LocalPlayer:GetAttribute("Lineage")
+	local lineage = if typeof(lineageId) == "string" then Lineages.ById[lineageId] else nil
+	local path = LocalPlayer:GetAttribute("PathRecommended")
+	return Text.format(key, {
+		lineage = if lineage then lineage.displayName else "?",
+		family = if lineage then lineage.family else "?",
+		path = if typeof(path) == "string" then path else "?",
+	})
 end
 
 function TutorialController:Start()
@@ -140,6 +167,7 @@ function TutorialController:Start()
 	end, Color3.fromRGB(80, 80, 90))
 	skip.Name = "Skip"
 	skip.Position = UDim2.new(1, -64, 1, -32)
+	Modal.yieldSelection(panel)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	-- keep clear of the touch bar (top right) on small touch screens
@@ -172,7 +200,7 @@ function TutorialController:Start()
 			touchLit = nil
 		end
 	end
-	local function lightUp(step: Tutorial.Step?)
+	local function lightUp(step: any?)
 		local target = if step then targetFor(step) else nil
 		if not highlight or highlight.Parent ~= target then
 			if highlight then
@@ -202,8 +230,27 @@ function TutorialController:Start()
 		end
 	end
 
+	-- 0.48 WP08 (Ui048): the panel is the "Tutorial" foreground layer (one
+	-- teaching / hint card at a time, Util/Foreground); flag off: unchanged
+	local wanted = false
+	local function show(visible: boolean)
+		wanted = visible
+		Foreground.want("Tutorial", visible)
+		panel.Visible = visible and Foreground.allowed("Tutorial")
+	end
+	Foreground.onChanged(function()
+		panel.Visible = wanted and Foreground.allowed("Tutorial")
+	end)
+
 	local function render()
-		local step = if snapshot and snapshot.active and snapshot.step then Tutorial.ById[snapshot.step] else nil
+		local step: any = if snapshot
+				and snapshot.active
+				and snapshot.step
+			then Tutorial.ById[snapshot.step] or Prologue.ExtraById[snapshot.step]
+			else nil
+		if snapshot and snapshot.prologue then
+			step = nil -- the opening has its own HUD (PrologueController)
+		end
 		if not step then
 			clearHighlights()
 			if snapshot and wasActive and not snapshot.active and not snapshot.skipped then
@@ -211,14 +258,14 @@ function TutorialController:Start()
 				body.Text = ""
 				progress.Text = ""
 				nextButton.Visible, legal.Visible, red.Visible, skip.Visible = false, false, false, false
-				panel.Visible = true
+				show(true)
 				task.delay(6, function()
 					if not (snapshot and snapshot.active) then
-						panel.Visible = false
+						show(false)
 					end
 				end)
 			else
-				panel.Visible = false
+				show(false)
 			end
 			wasActive = snapshot ~= nil and snapshot.active == true
 			return
@@ -226,13 +273,16 @@ function TutorialController:Start()
 		wasActive = true
 		place()
 		title.Text = Text.get(`Tutorial.{step.id}.Title`)
-		body.Text = Text.get(`Tutorial.{step.id}.{if touchText() then "Touch" else "Pc"}`)
-		progress.Text = Text.format("Tutorial.Progress", { n = snapshot.index, total = snapshot.total })
+		local bodyKey = `Tutorial.{step.id}.{if touchText() then "Touch" else "Pc"}`
+		body.Text = if step.id == "Path" and snapshot.optional then pathText(bodyKey) else Text.get(bodyKey)
+		progress.Text = if snapshot.optional
+			then Text.get("Tutorial.Optional")
+			else Text.format("Tutorial.Progress", { n = snapshot.index, total = snapshot.total })
 		local deciding = step.signal == "decision"
 		legal.Visible, red.Visible = deciding, deciding
 		nextButton.Visible = not deciding and snapshot.ackIn ~= nil
 		skip.Visible = true
-		panel.Visible = true
+		show(true)
 		lightUp(step)
 	end
 
@@ -278,7 +328,7 @@ function TutorialController:Start()
 		tick += dt
 		if tick >= 2 then
 			tick = 0
-			local def = Tutorial.ById[step]
+			local def: any = Tutorial.ById[step]
 			if def and (def.target == "PublicContainer" or def.target == "Channel") then
 				lightUp(def)
 			end

@@ -31,26 +31,35 @@ export type Target = {
 
 local Admission = {}
 
-function Admission.check(member: Member, target: Target): string?
+-- The refusal and its kind (0.48 WP02: the Adventure Guide shows the actual
+-- reason): nil = admitted; else (text, "Closed" | "Level" | "Gear" | "Cooldown").
+function Admission.verdict(member: Member, target: Target): (string?, string?)
 	local region = target.region
 	if not region or not target.regionOpen then
-		return "That region isn't open yet."
+		return "That region isn't open yet.", "Closed"
 	end
 	if member.level < region.minLevel then
-		return `{region.displayName} needs wizard level {region.minLevel}. {member.name} is level {member.level}.`
+		return `{region.displayName} needs wizard level {region.minLevel}. {member.name} is level {member.level}.`,
+			"Level"
 	end
 	for _, tier in member.equippedTiers do
 		if tier > region.tier then
-			return `{member.name} has tier {tier} gear equipped; {region.displayName} allows tier {region.tier} and below.`
+			return `{member.name} has tier {tier} gear equipped; {region.displayName} allows tier {region.tier} and below.`,
+				"Gear"
 		end
 	end
 	if member.lastMapId == target.mapId and member.lastSettledAt then
 		local wait = Expedition.ReentryCooldownSeconds - (target.now - member.lastSettledAt)
 		if wait > 0 then
-			return `{member.name} can re-enter {region.displayName} in {math.ceil(wait)}s.`
+			return `{member.name} can re-enter {region.displayName} in {math.ceil(wait)}s.`, "Cooldown"
 		end
 	end
-	return nil
+	return nil, nil
+end
+
+function Admission.check(member: Member, target: Target): string?
+	local text = Admission.verdict(member, target)
+	return text
 end
 
 function Admission.squadPower(members: { Member }): number

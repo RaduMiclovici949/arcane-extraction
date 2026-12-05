@@ -197,7 +197,7 @@ local REMOTE_NAMES = {
 	"FixtureClue", -- (position: Vector3, textKey: string, seconds: number, titleKey: string?)  0.47A caster-only clue glyph / rune text (Config/Strings keys)
 	"ApplyImpulse", -- (velocity: Vector3)  knockback / pull on YOUR character (it's client-simulated)
 	"InventorySnapshot", -- (snapshot: { stash, stashSlots, equipped, carried, bagSlots, gearScore }) sent on load and after every change
-	"Notify", -- (text: string, kind: "info"|"good"|"bad")  short toast message
+	"Notify", -- (text: string, kind: "info"|"good"|"bad"|"legendary", meta: NoticeMeta?)  toast; 0.48 C-NOTE meta = { priority?, category?, key?, ttl? } (Shared/Util/NoticeRules)
 	"RunEnded", -- (summary: RunSummary)  only when no teleport happens (Studio); otherwise sent via TeleportData
 	"QuestSnapshot", -- ({ active = { { id, progress, count } }, available = { questId }, max, authored?, itemQuests = { [itemId] = { { title, state } } } (0.46 FD42.28.b) })
 	"HistorySnapshot", -- ({ history, reputation, mastery, grimoire, atlas, achievements })
@@ -282,6 +282,56 @@ local REMOTE_NAMES = {
 	"BulkOpen", -- (action: string)  a merchant's "Choose items" prompt opened a sale session
 	"StorageOverview", -- ({ containers = { { id, label, capacity, items } } })
 	"EquipPreview", -- ({ uid, kind, index?, replaces?, before, after, gearScore, plates })
+	-- 0.48 (docs/audits/0.48/CONTRACTS.md). Each lane adds its remotes ONLY under its
+	-- own marker, so parallel lanes never touch the same lines (a Request* remote
+	-- must have its handler in the same commit: tests/Security.spec).
+	-- 0.48 Prologue (WP01)
+	"RequestPrologue", -- (action: "Take"|"Replay"|"Leave"|"Keepsake"|"Lessons", arg: string?)  Prologue048: take the inspected bell, replay / leave a lesson, keepsake catch-up
+	"PrologueEvent", -- ({ kind: string, ... })  Prologue048 facts for the prologue HUD (stage, hint, inspect card, carried, channel, banked, pulse, trial, lessons, offer)
+	-- 0.48 Guide (WP02, AdventureGuideService)
+	"RequestGuide", -- (action: "View"|"Refresh"|"Pin"|"Unpin"|"Highlight"|"Dismiss"|"Track"|"Prefs"|"Catalog", arg?)  Guide048
+	"GuideSnapshot", -- ({ rev, mode, status?, primary?, alternatives, all, locked, empty?, stopPoint?, ambitions, prefs })  read model, no protected metadata
+	"GuideCatalog", -- ({ kind, rows = { { key, name, tier?, state } } })  aspirational previews (GuideGoals.catalog)
+	-- 0.48 Discovery (WP03, DiscoveryService)
+	"RequestDiscovery", -- (action: "Seen"|"Dismiss"|"Mode"|"Reset"|"View", arg: string?)  Discovery048: report a hint actually shown / dismissed, hint mode, reset hints
+	"DiscoverySnapshot", -- ({ rev, mode, states, live, hint?, help? })  Discovery048 read model: states of live features only, a hint to explain now
+	"RequestMapDirectory", -- ()  Discovery048 map service directory: the public service providers of this region with known hours
+	"MapDirectory", -- ({ rows = { { id, name, role, site, hours, services } } })  public facts only (Util/NpcDirectory)
+	-- 0.48 Targeting (FA-0.48-02)
+	-- 0.48 Feedback (WP04)
+	"FeedbackFact", -- (server -> client: { kind = "combo"|"evade", at: Vector3, element?: string, spellId?: string })  presentation fact (FeedbackService, Feedback048); SpellEnded also carries a 6th arg `result` with the flag on
+	-- 0.48 World (WP05)
+	"NpcLine", -- (server -> client: model: Model?, text: string, kind: string, speaker: string, motif: string?)  World048 NPC speech bubble / talk caption (NpcLineService); presentation only
+	"WorldMoment", -- (server -> client: { kind = "Fixture"|"Discovery", fixture?, part?, id?, title?, at? })  World048 presentation fact after a valid fixture use / a new Atlas discovery (WorldMomentService)
+	-- 0.48 Loot (WP06)
+	"RequestFavorite", -- (key: string?, on: boolean?)  Loot048: mark / unmark an item uid held anywhere or "Feat:<id>"; nil key = re-send (FavoriteService; marks only, never loss immunity)
+	"FavoriteSnapshot", -- ({ keys: { string } })  Loot048 the player's favorite marks
+	-- 0.48 Recovery (WP07)
+	"RequestRecovery", -- (action: "View"|"Seen"|"Readiness"|"Status"|"Claim", arg: string?, seq: number?)  Recovery048: recap, readiness preview, read-only timers, recovery-kit claim (InventoryService rules)
+	"RecoveryState", -- ({ kind: "Recap"|"Readiness"|"Status"|"Ack", ... })  Recovery048 read models (RecoveryRules / Readiness048); Ack = { seq, ok, key? }
+	-- 0.48 Ui (WP08)
+	-- 0.48 Access (WP09)
+	"RequestTouchLayout", -- (action: "Set"|"Reset", layout: { [controlId]: { X, Y, S? } }?, seq: number?)  Access048: save / reset the custom touch layout (SettingsService; SettingsRules.validateLayout); answered by SettingsSnapshot.layout + layoutAck { seq, ok }
+	-- 0.48 Social (WP10)
+	"RequestSquadReady", -- (action: "View"|"Ready", arg: mapId string | boolean)  Social048 squad readiness read model / your Ready mark (SquadReadinessService)
+	"SquadReadiness", -- ({ mapId, mapName, maps, rows, summary, mentoring?, match, alternatives, credit, regroup, ready })  Social048 read model, owner facts only
+	"RequestSquadCue", -- (key: string)  Social048 preset squad cue (Config/Social048.Cues; no user text; chat-eligible players only)
+	"SquadCue", -- ({ kind = "Cue"|"Sent"|"Roster"|"Status"|"Celebrate"|"Fixture", ... })  Social048 squad facts (SquadCueService)
+	"RequestMagicPlay", -- (playId: string, targetUserId: number?)  Social048 cosmetic wizard emote / harmless magic play in hubs (SocialSpaceService)
+	"MagicPlay", -- ({ userId, play, target? })  Social048 to viewers whose Emotes privacy allows the actor
+	"RequestSocialSafety", -- (action: "View"|"Quiet", on: boolean?)  Social048 Quiet session (asks off for now) (SocialSafetyService)
+	"SocialSafety", -- ({ quiet, presetWords })  Social048 your session safety state
+	"RequestStories", -- ()  Social048 your player-stories journal (PlayerStoryService)
+	"StoriesSnapshot", -- ({ totals, entries = { { at, text } } })  Social048 verified facts only
+	-- 0.48 Return (WP11, ReturnService)
+	"RequestRecap", -- (action: "Open"|"Dismiss"|"Keepsake")  Return048: re-open / dismiss the welcome-back recap; opt-in keepsake claim (ED-0.48-05, TutorialService:ClaimKeepsake)
+	"RecapSnapshot", -- ({ tier, title, sub, critical?, entries = { { id, group, text, action? } }, more, footer, empty? })  Return048 read model from owner facts only
+	-- 0.48 Analytics (WP12)
+	-- 0.48 Entry (founder amendment: main menu, characters, awakening, school)
+	"RequestEntry", -- (action: "View" | "Awaken")  Entry048 (IdentityService): View -> EntrySnapshot; Awaken = reveal the saved free initial lineage roll in the Awakening Chamber (Tavern, stage "Awaken" only; never rolls)
+	"EntrySnapshot", -- ({ stage, lineage?, awakened?, path, pathLevel, school, schoolOpen, level, gold, runs, rank, lineages, lineageSlots })  Entry048 character facts for the main menu / character selection / chamber; lineage is nil until revealed
+	-- 0.48 Inventory (founder amendment: inventory, equipment, spells screens)
+	-- 0.48 Home (founder reassessment: housing, crafting, research, professions, explainers)
 }
 
 local FOLDER_NAME = "Remotes"

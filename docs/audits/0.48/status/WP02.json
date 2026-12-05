@@ -1,0 +1,107 @@
+{
+ "_comment": "0.48 WP02 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX01-19": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Util/GuideSources.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: decision order; is deterministic; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX01-20": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: alternatives distinct and never padded; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX01-21": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau, src/shared/Config/Strings048/Guide.luau; tests/Guide048.spec.luau: sends a read model; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX01-22": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: interests, session length and a peaceful preference; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX01-23": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: Track / Pin / Dismiss / Prefs; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX01-24": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/client/Controllers/Common/GuideController.luau, src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau; tests/Guide048.spec.luau: secret destinations are rejected; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX01-27": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideGoals.luau, src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: personal ambitions; expired pin; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX01-28": {
+  "status": "EXTERNAL",
+  "evidence": "Stopping points implemented (GuideRules.stopPoint, GuideSources justSettled; tests/Guide048.spec.luau); \"15-minute sessions viable\" needs a human playtest. Note docs/audits/0.48/GUIDE.md §9"
+ },
+ "PX02-09": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, src/server/Util/GuideSources.luau, src/server/Services/Common/QueueService.luau, src/server/Util/Admission.luau; tests/Guide048.spec.luau: not enough gear; no candidates; stale availability; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX02-10": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau; tests/Guide048.spec.luau: interests, session length and a peaceful preference; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-11": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: save reload; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-12": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/shared/Config/Strings048/Guide.luau; tests/Guide048.spec.luau: decision order; note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX02-13": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Util/GuideSources.luau; tests/Guide048.spec.luau: decision order; dismissed recovery; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-14": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau, src/client/Controllers/Common/GuideController.luau; tests/Guide048.spec.luau: primary stays stable (refresh); note docs/audits/0.48/GUIDE.md; runtime: docs/audits/0.48/runtime/B03_guide.md (Studio PC, 2026-12-05)"
+ },
+ "PX02-15": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: primary stays stable; sends a read model; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-16": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: decision order (Track / pin); note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-17": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau, docs/audits/0.48/GUIDE.md §7; tests/Guide048.spec.luau: no daily list, streak or dismissal cost exists; Track / Pin / Dismiss / Prefs; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-18": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: squad eligibility; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-19": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Activities.luau, src/shared/Util/GuideRules.luau; tests/Guide048.spec.luau: interests, session length and a peaceful preference; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-20": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideGoals.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: personal ambitions; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-21": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideGoals.luau; tests/Guide048.spec.luau: public study spell breaks down along its real prerequisite chain; rooms and collections; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-22": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideGoals.luau; tests/Guide048.spec.luau: spoilers stay hidden; note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-23": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideGoals.luau, src/server/Services/Common/AdventureGuideService.luau (GuideCatalog); tests/Guide048.spec.luau: rooms and collections (catalog); expired pin (Catalog); note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-24": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/AdventureGuideService.luau (celebrate, NoticeRules reward meta); tests/Guide048.spec.luau: service code; Studio benchmark step 7 (not run); note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-25": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau (stopPoint), src/server/Util/GuideSources.luau (justSettled); tests/Guide048.spec.luau: decision rules; Studio benchmark step 10 (not run); note docs/audits/0.48/GUIDE.md"
+ },
+ "PX02-26": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/GuideRules.luau, src/server/Services/Common/AdventureGuideService.luau; tests/Guide048.spec.luau: duplicate acceptance is idempotent; pins are capped; highlight; note docs/audits/0.48/GUIDE.md"
+ }
+}

@@ -357,7 +357,16 @@ return function(Runtime: any, Test: any)
 				"KitT2",
 				"KitT3",
 				"KitT4",
+				-- A08 guaranteed lineages (MOCK), approved by the founder 2026-12-05
+				-- (0.3 v1.1 prices 49..1499; approved existing requirement, not new scope)
+				"LineageCommon",
+				"LineageDivine",
+				"LineageEpic",
+				"LineageLegendary",
+				"LineageMythical",
+				"LineageRare",
 				"LineageRoll",
+				"LineageUncommon",
 				"MarketSlot",
 				"PathRandom",
 				"PathUnlock",

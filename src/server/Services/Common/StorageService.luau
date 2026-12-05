@@ -246,7 +246,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 			return
 		end
 		local _, buy = StorageRules.planRefill(data.Stash, data.Packed or {}, preset.Consumables)
-		local quote = ShopService:QuoteMissing(buy)
+		local quote = ShopService:QuoteMissing(buy, player)
 		if action == "RefillQuote" then
 			Net.get("PresetQuote"):FireClient(player, { index = index, quote = quote, refill = true })
 			return
@@ -315,7 +315,7 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		if action == "Quote" then
 			Net.get("PresetQuote"):FireClient(player, {
 				index = index,
-				quote = ShopService:QuoteMissing(missing),
+				quote = ShopService:QuoteMissing(missing, player),
 			})
 			return
 		end
@@ -325,7 +325,8 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 		local ok, problem = ShopService:BuyMissing(player, missing, version :: string)
 		if not ok then
 			bad(player, problem or Text.get("Storage.PurchaseFailed"))
-			Net.get("PresetQuote"):FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing) })
+			Net.get("PresetQuote")
+				:FireClient(player, { index = index, quote = ShopService:QuoteMissing(missing, player) })
 			return
 		end
 		Notify:FireClient(player, Text.get("Storage.BoughtTheMissingPieces"), "good")
@@ -383,6 +384,13 @@ local function onPreset(player: Player, index: unknown, action: unknown, version
 	send(player, data)
 end
 
+-- 0.48 WP07: OnConfiscated(callback(player, runId, items)) after an arrest
+-- took pouch items (read-only copies of the removed instances).
+local confiscatedCallbacks: { (Player, string, { any }) -> () } = {}
+function StorageService:OnConfiscated(callback: (Player, string, { any }) -> ())
+	table.insert(confiscatedCallbacks, callback)
+end
+
 -- Settlement step (exposed for tests): pouch confiscation on arrest, and
 -- quick-slot refs to items that no longer exist are cleared.
 function StorageService:Settle(_player: Player, data: any, summary: any)
@@ -399,10 +407,17 @@ function StorageService:Settle(_player: Player, data: any, summary: any)
 		for _, uid in storage.PouchBefore or {} do
 			before[uid] = true
 		end
+		local taken: { any } = {}
 		for _, uid in StorageRules.pouchConfiscated(storage.Pouch, brought, before) do
 			local index = indexOf(storage.Pouch, uid)
 			if index then
-				table.remove(storage.Pouch, index)
+				table.insert(taken, table.remove(storage.Pouch, index))
+			end
+		end
+		-- 0.48 WP07: the run recap lists confiscated pouch items (RecoveryService).
+		if #taken > 0 then
+			for _, callback in confiscatedCallbacks do
+				task.spawn(callback, _player, tostring(summary.runId), taken)
 			end
 		end
 	end

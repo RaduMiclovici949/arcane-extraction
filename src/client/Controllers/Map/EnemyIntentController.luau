@@ -24,6 +24,9 @@ local MapTags = require(Shared.Util.MapTags)
 local Behavior = require(Shared.Config.EnemyBehavior)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local ShapeFx = require(script.Parent.Parent.Parent.Util.ShapeFx)
+local Text = require(Shared.Util.Text)
+local FeedbackRules = require(Shared.Util.FeedbackRules)
+local FeedbackFx = require(script.Parent.Parent.Parent.Util.FeedbackFx)
 
 local SAFE = Color3.fromRGB(0, 158, 115) -- Okabe-Ito green: step here
 local DECOY = Color3.fromRGB(190, 190, 190)
@@ -33,6 +36,40 @@ local EnemyIntentController = {}
 
 local folder: Folder
 local guiFolder: ScreenGui
+local feedbackOn = false -- 0.48 WP04 (Feedback048): hierarchy + personality; off = 0.47 unchanged
+
+-- 0.48 WP04 PX03-017: the telegraph level of an attack (rank, elite, boss)
+-- and its look; critical, so Effect intensity never reduces it.
+local function tellCue(kind: string, model: Instance?, hazard: string?): FeedbackRules.Cue
+	local info = {
+		rank = if model then model:GetAttribute("EnemyRank") :: number? else nil,
+		elite = model ~= nil and model:GetAttribute("EliteProfile") ~= nil,
+		boss = model ~= nil and model:GetAttribute("EncounterId") ~= nil,
+		hazard = hazard,
+	}
+	return FeedbackRules.cue(FeedbackRules.tellLevel(kind, info), FeedbackFx.fx())
+end
+
+-- 0.48 WP04 PX03-011: the family's own preparation motif on the attacker.
+local function familyTell(model: Instance?)
+	if not model or not model:IsA("Model") then
+		return
+	end
+	local info = FeedbackRules.encounter({
+		EnemyType = model:GetAttribute("EnemyType"),
+		AuthoredEnemyId = model:GetAttribute("AuthoredEnemyId"),
+		EncounterId = model:GetAttribute("EncounterId"),
+	})
+	if info then
+		FeedbackFx.motif(info.tell, model:GetPivot().Position, Color3.fromRGB(255, 255, 255), 1, 3, 0.5, true)
+	end
+end
+
+local function tellCaption(level: FeedbackRules.Cue)
+	if level.caption then
+		FeedbackFx.cue(if level.level >= 4 then "Tell.Deadly" else "Tell.Heavy", Text.get(level.caption))
+	end
+end
 
 local function badge(parent: Instance, look: Behavior.StateLook): Frame
 	local holder = Instance.new("Frame")
@@ -120,6 +157,18 @@ local function watch(model: Instance)
 		local rank = model:GetAttribute("EnemyRank")
 		if typeof(rankName) == "string" and typeof(rank) == "number" and rank > 1 then
 			caption(board, `{rankName} {string.rep("^", rank - 1)}`, 54, 11)
+		end
+		if feedbackOn then
+			-- 0.48 WP04 PX03-013: the personality the canon gives it
+			local info = FeedbackRules.encounter({
+				EnemyType = model:GetAttribute("EnemyType"),
+				AuthoredEnemyId = model:GetAttribute("AuthoredEnemyId"),
+				EncounterId = model:GetAttribute("EncounterId"),
+			})
+			if info then
+				board.Size = UDim2.fromOffset(140, 84)
+				caption(board, Text.get(`Ui.Feedback.Personality.{info.personality}`), 68, 11)
+			end
 		end
 	end
 	model:GetAttributeChangedSignal("AIState"):Connect(refresh)
@@ -214,7 +263,13 @@ local function onTelegraph(data: any)
 		for _, shape in (if type(data.decoys) == "table" then data.decoys else {}) :: { any } do
 			ShapeFx.draw(folder, shape, frame, DECOY, 0.8, duration)
 		end
-		if type(data.label) == "string" then
+		if feedbackOn then
+			local cue = tellCue("Pattern", data.model)
+			local label = if type(data.label) == "string" then `{cue.glyph} {data.label}` else cue.glyph
+			floatingText(frame.Position, label, color, duration)
+			familyTell(data.model)
+			tellCaption(cue)
+		elseif type(data.label) == "string" then
 			floatingText(frame.Position, data.label, color, duration)
 		end
 		return
@@ -247,12 +302,25 @@ local function onTelegraph(data: any)
 	}):Play()
 	Debris:AddItem(ring, duration + 0.1)
 	Debris:AddItem(fill, duration + 0.1)
-	floatingText(at, "!!", color, duration)
+	if feedbackOn then
+		-- greater danger: more outlines, more marks, a (capped, motion-safe) pulse
+		local cue = tellCue(kind, data.model)
+		for i = 2, cue.outlines do
+			local outline = FeedbackFx.ring(at, radius + (i - 1) * 0.5, color, duration, 0.5, cue.pulseHz)
+			Debris:AddItem(outline, duration + 0.1)
+		end
+		floatingText(at, cue.glyph, color, duration)
+		familyTell(data.model)
+		tellCaption(cue)
+	else
+		floatingText(at, "!!", color, duration)
+	end
 end
 
 function EnemyIntentController:Init(_registry) end
 
 function EnemyIntentController:Start()
+	feedbackOn = FeedbackFx.enabled()
 	folder = Instance.new("Folder")
 	folder.Name = "EnemyTells"
 	folder.Parent = workspace

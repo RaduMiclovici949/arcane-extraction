@@ -65,6 +65,13 @@ local canSurrender = RateLimit.new(2)
 type Entry = { token: number, surrendered: boolean, prompts: { ProximityPrompt } }
 local downed: { [Player]: Entry } = {}
 local counter = 0
+local revivedCallbacks: { (Player, Player) -> () } = {}
+
+-- 0.48 WP10 (read-only hook, no behaviour change): callback(target, reviver)
+-- after a completed revive (the real fact Social048 recognises).
+function DownedService:OnRevived(callback: (Player, Player) -> ())
+	table.insert(revivedCallbacks, callback)
+end
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Downed")
@@ -128,6 +135,9 @@ local function revive(target: Player, reviver: Player)
 		humanoid.Health = math.max(humanoid.Health, humanoid.MaxHealth * Expedition.ReviveHealthFraction)
 	end
 	Notify:FireClient(target, Text.format("Downed.RevivedYou", { DisplayName = reviver.DisplayName }), "good")
+	for _, callback in revivedCallbacks do
+		task.spawn(callback, target, reviver)
+	end
 end
 
 -- Repeat-pair history lives in the officer's save (0.45 AE-SEC-004), so the

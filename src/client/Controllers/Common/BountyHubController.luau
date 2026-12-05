@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local DisplayNames = require(ReplicatedStorage.Shared.Util.DisplayNames)
 
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -49,8 +50,8 @@ function BountyHubController:Start()
 				local label = Ui.label(
 					rows,
 					Text.format("Ui.BountyHub.WantedHighestLevel", {
-						region = row.region,
-						district = row.district,
+						region = DisplayNames.region(row.region),
+						district = DisplayNames.district(row.district),
 						count = row.count,
 						level = row.level,
 						word = word,

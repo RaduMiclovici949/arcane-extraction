@@ -12,6 +12,14 @@
 -- SettingsService); with pins the tracker shows only the pinned quests and
 -- the waypoint follows the first pinned one. The "Quest tracker" HUD
 -- setting hides the tracker.
+-- 0.48 WP03 (Discovery048; PX02-27..38): with the server's quest copy
+-- (QuestSnapshot.copy, server Util/QuestCopy) each row leads with a plain
+-- action summary and a "Details" button opens the rest: relevance tier and
+-- place, requirements, missing prerequisites and how to get them, steps,
+-- the claim step, what happens on failure, the giver's line for this state
+-- and the full story. With no pins the tracker shows ONE primary quest
+-- (Shared/Util/QuestTracker) plus "+N more", and only its waypoint shows.
+-- With the flag off no copy arrives and everything is as in 0.47.
 
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
@@ -26,6 +34,8 @@ local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ItemUi = require(Util.ItemUi)
 local Stations = require(Util.Stations)
+local DiscoveryState = require(Util.DiscoveryState)
+local QuestTracker = require(Shared.Util.QuestTracker)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -66,6 +76,38 @@ function QuestController:Start()
 	local snapshot: any = nil
 	local remaining: { [string]: any } = {}
 	local shownHints: { [string]: boolean } = {}
+	local expanded: { [string]: boolean } = {} -- 0.48 WP03 detail rows
+	-- 0.48 WP03: the primary quest (nil = no copy / flag off / pins rule)
+	local function focusId(): string?
+		if not snapshot or #SettingsController:Pins() > 0 then
+			return nil
+		end
+		local active: { QuestTracker.Active } = {}
+		local any = false
+		for _, entry in snapshot.active or {} do
+			local copy = DiscoveryState.questCopy(entry.id)
+			any = any or copy ~= nil
+			table.insert(active, {
+				id = entry.id,
+				progress = entry.progress,
+				required = entry.count,
+				tier = copy and copy.tier,
+			})
+		end
+		for _, entry in snapshot.authored or {} do
+			if entry.active then
+				local copy = DiscoveryState.questCopy(entry.id)
+				any = any or copy ~= nil
+				table.insert(active, {
+					id = entry.id,
+					progress = entry.progress,
+					required = entry.required,
+					tier = copy and copy.tier,
+				})
+			end
+		end
+		return if any then QuestTracker.primary(active, {}) else nil
+	end
 	local marker = Instance.new("BillboardGui")
 	marker.Name = "QuestWaypoint"
 	marker.Size = UDim2.fromOffset(180, 40)
@@ -92,8 +134,14 @@ function QuestController:Start()
 		local label = ""
 		if snapshot and LocalPlayer:GetAttribute("QuestWaypoints") == true then
 			local anyPinned = #SettingsController:Pins() > 0
+			local focus = focusId()
 			for _, entry in snapshot.authored or {} do
-				if entry.active and entry.nextAnchor and (not anyPinned or pinned(entry.id)) then
+				if
+					entry.active
+					and entry.nextAnchor
+					and (not anyPinned or pinned(entry.id))
+					and (focus == nil or focus == entry.id)
+				then
 					target = anchorPart(entry.nextAnchor)
 					if target then
 						label = `{entry.title}: {entry.nextLabel or "objective"}`
@@ -122,12 +170,15 @@ function QuestController:Start()
 		if not snapshot then
 			return
 		end
+		DiscoveryState.absorbQuestSnapshot(snapshot)
 		local lines: { string } = {}
+		local lineIds: { string } = {}
 		local anyPinned = #SettingsController:Pins() > 0
 		for _, entry in snapshot.active do
 			local def = Quests.ById[entry.id]
 			if def and (not anyPinned or pinned(entry.id)) then
 				table.insert(lines, `• {def.displayName}: {entry.progress}/{entry.count}`)
+				table.insert(lineIds, entry.id)
 			end
 		end
 		table.clear(remaining)
@@ -143,7 +194,14 @@ function QuestController:Start()
 					lines,
 					`{entry.title} ({entry.progress}/{entry.required}) · {entry.nextLabel or "Return to the giver"}`
 				)
+				table.insert(lineIds, entry.id)
 			end
+		end
+		-- 0.48 WP03 (PX02-30): one primary quest in the tracker, the rest one tap away
+		local focus = focusId()
+		local focusAt = focus and table.find(lineIds, focus)
+		if focusAt and #lines > 1 then
+			lines = { lines[focusAt], Text.format("Ui.QuestCopy.MoreActive", { count = #lines - 1 }) }
 		end
 		for _, prompt in CollectionService:GetTagged("AuthoredQuestPrompt") do
 			showObjective(prompt)
@@ -167,6 +225,71 @@ function QuestController:Start()
 		local function header(text: string)
 			order += 1
 			Ui.label(list, text, UDim2.new(1, -8, 0, 22), nil, 14, Ui.Colors.Gold).LayoutOrder = order
+		end
+		-- 0.48 WP03 quest copy rows ------------------------------------------
+		local function note(text: string)
+			order += 1
+			local height = 18 + 15 * math.floor(#text / 90)
+			local label = Ui.label(list, text, UDim2.new(1, -8, 0, height), nil, 12, Ui.Colors.Muted)
+			label.LayoutOrder = order
+		end
+		local function summaryOf(id: string, fallback: string): string
+			local copy = DiscoveryState.questCopy(id)
+			return if copy then copy.summary else fallback
+		end
+		local function detailsAction(actions: { ItemUi.Action }, id: string)
+			if DiscoveryState.questCopy(id) then
+				table.insert(actions, {
+					text = Text.get(if expanded[id] then "Ui.QuestCopy.Hide" else "Ui.QuestCopy.Details"),
+					onClick = function()
+						expanded[id] = not expanded[id]
+						refresh()
+					end,
+				})
+			end
+		end
+		local function details(id: string, active: boolean, progress: number?, required: number?)
+			local copy = DiscoveryState.questCopy(id)
+			if not copy or not expanded[id] then
+				return
+			end
+			note(Text.format("Ui.QuestCopy.TierWhere", {
+				tier = Text.get(`Ui.QuestCopy.Tier.{copy.tier}`),
+				where = copy.where,
+			}))
+			for _, text in copy.requirements do
+				note(Text.format("Ui.QuestCopy.Needs", { text = text }))
+			end
+			for _, after in copy.after do
+				note(Text.format("Ui.QuestCopy.After", { text = after.how }))
+			end
+			for index, step in copy.steps do
+				note(Text.format("Ui.QuestCopy.Step", { n = index, text = step }))
+			end
+			note(Text.format("Ui.QuestCopy.Finish", { text = copy.finish }))
+			note(Text.format("Ui.QuestCopy.Failure", { text = copy.failure }))
+			if copy.auto then
+				note(Text.format("Ui.QuestCopy.Auto", { text = copy.auto }))
+			end
+			if copy.clue and shownHints[id] then
+				note(Text.format("Ui.QuestCopy.Clue", { text = copy.clue }))
+			end
+			local state = QuestTracker.state(active, progress, required)
+			local line = if state == "ready"
+				then copy.lines.ready
+				elseif state == "active" then Text.format("QuestCopy.Line.ProgressOf", {
+					done = progress or 0,
+					total = required or #copy.steps,
+					next = copy.steps[math.min(#copy.steps, (progress or 0) + 1)] or copy.summary,
+				})
+				else copy.lines.offer
+			note(Text.format("Ui.QuestCopy.Says", { text = line }))
+			local story = copy.story or {}
+			for _, text in { story.offer, story.turnIn, story.lore } do
+				if type(text) == "string" and text ~= "" then
+					note(Text.format("Ui.QuestCopy.Story", { text = text }))
+				end
+			end
 		end
 		header(Text.format("Ui.Quest.Active", { activeTotal = activeTotal, max = snapshot.max }))
 		for _, entry in snapshot.active do
@@ -195,14 +318,16 @@ function QuestController:Start()
 						end,
 					})
 				end
+				detailsAction(actions, def.id)
 				ItemUi.row(
 					list,
 					order,
-					`{def.displayName} ({entry.progress}/{entry.count})  ·  {def.description}`,
+					`{def.displayName} ({entry.progress}/{entry.count})  ·  {summaryOf(def.id, def.description)}`,
 					Ui.Colors.Gold,
 					actions,
 					150
 				)
+				details(def.id, true, entry.progress, entry.count)
 			end
 		end
 		header(
@@ -263,30 +388,35 @@ function QuestController:Start()
 				local minutes = math.max(0, math.ceil((untilTime - workspace:GetServerTimeNow()) / 60))
 				hint ..= if window.open then ` Eclipse closes in {minutes} min.` else ` Eclipse opens in {minutes} min.`
 			end
-			ItemUi.row(list, order, `{text} · {entry.detail} {hint}`, Ui.Colors.Gold, actions, 72)
+			detailsAction(actions, id)
+			ItemUi.row(list, order, `{text} · {summaryOf(id, entry.detail)} {hint}`, Ui.Colors.Gold, actions, 72)
+			details(id, entry.active == true, entry.progress, entry.required)
 		end
 		for _, questId in snapshot.available do
 			local def = Quests.ById[questId]
 			if def and (typeof(giver) ~= "string" or giver == "" or def.giver == giver) then
 				order += 1
 				local who = Quests.Givers[def.giver].displayName
+				local offer: { ItemUi.Action } = {
+					{
+						text = "Accept",
+						onClick = function()
+							Net.get("RequestQuestAccept"):FireServer(def.id)
+						end,
+					},
+				}
+				detailsAction(offer, def.id)
 				ItemUi.row(
 					list,
 					order,
-					`{def.displayName}{if def.police then " (police)" else ""}  ·  {def.description}  ·  {who}  ·  {rewardText(
+					`{def.displayName}{if def.police then " (police)" else ""}  ·  {summaryOf(def.id, def.description)}  ·  {who}  ·  {rewardText(
 						def
 					)}`,
 					1,
-					{
-						{
-							text = "Accept",
-							onClick = function()
-								Net.get("RequestQuestAccept"):FireServer(def.id)
-							end,
-						},
-					},
+					offer,
 					72
 				)
+				details(def.id, false)
 			end
 		end
 	end

@@ -475,6 +475,25 @@ SHAPES[31] = SHAPES[30] .. "\nExtras.MasteryChoice:table"
 SHAPES[32] = SHAPES[31] .. "\nIdentity.Secondary:string"
 -- v33 (0.47 H OB-G-46): the bounded recent run outcome history
 SHAPES[33] = SHAPES[32] .. "\nExpedition.Recent:table"
+-- v34 (0.48 WP00): touch layout + the player-experience block
+SHAPES[34] = SHAPES[33]
+	.. "\nSettings.Layout:table"
+	.. "\nExperience:table"
+	.. "\nExperience.Discovery:table"
+	.. "\nExperience.DiscoveryMode:string"
+	.. "\nExperience.Favorites:table"
+	.. "\nExperience.Guide:table"
+	.. "\nExperience.Guide.Dismissed:table"
+	.. "\nExperience.Guide.Interests:table"
+	.. "\nExperience.Guide.Mode:string"
+	.. "\nExperience.Guide.Pins:table"
+	.. "\nExperience.Guide.Primary:string"
+	.. "\nExperience.Guide.Session:string"
+	.. "\nExperience.Return:table"
+	.. "\nExperience.Return.LastSeen:number"
+	.. "\nExperience.Return.RecapAt:number"
+-- v35 (0.48 founder amendment, Entry048): the character creation stage
+SHAPES[35] = SHAPES[34] .. "\nIdentity.Creation:string"
 
 local function shapeOf(value: any, path: string, out: { string })
 	for key, child in value do

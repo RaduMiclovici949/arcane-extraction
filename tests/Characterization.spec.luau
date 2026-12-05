@@ -236,6 +236,24 @@ local ADDED: { { string } } = {
 	{ "Extras.MasteryChoice" }, -- v31 (0.47 G02 spell mastery choices)
 	{ "Identity.Secondary" }, -- v32 (0.47 G-dual dual-identity secondary)
 	{ "Expedition.Recent" }, -- v33 (0.47 H OB-G-46 recent run outcomes)
+	{
+		"Settings.Layout",
+		"Experience",
+		"Experience.Discovery",
+		"Experience.DiscoveryMode",
+		"Experience.Favorites",
+		"Experience.Guide",
+		"Experience.Guide.Dismissed",
+		"Experience.Guide.Interests",
+		"Experience.Guide.Mode",
+		"Experience.Guide.Pins",
+		"Experience.Guide.Primary",
+		"Experience.Guide.Session",
+		"Experience.Return",
+		"Experience.Return.LastSeen",
+		"Experience.Return.RecapAt",
+	}, -- v34 (0.48 WP00 touch layout + player-experience block)
+	{ "Identity.Creation" }, -- v35 (0.48 founder amendment: Entry048 creation stage)
 }
 
 -- Template keys whose contents are player data (an item, an id -> value map),
@@ -285,6 +303,11 @@ local DATA_HOLDERS = {
 	["Social.Recent"] = true,
 	["Identity.Paths"] = true,
 	["Identity.Archive"] = true,
+	-- v34 (0.48 WP00): id -> value maps
+	["Settings.Layout"] = true,
+	["Experience.Discovery"] = true,
+	["Experience.Favorites"] = true,
+	["Experience.Guide.Dismissed"] = true,
 }
 
 local function isUnderDataHolder(path: string): boolean

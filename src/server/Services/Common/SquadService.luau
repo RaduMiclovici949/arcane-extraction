@@ -30,6 +30,7 @@ local SquadService = {}
 
 local RaidService
 local SocialService: any
+local SocialSafetyService: any -- 0.48 WP10 invite limits (inert while Social048 is off)
 local squads: { [string]: Squad } = {}
 local squadOf: { [Player]: Squad } = {}
 local fillPool: { Player } = {} -- 0.3 auto-fill (see SetAutoFill)
@@ -163,6 +164,10 @@ local function onInvite(player: Player, targetUserId: unknown)
 		)
 		return
 	end
+	-- 0.48 WP10 PX07-35: repeated or declined invites wait (Social048)
+	if SocialSafetyService and not SocialSafetyService:Ask(player, target, "Squad") then
+		return
+	end
 	invites[target] = invites[target] or {}
 	invites[target][player.UserId] = os.clock() + Squads.InviteSeconds
 	SquadInvite:FireClient(target, player.UserId, player.DisplayName)
@@ -185,6 +190,9 @@ local function onRespond(player: Player, fromUserId: unknown, accept: unknown)
 	local inviter = Players:GetPlayerByUserId(fromUserId :: number)
 	if not accept or not inviter or os.clock() > expires then
 		if inviter and accept == false then
+			if SocialSafetyService then
+				SocialSafetyService:Declined(inviter, player, "Squad")
+			end
 			Notify:FireClient(
 				inviter,
 				Text.format("Squad.DeclinedYourInvite", { DisplayName = player.DisplayName }),
@@ -257,9 +265,15 @@ function SquadService:SetAutoFill(player: Player, on: boolean)
 	end
 end
 
+-- 0.48 WP10 (read only): players waiting in this server's squad-fill pool.
+function SquadService:FillPoolSize(): number
+	return #fillPool
+end
+
 function SquadService:Init(registry)
 	RaidService = registry.RaidService
 	SocialService = registry.SocialService
+	SocialSafetyService = registry.SocialSafetyService
 end
 
 local function onAutoFill(player: Player, on: unknown)

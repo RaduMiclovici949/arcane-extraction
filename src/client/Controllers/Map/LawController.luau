@@ -18,7 +18,10 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Net = require(Shared.Net)
 local MapTags = require(Shared.Util.MapTags)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
+local Handbook = require(script.Parent.Parent.Parent.Util.Handbook)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local LocalPlayer = Players.LocalPlayer
 local LawController = {}
@@ -129,6 +132,10 @@ function LawController:Start()
 	local board = Ui.panel(gui, UDim2.fromOffset(260, 220), UDim2.new(1, -12, 0.5, 0), Vector2.new(1, 0.5))
 	board.Visible = false
 	Ui.label(board, Text.get("Ui.Law.BountyBoardByDistrict"), UDim2.new(1, -20, 0, 24), UDim2.fromOffset(10, 6), 14)
+	if FeatureFlags.isEnabled("Ui048") then
+		-- 0.48 Home lane: what wanted levels, witnesses and bounties mean
+		Handbook.button(board, "Wanted").Position = UDim2.new(1, -32, 0, 6)
+	end
 	local rows = Ui.list(board, UDim2.new(1, -20, 1, -40), UDim2.fromOffset(10, 34))
 	Net.get("BountyBoard").OnClientEvent:Connect(function(list: any)
 		if type(list) ~= "table" then
@@ -141,7 +148,10 @@ function LawController:Start()
 		for index, row in list do
 			local label = Ui.label(
 				rows,
-				Text.format("Ui.Law.WantedLevel", { district = row.district, count = row.count, level = row.level }),
+				Text.format(
+					"Ui.Law.WantedLevel",
+					{ district = DisplayNames.district(row.district), count = row.count, level = row.level }
+				),
 				UDim2.new(1, -8, 0, 20),
 				nil,
 				12
@@ -236,7 +246,7 @@ function LawController:Start()
 					) :: TextLabel
 				label.Text = Text.format(
 					"Ui.Law.LastSeen",
-					{ district = if typeof(district) == "string" then district else "?" }
+					{ district = DisplayNames.district(if typeof(district) == "string" then district else nil) }
 				)
 			elseif marker then
 				marker:Destroy()

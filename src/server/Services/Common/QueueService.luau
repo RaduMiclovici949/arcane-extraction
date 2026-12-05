@@ -20,6 +20,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Maps = require(Shared.Config.Maps)
 local Text = require(Shared.Util.Text)
+local Refusal = require(Shared.Util.Refusal) -- 0.48 WP07 next action (Recovery048)
+local RecoveryConfig = require(Shared.Config.Recovery048)
 local Net = require(Shared.Net)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
 local Regions = require(Shared.Config.Regions)
@@ -59,56 +61,82 @@ local function notifyAll(players: { Player }, text: string, kind: string)
 	end
 end
 
--- Why this member can't go right now (nil = ready).
-local function blockedReason(member: Player, map: Maps.MapDef): string?
+-- Why this member can't go right now (nil = ready), and its kind (0.48 WP02:
+-- "Busy" | "Closed" | "Level" | "Gear" | "Cooldown", read by the Adventure Guide).
+local function blockedWhy(member: Player, map: Maps.MapDef): (string?, string?)
 	if not DataService:IsLoaded(member) or RaidService:IsInRun(member) or TravelService:IsTraveling(member) then
-		return `{member.DisplayName} isn't ready.`
+		return `{member.DisplayName} isn't ready.`, "Busy"
 	end
 	if FeatureFlags.isEnabled("Admission") or Regions.ByMapId[map.id] and Regions.ByMapId[map.id].flag ~= nil then
 		local facts = ExpeditionService:AdmissionMember(member)
 		if not facts then
-			return `{member.DisplayName} isn't ready.`
+			return `{member.DisplayName} isn't ready.`, "Busy"
 		end
 		local regionId = StableIds.region(map.id)
 		local region = regionId and Regions.ById[regionId]
 		local open = region ~= nil
 			and region.mapId == map.id
 			and (region.flag == nil or FeatureFlags.isEnabled(region.flag))
-		return Admission.check(facts, { mapId = map.id, region = region, regionOpen = open, now = os.time() })
+		return Admission.verdict(facts, { mapId = map.id, region = region, regionOpen = open, now = os.time() })
 	end
 	local score = InventoryService:GetGearScore(member)
 	if score < map.gearScore.min or score > map.gearScore.max then
-		return `{map.displayName} needs gear score {map.gearScore.min}-{map.gearScore.max}. {member.DisplayName} has {score}.`
+		return `{map.displayName} needs gear score {map.gearScore.min}-{map.gearScore.max}. {member.DisplayName} has {score}.`,
+			"Gear"
 	end
-	return nil
+	return nil, nil
 end
 
--- Police (DESIGN §5): solo only [DEFAULT], issued loadout so no gear score check.
-local function joinAsPolice(player: Player, map: Maps.MapDef)
+-- 0.48 WP02 (read only, changes nothing): would this player be admitted to
+-- `mapId` now? nil = yes; else (the same text the queue shows, its kind).
+-- A region that isn't live (flag / AuthoredWorld) is "Closed".
+function QueueService:Admission(player: Player, mapId: string): (string?, string?)
+	local map = Maps.ById[mapId]
+	if not map or not regionEnabled(mapId) then
+		return Text.get("Guide.Why.Closed"), "Closed"
+	end
+	return blockedWhy(player, map)
+end
+
+-- 0.48 WP02 (read only): would this player be accepted for a Watch patrol
+-- now? nil = yes; else (the queue's own refusal text, its kind). Same checks,
+-- same order as joinAsPolice.
+local function policeBlocked(player: Player): (string?, string?)
 	if SquadService:GetMembers(player) then
-		Notify:FireClient(player, Text.get("Queue.PoliceJoinAloneLeave"), "bad")
-		return
+		return Text.get("Queue.PoliceJoinAloneLeave"), "Squad"
 	end
 	if not DataService:IsLoaded(player) or RaidService:IsInRun(player) or TravelService:IsTraveling(player) then
-		return
+		return `{player.DisplayName} isn't ready.`, "Busy"
 	end
-	-- 0.3 A15 (wired in 0.46): wizard level 20 + the Watch qualification
-	-- (WATCH.001 issues data.Quests.WatchLicense); A16/GC B.20 suspension
 	local data = DataService:GetData(player)
 	local level = data and data.Level or 1
 	local licensed = data ~= nil and data.Quests ~= nil and data.Quests.WatchLicense ~= nil
 	if not LawRules.canQualify(level, licensed) then
-		Notify:FireClient(
-			player,
-			if level < LawRules.WatchMinLevel
-				then Text.format("Queue.TheArcaneWatchTakes", { WatchMinLevel = LawRules.WatchMinLevel })
-				else Text.get("Queue.QualifyWithTheWatch"),
-			"bad"
-		)
-		return
+		if level < LawRules.WatchMinLevel then
+			return Text.format("Queue.TheArcaneWatchTakes", { WatchMinLevel = LawRules.WatchMinLevel }), "Level"
+		end
+		return Text.get("Queue.QualifyWithTheWatch"), "Unavailable"
 	end
 	if data and data.Law and data.Law.SuspendedUntilQuest then
-		Notify:FireClient(player, Text.get("Queue.YourWatchQualificationIs"), "bad")
+		return Text.get("Queue.YourWatchQualificationIs"), "Unavailable"
+	end
+	return nil, nil
+end
+
+function QueueService:PoliceAdmission(player: Player): (string?, string?)
+	return policeBlocked(player)
+end
+
+-- Police (DESIGN §5): solo only [DEFAULT], issued loadout so no gear score check.
+-- 0.3 A15 (wired in 0.46): wizard level 20 + the Watch qualification
+-- (WATCH.001 issues data.Quests.WatchLicense); A16/GC B.20 suspension
+-- (policeBlocked above; a busy player is refused quietly, as before).
+local function joinAsPolice(player: Player, map: Maps.MapDef)
+	local refusal, kind = policeBlocked(player)
+	if refusal then
+		if kind ~= "Busy" then
+			Notify:FireClient(player, refusal, "bad")
+		end
 		return
 	end
 	if not RaidService:StartRun(player, map.id, nil, "Police") then
@@ -116,7 +144,7 @@ local function joinAsPolice(player: Player, map: Maps.MapDef)
 	end
 	local teleporting = TravelService:ToMap(player, map.id, function()
 		RaidService:CancelRun(player)
-		Notify:FireClient(player, Text.get("Queue.CouldntReachTheMap"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
 		Notify:FireClient(player, Text.format("Queue.ReportingForDutyIn", { displayName = map.displayName }), "info")
@@ -139,13 +167,13 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 		return
 	end
 	if not regionEnabled(map.id) then
-		Notify:FireClient(player, Text.get("Queue.ThatRegionIsntOpen"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.ThatRegionIsntOpen"), "bad")
 		return
 	end
 	-- From the Tavern map board, or your house's Teleport Circle (UPDATE_0.2 §5)
 	local kind = PlaceInfo.kind()
 	if kind == "Neighborhood" and (not BuildingService or BuildingService:GetLevel(player, "TeleportCircle") <= 0) then
-		Notify:FireClient(player, Text.get("Queue.BuildATeleportCircle"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.BuildATeleportCircle"), "bad")
 		return
 	elseif kind ~= "Tavern" and kind ~= "Neighborhood" then
 		return
@@ -157,13 +185,14 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local members = SquadService:GetMembers(player) or { player }
 	if not SquadService:IsLeader(player) then
-		Notify:FireClient(player, Text.get("Queue.OnlyTheSquadLeader"), "bad")
+		Notify:FireClient(player, Refusal.text("Queue.OnlyTheSquadLeader"), "bad")
 		return
 	end
 	for _, member in members do
-		local reason = blockedReason(member, map)
+		local reason, why = blockedWhy(member, map)
 		if reason then
-			notifyAll(members, reason, "bad")
+			-- 0.48 WP07 (Recovery048): the refusal plus its next legitimate action
+			notifyAll(members, Refusal.append(reason, if why then RecoveryConfig.VerdictNext[why] else nil), "bad")
 			return
 		end
 	end
@@ -183,7 +212,7 @@ local function onRequestJoinMap(player: Player, mapId: unknown, role: unknown)
 
 	local teleporting = TravelService:ToMapTogether(started, map.id, function()
 		cancelAll()
-		notifyAll(started, Text.get("Queue.CouldntReachTheMap"), "bad")
+		notifyAll(started, Refusal.text("Queue.CouldntReachTheMap"), "bad")
 	end)
 	if teleporting then
 		notifyAll(started, Text.format("Queue.TravellingTo", { displayName = map.displayName }), "info")

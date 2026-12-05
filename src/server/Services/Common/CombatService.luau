@@ -47,6 +47,7 @@ export type DamageInfo = {
 	direct: boolean?, -- 0.47A: a direct hit (projectile impact / beam), not an area or a tick
 	healthLost: number?, -- 0.47A (OnDamaged facts only): health actually lost, after shields and plates
 	trait: string?, -- 0.47 E closure: the boss piece trait that dealt it (never re-triggers boss traits)
+	combo: string?, -- 0.48 WP04: the approved spell combo element that applied (Config/Spells `combo`); presentation fact only
 }
 
 -- 0.47A shield options (Spells/Shield): what happens when a hit breaks it
@@ -74,6 +75,7 @@ local StatusService
 local InventoryService
 local RaidService
 local damagedCallbacks: { (Humanoid, DamageInfo) -> () } = {}
+local evadedCallbacks: { (Humanoid, DamageInfo) -> () } = {} -- 0.48 WP04
 local healingCallbacks: { (Humanoid, Player, number) -> () } = {}
 local killedCallbacks: { (Humanoid, Player?) -> () } = {}
 local plateBrokenCallbacks: { (Player) -> () } = {}
@@ -276,6 +278,18 @@ function CombatService:HasShield(humanoid: Humanoid): boolean
 	return shieldTotal(humanoid) > 0
 end
 
+-- 0.48 WP01 Ward lesson (ED-0.48-07, FE11): a harmless practice pulse in the
+-- Tavern lane. Only active shields take it, by their real absorb rules and
+-- hooks; health and plates are never touched and nothing else reacts (no
+-- OnDamaged fact). Returns how much the shields absorbed (0 = unshielded).
+function CombatService:AbsorbPractice(humanoid: Humanoid, info: DamageInfo): number
+	if humanoid.Health <= 0 or info.amount ~= info.amount or info.amount <= 0 then
+		return 0
+	end
+	local remaining = absorbWithShields(humanoid, info.amount, false, info)
+	return math.max(0, info.amount - remaining)
+end
+
 ---------------------------------------------------------------------------
 -- Damage and healing
 ---------------------------------------------------------------------------
@@ -377,6 +391,11 @@ function CombatService:ApplyDamage(humanoid: Humanoid, info: DamageInfo): number
 		return 0
 	end
 	if StatusService:IsInvulnerable(humanoid) then
+		-- 0.48 WP04: a hit that i-frames (dodge roll...) ignored, as a fact for
+		-- presentation (FeedbackService); nothing about the outcome changes
+		for _, callback in evadedCallbacks do
+			task.spawn(callback, humanoid, info)
+		end
 		return 0
 	end
 
@@ -551,6 +570,12 @@ end
 
 function CombatService:OnDamaged(callback: (Humanoid, DamageInfo) -> ())
 	table.insert(damagedCallbacks, callback)
+end
+
+-- 0.48 WP04: fires when a hit was ignored because the target is
+-- invulnerable (Dodge roll i-frames and the like). Presentation only.
+function CombatService:OnEvaded(callback: (Humanoid, DamageInfo) -> ())
+	table.insert(evadedCallbacks, callback)
 end
 
 ---------------------------------------------------------------------------

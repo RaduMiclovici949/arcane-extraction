@@ -37,6 +37,8 @@ local Projectile = require(Shared.Util.Projectile)
 local BroomCast = require(Shared.Util.BroomCast)
 local CollisionGroups = require(Shared.Util.CollisionGroups)
 local FixtureRules = require(Shared.Util.FixtureRules)
+local CastZones = require(Shared.Util.CastZones)
+local CastZoneConfig = require(Shared.Config.CastZones048)
 local SpellsFolder = script.Parent.Parent.Parent.Spells
 local Context = require(SpellsFolder.Context)
 local Objects = require(SpellsFolder.Objects)
@@ -194,8 +196,18 @@ end
 -- Casting
 ---------------------------------------------------------------------------
 
+-- 0.48 final acceptance: one Tavern keeper line per KeeperEvery seconds.
+local keeperSaid: { [Player]: number } = {}
+
 local function reject(player: Player, seq: number, reason: string)
 	CastRejected:FireClient(player, seq, reason)
+	if reason == "Indoors" then
+		local now = os.clock()
+		if now - (keeperSaid[player] or -math.huge) >= CastZoneConfig.KeeperEvery then
+			keeperSaid[player] = now
+			Notify:FireClient(player, Text.get("SpellService.TavernNoCast"), "info")
+		end
+	end
 end
 
 -- Can this player cast anything right now? Returns a reason if not, else
@@ -208,6 +220,11 @@ local function readyToCast(player: Player, legalUtility: boolean?): (string?, Mo
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not character or not humanoid or not root or humanoid.Health <= 0 then
 		return "Dead", nil, nil, nil
+	end
+	-- 0.48 final acceptance (IndoorMagic048): no live casting inside the
+	-- Tavern hall, training corner excepted. Refused before mana / cooldown.
+	if CastZones.blockedInWorld(root.Position) then
+		return "Indoors", nil, nil, nil
 	end
 	if StateService and not StateService:CanFight(player) and not (legalUtility and StateService:IsGhost(player)) then
 		return "Ghost", nil, nil, nil -- ghosts can't fight (DESIGN §3)
@@ -644,6 +661,7 @@ function SpellService:Start()
 	Players.PlayerRemoving:Connect(function(player)
 		channels[player] = nil
 		windUps[player] = nil
+		keeperSaid[player] = nil
 		MasteryUse.forget(useLedger, player)
 	end)
 end

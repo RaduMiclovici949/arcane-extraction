@@ -1,0 +1,43 @@
+{
+ "_comment": "0.48 WP13 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX08-51": {
+  "status": "INTEGRATED",
+  "evidence": "PX-G0: v0.47 07373bf accepted (FA-0.47-17); EXECUTION_STATE.md gates"
+ },
+ "PX08-52": {
+  "status": "INTEGRATED",
+  "evidence": "status/*.json (540 rows) -> reconcile048.py clean -> RECONCILIATION_TABLES.md; lane notes map requirement -> file / test"
+ },
+ "PX08-53": {
+  "status": "EXTERNAL",
+  "evidence": "lane tests check real-fact sourcing (Guide, Return, Analytics, Loot honest presentation); confirming no placeholder at runtime needs the independent reviewer (docs/UPDATE_0.48.md §6)"
+ },
+ "PX08-54": {
+  "status": "INTEGRATED",
+  "evidence": "reconcile048.py: 65/65 catalogue files, 132 GDE rows; BIBLE_COVERAGE.md"
+ },
+ "PX08-55": {
+  "status": "INTEGRATED",
+  "evidence": "all 0.48 systems flagged off in Release (tests/Release047H); full suite 2509/2509 incl. every 0.47 spec; unflagged ED-01/02 listed in docs/UPDATE_0.48.md §2"
+ },
+ "PX08-56": {
+  "status": "INTEGRATED",
+  "evidence": "docs/UPDATE_0.48.md §5 founder review list"
+ },
+ "PX08-57": {
+  "status": "INTEGRATED",
+  "evidence": "docs/audits/0.48/HANDOFFS.md (tools/audit/handoff048.py)"
+ },
+ "PX08-58": {
+  "status": "EXTERNAL",
+  "evidence": "independent review by founder / designated human / evidence-based ChatGPT; Claude does not self-certify"
+ },
+ "PX08-59": {
+  "status": "INTEGRATED",
+  "evidence": "docs/audits/0.48/BIBLE_COVERAGE.md: 42 sections + omission / consistency checks"
+ },
+ "PX08-60": {
+  "status": "INTEGRATED",
+  "evidence": "docs/UPDATE_0.48.md §6: no runtime, enjoyment, retention or launch claims"
+ }
+}

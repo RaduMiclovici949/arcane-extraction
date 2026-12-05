@@ -386,6 +386,51 @@ local Steps: { Step } = {
 			data.Expedition.Recent = {}
 		end
 	end,
+	-- v34 (0.48 WP00): Settings.Layout (custom touch layout) and the Experience block
+	-- (Discovery / Guide / Favorites / Return). Additive, write-if-absent: nothing
+	-- existing changes, nothing is granted, unknown fields are kept.
+	function(data)
+		if type(data.Settings) == "table" and type(data.Settings.Layout) ~= "table" then
+			data.Settings.Layout = {}
+		end
+		if type(data.Experience) ~= "table" then
+			data.Experience = {}
+		end
+		local experience = data.Experience
+		if type(experience.Discovery) ~= "table" then
+			experience.Discovery = {}
+		end
+		if type(experience.DiscoveryMode) ~= "string" then
+			experience.DiscoveryMode = "Full"
+		end
+		if type(experience.Guide) ~= "table" then
+			experience.Guide = {}
+		end
+		local guide = experience.Guide
+		guide.Pins = if type(guide.Pins) == "table" then guide.Pins else {}
+		guide.Primary = if type(guide.Primary) == "string" then guide.Primary else ""
+		guide.Interests = if type(guide.Interests) == "table" then guide.Interests else {}
+		guide.Session = if type(guide.Session) == "string" then guide.Session else ""
+		guide.Dismissed = if type(guide.Dismissed) == "table" then guide.Dismissed else {}
+		guide.Mode = if type(guide.Mode) == "string" then guide.Mode else "Full"
+		if type(experience.Favorites) ~= "table" then
+			experience.Favorites = {}
+		end
+		if type(experience.Return) ~= "table" then
+			experience.Return = { LastSeen = 0, RecapAt = 0 }
+		end
+	end,
+	-- v35 (0.48 founder amendment, Entry048): Identity.Creation. A profile that
+	-- already has a lineage finished creation long ago ("Done"); one without
+	-- a lineage never had its free initial roll ("Awaken"). Write-if-absent,
+	-- nothing is granted or rolled here.
+	function(data)
+		local identity = data.Identity
+		if type(identity) == "table" and type(identity.Creation) ~= "string" then
+			local lineage = identity.Lineage
+			identity.Creation = if type(lineage) == "string" and lineage ~= "" then "Done" else "Awaken"
+		end
+	end,
 }
 
 local SaveMigrations = {}

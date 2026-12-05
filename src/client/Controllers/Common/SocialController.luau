@@ -16,6 +16,7 @@ local Net = require(Shared.Net)
 local Achievements = require(Shared.Config.Achievements)
 local Collections047 = require(Shared.Config.Collections047)
 local Text = require(Shared.Util.Text)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Cosmetics = require(Shared.Config.Cosmetics)
 local SquadPlay = require(Shared.Config.SquadPlay)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
@@ -66,7 +67,11 @@ function SocialController:Start()
 	local bar = Instance.new("Frame")
 	bar.BackgroundTransparency = 1
 	bar.Size = UDim2.fromOffset(360, 32)
-	bar.Position = UDim2.new(0, 90, 1, -40)
+	-- 0.48 redesign: the Menu button is wider (HUD dock above it), so the
+	-- emote bar starts after it instead of under it
+	local touch = game:GetService("UserInputService").TouchEnabled
+	local barX = if not FeatureFlags.isEnabled("Ui048") then 90 elseif touch then 126 else 112
+	bar.Position = UDim2.new(0, barX, 1, if FeatureFlags.isEnabled("Ui048") and touch then -44 else -40)
 	bar.Parent = gui
 	local open = false
 	local buttons: { TextButton } = {}
@@ -128,7 +133,7 @@ function SocialController:Start()
 	LocalPlayer:GetAttributeChangedSignal("InRun"):Connect(function()
 		ask.Visible = inSquad()
 	end)
-	local requests = Ui.label(gui, "", UDim2.fromOffset(320, 60), UDim2.new(0, 90, 1, -110), 14)
+	local requests = Ui.label(gui, "", UDim2.fromOffset(320, 60), UDim2.new(0, barX, 1, -110), 14)
 	requests.TextYAlignment = Enum.TextYAlignment.Bottom
 	local askLines: { { text: string, at: number } } = {}
 	Net.get("LootRequest").OnClientEvent:Connect(function(_userId: number, name: string, kind: string)
@@ -172,6 +177,10 @@ function SocialController:Start()
 		end
 		table.insert(lines, `Lineage: {info.lineage or "unknown"}   Path: {info.path or "none"}`)
 		table.insert(lines, `Gear score: {info.gearScore}`)
+		-- 0.48 WP10 PX03-099 (Social048): what they visibly wear
+		if type(info.gear) == "table" and #info.gear > 0 then
+			table.insert(lines, Text.format("Ui.SocialHub.Wearing", { list = table.concat(info.gear, ", ") }))
+		end
 		local badges = {}
 		for _, id in info.badges or {} do
 			-- 0.47 G seams (OB-G-27): collection completion achievements by name too

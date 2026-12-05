@@ -31,6 +31,7 @@ local Shared = ReplicatedStorage.Shared
 local Items = require(Shared.Config.Items)
 local Spells = require(Shared.Config.Spells)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local ItemRules = require(Shared.Util.ItemRules)
 local Factions = require(Shared.Config.Factions)
 local Secrets = require(Shared.Config.Secrets)
@@ -135,7 +136,7 @@ local function journalTitles(data: any): ({ [string]: string }, { [string]: stri
 			local secret = Secrets.ById[id]
 			atlas[id] = if secret
 				then secret.displayName
-				else AuthoredJournal.Sites[id] or AuthoredJournal.Secrets[id] or id
+				else AuthoredJournal.Sites[id] or AuthoredJournal.Secrets[id] or DisplayNames.safe(id)
 		end
 	end
 	return grimoire, atlas
@@ -341,7 +342,7 @@ local function grantMasteryXp(player: Player, data: any, spellId: string, weight
 			player,
 			Text.format(
 				"ProgressExtras.SpellMasteryIsNow",
-				{ spellId = spellId, masteryName = ProgressRules.masteryName(rank) }
+				{ spellId = DisplayNames.spell(spellId), masteryName = ProgressRules.masteryName(rank) }
 			),
 			"good"
 		)

@@ -6,6 +6,14 @@
 --   RequestQuestPin(questId, on)          tracked quests (FD42.21.b)
 --   RequestMapMarker("Add", x, z) / ("Remove", index)   personal markers (FD42.39.a)
 --   -> SettingsSnapshot({ prefs, pins, markers, mapId }) to that player
+-- 0.48 Access (WP09, flag Access048; contract C-OWN): owner of
+-- Settings.Layout[controlId] = { X, Y, S } (save v34), the custom touch layout.
+--   RequestTouchLayout("Set", layout, seq) / ("Reset", nil, seq)
+--   validated by SettingsRules.validateLayout: a whole layout, all entries
+--   valid or refused (the saved one stays); the snapshot then carries
+--   `layout` (cleaned: a bad saved entry falls back to its default) and
+--   `layoutAck = { seq, ok }` for the request (TxAck on the client).
+--   Flag off: the remote does nothing and the snapshot has no layout.
 -- Settings change nothing the server trusts: they are display / input choices.
 
 local Players = game:GetService("Players")
@@ -15,6 +23,7 @@ local Shared = ReplicatedStorage.Shared
 local Settings = require(Shared.Config.Settings)
 local SettingsRules = require(Shared.Util.SettingsRules)
 local PlaceInfo = require(Shared.Util.PlaceInfo)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
 
@@ -25,6 +34,7 @@ local Snapshot = Net.get("SettingsSnapshot")
 local canSet = RateLimit.new(0.1)
 local canPin = RateLimit.new(0.25)
 local canMark = RateLimit.new(0.25)
+local canLayout = RateLimit.new(0.5) -- [DEFAULT] (0.48 autonomous design)
 local prefCallbacks: { (Player, string) -> () } = {} -- 0.47 C03: OnPrefChanged
 
 local function mapKey(): string
@@ -41,23 +51,36 @@ local function prefsOf(player: Player): { [string]: any }?
 	return data.Settings.Prefs
 end
 
-local function send(player: Player)
+local function accessOn(): boolean
+	return FeatureFlags.isEnabled("Access048")
+end
+
+local function send(player: Player, layoutAck: { seq: number, ok: boolean }?)
 	local stored = prefsOf(player)
 	if not stored then
 		return
 	end
-	Snapshot:FireClient(player, {
+	local snapshot: { [string]: any } = {
 		prefs = SettingsRules.resolve(stored),
 		pins = SettingsRules.pinsOf(stored),
 		markers = SettingsRules.markersOf(stored, mapKey()),
 		mapId = mapKey(),
-	})
+	}
+	if accessOn() then
+		local data = DataService:GetData(player)
+		snapshot.layout = SettingsRules.layoutOf(data and data.Settings)
+		snapshot.layoutAck = layoutAck
+	end
+	Snapshot:FireClient(player, snapshot)
 end
 
 -- Validation order: types/range (SettingsRules) -> rate limit -> loaded -> rules
 local function onSetPref(player: Player, key: unknown, value: unknown)
 	if type(key) ~= "string" or Settings.Prefs[key] == nil or not canSet(player) then
 		return
+	end
+	if not SettingsRules.active(Settings.Prefs[key]) then
+		return -- 0.48: a flagged pref (e.g. Targeting048) can't be set while its flag is off
 	end
 	local stored = prefsOf(player)
 	if not stored then
@@ -111,6 +134,31 @@ local function onMarker(player: Player, action: unknown, a: unknown, b: unknown)
 	send(player)
 end
 
+-- 0.48 Access: types -> NaN / range (SettingsRules) -> rate limit -> loaded
+-- -> flag. "Set" replaces the whole layout atomically; "Reset" clears it.
+local function onTouchLayout(player: Player, action: unknown, layout: unknown, seq: unknown)
+	if action ~= "Set" and action ~= "Reset" then
+		return
+	end
+	local ack = if type(seq) == "number" and seq == seq and seq >= 0 and seq <= 1e9 and seq % 1 == 0 then seq else 0
+	local ok, normalized = true, nil
+	if action == "Set" then
+		ok, normalized = SettingsRules.validateLayout(layout)
+	end
+	if not canLayout(player) or not accessOn() then
+		return
+	end
+	local data = DataService:GetData(player)
+	if not data then
+		return
+	end
+	if ok then
+		data.Settings = if type(data.Settings) == "table" then data.Settings else { Prefs = {} }
+		data.Settings.Layout = if action == "Reset" then {} else normalized
+	end
+	send(player, { seq = ack, ok = ok })
+end
+
 -- Owner API: the resolved prefs (defaults for anything unset).
 function SettingsService:Get(player: Player): { [string]: any }
 	local stored = prefsOf(player)
@@ -130,6 +178,7 @@ function SettingsService:Start()
 	Net.get("RequestSetPref").OnServerEvent:Connect(onSetPref)
 	Net.get("RequestQuestPin").OnServerEvent:Connect(onPin)
 	Net.get("RequestMapMarker").OnServerEvent:Connect(onMarker)
+	Net.get("RequestTouchLayout").OnServerEvent:Connect(onTouchLayout)
 	DataService:OnLoaded(function(player: Player)
 		send(player)
 	end)

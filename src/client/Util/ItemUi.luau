@@ -10,6 +10,9 @@ local Traits = require(Shared.Config.Traits)
 local ItemRules = require(Shared.Util.ItemRules)
 local Text = require(Shared.Util.Text)
 local Identification = require(Shared.Util.Identification)
+local DisplayNames = require(Shared.Util.DisplayNames)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local Rarity = require(Shared.Config.Rarity) :: any
 local Ui = require(script.Parent.Ui)
 
 local ItemUi = {}
@@ -28,12 +31,15 @@ function ItemUi.name(item: any): string
 		return Identification.name(item) -- 0.47 E OB-E-22: "Unidentified Mythical relic"
 	end
 	local template = Items[item.id]
-	local name = if template then template.displayName else item.id
+	local name = if template then template.displayName else DisplayNames.item(item.id)
 	if item.c and template and template.kind == "Valuable" then
 		name = `{ItemRules.conditionOf(item)} {name}` -- e.g. "Pristine Pocket Watch"
 	end
 	if item.bound then
 		name ..= " (bound)"
+	end
+	if item.o == "intro" then -- 0.48 WP01 (ED-0.48-04): the intro bell's origin tag
+		name ..= ` · {Text.get("Ui.Prologue.Card.Keepsake")}`
 	end
 	return name
 end
@@ -81,6 +87,18 @@ function ItemUi.detail(templateId: string): string
 	return ""
 end
 
+-- 0.48 WP08 / PX06-41 (Ui048): a row coloured by rarity also names the
+-- rarity, so rarity never depends on colour alone. Returns nil when the
+-- colour is not a rarity colour (tier colours, plain text).
+function ItemUi.rarityTag(color: Color3): string?
+	for _, id in Rarity.Order do
+		if Ui.rarityColor(id) == color then
+			return id
+		end
+	end
+	return nil
+end
+
 -- A row: colored text on the left, action buttons on the right.
 function ItemUi.row(
 	list: Instance,
@@ -99,6 +117,12 @@ function ItemUi.row(
 	Instance.new("UICorner").Parent = row
 
 	local width = buttonWidth or 58
+	if typeof(tier) == "Color3" and FeatureFlags.isEnabled("Ui048") then
+		local tag = ItemUi.rarityTag(tier)
+		if tag and not string.find(text, tag, 1, true) then
+			text = `{tag} · {text}`
+		end
+	end
 	local nameLabel = Ui.label(
 		row,
 		text,

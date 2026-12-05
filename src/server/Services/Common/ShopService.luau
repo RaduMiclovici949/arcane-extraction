@@ -13,6 +13,13 @@
 -- RequestBuy(offerId): the client names an OFFER, never a price. The server
 -- looks up the price, checks the gates and stash space BEFORE taking gold,
 -- then spends the gold and creates the item straight into the stash.
+-- 0.48 ED-0.48-02 (OB-H-104, both profiles: a pricing correctness fix, no
+-- flag): a tome of a spell the player already knows, with no copy held, is a
+-- replacement copy. Every shop charges the Spellbook's own replacement quote
+-- for it (Util/Spellbook.quote, the same function RequestReplacementTome
+-- charges), so the two can never differ. The first-learning price is
+-- unchanged; a known spell whose copy is still held keeps the shop price
+-- (the Spellbook offers no replacement then either).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -69,6 +76,14 @@ local function offerHere(offerId: string): Shops.Offer?
 	return Shops.Vendor047ById[shop][offerId]
 end
 
+-- 0.48 ED-0.48-02: what this player pays for this offer (the replacement
+-- quote for a known spell with no copy held, else the offer price).
+function ShopService.priceFor(data: any, templateId: string, price: number): number
+	local spellId = Spellbook.spellOf(templateId)
+	local replacement = if spellId and data then Spellbook.quote(data, spellId) else nil
+	return if replacement then replacement.price else price
+end
+
 -- Why this player can't buy this offer right now (nil = allowed).
 local function gateReason(data: any, offer: Shops.Offer): string?
 	if offer.houseTier and Relocation.facilityTier(data) < offer.houseTier then
@@ -116,9 +131,10 @@ local function onRequestBuy(player: Player, offerId: unknown)
 		return
 	end
 	-- Pay + grant in one all-or-nothing step (InventoryService:Transact, 0.25 WP3)
+	local price = ShopService.priceFor(data, offer.templateId, offer.price)
 	local ok, failure = InventoryService:Transact(player, {
 		reason = `Shop:{offer.templateId}`,
-		spendGold = offer.price,
+		spendGold = price,
 		takeMaterials = offer.materials,
 		grantToStash = { { templateId = offer.templateId } },
 	})
@@ -132,10 +148,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 					and string.sub(failure, 1, 11) == "not enough "
 					and failure ~= "not enough gold"
 				then Text.format("Shop.NotEnoughMaterials", { material = string.sub(failure, 12) })
-				elseif failure == "not enough gold" then Text.format(
-					"Shop.NotEnoughGoldNeeded",
-					{ price = offer.price }
-				)
+				elseif failure == "not enough gold" then Text.format("Shop.NotEnoughGoldNeeded", { price = price })
 				else Text.get("Shop.PurchaseFailedNothingWas"),
 			"bad"
 		)
@@ -143,7 +156,7 @@ local function onRequestBuy(player: Player, offerId: unknown)
 	end
 	Notify:FireClient(
 		player,
-		Text.format("Shop.BoughtForGoldIts", { displayName = template.displayName, price = offer.price }),
+		Text.format("Shop.BoughtForGoldIts", { displayName = template.displayName, price = price }),
 		"good"
 	)
 end
@@ -154,18 +167,25 @@ local function tierOf(templateId: string): number?
 end
 
 -- 0.46 FD42.30.b: price the missing pieces of a preset (Tavern list, in
--- stock now). Pure read; nil outside the Tavern.
-function ShopService:QuoteMissing(missing: { string }): PresetQuote.Quote?
+-- stock now). Pure read; nil outside the Tavern. 0.48 ED-0.48-02: with the
+-- player, a known spell's tome is priced at its replacement quote.
+function ShopService:QuoteMissing(missing: { string }, player: Player?): PresetQuote.Quote?
 	if PlaceInfo.kind() ~= "Tavern" then
 		return nil
 	end
-	return PresetQuote.quote(missing, ReleaseGates.liveOffersById(Shops.TavernById), tierOf, os.time())
+	local data = if player then DataService:GetData(player) else nil
+	local reprice = if data
+		then function(templateId: string, price: number): number
+			return ShopService.priceFor(data, templateId, price)
+		end
+		else nil
+	return PresetQuote.quote(missing, ReleaseGates.liveOffersById(Shops.TavernById), tierOf, os.time(), reprice)
 end
 
 -- Buys exactly the quote the player saw (same version) in one
 -- all-or-nothing transaction. Returns ok, problem.
 function ShopService:BuyMissing(player: Player, missing: { string }, version: string): (boolean, string?)
-	local quote = ShopService:QuoteMissing(missing)
+	local quote = ShopService:QuoteMissing(missing, player)
 	if not quote or #quote.lines == 0 then
 		return false, "Nothing to buy here."
 	end

@@ -32,6 +32,7 @@ local SpellPatterns = require(Shared.Util.SpellPatterns)
 local Util = script.Parent.Parent.Parent.Util
 local Ui = require(Util.Ui)
 local ShapeFx = require(Util.ShapeFx)
+local FeedbackFx = require(Util.FeedbackFx)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -190,8 +191,17 @@ local HANDLERS: { [string]: Handler } = {
 		fadeOut(ball, life)
 	end,
 	flash = function(style, fact, life, _radius)
-		local core =
-			fxPart("BossCueFlash", Vector3.one * 3, CFrame.new(fact.at + CHEST), Color3.new(1, 1, 1), 0.15, life)
+		-- 0.48 WP04 photosensitivity gate (Feedback048 only; flag off = 0.47)
+		local look = if FeedbackFx.enabled() then FeedbackFx.flashStyle(os.clock()) else nil
+		local coreColor = if look and not look.white then style.color else Color3.new(1, 1, 1)
+		local core = fxPart(
+			"BossCueFlash",
+			Vector3.one * 3,
+			CFrame.new(fact.at + CHEST),
+			coreColor,
+			if look then look.transparency else 0.15,
+			life
+		)
 		core.Shape = Enum.PartType.Ball
 		fadeOut(core, life, Vector3.one)
 		local halo = fxPart("BossCueFlash", Vector3.one * 4.5, CFrame.new(fact.at + CHEST), style.color, 0.5, life)

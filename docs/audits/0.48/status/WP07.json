@@ -1,0 +1,208 @@
+{
+ "_comment": "0.48 WP07 requirement status. Lanes edit only their own file. Statuses: OPEN, IMPLEMENTED (code + Lune test on lane branch), INTEGRATED (merged on integration/update-0.48), RUNTIME_VERIFIED (recorded Studio run in docs/audits/0.48/runtime), ACCEPTED (independent reviewer only), EXCLUDED, BLOCKED, DEFERRED_0.5/0.6/0.65, EXTERNAL (human playtest / real device / platform evidence). evidence = files, tests, notes.",
+ "PX01-29": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/RecoveryService.luau, src/shared/Util/RecoveryRules.luau.view/choices, src/client/Util/RecapView.luau, src/server/Util/Readiness048.luau (Ghost / loss rows); tests/Recovery048.spec.luau \"a defeat: recorded reason and cause ...\""
+ },
+ "PX05-01": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.reasonClass/recap, src/shared/Config/Recovery048.luau.Reasons, src/server/Services/Common/RecoveryService.luau settle step 'Recovery'; tests/Recovery048.spec.luau \"technical ends are told apart from play\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
+ },
+ "PX05-02": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.recap (Lost = not owned after every settlement step incl. Restoration Sigils); tests/Recovery048.spec.luau \"a defeat: recorded reason and cause, actually lost vs given back by a Sigil\""
+ },
+ "PX05-03": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.recap Kept + view.retained (gold, stash, level, house, progress); tests/Recovery048.spec.luau \"view: retained facts after a loss\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
+ },
+ "PX05-04": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.recap Cause = recorded DeathCause text only (Defeated); tests/Recovery048.spec.luau \"technical ends ... never get a cause or a tip\""
+ },
+ "PX05-05": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.suggestion (lossClass Fall / Hostile / Self only); tests/Recovery048.spec.luau \"long lists are capped ... a tip needs recorded evidence\""
+ },
+ "PX05-06": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Strings048/Recovery.luau (neutral titles: 'Expedition lost'), src/client/Util/RecapView.luau; tests/Recovery048.spec.luau \"no Recovery text sells anything\""
+ },
+ "PX05-07": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/RecoveryService.luau (recap pushed on arrival / after settlement; no new wait), MapSessionService unchanged; tests/Recovery048.spec.luau \"the settlement step saves the recap of THIS record once\""
+ },
+ "PX05-08": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Util/RecapView.luau Details toggle (region, run time, item counts, XP split via DebriefService:AttachDebrief); tests/Recovery048.spec.luau \"the settlement step saves the recap ... AttachDebrief\""
+ },
+ "PX05-09": {
+  "status": "RUNTIME_VERIFIED",
+  "evidence": "src/shared/Config/Recovery048.luau.Choices, src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau (no rematch button); tests/Recovery048.spec.luau \"there is no rematch button\"; runtime: docs/audits/0.48/runtime/B07_recovery.md (Studio PC, 2026-12-05)"
+ },
+ "PX05-10": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.choices, src/client/Util/RecapView.luau, src/server/Services/Common/RecoveryService.luau; tests/Recovery048.spec.luau \"after any loss the choices are ... never a store; no recovery module can open a purchase\""
+ },
+ "PX05-11": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.choices Recover (kit / inbox), src/server/Services/Common/RecoveryService.luau Claim -> InventoryService:ClaimFree; tests/Recovery048.spec.luau \"recovery can't be farmed\""
+ },
+ "PX05-12": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau (NoGear / NoGearKit / GearBelow / KitGap) + MapBoardWindow.previewHooks, src/client/Controllers/Common/RecoveryController.luau; tests/Recovery048.spec.luau \"states loss, Ghost protection ... warns weak gear\""
+ },
+ "PX05-13": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.choices ChangeActivity -> Adventure Guide (peaceful Contract / Artisan / Quest rows), src/client/Util/RecapView.luau; tests/Recovery048.spec.luau \"after any loss the choices ...\""
+ },
+ "PX05-14": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.view repeated (Activities.LossStreakRecovery), guide row Recovery.Practice via AdventureGuideService:RegisterSource; tests/Recovery048.spec.luau \"registers a valid, flag-gated practice row; view: ... repeated failures\""
+ },
+ "PX05-15": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.choices Practice (Tavern training corner, existing Util/TrainingDummy), guide row; tests/Recovery048.spec.luau \"registers a valid, flag-gated practice row\""
+ },
+ "PX05-16": {
+  "status": "INTEGRATED",
+  "evidence": "Strings048/Recovery KitNote / NoGearKit / Next.ClaimWait, src/server/Util/Readiness048.luau; tests/Recovery048.spec.luau \"states loss ... warns weak gear\""
+ },
+ "PX05-17": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.recap Free (bound lost items via InventoryService:OnRunItemsLost), KitNote text; tests/Recovery048.spec.luau \"a defeat: ... free-kit count\""
+ },
+ "PX05-18": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/RecoveryService.luau (no grant path; Claim = InventoryService:ClaimFree rules only; recap once per run id); tests/Recovery048.spec.luau \"recovery can't be farmed\""
+ },
+ "PX05-19": {
+  "status": "INTEGRATED",
+  "evidence": "free kit always claimable (FreeClaims.StarterKit cooldown 0), src/shared/Util/RecoveryRules.luau.choices, src/server/Util/Readiness048.luau NoGearKit; tests/Recovery048.spec.luau \"recovery can't be farmed; states loss ...\""
+ },
+ "PX05-20": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.choices (options only, nothing automatic), guide row is dismissable; tests/Recovery048.spec.luau \"after any loss the choices ...\""
+ },
+ "PX05-21": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau.build (verdict + Loss / Danger rows), MapBoardWindow deploy preview block (src/client/Controllers/Common/RecoveryController.luau); tests/Recovery048.spec.luau \"the verdict is Admission.verdict exactly\""
+ },
+ "PX05-22": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Ghost / Loss rows, src/shared/Util/RecoveryRules.luau.session Ghost line (src/client/Controllers/Common/RecoveryController.luau); tests/Recovery048.spec.luau \"states loss, Ghost protection ...\""
+ },
+ "PX05-23": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Crime row; existing CrimeConsentService confirms the first crime of each kind (0.46); tests/Recovery048.spec.luau \"states loss, Ghost protection, law ...\""
+ },
+ "PX05-24": {
+  "status": "DEFERRED_0.5",
+  "evidence": "Final signage / boundary art for restricted property is 0.5 art. Current: readiness 'Recovery.Ready.Crime' names restricted entry; EntryService prompts + CrimeConsent warning (0.46)."
+ },
+ "PX05-25": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.session Red + RedResolve + Wanted level (src/client/Controllers/Common/RecoveryController.luau session line, Status window); tests/Recovery048.spec.luau \"session: what leaving now means\""
+ },
+ "PX05-26": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Danger / Boss rows, src/shared/Util/RecoveryRules.luau.suggestion Hostile tip; telegraphs are the existing EnemyTelegraph / BossTelegraph runtime (0.46 / 0.47). Visual clarity polish 0.5; tests/Recovery048.spec.luau \"states loss ... honest danger\""
+ },
+ "PX05-27": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Extract / Routes rows, Refusal next action on Extraction.ExtractionInterrupted; existing route fallback notices (0.47 B01); tests/Recovery048.spec.luau \"the audited call sites really use the next-action helper\""
+ },
+ "PX05-28": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau GearBelow (allowed, warned; no win claims); tests/Recovery048.spec.luau \"states loss ... never imply safety or a guaranteed win\""
+ },
+ "PX05-29": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Boss row (optional, telegraphed, rests after defeat), EncounterService:Availability (this server) in the Status window; tests/Recovery048.spec.luau \"states loss ... Boss\""
+ },
+ "PX05-30": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Util/Readiness048.luau Danger row ('Nowhere outside the hubs is safe'), Ghost row states only real protection; tests/Recovery048.spec.luau \"states loss ... never imply safety\""
+ },
+ "PX05-41": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Recovery048.luau.Timers (16 timers, purpose class, config path, keep = true); table in docs/audits/0.48/RECOVERY.md; tests/Recovery048.spec.luau \"the timer audit classifies every significant timer\""
+ },
+ "PX05-42": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.waits + src/client/Controllers/Common/RecoveryController.luau Status window local countdown; tests/Recovery048.spec.luau \"waits are read-only facts\""
+ },
+ "PX05-43": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.waits research / craft / study / garden (read only; collecting still needs the facility); tests/Recovery048.spec.luau \"waits are read-only facts; readiness ... status is read only\""
+ },
+ "PX05-44": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/UiRules.luau (craftActions, craftReason), src/client/Util/CraftingWindow.luau; tests/Ui048.spec.luau crafting",
+  "notes": "0.48 WP08 (Ui048): 'Claim + start again' sends exactly RequestCraftClaim(facility) then RequestCraft(recipe) (the old two clicks); recipes, costs, timers, ReleaseGates and station gates unchanged; no remote, no station bypass"
+ },
+ "PX05-45": {
+  "status": "INTEGRATED",
+  "evidence": "audit: MerchantService is one prompt that sells (no greeting step), BulkService 'Choose items' (0.46); seam: World lane NPC lines must not add a greeting before service; tests/Recovery048.spec.luau \"(audit only; no code change) see RECOVERY.md §5\""
+ },
+ "PX05-46": {
+  "status": "INTEGRATED",
+  "evidence": "Shared/Util/LootPresentation.plan: familiar finds use Reveal.repeatSeconds (<= first-time seconds) and overflow folds into \"+N more\"; tests/Loot048 \"repeats are faster\". Acceleration = the already approved search sources only, unchanged (no new acceleration; tuning 0.65)"
+ },
+ "PX05-47": {
+  "status": "INTEGRATED",
+  "evidence": "EncounterService:Availability (read only, this server only, no cross-server list), src/client/Controllers/Common/RecoveryController.luau Status window, Refusal next action on Encounter.WasDefeatedRecentlyIt; hop fix 0.65; tests/Recovery048.spec.luau \"the audited call sites really use the next-action helper\""
+ },
+ "PX05-48": {
+  "status": "INTEGRATED",
+  "evidence": "existing EventBannerController + WorldService ActiveEvent / ActiveEventGoal / EventContribution (0.46, tests/Integration045, Tutorial046); WP04 feedback lane; no change here; tests/Recovery048.spec.luau \"(audit only) see RECOVERY.md §5\""
+ },
+ "PX05-49": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Controllers/Common/RecoveryController.luau 'While you wait' line, Next.Cooldown / Next.BossResting next actions, recap ChangeActivity -> guide; tests/Recovery048.spec.luau \"every audited refusal has its reason and a next action\""
+ },
+ "PX05-50": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Recovery048.luau.Timers keep = true (no timer shortened or sold), recovery modules contain no purchase path; tests/Recovery048.spec.luau \"the timer audit ...; no recovery module can open a purchase\""
+ },
+ "PX05-51": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Config/Recovery048.luau.Technical, src/shared/Util/RecoveryRules.luau.reasonClass / view.technical, src/client/Util/RecapView.luau 'Connection problem' line; tests/Recovery048.spec.luau \"technical ends are told apart from play\""
+ },
+ "PX05-52": {
+  "status": "INTEGRATED",
+  "evidence": "recap reason classes Disconnected / FoundAway / ConnectionReturn (RaidService resolveOnLoad records), src/shared/Util/RecoveryRules.luau.session in the map; tests/Recovery048.spec.luau \"technical ends are told apart from play\""
+ },
+ "PX05-53": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/TxAck.luau, src/client/Util/RecapView.luau kit claim (Pending -> Success / Rejected; silence = Unknown), src/server/Services/Common/RecoveryService.luau Ack; tests/Recovery048.spec.luau \"only a server answer makes success or rejection; silence makes Unknown\""
+ },
+ "PX05-54": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.view (Pending hides XP; state from RaidService:HasPendingSettlement), recap written by a settlement step; tests/Recovery048.spec.luau \"view: ... pending hides unconfirmed rewards\""
+ },
+ "PX05-55": {
+  "status": "INTEGRATED",
+  "evidence": "Refusal next actions on Inventory.YourBagIsFull / ReservedDrop.BagFullMakeRoom (existing reserved overflow, QA46-01); tests/Recovery048.spec.luau \"every audited refusal has its reason and a next action\""
+ },
+ "PX05-56": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/Refusal.luau + src/shared/Config/Recovery048.luau.NextAction / VerdictNext at 15 audited call sites (Inventory, Queue, Raid, ReservedDrop, Extraction, Encounter, MapSession, Unstuck); tests/Recovery048.spec.luau \"every audited refusal ...; the audited call sites really use the next-action helper\""
+ },
+ "PX05-57": {
+  "status": "INTEGRATED",
+  "evidence": "UnstuckService refusal + Recovery.Next.Unstuck (existing 10 s channel, combat / crime locks, cooldown unchanged); tests/Recovery048.spec.luau \"the audited call sites really use the next-action helper\""
+ },
+ "PX05-58": {
+  "status": "INTEGRATED",
+  "evidence": "src/client/Controllers/Common/RecoveryController.luau honest loading line until DataLoaded (slow-load reason after 12 s [DEFAULT]); tests/Recovery048.spec.luau \"(client; Studio bench step 2)\""
+ },
+ "PX05-59": {
+  "status": "INTEGRATED",
+  "evidence": "src/shared/Util/RecoveryRules.luau.session (Ghost / Red / Police), src/client/Controllers/Common/RecoveryController.luau map session line, readiness Leave row; tests/Recovery048.spec.luau \"session: what leaving now means\""
+ },
+ "PX05-60": {
+  "status": "INTEGRATED",
+  "evidence": "src/server/Services/Common/RecoveryService.luau:OnFriction(fn(player, kind, category)), src/shared/Config/Recovery048.luau.Friction; tests/Recovery048.spec.luau \"friction categories keep technical problems apart from balance\""
+ }
+}

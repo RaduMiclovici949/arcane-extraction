@@ -11,6 +11,10 @@
 -- Controls: V = summon / dismiss (on-screen button on touch).
 -- Steering follows the camera so it works with a thumbstick: move forward
 -- and you fly where the camera looks. Space climbs, LeftControl drops.
+-- 0.48 Access (WP09, Access048; PX06-18): touch gets Climb / Descend hold
+-- buttons, shown only in flight (AccessController sets the Flight context,
+-- which also hides the ground-only actions). Same vertical input as Space /
+-- LeftControl; the server still decides IF we fly.
 
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Players = game:GetService("Players")
@@ -21,6 +25,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Brooms = require(Shared.Config.Brooms)
 local Net = require(Shared.Net)
+local Text = require(Shared.Util.Text)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -37,6 +43,7 @@ type Flight = {
 
 local flight: Flight? = nil
 local controls: any = nil -- Roblox PlayerModule controls (keyboard, thumbstick, gamepad)
+local touchVertical = 0 -- 0.48 Access: Climb (+1) / Descend (-1) buttons held
 
 -- Raw move input, camera-relative (-Z = forward), from Roblox's control
 -- module. In Studio, a "DebugMoveVector" Player attribute overrides it so
@@ -134,6 +141,7 @@ local function steer(dt: number)
 	if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
 		vertical -= 1
 	end
+	vertical = math.clamp(vertical + touchVertical, -1, 1)
 
 	local velocity = direction * speed + Vector3.new(0, vertical * speed * Brooms.VerticalSpeed, 0)
 	local root = current.attachment.Parent :: BasePart
@@ -167,10 +175,26 @@ function BroomController:Start()
 		return Enum.ContextActionResult.Pass
 	end, Enum.KeyCode.V)
 
+	if FeatureFlags.isEnabled("Access048") and TouchActions.enabled() then
+		local function hold(direction: number)
+			return function(_: string, state: Enum.UserInputState): Enum.ContextActionResult?
+				if state == Enum.UserInputState.Begin then
+					touchVertical = direction
+				elseif touchVertical == direction then
+					touchVertical = 0 -- End or Cancel (interruption) stops climbing
+				end
+				return Enum.ContextActionResult.Pass
+			end
+		end
+		TouchActions.bind("BroomUp", Text.get("Access.Control.BroomUp"), 21, hold(1))
+		TouchActions.bind("BroomDown", Text.get("Access.Control.BroomDown"), 22, hold(-1))
+	end
+
 	LocalPlayer:GetAttributeChangedSignal("Flying"):Connect(function()
 		if LocalPlayer:GetAttribute("Flying") then
 			startFlight()
 		else
+			touchVertical = 0
 			stopFlight()
 		end
 	end)

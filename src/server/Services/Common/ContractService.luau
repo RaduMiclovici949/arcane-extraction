@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Contracts = require(Shared.Config.Contracts)
 local Text = require(Shared.Util.Text)
+local ContractText = require(Shared.Util.ContractText)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -37,6 +38,29 @@ local function enabled(): boolean
 	return FeatureFlags.isEnabled("Contracts")
 end
 
+-- 0.48 (Language lane): the snapshot carries readable titles only. Saved
+-- offers and active entries from before 0.48 may hold a template id as their
+-- title; the copy sent to the client replaces it (the save is untouched).
+local function shown(entries: { any }?): { any }
+	local out = {}
+	local list: { any } = entries or {}
+	for index, entry in list do
+		if typeof(entry) == "table" then
+			local copy = table.clone(entry)
+			if copy.title ~= nil or copy.id ~= nil then
+				copy.title = ContractText.title(copy)
+			end
+			if copy.Template ~= nil then
+				copy.Title = ContractText.title(copy)
+			end
+			out[index] = copy
+		else
+			out[index] = entry
+		end
+	end
+	return out
+end
+
 local function send(player: Player, state: any)
 	local now = os.time()
 	if FeatureFlags.isEnabled("AuthoredWorld") then
@@ -44,9 +68,9 @@ local function send(player: Player, state: any)
 		FieldBoard.prune(data, now)
 		local boards = {}
 		for _, category in FieldBoard.categories do
-			boards[category] = FieldBoard.board(player, data, category, now, QuestService).offers
+			boards[category] = shown(FieldBoard.board(player, data, category, now, QuestService).offers)
 		end
-		Snapshot:FireClient(player, { fieldBoards = boards, active = state.Active, max = Contracts.MaxActive })
+		Snapshot:FireClient(player, { fieldBoards = boards, active = shown(state.Active), max = Contracts.MaxActive })
 		return
 	end
 	Snapshot:FireClient(player, {
@@ -54,7 +78,7 @@ local function send(player: Player, state: any)
 			Daily = ContractBoard.board(state, player.UserId, "Daily", now).Offers,
 			Weekly = ContractBoard.board(state, player.UserId, "Weekly", now).Offers,
 		},
-		active = state.Active,
+		active = shown(state.Active),
 		max = Contracts.MaxActive,
 	})
 end
@@ -84,7 +108,7 @@ local function payout(player: Player, instance: any)
 	end)
 	assert(result ~= "rejected", "Contract reward settlement was rejected")
 	if result == "committed" then
-		Notify:FireClient(player, Text.format("Contract.Complete", { value = template.title or template.id }), "good")
+		Notify:FireClient(player, Text.format("Contract.Complete", { value = ContractText.title(template) }), "good")
 		for _, callback in completedCallbacks do
 			task.spawn(callback, player, template.category, template.id)
 		end

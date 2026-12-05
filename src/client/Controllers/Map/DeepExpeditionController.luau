@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Text = require(ReplicatedStorage.Shared.Util.Text)
+local DisplayNames = require(ReplicatedStorage.Shared.Util.DisplayNames)
 local Net = require(ReplicatedStorage:WaitForChild("Shared").Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
@@ -46,7 +47,7 @@ function DeepExpeditionController:Start()
 			stages = active.stages,
 		})
 		local lines = {
-			Text.format("Ui.DeepExpedition.Where", { district = active.district }),
+			Text.format("Ui.DeepExpedition.Where", { district = DisplayNames.district(active.district) }),
 			Text.format("Ui.DeepExpedition.Objective", { objective = active.objective }),
 		}
 		if active.interaction == "repair" and active.status == "Active" then

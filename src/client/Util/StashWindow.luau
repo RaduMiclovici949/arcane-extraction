@@ -20,6 +20,11 @@
 -- "Pack all copies" (FD42.35.c, stack operation), mouse drag-and-drop
 -- between stash, equipped and the bag for the next run (FD42.35.a), and
 -- "Expand vault" at the price shown (M7.13, RequestVaultExpand).
+-- 0.48 WP06 (Loot048; Util/ItemCardView, Shared/Util/ItemCard): the strip
+-- shows the layered card (identity / rarity / purpose / custody + risk first,
+-- tap it for the full known details), a second filter (purpose, rarity,
+-- tier, collection), favorites through FavoriteService (marks only), and
+-- the compare popup adds the trade-offs beyond gear score. Flag off = 0.47.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -44,6 +49,10 @@ local QolViews = require(script.Parent.Parent.QolViews)
 local Ui = require(script.Parent.Ui)
 local ItemUi = require(script.Parent.ItemUi)
 local BulkController = require(script.Parent.Parent.Controllers.Common.BulkController)
+local ItemCard = require(Shared.Util.ItemCard)
+local StatNames = require(Shared.Util.StatNames)
+local ItemCardView = require(script.Parent.ItemCardView)
+local LootCeremony = require(script.Parent.LootCeremony)
 
 local StashWindow = {}
 
@@ -103,6 +112,23 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 	end)
 	filterButton.Position = UDim2.fromOffset(250, 0)
+	-- 0.48 WP06 (PX02-54): purpose / rarity / tier / collection filter
+	local cardsOn = ItemCardView.enabled()
+	local moreOptions = ItemCardView.filterOptions()
+	local moreIndex = 1
+	local moreButton: TextButton
+	moreButton = Ui.button(body, moreOptions[1].label, UDim2.fromOffset(76, 28), function()
+		moreIndex = moreIndex % #moreOptions + 1
+		moreButton.Text = moreOptions[moreIndex].label
+		if latest then
+			renderStash(latest)
+		end
+	end)
+	moreButton.Position = UDim2.fromOffset(126, 30)
+	moreButton.Visible = cardsOn
+	if cardsOn then
+		search.Size = UDim2.fromOffset(120, 28)
+	end
 	local stashList = Ui.list(body, UDim2.new(0, 330, 1, -140), UDim2.fromOffset(0, 64))
 	-- inspection strip under the stash list
 	local selectedUid: string? = nil
@@ -155,11 +181,65 @@ function StashWindow.build(stations: any, inventory: any)
 		end
 		return table.concat(parts, ". ")
 	end
+	-- 0.48 WP06: the full known details on demand (PX02-49)
+	local detailItem: any = nil
+	local advanced = Instance.new("Frame")
+	advanced.BackgroundColor3 = Ui.Colors.Panel
+	advanced.BorderSizePixel = 0
+	advanced.Size = UDim2.fromOffset(330, 300)
+	advanced.Position = UDim2.fromOffset(0, 40)
+	advanced.Visible = false
+	advanced.ZIndex = 8
+	advanced.Parent = body
+	local advancedText = Ui.label(advanced, "", UDim2.new(1, -12, 1, -46), UDim2.fromOffset(6, 4), 12)
+	advancedText.TextYAlignment = Enum.TextYAlignment.Top
+	advancedText.ZIndex = 9
+	local closeAdvanced = Ui.button(advanced, Text.get("Ui.StashWindow.Close"), UDim2.fromOffset(100, 28), function()
+		advanced.Visible = false
+	end)
+	closeAdvanced.Position = UDim2.new(1, -106, 1, -34)
+	closeAdvanced.ZIndex = 9
+	local replayButton = Ui.button(advanced, Text.get("Loot.Card.Replay"), UDim2.fromOffset(120, 28), function()
+		if detailItem then
+			LootCeremony.replay(detailItem) -- PX04-17: a labelled replay of a recorded find
+		end
+	end)
+	replayButton.Position = UDim2.new(0, 6, 1, -34)
+	replayButton.ZIndex = 9
+	local openDetails = Instance.new("TextButton")
+	openDetails.BackgroundTransparency = 1
+	openDetails.Text = ""
+	openDetails.Size = UDim2.new(1, -96, 1, 0)
+	openDetails.Visible = false
+	openDetails.Parent = detail
+	openDetails.Activated:Connect(function()
+		if detailItem and cardsOn then
+			local ctx = ItemCardView.ctx(latest, "Stash")
+			advancedText.Text = ItemCardView.basicText(detailItem, ctx)
+				.. "\n\n"
+				.. ItemCardView.advancedText(detailItem, ctx)
+			replayButton.Visible = LootCeremony.canReplay(detailItem)
+			advanced.Visible = true
+		end
+	end)
 	local function showDetail(item: any?)
 		favButton.Visible = item ~= nil
 		lockButton.Visible = item ~= nil
+		detailItem = item
+		openDetails.Visible = cardsOn and item ~= nil
 		if not item then
 			detailLabel.Text = Text.get("Ui.StashWindow.SelectAnItemInfo")
+			return
+		end
+		if cardsOn then
+			-- 0.48 WP06 (PX02-48): the simple card first; tap for the rest
+			detailLabel.Text = ItemCardView.basicText(item, ItemCardView.ctx(latest, "Stash"))
+				.. "\n"
+				.. Text.get("Loot.Card.TapForMore")
+			favButton.Text = if ItemCardView.isFavorite(item)
+				then Text.get("Ui.StashWindow.Unfavorite")
+				else Text.get("Ui.StashWindow.Favorite")
+			lockButton.Text = if item.lk then Text.get("Ui.StashWindow.Unlock") else Text.get("Ui.StashWindow.Lock")
 			return
 		end
 		local template = Items[item.id]
@@ -202,7 +282,9 @@ function StashWindow.build(stations: any, inventory: any)
 				end
 				return nil
 			end)()
-		if item then
+		if item and cardsOn then
+			ItemCardView.setFavorite(item, not ItemCardView.isFavorite(item)) -- FavoriteService (marks only)
+		elseif item then
 			Net.get("RequestItemMark"):FireServer(item.uid, "fav", not item.fav)
 		end
 	end)
@@ -386,7 +468,7 @@ function StashWindow.build(stations: any, inventory: any)
 				rarityRank = table.find(Rarity.Order, ItemRules.rarityOf(item) :: Rarity.RarityId) or 0,
 				tier = item.tier,
 				value = ItemRules.sellPrice(item) or 0,
-				favorite = item.fav == true,
+				favorite = item.fav == true or (cardsOn and ItemCardView.isFavorite(item)),
 				locked = item.lk == true,
 				acquiredAt = #rows + 1, -- stash order: newest items are appended
 			}
@@ -401,6 +483,17 @@ function StashWindow.build(stations: any, inventory: any)
 			favoritesOnly = filter.favorites,
 		})
 		showDetail(if selectedUid then byUid[selectedUid] else nil)
+		local extra = if cardsOn then moreOptions[moreIndex].filter else nil
+		if extra then
+			local ctx = ItemCardView.ctx(snapshot, "Stash")
+			local kept = {}
+			for _, entry in visible do
+				if ItemCard.matches(byUid[entry.uid], extra, ctx) then
+					table.insert(kept, entry)
+				end
+			end
+			visible = kept
+		end
 		for i, entry in visible do
 			local item = byUid[entry.uid]
 			local template = Items[item.id]
@@ -448,7 +541,7 @@ function StashWindow.build(stations: any, inventory: any)
 			end
 			local isNew = known ~= nil and not known[item.uid]
 			local prefix = (if isNew then "NEW " else "")
-				.. (if item.fav then "* " else "")
+				.. (if item.fav or (cardsOn and ItemCardView.isFavorite(item)) then "* " else "")
 				.. (if item.lk then "[L] " else "")
 			if template and template.kind == "Consumable" then
 				-- stack operation: pack every copy of this consumable that fits
@@ -555,13 +648,36 @@ function StashWindow.build(stations: any, inventory: any)
 		for _, key in keys do
 			local a, b = preview.before.stats[key], preview.after.stats[key]
 			if a ~= b then
-				table.insert(lines, `{key}: {tostring(a or 0)} -> {tostring(b or 0)}`)
+				table.insert(lines, `{StatNames.label(key)}: {tostring(a or 0)} -> {tostring(b or 0)}`)
+			end
+		end
+		-- 0.48 WP06 (PX02-50): trade-offs beyond gear score
+		if cardsOn and latest then
+			local candidate = nil
+			for _, it in latest.stash do
+				if it.uid == preview.uid then
+					candidate = it
+				end
+			end
+			if candidate then
+				local slot = latest.equipped[preview.kind]
+				if preview.kind == "Spell" then
+					slot = latest.equipped.Spells[preview.index or 1]
+				end
+				for _, text in ItemCardView.compareLines(if slot then slot else nil, candidate) do
+					table.insert(lines, text)
+				end
 			end
 		end
 		compareText.Text = table.concat(lines, "\n")
 		compare.Visible = true
 	end)
 
+	ItemCardView.onChanged(function()
+		if latest then
+			renderStash(latest)
+		end
+	end)
 	inventory:OnChanged(function(snapshot: any)
 		if known == nil then
 			known = {}
@@ -609,6 +725,9 @@ function StashWindow.build(stations: any, inventory: any)
 			"Ui.StashWindow.BagForNextRun",
 			{ slotsUsed = ItemRules.slotsUsed(snapshot.packed), bagSlots = snapshot.bagSlots }
 		)
+		if cardsOn then -- 0.48 WP06 (PX04-55): what goes in the bag is at risk next run
+			packedHeader.Text ..= Text.get("Loot.Risk.PackedSuffix")
+		end
 		for i, item in snapshot.packed do
 			local unpack: { ItemUi.Action } = {
 				{

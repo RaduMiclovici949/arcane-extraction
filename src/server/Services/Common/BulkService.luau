@@ -15,6 +15,10 @@
 --   Protected (QOL.10): locked, bound, items an active quest asks for, and
 --   anything the action or destination doesn't take, listed with the reason.
 --   RequestStorageOverview() -> StorageOverview({ containers }) (M8.9)
+-- 0.48 WP06 (Loot048, PX04-52): a bulk Sell / Salvage also skips favorites,
+-- irreplaceable items (certificates, the intro keepsake) and active quest
+-- items (Shared/Util/ItemCard.bulkProtected), listed with the reason. Moves
+-- are reversible and unchanged. Flag off = the 0.46 rules exactly.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,10 +27,14 @@ local Net = require(Shared.Net)
 local Quests = require(Shared.Config.Quests)
 local Text = require(Shared.Util.Text)
 local BulkQuote = require(Shared.Util.BulkQuote)
+local ItemCard = require(Shared.Util.ItemCard)
+local FurnitureRules = require(Shared.Util.FurnitureRules)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
 local RateLimit = require(script.Parent.Parent.Parent.Util.RateLimit)
+local ItemLedger = require(script.Parent.Parent.Parent.Util.ItemLedger)
 
 local BulkService = {}
-BulkService.OptionalDependencies = { "MerchantService", "StorageService", "PropertyService" }
+BulkService.OptionalDependencies = { "MerchantService", "StorageService", "PropertyService", "FavoriteService" }
 
 local DataService: any
 local InventoryService: any
@@ -34,6 +42,7 @@ local CraftingService: any
 local MerchantService: any
 local StorageService: any
 local PropertyService: any
+local FavoriteService: any
 local Notify = Net.get("Notify")
 local QuoteRemote = Net.get("BulkQuote")
 local canQuote = RateLimit.new(0.25)
@@ -52,6 +61,51 @@ function BulkService.questItems(data: any): { [string]: boolean }
 		end
 	end
 	return items
+end
+
+-- 0.48 WP06 (PX04-52): the selected uids a bulk sale / salvage may take, and
+-- the ones it must skip with why. Flag off or a Move: unchanged.
+function BulkService.safeguard(
+	data: any,
+	action: string,
+	uids: { string },
+	favorites: { [string]: boolean }
+): ({ string }, { BulkQuote.Skipped })
+	if not FeatureFlags.isEnabled("Loot048") or (action ~= "Sell" and action ~= "Salvage") or not data then
+		return uids, {}
+	end
+	local byUid: { [string]: any } = {}
+	for _, at in ItemLedger.locations(data) do
+		if type(at.item) == "table" and type(at.item.uid) == "string" then
+			byUid[at.item.uid] = at.item
+		end
+	end
+	-- the uids the Trophy Gallery shows now (the item stays in the stash)
+	local displayed: { [string]: boolean } = {}
+	local house = type(data.House) == "table" and data.House or nil
+	if house and type(house.Decor) == "table" and type(data.Stash) == "table" then
+		for _, uid in (FurnitureRules.assignDisplays(house.Decor, data.Stash)) do
+			displayed[uid] = true
+		end
+	end
+	local keep: { string } = {}
+	local skipped: { BulkQuote.Skipped } = {}
+	local questItems = BulkService.questItems(data)
+	for _, uid in uids do
+		local item = byUid[uid]
+		local why = item
+			and ItemCard.bulkProtected(item, { favorites = favorites, questItems = questItems, displayed = displayed })
+		if why then
+			table.insert(skipped, { uid = uid, id = item.id, reason = why })
+		else
+			table.insert(keep, uid)
+		end
+	end
+	return keep, skipped
+end
+
+local function favoritesOf(player: Player): { [string]: boolean }
+	return if FavoriteService then FavoriteService:Get(player) else {}
 end
 
 -- Every container this player can use here (stash first).
@@ -117,12 +171,21 @@ local function quote(player: Player, action: string, uids: { string }, fromId: s
 		return nil
 	end
 	local questItems = BulkService.questItems(data)
+	local keep, skipped = BulkService.safeguard(data, action, uids, favoritesOf(player))
+	local q: BulkQuote.Quote? = nil
 	if action == "Sell" then
-		return MerchantService and MerchantService:QuoteSale(player, uids, questItems)
+		q = MerchantService and MerchantService:QuoteSale(player, keep, questItems)
 	elseif action == "Salvage" then
-		return CraftingService:QuoteSalvage(player, uids, questItems)
+		q = CraftingService:QuoteSalvage(player, keep, questItems)
+	else
+		return quoteMove(player, uids, fromId or "", toId or "", questItems)
 	end
-	return quoteMove(player, uids, fromId or "", toId or "", questItems)
+	if q then
+		for _, line in skipped do
+			table.insert(q.protected, line) -- shown with its reason, never sold
+		end
+	end
+	return q
 end
 
 local function move(player: Player, q: BulkQuote.Quote): boolean
@@ -209,6 +272,8 @@ local function onCommit(
 	local data = DataService:GetData(player)
 	local questItems = BulkService.questItems(data)
 	local stale: BulkQuote.Quote? = nil
+	-- 0.48 WP06: protected items never reach the sale / salvage commit
+	list = (BulkService.safeguard(data, action :: string, list :: { string }, favoritesOf(player)))
 	if action == "Sell" then
 		if not MerchantService then
 			return send(player, "Sell", nil)
@@ -259,6 +324,7 @@ function BulkService:Init(registry)
 	MerchantService = registry.MerchantService
 	StorageService = registry.StorageService
 	PropertyService = registry.PropertyService
+	FavoriteService = registry.FavoriteService
 end
 
 function BulkService:Start()

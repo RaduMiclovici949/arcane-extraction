@@ -6,6 +6,19 @@
 --     its rarity color, condition badge and value, with a sound per rarity
 --     (Config/Rarity Reveal). Epic: a burst. Legendary: a screen flash and
 --     falling gold sparks (the server also tells everyone).
+-- 0.48 WP06 (Loot048; Shared/Util/LootPresentation, Config/LootPresentation):
+--   * each container family reads differently while searching (ring segments,
+--     colour, a short "turning the dial" line) and says it opened on the
+--     server's LootFound (PX03-051 / 052);
+--   * the reveal is rarity-scaled, familiar finds are faster, a first
+--     discovery (not yet in the Grimoire) is marked, a big haul folds into
+--     "+N more" (Loot All itself is unchanged) (PX03-053..056, PX04-15 / 16);
+--   * the find is stage one only: "Carried: extract to keep it". Legendary
+--     and above get an anticipation glow, never the full-screen ceremony,
+--     which waits for the verified extraction (LootCeremonyController);
+--   * every burst goes through the photosensitivity flash gate
+--     (Util/LootCeremony.burst = FeedbackRules.allowFlash), the WP04 seam.
+-- Flag off = the 0.47 reveal exactly.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,6 +36,13 @@ local Identification = require(Shared.Util.Identification)
 local Net = require(Shared.Net)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local Captions = require(script.Parent.Parent.Parent.Util.Captions)
+local AudioGroups = require(script.Parent.Parent.Parent.Util.AudioGroups)
+local FeatureFlags = require(Shared.Util.FeatureFlags)
+local LootPresentation = require(Shared.Util.LootPresentation)
+local LootConfig = require(Shared.Config.LootPresentation)
+local ItemCard = require(Shared.Util.ItemCard)
+local GrimoireState = require(script.Parent.Parent.Parent.Util.GrimoireState)
+local LootCeremony = require(script.Parent.Parent.Parent.Util.LootCeremony)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -33,6 +53,11 @@ local CARD_SECONDS = 3.5
 
 local gui: ScreenGui
 local cards: Frame
+local searchedFamily: string? = nil -- 0.48 WP06: the family of the container being searched
+
+local function lootOn(): boolean
+	return FeatureFlags.isEnabled("Loot048")
+end
 
 local function play(rarity: string)
 	local reveal = Rarity.Reveal[rarity] or Rarity.Reveal.Common
@@ -40,6 +65,7 @@ local function play(rarity: string)
 	sound.SoundId = reveal.sound
 	sound.Volume = reveal.volume
 	sound.PlaybackSpeed = reveal.pitch
+	AudioGroups.assign(sound, "UI") -- 0.48 Access: volume group (PX06-49)
 	sound.Parent = SoundService
 	sound:Play()
 	Captions.cue(`[{rarity} find chime]`)
@@ -87,13 +113,24 @@ local function startSearch(prompt: ProximityPrompt)
 	board.Adornee = adornee
 	board.StudsOffset = Vector3.new(0, 3, 0)
 	local dots: { Frame } = {}
-	for i = 1, DOTS do
-		local angle = (i - 1) / DOTS * math.pi * 2 - math.pi / 2
+	-- 0.48 WP06 (PX03-051): the container family sets the dial
+	local count, idle = DOTS, Color3.fromRGB(60, 60, 70)
+	if lootOn() then
+		local familyName, family = LootPresentation.family(adornee:GetAttribute("ContainerType"))
+		searchedFamily = familyName
+		count, idle = family.dots, family.color
+		board.Size = UDim2.fromOffset(160, 110)
+		local verb = Ui.label(board, Text.get(family.verb), UDim2.new(1, 0, 0, 18), UDim2.new(0, 0, 1, -18), 12)
+		verb.TextXAlignment = Enum.TextXAlignment.Center
+		verb.TextStrokeTransparency = 0.5
+	end
+	for i = 1, count do
+		local angle = (i - 1) / count * math.pi * 2 - math.pi / 2
 		local dot = Instance.new("Frame")
 		dot.Size = UDim2.fromOffset(9, 9)
 		dot.AnchorPoint = Vector2.new(0.5, 0.5)
 		dot.Position = UDim2.new(0.5, math.cos(angle) * 36, 0.5, math.sin(angle) * 36)
-		dot.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+		dot.BackgroundColor3 = idle
 		dot.BorderSizePixel = 0
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(1, 0)
@@ -116,7 +153,7 @@ local function startSearch(prompt: ProximityPrompt)
 		while true do
 			local progress = math.clamp((os.clock() - started) / duration, 0, 1)
 			for i, dot in dots do
-				dot.BackgroundColor3 = if i / DOTS <= progress then color else Color3.fromRGB(60, 60, 70)
+				dot.BackgroundColor3 = if i / count <= progress then color else idle
 			end
 			if progress >= 1 then
 				break
@@ -250,7 +287,142 @@ local function card(found: any, order: number)
 	end)
 end
 
+-- 0.48 WP06: one stage-one card (find time) from a LootPresentation step.
+local function card048(step: LootPresentation.Step, order: number)
+	local found = step.card
+	local template = Items[found.id]
+	local color = Ui.rarityColor(step.rarity)
+	local frame = Ui.panel(cards, UDim2.fromOffset(160, 128), UDim2.new())
+	frame.LayoutOrder = order
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = color
+	stroke.Thickness = if step.effect == "none" then 2 elseif step.effect == "glow" then 3 else 4
+	stroke.Parent = frame
+	local top = Ui.label(
+		frame,
+		if step.first then Text.get("Loot.Reveal.First") else Text.get(`Loot.Purpose.{ItemCard.purposeOf(found)}`),
+		UDim2.new(1, -12, 0, 14),
+		UDim2.fromOffset(6, 4),
+		11,
+		if step.first then Ui.Colors.Gold else Ui.Colors.Muted
+	)
+	top.TextXAlignment = Enum.TextXAlignment.Center
+	local name = Ui.label(
+		frame,
+		if found.u then Identification.name(found) elseif template then template.displayName else found.id,
+		UDim2.new(1, -12, 0, 34),
+		UDim2.fromOffset(6, 18),
+		14
+	)
+	name.TextXAlignment = Enum.TextXAlignment.Center
+	local rarity =
+		Ui.label(frame, string.upper(step.rarity), UDim2.new(1, -12, 0, 16), UDim2.fromOffset(6, 54), 12, color)
+	rarity.TextXAlignment = Enum.TextXAlignment.Center
+	rarity.Font = Enum.Font.GothamBlack
+	local condition = if found.c then ItemRules.conditionOf({ id = found.id, c = found.c }) else nil
+	local value = Ui.label(
+		frame,
+		if found.u
+			then Text.get("Ui.LootReveal.AppraiseToReveal")
+			else (if condition then `{condition}  ·  ` else "") .. `{found.value}g`,
+		UDim2.new(1, -12, 0, 16),
+		UDim2.fromOffset(6, 72),
+		12,
+		Ui.Colors.Gold
+	)
+	value.TextXAlignment = Enum.TextXAlignment.Center
+	-- PX04-11: the find is not yours yet
+	local carried = Ui.label(
+		frame,
+		Text.get("Loot.Reveal.Carried"),
+		UDim2.new(1, -12, 0, 30),
+		UDim2.fromOffset(6, 92),
+		11,
+		Ui.Colors.Muted
+	)
+	carried.TextXAlignment = Enum.TextXAlignment.Center
+	local curse = CurseRules.text({ id = found.id }, Items) -- GC.D.13: no silent curses
+	if curse then
+		frame.Size = UDim2.fromOffset(160, 166)
+		local warning = Ui.label(
+			frame,
+			Text.format("Ui.LootReveal.CURSED", { curse = curse }),
+			UDim2.new(1, -12, 0, 36),
+			UDim2.fromOffset(6, 124),
+			11,
+			Ui.Colors.Bad
+		)
+		warning.TextXAlignment = Enum.TextXAlignment.Center
+	end
+	local fx = LootCeremony.fx()
+	if fx.motion then
+		local scale = Instance.new("UIScale")
+		scale.Scale = if step.familiar then 0.7 else 0.2
+		scale.Parent = frame
+		TweenService
+			:Create(scale, TweenInfo.new(if step.familiar then 0.12 else 0.25, Enum.EasingStyle.Back), { Scale = 1 })
+			:Play()
+	end
+	if step.sound then
+		play(step.rarity)
+	end
+	if step.first then
+		Captions.cue(Text.get("Loot.Reveal.FirstCaption"))
+	end
+	if step.effect == "burst" or step.effect == "anticipation" then
+		LootCeremony.burst(gui, color) -- through the photosensitivity gate
+	end
+	if step.effect == "anticipation" and fx.motion then
+		-- a slow glow, never a screen flash: the ceremony waits for extraction
+		TweenService:Create(
+			stroke,
+			TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 2, true),
+			{ Thickness = 7 }
+		):Play()
+	end
+	task.delay(step.seconds, function()
+		frame:Destroy()
+	end)
+end
+
+local function reveal048(found: { any })
+	stopSearch()
+	local snapshot = GrimoireState.get()
+	local entries = if type(snapshot) == "table" and type(snapshot.entries) == "table" then snapshot.entries else nil
+	local plan = LootPresentation.plan(found, entries)
+	local family = if searchedFamily then LootConfig.Families[searchedFamily] else nil
+	if family then
+		Captions.cue(Text.get(family.opened)) -- PX03-052: opened, on the server's fact
+	end
+	searchedFamily = nil
+	task.spawn(function()
+		if plan.more > 0 then
+			local more = Ui.panel(cards, UDim2.fromOffset(110, 60), UDim2.new())
+			more.LayoutOrder = 0
+			local label = Ui.label(
+				more,
+				Text.format("Loot.Reveal.More", { count = plan.more }),
+				UDim2.new(1, -8, 1, 0),
+				UDim2.fromOffset(4, 0),
+				13
+			)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			task.delay(2.5, function()
+				more:Destroy()
+			end)
+		end
+		for i, step in plan.steps do
+			card048(step, i)
+			task.wait(step.stagger)
+		end
+	end)
+end
+
 local function reveal(found: { any })
+	if lootOn() then
+		reveal048(found)
+		return
+	end
 	stopSearch()
 	-- best item last, so the reveal builds up
 	local sorted = table.clone(found)

@@ -66,6 +66,7 @@ SaveGuard.REQUIRED_SINCE = table.freeze({
 	Estate = 26,
 	Study = 28,
 	Professions = 30,
+	Experience = 34, -- 0.48 WP00
 } :: { [string]: number })
 
 export type Verdict = "ok" | "future" | "malformed"
@@ -261,6 +262,10 @@ SaveGuard.RECORDS = table.freeze({
 	-- non-string refuses the save; an unknown or no longer valid id is a string
 	-- and is cleared with a notice on load (IdentityService), never applied.
 	{ path = "Identity.Secondary", check = isString },
+	-- v35 (0.48 Entry048, owner IdentityService): the creation stage. An
+	-- unknown string is read as its safe stage (Shared/Util/EntryRules.stage:
+	-- a lineage means the free roll is spent), never as a new roll.
+	{ path = "Identity.Creation", check = isString },
 	-- v26 (0.46 WP11 housing)
 	{
 		path = "House.Decor",
@@ -289,6 +294,13 @@ SaveGuard.RECORDS = table.freeze({
 		}),
 	},
 	{ path = "Onboarding.Tutorial.Steps", check = mapOf(isFinite) },
+	-- 0.48 WP01 (optional; owner TutorialService, no version bump): the protected
+	-- prologue stage and the optional extra steps (Ward / Path)
+	{
+		path = "Onboarding.Tutorial.Prologue",
+		check = record({ Stage = "string", StartedAt = "number", Carried = "boolean?" }),
+	},
+	{ path = "Onboarding.Tutorial.Extra", check = mapOf(isFinite) },
 	{ path = "Study", check = record({ Proven = "number" }) }, -- v28 (Active: false or { Id, EndsAt })
 	-- v30 (0.47 F professions, owner ProfessionService)
 	{
@@ -307,6 +319,48 @@ SaveGuard.RECORDS = table.freeze({
 	{ path = "Professions.Done", check = mapOf(isTrue) },
 	{ path = "Professions.Garden", check = mapOf(record({ P = "string", At = "number" })) },
 	{ path = "Professions.Restored", check = mapOf(isFinite) },
+	-- v34 (0.48 WP00): player-experience state (docs/audits/0.48/CONTRACTS.md)
+	{ path = "Settings.Layout", check = mapOf(record({ X = "number", Y = "number", S = "number?" })) },
+	{ path = "Experience.Discovery", check = mapOf(isFinite) },
+	{ path = "Experience.DiscoveryMode", check = isString },
+	{
+		path = "Experience.Guide",
+		check = record({
+			Pins = "table",
+			Primary = "string",
+			Interests = "table",
+			Session = "string",
+			Dismissed = "table",
+			Mode = "string",
+		}),
+	},
+	{ path = "Experience.Guide.Pins", check = arrayOf(isString) },
+	{ path = "Experience.Guide.Interests", check = arrayOf(isString) },
+	{ path = "Experience.Guide.Dismissed", check = mapOf(isFinite) },
+	{ path = "Experience.Favorites", check = mapOf(isTrue) },
+	{ path = "Experience.Return", check = record({ LastSeen = "number", RecapAt = "number", Notes = "table?" }) },
+	-- 0.48 WP11 (optional, lazily created; owner ReturnService, no version
+	-- bump): Config/UpdateNotes048 ids already shown to this profile
+	{ path = "Experience.Return.Notes", check = mapOf(isTrue) },
+	-- 0.48 WP07 (optional, lazily created; owner RecoveryService, no version
+	-- bump): the last expedition recap, a projection of its settlement record
+	{ path = "Experience.Recovery", check = record({ Last = "table?" }) },
+	{
+		path = "Experience.Recovery.Last",
+		check = record({
+			Id = "string",
+			O = "string",
+			Why = "string",
+			Map = "string",
+			At = "number",
+			Gold = "number",
+			Lost = "table",
+			Back = "table",
+			Kept = "table",
+			More = "number",
+			Free = "number",
+		}),
+	},
 } :: { { path: string, check: Check } })
 
 local function at(data: any, path: string): any

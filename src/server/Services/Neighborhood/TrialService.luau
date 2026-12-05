@@ -17,6 +17,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage.Shared
 local Trials = require(Shared.Config.Trials)
 local Text = require(Shared.Util.Text)
+local DisplayNames = require(Shared.Util.DisplayNames)
 local MapTags = require(Shared.Util.MapTags)
 local Net = require(Shared.Net)
 local Util = script.Parent.Parent.Parent.Util
@@ -79,7 +80,14 @@ local function stop(player: Player, result: string?, time: number?)
 		local bests = best[player] or {}
 		best[player] = bests
 		bests[entry.run.kind] = TrialRules.best(bests[entry.run.kind], math.floor(time * 100) / 100)
-		Notify:FireClient(player, `{entry.run.kind}: {string.format("%.2f", time)} s.`, "good")
+		Notify:FireClient(
+			player,
+			Text.format(
+				"Language.Trial.Time",
+				{ trial = DisplayNames.trial(entry.run.kind), seconds = string.format("%.2f", time) }
+			),
+			"good"
+		)
 	elseif result == "failed" then
 		Notify:FireClient(player, Text.get("Trial.OutOfTimeTry"), "info")
 	end
