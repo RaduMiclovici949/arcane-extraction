@@ -9,32 +9,32 @@
   "evidence": "OB-H-104 replacement quote in shops (WP06)"
  },
  "ED-0.48-03": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Common/TutorialService.luau, src/shared/Util/PrologueRules.luau, src/shared/Config/Prologue048.luau, src/client/Controllers/Tavern/PrologueController.luau; tests/Prologue048.spec.luau",
   "notes": "Protected Hollowmere opening FE01-FE09 (OB-H-16); no admission consumed; art/audio 0.5. Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-04": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Common/InventoryService.luau, src/client/Util/ItemUi.luau; tests/Prologue048.spec.luau",
   "notes": "o = \"intro\" on the arch bell, keepsake and Map-route bank (flag on); no retro-tagging (OB-H-17). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-05": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PrologueService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau",
   "notes": "Opt-in keepsake from the Tavern counter ledger, same receipt + closed-record guard (OB-H-18); Adventure Guide / recap offer is WP02/WP11's seam. Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-06": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Tavern/PracticeLessonService.luau, src/server/Services/Common/GearService.luau, src/server/Spells/Context.luau; tests/Prologue048.spec.luau",
   "notes": "Same-target Oak / Oak +1 loaners (not items) scoped to the trial dummy; real server damage readout (OB-H-19). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-07": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Common/TutorialService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Config/Prologue048.luau, src/server/Services/Common/CombatService.luau, src/client/Controllers/Common/TutorialController.luau; tests/Prologue048.spec.luau",
   "notes": "Optional Ward (bound claim + shield-caught pulse) and Path recommendation extras with Got it countdowns (OB-H-20). Design note docs/audits/0.48/PROLOGUE.md."
  },
  "ED-0.48-08": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "src/server/Services/Tavern/PrologueService.luau, src/server/Services/Tavern/PracticeLessonService.luau, src/shared/Util/PrologueRules.luau; tests/Prologue048.spec.luau",
   "notes": "Zero-economy replay of Forecourt / Ward / WandTrial from the training-corner board; Grimoire Lessons entry is WP03's seam (OB-H-21). Design note docs/audits/0.48/PROLOGUE.md."
  },
@@ -43,7 +43,7 @@
   "evidence": "OB-H-35 no new co-op puzzles; role cues (WP10)"
  },
  "ED-0.48-10": {
-  "status": "IMPLEMENTED",
+  "status": "INTEGRATED",
   "evidence": "13 flags default false, Gameplay on (Config/Features v41)"
  },
  "ED-0.48-11": {
