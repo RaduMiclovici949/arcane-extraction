@@ -7,7 +7,8 @@
 -- returning wizard (server "Level" attribute above 1) is welcomed back; a
 -- new one gets the first-time line. Placeholder look (final art is 0.5).
 -- Display only: it sends nothing to the server. Tips and lore lines are
--- Claude 0.46 text (inconsequential, no secrets).
+-- Claude 0.46 text (inconsequential, no secrets). 0.48: closes by itself
+-- once loaded during the protected opening (PX01-01).
 
 local ContentProvider = game:GetService("ContentProvider")
 local Players = game:GetService("Players")
@@ -119,6 +120,13 @@ while not closed do
 	local progress = if loaded and queued == 0 then 1 else math.clamp(1 - queued / peak, 0, 0.95)
 	fill.Size = UDim2.fromScale(progress, 1)
 	if loaded and queued == 0 then
+		-- 0.48 PX01-01 / PX05-58: in the protected opening (server attribute
+		-- Prologue, Prologue048 only) control comes straight after loading;
+		-- no Continue click. Returning players keep Skip / Continue (0.46).
+		if player:GetAttribute("Prologue") ~= nil then
+			close()
+			break
+		end
 		proceed.Visible = true
 		skip.Visible = false
 		title.Text = "Ready"

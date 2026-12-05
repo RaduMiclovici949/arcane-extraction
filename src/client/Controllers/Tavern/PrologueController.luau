@@ -354,9 +354,24 @@ function PrologueController:Start()
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
+	-- PX08-53 (no empty panels): when Holt has nothing to say and no hint is
+	-- up, the banner shows the stage's plain goal instead of an empty box
+	local GOAL = { Fight = "Prologue.Hint.Aim", Recess = "Prologue.Hint.Recess", Carry = "Prologue.Hint.Arch" }
+	local goalShown: string? = nil
 	RunService.Heartbeat:Connect(function()
-		if line.Text ~= "" and os.clock() > lineUntil then
+		if line.Text ~= "" and goalShown == nil and os.clock() > lineUntil then
 			line.Text = ""
+		end
+		local goal = if stage and hint.Text == "" then GOAL[stage] else nil
+		if goalShown and (goal ~= goalShown or os.clock() <= lineUntil) then
+			if os.clock() > lineUntil then
+				line.Text = ""
+			end
+			goalShown = nil
+		end
+		if goal and goalShown == nil and line.Text == "" then
+			line.Text = Text.get(goal)
+			goalShown = goal
 		end
 		if channel then
 			local now = workspace:GetServerTimeNow()

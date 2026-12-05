@@ -73,7 +73,11 @@ function IdentityController:Start()
 		local chosen = LocalPlayer:GetAttribute("PathChosen") == true
 		-- 0.48 WP01 (PX01-01/03): no Path choice before the first combat; the
 		-- "Prologue" attribute is set only while the protected opening runs
-		if typeof(lineageId) ~= "string" or chosen or LocalPlayer:GetAttribute("Prologue") ~= nil then
+		-- ED-0.48-07 order: bell, then the optional Ward lesson, then the Path
+		-- card; the chooser waits while the Ward step is up (Prologue048 only:
+		-- the Ward step exists only there), so it never covers the Keep card
+		local wardStep = LocalPlayer:GetAttribute("TutorialStep") == "Ward"
+		if typeof(lineageId) ~= "string" or chosen or LocalPlayer:GetAttribute("Prologue") ~= nil or wardStep then
 			panel.Visible = false
 			return
 		end
@@ -136,6 +140,7 @@ function IdentityController:Start()
 	LocalPlayer:GetAttributeChangedSignal("Lineage"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("PathChosen"):Connect(refresh)
 	LocalPlayer:GetAttributeChangedSignal("Prologue"):Connect(refresh)
+	LocalPlayer:GetAttributeChangedSignal("TutorialStep"):Connect(refresh)
 	refresh()
 end
 
