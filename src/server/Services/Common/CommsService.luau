@@ -48,6 +48,7 @@ CommsService.OptionalDependencies = { "StateService" }
 local SquadService: any
 local RaidService: any
 local StateService: any
+local SocialSafetyService: any
 
 local CommsMessage = Net.get("CommsMessage")
 local canQuick = RateLimit.new(Comms.QuickMessageCooldown)
@@ -310,8 +311,16 @@ local function onQuickMessage(player: Player, key: unknown)
 	if not message or not channelKey then
 		return
 	end
+	-- 0.48 WP10 PX07-32: preset words only between players Roblox lets chat
+	-- (SocialSafetyService:CanUsePresetWords; always true while Social048 is off)
+	local safety = SocialSafetyService
+	if safety and not safety:CanUsePresetWords(player) then
+		return
+	end
 	for _, member in members do
-		CommsMessage:FireClient(member, player, message.key, channelName(channelKey))
+		if not safety or safety:CanUsePresetWords(member) then
+			CommsMessage:FireClient(member, player, message.key, channelName(channelKey))
+		end
 	end
 end
 
@@ -372,6 +381,7 @@ function CommsService:Init(registry)
 	SquadService = registry.SquadService
 	RaidService = registry.RaidService
 	StateService = registry.StateService
+	SocialSafetyService = registry.SocialSafetyService
 end
 
 function CommsService:Start()

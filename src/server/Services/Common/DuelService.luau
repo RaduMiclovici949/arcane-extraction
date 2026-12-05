@@ -43,6 +43,7 @@ DuelService.MaxSeconds = 120
 local CombatService: any
 local RaidService: any
 local SocialService: any
+local SocialSafetyService: any -- 0.48 WP10 challenge limits (inert while Social048 is off)
 local SquadService: any
 local Notify = Net.get("Notify")
 local canRequest = RateLimit.new(1)
@@ -252,6 +253,10 @@ local function onDuel(player: Player, userId: unknown)
 		end
 		begin({ player }, { target })
 	else
+		-- 0.48 WP10 PX07-35: repeated challenges to the same player wait (Social048)
+		if SocialSafetyService and not SocialSafetyService:Ask(player, target, "Duel") then
+			return
+		end
 		challenges[player] = target
 		Notify:FireClient(target, Text.format("Duel.ChallengesYouToA", { DisplayName = player.DisplayName }), "info")
 		Notify:FireClient(player, Text.get("Duel.ChallengeSent"), "info")
@@ -364,6 +369,7 @@ function DuelService:Init(registry)
 	CombatService = registry.CombatService
 	RaidService = registry.RaidService
 	SocialService = registry.SocialService
+	SocialSafetyService = registry.SocialSafetyService
 	SquadService = registry.SquadService
 end
 

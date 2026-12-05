@@ -172,6 +172,10 @@ function SocialController:Start()
 		end
 		table.insert(lines, `Lineage: {info.lineage or "unknown"}   Path: {info.path or "none"}`)
 		table.insert(lines, `Gear score: {info.gearScore}`)
+		-- 0.48 WP10 PX03-099 (Social048): what they visibly wear
+		if type(info.gear) == "table" and #info.gear > 0 then
+			table.insert(lines, Text.format("Ui.SocialHub.Wearing", { list = table.concat(info.gear, ", ") }))
+		end
 		local badges = {}
 		for _, id in info.badges or {} do
 			-- 0.47 G seams (OB-G-27): collection completion achievements by name too
