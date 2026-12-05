@@ -10,6 +10,7 @@ TINT = {"Plaster": (226, 220, 204), "Plaster_In": (236, 230, 216)}
 b = B()
 SW = rect_walls(-6.0, 6.0, -7.5, 7.5, t=1.8)
 PL = 36.0
+CARVES = [(-5.0, 5.0, -6.5, 6.5, -9.0)]   # the undercroft below the floor (terrain taken out)
 
 # ---- the ashlar tower-house: three storeys, the undercroft below
 fo = [dict(u0=1.6, u1=5.0, v0=0.0, v1=9.0, kind="door"), dict(u0=7.0, u1=10.4, v0=3.2, v1=7.8),
@@ -60,8 +61,9 @@ b.socket("P05.Trapdoor", (-2.3, 0.0, -4.2), "underground_entry", restricted=True
 hole1 = stair(3.0, 5.4, 0.0, 13.0, (0, -1), width=2.4, tread=0.85, ceiling=13.0)
 boards(-5.1, 5.1, -6.6, 6.6, 13.0, holes=[hole1], along="x", seed=56)
 
-# ---- the strongroom undercroft: barrel vault, iron-bound door, the strongbox
-flags(-4.2, 4.2, -5.7, -0.2, -9.0, seed=57)
+# ---- the undercroft: the ladder (and the breach slit in the back wall) land in the antechamber under the back room;
+#      the strongroom proper lies under the shop behind an iron-bound, breach-locked door: barrel vault, the strongbox
+flags(-4.2, 4.2, -5.7, 5.7, -9.0, seed=57)
 for x in (-4.2, 4.2):
     box("Ashlar_Core", (x * 1.0, -4.6, -0.2), (0.4, 9.2, 0.4))
 wv = W((-4.2, 0, -0.2), (1, 0, 0), (0, 0, 1), 8.4, 1.8)
@@ -76,11 +78,11 @@ for i in range(n):   # barrel vault (along z) from the side walls
     mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
     ln = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     ang = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-    box("Ashlar", (mid[0], mid[1] + 0.3, -3.0), (ln + 0.05, 0.6, 5.6), Matrix.Rotation(ang, 3, "Z"), jitter=0.01, chamfer=0.06)
+    box("Ashlar", (mid[0], mid[1] + 0.3, 2.75), (ln + 0.05, 0.6, 5.9), Matrix.Rotation(ang, 3, "Z"), jitter=0.01, chamfer=0.06)
 place("Strongbox", lambda: (box("Iron", (0, 1.3, 0), (3.6, 2.6, 2.2), jitter=0.01), box("Iron", (0, 2.7, 0), (3.8, 0.3, 2.4)),
                             box("Furniture", (0, 1.3, 1.12), (3.0, 1.6, 0.06))),
-      (1.6, -9.0, -4.4), Matrix.Identity(3))
-b.socket("P05.Strongbox", (1.6, -9.0, -4.4), "container", restricted=True)
+      (1.0, -9.0, 4.4), Matrix.Rotation(math.pi, 3, "Y"))
+b.socket("P05.Strongbox", (1.0, -9.0, 4.4), "container", restricted=True)
 
 # ---- floor 1: the coin-repair booth (front, in the oriel) and the bench room
 for k, (x, z) in enumerate(((-3.4, 4.6), (3.6, -1.0), (-3.6, -5.0), (0.4, -5.4))):

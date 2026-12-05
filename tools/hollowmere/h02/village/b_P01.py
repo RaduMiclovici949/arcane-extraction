@@ -7,6 +7,7 @@ is the enclosed stone stair core: the stair up to the hall and the restricted st
 Building space: x -8..8 (south..north), z -11..11 (east..west; +z = front = Market Street). Floor 0 = world 40.5.
 """
 TINT = {"Plaster": (222, 192, 142), "Plaster_In": (238, 228, 206)}   # ochre limewash outside, pale inside
+CARVES = [(-3.4, 3.4, -9.4, -2.6, -12.5)]   # the newel shaft down to U01 (terrain taken out)
 b = B()
 SW = rect_walls(-8, 8, -11, 11, t=1.8)
 CORE_Z = -2.0          # the stair core: interior z -9.2..-2.0, its wall to the arcade z -2.0..-0.2

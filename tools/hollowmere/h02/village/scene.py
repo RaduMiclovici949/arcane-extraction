@@ -222,7 +222,7 @@ for pid in order:
     root.matrix_world = Mw
     for ob in build_target(pid, col, tint):
         ob.parent = root
-    built[pid] = dict(b=b, root=root, col=col, tint=tint, plot=plot, M=Mw)
+    built[pid] = dict(b=b, root=root, col=col, tint=tint, plot=plot, M=Mw, R=R, carves=ns.get("CARVES", []))
 
 # units: built once (hidden), then linked copies per placement
 unit_objs = {}
@@ -259,6 +259,9 @@ for pid, rec in built.items():
 # ------------------------------------------------------------------ terrain + site
 for pid, rec in built.items():
     site.cuts.append(([tuple(q) for q in rec["plot"]["building"]], rec["plot"]["floor_y"]))
+    for x0, x1, z0, z1, y in rec["carves"]:   # basements below the floor: the same cut, deeper (air volumes in Studio)
+        P = lambda x, z, rec=rec: tuple((rec["R"] @ Vector((x, 0, z))).xz + Vector(rec["plot"]["centre"]))
+        site.cuts.append(([P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)], rec["plot"]["floor_y"] + y))
 if "--no-terrain" not in args:
     site.blender_terrain(bpy, collection("Terrain"), material, S)
 for TNAME, MOD in (("SITE", "site.py"), ("UNDER", "under.py")):

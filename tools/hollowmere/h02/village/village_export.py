@@ -110,6 +110,8 @@ for pid, rec in built.items():  # noqa: F821
         fx=[dict(f, **({"p": P(f["p"])} if "p" in f else {})) for f in b.fx],
         doors=b.doors,
         glass=[dict(g, **({"c": P(g["c"])} if "c" in g else {})) for g in b.glass],
+        carves=[dict(poly=[P((x, 0.0, z))[0::2] for x, z in ((c[0], c[2]), (c[1], c[2]), (c[1], c[3]), (c[0], c[3]))],
+                     y=rnd([t.y + c[4]])[0]) for c in rec.get("carves", [])],
     )
 json.dump(out, open(STEM + ".layout.json", "w", encoding="utf-8"), indent=1, default=list)
 print("LAYOUT", STEM + ".layout.json", {k: len(v["colliders"]) for k, v in out["targets"].items()})
