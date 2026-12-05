@@ -151,6 +151,7 @@ function SchoolSelectController:Build(area: Frame, ctx: any)
 			)
 		end
 		line(Text.get("Ui.Entry.School.NotAPath"), Ui.Colors.Muted, 13)
+		line(Text.get("Ui.Entry.School.HowToPreview"), Ui.Colors.Muted, 13)
 	end
 
 	local function refreshConfirm()
@@ -224,10 +225,6 @@ function SchoolSelectController:Build(area: Frame, ctx: any)
 		end)
 		tiles[school.id] = tile
 	end
-	-- the panel opens on a preview (not a choice) so it is never empty
-	if SchoolStudyConfig.Schools[1] then
-		preview(SchoolStudyConfig.Schools[1].id)
-	end
 
 	cancel.Activated:Connect(function()
 		asking = false
@@ -266,8 +263,10 @@ function SchoolSelectController:Build(area: Frame, ctx: any)
 		connection:Disconnect()
 	end)
 
-	line(Text.get("Ui.Entry.School.HowToPreview"), Ui.Colors.Muted)
-	line(Text.get("Ui.Entry.School.NotAPath"), Ui.Colors.Muted, 12)
+	-- the panel opens on a preview (not a choice) so it is never empty
+	if SchoolStudyConfig.Schools[1] then
+		preview(SchoolStudyConfig.Schools[1].id)
+	end
 	refreshConfirm()
 end
 
