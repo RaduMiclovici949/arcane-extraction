@@ -32,6 +32,10 @@
 -- Other lanes: :RegisterSource(name, { facts = fn(player, data) -> facts?,
 -- rows = { Activity }? }) adds facts / rows without editing this file, and
 -- :Invalidate(player, reason) asks for a re-evaluation after their own fact.
+-- 0.48 WP12: :OnGuideEvent(fn(player, event, info)) for the analytics lane:
+-- "Shown" (a new primary card was sent), "Accepted" (Track / Pin committed),
+-- "Dismissed", "Refused" (a stale Track); info = { key, category? }.
+-- Fire-and-forget (task.spawn); nothing here reads a subscriber.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -78,6 +82,14 @@ local tracked: { [Player]: boolean } = {}
 local seenGoals: { [Player]: { [string]: number } } = {}
 local goalDoneAt: { [Player]: number } = {}
 local revs: { [Player]: number } = {}
+local shownPrimary: { [Player]: string } = {}
+local guideCallbacks: { (Player, string, { [string]: any }) -> () } = {}
+
+local function guideEvent(player: Player, event: string, info: { [string]: any })
+	for _, callback in guideCallbacks do
+		task.spawn(callback, player, event, info)
+	end
+end
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Guide048")
@@ -385,7 +397,17 @@ local function send(player: Player, refresh: boolean?)
 	local snapshot = evaluate(player, refresh)
 	if snapshot then
 		Snapshot:FireClient(player, snapshot)
+		local primary = snapshot.primary
+		if primary and shownPrimary[player] ~= primary.key then
+			shownPrimary[player] = primary.key
+			guideEvent(player, "Shown", { key = primary.key, category = primary.category })
+		end
 	end
+end
+
+-- WP12 hook (see the header). Fire-and-forget.
+function AdventureGuideService:OnGuideEvent(callback: (Player, string, { [string]: any }) -> ())
+	table.insert(guideCallbacks, callback)
 end
 
 -- Asks for a re-evaluation (coalesced and spaced at least MIN_GAP apart, so a
@@ -482,6 +504,7 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 			answer(player, Text.format("Guide.Answer.Full", { max = Activities.MaxPins }))
 		elseif refusal == nil then
 			answer(player, Text.format("Guide.Answer.Pinned", { name = goal.name }))
+			guideEvent(player, "Accepted", { key = request.arg })
 		end
 	elseif kind == "Unpin" then
 		if GuideRules.unpin(guide, request.arg) then
@@ -496,11 +519,14 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 		GuideRules.dismiss(guide, request.arg, os.time())
 		tracked[player] = nil
 		answer(player, Text.get("Guide.Answer.Dismissed"))
+		local row = rowOf(request.arg)
+		guideEvent(player, "Dismissed", { key = request.arg, category = row and row.category })
 	elseif kind == "Track" then
 		-- a stale card: re-check now, answer with the actual reason
 		local row = rowOf(request.arg)
 		if not row then
 			answer(player, Text.format("Guide.Answer.NotNow", { why = whyText("Expired", nil) }))
+			guideEvent(player, "Refused", { key = request.arg })
 			return
 		end
 		local f = facts(player, data)
@@ -521,12 +547,14 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 		})
 		if not ok then
 			answer(player, Text.format("Guide.Answer.NotNow", { why = whyText(reason, detail) }))
+			guideEvent(player, "Refused", { key = request.arg, category = row.category })
 			send(player)
 			return
 		end
 		guide.Primary = row.key
 		guide.Dismissed[row.key] = nil
 		tracked[player] = true
+		guideEvent(player, "Accepted", { key = row.key, category = row.category })
 		answer(
 			player,
 			Text.format("Guide.Answer.Tracked", { title = Text.format(`Guide.Act.{row.key}.Title`, argsOf(row, f)) })
@@ -628,6 +656,7 @@ function AdventureGuideService:Start()
 		seenGoals[player] = nil
 		goalDoneAt[player] = nil
 		revs[player] = nil
+		shownPrimary[player] = nil
 	end)
 end
 

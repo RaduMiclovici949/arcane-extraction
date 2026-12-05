@@ -32,6 +32,10 @@
 --             (same receipt as the opening: one bell per profile, ever)
 -- The keepsake is also offered among the Adventure Guide alternatives
 -- (AdventureGuideService:RegisterSource "Return", row Return.Keepsake).
+-- 0.48 WP12: :OnRecap(fn(player, event, info)) for the analytics lane:
+-- "Shown" (a non-empty recap was sent), "Dismissed", "Claimed" (the owner
+-- committed the keepsake claim); info = { tier } (absence tier only, no
+-- dates). Fire-and-forget (task.spawn).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -94,6 +98,15 @@ local canRequest = RateLimit.new(Config.RequestSeconds)
 -- evaluation, and the update notes shown this session (so Open repeats them)
 type Session = { absence: number?, priorPlay: boolean, prev: string, shown: { [string]: boolean } }
 local sessions: { [Player]: Session } = {}
+local recapCallbacks: { (Player, string, { [string]: any }) -> () } = {}
+
+local function recapEvent(player: Player, event: string)
+	local session = sessions[player]
+	local tier = if session then ReturnRules.tier(session.absence, session.priorPlay) else nil
+	for _, callback in recapCallbacks do
+		task.spawn(callback, player, event, { tier = tier })
+	end
+end
 
 local function enabled(): boolean
 	return FeatureFlags.isEnabled("Return048")
@@ -350,7 +363,13 @@ local function deliver(player: Player, onDemand: boolean): boolean
 	markNotes(record, recap.notes)
 	record.RecapAt = os.time()
 	Snapshot:FireClient(player, view(recap))
+	recapEvent(player, "Shown")
 	return true
+end
+
+-- WP12 hook (see the header). Fire-and-forget.
+function ReturnService:OnRecap(callback: (Player, string, { [string]: any }) -> ())
+	table.insert(recapCallbacks, callback)
 end
 
 -- The recap this session would show (tests / read-only callers).
@@ -391,6 +410,7 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 	end
 	if valid == "Dismiss" then
 		recordOf(data).RecapAt = os.time()
+		recapEvent(player, "Dismissed")
 	elseif valid == "Open" then
 		deliver(player, true)
 	elseif valid == "Keepsake" then
@@ -400,7 +420,9 @@ local function onRequest(player: Player, action: unknown, arg: unknown)
 			return
 		end
 		-- the owner's claim (same receipt; it sends its own notice on commit)
-		tutorial:ClaimKeepsake(player)
+		if tutorial:ClaimKeepsake(player) == "committed" then
+			recapEvent(player, "Claimed")
+		end
 		if AdventureGuideService then
 			AdventureGuideService:Invalidate(player, "Keepsake")
 		end
