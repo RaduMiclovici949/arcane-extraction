@@ -235,6 +235,16 @@ function SchoolStudyService:GetProven(player: Player): number
 	return record(data).Proven
 end
 
+-- 0.48 WP02 (Adventure Guide, read only): what the study rules see for this
+-- wizard (Shared/Util/SchoolStudy.View); nil while the flag is off or unloaded.
+function SchoolStudyService:View(player: Player): SchoolStudy.View?
+	local data = DataService:GetData(player)
+	if not data or not learningOn() then
+		return nil
+	end
+	return viewOf(player, data)
+end
+
 function SchoolStudyService:Init(registry)
 	DataService = registry.DataService
 	InventoryService = registry.InventoryService

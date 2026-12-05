@@ -262,6 +262,59 @@ local function refuse047(player: Player, def: any)
 	Notify:FireClient(player, Text.format(key, { name = def.giverName }), "bad")
 end
 
+-- The board quests this player may accept now (the snapshot's `available`).
+local function availableIds(data: any, now: number): { string }
+	local available = {}
+	for _, def in Quests.List do
+		local done = data.Quests.Done[def.id]
+		if
+			not activeEntry(data, def.id)
+			and offerable(def, data)
+			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
+		then
+			table.insert(available, def.id)
+		end
+	end
+	return available
+end
+
+-- 0.48 WP02 (Adventure Guide, read only): the counts the guide ranks on and
+-- the first active quest's title. Never a quest the player can't see.
+local changedCallbacks: { (Player) -> () } = {}
+function QuestService:GuideSummary(player: Player): any?
+	local data = DataService:GetData(player)
+	if not data then
+		return nil
+	end
+	local title: string? = nil
+	local active = 0
+	for _, entry in data.Quests.Active do
+		local def = Quests.ById[entry.Id]
+		if def then
+			active += 1
+			title = title or def.displayName
+		end
+	end
+	local active047 = 0
+	for id, state in (data.Quests.Authored or {}) :: { [string]: any } do
+		if state and Quests047.ById[id] and not data.Quests.Done[id] then
+			active047 += 1
+		end
+	end
+	return {
+		active = active,
+		title = title,
+		available = #availableIds(data, os.time()),
+		slots = math.max(0, Quests.MaxActive - #data.Quests.Active),
+		active047 = active047,
+	}
+end
+
+-- 0.48 WP02: called after every quest snapshot (accept, progress, turn-in, abandon).
+function QuestService:OnChanged(callback: (Player) -> ())
+	table.insert(changedCallbacks, callback)
+end
+
 local function sendSnapshot(player: Player)
 	local data = DataService:GetData(player)
 	if not data then
@@ -275,16 +328,9 @@ local function sendSnapshot(player: Player)
 			table.insert(active, { id = entry.Id, progress = entry.Progress, count = target(def) })
 		end
 	end
-	local available = {}
-	for _, def in Quests.List do
-		local done = data.Quests.Done[def.id]
-		if
-			not activeEntry(data, def.id)
-			and offerable(def, data)
-			and (not done or def.remediation or now - done >= Quests.CooldownHours * 3600)
-		then
-			table.insert(available, def.id)
-		end
+	local available = availableIds(data, now)
+	for _, callback in changedCallbacks do
+		task.defer(callback, player)
 	end
 	local authoredRows = if authored then authored.list(player, data) else nil
 	if authoredRows and quests047 then

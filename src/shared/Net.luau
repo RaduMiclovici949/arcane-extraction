@@ -289,6 +289,9 @@ local REMOTE_NAMES = {
 	"RequestPrologue", -- (action: "Take"|"Replay"|"Leave"|"Keepsake"|"Lessons", arg: string?)  Prologue048: take the inspected bell, replay / leave a lesson, keepsake catch-up
 	"PrologueEvent", -- ({ kind: string, ... })  Prologue048 facts for the prologue HUD (stage, hint, inspect card, carried, channel, banked, pulse, trial, lessons, offer)
 	-- 0.48 Guide (WP02, AdventureGuideService)
+	"RequestGuide", -- (action: "View"|"Refresh"|"Pin"|"Unpin"|"Highlight"|"Dismiss"|"Track"|"Prefs"|"Catalog", arg?)  Guide048
+	"GuideSnapshot", -- ({ rev, mode, status?, primary?, alternatives, all, locked, empty?, stopPoint?, ambitions, prefs })  read model, no protected metadata
+	"GuideCatalog", -- ({ kind, rows = { { key, name, tier?, state } } })  aspirational previews (GuideGoals.catalog)
 	-- 0.48 Discovery (WP03, DiscoveryService)
 	-- 0.48 Targeting (FA-0.48-02)
 	-- 0.48 Feedback (WP04)
