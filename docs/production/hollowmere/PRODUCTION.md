@@ -7,9 +7,9 @@ Branch `development/hollowmere-production` (worktree `worktrees/hollowmere-produ
 
 | | |
 |---|---|
-| Stage | **H01 geography / terrain / world composition**: presented, awaiting founder review |
-| Revision | H01-r9 (generator `tools/hollowmere/terrain.py`) |
-| Next action | Founder walks the landscape, picks Option A or B, gives feedback → H01 revision or approval → H02 |
+| Stage | **H01 geography / terrain / world composition**: H01-r9 **rejected** by the founder; H01v2 presented, awaiting review |
+| Revision | H01v2-r1 (generator `tools/hollowmere/hollow.py`, replaces `terrain.py`'s method; `terrain.py` kept) |
+| Next action | Founder walks H01v2 in Studio, gives feedback → H01v2 revision or approval → H02 (not started) |
 | Not started | H02-H10, Tavern |
 
 ## 0.49 reconciliation (concise)
@@ -44,23 +44,65 @@ spine, the two chains are its banks, the four rungs are four crossings.
   marked `H01Massing`; architecture is H02).
 - **Light (Config/World.RegionLight.H, VB04):** warm sun tint, gentle grade, warm horizon; Readability floor untouched.
 
+## H01v2: the redesign (after the r9 rejection)
+
+**Founder verdict on r9:** a generic procedural heightmap, a slab in empty space, artificial cliff walls, no
+composition. **Response:** a new method, not a re-tune. Composition taken from VB04/VB01 (village where the river
+leaves tiered uplands in broken cascades; framing trees → village → forested slopes → blue mountains) and from the
+name: Holl**ow** + **mere** — a green hollow ringed by named fells around a two-lobed lake.
+
+Method (`hollow.py`, one source for Blender and Studio):
+1. **Authored macro form:** the bowl; tiered uplands with meandering edges and walkable ramps; 15 named ridge splines
+   (Greyback, Hollow Fell, the chapel spur, Blackstone headland, Eastfold downs, ...) whose width scales with height,
+   so slopes stay hills, not walls; a far ring of rolling hills; snow mountains to the north with a glacial valley and
+   the North Gate saddle; an indented coast with beaches, cliffs, islands and sea stacks (no slab edge: the sea runs
+   on to the horizon).
+2. **Natural irregularity:** domain warp + fbm, then stream-power erosion and diffusion.
+3. **Hydrography:** hand-drawn mere shoreline (two lobes, the narrows, the Old Oak islet); the river comes down the
+   tiers in 5 pools and cascades, banks steepen into gorges only at the falls; the outflow drops to the sea in a gorge
+   crossed by the high Sea Bridge.
+4. **Roads** are routed (grade + meander cost, water blocked, shared trunks), smoothed and graded; 25 routes reach
+   every district, 6 bridges.
+5. **Materials** by slope, height and strata (VB04 ledges); fields from Voronoi parcels with hedgerows.
+6. **Ecology trees** (3.4k) from density masks with glades and five protected sightline corridors.
+7. **Landmark silhouettes** (placeholder massing, `H01Massing`): chapel tower, windmill, Old Oak, watchtower, manor
+   keep, mill, cascades.
+
+Districts and their geographic signature: Market Street / square / Lantern Inn on the river terrace below the falls;
+Town Hall on its rise; Oswin Chapel on a promontory over the mere; Dusk Cemetery on its spur; Barley Fields on the
+east slope under the watchtower crag; Reed Windmill on a knoll with reeds; Salt Harbor in a cove; Bramblewood in the
+densest wood; Blackstone Manor on the basalt headland; Witch's Bog in a kettle; Bandit Hollow in a hidden basin; Old
+Mine in the eastern fells; North Gate in the mountain saddle.
+
+Evidence: `H01v2/plan.png`, `H01v2/blender/*.png` (aerials + eye-level), `H01v2/screens/*.jpg` (Studio, player
+height; 03-05 are a walked route: square → chapel promontory → North Road → North Gate, Humanoid:MoveTo legs, no
+teleport; the leg at the inn's terrace edge and one ramp corner needed a second leg).
+
+Regenerate: `python -I tools/hollowmere/hollow.py --luau src/server/Config/Landscape` (writes the 4 Landscape
+modules + `H01v2/plan.png` + `landscape.npz`). Blender: `tools/hollowmere/blender_preview2.py`, `blender_views2.py`
+(no world volume: it renders black in Blender 5.3 EEVEE).
+
 ## Revision log
 
 r1 flat, circular cliff rings → r2 landform model rebuilt → r3 polder/marsh rims → r4 escarpment wall, river trench,
 marsh size → r5 sloped bridges, west terrace → r6 trees (masses, clearings), grass blades off → r7 cobble tint, canopy
 height → r8 region light, landmarks, waterfall → r9 plunge-pool bowl so the falls face the village, deeper foliage tones.
+**r9 rejected** → H01v2-r1 new method (above); in-review fixes: ridge widths, authored coast, glacial valley, tier
+ramps, contour streaks, strata balance, harbour cove, narrower beaches, open sea to the horizon, stepped cascades.
 
-## Known deficiencies (H01-r9)
+## Known deficiencies (H01v2-r1)
 
-- Escarpment faces still read as grey slabs in places; needs stepped strata (art pass).
-- Option A estuary water area is large; Option B reduces it.
-- Hedgerows not visible at play distance; riverside trees sparse.
-- Trees and landmarks are primitive blockout (no final foliage/architecture); waterfall is a single sheet (VFX later).
-- Landscape is a Studio preview path, not yet the runtime map build (legacy `terrain()` still builds the live map).
+- All trees, buildings, bridges and falls are placeholder silhouettes (cascades are stepped translucent ribbons).
+- The Mill Footbridge crosses the gorge low and long in the square-to-falls view; bridge placement wants a pass in H02.
+- Village-shore beach is wide sand; reeds intended there do not show yet.
+- Some upland strata bands may read as quarry cuts at close range.
+- Western hollow meadow is open by design (sightline), but may feel empty until H02 dressing.
+- `character_navigation` and MoveTo walks succeeded; two legs needed re-routing (inn terrace edge, a tier ramp corner).
+- Landscape remains a Studio preview path (`LandscapePreview`), not the runtime map build.
 
 ## Walk it in Studio
 
 Workspace attributes `PlaceKind = "Map"`, `MapId = "Map1"`, `LandscapePreview = "Hollowmere"`, Rojo serving this
-worktree, press Play. Spawns: village square, inn, town hall. Remove `LandscapePreview` to get the legacy map back.
+worktree, press Play. Spawns: village square, Lantern Inn, Town Hall. The build takes ~8 s after Play (terrain + trees stream in). Remove `LandscapePreview` to get the legacy map back.
 
-Evidence: `H01/plan_A.png`, `H01/plan_B.png`, `H01/oblique_*.png` (Blender), `H01/screens/*.jpg` (Studio).
+r9 evidence (rejected): `H01/plan_A.png`, `H01/plan_B.png`, `H01/oblique_*.png` (Blender), `H01/screens/*.jpg` (Studio).

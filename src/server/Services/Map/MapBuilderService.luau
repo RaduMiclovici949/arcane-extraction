@@ -1140,33 +1140,43 @@ end
 -- "Hollowmere" builds just the generated landscape (no buildings, NPCs or
 -- enemies) so the founder can walk and fly the terrain before architecture.
 local function landscapePreview(): boolean
-	local data = (script.Parent.Parent.Parent :: any).Config.Landscape.HollowmereH01
-	local field = LandscapeBuilder.decode(require(data) :: any)
+	local config = (script.Parent.Parent.Parent :: any).Config.Landscape
+	local field = LandscapeBuilder.decode(
+		require(config.HollowmereLandscape) :: any,
+		{ require(config.HollowmereHeightsA) :: any, require(config.HollowmereHeightsB) :: any },
+		require(config.HollowmereSurface) :: any
+	)
 	clearPlaceholder()
 	local root = Instance.new("Folder")
 	root.Name = "Hollowmere Landscape Preview"
 	root:SetAttribute("Revision", field.data.revision)
-	local spawnsAt = { Vector3.new(30, 0, -222), Vector3.new(-66, 0, -246), Vector3.new(132, 0, -160) }
-	for i, at in spawnsAt do
-		local spawn = Instance.new("SpawnLocation")
-		spawn.Name = `PreviewSpawn{i}`
-		spawn.Anchored = true
-		spawn.Size = Vector3.new(8, 1, 8)
-		spawn.CFrame = CFrame.new(at.X, LandscapeBuilder.heightAt(field, at.X, at.Z) + 0.6, at.Z)
-		spawn.Transparency = 1
-		spawn.Neutral = true
-		spawn.Duration = 0
-		spawn.Parent = root
+	local spawnRoles = { square = 1, ["H.D06"] = 2, ["H.D02"] = 3 }
+	for _, site in field.data.sites do
+		local i = spawnRoles[site.role]
+		if i then
+			local spawn = Instance.new("SpawnLocation")
+			spawn.Name = `PreviewSpawn{i}`
+			spawn.Anchored = true
+			spawn.Size = Vector3.new(8, 1, 8)
+			local at = site.at + if i == 1 then Vector3.zero else Vector3.new(0, 0, 18) -- in front of the building
+			spawn.CFrame = CFrame.new(at.X, LandscapeBuilder.heightAt(field, at.X, at.Z) + 0.6, at.Z)
+			spawn.Transparency = 1
+			spawn.Neutral = true
+			spawn.Duration = 0
+			spawn.Parent = root
+		end
 	end
-	LandscapeBuilder.bridges(field, root)
+	LandscapeBuilder.blocks(field, root)
+	LandscapeBuilder.falls(field, root)
 	root.Parent = workspace
 	task.spawn(function()
 		local t = os.clock()
 		LandscapeBuilder.write(field)
-		LandscapeBuilder.trees(field, root)
-		LandscapeBuilder.landmarks(field, root)
+		local trees = LandscapeBuilder.trees(field, root)
 		print(
-			`[MapBuilderService] H01 landscape {field.data.revision} written in {math.round((os.clock() - t) * 10) / 10}s`
+			`[MapBuilderService] H01 landscape {field.data.revision}: terrain + {trees} trees in {math.round(
+				(os.clock() - t) * 10
+			) / 10}s`
 		)
 	end)
 	return true
