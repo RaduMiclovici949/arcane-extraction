@@ -68,7 +68,7 @@ def candle(p, cell_holder=P["brass"], tall=0.7, light=None):
     with paint(P["flame"]):
         blob("Props", p + V((0, 0.42 + tall, 0)), (0.07, 0.15, 0.07), seg=6, rings=3, rough=0.0)
     if light:
-        LIGHTS.append(dict(name=light, kind="Point", p=p + V((0, 0.55 + tall, 0)), color=(255, 186, 110), brightness=0.9, range=14))
+        LIGHTS.append(dict(name=light, kind="Point", p=p + V((0, 0.55 + tall, 0)), color=(255, 204, 150), brightness=0.9, range=14))
 
 
 def barrel(p, r=1.05, h=3.0, key="Furniture"):
@@ -117,8 +117,7 @@ def dresser():
     for x, cell in ((-1.9, P["cream"]), (-0.6, P["blueglaze"]), (0.7, P["cream"])):
         bowl(at(o, rot, (x, 3.54, 0.55)), 0.48, cell)
     jug(at(o, rot, (1.85, 3.54, 0.7)), 1.1, 0.42, P["blueglaze"])
-    with paint(P["crust"]):
-        blob("Props", at(o, rot, (-2.0, 3.85, 1.35)), (0.75, 0.32, 0.45), seg=8, rings=4, seed=11, rough=0.06)
+    cottage_loaf(at(o, rot, (-2.0, 3.55, 1.35)), rot, 0.85)
     SOCKETS["Cupboard"] = dict(at=V((-8.0, 0, -8.6)), visual="dresser")
 
 
@@ -145,10 +144,8 @@ def table_and_benches():
     disc(o, rot, (1.2, top + 0.04, 0.6), 0.56, 0.08, P["cream"], axis=(0, 1, 0), sides=18)
     with paint(P["lightwood"]):
         lbox("Props", o, rot, (0.0, top + 0.06, -0.6), (1.8, 0.12, 1.1))                    # bread board
-    with paint(P["crust"]):
-        blob("Props", at(o, rot, (-0.2, top + 0.4, -0.6)), (0.7, 0.32, 0.42), seg=8, rings=4, seed=21, rough=0.05)
-    with paint(P["cheese"]):
-        prism("Props", [(0, 0), (0.8, 0), (0.0, 0.5)], 0.42, at(o, rot, (0.4, top + 0.33, -0.4)), rot @ Matrix.Rotation(-math.pi / 2, 3, "X"))
+    cottage_loaf(at(o, rot, (-0.35, top + 0.12, -0.6)), rot, 0.9)
+    cheese_wheel(at(o, rot, (2.0, top, 0.55)), rot, r=0.42, h=0.34)
     with paint(P["pewter"]):
         lbox("Props", o, rot, (0.9, top + 0.15, -0.3), (0.9, 0.05, 0.12), jit=0)          # knife
     jug(at(o, rot, (-0.9, top, 0.0)), 1.0, 0.4, P["cream"])
@@ -156,9 +153,9 @@ def table_and_benches():
         with paint(cell):
             p = at(o, rot, (x, top, -0.2))
             cyl("Props", p, p + V((0, 0.7, 0)), 0.3, 0.34, sides=10)
-    with paint(P["apple"]):
-        for i in range(3):
-            blob("Props", at(o, rot, (2.2 + 0.32 * i, top + 0.22, -0.7 + 0.2 * (i % 2))), (0.22, 0.2, 0.22), seg=7, rings=4, rough=0.03)
+    bowl(at(o, rot, (2.3, top, -0.6)), 0.62, P["cream"])
+    for i, (ax, az) in enumerate(((-0.18, -0.1), (0.2, 0.05), (0.0, 0.25), (0.05, -0.05))):
+        apple(at(o, rot, (2.3 + ax, top + 0.12 + (0.22 if i == 3 else 0), -0.6 + az)))
     candle(at(o, rot, (0.4, top, 0.7)), light="TableCandle")
 
 
@@ -194,7 +191,7 @@ def hearth_dressing():
             blob("Props", V((-14.4 + i * 0.5, 1.1 + 0.2 * (i % 2), FR.uniform(-0.3, 0.3))), (0.18, 0.55, 0.18), seg=6, rings=4, rough=0.15)
     with paint(P["ash"]):
         box("Props", V((-14.3, 0.05, 0)), (3.2, 0.1, 2.6), jitter=0.1)
-    LIGHTS.append(dict(name="HearthFire", kind="Point", p=V((-13.6, 1.6, 0)), color=(255, 140, 64), brightness=2.2, range=26, flicker=True))
+    LIGHTS.append(dict(name="HearthFire", kind="Point", p=V((-13.6, 1.6, 0)), color=(255, 166, 108), brightness=2.2, range=26, flicker=True))
     # crane pivoting on the right-hand cheek
     cyl("Iron", V((-12.2, 0.2, -2.35)), V((-12.2, 4.3, -2.35)), 0.11, sides=8)
     sweep("Iron", [V((-12.2, 4.0, -2.35)), V((-14.3, 4.0, -0.2))], 0.18, 0.2)
@@ -256,16 +253,13 @@ def kitchen_wall():
             cyl("Props", p, p + V((0, 1.0, 0)), 0.42, 0.5, sides=10)
     with paint(P["wicker"]):
         lbox("Props", o, rot, (1.2, 1.15, 1.0), (1.6, 0.8, 1.1))
-    with paint(P["greenveg"]):
-        for i in range(4):
-            blob("Props", at(o, rot, (0.8 + 0.3 * i, 1.65, 0.9 + 0.15 * (i % 2))), (0.25, 0.2, 0.25), seg=7, rings=4, rough=0.08)
+    cabbage(at(o, rot, (0.85, 1.5, 1.0)), 0.36)
+    cabbage(at(o, rot, (1.55, 1.5, 0.85)), 0.3)
     bowl(at(o, rot, (-1.2, 3.15, 1.0)), 0.85, P["cream"])                                   # dough bowl
     with paint(P["lightwood"]):
         lbox("Props", o, rot, (0.9, 3.21, 1.1), (1.6, 0.12, 1.0))
         cyl("Props", at(o, rot, (0.3, 3.4, 1.55)), at(o, rot, (1.6, 3.4, 1.55)), 0.13, sides=8)
-    with paint(P["greenveg"]):
-        for i in range(3):
-            blob("Props", at(o, rot, (0.6 + 0.4 * i, 3.45, 1.0)), (0.2, 0.18, 0.2), seg=6, rings=3, rough=0.05)
+    carrots(at(o, rot, (0.9, 3.27, 1.1)), rot @ V((1, 0, 0)), 4)
     with paint(P["ash"]):
         p = at(o, rot, (2.0, 3.15, 0.6))
         cyl("Props", p, p + V((0, 0.5, 0)), 0.36, 0.42, sides=10)
@@ -282,18 +276,8 @@ def kitchen_wall():
         drop = 10.3 - 0.25 * (i % 3)
         with paint(P["rope"]):
             cyl("Props", V((x, 11.15, z)), V((x, drop, z)), 0.04, sides=4)
-            cyl("Props", V((x, drop + 0.05, z)), V((x, drop - 0.25, z)), 0.13, sides=6)
-        for k in range(9):
-            a = k / 9 * math.tau + FR.uniform(-0.2, 0.2)
-            spread = FR.uniform(0.18, 0.4)
-            tip = V((x + spread * math.cos(a), drop - FR.uniform(1.1, 1.6), z + spread * math.sin(a)))
-            root = V((x, drop - 0.1, z))
-            with paint(P["herb"] if head != P["herb"] else P["greenveg"]):
-                cyl("Props", root, tip, 0.045, 0.03, sides=4, caps=False)
-            with paint(head):
-                for t in (0.45, 0.7, 0.95):
-                    q = root.lerp(tip, t)
-                    blob("Props", q, (0.08, 0.2, 0.08), seg=4, rings=2, rough=0.15)
+        kind = {P["lavender"]: "lavender", P["flower_y"]: "yarrow"}.get(head, "sage")
+        herb_bunch(V((x, drop, z)), kind, drop=FR.uniform(1.2, 1.5))   # v006: modelled stems, leaves, spikes
 
 
 def front_wall_inside():
@@ -383,7 +367,8 @@ def outside():
     cyl("Iron", lp + V((0, -0.75, 0)), lp + V((0, -0.6, 0)), 0.5, sides=8)
     with paint(P["flame"]):
         cyl("Props", lp + V((0, -0.55, 0)), lp + V((0, 0.55, 0)), 0.3, sides=8)
-    LIGHTS.append(dict(name="DoorLantern", kind="Point", p=lp, color=(255, 190, 120), brightness=1.2, range=18))
+    LIGHTS.append(dict(name="DoorLantern", kind="Point", p=lp, color=(255, 206, 156), brightness=1.2, range=18))
+    FX.append(dict(name="DoorLantern", kind="Lantern", p=lp, n=V((0, 0, 1))))
     # water butt at the back corner, log stack under the back eaves
     barrel(V((13.2, 0, -12.9)), 1.15, 3.3)
     with paint(P["bark"]):

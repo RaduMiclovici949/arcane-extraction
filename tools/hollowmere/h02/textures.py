@@ -115,23 +115,34 @@ def wood(n, seed, dark, light, grain_freq=46, checks=True, knots=0):
 
 N = 1024
 
-# ---- lime plaster: warm cream, soft trowel mottling, faint speckle
+# ---- lime plaster (v006: aged limewash, not new white): warm cream-ochre with broad tonal drift between
+# panels (each panel samples a random offset), soft trowel mottling, thin-wash patches where the earth daub
+# shows warm through, rain streaks running down (v = up on walls), hairline cracks and faint speckle
 m = fbm(N, 4, 11, 4)
 st = noise(N, 9, 12, aniso=(1.0, 0.35))
 sp = (noise(N, 260, 13) > 0.83).astype(float)
-col = mix((214, 198, 166), (236, 226, 200), 0.25 + 0.6 * m + 0.15 * st)
-col = col * (1 - 0.08 * sp[..., None])
+broad = fbm(N, 1.5, 15, 2)
+col = mix((178, 165, 138), (212, 200, 172), 0.15 + 0.5 * m + 0.15 * st + 0.3 * broad)
+thin = np.clip((fbm(N, 5, 16, 3) - 0.6) * 4, 0, 1) * (0.6 + 0.4 * noise(N, 40, 17))
+col = mix(col, np.array((176, 156, 124), float) * (0.94 + 0.12 * m[..., None]), 0.4 * thin)
+streak = np.clip((noise(N, 10, 18, aniso=(1.0, 0.12)) - 0.6) * 4, 0, 1) * fbm(N, 3, 19, 2)
+col = col * (1 - 0.14 * streak[..., None]) + mix((-6, -4, 0), (0, 0, 0), streak) * 0
+crack = (np.abs(ridged(N, 4, 20, 2) - 0.97) < 0.008) & (noise(N, 3, 21) > 0.72)
+col = col * (1 - 0.07 * crack[..., None])
+col = col * (1 - 0.07 * sp[..., None])
 col += (mix((-4, 0, 6), (6, 2, -6), fbm(N, 2, 14, 2)))
-write("Plaster", col, 0.6 * m + 0.4 * st - 0.2 * sp, 0.86 + 0.08 * m, 6.0)
+write("Plaster", col, 0.6 * m + 0.4 * st - 0.2 * sp - 0.5 * crack - 0.2 * thin, 0.88 + 0.08 * m, 6.0)
 
 # ---- oak frame timber: weathered, darker, hewn checks
-col, h, t = wood(N, 21, (66, 44, 28), (122, 86, 56), grain_freq=40, checks=True)
+col, h, t = wood(N, 21, (60, 47, 36), (118, 95, 72), grain_freq=40, checks=True)  # v006: weathered, silvering, not orange
+silver = fbm(N, 2, 26, 2)
+col = mix(col, col.mean(-1, keepdims=True) * np.array((1.0, 1.0, 1.02)), 0.22 * silver)
 adze = noise(N, 7, 25, aniso=(1.0, 0.6))
 col = col * (0.92 + 0.12 * adze[..., None])
 write("Oak", col, h + 0.4 * adze, 0.72 + 0.14 * (1 - norm01(t)), 9.0)
 
 # ---- boards (floor, sarking, furniture): lighter, smoother, a few knots
-col, h, t = wood(N, 31, (112, 76, 44), (170, 124, 78), grain_freq=60, checks=False, knots=7)
+col, h, t = wood(N, 31, (98, 76, 56), (152, 124, 94), grain_freq=60, checks=False, knots=7)  # v006: less orange
 write("Boards", col, h, 0.62 + 0.14 * (1 - norm01(t)), 6.0)
 
 # ---- fieldstone: warm grey, cavities, lichen
@@ -147,15 +158,42 @@ col = np.where((lich_b & dots)[..., None], mix((140, 150, 116), (166, 172, 136),
 col = col * (0.82 + 0.18 * norm01(cav)[..., None])
 write("Stone", col, 0.55 * cav + 0.35 * fine + 0.1 * big, 0.86 + 0.08 * fine, 8.0)
 
-# ---- slate: blue-grey with purple / green-grey drift across slates, cleavage streaks
+# ---- slate (v006): quarry-mixed blue-grey, not saturated blue. Each slate samples a random offset, so the
+# strong low-frequency drift gives every slate its own tone (blue-grey, purple-grey, green-grey, dark);
+# cleavage streaks; sparse yellow-grey lichen rosettes and a few rust-iron weathering spots
 drift_a = fbm(N, 2.5, 51, 2)
 drift_b = fbm(N, 3.5, 52, 2)
+tone = fbm(N, 3.0, 56, 2)
 cleave = noise(N, 30, 53, aniso=(0.12, 1.0))
-col = mix((62, 74, 98), (90, 102, 128), 0.5 * cleave + 0.5 * fbm(N, 12, 54, 3))
-col = col + mix((-6, -2, 10), (8, 0, -4), drift_a) + mix((0, 6, 2), (6, -2, -2), drift_b)
+col = mix((54, 60, 72), (90, 96, 108), 0.45 * cleave + 0.35 * fbm(N, 12, 54, 3) + 0.2 * tone)
+col = col + mix((-8, -4, 12), (10, 0, -6), drift_a) + mix((-4, 8, 2), (8, -2, -4), drift_b)
+col = col * (0.8 + 0.32 * norm01(tone))[..., None]
 spk = (noise(N, 300, 55) > 0.86).astype(float)
-col = col + 14 * spk[..., None]
-write("Slate", col, 0.7 * cleave + 0.3 * drift_a, 0.5 + 0.2 * cleave, 6.0)
+col = col + 12 * spk[..., None]
+lich = (noise(N, 30, 57) > 0.88) & (noise(N, 220, 58) > 0.55)
+col = np.where(lich[..., None], mix(col, mix((128, 130, 100), (150, 148, 112), fbm(N, 60, 59, 2)), 0.7), col)
+col = mix(col, col.mean(-1, keepdims=True), 0.18)
+rust = (noise(N, 10, 60) > 0.86) & (noise(N, 90, 61) > 0.6)
+col = np.where(rust[..., None], mix(col, np.array((118, 82, 56), float), 0.5), col)
+write("Slate", col, 0.7 * cleave + 0.3 * drift_a + 0.2 * lich, np.where(lich, 0.9, 0.5 + 0.2 * cleave), 6.0)
+
+# ---- sooted firebox stone (v006): the inglenook's inside, blackened toward the top, warm ash at the foot
+s_big = fbm(N, 3, 141, 3)
+s_fine = fbm(N, 28, 142, 3)
+s_cav = ridged(N, 6, 143, 3)
+col = mix((62, 56, 50), (104, 96, 86), 0.55 * s_big + 0.3 * s_fine + 0.15 * s_cav)
+soot = np.clip(fbm(N, 3, 144, 3) * 1.4 - 0.2, 0, 1)
+col = mix(col, np.array((26, 24, 23), float), 0.75 * soot)
+col = col * (0.82 + 0.18 * norm01(s_cav)[..., None])
+write("Soot", col, 0.55 * s_cav + 0.35 * s_fine, 0.92 + 0.05 * s_fine, 8.0)
+
+# ---- lead flashing (512, v006): soft grey, dressed smooth, white oxidation bloom
+n3 = 512
+lm = fbm(n3, 4, 151, 3)
+col = mix((92, 96, 102), (128, 132, 138), 0.7 * lm + 0.3 * fbm(n3, 20, 152, 2))
+ox = np.clip((fbm(n3, 6, 153, 3) - 0.62) * 5, 0, 1)
+col = mix(col, np.array((170, 174, 176), float), 0.45 * ox)
+write("Lead", col, 0.5 * lm, 0.55 + 0.25 * ox, 2.0)
 
 # ---- forged iron (512): hammered, a little rust
 n2 = 512

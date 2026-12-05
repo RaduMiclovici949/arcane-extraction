@@ -12,10 +12,11 @@ import sys
 
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 MODULE = "--module" in sys.argv
-ASSET_ID = int(sys.argv[sys.argv.index("--module") + 1]) if MODULE else 82746184324906
+ASSET_ID = int(sys.argv[sys.argv.index("--module") + 1]) if MODULE else 114541267185009
 # Studio light levels: Blender values over-warm the room under the Hollowmere region grade (sat +0.12, warm tint);
 # tuned in the H02 Studio review
-STUDIO_LIGHT = {"HearthFire": (1.3, 20), "TableCandle": (0.5, 11), "ChamberCandle": (0.5, 11), "DoorLantern": (0.9, 16)}
+# v006 (GS-02): lower, shorter-reaching, shadowed lights so the interior has local pools and contrast
+STUDIO_LIGHT = {"HearthFire": (1.0, 18), "TableCandle": (0.35, 9), "ChamberCandle": (0.35, 9), "DoorLantern": (0.7, 14)}
 for _l in d["lights"]:
     if _l["name"] in STUDIO_LIGHT:
         _l["brightness"], _l["range"] = STUDIO_LIGHT[_l["name"]]
@@ -37,6 +38,8 @@ if MODULE:
          "export type Glass = { kind: string, at: Vector3, size: Vector3, right: Vector3, up: Vector3, back: Vector3 }",
          "export type Collider = { name: string, at: Vector3, size: Vector3, rx: number }",
          "export type Light = { name: string, at: Vector3, color: Color3, brightness: number, range: number, flicker: boolean }",
+         "-- H03 effect sockets prepared in H02 (chimney smoke, fire, window glow, lanterns): Attachments FX_<name>",
+         "export type Fx = { name: string, kind: string, at: Vector3, normal: Vector3 }",
          "export type Art = {",
          "	assetId: number, -- Roblox asset (uploaded GLB import)",
          "	version: string,",
@@ -49,6 +52,7 @@ if MODULE:
          "	glass: { Glass },",
          "	colliders: { Collider },",
          "	lights: { Light },",
+         "	fx: { Fx },",
          "}",
          "local Cottage: Art = {",
          f"	assetId = {ASSET_ID},",
@@ -74,6 +78,10 @@ if MODULE:
         col = ", ".join(str(int(x)) for x in l["color"])
         o.append(f"		{{ name = \"{l['name']}\", at = {f3(l['c'])}, color = Color3.fromRGB({col}), "
                  f"brightness = {l['brightness']}, range = {l['range']}, flicker = {'true' if l['flicker'] else 'false'} }},")
+    o.append("	},")
+    o.append("	fx = {")
+    for x in d.get("fx", []):
+        o.append(f"		{{ name = \"{x['name']}\", kind = \"{x['kind']}\", at = {f3(x['c'])}, normal = {f3(x['n'])} }},")
     o.append("	},")
     o.append("}")
     o.append("return table.freeze({ Cottage = Cottage })")
@@ -124,7 +132,8 @@ out.append("local GLASS = {" + ",".join(
 out.append("local COLS = {" + ",".join(f"{{'{c['name']}',{r3(c['c'])},{r3(c['size'])},{c['rx']}}}" for c in d["colliders"]) + "}")
 # Studio light levels: Blender values over-warm the room under the Hollowmere region grade (sat +0.12, warm tint);
 # tuned in the H02 Studio review
-STUDIO_LIGHT = {"HearthFire": (1.3, 20), "TableCandle": (0.5, 11), "ChamberCandle": (0.5, 11), "DoorLantern": (0.9, 16)}
+# v006 (GS-02): lower, shorter-reaching, shadowed lights so the interior has local pools and contrast
+STUDIO_LIGHT = {"HearthFire": (1.0, 18), "TableCandle": (0.35, 9), "ChamberCandle": (0.35, 9), "DoorLantern": (0.7, 14)}
 for l in d["lights"]:
     if l["name"] in STUDIO_LIGHT:
         l["brightness"], l["range"] = STUDIO_LIGHT[l["name"]]
@@ -171,7 +180,7 @@ for _, l in LIGHTS do
 	end
 end""")
 out.append(f"""m:SetAttribute("ArtContainers", true)
-m:SetAttribute("ArtSource", "{d['version']} tools/hollowmere/h02 (asset 82746184324906)")
+m:SetAttribute("ArtSource", "{d['version']} tools/hollowmere/h02 (asset {ASSET_ID})")
 local n = 0
 for _ in m:GetDescendants() do n += 1 end
 return "assembled descendants=" .. n""")

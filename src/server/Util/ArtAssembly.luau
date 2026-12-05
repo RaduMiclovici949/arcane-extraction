@@ -102,7 +102,7 @@ function ArtAssembly.assemble(m: Model, art: Art)
 		light.Color = l.color
 		light.Brightness = l.brightness
 		light.Range = l.range
-		light.Shadows = l.flicker
+		light.Shadows = true -- local pools of light with real shadow, not a uniformly lit room
 		light.Parent = q
 		if l.flicker then
 			local fire = Instance.new("Fire")
@@ -111,6 +111,22 @@ function ArtAssembly.assemble(m: Model, art: Art)
 			fire.Color = Color3.fromRGB(255, 150, 60)
 			fire.SecondaryColor = Color3.fromRGB(255, 80, 20)
 			fire.Parent = q
+		end
+	end
+	-- H03 effect sockets: one invisible anchor with an Attachment per socket,
+	-- facing its normal; FxKind tells the H03 effect systems what belongs there
+	if #art.fx > 0 then
+		local anchor = part(m, P, "FxAnchors", Vector3.new(0.2, 0.2, 0.2))
+		anchor.Transparency = 1
+		anchor.CanCollide = false
+		anchor.CanQuery = false
+		for _, x in art.fx do
+			local a = Instance.new("Attachment")
+			a.Name = "FX_" .. x.name
+			local up = if math.abs(x.normal.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+			a.CFrame = CFrame.lookAt(x.at, x.at + x.normal, up)
+			a:SetAttribute("FxKind", x.kind)
+			a.Parent = anchor
 		end
 	end
 	m:SetAttribute("ArtContainers", true)

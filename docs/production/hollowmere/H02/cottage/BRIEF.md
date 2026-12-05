@@ -90,3 +90,34 @@ benchmark), VB04-R01, VB01-R02. Real-world: [close studding](https://www.Wikiped
 | Textures | 7 tiling PBR sets (colour / normal / roughness): Plaster, Oak, Boards, Stone, Slate at 1024; Iron (+ metalness), Fabric at 512; Props = 8 × 8 palette atlas (256). One material per mesh |
 | Studio parts | 5 glass panes (the east-gable one is the climbable `Window`), 34 invisible box colliders (walls split around the climbable window, roof slabs, chimney, furniture), 4 lights (hearth fire + Fire effect, table candle, chamber candle, door lantern) |
 | Gameplay | Door break-in swings the art door 95° inward on its left hinge (`SwingDegrees` / `HingeOffset`, BreakInService) and swings it back shut on reset; window climb lands in the bed chamber; `Cupboard` = hall dresser, `HouseChest` = chest at the bed's foot (art carries the look: invisible container parts, `ArtContainers`) |
+
+## Result: v006 (golden-sample refinements, presented for approval)
+
+Refined from v005, not rebuilt (GS-01). Same footprint, door, window, containers, colliders and builder.
+
+| | |
+|---|---|
+| Source / export | `art/source/hollowmere/cottage_v006/H02_Cottage_v006.blend` (local, untracked), `art/export/H02_Cottage_v006.glb` (12.6 MB, untracked) + `.layout.json`; rebuild: `blender -b --factory-startup --python-exit-code 1 -P tools/hollowmere/h02/rebuild.py -- <repo> <repo>/art/source/hollowmere/cottage_v006 v006 <repo>/art/export` |
+| Roblox | Open Cloud model asset **114541267185009** (upload 2 of 1–4, moderation approved) → `Config/ArtAssets` v006 → `Util/ArtAssembly` |
+| Triangles | **108,022** in 18 meshes (v005 87,562), largest Props_Garden 13,844 (limit 20k). The +20k is modelled planting and food (OPT-01: investigation target, not a cap; reported, not cut) |
+| Roof (GS-08/09) | Quarry-mixed slate in diminishing courses with under-eave course, kick and jitter; dormer gable closed (plaster infill, king post, collar); dormer boards clipped at the valley; lead valleys, dormer cheek flashing, chimney flashing + apron (new Lead material) |
+| Walls (GS-03/04) | Aged limewash plaster (drift, thin-wash patches, rain streaks, faint cracks); grey-brown silvered oak; desaturated palette |
+| Windows (GS-06) | True diamond lattice with shared nodes, perimeter cames inset from the frame, glass set back behind the cames (no coplanar came/glass) |
+| Hearth (GS-09) | Coursed ashlar cheeks with quoins, sooted firebox (Soot material), calmer chimney stack |
+| Props (GS-05) | Modelled geraniums, daisies, trailing ivy, climbing rose; lavender / yarrow / sage bunches; cottage loaves, cheese, apples, carrots, cabbages |
+| Elevations (GS-07) | Right gable: pentice over the climbable window, trellis + climbing rose, garden bench. Back: lean-to log shelter (posts, rafters, slate roof, log stack). New colliders LeanToPostW/E, Bench |
+| Lights (GS-02) | Studio lights lower and shorter (hearth 1.0/18, candles 0.35/9, lantern 0.7/14), all shadowed; global grade stays H03 (GS-12) |
+| FX sockets (GS-11) | 9 Attachments `FX_<name>` with `FxKind` on `FxAnchors`: ChimneySmoke_N/S, HearthFire (Fire), WindowGlow_1..5, DoorLantern (Lantern) |
+| QA (`blender-asset-qa`) | 0 inside-out parts (v005 shipped 149 in Stone_Chimney: mirrored-basis boxes/prisms now rewind). Remaining z-fight pairs are mostly overlapping boxes inside solid timber/stone; Iron 288 pairs (v005 103) at lattice nodes, not visible at the close-up camera in Blender or Studio |
+
+Verified in Studio (playtest, Map1 landscape preview, built from the asset by `ArtAssembly.ensure`): 18 MeshParts,
+4 lights all shadowed, 9 FX sockets; break-in swings the door 95° with its iron (collision off when open); after the
+300 s reset the window climb landed at (11.0, 3.1, 4.0) in the chamber; Cupboard1 and HouseChest2 searched
+(Remaining 0, refresh timer set). Screens: `screens/v006_*` (front at player height, window close-up, interior,
+gameplay distance, aerial, night). Blender: `renders/v006_*`, before/after sheets `renders/v006_vs_v005_*.jpg` (OPT-04).
+
+Open: PER-03 Box collision fidelity cannot be set through an Open Cloud GLB upload or by game scripts; the meshes run
+at Default fidelity with collision, query and touch off (as v005). Fix path needs founder choice: a plugin-side
+re-import saved into the place, or an `.rbxm` upload (would use upload 3 of 4). Night: windows do not glow yet and
+plaster stays bright under the global night ambient (H03: sockets ready).
+

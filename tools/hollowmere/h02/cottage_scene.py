@@ -31,7 +31,7 @@ BASE = {  # sRGB placeholders until the texture sets exist (MAT-09 Hollowmere)
     "Boards": ((146, 104, 64), 0.7), "Slate": ((78, 88, 124), 0.55), "Iron": ((48, 46, 48), 0.5),
     "Furniture": ((132, 90, 56), 0.65), "Fabric": ((56, 76, 132), 0.9), "Props": ((178, 96, 64), 0.7),
     "Foliage": ((78, 118, 56), 0.85), "Door": ((112, 76, 46), 0.7), "DoorIron": ((44, 42, 44), 0.5),
-    "Glass": ((190, 214, 220), 0.1),
+    "Glass": ((190, 214, 220), 0.1), "Soot": ((60, 56, 52), 0.95), "Lead": ((112, 116, 122), 0.6),
 }
 TEXDIR = TEX if "TEX" in dir() else None  # noqa: F821
 TEXSET = {"Furniture": "Boards", "Door": "Oak", "DoorIron": "Iron", "Foliage": "Props"}  # 8 texture sets in all
@@ -116,7 +116,7 @@ def material(name):
 MATS = {k: material(k) for k in BASE}
 # no bevel on Props: the small props are already rounded, and a bevel there sextupled their triangles
 # (v002-v005 were built with this, applied as a source patch at run time; now part of the recipe)
-BEVELS = {"Stone": 0.12, "Oak": 0.07, "Boards": 0.03, "Furniture": 0.05, "Door": 0.04, "Plaster": 0.05}
+BEVELS = {"Stone": 0.12, "Oak": 0.07, "Boards": 0.03, "Furniture": 0.05, "Door": 0.04, "Plaster": 0.05, "Soot": 0.08}
 
 # objects into this scene
 col_name = "H02_Cottage"
@@ -178,9 +178,10 @@ def light(name, kind, loc, energy, color=(1, 1, 1), rot=None, size=None):
 
 
 light("REV_Sun", "SUN", (0, 0, 20), 4.2, (1.0, 0.93, 0.82), rot=(math.radians(52), 0, math.radians(-38)), size=0.02)
-fire = light("REV_Hearth", "POINT", tuple(to_b((-13.0, 2.0, 0))), 180, (1.0, 0.55, 0.25), size=0.2)
-light("REV_Candle", "POINT", tuple(to_b((7.4, 3.6, -8.4))), 25, (1.0, 0.7, 0.4), size=0.05)
-light("REV_Lantern", "POINT", tuple(to_b((5.0, 8.0, 12.2))), 30, (1.0, 0.72, 0.42), size=0.05)
+# v006 (GS-02): warm but not orange, localized; the hall is lit by the fire and the windows, not flooded
+fire = light("REV_Hearth", "POINT", tuple(to_b((-13.0, 2.0, 0))), 120, (1.0, 0.68, 0.45), size=0.2)
+light("REV_Candle", "POINT", tuple(to_b((7.4, 3.6, -8.4))), 12, (1.0, 0.8, 0.6), size=0.05)
+light("REV_Lantern", "POINT", tuple(to_b((5.0, 8.0, 12.2))), 22, (1.0, 0.82, 0.62), size=0.05)
 
 world = scene.world or bpy.data.worlds.new("W_H02")
 scene.world = world
@@ -225,6 +226,16 @@ VIEWSET = {
     "12_hall_roof": ((-1, 4.0, 6.0), (-6.5, 18, -2), 16),
     "13_chamber": ((7.2, 5.2, 8.6), (11, 3, -6), 16),
     "14_door_entering": ((0, 5.4, 18), (0, 5, -4), 22),
+    # v006 defect close-ups (founder review 2026-12-05): same views before and after every refinement
+    "20_dormer_valley": ((9, 24, 26), (1.5, 17, 9), 30),
+    "21_eave_corner": ((24, 10, 22), (15, 13, 11), 30),
+    "22_hearth": ((-3.5, 5.0, 3.0), (-14, 3.2, -0.5), 20),
+    "23_window_close": ((-9.5, 6.0, 19), (-8.5, 5.4, 11), 30),
+    "24_right_side": ((44, 7, 8), (12, 10, 0), 28),
+    "25_back": ((-6, 7, -46), (0, 11, 0), 30),
+    "26_porch_dormer": ((-9, 15, 24), (-3, 12.5, 11), 30),
+    "27_window_inside": ((-8.5, 5.6, 4.5), (-8.5, 5.2, 11), 30),
+    "28_hall_wide": ((10.5, 6.0, 7.0), (-10, 4.5, -3), 16),
 }
 SILHOUETTE = ("01_front_three_quarter", "04_chimney_gable")
 

@@ -215,6 +215,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | 2026-12-05 | Uploads approved: 1–4, from `art/export`, to user 7663381864. |
 | 2026-12-05 | H02 cottage v005 approved as quality foundation; 12-section scope reconciliation required (A4). |
 | 2026-12-05 | (A5) Migration onto H01v2 at end of H02; Willowbrook after the Tavern and before spell production; no private mobile test place yet; v006 then masterplan, approval before batches; reusable construction, shared assets, optimization and streaming approved within quality rules; knockdown not investigated further; persistence preserved; this contract created. |
+| 2026-12-05 | v006 built, uploaded (114541267185009, upload 2 of 4) and validated in Studio: GS-02..GS-11 addressed at asset level, GS-10 door / window / both containers pass, GS-11 9 FX sockets, OPT-04 sheets from matching cameras. PER-03 still open (Box fidelity not settable via GLB upload). Awaiting founder approval of v006. |
 
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 

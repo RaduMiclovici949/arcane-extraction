@@ -48,9 +48,13 @@ PAL_N = 8          # palette atlas: PAL_N x PAL_N flat colour cells (T_Props_C.p
 PAINT = [None]     # current palette cell, or None for tiled UVs
 PALETTE = [  # sRGB, index = cell (row-major from the top-left); names in cottage_furniture.P
     (178, 96, 64), (226, 214, 186), (70, 98, 150), (176, 104, 62), (150, 150, 146), (186, 128, 70), (226, 190, 110), (170, 52, 40),
-    (120, 150, 60), (238, 226, 196), (255, 176, 80), (40, 36, 34), (196, 160, 96), (170, 140, 96), (110, 120, 70), (130, 110, 160),
-    (200, 70, 60), (230, 190, 80), (110, 70, 44), (220, 206, 176), (150, 52, 44), (70, 48, 32), (176, 134, 86), (52, 50, 52),
+    (120, 150, 60), (238, 226, 196), (255, 176, 80), (40, 36, 34), (176, 150, 110), (170, 140, 96), (110, 120, 70), (130, 110, 160),
+    (200, 70, 60), (230, 190, 80), (110, 70, 44), (220, 206, 176), (150, 52, 44), (70, 56, 44), (160, 132, 102), (52, 50, 52),
     (190, 150, 70), (232, 226, 210), (56, 76, 132), (70, 96, 64), (92, 70, 52), (190, 150, 100), (120, 116, 110), (60, 110, 90),
+    # v006 (modelled plants and food): 32 leaf_dark, leaf_light, petal_pink, petal_white, petal_blue, soil, carrot,
+    # apple_green, 40 crust_dark, crumb, cabbage, stem, lavender_dark, rose, ivy, thyme
+    (58, 92, 48), (104, 140, 66), (214, 120, 150), (236, 232, 218), (110, 130, 200), (74, 56, 40), (214, 112, 40), (150, 170, 70),
+    (130, 78, 40), (226, 200, 150), (130, 160, 96), (96, 110, 60), (104, 84, 150), (178, 46, 60), (52, 80, 44), (110, 130, 96),
 ]
 
 
@@ -122,9 +126,13 @@ def box(key, c, size, basis=None, jitter=0.0, taper=0.0, sag=0.0, uvtile=None, s
     tile = uvtile or A.tile
     off = (r.random(), r.random())
     verts = [Vector(c) + basis @ p for p in lps]
+    # a mirrored basis (det < 0) turns the box inside out: reverse the winding so faces stay outward
+    # (v006: v005 shipped 149 inside-out stones; Roblox draws one side only)
+    flip = basis.determinant() < 0
     faces, uvs = [], []
     for fi, face in enumerate(BOX_FACES):
         ax = BOX_AXIS[fi]
+        face = face[::-1] if flip else face
         faces.append(face)
         uvs.append([_box_uv(lps[i], ax, tile, off) for i in face])
     A.add(verts, faces, uvs)
@@ -165,6 +173,11 @@ def prism(key, pts, depth, origin, basis, uvtile=None, seed=None, bevel_hint=Non
         uvs.append([(run / tile + off[0], -depth / 2 / tile), ((run + seg) / tile + off[0], -depth / 2 / tile),
                     ((run + seg) / tile + off[0], depth / 2 / tile), (run / tile + off[0], depth / 2 / tile)])
         run += seg
+    # outward faces whatever the basis handedness or the outline's winding (v006)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    if (basis.determinant() < 0) != (area < 0):
+        faces = [f[::-1] for f in faces]
+        uvs = [u[::-1] for u in uvs]
     A.add(verts, faces, uvs)
 
 

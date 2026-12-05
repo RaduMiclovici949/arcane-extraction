@@ -104,6 +104,10 @@ cols = [
     boxc(12.2, 13.8, 0.0, 3.0, 7.1, 9.5, "Washstand"),
     boxc(12.05, 14.35, -0.6, 3.3, -14.05, -11.75, "WaterButt"),
     boxc(-11.0, -3.5, -0.6, 3.45, -13.3, -11.6, "LogStack"),
+    # v006 elevations: lean-to posts at the back, garden bench by the right gable
+    boxc(-11.95, -11.25, -0.6, 6.0, -14.65, -13.95, "LeanToPostW"),
+    boxc(-4.55, -3.85, -0.6, 6.0, -14.65, -13.95, "LeanToPostE"),
+    boxc(HX + 0.7, HX + 2.5, -0.6, 2.7, -5.7, -1.3, "Bench"),
 ]
 # roof slabs: top surface ~0.5 above the rafter plane (slates)
 for zs, name in ((1, "RoofFront"), (-1, "RoofBack")):
@@ -122,6 +126,7 @@ data = dict(
     lights=[dict(name=l["name"], c=v3(l["p"]), color=list(l["color"]), brightness=l["brightness"], range=l["range"],
                  flicker=bool(l.get("flicker"))) for l in g["LIGHTS"]],
     sockets={k: dict(at=v3(v["at"]), visual=v["visual"]) for k, v in g["SOCKETS"].items()},
+    fx=[dict(name=x["name"], kind=x["kind"], c=v3(x["p"]), n=v3(x["n"])) for x in g["FX"]],
     colliders=[dict(name=c["name"], c=[round(x, 3) for x in c["c"]], size=[round(x, 3) for x in c["size"]], rx=round(c["rx"], 5))
                for c in cols],
     door=dict(mesh="SM_Cottage_Door", fittings="SM_Cottage_DoorIron", hinge=[-3.0, 0.0, HZ - 0.5], swing_deg=-100),

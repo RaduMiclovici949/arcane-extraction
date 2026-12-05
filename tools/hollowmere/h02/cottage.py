@@ -4,6 +4,7 @@ Run inside Blender:  exec(open(<this file>).read(), {"LIB": <cottage_lib.py>, "S
 Plan and contract: docs/production/hollowmere/H02/cottage/BRIEF.md (studs, building space).
 """
 import math
+import os
 import random
 import zlib  # stable seeds: str hash() changes per Python process
 
@@ -16,6 +17,7 @@ L = type("L", (), _g)
 box, beam, prism, sweep, cyl, blob, wall_rects, frame = L.box, L.beam, L.prism, L.sweep, L.cyl, L.blob, L.wall_rects, L.frame
 ACC, TILES, build_objects, paint = _g["ACC"], _g["TILES"], _g["build_objects"], _g["paint"]
 LIGHTS, SOCKETS = [], {}
+FX = []  # v006 effect sockets for H03 (chimney smoke, window glow, fire): dict(name, kind, p, n)
 ACC.clear()
 R = random.Random(4120)
 V = Vector
@@ -38,7 +40,8 @@ TRUSS_X = (-6.5, PART_X)
 CHIM = dict(x0=-15.0, lo=(-18.4, 3.5, 9.0), hi=(-17.6, 2.8, 27.6))
 
 TILES.update(Stone=6.0, Plaster=8.0, Oak=6.0, Boards=10.0, Slate=7.0, Iron=4.0, Furniture=5.0, Fabric=6.0, Props=4.0,
-             Foliage=4.0, Glass=4.0, Door=6.0, DoorIron=4.0)
+             Foliage=4.0, Glass=4.0, Door=6.0, DoorIron=4.0, Soot=5.0, Lead=5.0)
+exec(open(os.path.join(os.path.dirname(LIB), "cottage_props.py")).read(), globals())  # noqa: F821  modelled plants, food
 
 
 def y_roof(z):
@@ -158,6 +161,12 @@ def walls():
         timber(f, b, b + 0.6, SOLE[1], WPL[0])
     brace(f, (T, 6.9), (3.9, SOLE[1]), bow=-0.45)
     brace(f, (2 * HX - T, 6.9), (26.6, SOLE[1]), bow=0.45)
+    # dormer gable (v006): plastered triangle with a king post and collar, closing the gap above the plate
+    top = y_dorm(0) - 0.35
+    prism("Plaster", [(-DORM_X + 0.3, DPL[1]), (DORM_X - 0.3, DPL[1]), (0.0, top)], CORE, V((0, 0, HZ - T / 2)), Matrix.Identity(3))
+    timber(f, HX - 0.3, HX + 0.3, DPL[1], top - 0.3)
+    hw = DORM_X - (19.2 - DPL[1]) / TN - 0.25
+    timber(f, HX - hw, HX + hw, 18.7, 19.2)
     brace(f, (dl, RAIL[1] + 0.3), (dl - 2.2, WPL[0]), bow=0.35)
     brace(f, (dr, RAIL[1] + 0.3), (dr + 2.2, WPL[0]), bow=-0.35)
     # ---- back frame (u runs right-to-left seen from outside)
@@ -273,30 +282,64 @@ def chimney():
     # set-off: sloped weathering stones between the two stacks
     prism(k, [(0, 0), (x0 - lx, 0), (x0 - hx, 1.6), (0, 1.6)], 2 * lz, V((x0, ly, 0)),
           Matrix(((-1, 0, 0), (0, 1, 0), (0, 0, -1))).transposed())
-    for (xa, za, y0, y1, sd) in ((lx, lz, -3.0, ly, 11), (hx, hz, ly + 1.6, hy, 23)):
-        stone_face(k, V((xa, 0, -za)), (0, 0, 1), (-1, 0, 0), 2 * za, y0, y1, depth=1.1, seed=sd)      # outer face
-        stone_face(k, V((x0, 0, za)), (-1, 0, 0), (0, 0, 1), x0 - xa, y0, y1, depth=1.1, seed=sd + 1)   # front side
-        stone_face(k, V((xa, 0, -za)), (1, 0, 0), (0, 0, -1), x0 - xa, y0, y1, depth=1.1, seed=sd + 2)  # back side
+    for (xa, za, y0, y1, sd) in ((lx, lz, -3.0, ly, 11), (hx, hz, ly + 1.6, hy, 23)):   # v006: coursed rubble, calmer
+        kw = dict(depth=1.1, proud=(0.05, 0.14), tilt=0.35, jit=0.06)
+        stone_face(k, V((xa, 0, -za)), (0, 0, 1), (-1, 0, 0), 2 * za, y0, y1, seed=sd, **kw)      # outer face
+        stone_face(k, V((x0, 0, za)), (-1, 0, 0), (0, 0, 1), x0 - xa, y0, y1, seed=sd + 1, **kw)   # front side
+        stone_face(k, V((xa, 0, -za)), (1, 0, 0), (0, 0, -1), x0 - xa, y0, y1, seed=sd + 2, **kw)  # back side
     # cap: projecting slab course + two pots
     box(k, V(((x0 + hx) / 2 - 0.05, hy + 0.35, 0)), (x0 - hx + 0.7, 0.7, 2 * hz + 0.7), jitter=0.06)
     box(k, V(((x0 + hx) / 2 - 0.05, hy + 0.85, 0)), (x0 - hx - 0.3, 0.4, 2 * hz - 0.3), jitter=0.06)
     for zz in (-1.1, 1.1):
+        FX.append(dict(name=f"ChimneySmoke_{'N' if zz < 0 else 'S'}", kind="ChimneySmoke", p=V(((x0 + hx) / 2, hy + 3.3, zz)), n=V((0, 1, 0))))
         with paint(0):  # terracotta pots
             cyl("Props", V(((x0 + hx) / 2, hy + 1.0, zz)), V(((x0 + hx) / 2, hy + 2.9, zz)), 0.55, 0.42, sides=10)
             cyl("Props", V(((x0 + hx) / 2, hy + 2.9, zz)), V(((x0 + hx) / 2, hy + 3.2, zz)), 0.5, 0.5, sides=10)
 
 
+HEARTH_COURSES = (0.0, 0.95, 1.85, 2.8, 3.7, 4.6)   # shared by every face: joints line up round the corners
+
+
+def ashlar(key, origin, u_dir, n_dir, length, courses, depth, seed, lens=(1.1, 1.7), quoin=None, proud=0.06):
+    """dressed coursed stone: shared course heights, staggered joints, optional alternating quoins at u=0
+    (quoin='start') or u=length ('end'), every block on the same face plane"""
+    r = random.Random(seed)
+    u_dir, n_dir = V(u_dir).normalized(), V(n_dir).normalized()
+    m = Matrix((u_dir, V((0, 1, 0)), n_dir)).transposed()
+    for row, (v0, v1) in enumerate(zip(courses, courses[1:])):
+        h = v1 - v0
+        cuts = [0.0]
+        u = 0.0
+        if quoin == "start":
+            u = 1.4 if row % 2 else 0.8
+            cuts.append(u)
+        while u < length - 0.5:
+            u += r.uniform(*lens)
+            cuts.append(min(u, length))
+        if quoin == "end":
+            cuts = [c for c in cuts if c < length - (1.4 if row % 2 else 0.8) + 0.01] + [length - (1.4 if row % 2 else 0.8)]
+        if cuts[-1] < length:
+            cuts.append(length)
+        for a, b in zip(cuts, cuts[1:]):
+            if b - a < 0.25:
+                continue
+            c = V(origin) + u_dir * (a + b) / 2 + V((0, v0 + h / 2, 0)) + n_dir * (proud - depth / 2)
+            box(key, c, (b - a - 0.1, h - 0.1, depth), m, jitter=0.015, seed=r.randrange(1 << 30))
+
+
 def hearth():
-    """inglenook: stone cheeks, oak bressummer, plastered breast, iron fireback, flagstone hearth"""
+    """inglenook: dressed stone cheeks with quoins, oak bressummer, plastered breast, sooted firebox,
+    iron fireback, flagstone hearth"""
     xi = -HX + T                 # inner wall face
     xf = -11.4                   # breast front
     k = "Stone_Chimney"
-    for zs in (-1, 1):           # cheeks
-        stone_face(k, V((xi, 0, zs * 4.0)), (1, 0, 0), (0, 0, zs), xf - xi, 0.0, 4.6, depth=1.0, seed=31 + zs, course=(0.85, 1.15), slen=(1.2, 2.0), jit=0.035, tilt=0.4)
-        stone_face(k, V((xf, 0, zs * 2.6)), (0, 0, zs), (1, 0, 0), 1.4, 0.0, 4.6, depth=1.0, seed=41 + zs, course=(0.85, 1.15), slen=(0.7, 1.4), jit=0.035, tilt=0.4)
-    for zs in (-1, 1):           # firebox side walls (inside)
-        stone_face(k, V((-17.0, 0, zs * 2.6)), (1, 0, 0), (0, 0, -zs), 17.0 + xf, 0.0, 4.6, depth=0.8, seed=51 + zs, course=(0.85, 1.15), slen=(1.0, 1.8), jit=0.035, tilt=0.4)
-    stone_face(k, V((-17.0, 0, 2.6)), (0, 0, -1), (1, 0, 0), 5.2, 0.0, 4.6, depth=0.6, seed=61, course=(0.85, 1.15), slen=(1.0, 1.8), jit=0.035, tilt=0.4)
+    for zs in (-1, 1):           # cheeks: outer side faces and front faces, quoined at the arris
+        ashlar(k, V((xi, 0, zs * 4.0)), (1, 0, 0), (0, 0, zs), xf - xi, HEARTH_COURSES, 1.0, 31 + zs, quoin="end")
+        ashlar(k, V((xf, 0, zs * 4.0)), (0, 0, -zs), (1, 0, 0), 1.4, HEARTH_COURSES, 1.0, 41 + zs, lens=(1.4, 1.4))
+    for zs in (-1, 1):           # firebox side walls (inside): smaller, sooted
+        ashlar("Soot", V((-17.0, 0, zs * 2.6)), (1, 0, 0), (0, 0, -zs), 17.0 + xf, HEARTH_COURSES, 0.8, 51 + zs, lens=(0.9, 1.4), proud=0.04)
+    ashlar("Soot", V((-17.0, 0, 2.6)), (0, 0, -1), (1, 0, 0), 5.2, HEARTH_COURSES, 0.6, 61, lens=(0.9, 1.3), proud=0.04)
+    FX.append(dict(name="HearthFire", kind="Fire", p=V((-14.3, 0.3, 0)), n=V((1, 0, 0))))
     beam("Oak", V((xf + 0.1, 5.25, -4.3)), V((xf + 0.1, 5.25, 4.3)), 1.5, 1.3, jitter=0.05)  # bressummer
     # plastered breast above the beam, tapering into the gable
     box("Plaster", V(((xi + xf) / 2, 9.0, 0)), (xf - xi, 6.2, 8.0))
@@ -304,7 +347,7 @@ def hearth():
     box("Iron", V((-16.75, 2.2, 0)), (0.2, 3.6, 3.8), jitter=0.0)        # cast-iron fireback
     for i, zz in enumerate((-3.4, -1.2, 1.0, 3.2)):                          # hearth flagstones
         box("Stone_Chimney", V((-10.5 + (i % 2) * 0.1, -0.12, zz)), (2.0, 0.34, 2.1), jitter=0.05)
-    box("Stone_Chimney", V((-14.0, -0.12, 0)), (5.6, 0.3, 5.0), jitter=0.04)   # firebox floor
+    box("Soot", V((-14.0, -0.12, 0)), (5.6, 0.3, 5.0), jitter=0.04)   # firebox floor, ash-stained
 
 
 # ------------------------------------------------------------------ roof
@@ -351,17 +394,34 @@ def roof():
     ridge()
     dormer_roof()
     bargeboards()
+    flashing()
 
 
 def slates(side, base, N, UP, s_eave, s_ridge, gauge=1.05, length=2.3):
+    """v006: diminishing courses (long slates at the eave, short at the ridge, as laid from a quarry's mixed
+    sizes), a doubled eave course, and a quieter kick so corners no longer stand proud"""
     r = random.Random(7 if side == "front" else 8)
     key = "Slate_Front" if side == "front" else "Slate_Back"
     k = 0
     s = s_eave - 0.15
     while s < s_ridge - 0.5:
+        t = max(0.0, (s - s_eave) / (s_ridge - s_eave))
+        length = 2.7 - 0.8 * t
+        gauge = 0.46 * length
+        if k == 0:   # under-course: short slates beneath the first full course thicken the eave line
+            x = -HX - 1.0
+            while x < HX + 1.0:
+                wdt = min(r.uniform(1.6, 2.2), HX + 1.0 - x)
+                if wdt > 0.4:
+                    p = base + UP * (s + 0.6) + N * 0.16 + V((x + wdt / 2, 0, 0))   # well under the first course: no coplanar lap
+                    if not (side == "front" and abs(x + wdt / 2) < DORM_X + 0.2):
+                        m = frame(V((1 if side == "front" else -1, 0, 0)), UP)
+                        prism(key, [(-wdt / 2 + 0.04, -0.6), (wdt / 2 - 0.04, -0.6), (wdt / 2 - 0.04, 0.6), (-wdt / 2 + 0.04, 0.6)], 0.12, p, m,
+                              seed=r.randrange(1 << 30))
+                x += wdt
         x = -HX - 1.0 - (r.uniform(0.3, 0.9) if k % 2 else 0)
         while x < HX + 1.0:
-            wdt = r.uniform(1.35, 1.95)
+            wdt = r.uniform(1.35, 1.95) * (1.08 - 0.25 * t)
             x0, x1 = max(x, -HX - 1.0), min(x + wdt, HX + 1.0)
             xc = (x0 + x1) / 2
             p = base + UP * (s + length / 2) + N * (0.36 + r.uniform(0, 0.04)) + V((xc, 0, 0))
@@ -374,16 +434,14 @@ def slates(side, base, N, UP, s_eave, s_ridge, gauge=1.05, length=2.3):
                     skip = True
             if x1 - x0 > 0.4 and not skip:
                 m = frame(V((1 if side == "front" else -1, 0, 0)), UP)  # local z = outward normal
-                tilt = Matrix.Rotation(-0.05 + r.uniform(-0.015, 0.015), 3, "X") @ Matrix.Rotation(r.uniform(-0.025, 0.025), 3, "Z")
+                tilt = Matrix.Rotation(-0.046 + r.uniform(-0.008, 0.008), 3, "X") @ Matrix.Rotation(r.uniform(-0.012, 0.012), 3, "Z")
                 hw, hl = (x1 - x0 - 0.08) / 2, length / 2
-                ch = r.uniform(0.12, 0.3)
+                ch = r.uniform(0.08, 0.2)
                 pts = [(-hw + ch, -hl), (hw - ch * r.uniform(0.4, 1), -hl), (hw, -hl + ch), (hw, hl), (-hw, hl), (-hw, -hl + ch * r.uniform(0.4, 1))]
                 prism(key, pts, 0.14, p, m @ tilt, seed=r.randrange(1 << 30))
             x += wdt
         s += gauge
         k += 1
-    if side == "front":  # doubled under-eave course
-        pass
 
 
 def ridge():
@@ -408,12 +466,12 @@ def dormer_roof():
         n = V((xs * math.sin(PITCH), math.cos(PITCH), 0))
         up = V((-xs * math.cos(PITCH), math.sin(PITCH), 0))
         # boards
-        xa = DORM_X + 0.6
+        xa = DORM_X + 0.45   # v006: the slates overhang the boards, no raw board edge at the dormer eave
         for i in range(4):
             x0 = xa - i * 1.25
             x1 = max(0.0, x0 - 1.25)
             xm = (x0 + x1) / 2
-            zb = z_valley(xm)
+            zb = z_valley(x0) + 0.1   # the valley at the board's outer edge: nothing pokes through the main roof
             c = V((xs * xm, y_dorm(xm), (HZ + 0.6 + zb) / 2)) + n * 0.15
             box("Boards_Deck", c, (HZ + 0.6 - zb, 0.3, (x0 - x1) / math.cos(PITCH) - 0.05), frame(V((0, 0, 1)), n), jitter=0.02)
         # rafters
@@ -448,8 +506,35 @@ def dormer_roof():
               Matrix(((0, 0, -1), (0, 1, 0), (1, 0, 0))))
         beam("Oak", V((xs * (DORM_X - 0.5), (DPL[0] + DPL[1]) / 2, HZ)), V((xs * (DORM_X - 0.5), (DPL[0] + DPL[1]) / 2, z_valley(DORM_X) - 0.2)),
              T, DPL[1] - DPL[0], jitter=0.03)
-        pts = [V((xs * x, y_dorm(x) + 0.42, z_valley(x) - 0.05)) for x in [DORM_X + 0.6 - i * 0.46 for i in range(11)]]
-        sweep("Iron", pts, 1.1, 0.06, up=V((0, 1, 0.3)))
+        valley_lead(xs, n)
+
+
+def valley_lead(xs, n_dorm):
+    """open lead valley (v006): two dressed lead strips meeting along the valley line, one on the main roof,
+    one on the dormer roof, sitting on the slates so the stepped slate cuts never show"""
+    xs_ = [DORM_X + 0.5 - i * (DORM_X + 0.5) / 10 for i in range(11)]
+    line = [V((xs * x, y_dorm(x), z_valley(x))) for x in xs_]
+    t = (line[-1] - line[0]).normalized()
+    for nrm, sgn in ((NF, 1), (n_dorm, -1)):
+        side = t.cross(nrm).normalized()
+        if side.x * xs * sgn < 0:   # main-roof strip runs outward (|x| grows), dormer strip inward
+            side = -side
+        pts = [p + side * 0.5 + nrm * 0.7 for p in line]   # above the slates' kicked tails
+        sweep("Lead", pts, 1.15, 0.05, up=nrm)
+    # cheek flashing: lead dressed over the slates along the dormer's side wall, eave to valley
+    xc = xs * (DORM_X - 0.5 + 0.7)
+    z0, z1 = EAVE_Z + 0.25, z_valley(DORM_X) + 0.6
+    pts = [V((xc, y_roof(z) + 0.7, z)) for z in [z0 + (z1 - z0) * i / 6 for i in range(7)]]
+    sweep("Lead", pts, 1.4, 0.05, up=NF)
+
+
+def flashing():
+    """lead cover flashing where the roof meets the chimney stack (v006)"""
+    hz = CHIM["hi"][1] + 0.35
+    for zs, nrm in ((1, NF), (-1, NB)):
+        pts = [V((CHIM["x0"] + 0.45, y_roof(z) + 0.5, z)) + nrm * 0.0 for z in [zs * (hz - hz * i / 6) for i in range(7)]]
+        sweep("Lead", pts, 1.0, 0.05, up=nrm)
+    box("Lead", V((CHIM["x0"] + 0.05, RIDGE + 1.1, 0)), (0.1, 1.4, 2 * CHIM["hi"][1] + 0.2), jitter=0.0)   # apron up the stack
 
 
 def scallop(a, b, lobe, base, depth):
@@ -514,20 +599,29 @@ def spandrel(origin, basis, r, right, depth=0.5, key="Oak"):
 
 
 def leaded(w, a, b, lo, hi, d, step=0.75, k=0.62):
-    """diamond lead cames across one light"""
-    c = a - k * (hi - lo)
-    while c < b + k * (hi - lo):
-        for sgn in (-1, 1):
-            c0 = c if sgn > 0 else c + k * (hi - lo) * 0  # same family offsets
-            pts = []
-            for t in range(61):
-                vv = lo + (hi - lo) * t / 60
-                uu = c0 + sgn * k * (vv - lo) if sgn > 0 else c0 + k * (hi - lo) - k * (vv - lo)
-                if a <= uu <= b:
-                    pts.append((uu, vv))
-            if len(pts) >= 2 and (abs(pts[-1][0] - pts[0][0]) + abs(pts[-1][1] - pts[0][1])) > 0.15:
-                sweep("Iron", [wp(w, pts[0][0], pts[0][1], d), wp(w, pts[-1][0], pts[-1][1], d)], 0.07, 0.07, up=WALLS[w]["n"])
-        c += step
+    """v006: diamond quarries. Lines u = c +/- k (v - vm) through one shared set of c values, so every crossing
+    is a node of both families; a node sits on the light's centre; each line is clipped exactly to the light.
+    Perimeter cames frame the glazing against the timber."""
+    um, vm = (a + b) / 2, (lo + hi) / 2
+    span = k * (hi - lo) + (b - a)
+    i0 = -int(span / step) - 2
+    for i in range(i0, -i0 + 1):
+        c = um + i * step
+        for sgn in (1, -1):
+            # u(v) = c + sgn*k*(v - vm), clipped to a <= u <= b and lo <= v <= hi
+            va = vm + (a - c) / (sgn * k)
+            vb = vm + (b - c) / (sgn * k)
+            v0, v1 = max(lo, min(va, vb)), min(hi, max(va, vb))
+            if v1 - v0 > 0.08:
+                p0 = (c + sgn * k * (v0 - vm), v0)
+                p1 = (c + sgn * k * (v1 - vm), v1)
+                dd = d + (0.012 if sgn > 0 else -0.012)   # the two families cross at different depths: no coplanar overlap
+                sweep("Iron", [wp(w, *p0, dd), wp(w, *p1, dd)], 0.06, 0.06, up=WALLS[w]["n"])
+    m = wbasis(w)
+    e = 0.025   # inset from the timber so came and frame faces never coincide
+    for u0_, u1_, v0_, v1_ in ((a + e, b - e, lo + e, lo + e + 0.06), (a + e, b - e, hi - e - 0.06, hi - e),
+                               (a + e, a + e + 0.06, lo + e, hi - e), (b - e - 0.06, b - e, lo + e, hi - e)):
+        box("Iron", wp(w, (u0_ + u1_) / 2, (v0_ + v1_) / 2, d + 0.03), (u1_ - u0_, v1_ - v0_, 0.05), m, jitter=0.0)
 
 
 TRANSOM = (5.8, 6.1)
@@ -553,13 +647,15 @@ def window(w, u0, u1, kind, v=WIN_V, transom=True, wbox=True):
         spandrel(wp(w, a, v1 - fr, d), m, r, False)
         spandrel(wp(w, b, v1 - fr, d), m, r, True)
         if transom:
-            leaded(w, a, b, v0 + fr, TRANSOM[0], d - 0.05)
-            leaded(w, a, b, TRANSOM[1], v1 - fr, d - 0.05)
+            leaded(w, a, b, v0 + fr, TRANSOM[0], d - 0.02)
+            leaded(w, a, b, TRANSOM[1], v1 - fr, d - 0.02)
         else:
-            leaded(w, a, b, v0 + fr, v1 - fr, d - 0.05)
+            leaded(w, a, b, v0 + fr, v1 - fr, d - 0.02)
     box("Oak", wp(w, mid, v0 - 0.2, T / 2 + 0.25), (wdt + 0.8, 0.4, 1.2), m, jitter=0.03)   # projecting sill
     # one glass pane per window: a Part in Studio (named Window where it is the climbable one)
-    GLASS.append(dict(kind=kind, wall=w, c=wp(w, mid, (v0 + v1) / 2, d - 0.12), size=(wdt - 0.1, v1 - v0 - 0.1, 0.12), basis=m))
+    GLASS.append(dict(kind=kind, wall=w, c=wp(w, mid, (v0 + v1) / 2, d - 0.16), size=(wdt - 0.1, v1 - v0 - 0.1, 0.08), basis=m))
+    # H03 socket: warm night glow on the inside face of each window
+    FX.append(dict(name=f"WindowGlow_{len(GLASS)}", kind="WindowGlow", p=wp(w, mid, (v0 + v1) / 2, -T / 2 - 0.4), n=WALLS[w]["n"]))
     if w == "front" and wbox:
         window_box(w, u0, u1)
 
@@ -571,15 +667,8 @@ def window_box(w, u0, u1):
     m = wbasis(w)
     c = wp(w, (u0 + u1) / 2, WIN_V[0] - 1.2, T / 2 + 0.9)
     box("Oak", c, (u1 - u0 + 0.4, 1.2, 1.1), m, jitter=0.03)
-    r = random.Random(int(u0 * 10))
-    for i in range(9):
-        p = c + WALLS[w]["u"] * r.uniform(-(u1 - u0) / 2, (u1 - u0) / 2) + V((0, 0.8 + r.uniform(0, 0.4), 0)) + WALLS[w]["n"] * r.uniform(-0.25, 0.25)
-        with paint(27 if i % 2 else 8):
-            blob("Props", p, (r.uniform(0.45, 0.7), r.uniform(0.35, 0.55), r.uniform(0.4, 0.6)), seg=7, rings=4, seed=r.randrange(1 << 20))
-    for i in range(12):
-        p = c + WALLS[w]["u"] * r.uniform(-(u1 - u0) / 2, (u1 - u0) / 2) + V((0, 1.2 + r.uniform(0, 0.5), 0)) + WALLS[w]["n"] * r.uniform(0.0, 0.45)
-        with paint(16 if i % 3 else 17):
-            blob("Props", p, (0.2, 0.17, 0.2), seg=6, rings=3, seed=r.randrange(1 << 20))
+    with garden():
+        window_box_planting(c, WALLS[w]["u"], WALLS[w]["n"], u1 - u0 + 0.4)   # v006: geraniums, daisies, trailing ivy
 
 
 def door():
@@ -626,6 +715,105 @@ def door():
             prism("Slate_Front", [(-wdt / 2 + 0.04, -1.1), (wdt / 2 - 0.04, -1.1), (wdt / 2 - 0.04, 1.1), (-wdt / 2 + 0.04, 1.1)], 0.13, c,
                   frame(V((1, 0, 0)), hood_up) @ Matrix.Rotation(-0.06, 3, "X"))
             x += wdt
+
+
+# ------------------------------------------------------------------ v006 elevations
+def pentice(w, u0, u1, v, proj=1.7):
+    """a small slated pent roof on carved brackets over a ground-floor window (gable weathering)"""
+    W = WALLS[w]
+    n, u = W["n"], W["u"]
+    a = math.radians(28)
+    up = (-n * math.cos(a) + V((0, math.sin(a), 0))).normalized()     # up-slope, toward the wall
+    nn = up.cross(u).normalized()
+    if nn.y < 0:
+        nn = -nn
+    for uu in (u0 + 0.3, u1 - 0.3):    # brackets
+        o = wp(w, uu, v - 0.1, T / 2)
+        prof = [(0.0, 0.0), (0.0, 1.6), (proj - 0.2, 0.9), (proj - 0.2, 0.75), (0.5, 0.2)]
+        prism("Oak", [(x, y - 1.6) for x, y in prof][::-1], 0.4, o, Matrix((n, V((0, 1, 0)), n.cross(V((0, 1, 0))))).transposed())
+    top = wp(w, (u0 + u1) / 2, v + 0.95, T / 2)
+    lo = top + (-up) * (proj / math.cos(a))
+    pb = Matrix((u, nn, u.cross(nn))).transposed()   # right-handed: outward faces stay outward
+    box("Oak_Roof", (top + lo) / 2 - nn * 0.1, (u1 - u0 + 0.6, 0.25, (top - lo).length), pb, jitter=0.02)
+    r = random.Random(int(u0 * 7))
+    for row in range(3):
+        sdist = (top - lo).length - 0.9 - row * 0.85
+        x = u0 - 0.3 - (0.5 if row % 2 else 0)
+        while x < u1 + 0.3:
+            wd = min(r.uniform(1.1, 1.5), u1 + 0.3 - x)
+            if wd > 0.4:
+                c = lo + up * sdist + nn * 0.15 + u * (x + wd / 2 - (u0 + u1) / 2)
+                prism("Slate_Back", [(-wd / 2 + 0.04, -0.95), (wd / 2 - 0.04, -0.95), (wd / 2 - 0.04, 0.95), (-wd / 2 + 0.04, 0.95)], 0.12, c,
+                      frame(u, up), seed=r.randrange(1 << 30))
+            x += wd
+    box("Lead", top + nn * 0.2 + up * 0.15, (u1 - u0 + 0.6, 0.06, 0.5), pb, jitter=0.0)   # lead flashing
+
+
+def trellis(w, u0, u1, v0, v1, d=0.35):
+    """oak lath trellis set off the wall on blocks"""
+    for k in range(5):
+        uu = u0 + (u1 - u0) * k / 4
+        timber(w, uu - 0.09, uu + 0.09, v0, v1, depth=0.12, d=T / 2 + d)
+    vv = v0 + 0.6
+    while vv < v1:
+        timber(w, u0 - 0.1, u1 + 0.1, vv - 0.09, vv + 0.09, depth=0.12, d=T / 2 + d + 0.12)
+        vv += 1.3
+
+
+def garden_bench(c, along, n):
+    c, along, n = V(c), V(along).normalized(), V(n).normalized()
+    m = Matrix((along, V((0, 1, 0)), n)).transposed()
+    box("Furniture", c + V((0, 1.55, 0)), (4.2, 0.25, 1.2), m, jitter=0.03)
+    for sx in (-1, 1):
+        box("Furniture", c + along * sx * 1.7 + V((0, 0.72, 0)), (0.35, 1.45, 1.0), m, jitter=0.03)
+    box("Furniture", c + V((0, 2.5, 0)) - n * 0.55, (4.2, 0.5, 0.18), m @ Matrix.Rotation(-0.15, 3, "X"), jitter=0.03)
+    for sx in (-1, 1):
+        box("Furniture", c + along * sx * 1.7 + V((0, 2.0, 0)) - n * 0.5, (0.25, 1.3, 0.2), m, jitter=0.03)
+
+
+LEANTO_POSTS = (-11.6, -4.2)   # clear of the back window (x -3.8 .. -0.2)
+
+
+def elevations():
+    """v006 (founder: empty side elevations, plain roof elevations)"""
+    # right gable: a pentice over the chamber window, a rose trained up a trellis beside it, a bench below
+    pentice("right", 5.2 - 0.3, 8.8 + 0.3, RAIL[1] + 0.2)
+    trellis("right", 12.2, 16.8, 0.6, 10.6)
+    with garden():
+        climbing_rose(wp("right", 14.5, 0.2, T / 2), WALLS["right"]["u"], WALLS["right"]["n"], 10.4, 4.2)
+    garden_bench(wp("right", 14.5, 0.0, T / 2 + 1.5), WALLS["right"]["u"], WALLS["right"]["n"])
+    # back: a lean-to log shelter on two posts over the log stack (breaks the long eave and roof plane)
+    zb = -HZ - 0.05
+    for x in LEANTO_POSTS:
+        beam("Oak", V((x, -0.5, -14.3)), V((x, 6.0, -14.3)), 0.6, 0.6, up=V((0, 0, 1)))
+        box("Stone_Plinth", V((x, -0.25, -14.3)), (1.0, 0.5, 1.0), jitter=0.05)       # padstone
+    beam("Oak", V((-12.2, 6.2, -14.3)), V((-3.6, 6.2, -14.3)), 0.7, 0.7)               # front plate
+    beam("Oak", V((-12.2, 8.05, zb - 0.35)), V((-3.6, 8.05, zb - 0.35)), 0.6, 0.6)        # wall ledger on the rail
+    slope = math.atan2(8.4 - 6.55, 14.3 - (-zb) + 0.5)
+    up = V((0, math.sin(slope), math.cos(slope)))
+    nrm = V((0, math.cos(slope), -math.sin(slope)))
+    lo = V((0, 6.55, -14.9))
+    hi = V((0, 8.4, zb - 0.1))
+    for x in (-11.9, -9.7, -7.5, -5.3, -3.8):
+        beam("Oak_Roof", lo + V((x, 0, 0)), hi + V((x, 0, 0)), 0.45, 0.5, up=nrm)
+    for i in range(2):
+        brace_a = V((LEANTO_POSTS[i], 4.6, -14.3))
+        sweep("Oak", [brace_a, brace_a + V((1.3 if i == 0 else -1.3, 1.5, 0))], 0.4, 0.4)
+    L = (hi - lo).length
+    box("Boards_Deck", (lo + hi) / 2 + nrm * 0.35 + V((-7.9, 0, 0)), (9.0, 0.2, L + 0.2), Matrix((V((1, 0, 0)), nrm, V((1, 0, 0)).cross(nrm))).transposed(), jitter=0.02)
+    r = random.Random(808)
+    k, s = 0, 0.2
+    while s < L - 0.6:
+        x = -12.4 - (0.5 if k % 2 else 0)
+        while x < -3.2:
+            wd = min(r.uniform(1.2, 1.7), -3.2 - x)
+            if wd > 0.4:
+                c = lo + up * (s + 0.9) + nrm * 0.55 + V((x + wd / 2, 0, 0))
+                prism("Slate_Back", [(-wd / 2 + 0.04, -0.95), (wd / 2 - 0.04, -0.95), (wd / 2 - 0.04, 0.95), (-wd / 2 + 0.04, 0.95)], 0.12, c,
+                      frame(V((-1, 0, 0)), up) @ Matrix.Rotation(-0.03, 3, "X"), seed=r.randrange(1 << 30))
+            x += wd
+        s += 0.85
+        k += 1
 
 
 # ------------------------------------------------------------------ interior architecture
@@ -703,6 +891,7 @@ def build(stage):
         window(w, u0, u1, kind)
     window("front", HX - 1.5, HX + 1.5, "Glass", v=(12.8, 15.4), transom=False, wbox=False)   # wall-dormer casement
     door()
+    elevations()
     interior()
     if stage != "v001":
         exec(open(FURN).read(), {**globals()})  # noqa: F821
