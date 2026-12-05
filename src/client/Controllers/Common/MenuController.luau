@@ -1339,6 +1339,103 @@ function MenuController:Start()
 			end
 		end
 	end
+	-- 0.48 founder reassessment: People & places by region (chips), people as a
+	-- two-column grid of small cards instead of 200 lines in one list
+	local directoryRegion: string? = nil
+	local function directoryGrid(rows: { any }, found: { any })
+		local regions: { string } = {}
+		local seen: { [string]: boolean } = {}
+		for _, person in rows do
+			if not seen[person.region] then
+				seen[person.region] = true
+				table.insert(regions, person.region)
+			end
+		end
+		table.sort(regions)
+		if directoryRegion == nil then
+			-- start where the player is (the Tavern's own people first)
+			for _, region in regions do
+				if PlaceInfo.kind() == "Tavern" and string.find(string.lower(region), "tavern", 1, true) then
+					directoryRegion = region
+				end
+			end
+			directoryRegion = directoryRegion or "*"
+		end
+		local chips = kit.canvas(if touch then 40 else 32)
+		local chipLayout = Instance.new("UIListLayout")
+		chipLayout.FillDirection = Enum.FillDirection.Horizontal
+		chipLayout.Padding = UDim.new(0, 6)
+		chipLayout.Parent = chips
+		local function chip(label: string, value: string)
+			local selected = directoryRegion == value
+			local button = Ui.button(
+				chips,
+				if selected then `›  {label}` else label,
+				UDim2.fromOffset(0, if touch then 36 else 28),
+				function()
+					directoryRegion = value
+					render()
+				end,
+				if selected then Ui.Colors.Good else nil
+			)
+			button.AutomaticSize = Enum.AutomaticSize.X
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 10)
+			pad.PaddingRight = UDim.new(0, 10)
+			pad.Parent = button
+		end
+		chip(Text.get("Ui.Directory.All"), "*")
+		for _, region in regions do
+			chip(DisplayNames.region(region), region)
+		end
+		local shown: { any } = {}
+		for _, person in found do
+			if directoryRegion == "*" or person.region == directoryRegion then
+				table.insert(shown, person)
+			end
+		end
+		kit.text(Text.format("Ui.Directory.Count", { shown = #shown, all = #rows }), true)
+		local columns = if kit.width() >= 560 then 2 else 1
+		local cellHeight = if touch then 96 else 84
+		local grid = kit.canvas(math.ceil(#shown / columns) * (cellHeight + 6))
+		local layout = Instance.new("UIGridLayout")
+		layout.CellPadding = UDim2.fromOffset(6, 6)
+		layout.CellSize = UDim2.new(1 / columns, -6, 0, cellHeight)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = grid
+		for index, person in shown do
+			local cell = Instance.new("Frame")
+			cell.BackgroundColor3 = Ui.Colors.PanelLight
+			cell.BorderSizePixel = 0
+			cell.LayoutOrder = index
+			cell.Parent = grid
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 6)
+			corner.Parent = cell
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0, 10)
+			pad.PaddingRight = UDim.new(0, 10)
+			pad.PaddingTop = UDim.new(0, 6)
+			pad.Parent = cell
+			local name = Ui.label(cell, person.name, UDim2.new(1, 0, 0, 18), UDim2.new(), 14)
+			name.Font = Enum.Font.GothamBold
+			name.TextXAlignment = Enum.TextXAlignment.Left
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local function line(text: string, y: number, color: Color3?)
+				local label = Ui.label(cell, text, UDim2.new(1, 0, 0, 16), UDim2.fromOffset(0, y), 12, color)
+				label.TextXAlignment = Enum.TextXAlignment.Left
+				label.TextTruncate = Enum.TextTruncate.AtEnd
+			end
+			line(person.role, 20, Ui.Colors.Muted)
+			line(Text.format("Ui.Directory.Where", { site = person.site, hours = person.hours }), 38)
+			if #person.services > 0 then
+				line(table.concat(person.services, ", "), 56, Ui.Colors.Gold)
+			end
+		end
+		if #shown == 0 then
+			kit.empty(Text.get("Ui.Directory.None"))
+		end
+	end
 	sections.Directory = function()
 		local s = snapshots.DirectorySnapshot
 		local frame = Instance.new("Frame")
@@ -1367,6 +1464,10 @@ function MenuController:Start()
 			end
 		end)
 		local found = DirectoryView.filter(s.rows, directorySearch)
+		if ui048 then
+			directoryGrid(s.rows, found)
+			return
+		end
 		row(Text.format("Ui.Menu.OfPeople", { foundCount = #found, rowsCount = #s.rows }))
 		for index = 1, math.min(60, #found) do
 			local person = found[index]
@@ -1749,10 +1850,12 @@ function MenuController:Start()
 			end)
 		end
 		if title then
-			title.Text = Text.format("Ui.Menu048.Where", {
-				group = Text.get(`Ui.Menu048.Group.{groupId}`),
-				section = Text.get(`Ui.Menu048.Tab.{current}`),
-			})
+			local groupName = Text.get(`Ui.Menu048.Group.{groupId}`)
+			local sectionName = Text.get(`Ui.Menu048.Tab.{current}`)
+			-- "Settings › Settings" says nothing twice: one name when they match
+			title.Text = if groupName == sectionName
+				then groupName
+				else Text.format("Ui.Menu048.Where", { group = groupName, section = sectionName })
 		end
 		for _, view in views do
 			if view.id == groupId then

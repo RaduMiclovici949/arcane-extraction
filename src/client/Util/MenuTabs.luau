@@ -406,6 +406,67 @@ function MenuTabs.grimoire(ctx: Ctx)
 		grimoireChapter(ctx, s, open)
 		return
 	end
+	local kit = ctx.kit
+	if kit then
+		-- 0.48 founder reassessment: chapters as cards (what each holds, how it
+		-- fills, the bar, the next reward), not a column of identical Open rows
+		kit.heading(Text.get("Ui.Grimoire048.Heading"))
+		kit.text(Text.get("Ui.Grimoire048.How"))
+		local isOnCards = GrimoireLive.fromTable(s.liveFlags)
+		for _, chapter in Grimoire.Chapters do
+			local progress = GrimoireRules.progress(s.entries, chapter, isOnCards)
+			if progress.total == 0 then
+				continue -- ED-0.48-01: a chapter with no live entry is not shown
+			end
+			local paid = (s.paid and s.paid[chapter.id]) or {}
+			local nextPct: number? = nil
+			for _, milestone in Grimoire.Milestones do
+				if progress.pct < milestone.pct then
+					nextPct = milestone.pct
+					break
+				end
+			end
+			local lines = { chapter.blurb, GrimoireDetails.chapterHow(chapter.id) }
+			table.insert(
+				lines,
+				if nextPct
+					then Text.format("Ui.Grimoire048.NextReward", {
+						pct = nextPct,
+						count = math.ceil(progress.total * nextPct / 100),
+						claimed = #paid,
+						all = #Grimoire.Milestones,
+					})
+					else Text.get("Ui.Grimoire048.AllRewards")
+			)
+			kit.card({
+				title = chapter.displayName,
+				subtitle = Text.format(
+					"Ui.Grimoire048.Counts",
+					{ catalogued = progress.catalogued, discovered = progress.discovered, total = progress.total }
+				),
+				lines = lines,
+				progress = {
+					have = progress.catalogued,
+					need = progress.total,
+					label = Text.get("Ui.Grimoire048.Catalogued"),
+				},
+				actions = {
+					{
+						text = Text.get("Ui.Grimoire048.Open"),
+						onClick = function()
+							ctx.state.grimoireChapter = chapter.id
+							ctx.state.grimoireMissing = nil
+							ctx.render()
+						end,
+					},
+				},
+			})
+		end
+		kit.heading(Text.get("Ui.Grimoire048.More"))
+		CollectionView.row(ctx)
+		KnowledgeView.row(ctx)
+		return
+	end
 	local lineage = Lineages.ById[s.lineage or ""]
 	ctx.row(`Level {s.level or 1}{if lineage then ` · {lineage.displayName} lineage` else ""}`)
 	ctx.row("[C] catalogued (extracted, defeated, completed) · [D] discovered · [  ] unknown")

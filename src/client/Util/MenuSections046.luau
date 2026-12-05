@@ -314,7 +314,12 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 					table.insert(lines, Text.get("Ui.Factions047.EarnExplorer"))
 				end
 				if rivalFaction then
-					table.insert(lines, Text.format("Ui.Factions047.Rival", { rival = rivalFaction.displayName }))
+					local rivalLine = string.gsub(
+						Text.format("Ui.Factions047.Rival", { rival = rivalFaction.displayName }),
+						"^%s+",
+						""
+					)
+					table.insert(lines, rivalLine)
 				end
 				kit.card({
 					title = faction.displayName,
@@ -915,7 +920,102 @@ function MenuSections046.install(sections: { [string]: () -> () }, ctx: Context)
 		IdentityView047.pathRows(row, s, ctx.rerender)
 	end
 
+	-- 0.48 founder reassessment: Social › Players with the people first (a
+	-- card per player with every action), recent players, community
+	-- activities, and privacy last as plain choices
+	local function socialCards(kit: any)
+		local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local others = {}
+		for _, other in Players:GetPlayers() do
+			if other ~= LocalPlayer then
+				local theirs = other.Character and other.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local distance = if root and theirs then (root.Position - theirs.Position).Magnitude else math.huge
+				table.insert(others, { player = other, distance = distance })
+			end
+		end
+		table.sort(others, function(a, b)
+			return a.distance < b.distance
+		end)
+		kit.heading(Text.format("Ui.Social048.Here", { count = #others }))
+		if #others == 0 then
+			kit.empty(Text.get("Ui.Social048.NobodyHere"))
+		end
+		for _, entry in others do
+			local userId = entry.player.UserId
+			local friend = false
+			pcall(function()
+				friend = LocalPlayer:IsFriendsWith(userId)
+			end)
+			local actions = {}
+			for _, spec in
+				{
+					{ "Inspect", "RequestInspect" },
+					{ "Invite", "RequestSquadInvite" },
+					{ "Trade", "RequestTradeOpen" },
+					{ "Duel", "RequestDuel" },
+					{ "TeamDuel", "RequestTeamDuel" },
+					{ "Gift", "" },
+				}
+			do
+				table.insert(actions, {
+					text = Text.get(`Ui.Social048.Action.{spec[1]}`),
+					onClick = function()
+						if spec[2] == "" then
+							-- the trade window picks the item (client-only attribute, never sent)
+							LocalPlayer:SetAttribute("GiftTarget", userId)
+						else
+							Net.get(spec[2]):FireServer(userId)
+						end
+					end,
+				})
+			end
+			kit.card({
+				title = entry.player.DisplayName,
+				subtitle = Text.format(if friend then "Ui.Social048.FriendNear" else "Ui.Social048.Near", {
+					distance = if entry.distance < math.huge then math.floor(entry.distance) else "?",
+				}),
+				actions = actions,
+			})
+		end
+		local recent = snapshots.RecentPlayers
+		if not recent then
+			Net.get("RequestRecentPlayers"):FireServer()
+		else
+			kit.heading(Text.format("Ui.Social048.Recent", { count = #recent }))
+			if #recent == 0 then
+				kit.empty(Text.get("Ui.Social048.RecentNone"))
+			end
+			for _, entry in recent do
+				kit.row(Text.format(if entry.here then "Ui.Social048.RecentRowHere" else "Ui.Social048.RecentRow", {
+					name = entry.name,
+					how = entry.how,
+				}))
+			end
+		end
+		kit.heading(Text.get("Ui.Social048.Together"))
+		SocialView047.rows(row, snapshots, ctx.rerender)
+		kit.heading(Text.get("Ui.Social048.Privacy"))
+		kit.text(Text.get("Ui.Social048.PrivacyHow"), true)
+		for _, key in PRIVACY do
+			local value = LocalPlayer:GetAttribute(`Privacy{key}`) or "Everyone"
+			kit.row(
+				Text.format("Ui.Social048.PrivacyRow", {
+					what = Text.get(`Ui.Social048.Privacy.{key}`),
+					who = Text.get(`Ui.Social048.Who.{value}`),
+				}),
+				Text.get("Ui.Social048.Change"),
+				function()
+					Net.get("RequestSetPrivacy"):FireServer(key, NEXT[value] or "Everyone")
+					task.delay(0.3, ctx.rerender)
+				end
+			)
+		end
+	end
 	sections.Social = function()
+		if FeatureFlags.isEnabled("Ui048") then
+			socialCards(ctx.kit())
+			return
+		end
 		row("Privacy: tap to change who may ...")
 		for _, key in PRIVACY do
 			local value = LocalPlayer:GetAttribute(`Privacy{key}`) or "Everyone"
