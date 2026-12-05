@@ -42,6 +42,7 @@ local Stations = require(Util.Stations)
 local CraftingWindow = require(Util.CraftingWindow)
 local WardrobeWindow = require(Util.WardrobeWindow)
 local MapBoardWindow = require(Util.MapBoardWindow)
+local CardGrid = require(Util.CardGrid)
 
 local LocalPlayer = Players.LocalPlayer
 
@@ -317,7 +318,63 @@ local function buildPractice(stations: Stations.Manager)
 	end)
 end
 
+-- 0.48 founder amendment (Home lane, Ui048): one card per furniture spot:
+-- what stands there now, every owned piece that fits it as a Place button on
+-- the card, Clear, and where pieces come from when you own none for it.
+-- Same RequestPlaceFurniture as before.
+local function buildFurnitureCards(stations: Stations.Manager)
+	local body = stations:window("Furniture", "Furniture", Vector2.new(760, 520))
+	local intro = Ui.label(body, Text.get("Ui.Home.Furniture.Intro"), UDim2.new(1, 0, 0, 36), UDim2.new(), 13)
+	intro.TextColor3 = Ui.Colors.Muted
+	local list = Ui.list(body, UDim2.new(1, 0, 1, -42), UDim2.fromOffset(0, 42))
+	Net.get("HomeSnapshot").OnClientEvent:Connect(function(home: any)
+		Ui.clearRows(list)
+		local owned = home.ownedFurniture or {}
+		local cards: { CardGrid.Card } = {}
+		for _, spot in Furniture.Spots do
+			local current = Furniture.ById[(home.furniture or {})[spot] or ""]
+			local actions: { CardGrid.Action } = {}
+			local chips: { CardGrid.Chip } = {}
+			for _, id in owned do
+				local def = Furniture.ById[id]
+				if def and def.spot == spot and def ~= current then
+					table.insert(actions, {
+						text = Text.format("Ui.Home.Furniture.Place", { name = def.displayName }),
+						onClick = function()
+							Net.get("RequestPlaceFurniture"):FireServer(spot, id)
+						end,
+					})
+				elseif def and def.spot == spot then
+					table.insert(chips, { text = def.displayName, good = true })
+				end
+			end
+			if current then
+				table.insert(actions, {
+					text = Text.get("Ui.Home.Furniture.Clear"),
+					onClick = function()
+						Net.get("RequestPlaceFurniture"):FireServer(spot, "")
+					end,
+				})
+			end
+			table.insert(cards, {
+				title = Text.get(`Ui.Home.Spot.{spot}`),
+				badge = if current then current.displayName else Text.get("Ui.Home.Furniture.Empty"),
+				accent = if current then current.color else Ui.Colors.Muted,
+				muted = current == nil and #actions == 0,
+				chips = chips,
+				lines = if #actions == 0 then { Text.get("Ui.HomeStations.FindFurnitureBlueprintsAs") } else nil,
+				actions = actions,
+			})
+		end
+		CardGrid.render(list, cards, { minWidth = 320 })
+	end)
+end
+
 local function buildFurniture(stations: Stations.Manager)
+	if FeatureFlags.isEnabled("Ui048") then
+		buildFurnitureCards(stations)
+		return
+	end
 	local body = stations:window("Furniture", "Furniture", Vector2.new(480, 380))
 	local list = Ui.list(body, UDim2.fromScale(1, 1), UDim2.new())
 	Net.get("HomeSnapshot").OnClientEvent:Connect(function(home: any)
