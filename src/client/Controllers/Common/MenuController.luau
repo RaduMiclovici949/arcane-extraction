@@ -72,6 +72,7 @@ local Loadout = require(Shared.Util.Loadout)
 local Regions = require(Shared.Config.Regions)
 local SettingsConfig = require(Shared.Config.Settings)
 local MenuKit = require(script.Parent.Parent.Parent.Util.MenuKit)
+local MenuPages = require(script.Parent.Parent.Parent.Util.MenuPages)
 local Nav = require(script.Parent.Parent.Parent.Util.Nav)
 local FeatureFlags = require(Shared.Util.FeatureFlags)
 local UiRules = require(Shared.Util.UiRules)
@@ -139,6 +140,15 @@ function MenuController:Start()
 	-- 0.48 WP08: groups on top, the group's tabs under them, Back / Close
 	local ui048 = FeatureFlags.isEnabled("Ui048")
 	local touch = UserInputService.TouchEnabled
+	if ui048 then
+		-- keyboard / gamepad selection stays inside the open book (founder
+		-- reassessment: arrows and Enter never wander to the tutorial card)
+		panel.SelectionGroup = true
+		panel.SelectionBehaviorUp = Enum.SelectionBehavior.Stop
+		panel.SelectionBehaviorDown = Enum.SelectionBehavior.Stop
+		panel.SelectionBehaviorLeft = Enum.SelectionBehavior.Stop
+		panel.SelectionBehaviorRight = Enum.SelectionBehavior.Stop
+	end
 	local nav = UiRules.newNav()
 	local subTabs: ScrollingFrame? = nil
 	local hidePanel: () -> ()
@@ -878,7 +888,7 @@ function MenuController:Start()
 				{
 					text = Text.get("Ui.Spells.ChangeGear"),
 					onClick = function()
-						Nav.open("Items", "Storage")
+						Nav.open("Items", "Inventory")
 					end,
 				},
 			},
@@ -1491,6 +1501,12 @@ function MenuController:Start()
 	local function liveParts(section: string): { string }
 		local out: { string } = {}
 		for _, part in UiRules.parts(section) do
+			if MenuPages.get(part) then
+				if MenuPages.ready(part) then
+					table.insert(out, part)
+				end
+				continue
+			end
 			local need = needs[part]
 			local ready = if part == "Goals"
 				then GuideController ~= nil and GuideController:Available()
@@ -1677,7 +1693,12 @@ function MenuController:Start()
 			if #parts > 1 then
 				heading(Text.get(`Ui.Menu048.Part.{part}`))
 			end
-			sections[part]()
+			local page = MenuPages.get(part)
+			if page then
+				page.draw(kit)
+			else
+				sections[part]()
+			end
 		end
 		renderedTab = current
 		local saved = nav.scroll[current]
@@ -1896,6 +1917,11 @@ function MenuController:Start()
 			end
 		end)
 	end
+	MenuPages.setListener(function(id: string)
+		if ui048 and panel.Visible and (current == id or table.find(UiRules.parts(current), id) ~= nil) then
+			render()
+		end
+	end)
 	Nav.setHandler(function(destination: string, section: string?)
 		if not ui048 then
 			if not panel.Visible then
@@ -1905,6 +1931,15 @@ function MenuController:Start()
 		end
 		local live = available()
 		local target: string? = if section and live[section] then section else nil
+		if section and not target then
+			for _, group in MenuGroups048.Groups do
+				for _, tab in group.tabs do
+					if live[tab] and table.find(UiRules.parts(tab), section) then
+						target = tab
+					end
+				end
+			end
+		end
 		if not target then
 			for _, view in UiRules.groups(live) do
 				if view.id == destination then

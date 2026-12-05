@@ -151,4 +151,36 @@ function Modal.current(): string?
 	return if state.open then state.open.name else nil
 end
 
+-- Founder 0.48 reassessment (keyboard conflict): surfaces that stay on screen
+-- under a modal (the tutorial and prologue cards) give up keyboard / gamepad
+-- selection while the modal is open, so Enter and the arrow keys act on the
+-- modal (the menu) instead of advancing the tutorial. They take it back when
+-- the modal closes. Mouse and touch still work on them. Flag off: no-op.
+-- `root` is the surface's container; buttons added later are covered too.
+function Modal.yieldSelection(root: Instance)
+	if not enabled() then
+		return
+	end
+	local GuiService = game:GetService("GuiService")
+	local function set(button: Instance, open: boolean)
+		if button:IsA("GuiButton") then
+			button.Selectable = not open
+			if open and GuiService.SelectedObject == button then
+				GuiService.SelectedObject = nil
+			end
+		end
+	end
+	local function apply()
+		local open = state.open ~= nil
+		for _, button in root:GetDescendants() do
+			set(button, open)
+		end
+	end
+	apply()
+	Modal.onChanged(apply)
+	root.DescendantAdded:Connect(function(child)
+		set(child, state.open ~= nil)
+	end)
+end
+
 return Modal

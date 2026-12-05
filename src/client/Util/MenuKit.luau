@@ -35,6 +35,12 @@ export type Kit = {
 	card: (spec: CardSpec) -> (),
 	go: (text: string, destination: string, section: string?) -> (),
 	empty: (text: string) -> (),
+	-- founder amendment: a plain frame in the page for spatial layouts
+	-- (equipment slots, item grids, viewports, card grids). `height` in px;
+	-- nil = grows with its content (AutomaticSize Y). Full page width.
+	canvas: (height: number?) -> Frame,
+	-- the page's own width in px (for laying out grids)
+	width: () -> number,
 }
 
 local MenuKit = {}
@@ -234,6 +240,23 @@ function MenuKit.new(list: ScrollingFrame, touch: boolean): Kit
 
 	kit.empty = function(text: string)
 		kit.text(text, true)
+	end
+
+	kit.canvas = function(height: number?): Frame
+		local frame = Instance.new("Frame")
+		frame.Name = "Canvas"
+		frame.BackgroundTransparency = 1
+		frame.Size = UDim2.new(1, -8, 0, height or 0)
+		if height == nil then
+			frame.AutomaticSize = Enum.AutomaticSize.Y
+		end
+		frame.LayoutOrder = nextOrder()
+		frame.Parent = list
+		return frame
+	end
+
+	kit.width = function(): number
+		return math.max(200, list.AbsoluteSize.X - 20)
 	end
 
 	return kit

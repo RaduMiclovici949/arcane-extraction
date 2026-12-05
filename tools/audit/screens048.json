@@ -1303,6 +1303,33 @@
    "touch": "OK (0.6 device)",
    "wp08": "0.48 redesign (book)",
    "open": ""
+  },
+  "tab:Inventory": {
+   "group": "Items",
+   "access": "menu",
+   "label": "Items › Inventory: equipped slots, carried / stash grids, item cards, character viewport (founder amendment §7)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment",
+   "open": ""
+  },
+  "tab:Trade": {
+   "group": "Items",
+   "access": "menu",
+   "label": "Items › Market & store: the player market and the mock store as one section",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment",
+   "open": ""
+  },
+  "tab:Handbook": {
+   "group": "Journal",
+   "access": "menu",
+   "label": "Journal › How it works: Ghost / Red / Watch and every currency explained (founder reassessment)",
+   "pc": "OK",
+   "touch": "OK (0.6 device)",
+   "wp08": "0.48 founder amendment",
+   "open": ""
   }
  },
  "inherited": [

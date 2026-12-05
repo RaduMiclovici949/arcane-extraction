@@ -327,6 +327,9 @@ local REMOTE_NAMES = {
 	"RequestRecap", -- (action: "Open"|"Dismiss"|"Keepsake")  Return048: re-open / dismiss the welcome-back recap; opt-in keepsake claim (ED-0.48-05, TutorialService:ClaimKeepsake)
 	"RecapSnapshot", -- ({ tier, title, sub, critical?, entries = { { id, group, text, action? } }, more, footer, empty? })  Return048 read model from owner facts only
 	-- 0.48 Analytics (WP12)
+	-- 0.48 Entry (founder amendment: main menu, characters, awakening, school)
+	-- 0.48 Inventory (founder amendment: inventory, equipment, spells screens)
+	-- 0.48 Home (founder reassessment: housing, crafting, research, professions, explainers)
 }
 
 local FOLDER_NAME = "Remotes"

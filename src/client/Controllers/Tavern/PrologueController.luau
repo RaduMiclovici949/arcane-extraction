@@ -24,6 +24,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Prologue = require(Shared.Config.Prologue048)
 local PrologueRules = require(Shared.Util.PrologueRules)
 local Lineages = require(Shared.Config.Lineages)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 
 local LocalPlayer = Players.LocalPlayer
@@ -353,6 +354,7 @@ function PrologueController:Start()
 	end)
 
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+	Modal.yieldSelection(gui)
 
 	-- PX08-53 (no empty panels): when Holt has nothing to say and no hint is
 	-- up, the banner shows the stage's plain goal instead of an empty box

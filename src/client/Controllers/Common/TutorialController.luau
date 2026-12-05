@@ -27,6 +27,7 @@ local MapTags = require(Shared.Util.MapTags)
 local Tutorial = require(Shared.Config.Tutorial)
 local Prologue = require(Shared.Config.Prologue048)
 local Lineages = require(Shared.Config.Lineages)
+local Modal = require(script.Parent.Parent.Parent.Util.Modal)
 local Ui = require(script.Parent.Parent.Parent.Util.Ui)
 local TouchActions = require(script.Parent.Parent.Parent.Util.TouchActions)
 local Foreground = require(script.Parent.Parent.Parent.Util.Foreground)
@@ -166,6 +167,7 @@ function TutorialController:Start()
 	end, Color3.fromRGB(80, 80, 90))
 	skip.Name = "Skip"
 	skip.Position = UDim2.new(1, -64, 1, -32)
+	Modal.yieldSelection(panel)
 	gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 	-- keep clear of the touch bar (top right) on small touch screens

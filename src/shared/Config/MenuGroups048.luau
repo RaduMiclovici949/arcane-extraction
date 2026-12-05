@@ -26,10 +26,10 @@
 export type Group = { id: string, tabs: { string }, actions: { string } }
 
 local Groups: { Group } = {
-	{ id = "Journal", tabs = { "Goals", "Quests", "Contracts" }, actions = { "Guide", "Status" } },
+	{ id = "Journal", tabs = { "Goals", "Quests", "Contracts", "Handbook" }, actions = { "Guide", "Status" } },
 	{ id = "Character", tabs = { "Overview", "Lineage", "Paths", "Progress" }, actions = { "Stats" } },
 	{ id = "Spells", tabs = { "Spellbook", "Mastery" }, actions = {} },
-	{ id = "Items", tabs = { "Storage", "Enhance", "Market", "Shop" }, actions = {} },
+	{ id = "Items", tabs = { "Inventory", "Storage", "Enhance", "Trade" }, actions = {} },
 	{ id = "World", tabs = { "Atlas", "Grimoire", "Directory", "Home" }, actions = {} },
 	{ id = "Social", tabs = { "Social" }, actions = {} },
 	{ id = "Settings", tabs = { "Settings" }, actions = {} },
@@ -49,6 +49,9 @@ local Parts: { [string]: { string } } = {
 	Lineage = { "IdentityLineage" },
 	Paths = { "IdentityPaths" },
 	Progress = { "Ascension", "Professions", "Chronicle" },
+	-- founder amendment: Items opens on the inventory; the player market and
+	-- the store share one section
+	Trade = { "Market", "Shop" },
 }
 for _, list in Parts do
 	table.freeze(list)
@@ -64,6 +67,8 @@ local Transactional = table.freeze({
 	Enhance = true,
 	Market = true,
 	Shop = true,
+	Trade = true,
+	Inventory = true,
 	Home = true,
 	Progress = true,
 	Lineage = true,

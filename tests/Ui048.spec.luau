@@ -33,6 +33,15 @@ return function(Runtime: any, Test: any)
 	local MENU = "src/client/Controllers/Common/MenuController.luau"
 	local menuSource = fs.readFile(MENU)
 	local sectionsSource = menuSource .. fs.readFile("src/client/Util/MenuSections046.luau")
+	-- every client file that supplies book pages through Util/MenuPages
+	local pagesSource = ""
+	for _, folder in { "src/client/Controllers/Common", "src/client/Controllers/Tavern", "src/client/Util" } do
+		for _, name in fs.readDir(folder) do
+			if string.sub(name, -5) == ".luau" then
+				pagesSource ..= fs.readFile(`{folder}/{name}`)
+			end
+		end
+	end
 
 	local function menuOrder(): { string }
 		local block = string.match(menuSource, "local order = (%b{})") :: string
@@ -76,7 +85,10 @@ return function(Runtime: any, Test: any)
 				for _, tab in group.tabs do
 					for _, part in UiRules.parts(tab) do
 						drawn[part] = (drawn[part] or 0) + 1
+						-- drawn by MenuController / MenuSections046, or supplied by a
+						-- controller through Util/MenuPages (founder amendment)
 						local defined = string.find(sectionsSource, `sections.{part} = function`, 1, true) ~= nil
+							or string.find(pagesSource, `MenuPages.register("{part}"`, 1, true) ~= nil
 						expect(`{part}:{defined}`).toBe(`{part}:true`)
 					end
 				end

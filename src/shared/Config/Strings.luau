@@ -27,6 +27,9 @@ local LANES = {
 	"Return",
 	"Analytics",
 	"Language",
+	"Entry",
+	"Inventory",
+	"Home",
 }
 
 local en: { [string]: string } = {
