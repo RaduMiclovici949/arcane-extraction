@@ -68,8 +68,8 @@ STREETS = {   # id: (points [(x, z, level)], half width, material, kind)
 #   rep = representative interior designed in full for the A9 validation; others get an open ground floor, the stair
 #   and an open upper floor until their layouts are planned after the founder's review
 PLOTS = {
-    "P01": dict(label="Weighhouse", c=(219, -239), f=(0, 1), W=40, D=28, n=2, fy=47.4, roof="Slate", tint=(214, 200, 150),
-                rep=True, island=True),
+    "P01": dict(label="Weighhouse", c=(219, -239), f=(0, 1), W=44, D=32, n=2, fy=47.4, roof="Slate", tint=(214, 200, 150),
+                rep=True, island=("front", "left", "right")),
     "P02": dict(label="Mayor's House", c=(82, -138), f=(0, -1), W=36, D=26, n=2, fy=35.6, roof="Slate", tint=(200, 190, 210)),
     "P03": dict(label="Watch Post", c=(44, -140), f=(0.6, -0.8), W=20, D=18, n=1, fy=33.6, roof="Slate", tint=(170, 170, 190)),
     "P04": dict(label="Bakery", c=(188, -294), f=(0, 1), W=30, D=44, n=2, fy=46.0, roof="Tile", tint=(232, 196, 150), rep=True),
@@ -85,6 +85,8 @@ PLOTS = {
     "P12": dict(label="Holt House", c=(165, -254), f=(0.3, 0.95), W=22, D=26, n=2, fy=43.6, roof="Slate", tint=(200, 185, 160)),
     "P13": dict(label="Granary", c=(160, -186), f=(-0.3, -0.95), W=24, D=28, n=2, fy=40.6, roof="Tile", tint=(210, 190, 150)),
 }
+# the Bakery's oven house (A10: 28 x 22) stands in the Bakery yard, built with its own layout in main()
+OVEN = dict(label="Oven House", c=(188, -343), f=(0, 1), W=28, D=22, n=1.5, fy=50.2, roof="Tile", tint=(170, 90, 70))
 YARDS = {  # walled / fenced yards and gardens behind the buildings: polygon + level (graded flat)
     "P04.Yard": ([(173, -316), (203, -316), (203, -353), (173, -353)], 50.0),
     "P08.Yard": ([(213, -304), (240, -304), (240, -353), (213, -353)], 52.0),
@@ -97,6 +99,7 @@ parts = {}      # style -> list of packed boxes
 wedges = {}     # style -> list of packed wedges
 air = []        # packed boxes carved out of the terrain: building interiors (through the floor, tight at the walls)
 air_under = []  # cellars, tunnels, stairwells, shafts (grown behind their walls; tight where they break the surface)
+air_shaft = []  # shafts that open inside a building: grown behind their walls all the way up (the floor hides the rim)
 ladders = []
 sockets = {}    # target -> list of {id, kind, p, n}
 probes = []     # spaces the probe measures: {name, kind, box}
@@ -241,15 +244,17 @@ def building(pid, p):
     roofs = f"Roof:{p['roof']}"
     hu, iu0, iu1, iv0, iv1 = W / 2, -W / 2 + t, W / 2 - t, t, D - t
     rep = p.get("rep", False)
-    plan = LAYOUTS.get(pid) or generic_layout({**p, "id": pid})
+    plan = plan_of(pid)
     # walls with openings
     holes = {"front": [], "back": [], "left": [], "right": []}
     for side, s, kind, k in plan["openings"]:
         dw, dh = DOOR_EXT if kind == "door" else ((8.0, 11.0) if kind == "double" else (4.0, 5.0))
         y = k * STOREY + (0 if kind in ("door", "double") else 4.0)
         holes[side].append((s - dw / 2, s + dw / 2, y, y + dh))
-    if p.get("island"):  # the Weighhouse: an open arcade on all four sides at the ground floor
+    if p.get("island"):  # the Weighhouse: an open arcade at the ground floor on the sides listed
         for side, L in (("front", W), ("back", W), ("left", D), ("right", D)):
+            if side not in p["island"]:
+                continue
             span = 9.0
             k = int((L - 4) // (span + 2.5))
             gap = (L - k * span) / (k + 1)
@@ -297,14 +302,15 @@ def building(pid, p):
             u, v, kind, along, sign, side = rest
             dogleg(F, "Stair", u, v, k * STOREY, STAIR_W[kind], along, sign, side)
         elif style == "flight":   # a straight flight up one storey hugging a wall
-            u0, v0, w, along, sign = rest
+            u0, v0, w, along, sign, *thin = rest
             for i in range(14):
                 top = k * STOREY + (i + 1) * 1.0
+                bot = max(k * STOREY, top - 2.0) if thin else k * STOREY   # thin: open beneath (another flight below)
                 a_ = (i + 0.5) * 1.6 * sign
                 if along == "v":
-                    box("Stair", F.w(u0 + w / 2, v0 + a_, (k * STOREY + top) / 2), F.a, (w, top - k * STOREY, 1.6))
+                    box("Stair", F.w(u0 + w / 2, v0 + a_, (bot + top) / 2), F.a, (w, top - bot, 1.6))
                 else:
-                    box("Stair", F.w(u0 + a_, v0 + w / 2, (k * STOREY + top) / 2), F.a, (1.6, top - k * STOREY, w))
+                    box("Stair", F.w(u0 + a_, v0 + w / 2, (bot + top) / 2), F.a, (1.6, top - bot, w))
         elif style == "ladder":   # (u, v, height): a TrussPart against a wall
             u, v, h = rest
             foot = F.w(u, v, k * STOREY)
@@ -393,8 +399,8 @@ LAYOUTS = {
         rooms=[(0, "shop", (-13.6, 13.6, 1.4, 23.5)), (0, "bakehouse", (-13.6, 13.6, 24.5, 42.6)),
                (1, "Agnes room", (-13.6, 13.6, 1.4, 23.5)), (1, "flour store", (-13.6, 13.6, 24.5, 42.6))],
         items=[(0, ("wall", (-7.6, 24.0), (13.6, 24.0), [15.0])),
-               (0, ("f", "counter", 1.0, 18.5)), (0, ("f", "shelves", -1.0, 22.4)), (0, ("f", "table", 8.0, 8.0)),
-               (0, ("f", "shelves", -12.6, 9.0, 90)),
+               (0, ("f", "counter", 1.0, 17.3)), (0, ("f", "shelves", -1.0, 22.4)), (0, ("f", "table", 11.6, 8.0, 90)),
+               (0, ("f", "case", -12.3, 9.0, 90)),
                (0, ("flight", -13.6, 42.6, 6.0, "v", -1)),
                (0, ("f", "kneading", 3.0, 31.0)), (0, ("f", "flour", 12.1, 33.0, 90)),
                (1, ("wall", (-7.6, 24.0), (13.6, 24.0), [14.0])),
@@ -420,42 +426,59 @@ LAYOUTS = {
                (1, ("stair", 3.8, 34.5, "home", "u", -1, -1)),
                (2, ("f", "bed", 6.0, 6.0)), (2, ("f", "chest", 1.0, 2.9)), (2, ("f", "table", -6.0, 9.0)),
                (2, ("f", "desk", 8.0, 30.0))]),
-    # Thorn House 26 x 30: the hall-kitchen fills the ground floor (23.2 x 27.2) with the hearth on the right wall, the
-    # table in the middle, the dresser on the back wall and a straight stair hugging the left wall; upstairs one
+    # Thorn House 26 x 32: the hall-kitchen fills the ground floor (23.2 x 29.2) with the hearth, the table and its bench
+    # lined up along the right wall (A10), the dresser further back on the same wall, a straight stair hugging the left
+    # wall and the middle left free; upstairs one
     # open room for Maeve with a curtained box-room corner at the back
     "P11": dict(
         openings=[("front", 13, "door", 0), ("back", 8, "door", 0), ("front", 5, "window", 0), ("front", 21, "window", 0),
-                  ("front", 6, "window", 1), ("front", 20, "window", 1), ("left", 14, "window", 1), ("right", 14, "window", 0)],
+                  ("front", 6, "window", 1), ("front", 20, "window", 1), ("left", 14, "window", 1), ("right", 16, "window", 0)],
         wells=[(1, (-11.6, -3.6, 8.2, 29.0, "v0+"))],
         rooms=[(0, "hall-kitchen", (-11.6, 11.6, 1.4, 30.6)), (1, "Maeve room", (-11.6, 11.6, 1.4, 30.6))],
-        items=[(0, ("f", "hearth", 11.1, 14.0, 90)), (0, ("f", "table", 3.0, 14.0)), (0, ("f", "bench", 3.0, 10.6)),
-               (0, ("f", "dresser", 6.0, 29.3)),
+        items=[(0, ("f", "hearth", 10.1, 10.5, 90)), (0, ("f", "table", 9.6, 20.0, 90)), (0, ("f", "bench", 6.4, 20.0, 90)),
+               (0, ("f", "dresser", 10.3, 27.6, 90)),
                (0, ("flight", -11.6, 30.6, 8.0, "v", -1)),
                (1, ("f", "bed", 4.0, 6.0)), (1, ("f", "chest", 9.0, 2.9)), (1, ("f", "wardrobe", 11.0, 29.3)),
                (1, ("f", "bed", 6.0, 24.0, 90)), (1, ("f", "chest", 0.0, 29.3))]),
-    # Weighhouse 40 x 28: the arcade hall (public hall, open on all sides) with the public scale and the noticeboard,
-    # the stair core in the back-right corner (stairs up to the weigh-master's floor and the restricted stair down
-    # to U01), upstairs the weigh-master's office, records and the balcony door
+    # Weighhouse 44 x 32 (A10): the arcade hall (public hall, open on three sides) with the public scale and the
+    # noticeboard bench keeps the whole front 21 deep; both stairs stack along the closed back wall: the restricted
+    # flight down to U01 starts at the right end and runs west under the public flight up (thin steps), which tops
+    # out sideways into the weigh-master's office wing; records room on the left, balcony door on the left wall
     "P01": dict(
-        openings=[("front", 20, "window", 1), ("front", 10, "window", 1), ("front", 30, "window", 1), ("back", 10, "window", 1),
-                  ("left", 14, "door", 1), ("right", 8, "window", 1)],
-        wells=[(1, (-18.6, -2.6, 2.4, 18.6, "v1")), (0, (-2.2, 18.6, 18.6, 26.6, "u1"))],
-        rooms=[(0, "arcade hall", (-18.6, 18.6, 1.4, 26.6)), (1, "office", (-1.5, 18.6, 1.4, 26.6)),
-               (1, "stair landing", (-18.6, -2.5, 1.4, 26.6))],
-        below=[(-17.6, 18.6, 18.6, 26.6, 21.4)],
-        items=[(0, ("f", "scale", 8.0, 10.0)), (0, ("f", "bench", 12.0, 16.0)),
-               (0, ("stair", -18.6, 18.6, "public", "v", -1, 1)),
-               (0, ("down", 18.6, 22.6, 22.4, 22, 8.0)),
-               (1, ("wall", (-2.0, 1.4), (-2.0, 26.6), [22.0])),
-               (1, ("f", "desk", 8.0, 8.0)), (1, ("f", "cabinet", 8.0, 2.9)), (1, ("f", "rack", 17.6, 14.0, 90)),
-               (1, ("f", "chest", 4.0, 22.0)), (1, ("f", "table", 12.0, 22.0))]),
+        openings=[("front", 22, "window", 1), ("front", 11, "window", 1), ("front", 33, "window", 1), ("back", 11, "window", 1),
+                  ("back", 33, "window", 1), ("left", 14, "door", 1), ("right", 8, "window", 1)],
+        wells=[(1, flight_well(-4.6, 22.6, 8.0, "u", 1)), (0, (-2.6, 18.6, 22.6, 30.6, "u0", "u1+"))],
+        rooms=[(0, "arcade hall", (-20.6, 20.6, 1.4, 22.6)), (1, "office", (0.5, 20.6, 1.4, 22.6)),
+               (1, "records", (-20.6, -0.5, 1.4, 22.6))],
+        below=[(-16.6, 18.6, 22.6, 30.6, 21.4)],
+        items=[(0, ("f", "scale", 4.0, 11.0)), (0, ("f", "bench", -14.0, 19.0)),
+               (0, ("flight", -4.6, 22.6, 8.0, "u", 1, "thin")),
+               (0, ("down", 18.6, 26.6, 22.4, 22, 8.0)),
+               (1, ("wall", (0.0, 1.4), (0.0, 22.6), [6.0])),
+               (1, ("f", "desk", 11.0, 9.0)), (1, ("f", "cabinet", 17.0, 2.9)), (1, ("f", "rack", 19.6, 4.5, 90)),
+               (1, ("f", "table", -10.0, 10.0)), (1, ("f", "chest", -16.0, 4.0)), (1, ("f", "cabinet", -10.0, 21.3))]),
 }
+
+# the Bakery's oven house in its yard: 28 x 22 (A10), one and a half storeys (Perrin's garret), door to the yard; the
+# ladder up to the garret in the back-left corner, climbed from behind and left forward onto the garret floor
+LAYOUTS["OVEN"] = dict(openings=[("front", 14, "door", 0), ("left", 8, "window", 0), ("front", 20, "window", 1)],
+                       wells=[(1, (-12.6, -7.6, 15.6, 20.6, "v0"))],
+                       rooms=[(0, "bake room", (-12.6, 12.6, 1.4, 20.6)), (1, "garret", (-12.6, 12.6, 1.4, 20.6))],
+                       items=[(0, ("f", "oven", 7.6, 16.6)), (0, ("ladder", -10.6, 16.6, 14.0)), (1, ("f", "bed", 5.0, 10.0, 90))])
+
+
+def plan_of(pid):
+    """the r6 plan of a building (designed layout, else the generic one): what the detailed architecture is built to
+    (tools/hollowmere/h02/village/r6arch.py reads PLOTS / OVEN / plan_of, so the art can never drift from the plan)"""
+    p = OVEN if pid == "OVEN" else PLOTS[pid]
+    return LAYOUTS.get(pid) or generic_layout({**p, "id": pid})
 
 
 # ------------------------------------------------------------------------------------------------ underground
-def tunnel_segment(a, b, w, h, ya, yb, name, holes=()):
+def tunnel_segment(a, b, w, h, ya, yb, name, holes=(), shafts=()):
     """a straight sewer run, its floor sloping ya -> yb: brick floor, a 6-stud channel between the walkways,
-    walls and vault; holes = (station0, station1, side) door openings in a wall, side +1 = X cross up"""
+    walls and vault; holes = (station0, station1, side) door openings in a wall, side +1 = X cross up;
+    shafts = world (x, z) centres of SHAFT-wide ladder shafts rising out of the vault (the roof opens under them)"""
     a, b = np.array(a, float), np.array(b, float)
     L = float(np.linalg.norm(b - a))
     X = np.array([b[0] - a[0], yb - ya, b[1] - a[1]])
@@ -482,7 +505,24 @@ def tunnel_segment(a, b, w, h, ya, yb, name, holes=()):
         for (h0, h1) in cuts:   # lintel over a door 10 high
             cc = c + X * ((h0 + h1) / 2 - ext / 2) + side * sgn * (w / 2 + 0.7) + Y * (10 + (h - 10) / 2)
             box("SewerWall", cc, X, (h1 - h0, h - 10, 1.4), Y=Y)
-    box("SewerWall", c + Y * (h + 0.7), X, (ext, 1.4, w + 2.8), Y=Y)
+    # the vault roof, open SHAFT x SHAFT under each shaft that crosses this run (roof strips stay either side)
+    xh = math.hypot(X[0], X[2])
+    dirh = (b - a) / L
+    cuts = []
+    for (sx, sz) in shafts:
+        d = float(np.dot(np.array([sx, sz]) - a, dirh))
+        lat = float(np.cross(dirh, np.array([sx, sz]) - a))
+        if -SHAFT / 2 <= d <= L + SHAFT / 2 and abs(lat) < 0.5:
+            cuts.append((max(0.0, 1 + (d - SHAFT / 2) / xh), min(ext, 1 + (d + SHAFT / 2) / xh)))
+    at, rw = 0.0, w + 2.8
+    for (p0, p1) in sorted(cuts) + [(ext, ext)]:
+        if p0 - at > 0.05:
+            box("SewerWall", c + X * ((at + p0) / 2 - ext / 2) + Y * (h + 0.7), X, (p0 - at, 1.4, rw), Y=Y)
+        if p1 - p0 > 0.05:
+            for sg in (-1, 1):
+                box("SewerWall", c + X * ((p0 + p1) / 2 - ext / 2) + side * sg * (SHAFT / 2 + (rw - SHAFT) / 4) + Y * (h + 0.7),
+                    X, (p1 - p0, 1.4, (rw - SHAFT) / 2), Y=Y)
+        at = max(at, p1)
     probes.append(dict(name=name, kind="tunnel", box=pack(c + Y * (h / 2), X, (L, h, w), Y), rep=True))
 
 
@@ -520,6 +560,9 @@ def world_dogleg(p0, d, s, y0, y1, w, landing=5.0, tread=1.6):
 SEWER = [(290, -226, 12.0), (250, -214, 11.0), (176, -210, 9.0), (110, -204, 7.0), (80, -198, 6.0), (44, -198, 4.0),
          (20, -198, 2.0), (-12, -200, 2.0)]
 SEWER_W, SEWER_H = 18.0, 14.0
+SPAWN = (70, 0, -214)   # the square arrival point, clear of the hatch, the well and the streets
+SHAFT = 10.0   # ladder shafts from the sewer: the square hatch and the Town Hall
+SHAFTS = [(80, -198, 36.0), (290, -226, 52.6)]
 U01_Y = 25.0
 U01_ROOMS = {   # name: centre (x, z), size (sx, sz), height; the work room takes the Weighhouse stair
     "vestibule": ((232, -231), (16, 12), 12), "work": ((206, -248), (28, 24), 13), "branch": ((178, -248), (22, 20), 12),
@@ -537,22 +580,27 @@ def underground():
             L = math.dist((x0, z0), (x1, z1))
             st = (x0 - (EXIT_X + 6)) / (x0 - x1) * L
             holes.append((st, st + 6, 1))   # +1 = north of a westward run
-        tunnel_segment((x0, z0), (x1, z1), SEWER_W, SEWER_H, y0, y1, f"U02 sewer {i + 1}", holes)
+        tunnel_segment((x0, z0), (x1, z1), SEWER_W, SEWER_H, y0, y1, f"U02 sewer {i + 1}", holes,
+                       shafts=[(x, z) for (x, z, _) in SHAFTS])
     # shafts: the square hatch (break-in) and the Town Hall shaft (opens in its ground floor); ladders on the wall
-    for (x, z, top) in ((80, -198, 36.0), (290, -226, 52.6)):
+    for (x, z, top) in SHAFTS:
         _, y = sewer_at(x) if x < 290 else (0, 12.0)
-        air_under.append(pack(V(x, (y + top) / 2 + 1, z), V(1, 0, 0), (10, top - y + 2, 10)))
+        indoor = x >= 290   # the Town Hall shaft opens in the hall's ground floor; the square hatch in open ground
+        (air_shaft if indoor else air_under).append(pack(V(x, (y + top) / 2 + 1, z), V(1, 0, 0), (SHAFT, top - y + 2, SHAFT)))
         ladders.append(dict(foot=[x, y, z - 4.0], head=[x, top + 0.5, z - 4.0], width=2.0))
     for (dx, dz, sx, sz) in ((0, -5.5, 12, 1), (0, 5.5, 12, 1), (-5.5, 0, 1, 10), (5.5, 0, 1, 10)):   # the hatch kerb
         box("Hatch", V(80 + dx, 35.6, -198 + dz), V(1, 0, 0), (sx, 1.2, sz))
-    # outfall: the west end climbs 22 risers to the river bank's level, then a ladder shaft to the meadow
+    # outfall: the sewer ends in a chamber under the west bank; 22 risers climb north to y 24, then a ladder shaft
+    # comes up in the meadow north of the Lantern Inn (A10 walk: the old westward run surfaced under the inn)
+    air_under.append(pack(V(-18, 9.0, -200), V(1, 0, 0), (12, 14, 18)))
+    box("SewerFloor", V(-18, 1.5, -200), V(1, 0, 0), (12, 1, 18))
     for i in range(22):
         top = 2.0 + (i + 1) * 1.0
-        box("Stair", V(-14 - (i + 0.5) * 1.6, (top + 2.0) / 2, -200), V(1, 0, 0), (1.6, top - 2.0, 8))
-    air_under.append(pack(V(-31.6, 15.0, -200), V(1, 0, 0), (36, 26, 10)))
-    box("Stair", V(-54, 23.5, -200), V(1, 0, 0), (12, 1, 10))
-    air_under.append(pack(V(-54, 31, -200), V(1, 0, 0), (12, 16, 10)))
-    ladders.append(dict(foot=[-59, 24, -200], head=[-59, 36.5, -200], width=2.0))
+        box("Stair", V(-18, (top + 2.0) / 2, -209 - (i + 0.5) * 1.6), V(1, 0, 0), (8, top - 2.0, 1.6))
+    air_under.append(pack(V(-18, 15.0, -226.6), V(1, 0, 0), (10, 26, 35.2)))
+    box("Stair", V(-18, 23.5, -250), V(1, 0, 0), (12, 1, 12))
+    air_under.append(pack(V(-18, 31.5, -250), V(1, 0, 0), (12, 17, 12)))
+    ladders.append(dict(foot=[-18, 24, -245], head=[-18, 37.5, -245], width=2.0))   # climbed from the north, left south
     # U01 Under-Market Cellar under the Weighhouse and the market: floor 25, rooms >= 20 (the vestibule 16 x 12)
     y = U01_Y
     for name, ((x, z), (sx, sz), h) in U01_ROOMS.items():
@@ -818,10 +866,11 @@ def site_works():
     for i in range(10):  # 10 steps of 1.06 from 47.6 to 37
         y = 37.0 + (i + 1) * 1.06
         box("Stair", V(232, (37.0 + y) / 2 - 0.5, -200 - 0.8 - i * 1.6 + 8), V(1, 0, 0), (16, y - 36.0, 1.6))
-    # the well on the square and the Weighhouse's public scale outside (fixtures)
-    box("Fixture", V(78, 36.0, -196), V(1, 0, 0), (6, 3, 6))
-    # market stalls: 4 along the west and south of the island, each 10 x 6 with a 4-stud standing strip
-    for (x, z) in ((186, -246), (186, -230), (252, -246), (252, -230)):
+    # the well on the square, clear of the sewer hatch at (80, -198)
+    box("Fixture", V(60, 35.0, -188), V(1, 0, 0), (6, 3, 6))
+    # market stalls: 4 west and east of the island, each 10 x 6 with a 4-stud standing strip, 10 clear of the
+    # Weighhouse (A10: 44 wide)
+    for (x, z) in ((182, -246), (182, -230), (256, -246), (256, -230)):
         box("Stall", V(x, 47.0 + 1.75, z), V(0, 0, 1), (8, 3.5, 4))
         box("Awning", V(x, 47.0 + 8.5, z), V(0, 0, 1), (10, 0.4, 7))
     for name, (pts, half, mat, kind) in STREETS.items():   # every street along its centre line
@@ -835,14 +884,7 @@ def site_works():
 # ------------------------------------------------------------------------------------------------ main
 def main():
     frames = {pid: building(pid, p) for pid, p in PLOTS.items()}
-    # the Bakery's oven house in its yard: 18 x 14, one and a half storeys (Perrin's garret), door to the yard
-    oven = dict(label="Oven House", c=(188, -343), f=(0, 1), W=24, D=20, n=1.5, fy=50.2, roof="Tile", tint=(170, 90, 70))
-    PLOTS_OVEN = dict(openings=[("front", 12, "door", 0), ("left", 8, "window", 0), ("front", 18, "window", 1)],
-                      wells=[(1, (-10.6, -6.6, 12.6, 18.6, "v0"))],
-                      items=[(0, ("f", "oven", 6.6, 14.6)), (0, ("ladder", -8.6, 13.6, 14.0)),
-                             (1, ("f", "bed", 4.0, 12.0, 90))])
-    LAYOUTS["OVEN"] = PLOTS_OVEN
-    building("OVEN", oven)
+    building("OVEN", OVEN)
     underground()
     site_works()
     # sockets: every v002 socket carried to its host in r6 (crosswalk hosts unchanged)
@@ -858,7 +900,7 @@ def main():
     write_config()
     write_plan_png()
     np_ = sum(len(v) for v in parts.values()) + sum(len(v) for v in wedges.values())
-    print(f"r6 blockout: {len(PLOTS)} plots + oven house, {np_} parts, {len(air)}+{len(air_under)} air volumes, {len(ladders)} ladders, "
+    print(f"r6 blockout: {len(PLOTS)} plots + oven house, {np_} parts, {len(air)}+{len(air_under)}+{len(air_shaft)} air volumes, {len(ladders)} ladders, "
           f"{sum(len(s) for s in sockets.values())} sockets, {len(probes)} probe spaces, {graded} graded samples")
 
 
@@ -890,8 +932,9 @@ def write_config():
          "export type Ladder = { foot: Vector3, head: Vector3, width: number }",
          "export type Probe = { name: string, kind: string, rep: boolean, box: Box?, pts: { Vector3 }? }",
          "export type Blockout = { revision: string, spawn: Vector3, styles: { [string]: Style }, parts: { [string]: { Box } }, "
-         "wedges: { [string]: { Box } }, air: { Box }, airUnder: { Box }, ladders: { Ladder }, sockets: { Socket }, probes: { Probe } }",
-         "local V = Vector3.new", "local B: Blockout = {", '\trevision = "r6-blockout",', "\tspawn = V(84, 0, -206),", "\tstyles = {"]
+         "wedges: { [string]: { Box } }, air: { Box }, airUnder: { Box }, airShaft: { Box }, ladders: { Ladder }, sockets: { Socket }, probes: { Probe } }",
+         "local V = Vector3.new", "local B: Blockout = {", '\trevision = "r6-blockout",',
+         "\tspawn = V(%g, %g, %g)," % SPAWN, "\tstyles = {"]
     for k, (col, mat) in sorted(styles.items()):
         o.append(f'\t\t["{k}"] = {{ color = Color3.fromRGB({col[0]}, {col[1]}, {col[2]}), material = "{mat}" }},')
     o.append("\t},")
@@ -900,7 +943,7 @@ def write_config():
         for k in sorted(coll):
             o.append(f'\t\t["{k}"] = {{\n' + rows(coll[k]) + "\t\t},")
         o.append("\t},")
-    for name, coll in (("air", air), ("airUnder", air_under)):
+    for name, coll in (("air", air), ("airUnder", air_under), ("airShaft", air_shaft)):
         o.append(f"\t{name} = {{\n" + "".join("\t\t{ " + ", ".join(f"{v:g}" for v in b) + " },\n" for b in coll) + "\t},")
     o.append("\tladders = {")
     for l in ladders:
@@ -949,8 +992,7 @@ def write_plan_png():
     for name, (poly, lvl) in YARDS.items():
         p = np.array(poly + [poly[0]])
         ax.plot(p[:, 0], p[:, 1], "g--", lw=1)
-    for pid, p in {**PLOTS, "OVEN": dict(label="Oven House", c=(188, -343), f=(0, 1), W=24, D=20, n=1.5, fy=50.2,
-                                         tint=(170, 90, 70))}.items():
+    for pid, p in {**PLOTS, "OVEN": OVEN}.items():
         F = Frame(p)
         cs_ = [F.w(u, v, 0) for u, v in ((-p["W"] / 2, 0), (p["W"] / 2, 0), (p["W"] / 2, p["D"]), (-p["W"] / 2, p["D"]),
                                           (-p["W"] / 2, 0))]
@@ -983,5 +1025,17 @@ def write_plan_png():
     plt.savefig(os.path.join(OUT_DOC, "siteplan_r6.png"), dpi=110, bbox_inches="tight")
 
 
+def _format_luau():
+    """Generated Luau must pass StyLua (tools/check.ps1, CI): tools/hollowmere/luaufmt.py, loaded by path (-I safe)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("luaufmt", os.path.join(REPO, "tools/hollowmere/luaufmt.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.format_files(os.path.join(REPO, "src/server/Config/SpatialBlockout.luau"),
+                     os.path.join(REPO, "src/server/Config/Landscape/HollowmereBlockoutR6.luau"))
+
+
 if __name__ == "__main__":
     main()
+    _format_luau()

@@ -56,15 +56,26 @@ local function pct(t: { number }, q: number): number
 	return t[math.max(1, math.ceil(#t * q))]
 end
 
-type Stats = { points: number, free: number, clear: { number }, cam: { number }, head: { number } }
+-- free floor is reported twice: over every floor point, and over the floor that is not a stair (stairs are
+-- circulation, like stair halls; STANDARDS.md judges rooms on the second figure)
+type Stats = {
+	points: number,
+	free: number,
+	stair: number,
+	clear: { number },
+	cam: { number },
+	head: { number },
+}
 local function newStats(): Stats
-	return { points = 0, free = 0, clear = {}, cam = {}, head = {} }
+	return { points = 0, free = 0, stair = 0, clear = {}, cam = {}, head = {} }
 end
-local function sample(st: Stats, p: Vector3)
+local function sample(st: Stats, p: Vector3, onStair: boolean?)
 	local c = clearance(p)
 	st.points += 1
 	table.insert(st.clear, c)
-	if c >= 1.9 then
+	if onStair then
+		st.stair += 1
+	elseif c >= 1.9 then
 		st.free += 1
 	end
 	if c >= 1.0 then
@@ -82,10 +93,11 @@ local function summary(name: string, st: Stats): string
 		end
 	end
 	return string.format(
-		"%-28s pts %4d free %3d%% | cam p10 %4.1f p50 %4.1f  <6 %3d%% | head p50 %4.1f",
+		"%-28s pts %4d free %3d%% (excl. stair %3d%%) | cam p10 %4.1f p50 %4.1f  <6 %3d%% | head p50 %4.1f",
 		name,
 		st.points,
 		math.floor(100 * st.free / math.max(1, st.points)),
+		math.floor(100 * st.free / math.max(1, st.points - st.stair)),
 		pct(st.cam, 0.1),
 		pct(st.cam, 0.5),
 		math.floor(100 * low / math.max(1, #st.cam)),
@@ -103,7 +115,7 @@ for _, pr in B.probes do
 				local top = cf:PointToWorldSpace(Vector3.new(gx, size.Y / 2 - 0.5, gz))
 				local hit = workspace:Raycast(top, Vector3.new(0, -(size.Y + 1.5), 0), solidQ)
 				if hit and hit.Normal.Y > 0.7 then
-					sample(st, hit.Position)
+					sample(st, hit.Position, (hit.Instance.Parent :: Instance).Name == "Parts:Stair")
 				end
 			end
 			task.wait()

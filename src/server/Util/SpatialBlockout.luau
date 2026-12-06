@@ -106,6 +106,7 @@ end
 local GROW_INTERIOR = { 0.5, 3, 0 } -- building rooms: through the floor, tight at the walls
 local GROW_UNDER = { 3, 2, 1 } -- cellars, tunnels: behind their walls
 local GROW_THROUGH = { 0.5, 3, 0 } -- shafts and stairwells that reach the surface: tight where they break it
+local GROW_SHAFT = { 3.5, 2, 0 } -- shafts opening inside a building: behind their walls all the way up (the floor hides the rim)
 local SURFACE_COVER = 6
 
 local function fill(cf: CFrame, size: Vector3, g: { number })
@@ -135,6 +136,11 @@ function SpatialBlockout.carve(ground: (number, number) -> number): number
 				then GROW_UNDER
 				else GROW_THROUGH
 		)
+		n += 1
+	end
+	for _, b in Blockout.airShaft do
+		local cf, size = SpatialBlockout.box(b)
+		fill(cf, size, GROW_SHAFT)
 		n += 1
 	end
 	return n

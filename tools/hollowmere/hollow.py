@@ -853,6 +853,8 @@ return {{
 }}
 """
     (outdir / "HollowmereLandscape.luau").write_text(meta, encoding="utf-8")
+    _luaufmt().format_files(*sorted(outdir.glob("HollowmereHeights*.luau")), outdir / "HollowmereSurface.luau",
+                            outdir / "HollowmereLandscape.luau")
 
 
 def rle_pairs(tokens):
@@ -904,6 +906,16 @@ def render_plan(res, path: Path):
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
+
+
+def _luaufmt():
+    """tools/hollowmere/luaufmt.py, loaded by path (works under python -I): generated Luau must pass StyLua (CI)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("luaufmt", Path(__file__).resolve().parent / "luaufmt.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main():

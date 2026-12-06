@@ -1,6 +1,8 @@
 # Spatial standards for third-person Roblox spaces (A9, SPA-01..08)
 
-These standards bind Hollowmere, the Tavern, Willowbrook and every later settlement or region (founder A9). Every number below was measured with the game's real avatar and camera:
+These standards bind Hollowmere, the Tavern, Willowbrook and every later settlement or region (founder A9; approved
+as the binding foundation with r6 in A10). They are **minimums, not maximums**: never a reason to constrain a design
+that wants more space. Every number below was measured with the game's real avatar and camera:
 - in the A9 spatial gym (`tools/hollowmere/spatial/gym.luau`);
 - in the r6 blockout (`r6/README.md`).
 
@@ -23,7 +25,9 @@ The metrics (camera p50, headings < 6, free floor) are defined in `DIAGNOSIS.md`
    | Yard, named alley | 14 | at most 30% | — |
    | Cellar room or sewer | at least 10 | — | — |
 
-   Stair halls and landings are circulation. They are reported but not held to room thresholds.
+   Stair halls and landings are circulation. They are reported but not held to room thresholds. For the same reason,
+   a room's free floor is judged without the footprint of a stair that stands in it (the probe reports both figures;
+   A10 correction round: the Thorn House hall-kitchen has 43% over all its floor, 58% without its 8-wide flight).
 3. **Readable:** a squad of three is captured in every representative space with the camera where Popper puts it. The space has to read at a glance.
 4. **Enjoyable:** the founder judges this from the captures and a walk. The probe can't measure it.
 
@@ -63,7 +67,8 @@ The metrics (camera p50, headings < 6, free floor) are defined in `DIAGNOSIS.md`
 
 ### Interiors
 - **Public rooms:** at least 22 on the short axis (measured: the Bakery shop at 27 × 22 has p50 11.4). Main halls 28–32.
-- **Home main room:** at least 20 on the short axis. **Secondary rooms:** at least 16. Outbuildings follow the same rule (the Oven House at 24 × 20 with a ladder well measures p50 7.4: too small).
+- **Home main room:** at least 20 on the short axis. **Secondary rooms:** at least 16. Outbuildings follow the same rule (the Oven House at 24 × 20 with a ladder well measured p50 7.4, too small; at
+28 × 22 with the ladder in a corner, 9.6).
 - **Storeys:** 14 (13 clear).
 - **Doors:** exterior 6 × 10, shop 8 × 11, interior 5 × 9. Never under 5 wide.
 - **Furniture:** against walls or in clusters; nothing free-standing in the middle of a room unless it is the room's focus (counter, scale, table).

@@ -4,7 +4,7 @@
 and for every delegated agent. It consolidates every founder directive given for Hollowmere production. Each
 requirement has an id, a stage and an acceptance obligation. Appendix A holds the founder's directives
 **verbatim**: they were recovered from the session transcript (`e1c0fe8f…jsonl`, user messages 6, 1825, 3092, 5635,
-7027; A6–A9 recorded as given), and every message was complete, none truncated. Where this summary and Appendix A differ, **Appendix A
+7027; A6–A10 recorded as given), and every message was complete, none truncated. Where this summary and Appendix A differ, **Appendix A
 governs**.
 
 - **Delegation:** a delegated agent receives the requirement ids and sections relevant to its task, copied from this
@@ -49,7 +49,7 @@ override). Stage columns name the stage that **owns** the requirement; later sta
 | Stage | Scope (Appendix A1 §5 governs) | Status (2026-12-05) |
 |---|---|---|
 | H01 | Geography, terrain, world composition | **H01v2 approved as geographical foundation**: not final art for placeholder trees, vegetation, bridges, falls, rocks, materials or lighting. Weaknesses carry into later stages (ENV-*). Terrain refinement stays authorized. Underground and vertical geography and building plots were not completed in H01; they move to H02 (UND-*, SET-*). |
-| H02 | Architecture, interiors, **settlement plans**, underground spaces, **end-of-H02 migration to H01v2** | Cottage v005 approved as quality foundation; v006 approved to proceed; then the Village Square + Market Street masterplan for approval; then settlement batches; then migration. |
+| H02 | Architecture, interiors, **settlement plans**, underground spaces, **end-of-H02 migration to H01v2** | Cottage v006 and masterplan r5 approved (A7); village core v002 built (A8), architecture approved but spatially rejected (A9); **r6 spatial layout approved 2026-12-06 (A10)**; now A9 step 6: detailed architecture on r6; then settlement batches; then migration. |
 | H03 | Environmental art and world life | not started |
 | H04 | Player experience and traversal | not started |
 | H05 | Combat, enemies, bosses | not started |
@@ -216,7 +216,7 @@ Spatial quality and gameplay usability rank **equal to** artistic quality. The n
 | SPA-01 | Preserve the approved architectural language, identities, materials, construction detail, storytelling, furniture quality and occupant design. Never fix crowding by simplifying buildings or by a uniform scale multiplier; doors, windows and furniture keep believable proportions while the spaces around them grow. | all | Side-by-side before/after views. |
 | SPA-02 | Design for the game: actual avatar size, third-person camera distance, rotation and obstruction, walking, sprinting, jumping, turning, three-player squads passing each other, combat, spellcasting, dodging and escape, NPC routes and schedules, container use and burglary, mobile controls and camera, readability and orientation. Historical references set the look, not the dimensions. | all | Studio walk + camera captures with the real avatar. |
 | SPA-03 | Intentional negative space: open communal spaces, comfortable circulation, generous interior walkways, readable entrances, spacious commercial interiors, real gardens and courtyards, clear sightlines, transitions between dense and open. Narrow alleys only as deliberate, named exceptions. | all | Plan shows each exception and why. |
-| SPA-04 | Method, in order: (1) diagnose with the real avatar and camera; (2) standards from playable tests; (3) expanded blockout; (4) validate representative commercial and residential interiors, stairs, streets, yards and underground; (5) **founder review**; (6) only then adapt the detailed architecture. | H02 + every later settlement | Founder approves the spatial direction before detailed rebuilds. |
+| SPA-04 | (r6 approved 2026-12-06, A10; standards are minimums, not maximums) Method, in order: (1) diagnose with the real avatar and camera; (2) standards from playable tests; (3) expanded blockout; (4) validate representative commercial and residential interiors, stairs, streets, yards and underground; (5) **founder review**; (6) only then adapt the detailed architecture. | H02 + every later settlement | Founder approves the spatial direction before detailed rebuilds. |
 | SPA-05 | Four separate bars, all required: technically reachable, comfortably navigable, visually readable, enjoyable. Validate with real player movement and camera, not only pathfinding, overlap checks, area sums or automated tests. | all | Walk evidence per representative space. |
 | SPA-06 | The underground (U01 cellar, sewers, basements, strongrooms, connections) meets the same standards. | all | Studio walk + captures. |
 | SPA-07 | Content stays: canonical content, stable ids, occupants, containers, quests, extraction points, NPC activities, underground spaces, gameplay dependencies; the 101-row crosswalk stays binding. Spatial redesign is authorized, silent removal is not. | all | Crosswalk re-run after each layout change. |
@@ -239,6 +239,8 @@ Spatial quality and gameplay usability rank **equal to** artistic quality. The n
 
 | 2026-12-06 | (A8) **Option C approved** (village-core upload decision, `REVIEW_VC1.md` §6): additional uploads as reasonably necessary throughout H02; the four-upload limit is no longer binding; no visual-quality sacrifice to fit an upload count or file size; logical splits; asset register required; full-quality village-core Studio integration (terrain grading, underground carving, colliders, traversal, gameplay marker validation); refinement/optimization stays possible after representative performance testing. No merge to main, tag or publish without explicit approval. |
 | 2026-12-06 | (A9) **Mandatory spatial design correction** after the founder's Studio inspection of village core v002: the buildings' architecture, identities, materials and detail are approved and must be preserved; the settlement and the interiors are rejected as overcrowded. Full authority to expand the core geographically, enlarge footprints, rooms, streets, square, market place, yards and underground; r5 plots and current dimensions are not binding. Design for the third-person Roblox avatar, camera, squad of three, combat, NPCs, burglary and mobile; intentional negative space; narrow alleys only as deliberate exceptions. Method: diagnose with the real avatar and camera → standards from playable tests → expanded blockout → validate representative spaces → **founder review** → only then adapt the detailed architecture (no uniform scale multiplier). Navigation fixes on layouts to be redesigned are stopped. Crosswalk (101 rows) and all canonical content stay binding. Applies to every later settlement, building, interior, underground, the Tavern, Willowbrook and other regions (§C SPA). |
+| 2026-12-06 | (A10) **r6 spatial redesign approved** after the founder's Studio walk; proceed with A9 step 6. The four proposed corrections approved (Weighhouse 44 × 32, Thorn House hall-kitchen and Bakery shop furniture rearranged, oven house 28 × 22); the two pre-existing format failures fixed. Step 6: v002's architectural quality on the r6 layout, adapted intelligently (not stretched), without filling the new space; permanent camera-collision fix; every ladder, stair and underground connection verified; detail must not break the clearances; 101-row crosswalk and sockets preserved; validation by avatar movement and camera; representative performance measured without premature quality cuts; underground art raised toward the surface standard (H03 effects stay in H03). **The r6 standards and A9 are the binding foundation for every later settlement and are minimums, not maximums**; the spatial gym and its scripts are kept as infrastructure. Next review: the complete detailed village core in Studio. A8 uploads continue. |
+
 ## E. Coverage audit (2026-12-05): original directives vs `RECONCILIATION.md`
 
 Checked line by line against Appendix A4 (12 sections) and A1. **Covered** = adequately in `RECONCILIATION.md`;
@@ -2317,3 +2319,85 @@ But I want a beautiful, spacious, immersive and genuinely playable world — not
 Treat spatial quality and gameplay usability as equally important as artistic quality.
 
 Continue on the existing Hollowmere production branch. Do not merge, tag or publish without my approval.
+
+### A10 — Founder approval of the r6 spatial redesign; A9 step 6 (2026-12-06, after the founder's Studio walk of the r6 blockout)
+
+# H02 — Founder Approval of r6 Spatial Redesign
+
+I have personally walked through the r6 blockout in Roblox Studio, and I like the new spatial proportions.
+
+**r6 is approved. Proceed with step 6 of A9: adapting the detailed architecture to the approved spatial layout.**
+
+## 1. Approved corrections
+
+Implement all four proposed corrections:
+
+- Enlarge the Weighhouse to 44 × 32 studs.
+- Rearrange the Thorn House hall-kitchen furniture to provide sufficient free floor space.
+- Rearrange the Bakery shop furniture to improve circulation.
+- Enlarge the oven house to 28 × 22 studs.
+
+Correct the two pre-existing formatting issues so CI passes cleanly.
+
+## 2. Restore the architectural quality
+
+The previous detailed buildings looked incredible. I want that same architectural quality applied to the expanded r6 layout.
+
+Preserve and improve:
+
+- Individual architectural identities.
+- Detailed masonry, timber framing and roofing.
+- Materials, weathering and construction details.
+- Occupant-specific interiors and environmental storytelling.
+- Furniture, props, gardens, courtyards and working yards.
+- Architectural variation, silhouettes and visual landmarks.
+
+Do not simply stretch the existing models. Adapt their construction intelligently to the larger footprints while maintaining believable proportions and architectural composition.
+
+Do not fill the newly available space with unnecessary furniture or decorations. Preserve the breathing room that makes r6 enjoyable.
+
+## 3. Complete technical integration
+
+- Permanently implement and validate the camera collision correction.
+- Verify all remaining ladder routes, stairs and underground connections.
+- Ensure furniture, decorations and detailed geometry do not compromise the approved spatial clearances.
+- Preserve all 101 crosswalk requirements and associated gameplay sockets.
+- Validate the finished settlement through actual avatar movement and camera behavior.
+- Measure representative performance without prematurely sacrificing visual quality.
+
+## 4. Improve underground visual quality
+
+Bring the cellar, sewers, basements and strongrooms closer to the artistic standard of the surface buildings.
+
+Improve vault geometry, masonry, environmental storytelling, architectural variation and appropriate furnishing.
+
+Preserve the newly approved movement and camera clearances. Leave environmental effects assigned to H03 in their proper stage.
+
+## 5. Permanent production methodology
+
+The r6 spatial standards and A9 requirements are approved as the binding production foundation for subsequent settlements.
+
+Retain the Spatial Gym and its testing scripts as reusable development infrastructure.
+
+Every subsequent settlement must establish playable spatial proportions before investing heavily in detailed architecture.
+
+Treat the approved standards as minimums, not maximums or reasons to artificially constrain creative design.
+
+## 6. Next review
+
+The next review should show the complete detailed village core inside Studio, combining:
+
+- The architectural quality of v002.
+- The spatial quality of r6.
+- Functional interiors and underground environments.
+- Coherent streets, gardens, yards and public spaces.
+- Comfortable player movement and camera behavior.
+- Preserved canonical gameplay content.
+
+Record this approval verbatim in the permanent founder production contract and update the production status.
+
+Additional reasonable asset uploads remain authorized under A8.
+
+Continue on development/hollowmere-production. Do not merge, tag or publish without my explicit approval.
+
+Proceed.

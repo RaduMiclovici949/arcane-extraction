@@ -607,6 +607,17 @@ def export_luau(res, path: Path, option: str):
         "})\n"
     )
     path.write_text(src, encoding="utf-8")
+    _luaufmt().format_files(path)
+
+
+def _luaufmt():
+    """tools/hollowmere/luaufmt.py, loaded by path (works under python -I): generated Luau must pass StyLua (CI)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("luaufmt", Path(__file__).resolve().parent / "luaufmt.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def main():

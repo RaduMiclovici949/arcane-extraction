@@ -109,3 +109,36 @@ construction as the oven-house ladder).
 - No detailed building adapted (step 6 waits for the review).
 - The v002 camera fix (`VillageVisual` collision group) lands with step 6.
 - Shops other than the representative ones are empty shells with a stair.
+
+## A10 correction round (2026-12-06, after the founder approved r6)
+
+The four approved corrections, then a walk of every remaining ladder and stair. Probe (same model; free floor without
+the stair footprint in brackets, see `STANDARDS.md`):
+
+| Space | Before | After | Change |
+|---|---|---|---|
+| Weighhouse arcade hall | 43% / p50 10.4 / 34% < 6 | **80% / 14.0 / 14%** | 44 × 32; both stairs stacked on the closed back wall (the restricted flight down to U01 under the public flight up, thin steps); arcade on three sides |
+| Weighhouse office / records | 45% / 10.4 / 34% | **62% / 12.8 / 25%**, **57% / 12.3 / 29%** | the up flight tops out sideways into the office wing; records room on the left |
+| Bakery shop | 48% / 11.4 / 31% | **52% / 10.7 / 23%** | display table to the right-wall window, counter 1.2 back, the side shelf a narrow case |
+| Thorn House hall-kitchen | 38% (−) / 9.8 / 33% | **43% (58%) / 9.8 / 36%** | hearth, table and bench lined up along the right wall, dresser off the back door, window over the table |
+| Oven house | 67% / 7.4 / 42% | **74% / 9.6 / 37%** | 28 × 22, ladder in the back-left corner |
+
+The Thorn House's remaining shortfall over all floor points is its 8-wide flight (40 of 154 points); without it the room
+has 58% free.
+
+The walk also found and fixed four defects the step-4 pathfinding could not see:
+
+- **Square hatch:** the sewer vault roof was unbroken under the shaft, and the square's well and the spawn pad stood on
+  the hatch. The vault now opens 10 × 10 under both shafts, the well moved to (60, −188), the spawn to (70, −214).
+  Climbed with the avatar from the sewer (y 9) out onto the square.
+- **Town Hall shaft:** terrain voxels closed the 10-wide shaft to ~4 at y 29–31 (tight surface carve). Shafts opening
+  inside a building now carve 3.5 behind their walls all the way up (`airShaft`). Climbed from the sewer to the Town
+  Hall ground floor (y 55.7).
+- **Outfall:** the old westward run surfaced under the Lantern Inn's H01 massing. The sewer now ends in a chamber under
+  the west bank and the outfall climbs north to a ladder shaft in the meadow north of the inn; the `SewerOutfall`
+  extraction gate stays in the sewer. Climbed out to the meadow (y 40).
+- **Oven garret:** climbed again after the move (y 53 → 67, onto the garret floor).
+
+Pathfinding from the square spawn: Weighhouse hall, office, records, U01 work room (down the restricted flight),
+vestibule, Thorn House L1, Bakery shop, oven house, sewer end, outfall landing, Town Hall: all Success. Crosswalk
+101/101. Market stalls moved to 10 studs clear of the wider Weighhouse.
