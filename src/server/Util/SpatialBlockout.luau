@@ -75,7 +75,9 @@ function SpatialBlockout.build(parent: Instance): (Model, number)
 		t.Name = `Ladder{i}`
 		t.Anchored = true
 		t.Size = Vector3.new(2, 2 * math.ceil(h / 2), 2)
-		t.CFrame = CFrame.new(l.foot + Vector3.new(0, t.Size.Y / 2, 0))
+		local mid = l.foot + Vector3.new(0, t.Size.Y / 2, 0)
+		-- squared to its building (a rotated building's ladder would otherwise meet its well askew)
+		t.CFrame = if l.face then CFrame.lookAt(mid, mid + l.face) else CFrame.new(mid)
 		t.Parent = root
 	end
 	local sockets = Instance.new("Part")

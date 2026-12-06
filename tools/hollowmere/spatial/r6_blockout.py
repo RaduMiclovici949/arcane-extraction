@@ -71,14 +71,14 @@ PLOTS = {
     "P01": dict(label="Weighhouse", c=(219, -239), f=(0, 1), W=44, D=32, n=2, fy=47.4, roof="Slate", tint=(214, 200, 150),
                 rep=True, island=("front", "left", "right")),
     "P02": dict(label="Mayor's House", c=(82, -138), f=(0, -1), W=36, D=26, n=2, fy=35.6, roof="Slate", tint=(200, 190, 210)),
-    "P03": dict(label="Watch Post", c=(44, -140), f=(0.6, -0.8), W=20, D=18, n=1, fy=33.6, roof="Slate", tint=(170, 170, 190)),
+    "P03": dict(label="Watch Post", c=(40, -141), f=(0.6, -0.8), W=24, D=22, n=1, fy=33.6, roof="Slate", tint=(170, 170, 190)),
     "P04": dict(label="Bakery", c=(188, -294), f=(0, 1), W=30, D=44, n=2, fy=46.0, roof="Tile", tint=(232, 196, 150), rep=True),
     "P05": dict(label="Jeweler", c=(204, -167), f=(0, -1), W=28, D=36, n=3, fy=38.0, roof="Slate", tint=(190, 210, 230), rep=True,
                 base=True),
     "P06": dict(label="Apothecary", c=(258, -286), f=(0, 1), W=26, D=28, n=2, fy=49.0, roof="Thatch", tint=(170, 210, 160)),
-    "P07": dict(label="Smithy", c=(124, -240), f=(0.2, 0.98), W=30, D=28, n=1.5, fy=40.0, roof="Slate", tint=(150, 140, 130)),
-    "P08": dict(label="Linen Loft", c=(226, -288), f=(0, 1), W=28, D=32, n=3, fy=47.6, roof="Tile", tint=(220, 180, 190)),
-    "P09": dict(label="Scalehand Cottage", c=(236, -168), f=(0, -1), W=28, D=22, n=1.5, fy=37.6, roof="Thatch", tint=(236, 226, 200)),
+    "P07": dict(label="Smithy", c=(124, -240), f=(0.2, 0.98), W=30, D=28, n=1.75, fy=40.0, roof="Slate", tint=(150, 140, 130)),
+    "P08": dict(label="Linen Loft", c=(226, -292), f=(0, 1), W=28, D=40, n=3, fy=47.6, roof="Tile", tint=(220, 180, 190)),
+    "P09": dict(label="Scalehand Cottage", c=(237, -168), f=(0, -1), W=30, D=22, n=1.75, fy=37.6, roof="Thatch", tint=(236, 226, 200)),
     "P10": dict(label="Town Hall (D02 mass)", c=(292, -240), f=(-1, 0), W=40, D=32, n=2, fy=52.6, roof="Slate", tint=(205, 205, 205)),
     "P11": dict(label="Thorn House", c=(128, -180), f=(-0.2, -0.98), W=26, D=32, n=2, fy=37.6, roof="Slate", tint=(225, 215, 200),
                 rep=True),
@@ -86,12 +86,16 @@ PLOTS = {
     "P13": dict(label="Granary", c=(160, -186), f=(-0.3, -0.95), W=24, D=28, n=2, fy=40.6, roof="Tile", tint=(210, 190, 150)),
 }
 # the Bakery's oven house (A10: 28 x 22) stands in the Bakery yard, built with its own layout in main()
-OVEN = dict(label="Oven House", c=(188, -343), f=(0, 1), W=28, D=22, n=1.5, fy=50.2, roof="Tile", tint=(170, 90, 70))
+OVEN = dict(label="Oven House", c=(188, -343), f=(0, 1), W=28, D=22, n=1.75, fy=50.2, roof="Tile", tint=(170, 90, 70))
 YARDS = {  # walled / fenced yards and gardens behind the buildings: polygon + level (graded flat)
     "P04.Yard": ([(173, -316), (203, -316), (203, -353), (173, -353)], 50.0),
-    "P08.Yard": ([(213, -304), (240, -304), (240, -353), (213, -353)], 52.0),
+    "P08.Yard": ([(213, -312), (240, -312), (240, -353), (213, -353)], 52.0),
     "P06.HerbCourt": ([(272, -276), (294, -276), (294, -300), (272, -300)], 50.0),
     "P02.Garden": ([(64, -124), (100, -124), (100, -106), (64, -106)], 30.0),
+    # A10: the Jeweler's sunken back court at Mere Road level, so the undercroft's back wall (and its breach slit)
+    # stands 6.5 out of the ground as in v002 ("the plot falls south: a blind, slit-lit basement at the back")
+    # (priority 4 over the plot's pad, from the wall's inner face: the 4-stud grading grid puts the step in the wall)
+    "P05.BackCourt": ([(190, -150.4), (218, -150.4), (218, -138), (190, -138)], 31.5, 4),
 }
 
 # ------------------------------------------------------------------------------------------------ geometry
@@ -102,6 +106,7 @@ air_under = []  # cellars, tunnels, stairwells, shafts (grown behind their walls
 air_shaft = []  # shafts that open inside a building: grown behind their walls all the way up (the floor hides the rim)
 ladders = []
 sockets = {}    # target -> list of {id, kind, p, n}
+NUDGE_FAIL = []
 probes = []     # spaces the probe measures: {name, kind, box}
 YV = V(0, 1, 0)
 
@@ -229,7 +234,11 @@ FURN = {  # real proportions (studs; the avatar is 5.3 tall, a real 1.75 m perso
     "chest": (4, 2.6, 2.6), "wardrobe": (4.5, 8, 2.6), "desk": (6, 3.4, 3), "hearth": (8, 7, 3), "oven": (8, 6, 8),
     "flour": (6, 3, 3), "kneading": (10, 3.2, 4), "case": (8, 4, 2.6), "anvil": (2.5, 2.8, 1.6), "forge": (8, 4, 6),
     "scale": (6, 9, 6), "loom": (8, 6, 6), "rack": (6, 7, 2), "sacks": (6, 3, 6), "cabinet": (8, 7, 2.6), "dresser": (6, 7, 2.6),
+    "trough": (6, 2.6, 2.6), "workbench": (8, 3.4, 3), "counter_s": (10, 3.5, 3),
 }
+# openings: width, height, sill above the storey's floor (doors and bays from the floor)
+OPENING = {"door": (6.0, 10.0, 0.0), "double": (8.0, 11.0, 0.0), "bay": (16.0, 11.0, 0.0), "loft": (6.0, 8.0, 2.0),
+           "window": (4.0, 5.0, 4.0)}
 STAIR_W = {"public": 8.0, "home": 6.0}
 
 
@@ -248,8 +257,8 @@ def building(pid, p):
     # walls with openings
     holes = {"front": [], "back": [], "left": [], "right": []}
     for side, s, kind, k in plan["openings"]:
-        dw, dh = DOOR_EXT if kind == "door" else ((8.0, 11.0) if kind == "double" else (4.0, 5.0))
-        y = k * STOREY + (0 if kind in ("door", "double") else 4.0)
+        dw, dh, sill = OPENING.get(kind, OPENING["window"])
+        y = k * STOREY + sill
         holes[side].append((s - dw / 2, s + dw / 2, y, y + dh))
     if p.get("island"):  # the Weighhouse: an open arcade at the ground floor on the sides listed
         for side, L in (("front", W), ("back", W), ("left", D), ("right", D)):
@@ -284,7 +293,10 @@ def building(pid, p):
                                         ("u0", (u0, sv0, u0, sv1))):
                 if edge not in ends and (abs(c_ - a) > 0.5 or abs(d - b) > 0.5):
                     rail(F, a, b, c_, d, k * STOREY)
-    slab(F, "Ceiling", iu0, iu1, iv0, iv1, H + SLAB)
+    if n == full:
+        slab(F, "Ceiling", iu0, iu1, iv0, iv1, H + SLAB)
+    else:   # a garret under the roof: only the wall plates, so the room opens up into the roof
+        slab(F, "Ceiling", -hu, hu, 0, D, H + SLAB, [(iu0 + 2, iu1 - 2, iv0 + 2, iv1 - 2)])
     # roof: a gable over the long axis, eaves 1.5 out
     rise = min(W, D) / 2 * math.tan(math.radians(42 if p["roof"] != "Thatch" else 50))
     if W >= D:
@@ -311,11 +323,11 @@ def building(pid, p):
                     box("Stair", F.w(u0 + w / 2, v0 + a_, (bot + top) / 2), F.a, (w, top - bot, 1.6))
                 else:
                     box("Stair", F.w(u0 + a_, v0 + w / 2, (bot + top) / 2), F.a, (1.6, top - bot, w))
-        elif style == "ladder":   # (u, v, height): a TrussPart against a wall
+        elif style == "ladder":   # (u, v, height): a TrussPart squared to the building (climbed from behind)
             u, v, h = rest
             foot = F.w(u, v, k * STOREY)
             ladders.append(dict(foot=[round(float(q), 2) for q in foot], head=[round(float(q), 2) for q in foot + YV * h],
-                                width=2.0))
+                                width=2.0, face=[round(float(q), 4) for q in F.f]))
         elif style == "down":   # a straight public flight down from this floor along -u (into the cellar)
             u, v, drop, n, w = rest
             r = drop / n
@@ -331,12 +343,24 @@ def building(pid, p):
             furniture(F, "Furniture" if style == "f" else "Fixture", u, v, k * STOREY, FURN[name], rot[0] if rot else 0)
     # terrain kept out of the building: the footprint above the floor
     air.append(pack(F.w(0, D / 2, H / 2 + 1), F.a, (W - 1.0, H + 2, D - 1.0)))
+    uc = plan.get("undercroft")
+    if uc:   # a cellar under part of the building: terrain carved, a floor, the building's walls carried down to it
+        u0, u1, v0, v1 = uc["rect"]
+        dpt = uc["depth"]
+        air_under.append(pack(F.w((u0 + u1) / 2, (v0 + v1) / 2, -SLAB - dpt / 2), F.a, (u1 - u0, dpt, v1 - v0)))
+        box("CellarFloor", F.w((u0 + u1) / 2, (v0 + v1) / 2, -SLAB - dpt - 0.5), F.a, (u1 - u0 + 2 * t, 1, v1 - v0 + t))
+        yb, hb = -SLAB - dpt - 1.0, SLAB + dpt + 1.0
+        wall(F, tint, (hu, D - t / 2), (-hu, D - t / 2), yb, hb, t, [uc["slit"][:2] + (uc["slit"][2] - yb, uc["slit"][3] - yb)])
+        wall(F, tint, (-hu + t / 2, D - t), (-hu + t / 2, v0 - t), yb, hb, t, [])
+        wall(F, tint, (hu - t / 2, v0 - t), (hu - t / 2, D - t), yb, hb, t, [])
+        wall(F, tint, (u0, v0 - t / 2), (u1, v0 - t / 2), yb, hb, t, [])
     for (u0, u1, v0, v1, depth) in plan.get("below", []):   # stairwells and shafts under the ground floor
         air_under.append(pack(F.w((u0 + u1) / 2, (v0 + v1) / 2, -depth / 2 - SLAB), F.a, (u1 - u0, depth, v1 - v0)))
     # probe spaces: each designed room, else each storey's interior
     for (k, rname, (u0, u1, v0, v1)) in plan.get("rooms", []):
+        hb = min(12.5, H - k * STOREY - 0.5)   # never above the storey's ceiling (a garret's walls are 7 high)
         probes.append(dict(name=f"{pid} {p['label'][:10]} L{k} {rname}", kind="interior", rep=rep,
-                           box=pack(F.w((u0 + u1) / 2, (v0 + v1) / 2, k * STOREY + 6.5), F.a, (u1 - u0, 12.5, v1 - v0))))
+                           box=pack(F.w((u0 + u1) / 2, (v0 + v1) / 2, k * STOREY + 0.25 + hb / 2), F.a, (u1 - u0, hb, v1 - v0))))
     for k in range(full) if not plan.get("rooms") else ():
         probes.append(dict(name=f"{pid} {p['label'][:14]} L{k}", kind="interior",
                            box=pack(F.w(0, D / 2, k * STOREY + 6.5), F.a, (W - 2 * t, 12.5, D - 2 * t)), rep=rep))
@@ -367,7 +391,9 @@ def generic_layout(p):
     sw = STAIR_W["home"]
     items, wells = [], []
     for k in range(full - 1):
-        if D - 2 * WALL_T >= 23:
+        if D - 2 * WALL_T >= 22.4 + 2.8:   # a 2.8 approach at the foot (the pathfinder can't stand on treads at a wall)
+            fl = (-W / 2 + WALL_T, D - WALL_T - 2.8, sw, "v", -1)
+        elif D - 2 * WALL_T >= 23:
             fl = (-W / 2 + WALL_T, D - WALL_T, sw, "v", -1)
         else:
             fl = (-W / 2 + WALL_T, D - WALL_T - sw, sw, "u", 1)
@@ -413,13 +439,23 @@ LAYOUTS = {
         openings=[("front", 14, "door", 0), ("front", 5, "window", 0), ("front", 23, "window", 0), ("back", 6, "door", 0),
                   ("front", 14, "window", 1), ("front", 5, "window", 2), ("front", 23, "window", 2), ("left", 10, "window", 2),
                   ("right", 24, "window", 1)],
-        wells=[(1, (-12.4, 3.8, 22.5, 34.5, "u1")), (2, (-12.4, 3.8, 22.5, 34.5, "u1"))],
+        wells=[(0, (-12.6, -7.4, 15.6, 20.6, "v0")),
+               (1, (-12.4, 3.8, 22.5, 34.5, "u1")), (2, (-12.4, 3.8, 22.5, 34.5, "u1"))],
+        # the strongroom undercroft (A10, v002 identity) under the whole house, 13 clear: the ladder from the shop's
+        # trapdoor and the breach slit in the back wall (standing out of the sunken back court) land in the
+        # antechamber (25.2 x 20.6); the strongroom proper lies under the shop's front behind a breach-locked door,
+        # a deliberately small vault (25.2 x 11.6, as v002's)
+        undercroft=dict(rect=(-12.6, 12.6, 1.4, 34.6), depth=13.0, slit=(18.0, 22.0, -6.0, -4.0)),
         rooms=[(0, "shop", (-12.6, 12.6, 1.4, 21.5)), (0, "stair hall", (-12.6, 12.6, 22.5, 34.6)),
                (1, "booth", (-12.6, 12.6, 1.4, 21.5)), (1, "stair hall", (-12.6, 12.6, 22.5, 34.6)),
-               (2, "Edmund room", (-12.6, 12.6, 1.4, 34.6))],
+               (2, "Edmund room", (-12.6, 12.6, 1.4, 34.6)),
+               (-1, "undercroft antechamber", (-12.6, 12.6, 14.0, 34.6)), (-1, "strongroom", (-12.6, 12.6, 1.4, 13.0))],
         items=[(0, ("wall", (-12.6, 22.0), (12.6, 22.0), [20.0])),
-               (0, ("f", "case", -11.2, 10.0, 90)), (0, ("f", "case", 11.2, 10.0, 90)), (0, ("f", "desk", 0.0, 16.0)),
-               (0, ("f", "cabinet", -6.0, 20.2)),
+               (0, ("f", "case", -11.2, 8.0, 90)), (0, ("f", "case", 11.2, 10.0, 90)), (0, ("f", "desk", 0.0, 16.0)),
+               (0, ("f", "cabinet", -1.5, 20.2)),
+               (-1, ("ladder", -10.0, 16.6, 14.0)), (-1, ("wall", (-12.6, 13.5), (12.6, 13.5), [20.0])),
+               (-1, ("f", "chest", 0.0, 2.9)), (-1, ("f", "case", 11.3, 6.0, 90)), (-1, ("f", "case", 4.0, 33.3)),
+               (-1, ("f", "chest", 11.3, 24.0, 90)),
                (0, ("stair", 3.8, 34.5, "home", "u", -1, -1)), (0, ("f", "chest", 12.0, 30.0, 90)),
                (1, ("wall", (-12.6, 22.0), (12.6, 22.0), [20.0])),
                (1, ("f", "desk", 4.0, 9.0)), (1, ("f", "case", -6.0, 2.9)), (1, ("f", "cabinet", 8.0, 2.9)),
@@ -459,12 +495,117 @@ LAYOUTS = {
                (1, ("f", "table", -10.0, 10.0)), (1, ("f", "chest", -16.0, 4.0)), (1, ("f", "cabinet", -10.0, 21.3))]),
 }
 
+# A9 step 6: the other buildings' own plans (rooms, stairs, furniture), drawn before their architecture is detailed
+# (A10 §5: spatial proportions before heavy detail). Stairs are 8 wide wherever an NPC sleeps upstairs.
+LAYOUTS.update({
+    # Mayor's House 36 x 26, facing the square: a symmetric front (central door, matched bays); the great hall takes the
+    # whole ground floor (petitions at the long table, the hearth on the east wall), the stair rises along the back
+    # wall (open beneath, a 4-stud approach at its foot) to the Mayor's chamber across the front of the upper floor
+    "P02": dict(
+        openings=[("front", 18, "door", 0), ("front", 6, "window", 0), ("front", 11, "window", 0), ("front", 25, "window", 0),
+                  ("front", 30, "window", 0), ("front", 6, "window", 1), ("front", 12, "window", 1), ("front", 18, "window", 1),
+                  ("front", 24, "window", 1), ("front", 30, "window", 1), ("back", 18, "door", 0), ("back", 8, "window", 0),
+                  ("back", 28, "window", 0), ("back", 8, "window", 1), ("back", 28, "window", 1), ("right", 6, "window", 1),
+                  ("right", 18, "window", 1), ("left", 20, "window", 1)],
+        wells=[(1, flight_well(-12.6, 16.6, 8.0, "u", 1))],
+        rooms=[(0, "great hall", (-16.6, 16.6, 1.4, 24.6)), (1, "Mayor chamber", (-16.6, 16.6, 1.4, 16.1))],
+        items=[(0, ("flight", -12.6, 16.6, 8.0, "u", 1, "thin")), (0, ("f", "hearth", 15.1, 11.0, 90)),
+               (0, ("f", "table", 3.0, 10.0)), (0, ("f", "bench", 3.0, 6.6)), (0, ("f", "bench", 3.0, 13.4)),
+               (0, ("f", "cabinet", 15.3, 20.6, 90)), (0, ("f", "chest", -6.5, 2.7)),
+               (1, ("f", "bed", 12.0, 5.2)), (1, ("f", "chest", 15.3, 13.0, 90)), (1, ("f", "chest", -14.0, 2.7)),
+               (1, ("f", "wardrobe", -15.3, 11.0, 90)), (1, ("f", "desk", 4.0, 2.9))]),
+    # Watch Post 24 x 22 (A10: 20 x 18 measured p50 9.2 / 35% < 6 for a public room; grown 4 x 4 and moved 4 west,
+    # away from the Mayor's House, gap 7.8): one guardroom with the duty desk and the staff rack (a cell inside cut
+    # it to p50 6.9: the lock-up and the kit store stand in the lean-to behind, through the back door)
+    "P03": dict(
+        openings=[("front", 12, "door", 0), ("front", 5, "window", 0), ("front", 19, "window", 0), ("right", 13, "window", 0),
+                  ("back", 17, "door", 0), ("left", 15, "window", 0)],
+        wells=[],
+        rooms=[(0, "guardroom", (-10.6, 10.6, 1.4, 20.6))],
+        items=[(0, ("f", "desk", -7.6, 2.9)), (0, ("f", "rack", -9.6, 12.0, 90)), (0, ("f", "bench", 4.0, 19.3)),
+               (0, ("f", "chest", 8.6, 2.7))]),
+    # Apothecary 26 x 28: the shop across the ground floor, the stair rising from beside the door along the west wall,
+    # the counter and the jar wall at the back, a display case under the east window, the court door on the east
+    # wall to the herb courtyard; Marta's room above with the drying rack
+    "P06": dict(
+        openings=[("front", 13, "door", 0), ("front", 5, "window", 0), ("front", 21, "window", 0), ("front", 6, "window", 1),
+                  ("front", 20, "window", 1), ("right", 8, "door", 0), ("right", 20, "window", 0), ("left", 10, "window", 1),
+                  ("back", 8, "window", 0), ("back", 8, "window", 1)],
+        wells=[(1, flight_well(-11.6, 4.2, 8.0, "v", 1))],
+        rooms=[(0, "shop", (-11.6, 11.6, 1.4, 26.6)), (1, "Marta room", (-11.6, 11.6, 1.4, 26.6))],
+        items=[(0, ("flight", -11.6, 4.2, 8.0, "v", 1)), (0, ("f", "counter_s", 6.6, 20.0)), (0, ("f", "shelves", 2.4, 25.6)),
+               (1, ("f", "bed", 8.5, 22.85)), (1, ("f", "chest", 0.0, 2.7)), (1, ("f", "table", 4.0, 8.0)),
+               (1, ("f", "rack", 10.6, 9.0, 90))]),
+    # Smithy 30 x 28: the forge hall open to the yard through a 16-wide bay; the forge and its stack on the back wall,
+    # the anvil before it, quench trough and workbench beside; the shelter door east; Hobb's loft up a ladder
+    "P07": dict(
+        openings=[("front", 15, "bay", 0), ("right", 6, "door", 0), ("left", 8, "window", 0), ("back", 8, "window", 0),
+                  ("left", 13, "window", 1), ("right", 13, "window", 1)],
+        wells=[(1, (8.6, 13.6, 15.6, 20.6, "v0"))],
+        rooms=[(0, "forge hall", (-13.6, 13.6, 1.4, 26.6)), (1, "loft", (-13.6, 13.6, 1.4, 26.6))],
+        items=[(0, ("f", "forge", -7.0, 23.6)), (0, ("f", "anvil", -6.0, 15.0)), (0, ("f", "trough", 0.0, 25.3)),
+               (0, ("f", "workbench", 7.6, 25.1)), (0, ("f", "rack", -12.6, 7.0, 90)), (0, ("ladder", 11.1, 16.6, 14.0)),
+               (1, ("f", "bed", -9.0, 6.0)), (1, ("f", "chest", -3.0, 2.7))]),
+    # Linen Loft 28 x 40, three storeys: the cloth shop at the front (the bolt case, the cutting counter, the two
+    # wardrobes), the stair hall behind with an 8-wide dog-leg on the back wall (Nora sleeps on floor 2: a 6-wide
+    # dog-leg passed or failed pathfinding with the nav-grid alignment) and the yard door; floor 1 the workroom with the loom; floor 2 the loft (bolts, sample crates, Nora's bed) behind the
+    # hoist door in the gable
+    "P08": dict(
+        openings=[("front", 14, "door", 0), ("front", 5, "window", 0), ("front", 23, "window", 0), ("front", 6, "window", 1),
+                  ("front", 14, "window", 1), ("front", 22, "window", 1), ("front", 14, "loft", 2), ("front", 6, "window", 2),
+                  ("front", 22, "window", 2), ("back", 6, "door", 0), ("left", 10, "window", 1), ("right", 24, "window", 1),
+                  ("left", 30, "window", 2), ("right", 8, "window", 2), ("back", 20, "window", 1)],
+        wells=[(1, (-12.4, 3.8, 22.5, 38.5, "u1")), (2, (-12.4, 3.8, 22.5, 38.5, "u1"))],
+        rooms=[(0, "shop", (-12.6, 12.6, 1.4, 21.5)), (0, "stair hall", (-12.6, 12.6, 22.5, 38.6)),
+               (1, "workroom", (-12.6, 12.6, 1.4, 21.5)), (1, "stair hall", (-12.6, 12.6, 22.5, 38.6)),
+               (2, "loft", (-12.6, 12.6, 1.4, 38.6))],
+        items=[(0, ("wall", (-12.6, 22.0), (12.6, 22.0), [20.0])), (0, ("stair", 3.8, 38.5, "public", "u", -1, -1)),
+               (0, ("f", "counter", -3.0, 16.5)), (0, ("f", "case", -11.3, 8.0, 90)), (0, ("f", "wardrobe", 11.3, 6.0, 90)),
+               (0, ("f", "wardrobe", 11.3, 12.0, 90)),
+               (1, ("wall", (-12.6, 22.0), (12.6, 22.0), [20.0])), (1, ("stair", 3.8, 38.5, "public", "u", -1, -1)),
+               (1, ("f", "loom", -8.6, 8.0)), (1, ("f", "table", 8.6, 6.0)), (1, ("f", "rack", 11.6, 15.0, 90)),
+               (1, ("f", "chest", -10.0, 2.7)),
+               (2, ("f", "bed", 9.5, 5.2)), (2, ("f", "sacks", -8.0, 14.0)), (2, ("f", "chest", 0.0, 3.0)),
+               (2, ("f", "chest", -9.0, 3.0))]),
+    # Scalehand Cottage 30 x 22 (2 wider than r6, east, for a 4.4-stud approach at the stair foot), facing the Weighhouse across the market: the hall-kitchen with the hearth on the west
+    # gable; the stair (6 wide, open beneath) climbs along the back wall from beside the scullery door to Edda's room
+    "P09": dict(
+        openings=[("front", 15, "door", 0), ("front", 5, "window", 0), ("front", 25, "window", 0), ("right", 6, "door", 0),
+                  ("left", 10, "window", 1), ("right", 10, "window", 1), ("front", 7, "window", 1), ("front", 23, "window", 1)],
+        wells=[(1, flight_well(9.2, 14.6, 6.0, "u", -1))],
+        rooms=[(0, "hall-kitchen", (-13.6, 13.6, 1.4, 20.6)), (1, "Edda room", (-13.6, 13.6, 1.4, 20.6))],
+        items=[(0, ("flight", 9.2, 14.6, 6.0, "u", -1, "thin")), (0, ("f", "hearth", -12.1, 6.0, 90)), (0, ("f", "table", -3.0, 7.0)),
+               (0, ("f", "chest", 8.0, 2.7)),
+               (1, ("f", "bed", 8.0, 6.0, 90)), (1, ("f", "chest", -6.0, 2.7))]),
+    # Holt House 22 x 26, the narrow townhouse: the door opens beside the stair foot; the hall-kitchen to the east with
+    # the hearth on the east wall and the dresser by the back door to the woodstore; Holt's room above
+    "P12": dict(
+        openings=[("front", 13, "door", 0), ("front", 5, "window", 0), ("front", 18.5, "window", 0), ("front", 6, "window", 1),
+                  ("front", 16, "window", 1), ("back", 8, "door", 0), ("back", 16, "window", 0), ("back", 4, "window", 1),
+                  ("right", 4, "window", 0), ("right", 16, "window", 1)],
+        wells=[(1, flight_well(-9.6, 2.2, 6.0, "v", 1))],
+        rooms=[(0, "hall-kitchen", (-9.6, 9.6, 1.4, 24.6)), (1, "Holt room", (-9.6, 9.6, 1.4, 24.6))],
+        items=[(0, ("flight", -9.6, 2.2, 6.0, "v", 1, "thin")), (0, ("f", "hearth", 8.1, 13.0, 90)), (0, ("f", "table", 2.6, 12.0, 90)),
+               (0, ("f", "dresser", 8.3, 21.4, 90)),
+               (1, ("f", "bed", 6.0, 5.2)), (1, ("f", "chest", 6.6, 23.3)), (1, ("f", "wardrobe", 8.3, 12.6, 90))]),
+    # Granary 24 x 28: the sack bay behind the cart doors, the stair up the west wall, the chalk door east; the granary
+    # floor above with the bins and the hoist door in the gable to the lane
+    "P13": dict(
+        openings=[("front", 12, "double", 0), ("right", 19, "door", 0), ("front", 12, "loft", 1), ("right", 8, "window", 1),
+                  ("left", 12, "window", 1), ("back", 12, "window", 1), ("front", 4, "window", 0), ("front", 20, "window", 0)],
+        wells=[(1, flight_well(-10.6, 4.2, 8.0, "v", 1))],
+        rooms=[(0, "sack bay", (-10.6, 10.6, 1.4, 26.6)), (1, "granary", (-10.6, 10.6, 1.4, 26.6))],
+        items=[(0, ("flight", -10.6, 4.2, 8.0, "v", 1)), (0, ("f", "sacks", 6.0, 22.0)),
+               (1, ("f", "flour", 5.0, 25.1)), (1, ("f", "flour", -1.5, 25.1)), (1, ("f", "sacks", 6.0, 12.0))]),
+})
+
+
 # the Bakery's oven house in its yard: 28 x 22 (A10), one and a half storeys (Perrin's garret), door to the yard; the
 # ladder up to the garret in the back-left corner, climbed from behind and left forward onto the garret floor
 LAYOUTS["OVEN"] = dict(openings=[("front", 14, "door", 0), ("left", 8, "window", 0), ("front", 20, "window", 1)],
                        wells=[(1, (-12.6, -7.6, 15.6, 20.6, "v0"))],
                        rooms=[(0, "bake room", (-12.6, 12.6, 1.4, 20.6)), (1, "garret", (-12.6, 12.6, 1.4, 20.6))],
-                       items=[(0, ("f", "oven", 7.6, 16.6)), (0, ("ladder", -10.6, 16.6, 14.0)), (1, ("f", "bed", 5.0, 10.0, 90))])
+                       items=[(0, ("f", "oven", 7.6, 16.6)), (0, ("ladder", -10.1, 16.6, 14.0)), (1, ("f", "bed", 5.0, 10.0, 90))])
 
 
 def plan_of(pid):
@@ -662,9 +803,72 @@ def carry_building(pid, F):
         u = (0.5 - su) * (F.W - 2 * WALL_T - 4) if not mirrored_front(F, a, b) else (su - 0.5) * (F.W - 2 * WALL_T - 4)
         v = WALL_T + 2 + min(1.0, max(0.0, sv)) * (F.D - 2 * WALL_T - 4)
         y = level * STOREY if level >= 0 else -10.0
+        if s["id"] in SOCKET_AT:   # placed by hand where the carried spot can't stand (A10)
+            u, v, y = SOCKET_AT[s["id"]]
+        elif level >= 0:
+            u, v = clear_spot(F, u, v, y)
+        elif pid == "P01":   # the Weighhouse's cellar sockets belong to U01 (down its restricted flight)
+            w_ = F.w(u, v, 0)
+            qx, qz = nearest_u01(w_[0], w_[2])
+            out.append({**s, "p": [round(float(qx), 2), U01_Y, round(float(qz), 2)], "n": [0.0, 0.0, 1.0]})
+            continue
         p = F.w(u, v, y)
         out.append({**s, "p": [round(float(x), 2) for x in p], "n": [0.0, 0.0, 1.0]})
     return out
+
+
+SOCKET_AT = {   # building sockets placed by hand in r6: (u, v, y) in the building frame
+    "P05.Trapdoor": (-10.0, 13.6, 0.0),             # at the trapdoor's open edge
+    "P05.Undercroft.Slit": (-6.0, 37.6, -6.5),      # on the sunken back court, in front of the slit
+    "P05.Strongbox": (0.0, 5.6, -14.0),             # in front of the strongroom chest
+}
+
+
+def nearest_u01(nx, nz):
+    """the nearest point of a U01 room, 3 studs off its walls"""
+    best = None
+    for (cx, cz), (sx, sz), _ in U01_ROOMS.values():
+        qx = min(max(nx, cx - sx / 2 + 3), cx + sx / 2 - 3)
+        qz = min(max(nz, cz - sz / 2 + 3), cz + sz / 2 - 3)
+        dist = math.hypot(qx - nx, qz - nz)
+        if best is None or dist < best[0]:
+            best = (dist, qx, qz)
+    return best[1], best[2]
+
+
+def _inside(b, q, pad):
+    """q inside the oriented box b (pack format), grown by pad"""
+    c, X, Y, size = np.array(b[0:3]), np.array(b[3:6]), np.array(b[6:9]), b[9:12]
+    Z = np.cross(X, Y)
+    d = q - c
+    return all(abs(float(np.dot(d, ax))) <= sz / 2 + pad for ax, sz in ((X, size[0]), (Y, size[1]), (Z, size[2])))
+
+
+def clear_spot(F, u, v, y):
+    """A10: a carried socket stands on open floor, never inside a stair, rail, wall or piece of furniture: the
+    nearest spot (1-stud rings, up to 16 out, inside the walls) with 1.2 clear round the socket from knee to head
+    height and a floor slab under it"""
+    near = [b for st, bs in parts.items() for b in bs if np.linalg.norm(np.array(b[0:3]) - F.w(u, v, y)) < 60]
+    floors = [b for st, bs in parts.items() if st == "Floor" for b in bs if np.linalg.norm(np.array(b[0:3]) - F.w(u, v, y)) < 60]
+    lo_u, hi_u, lo_v, hi_v = -F.W / 2 + WALL_T + 1.2, F.W / 2 - WALL_T - 1.2, WALL_T + 1.2, F.D - WALL_T - 1.2
+
+    def ok(uu, vv):
+        if not (lo_u <= uu <= hi_u and lo_v <= vv <= hi_v):
+            return False
+        if any(_inside(b, F.w(uu, vv, y + h), 1.2 if h > 0 else 0.0) for b in near for h in (1.5, 3.5)):
+            return False
+        return any(_inside(b, F.w(uu, vv, y - 0.3), 0.0) for b in floors)
+
+    if ok(u, v):
+        return u, v
+    for r in range(1, 17):
+        ring = sorted({(du, dv) for du in range(-r, r + 1) for dv in range(-r, r + 1) if max(abs(du), abs(dv)) == r},
+                      key=lambda d: math.hypot(*d))
+        for du, dv in ring:
+            if ok(u + du, v + dv):
+                return u + du, v + dv
+    NUDGE_FAIL.append((u, v, y))
+    return u, v
 
 
 def mirrored_front(F, a, b):
@@ -674,10 +878,17 @@ def mirrored_front(F, a, b):
     return False
 
 
+SITE_AT = {   # site / underground sockets placed by hand in r6 (world x, y, z; A10 socket walk)
+    "U02.Shaft.TownHall": (290.0, 52.6, -232.0),           # on the Town Hall floor where its shaft ladder tops out
+    "MarketStreetRoofLadders.1": (142.3, 40.0, -232.5),    # outside the Smithy's front-east corner, on Market Street
+    "GDE.Socket.H.D01.06": (196.0, 25.0, -256.0),          # U01 work room, clear of the Weighhouse's restricted flight
+}
+
+
 def carry_site(target, mapping):
     out = []
     for s in OLD["targets"][target]["sockets"]:
-        p = mapping(np.array(s["p"], float))
+        p = np.array(SITE_AT[s["id"]]) if s["id"] in SITE_AT else mapping(np.array(s["p"], float))
         out.append({**s, "p": [round(float(x), 2) for x in p]})
     return out
 
@@ -691,15 +902,8 @@ def map_under(p):
         ox0, ox1, oz0, oz1 = 102, 146, -229, -196
         nx0, nx1, nz0, nz1 = 168, 240, -260, -216
         nx, nz = nx0 + (x - ox0) / (ox1 - ox0) * (nx1 - nx0), nz0 + (z - oz0) / (oz1 - oz0) * (nz1 - nz0)
-        # into the nearest room, 3 studs off its walls
-        best = None
-        for (cx, cz), (sx, sz), _ in U01_ROOMS.values():
-            qx = min(max(nx, cx - sx / 2 + 3), cx + sx / 2 - 3)
-            qz = min(max(nz, cz - sz / 2 + 3), cz + sz / 2 - 3)
-            dist = math.hypot(qx - nx, qz - nz)
-            if best is None or dist < best[0]:
-                best = (dist, qx, qz)
-        return np.array([best[1], U01_Y, best[2]])
+        qx, qz = nearest_u01(nx, nz)   # into the nearest room, 3 studs off its walls
+        return np.array([qx, U01_Y, qz])
     st, _ = station(old, (x, z))
     tot_old = length(old)
     new = [(q[0], q[1]) for q in SEWER][::-1]
@@ -798,8 +1002,9 @@ def zones(x, z):
                                               (-p["W"] / 2 - 2, p["D"] + 2))]
         poly = [(c[0], c[2]) for c in corners]
         out.append((sd.poly_dist((x, z), poly), p["fy"] - 0.6, None, 3))
-    for name, (poly, lvl) in YARDS.items():
-        out.append((sd.poly_dist((x, z), poly), lvl, "Ground" if "Yard" in name or "Court" in name else None, 2))
+    for name, (poly, lvl, *pri) in YARDS.items():
+        out.append((sd.poly_dist((x, z), poly), lvl, "Ground" if "Yard" in name or "Court" in name else None,
+                    pri[0] if pri else 2))
     for name, o in OPEN.items():
         out.append((sd.poly_dist((x, z), o["poly"]), o["level"](x, z), o["mat"], 2))
     for name, (pts, half, mat, kind) in STREETS.items():
@@ -901,7 +1106,7 @@ def main():
     write_plan_png()
     np_ = sum(len(v) for v in parts.values()) + sum(len(v) for v in wedges.values())
     print(f"r6 blockout: {len(PLOTS)} plots + oven house, {np_} parts, {len(air)}+{len(air_under)}+{len(air_shaft)} air volumes, {len(ladders)} ladders, "
-          f"{sum(len(s) for s in sockets.values())} sockets, {len(probes)} probe spaces, {graded} graded samples")
+          f"{sum(len(s) for s in sockets.values())} sockets, {len(probes)} probe spaces, {graded} graded samples, {len(NUDGE_FAIL)} sockets without clear floor")
 
 
 STYLE = {  # blockout colours and materials (Roblox Material names)
@@ -929,7 +1134,7 @@ def write_config():
          "export type Box = { number }",
          "export type Style = { color: Color3, material: string }",
          "export type Socket = { id: string, kind: string, host: string, at: Vector3 }",
-         "export type Ladder = { foot: Vector3, head: Vector3, width: number }",
+         "export type Ladder = { foot: Vector3, head: Vector3, width: number, face: Vector3? }",
          "export type Probe = { name: string, kind: string, rep: boolean, box: Box?, pts: { Vector3 }? }",
          "export type Blockout = { revision: string, spawn: Vector3, styles: { [string]: Style }, parts: { [string]: { Box } }, "
          "wedges: { [string]: { Box } }, air: { Box }, airUnder: { Box }, airShaft: { Box }, ladders: { Ladder }, sockets: { Socket }, probes: { Probe } }",
@@ -947,8 +1152,9 @@ def write_config():
         o.append(f"\t{name} = {{\n" + "".join("\t\t{ " + ", ".join(f"{v:g}" for v in b) + " },\n" for b in coll) + "\t},")
     o.append("\tladders = {")
     for l in ladders:
+        face = f", face = V({l['face'][0]:g}, {l['face'][1]:g}, {l['face'][2]:g})" if "face" in l else ""
         o.append(f"\t\t{{ foot = V({l['foot'][0]:g}, {l['foot'][1]:g}, {l['foot'][2]:g}), head = V({l['head'][0]:g}, "
-                 f"{l['head'][1]:g}, {l['head'][2]:g}), width = {l['width']:g} }},")
+                 f"{l['head'][1]:g}, {l['head'][2]:g}), width = {l['width']:g}{face} }},")
     o.append("\t},")
     o.append("\tsockets = {")
     for host, ss in sockets.items():
@@ -989,7 +1195,7 @@ def write_plan_png():
         p = np.array([q[:2] for q in pts])
         ax.plot(p[:, 0], p[:, 1], color="#a08860", lw=half * 2 * 0.78, alpha=0.7, solid_capstyle="butt")
         ax.text(p[:, 0].mean(), p[:, 1].mean(), f"{name}\n{half * 2:g} wide", fontsize=6.5, ha="center", color="#402000")
-    for name, (poly, lvl) in YARDS.items():
+    for name, (poly, lvl, *_) in YARDS.items():
         p = np.array(poly + [poly[0]])
         ax.plot(p[:, 0], p[:, 1], "g--", lw=1)
     for pid, p in {**PLOTS, "OVEN": OVEN}.items():

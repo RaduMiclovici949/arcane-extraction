@@ -142,3 +142,63 @@ The walk also found and fixed four defects the step-4 pathfinding could not see:
 Pathfinding from the square spawn: Weighhouse hall, office, records, U01 work room (down the restricted flight),
 vestibule, Thorn House L1, Bakery shop, oven house, sewer end, outfall landing, Town Hall: all Success. Crosswalk
 101/101. Market stalls moved to 10 studs clear of the wider Weighhouse.
+
+## Step 6 spatial pass: room plans for every building (2026-12-06)
+
+A10 §5 puts spatial proportions before heavy detail. Before any Blender construction, the nine shells that were empty
+boxes with a stair (P02, P03, P06–P10, P12, P13) got designed room plans from their v002 identities. Every room was then
+probed, every stair and ladder walked, and every socket checked. Generator: `tools/hollowmere/spatial/r6_blockout.py`
+(`LAYOUTS`); 13 plots + oven house, 1142 parts, 6 ladders, 168 sockets, crosswalk 101/101.
+
+**Plan and massing changes against the approved r6:**
+
+| Building | Change | Why |
+|---|---|---|
+| P03 Watch Post | 20 × 18 → **24 × 22**, moved 4 west (gap to the Mayor's House 7.8, water 12.5) | guardroom p50 9.2 / 35% < 6, under the public-room bar; the cell moved to the lean-to behind |
+| P08 Linen Loft | 28 × 36 → **28 × 40**, an 8-wide dog-leg in a 16-deep stair hall | the generic flight floated over the floor-0 well; Nora sleeps on floor 2 |
+| P09 Scalehand Cottage | 28 → **30 wide**; **1.75 storeys** | a 4.4 approach at the stair foot; Edda's room under the roof |
+| P07 Smithy, oven house | **1.75 storeys** (knee walls 10.5) | garrets at 1.5 storeys measured p50 6.8 and 4.7 (see `STANDARDS.md`) |
+| P05 Jeweler | **strongroom undercroft** restored (v002 identity): trapdoor and ladder from the shop, antechamber, breach-locked strongroom; the back wall stands 6.5 out of a sunken **back court** at Mere Road level with the breach slit | `P05.Trapdoor`, `P05.Strongbox` and `P05.Undercroft.Slit` had no space to stand in |
+| P02 Mayor's House | stair moved to the back wall with a 4-stud approach; the chamber across the front of floor 1 | the west-wall flight had 0.8 slack and failed pathfinding |
+
+**Probe** (free floor; without the stair footprint in brackets):
+
+| Space | Free | p50 | < 6 | Bar |
+|---|---|---|---|---|
+| P02 great hall / Mayor chamber | 42% (54%) / 56% | 11.4 / 14.0 | 29% / 19% | public / home: pass |
+| P03 guardroom | 64% | 11.4 | 27% | public: pass |
+| P05 shop (with the trapdoor well) / booth / Edmund room | 58% / 60% / 58% | 10.4 / 10.4 / 14.0 | 26% / 30% / 20% | pass |
+| P05 undercroft antechamber | 57% | 11.4 | 23% | cellar: pass |
+| P05 strongroom | 43% | 7.3 | 41% | named exception (small vault) |
+| P06 shop / Marta room | 37% (51%) / 49% | 11.4 / 12.3 | 24% / 24% | pass |
+| P07 forge hall / loft | 69% / 76% | 13.1 / 11.7 | 22% / 23% | pass |
+| P08 shop / workroom / loft | 51% / 57% / 67% | 10.3 / 9.7 / 14.0 | 29% / 37% / 17% | public / home-work / home: pass |
+| P09 hall-kitchen / Edda room | 43% (56%) / 60% | 9.3 / 9.4 | 36% / 27% | home: pass |
+| P10 Town Hall L0 / L1 | 67% / 84% | 14.0 / 14.0 | 16% / 12% | pass |
+| P12 hall-kitchen / Holt room | 39% (54%) / 56% | 9.1 / 10.0 | 37% / 29% | home: pass |
+| P13 sack bay / granary | 40% (57%) / 60% | 10.0 / 11.4 | 26% / 25% | pass |
+| Oven house bake room / garret | 72% / 66% | 9.6 / 9.4 | 37% / 27% | outbuilding: pass |
+| P01, P04, P11 (unchanged) | as §A10 | | | pass |
+
+**Walks:**
+- **Pathfinding from the square spawn:** every ground floor and 12 of 19 upper rooms Success.
+- **Ladder garrets (NoPath, 2):** the Smithy loft and the oven garret; the pathfinder doesn't plan TrussPart climbs.
+- **Single-call NoPath (5 rooms):** the Linen Loft workroom, floor-1 stair hall and floor-2 loft, Scalehand L1 and Town Hall L1. Each flight and landing paths on its own, and the avatar walked all of them (`Humanoid:MoveTo`):
+  - Linen Loft up both dog-legs to floor 2;
+  - Scalehand stair to Edda's room;
+  - Town Hall flight to floor 1.
+- **Ladders, climbed by the avatar:**
+  - Smithy loft and oven garret, 2.3 s each, after the trusses were centred in their wells and squared to the building (the rotated Smithy's axis-aligned truss stalled at y 10);
+  - the Jeweler's trapdoor, down to the antechamber, through the strongroom door and back up into the shop.
+
+**Sockets:**
+- **Before the fix:** 43 of the 168 carried sockets stood inside a stair, rail, wall or piece of furniture, or had no floor under them.
+- **Moved to clear floor:** every building socket now goes to the nearest clear floor (`clear_spot`).
+- **Mapped into U01:** the Weighhouse's two cellar-level sockets (`U01.Entry.Door`, `GDE.Quest.H.D01.1`).
+- **Placed by hand (6):**
+  - the Jeweler's trapdoor, strongbox and slit;
+  - the Town Hall shaft top;
+  - the Smithy-corner roof ladder;
+  - the U01 sealed vault.
+
+Result: 168/168 clear, crosswalk 101/101.
