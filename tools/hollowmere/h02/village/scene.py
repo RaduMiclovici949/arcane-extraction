@@ -1,7 +1,12 @@
 """H02 village core: Blender scene (materials, building objects, instanced units, terrain, review renders).
 
 blender -b --factory-startup --python-exit-code 1 -P tools/hollowmere/h02/village/scene.py -- <repo> <out_dir> <tex_dir>
-        [--only P04,P06] [--views name,name] [--no-terrain] [--blend] [--samples N]
+        [--only P04,P06] [--views name,name] [--no-terrain] [--blend] [--samples N] [--r6]
+
+--r6 (A10 step 6): the detailed architecture on the approved r6 spatial layout. Plots, plans, grading, sockets and air
+come from tools/hollowmere/spatial/r6_blockout.py (and its layout_r6.json); the building scripts, site and underground
+are tools/hollowmere/h02/village/r6/ (b_<plot>.py, site.py, under.py, views.py, terrain_r6.py), built with the same kit
+plus r6/r6arch.py. The v002 scripts in this folder stay as they are.
 
 Blender metres; Blender (X, Y, Z) = world studs (x, -z, y) * 0.28. Buildings are built in building space by
 b_<plot>.py with the kit, then placed by their plot transform (r5 plan: centre, yaw, floor_y).
@@ -30,6 +35,8 @@ VIEWS_SEL = VIEWS_SEL.split(",") if VIEWS_SEL else None
 os.makedirs(OUT, exist_ok=True)
 HERE = os.path.join(REPO, "tools", "hollowmere", "h02", "village")
 S = 0.28
+R6 = "--r6" in args
+BDIR = os.path.join(HERE, "r6") if R6 else HERE   # building / site / under / views scripts
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o)
@@ -43,6 +50,33 @@ site = SITE["Site"](REPO)
 # ------------------------------------------------------------------ kit
 K = {"__name__": "kit"}
 exec(compile(open(os.path.join(HERE, "kit.py"), encoding="utf-8").read(), "kit.py", "exec"), K)
+REVISION = site.plan["revision"]
+if R6:   # the r6 plan module and the architecture layer over the kit
+    import functools
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location("r6_blockout", os.path.join(REPO, "tools/hollowmere/spatial/r6_blockout.py"))
+    R6M = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(R6M)
+    REVISION = "r6"
+    R6M_height = functools.lru_cache(maxsize=None)(lambda x, z: float(R6M.height(x, z)))
+    r6height = lambda x, z: R6M_height(round(x * 2) / 2, round(z * 2) / 2)   # half-stud cache (plinths ask often)
+    R6LAY = json.load(open(os.path.join(REPO, "docs/production/hollowmere/H02/spatial/r6/layout_r6.json"), encoding="utf-8"))
+    K["R6M"] = R6M
+    exec(compile(open(os.path.join(BDIR, "r6arch.py"), encoding="utf-8").read(), "r6arch.py", "exec"), K)
+
+
+def r6_plot(pid):
+    """an r6 plot in the v002 plot shape: centre, yaw (building +x = r6 u, +z = r6 front), floor level, size"""
+    p = R6M.OVEN if pid == "OVEN" else R6M.PLOTS[pid]
+    fx, fz = p["f"]
+    L = math.hypot(fx, fz)
+    fx, fz = fx / L, fz / L
+    yaw = math.atan2(-fx, fz)
+    c = p["c"]
+    corners = [(c[0] + fz * x + fx * z, c[1] - fx * x + fz * z) for x, z in
+               ((-p["W"] / 2, -p["D"] / 2), (p["W"] / 2, -p["D"] / 2), (p["W"] / 2, p["D"] / 2), (-p["W"] / 2, p["D"] / 2))]
+    return dict(id=pid, label=p["label"], centre=[float(c[0]), float(c[1])], yaw=yaw, floor_y=p["fy"], w=p["W"], d=p["D"],
+                n=p["n"], building=corners, r6=True)
 
 
 def lin(c):
@@ -191,27 +225,32 @@ built = {}
 stats = {}
 SITE_ANCHORS = {"P01": "GDE.Site.H.D01.1", "P04": "GDE.Site.H.D01.2", "P08": "GDE.Site.H.D01.3", "P06": "GDE.Site.H.D01.4",
                 "P05": "GDE.Site.H.D01.5"}   # D01.6 = U01 (under.py)
-order = [p["id"] for p in site.plan["plots"]]
+order = list(R6M.PLOTS) if R6 else [p["id"] for p in site.plan["plots"]]
 for pid in order:
-    path = os.path.join(HERE, f"b_{pid}.py")
+    path = os.path.join(BDIR, f"b_{pid}.py")
     if not os.path.exists(path) or (ONLY and pid not in ONLY):
         continue
-    plot = site.plot(pid)
+    plot = r6_plot(pid) if R6 else site.plot(pid)
     b = K["Bld"](pid, plot["label"])
     Mw, R = placement(plot["centre"], plot["yaw"], plot["floor_y"])
     Rinv = R.inverted()
+    hfun = r6height if R6 else site.height
 
-    def ground(x, z, plot=plot, R=R):
+    def ground(x, z, plot=plot, R=R, hfun=hfun):
         w = R @ Vector((x, 0, z))
-        return site.height(plot["centre"][0] + w.x, plot["centre"][1] + w.z) - plot["floor_y"]
+        return hfun(plot["centre"][0] + w.x, plot["centre"][1] + w.z) - plot["floor_y"]
 
     b.ground = ground
+    if R6:   # the r6 sockets (validated on the blockout) in building space; a script may move one by re-placing its id
+        org = Vector((plot["centre"][0], plot["floor_y"], plot["centre"][1]))
+        for s_ in R6LAY["targets"].get(pid, {}).get("sockets", []):
+            b.sockets.append(dict(s_, p=list(Rinv @ (Vector(s_["p"]) - org)), n=list(Rinv @ Vector(s_["n"]))))
     K["CUR"][0] = b
     ns = dict(K)
     ns.update(PLOT=plot, b=b, SITE=site)
     with K["target"](pid):
         exec(compile(open(path, encoding="utf-8").read(), f"b_{pid}.py", "exec"), ns)
-    if pid in SITE_ANCHORS:   # the 0.47 GDE.Site anchor frame (DistrictQuestService props): at the street door
+    if pid in SITE_ANCHORS and not R6:   # the 0.47 GDE.Site anchor frame (r6: carried in layout_r6.json) (DistrictQuestService props): at the street door
         sid = SITE_ANCHORS[pid]
         b.socket(sid, (0.0, 0.0, plot["d"] / 2 + 1.5), "site_anchor", n=(0, 0, 1))
         b.socket(sid + ".entry", (0.0, 0.0, plot["d"] / 2 + 0.5), "site_entry", n=(0, 0, 1))
@@ -257,19 +296,23 @@ for pid, rec in built.items():
         ob.matrix_world = rec["M"] @ Matrix.Translation(W2B(g["c"])) @ mb.to_4x4()
 
 # ------------------------------------------------------------------ terrain + site
-for pid, rec in built.items():
+for pid, rec in ([] if R6 else built.items()):
     site.cuts.append(([tuple(q) for q in rec["plot"]["building"]], rec["plot"]["floor_y"]))
     for x0, x1, z0, z1, y in rec["carves"]:   # basements below the floor: the same cut, deeper (air volumes in Studio)
         P = lambda x, z, rec=rec: tuple((rec["R"] @ Vector((x, 0, z))).xz + Vector(rec["plot"]["centre"]))
         site.cuts.append(([P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)], rec["plot"]["floor_y"] + y))
-if "--no-terrain" not in args:
+if "--no-terrain" not in args and R6:
+    exec(compile(open(os.path.join(BDIR, "terrain_r6.py"), encoding="utf-8").read(), "terrain_r6.py", "exec"))
+elif "--no-terrain" not in args:
     site.blender_terrain(bpy, collection("Terrain"), material, S)
 for TNAME, MOD in (("SITE", "site.py"), ("UNDER", "under.py")):
-    SITEMOD = os.path.join(HERE, MOD)
+    SITEMOD = os.path.join(BDIR, MOD)
     if not os.path.exists(SITEMOD) or ("--no-site" in args and TNAME == "SITE") or ("--no-under" in args and TNAME == "UNDER"):
         continue
     sb = K["Bld"](TNAME, MOD)
-    sb.ground = lambda x, z: site.height(x, z)
+    sb.ground = (lambda x, z: r6height(x, z)) if R6 else (lambda x, z: site.height(x, z))
+    if R6:
+        sb.sockets = [dict(s_) for s_ in R6LAY["targets"].get(TNAME, {}).get("sockets", [])]
     K["CUR"][0] = sb
     ns = dict(K)
     ns.update(b=sb, SITE=site)
@@ -340,7 +383,8 @@ scene.camera = cam
 cam.data.clip_start = 0.05
 cam.data.clip_end = 2000
 VIEWS = {}
-exec(open(os.path.join(HERE, "views.py"), encoding="utf-8").read(), {"VIEWS": VIEWS, "site": site, "built": built})
+exec(open(os.path.join(BDIR, "views.py"), encoding="utf-8").read(), {"VIEWS": VIEWS, "site": site, "built": built,
+                                                                     "R6M": R6M if R6 else None})
 for name, v in VIEWS.items():
     if VIEWS_SEL and name not in VIEWS_SEL:
         continue
@@ -360,6 +404,10 @@ for name, v in VIEWS.items():
         if c is not None and not c.hide_render:
             c.hide_render = True
             hidden.append(c)
+    dark = None
+    if vo.get("dark"):   # underground views: no sun, no sky (gaps in the section read as soil, not daylight)
+        dark = (sun.energy, bg.inputs[1].default_value)
+        sun.energy, bg.inputs[1].default_value = 0.0, 0.0
     lamp = None
     if vo.get("lamp"):   # underground views: a lantern carried at the eye
         ld = bpy.data.lights.new("Lamp", "POINT")
@@ -373,6 +421,8 @@ for name, v in VIEWS.items():
     bpy.ops.render.render(write_still=True)
     for c in hidden:
         c.hide_render = False
+    if dark is not None:
+        sun.energy, bg.inputs[1].default_value = dark
     if lamp is not None:
         bpy.data.objects.remove(lamp)
 if "--blend" in args:

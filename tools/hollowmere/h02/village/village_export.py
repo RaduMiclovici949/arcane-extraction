@@ -97,7 +97,7 @@ def rnd(v, k=3):
     return [round(float(x), k) for x in v]
 
 
-out = dict(revision=site.plan["revision"], anchors=ANCHORS, files=files, tris=stats, targets={})  # noqa: F821
+out = dict(revision=globals().get("REVISION") or site.plan["revision"], anchors=ANCHORS, files=files, tris=stats, targets={})  # noqa: F821
 for pid, rec in built.items():  # noqa: F821
     b = rec["b"]
     R, t = to_world(rec)
@@ -105,7 +105,8 @@ for pid, rec in built.items():  # noqa: F821
     N = lambda n: rnd(R @ Vector(n), 4)
     plot = rec.get("plot")
     air = [dict(c=P(a["c"]), size=rnd(a["size"]), basis=[N(x) for x in a["basis"]]) for a in getattr(b, "air", [])]
-    if plot:   # the building's interior above the floor, and its basements (CARVES), are cut out of the terrain
+    if plot and not plot.get("r6"):   # the building's interior above the floor (r6: none here; Studio carves the
+                                      # validated blockout volumes, Config/SpatialBlockout), and its basements (CARVES), are cut out of the terrain
         hw, hd = plot["w"] / 2, plot["d"] / 2
         air.append(dict(c=P((0.0, 15.0 - 0.3, 0.0)), size=[plot["w"] - 0.6, 30.0, plot["d"] - 0.6], basis=[N(x) for x in Matrix.Identity(3).col]))
         for x0, x1, z0, z1, y in rec.get("carves", []):
@@ -119,7 +120,8 @@ for pid, rec in built.items():  # noqa: F821
         lights=[dict(l, p=P(l["p"])) for l in b.lights],
         fx=[dict(f, p=P(f["p"]), n=N(f.get("n", (0, 1, 0)))) for f in b.fx],
         doors=[dict(d, c=P(d["c"]), n=N(d["n"])) for d in b.doors],
-        ladders=[dict(p0=P(l["p0"]), p1=P(l["p1"]), width=l["width"]) for l in getattr(b, "ladders", [])],
+        ladders=[dict(p0=P(l["p0"]), p1=P(l["p1"]), width=l["width"], **({"face": N(l["face"])} if l.get("face") else {}))
+                 for l in getattr(b, "ladders", [])],
         glass=[dict(g, c=P(g["c"]), basis=[N(x) for x in g["basis"]]) for g in b.glass],
         air=air,
     )
