@@ -17,7 +17,8 @@ state only; it never overrides the contract.
 | H02 | Cottage **v005 approved as the architectural/technical quality foundation** (founder, 2026-12-05), subject to refinements; not approval of the settlement layout or of duplicating it. Scope reconciliation: [`RECONCILIATION.md`](RECONCILIATION.md) (stage definitions H01-H10, underground audit, crosswalk gap, settlement method, budgets). Persistence: `Util/ArtAssembly` + `Config/ArtAssets` rebuild the art from the asset; `tools/hollowmere/h02/rebuild.py` rebuilds the source headless |
 | Decisions 2026-12-05 | Contract §D: migration onto H01v2 at end of H02; Willowbrook after the Tavern, before spell production; no private mobile test place yet (device validation = open H10 gate OPT-07); triangle figures are investigation targets, not caps (OPT-01..05); knockdown deferred (DBG-01, Studio-only death-cause log in `DeathService`) |
 | Uploads | A8: as needed in H02; register `ASSET_REGISTER.md` (6 so far: cottage v005, v006; village core v001 A + B, superseded by v002 A + B; one failed processing attempt recorded) |
-| Next action | **A9 spatial correction (binding, contract §C SPA, Appendix A9):** the village-core architecture is approved, its spatial density is rejected. In order: diagnosis with the real avatar and camera (done: `H02/spatial/DIAGNOSIS.md`), standards from playable tests (`H02/spatial/STANDARDS.md`), expanded settlement blockout, validation of representative spaces, **founder review**; only then adapt the detailed buildings. Navigation fixes on the v002 layout are stopped. |
+| Next action | **A9 spatial correction (binding, contract §C SPA, Appendix A9):** the village-core architecture is approved, its spatial density is rejected. In order: diagnosis with the real avatar and camera (done: `H02/spatial/DIAGNOSIS.md`), standards from playable tests (done: `H02/spatial/STANDARDS.md`), expanded settlement blockout (done: r6, `H02/spatial/r6/README.md`), validation of representative spaces (done, with four listed shortfalls), **founder review of r6 (waiting)**; only then adapt the detailed buildings. Navigation fixes on the v002 layout are stopped. |
+| Spatial standards | **Binding for every settlement, interior and underground space from now on** (A9): [`H02/spatial/STANDARDS.md`](H02/spatial/STANDARDS.md). Every new space is blocked out and passes its four bars (probe, pathfinding, squad captures, founder) before detailed art |
 | Not started | H03-H10, Tavern; H02 beyond the first cottage |
 
 ## 0.49 reconciliation (concise)
@@ -151,5 +152,8 @@ pad cut, and `MapAssets.Cottage` not saved in the place (ArtAssembly rebuilds it
 Workspace attributes `PlaceKind = "Map"`, `MapId = "Map1"`, `LandscapePreview = "Hollowmere"`, Rojo serving this
 worktree, press Play. Spawns: village square, Lantern Inn, Town Hall. The build takes ~8 s after Play (terrain + trees stream in). Remove `LandscapePreview` to get the legacy map back. H02: with `ServerStorage.MapAssets.Cottage` present, the cottage
 stands east of the square ("Cottage H02 (preview)"), a full gameplay building.
+
+A9 r6 spatial blockout: `LandscapePreview = "HollowmereBlockout"` instead (grey blockout over the H01v2 terrain, one
+spawn in the Village Square; review only, never saved).
 
 r9 evidence (rejected): `H01/plan_A.png`, `H01/plan_B.png`, `H01/oblique_*.png` (Blender), `H01/screens/*.jpg` (Studio).

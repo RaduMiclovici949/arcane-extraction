@@ -32,6 +32,7 @@ local AuthoredWorld = require(script.Parent.Parent.Parent.Util.AuthoredWorld)
 local ExploreWorld = require(script.Parent.Parent.Parent.Util.ExploreWorld)
 local ArtAssembly = require(script.Parent.Parent.Parent.Util.ArtAssembly)
 local VillageAssembly = require(script.Parent.Parent.Parent.Util.VillageAssembly)
+local SpatialBlockout = require(script.Parent.Parent.Parent.Util.SpatialBlockout)
 local Regions = require(Shared.Config.Regions)
 local Fixtures = require(Shared.Config.Fixtures)
 local Text = require(Shared.Util.Text)
@@ -1227,17 +1228,28 @@ end
 -- colliders, glass, lights, doors (standing open for the review walk) and
 -- gameplay sockets, and the interiors, cellar and sewer carved out of the
 -- terrain. Review only: nothing here is saved into the place.
+-- A9: LandscapePreview = "HollowmereBlockout" builds the expanded village-core
+-- blockout r6 instead (its own grading layer, plain parts, the same carving),
+-- for the founder's spatial review before the architecture is adapted.
 local VILLAGE_SPAWN = Vector3.new(84, 0, -212) -- the upper square, facing up Market Street
-local function landscapePreview(village: boolean): boolean
+local function landscapePreview(mode: string): boolean
+	local village = mode == "HollowmereVillage"
+	local blockout = mode == "HollowmereBlockout"
 	local config = (script.Parent.Parent.Parent :: any).Config.Landscape
 	local field = LandscapeBuilder.decode(
 		require(config.HollowmereLandscape) :: any,
 		{ require(config.HollowmereHeightsA) :: any, require(config.HollowmereHeightsB) :: any },
 		require(config.HollowmereSurface) :: any
 	)
-	local layer = if village then require(config.HollowmereVillageCore) :: any else nil
+	local layer = if village
+		then require(config.HollowmereVillageCore) :: any
+		elseif blockout then require(config.HollowmereBlockoutR6) :: any
+		else nil
 	local graded = if layer then VillageAssembly.grade(field, layer) else 0
-	local skip = if layer then VillageAssembly.clearance(layer, 6) else nil
+	local skip = if village
+		then VillageAssembly.clearance(layer, 6)
+		elseif blockout then SpatialBlockout.clearance(layer, 6)
+		else nil
 	-- H01 placeholder massing gives way across the whole village-core window,
 	-- except the river bridges (placeholders standing over water)
 	local massSkip = if layer
@@ -1258,13 +1270,17 @@ local function landscapePreview(village: boolean): boolean
 	local spawnRoles = { square = 1, ["H.D06"] = 2, ["H.D02"] = 3 }
 	for _, site in field.data.sites do
 		local i = spawnRoles[site.role]
+		if i and blockout and i > 1 then
+			i = nil -- the r6 layout builds over the H01 building sites: only the square spawn
+		end
 		if i then
 			local spawn = Instance.new("SpawnLocation")
 			spawn.Name = `PreviewSpawn{i}`
 			spawn.Anchored = true
 			spawn.Size = Vector3.new(8, 1, 8)
-			local at = if village and i == 1
-				then VILLAGE_SPAWN
+			local at = if blockout and i == 1
+				then SpatialBlockout.spawn
+				elseif village and i == 1 then VILLAGE_SPAWN
 				else site.at + if i == 1 then Vector3.zero else Vector3.new(0, 0, 18) -- in front of the building
 			spawn.CFrame = CFrame.new(at.X, LandscapeBuilder.heightAt(field, at.X, at.Z) + 0.6, at.Z)
 			spawn.Transparency = 1
@@ -1296,6 +1312,14 @@ local function landscapePreview(village: boolean): boolean
 					then "placed"
 					else "NOT placed"}, sockets {checked - #findings}/{checked} valid`
 			)
+		elseif blockout then
+			local carved = SpatialBlockout.carve(function(x: number, z: number): number
+				return LandscapeBuilder.heightAt(field, x, z)
+			end)
+			local _, parts = SpatialBlockout.build(root)
+			print(
+				`[MapBuilderService] A9 village-core blockout r6: {graded} graded samples, {carved} air volumes, {parts} parts`
+			)
 		else
 			previewCottage(root, (require(Shared.Config.Layouts.Hollowmere) :: any).buildings)
 		end
@@ -1311,8 +1335,11 @@ end
 
 function MapBuilderService:Init(_registry)
 	local preview = workspace:GetAttribute("LandscapePreview")
-	if RunService:IsStudio() and (preview == "Hollowmere" or preview == "HollowmereVillage") then
-		landscapePreview(preview == "HollowmereVillage")
+	if
+		RunService:IsStudio()
+		and (preview == "Hollowmere" or preview == "HollowmereVillage" or preview == "HollowmereBlockout")
+	then
+		landscapePreview(preview :: string)
 		return
 	end
 	if #CollectionService:GetTagged(MapTags.Building) > 0 then
